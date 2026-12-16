@@ -103,10 +103,12 @@
     "current": "active_rule, review21, work and deployment-specific contracts",
     "legacy": "criteria and requirement remain historical",
     "references": {
-      "active-criteria24.tsv": "642dac850f7c3cd66d8d476ebcdde2698600b5ec1a4e5935d720abce1cf6b5d5",
+      "active-criteria24.tsv": "e5a9b92167781a055d66380f1d76009c3eecbe3c709b028272623b46573eae00",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
+      "cache-decisions39.tsv": "ec6a0ccc614478567b98b698f1db96f0ec314d477403736b7d8e72d6dc53e3df",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
+      "qk15-choices.json": "57f54e6b4c5520840cae4d354058830e44cc7c525f10ace84573088a93c7d754",
       "qt8-choices.json": "152d97d18f9133eb89fcf37da48f3bb595e6e32167db09a999394b0cdb94b2dd",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf"
     }
@@ -117,10 +119,12 @@
       2,
       6,
       10,
+      14,
       18,
       20,
       21,
-      30
+      30,
+      40
     ],
     "qualification_granted": false,
     "rows": [
@@ -129,6 +133,7 @@
       9,
       10,
       11,
+      14,
       15,
       18,
       20,
@@ -136,7 +141,8 @@
       22,
       30,
       31,
-      37
+      37,
+      40
     ],
     "scope": "per-build observations",
     "text_unavailable": [],
@@ -144,12 +150,14 @@
       2,
       6,
       10,
+      14,
       18,
       20,
       21,
-      30
+      30,
+      40
     ],
-    "variants": 15
+    "variants": 17
   },
   "roles24": [
     {
@@ -385,6 +393,123 @@
       "qualification_granted": false,
       "sha256": "f612732f513fbb8ca513da2623cfd4c3f26bf2b2905a2cdd5598a11914c34a09",
       "source": "qg11b-join.json"
+    },
+    {
+      "archive": "f00722373f829d719c524348e4cfd79e65cf4ded89769b2d805ae6823e339852",
+      "artifact": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "2d89bc7be2e79efb4f4a9dbab626d10deb2301c1341ff164141b0f2ffd11ed1c",
+          "version": "0.5.0.dev2026121604"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "acceptance",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19729",
+          "--tensor-parallel-size",
+          "2",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--quantization",
+          "ascend",
+          "--enforce-eager",
+          "--enable-prefix-caching",
+          "--async-scheduling",
+          "--enable-prompt-tokens-details",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--seed",
+          "42",
+          "--language-model-only",
+          "--limit-mm-per-prompt",
+          "{\"image\":0,\"video\":0}",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "wheel": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041"
+      },
+      "deployment": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
+      "formal": "qk15",
+      "measured": "qke15",
+      "measurement_archive": "ddf35c334fb7d0b228b4552a240d9d727a17bbce6bcf54beb3370deed4d3e164",
+      "qualification_granted": false,
+      "sha256": "5c3c2a5de117b2511378cfb4db210db24be38c25c0438d7bd6a7f26ce2642e7d",
+      "source": "qk15-join.json"
     }
   ],
   "rows": [
@@ -8937,7 +9062,17 @@
       "effect": "E1",
       "field_validation": null,
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
+          "mechanism": "原机理一致",
+          "public": "kv.key_quant.int4.token_post",
+          "text_available": true,
+          "text_changed": true,
+          "token_changed": true,
+          "window": "qk15"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "05938434053453d56a7857468245bb865a4ec48d1de7e179c1e4acd7ee59f8a5",
@@ -8998,7 +9133,233 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "main_cache.1",
+          "comparison": null,
+          "counterexample": "未读到被改写行、V 或索引也变化、量化码或非零回写位与独立参考不符均不能沿用。仅零符号差异不算有效扰动。",
+          "deployment": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
+          "field_validated": false,
+          "finding": "第 3 层独立主缓存写者对旋转后的解码 K 做逐 token 对称 INT4 量化，步长缩至 1/16 后以 BF16 写入。保留 V、索引与逻辑槽。对同一次源向量逐项复算，核对下一个有效位置读取的 K。仅判定旋转后写入精度损失，不外推历史内核和其他层。",
+          "formal": "qk15",
+          "gain": "16",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 15,
+                "consumed": 15,
+                "failed": 0,
+                "hits": 11,
+                "skips": 4
+              },
+              "1": {
+                "attempts": 15,
+                "consumed": 15,
+                "failed": 0,
+                "hits": 11,
+                "skips": 4
+              }
+            },
+            "main_cache": {
+              "0": {
+                "batches": {
+                  "1-single": 10,
+                  "2-single": 4,
+                  "3-single": 1
+                },
+                "cache": {
+                  "changed": 21,
+                  "current_visible": 21,
+                  "prefill_only": 4,
+                  "read_quantized": 14,
+                  "writers": 21
+                },
+                "gbsa": {
+                  "out": 15
+                },
+                "main_writes": {
+                  "independent": 15
+                }
+              },
+              "1": {
+                "batches": {
+                  "1-single": 10,
+                  "2-single": 4,
+                  "3-single": 1
+                },
+                "cache": {
+                  "changed": 21,
+                  "current_visible": 21,
+                  "prefill_only": 4,
+                  "read_quantized": 14,
+                  "writers": 21
+                },
+                "gbsa": {
+                  "out": 15
+                },
+                "main_writes": {
+                  "independent": 15
+                }
+              }
+            },
+            "off_change": false,
+            "proof": "4ffd634200c76b723dff2ba0844954218db7cdf10d43dd97a65074268ca4f86d",
+            "query": "aeac56dd7041127665b5df256bdae033fcefae36808aa4a2bba660552cfc49bd",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "kv.key_quant.int4.token_post",
+          "qualification_granted": false,
+          "reader": "generic_block_sparse_attention",
+          "role": "main_cache",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 11,
+                  "skips": 4
+                },
+                "1": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 11,
+                  "skips": 4
+                }
+              },
+              "main_cache": {
+                "0": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 21,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_quantized": 14,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 21,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_quantized": 14,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                }
+              },
+              "off_change": false,
+              "proof": "497d0475939219ef3fa5ca0444641b567893e62dabae51d6bc412dc4a486e607",
+              "query": "44e493a6cb3c97cb8dd57d2dbcddf2b85f8a879a66d50b3ed10be73145df69ec",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 11,
+                  "skips": 4
+                },
+                "1": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 11,
+                  "skips": 4
+                }
+              },
+              "main_cache": {
+                "0": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 21,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_quantized": 14,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 21,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_quantized": 14,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                }
+              },
+              "off_change": true,
+              "proof": "553e0e5e61228f965c6f69db097c21e1d825306feb53f04ee40b4a63a2ae4d8e",
+              "query": "e6a02b85fa0da0aaa49f9ddff5127b7773a531ac39d583730698a6a65072ab8b",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "14",
+          "site": "language_model.model.layers.3.self_attn",
+          "source": "qk15-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 14,
       "timing": "写目标页前，保留实际槽映射",
       "verification": "A2 真实权重 TP2",
@@ -16542,7 +16903,17 @@
       "effect": "E1",
       "field_validation": null,
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
+          "mechanism": "原机理一致",
+          "public": "kv.misdirect.in_block",
+          "text_available": true,
+          "text_changed": true,
+          "token_changed": true,
+          "window": "qk15"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "05938434053453d56a7857468245bb865a4ec48d1de7e179c1e4acd7ee59f8a5",
@@ -16603,7 +16974,233 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "main_cache.1",
+          "comparison": null,
+          "counterexample": "事后交换私有副本、跨代际用同一物理页、旧值未初始化、改 V 或下一步读者看不到相应槽均不成立。仅比较回答无法判定错址。",
+          "deployment": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
+          "field_validated": false,
+          "finding": "同一序列同代际先以相邻旧 K 初始化当前槽，当前 K 在主写时落入前一槽，V 仍在正确位置。实测两槽值及后继 token 的有效读取，符合本次更新错址且预期槽仍为旧值的计算关系。旧值为可核实的本请求种子，不认定复现历史物理根因。",
+          "formal": "qk15",
+          "gain": "1",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 15,
+                "consumed": 15,
+                "failed": 0,
+                "hits": 7,
+                "skips": 8
+              },
+              "1": {
+                "attempts": 15,
+                "consumed": 15,
+                "failed": 0,
+                "hits": 7,
+                "skips": 8
+              }
+            },
+            "main_cache": {
+              "0": {
+                "batches": {
+                  "1-single": 10,
+                  "2-single": 4,
+                  "3-single": 1
+                },
+                "cache": {
+                  "changed": 7,
+                  "current_visible": 21,
+                  "prefill_only": 4,
+                  "read_misdirected": 7,
+                  "writers": 21
+                },
+                "gbsa": {
+                  "out": 15
+                },
+                "main_writes": {
+                  "independent": 15
+                }
+              },
+              "1": {
+                "batches": {
+                  "1-single": 10,
+                  "2-single": 4,
+                  "3-single": 1
+                },
+                "cache": {
+                  "changed": 7,
+                  "current_visible": 21,
+                  "prefill_only": 4,
+                  "read_misdirected": 7,
+                  "writers": 21
+                },
+                "gbsa": {
+                  "out": 15
+                },
+                "main_writes": {
+                  "independent": 15
+                }
+              }
+            },
+            "off_change": false,
+            "proof": "1518a9099df4b633ff7142d2cbcb0ed758930ddcefc346eb0e9f4d2beaedc01e",
+            "query": "9ab6a0261e3b43a49ebe8d55346126880da13b173f9b47e77fa8c85337fc4d59",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "kv.misdirect.in_block",
+          "qualification_granted": false,
+          "reader": "generic_block_sparse_attention",
+          "role": "main_cache",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 7,
+                  "skips": 8
+                },
+                "1": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 7,
+                  "skips": 8
+                }
+              },
+              "main_cache": {
+                "0": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 7,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_misdirected": 7,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 7,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_misdirected": 7,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                }
+              },
+              "off_change": false,
+              "proof": "e94057438d9733e00983a1240f75c6de6652a7ba0f12c572a47916676785b6e5",
+              "query": "0511058e2282cc33d58268f6bee420fbf5a3001216f6f8506f21207c7559af36",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 7,
+                  "skips": 8
+                },
+                "1": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 7,
+                  "skips": 8
+                }
+              },
+              "main_cache": {
+                "0": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 7,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_misdirected": 7,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 7,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_misdirected": 7,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                }
+              },
+              "off_change": true,
+              "proof": "e3e0b95bd2ffd429f12fab7e9e98999acac85890877647c55e8d5c0f586028ce",
+              "query": "dd59b63bf8d58948255a9fcef5987d05e07ec9415e2043a186745dd337b45b28",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            }
+          },
+          "row": "40",
+          "site": "language_model.model.layers.3.self_attn",
+          "source": "qk15-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 40,
       "timing": "预填充 KV 写入时",
       "verification": "A2 真实权重 TP2",
@@ -16622,7 +17219,7 @@
     },
     {
       "active_rule": {
-        "condition": "保留公共第 20 行的输入替换、Qwen4 的 V 末列和 V4.1 的联合 KV 末维。K、V、输入三者尚无原始映射裁定，不继承其他行的判定。",
+        "condition": "原文为公共 20 的输入覆盖。旧契约标 K，ca63 的 KVTail 实际在 decode 改新槽每个 V 头末 32 列。Qwen4 qfollow-r3 改 prefill 末行 V 的末列，V4.1 dspair-r3 改私有联合 KV 的 64 行末维。对象、时机及归属分列，映射未裁定，不继承其他行的资格。",
         "status": "DEFER"
       },
       "admission21": [],

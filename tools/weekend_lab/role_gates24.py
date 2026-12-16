@@ -219,6 +219,29 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         mapped=tag+'-decode-mapped.json'
         controls['alias']=verify_decoded(joined,identity,read(ROOT/mapped),trace)
         refs.extend([mapped,'alias-decisions29.tsv'])
+    if wheel==KEY_WHEEL:
+        from service_review20 import read_archive
+        import json
+        identities=[]
+        maps=[]
+        for rev,archive in [(tag,joined['formal_archive']),(measure,joined['measurement_archive'])]:
+            raw,_,proof=read_archive(Path('.codex-tmp/dcat-blue-1215-service-'+rev))
+            check(proof['archive']==archive and proof['build']['sha256']==wheel,'CACHE_ARCHIVE')
+            identities.append(json.loads(raw['device/initial.json'])['identity'])
+            del raw
+            mapped=rev+'-decode-mapped.json'
+            refs.append(mapped)
+            maps.append(read(ROOT/mapped))
+        refs.extend(['cache-decisions39.tsv','cache-identity39.md'])
+        if model=='q4':
+            from cache_review34 import verify_decoded
+            from role_logits24 import report
+            trace=report(tag)
+            check(trace==read(ROOT/(tag+'-logits.json')),'CACHE_TRACE')
+            controls['cache']=verify_decoded(joined,identities,maps,trace)
+        else:
+            from joint_review36 import verify_decoded
+            controls['cache']=verify_decoded(joined,identities,maps)
     if tag=='qt8' and pressure:
         controls['state_review']=reviewed_recovery(controls,pressure,joined)
         refs.append(tag+'-state-review.json')
@@ -246,7 +269,8 @@ def reports():
             ('v41','vl8','vle8','plainvl8','vlt8',True),
             ('v41','vt9','vte9','plainvm7','vtl9',False),
             ('v41','vl9','vle9','plainvl8','vlt9',True),
-            ('q4','qg11b','qge11b','qtplain8','qgl11b',False)]:
+            ('q4','qg11b','qge11b','qtplain8','qgl11b',False),
+            ('q4','qk15','qke15','qtplain8','qkl15',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

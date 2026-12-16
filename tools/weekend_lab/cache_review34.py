@@ -156,3 +156,20 @@ def verify_decoded(joined,identities,maps,logits):
                       w['cache']['changed']>=w['cache'][READS[mode]]>0 and
                       route['audit'] and route['recovery']=='state_verified','CACHE_QSA_ROUTE')
     return dict(windows=workers,samples=reads,formal_logits=False,actual_kernel_inferred=False)
+
+def cache_boundary(switch, prefix, ranks):
+    """Require release of readers even when this deployment has no prefix index."""
+    applied=switch['evidence']['applied']
+    engine=applied['engine']
+    workers=applied['workers']
+    check(len(workers)==len(ranks) and {r['rank'] for r in workers}==set(ranks) and
+          all(r['local_cache_isolated'] is True and r['synchronized'] is True
+              for r in workers),'CACHE_LOCAL_WORKERS')
+    state=engine['prefix_reset'] if prefix else engine
+    check((prefix or engine.get('prefix_reset') is None) and
+          applied['proof']['prefix_reset_verified'] is prefix and applied['proof']['resume_allowed'] and
+          engine['admission_closed'] and engine['wait_complete'] and
+          (not prefix or state['success'] is True) and state['has_work'] is False and
+          all(type(state[k]) is int and state[k]==0 for k in
+              ('active_sequences','batch_queue','requests','live_old_readers','reusable_old_blocks',
+               'duplicates','aliases')),'CACHE_RETIREMENT')

@@ -73,6 +73,24 @@ class Audit(unittest.TestCase):
         with self.assertRaises(ValueError):
             run(key_reference(src,out.flatten(),16,lattice=trace))
 
+    def test_zero_readers_with_or_without_prefix(self):
+        from cache_review34 import cache_boundary
+        for prefix in (True,False):
+            state=dict(has_work=False,active_sequences=0,batch_queue=0,requests=0,live_old_readers=0,
+                       reusable_old_blocks=0,duplicates=0,aliases=0)
+            if prefix:
+                state['success']=True
+            eng=dict(prefix_reset=state) if prefix else state
+            eng.update(wait_complete=True,admission_closed=True)
+            workers=[dict(rank=i,synchronized=True,local_cache_isolated=True) for i in range(2)]
+            obj=dict(evidence=dict(applied=dict(engine=eng,workers=workers,
+                            proof=dict(prefix_reset_verified=prefix,resume_allowed=True))))
+            cache_boundary(obj,prefix,[0,1])
+            with self.assertRaises(ValueError),patch.dict(state,{'live_old_readers':1}):
+                cache_boundary(obj,prefix,[0,1])
+            with self.assertRaises(ValueError),patch.dict(workers[1],{'local_cache_isolated':False}):
+                cache_boundary(obj,prefix,[0,1])
+
     def test_actual_digest_and_shards(self):
         from fault_injection.b3.service_qsa_cache import SOURCES
         branch=dict(consumer=READER,qsa=QSA_PATH,hot=False,parent_fused=False,fuse_indexer=False,

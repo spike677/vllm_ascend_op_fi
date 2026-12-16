@@ -45,3 +45,11 @@ dev1510 的 qg10a 只读发现双拒，见 [首次选点](qg10a-review.json)。d
 第 15 行 Qwen4 dev1511 使用正式 qg11b、隔离测量 qge11b、带载 qgl11b。已全部退出、核对卡位及审计，七项见 [qg11b](qg11b-gates.json)。继续第 14、40 行，随后 V4.1 同批。旧版的 K/V 成对交换不计作 K 错写及下一步读回。第 41 行维持 DEFER。不要启动 qge11、qgl11、qge10 或 qgl10。在途进度仍以 queue-state.json 为准。
 
 后续按原队列吸收 12 月 16 日参考。7、13 先核当步 dispatcher，AllGather 的 expert_map、unpermute、abs 及非本地原零要分开记录。区分选择器逻辑 ID、log2phy 和共享专家拼接。5a 的 V4.1 词表计算核 compute_logits、裁剪和丢弃行，未采完整数值时保留未知。5b 的 Qwen4 GBSA 显式 out 与 copy 分列。V4.1 sparse_flash_mla_torch_adpt.h 里的 empty_like 不证明外部输出重定向。第 28 行保持分子与 sink，同一基准按两个块的质量查分母。33、35 取实际模板和工作核，非 A5 的零暂存空间不算证据。第 8 行核 PCP 真实恢复索引。5c 的 HCCL 用实际组的 SUM，库名和空 build-id 无法判路径。Qwen4 的 forward_oot 卷积、V4.1 展平 Linear 与原文 17 转置卷积分别核实。
+
+## 12 月 16 日　联合缓存与后续旁路
+
+qk12 的正式双入口、qke12 的独立测量首错和已核恢复见 decisions.md 及 qke12-failed-review.json。qkl12 只预检，不开。dev1602、dev1603 只在本地检验。dev1604 实装来源 e55bd5d3e，合并 Qwen4 第 14、40 行及 V4.1 第 15、14、40 行的测量。qke15 先诊断，正式与带载在 qk15、qkl15，随后 V4.1 的 vk15、vke15、vkl15。以 queue-state.json 已验证的实际最新窗口为准。不开无人值守设备接续。
+
+外层 .codex-tmp/side-review-v18-20261216 与 side-primitives-7-13-41-20261216 补充以下核对。第 7 行分开 12 月 1 日有效 token 的 MLP 输出归零、专家超容量贡献丢失及历史整块清零。Qwen4 先核 amd/model.py 与 Qwen3NextSparseMoeBlock.forward，读者为 combine_and_mix，V4.1 另查 npu_hc_post。13 的 fused_moe.py 存在 _compute_router_logits 路径。查唯一生产者、逻辑与物理 ID、真实分发、合并，排除只换序和副本替换。41 的旧契约 K、ca63 真实 decode V 末 32 列、Qwen4 prefill V 单列、V4.1 私有联合 64 行末维及 20 输入替换分列，保持 DEFER。18 与 30 区分 ON 间对照与相对 OFF，带载实测代表限 30 高估和 22。38 的 INT8 源码 experiments/blue_rows14_40_38_20261201/hccl_quant.cpp 与 b3 三值分开，按组查实际 BF16 SUM 和全零 rank。28 的 CSA 原窗、压缩各分块，HCA 可混块，须核实际模板、有效输入及 sink。
+
+第 5a 批补查外层 `.codex-tmp/side-primitives-19-23-39-20261216`。第 39 行 Qwen4 的截 K 保留代理，V4.1 尚无实测。按实际 Mm、Matmul 或 QMM 选点，复核 FP32 参考幅度公式、分片与 512 MiB backing 限制。第 19 行固定部分积精度分别核顺序、逆序与树归约。第 23 行输出代理与 FP16 乘加内部溢出分列。词表权重的所有者与真实 compute_logits 消费算子分别记录。

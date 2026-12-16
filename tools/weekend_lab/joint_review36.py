@@ -83,3 +83,40 @@ def samples(recipe,records):
         result[group]=dict(m,step=s['step'],source=s['source'],output=s['output'],
                            per_request_output=s['per_request_output'])
     return result
+
+def verify_decoded(joined,identities,maps):
+    from cache_review34 import decoded_environment
+    workers=decoded_environment(joined,identities,maps)
+    findings={}
+    for public,v in joined['variants'].items():
+        check(v['dispatch'].keys()==workers[0]['pids'].keys()==v['samples'].keys(),'SWA_GROUP')
+        recipe=v['recipe']
+        alias=recipe['role']=='alias'
+        findings[public]={}
+        for rank,record in v['dispatch'].items():
+            branch=record['dispatch']
+            check(branch['producer']=='kv_norm.forward' and branch['writer']=='inplace_partial_rotary_mul'
+                  and branch['publisher']=='npu_scatter_nd_update_sk' and branch['consumer']==READER
+                  and branch['overlap'] is True and (alias or (branch['joint_kv'] is True and
+                  not branch['replay'] and branch['partial_slice']==[448,512])),'SWA_NATIVE_PATH')
+            observed=v['samples'][rank]
+            check(observed and any(int(k.split('-')[0])>1 for k in observed),'SWA_MULTI')
+            geometry=v.get('comparison',{}).get('measurement_dispatch',v['dispatch'])[rank]['replica']['geometry']
+            check(geometry[1:]==[128,1,512],'SWA_OBSERVED_LAYOUT')
+            pages=[]
+            for s in observed.values():
+                check(sha(s['output']) and sha(s['cache_read']) and sha(s['source']),'SWA_OPERAND')
+                if alias:
+                    pages.extend(p for p,_ in s['mapping'])
+                else:
+                    for x in s['reads']:
+                        edge(x,recipe['mode']=='key_post_int4',recipe['gain'])
+                        pages.append(x['page'])
+            check(pages and min(pages)>0 and max(pages)<geometry[0],'SWA_OBSERVED_PAGE')
+            findings[public][rank]=dict(observed=len(pages),groups=sorted(observed))
+            for route in [*v['routes'].values(),v['measurement']]:
+                stat=route['swa'][rank]
+                check(route['audit'] and route['recovery']=='state_verified'
+                      and stat['swa_band']['checked']==route['counts'][rank]['consumed']>0
+                      and (alias or stat['joint_cache'][READS[recipe['mode']]]>0),'SWA_JOINED_ROUTE')
+    return dict(windows=workers,samples=findings,formal_logits=False,actual_kernel_inferred=False)

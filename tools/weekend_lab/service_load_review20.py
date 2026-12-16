@@ -128,6 +128,10 @@ def review_load(read,hashes,info):
         check_clean(closed,end,persistent)
         micro=all(p['profile']=='v41-tp2-ep2' for p in end['identity'])
         check(end['identity'] and all(p['prefix'] is (not micro) for p in end['identity']),'LOAD_CACHE')
+        if joint_case or cache_case:
+            from cache_review34 import cache_boundary
+            for change in (opened,closed):
+                cache_boundary(change,not micro,[r['rank'] for r in end['identity']])
         switches=[boundary(opened,'enable',prefix=not micro),boundary(closed,'disable',prefix=not micro)]
         cache=[]
         runs=[[],[],[]]

@@ -169,6 +169,11 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
     ranks = []
     recipe = next(iter(members(views[0],group).values()))['value']['recipe']
     check(recipe['name']==name and (recheck or recipe['semantic_version']==item['semantic']),'SEMANTICS')
+    if recipe.get('role')=='main_cache' or (recipe.get('role')=='alias' and
+                                            recipe['consumer']=='npu_sparse_flash_mla'):
+        from cache_review34 import cache_boundary
+        for change in (opened,close):
+            cache_boundary(change,identity[0]['prefix'],group)
     persistent = recipe['mode'] in ('weight','weight_scale')
     for rank in sorted(group):
         prior = {}

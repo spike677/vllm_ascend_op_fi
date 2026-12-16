@@ -1,0 +1,3 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qk15	14	kv.key_quant.int4.token_post	2.0.0	16	generic_block_sparse_attention	原机理一致	第 3 层独立主缓存写者对旋转后的解码 K 做逐 token 对称 INT4 量化，步长缩至 1/16 后以 BF16 写入。保留 V、索引与逻辑槽。对同一次源向量逐项复算，核对下一个有效位置读取的 K。仅判定旋转后写入精度损失，不外推历史内核和其他层。	未读到被改写行、V 或索引也变化、量化码或非零回写位与独立参考不符均不能沿用。仅零符号差异不算有效扰动。
+q4	qk15	40	kv.misdirect.in_block	2.0.0	1	generic_block_sparse_attention	原机理一致	同一序列同代际先以相邻旧 K 初始化当前槽，当前 K 在主写时落入前一槽，V 仍在正确位置。实测两槽值及后继 token 的有效读取，符合本次更新错址且预期槽仍为旧值的计算关系。旧值为可核实的本请求种子，不认定复现历史物理根因。	事后交换私有副本、跨代际用同一物理页、旧值未初始化、改 V 或下一步读者看不到相应槽均不成立。仅比较回答无法判定错址。

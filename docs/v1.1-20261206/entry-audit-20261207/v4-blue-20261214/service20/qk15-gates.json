@@ -1,0 +1,186 @@
+{
+  "artifact": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041",
+  "checkpoints": 4,
+  "control": {
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "cache": {
+      "actual_kernel_inferred": false,
+      "formal_logits": false,
+      "samples": {
+        "kv.key_quant.int4.token_post": {
+          "0": {
+            "1-single": [
+              "exact"
+            ],
+            "2-single": [
+              "positive_zero"
+            ],
+            "3-single": [
+              "positive_zero"
+            ]
+          },
+          "1": {
+            "1-single": [
+              "positive_zero"
+            ],
+            "2-single": [
+              "positive_zero"
+            ],
+            "3-single": [
+              "positive_zero"
+            ]
+          }
+        },
+        "kv.misdirect.in_block": {
+          "0": {
+            "1-single": 1,
+            "2-single": 1,
+            "3-single": 1
+          },
+          "1": {
+            "1-single": 1,
+            "2-single": 1,
+            "3-single": 1
+          }
+        }
+      },
+      "windows": [
+        {
+          "mapped": {
+            "0": 14,
+            "1": 14
+          },
+          "pids": {
+            "0": 121,
+            "1": 122
+          }
+        },
+        {
+          "mapped": {
+            "0": 14,
+            "1": 14
+          },
+          "pids": {
+            "0": 120,
+            "1": 121
+          }
+        }
+      ]
+    },
+    "exact": {
+      "idle": true,
+      "warm": false
+    },
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": []
+    },
+    "outputs_sha256": "062443dc3df7e0396362859ec703b07608df6bbaaf32f11843bae1c8ab0265ee",
+    "plain": "qtplain8",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "verified": false
+  },
+  "deployment": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
+  "field_validated": false,
+  "formal": "qk15",
+  "formal_archive": "f00722373f829d719c524348e4cfd79e65cf4ded89769b2d805ae6823e339852",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "pending_control_review",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "2d89bc7be2e79efb4f4a9dbab626d10deb2301c1341ff164141b0f2ffd11ed1c",
+    "version": "0.5.0.dev2026121604"
+  },
+  "load": null,
+  "measured": "qke15",
+  "measured_archive": "ddf35c334fb7d0b228b4552a240d9d727a17bbce6bcf54beb3370deed4d3e164",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "16a2394f7ca044399dbe74c2b4a91a9354cc8c32a80cf0e52e60978bcf63c528",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 2,
+  "passed": 6,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    14,
+    40
+  ],
+  "scope": "blue_dev1604_qsa_cache_tp2",
+  "sources": {
+    "active-criteria24.tsv": "e5a9b92167781a055d66380f1d76009c3eecbe3c709b028272623b46573eae00",
+    "build-dev15.json": "4eac6064604ca097f0303639b4b98a8dc1cc632922f499bd664bd291db07ad81",
+    "cache-decisions39.tsv": "ec6a0ccc614478567b98b698f1db96f0ec314d477403736b7d8e72d6dc53e3df",
+    "cache-identity39.md": "5450408c5127044c6290c049b6345c1de0cb3c36ce9e9218d5f26dbcda18c3d7",
+    "catalogue-dev15.json": "7dd94dceaba45b3a1d43d493b2c123351ecb214fb3601aed90ee9adbc88e5a1b",
+    "cpu-dev15-groups.json": "e9899a688bc83c05f0f1e16bc13a984cb9ac21bbca226b8f75190563b254adbf",
+    "cpu-dev15.json": "e0251706a58bd33643646b392e6a16ab2ebb3ba83e7c79d07c466342600b48f2",
+    "install-dev15.json": "2577593a14ec2ade2cdf3bd9f0146133c41107b91abef6481a2c14c8a3d65a50",
+    "native-dev15.md": "806f58cfe2d5186e3d2274729fe456d2eea219d74d85b1c902487ded19ed1c6e",
+    "qk15-control.json": "81dc5125c91356a477ddaca6bce70165867985d1b62a38a59db526da3ca6c628",
+    "qk15-decode-mapped.json": "e098adf86b5773b201e628ebbe0295d18cef62b140b959ffa35588ee5ca54b9c",
+    "qk15-join.json": "5c3c2a5de117b2511378cfb4db210db24be38c25c0438d7bd6a7f26ce2642e7d",
+    "qk15-logits.json": "fde7bdfbce794292cad551a1b4a7408ca73bfdd564a9ee32273f6e6bf9c3a250",
+    "qk15-outputs.json": "062443dc3df7e0396362859ec703b07608df6bbaaf32f11843bae1c8ab0265ee",
+    "qk15-review.json": "b9c923aead34f5ad1e688adf8348d4e4834ab2e86542bb4fc7ba4cef0e191fe7",
+    "qk15-scope.json": "8eaae8c3d78dd5d5230ebf859474334c281e2ee37d12d13ad30788bdb89ab08f",
+    "qke15-decode-mapped.json": "1096e97e2c354b768c301f2983b7ad055733c2853612ae8ca810b2bafb29247b",
+    "qke15-review.json": "01b1a3e95a3191b13f4afa24d0b2c65a21d0a4bd5f9d66335feadb767d21451e",
+    "qke15-scope.json": "2d923dc294ec00a6bf18dc2c41e6d8b5bd92ee7deba22d02b6560e768b0d5e53",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tp8-q2-dev15.json": "75f9d6f564b8e68fda8456b75c291f27ec70454c8e768245c95d9c804cd37270",
+    "tp8-q3-dev15.json": "5e2c6c024327f18e3f6f53f2fb0027f23e435e73bff8bb4ee36f5f571f97cb8f",
+    "tp8-v2-dev15.json": "483483214fce270dfd115a56595e91280bb8214eb6e0ef4940cf085aaa79031b",
+    "tp8-v3-dev15.json": "1733d57382ff322258fb076a8997868ae6cc0272b4e04302d22024f9ebcfffad"
+  },
+  "tables": {
+    "q4": "f9a6ec38fe15e5e387c58f1e3cacd58167f39a0fb56ddc73462882ffac680992",
+    "v41": "a8665782a01364bb84f90799d5191a696c898d63226b1e05351d8405bec1a303"
+  },
+  "variants": [
+    "kv.key_quant.int4.token_post",
+    "kv.misdirect.in_block"
+  ]
+}
