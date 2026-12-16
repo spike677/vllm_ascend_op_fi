@@ -103,7 +103,7 @@
     "current": "active_rule, review21, work and deployment-specific contracts",
     "legacy": "criteria and requirement remain historical",
     "references": {
-      "active-criteria24.tsv": "e5a9b92167781a055d66380f1d76009c3eecbe3c709b028272623b46573eae00",
+      "active-criteria24.tsv": "c81ce37019838a306bf99c746933a4dd1340b7d9fe55dc0c7f6e785f1938edab",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
       "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
@@ -17219,8 +17219,8 @@
     },
     {
       "active_rule": {
-        "condition": "原文为公共 20 的输入覆盖。旧契约标 K，ca63 的 KVTail 实际在 decode 改新槽每个 V 头末 32 列。Qwen4 qfollow-r3 改 prefill 末行 V 的末列，V4.1 dspair-r3 改私有联合 KV 的 64 行末维。对象、时机及归属分列，映射未裁定，不继承其他行的资格。",
-        "status": "DEFER"
+        "condition": "D032 明确 41.tail_column，废止 41→20。旧输入替换和 K 描述只作追溯，原版和 B.3 分别操作每头 V 末 2 和 32 列。核实有效新槽正确写入后、注意力消费前的尾部损坏，消费后逐位恢复本次正确值，非目标保持。Qwen4 区分独立与融合 QSA 写入，旧写前一列不计。V4.1 联合 KV 单列，私有副本只作代理。",
+        "status": "独立补验"
       },
       "admission21": [],
       "change": "V 末列置零",

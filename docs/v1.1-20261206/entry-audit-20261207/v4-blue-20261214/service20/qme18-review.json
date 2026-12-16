@@ -1,0 +1,1059 @@
+{
+  "archive": "0560d5e2553594a1b3b9225b9289c7f5807f1253a8eda9ea5f143d9ef6564b48",
+  "build": {
+    "archive": "58d3e6bae9b35a59852522f955e39a64fed908c098e47d4e4b27cabbfce5c460",
+    "clean_builds": 2,
+    "commit": "5be167bd230181a6aa0434dce195291146db48c3",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1745,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 418
+    },
+    "qualification_granted": false,
+    "sha256": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2",
+    "verified_sources": 418,
+    "wheel": "demoncatpfi-0.5.0.dev2026121607-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": true,
+    "completion_tokens": 8
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 52.85,
+    "sha256": "22efef8eaa3acf6f21f547d848df4784a812873b619436537b8c9ceeaf41262c"
+  },
+  "cleanup_warning": true,
+  "closed": {
+    "attention.alias_write_loss": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "kv.key_quant.int4.token_post": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "kv.misdirect.in_block": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "norm.output_gain": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "norm.variance_over": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "norm.variance_under": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "projection.input_buffer_swap": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.activation_requant": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.batch_scale_crowding": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.rounding_bias": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.saturation": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.scale_overestimate": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "quant.scale_transfer_corruption": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "rope.position_clip": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "rope.position_row_swap": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "weight.requant_bias": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]",
+    "weight.scale_corruption": "[(0, 'ValueError SERVICE_TRIAL_TARGET'), (1, 'ValueError SERVICE_TRIAL_TARGET')]"
+  },
+  "device": {
+    "error": null,
+    "files": 197,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 710.15,
+    "sha256": "0d2a0967608204714853fc885f0eca38f53eb2031ca65bb92bc266b9c4132b8d"
+  },
+  "files": 209,
+  "guard_ended": true,
+  "inputs": "b077ef75b9eda49b635c2376a78f0dacb927e34e5ef38485912bf90a01823ef1",
+  "installed": {
+    "sha256": "da310ea10dc2e3818052f7587d08eeeadc424ae30c9a4fd1bcff564cc551a242",
+    "version": "0.5.0.dev2026121607"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": true,
+    "socket_only": true
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/acl/__init__.py",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": true,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 642.7001783109736,
+    "exit": 0,
+    "reason": "completed",
+    "removed": true
+  },
+  "stops": 0,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "validated": [
+    {
+      "adapter": "mlp_output.1",
+      "audit": true,
+      "changed_text": false,
+      "changed_tokens": false,
+      "command_and_result_sha256": {
+        "attempt-0/catalogue": "4058b05df075fae096772d4ccc47f33dd9281e21e2bcb32960ad060466da9218",
+        "attempt-0/catalogue-command": "cafadb686f0db650b2c0f4fd1a746b4c8c51f290094db22453c282d5ccce8484",
+        "attempt-0/mlp_rows-dcat/base": "8ddfe0618656e75195fd7b6c33e001fb36b3078aa18f0be956827a290aecc025",
+        "attempt-0/mlp_rows-dcat/close": "d87ef25cee4db65e349b7b78bee17dc656ecf8527dcb08ba20676f03401d6da2",
+        "attempt-0/mlp_rows-dcat/close-command": "14934e88bc7e6def054dd908bed8354857c7c9b869239bd786584474a713f88c",
+        "attempt-0/mlp_rows-dcat/idle": "440f8339da45b724d0e43271d86712dd459247ea58d9b60e2c9cbae05ab5bb93",
+        "attempt-0/mlp_rows-dcat/idle-command": "82f4664fcee0194008419c1f1d3e29f6d8e43b2816d3f7189708071b1eb16a9f",
+        "attempt-0/mlp_rows-dcat/open": "5cef51d89ea072de417cba12124708537b9a47212d8a00339679111ebd400182",
+        "attempt-0/mlp_rows-dcat/open-command": "399200bb4c8fcf560014af631623d65673432c02bea588c98bee3f6bc255dfc9",
+        "attempt-0/mlp_rows-dcat/query-0": "9db4be342831c7d3186245eea88261fd46af35d81e02a74a4e8032914964c93b",
+        "attempt-0/mlp_rows-dcat/query-0-command": "3c79e705eaa542daaae86ed6c54570b8109c9be50e932500533b2e4ff17626de",
+        "attempt-0/mlp_rows-dcat/query-1": "f4c60f82ca2ce157419882c65994b75578dc654c3af88dd00191760630045e84",
+        "attempt-0/mlp_rows-dcat/query-1-command": "3c79e705eaa542daaae86ed6c54570b8109c9be50e932500533b2e4ff17626de",
+        "attempt-0/mlp_rows-dcat/query-2": "d1ca0980a1bf061b5900d579e0b8a94d009c1e9767b09041fbd9751ef85d1c84",
+        "attempt-0/mlp_rows-dcat/query-2-command": "3c79e705eaa542daaae86ed6c54570b8109c9be50e932500533b2e4ff17626de",
+        "attempt-0/mlp_rows-dcat/query-3": "ddfa68f733e003f0bad1d85d34ff77d81bb509160a2aeae416a30054bb9ca404",
+        "attempt-0/mlp_rows-dcat/query-3-command": "3c79e705eaa542daaae86ed6c54570b8109c9be50e932500533b2e4ff17626de",
+        "attempt-0/mlp_rows-dcat/restored": "16234830bfac93585f81d02036b61b866d7b17c30c30a67227a4f668c18a00cb",
+        "attempt-0/mlp_rows-dcat/show": "7381af9008fe68fc5137fe26a02ba159fa3a76953030db7637d78c584d79a7d3",
+        "attempt-0/mlp_rows-dcat/show-command": "8850fce7bdc969c057af096672b1352132e6e3322aac4b59451ce89e98c3397f",
+        "attempt-0/mlp_rows-dcat/work-0": "55d51ab4ad8f24d1246d1448b0e747734c9b5b058324f3bed21c52fcf5afada3",
+        "attempt-0/mlp_rows-dcat/work-1": "a2e16b0677c49c47350d040363183ef7e8ce5cbb6f14e862fb933133e6bef38d",
+        "attempt-0/mlp_rows-dcat/work-2": "1180557848d9e8eef6cb91fc47bc571c88961a90607d16e790379d20aa6c14e6",
+        "attempt-0/mlp_rows-dcat/work-3": "163892c0e180f8310286c63d540f0ffd0c376bf1772736affa8ee7711957c1d4"
+      },
+      "consumer": "attn_hyper_connection",
+      "injection_result": "verified",
+      "measured_native": true,
+      "mode": "dcat",
+      "native_serve": true,
+      "off_text_difference": false,
+      "off_token_difference": false,
+      "passed": true,
+      "primitive": "mlp_rows",
+      "public": "mlp.contribution_loss",
+      "ranks": [
+        {
+          "idle_audit": true,
+          "metrics": {
+            "1-multi": {
+              "branch": "combine_and_mix",
+              "changed": 9,
+              "changed_rows": 9,
+              "channels": 4,
+              "kept_rows": 9,
+              "operand": "93baede4becd5137fbfc15e06c656def6211b9e03860deb3209d5e03e5f1dd59",
+              "output_shape": [
+                18,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "cb7ac1fefd8e2a05aafadf4922d793a16f561bda00316af1b58fcfc9c273a934",
+              "residual": "293e6db354bc9f4310f89ed32f292c9d166601cfded0964455d388b0ff43db6e",
+              "residual_shape": [
+                18,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 9,
+                  "first": 0,
+                  "kept_nonzero": 9,
+                  "last": 17,
+                  "operand": "93baede4becd5137fbfc15e06c656def6211b9e03860deb3209d5e03e5f1dd59",
+                  "selected": 9,
+                  "source": "cb7ac1fefd8e2a05aafadf4922d793a16f561bda00316af1b58fcfc9c273a934",
+                  "start": 0,
+                  "stop": 18
+                }
+              ],
+              "selected_rows": 9,
+              "stride": 2,
+              "valid_rows": 18,
+              "width": 2048
+            },
+            "1-single": {
+              "branch": "combine_and_mix",
+              "changed": 1,
+              "changed_rows": 1,
+              "channels": 4,
+              "kept_rows": 0,
+              "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+              "output_shape": [
+                1,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "fb04a458aa61b90a854965fc432c6a385a98ccb6014b243524a8bc1b6d515854",
+              "residual": "dcca59feb690439e5490a154d8bc7aeabee4b21b3f81214c742996cc2abec26e",
+              "residual_shape": [
+                1,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 1,
+                  "first": 18,
+                  "kept_nonzero": 0,
+                  "last": 18,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "fb04a458aa61b90a854965fc432c6a385a98ccb6014b243524a8bc1b6d515854",
+                  "start": 0,
+                  "stop": 1
+                }
+              ],
+              "selected_rows": 1,
+              "stride": 2,
+              "valid_rows": 1,
+              "width": 2048
+            },
+            "2-multi": {
+              "branch": "combine_and_mix",
+              "changed": 9,
+              "changed_rows": 9,
+              "channels": 4,
+              "kept_rows": 10,
+              "operand": "64be4bcdd648e21e69c05e090b8703d7aae1dcdee6043390684599d7a7b07b6c",
+              "output_shape": [
+                19,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "7f1ef6e858c70adc071a2ad4613b87fa1e4eb14e4341d27d5f78f7d9f8f3539c",
+              "residual": "abcb0060e42cb8f15cea680474f3ccfb12c289e991f4ae771689d78997a3d0d4",
+              "residual_shape": [
+                19,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 0,
+                  "first": 19,
+                  "kept_nonzero": 1,
+                  "last": 19,
+                  "operand": "721aabb2c8820a44d848d75f2c09392f50b510e5b3ccb68ecda1cd22bbfbbfe4",
+                  "selected": 0,
+                  "source": "721aabb2c8820a44d848d75f2c09392f50b510e5b3ccb68ecda1cd22bbfbbfe4",
+                  "start": 0,
+                  "stop": 1
+                },
+                {
+                  "changed": 9,
+                  "first": 0,
+                  "kept_nonzero": 9,
+                  "last": 17,
+                  "operand": "563e4eef0b7f81eb810c0bf72e67f295b6e0f480fd640db2f474dafe1d1e13f2",
+                  "selected": 9,
+                  "source": "3cb2d088ccc0c29f5c0ff8ce7bebc1d97bb3fdceb3de3a39b68b8a8834046cdb",
+                  "start": 1,
+                  "stop": 19
+                }
+              ],
+              "selected_rows": 9,
+              "stride": 2,
+              "valid_rows": 19,
+              "width": 2048
+            },
+            "2-single": {
+              "branch": "combine_and_mix",
+              "changed": 2,
+              "changed_rows": 2,
+              "channels": 4,
+              "kept_rows": 0,
+              "operand": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+              "output_shape": [
+                2,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "38b016147043b2cecdbf7d1e9d33a371d3bf2bdbf4777e815fdd619f88a6c1d2",
+              "residual": "73e309f79374fc896df10424162050bd450177127572eaeaa61470e1bcfab64a",
+              "residual_shape": [
+                2,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 1,
+                  "first": 20,
+                  "kept_nonzero": 0,
+                  "last": 20,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "fde6b495f6cf8a1e1c8824ccfb4a1b53a78da6613dd29caef6c152696645c2fe",
+                  "start": 0,
+                  "stop": 1
+                },
+                {
+                  "changed": 1,
+                  "first": 18,
+                  "kept_nonzero": 0,
+                  "last": 18,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "41366e1d9e9fd73226daaf2a6297e3d48d441e730a898f19510c4393f3536afc",
+                  "start": 1,
+                  "stop": 2
+                }
+              ],
+              "selected_rows": 2,
+              "stride": 2,
+              "valid_rows": 2,
+              "width": 2048
+            },
+            "3-multi": {
+              "branch": "combine_and_mix",
+              "changed": 10,
+              "changed_rows": 10,
+              "channels": 4,
+              "kept_rows": 10,
+              "operand": "9796312b1598b36382677c154dca0b742e899fe79573622da383cec750679004",
+              "output_shape": [
+                20,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "2a14a277cb1fa1ac1d4f3ade5d27a291ad7fc9bfdc8188b60330b0afa3c78ea0",
+              "residual": "9fdcc960f1d8da9f99a8a166879e6c44a6d659b8927ddf561b4ea3f638d5bc3c",
+              "residual_shape": [
+                20,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 0,
+                  "first": 19,
+                  "kept_nonzero": 1,
+                  "last": 19,
+                  "operand": "da9a08552e46b754237a3e840c6cbd711bb4388242f4aeb7619fc04da63d274f",
+                  "selected": 0,
+                  "source": "da9a08552e46b754237a3e840c6cbd711bb4388242f4aeb7619fc04da63d274f",
+                  "start": 0,
+                  "stop": 1
+                },
+                {
+                  "changed": 1,
+                  "first": 18,
+                  "kept_nonzero": 0,
+                  "last": 18,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "5923730c689cd0c229c58fa62a34f2b8e1c1ea1323f5879dfdeff3d9429d3206",
+                  "start": 1,
+                  "stop": 2
+                },
+                {
+                  "changed": 9,
+                  "first": 0,
+                  "kept_nonzero": 9,
+                  "last": 17,
+                  "operand": "8f26554258fb37100cd5fcfd4e7d7a3244af8fbb51bd38082d02d14bf59b0369",
+                  "selected": 9,
+                  "source": "a9107513df2634565f65dfd31a6a9c90e7db940dc363fb2f7319ef0c6da7ad2f",
+                  "start": 2,
+                  "stop": 20
+                }
+              ],
+              "selected_rows": 10,
+              "stride": 2,
+              "valid_rows": 20,
+              "width": 2048
+            },
+            "3-single": {
+              "branch": "combine_and_mix",
+              "changed": 2,
+              "changed_rows": 2,
+              "channels": 4,
+              "kept_rows": 1,
+              "operand": "e457c8fde76820a1d9d55b0ae921a1defa6c57ae32a71a5f297a840cd3491c69",
+              "output_shape": [
+                3,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "3a7f142c602af4132057e18b62746bca0fc21481279a9f0111302e575e572b84",
+              "residual": "4ff00e616291d8577f2c0b1449129e6c79f0f09604160fc53610bc2f8ec34cbc",
+              "residual_shape": [
+                3,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 1,
+                  "first": 20,
+                  "kept_nonzero": 0,
+                  "last": 20,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "3b7fdcb1bdfe3cf96c13bb98d5fa765dfe5dc8fcf46934ec5a47af7435db745d",
+                  "start": 0,
+                  "stop": 1
+                },
+                {
+                  "changed": 0,
+                  "first": 19,
+                  "kept_nonzero": 1,
+                  "last": 19,
+                  "operand": "7235119fd6b637fdbb75654259102ddde693e075b40868f52e72f43beb75f937",
+                  "selected": 0,
+                  "source": "7235119fd6b637fdbb75654259102ddde693e075b40868f52e72f43beb75f937",
+                  "start": 1,
+                  "stop": 2
+                },
+                {
+                  "changed": 1,
+                  "first": 18,
+                  "kept_nonzero": 0,
+                  "last": 18,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "cd1ab19dfe8fe1c8b9f9bee6abe52ccf1d9ee218b18ddc1a86785fca5deea484",
+                  "start": 2,
+                  "stop": 3
+                }
+              ],
+              "selected_rows": 2,
+              "stride": 2,
+              "valid_rows": 3,
+              "width": 2048
+            }
+          },
+          "physical_recovery": [],
+          "physical_writes": 0,
+          "rank": 0,
+          "skipped": {
+            "NO_OPERAND_CHANGE": 3
+          },
+          "waves": [
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 3,
+              "matched": true,
+              "membership": "89402bd24ec1d7f9de128344d371a8b429ed11fe5d6df035be140fc3d42043d0",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 1
+            },
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 3,
+              "matched": true,
+              "membership": "c314a633f9ac6ed38c071580a8dd5c9a1e73260068adea6646aac44b6d7a9c2b",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 1
+            },
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3,
+                "2-multi": 1,
+                "2-single": 1
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "46e2206c052f1e0fcf687b1e44a1721482f0005436e396a889cd33c943f7a5d5",
+              "observed_max": 2,
+              "requests": 2,
+              "skips": 1
+            },
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 1,
+                "3-multi": 1,
+                "3-single": 1
+              },
+              "hits": 6,
+              "matched": true,
+              "membership": "e642aca408e1ee09e3f515aac69b7f345a1a4c2eab320ab368c026d84b8c870b",
+              "observed_max": 3,
+              "requests": 3,
+              "skips": 0
+            }
+          ]
+        },
+        {
+          "idle_audit": true,
+          "metrics": {
+            "1-multi": {
+              "branch": "combine_and_mix",
+              "changed": 9,
+              "changed_rows": 9,
+              "channels": 4,
+              "kept_rows": 9,
+              "operand": "93baede4becd5137fbfc15e06c656def6211b9e03860deb3209d5e03e5f1dd59",
+              "output_shape": [
+                18,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "cb7ac1fefd8e2a05aafadf4922d793a16f561bda00316af1b58fcfc9c273a934",
+              "residual": "293e6db354bc9f4310f89ed32f292c9d166601cfded0964455d388b0ff43db6e",
+              "residual_shape": [
+                18,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 9,
+                  "first": 0,
+                  "kept_nonzero": 9,
+                  "last": 17,
+                  "operand": "93baede4becd5137fbfc15e06c656def6211b9e03860deb3209d5e03e5f1dd59",
+                  "selected": 9,
+                  "source": "cb7ac1fefd8e2a05aafadf4922d793a16f561bda00316af1b58fcfc9c273a934",
+                  "start": 0,
+                  "stop": 18
+                }
+              ],
+              "selected_rows": 9,
+              "stride": 2,
+              "valid_rows": 18,
+              "width": 2048
+            },
+            "1-single": {
+              "branch": "combine_and_mix",
+              "changed": 1,
+              "changed_rows": 1,
+              "channels": 4,
+              "kept_rows": 0,
+              "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+              "output_shape": [
+                1,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "fb04a458aa61b90a854965fc432c6a385a98ccb6014b243524a8bc1b6d515854",
+              "residual": "dcca59feb690439e5490a154d8bc7aeabee4b21b3f81214c742996cc2abec26e",
+              "residual_shape": [
+                1,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 1,
+                  "first": 18,
+                  "kept_nonzero": 0,
+                  "last": 18,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "fb04a458aa61b90a854965fc432c6a385a98ccb6014b243524a8bc1b6d515854",
+                  "start": 0,
+                  "stop": 1
+                }
+              ],
+              "selected_rows": 1,
+              "stride": 2,
+              "valid_rows": 1,
+              "width": 2048
+            },
+            "2-multi": {
+              "branch": "combine_and_mix",
+              "changed": 9,
+              "changed_rows": 9,
+              "channels": 4,
+              "kept_rows": 10,
+              "operand": "64be4bcdd648e21e69c05e090b8703d7aae1dcdee6043390684599d7a7b07b6c",
+              "output_shape": [
+                19,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "7f1ef6e858c70adc071a2ad4613b87fa1e4eb14e4341d27d5f78f7d9f8f3539c",
+              "residual": "abcb0060e42cb8f15cea680474f3ccfb12c289e991f4ae771689d78997a3d0d4",
+              "residual_shape": [
+                19,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 0,
+                  "first": 19,
+                  "kept_nonzero": 1,
+                  "last": 19,
+                  "operand": "721aabb2c8820a44d848d75f2c09392f50b510e5b3ccb68ecda1cd22bbfbbfe4",
+                  "selected": 0,
+                  "source": "721aabb2c8820a44d848d75f2c09392f50b510e5b3ccb68ecda1cd22bbfbbfe4",
+                  "start": 0,
+                  "stop": 1
+                },
+                {
+                  "changed": 9,
+                  "first": 0,
+                  "kept_nonzero": 9,
+                  "last": 17,
+                  "operand": "563e4eef0b7f81eb810c0bf72e67f295b6e0f480fd640db2f474dafe1d1e13f2",
+                  "selected": 9,
+                  "source": "3cb2d088ccc0c29f5c0ff8ce7bebc1d97bb3fdceb3de3a39b68b8a8834046cdb",
+                  "start": 1,
+                  "stop": 19
+                }
+              ],
+              "selected_rows": 9,
+              "stride": 2,
+              "valid_rows": 19,
+              "width": 2048
+            },
+            "2-single": {
+              "branch": "combine_and_mix",
+              "changed": 2,
+              "changed_rows": 2,
+              "channels": 4,
+              "kept_rows": 0,
+              "operand": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+              "output_shape": [
+                2,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "38b016147043b2cecdbf7d1e9d33a371d3bf2bdbf4777e815fdd619f88a6c1d2",
+              "residual": "73e309f79374fc896df10424162050bd450177127572eaeaa61470e1bcfab64a",
+              "residual_shape": [
+                2,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 1,
+                  "first": 20,
+                  "kept_nonzero": 0,
+                  "last": 20,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "fde6b495f6cf8a1e1c8824ccfb4a1b53a78da6613dd29caef6c152696645c2fe",
+                  "start": 0,
+                  "stop": 1
+                },
+                {
+                  "changed": 1,
+                  "first": 18,
+                  "kept_nonzero": 0,
+                  "last": 18,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "41366e1d9e9fd73226daaf2a6297e3d48d441e730a898f19510c4393f3536afc",
+                  "start": 1,
+                  "stop": 2
+                }
+              ],
+              "selected_rows": 2,
+              "stride": 2,
+              "valid_rows": 2,
+              "width": 2048
+            },
+            "3-multi": {
+              "branch": "combine_and_mix",
+              "changed": 10,
+              "changed_rows": 10,
+              "channels": 4,
+              "kept_rows": 10,
+              "operand": "9796312b1598b36382677c154dca0b742e899fe79573622da383cec750679004",
+              "output_shape": [
+                20,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "2a14a277cb1fa1ac1d4f3ade5d27a291ad7fc9bfdc8188b60330b0afa3c78ea0",
+              "residual": "9fdcc960f1d8da9f99a8a166879e6c44a6d659b8927ddf561b4ea3f638d5bc3c",
+              "residual_shape": [
+                20,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 0,
+                  "first": 19,
+                  "kept_nonzero": 1,
+                  "last": 19,
+                  "operand": "da9a08552e46b754237a3e840c6cbd711bb4388242f4aeb7619fc04da63d274f",
+                  "selected": 0,
+                  "source": "da9a08552e46b754237a3e840c6cbd711bb4388242f4aeb7619fc04da63d274f",
+                  "start": 0,
+                  "stop": 1
+                },
+                {
+                  "changed": 1,
+                  "first": 18,
+                  "kept_nonzero": 0,
+                  "last": 18,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "5923730c689cd0c229c58fa62a34f2b8e1c1ea1323f5879dfdeff3d9429d3206",
+                  "start": 1,
+                  "stop": 2
+                },
+                {
+                  "changed": 9,
+                  "first": 0,
+                  "kept_nonzero": 9,
+                  "last": 17,
+                  "operand": "8f26554258fb37100cd5fcfd4e7d7a3244af8fbb51bd38082d02d14bf59b0369",
+                  "selected": 9,
+                  "source": "a9107513df2634565f65dfd31a6a9c90e7db940dc363fb2f7319ef0c6da7ad2f",
+                  "start": 2,
+                  "stop": 20
+                }
+              ],
+              "selected_rows": 10,
+              "stride": 2,
+              "valid_rows": 20,
+              "width": 2048
+            },
+            "3-single": {
+              "branch": "combine_and_mix",
+              "changed": 2,
+              "changed_rows": 2,
+              "channels": 4,
+              "kept_rows": 1,
+              "operand": "e457c8fde76820a1d9d55b0ae921a1defa6c57ae32a71a5f297a840cd3491c69",
+              "output_shape": [
+                3,
+                8192
+              ],
+              "reader": "attn_hyper_connection",
+              "reference": "3a7f142c602af4132057e18b62746bca0fc21481279a9f0111302e575e572b84",
+              "residual": "4ff00e616291d8577f2c0b1449129e6c79f0f09604160fc53610bc2f8ec34cbc",
+              "residual_shape": [
+                3,
+                8192
+              ],
+              "segments": [
+                {
+                  "changed": 1,
+                  "first": 20,
+                  "kept_nonzero": 0,
+                  "last": 20,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "3b7fdcb1bdfe3cf96c13bb98d5fa765dfe5dc8fcf46934ec5a47af7435db745d",
+                  "start": 0,
+                  "stop": 1
+                },
+                {
+                  "changed": 0,
+                  "first": 19,
+                  "kept_nonzero": 1,
+                  "last": 19,
+                  "operand": "7235119fd6b637fdbb75654259102ddde693e075b40868f52e72f43beb75f937",
+                  "selected": 0,
+                  "source": "7235119fd6b637fdbb75654259102ddde693e075b40868f52e72f43beb75f937",
+                  "start": 1,
+                  "stop": 2
+                },
+                {
+                  "changed": 1,
+                  "first": 18,
+                  "kept_nonzero": 0,
+                  "last": 18,
+                  "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                  "selected": 1,
+                  "source": "cd1ab19dfe8fe1c8b9f9bee6abe52ccf1d9ee218b18ddc1a86785fca5deea484",
+                  "start": 2,
+                  "stop": 3
+                }
+              ],
+              "selected_rows": 2,
+              "stride": 2,
+              "valid_rows": 3,
+              "width": 2048
+            }
+          },
+          "physical_recovery": [],
+          "physical_writes": 0,
+          "rank": 1,
+          "skipped": {
+            "NO_OPERAND_CHANGE": 3
+          },
+          "waves": [
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 3,
+              "matched": true,
+              "membership": "89402bd24ec1d7f9de128344d371a8b429ed11fe5d6df035be140fc3d42043d0",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 1
+            },
+            {
+              "attempts": 4,
+              "consumed": 4,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3
+              },
+              "hits": 3,
+              "matched": true,
+              "membership": "c314a633f9ac6ed38c071580a8dd5c9a1e73260068adea6646aac44b6d7a9c2b",
+              "observed_max": 1,
+              "requests": 1,
+              "skips": 1
+            },
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3,
+                "2-multi": 1,
+                "2-single": 1
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "46e2206c052f1e0fcf687b1e44a1721482f0005436e396a889cd33c943f7a5d5",
+              "observed_max": 2,
+              "requests": 2,
+              "skips": 1
+            },
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 1,
+                "3-multi": 1,
+                "3-single": 1
+              },
+              "hits": 6,
+              "matched": true,
+              "membership": "e642aca408e1ee09e3f515aac69b7f345a1a4c2eab320ab368c026d84b8c870b",
+              "observed_max": 3,
+              "requests": 3,
+              "skips": 0
+            }
+          ]
+        }
+      ],
+      "real_elf": false,
+      "reassessed": false,
+      "recovered": true,
+      "recovery_method": "clean",
+      "recovery_result": "state_verified",
+      "reset_result": "not_used",
+      "row": 7,
+      "semantic": "3.0.0",
+      "site": "language_model.model.layers.3.mlp",
+      "stage": "passed"
+    }
+  ],
+  "warmup": {
+    "choices": 8,
+    "duration": 156.0307885480579,
+    "sha256": "4f65b1ba4c3a59b6d9a8f74d4fe3bc32edf0c8925782402450bf9ad1a1f56530"
+  },
+  "window": {
+    "finished": 1797403422.8514962,
+    "free": 106419273728,
+    "free_after": 105794453504,
+    "started": 1797402712.698574
+  },
+  "workers": [
+    {
+      "boot_sha256": "b8ca98c5d33c3fdace13053e569aab530db83bb3e579557ab81306bff6e402c3",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "2fc61dc9fb9957bbc8d5c68c818c2cec615e5bac879c97462db36702d1217581",
+        "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "322ce5a4bf81f0eaf87a9d1339ae4ee9cbb65ae877174d87ad34667ec8c11daa",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 0
+    },
+    {
+      "boot_sha256": "4f43e1664d6f10d8e369521794f6eb60b43d9120532ad10c00cc8aaec723c21d",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "2fc61dc9fb9957bbc8d5c68c818c2cec615e5bac879c97462db36702d1217581",
+        "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "322ce5a4bf81f0eaf87a9d1339ae4ee9cbb65ae877174d87ad34667ec8c11daa",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 1
+    }
+  ]
+}

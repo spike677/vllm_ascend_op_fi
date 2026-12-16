@@ -1,0 +1,783 @@
+{
+  "artifact": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2",
+  "environment_sha256": "987273e52b62a51f9934a32865e44ecc58a50dd7bc70bb0cba6a0bd3dc3823dc",
+  "formal": "qm18",
+  "formal_archive": "9df36613f224dab24bdcd3ef8cabf007220473074d6849831a374460fdfc8923",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "install": {
+    "sha256": "da310ea10dc2e3818052f7587d08eeeadc424ae30c9a4fd1bcff564cc551a242",
+    "version": "0.5.0.dev2026121607"
+  },
+  "measured": "qme18",
+  "measured_logits": {
+    "0": {
+      "calls": 57,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "1ae1cc27d7fccb493f5aa1b818e130e467b551f39b814066231735774fabbcf4",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    },
+    "1": {
+      "calls": 57,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "1ae1cc27d7fccb493f5aa1b818e130e467b551f39b814066231735774fabbcf4",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    }
+  },
+  "measurement_archive": "0560d5e2553594a1b3b9225b9289c7f5807f1253a8eda9ea5f143d9ef6564b48",
+  "measurement_environment_sha256": "7ea5f22c057fe68fed5b81a25754bbad83ab90cf14391f9cff812546af3f5db6",
+  "measurement_only": {
+    "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "mlp.contribution_loss": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "consumer": "attn_hyper_connection",
+            "layer": 3,
+            "producer": "Qwen4ExpSparseMoeBlock",
+            "readers": [
+              "combine",
+              "combine_and_mix"
+            ],
+            "sequence_parallel": false,
+            "sources": {
+              "vllm.model_executor.models.qwen3_next": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+              "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+              "vllm_ascend.models.qwen4_exp.hc_fused": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24"
+            }
+          },
+          "method": "Q4MLP",
+          "ownership": {
+            "channels": 4,
+            "layout": "replicated_hidden",
+            "width": 2048
+          },
+          "replica": {
+            "dtype": "torch.bfloat16",
+            "sha256": "9ef58013e2b90bbed4c6e0df2ca94dc3f6d1cda504c348151dec28ffb03f4ef0",
+            "shape": [
+              256,
+              2048
+            ]
+          },
+          "role": "mlp_output",
+          "site": "language_model.model.layers.3.mlp"
+        },
+        "1": {
+          "dispatch": {
+            "consumer": "attn_hyper_connection",
+            "layer": 3,
+            "producer": "Qwen4ExpSparseMoeBlock",
+            "readers": [
+              "combine",
+              "combine_and_mix"
+            ],
+            "sequence_parallel": false,
+            "sources": {
+              "vllm.model_executor.models.qwen3_next": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+              "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+              "vllm_ascend.models.qwen4_exp.hc_fused": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24"
+            }
+          },
+          "method": "Q4MLP",
+          "ownership": {
+            "channels": 4,
+            "layout": "replicated_hidden",
+            "width": 2048
+          },
+          "replica": {
+            "dtype": "torch.bfloat16",
+            "sha256": "9ef58013e2b90bbed4c6e0df2ca94dc3f6d1cda504c348151dec28ffb03f4ef0",
+            "shape": [
+              256,
+              2048
+            ]
+          },
+          "role": "mlp_output",
+          "site": "language_model.model.layers.3.mlp"
+        }
+      },
+      "inputs": "ba32505e036f32a17e381cecedb40b441812ff2c3caf1a88e4f5d3b5d4f39ff3",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 20,
+            "consumed": 20,
+            "failed": 0,
+            "hits": 17,
+            "skips": 3
+          },
+          "1": {
+            "attempts": 20,
+            "consumed": 20,
+            "failed": 0,
+            "hits": 17,
+            "skips": 3
+          }
+        },
+        "off_change": false,
+        "proof": "8e35f27dc574daf041add5c657766f9fdf271efe55c66eea851b4f1351fa7642",
+        "query": "ddfa68f733e003f0bad1d85d34ff77d81bb509160a2aeae416a30054bb9ca404",
+        "recovery": "state_verified",
+        "text_change": false,
+        "token_change": false
+      },
+      "recipe": {
+        "adapter_version": "mlp_output.1",
+        "consumer": "attn_hyper_connection",
+        "gain": 2,
+        "handler": "zero",
+        "invariant": "保留其余位置、填充、原输出和残差，按实际调度位置选择",
+        "kind": "transient",
+        "legacy_scope": "decoder.mlp_output",
+        "metric": "有效位置、置零行、非目标行和残差合并读回",
+        "mode": "mlp_rows",
+        "name": "b3.row7.mlp_contribution_loss",
+        "relation": "对每个序列将绝对位置为 2 的倍数的 MLP 输出行置零",
+        "restore": "撤销读者绑定，释放私有输出并失效受影响的缓存",
+        "role": "mlp_output",
+        "row": 7,
+        "scope": "language_model.model.layers.3.mlp",
+        "semantic_version": "3.0.0",
+        "timing": "完成专家合并后，下一次残差合并读取前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 17,
+              "skips": 2
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 17,
+              "skips": 2
+            }
+          },
+          "off_change": false,
+          "proof": "275ee074bce9a2746fba25080871cd2512e94c83b2c371bcdd21ef6f2cf58cbd",
+          "query": "f2a38723e1f234778a3767c2d20af183e0e86563929af0b41f106caae681c6dc",
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": false
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 17,
+              "skips": 2
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 17,
+              "skips": 2
+            }
+          },
+          "off_change": true,
+          "proof": "1fc681163c770d3fcd64f82ac4b29844c04ad2fea35d3c6fe4d21414d3b966e7",
+          "query": "d73bede58370eb460ab13ccde1b6703b57c05ef683734296908d8e3ffc6a1d88",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true
+        }
+      },
+      "samples": {
+        "0": {
+          "1-multi": {
+            "branch": "combine_and_mix",
+            "changed": 9,
+            "changed_rows": 9,
+            "channels": 4,
+            "kept_rows": 9,
+            "operand": "93baede4becd5137fbfc15e06c656def6211b9e03860deb3209d5e03e5f1dd59",
+            "output_shape": [
+              18,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "cb7ac1fefd8e2a05aafadf4922d793a16f561bda00316af1b58fcfc9c273a934",
+            "residual": "293e6db354bc9f4310f89ed32f292c9d166601cfded0964455d388b0ff43db6e",
+            "residual_shape": [
+              18,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 9,
+                "first": 0,
+                "kept_nonzero": 9,
+                "last": 17,
+                "operand": "93baede4becd5137fbfc15e06c656def6211b9e03860deb3209d5e03e5f1dd59",
+                "selected": 9,
+                "source": "cb7ac1fefd8e2a05aafadf4922d793a16f561bda00316af1b58fcfc9c273a934",
+                "start": 0,
+                "stop": 18
+              }
+            ],
+            "selected_rows": 9,
+            "stride": 2,
+            "valid_rows": 18,
+            "width": 2048
+          },
+          "1-single": {
+            "branch": "combine_and_mix",
+            "changed": 1,
+            "changed_rows": 1,
+            "channels": 4,
+            "kept_rows": 0,
+            "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+            "output_shape": [
+              1,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "fb04a458aa61b90a854965fc432c6a385a98ccb6014b243524a8bc1b6d515854",
+            "residual": "dcca59feb690439e5490a154d8bc7aeabee4b21b3f81214c742996cc2abec26e",
+            "residual_shape": [
+              1,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 1,
+                "first": 18,
+                "kept_nonzero": 0,
+                "last": 18,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "fb04a458aa61b90a854965fc432c6a385a98ccb6014b243524a8bc1b6d515854",
+                "start": 0,
+                "stop": 1
+              }
+            ],
+            "selected_rows": 1,
+            "stride": 2,
+            "valid_rows": 1,
+            "width": 2048
+          },
+          "2-multi": {
+            "branch": "combine_and_mix",
+            "changed": 9,
+            "changed_rows": 9,
+            "channels": 4,
+            "kept_rows": 10,
+            "operand": "64be4bcdd648e21e69c05e090b8703d7aae1dcdee6043390684599d7a7b07b6c",
+            "output_shape": [
+              19,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "7f1ef6e858c70adc071a2ad4613b87fa1e4eb14e4341d27d5f78f7d9f8f3539c",
+            "residual": "abcb0060e42cb8f15cea680474f3ccfb12c289e991f4ae771689d78997a3d0d4",
+            "residual_shape": [
+              19,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 0,
+                "first": 19,
+                "kept_nonzero": 1,
+                "last": 19,
+                "operand": "721aabb2c8820a44d848d75f2c09392f50b510e5b3ccb68ecda1cd22bbfbbfe4",
+                "selected": 0,
+                "source": "721aabb2c8820a44d848d75f2c09392f50b510e5b3ccb68ecda1cd22bbfbbfe4",
+                "start": 0,
+                "stop": 1
+              },
+              {
+                "changed": 9,
+                "first": 0,
+                "kept_nonzero": 9,
+                "last": 17,
+                "operand": "563e4eef0b7f81eb810c0bf72e67f295b6e0f480fd640db2f474dafe1d1e13f2",
+                "selected": 9,
+                "source": "3cb2d088ccc0c29f5c0ff8ce7bebc1d97bb3fdceb3de3a39b68b8a8834046cdb",
+                "start": 1,
+                "stop": 19
+              }
+            ],
+            "selected_rows": 9,
+            "stride": 2,
+            "valid_rows": 19,
+            "width": 2048
+          },
+          "2-single": {
+            "branch": "combine_and_mix",
+            "changed": 2,
+            "changed_rows": 2,
+            "channels": 4,
+            "kept_rows": 0,
+            "operand": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+            "output_shape": [
+              2,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "38b016147043b2cecdbf7d1e9d33a371d3bf2bdbf4777e815fdd619f88a6c1d2",
+            "residual": "73e309f79374fc896df10424162050bd450177127572eaeaa61470e1bcfab64a",
+            "residual_shape": [
+              2,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 1,
+                "first": 20,
+                "kept_nonzero": 0,
+                "last": 20,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "fde6b495f6cf8a1e1c8824ccfb4a1b53a78da6613dd29caef6c152696645c2fe",
+                "start": 0,
+                "stop": 1
+              },
+              {
+                "changed": 1,
+                "first": 18,
+                "kept_nonzero": 0,
+                "last": 18,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "41366e1d9e9fd73226daaf2a6297e3d48d441e730a898f19510c4393f3536afc",
+                "start": 1,
+                "stop": 2
+              }
+            ],
+            "selected_rows": 2,
+            "stride": 2,
+            "valid_rows": 2,
+            "width": 2048
+          },
+          "3-multi": {
+            "branch": "combine_and_mix",
+            "changed": 10,
+            "changed_rows": 10,
+            "channels": 4,
+            "kept_rows": 10,
+            "operand": "9796312b1598b36382677c154dca0b742e899fe79573622da383cec750679004",
+            "output_shape": [
+              20,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "2a14a277cb1fa1ac1d4f3ade5d27a291ad7fc9bfdc8188b60330b0afa3c78ea0",
+            "residual": "9fdcc960f1d8da9f99a8a166879e6c44a6d659b8927ddf561b4ea3f638d5bc3c",
+            "residual_shape": [
+              20,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 0,
+                "first": 19,
+                "kept_nonzero": 1,
+                "last": 19,
+                "operand": "da9a08552e46b754237a3e840c6cbd711bb4388242f4aeb7619fc04da63d274f",
+                "selected": 0,
+                "source": "da9a08552e46b754237a3e840c6cbd711bb4388242f4aeb7619fc04da63d274f",
+                "start": 0,
+                "stop": 1
+              },
+              {
+                "changed": 1,
+                "first": 18,
+                "kept_nonzero": 0,
+                "last": 18,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "5923730c689cd0c229c58fa62a34f2b8e1c1ea1323f5879dfdeff3d9429d3206",
+                "start": 1,
+                "stop": 2
+              },
+              {
+                "changed": 9,
+                "first": 0,
+                "kept_nonzero": 9,
+                "last": 17,
+                "operand": "8f26554258fb37100cd5fcfd4e7d7a3244af8fbb51bd38082d02d14bf59b0369",
+                "selected": 9,
+                "source": "a9107513df2634565f65dfd31a6a9c90e7db940dc363fb2f7319ef0c6da7ad2f",
+                "start": 2,
+                "stop": 20
+              }
+            ],
+            "selected_rows": 10,
+            "stride": 2,
+            "valid_rows": 20,
+            "width": 2048
+          },
+          "3-single": {
+            "branch": "combine_and_mix",
+            "changed": 2,
+            "changed_rows": 2,
+            "channels": 4,
+            "kept_rows": 1,
+            "operand": "e457c8fde76820a1d9d55b0ae921a1defa6c57ae32a71a5f297a840cd3491c69",
+            "output_shape": [
+              3,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "3a7f142c602af4132057e18b62746bca0fc21481279a9f0111302e575e572b84",
+            "residual": "4ff00e616291d8577f2c0b1449129e6c79f0f09604160fc53610bc2f8ec34cbc",
+            "residual_shape": [
+              3,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 1,
+                "first": 20,
+                "kept_nonzero": 0,
+                "last": 20,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "3b7fdcb1bdfe3cf96c13bb98d5fa765dfe5dc8fcf46934ec5a47af7435db745d",
+                "start": 0,
+                "stop": 1
+              },
+              {
+                "changed": 0,
+                "first": 19,
+                "kept_nonzero": 1,
+                "last": 19,
+                "operand": "7235119fd6b637fdbb75654259102ddde693e075b40868f52e72f43beb75f937",
+                "selected": 0,
+                "source": "7235119fd6b637fdbb75654259102ddde693e075b40868f52e72f43beb75f937",
+                "start": 1,
+                "stop": 2
+              },
+              {
+                "changed": 1,
+                "first": 18,
+                "kept_nonzero": 0,
+                "last": 18,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "cd1ab19dfe8fe1c8b9f9bee6abe52ccf1d9ee218b18ddc1a86785fca5deea484",
+                "start": 2,
+                "stop": 3
+              }
+            ],
+            "selected_rows": 2,
+            "stride": 2,
+            "valid_rows": 3,
+            "width": 2048
+          }
+        },
+        "1": {
+          "1-multi": {
+            "branch": "combine_and_mix",
+            "changed": 9,
+            "changed_rows": 9,
+            "channels": 4,
+            "kept_rows": 9,
+            "operand": "93baede4becd5137fbfc15e06c656def6211b9e03860deb3209d5e03e5f1dd59",
+            "output_shape": [
+              18,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "cb7ac1fefd8e2a05aafadf4922d793a16f561bda00316af1b58fcfc9c273a934",
+            "residual": "293e6db354bc9f4310f89ed32f292c9d166601cfded0964455d388b0ff43db6e",
+            "residual_shape": [
+              18,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 9,
+                "first": 0,
+                "kept_nonzero": 9,
+                "last": 17,
+                "operand": "93baede4becd5137fbfc15e06c656def6211b9e03860deb3209d5e03e5f1dd59",
+                "selected": 9,
+                "source": "cb7ac1fefd8e2a05aafadf4922d793a16f561bda00316af1b58fcfc9c273a934",
+                "start": 0,
+                "stop": 18
+              }
+            ],
+            "selected_rows": 9,
+            "stride": 2,
+            "valid_rows": 18,
+            "width": 2048
+          },
+          "1-single": {
+            "branch": "combine_and_mix",
+            "changed": 1,
+            "changed_rows": 1,
+            "channels": 4,
+            "kept_rows": 0,
+            "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+            "output_shape": [
+              1,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "fb04a458aa61b90a854965fc432c6a385a98ccb6014b243524a8bc1b6d515854",
+            "residual": "dcca59feb690439e5490a154d8bc7aeabee4b21b3f81214c742996cc2abec26e",
+            "residual_shape": [
+              1,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 1,
+                "first": 18,
+                "kept_nonzero": 0,
+                "last": 18,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "fb04a458aa61b90a854965fc432c6a385a98ccb6014b243524a8bc1b6d515854",
+                "start": 0,
+                "stop": 1
+              }
+            ],
+            "selected_rows": 1,
+            "stride": 2,
+            "valid_rows": 1,
+            "width": 2048
+          },
+          "2-multi": {
+            "branch": "combine_and_mix",
+            "changed": 9,
+            "changed_rows": 9,
+            "channels": 4,
+            "kept_rows": 10,
+            "operand": "64be4bcdd648e21e69c05e090b8703d7aae1dcdee6043390684599d7a7b07b6c",
+            "output_shape": [
+              19,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "7f1ef6e858c70adc071a2ad4613b87fa1e4eb14e4341d27d5f78f7d9f8f3539c",
+            "residual": "abcb0060e42cb8f15cea680474f3ccfb12c289e991f4ae771689d78997a3d0d4",
+            "residual_shape": [
+              19,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 0,
+                "first": 19,
+                "kept_nonzero": 1,
+                "last": 19,
+                "operand": "721aabb2c8820a44d848d75f2c09392f50b510e5b3ccb68ecda1cd22bbfbbfe4",
+                "selected": 0,
+                "source": "721aabb2c8820a44d848d75f2c09392f50b510e5b3ccb68ecda1cd22bbfbbfe4",
+                "start": 0,
+                "stop": 1
+              },
+              {
+                "changed": 9,
+                "first": 0,
+                "kept_nonzero": 9,
+                "last": 17,
+                "operand": "563e4eef0b7f81eb810c0bf72e67f295b6e0f480fd640db2f474dafe1d1e13f2",
+                "selected": 9,
+                "source": "3cb2d088ccc0c29f5c0ff8ce7bebc1d97bb3fdceb3de3a39b68b8a8834046cdb",
+                "start": 1,
+                "stop": 19
+              }
+            ],
+            "selected_rows": 9,
+            "stride": 2,
+            "valid_rows": 19,
+            "width": 2048
+          },
+          "2-single": {
+            "branch": "combine_and_mix",
+            "changed": 2,
+            "changed_rows": 2,
+            "channels": 4,
+            "kept_rows": 0,
+            "operand": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+            "output_shape": [
+              2,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "38b016147043b2cecdbf7d1e9d33a371d3bf2bdbf4777e815fdd619f88a6c1d2",
+            "residual": "73e309f79374fc896df10424162050bd450177127572eaeaa61470e1bcfab64a",
+            "residual_shape": [
+              2,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 1,
+                "first": 20,
+                "kept_nonzero": 0,
+                "last": 20,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "fde6b495f6cf8a1e1c8824ccfb4a1b53a78da6613dd29caef6c152696645c2fe",
+                "start": 0,
+                "stop": 1
+              },
+              {
+                "changed": 1,
+                "first": 18,
+                "kept_nonzero": 0,
+                "last": 18,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "41366e1d9e9fd73226daaf2a6297e3d48d441e730a898f19510c4393f3536afc",
+                "start": 1,
+                "stop": 2
+              }
+            ],
+            "selected_rows": 2,
+            "stride": 2,
+            "valid_rows": 2,
+            "width": 2048
+          },
+          "3-multi": {
+            "branch": "combine_and_mix",
+            "changed": 10,
+            "changed_rows": 10,
+            "channels": 4,
+            "kept_rows": 10,
+            "operand": "9796312b1598b36382677c154dca0b742e899fe79573622da383cec750679004",
+            "output_shape": [
+              20,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "2a14a277cb1fa1ac1d4f3ade5d27a291ad7fc9bfdc8188b60330b0afa3c78ea0",
+            "residual": "9fdcc960f1d8da9f99a8a166879e6c44a6d659b8927ddf561b4ea3f638d5bc3c",
+            "residual_shape": [
+              20,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 0,
+                "first": 19,
+                "kept_nonzero": 1,
+                "last": 19,
+                "operand": "da9a08552e46b754237a3e840c6cbd711bb4388242f4aeb7619fc04da63d274f",
+                "selected": 0,
+                "source": "da9a08552e46b754237a3e840c6cbd711bb4388242f4aeb7619fc04da63d274f",
+                "start": 0,
+                "stop": 1
+              },
+              {
+                "changed": 1,
+                "first": 18,
+                "kept_nonzero": 0,
+                "last": 18,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "5923730c689cd0c229c58fa62a34f2b8e1c1ea1323f5879dfdeff3d9429d3206",
+                "start": 1,
+                "stop": 2
+              },
+              {
+                "changed": 9,
+                "first": 0,
+                "kept_nonzero": 9,
+                "last": 17,
+                "operand": "8f26554258fb37100cd5fcfd4e7d7a3244af8fbb51bd38082d02d14bf59b0369",
+                "selected": 9,
+                "source": "a9107513df2634565f65dfd31a6a9c90e7db940dc363fb2f7319ef0c6da7ad2f",
+                "start": 2,
+                "stop": 20
+              }
+            ],
+            "selected_rows": 10,
+            "stride": 2,
+            "valid_rows": 20,
+            "width": 2048
+          },
+          "3-single": {
+            "branch": "combine_and_mix",
+            "changed": 2,
+            "changed_rows": 2,
+            "channels": 4,
+            "kept_rows": 1,
+            "operand": "e457c8fde76820a1d9d55b0ae921a1defa6c57ae32a71a5f297a840cd3491c69",
+            "output_shape": [
+              3,
+              8192
+            ],
+            "reader": "attn_hyper_connection",
+            "reference": "3a7f142c602af4132057e18b62746bca0fc21481279a9f0111302e575e572b84",
+            "residual": "4ff00e616291d8577f2c0b1449129e6c79f0f09604160fc53610bc2f8ec34cbc",
+            "residual_shape": [
+              3,
+              8192
+            ],
+            "segments": [
+              {
+                "changed": 1,
+                "first": 20,
+                "kept_nonzero": 0,
+                "last": 20,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "3b7fdcb1bdfe3cf96c13bb98d5fa765dfe5dc8fcf46934ec5a47af7435db745d",
+                "start": 0,
+                "stop": 1
+              },
+              {
+                "changed": 0,
+                "first": 19,
+                "kept_nonzero": 1,
+                "last": 19,
+                "operand": "7235119fd6b637fdbb75654259102ddde693e075b40868f52e72f43beb75f937",
+                "selected": 0,
+                "source": "7235119fd6b637fdbb75654259102ddde693e075b40868f52e72f43beb75f937",
+                "start": 1,
+                "stop": 2
+              },
+              {
+                "changed": 1,
+                "first": 18,
+                "kept_nonzero": 0,
+                "last": 18,
+                "operand": "ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7",
+                "selected": 1,
+                "source": "cd1ab19dfe8fe1c8b9f9bee6abe52ccf1d9ee218b18ddc1a86785fca5deea484",
+                "start": 2,
+                "stop": 3
+              }
+            ],
+            "selected_rows": 2,
+            "stride": 2,
+            "valid_rows": 3,
+            "width": 2048
+          }
+        }
+      }
+    }
+  }
+}
