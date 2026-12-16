@@ -1,0 +1,63 @@
+{
+  "stage": "installed_upgrade_with_legacy_overlay",
+  "build": {
+    "archive": "895089673b46268f5440e790add41404addf31acab9ebb3554d7a832fc6b777e",
+    "clean_builds": 2,
+    "commit": "a3fbf0435e00d9e7aa52368aee0bd0332f53fe31",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1773,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 422
+    },
+    "qualification_granted": false,
+    "sha256": "37f63126fd89f9fdc04888a071250ec33b51f8a2ac297c2694949e628ae95f94",
+    "verified_sources": 422,
+    "wheel": "demoncatpfi-0.5.0.dev2026121608-py3-none-any.whl"
+  },
+  "devices_used": false,
+  "qualification_granted": false,
+  "cleanup": "isolated venv only, no remote staging",
+  "controls": [
+    {
+      "entry": "dcatpfi-registry",
+      "arguments": [
+        "list"
+      ],
+      "exit": 1,
+      "expected_exit": 4,
+      "expected_reason": "SERVICE_OVERLAY_PRESENT",
+      "stderr_sha256": "b087fe26be70a3a8b4f046d6659e7d9aa73a0dc4de810951dae5afbcea69d1f6",
+      "error": "ImportError: cannot import name 'service_public_names' from 'dcatpfi_tools.b3_public_names'"
+    },
+    {
+      "entry": "dcat",
+      "arguments": [
+        "list fault"
+      ],
+      "exit": 1,
+      "expected_exit": 4,
+      "expected_reason": "SERVICE_OVERLAY_PRESENT",
+      "stderr_sha256": "877a9edf3b1794004cc9f4a44e0a1952889a80c8c857228cee4e971e5e52db3d",
+      "error": "ImportError: cannot import name 'service_public_names' from 'dcatpfi_tools.b3_public_names'"
+    }
+  ],
+  "group_simulation": {
+    "initial": "SERVICE_DISTRIBUTION_COUNT",
+    "reason": "0.1.0 editable and candidate in same interpreter",
+    "repeat": "base interpreter -I -S without editable installation",
+    "evidence": "cpu-dev19-groups.json"
+  }
+}

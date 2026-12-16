@@ -102,7 +102,12 @@ try:check_owners()
 except ValueError as e:print(e)
 """).strip()
         check(msg=='SERVICE_OVERLAY_PRESENT','RESIDUE')
-        run(entry('dcatpfi-registry'),'list',code=4)
+        for tool,cmd in (('dcatpfi-registry','list'),('dcat','list fault')):
+            p=sp.run([entry(tool),cmd],env=env,cwd=work,capture_output=True,timeout=150)
+            check(p.returncode==4 and p.stderr.strip()==b'SERVICE_OVERLAY_PRESENT'
+                  and not p.stdout,'RESIDUE_ENTRY:'+tool+':'+repr(p.stderr[-250:]))
+            result['residue'][model].setdefault('entries',{})[tool]=dict(
+                exit=p.returncode,reason=p.stderr.strip().decode())
         result['residue'][model]=dict(reason=msg,sha=sha(overlay.read_bytes()))
         pip('uninstall','-y','dcatpfi-b3-candidate')
         install('--force-reinstall',wheel)
