@@ -1,0 +1,123 @@
+"""Identify an untied, dense, standard TP LM head and its actual apply path."""
+import sys
+
+import torch
+
+from .quant_squeeze_v2 import require
+from .service_admission import identify, location_identity, runner_api
+from .service_profiles import Q4, V41
+from .service_qsa_input import _digest
+from .service_text import _method
+from .vocabulary_contract import describe
+from .weights import vocabulary_rows
+
+
+SITE = 'language_model.lm_head'
+LAYERS = 'vllm.model_executor.layers.'
+SOURCES = {
+    LAYERS+'utils': (
+        'd53561bf97e6582707fd25a8108ad0c8b4106d12a409b732ccedccc5a74e08f7',
+        'f36f9bcae56b78dac817058b2a2bb0b0609f4c5de10cfe93db8c76e49bdaf03e'),
+    LAYERS+'vocab_parallel_embedding': (
+        '0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53',
+        '10e17024bd5a5915e0d486e7a78a96d62e77bce803e1afd27feae7ad2042edc0'),
+    LAYERS+'logits_processor': (
+        'e1fac869aef80f6c398b92d61444186d1921740dab7df41b95a260b08b4c25d2',
+        '35cf8235cb529ba2d37358fe9b9e5a29f40b5c3cbcc9e6750c8480c51bd7da83'),
+    'vllm_ascend.ops.vocab_parallel_embedding': (
+        'b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6',
+        'dbbbfde1231ae4375954dca530f2c6594c50c065ae85494497c9b1d447cacde1'),
+}
+
+
+def check_path(head, processor, q4):
+    loaded = {k:_digest(sys.modules.get(k)) for k in SOURCES}
+    require(all(loaded[k]==v[0 if q4 else 1] for k,v in SOURCES.items()),'VOCAB_REVIEW_SOURCE')
+    impl = sys.modules['vllm_ascend.ops.vocab_parallel_embedding']
+    embedding = sys.modules[LAYERS+'vocab_parallel_embedding']
+    utils = sys.modules[LAYERS+'utils']
+    cls = impl.AscendLogitsProcessor
+    require(type(processor) is cls and type(head) is impl.AscendParallelLMHead and
+            type(head.quant_method) is embedding.UnquantizedEmbeddingMethod,'VOCAB_HEAD_CLASS')
+    for name in ('_get_logits_normal','_apply_head','_get_logits','_gather_logits'):
+        _method(processor,name,getattr(cls,name))
+    _method(head.quant_method,'apply',embedding.UnquantizedEmbeddingMethod.apply)
+    require(embedding.dispatch_unquantized_gemm is utils.dispatch_unquantized_gemm
+            and embedding.dispatch_unquantized_gemm() is utils.default_unquantized_gemm,
+            'VOCAB_GEMM_BRANCH')
+    require(head.parallel_mode is impl.VocabParallelMode.STANDARD and head.tp_size>1
+            and processor.use_all_gather is True and not processor.logits_as_input
+            and processor.org_vocab_size==head.org_vocab_size==head.num_embeddings
+            and head.bias is None and processor.head_dtype in (None,head.weight.dtype),
+            'VOCAB_NORMAL_GATHER_REQUIRED')
+    return loaded
+
+
+def check_unique(model, head, token_ids):
+    """Protect only this role when embeddings share storage or the view is packed."""
+    w = head.weight
+    owned = vocabulary_rows(head,dict(model.named_modules()),token_ids)
+    require(w.dtype==torch.bfloat16 and w.storage_offset()==0 and
+            w.numel()*w.element_size()==w.untyped_storage().nbytes(),'VOCAB_DENSE_ALLOCATION')
+    from itertools import chain
+    params=chain(model.named_parameters(remove_duplicate=False),
+                 model.named_buffers(remove_duplicate=False))
+    references=[(name,t) for name,t in params if t.device==w.device and t.numel()
+                and t.untyped_storage().data_ptr()==w.untyped_storage().data_ptr()]
+    require(len(references)==1 and references[0][1] is w,'VOCAB_SHARED_WEIGHT')
+    return owned
+
+def describe_local(head, members, member, tokens):
+    rank = members[member]
+    part = describe(head,rank=rank,members=members)
+    require(part['local_rank']==member and part['tp_size']==len(members)
+            and head.org_vocab_size_padded==head.num_embeddings_padded
+            and head.org_vocab_size_padded==len(members)*head.weight.shape[0],
+            'VOCAB_LOCAL_GROUP')
+    rows=head.weight.shape[0]
+    first=member*rows
+    stop=min(first+rows,head.org_vocab_size)
+    require((head.shard_indices.org_vocab_start_index,head.shard_indices.org_vocab_end_index)
+            ==(first,stop) and 0<=tokens[0]<tokens[-1]<head.org_vocab_size
+            and tokens[0]//rows==tokens[-1]//rows,'VOCAB_LOCAL_BOUNDS')
+    owner=members[tokens[0]//rows]
+    local=tuple(t-first for t in tokens if first<=t<stop)
+    return part,dict(owner=owner,tokens=list(tokens),local={str(rank):list(local)})
+
+
+def candidate(runner,identity):
+    from .service_catalogue import CONTRACTS, VOCAB_NAME
+    from .service_vocabulary import Q4Vocabulary, V41Vocabulary
+    from vllm.distributed.parallel_state import get_tp_group
+
+    spec=CONTRACTS[VOCAB_NAME]
+    model=identify(runner)
+    q4=model is Q4
+    require((q4 and runner_api(runner)=='v2' and runner.batch_sharder is None)
+            or (model is V41 and runner_api(runner)=='v1'),'VOCAB_RUNNER')
+    adapter=Q4Vocabulary if q4 else V41Vocabulary
+    head=runner.model.get_submodule(SITE)
+    processor=runner.model.get_submodule('language_model.logits_processor')
+    tp=get_tp_group()
+    members=identity['tp']
+    require(list(tp.ranks)==members and tp.world_size==len(members)
+            and members[tp.rank_in_group]==identity['rank'],'VOCAB_GROUP_IDENTITY')
+    sources=check_path(head,processor,q4)
+    local=check_unique(runner.model,head,spec.token_ids)
+    part,plan=describe_local(head,members,tp.rank_in_group,spec.token_ids)
+    require(local==plan['local'][str(identity['rank'])],'VOCAB_ROW_OWNERSHIP')
+    require(head.weight.shape[1]==runner.vllm_config.model_config.hf_text_config.hidden_size,
+            'VOCAB_HIDDEN')
+    # Only ordinary dense storages are eligible for this in-place block patch.
+    from torch_npu import get_npu_format
+    fmt=get_npu_format(head.weight)
+    require(fmt==2,'VOCAB_ND_REQUIRED')
+    facts=dict(sources=sources, tokens=list(spec.token_ids), owner=plan['owner'],
+               storage_format=fmt, mode='STANDARD',group=list(members),
+               gather='all_gather',consumer='torch.nn.functional.linear')
+    proof=adapter.operands(head)
+    scope=dict(partition=part,local_rows=local)
+    witness=location_identity(identity,SITE,adapter.__name__,scope,
+                              dict(operands=proof,role=spec.role.version,dispatch=facts))
+    return dict(site=SITE,method=adapter.__name__,role=spec.role.key,dispatch=facts,
+                ownership=scope,witness=witness,operands=proof,replica=None),head,adapter

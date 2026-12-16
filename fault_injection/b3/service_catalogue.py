@@ -36,6 +36,10 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
                 '释放临时合并权重，撤销绑定并隔离派生缓存',
                 'npu_moe_token_unpermute','npu_moe_token_unpermute')
 
+VOCAB = Role('vocabulary','vocabulary.1','排空后在词表投影前一次写入选中的行',
+             '排空，原址恢复所持词表行并隔离派生缓存',
+             'torch.nn.functional.linear','torch.nn.functional.linear')
+
 GATE = Role('shared_gate','shared_gate.1','共享专家 Gate-Up 投影完成后、SwiGLU 读取前',
             '释放临时操作数、撤销绑定并失效本服务派生缓存',
             'npu_swiglu','npu_dequant_swiglu_quant')
@@ -165,6 +169,36 @@ if not CACHE_CONTRACTS.keys()<=LIBRARY.keys() or not CONTRACTS.keys().isdisjoint
     raise ValueError('SERVICE_MAIN_CACHE_NAME')
 CONTRACTS.update(CACHE_CONTRACTS)
 
+VOCAB_NAME = 'b3.row12.vocabulary_collapse'
+if VOCAB_NAME not in LIBRARY or VOCAB_NAME in CONTRACTS:
+    raise ValueError('SERVICE_VOCAB_NAME')
+
+
+@dataclass(frozen=True)
+class VocabularyContract(Contract):
+    token_ids: tuple = tuple(LIBRARY[VOCAB_NAME]['token_ids'])
+    snapshot_cap_bytes: int = min(1 << 20, LIBRARY[VOCAB_NAME]['snapshot_cap_bytes'])
+
+    def __post_init__(self):
+        super().__post_init__()
+        if (self.role!=VOCAB or self.mode!='vocabulary_int8' or not 1<self.gain<=256
+                or type(self.token_ids) is not tuple or not 2<=len(self.token_ids)<=32
+                or not all(type(t) is int and t>=0 for t in self.token_ids)
+                or any(b!=a+1 for a,b in zip(self.token_ids,self.token_ids[1:]))
+                or type(self.snapshot_cap_bytes) is not int or not 0<self.snapshot_cap_bytes<=1<<20):
+            raise ValueError('VOCAB_BLOCK_CONTRACT')
+
+    @property
+    def persistent(self):
+        return True
+
+
+CONTRACTS[VOCAB_NAME] = VocabularyContract('vocabulary_int8',256,'3.0.0',
+    '以目标词表行的逐特征均值为中心，将有符号 INT8 步长放大 {gain} 倍并重新编码、反量化',
+    '仅持有分片原址写入，保留未选词表行、填充、输入嵌入和其余分片',
+    '核正确编码可区分、错误编码与还原行碰撞、真实线性投影和词表汇聚、逐位恢复',VOCAB)
+
+
 GATE_NAME = 'b3.row3.activation_precision'
 if GATE_NAME not in LIBRARY or GATE_NAME in CONTRACTS:
     raise ValueError('SERVICE_GATE_NAME')
@@ -229,6 +263,8 @@ def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
+    if c.role==VOCAB:
+        result.update(handler=c.mode, token_ids=list(c.token_ids), snapshot_cap_bytes=c.snapshot_cap_bytes)
     if site is not None or c.role!=PROJECTION:
         result['legacy_scope'] = result['scope']
         result['scope'] = site
