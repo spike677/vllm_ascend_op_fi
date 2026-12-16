@@ -1,0 +1,983 @@
+{
+  "artifact": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81",
+  "environment_sha256": "d4cb97d4c6f94712cb2c4a817570c12e95c053cb5f5eb32507d0d6856f2dff32",
+  "formal": "qs25",
+  "formal_archive": "fe57ab259fcff6e21c8087a0fb7b916e2e416ce42036d5b436e8d4927c7071bc",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "install": {
+    "sha256": "867febedb1df1c49c48ee7894c9834f9df7c13062253c23cb880cd36aa80d1ae",
+    "version": "0.5.0.dev2026121614"
+  },
+  "measured": "qse25",
+  "measured_logits": {
+    "0": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "723216956d675cc1e68f0f27e9bde8285449d04b646d32592f4b20d67917cef1",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    },
+    "1": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "723216956d675cc1e68f0f27e9bde8285449d04b646d32592f4b20d67917cef1",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    }
+  },
+  "measurement_archive": "1978d6e3679d88580e9300094582bccdf3e4b01c68cac28edd1cd78dfab82a0b",
+  "measurement_environment_sha256": "60e35f3793b9b2b41ed5af8448ef2fb3cc43ee0ffa08904776bfa5201654db76",
+  "measurement_only": {
+    "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "activation.swiglu_precision": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "consumer": "npu_swiglu",
+            "gate_up_width": 512,
+            "layer": 3,
+            "layout": "TENSOR_PARALLEL",
+            "owner": "AscendSharedExperts",
+            "path": "LINEAR_WRAPPER",
+            "replay_start": null,
+            "sources": {
+              "vllm.model_executor.models.qwen3_next": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+              "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+              "vllm_ascend.ops.activation": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d",
+              "vllm_ascend.ops.fused_moe.fused_moe": "a8201b73c54908c183b2647f70b0b7dc53bab3d84341f6a3b5a5a80f7e2c4666",
+              "vllm_ascend.ops.fused_moe.shared_experts": "d8c966c74375c09a3524e2199a7b37b63197445e6b9dfef8fb2a550ea9f55c60"
+            }
+          },
+          "method": "Q4Gate",
+          "operands": {
+            "down_proj.weight": {
+              "dtype": "torch.bfloat16",
+              "sha256": "78ff61d6d00ad48bf7898c01351699be8ef888e8d63d4d37697658a462e28a37",
+              "shape": [
+                2048,
+                256
+              ]
+            },
+            "gate_up_proj.weight": {
+              "dtype": "torch.bfloat16",
+              "sha256": "be88e622f8d1d0379a9b811c4f03202a8503dd85be7a9aca51872a2e27af1d3a",
+              "shape": [
+                512,
+                2048
+              ]
+            }
+          },
+          "ownership": {
+            "layout": "TENSOR_PARALLEL",
+            "member": 0,
+            "members": [
+              0,
+              1
+            ],
+            "paired_width": 512
+          },
+          "replica": {
+            "down_proj.weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                2048,
+                256
+              ]
+            },
+            "gate_up_proj.weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                512,
+                2048
+              ]
+            }
+          },
+          "role": "shared_gate",
+          "site": "language_model.model.layers.3.mlp.shared_expert"
+        },
+        "1": {
+          "dispatch": {
+            "consumer": "npu_swiglu",
+            "gate_up_width": 512,
+            "layer": 3,
+            "layout": "TENSOR_PARALLEL",
+            "owner": "AscendSharedExperts",
+            "path": "LINEAR_WRAPPER",
+            "replay_start": null,
+            "sources": {
+              "vllm.model_executor.models.qwen3_next": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+              "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+              "vllm_ascend.ops.activation": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d",
+              "vllm_ascend.ops.fused_moe.fused_moe": "a8201b73c54908c183b2647f70b0b7dc53bab3d84341f6a3b5a5a80f7e2c4666",
+              "vllm_ascend.ops.fused_moe.shared_experts": "d8c966c74375c09a3524e2199a7b37b63197445e6b9dfef8fb2a550ea9f55c60"
+            }
+          },
+          "method": "Q4Gate",
+          "operands": {
+            "down_proj.weight": {
+              "dtype": "torch.bfloat16",
+              "sha256": "04d8624c8b68eb0c9aa473502ff93aed43e642c625fa2d0134c472dcf127de3e",
+              "shape": [
+                2048,
+                256
+              ]
+            },
+            "gate_up_proj.weight": {
+              "dtype": "torch.bfloat16",
+              "sha256": "44c39f3eeb9c4819d8439ee4e531e5a7b57be1e0d58b4b4d36532457e7b615b1",
+              "shape": [
+                512,
+                2048
+              ]
+            }
+          },
+          "ownership": {
+            "layout": "TENSOR_PARALLEL",
+            "member": 1,
+            "members": [
+              0,
+              1
+            ],
+            "paired_width": 512
+          },
+          "replica": {
+            "down_proj.weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                2048,
+                256
+              ]
+            },
+            "gate_up_proj.weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                512,
+                2048
+              ]
+            }
+          },
+          "role": "shared_gate",
+          "site": "language_model.model.layers.3.mlp.shared_expert"
+        }
+      },
+      "inputs": "ba32505e036f32a17e381cecedb40b441812ff2c3caf1a88e4f5d3b5d4f39ff3",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          }
+        },
+        "gate_rows": {
+          "0": {
+            "attempts": 19,
+            "changed": 147,
+            "consumed": 19,
+            "empty": 0,
+            "hits": 19,
+            "parts": 28,
+            "skips": 0,
+            "valid": 147
+          },
+          "1": {
+            "attempts": 19,
+            "changed": 147,
+            "consumed": 19,
+            "empty": 0,
+            "hits": 19,
+            "parts": 28,
+            "skips": 0,
+            "valid": 147
+          }
+        },
+        "off_change": false,
+        "proof": "d61bf02e1d57749b6e240a5e8658e39a002bc49256429721300691495066f6fd",
+        "query": "27aa608d7301c11209a402cb3e1be9758be20deafaf3a2c2ea55c95d0dc3c741",
+        "recovery": "state_verified",
+        "text_change": false,
+        "token_change": false
+      },
+      "recipe": {
+        "adapter_version": "shared_gate.1",
+        "consumer": "npu_swiglu",
+        "gain": 1,
+        "handler": "mantissa0",
+        "invariant": "保留乘数半区、填充、尺度、原始缓冲和专家选择",
+        "kind": "transient",
+        "legacy_scope": "decoder.swiglu_output",
+        "metric": "按实际分片记录门控变化和激活读取，融合路径另核输出编码、尺度和下投影",
+        "mode": "gate_precision",
+        "name": "b3.row3.activation_precision",
+        "relation": "只在共享专家有效行把 SwiGLU 的门控输入向零截为 1 位有效二进制数",
+        "restore": "释放临时操作数、撤销绑定并失效本服务派生缓存",
+        "role": "shared_gate",
+        "row": 3,
+        "scope": "language_model.model.layers.3.mlp.shared_expert",
+        "semantic_version": "3.0.0",
+        "timing": "共享专家 Gate-Up 投影完成后、SwiGLU 读取前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            }
+          },
+          "gate_rows": {
+            "0": {
+              "attempts": 19,
+              "changed": 147,
+              "consumed": 19,
+              "empty": 0,
+              "hits": 19,
+              "parts": 28,
+              "skips": 0,
+              "valid": 147
+            },
+            "1": {
+              "attempts": 19,
+              "changed": 147,
+              "consumed": 19,
+              "empty": 0,
+              "hits": 19,
+              "parts": 28,
+              "skips": 0,
+              "valid": 147
+            }
+          },
+          "off_change": true,
+          "proof": "f7b66ce0c450a38ac3f0a6e546bbba527746ceb1a791d8326c545cd31241ad99",
+          "query": "4ba8cf9a883fe0fb5a32d8c52c960a944477f8aac62ca95394d325475ddb50c7",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            }
+          },
+          "gate_rows": {
+            "0": {
+              "attempts": 19,
+              "changed": 147,
+              "consumed": 19,
+              "empty": 0,
+              "hits": 19,
+              "parts": 28,
+              "skips": 0,
+              "valid": 147
+            },
+            "1": {
+              "attempts": 19,
+              "changed": 147,
+              "consumed": 19,
+              "empty": 0,
+              "hits": 19,
+              "parts": 28,
+              "skips": 0,
+              "valid": 147
+            }
+          },
+          "off_change": true,
+          "proof": "b2c06ea45c69915853eb2726027e7f8640174ed541ddfc740bbb503a374fa93a",
+          "query": "09ce8ddd8a622e0e1d360fb18ae91fbfa5dbb7dd7619be2f07b27b71d9d3a2f8",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true
+        }
+      },
+      "samples": {
+        "0": {
+          "1-multi": {
+            "activation": "b9cd72d40f4efd388848ca6a78bb44119132fff1486134d3a60177963b25f968",
+            "changed": 4567,
+            "changed_rows": 18,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "a5ce0f14315569f96c8b871367053820eb09a293193a5c1195c7bb87c0f730a7"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 18,
+            "member": 0,
+            "offset": 0,
+            "output": "a5ce0f14315569f96c8b871367053820eb09a293193a5c1195c7bb87c0f730a7",
+            "output_shape": [
+              18,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "c84f38bb9a259b2e0f11588812d248110ee01a28e26f026b87039ae07e0fab59",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 4567,
+                "changed_rows": 18,
+                "gate": "3ffa88425dadf1b0e441337f2eb86677c07aa814038f7f22ffa0edd268fe7019",
+                "start": 0,
+                "stop": 18,
+                "up": "0ebb8ea55f0eee64e52aa4d763c6ee4e41f0ee78fc96d6acc8353b1f5aa21e57",
+                "up_after": "0ebb8ea55f0eee64e52aa4d763c6ee4e41f0ee78fc96d6acc8353b1f5aa21e57",
+                "used": "d80c5c4f06bbacc0b9e8fe0ff626de40ae1e27f076ce099611e2eb02da3e06c4"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "c84f38bb9a259b2e0f11588812d248110ee01a28e26f026b87039ae07e0fab59",
+            "step": 1,
+            "total": 18,
+            "tp": 2,
+            "valid_rows": 18,
+            "width": 256
+          },
+          "1-single": {
+            "activation": "3248de4e3f11866ebfde609496cc6219f9dd805a0f78952dbaccb95cca50fe6c",
+            "changed": 255,
+            "changed_rows": 1,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "54ba10aa04091e1182df79b129cc856b7d0b319db411b175c84582dc7e18b77c"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 1,
+            "member": 0,
+            "offset": 0,
+            "output": "54ba10aa04091e1182df79b129cc856b7d0b319db411b175c84582dc7e18b77c",
+            "output_shape": [
+              1,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "7d01cbaf02b7957df23ea5acf7d5b55e0e4bf7e06fa3cc13eb56987628a0b2a9",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 255,
+                "changed_rows": 1,
+                "gate": "5f8a986d6dc056bac717727ef1169badfd47df445cbe10f2ae9dc5a9c84879c5",
+                "start": 0,
+                "stop": 1,
+                "up": "8dde7ac29e9dde24fd93a5f4425037d5c4e95fbcd52f0662ddcb162b98a0ff83",
+                "up_after": "8dde7ac29e9dde24fd93a5f4425037d5c4e95fbcd52f0662ddcb162b98a0ff83",
+                "used": "f72a7181e8fe28d6bce279c6aa5ee18cbd4f2e1c113aabe1451a5882fe60480d"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "7d01cbaf02b7957df23ea5acf7d5b55e0e4bf7e06fa3cc13eb56987628a0b2a9",
+            "step": 2,
+            "total": 1,
+            "tp": 2,
+            "valid_rows": 1,
+            "width": 256
+          },
+          "2-multi": {
+            "activation": "65d0192a1ec3af81ba05887597a413728a032d0e91d3c00f2e62bc4a441c56fa",
+            "changed": 4829,
+            "changed_rows": 19,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "15d6e72f501b35a24a65d70997f6d70cb3a5bf3fa075e23eca948acbdaf480f3",
+              "19bc2ea938af6990f6aab34fb9b73bafafc6d766eac7765d64c7d333e409301e"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 19,
+            "member": 0,
+            "offset": 0,
+            "output": "83ad2619fa127f0cb6fd9609ab5063199cfa526f31ea82b741f01494eee3009b",
+            "output_shape": [
+              19,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "6596a421ae32f3a31db291a18ddbefe373bd99cdba853bc68193228e3a59173e",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 254,
+                "changed_rows": 1,
+                "gate": "486a85bff55731c3fac2443ce36e31823075b5c353953996b9edea7133d717f4",
+                "start": 0,
+                "stop": 1,
+                "up": "18f5b83a13132096e20402ec1e6e3c3db795936054f62bcd55b966ab0837efbc",
+                "up_after": "18f5b83a13132096e20402ec1e6e3c3db795936054f62bcd55b966ab0837efbc",
+                "used": "62a409903223ad4be1a827f397fe468cd552c9155ba3b4c8829192a7acafe9b3"
+              },
+              {
+                "changed": 4575,
+                "changed_rows": 18,
+                "gate": "aa2ff4eb46c955de18af4bc9cc82975860f76c3970fd3231ac2a7e6357154269",
+                "start": 1,
+                "stop": 19,
+                "up": "500e6611ed3d4dcf0568fd14c67bc218d1e887608a062e4970beca84e5b80bd4",
+                "up_after": "500e6611ed3d4dcf0568fd14c67bc218d1e887608a062e4970beca84e5b80bd4",
+                "used": "14a823d97fd00a6b2bd6de8438f3ba483abc80785886c6bf254c611b08a962ff"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "6596a421ae32f3a31db291a18ddbefe373bd99cdba853bc68193228e3a59173e",
+            "step": 10,
+            "total": 19,
+            "tp": 2,
+            "valid_rows": 19,
+            "width": 256
+          },
+          "2-single": {
+            "activation": "7ec15807bc832d1419edc9686a862df1d25e23beccb63a27365ddff112d9368d",
+            "changed": 508,
+            "changed_rows": 2,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "f28183796f2efe519eef5c429cc1ce7deb52ee97ae548e4f95cc9c2b29687cfa",
+              "91d0e984b05aae1fc5aac2519e5aa99ecfd22e900fdd268e4fe1ebc45440d049"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 2,
+            "member": 0,
+            "offset": 0,
+            "output": "3fc4b3480bef24dca70cc8eea5b2061f15f1f7e710cb4c6a007efc340531d00e",
+            "output_shape": [
+              2,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "9234a9fe0fed5cb87b35701d56de6d101de78027b7f71d247970ed0510171718",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 253,
+                "changed_rows": 1,
+                "gate": "86d2fcaec41ae5e5a104c521d7af9a6b9cbb6a71ea00816a9d3a34598869b697",
+                "start": 0,
+                "stop": 1,
+                "up": "80705ebe41f3f959df86a12b6f6a1fe0e1c71841b846632b97c6f326235b0ed1",
+                "up_after": "80705ebe41f3f959df86a12b6f6a1fe0e1c71841b846632b97c6f326235b0ed1",
+                "used": "a42170d106c89be0d5f0aef0af9f062fe63002a063399d1e6f610af7ba55a0d3"
+              },
+              {
+                "changed": 255,
+                "changed_rows": 1,
+                "gate": "89b9ca8930489846c1cbbcf359fe42fad1e95f87e1e96b9d6455d177b1579ea1",
+                "start": 1,
+                "stop": 2,
+                "up": "e0e7ad709411da7d85df411b5f01e3c9eb80b0d59cb3e0119e79f1610a828d75",
+                "up_after": "e0e7ad709411da7d85df411b5f01e3c9eb80b0d59cb3e0119e79f1610a828d75",
+                "used": "5fcd0a45c5be585595ee29351cb065e53270ac5c6a99b19d53add9125c8353a6"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "9234a9fe0fed5cb87b35701d56de6d101de78027b7f71d247970ed0510171718",
+            "step": 11,
+            "total": 2,
+            "tp": 2,
+            "valid_rows": 2,
+            "width": 256
+          },
+          "3-multi": {
+            "activation": "bfc0735ef22277b8a9ff982b51ca516ac3f23fe8985fb80dab76f1262e3f1143",
+            "changed": 9391,
+            "changed_rows": 37,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "a714dcb4779e653a4207f60fc03d854bb3a29f4b92c904ce74af0e1804d17d51",
+              "e0e1ead7834007fe7a1be3c93e3100d9cf82ddf2725249fb111b53f9771c41ef",
+              "8ae8854a1360d2c8d69555ea8246d4d4e2806d787a5f15cabcba35d49fa30d39"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 37,
+            "member": 0,
+            "offset": 0,
+            "output": "44e8e87771dfc10acbd8ef564a084ff8011dbff97236005f599ab7d890337f2b",
+            "output_shape": [
+              37,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "e93820ed41e442f5a61fff188c4b709998257c3bd5d4941c40e3bfd73792c1fd",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 252,
+                "changed_rows": 1,
+                "gate": "461842dcd24bb4599275a73cc126147695495fba490818cf5ca3b696bbb314af",
+                "start": 0,
+                "stop": 1,
+                "up": "8e2ac58279180f63c8fa82cf829913a621ee98a0082203ba9936f0771ecb83d2",
+                "up_after": "8e2ac58279180f63c8fa82cf829913a621ee98a0082203ba9936f0771ecb83d2",
+                "used": "9f25b5356cfeaaa8b3963b23f6d33f9d95a9dd1c97d6c30890d6b1ead32e0a04"
+              },
+              {
+                "changed": 4565,
+                "changed_rows": 18,
+                "gate": "562b84ab6bf9073b07f1bffac493163737015327e9b005774690a96323cb5a06",
+                "start": 1,
+                "stop": 19,
+                "up": "30519a1c3d708912af5509bf0fa4763f0cf9deff246634cd12b53e1b0b427cb6",
+                "up_after": "30519a1c3d708912af5509bf0fa4763f0cf9deff246634cd12b53e1b0b427cb6",
+                "used": "8aea3ec22b8946fc0593e6e17f1c8f1cdc72b3e65318d37f995a2ba7931bbbac"
+              },
+              {
+                "changed": 4574,
+                "changed_rows": 18,
+                "gate": "c1b5e12ada501d1ec2595726e2249c735ddaae69a6b70dd824dfb40ee65993c6",
+                "start": 19,
+                "stop": 37,
+                "up": "cf6beb4c32df3029b0098dd2a3c8fbae3a8c488cff4955a4f71b3e07dc230347",
+                "up_after": "cf6beb4c32df3029b0098dd2a3c8fbae3a8c488cff4955a4f71b3e07dc230347",
+                "used": "c21d984de4a8eb40ef5b1585007a75f28832b58b6a8f06b2d61c8c37654199c0"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "e93820ed41e442f5a61fff188c4b709998257c3bd5d4941c40e3bfd73792c1fd",
+            "step": 16,
+            "total": 37,
+            "tp": 2,
+            "valid_rows": 37,
+            "width": 256
+          },
+          "3-single": {
+            "activation": "9264c2913c8eb748988a02ded734e6278dab49a01b033958fd303176abb363d2",
+            "changed": 766,
+            "changed_rows": 3,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "fb5557cf15664850f9ac94961b117692e5386fd9c8287f380a059a6430a8a3e9",
+              "98911f73879628de10710f27af90676a28b8c3df83f69a5f0f0ccfa7880685d1",
+              "1cefe11f20243d5875521f15a8fae31e446e108c9beb9f66374ce745a51b8962"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 3,
+            "member": 0,
+            "offset": 0,
+            "output": "05e1f127f3f081e3588804dff99065de048e3f8d618bb89ee0d0bffd7c9a0ec3",
+            "output_shape": [
+              3,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "34455772dd77ab4a3a65621a101c0940f06cfec5a9675d12ad2166c4758c395d",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 256,
+                "changed_rows": 1,
+                "gate": "82e745351acc63359d4066f7f42ce9825da34b2713bf1b4bb78dda8adede27d9",
+                "start": 0,
+                "stop": 1,
+                "up": "e46c40fdfd4ece21fc12d24010a61dffa9b42187f8e4fa4f49b9d4ce662f644c",
+                "up_after": "e46c40fdfd4ece21fc12d24010a61dffa9b42187f8e4fa4f49b9d4ce662f644c",
+                "used": "2c607557eed62dc25969f6575b601ac85a3602ef7f277162f873ab9e21c9ee85"
+              },
+              {
+                "changed": 255,
+                "changed_rows": 1,
+                "gate": "540aab781393fed1104b02a0113cfad8e77d3050f61b98b4f183531b44b507b4",
+                "start": 1,
+                "stop": 2,
+                "up": "e6454f31cbdb8ce77248074188346b9abf15af1fa46fa9e7b2ba37534ce929d0",
+                "up_after": "e6454f31cbdb8ce77248074188346b9abf15af1fa46fa9e7b2ba37534ce929d0",
+                "used": "f2c303260a0ae47bec1a70504fbfdce8d4de6cde2e9cc8a64cb3ecc541e61565"
+              },
+              {
+                "changed": 255,
+                "changed_rows": 1,
+                "gate": "65859c00041b5f4648b1552f83116c5c29be16fc896551e8f2f68f249dd5794d",
+                "start": 2,
+                "stop": 3,
+                "up": "89d7840a0aa762fd0b4bf8cdc6bd9bfd12cb3264f7103981cbef30caa18aacb0",
+                "up_after": "89d7840a0aa762fd0b4bf8cdc6bd9bfd12cb3264f7103981cbef30caa18aacb0",
+                "used": "327f4aa9846021c17f9341e136d22f4a70dc228d582811ef008cb926c8210e87"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "34455772dd77ab4a3a65621a101c0940f06cfec5a9675d12ad2166c4758c395d",
+            "step": 17,
+            "total": 3,
+            "tp": 2,
+            "valid_rows": 3,
+            "width": 256
+          }
+        },
+        "1": {
+          "1-multi": {
+            "activation": "de8660ae515eca105da75e3d0afd04bfad73d493729b8d1a071d105ac02c441c",
+            "changed": 4564,
+            "changed_rows": 18,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "89fcd314fc791d0ca992a9c07f095708c1294748e4641067337216b44279927d"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 18,
+            "member": 1,
+            "offset": 0,
+            "output": "89fcd314fc791d0ca992a9c07f095708c1294748e4641067337216b44279927d",
+            "output_shape": [
+              18,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "57a657693285b51abfdad20694b5425f5760ee406ab6fb38e483782c47fd5375",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 4564,
+                "changed_rows": 18,
+                "gate": "dd423068cfb2b9df1708477d80114ea221407cc4420d3dffef57807499150b87",
+                "start": 0,
+                "stop": 18,
+                "up": "9745c8ccd07c1129b6034c200d9cc322a39a5b3779194552684874e1af14cf30",
+                "up_after": "9745c8ccd07c1129b6034c200d9cc322a39a5b3779194552684874e1af14cf30",
+                "used": "3a679ca3a2c0c5aba2c7dd371932280af7ba168e0d9206b77ad7ce1cc5a231bd"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "57a657693285b51abfdad20694b5425f5760ee406ab6fb38e483782c47fd5375",
+            "step": 1,
+            "total": 18,
+            "tp": 2,
+            "valid_rows": 18,
+            "width": 256
+          },
+          "1-single": {
+            "activation": "08418c83fa40fb633497011e784bd1e951f44c5da1899b92148021fcda649d87",
+            "changed": 252,
+            "changed_rows": 1,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "a9cdc27a75a7ec7ca4d2858811f444e486d3f96736befa3fbd8d23569d075317"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 1,
+            "member": 1,
+            "offset": 0,
+            "output": "a9cdc27a75a7ec7ca4d2858811f444e486d3f96736befa3fbd8d23569d075317",
+            "output_shape": [
+              1,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "f1a93be5c762104d369b01fa06904352d9199d22d723acd897957bcc19160fe4",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 252,
+                "changed_rows": 1,
+                "gate": "9165073515116f9ddea9e45049c23ad60fc74b7be1b8f0bdc9a1962f09bad7d3",
+                "start": 0,
+                "stop": 1,
+                "up": "f349a0d6ab7d1f948446825a092c82df7d04d8b9dc3eceaf71f1ee418f33690b",
+                "up_after": "f349a0d6ab7d1f948446825a092c82df7d04d8b9dc3eceaf71f1ee418f33690b",
+                "used": "ce9955c11eaaae7ef580ea7e9fe71ada2154c4f03dbc9de78e0e89afcb8143b3"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "f1a93be5c762104d369b01fa06904352d9199d22d723acd897957bcc19160fe4",
+            "step": 2,
+            "total": 1,
+            "tp": 2,
+            "valid_rows": 1,
+            "width": 256
+          },
+          "2-multi": {
+            "activation": "361450ae7090b1af106ea996e119d62f5b0c506331892101afbba4887091f844",
+            "changed": 4823,
+            "changed_rows": 19,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "82417df52d9d4f8fa5bad3cd43e0dc213dac99caf569c40251a465a8204413c7",
+              "40f1d8712b121873feb3218aeb8de292cb11eb4f63ec269caa61cffbbc27bcee"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 19,
+            "member": 1,
+            "offset": 0,
+            "output": "096d0ebc8a223c0fdec1a296808c294fea2b15ce9eab312a57c4353346059849",
+            "output_shape": [
+              19,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "a5709129042118014c4ce5f49b058bd5e6fd745c5f0547f5459c509f50e917ca",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 254,
+                "changed_rows": 1,
+                "gate": "d481974c4d8952c441669b59d20fc54ee89c4d6e69a1ddd70be973a4968a62fd",
+                "start": 0,
+                "stop": 1,
+                "up": "26b978eca2387737ff3d986b754e27938eaa3a3a78ff107ba655e3a3415ceaaf",
+                "up_after": "26b978eca2387737ff3d986b754e27938eaa3a3a78ff107ba655e3a3415ceaaf",
+                "used": "125ff74cff5f9f11d6873337d21969384b96afac484170cb721c1c7111ad5d23"
+              },
+              {
+                "changed": 4569,
+                "changed_rows": 18,
+                "gate": "4e56742e4e6a5bada79b05b0568772d58df4ed7ff3a317b2061f07646f9805a0",
+                "start": 1,
+                "stop": 19,
+                "up": "54c256921e2b54608db954a740ab433e40bc8e3c2794c7c27001269123359cd6",
+                "up_after": "54c256921e2b54608db954a740ab433e40bc8e3c2794c7c27001269123359cd6",
+                "used": "6efa0b601cc87c08c1f62c6a5bc61e4f2a44f0ed795d350b874df1ac015c7d60"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "a5709129042118014c4ce5f49b058bd5e6fd745c5f0547f5459c509f50e917ca",
+            "step": 10,
+            "total": 19,
+            "tp": 2,
+            "valid_rows": 19,
+            "width": 256
+          },
+          "2-single": {
+            "activation": "7404f153ee569bac4d1c915a5d14c6075fddface237286a226dbb793bd4338bd",
+            "changed": 506,
+            "changed_rows": 2,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "9c60112efe4d9091bacd067df948bb0ef6f646a12b337e6fa1b7168d599de28a",
+              "43e7fafbf429f20e50884ee6ac37b0b2e5c45e8335529c29171412e7145b920b"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 2,
+            "member": 1,
+            "offset": 0,
+            "output": "406c8d66fc532def9d6404b40c2038ba67bc503019fd3ca7692eb6f85381403a",
+            "output_shape": [
+              2,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "e74d98765fdedd9b487c4128fd3f4f3fe2588885a0a0b4c67e663a9e380a4e89",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 253,
+                "changed_rows": 1,
+                "gate": "b067a5b22d681dfd27122f7259533c658838e838467163d3343688c80d738eb4",
+                "start": 0,
+                "stop": 1,
+                "up": "df7ff656f52d4a14e577a24a0811dfec16cf6265cdfc0caee0ca0f16d70c286a",
+                "up_after": "df7ff656f52d4a14e577a24a0811dfec16cf6265cdfc0caee0ca0f16d70c286a",
+                "used": "4f907f7df53ea2d59be14c6e9efef0152f3c08733f23aaf8bc6171ce0122ab91"
+              },
+              {
+                "changed": 253,
+                "changed_rows": 1,
+                "gate": "852887117f14880b6dd4f14e7e0a6f0550c4eaaa02ec03203816dafcfb543cce",
+                "start": 1,
+                "stop": 2,
+                "up": "80d6155a1b6383e084c3e584354da084e21a09921af553e1001d3307576e1670",
+                "up_after": "80d6155a1b6383e084c3e584354da084e21a09921af553e1001d3307576e1670",
+                "used": "2460dea46bb2ef3ae4d1358ac651e5a5269ca4c3df256f8c0e881853498f18f6"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "e74d98765fdedd9b487c4128fd3f4f3fe2588885a0a0b4c67e663a9e380a4e89",
+            "step": 11,
+            "total": 2,
+            "tp": 2,
+            "valid_rows": 2,
+            "width": 256
+          },
+          "3-multi": {
+            "activation": "e168281ac82ab8ebb78a67b0a6f14bdaf55f9ee154a2710482bd35b90b50e407",
+            "changed": 9394,
+            "changed_rows": 37,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "aa882d7de75b42067a915bf75688bc5215e0db4b2699b0f0bc0ded74ddbed33d",
+              "2fd6c3bdf4b160ab2ca9aeb30c4cdae31e042ffc71ae75f2cf735ebd4b0bb8c2",
+              "130085a65dea0adaafb34393040ed73fed9ae6f0d67d1a1f0e728dd9429d380f"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 37,
+            "member": 1,
+            "offset": 0,
+            "output": "597abccdb77998c7e39f8762d003a1171b1db883fe44873c430d9a4c26f7b9af",
+            "output_shape": [
+              37,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "c21ccce528dc0d228220111e614ad5a7df7ebb701bf00e0b11ded27beeb9334b",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 256,
+                "changed_rows": 1,
+                "gate": "2abc69361fe4e389fc936dc1deaefa558665ea37bd4a72f02e4fe3e4cf4c285a",
+                "start": 0,
+                "stop": 1,
+                "up": "b647cdbe7702a81d27b346f5e3bb8706542d5b4fe1ac7829f1139d3f0f0be907",
+                "up_after": "b647cdbe7702a81d27b346f5e3bb8706542d5b4fe1ac7829f1139d3f0f0be907",
+                "used": "44250a06a6ff12bed2f0b0572876552fb1153dd52eb8f79afdc1dfc7778bddce"
+              },
+              {
+                "changed": 4573,
+                "changed_rows": 18,
+                "gate": "4759c355a0fae5411cfe34d64730984ba4e6e19a48150bde6880c7a53237c6b6",
+                "start": 1,
+                "stop": 19,
+                "up": "595cb7805a0396b2bbb4f005b2b4fa07bbfef1c3bf1ac12015a3a1c60891c1e2",
+                "up_after": "595cb7805a0396b2bbb4f005b2b4fa07bbfef1c3bf1ac12015a3a1c60891c1e2",
+                "used": "d4e7425ce2f503cc49695e15ee26c0c6220287c029f64feaa2c622c53d0970ba"
+              },
+              {
+                "changed": 4565,
+                "changed_rows": 18,
+                "gate": "96b595a484e97c3e5f5fc981eaf1e8a0d09963427c973fecaf6884792a3973a1",
+                "start": 19,
+                "stop": 37,
+                "up": "4eecf963684774213f1e7d6778c1e3939b52f0b235bc0c2d643363f5b87952fc",
+                "up_after": "4eecf963684774213f1e7d6778c1e3939b52f0b235bc0c2d643363f5b87952fc",
+                "used": "7c774e6c58af13dd48adacec6e9d87bae6bdfb786f9de8a55c2fb65698e99c69"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "c21ccce528dc0d228220111e614ad5a7df7ebb701bf00e0b11ded27beeb9334b",
+            "step": 16,
+            "total": 37,
+            "tp": 2,
+            "valid_rows": 37,
+            "width": 256
+          },
+          "3-single": {
+            "activation": "89af4685a613d856208633f3e94bde39b2021e83527e71767a93113d4ff5d247",
+            "changed": 766,
+            "changed_rows": 3,
+            "consumer": "npu_swiglu",
+            "down": null,
+            "fragments": [
+              "f061e48c67ea712d82191457f9836a737df80491be5d0b724c66e2fe8442cdf6",
+              "23de0f6fd946d5778ff8043efe1cbb428cd42f6392a5d37366970c1ecff7b171",
+              "a2af32d00aed021e7729168805a0537cffd87c78e28af1960a2c970b7c633bf9"
+            ],
+            "input_dtype": "torch.bfloat16",
+            "layout": "TENSOR_PARALLEL",
+            "local_rows": 3,
+            "member": 1,
+            "offset": 0,
+            "output": "7524c977cb61401994899515c48a633dd4d0b734bef9939832047678c23a224a",
+            "output_shape": [
+              3,
+              2048
+            ],
+            "path": "LINEAR_WRAPPER",
+            "post_source": "7d3ce4330e7fa3d143fc4c4cfac66eaf2e70f42a418deb420ffddf9671cf1ac1",
+            "scale": null,
+            "segments": [
+              {
+                "changed": 255,
+                "changed_rows": 1,
+                "gate": "5bedc2e7521ef18afd5a1c7af8f24d3981df16a36b1f33cedc2278109822dc00",
+                "start": 0,
+                "stop": 1,
+                "up": "c2b959a8ba6e1ddc866d1578be95c036aca6e7bdcff39494a59b7946352f1f4d",
+                "up_after": "c2b959a8ba6e1ddc866d1578be95c036aca6e7bdcff39494a59b7946352f1f4d",
+                "used": "d520c563620ffb69161b72e18336b84e1872f30c5b9ee258dfae134d88c3bc8e"
+              },
+              {
+                "changed": 256,
+                "changed_rows": 1,
+                "gate": "49b7221286d5be521dd7f8588b67cb8e79a5b9fa91288f064cf3ba317bbad5d0",
+                "start": 1,
+                "stop": 2,
+                "up": "430e2eddbbc0552731b8c7182df9b6983e9b1368d7f44497a898b2e4262238b8",
+                "up_after": "430e2eddbbc0552731b8c7182df9b6983e9b1368d7f44497a898b2e4262238b8",
+                "used": "cd7a907be5cdc5333a5f9fc5c76a0ade2202fc05e1320785af2c2abf7b338624"
+              },
+              {
+                "changed": 255,
+                "changed_rows": 1,
+                "gate": "0597949ee4a95d27f33d6adfe56f0afa42376f44fb5773d9ad6f6af95dc4ad5e",
+                "start": 2,
+                "stop": 3,
+                "up": "767dc86e9369daccbdb86e235587d9d759314598becfae30d4850ae49031388b",
+                "up_after": "767dc86e9369daccbdb86e235587d9d759314598becfae30d4850ae49031388b",
+                "used": "d945df8e60c5cd2db5c6f644ba208d9943af6ffae9575e364dbf1e693e110fdc"
+              }
+            ],
+            "significant_bits": 1,
+            "source": "7d3ce4330e7fa3d143fc4c4cfac66eaf2e70f42a418deb420ffddf9671cf1ac1",
+            "step": 17,
+            "total": 3,
+            "tp": 2,
+            "valid_rows": 3,
+            "width": 256
+          }
+        }
+      }
+    }
+  }
+}

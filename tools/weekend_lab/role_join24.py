@@ -67,7 +67,7 @@ def load(tag,measure):
                 {k:v['value']['report'][k] for k in ('cache','main_writes','gbsa','batches')}
                 for v in view['ranks']}
         if recipe.get('role')=='shared_gate':
-            item['routes'][row['mode']]['gate_rows']=result['by_rank']
+            item['routes'][row['mode']]['gate_rows']={str(r):facts for r,facts in result['by_rank'].items()}
         if scope['artifact'] in (MOE_WHEEL,REPLAY_WHEEL):
             from moe_review50 import domain_counts
             item['routes'][row['mode']]['logical_dispatch']=domain_counts(

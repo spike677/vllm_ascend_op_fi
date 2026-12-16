@@ -1,0 +1,152 @@
+{
+  "artifact": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81",
+  "group": {
+    "archive": "7b66e9f1aeac7649cb0c23cddc85990cf908072fadb21d9030be1bb1992b7981",
+    "base_deployment_sha256": "baa33613306c961d68679560ff83b61bf2877db80eaf9819f8349f59ffee798c",
+    "deployment": {
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": {
+        "sha256": "867febedb1df1c49c48ee7894c9834f9df7c13062253c23cb880cd36aa80d1ae",
+        "version": "0.5.0.dev2026121614"
+      },
+      "launch": [
+        "vllm",
+        "serve",
+        "/model",
+        "--served-model-name",
+        "acceptance",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19729",
+        "--tensor-parallel-size",
+        "2",
+        "--distributed-executor-backend",
+        "mp",
+        "--dtype",
+        "bfloat16",
+        "--quantization",
+        "ascend",
+        "--enforce-eager",
+        "--enable-prefix-caching",
+        "--async-scheduling",
+        "--enable-prompt-tokens-details",
+        "--max-model-len",
+        "8192",
+        "--max-num-seqs",
+        "8",
+        "--max-num-batched-tokens",
+        "8192",
+        "--seed",
+        "42",
+        "--language-model-only",
+        "--limit-mm-per-prompt",
+        "{\"image\":0,\"video\":0}",
+        "--gpu-memory-utilization",
+        "0.8",
+        "--trust-remote-code",
+        "--worker-extension-cls",
+        "fault_injection.b3.service_worker.ServiceExtension",
+        "--middleware",
+        "dcatpfi_tools.service_native.Middleware"
+      ],
+      "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "runtime": {
+        "architectures": [
+          "Qwen4MoeForConditionalGeneration"
+        ],
+        "asynchronous": true,
+        "capacity": 8,
+        "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+        "dbo": false,
+        "dcp": 1,
+        "dp": 1,
+        "eager": true,
+        "ep_enabled": false,
+        "external_kv": false,
+        "lora": false,
+        "max_batched_tokens": 8192,
+        "max_model_len": 8192,
+        "model_role": "qkv",
+        "outer_type": "qwen4_exp",
+        "pcp": 1,
+        "pp": 1,
+        "prefix": true,
+        "runner": "v2",
+        "speculative": false,
+        "text_type": "qwen4_exp_text",
+        "tp_size": 2
+      },
+      "wheel": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81"
+    },
+    "deployment_sha256": "91eba799586f30b071c3b0a857d10d1eacca3fea9fcc55701de8dc80ac3e9e05",
+    "group_sha256": "d5cb5fe0c877855bfb69d7cbb573643cdcbdd3ac44eec39a29f9bcdb1377466e",
+    "ranks": [
+      0,
+      1
+    ]
+  },
+  "measures_enabled": false,
+  "parsed": {
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "outer": "qwen4_exp",
+    "parser": "Qwen4ExpConfig",
+    "role": "qkv",
+    "source": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+    "text": "qwen4_exp_text",
+    "text_parser": "Qwen4ExpTextConfig"
+  },
+  "profile": {
+    "model": "q4",
+    "operation": "roles-load"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "reverted_to_read_only": true,
+  "route_count": 1,
+  "sha256": {
+    "attempt-0/after-revoke": "6abbe62ca748ed835c8f787c6991ff76cb7e581022963f34f53bc62461388b6b",
+    "identity": "201029c8fadc708c8f3d0e94d825a2e6765bb9d73d5aaf978ce917c6589b24f9",
+    "initial": "7bf83d5a0faeedb0e5264768a79bb6e78786f09187e09cd43185a56c5e30beca",
+    "read-only": "6abbe62ca748ed835c8f787c6991ff76cb7e581022963f34f53bc62461388b6b",
+    "release": "bfb829e6baad90b8f06570782433a2c02b8a9fd8756c75eca86dde072953fa6d",
+    "scoped-trial": "bdb2d097fdd5a738d1bca45da82c4eb54843c924093616028532c6f3bccf6961"
+  },
+  "targets": [
+    "b3.row3.activation_precision"
+  ],
+  "unavailable": {},
+  "verified_routes": 1
+}

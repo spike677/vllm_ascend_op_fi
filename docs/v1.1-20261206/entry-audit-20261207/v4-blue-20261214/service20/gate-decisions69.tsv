@@ -1,0 +1,2 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qs25	3	activation.swiglu_precision	3.0.0	1	npu_swiglu	原机理一致	第 3 层共享专家投影完成后，仅将有效行的 BF16 Gate 向零截为 1 位有效二进制数，保持 Up 半区与原缓冲。两个 rank 独立测量各有 147 行改变、19 次真实激活消费，6 类输入均有样本。结论限此计算关系和当前 TP2 路径，未复现历史版本的具体舍入误差。	若修改的是激活输出、改变 Up 或填充、未被 npu_swiglu 读取，或真实分支绕过该参数，则不能按该机理认定。下游回答变化不能代替消费回执。

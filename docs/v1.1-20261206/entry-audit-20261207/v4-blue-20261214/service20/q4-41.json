@@ -106,10 +106,11 @@
       "active-criteria24.tsv": "17da0f4dd242f3c25656d234ec73588a14a5cb8e33601f41fd6270398d2e8df1",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
       "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
+      "gate-decisions69.tsv": "ab2555935a5c237f2ae192aef82b24a987164d7a7816ae2b8befaae44c8432b1",
       "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
       "moe-decisions57.tsv": "a2295c655f3e0da79b0444a98ee5018ee40aa32ce5f14551006e75808ba6483a",
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
-      "q4-effect62.json": "e8548963a70e224ab282679851922939adeb7c46f847836701042da85069f8c1",
+      "q4-effect62.json": "0204950a47bb0498b70430578119c8194f67f309e428e9cabfc3dd8b1082d25b",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
       "qad7-scores.json": "39ecbd4fa9580edc9cce6a2a9a161b1258fc9f6a4482c8781d967a431e1ab829",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
@@ -120,6 +121,8 @@
       "qme18-scores.json": "944dc19c1119e61e2296683dc875b3388191e2012832cb5b74b7ac3e5354946a",
       "qr21b-choices.json": "ba4f68f5a2f12e3aa9bb07837b611cb056a0c59897e78b4514454f72aa838a4f",
       "qre21d-scores.json": "d28b39458ba32a3bc14cab929bac6f26bf17f2267d2c930e0622507133db96b0",
+      "qs25-choices.json": "67082f259af56ef02b2462914d68cb2abfb6506c09c66fa65cb38af94a131b43",
+      "qse25-scores.json": "2101ae11e33bf3e4cfb2a4cd16de67bd0337c228401b961f5c26d94d29123427",
       "qt41-choices.json": "9ab1e246d81007bea5614ae56c562f3d79fbb3f56824816fac114625d18123dc",
       "qt8-choices.json": "152d97d18f9133eb89fcf37da48f3bb595e6e32167db09a999394b0cdb94b2dd",
       "qte41-scores.json": "0e1ec3a8324eb4ec0c6951edb09494e8131c67e308ce50a31ccfa9bd13e4d6b0",
@@ -133,6 +136,7 @@
     "basis": "same deployment dcat + CFE, real consumption, clean and audit",
     "observed_changes": [
       2,
+      3,
       6,
       7,
       10,
@@ -148,6 +152,7 @@
     "qualification_granted": false,
     "rows": [
       2,
+      3,
       6,
       7,
       9,
@@ -170,6 +175,7 @@
     "text_unavailable": [],
     "token_changes": [
       2,
+      3,
       6,
       7,
       10,
@@ -182,7 +188,7 @@
       40,
       41
     ],
-    "variants": 21
+    "variants": 22
   },
   "roles24": [
     {
@@ -886,6 +892,123 @@
       "qualification_granted": false,
       "sha256": "b94d966f4a35d058919edf238cd6821562187b2b6506bc8d809e0556e3763f99",
       "source": "qt41-join.json"
+    },
+    {
+      "archive": "fe57ab259fcff6e21c8087a0fb7b916e2e416ce42036d5b436e8d4927c7071bc",
+      "artifact": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "867febedb1df1c49c48ee7894c9834f9df7c13062253c23cb880cd36aa80d1ae",
+          "version": "0.5.0.dev2026121614"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "acceptance",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19729",
+          "--tensor-parallel-size",
+          "2",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--quantization",
+          "ascend",
+          "--enforce-eager",
+          "--enable-prefix-caching",
+          "--async-scheduling",
+          "--enable-prompt-tokens-details",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--seed",
+          "42",
+          "--language-model-only",
+          "--limit-mm-per-prompt",
+          "{\"image\":0,\"video\":0}",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "wheel": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81"
+      },
+      "deployment": "91eba799586f30b071c3b0a857d10d1eacca3fea9fcc55701de8dc80ac3e9e05",
+      "formal": "qs25",
+      "measured": "qse25",
+      "measurement_archive": "1978d6e3679d88580e9300094582bccdf3e4b01c68cac28edd1cd78dfab82a0b",
+      "qualification_granted": false,
+      "sha256": "c7fd691fae941a37419cd982c5015a2b69db985cbfd5094f151feb89c6bf348f",
+      "source": "qs25-join.json"
     }
   ],
   "rows": [
@@ -2615,9 +2738,87 @@
       "difference": "门控输入分歧已证实，仅共享专家",
       "effect": "E1",
       "field_validation": null,
-      "fixed_reference": [],
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "activation.swiglu_precision",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 3,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.09675849661352898,
+              "ppl": 1.1015943027391657,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.02741709769853093,
+              "nll": 0.06934139891499805,
+              "ppl": 1.071802058754415,
+              "ppl_ratio": 0.9729553394469536,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.016367106684074914,
+              "nll": 0.08039138992945406,
+              "ppl": 1.0837111383070284,
+              "ppl_ratio": 0.9837661066440976,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "3.0.0",
+          "tag": "qse25",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "91eba799586f30b071c3b0a857d10d1eacca3fea9fcc55701de8dc80ac3e9e05",
+          "mechanism": "原机理一致",
+          "public": "activation.swiglu_precision",
+          "text_available": true,
+          "text_changed": true,
+          "token_changed": true,
+          "window": "qs25"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "05938434053453d56a7857468245bb865a4ec48d1de7e179c1e4acd7ee59f8a5",
@@ -2678,7 +2879,173 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "shared_gate.1",
+          "comparison": null,
+          "counterexample": "若修改的是激活输出、改变 Up 或填充、未被 npu_swiglu 读取，或真实分支绕过该参数，则不能按该机理认定。下游回答变化不能代替消费回执。",
+          "deployment": "91eba799586f30b071c3b0a857d10d1eacca3fea9fcc55701de8dc80ac3e9e05",
+          "field_validated": false,
+          "finding": "第 3 层共享专家投影完成后，仅将有效行的 BF16 Gate 向零截为 1 位有效二进制数，保持 Up 半区与原缓冲。两个 rank 独立测量各有 147 行改变、19 次真实激活消费，6 类输入均有样本。结论限此计算关系和当前 TP2 路径，未复现历史版本的具体舍入误差。",
+          "formal": "qs25",
+          "gain": "1",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              }
+            },
+            "gate_rows": {
+              "0": {
+                "attempts": 19,
+                "changed": 147,
+                "consumed": 19,
+                "empty": 0,
+                "hits": 19,
+                "parts": 28,
+                "skips": 0,
+                "valid": 147
+              },
+              "1": {
+                "attempts": 19,
+                "changed": 147,
+                "consumed": 19,
+                "empty": 0,
+                "hits": 19,
+                "parts": 28,
+                "skips": 0,
+                "valid": 147
+              }
+            },
+            "off_change": false,
+            "proof": "d61bf02e1d57749b6e240a5e8658e39a002bc49256429721300691495066f6fd",
+            "query": "27aa608d7301c11209a402cb3e1be9758be20deafaf3a2c2ea55c95d0dc3c741",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "activation.swiglu_precision",
+          "qualification_granted": false,
+          "reader": "npu_swiglu",
+          "role": "shared_gate",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "gate_rows": {
+                "0": {
+                  "attempts": 19,
+                  "changed": 147,
+                  "consumed": 19,
+                  "empty": 0,
+                  "hits": 19,
+                  "parts": 28,
+                  "skips": 0,
+                  "valid": 147
+                },
+                "1": {
+                  "attempts": 19,
+                  "changed": 147,
+                  "consumed": 19,
+                  "empty": 0,
+                  "hits": 19,
+                  "parts": 28,
+                  "skips": 0,
+                  "valid": 147
+                }
+              },
+              "off_change": true,
+              "proof": "f7b66ce0c450a38ac3f0a6e546bbba527746ceb1a791d8326c545cd31241ad99",
+              "query": "4ba8cf9a883fe0fb5a32d8c52c960a944477f8aac62ca95394d325475ddb50c7",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "gate_rows": {
+                "0": {
+                  "attempts": 19,
+                  "changed": 147,
+                  "consumed": 19,
+                  "empty": 0,
+                  "hits": 19,
+                  "parts": 28,
+                  "skips": 0,
+                  "valid": 147
+                },
+                "1": {
+                  "attempts": 19,
+                  "changed": 147,
+                  "consumed": 19,
+                  "empty": 0,
+                  "hits": 19,
+                  "parts": 28,
+                  "skips": 0,
+                  "valid": 147
+                }
+              },
+              "off_change": true,
+              "proof": "b2c06ea45c69915853eb2726027e7f8640174ed541ddfc740bbb503a374fa93a",
+              "query": "09ce8ddd8a622e0e1d360fb18ae91fbfa5dbb7dd7619be2f07b27b71d9d3a2f8",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            }
+          },
+          "row": "3",
+          "site": "language_model.model.layers.3.mlp.shared_expert",
+          "source": "qs25-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 3,
       "timing": "SwiGLU 激活与乘法前，up 半区不动",
       "verification": "A2 真实权重 TP2",
@@ -21844,6 +22211,50 @@
       "source": "qre21d-scores.json",
       "tag": "qre21d",
       "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e"
+    },
+    "qse25": {
+      "archive": "1978d6e3679d88580e9300094582bccdf3e4b01c68cac28edd1cd78dfab82a0b",
+      "deployment_sha256": "91eba799586f30b071c3b0a857d10d1eacca3fea9fcc55701de8dc80ac3e9e05",
+      "environment_sha256": "1e3159b137ecd0c3bb6004f156546e87ee843cc60aca7889a26b8b1937c39071",
+      "formal": "qs25",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121614",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "5734b673a8ce7d96c53e7c4929502c305b156acb2d6f32591f5a3dc34fbd70e9",
+      "sha256": "2101ae11e33bf3e4cfb2a4cd16de67bd0337c228401b961f5c26d94d29123427",
+      "source": "qse25-scores.json",
+      "tag": "qse25",
+      "wheel": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81"
     },
     "qte41": {
       "archive": "0ebe3cba5a7e395e4c75494051d990afa1743c8651ecfb20615e42d40f5fec3e",

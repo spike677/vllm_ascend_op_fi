@@ -237,10 +237,13 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         check(all(f in refs for f in pending),'INSTALLATION_PENDING')
         refs=[f for f in refs if f not in pending]
         controls['pending_installation']=pending
-    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL):
+    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL,GATE_WHEEL):
         if wheel==REPLAY_WHEEL:
             refs.extend(['moe-replay64.json','moe-replay65.tsv','health-check65.json'])
-        refs.append('mlp-decisions56.tsv' if wheel==MLP_WHEEL else 'moe-decisions57.tsv')
+        if wheel==GATE_WHEEL:
+            refs.append('gate-decisions69.tsv')
+        else:
+            refs.append('mlp-decisions56.tsv' if wheel==MLP_WHEEL else 'moe-decisions57.tsv')
         for name in (tag,measure,stress):
             if not name:
                 continue
@@ -257,6 +260,27 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         if model=='q4':
             from role_logits24 import report
             check(report(tag)==read(ROOT/(tag+'-logits.json')),'LOGIT_IDENTITY')
+            if wheel==GATE_WHEEL and pressure and (ROOT/(tag+'-state-review.json')).exists():
+                from moe_state63 import compare_windows
+                contrast=read(ROOT/(tag+'-off-contrast.json'))
+                review=read(ROOT/(tag+'-state-review.json'))
+                check(contrast==compare_windows(tag,measure,wheel,persistent=False)
+                      and review['contrast']==sha(pack(contrast))
+                      and review['service']==tag and review['basis']=='PLAN v1.8 §5.2'
+                      and review['decision']=='state_verified' and review['finding']
+                      and review['exact_tokens']==contrast['exact'] and not review['qualification_granted']
+                      and review['outputs_sha256']==controls['outputs_sha256']
+                      and review['pressure_archive']==pressure['archive']
+                      and review['formal_archive']==joined['formal_archive']
+                      and review['measurement_archive']==joined['measurement_archive']
+                      and controls['idle_within_control'] and controls['exact']['warm']
+                      and not any(controls['repeat_after_clean'].values())
+                      and not any(controls['isolated_after_clean'].values())
+                      and all(i['restored_control_count'] for c in contrast['cases'] for i in c['observations'])
+                      and not any(p['off_token_drift'] for p in pressure['evidence']),
+                      'GATE_STATE_REVIEW')
+                refs.extend([tag+'-off-contrast.json',tag+'-state-review.json'])
+                controls['state_review']=review['finding']
             if tag=='qr21b' and pressure:
                 from moe_state63 import analyze
                 contrast=read(ROOT/'qr21b-off-contrast.json')
@@ -370,7 +394,8 @@ def reports():
             ('v41','vr21','vre21','plainvm7','vrl21',False),
             ('v41','vr24','vre24','plainvm7','vrl24',False),
             ('q4','qt41','qte41','qtplain8','qtl41',False),
-            ('v41','vt41','vte41','plainvm7','vtl41',False)]:
+            ('v41','vt41','vte41','plainvm7','vtl41',False),
+            ('q4','qs25','qse25','qtplain8','qsl25',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

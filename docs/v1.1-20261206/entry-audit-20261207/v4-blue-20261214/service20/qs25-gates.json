@@ -1,0 +1,156 @@
+{
+  "artifact": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81",
+  "checkpoints": 2,
+  "control": {
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "exact": {
+      "idle": false,
+      "warm": true
+    },
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": []
+    },
+    "outputs_sha256": "02f835f358ec156934a43d5ed7d1e2ba6a8ad68f8c0f78e21ae56edf92749529",
+    "plain": "qtplain8",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "state_review": "正式 dcat/CFE 首条恢复分别在 choice 2、1 与各自基线不同。无插件对照 19 对中 4 对有差异，清理后九份回答全部落在逐题对照内。含一份本轮基线未在对照中出现。独立测量和带载清理未见持续差异，核到两秩解绑、缓存失效、空闲与新请求，未证实具体波动来源。保留差异，不认定稳定部署逐位一致。",
+    "verified": false
+  },
+  "deployment": "91eba799586f30b071c3b0a857d10d1eacca3fea9fcc55701de8dc80ac3e9e05",
+  "field_validated": false,
+  "formal": "qs25",
+  "formal_archive": "fe57ab259fcff6e21c8087a0fb7b916e2e416ce42036d5b436e8d4927c7071bc",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "867febedb1df1c49c48ee7894c9834f9df7c13062253c23cb880cd36aa80d1ae",
+    "version": "0.5.0.dev2026121614"
+  },
+  "load": {
+    "archive": "7b66e9f1aeac7649cb0c23cddc85990cf908072fadb21d9030be1bb1992b7981",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "activation.swiglu_precision"
+      }
+    ],
+    "window": "qsl25"
+  },
+  "measured": "qse25",
+  "measured_archive": "1978d6e3679d88580e9300094582bccdf3e4b01c68cac28edd1cd78dfab82a0b",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "b372da10506822e08fb5fe9a9161a9967592ba51014e8d7c211b2bec0bb1ecb1",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 2,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    3
+  ],
+  "scope": "blue_dev1614_q4_gate_tp2",
+  "sources": {
+    "active-criteria24.tsv": "17da0f4dd242f3c25656d234ec73588a14a5cb8e33601f41fd6270398d2e8df1",
+    "build-dev25.json": "183452e975e3280e12e7d5c1c0e9d32a62eaf8ccb2af496f55de43108e6db699",
+    "catalogue-dev25.json": "025ef7aeb25009e2c658f7112c32d8afb9482c446f5ce6d400106a82216e4c31",
+    "cpu-dev25-groups.json": "31c0bfc1b5fc409788f81d04437fbdc73e2918ecf21d8bee3c64de1193111903",
+    "cpu-dev25.json": "401a39cfcdf153e5144785575c2dd169c572a63f05e76e7adabc91965d5e56e2",
+    "gate-decisions69.tsv": "ab2555935a5c237f2ae192aef82b24a987164d7a7816ae2b8befaae44c8432b1",
+    "install-dev25.json": "a7ef7bbe39b69e30319f05648860354124f1e892e3da9dad9baf19fe985b9fd2",
+    "native-dev25.md": "deeb1254b5b619fa4b115f537899aff6e233316ea7bce4fc5d0125c24c97cf75",
+    "qs25-control.json": "92605402f8155a48e54dba108748c807bb821788e485395b8fb665b0b26bd351",
+    "qs25-decode-mapped.json": "3435cec92f5eefebe4b6bdcc98f37d0a81bfd34641a5f772997b09f551d415ab",
+    "qs25-join.json": "c7fd691fae941a37419cd982c5015a2b69db985cbfd5094f151feb89c6bf348f",
+    "qs25-logits.json": "3c0874b555511825ce5a03bce27bb0b0118fd43c457d7bf96ee9ed2c2f082e0c",
+    "qs25-off-contrast.json": "ed9f6cd11e09d47c537064cbbd3be0d70ae8bfeb04365b199064a82b6237b654",
+    "qs25-outputs.json": "02f835f358ec156934a43d5ed7d1e2ba6a8ad68f8c0f78e21ae56edf92749529",
+    "qs25-review.json": "f9856f8b88a75fa9bc3cbe241e386d8ab535d23946ccabd15e0c4e2fcdaae997",
+    "qs25-scope.json": "8f2e44ced963ae820c2f2108e7b27fedd82fd91fb3f9a946ffc3480d22be3cd5",
+    "qs25-state-review.json": "5b7c580858114aed9c84fa082be80faf372f9e0a0a321cc3ed3670248a1158da",
+    "qse25-decode-mapped.json": "a9c4ab6ff176dd1a431fc193f64a265ecd36d690a6af2851c061d96317ae6358",
+    "qse25-review.json": "5734b673a8ce7d96c53e7c4929502c305b156acb2d6f32591f5a3dc34fbd70e9",
+    "qse25-scope.json": "14f1cf330230fc8601456c1ce3d9a11531ca0931b06cc4aff75b874c04cb025d",
+    "qsl25-decode-mapped.json": "28cf56179f440ead18bd2e220a257748eb92f5c95dd74085308ef6065b4482be",
+    "qsl25-review.json": "bd9b7deea1589cbf416b67ab2185d3763d34f496e20cb83b8ebf76068824b225",
+    "qsl25-scope.json": "a0be8f6a73f0b3b08ae909e3bb57b439169dc1b7ee20f40b3e61d2a9fa3cbe04",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tp8-q2-dev25.json": "59c14047df87fcc51b972c3eab841094684c5705645009ccffd4f309b6db24ed",
+    "tp8-q3-dev25.json": "42d89da7b94c701c094a482806ada752be24ef3a31bb86b007b80f4cfe6ade94",
+    "tp8-v2-dev25.json": "c60f44907fbc62abb5728d8240b60eee5ff9c318ad72cd3c2c0e9a29a28cb34b",
+    "tp8-v3-dev25.json": "c8072ed68f5c5624e940f1a10f44585ffdf3c482d4361106c6fdf8b6c5bcf1de"
+  },
+  "tables": {
+    "q4": "8dfb757c301f0613ee5d6f6174d6adf5a18e39c9682a166b72bded05bdd7d577",
+    "v41": "697263e71bef7383dc22681eab62120f2db03627e3dce3d55bee87681d1df81e"
+  },
+  "variants": [
+    "activation.swiglu_precision"
+  ]
+}

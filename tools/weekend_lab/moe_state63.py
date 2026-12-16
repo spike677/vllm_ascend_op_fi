@@ -15,16 +15,21 @@ def answer(item,i):
     return (tuple(c['tokens']),c['text'])
 
 
-def analyze():
+def analyze(formal='qr21b', measured='qre21d', wheel=MOE_WHEEL):
+    return compare_windows(formal, measured, wheel, persistent=False)
+
+
+def compare_windows(formal, measured, wheel, *, persistent):
     def load(file):
         return read(OUTPUT/file)
-    comp=load('qr21b-outputs.json')
-    logits=load('qr21b-logits.json')
-    joint=load('qr21b-join.json')
+    comp=load(formal+'-outputs.json')
+    logits=load(formal+'-logits.json')
+    joint=load(formal+'-join.json')
     get,ref,plain,_,_,_=read_case('plainq4')
     check(comp['short_paced']=='plainq4' and plain['archive']==comp['prior_short_only']['plainq4']
           and not logits['nonfinite_tensors'] and logits['archive']==joint['measurement_archive']
-          and joint['formal_archive']==comp['archive'] and comp['artifact']==joint['artifact']==MOE_WHEEL,
+          and joint['formal_archive']==comp['archive'] and comp['artifact']==joint['artifact']==wheel
+          and joint['formal']==formal and joint['measured']==measured and formal!=measured,
           'MOE_CONTROL_SOURCE')
     control=[]
     for i in range(19):
@@ -35,16 +40,16 @@ def analyze():
     support=[Counter(answer(r,i) for r in epochs) for i in range(3)]
     counts=[[dict(tokens=list(a),text=t,n=n) for (a,t),n in v.items()] for v in support]
     cases=[]
-    for tag in ('qr21b','qre21d'):
+    for tag in (formal,measured):
         read1,sample,raw,review,_,h=read_case(tag)
-        check(raw['archive']==joint['formal_archive' if tag=='qr21b' else 'measurement_archive']
-              and review['build']['sha256']==MOE_WHEEL and
-              review['listener']['measure']==(tag=='qre21d'),'WINDOW')
+        check(raw['archive']==joint['formal_archive' if tag==formal else 'measurement_archive']
+              and review['build']['sha256']==wheel and
+              review['listener']['measure']==(tag==measured),'WINDOW')
         for row in review['validated']:
             root='attempt-0/'+row['primitive']+'-'+row['mode']+'/'
             check(row['passed'] and row['audit'] and row['recovery_result']=='state_verified'
                   and all(r['idle_audit'] for r in row['ranks']),'RESTORED')
-            check_clean(read1(root+'close'),read1(root+'idle'),False)
+            check_clean(read1(root+'close'),read1(root+'idle'),persistent)
             for i,(phase,width) in enumerate(zip(PHASES,WIDTHS,strict=True)):
                 check(read1(root+phase)['prompts']==get('sequence-00-'+str(i))['prompts'] and
                       len(read1(root+phase)['prompts'])==width,'COHORT')
@@ -64,7 +69,7 @@ def analyze():
                 comparison=comp['short']['observed'],control=comp['short']['control'],
                 distribution=counts,control_archive=plain['archive'],formal=comp['archive'],
                 measured=logits['archive'],full_logits_after_clean=logits['post_clean'],
-                exact=False,qualification_granted=False)
+                exact=not any(r['changed'] for r in cases),qualification_granted=False)
 
 
 if __name__=='__main__':

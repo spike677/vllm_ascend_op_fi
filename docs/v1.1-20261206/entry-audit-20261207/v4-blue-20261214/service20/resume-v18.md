@@ -81,3 +81,5 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 12 月 16 日 15:45 复核。124 上 SWR 已完成，取件目录 /home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-073426。见 [两次取件及校验](v41-a3-swr60.json)、[dev1607](tp8-v3-dev18.json)、[dev1610](tp8-v3-dev21.json)。两版在无设备容器内核到完整配置，未加载模型。无需再次取件、导入或恢复 PC 监护。第四批按 queue-state.json 逐窗核查，先看 qr21b、qre21 系列与 qrl21，再看 vr21、vre21、vrl21。发现同一窗口开始记录时先核原件与现状，不重复开窗。
 
 12 月 16 日 18:02 续接。第 4 批 vr24、vre24、vrl24 与 vi22、qt41 已收，原件不重跑。依 queue-state.json 的 current_window 先看有界控制器，qte41 为 qt41 同制品测量，接 qtl41 带载，再按 vt41、vte41、vtl41 手动逐窗。vi22p 在单独的 V4.1 multi-measure 验证共享尺度，已核无设备预检，未启动。沿用 dev1611，独立目录，输入摘要 d95bac9c7ffa2e612401354c27cc8e6d85b8194baff78a399c05ee31a712eb25。按 [决策](decisions.md) 核实触发，不继承其他模型或版本证据。新发现的资源冲突和设备告警按 PLAN 处理。
+
+12 月 16 日 19:43。Qwen4 的 qs25、qse25、qsl25 均已归档并核验撤销，见[机理与状态复核](gate-identity74.md)。V4.1 的 vs25 复用 dev1614。先看 queue-state.json、124 同名 bounded.jsonl 和容器归属，已有运行只监看。按有效分片核准后接 vse25 独立测量再接 vsl25 带载，分别手动开窗。第 12 行词表并行开发在本地，未入 dev1614。5a–5c 后按 PLAN §4.4 做架构验收。

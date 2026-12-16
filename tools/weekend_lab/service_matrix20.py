@@ -109,6 +109,7 @@ def table(m,variants,build,development):
     check(sha((O/'field18'/prior['name']).read_bytes())==prior['sha256'],'BASELINE')
     facts=read(O/('active41-'+m+'.json'))['rows']
     lines=['# '+('Qwen4' if m=='q4' else 'DeepSeek V4.1')+' · 41 行复核','',
+           '最新双入口结果见[当前判据和各批实测回执](#当前判据和各批实测回执)。前面的历史快照保留当时的待迁移和未测记录。','',
            '开发证据来自 '+prior['tag']+' 对应的现场验证驱动和蓝区实测。机理和效果均绑定原版本。'
            '专项列对应已安装的 .dev2026121501 与专用启动器。原生列对应 .dev2026121503 的 vllm serve 和独立控制通道。真实 ELF、A3 设备和闭源路径待现场验证。'
            '专项机理仅对应[已逐项审查的原件](projection-review.md)。逐行原文、时机、消费者、差异及 SHA 见 [JSON]('+m+'-41.json)。','',
