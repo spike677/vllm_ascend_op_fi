@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import torch
 
 from .primitives import key_quant
+from .service_key_reference import key_reference
 from .quant_squeeze_v2 import require, _hash
 from .service_alias import equal_bits
 
@@ -125,14 +126,10 @@ class JointWrite:
                 row=prev.evidence()
                 row.update(query=query,next_position=prev.position+1,next_offset=prev.offset+1)
                 if self.quant:
-                    tail=prev.normal[448:].detach().cpu().float()
-                    step=tail.abs().max()/7/self.gain
-                    codes=(tail/step).round().clamp(-7,7)
-                    expected=prev.normal.detach().cpu().clone()
-                    expected[448:]=(codes*step).to(expected.dtype)
-                    row.update(reference=_hash(expected),prefix=_hash(prev.normal[:448]),
-                               saved_prefix=_hash(prev.written[:448]),scale=step.item(),
-                               changed=int((expected[448:]!=tail).sum()))
+                    ref=key_reference(prev.normal,prev.written,self.gain,first=448)
+                    row.update(reference=ref['key'],prefix=_hash(prev.normal[:448]),proof=ref,
+                               saved_prefix=_hash(prev.written[:448]),scale=ref['scale'],
+                               changed=ref['changed'])
                 else:
                     row['destination']=prev.moved.evidence()
                 reads.append(row)

@@ -27,7 +27,9 @@ def suites_for(wheel):
         has_cache = all('fault_injection/b3/service_qsa_'+stem+'.py' in archive.namelist()
                         for stem in ('cache','pages','state'))
         has_alias = 'fault_injection/b3/service_gdn.py' in archive.namelist()
-        if 'dev2026121602' in wheel.name and not (joint and has_cache and has_alias and added):
+        if 'dev2026121603' in wheel.name and 'fault_injection/b3/service_key_reference.py' not in archive.namelist():
+            raise ValueError('KEY_REFERENCE_MISSING')
+        if any(x in wheel.name for x in ('dev2026121602','dev2026121603')) and not (joint and has_cache and has_alias and added):
             raise ValueError('JOINT_ADAPTER_MISSING')
         if 'dev2026121601' in wheel.name and not (has_cache and has_alias and added):
             raise ValueError('CACHE_ADAPTER_MISSING')
@@ -38,6 +40,8 @@ def suites_for(wheel):
             raise ValueError('ROLE_ADAPTER_MISSING')
     cache_tests=('test_qsa_pages32','test_qsa_state33','test_qsa_cache34') if has_cache else ()
     swa_tests=('test_v41_alias31','test_swa_write35','test_v41_cache35') if joint else ()
+    if "dev2026121603" in wheel.name:
+        cache_tests += ("test_key_reference38",)
     return TESTS + cache_tests + (ROLE_TESTS if added else ()) + (('test_service_gdn29',) if has_alias else ()) + swa_tests
 
 

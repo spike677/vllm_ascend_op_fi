@@ -5,6 +5,7 @@ from collections import Counter
 import torch
 
 from .primitives import key_quant
+from .service_key_reference import key_reference
 from .quant_squeeze_v2 import require, _hash
 from .service_alias import equal_bits
 from .service_qsa_pages import PAGE, Row
@@ -158,12 +159,5 @@ class MainWrite:
                 if self.quant:
                     # A bounded, independent CPU reference on the sampled operand.
                     # Keep only digests and counts. Do not replay the model operator.
-                    normal=prev.operand.detach().cpu().float()
-                    step=normal.abs().max()/7/self.gain
-                    codes=(normal/step).round().clamp(-7,7)
-                    expected=(codes*step).to(prev.key.dtype)
-                    result['reference']=dict(key=_hash(expected),gain=self.gain,
-                        scale=step.item(),elements=normal.numel(),
-                        changed=int((expected!=normal).sum()),saturated=int((codes.abs()==7).sum()),
-                        distinct=int(torch.unique(codes).numel()))
+                    result['reference']=key_reference(prev.operand,prev.key,self.gain)
                 self.examples.append(result)
