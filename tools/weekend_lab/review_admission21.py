@@ -49,8 +49,17 @@ def recovered_row(row, reader, shared=False):
     if shared:
         final=row['final']
         stats=final['attempts']
+        # step() captures final before detach. The authenticated close reply
+        # also contains a fresh post-detach report and a per-rank idle audit.
+        after=row.get('report') or {}
         return (not reader and final['mode']=='shared_int8' and not final.get('physical_recovery')
-                and final['persistent_writes']==0 and not final['pins'] and not final['missing']
+                and final['persistent_writes']==0 and not final['missing']
+                and type(final.get('pins')) is int and final['pins']>0 and final.get('idle') is False
+                and after.get('idle') is True and type(after.get('pins')) is int and after['pins']==0
+                and row.get('stage')=='applied' and row.get('action')=='disable'
+                and all(row.get(k) is True for k in ('ok','synchronized','local_cache_isolated'))
+                and all(type(row.get(k)) is int and row[k]==0 for k in
+                        ('active_readers','pending_outputs','pending_streams','hooks','leases','owners','bindings'))
                 and not final['rejected'] and not final['first_failure'] and not stats['failed']
                 and stats['attempts']==stats['consumed']==stats['hits']+stats['skips']
                 and stats['hits']>0)

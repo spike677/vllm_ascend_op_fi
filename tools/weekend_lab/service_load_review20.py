@@ -61,6 +61,14 @@ def check_role_reader(recipe, report, name, micro):
         check((role,recipe['mode'],recipe['gain']) in (
             ('expert_capacity','expert_overflow',1),('expert_routing','router_round',3)),
             'LOAD_EXPERT_ROLE')
+    if role=='shared_gate':
+        expected[role]='npu_dequant_swiglu_quant' if micro else 'npu_swiglu'
+        check(recipe['mode']=='gate_precision' and recipe['gain']==1,'LOAD_GATE_CONTRACT')
+        check(recipe['name']==name and report['role']==role
+              and report['reader']==recipe['consumer']==expected[role]
+              and report['readers']==report['gate']['parts']
+              and 'fused_steps' not in report, 'LOAD_GATE_READER')
+        return
     if role == 'mlp_output':
         expected[role] = 'npu_hc_post' if micro else 'attn_hyper_connection'
         check(recipe['mode']=='mlp_rows' and recipe['gain']==2,'LOAD_MLP_CONTRACT')
@@ -207,6 +215,9 @@ def review_load(read,hashes,info):
                 prior[x['rank']]=report
             check(len({x['membership'] for x in ranks})==1,'MEMBERSHIP')
             role=view['ranks'][0]['value']['recipe'].get('role') if role_load else None
+            if role=='shared_gate':
+                from gate_review69 import cross_check as check_gate_wave
+                check_gate_wave(view['ranks'],before,ranks,micro)
             if role in ('expert_capacity','expert_routing'):
                 from moe_review50 import group_wave,cross_check
                 joined,_=group_wave(view['ranks'],before,role,micro)
@@ -235,6 +246,10 @@ def review_load(read,hashes,info):
             from alias_review29 import q4_wave
             for r in closed['ranks']:
                 q4_wave(r['final'],prior[r['rank']])
+        if role=='shared_gate':
+            from service_trial21 import gate_wave
+            final={r['rank']:r['final'] for r in closed['ranks']}
+            terminal=gate_wave(final,prior,micro=micro)
         if role in ('expert_capacity','expert_routing'):
             from service_trial21 import moe_wave
             final={r['rank']:r['final'] for r in closed['ranks']}
@@ -242,7 +257,7 @@ def review_load(read,hashes,info):
         conditions=dict(under_load=all(i['inflight'] and i['wait']>0 for i in switches),
                         intervals=all(v['concurrent'] is not False for v in stats.values()),
                         consumer=all(x['matched'] for v in stats.values() for x in v['ranks']))
-        if role in ('expert_capacity','expert_routing'):
+        if role in ('expert_capacity','expert_routing','shared_gate'):
             conditions['last_computation']=terminal['verified']
         if micro:
             conditions['cache_disabled']=proof['mode']=='disabled_control'

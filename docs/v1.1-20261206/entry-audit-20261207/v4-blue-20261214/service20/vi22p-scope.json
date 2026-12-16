@@ -1,0 +1,164 @@
+{
+  "group": {
+    "archive": "e06a71c37b9258f3502cc095c9b7e6b300c18205653bd841e41a2701a35a7fdc",
+    "deployment": {
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": {
+        "sha256": "e0d118aca8a88b98fd3eaf72ff16ff4cbe2b54fbf37737c0ea3ab6516cbbaaee",
+        "version": "0.5.0.dev2026121611"
+      },
+      "model": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+      },
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "wheel": "a7214c30b819b0e5faf144a86ee64191552c547f7cb91785cc1356114aa6cb0e"
+    },
+    "deployment_sha256": "d61e5d7108370dc4850aa84175da8e432f57fe91ccec740f411571041bf07e81",
+    "group_sha256": "08532394eecb31f489bf37efbe27731801d22048e19460ed794b6c762cc8f4f9",
+    "ranks": [
+      0,
+      1
+    ]
+  },
+  "parsed": {
+    "architectures": [
+      "DeepseekV41ForCausalLM"
+    ],
+    "outer": "deepseek_v41",
+    "parser": "DeepseekV41Config",
+    "role": "index_query",
+    "source": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "text": "deepseek_v41",
+    "text_parser": "DeepseekV41Config"
+  },
+  "precheck_sha256": "c2172910feec56da81695e0c3af3685d2fbbbed1d75a15ab748aa6af12c77450",
+  "qualification_granted": false,
+  "real_elf": false,
+  "reverted_to_read_only": true,
+  "revoked_before_persistent_clean": null,
+  "revoked_before_shared_clean": true,
+  "runtime": [
+    {
+      "architectures": [
+        "DeepseekV41ForCausalLM"
+      ],
+      "asynchronous": false,
+      "capacity": 8,
+      "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+      "dbo": false,
+      "dcp": 1,
+      "dp": 1,
+      "eager": true,
+      "ep_enabled": true,
+      "external_kv": false,
+      "lora": false,
+      "max_batched_tokens": 2048,
+      "max_model_len": 2048,
+      "model_role": "index_query",
+      "outer_type": "deepseek_v41",
+      "pcp": 1,
+      "pp": 1,
+      "prefix": false,
+      "runner": "v1",
+      "speculative": false,
+      "text_type": "deepseek_v41",
+      "tp_size": 2
+    },
+    {
+      "architectures": [
+        "DeepseekV41ForCausalLM"
+      ],
+      "asynchronous": false,
+      "capacity": 8,
+      "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+      "dbo": false,
+      "dcp": 1,
+      "dp": 1,
+      "eager": true,
+      "ep_enabled": true,
+      "external_kv": false,
+      "lora": false,
+      "max_batched_tokens": 2048,
+      "max_model_len": 2048,
+      "model_role": "index_query",
+      "outer_type": "deepseek_v41",
+      "pcp": 1,
+      "pp": 1,
+      "prefix": false,
+      "runner": "v1",
+      "speculative": false,
+      "text_type": "deepseek_v41",
+      "tp_size": 2
+    }
+  ],
+  "sha256": {
+    "attempt-0/after-revoke": "3c23df6daba07ec6c7358e1bab210e328e86dcc560ee0a4c6d3803e730b5c06b",
+    "attempt-0/shared_int8-dcat/close": "3c146ba620d77bc85cee40684919bdef68d7d5aee540613c491bb56687ac27c4",
+    "attempt-0/shared_int8-dcat/close-command": "a191ae9c4b99fd37cc5b7730e6a6b21172dc54e42aa54453c7bef24a4296bcc8",
+    "attempt-0/shared_int8-dcat/idle": "3d42587ed9f549e91832de559d5c3360044f7d3af98cf06cf1b6e7b4e2d3f74b",
+    "attempt-0/shared_int8-dcat/open": "78ba51e397d8e1d9dfd024efc1fec9c297b124380aec9d2e72a2a9d98546af7e",
+    "attempt-0/shared_int8-dcat/restored": "d88f6888827150a2e69c6d75da75949a27da05bfb0a3fb8a26047cf6712a3c8c",
+    "attempt-0/shared_int8-dcat/revoked-before-clean": "be9bc3ac5e776504fd110a965b7b897f7e401c61302070f485d71063337a2a87",
+    "begin": "1a0511bbff9276d8fd4de6db2680b25fd47760f63c089fddf95209ca562689ac",
+    "completed": "87e8d2b1a2ccc0208b68d1442be74f839103874aaf6adf8056d63b2e36312373",
+    "identity": "538f908c3b92d8cc72cc2db997633ee2d3890e705d26223b6374e3574742bcaf",
+    "initial": "8096f2be79dc71af2f8b761483490a6796a9b8203afd273fce9692f7ae28b436",
+    "read-only": "3c23df6daba07ec6c7358e1bab210e328e86dcc560ee0a4c6d3803e730b5c06b",
+    "release": "54eb20fad648efe36f64b33fb9462456480fce38cd46e403b67c4fa4f06af980",
+    "scoped-trial": "dbb01f7d2ceebdb68756e4c77812f3693feb334431fea91ad41a8491d7eff3b0"
+  },
+  "targets": {
+    "b3.row10.batch_scale_crowding": {
+      "0": {
+        "heads": [
+          0,
+          32
+        ],
+        "layout": "replicated"
+      },
+      "1": {
+        "heads": [
+          0,
+          32
+        ],
+        "layout": "replicated"
+      }
+    }
+  }
+}

@@ -37,10 +37,15 @@ REPLAY_WHEEL='21fe890339bbd82bb2fc2a14f9070aa58eade2e05596777e023902635e35f43f'
 MOE_NAMES=('b3.row7.expert_overflow','b3.row13.router_round')
 TAIL_WHEEL='72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6'
 TAIL_NAME='b3.row41.kv_tail_corruption'
-ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+GATE_WHEEL='25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81'
+GATE_NAME='b3.row3.activation_precision'
+ROLE_BUILDS=(GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
 
 
 def load_targets(artifact,model=None):
+    if artifact==GATE_WHEEL:
+        require(model in ('q4','v41'),'GATE_TRIAL_MODEL')
+        return (GATE_NAME,)
     if artifact==TAIL_WHEEL:
         require(model in ('q4','v41'),'TAIL_MODEL')
         return (TAIL_NAME,)
@@ -89,6 +94,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256']==GATE_WHEEL:
+        return catalogue(dict(sha256=TAIL_WHEEL))|{GATE_NAME}
     if build['sha256'] in (TAIL_WHEEL,REPLAY_WHEEL):
         return REVIEWED|TEXT_NAMES|{ALIAS_NAME,*CACHE_NAMES,MLP_NAME,*MOE_NAMES,TAIL_NAME}
     if build['sha256'] in (MOE_WHEEL,INDEX_WHEEL):
@@ -148,6 +155,7 @@ def reviewed_scope(build,profile):
         scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
         scopes[JOINT_WHEEL,'v41',operation]=frozenset(JOINT_NAMES)
         for family in ('q4','v41'):
+            scopes[GATE_WHEEL,family,operation]=frozenset({GATE_NAME})
             scopes[TAIL_WHEEL,family,operation]=frozenset({TAIL_NAME})
             scopes[MOE_WHEEL,family,operation]=frozenset(MOE_NAMES)
             scopes[MLP_WHEEL,family,operation]=frozenset({MLP_NAME})
@@ -357,6 +365,102 @@ def moe_wave(reports,previous,*,micro,capacity,membership=None):
     return dict(verified=mutated>0,group_writes=mutated,by_rank=proof)
 
 
+GATE_SOURCES={
+    False:'a361f267e309afce1e43fe79fdabcbe84b72a852e7e4e80582632e303f67c645',
+    True:'c8cf0ecd481ab92703a2970a0ec3a79accb6fb9e558f9eb6b520730904da4a2e',
+}
+
+
+def gate_check(group,v41):
+    """Blue TP2 copies only. Do not infer the real group from the runner version."""
+    require(set(group)=={'0','1'},'GATE_TRIAL_GROUP')
+    plan=group['0']['dispatch']
+    layer=2 if v41 else 3
+    site=f'language_model.model.layers.{layer}.mlp.'+('shared_experts' if v41 else 'shared_expert')
+    src=digest(json.dumps(plan['sources'],sort_keys=True,separators=(',',':')).encode())
+    n=plan['gate_up_width']
+    layout=plan['layout']
+    require(src==GATE_SOURCES[v41] and plan['layer']==layer and
+            plan['replay_start']==(3 if v41 else None) and
+            plan['consumer']==('npu_dequant_swiglu_quant' if v41 else 'npu_swiglu') and
+            plan['owner']=='AscendSharedExperts' and type(n) is int and n>0 and not n%2 and
+            layout in ('TENSOR_PARALLEL','SHARED_EXPERT_DATA_PARALLEL_ONLY') and
+            plan['path']==('A8_INT_FUSED' if v41 else 'LINEAR_WRAPPER'),'GATE_TRIAL_DISPATCH')
+    hidden=5120 if v41 else 2048
+    for r,entry in group.items():
+        require(entry['role']=='shared_gate' and entry['method']==('V41Gate' if v41 else 'Q4Gate')
+                and entry['site']==site and entry['dispatch']==plan and hex_id(entry['witness'])
+                and entry['ownership']==dict(layout=layout,member=int(r),members=[0,1],paired_width=n)
+                and entry['replica']==group['0']['replica'],'GATE_TRIAL_IDENTITY')
+        parts=entry['operands']
+        replica=parts if layout=='SHARED_EXPERT_DATA_PARALLEL_ONLY' else {
+            k:dict(shape=t['shape'],dtype=t['dtype']) for k,t in parts.items()}
+        require(replica==entry['replica'] and all(hex_id(t['sha256']) for t in parts.values()),
+                'GATE_TRIAL_TENSORS')
+        for layer_name,out_size,in_size in (('gate_up_proj',n,hidden),('down_proj',hidden,n//2)):
+            w=parts[layer_name+'.weight']
+            require(w['shape'] in ([in_size,out_size],[out_size,in_size]) and
+                    w['dtype']==('torch.int8' if v41 else 'torch.bfloat16'),'GATE_TRIAL_WEIGHT')
+        if v41:
+            for k,size in (('gate_up_proj.weight_scale_fp32',n),('down_proj.weight_scale',hidden)):
+                require(parts[k]['shape'] in ([size],[size,1],[1,size])
+                        and parts[k]['dtype'] in ('torch.float32','torch.bfloat16'),
+                        'GATE_TRIAL_SCALE')
+
+
+def gate_wave(reports, previous, *, micro, members=(0,1)):
+    """Check the exact token slice of every shared expert in an independent wave."""
+    require(len(set(members))==len(members)>0 and
+            set(reports)==set(previous)==set(members) and all(type(i) is int for i in members),
+            'GATE_GROUP')
+    result={}
+    n=len(members)
+    common=None
+    expected_path='A8_INT_FUSED' if micro else 'LINEAR_WRAPPER'
+    reader='npu_dequant_swiglu_quant' if micro else 'npu_swiglu'
+    fields=('valid','changed','parts','empty')
+    counters=('attempts','consumed','hits','skips')
+    def status(r, member):
+        if not r:
+            return [0]*n,dict.fromkeys(fields+counters,0)
+        t=r['gate']
+        require(r['role']=='shared_gate' and r['mode']=='gate_precision' and r['gain']==1
+                and r['path']==expected_path and r['reader']==reader and r['tp']==n
+                and r['layout'] in ('TENSOR_PARALLEL','SHARED_EXPERT_DATA_PARALLEL_ONLY')
+                and r['member']==member and hex_id(r['membership_sha256']), 'GATE_BINDING')
+        a=r['attempts']
+        skip=r['skipped']
+        require(not (r['first_failure'] or r['missing'] or r['rejected'] or a['failed'])
+                and set(skip)<={'EMPTY_SHARD','NO_OPERAND_CHANGE'} and sum(skip.values())==a['skips']
+                and skip.get('EMPTY_SHARD',0)==t['empty'] and r['readers']==t['parts'],
+                'GATE_READER_STATS')
+        values={**{k:t[k] for k in fields},**{k:a[k] for k in counters}}
+        require(len(t['expected'])==n and t['expected'][member]==t['valid']
+                and all(type(x) is int and x>=0 for x in (*t['expected'],*values.values())),
+                'GATE_COUNTERS')
+        return t['expected'],values
+    for member,rank in enumerate(members):
+        r,old=reports[rank],previous[rank]
+        require(r and (not old or old['layout']==r['layout']), 'GATE_DRIFT')
+        target,now=status(r,member)
+        prior,then=status(old,member)
+        d={k:v-then[k] for k,v in now.items()}
+        active=d['attempts']-d['empty']
+        require(all(v>=0 for v in d.values()) and d['attempts']==d['consumed']==d['hits']+d['skips']>0
+                and d['hits']<=active<=d['parts']<=d['valid']
+                and d['hits']<=d['changed']<=d['valid']
+                and bool(d['changed'])==bool(d['hits']) and bool(active)==bool(d['valid']),
+                'GATE_DELTA')
+        signature=(r['layout'],target,prior,r['membership_sha256'],d['attempts'])
+        require(common is None or signature==common, 'GATE_ROWS_DISAGREE')
+        common=signature
+        result[rank]=d
+    if common[0]=='TENSOR_PARALLEL':
+        require(len({r['valid'] for r in result.values()})==1,'GATE_REPLICATED_ROWS')
+    require(any(v['valid'] for v in result.values()),'GATE_PADDING_ONLY')
+    return dict(verified=all(v['hits'] or not v['valid'] for v in result.values()),by_rank=result)
+
+
 def moe_check(name,group,v41,*,artifact=None):
     require(name in MOE_NAMES and set(group)=={'0','1'},'MOE_GROUP')
     ref=group['0']
@@ -398,6 +502,9 @@ def moe_check(name,group,v41,*,artifact=None):
 
 
 def text_check(name,group,v41,*,artifact=None):
+    if name==GATE_NAME:
+        require(artifact==GATE_WHEEL,'GATE_UNREVIEWED_WHEEL')
+        return gate_check(group,v41)
     if name in MOE_NAMES:
         return moe_check(name,group,v41,artifact=artifact)
     if name==MLP_NAME:

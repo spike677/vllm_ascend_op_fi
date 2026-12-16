@@ -111,14 +111,17 @@ def route(data, root, public):
         check(entries[0][k].split() == ['dcatpfi-registry', verb, '#mechanism#'], 'CFE_ROUTE')
 
 
-def reader_metrics(recipe, records, snapshots, *, native_measure):
+def reader_metrics(recipe, records, snapshots, *, native_measure, rank=None):
     # The normal product path has no sample collector. Keep its empty result
     # distinct from missing or invalid samples in an isolated measurement.
-    if recipe.get('role') in ('mlp_output','expert_capacity','expert_routing'):
+    if recipe.get('role') in ('mlp_output','expert_capacity','expert_routing','shared_gate'):
         if native_measure is False:
             check(records=={},'UNEXPECTED_PRODUCT_SAMPLE')
             return {}
         check(bool(records),'MISSING_READER_SAMPLE')
+    if recipe.get('role')=='shared_gate':
+        from gate_review69 import samples
+        return samples(recipe,records,rank)
     return measured(recipe,records,snapshots)
 
 
@@ -199,7 +202,7 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             v = members(reply,group)[rank]['value']
             check(v['recipe']==recipe and v['owner']==owner, 'ACTIVE')
             rpt = v['report']
-            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output','expert_capacity','expert_routing'):
+            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output','expert_capacity','expert_routing','shared_gate'):
                 check(recipe['scope']==key['site'] and rpt['role']==recipe['role'] and
                       rpt['reader']==recipe['consumer'] and not rpt.get('fused_steps'),'ROLE_READER')
             check(rpt['persistent_writes']==int(persistent), 'PHYSICAL_WRITES')
@@ -234,7 +237,7 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
         check(bool(snapshots)==persistent and all(x['before_sha256']==x['restored_sha256'] and
               x['bytes']>0 for x in snapshots), 'PHYSICAL_RESTORE')
         try:
-            metrics = reader_metrics(recipe,prior['examples'],snapshots,
+            metrics = reader_metrics(recipe,prior['examples'],snapshots,rank=rank,
                                  native_measure=read('listener')['measure'] if 'device/listener.json' in data else None)
         except ValueError as error:
             # A failed numerical witness must never be accepted. For a diagnostic
@@ -254,6 +257,14 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
     earlier={r:{} for r in group}
     for index in range(len(work)):
         check(len({r['waves'][index]['membership'] for r in ranks})==1, 'JOIN')
+        if recipe.get('role')=='shared_gate':
+            from gate_review69 import cross_check as gate_verify
+            pair=[]
+            for r in ranks:
+                one=r['waves'][index]
+                one['rank']=r['rank']
+                pair.append(one)
+            earlier=gate_verify(views[index]['ranks'],earlier,pair,identity[0]['profile']=='v41-tp2-ep2')
         if recipe.get('role') in ('expert_capacity','expert_routing'):
             from moe_review50 import group_wave,cross_check
             joined,earlier=group_wave(views[index]['ranks'],earlier,recipe['role'],
@@ -265,7 +276,9 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
                 pair.append(one)
             cross_check(pair,joined)
     for rank,rpt in earlier.items():
-        if rpt:
+        if rpt and recipe.get('role')=='shared_gate':
+            check(closed[rank]['final']['gate']==rpt['gate'],'GATE_DETACH_PROOF')
+        elif rpt:
             check(closed[rank]['final']['routing']==rpt['routing'],'MOE_DETACH_PROOF')
     native = 'device/listener.json' in data
     measured_native = native and read('listener')['measure']

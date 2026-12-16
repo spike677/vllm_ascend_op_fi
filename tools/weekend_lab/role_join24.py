@@ -9,7 +9,7 @@ from q4_compare19 import pack
 from q4_preflight19 import check, sha, read
 from service_review20 import OUTPUT, read_archive
 from service_audit20 import validate_archive
-from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL
+from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL
 
 
 def load(tag,measure):
@@ -42,6 +42,11 @@ def load(tag,measure):
         discovery=get('initial')['sites'][recipe['name']]['discovery']
         dispatch={r:{k:v for k,v in x.items() if k not in ('witness','permit')} for r,x in discovery.items()}
         counts={str(v['rank']):v['value']['report']['attempts'] for v in view['ranks']}
+        if recipe.get('role')=='shared_gate':
+            from service_trial21 import gate_wave
+            result=gate_wave({x['rank']:x['value']['report'] for x in view['ranks']},
+                             {0:{},1:{}},micro=scope['profile']['model']=='v41')
+            check(result['verified'],'GATE_NO_WRITES')
         remote=recipe.get('role')=='expert_capacity' and scope['profile']['model']=='v41'
         if recipe.get('role') in ('expert_capacity','expert_routing'):
             from moe_review50 import group_wave
@@ -61,6 +66,8 @@ def load(tag,measure):
             item['routes'][row['mode']]['main_cache']={str(v['rank']):
                 {k:v['value']['report'][k] for k in ('cache','main_writes','gbsa','batches')}
                 for v in view['ranks']}
+        if recipe.get('role')=='shared_gate':
+            item['routes'][row['mode']]['gate_rows']=result['by_rank']
         if scope['artifact'] in (MOE_WHEEL,REPLAY_WHEEL):
             from moe_review50 import domain_counts
             item['routes'][row['mode']]['logical_dispatch']=domain_counts(
@@ -186,7 +193,7 @@ def join(formal,measured):
         observer='fault_injection/b3/service_logits.py'
         wheel=Path('.codex-tmp/dcat-blue-1215-service-'+measured)/'in'
         file=wheel/read(wheel/'build.json')['wheel']
-        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL),'MEASUREMENT_WHEEL')
+        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL),'MEASUREMENT_WHEEL')
         with ZipFile(file) as z:
             check(z.namelist().count(observer)==1,'OBSERVER_COUNT')
             extra={observer:sha(z.read(observer))}
