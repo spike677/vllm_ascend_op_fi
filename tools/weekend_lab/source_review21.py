@@ -114,7 +114,7 @@ def associate(model,rows):
     contract=read(O.parent/'fault-contracts-41.json')['contracts']
     refs={n.name:sha(n.read_bytes()) for n in
           (U/f'review-{model}.md',U/'projection-review.tsv',U/'projection-review.md',
-           U/'source-index21.json',U/'source-review21.md',O/f'active41-{model}.json',
+           U/'source-index21.json',U/'dispatch-source43.json',U/'source-review21.md',O/f'active41-{model}.json',
            O/f'upgrade19/{model}-baseline.json',O.parent/'fault-contracts-41.json',
            O.parent/'fault-contracts-41.source.json')}
     require([r['row'] for r in rows]==list(range(1,42)),'MATRIX_ORDER')

@@ -1,0 +1,35 @@
+{
+  "dsa": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "pairs": [
+    {
+      "finding": "两次独立冷启动只差物理池数，布局、有效上限、生产者、发布者、读者和软件身份相同。分别验证各自页槽，正式窗仅关联运行时边界检查及读者计数，不把测量样本当成正式窗的逐槽转储。",
+      "first_error": "BINDING_DRIFT",
+      "formal_archive": "ba4b7e21a02a8bf38715dc229e59812dfa2e2d10cfec023e4e02e3436bbd2246",
+      "formal_pages": 9060,
+      "limit": 2048,
+      "measured_pages": 9058,
+      "measurement_archive": "87e941e097dff6028850f7f30fb7c4d3574cb306f18976c238599393a462d540",
+      "methods": {
+        "b3.row14.key_integer_quant.token_post": [
+          "main_cache.1",
+          "V41Cache",
+          "2.1.0"
+        ],
+        "b3.row15.alias_write_loss": [
+          "alias.1",
+          "V41Alias",
+          "2.0.0"
+        ],
+        "b3.row40.kv_misdirect.in_block": [
+          "main_cache.1",
+          "V41Cache",
+          "2.1.0"
+        ]
+      },
+      "qualification_granted": false,
+      "transfer_physical_slots": false
+    }
+  ],
+  "wheel": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041"
+}

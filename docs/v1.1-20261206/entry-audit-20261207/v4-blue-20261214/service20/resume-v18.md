@@ -53,3 +53,5 @@ qk12 的正式双入口、qke12 的独立测量首错和已核恢复见 decision
 外层 .codex-tmp/side-review-v18-20261216 与 side-primitives-7-13-41-20261216 补充以下核对。第 7 行分开 12 月 1 日有效 token 的 MLP 输出归零、专家超容量贡献丢失及历史整块清零。Qwen4 先核 amd/model.py 与 Qwen3NextSparseMoeBlock.forward，读者为 combine_and_mix，V4.1 另查 npu_hc_post。13 的 fused_moe.py 存在 _compute_router_logits 路径。查唯一生产者、逻辑与物理 ID、真实分发、合并，排除只换序和副本替换。41 的旧契约 K、ca63 真实 decode V 末 32 列、Qwen4 prefill V 单列、V4.1 私有联合 64 行末维及 20 输入替换分列，保持 DEFER。18 与 30 区分 ON 间对照与相对 OFF，带载实测代表限 30 高估和 22。38 的 INT8 源码 experiments/blue_rows14_40_38_20261201/hccl_quant.cpp 与 b3 三值分开，按组查实际 BF16 SUM 和全零 rank。28 的 CSA 原窗、压缩各分块，HCA 可混块，须核实际模板、有效输入及 sink。
 
 第 5a 批补查外层 `.codex-tmp/side-primitives-19-23-39-20261216`。第 39 行 Qwen4 的截 K 保留代理，V4.1 尚无实测。按实际 Mm、Matmul 或 QMM 选点，复核 FP32 参考幅度公式、分片与 512 MiB backing 限制。第 19 行固定部分积精度分别核顺序、逆序与树归约。第 23 行输出代理与 FP16 乘加内部溢出分列。词表权重的所有者与真实 compute_logits 消费算子分别记录。
+
+另按外层 `.codex-tmp/side-remaining-20261216/review.md` 逐批核验。Qwen4 A3 第 20 行分离投影共享准备量化输入时先查 apply_flattened 读 ndim 的可达性和实际分派，不据静态片段判现场失败。V4.1 第 26 行按 HC 地址核对连续覆盖 16 个位置四路。28 查多键、sink 和分子不变。38 区分 Qwen4 历史 HCCL 量化通知与 V4.1 三值 c10d。32 的第一个基线与后四个基线分列，视觉第 20 行单独取证。

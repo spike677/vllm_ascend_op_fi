@@ -140,9 +140,10 @@
     "references": {
       "active-criteria24.tsv": "e5a9b92167781a055d66380f1d76009c3eecbe3c709b028272623b46573eae00",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
-      "cache-decisions39.tsv": "ec6a0ccc614478567b98b698f1db96f0ec314d477403736b7d8e72d6dc53e3df",
+      "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
       "vad7-choices.json": "0cf486a04f413a24caa314c293095967d304545128c77861604076c1452110b9",
+      "vk15-choices.json": "e68a1d3cf33738e48672b8fb33d43ca3b46d2644b95d63fa37cc863e4114b9cb",
       "vl8-choices.json": "a1321dfd01b339fc765d9ed0c15a098a7a8bf64f4aadc3f13230b59d1af99866",
       "vl9-choices.json": "65b81b276bb4c303bb5ef605559470f44d6555d4968b9103ab3c15f86f861385",
       "vm7-choices.json": "97501d50e09522faf2d2ac543adbb1c7e1c242a86dffae592f02c75d2739f903",
@@ -160,13 +161,16 @@
       9,
       10,
       11,
+      14,
+      15,
       18,
       20,
       21,
       22,
       30,
       31,
-      37
+      37,
+      40
     ],
     "scope": "per-build observations",
     "text_unavailable": [
@@ -175,16 +179,19 @@
       9,
       10,
       11,
+      14,
+      15,
       18,
       20,
       21,
       22,
       30,
       31,
-      37
+      37,
+      40
     ],
     "token_changes": [],
-    "variants": 14
+    "variants": 17
   },
   "roles24": [
     {
@@ -698,6 +705,134 @@
       "qualification_granted": false,
       "sha256": "f4f3a60b7a95bfd4aee72573f33e95b9cd06b1f69c48246c07ae4530da3efc22",
       "source": "vl9-join.json"
+    },
+    {
+      "archive": "ba4b7e21a02a8bf38715dc229e59812dfa2e2d10cfec023e4e02e3436bbd2246",
+      "artifact": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041",
+      "configuration": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "2d89bc7be2e79efb4f4a9dbab626d10deb2301c1341ff164141b0f2ffd11ed1c",
+          "version": "0.5.0.dev2026121604"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "micro41",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19731",
+          "--tensor-parallel-size",
+          "2",
+          "--enable-expert-parallel",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--load-format",
+          "dummy",
+          "--skip-tokenizer-init",
+          "--quantization",
+          "ascend",
+          "--language-model-only",
+          "--enforce-eager",
+          "--no-enable-prefix-caching",
+          "--no-async-scheduling",
+          "--block-size",
+          "128",
+          "--max-model-len",
+          "2048",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "2048",
+          "--gpu-memory-utilization",
+          "0.64",
+          "--seed",
+          "42",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 8,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 2048,
+          "max_model_len": 2048,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
+        "wheel": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041"
+      },
+      "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+      "formal": "vk15",
+      "measured": "vke15",
+      "measurement_archive": "87e941e097dff6028850f7f30fb7c4d3574cb306f18976c238599393a462d540",
+      "qualification_granted": false,
+      "sha256": "5b2ec8677e3079bcc74437b8be639fecf725f8305debced4d20b7ea115b1bd1e",
+      "source": "vk15-join.json"
     }
   ],
   "rows": [
@@ -6726,7 +6861,7 @@
         "field_confirmed": false,
         "historical_reproduction": false,
         "level": "原机理一致",
-        "limits": "须核实际专家选择和输出，独立分数差无效。A3 需查 hash 层选择、EP 映射、MC2 合并及共享专家。还原 gate、选择及分发包装。",
+        "limits": "历史等级限于分数量化。fused_moe.py:502–505 有内部路由。routed_experts.py:636–680、719、740–756 可能先映射再拼共享项。要求逻辑集合有效替换，排除只换序或副本。须核实际专家选择和输出，独立分数差无效。A3 需查 hash 层选择、EP 映射、MC2 合并及共享专家。还原 gate、选择及分发包装。",
         "line": 17,
         "qualification_granted": false,
         "receipt_hashes": {
@@ -6781,7 +6916,17 @@
       "effect": "E1",
       "field_validation": null,
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+          "mechanism": "部分机理一致",
+          "public": "kv.key_quant.int4.token_post",
+          "text_available": false,
+          "text_changed": null,
+          "token_changed": false,
+          "window": "vk15"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "c0b568fc6e1979cdd14176fdf475453d5debca598e618133dbf36ad17e706f23",
@@ -6843,7 +6988,420 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "main_cache.1",
+          "comparison": {
+            "comparison": "logical_role_only",
+            "formal_and_measurement_identical": false,
+            "geometry": {
+              "0": {
+                "formal_geometry": [
+                  9060,
+                  128,
+                  1,
+                  512
+                ],
+                "formal_samples_transferred": false,
+                "measured_geometry": [
+                  9058,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 6,
+                "measured_page_min": 2,
+                "measured_samples": 3
+              },
+              "1": {
+                "formal_geometry": [
+                  9060,
+                  128,
+                  1,
+                  512
+                ],
+                "formal_samples_transferred": false,
+                "measured_geometry": [
+                  9058,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 6,
+                "measured_page_min": 2,
+                "measured_samples": 3
+              }
+            },
+            "measurement_dispatch": {
+              "0": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "joint_kv": true,
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "partial_slice": [
+                    448,
+                    512
+                  ],
+                  "producer": "kv_norm.forward",
+                  "publisher": "npu_scatter_nd_update_sk",
+                  "replay": false,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  },
+                  "writer": "inplace_partial_rotary_mul"
+                },
+                "method": "V41Cache",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    0,
+                    32
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    9058,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "main_cache",
+                "site": "language_model.model.layers.0.self_attn"
+              },
+              "1": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "joint_kv": true,
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "partial_slice": [
+                    448,
+                    512
+                  ],
+                  "producer": "kv_norm.forward",
+                  "publisher": "npu_scatter_nd_update_sk",
+                  "replay": false,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  },
+                  "writer": "inplace_partial_rotary_mul"
+                },
+                "method": "V41Cache",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    32,
+                    64
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    9058,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "main_cache",
+                "site": "language_model.model.layers.0.self_attn"
+              }
+            },
+            "review_sha256": "83799769452c8ad2ce17a8a80367ad4563da454c18ebd3d5a84cce6db8db7542",
+            "transfer_physical_slots": false
+          },
+          "counterexample": "前缀变化、末 64 维偏离独立编码参考、后继因果带未包含该位置均不成立。不能从相同 token 或两个矩阵乘中的同源读取推出 V 不变。",
+          "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+          "field_validated": false,
+          "finding": "第 0 层未压缩 SWA 联合 KV 仅对旋转后尾部 64 维执行对称 INT4 降精，步长缩至 1/16，前 448 维逐位保持。发布值与下一位置可见读回均有证据。联合页也参与值路径，不能认定仅破坏 K。",
+          "formal": "vk15",
+          "gain": "16",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 10,
+                "skips": 8
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 10,
+                "skips": 8
+              }
+            },
+            "off_change": false,
+            "proof": "5e29fc376311a5c994427e1cde109f8260f86d0acc5a4b96f22fbcf6a012120d",
+            "query": "1da718e1ff64aae12883bbb7ecf8f1923f04ef0ef3c442fd2a12b7cff23a546e",
+            "recovery": "state_verified",
+            "swa": {
+              "0": {
+                "batches": {
+                  "1-multi": 4,
+                  "1-single": 7,
+                  "2-multi": 1,
+                  "2-single": 3,
+                  "3-multi": 1,
+                  "3-single": 2
+                },
+                "joint_cache": {
+                  "changed": 21,
+                  "prefill": 7,
+                  "read_quantized": 14,
+                  "writers": 21
+                },
+                "swa_band": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              },
+              "1": {
+                "batches": {
+                  "1-multi": 4,
+                  "1-single": 7,
+                  "2-multi": 1,
+                  "2-single": 3,
+                  "3-multi": 1,
+                  "3-single": 2
+                },
+                "joint_cache": {
+                  "changed": 21,
+                  "prefill": 7,
+                  "read_quantized": 14,
+                  "writers": 21
+                },
+                "swa_band": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              }
+            },
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "kv.key_quant.int4.token_post",
+          "qualification_granted": false,
+          "reader": "npu_sparse_flash_mla",
+          "role": "main_cache",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 10,
+                  "skips": 8
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 10,
+                  "skips": 8
+                }
+              },
+              "off_change": false,
+              "proof": "e1245fe9a4a756d631fc553989ae581199718bd40e9e04e7fccdedfed066ea38",
+              "query": "e9d98745ff23cdb89ede9d605c4f0509a5182848938975c79bfee0b99bb3272f",
+              "recovery": "state_verified",
+              "swa": {
+                "0": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "joint_cache": {
+                    "changed": 21,
+                    "prefill": 7,
+                    "read_quantized": 14,
+                    "writers": 21
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "joint_cache": {
+                    "changed": 21,
+                    "prefill": 7,
+                    "read_quantized": 14,
+                    "writers": 21
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                }
+              },
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 10,
+                  "skips": 8
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 10,
+                  "skips": 8
+                }
+              },
+              "off_change": false,
+              "proof": "53012bdbe9a677b6b053ec2d887363199dfc676d8577e9021049b608bfecd999",
+              "query": "c7e8e6c18a1473fc70ca6eff530abf838cbfa3af92d448ec2750c2b7f8b04b72",
+              "recovery": "state_verified",
+              "swa": {
+                "0": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "joint_cache": {
+                    "changed": 21,
+                    "prefill": 7,
+                    "read_quantized": 14,
+                    "writers": 21
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "joint_cache": {
+                    "changed": 21,
+                    "prefill": 7,
+                    "read_quantized": 14,
+                    "writers": 21
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                }
+              },
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "14",
+          "site": "language_model.model.layers.0.self_attn",
+          "source": "vk15-join.json",
+          "version": "2.1.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 14,
       "timing": "真实页写入后，以私有页替换一次 MLA 读取",
       "verification": "A2 量化小样 TP2/EP2",
@@ -6887,7 +7445,17 @@
       "effect": "E1",
       "field_validation": null,
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+          "mechanism": "原机理一致",
+          "public": "attention.alias_write_loss",
+          "text_available": false,
+          "text_changed": null,
+          "token_changed": false,
+          "window": "vk15"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "c0b568fc6e1979cdd14176fdf475453d5debca598e618133dbf36ad17e706f23",
@@ -6948,7 +7516,372 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "alias.1",
+          "comparison": {
+            "comparison": "logical_role_only",
+            "formal_and_measurement_identical": false,
+            "geometry": {
+              "0": {
+                "formal_geometry": [
+                  9060,
+                  128,
+                  1,
+                  512
+                ],
+                "formal_samples_transferred": false,
+                "measured_geometry": [
+                  9058,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 11,
+                "measured_page_min": 2,
+                "measured_samples": 30
+              },
+              "1": {
+                "formal_geometry": [
+                  9060,
+                  128,
+                  1,
+                  512
+                ],
+                "formal_samples_transferred": false,
+                "measured_geometry": [
+                  9058,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 11,
+                "measured_page_min": 2,
+                "measured_samples": 30
+              }
+            },
+            "measurement_dispatch": {
+              "0": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "producer": "kv_norm.forward",
+                  "publisher": "npu_scatter_nd_update_sk",
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  },
+                  "writer": "inplace_partial_rotary_mul"
+                },
+                "method": "V41Alias",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    0,
+                    32
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    9058,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "alias",
+                "site": "language_model.model.layers.0.self_attn"
+              },
+              "1": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "producer": "kv_norm.forward",
+                  "publisher": "npu_scatter_nd_update_sk",
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  },
+                  "writer": "inplace_partial_rotary_mul"
+                },
+                "method": "V41Alias",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    32,
+                    64
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    9058,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "alias",
+                "site": "language_model.model.layers.0.self_attn"
+              }
+            },
+            "review_sha256": "83799769452c8ad2ce17a8a80367ad4563da454c18ebd3d5a84cce6db8db7542",
+            "transfer_physical_slots": false
+          },
+          "counterexample": "仅分配副本、旋转未改变值、原视图同步更新、发布和实际读者任一与旧值不一致均不成立。不能外推私有硬件布局缺陷。",
+          "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+          "field_validated": false,
+          "finding": "第 0 层 kv_norm 后将局部旋转写者指向初始化的 ND 副本。副本尾部变化，原视图保留旧值，scatter 与 SWA 读者均收到旧值。确认别名断开导致丢写的计算关系。",
+          "formal": "vk15",
+          "gain": "1",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "469b122bc290da68b687317f403f3327d178da5ae40b4d943c33cf5d36e3d3ab",
+            "query": "47552be27d2737090ea5f5a8b3753e15c74cebb40a932e695f8ef9e150f93396",
+            "recovery": "state_verified",
+            "swa": {
+              "0": {
+                "batches": {
+                  "1-multi": 4,
+                  "1-single": 7,
+                  "2-multi": 1,
+                  "2-single": 3,
+                  "3-multi": 1,
+                  "3-single": 2
+                },
+                "swa_band": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              },
+              "1": {
+                "batches": {
+                  "1-multi": 4,
+                  "1-single": 7,
+                  "2-multi": 1,
+                  "2-single": 3,
+                  "3-multi": 1,
+                  "3-single": 2
+                },
+                "swa_band": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              }
+            },
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "attention.alias_write_loss",
+          "qualification_granted": false,
+          "reader": "npu_sparse_flash_mla",
+          "role": "alias",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "962e155f694f3a8e43ab7bfe8f7485f498c1b0f2ef3234c89d46b4f6c0a99b77",
+              "query": "974ac407ee3a6655464788d481bf5521912ea2b75871d729736ffa190c7b0366",
+              "recovery": "state_verified",
+              "swa": {
+                "0": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                }
+              },
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "5c148e48f8f8b6c8454b8f283553e20a997e57a4e12061022c06fec598448f47",
+              "query": "0d07939cb98f246be565494a2fc9fa5a14b601c39600ce07b0ad8725b43a9cf1",
+              "recovery": "state_verified",
+              "swa": {
+                "0": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                }
+              },
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "15",
+          "site": "language_model.model.layers.0.self_attn",
+          "source": "vk15-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 15,
       "timing": "旋转后原别名仍是旧值",
       "verification": "A2 量化小样 TP2/EP2",
@@ -13971,7 +14904,17 @@
       "effect": "E1",
       "field_validation": null,
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+          "mechanism": "部分机理一致",
+          "public": "kv.misdirect.in_block",
+          "text_available": false,
+          "text_changed": null,
+          "token_changed": false,
+          "window": "vk15"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "c0b568fc6e1979cdd14176fdf475453d5debca598e618133dbf36ad17e706f23",
@@ -14033,7 +14976,420 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "main_cache.1",
+          "comparison": {
+            "comparison": "logical_role_only",
+            "formal_and_measurement_identical": false,
+            "geometry": {
+              "0": {
+                "formal_geometry": [
+                  9060,
+                  128,
+                  1,
+                  512
+                ],
+                "formal_samples_transferred": false,
+                "measured_geometry": [
+                  9058,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 11,
+                "measured_page_min": 6,
+                "measured_samples": 3
+              },
+              "1": {
+                "formal_geometry": [
+                  9060,
+                  128,
+                  1,
+                  512
+                ],
+                "formal_samples_transferred": false,
+                "measured_geometry": [
+                  9058,
+                  128,
+                  1,
+                  512
+                ],
+                "measured_page_max": 11,
+                "measured_page_min": 6,
+                "measured_samples": 3
+              }
+            },
+            "measurement_dispatch": {
+              "0": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "joint_kv": true,
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "partial_slice": [
+                    448,
+                    512
+                  ],
+                  "producer": "kv_norm.forward",
+                  "publisher": "npu_scatter_nd_update_sk",
+                  "replay": false,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  },
+                  "writer": "inplace_partial_rotary_mul"
+                },
+                "method": "V41Cache",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    0,
+                    32
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    9058,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "main_cache",
+                "site": "language_model.model.layers.0.self_attn"
+              },
+              "1": {
+                "dispatch": {
+                  "consumer": "npu_sparse_flash_mla",
+                  "joint_kv": true,
+                  "name": "language_model.model.layers.0.self_attn.v41_attn",
+                  "overlap": true,
+                  "partial_slice": [
+                    448,
+                    512
+                  ],
+                  "producer": "kv_norm.forward",
+                  "publisher": "npu_scatter_nd_update_sk",
+                  "replay": false,
+                  "sequence_parallel": false,
+                  "sources": {
+                    "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+                    "vllm_ascend.device.device_op": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+                    "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+                    "vllm_ascend.ops.rope_dsv4": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+                  },
+                  "writer": "inplace_partial_rotary_mul"
+                },
+                "method": "V41Cache",
+                "ownership": {
+                  "layout": "replicated_hidden",
+                  "reader_heads": [
+                    32,
+                    64
+                  ],
+                  "width": 5120
+                },
+                "replica": {
+                  "dtype": "torch.bfloat16",
+                  "geometry": [
+                    9058,
+                    128,
+                    1,
+                    512
+                  ],
+                  "tables": [
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "667516f31a215a0908b5f913de5c1e570cfe299687414415ceb3ea411f570271",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    },
+                    {
+                      "dtype": "torch.float32",
+                      "sha256": "ac215472ff5681febdb39e76beb2f40976c901a27fe506a5869f2b6ca239d355",
+                      "shape": [
+                        1048576,
+                        1,
+                        1,
+                        64
+                      ]
+                    }
+                  ]
+                },
+                "role": "main_cache",
+                "site": "language_model.model.layers.0.self_attn"
+              }
+            },
+            "review_sha256": "83799769452c8ad2ce17a8a80367ad4563da454c18ebd3d5a84cce6db8db7542",
+            "transfer_physical_slots": false
+          },
+          "counterexample": "跨页或跨请求、仅对读取副本做交换、旧值未知、目标与原槽未完成错写关系、读者看不到受影响位置，均不能成立。",
+          "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+          "field_validated": false,
+          "finding": "同一请求和代际内以相邻旧联合 KV 初始化当前槽，真实发布地址前移一槽。记录前后两槽与下一步因果读取。满足更新错址关系，但联合页不能隔离独立 K 与 V。",
+          "formal": "vk15",
+          "gain": "1",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 6,
+                "skips": 12
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 6,
+                "skips": 12
+              }
+            },
+            "off_change": false,
+            "proof": "0234817540b3ad1f5d8ca0aaa10c01532f452c4d210db9f0cc9d7bc9addcc509",
+            "query": "808d3cc2dc4c9af0044a6f83d9cdc2529b52ca41ba68ffe9f00d58eb1d13ddb6",
+            "recovery": "state_verified",
+            "swa": {
+              "0": {
+                "batches": {
+                  "1-multi": 4,
+                  "1-single": 7,
+                  "2-multi": 1,
+                  "2-single": 3,
+                  "3-multi": 1,
+                  "3-single": 2
+                },
+                "joint_cache": {
+                  "changed": 7,
+                  "prefill": 7,
+                  "read_misdirected": 7,
+                  "writers": 21
+                },
+                "swa_band": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              },
+              "1": {
+                "batches": {
+                  "1-multi": 4,
+                  "1-single": 7,
+                  "2-multi": 1,
+                  "2-single": 3,
+                  "3-multi": 1,
+                  "3-single": 2
+                },
+                "joint_cache": {
+                  "changed": 7,
+                  "prefill": 7,
+                  "read_misdirected": 7,
+                  "writers": 21
+                },
+                "swa_band": {
+                  "checked": 18,
+                  "expired_aliases": 0,
+                  "sample": null,
+                  "window": 128
+                }
+              }
+            },
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "kv.misdirect.in_block",
+          "qualification_granted": false,
+          "reader": "npu_sparse_flash_mla",
+          "role": "main_cache",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 6,
+                  "skips": 12
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 6,
+                  "skips": 12
+                }
+              },
+              "off_change": false,
+              "proof": "2ef3e20ea7cf4c7b9f39e3cc697c6017088d2558fdd364729cab1115a671a3ce",
+              "query": "44591e78ec1d21d83c14cba33e30ab93b25661bb1534c08c6f6fa117ca6d7ad3",
+              "recovery": "state_verified",
+              "swa": {
+                "0": {
+                  "batches": {
+                    "1-multi": 3,
+                    "1-single": 8,
+                    "2-multi": 2,
+                    "2-single": 2,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "joint_cache": {
+                    "changed": 7,
+                    "prefill": 7,
+                    "read_misdirected": 7,
+                    "writers": 21
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-multi": 3,
+                    "1-single": 8,
+                    "2-multi": 2,
+                    "2-single": 2,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "joint_cache": {
+                    "changed": 7,
+                    "prefill": 7,
+                    "read_misdirected": 7,
+                    "writers": 21
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                }
+              },
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 6,
+                  "skips": 12
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 6,
+                  "skips": 12
+                }
+              },
+              "off_change": false,
+              "proof": "093be784a87e525ec4e285ffb335acfc2a09dbb98e2bc961ea80f9b13227a53a",
+              "query": "d01659d752bf0e5bf6af4ce61f3def04546667c67a10cc6b97d78be26280c5de",
+              "recovery": "state_verified",
+              "swa": {
+                "0": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "joint_cache": {
+                    "changed": 7,
+                    "prefill": 7,
+                    "read_misdirected": 7,
+                    "writers": 21
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-multi": 4,
+                    "1-single": 7,
+                    "2-multi": 1,
+                    "2-single": 3,
+                    "3-multi": 1,
+                    "3-single": 2
+                  },
+                  "joint_cache": {
+                    "changed": 7,
+                    "prefill": 7,
+                    "read_misdirected": 7,
+                    "writers": 21
+                  },
+                  "swa_band": {
+                    "checked": 18,
+                    "expired_aliases": 0,
+                    "sample": null,
+                    "window": 128
+                  }
+                }
+              },
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "40",
+          "site": "language_model.model.layers.0.self_attn",
+          "source": "vk15-join.json",
+          "version": "2.1.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 40,
       "timing": "原页写后，替代一次 MLA 读取",
       "verification": "A2 量化小样 TP2/EP2",
@@ -14168,13 +15524,14 @@
     },
     "inputs": {
       "active41-v41.json": "82f01583cb81db37ea055871d8d0ddf9de794552e45326c240367af467e9d8b0",
+      "dispatch-source43.json": "74c802bfab97a03a01688b809590d5019f88bf1d2120fef6af40aef6f76c1840",
       "fault-contracts-41.json": "1429ee87c76a56430c2d1f2f1c7fcb2170eb8af3c3a2cc4bd6c2f4c1d7848d1a",
       "fault-contracts-41.source.json": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
       "projection-review.md": "4c1a609c9365036eae424aa957d339ab6c72f51e875b1b561d47c76b41aadf88",
       "projection-review.tsv": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
-      "review-v41.md": "f816a2ad8b5e9f29aeefa91a7b7944a2b31247e27e59ef50ff62193e38cbb205",
+      "review-v41.md": "0590f78b394c681ff306c99719be5f2d56fa2e8fad8d81d99b1351a2864727ca",
       "source-index21.json": "809d6eb5289549002a43f47bae5839670d64136421f63f44287c1b49cb6d037a",
-      "source-review21.md": "97d81313e4f3500d0922fc3be96533f9c62d9c7a00dd3904d1bbc0518c593910",
+      "source-review21.md": "65d1d6c33093fd2c92024e594967843c3023b0a1048e265baba434db7070072e",
       "v41-baseline.json": "8619735195397728b06a895d402c92743cface6f2860bb4d45f9966167cea2bb"
     },
     "legacy_zip": "839fe369570bafb032af52c5c8471bd2bcb3900f0a044ff8e3aa2259ae97c27d",

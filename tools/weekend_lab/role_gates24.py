@@ -200,7 +200,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         if wheel==ROLE_WHEEL:
             refs.append('swa-pool24.json')
         elif any('comparison' in r for r in variants.values()):
-            refs.append('swa-pool28.json')
+            refs.append('swa-pool43.json' if wheel==KEY_WHEEL else 'swa-pool28.json')
     if model=='q4':
         refs.extend([tag+'-outputs.json',tag+'-logits.json'])
     status=dict.fromkeys(GATES,'verified')
@@ -274,7 +274,8 @@ def reports():
             ('v41','vt9','vte9','plainvm7','vtl9',False),
             ('v41','vl9','vle9','plainvl8','vlt9',True),
             ('q4','qg11b','qge11b','qtplain8','qgl11b',False),
-            ('q4','qk15','qke15','qtplain8','qkl15',False)]:
+            ('q4','qk15','qke15','qtplain8','qkl15',False),
+            ('v41','vk15','vke15','plainvm7','vkl15',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

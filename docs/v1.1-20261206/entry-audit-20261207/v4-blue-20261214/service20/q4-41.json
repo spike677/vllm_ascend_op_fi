@@ -105,7 +105,7 @@
     "references": {
       "active-criteria24.tsv": "e5a9b92167781a055d66380f1d76009c3eecbe3c709b028272623b46573eae00",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
-      "cache-decisions39.tsv": "ec6a0ccc614478567b98b698f1db96f0ec314d477403736b7d8e72d6dc53e3df",
+      "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
       "qk15-choices.json": "57f54e6b4c5520840cae4d354058830e44cc7c525f10ace84573088a93c7d754",
@@ -549,7 +549,7 @@
       "reason": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
       "requirement": "rope_scaling 配置错误",
       "review21": {
-        "chain": "N/qsa.py:567–570 的 get_rope 在建模时读取 rope_parameters，Q/input_adapter.py:155–188 在请求前准备表。配置错误会系统性改变旋转频率，运行中换一行无法证明配置来源。",
+        "chain": "A/qsa.py:459–464 的 get_rope 在建模时读取 rope_parameters，Q/input_adapter.py:155–188 在请求前准备表。配置错误会系统性改变旋转频率，运行中换一行无法证明配置来源。",
         "contract_excerpt": "- 故障原始描述：名称为 `rope_scaling` 配置问题。场景为 Qwen3.8 A3 TP2 推理，错误类别属于配置项。现象、根因链、触发 shape、定位过程原文缺失。现有结论是它属于配置说明，不需要故障注入。\n- 当前处理决定：只写配置说明。\n- 覆盖机制：无。\n- 已知边界和风险：`rope_scaling` 会影响位置编码语义，但它不是运行时注入点。配置错误应由部署校验拦截。",
         "contract_location": "fault-contracts-41.json#/contracts/0",
         "development_effect": "无独立效果结论",
@@ -2284,7 +2284,7 @@
       "reason": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
       "requirement": "所需 RoPE 形态缺失",
       "review21": {
-        "chain": "N/qsa.py:567–592 建旋转对象。Q/qsa.py:1413–1426 的融合条件显式检查 is_neox_style 和交错布局。存在这个分支，不能据历史机型能力描述推断当前缺失。",
+        "chain": "A/qsa.py:459–475 建旋转对象，基类的 CUDA 快路有平台判断。Q/qsa.py:1413–1426 的融合条件显式检查 is_neox_style 和交错布局。存在这个分支，不能据历史机型能力描述推断当前缺失。",
         "contract_excerpt": "- 故障原始描述：名称为 GPT-NeoX RoPE 能力缺失。场景为当前 A3 不适用，错误类别为功能缺失。现象是当前实现不具备 GPT-NeoX 形态的 RoPE 能力。根因、触发条件、定位过程和修复方式原文缺失。\n- 当前处理决定：不执行，引用 `Y-D0`。这里的 `Y-D0` 是历史范围关闭记录。原台账没有给该行独立 Y-D 编号。\n- 覆盖机制：无。\n- 已知边界和风险：功能缺失不属于可注入故障，不能把“缺少能力”伪装成数值扰动。",
         "contract_location": "fault-contracts-41.json#/contracts/4",
         "development_effect": "无独立效果结论",
@@ -2598,7 +2598,7 @@
       "reason": "下一迁移批次。丢失 MLP 贡献，未在 dispatch 处丢弃单专家的超容量行",
       "requirement": "MLP 部分 token 行贡献丢失",
       "review21": {
-        "chain": "N/model.py:357–361 先合并 MLP。qmlp17.py:10–54 只在首次匹配时把层 3 的 127×2048 整块清零，层 4 超连接 combine_and_mix 或 combine 收到缺失贡献。",
+        "chain": "A/model.py:164、325–345 使用继承的 Qwen3NextSparseMoeBlock.forward。qwen3_next.py:264–294 在专家计算后按配置加入复制共享项、聚合并裁剪。qmlp17.py:10–54 只在首次匹配时把层 3 的 127×2048 整块清零，层 4 超连接 combine_and_mix 或 combine 收到缺失贡献。",
         "contract_excerpt": "- 故障原始描述：名称为 `operator_output_value`，将 MLP 的部分 token 行置零。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.perturb`。现象是这些 token 对后续结果的贡献丢失。边界明确为 dense 模型没有 MoE 超容量问题。根因链、完整 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.module_input_gain`，复用模块输入改写能力；`external.mlp_output_rows`，复用 MLP 输出行选择能力。覆盖类型均为复用，状态均为待核对。\n- 已知边界和风险：应选择真实 MLP 输出 token 行，不能把 MoE 容量问题混入 dense 模型现象。",
         "contract_location": "fault-contracts-41.json#/contracts/6",
         "development_effect": "内部偏差，短回答改变",
@@ -8898,7 +8898,7 @@
       "reason": "下一迁移批次。补录原文要求错误量化造成映射重叠，单行清零未证明跨词碰撞",
       "requirement": "原始描述缺失，历史仅有 logits 错误/列替换线索",
       "review21": {
-        "chain": "早期契约缺文，补件明确 lm_head 错量化引起词表映射重叠。N/model.py:761–769、938 将分片送入 logits_processor。qroles17.py:106–135 快照后将首个基线 token 对应本地权重行清零，验证线性读取和该列为零。",
+        "chain": "早期契约缺文，补件明确 lm_head 错量化引起词表映射重叠。A/model.py:695–702、857–858 在 compute_logits 内将 lm_head 和隐态交给 logits_processor。模块持有分片，须另证实际投影算子。qroles17.py:106–135 快照后将首个基线 token 对应本地权重行清零，验证线性读取和该列为零。",
         "contract_excerpt": "- 故障原始描述：原文缺失。蓝区一直缺少该行原文。现有候选描述只有“logits 错列或换列”，并明确“原始描述待补”。不能把候选描述写成已确认原文。\n- 当前处理决定：有机制覆盖，但机制语义仍待核对。\n- 覆盖机制：`external.row12_lm_head_weight`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：不能因为 `lm_head` 没有量化就直接判定不适用。A0 v2 的持久 LM-head 权重改写已登记，但第 12 行原文仍缺失。",
         "contract_location": "fault-contracts-41.json#/contracts/11",
         "development_effect": "内部偏差，短回答改变",
@@ -9008,7 +9008,7 @@
         "field_confirmed": false,
         "historical_reproduction": false,
         "level": "原机理一致",
-        "limits": "仅覆盖分数偏移和已观测路由。单有分数差不能证明换专家。A3 EP/MC2 应另核分发、回合并及所有副本。恢复三处包装。",
+        "limits": "此处沿用历史分数粗量化判据。当前需补逻辑专家集合、真实计算和合并。fused_moe.py:672–675 可经 _compute_router_logits，routed_experts.py:581、615–631 依次取通信方法、选点和下发。单有分数差不能证明换专家。A3 EP/MC2 应另核分发、回合并及所有副本。恢复三处包装。",
         "line": 17,
         "qualification_granted": false,
         "receipt_hashes": {
@@ -15456,7 +15456,7 @@
       "reason": "缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照",
       "requirement": "图融合相关错误的有限精度代理",
       "review21": {
-        "chain": "补件指 MatmulAtomicAddUbFusion 指定形状在线编译与二进制结果不同。N/model.py:938 可看到投影结果，但当前 eager 未提供原图、形状和融合构建对照。",
+        "chain": "补件指 MatmulAtomicAddUbFusion 指定形状在线编译与二进制结果不同。A/model.py:857–858 为 logits_processor 调用点，但当前 eager 未提供原图、形状和融合构建对照。",
         "contract_excerpt": "- 故障原始描述：名称为黄区 `finite_perturb` 或公共 `39.matmul_range`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.accumulate`。边界明确为 eager 模式没有原图融合，只复现精度差现象。根因和定位过程原文缺失。\n- 当前处理决定：暂缓，原因是蓝区。\n- 覆盖机制：`34.shape_splitk_cast`，覆盖类型为复用，状态为蓝区开发中；`39.matmul_range`，覆盖类型为复用，状态为待核对。\n- 已知边界和风险：不能声称复现了原图融合或真实累加顺序改变。",
         "contract_location": "fault-contracts-41.json#/contracts/33",
         "development_effect": "无独立效果结论",
@@ -17299,14 +17299,15 @@
     },
     "inputs": {
       "active41-q4.json": "5ba3ec77116f8d17a4fcb59ae404142d404e229b066fd6c372db5b432013fa77",
+      "dispatch-source43.json": "74c802bfab97a03a01688b809590d5019f88bf1d2120fef6af40aef6f76c1840",
       "fault-contracts-41.json": "1429ee87c76a56430c2d1f2f1c7fcb2170eb8af3c3a2cc4bd6c2f4c1d7848d1a",
       "fault-contracts-41.source.json": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
       "projection-review.md": "4c1a609c9365036eae424aa957d339ab6c72f51e875b1b561d47c76b41aadf88",
       "projection-review.tsv": "21ad182ab39f99ef292da4fa73b3cf3fad9ba03c697443ab4a2cb13c69fda7dc",
       "q4-baseline.json": "54c901ce29369e951c5084b889c1fa748f1ead370e8f9b1fdff9f5d938cf85ac",
-      "review-q4.md": "18a61e79e1f064bbb0eefc225b3ffbde25ab1fa6d6556e633ae2b7a09594fc36",
+      "review-q4.md": "bb7d6c815b87b98732532672cfade61e7c5c8c442f9428ebe84ce302dba998b3",
       "source-index21.json": "809d6eb5289549002a43f47bae5839670d64136421f63f44287c1b49cb6d037a",
-      "source-review21.md": "97d81313e4f3500d0922fc3be96533f9c62d9c7a00dd3904d1bbc0518c593910"
+      "source-review21.md": "65d1d6c33093fd2c92024e594967843c3023b0a1048e265baba434db7070072e"
     },
     "legacy_zip": "f202cd51719e9a820049c6aa2aa7f071c514b11ccd3e7c7d2ff75a8b90a67d15",
     "reviewed_projection_variants": 9,

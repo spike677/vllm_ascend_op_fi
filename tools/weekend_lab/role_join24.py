@@ -111,15 +111,25 @@ def compare_rotary_capacity(row,other,env,archive,source):
     # Only a reviewed pair of boots may correlate SWA observations. No change to
     # the runtime discovery, page/offset checks, grants, or deployment identity.
     check(env['wheel'] in ROLE_BUILDS,'SWA_ARTIFACT')
-    review=read(OUTPUT/('swa-pool24.json' if env['wheel']==ROLE_WHEEL else 'swa-pool28.json'))
+    joint=env['wheel']==KEY_WHEEL
+    review=read(OUTPUT/('swa-pool43.json' if joint else
+                        'swa-pool24.json' if env['wheel']==ROLE_WHEEL else 'swa-pool28.json'))
     found=[x for x in review['pairs'] if x['formal_archive']==archive
              and x['measurement_archive']==source]
     check(len(found)==1,'BINDING_DRIFT')
     record=found[0]
     recipe=row['recipe']
+    if joint:
+        expected=record['methods'].get(recipe['name'])
+        check(expected and recipe['semantic_version']==expected[2] and recipe==other['recipe']
+              and recipe['role'] in ('alias','main_cache'),'JOINT_REVIEW')
+        adapter,method=expected[:2]
+    else:
+        check(recipe['name']==record['source'],'SWA_SOURCE')
+        adapter,method='rotary.1','V41Rotary'
     check(env['wheel']==review['wheel'] in ROLE_BUILDS and env['image']==review['image']
-          and recipe['name']==record['source'] and recipe['consumer']=='npu_sparse_flash_mla'
-          and recipe['adapter_version']=='rotary.1' and recipe['scope']=='language_model.model.layers.0.self_attn'
+          and recipe['consumer']=='npu_sparse_flash_mla'
+          and recipe['adapter_version']==adapter and recipe['scope']=='language_model.model.layers.0.self_attn'
           and not record['transfer_physical_slots'] and not record['qualification_granted'],'SWA_SCOPE')
     left,right=row['dispatch'],other['dispatch']
     check(left.keys()==right.keys()==other['sample_by_rank'].keys()=={'0','1'},'SWA_RANKS')
@@ -134,10 +144,14 @@ def compare_rotary_capacity(row,other,env,archive,source):
         a,b=(x['replica']['geometry'] for x in (original,measured))
         check(a==[record['formal_pages'],128,1,512] and b==[record['measured_pages'],128,1,512]
               and a[0]!=b[0] and min(a[0],b[0])>8*((record['limit']+127)//128)
-              and original['method']=='V41Rotary' and original['replica']['dtype']=='torch.bfloat16'
+              and original['method']==method and original['replica']['dtype']=='torch.bfloat16'
               and original['dispatch']['sources']['vllm_ascend.attention.dsa_v41']==review['dsa']
               and dict(original,replica=dict(original['replica'],geometry=b))==measured,'SWA_IDENTITY')
         samples=other['sample_by_rank'][r]
+        if joint:
+            from joint_review36 import pool_evidence
+            facts[r]=pool_evidence(recipe,row['routes'],other['routes'],r,samples,a,b,record['limit'])
+            continue
         check(samples and all(s['geometry']==b and s['reader']==recipe['consumer'] and
               s['mapping'] and s['overlap']==original['dispatch']['overlap'] and
               len(s['cache_read'])==64 for s in samples.values()),'SWA_RECORDED_SHAPE')

@@ -14,7 +14,7 @@ V 表示 vllm_ascend/models/deepseek_v41。D 表示 vllm_ascend/attention/dsa_v4
 |7|部分机理一致|V/model.py:911–917 先完成 MLP 再做 hc_post。position_worker.py:159–172 的 hook 将第 0 层张量全部置零，npu_hc_post 消费。|丢失整层贡献。缺单专家容量、未超额 token 和不归一化权重的对照。若融合专家合并在 MC2，需从实际 dispatch 取证。撤钩并核 HC 残差。|
 |8|证据不足|attention/context_parallel/dsa_v41_cp.py:325、335–341 在 all-gather 后 index_select 恢复 hidden。此处能分辨原始物理行和有效顺序，直接清零无法说明索引错误。|TP8+EP8 本身不启动 CP。只有存在初始化 padding 行才可验证错索引，必须保持长度、组内顺序和有效域。还原索引并隔离下游缓存。|
 |12|部分机理一致|V/model.py:1657、1815 计算分片词表。position_worker.py:132–153 将词号 10–12 与本地有效段求交，原址置零，非归属成员零写，aten.linear 消费。|补件要求 lm_head 错量化导致映射坍塌。多行置零能改变映射，尚无错误重编码和熵变化证据。核验完整分片与字节快照，排除 padding 后再恢复。|
-|13|原机理一致|V/model.py:285–297 区分内部和显式路由。routing_probe.py:10–12、86–89、135–174 排除哈希和 tid2eid，按每行最大绝对值除 3 量化真实分数，跟踪 _select_experts 的 ID、权重到 quant_method.apply。|须核实际专家选择和输出，独立分数差无效。A3 需查 hash 层选择、EP 映射、MC2 合并及共享专家。还原 gate、选择及分发包装。|
+|13|原机理一致|V/model.py:285–297 区分内部和显式路由。routing_probe.py:10–12、86–89、135–174 排除哈希和 tid2eid，按每行最大绝对值除 3 量化真实分数，跟踪 _select_experts 的 ID、权重到 quant_method.apply。|历史等级限于分数量化。fused_moe.py:502–505 有内部路由。routed_experts.py:636–680、719、740–756 可能先映射再拼共享项。要求逻辑集合有效替换，排除只换序或副本。须核实际专家选择和输出，独立分数差无效。A3 需查 hash 层选择、EP 映射、MC2 合并及共享专家。还原 gate、选择及分发包装。|
 |14|部分机理一致|ds_cache17.py:15–22、113–158 在 scatter 后只修改私有 SWA 页每行末 64 个旋转维，按 absMax/127 量化回读。npu_sparse_flash_mla 收到替代 ori_kv。|是联合 KV 的私有读视图，未在原始独立 K 槽持久写坏。比对非旋转区、主缓存未变和读后释放。压缩页、共享前缀及超过副本预算另验。|
 |15|原机理一致|ds_rope17.py:11–13、41–71 将原地部分旋转的目标改成副本，真实算子只运行一次。未旋转的旧视图随后进入 scatter 并由 D:716 的 MLA 读取。|证明 ND 别名丢写须同时有不同地址、副本改变、原视图保持和后继读取。仅换输出值不能替代。释放副本并回收写入的真实页。|
 |16|证据不足|V/vl_model.py:69–91、123–125 根据视觉层和图片限额加载塔。V/vision.py:31–38 的 PatchEmbed 对图块展平做 Linear，未走 Conv3d。|塔存在不代表卷积存在。可另审线性操作数降精，不能以它证明卷积累加。当前无写入或恢复记录，现场先看实际视觉模块。|

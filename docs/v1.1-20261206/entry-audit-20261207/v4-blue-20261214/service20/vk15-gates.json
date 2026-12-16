@@ -1,0 +1,288 @@
+{
+  "artifact": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041",
+  "checkpoints": 6,
+  "control": {
+    "archive": "659eec05b09729ab8c4656c3971b55ac6e1737b501583260b6541eeaa388bd98",
+    "cache": {
+      "actual_kernel_inferred": false,
+      "formal_logits": false,
+      "samples": {
+        "attention.alias_write_loss": {
+          "0": {
+            "groups": [
+              "1-multi",
+              "1-single",
+              "2-multi",
+              "2-single",
+              "3-multi",
+              "3-single"
+            ],
+            "observed": 30
+          },
+          "1": {
+            "groups": [
+              "1-multi",
+              "1-single",
+              "2-multi",
+              "2-single",
+              "3-multi",
+              "3-single"
+            ],
+            "observed": 30
+          }
+        },
+        "kv.key_quant.int4.token_post": {
+          "0": {
+            "groups": [
+              "1-single",
+              "2-single",
+              "3-single"
+            ],
+            "observed": 3
+          },
+          "1": {
+            "groups": [
+              "1-single",
+              "2-single",
+              "3-single"
+            ],
+            "observed": 3
+          }
+        },
+        "kv.misdirect.in_block": {
+          "0": {
+            "groups": [
+              "1-single",
+              "2-single",
+              "3-single"
+            ],
+            "observed": 3
+          },
+          "1": {
+            "groups": [
+              "1-single",
+              "2-single",
+              "3-single"
+            ],
+            "observed": 3
+          }
+        }
+      },
+      "windows": [
+        {
+          "mapped": {
+            "0": 10,
+            "1": 10
+          },
+          "pids": {
+            "0": 98,
+            "1": 99
+          }
+        },
+        {
+          "mapped": {
+            "0": 10,
+            "1": 10
+          },
+          "pids": {
+            "0": 99,
+            "1": 100
+          }
+        }
+      ]
+    },
+    "exact": {
+      "idle": true,
+      "warm": true
+    },
+    "plain": "plainvm7",
+    "verified": true
+  },
+  "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+  "field_validated": false,
+  "formal": "vk15",
+  "formal_archive": "ba4b7e21a02a8bf38715dc229e59812dfa2e2d10cfec023e4e02e3436bbd2246",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "2d89bc7be2e79efb4f4a9dbab626d10deb2301c1341ff164141b0f2ffd11ed1c",
+    "version": "0.5.0.dev2026121604"
+  },
+  "load": {
+    "archive": "25e81b4706b774f8972a21de7c712dea1ffcc286fb0ec50c927fb8545a39c73c",
+    "evidence": [
+      {
+        "cache": {
+          "enabled": false,
+          "hit_tested": false,
+          "invalidation_tested": false,
+          "mode": "disabled_control"
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "attention.alias_write_loss"
+      },
+      {
+        "cache": {
+          "enabled": false,
+          "hit_tested": false,
+          "invalidation_tested": false,
+          "mode": "disabled_control"
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "kv.key_quant.int4.token_post"
+      },
+      {
+        "cache": {
+          "enabled": false,
+          "hit_tested": false,
+          "invalidation_tested": false,
+          "mode": "disabled_control"
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "kv.misdirect.in_block"
+      }
+    ],
+    "window": "vkl15"
+  },
+  "measured": "vke15",
+  "measured_archive": "87e941e097dff6028850f7f30fb7c4d3574cb306f18976c238599393a462d540",
+  "model": "v41",
+  "native_linux": {
+    "log_sha256": "8f230eddcf115d3ad7282a42cc0d36cc14be1eb93dd841d841d51e84b21c0fb9",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 0,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": false,
+      "capacity": 8,
+      "eager": true,
+      "ep": [
+        0,
+        1
+      ],
+      "hardware": "Ascend910B4",
+      "prefix": false,
+      "profile": "v41-tp2-ep2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": false,
+      "capacity": 8,
+      "eager": true,
+      "ep": [
+        0,
+        1
+      ],
+      "hardware": "Ascend910B4",
+      "prefix": false,
+      "profile": "v41-tp2-ep2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    14,
+    15,
+    40
+  ],
+  "scope": "blue_dev1604_swa_cache_tp2_ep2",
+  "sources": {
+    "active-criteria24.tsv": "e5a9b92167781a055d66380f1d76009c3eecbe3c709b028272623b46573eae00",
+    "build-dev15.json": "4eac6064604ca097f0303639b4b98a8dc1cc632922f499bd664bd291db07ad81",
+    "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
+    "cache-identity39.md": "5450408c5127044c6290c049b6345c1de0cb3c36ce9e9218d5f26dbcda18c3d7",
+    "catalogue-dev15.json": "7dd94dceaba45b3a1d43d493b2c123351ecb214fb3601aed90ee9adbc88e5a1b",
+    "cpu-dev15-groups.json": "e9899a688bc83c05f0f1e16bc13a984cb9ac21bbca226b8f75190563b254adbf",
+    "cpu-dev15.json": "e0251706a58bd33643646b392e6a16ab2ebb3ba83e7c79d07c466342600b48f2",
+    "install-dev15.json": "2577593a14ec2ade2cdf3bd9f0146133c41107b91abef6481a2c14c8a3d65a50",
+    "native-dev15.md": "806f58cfe2d5186e3d2274729fe456d2eea219d74d85b1c902487ded19ed1c6e",
+    "plainvm7-review.json": "a2d7c83a331191b769286e719e4244b93067c69ae9f2d092f4cd31c8fd2283d3",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "swa-pool43.json": "253e36faf1c0ddb61ad53ffd7090ca4d03a22ba24fe4639eea63d38af34c49e9",
+    "tp8-q2-dev15.json": "75f9d6f564b8e68fda8456b75c291f27ec70454c8e768245c95d9c804cd37270",
+    "tp8-q3-dev15.json": "5e2c6c024327f18e3f6f53f2fb0027f23e435e73bff8bb4ee36f5f571f97cb8f",
+    "tp8-v2-dev15.json": "483483214fce270dfd115a56595e91280bb8214eb6e0ef4940cf085aaa79031b",
+    "tp8-v3-dev15.json": "1733d57382ff322258fb076a8997868ae6cc0272b4e04302d22024f9ebcfffad",
+    "vk15-control.json": "5be9f842bd263c144d83021dfd65dd7d775993c6881ee633a8d443eda7934d56",
+    "vk15-decode-mapped.json": "07a46476ec1a217896f12eacf3ae0496c38c3c367e907d828dec9e256d3e160e",
+    "vk15-join.json": "5b2ec8677e3079bcc74437b8be639fecf725f8305debced4d20b7ea115b1bd1e",
+    "vk15-review.json": "02b059e6b95c24c94cdc28aaed47136fd7b13eb925783507f7c0c4133826a517",
+    "vk15-scope.json": "6d3813e5c98d2db8710465566adeb161731c5f1533f4b4659399af90394b9279",
+    "vke15-decode-mapped.json": "9e9d642f61c09b34e20c73478136ef597e294d47b961c97b09e18b1ce08822d4",
+    "vke15-review.json": "b00e6dd276a9dbda16597697b4ef2b9329e5479dcfd3aea93be137eacec3da80",
+    "vke15-scope.json": "82fa1f543592b344605dd222c0eb8347dff437b84ebe0c79893e97c6e262522a",
+    "vkl15-review.json": "1b534a6d79cb1d17d6100cff451f01b5c53e7ca5c625326c73dee182f139d38e",
+    "vkl15-scope.json": "84fd98de2044133480510bdec25849fc8ff6d043f88c74c5f24da2773daaa0d4"
+  },
+  "tables": {
+    "q4": "6054253574fc8e7c21ea990336225a7e669322b8cdc914631492ada58a3042a4",
+    "v41": "11af17266777a0b003179499be2587a8566db14c3d9f3fe395758c09983596a7"
+  },
+  "variants": [
+    "attention.alias_write_loss",
+    "kv.key_quant.int4.token_post",
+    "kv.misdirect.in_block"
+  ]
+}

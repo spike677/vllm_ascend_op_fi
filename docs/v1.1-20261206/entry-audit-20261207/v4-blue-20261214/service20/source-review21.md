@@ -15,7 +15,7 @@
 
 **Qwen4。** vllm_ascend/models/__init__.py:18–19 注册 Qwen4MoeForConditionalGeneration，Q/model.py:121、230、278 包装上游模型。基础 Decoder 在 N/model.py:197–370 分出 HC 序列并行和普通 MLP。Q/model.py:138–188 还共享候选索引缓存，不能把模块枚举次数当作独立物理对象。视觉由真实图片请求触发。ops/conv.py:23–26 的 forward_oot 转入 _forward_conv。GDN 的非投机更新与融合卷积分别核对，CANN fused_causal_conv1d.cpp:53 转入 aclnnFusedCausalConv1dV2，不能代替已观测的 causal_conv1d_update。
 
-对比两份 Qwen4 归档的 Ascend Python 文件与上游 nvidia 模型文件，运行代码差异集中在 Q/qsa.py 和 model_state.py，另有构建及版本文件差异。A2 qsa.py:596–599、1712–1725 可直接调用 quant_method.apply，A3:596、1709、1719 改走模块。先核实共享 prepared 输入、索引支路和投影输出，再决定可否绑定。A2:1220、1326 和 A3:1217、1323 的块大小条件不同。A3 model_state.py:133–156 调整 ngram 上下文，须按实际 token 归属。QSA 的主投影、合并索引投影、Norm+MRoPE、GBSA 和门控均有独立或融合路径。入口存在只说明可能到达。A3 实例须实测实际写入、选择和消费，不要求用户关闭快速路径。
+原审查对比了两份 Qwen4 归档的 Ascend Python 文件与上游 nvidia 模型文件。复核 Q/model.py:72、121、226–230 后改按实际引入的 amd/model.py 与 amd/qsa.py 追踪。两个目标镜像中这两个上游文件分别同 SHA，仍须核现场补丁。补核两模型[四份镜像的分派源码](dispatch-source43.json)，按安装路径及文件摘要关联，S0 仅证明源码身份。原对比中，运行代码差异集中在 Q/qsa.py 和 model_state.py，另有构建及版本文件差异。A2 qsa.py:596–599、1712–1725 可直接调用 quant_method.apply，A3:596、1709、1719 改走模块。先核实共享 prepared 输入、索引支路和投影输出，再决定可否绑定。A2:1220、1326 和 A3:1217、1323 的块大小条件不同。A3 model_state.py:133–156 调整 ngram 上下文，须按实际 token 归属。QSA 的主投影、合并索引投影、Norm+MRoPE、GBSA 和门控均有独立或融合路径。入口存在只说明可能到达。A3 实例须实测实际写入、选择和消费，不要求用户关闭快速路径。
 
 **V4.1。** vllm_ascend/models/__init__.py:51–52 注册多模态外层，V/vl_model.py:69–91 决定视觉实例，V/model.py:450–564 建层角色和共享状态。V/indexer.py:68–80 的 wq_b 是复制投影，178–189 将输出还原为各头、局部旋转并按条件量化。D:445–491、618–664 组装查询和候选，V/indexer.py:264–286 进入 npu_quant_lightning_indexer_v3。D:664–749 决定常规页、压缩页与稀疏 MLA。须核对实际源层、倍率、共享候选缓冲、查询旋转和后继读取。权重复制不意味着词表、KV 或 EP 专家也复制。两份 Ascend Python 归档中差异在构建信息，硬件能力仍可能改变调用分支。
 

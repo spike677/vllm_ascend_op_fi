@@ -120,3 +120,33 @@ def verify_decoded(joined,identities,maps):
                       and stat['swa_band']['checked']==route['counts'][rank]['consumed']>0
                       and (alias or stat['joint_cache'][READS[recipe['mode']]]>0),'SWA_JOINED_ROUTE')
     return dict(windows=workers,samples=findings,formal_logits=False,actual_kernel_inferred=False)
+
+def pool_evidence(recipe, formal, measurement, rank, samples, a, b, limit):
+    """Compare logical SWA roles only. Physical coordinates belong to the measurement boot."""
+    check(set(formal)=={'dcat','cfe'} and set(measurement)=={'dcat'} and samples, 'POOL_ROUTES')
+    for route in [*formal.values(),measurement['dcat']]:
+        stats=route['swa'][rank]
+        counts=route['counts'][rank]
+        band=stats['swa_band']
+        check(route['audit'] and route['recovery']=='state_verified' and counts['hits']>0
+              and not counts['failed'] and band['window']==128
+              and band['checked']==counts['consumed']>0, 'POOL_COUNTERS')
+    pages=[]
+    for s in samples.values():
+        check(sha(s['cache_read']) and sha(s['source']) and s['changed']>0, 'POOL_SAMPLE')
+        if recipe['role']=='alias':
+            check(s['mapping'] and s['changed_only_tail'] and
+                  s['original']==s['updates']==s['cache_read'], 'POOL_ALIAS')
+            for page,offset in s['mapping']:
+                check(type(offset) is int and 0<=offset<b[1], 'POOL_OFFSET')
+                pages.append(page)
+        else:
+            check(s['expected']==s['cache_read'] and s['reads'], 'POOL_SCATTER')
+            for x in s['reads']:
+                edge(x, recipe['mode']=='key_post_int4', recipe['gain'])
+                check(x['next_position']<limit, 'POOL_POSITION')
+                pages.append(x['page'])
+    check(pages and all(type(page) is int and 0<page<b[0] for page in pages), 'POOL_RANGE')
+    return dict(formal_geometry=a,measured_geometry=b,measured_samples=len(pages),
+                measured_page_min=min(pages),measured_page_max=max(pages),
+                formal_samples_transferred=False)
