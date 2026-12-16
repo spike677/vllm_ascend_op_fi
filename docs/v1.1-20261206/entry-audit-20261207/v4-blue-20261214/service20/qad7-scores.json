@@ -1,0 +1,3049 @@
+{
+  "archive": "35ffcd2a2abb13736b78dc61b7990eadc402ba48220e76d66a80471d9cefbdd3",
+  "deployment_sha256": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+  "environment_sha256": "0aa0f1280535e20e83389050124e649bfab1e280e9ec6d172ee612d99f81b3f2",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "installation": "0.5.0.dev2026121507",
+  "measured": false,
+  "model": "q4",
+  "policy": "common_prefix_including_first_difference_if_scored",
+  "profile_sha256": "e5f010f153ead9079302f266f643985480cb310187d50bae9ce6cc2060efc3fe",
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "reference": "baseline.token_ids",
+  "results": [
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "reason": "TARGET_SCORE_MISSING",
+              "token": 220,
+              "valid": false
+            },
+            {
+              "absolute_position": 19,
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "reason": "PREFIX_DIVERGED",
+              "token": 17,
+              "valid": false
+            },
+            {
+              "absolute_position": 20,
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "reason": "PREFIX_DIVERGED",
+              "token": 11,
+              "valid": false
+            },
+            {
+              "absolute_position": 21,
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "reason": "PREFIX_DIVERGED",
+              "token": 220,
+              "valid": false
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": true,
+          "restored_tokens_changed": true,
+          "score": null,
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 1,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.36333656311035156,
+                -0.44356346130371094,
+                -0.40105628967285156
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.019603729248046875,
+                -0.02397918701171875,
+                -0.015613555908203125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "token": 18,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.022754669189453125,
+                -0.02402496337890625,
+                -0.026304244995117188
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.014955520629882812,
+                -0.015962600708007812,
+                -0.015522003173828125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.1051626205444336,
+              "ppl": 1.1108912494072818,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.021719932556152344,
+              "nll": 0.12688255310058594,
+              "ppl": 1.1352836744037424,
+              "ppl_ratio": 1.021957527354253,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.009461402893066406,
+              "nll": 0.1146240234375,
+              "ppl": 1.1214517187364867,
+              "ppl_ratio": 1.009506303461153,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.512725830078125,
+                -0.10997962951660156,
+                -0.1708221435546875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.04171562194824219,
+                -0.05130577087402344,
+                -0.03524589538574219
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.014585494995117188,
+                -0.03192901611328125,
+                -0.049266815185546875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.029827117919921875,
+                -0.08940505981445312,
+                -0.08931159973144531
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.14971351623535156,
+              "ppl": 1.1615014437535567,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.07905864715576172,
+              "nll": 0.07065486907958984,
+              "ppl": 1.073210763724386,
+              "ppl_ratio": 0.9239857337207893,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.0635519027709961,
+              "nll": 0.08616161346435547,
+              "ppl": 1.089982469914367,
+              "ppl_ratio": 0.938425411157419,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        }
+      ],
+      "effective": 8,
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "quant.rounding_bias",
+      "requested": 12,
+      "row": 37,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.12743806838989258,
+          "ppl": 1.1359145170477178,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": -0.028669357299804688,
+          "nll": 0.09876871109008789,
+          "ppl": 1.10381097079648,
+          "ppl_ratio": 0.9717377093351389,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": -0.027045249938964844,
+          "nll": 0.10039281845092773,
+          "ppl": 1.1056051348822997,
+          "ppl_ratio": 0.9733171979840584,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 2,
+      "semantic": "2.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/floor_fixed-dcat/base",
+          "raw": "50f86067941f5c8a6caebe2cdb61e21964b3d0f3c756ff059f087a06432bedf6",
+          "record": "989e13e74a438f15f8e9a423080217d4dbd7832d844e235f42eac8f396905df5",
+          "request_id_sha256": "b95cdfb9c0b0a51fd93f74eb303fa14f101dd0bdbbcbb848c605a73ffcc0058a",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/floor_fixed-dcat/work-3",
+          "raw": "060c81c7861720f617fdb5f77cbea368b578221415a6249941c9105b81d7b65d",
+          "record": "e27fe690adc3c13e1ce6e6086db837145582582198d389a677598f49dd2f90ea",
+          "request_id_sha256": "cd7907d0dd2d355443a4dd3bf65ef63a085ab483c561d67d73203b38e0391fb8",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/floor_fixed-dcat/restored",
+          "raw": "58c3e0d69af67602fd3a06b703cebac58be56760bfcce6c0d9526509617253fc",
+          "record": "91abb9997bf473f3cb0b2b08d408c394995517ca0fd2097780648da6ae19e2de",
+          "request_id_sha256": "f194799f166fe05662241a6351b0fa21a60022f40f03970bfa1e34f64c2b7236",
+          "steps": []
+        }
+      ],
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.37353515625,
+                -0.2752971649169922,
+                -0.2508201599121094
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.04855155944824219,
+                -0.028921127319335938,
+                -0.027492523193359375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "token": 17,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.024339675903320312,
+                -0.02750396728515625,
+                -0.028665542602539062
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.013004302978515625,
+                -0.012350082397460938,
+                -0.011137008666992188
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.11485767364501953,
+              "ppl": 1.1217137767770584,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.028839588165283203,
+              "nll": 0.08601808547973633,
+              "ppl": 1.0898260381536262,
+              "ppl_ratio": 0.9715723036628355,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.03532886505126953,
+              "nll": 0.07952880859375,
+              "ppl": 1.0827767523557066,
+              "ppl_ratio": 0.9652879145933049,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 1,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.2964649200439453,
+                -0.25074005126953125,
+                -0.2303142547607422
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.011297225952148438,
+                -0.011270523071289062,
+                -0.019763946533203125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "token": 18,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.030153274536132812,
+                -0.02054595947265625,
+                -0.030706405639648438
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.0135498046875,
+                -0.01828765869140625,
+                -0.01297760009765625
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.08786630630493164,
+              "ppl": 1.091842139859858,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.012655258178710938,
+              "nll": 0.0752110481262207,
+              "ppl": 1.0781116603218344,
+              "ppl_ratio": 0.9874244828654573,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.01442575454711914,
+              "nll": 0.0734405517578125,
+              "ppl": 1.076204556301044,
+              "ppl_ratio": 0.985677798110246,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.05866813659667969,
+                -0.33078765869140625,
+                -0.0689849853515625
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.029094696044921875,
+                -0.06769943237304688,
+                -0.018306732177734375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.11263847351074219,
+                -0.07946014404296875,
+                -0.029325485229492188
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.07052421569824219,
+                -0.03073883056640625,
+                -0.07931900024414062
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.06773138046264648,
+              "ppl": 1.0700778260582375,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.05944013595581055,
+              "nll": 0.12717151641845703,
+              "ppl": 1.135611777143568,
+              "ppl_ratio": 1.0612422288262273,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.018747329711914062,
+              "nll": 0.04898405075073242,
+              "ppl": 1.0502036006474444,
+              "ppl_ratio": 0.981427308437927,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        }
+      ],
+      "effective": 12,
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "projection.input_buffer_swap",
+      "requested": 12,
+      "row": 20,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.09015178680419922,
+          "ppl": 1.0943403775280773,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.0059817632039387975,
+          "nll": 0.09613355000813802,
+          "ppl": 1.100906080192722,
+          "ppl_ratio": 1.0059996896755976,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": -0.02283398310343425,
+          "nll": 0.06731780370076497,
+          "ppl": 1.069635358239486,
+          "ppl_ratio": 0.9774247393261722,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "2.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/previous-dcat/base",
+          "raw": "20aedc84af1e6c66d3d24c08dd5547ed18277a15daaaa564909e82ee9cb4b724",
+          "record": "a1c0fcec3bcb8bf22410a8f54a84651f437268cf03b450b08d3a822e9a355666",
+          "request_id_sha256": "2f550867e4930c95fe61a1f48bdb0745f2b44cc6da07d1b1c332535841d63c2f",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/previous-dcat/work-3",
+          "raw": "659bf856dfeda463cd572b8fd22e16ddf13bd69294d5fd9ef8771e4b32552a3e",
+          "record": "596d09900eafa1018bbcccdbc36d6937f7e05c001d32497cb3773c803ca5ee21",
+          "request_id_sha256": "09034c709930604715b8dcb04453f3194efeb1e26ac8bb36039a5b13a322c84f",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/previous-dcat/restored",
+          "raw": "154845d366da0779ec91d0c625667c8546d9200af639a7e960558358b233bca2",
+          "record": "d4e3b027ac299e45b2123863921a0e12d7d0513020bec95efde8b556eaf7cc7f",
+          "request_id_sha256": "9a6a8f1bd8a217b09fd8119ce1e706dcc594a4ba8577ed81f3acae9e75eb5f0b",
+          "steps": []
+        }
+      ],
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.278350830078125,
+                -0.32041168212890625,
+                -0.2863578796386719
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.024250030517578125,
+                -0.1652050018310547,
+                -0.052845001220703125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "token": 17,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.03366661071777344,
+                -0.04157829284667969,
+                -0.03682518005371094
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.011934280395507812,
+                -0.020801544189453125,
+                -0.009859085083007812
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.0870504379272461,
+              "ppl": 1.0909517036732779,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.049948692321777344,
+              "nll": 0.13699913024902344,
+              "ppl": 1.1468271510659298,
+              "ppl_ratio": 1.0512171594805866,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.009421348571777344,
+              "nll": 0.09647178649902344,
+              "ppl": 1.1012785097831692,
+              "ppl_ratio": 1.00946586918112,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 1,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.4720783233642578,
+                -0.3305206298828125,
+                -0.3135414123535156
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.021677017211914062,
+                -0.13229751586914062,
+                -0.018815994262695312
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "token": 18,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.027204513549804688,
+                -0.06144142150878906,
+                -0.01526641845703125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.015533447265625,
+                -0.04362297058105469,
+                -0.015977859497070312
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.1341233253479004,
+              "ppl": 1.1435338376572854,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.007847309112548828,
+              "nll": 0.14197063446044922,
+              "ppl": 1.1525428029987959,
+              "ppl_ratio": 1.007878179940846,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.043222904205322266,
+              "nll": 0.09090042114257812,
+              "ppl": 1.0951599450524876,
+              "ppl_ratio": 0.9576978913856196,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.06219291687011719,
+                -0.3433094024658203,
+                -0.18877410888671875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.03725242614746094,
+                -0.1393604278564453,
+                -0.054351806640625
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.058864593505859375,
+                -0.036853790283203125,
+                -0.06512641906738281
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.08938026428222656,
+                -0.017177581787109375,
+                -0.015851974487304688
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.061922550201416016,
+              "ppl": 1.0638799442497249,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.07225275039672852,
+              "nll": 0.13417530059814453,
+              "ppl": 1.1435932746592734,
+              "ppl_ratio": 1.0749269979572407,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.019103527069091797,
+              "nll": 0.08102607727050781,
+              "ppl": 1.0843991743686632,
+              "ppl_ratio": 1.0192871669682702,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        }
+      ],
+      "effective": 12,
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "quant.activation_requant",
+      "requested": 12,
+      "row": 11,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.09436543782552083,
+          "ppl": 1.0989612745643358,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.04334958394368489,
+          "nll": 0.13771502176920572,
+          "ppl": 1.1476484488434737,
+          "ppl_ratio": 1.0443029025735588,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": -0.004899342854817704,
+          "nll": 0.08946609497070312,
+          "ppl": 1.093590254474158,
+          "ppl_ratio": 0.9951126393490918,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "2.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/requant-dcat/base",
+          "raw": "e26c91057c3721b02e5c6729b1f26bdb03e1171618128c8436714a79aa68e74b",
+          "record": "db710664471551ae68a0260f0b7f8306431b60c43e414fde8f430ab0e0b25e99",
+          "request_id_sha256": "844091e9009efd5d81ba06ae7d0c5594c081d490c7a4b1a740f95aa65ac4b4fb",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/requant-dcat/work-3",
+          "raw": "e4384d4f8addbffa2585ab5f8974190d60e1b5978485903290e9ada6bf214582",
+          "record": "9f0b7bab8896499d8e164c0d419e1a492459807cf219d84be37509bceb494511",
+          "request_id_sha256": "b27373cc1864d5b39c342851b778c4d7ec5400cb5646c7da9ecad57e3c72fc7b",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/requant-dcat/restored",
+          "raw": "902a644a5edf2aacd68f49ef483bcf60afcba022ed0ac046b5796edccf2c4593",
+          "record": "057ac7c82c555eb3d3aa53d18feaa14d0e57f692044c0de587d97653b050635c",
+          "request_id_sha256": "000d351e4ab290bec8fbd11b6bf355de5ad5da579a28efab6171f3fae0340aa8",
+          "steps": []
+        }
+      ],
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -1.0164356231689453,
+                -0.1705608367919922,
+                -0.28894805908203125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.039661407470703125,
+                -0.07716941833496094,
+                -0.022266387939453125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "token": 17,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.0066661834716796875,
+                -0.020473480224609375,
+                -0.019433975219726562
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.0047664642333984375,
+                -0.013402938842773438,
+                -0.018405914306640625
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.26688241958618164,
+              "ppl": 1.3058868905822625,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.19648075103759766,
+              "nll": 0.07040166854858398,
+              "ppl": 1.0729390605882705,
+              "ppl_ratio": 0.8216171464206014,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.17961883544921875,
+              "nll": 0.08726358413696289,
+              "ppl": 1.0911842606773414,
+              "ppl_ratio": 0.8355886474906028,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 1,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.2922859191894531,
+                -0.29773521423339844,
+                -0.2904338836669922
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.015918731689453125,
+                -0.038055419921875,
+                -0.03228187561035156
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "token": 18,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.021745681762695312,
+                -0.016569137573242188,
+                -0.018449783325195312
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.014522552490234375,
+                -0.010396957397460938,
+                -0.01271820068359375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.08611822128295898,
+              "ppl": 1.0899351742234524,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.004570960998535156,
+              "nll": 0.09068918228149414,
+              "ppl": 1.0949286291453044,
+              "ppl_ratio": 1.0045814237763357,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.0023527145385742188,
+              "nll": 0.0884709358215332,
+              "ppl": 1.0925024994614223,
+              "ppl_ratio": 1.0023554843431848,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.07154655456542969,
+                -0.4159431457519531,
+                -0.30862998962402344
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.03540992736816406,
+                -0.07360076904296875,
+                -0.021228790283203125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.06639862060546875,
+                -0.08942413330078125,
+                -0.010385513305664062
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.07039833068847656,
+                -0.026721954345703125,
+                -0.011165618896484375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.060938358306884766,
+              "ppl": 1.0628333973178206,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.0904841423034668,
+              "nll": 0.15142250061035156,
+              "ppl": 1.1634881286957028,
+              "ppl_ratio": 1.0947041480178321,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.026914119720458984,
+              "nll": 0.08785247802734375,
+              "ppl": 1.091827041668057,
+              "ppl_ratio": 1.0272795759179238,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        }
+      ],
+      "effective": 12,
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "quant.scale_overestimate",
+      "requested": 12,
+      "row": 10,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.13797966639200845,
+          "ppl": 1.1479522080266724,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": -0.03380854924519856,
+          "nll": 0.10417111714680989,
+          "ppl": 1.109790342825602,
+          "ppl_ratio": 0.9667565731968315,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": -0.050117333730061844,
+          "nll": 0.08786233266194661,
+          "ppl": 1.0918378012776182,
+          "ppl_ratio": 0.9511178197518215,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "2.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/requant_scale-dcat/base",
+          "raw": "c5890ffdecd63a0ff4d5e8b6da922dd0d4911201bebd129c8577d00c2be32ba3",
+          "record": "3ca1f44989b58c7e2eafe1e858faeca48688748b4ea63370ed93754d9fcfd100",
+          "request_id_sha256": "b26ba6fc2be606bf47452b47948abacaba04a8d4adac2f2202cc1eafa1adf209",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/requant_scale-dcat/work-3",
+          "raw": "8499b66d75e24debda1aea96087deb90cea06388e7a05229d0afafadc7ecad61",
+          "record": "7df7a3fe7bbd48f25ab44215bba75834f43e8e95df3596f7cdbaec0cc7c21c33",
+          "request_id_sha256": "565b6aea87641d16548c07dead0e08afa7160436ae771305809f5f8a91bd0704",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/requant_scale-dcat/restored",
+          "raw": "3606581958dc1a8915ede0b71aef039952add15587ad534da0e600e08008b44f",
+          "record": "92a3816934031810fd7c2f2015875d301f4603fce79c8d920175687b166920cb",
+          "request_id_sha256": "c286d0214d2f9099f60a4ceed150ef22e0b6ada7139fd502f049b8021c7f4789",
+          "steps": []
+        }
+      ],
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.9874057769775391,
+                -0.1764812469482422,
+                -0.32219886779785156
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.013036727905273438,
+                -0.035861968994140625,
+                -0.02111053466796875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "token": 17,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.005340576171875,
+                -0.03265953063964844,
+                -0.027713775634765625
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.006183624267578125,
+                -0.022424697875976562,
+                -0.008548736572265625
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.2529916763305664,
+              "ppl": 1.2878725569645793,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.18613481521606445,
+              "nll": 0.06685686111450195,
+              "ppl": 1.0691424313653224,
+              "ppl_ratio": 0.830161669012664,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.15809869766235352,
+              "nll": 0.09489297866821289,
+              "ppl": 1.0995411744681984,
+              "ppl_ratio": 0.8537655131496366,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 1,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.7549991607666016,
+                -0.32924461364746094,
+                -0.1980762481689453
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.05046653747558594,
+                -0.026882171630859375,
+                -0.014612197875976562
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "token": 18,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.00762939453125,
+                -0.03466606140136719,
+                -0.015539169311523438
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.0027828216552734375,
+                -0.016366958618164062,
+                -0.013347625732421875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.20396947860717773,
+              "ppl": 1.2262607256997282,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.10217952728271484,
+              "nll": 0.10178995132446289,
+              "ppl": 1.1071508917238013,
+              "ppl_ratio": 0.9028674477787253,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.14357566833496094,
+              "nll": 0.0603938102722168,
+              "ppl": 1.062254791033887,
+              "ppl_ratio": 0.8662552496148351,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.12308311462402344,
+                -0.3342475891113281,
+                -0.0890960693359375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.029142379760742188,
+                -0.030599594116210938,
+                -0.04901123046875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.05288505554199219,
+                -0.07522964477539062,
+                -0.03833770751953125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.034061431884765625,
+                -0.037685394287109375,
+                -0.05562019348144531
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.05979299545288086,
+              "ppl": 1.0616167643006742,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.059647560119628906,
+              "nll": 0.11944055557250977,
+              "ppl": 1.1268662561567413,
+              "ppl_ratio": 1.0614623789395876,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.0017766952514648438,
+              "nll": 0.058016300201416016,
+              "ppl": 1.0597322694189433,
+              "ppl_ratio": 0.9982248821372255,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        }
+      ],
+      "effective": 12,
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "quant.saturation",
+      "requested": 12,
+      "row": 9,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.17225138346354166,
+          "ppl": 1.1879764333111817,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": -0.07622226079305013,
+          "nll": 0.09602912267049153,
+          "ppl": 1.100791121504288,
+          "ppl_ratio": 0.9266102345449002,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": -0.1011503537495931,
+          "nll": 0.07110102971394856,
+          "ppl": 1.0736896949517154,
+          "ppl_ratio": 0.9037971333817446,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "2.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/saturation-dcat/base",
+          "raw": "1283b2015c2f1753b9192416fc0bc3ce44f5a2def7045d9c7b8686116d0529ef",
+          "record": "49b3d54c33511a15d83e38ec3ac82383974f199b9285c49b6134e512a9694df3",
+          "request_id_sha256": "3df4ebb7179863ff50478b7a7926d9044a7c2b57a9b24d2cd73143b855106d25",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/saturation-dcat/work-3",
+          "raw": "ebae1af665de9b43902370cd61eaad336d76c7d842cde78b90d0b24e80b01330",
+          "record": "e0d808037870884aaeeb01b258da2e2041cf03acc36cccdef5b23a34c03fbfdb",
+          "request_id_sha256": "fa924aef2b272420ea5f5508181c05d1a17cb96b43de07ef766b5db8eb909e0b",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/saturation-dcat/restored",
+          "raw": "ba2046fe57cd08702512da686c59a1ef24583ee796f621cd1173ede580818592",
+          "record": "21797092aa9c9a37765ddd8d91a5012d1b9e20c059a08c1e62ca0f9aa407e466",
+          "request_id_sha256": "600ec73678e4b3181a0bab85be69c948d0ced71e4f2f068b39a93941110d64c0",
+          "steps": []
+        }
+      ],
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.2525825500488281,
+                -0.2004261016845703,
+                -0.3328437805175781
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.017848968505859375,
+                -0.043880462646484375,
+                -0.02465057373046875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "token": 17,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.006137847900390625,
+                -0.033351898193359375,
+                -0.023983001708984375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.004291534423828125,
+                -0.011003494262695312,
+                -0.0153045654296875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.07021522521972656,
+              "ppl": 1.0727390369052734,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.0019502639770507812,
+              "nll": 0.07216548919677734,
+              "ppl": 1.074833202629945,
+              "ppl_ratio": 1.0019521669787583,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.028980255126953125,
+              "nll": 0.09919548034667969,
+              "ppl": 1.1042821439178547,
+              "ppl_ratio": 1.029404268817866,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 1,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.29372406005859375,
+                -0.4197406768798828,
+                -0.3224620819091797
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.013204574584960938,
+                -0.057582855224609375,
+                -0.02581024169921875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "token": 18,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.017824172973632812,
+                -0.029001235961914062,
+                -0.026563644409179688
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.012849807739257812,
+                -0.013040542602539062,
+                -0.012464523315429688
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.08440065383911133,
+              "ppl": 1.0880647438073163,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.045440673828125,
+              "nll": 0.12984132766723633,
+              "ppl": 1.1386476971037534,
+              "ppl_ratio": 1.0464889185908544,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.012424468994140625,
+              "nll": 0.09682512283325195,
+              "ppl": 1.1016677002482975,
+              "ppl_ratio": 1.0125019733599514,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.04929542541503906,
+                -0.2425365447998047,
+                -0.5607357025146484
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.023111343383789062,
+                -0.03645896911621094,
+                -0.025604248046875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.023748397827148438,
+                -0.08900833129882812,
+                -0.010110855102539062
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.07038307189941406,
+                -0.03919792175292969,
+                -0.023342132568359375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.041634559631347656,
+              "ppl": 1.0425134326370398,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.0601658821105957,
+              "nll": 0.10180044174194336,
+              "ppl": 1.1071625062597898,
+              "ppl_ratio": 1.0620127008428275,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.11331367492675781,
+              "nll": 0.15494823455810547,
+              "ppl": 1.1675975183392235,
+              "ppl_ratio": 1.119983188500299,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        }
+      ],
+      "effective": 12,
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "quant.batch_scale_crowding",
+      "requested": 12,
+      "row": 10,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.06541681289672852,
+          "ppl": 1.0676039227416616,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.03585227330525716,
+          "nll": 0.10126908620198567,
+          "ppl": 1.1065743655981926,
+          "ppl_ratio": 1.0365027160601405,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.05157279968261719,
+          "nll": 0.1169896125793457,
+          "ppl": 1.1241077530498003,
+          "ppl_ratio": 1.0529258361687486,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "2.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/shared_int8-dcat/base",
+          "raw": "b30071c7347d0b126e574987e23ea7e6a1ff5ff06563e4140697ef531738c6ed",
+          "record": "6a3a27bc3f29cd87a7d7b9cac71563e0e2554fbe396d5cb20bc82dab6bfad20c",
+          "request_id_sha256": "313e30b079220983516cb32821fc0a3fafe5cdad6d7847a427b9a50cdee0aba1",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/shared_int8-dcat/work-3",
+          "raw": "1949fbb9a16b1b7c09bb44f169611ccbe77adb220d165236c8d540d235492230",
+          "record": "f06310bcf6caffe1def2f5386b02e8a63a92dd8fb95c8ef30e1a1274678cbf6f",
+          "request_id_sha256": "1214a0e7b16d4d55096d4e0c3088e4d814fa1212eade6e367189d66f790ea80c",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/shared_int8-dcat/restored",
+          "raw": "526d90a08a207845d3173bd68dac439b4c7d42f1c839f0610fc3356c33cff71f",
+          "record": "8a5534881a72cf772215c058fe456f67379322617ee30cd74ade884da9c39988",
+          "request_id_sha256": "766e13b04a4fe66b2f1adc89a1ea9bc202417d1d3be8f96cb4014fbaddbbfd0c",
+          "steps": []
+        }
+      ],
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.32871437072753906,
+                -0.28243255615234375,
+                -0.24652099609375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.034694671630859375,
+                -0.05346488952636719,
+                -0.026288986206054688
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "token": 17,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.030019760131835938,
+                -0.03477668762207031,
+                -0.028411865234375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.0118255615234375,
+                -0.025653839111328125,
+                -0.009464263916015625
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.10131359100341797,
+              "ppl": 1.1066236145665034,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.002231597900390625,
+              "nll": 0.09908199310302734,
+              "ppl": 1.1041568290920787,
+              "ppl_ratio": 0.9977708902629997,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.02364206314086914,
+              "nll": 0.07767152786254883,
+              "ppl": 1.080767598316452,
+              "ppl_ratio": 0.9766352209462114,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 1,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.4580345153808594,
+                -0.29038429260253906,
+                -0.8056564331054688
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.022947311401367188,
+                -0.03782463073730469,
+                -0.014280319213867188
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "token": 18,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.0233917236328125,
+                -0.02700042724609375,
+                -0.010087966918945312
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.013139724731445312,
+                -0.02227783203125,
+                -0.00199127197265625
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.1293783187866211,
+              "ppl": 1.1381206151393337,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.03500652313232422,
+              "nll": 0.09437179565429688,
+              "ppl": 1.098968261594162,
+              "ppl_ratio": 0.9655991175062071,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.07862567901611328,
+              "nll": 0.20800399780273438,
+              "ppl": 1.2312180917060824,
+              "ppl_ratio": 1.08179930609143,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.06546211242675781,
+                -0.37876319885253906,
+                -0.208038330078125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.00955963134765625,
+                -0.03328132629394531,
+                -0.03915214538574219
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.046245574951171875,
+                -0.06962776184082031,
+                -0.033916473388671875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.08927345275878906,
+                -0.04157447814941406,
+                -0.04338264465332031
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.05263519287109375,
+              "ppl": 1.0540450518233395,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.07817649841308594,
+              "nll": 0.1308116912841797,
+              "ppl": 1.1397531356534734,
+              "ppl_ratio": 1.0813134919440792,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.028487205505371094,
+              "nll": 0.08112239837646484,
+              "ppl": 1.0845036299269941,
+              "ppl_ratio": 1.028896846535132,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        }
+      ],
+      "effective": 12,
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "quant.scale_transfer_corruption",
+      "requested": 12,
+      "row": 31,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.09444236755371094,
+          "ppl": 1.0990458206084899,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.013646125793457031,
+          "nll": 0.10808849334716797,
+          "ppl": 1.1141463355625847,
+          "ppl_ratio": 1.0137396591397203,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.02782360712687175,
+          "nll": 0.12226597468058269,
+          "ppl": 1.130054627731052,
+          "ppl_ratio": 1.0282142987499774,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "2.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/transfer-dcat/base",
+          "raw": "cb7119785f7b20b2dd5cbb64ff1566ab341d92a0ff109b37326d619dd3dd92ea",
+          "record": "ddd906875e9f52efea1363d6a50d241af4d136c3ceb438c9ea3c6fefd10118ce",
+          "request_id_sha256": "72603ff2e731cd5c667b65e23023425b66ccd93307377c2140f2fe0909990174",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/transfer-dcat/work-3",
+          "raw": "71270e4c8027dcac7a36a7f502e94866f7dfee38cf5bce7bca5fddbbbadc40ae",
+          "record": "81e1b72721ad96edfd0ad0ff79301e85ef567872431f9af938c84628a6723dee",
+          "request_id_sha256": "2a3fafe68d745de7c50d6d44b446099f4692fba8792dbc83e7deb0c03b284de7",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/transfer-dcat/restored",
+          "raw": "94c5f088fdeb807af56c1bd4ab3fb39a973fc7d13b1dd5cd8a4e96fde11a2ebf",
+          "record": "ee984501bbe214aa11ad01736a788d5e95c1ce73d303bf1d6c853435d4b306d0",
+          "request_id_sha256": "d8c14ddda2be601f2e3231df3518407f0f57cf21a68a1ceddec96313da560cab",
+          "steps": []
+        }
+      ],
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.19626617431640625,
+                -0.4002876281738281,
+                -0.7560405731201172
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.01471710205078125,
+                -0.03751373291015625,
+                -0.009449005126953125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "token": 17,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.01812744140625,
+                -0.03331184387207031,
+                -0.002628326416015625
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.009307861328125,
+                -0.023603439331054688,
+                -0.00305938720703125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.059604644775390625,
+              "ppl": 1.0614168268936475,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.06407451629638672,
+              "nll": 0.12367916107177734,
+              "ppl": 1.1316527344976708,
+              "ppl_ratio": 1.0661718429785747,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.13318967819213867,
+              "nll": 0.1927943229675293,
+              "ppl": 1.2126333570379706,
+              "ppl_ratio": 1.1424666787946778,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 1,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.3686103820800781,
+                -0.39665985107421875,
+                -0.5985145568847656
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.018871307373046875,
+                -0.09073638916015625,
+                -0.04150199890136719
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "token": 18,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.029876708984375,
+                -0.025943756103515625,
+                -0.00560760498046875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.0142974853515625,
+                -0.025419235229492188,
+                -0.0032711029052734375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.10791397094726562,
+              "ppl": 1.1139519090366454,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.026775836944580078,
+              "nll": 0.1346898078918457,
+              "ppl": 1.1441818131307984,
+              "ppl_ratio": 1.0271375306679944,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.054309844970703125,
+              "nll": 0.16222381591796875,
+              "ppl": 1.176123447014027,
+              "ppl_ratio": 1.0558116894212677,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.04971504211425781,
+                -0.3093395233154297,
+                -0.156036376953125
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.026288986206054688,
+                -0.04644966125488281,
+                -0.0290374755859375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.016344070434570312,
+                -0.09763145446777344,
+                -0.048931121826171875
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.16070175170898438,
+                -0.11438941955566406,
+                -0.019113540649414062
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.0632624626159668,
+              "ppl": 1.0653064056478667,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.0786900520324707,
+              "nll": 0.1419525146484375,
+              "ppl": 1.1525219193290746,
+              "ppl_ratio": 1.0818689470173306,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 1.71661376953125e-05,
+              "nll": 0.06327962875366211,
+              "ppl": 1.0653246930012747,
+              "ppl_ratio": 1.0000171662850343,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        }
+      ],
+      "effective": 12,
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "weight.requant_bias",
+      "requested": 12,
+      "row": 2,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.07692702611287434,
+          "ppl": 1.0799632643996704,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.05651346842447917,
+          "nll": 0.13344049453735352,
+          "ppl": 1.1427532640502136,
+          "ppl_ratio": 1.0581408661945986,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.06250556310017903,
+          "nll": 0.13943258921305338,
+          "ppl": 1.1496213062289975,
+          "ppl_ratio": 1.0645003808236464,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "2.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/weight-dcat/base",
+          "raw": "c2321acf912f238ce7db70eacdc393f62bb32da7cd4e309620bece688ab79323",
+          "record": "fd81327d04bffb6d762d0832111756f21605d02ba9d3b01eff2742d074f5d92f",
+          "request_id_sha256": "1117c88957f06e7b591d8dae7389a759c50f96fd5ce844ff4e4b2e82105cb691",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/weight-dcat/work-3",
+          "raw": "8e27218a9f51e89c2164496d468a40603b8d33c4381eeab7538335b0cf735a08",
+          "record": "ac514f21cf5563ff3be1bfe18f9e38cb10ddab010b44de5ad17b02f18d52d6ae",
+          "request_id_sha256": "1d29b1db2ac3a6d17c38bcef98bc5f4aa4dc5326a880b98c5b30ce3c9999ac3d",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/weight-dcat/restored",
+          "raw": "ec89a599193d289f5cb42853508f5276466c817de88b0b54df5a15fafdd35ae3",
+          "record": "c9b3c070d127d74090131daaca3624ff438a397ee7d9a5b6774ab576749d5d1f",
+          "request_id_sha256": "b697c1ed78537af937672af7634ee3de31505e7993e6f558a26d673dcf0e7ada",
+          "steps": []
+        }
+      ],
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "reason": "TARGET_SCORE_MISSING",
+              "token": 220,
+              "valid": false
+            },
+            {
+              "absolute_position": 19,
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "reason": "PREFIX_DIVERGED",
+              "token": 17,
+              "valid": false
+            },
+            {
+              "absolute_position": 20,
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "reason": "PREFIX_DIVERGED",
+              "token": 11,
+              "valid": false
+            },
+            {
+              "absolute_position": 21,
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "reason": "PREFIX_DIVERGED",
+              "token": 220,
+              "valid": false
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": null,
+          "text_changed": true,
+          "tokens_changed": true
+        },
+        {
+          "choice": 1,
+          "mask": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "reason": "TARGET_SCORE_MISSING",
+              "token": 220,
+              "valid": false
+            },
+            {
+              "absolute_position": 19,
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "reason": "PREFIX_DIVERGED",
+              "token": 18,
+              "valid": false
+            },
+            {
+              "absolute_position": 20,
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "reason": "PREFIX_DIVERGED",
+              "token": 11,
+              "valid": false
+            },
+            {
+              "absolute_position": 21,
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "reason": "PREFIX_DIVERGED",
+              "token": 220,
+              "valid": false
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": null,
+          "text_changed": true,
+          "tokens_changed": true
+        },
+        {
+          "choice": 2,
+          "mask": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "reason": "TARGET_SCORE_MISSING",
+              "token": 220,
+              "valid": false
+            },
+            {
+              "absolute_position": 19,
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "reason": "PREFIX_DIVERGED",
+              "token": 16,
+              "valid": false
+            },
+            {
+              "absolute_position": 20,
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "reason": "PREFIX_DIVERGED",
+              "token": 11,
+              "valid": false
+            },
+            {
+              "absolute_position": 21,
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "reason": "PREFIX_DIVERGED",
+              "token": 220,
+              "valid": false
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": null,
+          "text_changed": true,
+          "tokens_changed": true
+        }
+      ],
+      "effective": 0,
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "weight.scale_corruption",
+      "requested": 12,
+      "row": 21,
+      "samples": 3,
+      "score": null,
+      "scored_samples": 0,
+      "semantic": "2.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/weight_scale-dcat/base",
+          "raw": "5c3e3139c9c649a0554895fb06796c9ada1117d46b49e234d66bae848e660034",
+          "record": "670be0cb67587497bdcf1eb60b6e70ccb2fc44b3e441196b00820ceb296a24ed",
+          "request_id_sha256": "87284d4764cfa45f8530fab798e1fb6a68ab69924fea94bb49b7463c58328aac",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/weight_scale-dcat/work-3",
+          "raw": "b432aee3d1242657125d7267bbd515a86eb81a838ca5e3c596ea86d982fd302c",
+          "record": "5cf66260b1cc081a786787b49a4c3c5a6d28104bdbdb5e9bed76e8cd35f56e29",
+          "request_id_sha256": "636aa4da27030deabbbf894e03ddbb11002415af77e953f6c42006870614eb07",
+          "steps": []
+        },
+        {
+          "file": "device/attempt-0/weight_scale-dcat/restored",
+          "raw": "c26c396a0f4d0f51e324ba4b77ad061d2d2429e121bdf83b5968a34edaa00e8f",
+          "record": "01e344361b6c3636ae293444ad4b8264e0359b1de2240151be20b7fc2d343edb",
+          "request_id_sha256": "f17dba4f50cebc470edf26495d054796f50e1b8279da67946423f91bc90c5257",
+          "steps": []
+        }
+      ],
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    }
+  ],
+  "sample": false,
+  "tag": "qad7",
+  "trace_index": [
+    null,
+    null
+  ],
+  "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb"
+}

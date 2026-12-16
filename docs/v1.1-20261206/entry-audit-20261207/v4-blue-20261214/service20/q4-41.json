@@ -107,11 +107,18 @@
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
       "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
       "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
+      "q4-effect62.json": "2ce156a4156f4272f5fc156d384b47676ea783b8a1d2408f9776a298246b331f",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
+      "qad7-scores.json": "39ecbd4fa9580edc9cce6a2a9a161b1258fc9f6a4482c8781d967a431e1ab829",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
+      "qge11b-scores.json": "3ad76ee5748d43763b27deb7c7799ee950b3e8b20a490fbcc056f6e9c62eff40",
       "qk15-choices.json": "57f54e6b4c5520840cae4d354058830e44cc7c525f10ace84573088a93c7d754",
+      "qke15-scores.json": "f3b6c6a88343b2a91086f5773b76837012d3f329aff7688b9dff2829f77edeee",
       "qm18-choices.json": "b76b815c49979c6e5f0b3fad3c5d2b48142db4b0d1304c56ecec1372fe007b6b",
+      "qme18-scores.json": "944dc19c1119e61e2296683dc875b3388191e2012832cb5b74b7ac3e5354946a",
       "qt8-choices.json": "152d97d18f9133eb89fcf37da48f3bb595e6e32167db09a999394b0cdb94b2dd",
+      "qte8-scores.json": "e2344f7f8b8780e1962aba2072aa1059dcc2626d726533d27d82640066720002",
+      "r5-scores.json": "3a74e4e3cd80693ff37628c13be1356d97f63a5b5e5389c2edc24d8f3c6e3f96",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf"
     }
   },
@@ -657,6 +664,7 @@
       "difference": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -889,6 +897,142 @@
       "difference": "符合参数扰动分支，未声称复刻历史量化器",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "weight.requant_bias",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 2,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.07692702611287434,
+              "ppl": 1.0799632643996704,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.05651346842447917,
+              "nll": 0.13344049453735352,
+              "ppl": 1.1427532640502136,
+              "ppl_ratio": 1.0581408661945986,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.06250556310017903,
+              "nll": 0.13943258921305338,
+              "ppl": 1.1496213062289975,
+              "ppl_ratio": 1.0645003808236464,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qad7",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 4,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 4
+          },
+          "public": "weight.requant_bias",
+          "requested": 4,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 2,
+          "samples": 1,
+          "score": {
+            "baseline": {
+              "nll": 0.07733468939763086,
+              "ppl": 1.080403615522846,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.004379665701543647,
+              "nll": 0.0817143550991745,
+              "ppl": 1.0851457991909867,
+              "ppl_ratio": 1.0043892704541217,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.010947966409272689,
+              "nll": 0.06638672298835817,
+              "ppl": 1.0686399048837447,
+              "ppl_ratio": 0.9891117444720801,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 1,
+          "semantic": "2.0.0",
+          "tag": "r5",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -2224,6 +2368,7 @@
       "difference": "门控输入分歧已证实，仅共享专家",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -2325,6 +2470,7 @@
       "difference": "在制品构建阶段对照校准集与量化参数清单",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -2392,6 +2538,7 @@
       "difference": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -2461,6 +2608,75 @@
       "difference": "证明边界错读，未触发缓存容量不足，亦非钳到 4095",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 14,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 13,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 13,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "rope.position_clip",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 6,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 2.20972244669603,
+              "ppl": 9.113186646923301,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.05040699425342865,
+              "nll": 2.260129440949459,
+              "ppl": 9.58432969121047,
+              "ppl_ratio": 1.0516990447514023,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.03864537123301259,
+              "nll": 2.2483678179290427,
+              "ppl": 9.47226275491055,
+              "ppl_ratio": 1.0394018164994434,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qte8",
+          "text_changed": 2,
+          "tokens_changed": 2,
+          "trace": [
+            "EXCESS_ROWS_RESOLVED",
+            "EXCESS_ROWS_RESOLVED",
+            "EXCESS_ROWS_RESOLVED"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -2675,6 +2891,75 @@
       "difference": "丢失 MLP 贡献，未在 dispatch 处丢弃单专家的超容量行",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "mlp.contribution_loss",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 7,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.08857298800476084,
+              "ppl": 1.092613997415882,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.011446964383470523,
+              "nll": 0.10001995238823136,
+              "ppl": 1.1051929690948517,
+              "ppl_ratio": 1.0115127315856467,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.06111119421848017,
+              "nll": 0.149684182223241,
+              "ppl": 1.161467372755861,
+              "ppl_ratio": 1.0630171089724483,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "3.0.0",
+          "tag": "qme18",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -2886,6 +3171,7 @@
       "difference": "PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -3121,6 +3407,142 @@
       "difference": "饱和由干预尺度触发，未证明原校准集导致的离群分布",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "quant.saturation",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 9,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.17225138346354166,
+              "ppl": 1.1879764333111817,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.07622226079305013,
+              "nll": 0.09602912267049153,
+              "ppl": 1.100791121504288,
+              "ppl_ratio": 0.9266102345449002,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.1011503537495931,
+              "nll": 0.07110102971394856,
+              "ppl": 1.0736896949517154,
+              "ppl_ratio": 0.9037971333817446,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qad7",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 4,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 4
+          },
+          "public": "quant.saturation",
+          "requested": 4,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 9,
+          "samples": 1,
+          "score": {
+            "baseline": {
+              "nll": 0.07435158672333908,
+              "ppl": 1.0771854630342144,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.0025043315414321754,
+              "nll": 0.07685591826477126,
+              "ppl": 1.079886473266167,
+              "ppl_ratio": 1.0025074699990328,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.025540614546481155,
+              "nll": 0.09989220126982024,
+              "ppl": 1.1050517884751727,
+              "ppl_ratio": 1.0258695706517096,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 1,
+          "semantic": "2.0.0",
+          "tag": "r5",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -4713,6 +5135,276 @@
       "difference": "证实 B8 共享和分辨率损失的组合，未分离共享与有效位宽缩小，未单独证明离群来源",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "quant.batch_scale_crowding",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 10,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.06541681289672852,
+              "ppl": 1.0676039227416616,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.03585227330525716,
+              "nll": 0.10126908620198567,
+              "ppl": 1.1065743655981926,
+              "ppl_ratio": 1.0365027160601405,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.05157279968261719,
+              "nll": 0.1169896125793457,
+              "ppl": 1.1241077530498003,
+              "ppl_ratio": 1.0529258361687486,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qad7",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 32,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 32,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 32
+            },
+            {
+              "candidates": 32,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 32
+            },
+            {
+              "candidates": 32,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 32
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 32
+          },
+          "public": "quant.batch_scale_crowding",
+          "requested": 32,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 10,
+          "samples": 8,
+          "score": {
+            "baseline": {
+              "nll": 0.09776762215087666,
+              "ppl": 1.1027065107662346,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.00016638296469428937,
+              "nll": 0.09760123918618237,
+              "ppl": 1.1025230544502116,
+              "ppl_ratio": 0.9998336308761835,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.009438556369146256,
+              "nll": 0.10720617852002291,
+              "ppl": 1.1131637412736077,
+              "ppl_ratio": 1.0094832400147042,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 8,
+          "semantic": "2.0.0",
+          "tag": "r5",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        },
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "quant.scale_overestimate",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 10,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.13797966639200845,
+              "ppl": 1.1479522080266724,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.03380854924519856,
+              "nll": 0.10417111714680989,
+              "ppl": 1.109790342825602,
+              "ppl_ratio": 0.9667565731968315,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.050117333730061844,
+              "nll": 0.08786233266194661,
+              "ppl": 1.0918378012776182,
+              "ppl_ratio": 0.9511178197518215,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qad7",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 4,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 4
+          },
+          "public": "quant.scale_overestimate",
+          "requested": 4,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 10,
+          "samples": 1,
+          "score": {
+            "baseline": {
+              "nll": 0.08318630493494303,
+              "ppl": 1.0867442555070408,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.024499622826143583,
+              "nll": 0.10768592776108661,
+              "ppl": 1.1136979088566645,
+              "ppl_ratio": 1.024802204578526,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.018598606353872768,
+              "nll": 0.1017849112888158,
+              "ppl": 1.1071453116579022,
+              "ppl_ratio": 1.0187726376720925,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 1,
+          "semantic": "2.0.0",
+          "tag": "r5",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -7878,6 +8570,142 @@
       "difference": "对齐错误重量化的整数分支",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "quant.activation_requant",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 11,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.09436543782552083,
+              "ppl": 1.0989612745643358,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.04334958394368489,
+              "nll": 0.13771502176920572,
+              "ppl": 1.1476484488434737,
+              "ppl_ratio": 1.0443029025735588,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.004899342854817704,
+              "nll": 0.08946609497070312,
+              "ppl": 1.093590254474158,
+              "ppl_ratio": 0.9951126393490918,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qad7",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 4,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 4
+          },
+          "public": "quant.activation_requant",
+          "requested": 4,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 11,
+          "samples": 1,
+          "score": {
+            "baseline": {
+              "nll": 0.19854287087994885,
+              "ppl": 1.2196243126609765,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.08672805945479889,
+              "nll": 0.11181481142514996,
+              "ppl": 1.118305744020839,
+              "ppl_ratio": 0.9169264112002813,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.11330981941284272,
+              "nll": 0.08523305146710612,
+              "ppl": 1.0889708233760906,
+              "ppl_ratio": 0.8928739875643952,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 1,
+          "semantic": "2.0.0",
+          "tag": "r5",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -9085,6 +9913,7 @@
       "difference": "补录原文要求错误量化造成映射重叠，单行清零未证明跨词碰撞",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -9188,6 +10017,7 @@
       "difference": "同输入对照证实专家 ID 和 MoE 输出变化",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -9293,6 +10123,75 @@
       "difference": "证明旋转后 K 精度丢失，仅所选稀疏注意力槽",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "kv.key_quant.int4.token_post",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 14,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.07561998653753822,
+              "ppl": 1.0785526317503618,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.0473520592222893,
+              "nll": 0.12297204575982752,
+              "ppl": 1.1308528083746336,
+              "ppl_ratio": 1.0484910750617658,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.006622534442901229,
+              "nll": 0.08224252098043945,
+              "ppl": 1.085719087560669,
+              "ppl_ratio": 1.0066445119128558,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qke15",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -9633,6 +10532,75 @@
       "difference": "共享状态读写断开，未证明芯片私有格式触发",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "attention.alias_write_loss",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 15,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.0963382398377333,
+              "ppl": 1.1011314475350917,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.015501970251148328,
+              "nll": 0.08083626958658498,
+              "ppl": 1.084193366605494,
+              "ppl_ratio": 0.9846175668059303,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.00978077597449055,
+              "nll": 0.08655746386324276,
+              "ppl": 1.0904140253199173,
+              "ppl_ratio": 0.9902669002514044,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qge11b",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -9889,6 +10857,7 @@
       "difference": "证明操作数降精度，硬件乘加累积位宽未知",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -9992,6 +10961,7 @@
       "difference": "空间 padding 偏差成立，历史转置卷积 padding_h 加一和输出高减二未复现",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -10094,6 +11064,75 @@
       "difference": "API 缩放已证，范围与 api_half 单元素和 FP16 转换不同",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "norm.output_gain",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 18,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.08996755633801697,
+              "ppl": 1.0941387852604523,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.07342218617418701,
+              "nll": 0.16338974251220398,
+              "ppl": 1.1774955203319584,
+              "ppl_ratio": 1.0761847913577651,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.0041837948283838106,
+              "nll": 0.09415135116640078,
+              "ppl": 1.0987260267991645,
+              "ppl_ratio": 1.0041925591163652,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qte8",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -10333,6 +11372,7 @@
       "difference": "顺序和精度同时改变，缺固定精度的正序对照",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -10597,6 +11637,142 @@
       "difference": "验证输入缓冲替代，不推断硬件指针错误",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "projection.input_buffer_swap",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 20,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.09015178680419922,
+              "ppl": 1.0943403775280773,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.0059817632039387975,
+              "nll": 0.09613355000813802,
+              "ppl": 1.100906080192722,
+              "ppl_ratio": 1.0059996896755976,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.02283398310343425,
+              "nll": 0.06731780370076497,
+              "ppl": 1.069635358239486,
+              "ppl_ratio": 0.9774247393261722,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qad7",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 4,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 4
+          },
+          "public": "projection.input_buffer_swap",
+          "requested": 4,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 20,
+          "samples": 1,
+          "score": {
+            "baseline": {
+              "nll": 0.05835035173525106,
+              "ppl": 1.06008633374357,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.012443399892723458,
+              "nll": 0.07079375162797452,
+              "ppl": 1.0733598243209241,
+              "ppl_ratio": 1.0125211411135546,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.01971215561027713,
+              "nll": 0.07806250734552819,
+              "ppl": 1.081190238889775,
+              "ppl_ratio": 1.0199077230546678,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 1,
+          "semantic": "2.0.0",
+          "tag": "r5",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -11921,6 +13097,125 @@
       "difference": "覆盖实测投影和它已发现的派生表示",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "PREFIX_DIVERGED": 9,
+            "TARGET_SCORE_MISSING": 3
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {},
+          "public": "weight.scale_corruption",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 21,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "qad7",
+          "text_changed": 3,
+          "tokens_changed": 3,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 1,
+          "gaps": {
+            "PREFIX_DIVERGED": 3
+          },
+          "health": [
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 1
+          },
+          "public": "weight.scale_corruption",
+          "requested": 4,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 21,
+          "samples": 1,
+          "score": {
+            "baseline": {
+              "nll": 0.33317655368215787,
+              "ppl": 1.3953936386079904,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 4.291426007665838,
+              "nll": 4.624602561347996,
+              "ppl": 101.96224129304846,
+              "ppl_ratio": 73.07059346691837,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.08028693926293051,
+              "nll": 0.4134634929450884,
+              "ppl": 1.5120456860540765,
+              "ppl_ratio": 1.08359794986772,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 1,
+          "semantic": "2.0.0",
+          "tag": "r5",
+          "text_changed": 1,
+          "tokens_changed": 1,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -13342,6 +14637,75 @@
       "difference": "独立位置偏移实验，未复用第 6 行的回绕结果",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "rope.position_row_swap",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 22,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.08828437804055156,
+              "ppl": 1.092298703629846,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.03762191125679795,
+              "nll": 0.1259062892973495,
+              "ppl": 1.1341758788843361,
+              "ppl_ratio": 1.038338574526663,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.01140687702029726,
+              "nll": 0.09969125506084882,
+              "ppl": 1.1048297548167196,
+              "ppl_ratio": 1.0114721835201592,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qte8",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -13556,6 +14920,7 @@
       "difference": "未发生可证的 baddbmm 乘加中间溢出",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -13656,6 +15021,7 @@
       "difference": "已观察 _categorical_sample_main。未调用指数噪声除法，阈值扰动尚无独立闭环",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -13726,6 +15092,7 @@
       "difference": "负责人决定不支持独立 HCCL 故障工具",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -13797,6 +15164,7 @@
       "difference": "实测错误目的区及合并读取，历史 FIA 内部越界未知",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -13899,6 +15267,7 @@
       "difference": "按 D032 引用第 15 行别名断开，不重复计数",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -13970,6 +15339,7 @@
       "difference": "局部公式相符，未改变融合内核的原始归约状态",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -14071,6 +15441,7 @@
       "difference": "蓝区实测硬件为 A2，目标专有分支不适用",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -14142,6 +15513,142 @@
       "difference": "符合归一化分母偏差，仅浮点前向，未复刻训练 INT 溢出",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "norm.variance_over",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 30,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.09936501082463507,
+              "ppl": 1.1044693692672638,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.01249486892829818,
+              "nll": 0.11185987975293325,
+              "ppl": 1.1183561453264153,
+              "ppl_ratio": 1.0125732559413254,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.008764695625103527,
+              "nll": 0.09060031519953154,
+              "ppl": 1.0948313303564687,
+              "ppl_ratio": 0.9912736023478956,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qte8",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        },
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "norm.variance_under",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 30,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.08314124214758334,
+              "ppl": 1.086695284885125,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.032690725872892304,
+              "nll": 0.11583196802047564,
+              "ppl": 1.1228071887667261,
+              "ppl_ratio": 1.03323093822517,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -9.415971050108496e-05,
+              "nll": 0.08304708243708225,
+              "ppl": 1.086592966788894,
+              "ppl_ratio": 0.9999058447223853,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qte8",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -14625,6 +16132,142 @@
       "difference": "验证尺度传递错误",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "quant.scale_transfer_corruption",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 31,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.09444236755371094,
+              "ppl": 1.0990458206084899,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.013646125793457031,
+              "nll": 0.10808849334716797,
+              "ppl": 1.1141463355625847,
+              "ppl_ratio": 1.0137396591397203,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.02782360712687175,
+              "nll": 0.12226597468058269,
+              "ppl": 1.130054627731052,
+              "ppl_ratio": 1.0282142987499774,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qad7",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 4,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 4
+          },
+          "public": "quant.scale_transfer_corruption",
+          "requested": 4,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 31,
+          "samples": 1,
+          "score": {
+            "baseline": {
+              "nll": 0.1801010613675329,
+              "ppl": 1.1973383616597972,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.11387866680709371,
+              "nll": 0.06622239456043919,
+              "ppl": 1.0684643113960597,
+              "ppl_ratio": 0.8923662229571537,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.0493085844755147,
+              "nll": 0.2294096458430476,
+              "ppl": 1.257857209460921,
+              "ppl_ratio": 1.05054448244457,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 1,
+          "semantic": "2.0.0",
+          "tag": "r5",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -15502,6 +17145,7 @@
       "difference": "输入精度分支有证据，未证实完整 FP8 计算或累加路径",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -15602,6 +17246,7 @@
       "difference": "当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -15674,6 +17319,7 @@
       "difference": "缺少 MatmulAtomicAddUbFusion 的原形状和在线编译对照",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -15746,6 +17392,7 @@
       "difference": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -15813,6 +17460,7 @@
       "difference": "按部署记录核对 BIOS，不修改硬件设置",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -16044,6 +17692,145 @@
       "difference": "D032 允许 floor。负数 floor 向负无穷取整，不能当作向零 trunc，未匹配项保持",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 8,
+          "gaps": {
+            "PREFIX_DIVERGED": 3,
+            "TARGET_SCORE_MISSING": 1
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 8
+          },
+          "public": "quant.rounding_bias",
+          "requested": 12,
+          "restored_text_changed": 1,
+          "restored_tokens_changed": 1,
+          "row": 37,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.12743806838989258,
+              "ppl": 1.1359145170477178,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.028669357299804688,
+              "nll": 0.09876871109008789,
+              "ppl": 1.10381097079648,
+              "ppl_ratio": 0.9717377093351389,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": -0.027045249938964844,
+              "nll": 0.10039281845092773,
+              "ppl": 1.1056051348822997,
+              "ppl_ratio": 0.9733171979840584,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 2,
+          "semantic": "2.0.0",
+          "tag": "qad7",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 4,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            },
+            {
+              "candidates": 4,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 4
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 4
+          },
+          "public": "quant.rounding_bias",
+          "requested": 4,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 37,
+          "samples": 1,
+          "score": {
+            "baseline": {
+              "nll": 0.08105563056815882,
+              "ppl": 1.0844312224137962,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.009969841952717814,
+              "nll": 0.071085788615441,
+              "ppl": 1.0736733308660118,
+              "ppl_ratio": 0.9900796921690995,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.06913387069968971,
+              "nll": 0.15018950126784852,
+              "ppl": 1.162054432652786,
+              "ppl_ratio": 1.0715796526645656,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 1,
+          "semantic": "2.0.0",
+          "tag": "r5",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -16926,6 +18713,7 @@
       "difference": "符合 quantBits=8 发送端算法，未主张链路传输 INT8",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -17031,6 +18819,7 @@
       "difference": "少算乘积，未证明累加器范围受限",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -17134,6 +18923,75 @@
       "difference": "实际错槽成立，样本在当前预填充内回读，未单独证明后续 decode 持续污染",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "kv.misdirect.in_block",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 40,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.07625383949707977,
+              "ppl": 1.079236492238619,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.04309714160817313,
+              "nll": 0.1193509811052529,
+              "ppl": 1.1267653222327951,
+              "ppl_ratio": 1.0440393095822667,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.023569997452068753,
+              "nll": 0.09982383694914852,
+              "ppl": 1.104976244942617,
+              "ppl_ratio": 1.0238499651272976,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "2.0.0",
+          "tag": "qke15",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -17471,6 +19329,7 @@
       "difference": "输入替换、K 末列和 V 末列三个定义冲突，保留实测事实",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -17521,6 +19380,272 @@
       }
     }
   ],
+  "score_captures": {
+    "qad7": {
+      "archive": "35ffcd2a2abb13736b78dc61b7990eadc402ba48220e76d66a80471d9cefbdd3",
+      "deployment_sha256": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+      "environment_sha256": "0aa0f1280535e20e83389050124e649bfab1e280e9ec6d172ee612d99f81b3f2",
+      "formal": null,
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121507",
+      "measured": false,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "3654ea3eae3ada548cfe658df72c177e4f4631c5befc11263cf2f1189a2dc6dd",
+      "sha256": "39ecbd4fa9580edc9cce6a2a9a161b1258fc9f6a4482c8781d967a431e1ab829",
+      "source": "qad7-scores.json",
+      "tag": "qad7",
+      "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb"
+    },
+    "qge11b": {
+      "archive": "df97ed9d4b00006a25ac0ccf9d10c8388bebb2f8a234183ddb0bdfd05cb895b9",
+      "deployment_sha256": "f39e9ccaa166dbfcdce20f13e8c7b9cbead6be3d4a8d83711e1b08738a365c2a",
+      "environment_sha256": "2b9cd024b92f07f6669752ccc6b126d587abc66c7d475630db3c399cc1147d29",
+      "formal": "qg11b",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121511",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "c41d2ecf1f09bb517bff5f071c083eb8ca81b50afa124c18143f4af7cdac608f",
+      "sha256": "3ad76ee5748d43763b27deb7c7799ee950b3e8b20a490fbcc056f6e9c62eff40",
+      "source": "qge11b-scores.json",
+      "tag": "qge11b",
+      "wheel": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e"
+    },
+    "qke15": {
+      "archive": "ddf35c334fb7d0b228b4552a240d9d727a17bbce6bcf54beb3370deed4d3e164",
+      "deployment_sha256": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
+      "environment_sha256": "a3780d70e883cccbc67608c7da719f0459c3bfaefbf2b86e47284e6a63a1df9c",
+      "formal": "qk15",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121604",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "01b1a3e95a3191b13f4afa24d0b2c65a21d0a4bd5f9d66335feadb767d21451e",
+      "sha256": "f3b6c6a88343b2a91086f5773b76837012d3f329aff7688b9dff2829f77edeee",
+      "source": "qke15-scores.json",
+      "tag": "qke15",
+      "wheel": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041"
+    },
+    "qme18": {
+      "archive": "0560d5e2553594a1b3b9225b9289c7f5807f1253a8eda9ea5f143d9ef6564b48",
+      "deployment_sha256": "80cb4dc31be792031d5edf1cfc9cdbef359fc7acd1d70e97b06d3fd656aa25a2",
+      "environment_sha256": "cef5d11437d49b8227630c6dfd122421bf0f6f1e8fed0e67f828b3790623447c",
+      "formal": "qm18",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121607",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "e784ac5a51392ddf129eedbcd1d4f3975031b825feec0b02c41a806c8d845ea4",
+      "sha256": "944dc19c1119e61e2296683dc875b3388191e2012832cb5b74b7ac3e5354946a",
+      "source": "qme18-scores.json",
+      "tag": "qme18",
+      "wheel": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2"
+    },
+    "qte8": {
+      "archive": "70f2a25f1f90d4365387eb59402021c840baeab56f08eae6e7bac176e8e1d3c2",
+      "deployment_sha256": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
+      "environment_sha256": "9c777c5ab8cbf3e98755a4f7a4200781a87ab4041903ad3ecd98916eecbc801c",
+      "formal": "qt8",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121508",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "595b20e9352550d1f7b800dab5bb63fff97a61588493d92d4a31d1ae1faad465",
+      "sha256": "e2344f7f8b8780e1962aba2072aa1059dcc2626d726533d27d82640066720002",
+      "source": "qte8-scores.json",
+      "tag": "qte8",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
+    },
+    "r5": {
+      "archive": "95f8f32d291298079bf3353f7d54c02755fc1768440599aa1e7d0bb280065756",
+      "deployment_sha256": null,
+      "environment_sha256": "77318870cabe37fdae0b5da5055752c2e4e917d9bba4b9dd3af9f0570c01bdfe",
+      "formal": null,
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121501",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "f68778051d60fa51375af8597619f586530e4ab9d5232544e9b18922d82e8dff",
+      "sha256": "3a74e4e3cd80693ff37628c13be1356d97f63a5b5e5389c2edc24d8f3c6e3f96",
+      "source": "r5-scores.json",
+      "tag": "r5",
+      "wheel": "3d0c44bce173a7058759d73f1f423336029abf33bb121e7c339edadd28c289b9"
+    }
+  },
   "source": "f202cd51719e9a820049c6aa2aa7f071c514b11ccd3e7c7d2ff75a8b90a67d15",
   "source_review21": {
     "counts": {

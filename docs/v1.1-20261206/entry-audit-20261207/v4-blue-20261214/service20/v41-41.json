@@ -143,14 +143,22 @@
       "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
       "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+      "v41-effect62.json": "d3f234d76aa66b55771e193a4328cb2025619f0263381fb3f12680660a4f5da0",
       "vad7-choices.json": "0cf486a04f413a24caa314c293095967d304545128c77861604076c1452110b9",
       "vk15-choices.json": "e68a1d3cf33738e48672b8fb33d43ca3b46d2644b95d63fa37cc863e4114b9cb",
+      "vke15-scores.json": "dc2f026da86409e4e20b06509c8da806c6b8e8351f3f5e2657484b47b2499108",
       "vl8-choices.json": "a1321dfd01b339fc765d9ed0c15a098a7a8bf64f4aadc3f13230b59d1af99866",
       "vl9-choices.json": "65b81b276bb4c303bb5ef605559470f44d6555d4968b9103ab3c15f86f861385",
+      "vle8-scores.json": "627eb44f1a627c6a53d9f004dd324f3a48307f8ff1a71476ba2d7abafde4745b",
+      "vle9-scores.json": "22b327408961ea2f87de4691330e43de9236a714d52a402ccc36f15f9434fd37",
       "vm18-choices.json": "24b806da6df6599eaa9582813f92f0e9c7620ac34303efa6fd75a315af6cfed8",
       "vm7-choices.json": "97501d50e09522faf2d2ac543adbb1c7e1c242a86dffae592f02c75d2739f903",
+      "vme18-scores.json": "56ab9ade3e78eb1b64c688268df05b1e96006b4685bab29c4301346ebd8e7510",
+      "vme7-scores.json": "f2c7c0ffd38e6528e817d8e13a7f39309e43b0cc2551f4b29dba019f9fad1dcd",
       "vt8-choices.json": "151426e50fbc2a7ae3487b9d7c681a49660ef2192079b2750171b59b207bd67b",
-      "vt9-choices.json": "9beca72abc0fec2c01d35fdef407fd53869043a289ab2a58abea849202eefe70"
+      "vt9-choices.json": "9beca72abc0fec2c01d35fdef407fd53869043a289ab2a58abea849202eefe70",
+      "vte8-scores.json": "5e2264d30f3adb8eeaaeb945481b844236ef571515b5e47ffc81898e0dcf79df",
+      "vte9-scores.json": "e1eff2da5e22c01450f70a127fce142c029be0d7055d19b0b07600b453741a1e"
     }
   },
   "installed_summary": {
@@ -990,6 +998,7 @@
       "difference": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -1222,6 +1231,55 @@
       "difference": "实测选中投影的参数扰动，不外推专家权重",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "weight.requant_bias",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 2,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vme7",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -2228,6 +2286,7 @@
       "difference": "时点从乘前移到乘后。量化对照未形成可证改写，严禁外推 W8A8",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -2299,6 +2358,7 @@
       "difference": "在制品构建阶段对照校准集与量化参数清单",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -2366,6 +2426,7 @@
       "difference": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -2436,6 +2497,102 @@
       "difference": "证明越界位置错读，未造成缓存容量不足或钳至 4095",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "rope.position_clip",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 6,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vle8",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "rope.position_clip",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 6,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vle9",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -3110,6 +3267,55 @@
       "difference": "整块贡献丢失，缺单专家部分有效行容量证据",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "mlp.contribution_loss",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 7,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "3.0.0",
+          "tag": "vme18",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -3322,6 +3528,7 @@
       "difference": "PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -3555,6 +3762,55 @@
       "difference": "饱和算术成立，不复现离群值来源",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "quant.saturation",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 9,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vme7",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -4763,6 +5019,102 @@
       "difference": "整数不变，属于第 31 行同类尺度传递错误。单请求也可发生挤压，但需要按新尺度重新量化并证明分辨率损失",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 32
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "quant.batch_scale_crowding",
+          "requested": 32,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 10,
+          "samples": 8,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vme7",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "quant.scale_overestimate",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 10,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vme7",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -6005,6 +6357,55 @@
       "difference": "激活错误重量化成立",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "quant.activation_requant",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 11,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vme7",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -6946,6 +7347,7 @@
       "difference": "多行碰撞由直接清零造成，未证明错误量化为根因",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -7051,6 +7453,7 @@
       "difference": "独立只观测对照和注入的 ID 不同，覆盖非哈希专家",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -7157,6 +7560,55 @@
       "difference": "数值机理一致，私有联合页缺持久 K 写入和跨步证据",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "kv.key_quant.int4.token_post",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 14,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.1.0",
+          "tag": "vke15",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -7686,6 +8138,55 @@
       "difference": "原槽丢失更新，未声称复现私有格式触发",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "attention.alias_write_loss",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 15,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vke15",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -8162,6 +8663,7 @@
       "difference": "非重叠图块投影等价于核大小等于步长的卷积，未改变硬件累加位宽",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -8232,6 +8734,7 @@
       "difference": "普通宽高比走灰色 ImageOps.pad，极宽图走 resize。Aligner 的 F.pad 位于投影后，不能代替原卷积补边",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -8304,6 +8807,55 @@
       "difference": "实际缩放，范围与单元素 api_half 及 FP16 强转不同",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "norm.output_gain",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 18,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vte8",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -8544,6 +9096,7 @@
       "difference": "累加次序及精度一起改变，不能归因于单一因素",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -8810,6 +9363,55 @@
       "difference": "真实读入错误操作数，未断言硬件错址",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "projection.input_buffer_swap",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 20,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vme7",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -9909,6 +10511,55 @@
       "difference": "本次读取链存在实写与真实消费",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "weight.scale_corruption",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 21,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vme7",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -10970,6 +11621,102 @@
       "difference": "短序列位置偏移，独立于第 6 行长上下文边界",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "rope.position_row_swap",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 22,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vte8",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "rope.position_row_swap",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 22,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vte9",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -11489,6 +12236,7 @@
       "difference": "未在 baddbmm 内部触发溢出",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -11593,6 +12341,7 @@
       "difference": "固定 seed 的非贪心请求，验证采样噪声消费",
       "effect": "E3",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -11695,6 +12444,7 @@
       "difference": "负责人决定不支持独立 HCCL 故障工具",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -11767,6 +12517,7 @@
       "difference": "有残差目的区写入证据，未定位历史 FIA 内部错误",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -11868,6 +12619,7 @@
       "difference": "按 D032 引用第 15 行别名断开，不重复计数",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -11940,6 +12692,7 @@
       "difference": "局部公式相符，未改融合内核归约状态",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -12041,6 +12794,7 @@
       "difference": "蓝区实测硬件为 A2，目标专有分支不适用",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -12112,6 +12866,102 @@
       "difference": "忽略 epsilon 时对应二阶矩缩至 1/64，保留固定增益代理，未重算含 epsilon 的分母",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "norm.variance_over",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 30,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vte8",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        },
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "norm.variance_under",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 30,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vte8",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -12595,6 +13445,55 @@
       "difference": "成对读取的尺度传递错误",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "quant.scale_transfer_corruption",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 31,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vme7",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -13525,6 +14424,7 @@
       "difference": "图块投影可观察输入和权重，未验证低精度格式转换和实际 addmm 消费",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -13595,6 +14495,7 @@
       "difference": "Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -13664,6 +14565,7 @@
       "difference": "eager 关闭图编译。未排除底层显式融合",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -13733,6 +14635,7 @@
       "difference": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -13800,6 +14703,7 @@
       "difference": "按部署记录核对 BIOS，不修改硬件设置",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -14031,6 +14935,55 @@
       "difference": "符合 D032 明列的 floor，不等同负数向零截断",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "quant.rounding_bias",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 37,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.0.0",
+          "tag": "vme7",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -14970,6 +15923,7 @@
       "difference": "INT2 入口，不等同 Native HCCL 的 absMax/127 INT8",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -15072,6 +16026,7 @@
       "difference": "选累加范围异常，输出非有限不证明内部溢出",
       "effect": "—",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "未入包",
@@ -15145,6 +16100,55 @@
       "difference": "仅私有页，未证明真实写错槽且持续到后续 decode",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "TARGET_SCORE_MISSING": 12
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "kv.misdirect.in_block",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 40,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "2.1.0",
+          "tag": "vke15",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
       "installed_closures": [
         {
@@ -15674,6 +16678,7 @@
       "difference": "联合尾列与历史 K 末列、输入替换的关系未决",
       "effect": "E1",
       "field_validation": null,
+      "fixed_reference": [],
       "historical_reproduction": false,
       "installed_closures": [],
       "legacy_injection": "已验证",
@@ -15756,6 +16761,358 @@
       }
     }
   ],
+  "score_captures": {
+    "vke15": {
+      "archive": "87e941e097dff6028850f7f30fb7c4d3574cb306f18976c238599393a462d540",
+      "deployment_sha256": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+      "environment_sha256": "9b09f005bb8c0f4fcdd1028ea627012eed00d6f98a34c51191aa8b7f9417615d",
+      "formal": "vk15",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121604",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "b00e6dd276a9dbda16597697b4ef2b9329e5479dcfd3aea93be137eacec3da80",
+      "sha256": "dc2f026da86409e4e20b06509c8da806c6b8e8351f3f5e2657484b47b2499108",
+      "source": "vke15-scores.json",
+      "tag": "vke15",
+      "wheel": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041"
+    },
+    "vle8": {
+      "archive": "ea5d4b34a4964a0db2036d24cc1841435172d880fc6ea9d0448408621340930c",
+      "deployment_sha256": "f585f38ae9900525f5711cd0ba0cc53b84abbad0e94781c7353e82df87d008d7",
+      "environment_sha256": "d20ea0b4cea9cb89e93db12fd414c20534240a45b36b532038977c901281261e",
+      "formal": "vl8",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121508",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "6fbde742bc1ae455fa29ea476b40258a7043721a59dfc007b7d3562e98ffda81",
+      "sha256": "627eb44f1a627c6a53d9f004dd324f3a48307f8ff1a71476ba2d7abafde4745b",
+      "source": "vle8-scores.json",
+      "tag": "vle8",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
+    },
+    "vle9": {
+      "archive": "7776fbff710668a69ed4fa97c6dff8fe8354016ebaf842a03aca19118eef35d2",
+      "deployment_sha256": "f55735930ad1b3548e33a3ac8b24e9ac3648c4a6faf342a4ee40331eb62ed65b",
+      "environment_sha256": "2e721ab4c48b91ed96eb7a67f0f72d6588e059ba98f51c018a22aa1ce4279ea0",
+      "formal": "vl9",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121509",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "f95e80c129fbfbaf5ea41f7ea73f0613350704fde77aa7b5606ca9cc00a2c41d",
+      "sha256": "22b327408961ea2f87de4691330e43de9236a714d52a402ccc36f15f9434fd37",
+      "source": "vle9-scores.json",
+      "tag": "vle9",
+      "wheel": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a"
+    },
+    "vme18": {
+      "archive": "e3917092023763028b7c32d1e4f9a8237ba178c43ed69aa1609cbf796435070c",
+      "deployment_sha256": "065a7d55b08316b90661fc37141875a5fcdac005133425c0149caac08f00d5b3",
+      "environment_sha256": "7cc72358422e19d2d2b77dcfdf6b66e0dfb964ca2b5519887cf2c31ddaaca928",
+      "formal": "vm18",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121607",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "547f8d4f9c8747ce2b7cede662aeaed591d81bbbbedcf87a56b4b36ed373b54b",
+      "sha256": "56ab9ade3e78eb1b64c688268df05b1e96006b4685bab29c4301346ebd8e7510",
+      "source": "vme18-scores.json",
+      "tag": "vme18",
+      "wheel": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2"
+    },
+    "vme7": {
+      "archive": "b50597e496f36a86e6c6301e864db0d86e6657ae35b5b02b605b0796e530be76",
+      "deployment_sha256": null,
+      "environment_sha256": "28d3dad4a8568b7efc594314e4b66dae3234d3467632b2df1b099ed5fd621d71",
+      "formal": null,
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121507",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "77614af653b6e88c66d97a40356a36645165b51f43dbbe2672cac414d2633219",
+      "sha256": "f2c7c0ffd38e6528e817d8e13a7f39309e43b0cc2551f4b29dba019f9fad1dcd",
+      "source": "vme7-scores.json",
+      "tag": "vme7",
+      "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb"
+    },
+    "vte8": {
+      "archive": "35987bec97cc6157a97e579f1ef20fe501b5efc59c36251370df9dbad54b2e36",
+      "deployment_sha256": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
+      "environment_sha256": "d68c67f173708efd25267ce9b82548fc6ec3ced0864e19f97905fc579ee6cfe1",
+      "formal": "vt8",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121508",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "f3e47512336bed55c8c1460798295bcb531444f07821cf0ce955b6186513b832",
+      "sha256": "5e2264d30f3adb8eeaaeb945481b844236ef571515b5e47ffc81898e0dcf79df",
+      "source": "vte8-scores.json",
+      "tag": "vte8",
+      "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
+    },
+    "vte9": {
+      "archive": "ba80bbdedaaa8d5a0b8fea0f4229ce8a0485c9f8252e8cc0b15687be29989805",
+      "deployment_sha256": "225b89044bc03ca1a6bf94a6180e71d4addf6d664e866dd2cd8b388838b746e1",
+      "environment_sha256": "76994f7002517e174777868ae299e677fcbee5de49c4c9e3d8c7d8e6b581ee49",
+      "formal": "vt9",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121509",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "62ad534d034040df4e1839c0e8a86bbf8e76c2b7c74a896678a20164a6099cbb",
+      "sha256": "e1eff2da5e22c01450f70a127fce142c029be0d7055d19b0b07600b453741a1e",
+      "source": "vte9-scores.json",
+      "tag": "vte9",
+      "wheel": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a"
+    }
+  },
   "source": "839fe369570bafb032af52c5c8471bd2bcb3900f0a044ff8e3aa2259ae97c27d",
   "source_review21": {
     "counts": {

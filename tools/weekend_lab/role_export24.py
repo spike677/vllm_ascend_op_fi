@@ -160,9 +160,11 @@ def attach(model):
                         for r in entries if int(r['row'])==n]
         check(len({(r['public'],r['deployment']) for r in row['roles24']})==len(row['roles24']),'DUPLICATE')
     recent=development(matrix,link_choices(matrix))
+    from score_report62 import publish
+    scores_link=publish(model,matrix)
     md=path.with_suffix('.md')
     body=md.read_text(encoding='utf8').partition(HEADER)[0].partition('## 当前判据和归一化与位置回执')[0].rstrip()
-    lines=[body,'',HEADER,'',
+    lines=[body,'',HEADER,'',scores_link,'',
            f"截至本次导出，按模型合并各部署已核实的安装后双入口记录，共 {len(recent['rows'])} 行、"
            f"{recent['variants']} 个公开变体。行号为 "+'、'.join(map(str,recent['rows']))+'。'
            '每个变体须在同一部署内完成 dcat 和 CFE、真实消费、恢复和审计。'

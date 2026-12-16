@@ -12,7 +12,6 @@
     "qm16",
     "qme17",
     "qml17",
-    "qrl21",
     "vr21",
     "vre21",
     "vrl21",
@@ -20,23 +19,36 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
-  "last_window": {
-    "name": "qre21b",
+  "current_window": {
+    "name": "qrl21",
     "manual": true,
-    "scope": "Qwen4 A2 TP2 dev1610 单专家超容量与路由独立测量，同一输入新目录",
+    "scope": "Qwen4 A2 TP2 dev1610 单专家超容量与路由带载",
     "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
-    "guard": 1797407399.8256724,
-    "stage": "device_preflight",
-    "service_started": false,
-    "injection": false,
+    "guard": 1797408986.4386368
+  },
+  "last_window": {
+    "name": "qre21d",
+    "manual": true,
+    "scope": "Qwen4 dev1610 TP2 专家丢失与路由舍入独立测量，宿主核卡位后启动",
+    "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+    "guard": 1797407795.1220534,
+    "archive": "dbce4e9bc6c891aa81e9f50f1e762bd38410bbdd20c2b69d1678ad8fa2b33b2a",
+    "release": {
+      "elapsed": 652.4620242880192,
+      "exit": 0,
+      "reason": "completed",
+      "removed": true
+    },
+    "guard_ended": true,
     "no_process_after": [
       2,
       5
     ],
-    "guard_ended": true,
-    "error": "TARGET_DEVICE_ASSIGNED",
-    "archive": "3398c1416482efb4081989d1f0b487c91dc6e0749a900ff5de850d7b607e1025"
+    "injection": true,
+    "verified": 2,
+    "capacity": 8,
+    "max_len": 8192,
+    "closure": "独立测量两项，逐 rank 消费、恢复、空闲审计均过，原件已验。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -1409,6 +1421,23 @@
       "guard_ended": true,
       "error": "TARGET_DEVICE_ASSIGNED",
       "archive": "3a4a01da48aadc0038d84a952c74e8d9edc822e9ac63561b189ccff27e3b4abb"
+    },
+    {
+      "name": "qre21b",
+      "manual": true,
+      "scope": "Qwen4 A2 TP2 dev1610 单专家超容量与路由独立测量，同一输入新目录",
+      "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+      "guard": 1797407399.8256724,
+      "stage": "device_preflight",
+      "service_started": false,
+      "injection": false,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "guard_ended": true,
+      "error": "TARGET_DEVICE_ASSIGNED",
+      "archive": "3398c1416482efb4081989d1f0b487c91dc6e0749a900ff5de850d7b607e1025"
     }
   ],
   "preflight_refusals": [
@@ -1469,13 +1498,11 @@
     ],
     "stage": "P2_batch4_moe",
     "scheduled": false,
-    "active": null,
-    "latest": "qre21b",
-    "next_action": "核 qre21d 无设备安装与完整输入清单，确认后再核卡。",
-    "updated_at": "2026-12-16T15:54:42+08:00",
+    "active": "qrl21",
+    "latest": "qre21d",
+    "next_action": "当前 qrl21 带载继续，复核实际调度和三次清理后差异，收尾后人工查卡 vr21。",
+    "updated_at": "2026-12-16T16:23:01+08:00",
     "manual_queue": [
-      "qre21c",
-      "qrl21",
       "vr21",
       "vre21",
       "vrl21"
@@ -1927,15 +1954,24 @@
         "operation": "roles-measure"
       },
       "auto_start": false
+    },
+    "qre21d": {
+      "inputs": "e45e43df7c2a0946516b7b8a6ec3309553adb2eba3a256acd1b94f005e6ad2d4",
+      "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+      "profile": {
+        "model": "q4",
+        "operation": "roles-measure"
+      },
+      "auto_start": false
     }
   },
   "handoff": {
-    "at": "2026-12-16T15:54:42+08:00",
-    "head_at_check": "659ed0e7ba5b1c23f8116c26c92d3821783e4571",
+    "at": "2026-12-16T16:23:01+08:00",
+    "head_at_check": "8fdf3f1c9d92577e20566c0714dd0f948e9fe6fb",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "核 qre21d 无设备安装与完整输入清单，确认后再核卡。",
-    "status": "qre21c 漏外层 SHA256SUMS 被拒，保留原件。qre21d 补清单并核对 20 个文件。",
+    "action": "当前 qrl21 带载继续，复核实际调度和三次清理后差异，收尾后人工查卡 vr21。",
+    "status": "两表现有行的固定参考效果已关联。dev1610 单独留 qre21d 证据，qrl21 编译中。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -1978,7 +2014,7 @@
     },
     "moe_preflight_order": [
       "qr21b",
-      "qre21c",
+      "qre21d",
       "qrl21",
       "vr21",
       "vre21",
@@ -1993,11 +2029,66 @@
       "preflight": "FINISHED"
     },
     "latest_verified": {
-      "name": "qre21b",
-      "local": ".codex-tmp/dcat-blue-1215-service-qre21b",
-      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qre21b",
-      "controller": "dcat-blue-1215-service-qre21b-device",
-      "inputs": "0948915a06e2b8436c5c13bfe9ac781b2177efeca7675e4a8b99ed6cd53a9fac",
+      "name": "qre21d",
+      "local": ".codex-tmp/dcat-blue-1215-service-qre21d",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qre21d",
+      "controller": "dcat-blue-1215-service-qre21d-device",
+      "inputs": "e45e43df7c2a0946516b7b8a6ec3309553adb2eba3a256acd1b94f005e6ad2d4",
+      "tools": {
+        "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
+        "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
+        "p3_docker_inventory.py": "c230d4d750453f9114f4de0bb8a787b267e1694331fe8b495cb42825616f36a0",
+        "q4_field17.py": "e925cf014a435275417270ef325f87fa20c7d6676edefaf9c185732ea07cdbdc",
+        "service_executor20.py": "2f0f74bc767953825f43a5881751116346b37d189cfb1c4b356f8db8a459d00b",
+        "service_load20.py": "6e35906bb67ca3a9abaa699b188aca89969c1374e389de70242796f3b3473780",
+        "service_probe20.py": "cb3585339ace3f7e2af47601dd8b704284589203106ce5c77ea781f337b6d6d2",
+        "service_recovery20.py": "ea3994af58938c6c19ff0ddbf5cc602733286fce86435551024cabbb4655e1a8",
+        "service_trial20.sh": "21d41e81fccad50a96fba47d3dec9441a5b46796c73fcf3eeb1c22795255d4ce",
+        "service_trial21.py": "513d9630289ab459247a256245eab2f1fbdab12042105367ab3cc3d4739967b1",
+        "service_window20.py": "c36b90250c5b95d67b7d8cda2df537ba534d674d07ba112915e43fa1e40032f5",
+        "service_window_controller.py": "42b7f6e616060fa3d896a9849a2c5f57aacdde5bc810bb52b55bb44038cca9ca",
+        "test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
+        "tp8_preflight21.py": "e8afa8501c87d5742ff492ce57499e4d56e03e66c4d477a866fd665c6eeab922"
+      },
+      "build": {
+        "archive": "b27b31325bd379fcfa60f7c07549e12bed3dae354f8af038f1f872b7bcb76f4e",
+        "clean_builds": 2,
+        "commit": "de1f0eca3336105130e840f3edfe1f429245c318",
+        "dependencies": {
+          "denied": 798,
+          "edges": 1773,
+          "entrypoints": [
+            "dcatpfi_tools.service_entry:dcat",
+            "dcatpfi_tools.service_entry:host",
+            "dcatpfi_tools.service_entry:registry",
+            "dcatpfi_tools.service_native:register"
+          ],
+          "inventory": 2917,
+          "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+          "required_classes": [
+            "dcatpfi_tools.service_native:Middleware",
+            "fault_injection.b3.service_worker:ServiceExtension",
+            "dcatpfi_tools.service_socket:LocalControl"
+          ],
+          "scanned": 422
+        },
+        "qualification_granted": false,
+        "sha256": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+        "verified_sources": 422,
+        "wheel": "demoncatpfi-0.5.0.dev2026121610-py3-none-any.whl"
+      },
+      "profile": {
+        "model": "q4",
+        "operation": "roles-measure"
+      },
+      "archive": "dbce4e9bc6c891aa81e9f50f1e762bd38410bbdd20c2b69d1678ad8fa2b33b2a"
+    },
+    "active": {
+      "name": "qrl21",
+      "local": ".codex-tmp/dcat-blue-1215-service-qrl21",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qrl21",
+      "controller": "dcat-blue-1215-service-qrl21-device",
+      "inputs": "a59bb63bd8e61dbec83272e145ea48c5bc0ab326ea7132358d3ae65e1d24fcf0",
       "tools": {
         "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
         "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
@@ -2043,17 +2134,34 @@
       },
       "profile": {
         "model": "q4",
-        "operation": "roles-measure"
-      },
-      "archive": "3398c1416482efb4081989d1f0b487c91dc6e0749a900ff5de850d7b607e1025"
+        "operation": "roles-load"
+      }
     },
+    "guard_start": "2026-12-16T16:16:26+08:00",
+    "guard_deadline": "2026-12-16T17:16:26+08:00",
+    "device_autostart": false,
     "guard_tools": {
       "guard_service20.py": "6888bbd5866948f9aed063508b91317ae03433f1e88369f94426bd6d95bbd1d0",
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "a9f846444bb6556c8e7b4eafd092f6098bebe20e85a5d94bed60c736ece71fbf",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "b38132326ee295dfa37e4b86332f07f752b4166408d98667fb64d66ca048da5e",
+      "docs/PLAN-v1.md": "2612d5c9c42b2dfd93cd2e6fa45dbf3af1754bf9d346c34b5476ce9f57acc3ed",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "eac55e027efd220e3d0b28f43da63b8b9ab5330ff2cb65f03dbb5e7a7f077be4",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/gates.json": "e7de36a6983188fae909dab4d3b96b03ded4bb3ee2f3ff318d9979b980dbd33f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-41.json": "d39cb09281eae1f2b367ca65a67fc5980e32c17ff01faeffe5a18123f68615c9",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-41.md": "b491ac3e7f6caed50092cc0c51e89c9284648e7372b971ab4a6b3e4c0b41f777",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11b-gates.json": "4dfda3a9f80b5d6bb43f5610a747408840f3515139a5daba130a10a7f5aeee75",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qk15-gates.json": "60b3598bfd4a04d1a944275b1e22d65788823e57ab37031697a81abe9bf92431",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qm18-gates.json": "19b8a95cc1bdc03392192317c0262dc6307e804dd00963e607038f392fdef493",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qt8-gates.json": "e5d0d983fb140db305dc6e03b568039cba56cd8e0e03a52aba37ba950ed96443",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-41.json": "af8be8061bd7298ce3e58e073762fcffe325b4468b9b749af1c26d1307e14b13",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-41.md": "c305b2254d5ce87ad929ceb987bc2e4bec395ae7f80fff420e6427c0a4eeca62",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vk15-gates.json": "6cef849a03de753b46f01e94d0492ca89b3116d5f4d425cee5453170103e4328",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl8-gates.json": "678e9f5ac90715988167bbb506e0d7486ccb4b34c5d678ca7f5049336f6570cf",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl9-gates.json": "fc3184421f1d3908c165cd0c707f5ea88af39b3704b4dcc258dc3d3156ecb127",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vm18-gates.json": "430312c76893735d9f9b8f5a54c46b377319bd251d5af4ef88ed2caf963529f6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt8-gates.json": "533ddd753b7ca45601b0cfa0145218d58b6c3fe8d085ef46180444ee316bc34e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt9-gates.json": "31280e7876ac36a70a807c69c234a6c0521b9c5cae90858338f02a3f22d253a9",
       "fault_injection/b3/service_catalogue.py": "a40b24c36b61c85a5f0f0738c44768cf18ba7e1f4d4dab35729166fcda53ad28",
       "fault_injection/b3/service_prepared_text.py": "cf560486da2622eda357ff962e1de4c484e241384267dbbb2dcc0206dc994f82",
       "fault_injection/b3/service_qsa_cache.py": "6c5021fd6d3a357c192ce10c22b3ac22f8efd8ac2b93f28a7a41a48293a87e6e",
@@ -2061,24 +2169,46 @@
       "fault_injection/b3/service_swa_write.py": "e1db8ffc202809d7f8c3d710301861f06c9eef454781fd3108fc6ae2dea4bfb2",
       "fault_injection/b3/service_v41_cache.py": "e384db014506131db755bbeb6000f90a6e0d45c51b2da647c269d54398cbeebf",
       "fault_injection/b3/service_v41_rotary.py": "448a1ac63807173a60e6c68ccde25cac421fe084840c59d70fe79678de322143",
-      "tools/weekend_lab/service_window20.py": "c36b90250c5b95d67b7d8cda2df537ba534d674d07ba112915e43fa1e40032f5",
+      "tools/weekend_lab/role_export24.py": "4f6c38a5b23b8fbc75151829b21df32c5b92b65a2984f81e6fd71e3b12d99dfc",
       "tools/weekend_lab/test_qsa_cache34.py": "46bb1c0800c388e9e0a0cf793b3d2b81e94dee35c2a31de34823ec93c8923d37",
       "tools/weekend_lab/test_v41_cache35.py": "d3abe1a5adf11ff71b0cb72a30011e0bbbdf7dd48713c728efdee9f6930db2fc",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qre21-first-failure.json": "abc64a1dd40cbf53f39110cbf6a0a2c13343acebc0511289a1ce7b48dce8fece",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qre21-review.json": "b1113fcc8bd466b195d0f79c4164d5dff709e47e22751187de6fbee84cd74155",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qre21b-review.json": "3e1a6458d150fc655ab9fb6750856a380f773ac2c05c9d6dfb625b3c380a6f87",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qre21c-review.json": "54831cfffbe04affd5f98d27125684ed7918ecb2fc5d0234b344a965c598887a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-effect62.json": "2ce156a4156f4272f5fc156d384b47676ea783b8a1d2408f9776a298246b331f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-effect62.md": "c75ff4be0dcf8951255d10e33dcc75acf6ed7fc117b38e80aabecff81e6ca581",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qad7-scores.json": "39ecbd4fa9580edc9cce6a2a9a161b1258fc9f6a4482c8781d967a431e1ab829",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qge11b-scores.json": "3ad76ee5748d43763b27deb7c7799ee950b3e8b20a490fbcc056f6e9c62eff40",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qke15-scores.json": "f3b6c6a88343b2a91086f5773b76837012d3f329aff7688b9dff2829f77edeee",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qme18-scores.json": "944dc19c1119e61e2296683dc875b3388191e2012832cb5b74b7ac3e5354946a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qr21b-join.json": "23a64cf685d8d84f660e6da0182e78046e0e316c9112c3336e874c2f77f74024",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qr21b-logits.json": "260581e42ac4cc90d5ebdc033d7d4aac22f848f13828b157e7bb82cae7759229",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qre21d-decode-mapped.json": "00413965f8c6ccd6af53e94d0af8b36a903eaa5ecdc486896dd03f54e72895d6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qre21d-review.json": "3d53ace9cae85389748a0285d601ea8e9b715841daf667c400362910cbf6207f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qre21d-scope.json": "a039b5d42c4853ef8fa9b68d9f1be62db9a139253244763e929e99b3e1cbaf56",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qre21d-scores.json": "d28b39458ba32a3bc14cab929bac6f26bf17f2267d2c930e0622507133db96b0",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qte8-scores.json": "e2344f7f8b8780e1962aba2072aa1059dcc2626d726533d27d82640066720002",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/r5-scores.json": "3a74e4e3cd80693ff37628c13be1356d97f63a5b5e5389c2edc24d8f3c6e3f96",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-effect62.json": "d3f234d76aa66b55771e193a4328cb2025619f0263381fb3f12680660a4f5da0",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-effect62.md": "d366783444cf89467b09bd9ad3ed6606a02d455ecd10339efaaa069d4b25f279",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vke15-scores.json": "dc2f026da86409e4e20b06509c8da806c6b8e8351f3f5e2657484b47b2499108",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vle8-scores.json": "627eb44f1a627c6a53d9f004dd324f3a48307f8ff1a71476ba2d7abafde4745b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vle9-scores.json": "22b327408961ea2f87de4691330e43de9236a714d52a402ccc36f15f9434fd37",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vme18-scores.json": "56ab9ade3e78eb1b64c688268df05b1e96006b4685bab29c4301346ebd8e7510",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vme7-scores.json": "f2c7c0ffd38e6528e817d8e13a7f39309e43b0cc2551f4b29dba019f9fad1dcd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vte8-scores.json": "5e2264d30f3adb8eeaaeb945481b844236ef571515b5e47ffc81898e0dcf79df",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vte9-scores.json": "e1eff2da5e22c01450f70a127fce142c029be0d7055d19b0b07600b453741a1e",
       "fault_injection/b3/service_gate_ops.py": "19be4a2503c6d3737100b0d3d809d70b45d8a3ae50e8badda5ec99c0be60ecbd",
       "fault_injection/b3/service_tail.py": "1041adaceb0d75ec59b822e1cf496e1412383f38437a675d525c3c7f95add51a",
-      "tools/weekend_lab/test_card_wait61.py": "b7476c89459f36db762333bcbb062a80e149ae5bf733578d3c314af166010813",
-      "tools/weekend_lab/test_gate_ops56.py": "d90c0434d10a6999156e1e01217c83da95d39fe776c1c7d04b8da7a2d11269f6"
+      "tools/weekend_lab/score_archive62.py": "0dd7c77919e7d91e2d0a7a754fff98f42abd7dcfa80d4b4e66d35cc417536578",
+      "tools/weekend_lab/score_reference62.py": "6a321f4a4e511f9b8a142d4aa05431767fa496c16b5fc95c2d590480cc087162",
+      "tools/weekend_lab/score_report62.py": "4612800bf27a08aa831563cab2d19540a71c0764b3af930ff3d25a60b316299a",
+      "tools/weekend_lab/test_gate_ops56.py": "d90c0434d10a6999156e1e01217c83da95d39fe776c1c7d04b8da7a2d11269f6",
+      "tools/weekend_lab/test_score_reference62.py": "d40d9a6d91982041c053ea0f3fd0f6916a2cdd5d736f274e891f33e1ed29d023",
+      "tools/weekend_lab/test_tail61.py": "0254bc47904620f7f9e7fe887d0039004dd3e85ea565ac6d411db9d7137a65cf"
     },
     "preflight_only": [
       "qkl12",
       "qm16",
       "qme17",
       "qml17",
-      "qrl21",
       "vr21",
       "vre21",
       "vrl21",
