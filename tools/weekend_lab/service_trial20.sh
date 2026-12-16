@@ -39,6 +39,10 @@ case "$1" in
 esac
 if [[ "$3" == roles || "$3" == roles-load || "$3" == roles-long-load || "$3" == roles-measure || "$3" == roles-long || "$3" == roles-long-measure || "$3" == admission || "$3" == admission-load || "$3" == multi || "$3" == multi-measure || "$3" == multi-load ]]; then export DCAT_SERVICE_TRIAL_FILE=/tmp/dcatpfi/projection-trial.json; fi
 if [[ "$3" == multi-measure || "$3" == roles-measure || "$3" == roles-long-measure ]]; then export DCAT_SERVICE_MEASURE=isolated; fi
+if [[ -f /trial/health_pair65.py ]]; then
+  [[ "$2" == v41 && "$3" == multi-plain ]] || exit 2
+  timeout -k 20s 150s python -P -B /trial/health_pair65.py "$1"
+fi
 if [[ -f /trial/index-protocol.json ]]; then
   [[ "$2" == v41 && "$3" == multi-measure ]] || exit 2
   export DCAT_SERVICE_INDEX_TRACE=isolated

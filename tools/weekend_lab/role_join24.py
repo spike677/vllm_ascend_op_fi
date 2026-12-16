@@ -9,7 +9,7 @@ from q4_compare19 import pack
 from q4_preflight19 import check, sha, read
 from service_review20 import OUTPUT, read_archive
 from service_audit20 import validate_archive
-from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL
+from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL
 
 
 def load(tag,measure):
@@ -57,11 +57,11 @@ def load(tag,measure):
             text_change=row['changed_text'],off_change=row['off_token_difference'],recovery=row['recovery_result'],
             audit=row['audit'],proof=hashes['device/'+folder+'result.json'],
             query=hashes['device/'+folder+'query-3.json'])
-        if scope['artifact']==CACHE_WHEEL or (scope['artifact']==KEY_WHEEL and scope['profile']['model']=='q4'):
+        if scope['artifact']==CACHE_WHEEL or (scope['artifact'] in (KEY_WHEEL,TAIL_WHEEL) and scope['profile']['model']=='q4'):
             item['routes'][row['mode']]['main_cache']={str(v['rank']):
                 {k:v['value']['report'][k] for k in ('cache','main_writes','gbsa','batches')}
                 for v in view['ranks']}
-        if scope['artifact']==MOE_WHEEL:
+        if scope['artifact'] in (MOE_WHEEL,REPLAY_WHEEL):
             from moe_review50 import domain_counts
             item['routes'][row['mode']]['logical_dispatch']=domain_counts(
                 [get(folder+'query-'+str(i))['ranks'] for i in range(4)],
@@ -71,7 +71,7 @@ def load(tag,measure):
         if scope['artifact']==ALIAS_WHEEL:
             item['routes'][row['mode']]['readback']={str(v['rank']):v['value']['report']['readback']
                                                       for v in view['ranks']}
-        if scope['artifact']==JOINT_WHEEL or (scope['artifact']==KEY_WHEEL and scope['profile']['model']=='v41'):
+        if scope['artifact']==JOINT_WHEEL or (scope['artifact'] in (KEY_WHEEL,TAIL_WHEEL) and scope['profile']['model']=='v41'):
             item['routes'][row['mode']]['swa']={str(v['rank']):
                 {k:v['value']['report'][k] for k in ('swa_band','batches','joint_cache')
                  if k in v['value']['report']} for v in view['ranks']}
@@ -185,7 +185,7 @@ def join(formal,measured):
         observer='fault_injection/b3/service_logits.py'
         wheel=Path('.codex-tmp/dcat-blue-1215-service-'+measured)/'in'
         file=wheel/read(wheel/'build.json')['wheel']
-        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL),'MEASUREMENT_WHEEL')
+        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL),'MEASUREMENT_WHEEL')
         with ZipFile(file) as z:
             check(z.namelist().count(observer)==1,'OBSERVER_COUNT')
             extra={observer:sha(z.read(observer))}
@@ -199,7 +199,7 @@ def join(formal,measured):
         check({'dcat','cfe'}<=row['routes'].keys() and other['routes'].keys()=={'dcat'},'ROUTES')
         row['measurement']=other['routes']['dcat']
         row['samples']=other['sample_by_rank']
-    if env['wheel']==MOE_WHEEL:
+    if env['wheel'] in (MOE_WHEEL,REPLAY_WHEEL):
         from moe_review50 import compare_first
         actual['moe.router_round']['selection_control']=compare_first(actual)
     return dict(formal=formal,formal_archive=archive,measured=measured,measurement_archive=source,

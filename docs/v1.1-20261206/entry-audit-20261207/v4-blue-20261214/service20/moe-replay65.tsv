@@ -1,0 +1,3 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+v41	vr24	7	moe.expert_overflow	1.0.0	1	npu_moe_token_unpermute	部分机理一致	四层 A2 小样选择解码器回放前的第 2 层。AllGather 的首段 64 个有效位置都选择逻辑专家 7，全域容量 1。持有该分片的 rank 0 在反排列合并前仅去掉 63 个超额贡献，保留首个和其他专家，rank 1 未改写。18 次合并调用中 11 次有改写。保留派发和专家计算，不重新归一。原库的部分位置 MLP 输出归零另验。	若容量按局部重复计算、非持有者改写、派发变化或重归一，不能成立。MC2 等分支须按实选接口另核。
+v41	vr24	13	moe.router_round	1.0.0	3	npu_moe_token_unpermute	原机理一致	四层 A2 小样第 2 层非哈希路由。按每行 absMax/3 量化并还原选择器分数。用第 7 行干预前的同源首段对照，两个 rank 的 64 个位置逻辑专家集合摘要均变化，首位置只有 7 和 174 互换顺序。已核逻辑到物理映射、真实 AllGather 派发、专家计算及反排列，各 rank 18 次实际消费。	若仅首位置换序、物理副本变化、原始分数不匹配或下发与选择不符，不认定逻辑换员。小样未证明全权重效果或 A3 路径。

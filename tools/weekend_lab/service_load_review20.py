@@ -103,15 +103,15 @@ def review_load(read,hashes,info):
     image=info['device']['image']
     summaries=[]
     previous=None
-    from service_trial21 import load_targets,ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL
+    from service_trial21 import load_targets,ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,TAIL_WHEEL
     artifact=info.get('build',{}).get('sha256')
     role_load=artifact in ROLE_BUILDS
     family=None
     if role_load:
         family=load_family(read('initial')['identity'])
     ROLE_STRESS=load_targets(artifact,family)
-    cache_case=artifact==CACHE_WHEEL or (artifact==KEY_WHEEL and family=='q4')
-    joint_case=artifact==JOINT_WHEEL or (artifact==KEY_WHEEL and family=='v41')
+    cache_case=artifact==CACHE_WHEEL or (artifact in (KEY_WHEEL,TAIL_WHEEL) and family=='q4')
+    joint_case=artifact==JOINT_WHEEL or (artifact in (KEY_WHEEL,TAIL_WHEEL) and family=='v41')
     cases=len(ROLE_STRESS) if role_load else 3
     if role_load:
         check({p for p in hashes if p.startswith('device/load-') and p.endswith('.json') and p.count('/')==1}

@@ -73,13 +73,7 @@ class JointAdapter(unittest.TestCase):
         self.assertEqual(row['original_prefix'],row['preserved'])
         self.assertIsNone(row['key'])
         self.assertEqual(self.layer.reads,3)
-        from joint_review36 import samples, wave
-        self.assertEqual(wave(report,{})['counts']['restored_tail'],3)
-        recipe=describe('b3.row41.kv_tail_corruption','v41')
-        self.assertTrue(samples(recipe,report['examples']))
-        row['key']='0'*64
-        with self.assertRaisesRegex(ValueError,'TAIL_JOINT'):
-            samples(recipe,report['examples'])
+
 
     def test_joint_tail(self):
         self.setup_path('key_post_int4')

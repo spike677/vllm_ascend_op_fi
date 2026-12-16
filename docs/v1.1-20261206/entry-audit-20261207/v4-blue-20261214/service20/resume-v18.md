@@ -1,6 +1,6 @@
 # 跨会话接续
 
-优先读 queue-state.json 的 `device_hold`。记录为 `HOLD_124_MAINTENANCE` 时禁止对 124 开设备窗或自动续跑。末窗 vrl21 已清理，保留失败，vi22 仅预检。负责人确认解除后仍先核卡位、告警、双卡无注入数值、通信与基线。
+优先读 queue-state.json 的 `device_hold`。记录为 `HOLD_124_MAINTENANCE` 时禁止对 124 开设备窗或自动续跑。2026-12-16 17:07 负责人解除维护暂停。 [health65b](health-check65.json) 双卡无注入数值、通信、短长基线和释放通过。vrl21 的首错保留。用 dev1613 第 2 层独立复核 vr24、vre24、vrl24，旧第 3 层单列。后续为 vi22 的长题专项、Qwen4 和 V4.1 尾列第 41 行、第五批。以实时队列和原件为准。告警复发立即暂停新窗并报告，不自行复位。
 
 按 [PLAN v1.8](../../../../PLAN-v1.md) 执行。当前状态从 [queue-state.json](queue-state.json) 中的 `handoff`、`current_window`、`last_window` 和 `preserved` 读取。[决定及首错](decisions.md)和各窗 review、scope、join、logits 按制品分别关联。记录的 HEAD 是检查时的父提交，最新提交另用 Git 核实。
 

@@ -122,6 +122,14 @@ def launch():
                         trial.infer(f'paired-{step:02d}-{phase}', trial.SAMPLE['prompt'][:3], 4)
                     trial.infer(f'array-{step:02d}', trial.SAMPLE['prompt'], 4)
                 check(control_absent(True), 'UNEXPECTED_SOCKET')
+            if Path('/trial/health_pair65.py').is_file():
+                check(trial.V41 and trial.MULTI and control_absent(True),'HEALTH_PLAIN')
+                for repeat in range(2):
+                    for i,(offset,p) in enumerate(((200,0),(200,1),(330,1))):
+                        prompt=list(range(offset,offset+128))*3+trial.SAMPLE['prompt'][p]
+                        trial.infer(f'health-long-{repeat}-{i}',[prompt],4)
+                    trial.infer(f'health-short-{repeat}',trial.SAMPLE['prompt'][:3],4)
+                check(control_absent(True),'UNEXPECTED_SOCKET')
             if trial.LONG_CONTROL:
                 prompts=json.loads(Path('/trial/long-control.json').read_bytes())['waves']
                 for i,batch in enumerate(prompts):

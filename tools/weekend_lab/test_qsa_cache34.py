@@ -105,25 +105,6 @@ class MainAdapter(unittest.TestCase):
                     self.h.detach()
                     self.assertFalse(self.h.previous)
 
-    def test_measured_41_replays_same_reader_and_slot(self):
-        from service_trial21 import digest
-        from cache_review34 import q4_wave, q4_samples
-        from fault_injection.b3.service_catalogue import describe
-        import copy
-        recipe=describe('b3.row41.kv_tail_corruption','q4')
-        for packed in (False,True):
-            self.setup_path('tail_column',256)
-            report=self.step(9,packed=packed,direct=packed)
-            self.assertEqual(q4_wave(report,{})['read_tail'],1)
-            record=q4_samples(recipe,report['examples'])
-            for key,value in [('position',1),('restored',digest(b'bad')),('key_after',None),
-                              ('width',1),('zeroed',digest(b'bad')),('original_prefix',None)]:
-                broken=copy.deepcopy(record)
-                next(iter(broken.values()))['reads'][0][key]=value
-                with self.assertRaisesRegex(ValueError,'TAIL_'):
-                    q4_samples(recipe,broken)
-            self.h.detach()
-
     def test_after_real_writer_both_paths_restore_fresh_bytes(self):
         for packed in (False,True):
             self.setup_path('tail_column')

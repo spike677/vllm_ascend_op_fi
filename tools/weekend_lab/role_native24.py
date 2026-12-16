@@ -53,22 +53,33 @@ def logged_sources(log):
     return result
 
 
-def worker_pids(log):
-    # Ray/DP groups are not covered by this TP2-specific evidence collector.
+def worker_pids(log, *, members=None, ep_members=None):
+    """Map local TP ordinal to the declared global member. Only one local MP group."""
+    legacy=members is None
+    tp=(0,1) if legacy else tuple(members)
+    if (len(tp) not in (2,8) or any(type(v) is not int or v<0 for v in tp)
+            or len(set(tp))!=len(tp)):
+        raise RuntimeError('TP_MEMBERSHIP')
     found=set(re.findall(r'\(Worker_TP(\d+)(?:_EP(\d+))? pid=(\d+)\)',log))
-    jobs={int(rank):int(pid) for rank,_,pid in found}
-    if (len(found)!=2 or set(jobs)!={0,1} or len(set(jobs.values()))!=2 or
-            len({bool(ep) for _,ep,_ in found})!=1 or
-            any((ep and ep!=rank) or int(pid)<=1 for rank,ep,pid in found)):
-        raise RuntimeError('EXPECTED_TP2_LOG')
-    return jobs
+    ep=tuple(ep_members or ())
+    if legacy and ep_members is None and any(e for _,e,_ in found):
+        ep=tp
+    if ep and (len(ep)!=len(tp) or any(type(v) is not int for v in ep) or set(ep)!=set(tp)):
+        raise RuntimeError('EP_MEMBERSHIP')
+    # A missing worker must not shrink the expected group. Fail on a restarted PID too.
+    expected={(str(i),str(ep.index(r)) if ep else '') for i,r in enumerate(tp)}
+    if (len(found)!=len(tp) or {(i,e) for i,e,_ in found}!=expected or
+            len(set(int(pid) for _,_,pid in found))!=len(tp) or
+            any(int(pid)<=1 for _,_,pid in found)):
+        raise RuntimeError('TP%d_LOG'%len(tp))
+    return {tp[int(i)]:int(pid) for i,_,pid in found}
 
 
-def mapped():
+def mapped(*,members=None,ep_members=None):
     # Only the Worker PIDs named by this isolated container's vLLM log are inspected.
     folder=Path('/evidence')
     log=(folder/'trial.log').read_text(errors='replace')
-    jobs=worker_pids(log)
+    jobs=worker_pids(log,members=members,ep_members=ep_members)
     files={}
     ranks=[]
     for rank,pid in sorted(jobs.items()):
@@ -94,6 +105,7 @@ def mapped():
     build=json.loads(Path('/trial/build.json').read_bytes())
     print('MAPPED24 '+json.dumps(dict(image=json.loads((folder/'begin.json').read_bytes())['image'],
         level='S2',libraries=files,ranks=ranks,wheel=build['sha256'],jit=logged_sources(log),
+        **(dict(tp=list(members),ep=list(ep_members or ())) if members is not None else {}),
         scope='worker mappings and logged JIT inputs only',
         source_binary_equivalence_proven=False,actual_operator_execution=False,qualification_granted=False)))
 
@@ -168,6 +180,11 @@ if __name__=='__main__':
     import sys
     if sys.argv[1:]==['mapped']:
         mapped()
+    elif len(sys.argv)==3 and sys.argv[1]=='mapped-group':
+        group=json.loads(sys.argv[2])
+        if set(group)!={'tp','ep'} or not all(isinstance(g,list) for g in group.values()):
+            raise ValueError('GROUP')
+        mapped(members=group['tp'],ep_members=group['ep'])
     elif sys.argv[1:]==['load']:
         main()
     elif len(sys.argv)==1:

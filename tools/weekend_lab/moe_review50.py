@@ -1,16 +1,16 @@
 """Verify AllGather readers and the per-expert ownership join from original replies."""
 from q4_preflight19 import check
-from service_trial21 import hex_id,moe_wave
+from service_trial21 import hex_id,moe_wave,moe_domain
 
 
-def group_wave(rows,prior,role,micro):
+def group_wave(rows,prior,role,micro,*,membership=None):
     reports={r['rank']:r['value']['report'] for r in rows}
-    check(len(rows)==len(reports)==2 and role in ('expert_routing','expert_capacity'),'MOE_MEMBERS')
-    joined=moe_wave(reports,prior,micro=micro,capacity=role=='expert_capacity')
+    check(len(rows)==len(reports)==len(prior) and role in ('expert_routing','expert_capacity'),'MOE_MEMBERS')
+    joined=moe_wave(reports,prior,micro=micro,capacity=role=='expert_capacity',membership=membership)
     return joined,reports
 
 
-def domain_counts(views,role,micro):
+def domain_counts(views,role,micro,*,membership=None):
     """Deduplicate TP rank observations within each verified dispatch interval.
 
     With split EP ownership an overflow target has just one owner. In a replicated
@@ -18,20 +18,22 @@ def domain_counts(views,role,micro):
     Preserve a range unless the interval proves a single value.
     """
     check(len(views)==4,'MOE_FOUR_WAVES')
-    before={0:{},1:{}}
+    domain=moe_domain(micro,membership)
+    before={r:{} for r in domain}
     waves=[]
     for rows in views:
-        result,before=group_wave(rows,before,role,micro)
-        a,b=(result['by_rank'][k] for k in (0,1))
+        result,before=group_wave(rows,before,role,micro,membership=membership)
+        a=result['by_rank'][next(iter(domain))]
         calls=a['calls']
         eligible=sum(a['eligible'].values()) if role=='expert_capacity' else calls
-        local=[a['changed'],b['changed']]
-        split=micro and role=='expert_capacity'
+        local=[result['by_rank'][r]['changed'] for r in domain]
+        split=any(start>0 for start,_ in domain.values()) and role=='expert_capacity'
         total=sum(local)
         low=total if split else max(local)
         high=total if split else min(eligible,total)
         check(0<=low<=high<=eligible<=calls,'MOE_GROUP_INTERVAL')
         waves.append(dict(calls=calls,eligible=eligible,by_rank=local,
+                          **(dict(members=list(domain)) if membership is not None else {}),
                           changed_min=low,changed_max=high,
                           membership=a['digest'],eligible_by_expert=a['eligible']))
     lo,hi=(sum(w[k] for w in waves) for k in ('changed_min','changed_max'))
@@ -43,7 +45,8 @@ def domain_counts(views,role,micro):
 
 def cross_check(wave,joined):
     """Keep per-rank hit counts. A read by a non-owner cannot count as a write."""
-    check(len(wave)==2 and {x['rank'] for x in wave}=={0,1},'MOE_ALL_RANKS')
+    check(len(wave)==len(joined['by_rank']) and len(wave) in (2,8) and
+          {x['rank'] for x in wave}==set(joined['by_rank']),'MOE_ALL_RANKS')
     for current in wave:
         proof=joined['by_rank'][current['rank']]
         check((proof['calls'],proof['changed'])==(current['consumed'],current['hits']),'MOE_PROGRESS')

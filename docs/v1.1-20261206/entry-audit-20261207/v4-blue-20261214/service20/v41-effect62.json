@@ -300,6 +300,56 @@
       "tag": "vre21",
       "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e"
     },
+    "vre24": {
+      "archive": "9fb47e922e88c0b6667a5c60a7b6c7c953edcfd222369868f83e7f704cd474f6",
+      "deployment_sha256": "f469d5117b3ab69cc7b7cb179280f701ef6ccc2cacdb5b4def4434a1d97b5622",
+      "environment_sha256": "9845ae76f71b574019bc91de417908dcf89d387d2fa21aa9c44cb680465177dd",
+      "formal": "vr24",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121613",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "7f7440c25afaee0d8ab11bc00591364b42c2f6264fcf615c79095258a00b5869",
+      "sha256": "91176601236fce061c1e3a419548245812f784c7bf0908a069e1b7f42c595f7a",
+      "source": "vre24-scores.json",
+      "tag": "vre24",
+      "wheel": "21fe890339bbd82bb2fc2a14f9070aa58eade2e05596777e023902635e35f43f"
+    },
     "vte8": {
       "archive": "35987bec97cc6157a97e579f1ef20fe501b5efc59c36251370df9dbad54b2e36",
       "deployment_sha256": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
@@ -638,6 +688,73 @@
       ]
     },
     {
+      "effective": 12,
+      "gaps": {},
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "methods": {
+        "API_ACTUAL_TOKEN": 12
+      },
+      "public": "moe.expert_overflow",
+      "requested": 12,
+      "restored_text_changed": null,
+      "restored_tokens_changed": 0,
+      "row": 7,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.0,
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "ppl_ratio": 1.0,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.0,
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "ppl_ratio": 1.0,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "1.0.0",
+      "tag": "vre24",
+      "text_changed": null,
+      "tokens_changed": 0,
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
       "effective": 0,
       "gaps": {
         "TARGET_SCORE_MISSING": 12
@@ -864,6 +981,73 @@
       "scored_samples": 0,
       "semantic": "1.0.0",
       "tag": "vre21",
+      "text_changed": null,
+      "tokens_changed": 0,
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
+      "effective": 12,
+      "gaps": {},
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "methods": {
+        "API_ACTUAL_TOKEN": 12
+      },
+      "public": "moe.router_round",
+      "requested": 12,
+      "restored_text_changed": null,
+      "restored_tokens_changed": 0,
+      "row": 13,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.0,
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "ppl_ratio": 1.0,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.0,
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "ppl_ratio": 1.0,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "1.0.0",
+      "tag": "vre24",
       "text_changed": null,
       "tokens_changed": 0,
       "trace": [
@@ -1639,6 +1823,6 @@
   ],
   "model": "v41",
   "qualification_granted": false,
-  "requested": 284,
-  "scorable": 0
+  "requested": 308,
+  "scorable": 24
 }

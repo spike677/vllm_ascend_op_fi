@@ -99,7 +99,12 @@ def completion(prompts, n):
                 logprobs=5, return_token_ids=True, ignore_eos=True)
     if V41:
         body.update(model='micro41', prompt=prompts[0] if len(prompts)==1 else prompts)
-        body.pop('logprobs')
+        if OPERATION=='roles-measure':
+            # Ask for the sampled token's score even when skip_tokenizer_init is set.
+            # Never substitute a top candidate for a missing reference score.
+            body.update(logprobs=1, return_tokens_as_token_ids=True)
+        else:
+            body.pop('logprobs')
     return body
 
 
@@ -368,6 +373,9 @@ def launch():
         samples = [[list(range(30,94))]] if V41 and not MULTI else [SAMPLE['prompt'][:n] for n in (1,2,3,8)]
         for sample in samples:
             parsed_body = CompletionRequest.model_validate(completion(sample, 1 if V41 else 4))
+            if V41 and OPERATION=='roles-measure':
+                check(parsed_body.logprobs==1 and parsed_body.return_tokens_as_token_ids,
+                      'REFERENCE_SCORE_PROTOCOL')
             check(parsed_body.return_token_ids and parsed_body.prompt == (sample[0] if V41 and len(sample)==1 else sample),
                   'REQUEST_PROTOCOL')
         from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageWitness

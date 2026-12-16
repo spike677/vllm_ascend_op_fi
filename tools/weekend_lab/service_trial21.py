@@ -33,11 +33,20 @@ MLP_WHEEL='82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2'
 MLP_NAME='b3.row7.mlp_contribution_loss'
 INDEX_WHEEL='a7214c30b819b0e5faf144a86ee64191552c547f7cb91785cc1356114aa6cb0e'
 MOE_WHEEL='755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e'
+REPLAY_WHEEL='21fe890339bbd82bb2fc2a14f9070aa58eade2e05596777e023902635e35f43f'
 MOE_NAMES=('b3.row7.expert_overflow','b3.row13.router_round')
-ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL)
+TAIL_WHEEL='72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6'
+TAIL_NAME='b3.row41.kv_tail_corruption'
+ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
 
 
 def load_targets(artifact,model=None):
+    if artifact==TAIL_WHEEL:
+        require(model in ('q4','v41'),'TAIL_MODEL')
+        return (TAIL_NAME,)
+    if artifact==REPLAY_WHEEL:
+        require(model=='v41','MOE_REPLAY_MODEL')
+        return MOE_NAMES
     if artifact==MOE_WHEEL:
         require(model in ('q4','v41'),'MOE_MODEL')
         return MOE_NAMES
@@ -80,6 +89,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256'] in (TAIL_WHEEL,REPLAY_WHEEL):
+        return REVIEWED|TEXT_NAMES|{ALIAS_NAME,*CACHE_NAMES,MLP_NAME,*MOE_NAMES,TAIL_NAME}
     if build['sha256'] in (MOE_WHEEL,INDEX_WHEEL):
         return REVIEWED|TEXT_NAMES|{ALIAS_NAME,*CACHE_NAMES,MLP_NAME,*MOE_NAMES}
     if build['sha256']==MLP_WHEEL:
@@ -132,10 +143,12 @@ def reviewed_scope(build,profile):
     for operation in ('roles-load','roles-long-load'):
         scopes[SWA_WHEEL,'v41',operation]=frozenset(ROLE_STRESS)
     for operation in ('roles','roles-measure','roles-load'):
+        scopes[REPLAY_WHEEL,'v41',operation]=frozenset(MOE_NAMES)
         scopes[ALIAS_WHEEL,'q4',operation]=frozenset({ALIAS_NAME})
         scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
         scopes[JOINT_WHEEL,'v41',operation]=frozenset(JOINT_NAMES)
         for family in ('q4','v41'):
+            scopes[TAIL_WHEEL,family,operation]=frozenset({TAIL_NAME})
             scopes[MOE_WHEEL,family,operation]=frozenset(MOE_NAMES)
             scopes[MLP_WHEEL,family,operation]=frozenset({MLP_NAME})
             scopes[KEY_WHEEL,family,operation]=frozenset(load_targets(KEY_WHEEL,family))
@@ -206,7 +219,7 @@ def cache_check(group,v41):
 
 
 def joint_check(name,group):
-    require(set(group)=={'0','1'} and name in JOINT_NAMES,'SWA_GROUP')
+    require(set(group)=={'0','1'} and name in (*JOINT_NAMES,TAIL_NAME),'SWA_GROUP')
     first=group['0']
     alias=name==ALIAS_NAME
     for r,entry in group.items():
@@ -271,10 +284,35 @@ MOE_SOURCE_SETS={
 }
 
 
-def moe_wave(reports,previous,*,micro,capacity):
+def moe_domain(micro,membership=None):
+    """Validate a captured, contiguous AllGather group. Never issues a trial grant."""
+    n=384 if micro else 256
+    if membership is None:
+        # Two archived A2 profiles only. Larger groups require the actual identity and binding.
+        return {r:([r*n//2,(r+1)*n//2] if micro else [0,n]) for r in (0,1)}
+    require(set(membership)=={'tp','ep','ownership'},'MOE_GROUP_FIELDS')
+    tp,ep=membership['tp'],membership['ep']
+    require(type(tp) is list and type(ep) is list and len(tp) in (2,8) and
+            all(type(r) is int and r>=0 for r in tp+ep) and len(set(tp))==len(tp)
+            and (not ep or len(tp)==len(ep) and set(ep)==set(tp)),'MOE_GROUP_MEMBERS')
+    bound=membership['ownership']
+    require(type(bound) is dict and set(bound)=={str(r) for r in tp},'MOE_GROUP_BINDINGS')
+    result={}
+    for rank in tp:
+        spec=bound[str(rank)]
+        size=n//len(ep) if ep else n
+        first=ep.index(rank)*size if ep else 0
+        require(type(spec) is dict and type(spec.get('start')) is int and type(spec.get('end')) is int
+                and spec==dict(layout='expert_range',start=first,end=first+size),'MOE_GROUP_OWNERSHIP')
+        result[rank]=[first,first+size]
+    return result
+
+
+def moe_wave(reports,previous,*,micro,capacity,membership=None):
     """Join actual consumers after clean. A remote expert is not a local hit."""
-    keys={0,1}
-    require(set(reports)==set(previous)==keys,'MOE_INCOMPLETE_TP2')
+    shards=moe_domain(micro,membership)
+    require(set(reports)==set(previous)==set(shards) and all(type(r) is int for r in reports),
+            'MOE_INCOMPLETE_TP2' if membership is None else 'MOE_INCOMPLETE_TP')
     n=384 if micro else 256
     proof={}
     domain={str(i) for i in range(n)}
@@ -283,9 +321,9 @@ def moe_wave(reports,previous,*,micro,capacity):
         old=previous[rank].get('routing',{})
         data=r['routing']
         status=r['attempts']
-        start=rank*(n//2) if micro else 0
-        end=start+(n//2 if micro else n)
-        require(list(data['local'])==[start,end] and hex_id(data['order_sha256'])
+        extent=shards[rank]
+        start,end=extent
+        require(list(data['local'])==extent and (not old or list(old['local'])==extent) and hex_id(data['order_sha256'])
                 and r['role']==('expert_capacity' if capacity else 'expert_routing')
                 and r['reader']=='npu_moe_token_unpermute'
                 and r['paths']=={'AllGatherCommImpl':data['calls']}
@@ -310,20 +348,28 @@ def moe_wave(reports,previous,*,micro,capacity):
             require(not now and not data['owned'] and not data['already_zero'] and
                     diff['changed']<=diff['calls'],'MOE_GROUP_ROUTER')
         proof[rank]=dict(diff,eligible=delta,digest=data['order_sha256'])
-    a,b=proof[0],proof[1]
-    require(all(a[k]==b[k] for k in ('digest','eligible','calls')),'MOE_LOGICAL_DRIFT')
-    if not micro or not capacity:
-        require(a['changed']==b['changed'],'MOE_REPLICATED_HIT')
+    a=next(iter(proof.values()))
+    require(all(a[k]==b[k] for b in proof.values() for k in ('digest','eligible','calls')),
+            'MOE_LOGICAL_DRIFT')
+    if all(bounds==[0,n] for bounds in shards.values()) or not capacity:
+        require(all(a['changed']==b['changed'] for b in proof.values()),'MOE_REPLICATED_HIT')
     mutated=sum(v['changed'] for v in proof.values())
     return dict(verified=mutated>0,group_writes=mutated,by_rank=proof)
 
 
-def moe_check(name,group,v41):
+def moe_check(name,group,v41,*,artifact=None):
     require(name in MOE_NAMES and set(group)=={'0','1'},'MOE_GROUP')
     ref=group['0']
     width,n,k,layer=(5120,384,6,3) if v41 else (2048,256,8,0)
     role='expert_capacity' if name==MOE_NAMES[0] else 'expert_routing'
     plan=ref['dispatch']
+    if artifact==REPLAY_WHEEL:
+        # This local lab micro has four logical layers. Its last KV source is 2.
+        require(v41 and plan.get('selection')==dict(axis='uncompressed',stop=3,replay=True),
+                'MOE_UNREVIEWED_DOMAIN')
+        layer=2
+    else:
+        require('selection' not in plan,'MOE_UNREVIEWED_DOMAIN')
     source=digest(json.dumps(plan['sources'],sort_keys=True,separators=(',',':')).encode())
     require(source==MOE_SOURCE_SETS.get((v41,plan['selector'])) and
             plan['quantization']=='AscendW4A8DynamicFusedMoEMethod' and
@@ -351,11 +397,13 @@ def moe_check(name,group,v41):
                 'MOE_SITE')
 
 
-def text_check(name,group,v41):
+def text_check(name,group,v41,*,artifact=None):
     if name in MOE_NAMES:
-        return moe_check(name,group,v41)
+        return moe_check(name,group,v41,artifact=artifact)
     if name==MLP_NAME:
         return mlp_check(group,v41)
+    if name==TAIL_NAME:
+        return joint_check(name,group) if v41 else cache_check(group,v41)
     if v41 and name in JOINT_NAMES:
         return joint_check(name,group)
     if name in CACHE_NAMES:
@@ -443,7 +491,7 @@ def plan(discovery,begin,build,profile):
             if any(f['reason']!='ValueError SERVICE_READ_ONLY' for f in group.values()):
                 # An unavailable role cannot grant itself or disqualify any independent role.
                 continue
-            text_check(name,group,v41)
+            text_check(name,group,v41,artifact=build['sha256'])
             targets[name]={k:f['witness'] for k,f in group.items()}
             continue
         if build['sha256']==INDEX_WHEEL and name not in scope:

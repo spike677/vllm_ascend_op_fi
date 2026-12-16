@@ -65,7 +65,12 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         if src.suffix == '.py':
             compile(src.read_bytes(), src.name, 'exec')
         (dest/src.name).write_bytes(src.read_bytes())
-    if protocol=='long-control':
+    if protocol=='health':
+        check(model=='v41' and operation=='multi-plain','HEALTH_SCOPE')
+        source=D/'health_pair65.py'
+        compile(source.read_bytes(),source.name,'exec')
+        (dest/source.name).write_bytes(source.read_bytes())
+    elif protocol=='long-control':
         from service_trial21 import ROLE_WHEEL, text_waves
         check(operation=='multi-plain' and model=='v41' and result['sha256']==ROLE_WHEEL,'LONG_CONTROL_SCOPE')
         (dest/'long-control.json').write_bytes(pack(dict(waves=text_waves())))

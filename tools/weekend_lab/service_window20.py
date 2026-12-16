@@ -4,6 +4,7 @@ import json
 import shutil
 from pathlib import Path
 import socket
+import re
 import subprocess as sp
 import sys
 import time
@@ -104,6 +105,8 @@ def run(device, inputs):
             before = sp.check_output(['npu-smi', 'info']).decode()
             (out/'before.txt').write_text(before)
             require(all('No running processes found in NPU %s'%i in before for i in (2, 5)), 'BUSY')
+            readings=re.findall(r'^\|\s+([25])\s+910B4\s*\|\s*([^| ]+)',before,re.M)
+            require(len(readings)==2 and dict(readings)=={'2':'OK','5':'OK'},'NPU_HEALTH')
             state['scan'] = preflight(out)
             with socket.socket() as sock:
                 sock.bind(('127.0.0.1', 19731 if is_v41 else 19729))
