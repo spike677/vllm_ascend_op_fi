@@ -1,0 +1,198 @@
+{
+  "artifact": "72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6",
+  "checkpoints": 2,
+  "control": {
+    "archive": "659eec05b09729ab8c4656c3971b55ac6e1737b501583260b6541eeaa388bd98",
+    "cache": {
+      "actual_kernel_inferred": false,
+      "formal_logits": false,
+      "samples": {
+        "kv.tail_corruption": {
+          "0": {
+            "groups": [
+              "1-single",
+              "2-multi",
+              "2-single",
+              "3-multi",
+              "3-single"
+            ],
+            "observed": 8
+          },
+          "1": {
+            "groups": [
+              "1-single",
+              "2-multi",
+              "2-single",
+              "3-multi",
+              "3-single"
+            ],
+            "observed": 8
+          }
+        }
+      },
+      "windows": [
+        {
+          "mapped": {
+            "0": 10,
+            "1": 10
+          },
+          "pids": {
+            "0": 99,
+            "1": 100
+          }
+        },
+        {
+          "mapped": {
+            "0": 10,
+            "1": 10
+          },
+          "pids": {
+            "0": 98,
+            "1": 99
+          }
+        }
+      ]
+    },
+    "exact": {
+      "idle": true,
+      "warm": true
+    },
+    "plain": "plainvm7",
+    "verified": true
+  },
+  "deployment": "d66fe4f71df0a48b35de9e5427515020ba04a1495a5fe8397073ca5ea6fa4cc0",
+  "field_validated": false,
+  "formal": "vt41",
+  "formal_archive": "cb6c51e1c534ca7630debbccf6c771e7f2d431a76a8979421a0a717ea24a7c3c",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "c94ac951b9e40d834560191797abf5467fafec1005da9449e5fd4883cbc52534",
+    "version": "0.5.0.dev2026121612"
+  },
+  "load": {
+    "archive": "d41daac133c9e4d5e83e1e386b87e695ea8f7b423683c9bf855e2a7713a20515",
+    "evidence": [
+      {
+        "cache": {
+          "enabled": false,
+          "hit_tested": false,
+          "invalidation_tested": false,
+          "mode": "disabled_control"
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "kv.tail_corruption"
+      }
+    ],
+    "window": "vtl41"
+  },
+  "measured": "vte41",
+  "measured_archive": "14cd5bfde11d5140767477c0b6fa7a80399cf5a888a9e96254ae026878e9a798",
+  "model": "v41",
+  "native_linux": {
+    "log_sha256": "06480a34ff2c99b08d1cbc0e1282202ee304d6efa537cea12e65ed8f14204961",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 0,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": false,
+      "capacity": 8,
+      "eager": true,
+      "ep": [
+        0,
+        1
+      ],
+      "hardware": "Ascend910B4",
+      "prefix": false,
+      "profile": "v41-tp2-ep2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": false,
+      "capacity": 8,
+      "eager": true,
+      "ep": [
+        0,
+        1
+      ],
+      "hardware": "Ascend910B4",
+      "prefix": false,
+      "profile": "v41-tp2-ep2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    41
+  ],
+  "scope": "blue_dev1612_v41_joint_tail_tp2_ep2",
+  "sources": {
+    "active-criteria24.tsv": "1d6f383ab4ba93899c3523143fdd73b7a6fc12b2c9d58507f5474571ea0e6c84",
+    "build-dev23.json": "b69917b35afa098adbe30a756bf845d84214319e22ff5ef653f023531548089e",
+    "catalogue-dev23.json": "31e74a6fe5b8cc49fb5e841393c358aa616b1cbe6ec2bffcc15e0dbffdf9d833",
+    "cpu-dev23-groups.json": "9239784ec936d981ad4b7e5059caf313a7a355bb92ee6b69f6640fbf00e1ae71",
+    "cpu-dev23.json": "107a9f030827445e7bbe6334944170719940a9ae4f755069d121553461a3ef2c",
+    "install-dev23.json": "43f7929a400623f38a7da2f4498e24a168def9b21024fd9e93e472e6ae822920",
+    "native-dev23.md": "eb93c7d4b2b56200949cc3561c11100d3807bf6e7dc48b81de79ca3853fbbda8",
+    "plainvm7-review.json": "a2d7c83a331191b769286e719e4244b93067c69ae9f2d092f4cd31c8fd2283d3",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tail-decisions63.tsv": "4dd9792fcf47611cfb115fc895fc19e880043304a9956d862cfe38762929cd6e",
+    "tail-identity63.md": "e3bea37c1da865acc0428b7ca41c495b27fef453a4e0c166c4d4168027b96600",
+    "tp8-q2-dev23.json": "037708ab0e67b3cfbef4220571c6cdf7ddfb847b5af9eb4c16c1b3b93a9d7355",
+    "tp8-q3-dev23.json": "5bba350e01093b64301e5470b974f15bc3cd978f034c408be666d8e0eecb2312",
+    "tp8-v2-dev23.json": "30574b95c2bc2eb04f1b8ddf0df355ef95cd9b0c1701334f5f8ab74cd09bb44b",
+    "tp8-v3-dev23.json": "0bb1f96420db0c3e98a9fda341abecd81d8b7e92957ebabee696487c98bf8aa1",
+    "vt41-control.json": "e158826fefe2c380c5e19832d0305b768ad9094a4ececc9968e103674cc42eb4",
+    "vt41-decode-mapped.json": "bd56670e97954b8a1746d150f6251201902887347b5b5c3da935c71835f19feb",
+    "vt41-join.json": "a20947459d7a09516dd3b19667a7199fe4b51facb2d0c5f27f4e74b2f867335c",
+    "vt41-pool.json": "7b2cb5d3ef3b6c2611773d2c0329bb48da19767699b78587f19e43289a20070c",
+    "vt41-review.json": "86834bd79383c23f51015b644da191f3f351bb4d5b82d59116bcf5c80236e2c2",
+    "vt41-scope.json": "33808a05637c9ac2f6cb62873ca0f44cc1302d2cda2d49f21e5fffbfa9dfc517",
+    "vte41-decode-mapped.json": "4e26b364733f3b4545e5f09b90ef0e0532c7fd630d83ada7d2200bc4019ffa51",
+    "vte41-review.json": "49f785c69463b1c7b801a9fb9f8cc65ce72df350e0293d67ee84fa940e4dde8d",
+    "vte41-scope.json": "81a2fbef857041fe4939433218b1b85967f86dbf8272bf121631880374cd1f1f",
+    "vtl41-review.json": "c130d11fc226074cd65c1124322884a165d13e2f41c99300279552998b794494",
+    "vtl41-scope.json": "499426f62a713a6343aba22fa6ec93397213cce098a2f839485b0cea3a86a18b"
+  },
+  "tables": {
+    "q4": "b53a48f2cb886416590429d43bbd90c130862213966171d38079a77107519a6c",
+    "v41": "40131f560cbb1c07cd8444567b84cc597d378f9725fd65925f855461e436f248"
+  },
+  "variants": [
+    "kv.tail_corruption"
+  ]
+}

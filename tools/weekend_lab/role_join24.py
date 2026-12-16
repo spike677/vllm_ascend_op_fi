@@ -123,8 +123,9 @@ def compare_rotary_capacity(row,other,env,archive,source):
     # Only a reviewed pair of boots may correlate SWA observations. No change to
     # the runtime discovery, page/offset checks, grants, or deployment identity.
     check(env['wheel'] in ROLE_BUILDS,'SWA_ARTIFACT')
-    joint=env['wheel']==KEY_WHEEL
-    review=read(OUTPUT/('swa-pool43.json' if joint else
+    joint=env['wheel'] in (KEY_WHEEL,TAIL_WHEEL)
+    review=read(OUTPUT/('vt41-pool.json' if env['wheel']==TAIL_WHEEL else
+                        'swa-pool43.json' if joint else
                         'swa-pool24.json' if env['wheel']==ROLE_WHEEL else 'swa-pool28.json'))
     found=[x for x in review['pairs'] if x['formal_archive']==archive
              and x['measurement_archive']==source]
