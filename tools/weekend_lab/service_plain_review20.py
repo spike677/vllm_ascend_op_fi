@@ -64,11 +64,15 @@ def compare(plain,native):
             return message.get('content'),message.get('reasoning')
         chat=response(a)==response(b)
     multi=y['profiles'][0]['profile']=='v41-tp2-ep2' and y['profiles'][0]['capacity']>1
-    from service_trial21 import ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL
+    from service_trial21 import ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL
     roles=y['build']['sha256'] in ROLE_BUILDS
     rotary_only=y['build']['sha256']==SWA_WHEEL
     long_role=roles and multi and {x['primitive'] for x in y['validated']}=={'position_clip'}
     first=('position_clip' if long_role else 'norm_output' if roles else 'shared_int8' if multi else 'requant_scale')
+    if y['build']['sha256']==CACHE_WHEEL:
+        first='key_post_int4'
+        check(y['profiles'][0]['profile']=='q4-tp2' and
+              {step['primitive'] for step in y['validated']}=={first,'misdirect_k'},'CACHE_ONLY')
     if y['build']['sha256']==ALIAS_WHEEL:
         first='alias_lost_update'
         check(y['profiles'][0]['profile']=='q4-tp2' and

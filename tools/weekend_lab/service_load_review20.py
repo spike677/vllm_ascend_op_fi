@@ -88,7 +88,7 @@ def review_load(read,hashes,info):
     image=info['device']['image']
     summaries=[]
     previous=None
-    from service_trial21 import load_targets,ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL
+    from service_trial21 import load_targets,ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL
     ROLE_STRESS=load_targets(info.get('build',{}).get('sha256'))
     role_load=info.get('build',{}).get('sha256') in ROLE_BUILDS
     cases=len(ROLE_STRESS) if role_load else 3
@@ -154,11 +154,17 @@ def review_load(read,hashes,info):
                 check(x['value']['owner']==key['owner'] and not report['examples'] and
                       report['persistent_writes']==int(persistent),'READER')
                 alias=role_load and info['build']['sha256']==ALIAS_WHEEL
-                if alias:
+                cache_case=role_load and info['build']['sha256']==CACHE_WHEEL
+                if cache_case:
+                    check(x['value']['recipe']['name']==ROLE_STRESS[i] and not micro,'CACHE_LOAD')
+                elif alias:
                     check(x['value']['recipe']['name']==ROLE_STRESS[i] and not micro,'ALIAS_LOAD')
                 elif role_load:
                     check_role_reader(x['value']['recipe'],report,ROLE_STRESS[i],micro)
                 wave=validate_wave(report,prior[x['rank']],n,shared)
+                if cache_case:
+                    from cache_review34 import q4_wave
+                    wave['main_cache']=q4_wave(report,prior[x['rank']])
                 if alias:
                     from alias_review29 import q4_wave
                     wave['readback']=q4_wave(report,prior[x['rank']])
@@ -180,6 +186,10 @@ def review_load(read,hashes,info):
                   and r['final']['persistent_writes']==int(persistent) and
                   not r['final']['first_failure'] and not r['final']['attempts']['failed']
                   for r in closed['ranks']),'CLOSE_REQUEST')
+        if role_load and info['build']['sha256']==CACHE_WHEEL:
+            from cache_review34 import q4_wave
+            for r in closed['ranks']:
+                q4_wave(r['final'],prior[r['rank']])
         if role_load and info['build']['sha256']==ALIAS_WHEEL:
             from alias_review29 import q4_wave
             for r in closed['ranks']:

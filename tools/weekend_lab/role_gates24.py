@@ -10,15 +10,15 @@ from role_export24 import reviewed_groups
 from role_join24 import join
 from service_accept20 import ROOT, GATES, ROWS, deployed, documented_command, linux_checks, receipt
 from service_plain_review20 import compare
-from service_trial21 import ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, load_targets
+from service_trial21 import ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, load_targets
 
 
 def verify_install(wheel=ROLE_WHEEL):
     images=('q2','q3','v2','v3')
     version,folder={ROLE_WHEEL:('dev8','wheel24-a'),SWA_WHEEL:('dev9','wheel28-a'),
-                    ALIAS_WHEEL:('dev11','wheel31-a')}[wheel]
+                    ALIAS_WHEEL:('dev11','wheel31-a'), CACHE_WHEEL:('dev12','wheel33-a')}[wheel]
     names,usage=installed_evidence(wheel,version,Path('.codex-tmp')/folder,
-                                   ROWS+Counter([6,18,22,30,30]+([15] if wheel==ALIAS_WHEEL else [])),images)
+                                   ROWS+Counter([6,18,22,30,30]+([15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel==CACHE_WHEEL else [])),images)
     for target in images:
         roles=read(ROOT/f'tp8-{target}-{version}.json')['roles']
         check(roles['public']=={k:v['source'] for k,v in names.items()} and not roles['bound']
@@ -108,8 +108,9 @@ def baseline(tag,plain,model):
         outputs=review(tag,plain)
         check(outputs==read(ROOT/(tag+'-outputs.json')) and outputs['comparison']==facts,'PAIR_REVIEW')
         alias=outputs['artifact']==ALIAS_WHEEL
-        cohorts=('short',) if alias else ('short','mixed')
-        entry='alias_lost_update' if alias else 'norm_output'
+        cache=outputs['artifact']==CACHE_WHEEL
+        cohorts=('short',) if alias or cache else ('short','mixed')
+        entry='alias_lost_update' if alias else 'key_post_int4' if cache else 'norm_output'
         first,=[r['base'] for r in outputs['short']['queries']
                 if r['base']['name'].endswith('/'+entry+'-dcat/base')]
         base['idle_within_control']=not first['outside']
@@ -158,7 +159,7 @@ def reviewed_recovery(controls,pressure,joined):
 
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
     wheel=read(ROOT/(tag+'-scope.json'))['artifact']
-    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11'}[wheel]
+    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12'}[wheel]
     names,usage=verify_install(wheel)
     window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
     group=scope['group']['deployment_sha256']
@@ -174,6 +175,9 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     if wheel==ALIAS_WHEEL:
         check(model=='q4' and not long_run,'ALIAS_MODEL')
         expected=Counter([15])
+    if wheel==CACHE_WHEEL:
+        check(model=='q4' and not long_run,'CACHE_MODEL')
+        expected=Counter([14,40])
     check(Counter(v['recipe']['row'] for v in variants.values())==expected,'PLANNED_ROWS')
     count=matched_routes(model,window,names,variants)
     linux=linux_checks(tag,window)
@@ -224,7 +228,8 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
                 off_token_differences=sum(x['off_token_difference'] for x in window['validated']),
                 control=controls,load=pressure,gates=status,passed=sum(v=='verified' for v in status.values()),
                 sources={k:sha((ROOT/k).read_bytes()) for k in refs},scope={ROLE_WHEEL:'blue_dev1508_isolated_tp2',
-                SWA_WHEEL:'blue_dev1509_rotary_tp2',ALIAS_WHEEL:'blue_dev1511_gdn_tp2'}[wheel],
+                SWA_WHEEL:'blue_dev1509_rotary_tp2',ALIAS_WHEEL:'blue_dev1511_gdn_tp2',
+    CACHE_WHEEL:'blue_dev1601_qsa_cache_tp2'}[wheel],
                 qualification_granted=False,field_validated=False,real_elf=False,release_authorized=False)
 
 def reports():

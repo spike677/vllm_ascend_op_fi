@@ -33,6 +33,9 @@ def metric(sample):
 def measured(recipe, records, snapshots):
     """Evidence for this specific computation, independent of output wording."""
     mode = recipe['mode']
+    if recipe.get('role')=='main_cache':
+        from cache_review34 import q4_samples
+        return q4_samples(recipe,records)
     if recipe.get('role')=='alias':
         from alias_review29 import q4_samples
         return q4_samples(recipe,records)
@@ -171,11 +174,14 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             v = members(reply,group)[rank]['value']
             check(v['recipe']==recipe and v['owner']==owner, 'ACTIVE')
             rpt = v['report']
-            if recipe.get('role') in ('norm','rotary','alias'):
+            if recipe.get('role') in ('norm','rotary','alias','main_cache'):
                 check(recipe['scope']==key['site'] and rpt['role']==recipe['role'] and
                       rpt['reader']==recipe['consumer'] and not rpt.get('fused_steps'),'ROLE_READER')
             check(rpt['persistent_writes']==int(persistent), 'PHYSICAL_WRITES')
             waves.append(validate_wave(rpt,prior,len(call['prompts']),recipe['mode']=='shared_int8'))
+            if recipe.get('role')=='main_cache':
+                from cache_review34 import q4_wave
+                waves[-1]['main_cache']=q4_wave(rpt,prior)
             if recipe.get('role')=='alias':
                 from alias_review29 import q4_wave
                 waves[-1]['readback']=q4_wave(rpt,prior)

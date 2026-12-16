@@ -24,10 +24,14 @@ SWA_WHEEL='6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a'
 # The earlier dev1510 binding refused the patched upstream class before any grant.
 ALIAS_WHEEL='6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e'
 ALIAS_NAME='b3.row15.alias_write_loss'
-ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL)
+CACHE_WHEEL='000ae1a1d82655f8c171a0922287ed1b14dc3729925626aaff90a2e0815cf2c7'
+CACHE_NAMES=('b3.row14.key_integer_quant.token_post','b3.row40.kv_misdirect.in_block')
+ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL)
 
 
 def load_targets(artifact):
+    if artifact==CACHE_WHEEL:
+        return CACHE_NAMES
     return (ALIAS_NAME,) if artifact==ALIAS_WHEEL else ROLE_STRESS
 NORM_NAMES=frozenset(('b3.row18.norm_output','b3.row30.norm_variance_over','b3.row30.norm_variance_under'))
 CLIP='b3.row6.position_clip'
@@ -58,6 +62,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256']==CACHE_WHEEL:
+        return REVIEWED|TEXT_NAMES|{ALIAS_NAME,*CACHE_NAMES}
     if build['sha256']==ALIAS_WHEEL:
         return REVIEWED|TEXT_NAMES|{ALIAS_NAME}
     return REVIEWED|TEXT_NAMES if build['sha256'] in ROLE_BUILDS else REVIEWED
@@ -104,6 +110,7 @@ def reviewed_scope(build,profile):
         scopes[SWA_WHEEL,'v41',operation]=frozenset(ROLE_STRESS)
     for operation in ('roles','roles-measure','roles-load'):
         scopes[ALIAS_WHEEL,'q4',operation]=frozenset({ALIAS_NAME})
+        scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
     require(key in scopes,'NOT_THIS_EXPERIMENT')
     return scopes[key]
 
@@ -142,7 +149,37 @@ def alias_check(group,v41):
                     columns=[[i*d,(i+1)*d] for d in parts]),'ALIAS_LOCAL_LAYOUT')
 
 
+CACHE_DEPS='d871d404808eaa76e7bdc7aa18ce18e8518e56da8e8d2bc9e1189779087dc01e'
+
+
+def cache_check(group,v41):
+    require(not v41 and set(group)=={'0','1'},'CACHE_MODEL')
+    shared=group['0']
+    for rank,entry in group.items():
+        i=int(rank)
+        require(entry.get('reason')=='ValueError SERVICE_READ_ONLY' and
+                entry.get('role')=='main_cache' and entry.get('site')==Q4[2].rsplit('.',1)[0] and
+                entry.get('method')=='QsaCache' and hex_id(entry['witness']),'CACHE_SCOPE')
+        branch=entry['dispatch']
+        require(branch==shared['dispatch'] and branch['consumer']=='generic_block_sparse_attention'
+                and branch['qsa']==QSA_PATH and branch['hot'] is False
+                and branch['parent_fused'] is False and branch['fuse_indexer'] is False
+                and branch['page_size']==128 and branch['compress_ratio']==4
+                and branch['writers']==['independent','lightning_v2']
+                and digest(json.dumps(branch['cache_sources'],sort_keys=True,
+                                      separators=(',',':')).encode())==CACHE_DEPS,'CACHE_BRANCH')
+        obj=entry['replica']
+        require(obj==shared['replica'] and obj['dtype']=='torch.bfloat16' and
+                obj['shape'][1:]==[128,1,256] and obj['shape'][0]>1 and
+                all(len(obj[k])==4 and obj[k][-1]==1 and obj[k][1]>=256 and
+                    obj[k][0]>=128*obj[k][1] for k in ('key','value')) and
+                entry['ownership']==dict(layout='q_k_heads',q=[8*i,8*(i+1)],kv=[i,i+1],dim=256),
+                'CACHE_OWNERSHIP')
+
+
 def text_check(name,group,v41):
+    if name in CACHE_NAMES:
+        return cache_check(group,v41)
     if name==ALIAS_NAME:
         return alias_check(group,v41)
     norm=name in NORM_NAMES

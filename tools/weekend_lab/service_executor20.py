@@ -22,8 +22,9 @@ def revoke_target():
         from dcatpfi_tools.b3_public_names import PUBLIC
         # The final eligible target tests cleanup after removing the actual trial permit.
         order=['norm.output_gain','norm.variance_over','norm.variance_under',
-               'rope.position_row_swap','rope.position_clip','attention.alias_write_loss']
-        return [k for k in order if PUBLIC[k]['internal_name'] in chosen][-1]
+               'rope.position_row_swap','rope.position_clip','attention.alias_write_loss',
+               'kv.key_quant.int4.token_post','kv.misdirect.in_block']
+        return [k for k in order if k in PUBLIC and PUBLIC[k]['internal_name'] in chosen][-1]
     from service_trial21 import QSA_WHEEL
     build=json.loads(Path('/trial/build.json').read_bytes())
     return 'projection.input_buffer_swap' if build['sha256']==QSA_WHEEL else 'weight.requant_bias'

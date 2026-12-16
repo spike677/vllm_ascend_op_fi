@@ -8,7 +8,7 @@ from service_audit20 import validate_archive
 from service_plain_review20 import compare
 from service_recovery20 import check_clean
 from service_review20 import OUTPUT
-from service_trial21 import ROLE_WHEEL, ALIAS_WHEEL, text_waves
+from service_trial21 import ROLE_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, text_waves
 from sequence_control22 import PHASES, WIDTHS
 
 
@@ -60,17 +60,21 @@ def review(current,plain):
     # compare() checks image, model, CLI (apart from plugin registration) and API.
     artifact=run['build']['sha256']
     alias=artifact==ALIAS_WHEEL
-    check(artifact in (ROLE_WHEEL,ALIAS_WHEEL) and control['build']['sha256']==ROLE_WHEEL and
+    cache=artifact==CACHE_WHEEL
+    check(artifact in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL) and control['build']['sha256']==ROLE_WHEEL and
           all(r['profile']=='q4-tp2' and r['hardware']=='Ascend910B4' and r['prefix']
               and r['capacity']==8 and r['async_scheduling'] for r in reviewed['profiles']),'ROLE_PROFILE')
     comparison=compare(plain,current)
     validate_archive(data,get,hashes,run)
-    check(run['validated']==reviewed['validated'] and len(run['validated'])==(2 if alias else 11),'REPLAY')
+    check(run['validated']==reviewed['validated'] and len(run['validated'])==(2 if alias else 4 if cache else 11),'REPLAY')
     if alias:
         check(sorted((x['row'],x['mode']) for x in run['validated'])==[(15,'cfe'),(15,'dcat')],'ALIAS_COHORT')
     prompts=text_waves()[-1]
     warm=None
-    if not alias:
+    if cache:
+        check(sorted((x['row'],x['mode']) for x in run['validated'])==
+              [(i,p) for i in (14,40) for p in ('cfe','dcat')],'CACHE_COHORT')
+    if not (alias or cache):
         warm=validate_mix(prompts,original)
         last=test('paired-long-warm')
         warm['raw_sha256']=last['raw_sha256']
@@ -100,7 +104,7 @@ def review(current,plain):
             check(all(get(k+phase)['prompts']==original('warm-up')['prompts'][:width]
                       for phase,width in zip(PHASES,WIDTHS,strict=True)),'OBSERVED_SHORT')
             short.append((a,b))
-    check((len(short),len(mixed))==((2,0) if alias else (9,2)),'COHORT')
+    check((len(short),len(mixed))==((2,0) if alias else (4,0) if cache else (9,2)),'COHORT')
     def controls(prefix,n):
         return [(test(f'paired-{prefix}{i:02d}-base'),test(f'paired-{prefix}{i:02d}-restored')) for i in range(n)]
     old=[]

@@ -70,11 +70,11 @@ def checked_band(report):
 
 
 def role_catalogue(doc):
-    from service_trial21 import ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL
+    from service_trial21 import ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL
     from q4_preflight19 import read
     from service_review20 import OUTPUT
     return read(OUTPUT/{ROLE_WHEEL:'catalogue-dev8.json',SWA_WHEEL:'catalogue-dev9.json',
-                        ALIAS_WHEEL:'catalogue-dev11.json'}[doc['build']['sha256']])
+                        ALIAS_WHEEL:'catalogue-dev11.json',CACHE_WHEEL:'catalogue-dev12.json'}[doc['build']['sha256']])
 
 
 def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,keys):
