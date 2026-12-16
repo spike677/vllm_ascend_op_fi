@@ -12,7 +12,6 @@
     "qm16",
     "qme17",
     "qml17",
-    "qme18",
     "qml18",
     "vm18",
     "vme18",
@@ -28,23 +27,23 @@
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
+    "name": "qme18",
+    "manual": true,
+    "scope": "Qwen4 A2 dev1607 第 7 行独立测量，限预检过的 mlp.contribution_loss",
+    "wheel": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2",
+    "guard": 1797402710.6017003
+  },
+  "last_window": {
     "name": "qm18",
     "manual": true,
     "scope": "Qwen4 A2 第7行 dev1607 部分有效 MLP 行，dcat 与 CFE",
     "wheel": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2",
-    "guard": 1797401856.089876
-  },
-  "last_window": {
-    "name": "qm17",
-    "manual": true,
-    "scope": "Qwen4 A2 TP2 dev1606 仅 mlp.contribution_loss，正式 dcat 与 CFE，保留前缀和异步",
-    "wheel": "fcf9a3c846d66b8d7626c6337fe44a0b201819c25351a44a6e0e6a95fecc7f05",
-    "guard": 1797393792.2854366,
-    "archive": "406c9fa95a04806454e3780cffe90657eb5b8bc412cb23c6c7dadcf6d0cd942b",
+    "guard": 1797401856.089876,
+    "archive": "9df36613f224dab24bdcd3ef8cabf007220473074d6849831a374460fdfc8923",
     "release": {
-      "elapsed": 629.307951336028,
+      "elapsed": 635.4003339520423,
       "exit": 0,
-      "reason": "unsafe_to_resume:ValueError:UNKNOWN_EXECUTOR_OUTCOME",
+      "reason": "completed",
       "removed": true
     },
     "guard_ended": true,
@@ -53,10 +52,10 @@
       5
     ],
     "injection": true,
-    "verified": 0,
+    "verified": 2,
     "capacity": 8,
     "max_len": 8192,
-    "closure": "双 rank MLP_HC_LAYOUT，保留 19+19 次失败，无验收命中。已 clean、字节、隔离和审计归零，恢复 2/3 题 token 相同，待干净对照。已释放。"
+    "closure": "dcat/CFE 各 19 次每 rank，17 变更、2 次无变更，19 消费、0 失败。审计和前缀失效通过，dcat 第 1 题首次基线与清理后不同，后者和预热及后续 CFE 前后相同。部分位置对照待测量。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -1220,6 +1219,30 @@
       "capacity": 8,
       "max_len": 2048,
       "closure": "V4.1 第 15/14/40 行带载 3/3。每项在两 rank 真实合批 1/2/8，排空等待 4.51–5.01 秒，重复开启拒绝，9 次恢复无 token 差异。337 份原件存档，守卫与容器撤销，双卡空闲。"
+    },
+    {
+      "name": "qm17",
+      "manual": true,
+      "scope": "Qwen4 A2 TP2 dev1606 仅 mlp.contribution_loss，正式 dcat 与 CFE，保留前缀和异步",
+      "wheel": "fcf9a3c846d66b8d7626c6337fe44a0b201819c25351a44a6e0e6a95fecc7f05",
+      "guard": 1797393792.2854366,
+      "archive": "406c9fa95a04806454e3780cffe90657eb5b8bc412cb23c6c7dadcf6d0cd942b",
+      "release": {
+        "elapsed": 629.307951336028,
+        "exit": 0,
+        "reason": "unsafe_to_resume:ValueError:UNKNOWN_EXECUTOR_OUTCOME",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "verified": 0,
+      "capacity": 8,
+      "max_len": 8192,
+      "closure": "双 rank MLP_HC_LAYOUT，保留 19+19 次失败，无验收命中。已 clean、字节、隔离和审计归零，恢复 2/3 题 token 相同，待干净对照。已释放。"
     }
   ],
   "preflight_refusals": [
@@ -1280,12 +1303,11 @@
     ],
     "stage": "P2_batch4_moe",
     "scheduled": false,
-    "active": "qm18",
-    "latest": "qm17",
-    "next_action": "仅监看 qm18 编译与推理。保留实际映射和 dcat、CFE 的全部回执后核实释放。",
-    "updated_at": "2026-12-16T14:20:24+08:00",
+    "active": "qme18",
+    "latest": "qm18",
+    "next_action": "监看 qme18 映射、清理、实测。离线第 5a 批继续实装共享专家门控。",
+    "updated_at": "2026-12-16T14:39:29+08:00",
     "manual_queue": [
-      "qme18",
       "qml18",
       "vm18",
       "vme18",
@@ -1720,12 +1742,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-16T14:20:24+08:00",
-    "head_at_check": "983b3724d08a8da557061e244b55f609ccdfd95e",
+    "at": "2026-12-16T14:39:29+08:00",
+    "head_at_check": "462a9925757ea88b417813466801185b192211ac",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "仅监看 qm18 编译与推理。保留实际映射和 dcat、CFE 的全部回执后核实释放。",
-    "status": "qm18 独立容器已在卡 2/5 启动，14:20 正在初始化，未出验收结果。离线使用四镜像 HC 文件核验现有选点，长题回执按实际 choice 单列。",
+    "action": "监看 qme18 映射、清理、实测。离线第 5a 批继续实装共享专家门控。",
+    "status": "qme18 已加载权重，第 7 行与独立候选隔离。已完成第 3 行 BF16、INT32 两种门控输入路径的源码初核及 4 项 CPU 对照，不计设备命中。16 份历史归档重放不变。",
     "image_restore": {
       "path": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "state": "STOPPED_CAPACITY_OR_BUDGET",
@@ -1754,63 +1776,7 @@
       "scheduled": false,
       "preflight": "FINISHED"
     },
-    "pending_measurement": "index_archive52.py offline choice-specific, vi22 inputs unchanged",
     "latest_verified": {
-      "name": "qm17",
-      "local": ".codex-tmp/dcat-blue-1215-service-qm17",
-      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qm17",
-      "controller": "dcat-blue-1215-service-qm17-device",
-      "inputs": "ff5597b84b6e05a795d4c631644fa23f8825dfd84e8ea6ee720f72e52b66ed2f",
-      "tools": {
-        "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
-        "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
-        "p3_docker_inventory.py": "c230d4d750453f9114f4de0bb8a787b267e1694331fe8b495cb42825616f36a0",
-        "q4_field17.py": "e925cf014a435275417270ef325f87fa20c7d6676edefaf9c185732ea07cdbdc",
-        "service_executor20.py": "c1f9c79d2460df5300212f67a29ba1075128fca799cce491e0b83e12f1be4841",
-        "service_load20.py": "4a0fbaab9b8b340c4cd2ae308cc7e87ea3c8c45a2b54f7cae2cc10b576068ede",
-        "service_probe20.py": "2039789891b0eda9214b93071ca6b14af0a267d27e9e3a96bb3b903a325aa19f",
-        "service_recovery20.py": "ea3994af58938c6c19ff0ddbf5cc602733286fce86435551024cabbb4655e1a8",
-        "service_trial20.sh": "21d41e81fccad50a96fba47d3dec9441a5b46796c73fcf3eeb1c22795255d4ce",
-        "service_trial21.py": "70ac1973285b63b3c8161b5f6f8c366f7b9b3e63a9f9d5227ba717bac8ffe95a",
-        "service_window20.py": "ed9359985070fe24b7036d98ce6407f0274b0f5b04af3a1327de88fec76b0bb4",
-        "service_window_controller.py": "42b7f6e616060fa3d896a9849a2c5f57aacdde5bc810bb52b55bb44038cca9ca",
-        "test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
-        "tp8_preflight21.py": "dd8e06aa414c85c92537ad2d08336d63c183559bc0f4bd0905c1b312beeb4db5"
-      },
-      "build": {
-        "archive": "9381c5f77fca0f4d2b43df7f1746115e8e9eff07eae068c578e6d3ce05a88cfc",
-        "clean_builds": 2,
-        "commit": "eff013c971707fc69df5e5b39382314ffae770a9",
-        "dependencies": {
-          "denied": 798,
-          "edges": 1745,
-          "entrypoints": [
-            "dcatpfi_tools.service_entry:dcat",
-            "dcatpfi_tools.service_entry:host",
-            "dcatpfi_tools.service_entry:registry",
-            "dcatpfi_tools.service_native:register"
-          ],
-          "inventory": 2917,
-          "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
-          "required_classes": [
-            "dcatpfi_tools.service_native:Middleware",
-            "fault_injection.b3.service_worker:ServiceExtension",
-            "dcatpfi_tools.service_socket:LocalControl"
-          ],
-          "scanned": 418
-        },
-        "qualification_granted": false,
-        "sha256": "fcf9a3c846d66b8d7626c6337fe44a0b201819c25351a44a6e0e6a95fecc7f05",
-        "verified_sources": 418,
-        "wheel": "demoncatpfi-0.5.0.dev2026121606-py3-none-any.whl"
-      },
-      "profile": {
-        "model": "q4",
-        "operation": "roles"
-      },
-      "archive": "406c9fa95a04806454e3780cffe90657eb5b8bc412cb23c6c7dadcf6d0cd942b"
-    },
-    "active": {
       "name": "qm18",
       "local": ".codex-tmp/dcat-blue-1215-service-qm18",
       "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qm18",
@@ -1862,31 +1828,88 @@
       "profile": {
         "model": "q4",
         "operation": "roles"
+      },
+      "archive": "9df36613f224dab24bdcd3ef8cabf007220473074d6849831a374460fdfc8923"
+    },
+    "active": {
+      "name": "qme18",
+      "local": ".codex-tmp/dcat-blue-1215-service-qme18",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qme18",
+      "controller": "dcat-blue-1215-service-qme18-device",
+      "inputs": "b077ef75b9eda49b635c2376a78f0dacb927e34e5ef38485912bf90a01823ef1",
+      "tools": {
+        "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
+        "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
+        "p3_docker_inventory.py": "c230d4d750453f9114f4de0bb8a787b267e1694331fe8b495cb42825616f36a0",
+        "q4_field17.py": "e925cf014a435275417270ef325f87fa20c7d6676edefaf9c185732ea07cdbdc",
+        "service_executor20.py": "c1f9c79d2460df5300212f67a29ba1075128fca799cce491e0b83e12f1be4841",
+        "service_load20.py": "4a0fbaab9b8b340c4cd2ae308cc7e87ea3c8c45a2b54f7cae2cc10b576068ede",
+        "service_probe20.py": "2039789891b0eda9214b93071ca6b14af0a267d27e9e3a96bb3b903a325aa19f",
+        "service_recovery20.py": "ea3994af58938c6c19ff0ddbf5cc602733286fce86435551024cabbb4655e1a8",
+        "service_trial20.sh": "21d41e81fccad50a96fba47d3dec9441a5b46796c73fcf3eeb1c22795255d4ce",
+        "service_trial21.py": "ed764f554170d574d28455101d61f800030722c055a07d432fbca879b7ed8456",
+        "service_window20.py": "ed9359985070fe24b7036d98ce6407f0274b0f5b04af3a1327de88fec76b0bb4",
+        "service_window_controller.py": "42b7f6e616060fa3d896a9849a2c5f57aacdde5bc810bb52b55bb44038cca9ca",
+        "test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
+        "tp8_preflight21.py": "184e3d6d765bc10d5adb72f8297dec44456d3d13e3fb214cd96efb6b74233a7f"
+      },
+      "build": {
+        "archive": "58d3e6bae9b35a59852522f955e39a64fed908c098e47d4e4b27cabbfce5c460",
+        "clean_builds": 2,
+        "commit": "5be167bd230181a6aa0434dce195291146db48c3",
+        "dependencies": {
+          "denied": 798,
+          "edges": 1745,
+          "entrypoints": [
+            "dcatpfi_tools.service_entry:dcat",
+            "dcatpfi_tools.service_entry:host",
+            "dcatpfi_tools.service_entry:registry",
+            "dcatpfi_tools.service_native:register"
+          ],
+          "inventory": 2917,
+          "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+          "required_classes": [
+            "dcatpfi_tools.service_native:Middleware",
+            "fault_injection.b3.service_worker:ServiceExtension",
+            "dcatpfi_tools.service_socket:LocalControl"
+          ],
+          "scanned": 418
+        },
+        "qualification_granted": false,
+        "sha256": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2",
+        "verified_sources": 418,
+        "wheel": "demoncatpfi-0.5.0.dev2026121607-py3-none-any.whl"
+      },
+      "profile": {
+        "model": "q4",
+        "operation": "roles-measure"
       }
     },
-    "guard_start": "2026-12-16T14:17:36+08:00",
-    "guard_deadline": "2026-12-16T15:17:36+08:00",
+    "guard_start": "2026-12-16T14:31:50+08:00",
+    "guard_deadline": "2026-12-16T15:31:50+08:00",
     "device_autostart": false,
     "guard_tools": {
       "guard_service20.py": "6888bbd5866948f9aed063508b91317ae03433f1e88369f94426bd6d95bbd1d0",
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "6e8501977336e387becfa4cd0093d2e45b33ac7dac692b1a69ef697bf419be48",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "40b2b25161f9991a30e3a3a20d7333fbbb2c263ee9926f9f301ea3d210a71cb6",
-      "tools/weekend_lab/index_archive52.py": "af947ed8a81b6b8d6fc965629721630e6c0102bf834dfff5969bc9dd07d17889",
-      "tools/weekend_lab/test_index_archive52.py": "58690360bf56834c7edb713802aa39053c8861a3e3c6a536fe02eccc8942f234",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/hc-reader54.json": "0d08e9b40163b60b95d7cad25a2a60ccd9729ab1b19a647a8a881659b415ed87",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-a3-pull54.json": "d42740148456a63ab378244971d0f87f0a5e7960a94ad20a725c3ddc68231812",
-      "tools/weekend_lab/test_v41_parts54.py": "32b87695524ba4f995f56751b7175c10487859d5018b99da2aa282d9a24ee1bd",
-      "tools/weekend_lab/v41_parts54.py": "52cf6bac65922d2639ff962f1e865bacc2d01083e2421f6dde71ac09f1ae6f16"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "0502b8512562dffe2795fceeb855c73c15ec07601bac11bfd09df605311bc6e9",
+      "tools/weekend_lab/moe_review50.py": "3cf31b859706d5163e1266ffdc387f2e0223159960df2ee4908f68ebfb8ef9d3",
+      "tools/weekend_lab/role_join24.py": "181e7c00fd7d3ab08148625a7dc7997d3a54ecb540e68d6b979a8e3578311881",
+      "tools/weekend_lab/service_audit20.py": "d882914e4be029d7542111a69b5a41c84b37b9c5d6e3882247a6f040e2edfc48",
+      "tools/weekend_lab/test_mlp_review44.py": "ab3e76e2a27426d4c2cf9223d50c26a8bf7d59ad2cb0f0c3ca0671166b884495",
+      "tools/weekend_lab/test_moe_trial50.py": "0f90ac343f3626cf9fbb8ffdda816d704205bb58bdeba2162217b23a98af7674",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qm18-decode-mapped.json": "a6887821524eebd1aa30794a3e258319f1ec750bec0298898a28a9500d9d87c5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qm18-review.json": "4dc8e69f12e1fbaf3fa616de0b9eecdfd791d24b486fda6dbcdf1d0429a7613b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qm18-scope.json": "6b8da7aed043dcf5c802a77c1ba4c6dee7bd1176a772367f696928ff2402d995",
+      "fault_injection/b3/service_gate_ops.py": "19be4a2503c6d3737100b0d3d809d70b45d8a3ae50e8badda5ec99c0be60ecbd",
+      "tools/weekend_lab/test_gate_ops56.py": "d90c0434d10a6999156e1e01217c83da95d39fe776c1c7d04b8da7a2d11269f6"
     },
     "preflight_only": [
       "qkl12",
       "qm16",
       "qme17",
       "qml17",
-      "qme18",
       "qml18",
       "vm18",
       "vme18",

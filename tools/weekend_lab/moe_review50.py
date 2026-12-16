@@ -10,6 +10,37 @@ def group_wave(rows,prior,role,micro):
     return joined,reports
 
 
+def domain_counts(views,role,micro):
+    """Deduplicate TP rank observations within each verified dispatch interval.
+
+    With split EP ownership an overflow target has just one owner. In a replicated
+    domain aggregate hit counts alone cannot identify which steps overlapped.
+    Preserve a range unless the interval proves a single value.
+    """
+    check(len(views)==4,'MOE_FOUR_WAVES')
+    before={0:{},1:{}}
+    waves=[]
+    for rows in views:
+        result,before=group_wave(rows,before,role,micro)
+        a,b=(result['by_rank'][k] for k in (0,1))
+        calls=a['calls']
+        eligible=sum(a['eligible'].values()) if role=='expert_capacity' else calls
+        local=[a['changed'],b['changed']]
+        split=micro and role=='expert_capacity'
+        total=sum(local)
+        low=total if split else max(local)
+        high=total if split else min(eligible,total)
+        check(0<=low<=high<=eligible<=calls,'MOE_GROUP_INTERVAL')
+        waves.append(dict(calls=calls,eligible=eligible,by_rank=local,
+                          changed_min=low,changed_max=high,
+                          membership=a['digest'],eligible_by_expert=a['eligible']))
+    lo,hi=(sum(w[k] for w in waves) for k in ('changed_min','changed_max'))
+    return dict(accounting='single_ep_owner' if split else 'replicated',
+                calls=sum(w['calls'] for w in waves),
+                rank_writes=sum(sum(w['by_rank']) for w in waves),
+                changed_min=lo,changed_max=hi,exact=lo==hi,waves=waves)
+
+
 def cross_check(wave,joined):
     """Keep per-rank hit counts. A read by a non-owner cannot count as a write."""
     check(len(wave)==2 and {x['rank'] for x in wave}=={0,1},'MOE_ALL_RANKS')

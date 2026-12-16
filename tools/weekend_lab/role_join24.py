@@ -62,6 +62,10 @@ def load(tag,measure):
                 {k:v['value']['report'][k] for k in ('cache','main_writes','gbsa','batches')}
                 for v in view['ranks']}
         if scope['artifact']==MOE_WHEEL:
+            from moe_review50 import domain_counts
+            item['routes'][row['mode']]['logical_dispatch']=domain_counts(
+                [get(folder+'query-'+str(i))['ranks'] for i in range(4)],
+                recipe['role'],scope['profile']['model']=='v41')
             item['routes'][row['mode']]['routing']={str(v['rank']):v['value']['report']['routing']
                                                    for v in view['ranks']}
         if scope['artifact']==ALIAS_WHEEL:

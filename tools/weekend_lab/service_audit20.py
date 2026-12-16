@@ -111,6 +111,17 @@ def route(data, root, public):
         check(entries[0][k].split() == ['dcatpfi-registry', verb, '#mechanism#'], 'CFE_ROUTE')
 
 
+def reader_metrics(recipe, records, snapshots, *, native_measure):
+    # The normal product path has no sample collector. Keep its empty result
+    # distinct from missing or invalid samples in an isolated measurement.
+    if recipe.get('role') in ('mlp_output','expert_capacity','expert_routing'):
+        if native_measure is False:
+            check(records=={},'UNEXPECTED_PRODUCT_SAMPLE')
+            return {}
+        check(bool(records),'MISSING_READER_SAMPLE')
+    return measured(recipe,records,snapshots)
+
+
 def audit(public, item, read, data, hashes, installed, prefix, modern, *, recheck=False, metric_errors=None):
     phase = item.get('mode', 'dcat')
     cfe = phase == 'cfe'
@@ -221,7 +232,8 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
         check(bool(snapshots)==persistent and all(x['before_sha256']==x['restored_sha256'] and
               x['bytes']>0 for x in snapshots), 'PHYSICAL_RESTORE')
         try:
-            metrics = measured(recipe,prior['examples'],snapshots)
+            metrics = reader_metrics(recipe,prior['examples'],snapshots,
+                                 native_measure=read('listener')['measure'] if 'device/listener.json' in data else None)
         except ValueError as error:
             # A failed numerical witness must never be accepted. For a diagnostic
             # replay only, finish verifying clean on every rank before reporting it.

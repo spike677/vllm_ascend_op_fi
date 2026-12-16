@@ -109,6 +109,32 @@ class Sites(unittest.TestCase):
                             text_check(name,bad,micro)
 
 class Review(unittest.TestCase):
+    def test_logical_intervals_and_ep_owner(self):
+        from moe_review50 import domain_counts
+        def interval(num,micro,cap=True):
+            return [dict(rank=i,value=dict(report=r)) for i,r in
+                    pair(num,micro=micro,capacity=cap).items()]
+        for micro in (True,False):
+            for cap in (True,False):
+                waves=[interval(i,micro,cap) for i in range(1,5)]
+                result=domain_counts(waves,'expert_capacity' if cap else 'expert_routing',micro)
+                self.assertTrue(result['exact'])
+                self.assertEqual((result['calls'],result['changed_min']),(4,4))
+                self.assertEqual(result['rank_writes'],4 if cap and micro else 8)
+                with self.assertRaisesRegex(ValueError,'MOE_FOUR_WAVES'):
+                    domain_counts(waves[:-1],'expert_capacity',micro)
+        waves=[interval(i,False) for i in (2,3,4,5)]
+        for wave in waves:
+            for bank in wave:
+                report=bank['value']['report']
+                report['routing']['changed']-=1
+                report['routing']['already_zero']=1
+                report['attempts']['hits']-=1
+                report['attempts']['skips']=1
+        summary=domain_counts(waves,'expert_capacity',False)
+        self.assertFalse(summary['exact'])
+        self.assertEqual((summary['changed_min'],summary['changed_max']),(4,5))
+
     def test_rank_proof_never_credits_a_remote_write(self):
         from moe_review50 import group_wave,cross_check
         reports=pair()

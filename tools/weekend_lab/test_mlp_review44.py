@@ -4,6 +4,18 @@ from service_trial21 import MLP_WHEEL,MLP_NAME,reviewed_scope,load_targets,catal
 
 
 class Proof(unittest.TestCase):
+    def test_measurement_is_required_only_in_its_own_instance(self):
+        from service_audit20 import reader_metrics
+        for role in ('mlp_output','expert_capacity','expert_routing'):
+            recipe=dict(role=role)
+            self.assertEqual(reader_metrics(recipe,{},[],native_measure=False),{})
+            for mode in (True,None):
+                with self.assertRaisesRegex(ValueError,'MISSING_READER_SAMPLE'):
+                    reader_metrics(recipe,{},[],native_measure=mode)
+            for records in (None, {'s':{}}):
+                with self.assertRaisesRegex(ValueError,'UNEXPECTED_PRODUCT_SAMPLE'):
+                    reader_metrics(recipe,records,[],native_measure=False)
+
     def test_validity_and_reversal(self):
         recipe=dict(role='mlp_output',consumer='attn_hyper_connection',mode='mlp_rows',gain=2)
         part=dict(start=0,stop=3,first=1,last=3,selected=1,changed=1,kept_nonzero=2,source='a'*64,operand='b'*64)
