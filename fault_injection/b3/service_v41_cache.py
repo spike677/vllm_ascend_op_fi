@@ -67,6 +67,32 @@ class JointReader(AliasReader):
         state['phase']='scattered'
         return result
 
+    def checked_read(self,base,state,query,*args,**kwargs):
+        write=state['write']
+        if not write.tail:
+            return base(query,*args,**kwargs)
+        x=self.live
+        from .service_tail import TailLease
+        require(x.tail_lease is None and not x.first_failure and x.pending is state,
+                'TEXT_SWA_TAIL_OWNER')
+        lease=TailLease(x.cache,write.tail_targets,write.gain,measure=state['info'][-1])
+        x.tail_lease=lease
+        try:
+            out=lease.call(lambda:base(query,*args,**kwargs))
+        except Exception as exc:
+            self.failure(exc)
+            raise
+        finally:
+            if not lease.outstanding:
+                x.tail_lease=None
+        write.counts.update(read_tail=len(lease.rows),restored_tail=len(lease.rows),
+                            changed=len(lease.rows),changed_features=lease.changed)
+        state['metrics'].update(changed=len(lease.rows),changed_rows=len(lease.rows),
+                                changed_features=lease.changed)
+        if state['info'][-1]:
+            state['metrics'].update(reads=lease.entries,writes=dict(write.counts))
+        return out
+
     def consume(self,base,q,*a,**kw):
         x=self.live
         state=x.pending
@@ -99,6 +125,7 @@ class V41Cache(V41Rotary):
         require(spec.role==MAIN_CACHE,'TEXT_JOINT_ROLE')
         super().__init__(runner,module,ops,model_contract(spec,'v41'),measure=measure)
         self.path=JointReader(self)
+        self.tail_lease=None
         self.records={}
         self.fresh=set()
         self.totals=Counter()
@@ -119,6 +146,7 @@ class V41Cache(V41Rotary):
             self.fresh.clear()
 
     def detach(self):
+        require(self.tail_lease is None or not self.tail_lease.outstanding,'TEXT_SWA_TAIL_UNRESTORED')
         super().detach()
         self.records.clear()
         self.fresh.clear()

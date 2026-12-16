@@ -11,12 +11,17 @@ from fault_injection.b3.service_catalogue import CACHE_CONTRACTS
 
 
 class MainAdapter(unittest.TestCase):
-    def setup_path(self,mode):
+    def setup_path(self,mode,dim=16):
         self.stores=self.reads=0
-        self.kv=tuple(torch.zeros(3,128,1,16,dtype=torch.bfloat16) for _ in range(2))
+        self.read_snapshots=[]
+        self.dim=dim
+        self.kv=tuple(torch.zeros(3,128,1,dim,dtype=torch.bfloat16) for _ in range(2))
         self.owner=Obj(impl=Obj(),kv_cache=self.kv,indexer=Obj(raw_key_cache=Obj(prefix='side')),layer_name='main')
         model=Obj(get_submodule=lambda _:self.owner)
         spec=next(c for c in CACHE_CONTRACTS.values() if c.mode==mode)
+        if mode=='tail_column' and dim==16:
+            from dataclasses import replace
+            spec=replace(spec,gain=2)
         modules={qsa.QSA:Obj(get_forward_context=lambda:Obj(attn_metadata=self.ctx)),qsa.LI:Obj(),qsa.GBSA:Obj()}
         with patch.dict(sys.modules,modules):
             self.h=qsa.QsaCache(Obj(model=model),self.owner,None,spec,measure=True)
@@ -28,7 +33,7 @@ class MainAdapter(unittest.TestCase):
         self.ctx={'main':Obj(num_actual_tokens=1,block_table=torch.tensor([[1]]),slot_mapping=mapping),
                   'side':Obj(num_actual_tokens=1,token_to_req=torch.tensor([0]),
                              logical_positions=torch.tensor([n]),seq_lens=torch.tensor([n+1]))}
-        key=torch.arange(-8,8,dtype=torch.bfloat16).reshape(1,1,16).repeat(2,1,1)+n
+        key=torch.arange(-self.dim//2,self.dim//2,dtype=torch.bfloat16).reshape(1,1,self.dim).repeat(2,1,1)+n
         value=key.neg()
         marker=object()
 
@@ -41,6 +46,7 @@ class MainAdapter(unittest.TestCase):
 
         def gbsa(q,k,v,ind,num,bl,**kw):
             self.reads+=1
+            self.read_snapshots.append((k.clone(),v.clone()))
             return kw.get('out',q.clone()),None
 
         def original():
@@ -98,6 +104,49 @@ class MainAdapter(unittest.TestCase):
                         self.assertEqual(r['cache']['read_misdirected'],1)
                     self.h.detach()
                     self.assertFalse(self.h.previous)
+
+    def test_measured_41_replays_same_reader_and_slot(self):
+        from service_trial21 import digest
+        from cache_review34 import q4_wave, q4_samples
+        from fault_injection.b3.service_catalogue import describe
+        import copy
+        recipe=describe('b3.row41.kv_tail_corruption','q4')
+        for packed in (False,True):
+            self.setup_path('tail_column',256)
+            report=self.step(9,packed=packed,direct=packed)
+            self.assertEqual(q4_wave(report,{})['read_tail'],1)
+            record=q4_samples(recipe,report['examples'])
+            for key,value in [('position',1),('restored',digest(b'bad')),('key_after',None),
+                              ('width',1),('zeroed',digest(b'bad')),('original_prefix',None)]:
+                broken=copy.deepcopy(record)
+                next(iter(broken.values()))['reads'][0][key]=value
+                with self.assertRaisesRegex(ValueError,'TAIL_'):
+                    q4_samples(recipe,broken)
+            self.h.detach()
+
+    def test_after_real_writer_both_paths_restore_fresh_bytes(self):
+        for packed in (False,True):
+            self.setup_path('tail_column')
+            for n in (5,6,7):
+                r=self.step(n,packed=packed,direct=packed)
+                self.assertIsNone(r['first_failure'])
+                k,v=self.read_snapshots[-1]
+                self.assertTrue(torch.equal(k,self.kv[0]))
+                self.assertFalse(torch.equal(v,self.kv[1]))
+                self.assertTrue(torch.equal(self.kv[1][1,n],-k[1,n]))
+                normal=self.kv[1].clone()
+                normal[1,n,:,-2:]=0
+                self.assertTrue(torch.equal(v,normal))
+            self.assertEqual(r['cache']['read_tail'],3)
+            self.assertEqual(r['cache']['restored_tail'],3)
+            self.assertEqual(r['cache']['changed'],3)
+            self.assertGreater(r['cache']['changed_features'],3)
+            self.assertEqual(self.stores,self.reads)
+            self.h.detach()
+        self.setup_path('tail_column')
+        r=self.step(8,bad_page=True)
+        self.assertEqual(r['first_failure'],'QSA_GBSA_PAGE')
+        self.assertTrue(torch.equal(self.read_snapshots[-1][1],self.kv[1]))
 
     def test_unknown_map_padding_and_read_never_replay(self):
         for arg,reason in ((dict(packed=True,bad_map=True),'QSA_WRITE_SOURCE'),

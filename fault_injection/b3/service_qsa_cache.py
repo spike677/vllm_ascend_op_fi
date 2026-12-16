@@ -76,6 +76,7 @@ class QsaCache(SqueezeV2):
         self.impl=module.impl
         self.previous={}
         self.active=None
+        self.tail_lease=None
         self.fresh=set()
         self.inside=False
         self.totals=Counter()
@@ -107,6 +108,7 @@ class QsaCache(SqueezeV2):
 
     def detach(self):
         require(self.active is None and not self.inside,'QSA_CACHE_INFLIGHT')
+        require(self.tail_lease is None or not self.tail_lease.outstanding,'QSA_TAIL_UNRESTORED')
         super().detach()
         self.previous.clear()
         self.fresh.clear()
@@ -118,7 +120,7 @@ class QsaCache(SqueezeV2):
 
     def failed(self,exc):
         label=str(exc)
-        self.first_failure=self.first_failure or (label[:160] if label.startswith(('D032_','QSA_'))
+        self.first_failure=self.first_failure or (label[:160] if label.startswith(('D032_','QSA_','TAIL_'))
                                                   else type(exc).__name__)
         self.stats.record('FAILED',error=self.first_failure)
 
@@ -226,10 +228,27 @@ class QsaCache(SqueezeV2):
             visible=gbsa_read(batch,indices,counts,blocks,kw)
             rows=[r for r in batch if not r.prefill]
             change.before_read(rows)
+            if change.tail:
+                require(self.tail_lease is None,'QSA_TAIL_ACTIVE')
+                self.tail_lease=change.tail_lease(rows,visible,self.measure)
         except Exception as exc:
             self.failed(exc)
             return base(q,key,value,indices,counts,blocks,**kw)
-        out=base(q,key,value,indices,counts,blocks,**kw)
+        if change.tail:
+            lease=self.tail_lease
+            try:
+                out=lease.call(lambda:base(q,key,value,indices,counts,blocks,**kw))
+            except Exception as exc:
+                self.failed(exc)
+                raise
+            finally:
+                if not lease.outstanding:
+                    self.tail_lease=None
+            change.counters.update(read_tail=len(lease.rows),restored_tail=len(lease.rows),
+                                   changed=len(lease.rows),changed_features=lease.changed)
+            change.examples.extend(lease.entries[:max(0,8-len(change.examples))])
+        else:
+            out=base(q,key,value,indices,counts,blocks,**kw)
         try:
             require(out[0].shape==q.shape and ('out' not in kw or out[0] is kw['out']),'QSA_READER_RESULT')
             change.consumed(rows,visible,sample=self.measure)
@@ -250,7 +269,8 @@ class QsaCache(SqueezeV2):
         group=(str(n) if n<=8 else '9+')+'-single'
         self.batches[group]+=1
         self.trace.update(repr([(r.owner.sequence,r.owner.position) for r in change.decoded]).encode())
-        hits=change.counters['read_quantized' if change.quant else 'read_misdirected']
+        hits=change.counters['read_tail' if change.tail else
+                             'read_quantized' if change.quant else 'read_misdirected']
         if self.measure and change.examples and group not in self.examples:
             self.examples[group]=dict(reads=change.examples,step=self.steps,output=change.output)
-        self.stats.record('CHANGED' if hits else 'NO_ADJACENT_READ')
+        self.stats.record('CHANGED' if hits else 'NO_OPERAND_CHANGE' if change.tail else 'NO_ADJACENT_READ')

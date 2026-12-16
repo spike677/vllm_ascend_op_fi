@@ -66,7 +66,7 @@ class TextOperand:
 
     def failure(self,exc):
         x=self.live
-        code=str(exc) if str(exc).startswith(('TEXT_','D032_','NORM_','POSITION_')) else type(exc).__name__
+        code=str(exc) if str(exc).startswith(('TEXT_','D032_','NORM_','POSITION_','TAIL_')) else type(exc).__name__
         x.first_failure=x.first_failure or code[:160]
         # One failed attempt, also when a refused producer has no reader.
         x.stats.record('FAILED',error=code[:160])

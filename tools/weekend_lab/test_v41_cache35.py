@@ -48,12 +48,38 @@ class JointAdapter(unittest.TestCase):
             a=describe(name,'q4')
             b=describe(name,'v41')
             self.assertIs(model_contract(c,'q4'),c)
-            self.assertEqual((a['semantic_version'],b['semantic_version']),('2.0.0','2.1.0'))
+            self.assertEqual((a['semantic_version'],b['semantic_version']),
+                             ('3.0.0','3.1.0') if c.mode=='tail_column' else ('2.0.0','2.1.0'))
             self.assertEqual(model_contract(c,'v41').relation,b['relation'])
             self.assertIn('联合',b['relation'])
             self.assertEqual(a['gain'],b['gain'])
             self.assertEqual(b['consumer'],'npu_sparse_flash_mla')
             self.assertNotEqual(a['invariant'],b['invariant'])
+
+    def test_post_write_tail_is_joint_and_restored(self):
+        self.setup_path('tail_column')
+        for n in [7,8,9]:
+            report=self.step(n)
+            self.assertIsNone(report['first_failure'])
+            self.assertTrue(torch.equal(self.layer.cache[6,n,0,448:],self.layer.cos[n,0,0]))
+            self.assertTrue(torch.equal(self.layer.cache[4,1,0,448:],self.layer.cos[4097,0,0]))
+        self.assertEqual(report['joint_cache']['read_tail'],3)
+        self.assertEqual(report['joint_cache']['restored_tail'],3)
+        self.assertEqual(report['joint_cache']['changed'],3)
+        self.assertGreater(report['joint_cache']['changed_features'],3)
+        row,=report['examples']['2-multi']['detail']['metrics']['reads']
+        self.assertEqual(row['before'],row['restored'])
+        self.assertNotEqual(row['before'],row['during'])
+        self.assertEqual(row['original_prefix'],row['preserved'])
+        self.assertIsNone(row['key'])
+        self.assertEqual(self.layer.reads,3)
+        from joint_review36 import samples, wave
+        self.assertEqual(wave(report,{})['counts']['restored_tail'],3)
+        recipe=describe('b3.row41.kv_tail_corruption','v41')
+        self.assertTrue(samples(recipe,report['examples']))
+        row['key']='0'*64
+        with self.assertRaisesRegex(ValueError,'TAIL_JOINT'):
+            samples(recipe,report['examples'])
 
     def test_joint_tail(self):
         self.setup_path('key_post_int4')

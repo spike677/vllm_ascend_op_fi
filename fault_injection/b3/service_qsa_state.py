@@ -60,7 +60,8 @@ class MainWrite:
                 (mapping.numel()==n or bool((mapping[n:]<0).all())),'QSA_PADDING_WRITER')
         self.quant=spec.mode=='key_post_int4'
         self.gain=spec.gain
-        require(self.quant or (spec.mode=='misdirect_k' and spec.gain==1),'QSA_WRITE_SPEC')
+        self.tail=spec.mode=='tail_column'
+        require(self.quant or self.tail or (spec.mode=='misdirect_k' and spec.gain==1),'QSA_WRITE_SPEC')
         self.writes={}
         self.following={}
         self.key=key.clone() if self.quant else key
@@ -87,6 +88,10 @@ class MainWrite:
             k=key[q].reshape(h,w).clone()
             v=value[q].reshape(h,w).clone()
             require(bool(torch.isfinite(k).all() & torch.isfinite(v).all()),'QSA_NONFINITE_OPERAND')
+            if self.tail:
+                require(spec.gain<w,'QSA_TAIL_WIDTH')
+                self.writes[seq]=Stored(row,k,v,k)
+                continue
             if self.quant:
                 lattice={} if measure else None
                 result,valid=key_quant(k.unsqueeze(0),granularity='token',format='integer',
@@ -138,6 +143,15 @@ class MainWrite:
                 if prev.displaced:
                     prev.displaced.prove(self.caches)
 
+    def tail_lease(self,rows,visible,sample):
+        from .service_tail import TailLease, Target
+        targets=[]
+        for row,positions in zip(rows,visible,strict=True):
+            if row.owner.position in positions:
+                r=self.writes[row.owner.sequence]
+                targets.append(Target(row.page(),row.slot()%PAGE,row.owner.position,row.query,r.value,r.key))
+        return TailLease(self.caches[1],targets,self.gain,key_pool=self.caches[0],measure=sample)
+
     def consumed(self, rows, visible, *, sample):
         for row,position_set in zip(rows,visible,strict=True):
             require(row.query not in self.checked,'QSA_DUPLICATE_READ')
@@ -145,6 +159,9 @@ class MainWrite:
             self.counters['writers']+=1
             if row.owner.position in position_set:
                 self.counters['current_visible']+=1
+            if self.tail:
+                self.writes[row.owner.sequence].prove(self.caches)
+                continue
             prev=self.following.get(row.owner.sequence)
             if (not prev or prev.row.owner.position not in position_set or
                     equal_bits(prev.key,prev.operand)):

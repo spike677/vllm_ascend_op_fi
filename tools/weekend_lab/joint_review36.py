@@ -1,4 +1,5 @@
 """Verify the V4.1 SWA publisher, causal reader and installed alias/combined KV witnesses."""
+import tail_review63 as tail
 from cache_review34 import READS, verify_integer_key
 from role_review24 import checked_band, sha
 from service_recovery20 import check
@@ -23,11 +24,16 @@ def wave(report,prior):
     key=READS[mode]
     now=report['joint_cache']
     old=prior.get('joint_cache',{})
-    check(set(old)<=set(now)<={'writers','prefill','changed',key} and
+    valid={'writers','prefill','changed',key}
+    if mode=='tail_column':
+        valid.update(('restored_tail','changed_features'))
+    check(set(old)<=set(now)<=valid and
           all(type(v) is int and v>=old.get(k,0) for k,v in now.items()) and
           now['writers']+now.get('prefill',0)==n and now['writers']>=now['changed']>=now[key]
           >=report['attempts']['hits'] and 0<=report['tracked']<=8,'JOINT_COUNTERS')
     delta={k:v-old.get(k,0) for k,v in now.items()}
+    if mode=='tail_column':
+        tail.counters(delta)
     check(delta['writers']>=delta['changed']>=delta[key]>=hits,'JOINT_NEXT_TOKEN')
     return dict(band=band,hits=hits,counts=delta)
 
@@ -54,9 +60,12 @@ def samples(recipe,records):
     mode=recipe['mode']
     alias=mode=='alias_lost_update'
     quant=mode=='key_post_int4'
-    check((alias or mode in READS) and recipe['consumer']==READER and
-          recipe['role']==('alias' if alias else 'main_cache') and recipe['gain']==(16 if quant else 1)
-          and recipe['semantic_version']==('2.0.0' if alias else '2.1.0'),'JOINT_SEMANTIC')
+    if mode=='tail_column':
+        tail.contract(recipe,True)
+    else:
+        check((alias or mode in READS) and recipe['consumer']==READER and
+              recipe['role']==('alias' if alias else 'main_cache') and recipe['gain']==(16 if quant else 1)
+              and recipe['semantic_version']==('2.0.0' if alias else '2.1.0'),'JOINT_SEMANTIC')
     result={}
     for group,s in records.items():
         count=int(group.split('-')[0])
@@ -78,8 +87,13 @@ def samples(recipe,records):
                   len(reads)==m['changed']==m['writes'][READS[mode]]<=count and
                   len({x['query'] for x in reads})==len({x['page'] for x in reads})==len(reads),
                   'JOINT_PUBLISHED')
-            for x in reads:
-                edge(x,quant,recipe['gain'])
+            if mode=='tail_column':
+                tail.counters(m['writes'])
+                check(tail.reads(reads,count,recipe['gain'],True)==m['changed_features']
+                      ==m['writes']['changed_features'],'TAIL_EFFECT')
+            else:
+                for x in reads:
+                    edge(x,quant,recipe['gain'])
         result[group]=dict(m,step=s['step'],source=s['source'],output=s['output'],
                            per_request_output=s['per_request_output'])
     return result
@@ -110,7 +124,10 @@ def verify_decoded(joined,identities,maps):
                     pages.extend(p for p,_ in s['mapping'])
                 else:
                     for x in s['reads']:
-                        edge(x,recipe['mode']=='key_post_int4',recipe['gain'])
+                        if recipe['mode']=='tail_column':
+                            tail.edge(x,recipe['gain'],True,geometry)
+                        else:
+                            edge(x,recipe['mode']=='key_post_int4',recipe['gain'])
                         pages.append(x['page'])
             check(pages and min(pages)>0 and max(pages)<geometry[0],'SWA_OBSERVED_PAGE')
             findings[public][rank]=dict(observed=len(pages),groups=sorted(observed))
@@ -143,8 +160,12 @@ def pool_evidence(recipe, formal, measurement, rank, samples, a, b, limit):
         else:
             check(s['expected']==s['cache_read'] and s['reads'], 'POOL_SCATTER')
             for x in s['reads']:
-                edge(x, recipe['mode']=='key_post_int4', recipe['gain'])
-                check(x['next_position']<limit, 'POOL_POSITION')
+                if recipe['mode']=='tail_column':
+                    tail.edge(x,recipe['gain'],True,b)
+                    check(x['position']<limit,'TAIL_POOL_POSITION')
+                else:
+                    edge(x, recipe['mode']=='key_post_int4', recipe['gain'])
+                    check(x['next_position']<limit, 'POOL_POSITION')
                 pages.append(x['page'])
     check(pages and all(type(page) is int and 0<page<b[0] for page in pages), 'POOL_RANGE')
     return dict(formal_geometry=a,measured_geometry=b,measured_samples=len(pages),

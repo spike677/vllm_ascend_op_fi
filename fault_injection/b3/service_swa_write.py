@@ -37,7 +37,8 @@ class JointWrite:
     """Only decode slots of one generation. Proof is retired on cancellation or a gap."""
     def __init__(self, spec, cache, indices, normal, state, prompt_lengths, prior, fresh, *, measure=False):
         self.quant=spec.mode=='key_post_int4'
-        require(self.quant or (spec.mode=='misdirect_k' and spec.gain==1),'TEXT_JOINT_RULE')
+        self.tail=spec.mode=='tail_column'
+        require(self.tail or self.quant or (spec.mode=='misdirect_k' and spec.gain==1),'TEXT_JOINT_RULE')
         spans=state['info'][0]
         n=state['shape']
         proof=state['proof']
@@ -53,6 +54,7 @@ class JointWrite:
         self.payload=normal
         self.expected=normal
         self.records={}
+        self.tail_targets=[]
         self.eligible=[]
         self.seeds=[]
         self.gain=spec.gain
@@ -81,7 +83,11 @@ class JointWrite:
                 if not equal_bits(prev.normal,prev.written) and (self.quant or prev.moved is not None):
                     self.eligible.append((q,prev))
             self.counts['writers']+=1
-            if self.quant:
+            if self.tail:
+                from .service_tail import Target
+                self.records[seq]=JointRow(pos,page,offset,src,src)
+                self.tail_targets.append(Target(page,offset,pos,q,src.view(1,-1)))
+            elif self.quant:
                 if self.payload is normal:
                     self.expected=self.payload=normal.clone()
                 lattice={} if measure else None

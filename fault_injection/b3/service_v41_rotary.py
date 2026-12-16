@@ -128,6 +128,9 @@ class SWAReader(TextOperand):
             self.failure(exc)
         return result
 
+    def checked_read(self,base,state,q,*a,**kw):
+        return base(q,*a,**kw)
+
     def consume(self,base,q,*a,**kw):
         state=self.live.pending
         if not self.in_step() or state is None:
@@ -155,7 +158,7 @@ class SWAReader(TextOperand):
         except Exception as exc:
             self.failure(exc)
             return base(q,*a,**kw)
-        result=base(q,*a,**kw)
+        result=self.checked_read(base,state,q,*a,**kw)
         self.live.pending=None
         try:
             require(isinstance(result,tuple) and result[0].shape==q.shape,'TEXT_SWA_MLA_OUTPUT')

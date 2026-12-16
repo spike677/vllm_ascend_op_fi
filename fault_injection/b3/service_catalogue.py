@@ -69,7 +69,8 @@ class Contract:
         if self.role==MLP and (self.mode!='mlp_rows' or type(self.gain) is not int or self.gain<2):
             raise ValueError('SERVICE_MLP_STRIDE')
         if self.role==MAIN_CACHE and not ((self.mode=='key_post_int4' and self.gain>=1) or
-                                          (self.mode=='misdirect_k' and self.gain==1)):
+                                          (self.mode=='misdirect_k' and self.gain==1) or
+                                          (self.mode=='tail_column' and type(self.gain) is int and self.gain in (2,32))):
             raise ValueError('SERVICE_MAIN_CACHE_PARAMETER')
         if self.role==ALIAS and (self.mode!='alias_lost_update' or self.gain!=1):
             raise ValueError('SERVICE_ALIAS_PARAMETER')
@@ -142,6 +143,10 @@ CONTRACTS[ALIAS_NAME] = Contract('alias_lost_update',1,'2.0.0',
 
 
 CACHE_CONTRACTS = {
+    'b3.row41.kv_tail_corruption': Contract('tail_column',32,'3.0.0',
+        '当前解码槽完成写入后，将每个本地 V 头末 {gain} 列清零，供本步真实注意力读取',
+        '独占有效槽，K 与 V 其余特征不动，读后恢复本次刚发布的完整字节',
+        '核对写入来源、有效头、变化列、实际 GBSA 读取和逐位恢复',MAIN_CACHE),
     'b3.row14.key_integer_quant.token_post': Contract('key_post_int4',16,'2.0.0',
         '解码时逐 token 将旋转后 K 的对称 4 位量化步长缩至原步长的 1/{gain}，再写回 BF16',
         'K 逻辑位置及 V 保持，压缩索引不改','比较同一次写入的源 K、缓存值和后继有效读取',MAIN_CACHE),
@@ -188,6 +193,11 @@ def model_contract(c, model):
     """Only the deployed reader determines whether an independent V is available."""
     if model!='v41' or c.role!=MAIN_CACHE:
         return c
+    if c.mode=='tail_column':
+        return replace(c,version='3.1.0',
+            relation_template='本次 SWA 发布后，只清零解码槽联合 KV 末 {gain} 列，MLA 用同一槽完成打分与聚合',
+            invariant='不改其他列和物理位置，K 与 V 共用表示，读后逐位恢复本次新值',
+            metric='核对当前有效页槽、跨流写入、MLA 窗口、联合操作数和恢复')
     if c.mode=='key_post_int4':
         return replace(c,version='2.1.0',
             relation_template='解码时仅量化 SWA 联合 KV 旋转后的末 64 维，对称 INT4 步长缩至 1/{gain}',
@@ -219,7 +229,9 @@ def description(name, c, model, *, unresolved=False):
                 semantic_version=c.version, mode=c.mode, gain=c.gain, relation=c.relation,
                 invariant=c.invariant, metric=c.metric, adapter_version=c.role.version,
                 consumer=None if unresolved else c.role.reader(model),
-                timing='排空后一次写入' if c.persistent else c.role.timing,
+                timing=('排空后一次写入' if c.persistent else
+                        '当前有效解码槽正确写入后、注意力读取前' if c.mode=='tail_column' else c.role.timing),
                 restore=('排空并原址恢复所有快照' if c.persistent else
+                         '等待读者完成后逐位恢复本次槽值，撤销绑定并失效派生缓存' if c.mode=='tail_column' else
                          '矩阵乘后原址恢复相邻编码并核实读者，撤销包装' if c.mode=='previous' else
                          c.role.restore))

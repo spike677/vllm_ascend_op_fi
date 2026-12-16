@@ -2,10 +2,11 @@
 import math
 
 from role_review24 import sha
+import tail_review63 as tail
 from service_recovery20 import check
 
 READER='generic_block_sparse_attention'
-READS={'key_post_int4':'read_quantized','misdirect_k':'read_misdirected'}
+READS={'tail_column':'read_tail','key_post_int4':'read_quantized','misdirect_k':'read_misdirected'}
 
 
 def q4_wave(report,prior):
@@ -21,17 +22,24 @@ def q4_wave(report,prior):
     consumers=report['gbsa']
     steps=sum(hist.values())
     rows=sum(int(k.split('-')[0])*n for k,n in hist.items())
+    writer_types={'independent','lightning_v2'} if mode=='tail_column' else {'independent'}
     check(not report['first_failure'] and not report['missing'] and not counts['failed'] and
           steps==counts['attempts']==counts['consumed']==sum(store.values()) and
           report['steps']==steps+now.get('prefill_only',0) and
-          set(store)=={'independent'} and set(consumers)<={'out','copy'} and
+          set(store)<=writer_types and set(consumers)<={'out','copy'} and
           sum(consumers.values())>=steps and rows==report['readers']==now['writers'],
           'CACHE_MAIN_WRITER')
-    check(set(now)<={'prefill_only','writers','current_visible','changed',read} and
+    valid={'prefill_only','writers','current_visible','changed',read}
+    if mode=='tail_column':
+        valid.update(('restored_tail','changed_features'))
+    check(set(now)<=valid and
           set(old)<=set(now) and all(type(v) is int and v>=old.get(k,0) for k,v in now.items()) and
           rows>=now.get('current_visible',0) and rows>=now['changed']>=now.get(read,0)>=counts['hits'],
           'CACHE_COUNTS')
     delta={k:v-old.get(k,0) for k,v in now.items()}
+    if mode=='tail_column':
+        tail.counters(delta)
+        check(delta['current_visible']>=delta['changed'],'TAIL_VISIBILITY')
     hits=counts['hits']-prior.get('attempts',{}).get('hits',0)
     check(delta['writers']>=delta['changed']>=delta.get(read,0)>=hits>0,'CACHE_LATER_READER')
     return delta
@@ -70,6 +78,12 @@ def verify_integer_key(ref, source, written, elements, gain, *, require_lattice=
 
 def q4_samples(recipe,records):
     mode=recipe['mode']
+    if mode=='tail_column':
+        tail.contract(recipe,False)
+        for group,s in records.items():
+            check(sha(s['output']) and s['step']>0,'TAIL_GBSA')
+            tail.reads(s['reads'],int(group.split('-')[0]),recipe['gain'],False)
+        return records
     check(mode in READS and recipe['consumer']==READER and recipe['semantic_version']=='2.0.0' and
           recipe['gain']==(16 if mode=='key_post_int4' else 1),'CACHE_CONTRACT')
     for group,sample in records.items():
@@ -138,12 +152,16 @@ def verify_decoded(joined,identities,maps,logits):
         reads[public]={}
         for rank,entry in v['dispatch'].items():
             branch=entry['dispatch']
-            check(branch['consumer']==recipe['consumer']==READER and not branch['hot'] and
-                  not branch['parent_fused'] and not branch['fuse_indexer'],'CACHE_QSA_BRANCH')
+            check(branch['consumer']==recipe['consumer']==READER and
+                  (mode=='tail_column' or (not branch['hot'] and not branch['parent_fused']
+                    and not branch['fuse_indexer'])),'CACHE_QSA_BRANCH')
             samples=q4_samples(recipe,v['samples'][rank])
             check(samples and any(int(k.split('-')[0])>1 for k in samples),'CACHE_MULTI')
             groups={}
             for key,s in samples.items():
+                if mode=='tail_column':
+                    tail.reads(s['reads'],int(key.split('-')[0]),recipe['gain'],False,
+                               entry['replica']['shape'])
                 if mode=='key_post_int4':
                     groups[key]=[verify_integer_key(e['reference'],e['source'],e['key'],256,recipe['gain'])
                                  for e in s['reads']]
@@ -152,7 +170,13 @@ def verify_decoded(joined,identities,maps,logits):
             reads[public][rank]=groups
             for route in [*v['routes'].values(),v['measurement']]:
                 w=route['main_cache'][rank]
-                check(set(w['main_writes'])=={'independent'} and sum(w['gbsa'].values())>0 and
+                if mode=='tail_column':
+                    tail.counters(w['cache'])
+                    check(branch['writers']==['independent','lightning_v2'] and
+                          set(w['main_writes'])<=set(branch['writers']) and
+                          sum(w['main_writes'].values())>0,'TAIL_QSA_SELECTION')
+                check((mode=='tail_column' or set(w['main_writes'])=={'independent'})
+                      and sum(w['gbsa'].values())>0 and
                       w['cache']['changed']>=w['cache'][READS[mode]]>0 and
                       route['audit'] and route['recovery']=='state_verified','CACHE_QSA_ROUTE')
     return dict(windows=workers,samples=reads,formal_logits=False,actual_kernel_inferred=False)
