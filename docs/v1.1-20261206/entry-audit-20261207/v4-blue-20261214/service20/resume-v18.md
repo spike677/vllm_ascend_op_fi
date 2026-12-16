@@ -73,3 +73,7 @@ V4.1 第 1 批定点补证已准备 vi22，只完成无设备预检。dev1611 �
 
 12 月 16 日 15:07 接续先核 queue-state.json、124 的 bounded.jsonl 和容器标签。原 qm18、qme18、qml18 已各自收尾。V4.1 vm18 实测两入口通过，后继 vme18、vml18 按实际状态判定。第 4 批后恢复 D032 的 41.tail_column，见 PLAN 第 2.3 节。
 V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.json 中记录阶段。核 monitor.pid、active.pid、ranges.json 和 transfers.jsonl，若进程活跃不另起下载。旧进程 14556 退出并释放锁后按 7200 秒预算和原摘要续传。暂停时在该目录创建 pause 文件，保留所有分片。人工暂停、磁盘和校验异常均须人工复核。监护不解压、不导入、不操作设备。只有核对完整 18 层后才按第 6.3 节安排窗口间导入。
+
+12 月 16 日 15:31 生效。上段 PC 分片流程已由负责人叫停。74 片与人工 pause 均保留，下载器和监护退出，不再启用。仅用 124 直取 SWR，按 PLAN §6.3 核实完整 digest、下载与容器状态。窗口间执行 v41_image_restore45.py，核对 124 的 restore-v41-*/source.json、state.json、installed.json 和 pull.log。若已在拉取，先核 PID 和原件，切勿重复开进程。
+
+12 月 16 日 15:45 复核。124 上 SWR 已完成，取件目录 /home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-073426。见 [两次取件及校验](v41-a3-swr60.json)、[dev1607](tp8-v3-dev18.json)、[dev1610](tp8-v3-dev21.json)。两版在无设备容器内核到完整配置，未加载模型。无需再次取件、导入或恢复 PC 监护。第四批按 queue-state.json 逐窗核查，先看 qr21b、qre21、qrl21，再看 vr21、vre21、vrl21。发现同一窗口开始记录时先核原件与现状，不重复开窗。

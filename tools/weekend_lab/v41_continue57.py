@@ -54,10 +54,11 @@ def budget(deadline,stop):
     require(time.monotonic()<deadline,'DOWNLOAD_BUDGET')
 
 
-def request(host,layer,a,b,end,stop):
+def request(host,layer,a,b,end,stop,opener=None):
     req=urllib.request.Request('https://'+host+'/v2/ascend/vllm-ascend/blobs/'+layer['digest'],
              headers={'Range':'bytes=%d-%d'%(a,b-1),'Accept-Encoding':'identity'})
-    with urllib.request.urlopen(req,timeout=min(55,max(1,end-time.monotonic()))) as response:
+    access=opener.open if opener is not None else urllib.request.urlopen
+    with access(req,timeout=min(55,max(1,end-time.monotonic()))) as response:
         require(response.geturl().startswith('https://'),'REDIRECT')
         content=response.headers.get('Content-Range')
         require((response.status==206 and content=='bytes %d-%d/%d'%(a,b-1,layer['size']))
@@ -238,7 +239,7 @@ def renew(root,duration,layers,notify,reason,*,transfer=None,sleep=time.sleep):
     stop=root/'pause'
     rounds=0
     failures=0
-    while reason in ('DOWNLOAD_BUDGET',NETWORK):
+    while reason in ('HANDOVER','DOWNLOAD_BUDGET',NETWORK):
         if reason==NETWORK:
             delay=min(600,15*2**min(6,failures))
             failures+=1

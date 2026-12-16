@@ -126,6 +126,8 @@ def acquire(root,layers,duration,stop,*,transfer=None):
                     temporary.replace(root/name)
                     saved[name]=sha(data)
                     record('downloading')
+                    if transfer is not None and hasattr(transfer,'saved'):
+                        transfer.saved(name,ledger,hi-lo)
                 h.update(data)
             require('sha256:'+h.hexdigest()==layer['digest'],'COMPRESSED_LAYER')
             status['verified_layers'].append(layer['digest'])
