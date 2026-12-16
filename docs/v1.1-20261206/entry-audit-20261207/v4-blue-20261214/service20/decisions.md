@@ -272,3 +272,5 @@ vkl15 归档 `25e81b4706b774f8972a21de7c712dea1ffcc286fb0ec50c927fb8545a39c73c`�
 dev1608 的[离库安装首错](dev19-first-failure.json)发生在先升级再装旧覆盖包的负例。旧包覆盖了公开名称模块。两个入口在检查文件归属前导入新函数，均抛 ImportError，退出 1。该制品保留离线结果，未进入设备试验。dev1609 将名称表、命令和注册表的导入置于归属检查之后。两种旧包均要求两个入口退出 4、标准错误仅包含 SERVICE_OVERLAY_PRESENT，移除覆盖包并恢复后再次核查来源。现有 qm18 等六份 dev1607 预检及其输入不变。
 
 本机另一次八进程检查发现开发解释器含旧的可编辑安装，所有成员按 SERVICE_DISTRIBUTION_COUNT 拒绝。用基础解释器 -I -S、隔离依赖和已装 dev1608 重做[控制试验](cpu-dev19-groups.json)，TP2、TP8 有无 EP 共 50 项符合预期。此项只核控制链和第 10 行模拟目标，不授予 MoE 实测结论。
+
+dev1609（源码 9159f4a46）完成干净构建及[离库装卸](install-dev20.json)。首次检查工具在写入结果前未初始化 q4 字段，已修正后以相同制品复核。两种旧包残留、两个入口均返回 4 并报告 SERVICE_OVERLAY_PRESENT，去除残留后通过来源核验。422 个 Python 文件、[安装后测试](cpu-dev20.json) 145 通过，Windows 跳过 Linux socket 生命周期 1 项。[50 组控制模拟](cpu-dev20-groups.json)符合预期。目录保留 65 个旧名和 2 个新名。设备验证独立排在原 dev1607 之后。
