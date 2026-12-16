@@ -353,13 +353,15 @@ def launch():
         check(INDEX_TRACE==(build['sha256']==scoped.INDEX_WHEEL),'INDEX_WHEEL')
         if INDEX_TRACE:
             from fault_injection.b3.service_index_measure import IndexTrace
-            from index_run52 import verify_plan, waves
-            verify_plan(json.loads(Path('/trial/index-protocol.json').read_bytes()),build,
+            from index_run52 import verify_plan, only_shared, series_batches, answer_length
+            plan=json.loads(Path('/trial/index-protocol.json').read_bytes())
+            paired=only_shared(plan)
+            verify_plan(plan,build,
                         model='v41' if V41 else 'q4',operation=OPERATION,
                         flag=os.environ.get('DCAT_SERVICE_INDEX_TRACE'))
-            for shared in (True,False):
-                for i,batch in enumerate(waves(SAMPLE['prompt'],shared=shared)):
-                    tokens=4 if i==4 else 1
+            for shared in ((True,) if paired else (True,False)):
+                for i,batch in enumerate(series_batches(SAMPLE['prompt'],shared,paired)):
+                    tokens=answer_length(i,paired)
                     request=CompletionRequest.model_validate(completion(batch,tokens))
                     check(request.return_token_ids and request.prompt==(batch[0] if len(batch)==1 else batch)
                           and max(map(len,batch))+tokens<=parsed.max_model_len

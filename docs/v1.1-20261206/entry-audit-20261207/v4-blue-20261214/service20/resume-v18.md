@@ -79,3 +79,5 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 12 月 16 日 15:31 生效。上段 PC 分片流程已由负责人叫停。74 片与人工 pause 均保留，下载器和监护退出，不再启用。仅用 124 直取 SWR，按 PLAN §6.3 核实完整 digest、下载与容器状态。窗口间执行 v41_image_restore45.py，核对 124 的 restore-v41-*/source.json、state.json、installed.json 和 pull.log。若已在拉取，先核 PID 和原件，切勿重复开进程。
 
 12 月 16 日 15:45 复核。124 上 SWR 已完成，取件目录 /home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-073426。见 [两次取件及校验](v41-a3-swr60.json)、[dev1607](tp8-v3-dev18.json)、[dev1610](tp8-v3-dev21.json)。两版在无设备容器内核到完整配置，未加载模型。无需再次取件、导入或恢复 PC 监护。第四批按 queue-state.json 逐窗核查，先看 qr21b、qre21 系列与 qrl21，再看 vr21、vre21、vrl21。发现同一窗口开始记录时先核原件与现状，不重复开窗。
+
+12 月 16 日 18:02 续接。第 4 批 vr24、vre24、vrl24 与 vi22、qt41 已收，原件不重跑。依 queue-state.json 的 current_window 先看有界控制器，qte41 为 qt41 同制品测量，接 qtl41 带载，再按 vt41、vte41、vtl41 手动逐窗。vi22p 在单独的 V4.1 multi-measure 验证共享尺度，已核无设备预检，未启动。沿用 dev1611，独立目录，输入摘要 d95bac9c7ffa2e612401354c27cc8e6d85b8194baff78a399c05ee31a712eb25。按 [决策](decisions.md) 核实触发，不继承其他模型或版本证据。新发现的资源冲突和设备告警按 PLAN 处理。

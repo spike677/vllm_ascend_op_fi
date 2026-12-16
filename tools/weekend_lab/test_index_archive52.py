@@ -18,6 +18,40 @@ def identity():
 
 
 class ArchiveCheck(unittest.TestCase):
+    def test_pair_is_a_narrower_scope_on_the_same_measured_wheel(self):
+        from index_run52 import constrain,protocol,verify_plan
+        doc=dict(scope='isolated-development',targets={k:{'0':k,'1':k} for k in REVIEWED})
+        plan=protocol(True)
+        self.assertEqual(constrain(doc,plan)['targets'],{SHARED:doc['targets'][SHARED]})
+        self.assertIs(constrain(doc,protocol(False)),doc)
+        build={'sha256':INDEX_WHEEL}
+        self.assertTrue(verify_plan(plan,build,model='v41',operation='multi-measure',flag='isolated'))
+        for bad in (dict(plan,targets=[]),dict(plan,targets=sorted(REVIEWED)),dict(plan,series='x'),
+                    dict(plan,targets=[SHARED,SHARED]),dict(plan,wheel='0'*64)):
+            with self.assertRaises(ValueError):
+                constrain(doc,bad)
+        with self.assertRaises(ValueError):
+            verify_plan(plan,build,model='v41',operation='multi',flag='isolated')
+        with self.assertRaises(ValueError):
+            constrain(dict(doc,targets={SHARED:{}}),plan)
+
+    def test_shared_wave_is_one_unmodified_long_prompt_with_distinct_peers(self):
+        from index_run52 import series_batches,answer_length
+        seed=[list(range(30+10*i,94+10*i-i%3)) for i in range(8)]
+        old=series_batches(seed,True,False)
+        pair=series_batches(seed,True,True)
+        self.assertEqual([s[4] for s in pair],[s[0] for s in old])
+        self.assertEqual(len(pair[4][4]),1536)
+        for i,batch in enumerate(pair):
+            self.assertEqual(len(set(map(tuple,batch))),8)
+            self.assertLessEqual(sum(map(len,batch)),2048)
+            self.assertEqual(answer_length(i,True),1)
+        self.assertEqual(answer_length(4,False),4)
+        with self.assertRaises(ValueError):
+            series_batches(seed,False,True)
+        with self.assertRaises(ValueError):
+            series_batches(seed[:7],True,True)
+
     def test_peer_and_control_drift_do_not_prove_long_row_effect(self):
         from index_archive52 import target_deltas
         tokens=dict(off=[[0],[1]],on=[[0],[2]],restored=[[0],[1]])

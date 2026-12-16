@@ -560,6 +560,9 @@ def authorize(trial,session,check_session,software_sha):
     require(check_session(discovery)==session and
             all(x['software']['sha256']==software_sha for x in discovery['identity']),'WORKER_IDENTITY')
     doc=plan(discovery,read('/evidence/begin.json'),build,read('/trial/profile.json'))
+    if build['sha256']==INDEX_WHEEL:
+        from index_run52 import constrain
+        doc=constrain(doc,read('/trial/index-protocol.json'))
     permit=stage(doc)
     listing=trial.command('initial','list fault')
     require(check_session(listing)==session and

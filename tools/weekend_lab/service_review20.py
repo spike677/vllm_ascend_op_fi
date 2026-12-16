@@ -36,6 +36,22 @@ def read_archive(folder):
         return json.loads(data[name+'.json'])
     info=dict(archive=hashlib.file_digest(p.open('rb'),'sha256').hexdigest(),files=len(hashes),
               inputs=hashes['in/inputs.json'],build=read('in/build'),qualification_granted=False)
+    manifest=read('in/inputs')
+    protocol='index-protocol.json'
+    if protocol in manifest or 'in/'+protocol in data or any(k.startswith('device/index-rank-') for k in hashes):
+        from service_trial21 import INDEX_WHEEL
+        from index_run52 import protocol as index_plan
+        # The compact tar contains the input manifest. Bind its original companion
+        # file without adding synthetic members to the tar or its file digest map.
+        source='in/'+protocol
+        included=source in data
+        if not included:
+            data[source]=(folder/source).read_bytes()
+        check(info['build']['sha256']==INDEX_WHEEL and
+              sha(data[source])==manifest.get(protocol) and
+              json.loads(data[source]) in (index_plan(False),index_plan(True)),
+              'INDEX_PROTOCOL_IDENTITY')
+        info['index_protocol']=dict(sha256=manifest[protocol],in_archive=included)
     for stage in ('check','device'):
         if stage+'/state.json' not in data:continue
         state=read(stage+'/state')

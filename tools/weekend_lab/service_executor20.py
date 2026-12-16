@@ -30,6 +30,10 @@ def revoke_target():
         check(eligible and {PUBLIC[k]['internal_name'] for k in eligible} == set(chosen),
               'NO_REVOCATION_TARGET')
         return eligible[-1]
+    if trial.INDEX_TRACE:
+        from index_run52 import only_shared
+        if only_shared(json.loads(Path('/trial/index-protocol.json').read_bytes())):
+            return B8
     from service_trial21 import QSA_WHEEL
     build=json.loads(Path('/trial/build.json').read_bytes())
     return 'projection.input_buffer_swap' if build['sha256']==QSA_WHEEL else 'weight.requant_bias'

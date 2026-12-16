@@ -6,7 +6,7 @@ from q4_preflight19 import check, read, sha
 from service_audit20 import validate_archive
 from service_review20 import read_archive, OUTPUT
 from source_review21 import group_identity, validate_routes
-from service_trial21 import WHEEL, QSA_WHEEL, CONTRACT_WHEEL, QSA_TARGET, plan, ROLE_BUILDS, TEXT_OPS
+from service_trial21 import WHEEL, QSA_WHEEL, CONTRACT_WHEEL, INDEX_WHEEL, QSA_TARGET, plan, ROLE_BUILDS, TEXT_OPS
 
 
 def same_session(facts, reference):
@@ -45,7 +45,15 @@ def check_scope(discovery, enabled, after, grant, expected):
     return fingerprint
 
 
-def recovered_row(row, reader):
+def recovered_row(row, reader, shared=False):
+    if shared:
+        final=row['final']
+        stats=final['attempts']
+        return (not reader and final['mode']=='shared_int8' and not final.get('physical_recovery')
+                and final['persistent_writes']==0 and not final['pins'] and not final['missing']
+                and not final['rejected'] and not final['first_failure'] and not stats['failed']
+                and stats['attempts']==stats['consumed']==stats['hits']+stats['skips']
+                and stats['hits']>0)
     if reader:
         final=row['final']
         return (not final.get('physical_recovery') and final['mode']=='previous'
@@ -54,10 +62,11 @@ def recovered_row(row, reader):
         s['bytes']>0 and s['before_sha256']==s['restored_sha256'] for s in row['final']['physical_recovery'])
 
 
-def revoked_binding(permit, opened, marker, closed, idle, ranks, *, reader=False):
+def revoked_binding(permit, opened, marker, closed, idle, ranks, *, reader=False, shared=False):
+    from service_trial21 import SHARED
     key=opened['active_key']
     stamp=closed['evidence']['stamp']
-    check(key['name']==(QSA_TARGET if reader else 'b3.row2.weight_requant') and opened['evidence']['permit']==permit
+    check(key['name']==(SHARED if shared else QSA_TARGET if reader else 'b3.row2.weight_requant') and opened['evidence']['permit']==permit
           and marker=={'permit':permit,'owner':key['owner'],'generation':key['key'][2]} and
           stamp==dict(service=key['key'][0],owner=key['owner'],generation=marker['generation'],action='disable'),
           'REVOKE_OWNER')
@@ -65,7 +74,7 @@ def revoked_binding(permit, opened, marker, closed, idle, ranks, *, reader=False
           and sorted(r['rank'] for r in closed['ranks'])==sorted(ranks)
           and all(r['owner']==key['owner'] and r['generation']==marker['generation']
                   and r['restored'] and r['bytes_verified'] and r['idle_audit']
-                  and recovered_row(r,reader)
+                  and recovered_row(r,reader,shared)
                   for r in closed['ranks']),'REVOKE_RECOVERY')
 
 
@@ -87,7 +96,7 @@ def runtime_group(identity, run, members, entry):
 def replay(rev, model, *, reader=False, artifact=None):
     artifact=artifact or (QSA_WHEEL if reader else WHEEL)
     text=artifact in ROLE_BUILDS
-    check(artifact in (WHEEL, QSA_WHEEL, CONTRACT_WHEEL, *ROLE_BUILDS) and reader==(artifact==QSA_WHEEL),
+    check(artifact in (WHEEL, QSA_WHEEL, CONTRACT_WHEEL, INDEX_WHEEL, *ROLE_BUILDS) and reader==(artifact==QSA_WHEEL),
           'UNREVIEWED_BUILD_SCOPE')
     folder=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
     doc=read(OUTPUT/(rev+'-review.json'))
@@ -106,6 +115,13 @@ def replay(rev, model, *, reader=False, artifact=None):
     if load:
         from service_load_review20 import review_load
         review_load(get,hashes,info)
+    if artifact==INDEX_WHEEL:
+        from index_archive52 import review_supplement
+        info['release']=get('release')
+        check(info['release']==doc['release'] and info['release']['exit']==0,'INDEX_RELEASE')
+        check(model=='v41' and not load and not reader and doc['listener']['measure'] and
+              info['index_protocol']==doc['index_protocol'] and
+              json.loads(json.dumps(review_supplement(data,hashes,get,info)))==doc['index_observation'],'INDEX_REPLAY')
     fields=['closed','profiles','model','installed','device','representatives' if load else 'validated']
     check(all(info[k]==doc[k] for k in fields),
           'TRIAL_REVIEW_DRIFT')
@@ -138,8 +154,14 @@ def replay(rev, model, *, reader=False, artifact=None):
           and get('identity')['id']==grant['id'] and
           get('identity')['sites']==enabled['sites'],'TRIAL_ID')
     expected=plan(discovery,get('begin'),info['build'],profile)
+    shared=False
+    if artifact==INDEX_WHEEL:
+        from index_run52 import constrain,only_shared
+        protocol=json.loads(data['in/index-protocol.json'])
+        shared=only_shared(protocol)
+        expected=constrain(expected,protocol)
     last,=[k.split('/')[1] for k in data if k.endswith('/after-revoke.json')]
-    root=last+('/previous-cfe/' if reader else '/weight-dcat/' if measure else '/weight-cfe/')
+    root=last+('/shared_int8-dcat/' if shared else '/previous-cfe/' if reader else '/weight-dcat/' if measure else '/weight-cfe/')
     labels=('read-only','initial',last+'/after-revoke')
     for label in labels:
         check(get(label+'-command')=={'argv':['dcat','list fault'],'exit':0},'TRIAL_LIST')
@@ -154,8 +176,8 @@ def replay(rev, model, *, reader=False, artifact=None):
         return validate_roles(doc,identity,grant,expected,parsed,profile,data,hashes,get,keys=labels)
     if not load:
         revoked_binding(fingerprint,*(get(root+k) for k in
-                        ('open','revoked-before-clean','close','idle')),identity['ranks'],reader=reader)
-        public='projection.input_buffer_swap' if reader else 'weight.requant_bias'
+                        ('open','revoked-before-clean','close','idle')),identity['ranks'],reader=reader,shared=shared)
+        public='quant.batch_scale_crowding' if shared else 'projection.input_buffer_swap' if reader else 'weight.requant_bias'
         argv=['dcat','clean '+public] if measure else ['dcatpfi-registry','disable',public]
         check(get(root+'close-command')=={'argv':argv,'exit':0},
               'TRIAL_CFE_DISABLE')
@@ -173,6 +195,7 @@ def replay(rev, model, *, reader=False, artifact=None):
            for name in expected['targets']}
     return dict(group=identity,targets=facts,parsed=parsed,precheck_sha256=hashes['check/precheck.json'],
                 runtime=[x['runtime'] for x in enabled['identity']], reverted_to_read_only=True,
-                revoked_before_persistent_clean=None if load or reader else True,real_elf=False,qualification_granted=False,
+                revoked_before_persistent_clean=None if load or reader or shared else True,real_elf=False,qualification_granted=False,
                 **({'revoked_before_input_clean':True} if reader else {}),
+                **({'revoked_before_shared_clean':True} if shared else {}),
                 sha256={k:hashes['device/'+k+'.json'] for k in keys})

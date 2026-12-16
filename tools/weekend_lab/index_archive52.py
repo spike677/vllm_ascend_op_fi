@@ -4,12 +4,12 @@ import json
 from index_review52 import contrast,digest,require,waves
 
 
-def terminal(fetch, prefix, prior, key, rank, identity, service):
+def terminal(fetch, prefix, prior, key, rank, identity, service, *, paired=False):
     """Cover all extra ON requests before accepting the final shutdown counters."""
     from service_audit20 import members,validate_wave
     from service_trial21 import REVIEWED,SHARED
     name=key['name']
-    require(name in REVIEWED and [w['rank'] for w in identity]==[0,1] and
+    require(name in REVIEWED and (not paired or name==SHARED) and [w['rank'] for w in identity]==[0,1] and
             all(w['measure'] and w['profile']=='v41-tp2-ep2' and w['tp']==w['ep']==[0,1]
                 for w in identity),'INDEX_TRIAL')
     def report(label):
@@ -25,7 +25,7 @@ def terminal(fetch, prefix, prior, key, rank, identity, service):
     changes=[]
     for i in range(6):
         current=report(str(i)+'-status')
-        wave=validate_wave(current,prior,2 if name==SHARED else 1,name==SHARED)
+        wave=validate_wave(current,prior,8 if paired else 2 if name==SHARED else 1,name==SHARED)
         require(current['persistent_writes']==first['persistent_writes'],'INDEX_PERSISTENCE')
         changes.append(wave)
         prior=current
@@ -99,13 +99,17 @@ def target_deltas(item, tokens, *, shared):
 def review_supplement(data,hashes,read,info):
     from service_trial21 import REVIEWED,INDEX_WHEEL,SHARED,QSA_TARGET
     from service_audit20 import members
+    from index_run52 import only_shared, series_batches, answer_length
+    paired=only_shared(json.loads(data['in/index-protocol.json']))
+    targets={SHARED} if paired else REVIEWED
+    fixed_choice=4 if paired else 0
     visited=set()
     root=read('identity')['id']
     first=read('initial')
     who=first['identity']
     require(info['build']['sha256']==INDEX_WHEEL and info['guard_ended'] and info['release']['removed']
             and {w['rank'] for w in who}=={0,1} and [w['measure'] for w in who]==[True,True]
-            and set(read('scoped-trial')['targets'])==REVIEWED,'INDEX_ARCHIVE')
+            and set(read('scoped-trial')['targets'])==targets,'INDEX_ARCHIVE')
     observations,sites=read_samples(data,hashes,who,root)
     summary={}
     for trial in info['validated']:
@@ -116,8 +120,8 @@ def review_supplement(data,hashes,read,info):
         folder,={k[:-len('result.json')] for k in proof['files'] if k.endswith('/result.json')}
         key=read(folder+'open')['active_key']
         name=key['name']
-        require(public==proof['public'] and name in REVIEWED and name not in summary,'INDEX_SCOPE')
-        expected=waves([list(range(30,94)),list(range(40,103))],shared=name==SHARED)
+        require(public==proof['public'] and name in targets and name not in summary,'INDEX_SCOPE')
+        expected=series_batches([list(range(30+10*i,94+10*i-i%3)) for i in range(8)],name==SHARED,paired)
         cases=[]
         for i,batch in enumerate(expected):
             outcome={}
@@ -148,7 +152,7 @@ def review_supplement(data,hashes,read,info):
                 choices=sorted(raw['choices'],key=lambda x:x['index'])
                 require([c['index'] for c in choices]==list(range(len(batch))) and
                         ans['prompts']==batch and ans['tokens']==[c['token_ids'] for c in choices]
-                        and all(len(t)==(4 if i==4 else 1) for t in ans['tokens']),'INDEX_CHOICES')
+                        and all(len(t)==answer_length(i,paired) for t in ans['tokens']),'INDEX_CHOICES')
                 outcome[phase]=ans['tokens']
 
             aligned=[]
@@ -188,15 +192,31 @@ def review_supplement(data,hashes,read,info):
                 coverage.append(dict(rank=rank,observed_max=counters['observed_max'],
                                      hits=counters['hits'],consumed=counters['consumed'],
                                      matched=counters['matched']))
-            long=[x for x in aligned if x['choice']==0]
+            long=[x for x in aligned if x['choice']==fixed_choice]
             ready=all(v['matched'] for v in coverage) and all(
                 x.get('trigger_eligible') and x['same_batch'] for x in long)
-            cases.append(dict(length=len(batch[0]),index=i,aligned=aligned,coverage=coverage,
+            if paired:
+                for x in long:
+                    x['same_wave_evidence']=bool(x['sequence'].get('paired_codes_and_scale_delta')
+                        and x['sequence'].get('stable_operands') and x['sequence'].get('qmm_result')
+                        and x.get('terminal') and not x['sequence'].get('off_token_delta')
+                        and x['sequence'].get('stable_ids') and x['sequence'].get('stable_raw'))
+                    if 'selected' in x:
+                        row=observations[name,x['rank'],'on',i,fixed_choice][0]
+                        x.update(forward=row['forward'],members=row['members'],slot=row['slot'])
+                if ready:
+                    require(len(long)==2 and long[0]['members']==long[1]['members']
+                            and long[0]['forward']==long[1]['forward'],'INDEX_GROUP_MEMBERS')
+            cases.append(dict(length=len(batch[fixed_choice]),index=i,aligned=aligned,coverage=coverage,
                               matched=ready,tokens_changed=outcome['off']!=outcome['on'],
                               restored_diff=outcome['off']!=outcome['restored']))
         summary[name]=dict(public=public,rows=cases,reported=trial['passed'],
                            matched_long=cases[4]['matched'])
-    require(set(summary)==REVIEWED and visited==set(observations),'INDEX_EXHAUSTIVE')
+        if paired:
+            items=[x for x in cases[4]['aligned'] if x['choice']==fixed_choice]
+            summary[name].update(fixed_choice=fixed_choice,paired_long_proven=bool(
+                cases[4]['matched'] and len(items)==2 and all(v['same_wave_evidence'] for v in items)))
+    require(set(summary)==targets and visited==set(observations),'INDEX_EXHAUSTIVE')
     return dict(archive=info['archive'],artifact=INDEX_WHEEL,sites=sites,by_variant=summary,
                 comparable_long=sum(s['matched_long'] for s in summary.values()),
                 qualification_granted=False,formal_entry_evidence=False)

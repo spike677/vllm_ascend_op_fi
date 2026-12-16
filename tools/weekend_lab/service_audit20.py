@@ -220,7 +220,9 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             from service_trial21 import INDEX_WHEEL
             check(json.loads(data['in/build.json'])['sha256']==INDEX_WHEEL and modern and
                   item['measure'] and phase=='dcat','UNEXPECTED_INDEX_REPORT')
-            prior,supplemental=terminal(fetch,prefix,prior,key,rank,identity,service)
+            from index_run52 import only_shared
+            paired=only_shared(json.loads(data['in/index-protocol.json']))
+            prior,supplemental=terminal(fetch,prefix,prior,key,rank,identity,service,paired=paired)
         end = closed[rank]
         check(end['owner']==owner and end['generation']==generation and end['synchronized'] and
               end['restored'] and end['bytes_verified'] and end['idle_audit'] and
