@@ -80,6 +80,7 @@
     "repeat_after_clean": {
       "short": []
     },
+    "state_review": "PLAN v1.8 §5.2",
     "verified": false
   },
   "deployment": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
@@ -90,7 +91,7 @@
     "CFE 和 registry": "verified",
     "两张完整 41 行表": "verified",
     "单项隔离": "verified",
-    "原生用户入口": "pending_control_review",
+    "原生用户入口": "verified",
     "同一实现与生命周期": "verified",
     "离库安装与回退": "verified",
     "能力目录唯一": "verified"
@@ -99,7 +100,67 @@
     "sha256": "2d89bc7be2e79efb4f4a9dbab626d10deb2301c1341ff164141b0f2ffd11ed1c",
     "version": "0.5.0.dev2026121604"
   },
-  "load": null,
+  "load": {
+    "archive": "cf0c7cbfe8da5490e627538bbca504f6542af471be39bc7cad303f26a0b97f5b",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "kv.key_quant.int4.token_post"
+      },
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": false,
+          "previous_clean": "kv.key_quant.int4.token_post",
+          "restored_reset": true,
+          "warm_idle_indices": [
+            0,
+            2
+          ]
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "kv.misdirect.in_block"
+      }
+    ],
+    "window": "qkl15"
+  },
   "measured": "qke15",
   "measured_archive": "ddf35c334fb7d0b228b4552a240d9d727a17bbce6bcf54beb3370deed4d3e164",
   "model": "q4",
@@ -109,7 +170,7 @@
     "suite": "test_service_native20"
   },
   "off_token_differences": 2,
-  "passed": 6,
+  "passed": 7,
   "profiles": [
     {
       "async_scheduling": true,
@@ -163,11 +224,16 @@
     "qk15-join.json": "5c3c2a5de117b2511378cfb4db210db24be38c25c0438d7bd6a7f26ce2642e7d",
     "qk15-logits.json": "fde7bdfbce794292cad551a1b4a7408ca73bfdd564a9ee32273f6e6bf9c3a250",
     "qk15-outputs.json": "062443dc3df7e0396362859ec703b07608df6bbaaf32f11843bae1c8ab0265ee",
+    "qk15-prewarm.json": "043c1c4f2a3313b93dffbc14d80d2c5581923f77593195006ede758bf765c7df",
     "qk15-review.json": "b9c923aead34f5ad1e688adf8348d4e4834ab2e86542bb4fc7ba4cef0e191fe7",
     "qk15-scope.json": "8eaae8c3d78dd5d5230ebf859474334c281e2ee37d12d13ad30788bdb89ab08f",
+    "qk15-state-review.json": "85a8f9c4b368169658309c3d65768cad21606afabaa4e9b3c1fdd1f5c3797b46",
     "qke15-decode-mapped.json": "1096e97e2c354b768c301f2983b7ad055733c2853612ae8ca810b2bafb29247b",
     "qke15-review.json": "01b1a3e95a3191b13f4afa24d0b2c65a21d0a4bd5f9d66335feadb767d21451e",
     "qke15-scope.json": "2d923dc294ec00a6bf18dc2c41e6d8b5bd92ee7deba22d02b6560e768b0d5e53",
+    "qkl15-decode-mapped.json": "fd3920af02d4c1e0e8c352ff412c6301a5de38dad4b4993bde649f0bd413f13a",
+    "qkl15-review.json": "8704de46212716e185d70ca90460ca6919ba08164b716e0f5d822e9a7bfa3abb",
+    "qkl15-scope.json": "7338ebc46df3da5fbe5abd8802aa526bf44c33fde884959bc48e0f3d5c8a599d",
     "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
     "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
     "tp8-q2-dev15.json": "75f9d6f564b8e68fda8456b75c291f27ec70454c8e768245c95d9c804cd37270",

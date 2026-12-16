@@ -1,0 +1,14 @@
+{
+  "basis": "PLAN v1.8 §5.2",
+  "decision": "state_verified",
+  "exact_tokens": false,
+  "finding": "两窗预热差异早于首次注入。无插件同宽 41 次未见这两种开头。窄批存在相同答案，未能确定预热差异来源。首次空闲对照与带载同参数重启后的八题预热均一致。",
+  "outputs_sha256": "062443dc3df7e0396362859ec703b07608df6bbaaf32f11843bae1c8ab0265ee",
+  "pressure_archive": "cf0c7cbfe8da5490e627538bbca504f6542af471be39bc7cad303f26a0b97f5b",
+  "prewarm_sha256": "043c1c4f2a3313b93dffbc14d80d2c5581923f77593195006ede758bf765c7df",
+  "qualification_granted": false,
+  "recovery": "正式 4 对中 2 对有差异，均属同题同宽干净回答集合。独立测量清理后两项无非有限值且回答一致。带载两项真实切换，所有阶段核过前缀失效与读者排空，6 次恢复无文字或 token 差异。未出现持续的注入后异常。",
+  "remaining": "保留预热差异与原始 OFF 差异。正式稳定部署如要求逐位一致须独立验收。",
+  "scope": "Qwen4 A2 TP2 dev1604 开发状态恢复。无 A3、稳定部署或正式登记结论。",
+  "service": "qk15"
+}

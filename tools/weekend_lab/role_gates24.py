@@ -242,6 +242,10 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         else:
             from joint_review36 import verify_decoded
             controls['cache']=verify_decoded(joined,identities,maps)
+    if tag=='qk15' and pressure and (ROOT/'qk15-state-review.json').exists():
+        from cache_state40 import reviewed_state
+        controls['state_review']=reviewed_state(controls,pressure,joined)
+        refs.extend(['qk15-state-review.json','qk15-prewarm.json',stress+'-decode-mapped.json'])
     if tag=='qt8' and pressure:
         controls['state_review']=reviewed_recovery(controls,pressure,joined)
         refs.append(tag+'-state-review.json')
