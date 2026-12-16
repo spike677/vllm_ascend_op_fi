@@ -1,0 +1,187 @@
+{
+  "artifact": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+  "checkpoints": 4,
+  "control": {
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "exact": {
+      "idle": true,
+      "warm": true
+    },
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": []
+    },
+    "outputs_sha256": "c9b5a39917ef583f8292a661302e50672a7db9270e68d6b38304524495f52767",
+    "plain": "qtplain8",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "state_review": "正式窗四对中三对首题变化。两次超容量的恢复为同一替代答案，路由 dcat 在开启前已出现该答案，恢复后回到常见回答。无插件同节奏 19 对中 4 对变化，首题替代答案只出现 1/38 次。两者频率不同。两次独立测量和六次带载清理均无对应变化，未见持续污染的状态证据。",
+    "verified": true
+  },
+  "deployment": "8c5610887502ca8d4d7e5215bc8709798861eaf07ffd462002f18dfb668aac09",
+  "field_validated": false,
+  "formal": "qr21b",
+  "formal_archive": "cd49408ba0543c1b88cb537e659b930e14193515557cf8bcbdf74599321edf4f",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "1c0f12d5fb99405fe46e4d48fe00d7505179c9bbf0240cba0f43047b531d2a0e",
+    "version": "0.5.0.dev2026121610"
+  },
+  "load": {
+    "archive": "7b63bd1db2d6ff8d5de2ffa71833edb85037614f9320adc81bd2c9a1a1282af9",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "moe.expert_overflow"
+      },
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": false,
+          "previous_clean": "moe.expert_overflow",
+          "restored_reset": true,
+          "warm_idle_indices": [
+            0,
+            2
+          ]
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "moe.router_round"
+      }
+    ],
+    "window": "qrl21"
+  },
+  "measured": "qre21d",
+  "measured_archive": "dbce4e9bc6c891aa81e9f50f1e762bd38410bbdd20c2b69d1678ad8fa2b33b2a",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "ce615bc25f6e92d91dcac21369cd24976c829a63b4d94d6ff854e23c028626c1",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 3,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    7,
+    13
+  ],
+  "scope": "blue_dev1610_q4_moe_tp2",
+  "sources": {
+    "active-criteria24.tsv": "1d6f383ab4ba93899c3523143fdd73b7a6fc12b2c9d58507f5474571ea0e6c84",
+    "build-dev21.json": "4fe2b09b3490c5cb766cc96cdc7e3cfc5e7ac65b0bb99761fd49f81a3e625907",
+    "catalogue-dev21.json": "62cb8ef4195f50dfeba9a8ffbf8aa8ddbc1c4da7a8facf4fe97ce8ce0166cc72",
+    "cpu-dev21-groups.json": "5ac880efe1dd1031f51a4c6e78fc517a4b02bee3207a20ad77607cd12342d91d",
+    "cpu-dev21.json": "515bb7ede3f456e8bc9ccc7e6ab102cbbdb162131df89b539a6e2522edd451aa",
+    "install-dev21.json": "9f92921a1de22941aaae20e874c0f827b2987b4f51db8e4b95c96e8093db2965",
+    "moe-decisions57.tsv": "d966fb2bdf8783e49a77f165278d52577c4217b945e82938de92d79804e96576",
+    "native-dev21.md": "ff82ca5cc6acc68d01ba7fff314bc1b66c65226f4e43910bd2bbaa78338b929e",
+    "qr21b-control.json": "fb6cbef26bfaae04d17f33fef24473f3da3f4939b6d05b9fd74978ea9432709c",
+    "qr21b-decode-mapped.json": "e2e8af1803d4205a5f0bf3178c0b2faed7f081601c576eb590f2e166a18fed4b",
+    "qr21b-join.json": "23a64cf685d8d84f660e6da0182e78046e0e316c9112c3336e874c2f77f74024",
+    "qr21b-logits.json": "260581e42ac4cc90d5ebdc033d7d4aac22f848f13828b157e7bb82cae7759229",
+    "qr21b-off-contrast.json": "a68b33df3475cbe847680f95a03e4846548edaf6c2f35edb713f7f9d7a30d027",
+    "qr21b-outputs.json": "c9b5a39917ef583f8292a661302e50672a7db9270e68d6b38304524495f52767",
+    "qr21b-review.json": "6b1e5eabf02e3dde5854f0f24a3f5e060f44d882fd593b72b1331a35ebf2420c",
+    "qr21b-scope.json": "9881f33235c2afb1c65728dd98a5be88d364ca793425d8194a3109f35b620cf1",
+    "qr21b-state-review.json": "3fcd4c3cc2fcb9083843ad283270bf9d8a3209ea0aa58d2de26147d7e0eb0180",
+    "qre21d-decode-mapped.json": "00413965f8c6ccd6af53e94d0af8b36a903eaa5ecdc486896dd03f54e72895d6",
+    "qre21d-review.json": "3d53ace9cae85389748a0285d601ea8e9b715841daf667c400362910cbf6207f",
+    "qre21d-scope.json": "a039b5d42c4853ef8fa9b68d9f1be62db9a139253244763e929e99b3e1cbaf56",
+    "qrl21-decode-mapped.json": "e2e8af1803d4205a5f0bf3178c0b2faed7f081601c576eb590f2e166a18fed4b",
+    "qrl21-review.json": "016e630aceaca328574ab0a38ddc4432be0b1d143fe5ac969b2792554c7c7a8a",
+    "qrl21-scope.json": "f67c0973eac4ad43defb2adc4387041434666e38fddd6fb07d5585c92af83cb7",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tp8-q2-dev21.json": "86fef07baa52e9755bd9824cc993e86171e05ddbcdafea90fded60a142a1be0e",
+    "tp8-q3-dev21.json": "0b1b16e2269430923d641011e0e9ff4b05d3001d4960358772ffce4befda4647",
+    "tp8-v2-dev21.json": "76edc76ebd1b13efd577fa321b7f0f3973c5e63ad8e0cd97be2a45a05b3d9316",
+    "tp8-v3-dev21.json": "6f5b70ce81d00aa035c5efdf1f606d091c14ff47bff607f3c1eaa3175db2b9ba"
+  },
+  "tables": {
+    "q4": "30c01d29cc32481178db92cfff3ce99891a850b957ebe64375cf0e839a50c46e",
+    "v41": "5665a94cdbe4110a1520283e681d906193c8983ba2280f893579ea653c6f114e"
+  },
+  "variants": [
+    "moe.expert_overflow",
+    "moe.router_round"
+  ]
+}

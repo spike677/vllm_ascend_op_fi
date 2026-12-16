@@ -9,7 +9,7 @@ from service_review20 import OUTPUT
 from service_trial21 import ROLE_BUILDS
 
 HEADER='## 当前判据和各批实测回执'
-DECISIONS=('role-decisions24.tsv','alias-decisions29.tsv','cache-decisions39.tsv','mlp-decisions56.tsv')
+DECISIONS=('role-decisions24.tsv','alias-decisions29.tsv','cache-decisions39.tsv','mlp-decisions56.tsv','moe-decisions57.tsv')
 
 
 def table(name):
@@ -30,6 +30,7 @@ def binding(review,proof):
     return dict(**review,role=recipe['role'],site=recipe['scope'],adapter=recipe['adapter_version'],
                 writes_and_consumption=True,routes=proof['routes'],
                 measurement=proof['measurement'],comparison=proof.get('comparison'),
+                **({'selection_control':proof['selection_control']} if recipe['role']=='expert_routing' else {}),
                 historical_reproduction=False,
                 field_validated=False,qualification_granted=False)
 
@@ -178,7 +179,7 @@ def attach(model):
     for n,r in rules.items():
         lines.append(f"|{n}|{r['status']}|{r['condition']}|")
     if groups:
-        lines.extend(['','[归一化与位置](role-decisions24.tsv)、[别名断开](alias-decisions29.tsv)、[主缓存](cache-decisions39.tsv)和[部分位置丢失](mlp-decisions56.tsv)按实际制品和读者核对。'
+        lines.extend(['','[归一化与位置](role-decisions24.tsv)、[别名断开](alias-decisions29.tsv)、[主缓存](cache-decisions39.tsv)、[部分位置丢失](mlp-decisions56.tsv)和[专家与路由](moe-decisions57.tsv)按实际制品和读者核对。'
                       '注入期间的变化取正式入口末批相对基线的观察，存在独立的正常波动。'
                       '状态恢复包括全组清理、缓存处理、新请求和空闲审计。现场 ELF、A3 与统一候选均未认定。','',
                       '|行|部署与变体|dcat / CFE|机理|业务效果|清理后 token 差异次数|恢复|读者|',

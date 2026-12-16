@@ -1,0 +1,1296 @@
+{
+  "archive": "7b63bd1db2d6ff8d5de2ffa71833edb85037614f9320adc81bd2c9a1a1282af9",
+  "build": {
+    "archive": "b27b31325bd379fcfa60f7c07549e12bed3dae354f8af038f1f872b7bcb76f4e",
+    "clean_builds": 2,
+    "commit": "de1f0eca3336105130e840f3edfe1f429245c318",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1773,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 422
+    },
+    "qualification_granted": false,
+    "sha256": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+    "verified_sources": 422,
+    "wheel": "demoncatpfi-0.5.0.dev2026121610-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": true,
+    "completion_tokens": 8
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 48.75,
+    "sha256": "79fcd8d5aa591fdfa0f3d97322859f53178770fc57c9a9cd70e3668987f5f106"
+  },
+  "cleanup_warning": true,
+  "closed": {},
+  "device": {
+    "error": null,
+    "files": 233,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 873.97,
+    "sha256": "abf9c01ff56aeb5cabf79a0cbd40d54b70572b30e56653f46714f6d79a5ecba9"
+  },
+  "files": 245,
+  "guard_ended": true,
+  "inputs": "a59bb63bd8e61dbec83272e145ea48c5bc0ab326ea7132358d3ae65e1d24fcf0",
+  "installed": {
+    "sha256": "1c0f12d5fb99405fe46e4d48fe00d7505179c9bbf0240cba0f43047b531d2a0e",
+    "version": "0.5.0.dev2026121610"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": false,
+    "socket_only": true
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/acl/__init__.py",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": false,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 805.9892908800393,
+    "exit": 0,
+    "reason": "completed",
+    "removed": true
+  },
+  "representatives": [
+    {
+      "audit": true,
+      "cache": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1152,
+          1152,
+          1152
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "cache_proof": {
+        "active_reset": true,
+        "baseline_checked": true,
+        "cold_baseline": true,
+        "previous_clean": null,
+        "restored_reset": true,
+        "warm_idle_indices": []
+      },
+      "conditions": {
+        "cache": true,
+        "consumer": true,
+        "intervals": true,
+        "last_computation": true,
+        "under_load": true
+      },
+      "duplicate": "SERVICE_ALREADY_ACTIVE",
+      "passed": true,
+      "public": "moe.expert_overflow",
+      "restored": [
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        },
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        },
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        }
+      ],
+      "switches": [
+        {
+          "duration": 32.09213214099873,
+          "inflight": 1,
+          "wait": 32.03609176701866
+        },
+        {
+          "duration": 35.92866165796295,
+          "inflight": 1,
+          "wait": 35.88278219499625
+        }
+      ],
+      "workloads": {
+        "batch-1": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 8,
+              "consumed": 8,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 8,
+                "changed": 1,
+                "digest": "1770dd6aaff250d141ff09be88f88897931449876b22321e00a3acabf47a3048",
+                "eligible": {
+                  "18": 1
+                },
+                "owned": 1
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 7
+              },
+              "hits": 1,
+              "local_write": true,
+              "matched": true,
+              "membership": "583750e4a8990823b7acb3d962abe8ad6a4759e261579a41839be0665c4fd42d",
+              "observed_max": 1,
+              "rank": 0,
+              "requests": 1,
+              "skips": 7
+            },
+            {
+              "attempts": 8,
+              "consumed": 8,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 8,
+                "changed": 1,
+                "digest": "1770dd6aaff250d141ff09be88f88897931449876b22321e00a3acabf47a3048",
+                "eligible": {
+                  "18": 1
+                },
+                "owned": 1
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 7
+              },
+              "hits": 1,
+              "local_write": true,
+              "matched": true,
+              "membership": "583750e4a8990823b7acb3d962abe8ad6a4759e261579a41839be0665c4fd42d",
+              "observed_max": 1,
+              "rank": 1,
+              "requests": 1,
+              "skips": 7
+            }
+          ]
+        },
+        "batch-2": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 10,
+                "changed": 3,
+                "digest": "5a5e5ba735d530e3c77dcfdec40a438fc4d95cb2be8b820850fe7c0b7a2db587",
+                "eligible": {
+                  "18": 1,
+                  "191": 1,
+                  "245": 1
+                },
+                "owned": 3
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3,
+                "2-multi": 1,
+                "2-single": 5
+              },
+              "hits": 3,
+              "local_write": true,
+              "matched": true,
+              "membership": "d84e33f9d8ce90bf6dcf870c200afbae89efcb135c5c1164c473b3ddb1bcf5fe",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 7
+            },
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 10,
+                "changed": 3,
+                "digest": "5a5e5ba735d530e3c77dcfdec40a438fc4d95cb2be8b820850fe7c0b7a2db587",
+                "eligible": {
+                  "18": 1,
+                  "191": 1,
+                  "245": 1
+                },
+                "owned": 3
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3,
+                "2-multi": 1,
+                "2-single": 5
+              },
+              "hits": 3,
+              "local_write": true,
+              "matched": true,
+              "membership": "d84e33f9d8ce90bf6dcf870c200afbae89efcb135c5c1164c473b3ddb1bcf5fe",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 7
+            }
+          ]
+        },
+        "batch-8": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 10,
+                "changed": 9,
+                "digest": "c3880188c2ccd2dc19884c1c0f2cbfc5b75e3500ee20dabc5ce59501dec6a0aa",
+                "eligible": {
+                  "117": 3,
+                  "18": 1,
+                  "191": 1,
+                  "7": 1,
+                  "73": 1,
+                  "89": 2
+                },
+                "owned": 9
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "7-single": 2,
+                "8-multi": 1,
+                "8-single": 5
+              },
+              "hits": 9,
+              "local_write": true,
+              "matched": true,
+              "membership": "fc85e5fb68463f650b65221b757621379ed3ea060841c03f52fb46990e0d0406",
+              "observed_max": 8,
+              "rank": 0,
+              "requests": 8,
+              "skips": 1
+            },
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 10,
+                "changed": 9,
+                "digest": "c3880188c2ccd2dc19884c1c0f2cbfc5b75e3500ee20dabc5ce59501dec6a0aa",
+                "eligible": {
+                  "117": 3,
+                  "18": 1,
+                  "191": 1,
+                  "7": 1,
+                  "73": 1,
+                  "89": 2
+                },
+                "owned": 9
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "7-single": 2,
+                "8-multi": 1,
+                "8-single": 5
+              },
+              "hits": 9,
+              "local_write": true,
+              "matched": true,
+              "membership": "fc85e5fb68463f650b65221b757621379ed3ea060841c03f52fb46990e0d0406",
+              "observed_max": 8,
+              "rank": 1,
+              "requests": 8,
+              "skips": 1
+            }
+          ]
+        },
+        "eight": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 6,
+                "changed": 6,
+                "digest": "85e67566a6f85adb98ad3f3458fe928d641828184014d2c0ead062ba4ac6b87a",
+                "eligible": {
+                  "130": 1,
+                  "18": 2,
+                  "194": 1,
+                  "7": 1,
+                  "89": 1
+                },
+                "owned": 6
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-multi": 1,
+                "6-single": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 1
+              },
+              "hits": 6,
+              "local_write": true,
+              "matched": true,
+              "membership": "3420e9fc5be328b3b9912b32118d0ed022068a0a4f9e336b4d4f137d1844bf63",
+              "observed_max": 8,
+              "rank": 0,
+              "requests": 8,
+              "skips": 0
+            },
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 6,
+                "changed": 6,
+                "digest": "85e67566a6f85adb98ad3f3458fe928d641828184014d2c0ead062ba4ac6b87a",
+                "eligible": {
+                  "130": 1,
+                  "18": 2,
+                  "194": 1,
+                  "7": 1,
+                  "89": 1
+                },
+                "owned": 6
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-multi": 1,
+                "6-single": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 1
+              },
+              "hits": 6,
+              "local_write": true,
+              "matched": true,
+              "membership": "3420e9fc5be328b3b9912b32118d0ed022068a0a4f9e336b4d4f137d1844bf63",
+              "observed_max": 8,
+              "rank": 1,
+              "requests": 8,
+              "skips": 0
+            }
+          ]
+        },
+        "last": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 5,
+                "changed": 3,
+                "digest": "d0871b0c2dd918919ac876cc7090592404fb21d786c182b04166bb33e9860e3b",
+                "eligible": {
+                  "130": 2,
+                  "191": 1
+                },
+                "owned": 3
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 3,
+              "local_write": true,
+              "matched": true,
+              "membership": "65b8f449acae2c674210791518a092be29284e877007b54d09f04d32cec243e4",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 2
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 5,
+                "changed": 3,
+                "digest": "d0871b0c2dd918919ac876cc7090592404fb21d786c182b04166bb33e9860e3b",
+                "eligible": {
+                  "130": 2,
+                  "191": 1
+                },
+                "owned": 3
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 3,
+              "local_write": true,
+              "matched": true,
+              "membership": "65b8f449acae2c674210791518a092be29284e877007b54d09f04d32cec243e4",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 2
+            }
+          ]
+        },
+        "one": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 14,
+              "consumed": 14,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 14,
+                "changed": 5,
+                "digest": "22e775bb485e5826a326ff54a72305643ad96dee683e7dfd7d7cab659cfc6315",
+                "eligible": {
+                  "191": 2,
+                  "209": 3
+                },
+                "owned": 5
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 5,
+                "1-single": 9
+              },
+              "hits": 5,
+              "local_write": true,
+              "matched": true,
+              "membership": "b77fe9d5d46fb25c4474c0a442bdf742c5d7405fe2825b4181c41dea85c229f8",
+              "observed_max": 1,
+              "rank": 0,
+              "requests": 1,
+              "skips": 9
+            },
+            {
+              "attempts": 14,
+              "consumed": 14,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 14,
+                "changed": 5,
+                "digest": "22e775bb485e5826a326ff54a72305643ad96dee683e7dfd7d7cab659cfc6315",
+                "eligible": {
+                  "191": 2,
+                  "209": 3
+                },
+                "owned": 5
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 5,
+                "1-single": 9
+              },
+              "hits": 5,
+              "local_write": true,
+              "matched": true,
+              "membership": "b77fe9d5d46fb25c4474c0a442bdf742c5d7405fe2825b4181c41dea85c229f8",
+              "observed_max": 1,
+              "rank": 1,
+              "requests": 1,
+              "skips": 9
+            }
+          ]
+        },
+        "pair": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 5,
+                "changed": 3,
+                "digest": "25d29d5aacbd08240fc0905b24ae80d98e428300c815eedda66ec245051a7977",
+                "eligible": {
+                  "130": 2,
+                  "18": 1
+                },
+                "owned": 3
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 3,
+              "local_write": true,
+              "matched": true,
+              "membership": "25dde081d623e9958cf31095619d9834e67e7252a4ec87d35ce24378e5459a65",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 2
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 5,
+                "changed": 3,
+                "digest": "25d29d5aacbd08240fc0905b24ae80d98e428300c815eedda66ec245051a7977",
+                "eligible": {
+                  "130": 2,
+                  "18": 1
+                },
+                "owned": 3
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 3,
+              "local_write": true,
+              "matched": true,
+              "membership": "25dde081d623e9958cf31095619d9834e67e7252a4ec87d35ce24378e5459a65",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "audit": true,
+      "cache": [
+        [
+          1152,
+          0,
+          0
+        ],
+        [
+          1152,
+          1152,
+          1152
+        ],
+        [
+          1152,
+          0,
+          0
+        ]
+      ],
+      "cache_proof": {
+        "active_reset": true,
+        "baseline_checked": true,
+        "cold_baseline": false,
+        "previous_clean": "moe.expert_overflow",
+        "restored_reset": true,
+        "warm_idle_indices": [
+          0,
+          2
+        ]
+      },
+      "conditions": {
+        "cache": true,
+        "consumer": true,
+        "intervals": true,
+        "last_computation": true,
+        "under_load": true
+      },
+      "duplicate": "SERVICE_ALREADY_ACTIVE",
+      "passed": true,
+      "public": "moe.router_round",
+      "restored": [
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        },
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        },
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        }
+      ],
+      "switches": [
+        {
+          "duration": 36.21533481089864,
+          "inflight": 1,
+          "wait": 36.14940535090864
+        },
+        {
+          "duration": 36.45232477900572,
+          "inflight": 1,
+          "wait": 36.41064390493557
+        }
+      ],
+      "workloads": {
+        "batch-1": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 8,
+              "consumed": 8,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 8,
+                "changed": 8,
+                "digest": "30628579a85ec6937020ad1ab20747e2a8cd8365ed528f24df69fe4cc1d3c39d",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 7
+              },
+              "hits": 8,
+              "local_write": true,
+              "matched": true,
+              "membership": "2d44a146460008770e16550de821951f451cd69d36d350d3df00d4d9f7ed5809",
+              "observed_max": 1,
+              "rank": 0,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 8,
+              "consumed": 8,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 8,
+                "changed": 8,
+                "digest": "30628579a85ec6937020ad1ab20747e2a8cd8365ed528f24df69fe4cc1d3c39d",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 7
+              },
+              "hits": 8,
+              "local_write": true,
+              "matched": true,
+              "membership": "2d44a146460008770e16550de821951f451cd69d36d350d3df00d4d9f7ed5809",
+              "observed_max": 1,
+              "rank": 1,
+              "requests": 1,
+              "skips": 0
+            }
+          ]
+        },
+        "batch-2": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 10,
+                "changed": 10,
+                "digest": "af53b03903d1ff2892eb9090bef8379dd1901556cc27c05ca64c09cb57521af1",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3,
+                "2-multi": 1,
+                "2-single": 5
+              },
+              "hits": 10,
+              "local_write": true,
+              "matched": true,
+              "membership": "42d8acd426320b5ed0bd9ca24e97eb485074fdbbbb318bddd8dee6d36a015147",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 10,
+                "changed": 10,
+                "digest": "af53b03903d1ff2892eb9090bef8379dd1901556cc27c05ca64c09cb57521af1",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 3,
+                "2-multi": 1,
+                "2-single": 5
+              },
+              "hits": 10,
+              "local_write": true,
+              "matched": true,
+              "membership": "42d8acd426320b5ed0bd9ca24e97eb485074fdbbbb318bddd8dee6d36a015147",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 0
+            }
+          ]
+        },
+        "batch-8": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 10,
+                "changed": 10,
+                "digest": "db3ed5e570313da02bb423ff56660a01e4456f9958c7ff7d2f3f5ef1f10b418f",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "3-multi": 1,
+                "5-single": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 5
+              },
+              "hits": 10,
+              "local_write": true,
+              "matched": true,
+              "membership": "450034c315a5373467caabc8ab7f66007f6c43cbe411770dfe72c633c081fde7",
+              "observed_max": 8,
+              "rank": 0,
+              "requests": 8,
+              "skips": 0
+            },
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 10,
+                "changed": 10,
+                "digest": "db3ed5e570313da02bb423ff56660a01e4456f9958c7ff7d2f3f5ef1f10b418f",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "3-multi": 1,
+                "5-single": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 5
+              },
+              "hits": 10,
+              "local_write": true,
+              "matched": true,
+              "membership": "450034c315a5373467caabc8ab7f66007f6c43cbe411770dfe72c633c081fde7",
+              "observed_max": 8,
+              "rank": 1,
+              "requests": 8,
+              "skips": 0
+            }
+          ]
+        },
+        "eight": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 6,
+                "changed": 6,
+                "digest": "9f9feb3b6a8c78bac0a0d2e998d259f91cf7bb312f80aeb437ddc978f09c94a1",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-multi": 1,
+                "6-single": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 1
+              },
+              "hits": 6,
+              "local_write": true,
+              "matched": true,
+              "membership": "6f56c828289240758458a6f733b6c0c5d03db12e2e7128da0d1d7d0d11b17b96",
+              "observed_max": 8,
+              "rank": 0,
+              "requests": 8,
+              "skips": 0
+            },
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 6,
+                "changed": 6,
+                "digest": "9f9feb3b6a8c78bac0a0d2e998d259f91cf7bb312f80aeb437ddc978f09c94a1",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-multi": 1,
+                "6-single": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 1
+              },
+              "hits": 6,
+              "local_write": true,
+              "matched": true,
+              "membership": "6f56c828289240758458a6f733b6c0c5d03db12e2e7128da0d1d7d0d11b17b96",
+              "observed_max": 8,
+              "rank": 1,
+              "requests": 8,
+              "skips": 0
+            }
+          ]
+        },
+        "last": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 5,
+                "changed": 5,
+                "digest": "fc6469355ffafa8311aa54ebb2a5697fe46cd772b5dd2f0b99c368dab6e49761",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "local_write": true,
+              "matched": true,
+              "membership": "0376fe86e9a39b7ab76598a960145fc3c585df6f24f9753c15bb7110e9cf3481",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 5,
+                "changed": 5,
+                "digest": "fc6469355ffafa8311aa54ebb2a5697fe46cd772b5dd2f0b99c368dab6e49761",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "local_write": true,
+              "matched": true,
+              "membership": "0376fe86e9a39b7ab76598a960145fc3c585df6f24f9753c15bb7110e9cf3481",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 0
+            }
+          ]
+        },
+        "one": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 14,
+              "consumed": 14,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 14,
+                "changed": 14,
+                "digest": "7fe14c81a4d30debdcccd909ba38eac41172ba86d27d643ebf04bb73b5c2b865",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 5,
+                "1-single": 9
+              },
+              "hits": 14,
+              "local_write": true,
+              "matched": true,
+              "membership": "734746fddbdeab3efee9263e908d3d6d3480accc20463b04562a9da55184a7d4",
+              "observed_max": 1,
+              "rank": 0,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 14,
+              "consumed": 14,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 14,
+                "changed": 14,
+                "digest": "7fe14c81a4d30debdcccd909ba38eac41172ba86d27d643ebf04bb73b5c2b865",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 5,
+                "1-single": 9
+              },
+              "hits": 14,
+              "local_write": true,
+              "matched": true,
+              "membership": "734746fddbdeab3efee9263e908d3d6d3480accc20463b04562a9da55184a7d4",
+              "observed_max": 1,
+              "rank": 1,
+              "requests": 1,
+              "skips": 0
+            }
+          ]
+        },
+        "pair": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 5,
+                "changed": 5,
+                "digest": "30c4e2e382d82f99db1bf56e5bf44494910fc5fd94c8dff45743f1991e404b5c",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "local_write": true,
+              "matched": true,
+              "membership": "28b8f22f949abcc6d32faf1664f1b7dc29194d55dfa04491789ff08fad84e62a",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "dispatch": {
+                "already_zero": 0,
+                "calls": 5,
+                "changed": 5,
+                "digest": "30c4e2e382d82f99db1bf56e5bf44494910fc5fd94c8dff45743f1991e404b5c",
+                "eligible": {},
+                "owned": 0
+              },
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "local_write": true,
+              "matched": true,
+              "membership": "28b8f22f949abcc6d32faf1664f1b7dc29194d55dfa04491789ff08fad84e62a",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "stops": 1,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "warmup": {
+    "choices": 8,
+    "duration": 145.89099421096034,
+    "sha256": "48b15f14566d37c4f0b44e5ea9c33bcd25d27262434efd01d13a1d932b38c167"
+  },
+  "window": {
+    "finished": 1797409866.8802056,
+    "free": 90695512064,
+    "free_after": 90675810304,
+    "started": 1797408992.9112175
+  },
+  "workers": [
+    {
+      "boot_sha256": "8ef68093cd8f9fc68585cd177f952382d6ecdfc78f6cae7add18c21789efca37",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "3235d709efab9ec647ecd92ad5d057a3a9ffccaf7f9b78bfad707249a4237ceb",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "89f2fd07458622e41eb30f0e6c6af757ebc4bd5e362bdb9014e80235050e51a1",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 0
+    },
+    {
+      "boot_sha256": "2b1ba19e02eeaa8c680a0946a75c66b0d3b8a1c7d8124a3182bd80b38b587f9e",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "3235d709efab9ec647ecd92ad5d057a3a9ffccaf7f9b78bfad707249a4237ceb",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "89f2fd07458622e41eb30f0e6c6af757ebc4bd5e362bdb9014e80235050e51a1",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 1
+    }
+  ]
+}

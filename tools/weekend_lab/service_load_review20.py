@@ -91,6 +91,13 @@ def terminal_band(closed, prior):
     return proof
 
 
+def load_family(members):
+    families={'q4-tp2':'q4','v41-tp2-ep2':'v41'}
+    profiles={r['profile'] for r in members}
+    check(len(profiles)==1 and profiles<=families.keys(),'LOAD_PROFILE')
+    return families[profiles.pop()]
+
+
 def review_load(read,hashes,info):
     session=read('identity')['id']
     image=info['device']['image']
@@ -100,9 +107,8 @@ def review_load(read,hashes,info):
     artifact=info.get('build',{}).get('sha256')
     role_load=artifact in ROLE_BUILDS
     family=None
-    if artifact in (KEY_WHEEL,JOINT_WHEEL,CACHE_WHEEL):
-        profile,={r['profile'] for r in read('initial')['identity']}
-        family={'q4-tp2':'q4','v41-tp2-ep2':'v41'}[profile]
+    if role_load:
+        family=load_family(read('initial')['identity'])
     ROLE_STRESS=load_targets(artifact,family)
     cache_case=artifact==CACHE_WHEEL or (artifact==KEY_WHEEL and family=='q4')
     joint_case=artifact==JOINT_WHEEL or (artifact==KEY_WHEEL and family=='v41')

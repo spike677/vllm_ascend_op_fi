@@ -176,6 +176,50 @@
       "tag": "qme18",
       "wheel": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2"
     },
+    "qre21d": {
+      "archive": "dbce4e9bc6c891aa81e9f50f1e762bd38410bbdd20c2b69d1678ad8fa2b33b2a",
+      "deployment_sha256": "8c5610887502ca8d4d7e5215bc8709798861eaf07ffd462002f18dfb668aac09",
+      "environment_sha256": "7eda9cdf91f448879bf5fd835fc49e4d8af21d067b6a10f3d21c9fea9b1ef32a",
+      "formal": "qr21b",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121610",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "3d53ace9cae85389748a0285d601ea8e9b715841daf667c400362910cbf6207f",
+      "sha256": "d28b39458ba32a3bc14cab929bac6f26bf17f2267d2c930e0622507133db96b0",
+      "source": "qre21d-scores.json",
+      "tag": "qre21d",
+      "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e"
+    },
     "qte8": {
       "archive": "70f2a25f1f90d4365387eb59402021c840baeab56f08eae6e7bac176e8e1d3c2",
       "deployment_sha256": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
@@ -526,6 +570,73 @@
       "scored_samples": 3,
       "semantic": "3.0.0",
       "tag": "qme18",
+      "text_changed": 0,
+      "tokens_changed": 0,
+      "trace": [
+        "COMPLETE",
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    },
+    {
+      "effective": 12,
+      "gaps": {},
+      "health": [
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "methods": {
+        "FULL_BF16": 12
+      },
+      "public": "moe.expert_overflow",
+      "requested": 12,
+      "restored_text_changed": 0,
+      "restored_tokens_changed": 0,
+      "row": 7,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.06774396384171831,
+          "ppl": 1.0700912913378784,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.01911157919105519,
+          "nll": 0.0868555430327735,
+          "ppl": 1.0907391034741354,
+          "ppl_ratio": 1.019295374425898,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.010700009989568424,
+          "nll": 0.07844397383128673,
+          "ppl": 1.0816027554062513,
+          "ppl_ratio": 1.0107574598181999,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "1.0.0",
+      "tag": "qre21d",
       "text_changed": 0,
       "tokens_changed": 0,
       "trace": [
@@ -1064,6 +1175,75 @@
       "tag": "r5",
       "text_changed": 0,
       "tokens_changed": 0,
+      "trace": [
+        "COMPLETE",
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    },
+    {
+      "effective": 9,
+      "gaps": {
+        "PREFIX_DIVERGED": 3
+      },
+      "health": [
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "methods": {
+        "FULL_BF16": 9
+      },
+      "public": "moe.router_round",
+      "requested": 12,
+      "restored_text_changed": 0,
+      "restored_tokens_changed": 0,
+      "row": 13,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.11152021252515137,
+          "ppl": 1.117976340902069,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.28582232529667123,
+          "nll": 0.3973425378218226,
+          "ppl": 1.4878654929791666,
+          "ppl_ratio": 1.3308559748041204,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.009122297319104633,
+          "nll": 0.12064250984425601,
+          "ppl": 1.128221512181739,
+          "ppl_ratio": 1.0091640322830118,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "1.0.0",
+      "tag": "qre21d",
+      "text_changed": 1,
+      "tokens_changed": 1,
       "trace": [
         "COMPLETE",
         "COMPLETE",
@@ -2064,6 +2244,15 @@
   ],
   "gaps": [
     {
+      "public": "moe.router_round",
+      "reason": {
+        "PREFIX_DIVERGED": 3
+      },
+      "row": 13,
+      "semantic": "1.0.0",
+      "tag": "qre21d"
+    },
+    {
       "public": "weight.scale_corruption",
       "reason": {
         "PREFIX_DIVERGED": 3
@@ -2156,6 +2345,6 @@
   ],
   "model": "q4",
   "qualification_granted": false,
-  "requested": 172,
-  "scorable": 169
+  "requested": 196,
+  "scorable": 190
 }

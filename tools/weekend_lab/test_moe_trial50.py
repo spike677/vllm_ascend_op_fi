@@ -36,6 +36,16 @@ class MoEChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'NOT_THIS_EXPERIMENT'):
                 reviewed_scope(build,dict(model=model,operation='roles'))
 
+    def test_load_review_uses_actual_family_of_the_whole_group(self):
+        from service_load_review20 import load_family
+        for p,m in [('q4-tp2','q4'),('v41-tp2-ep2','v41')]:
+            f=load_family([dict(profile=p),dict(profile=p)])
+            self.assertEqual(f,m)
+            self.assertEqual(load_targets(MOE_WHEEL,f),MOE_NAMES)
+        for profiles in ([],['q4-tp2','v41-tp2-ep2'],['q4-tp8']):
+            with self.assertRaisesRegex(ValueError,'LOAD_PROFILE'):
+                load_family([dict(profile=p) for p in profiles])
+
     def test_one_owner_and_continued_consumption(self):
         for micro in (True,False):
             for cap in (True,False):

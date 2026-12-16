@@ -244,6 +244,26 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         if model=='q4':
             from role_logits24 import report
             check(report(tag)==read(ROOT/(tag+'-logits.json')),'LOGIT_IDENTITY')
+            if tag=='qr21b' and pressure:
+                from moe_state63 import analyze
+                contrast=read(ROOT/'qr21b-off-contrast.json')
+                review=read(ROOT/'qr21b-state-review.json')
+                check(controls['idle_within_control'] and controls['exact']['warm']
+                      and not any(controls['repeat_after_clean'].values())
+                      and not any(controls['isolated_after_clean'].values())
+                      and contrast==analyze() and review['contrast']==sha(pack(contrast))
+                      and review['outputs_sha256']==controls['outputs_sha256']
+                      and review['service']==tag and review['basis']=='PLAN v1.8 §5.2'
+                      and review['decision']=='state_verified' and not review['exact_tokens']
+                      and not review['qualification_granted'] and review['remaining']
+                      and review['pressure_archive']==pressure['archive']
+                      and review['formal_archive']==joined['formal_archive']
+                      and review['measurement_archive']==joined['measurement_archive']
+                      and all(not x['changed'] for x in contrast['cases'] if x['tag']==measure)
+                      and not any(p['off_token_drift'] for p in pressure['evidence']),
+                      'ROUTING_STATE_REVIEW')
+                refs.extend(['qr21b-off-contrast.json','qr21b-state-review.json'])
+                controls['state_review']=review['finding']
             if tag=='qm18' and pressure:
                 check(controls['idle_within_control'] and controls['exact']['warm']
                       and not any(controls['repeat_after_clean'].values())
@@ -326,7 +346,8 @@ def reports():
             ('q4','qk15','qke15','qtplain8','qkl15',False),
             ('v41','vk15','vke15','plainvm7','vkl15',False),
             ('q4','qm18','qme18','qtplain8','qml18',False),
-            ('v41','vm18','vme18','plainvm7','vml18',False)]:
+            ('v41','vm18','vme18','plainvm7','vml18',False),
+            ('q4','qr21b','qre21d','qtplain8','qrl21',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()
