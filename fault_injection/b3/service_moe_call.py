@@ -63,6 +63,8 @@ class Forward(TextOperand):
                 x._bind(x.run,method,self.gate)
         else:
             x._bind(torch.nn.functional,'linear',self.linear)
+        if x.model=='v41':
+            x._bind(x.expert,'forward_impl',self.routed)
         x._bind(x.router,'_compute_routing',self.route)
         x._bind(x.dispatcher,'token_dispatch',self.dispatch)
         x._bind(x.dispatcher,'token_combine',self.combine)
@@ -136,12 +138,25 @@ class Forward(TextOperand):
             self.produced(result,'gate.weight:F.linear')
         return result
 
+    def routed(self,base,*args,**kw):
+        # The dispatcher is shared across layers. Only the actual routed experts
+        # object is allowed to consume the selection for this invocation.
+        step=self.current()
+        if step is not None:
+            try:
+                require('expert' not in step and self.live.bound(),'MOE_REPLAY_BINDING')
+                step['expert']=self.live.expert
+            except Exception as exc:
+                self.fail(exc)
+        return base(*args,**kw)
+
     def route(self,base,*args,**kw):
         step=self.current()
         if step is None:
             return base(*args,**kw)
         x=self.live
         try:
+            require(x.model!='v41' or step.get('expert') is x.expert,'MOE_SELECTOR_OWNER')
             ctx=sys.modules[PREFIX+'moe_comm_method']._EXTRA_CTX
             path=type(ctx.moe_comm_method).__name__
             x.paths[path]=x.paths.get(path,0)+1
@@ -186,6 +201,7 @@ class Forward(TextOperand):
         result=base(*args,**kw)
         x=self.live
         try:
+            require(x.model!='v41' or step.get('expert') is x.expert,'MOE_FOREIGN_EXPERT')
             p=kw['token_dispatch_input']
             r=p.routing
             require(not args and 'logical' in step and 'plan' not in step and

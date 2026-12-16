@@ -19,10 +19,32 @@ BASE = 'vllm.model_executor.layers.fused_moe.router.base_router'
 DEVICE = 'vllm_ascend.device.device_op'
 
 
+def expert_domain(runner):
+    """Return the complete, uncompressed prefix of this V4.1 forward.
+
+    The replay tail gathers a new set of rows under a fresh forward context.
+    Neither full-axis membership nor the original MoE object is implied there.
+    """
+    n=runner.vllm_config.model_config.hf_text_config.num_hidden_layers
+    body=runner.model.get_submodule('language_model.model')
+    start=getattr(body,'decoder_replay_start',None)
+    require(type(n) is int and type(start) is int and 0<start<=n
+            and getattr(body,'end_layer',None)==n and getattr(body,'start_layer',None)==0
+            and hasattr(body,'decoder_replay_layers'),'MOE_REPLAY_GEOMETRY')
+    replay=body.decoder_replay_layers
+    if replay is None:
+        require(start==n,'MOE_REPLAY_INACTIVE')
+    else:
+        require(start<n and getattr(replay.run_layers,'__self__',None) is body
+                and replay.run_layers==body._run_replay_layers
+                and getattr(runner,'decoder_replay',None) is replay,
+                'MOE_REPLAY_OWNER')
+    return start,body,replay
+
+
 def target_layer(runner, q4):
-    """First Qwen4 MoE or last actual non-hash V4.1 layer, excluding draft models."""
-    cfg=runner.vllm_config.model_config.hf_text_config
-    for i in ([0] if q4 else reversed(range(cfg.num_hidden_layers))):
+    """First Qwen4 MoE or last non-hash V4.1 MoE before decoder compaction."""
+    for i in ([0] if q4 else reversed(range(expert_domain(runner)[0]))):
         path=f'language_model.model.layers.{i}'
         decoder=runner.model.get_submodule(path)
         require(decoder.layer_idx==i,'MOE_LAYER')
@@ -140,6 +162,9 @@ def moe_candidate(runner,identity,role):
               internal=target.experts.is_internal_router,selector=type(expert.router).__name__,
               quantization=type(expert.quant_method.quant_method).__name__,
               consumer=role.reader(model),required_dispatch=type(dispatcher).__name__)
+    if not q4:
+        end,_,replay=expert_domain(runner)
+        plan['selection']=dict(axis='uncompressed',stop=end,replay=replay is not None)
     replica=adapter.operands(target)
     scope=dict(layout='expert_range',start=local[0],end=local[1])
     witness=location_identity(identity,site,adapter.__name__,scope,
@@ -165,6 +190,7 @@ class MoEBinding:
         self.experts,self.shared,self.width=shape(module)
         self.path=Forward(self)
         self.paths={}
+        self.domain=expert_domain(runner) if self.model=='v41' else None
 
     @staticmethod
     def operands(module):
@@ -177,6 +203,11 @@ class MoEBinding:
         return payload
 
     def bound(self):
+        if self.domain is not None:
+            stop,body,replay=expert_domain(self.runner)
+            if (stop!=self.domain[0] or body is not self.domain[1] or
+                    replay is not self.domain[2] or self.expert.router is not self.router):
+                return False
         return (self.runner.model.get_submodule(self.site) is self.module and
                 self.module.gate.weight is self.gate and self.module.experts is self.run and
                 self.run.routed_experts is self.expert and self.expert.router is self.router and

@@ -107,13 +107,15 @@ class Mlp:
     def forward(self,x):
         scores=(getattr(self.experts,self.branch)(x) if self.experts.is_internal_router
                 else torch.nn.functional.linear(x,self.gate.weight))
-        return self.experts.routed_experts.forward_impl(x,scores,self.comm)+1
+        return getattr(self,'actual',self.experts).routed_experts.forward_impl(x,scores,self.comm)+1
 
 
 class Runner:
     def __init__(self,layer):
         self.layer=layer
-        self.model=NS(get_submodule=lambda p:layer.mlp if p.endswith('.mlp') else layer)
+        self.backbone=NS(decoder_replay_start=1,decoder_replay_layers=None,end_layer=1,start_layer=0)
+        self.model=NS(get_submodule=lambda p:self.backbone if p=='language_model.model' else
+                      layer.mlp if p.endswith('.mlp') else layer)
         self.vllm_config=NS(model_config=NS(hf_text_config=NS(num_hidden_layers=1)))
 
     def prepare_inputs(self):
@@ -152,6 +154,12 @@ class Invocation(unittest.TestCase):
         with patch.dict(sys.modules,modules):
             binding.step('drained',stamp,name)
             binding.step('applied',stamp,name)
+            if drift=='replay':
+                runner.backbone.decoder_replay_start=0
+            if drift=='foreign':
+                # Simulate a nested context resolving this MLP to a different
+                # runner. Both use the same dispatcher, not the same selector.
+                m.actual=Mlp(False,None).experts
             if drift=='dispatch':
                 ctx.moe_comm_method=object()
             if drift=='map':
@@ -183,7 +191,9 @@ class Invocation(unittest.TestCase):
             self.assertEqual(report['attempts']['failed'],2,report)
             self.assertEqual(report['attempts']['hits'],0)
             self.assertEqual(report['routing']['calls'],0)
-            if drift in ('dispatch','pool','map'):
+            if drift=='foreign':
+                self.assertEqual(report['first_failure'],'MOE_FOREIGN_EXPERT')
+            if drift in ('dispatch','pool','map','replay','foreign'):
                 self.assertTrue(torch.equal(y,baseline))
         else:
             self.assertEqual(report['attempts']['hits'],2,report)
@@ -215,6 +225,11 @@ class Invocation(unittest.TestCase):
     def test_changed_dispatch_and_invalid_permutation(self):
         for reason in ('dispatch','order','map','pool'):
             self.exercise(OVERFLOW_NAME,Q4MoE,'_apply_router_linear',drift=reason,rollback=True)
+
+    def test_replay_drift_fails_closed(self):
+        for mode in ('replay','foreign'):
+            for name in (ROUTING_NAME,OVERFLOW_NAME):
+                self.exercise(name,V41MoE,None,drift=mode,rollback=True)
 
     def test_extra_names_are_service_only(self):
         current=service_public_names()
@@ -263,3 +278,53 @@ class PublicCommands(unittest.TestCase):
                 self.assertEqual(b3_registry.main(['enable',name],transport=request),4)
                 self.assertEqual(b3_cli.main(['inject weight.requant_bias'],names=names,transport=request),4)
                 self.assertFalse(seen)
+
+class LayerDomains(unittest.TestCase):
+    class Body:
+        start_layer=0
+        def __init__(self,n,start):
+            self.end_layer=n
+            self.decoder_replay_start=start
+            self.decoder_replay_layers=NS(run_layers=self._run_replay_layers) if start<n else None
+        def _run_replay_layers(self):
+            raise AssertionError('discovery may not execute a layer')
+
+    def instance(self,n,start):
+        body=self.Body(n,start)
+        layers=[NS(layer_idx=i,use_sequence_parallel=False,mlp=Mlp(False,None)) for i in range(n)]
+        cfg=NS(num_hidden_layers=n)
+        def find(path):
+            if path=='language_model.model':
+                return body
+            return layers[int(path.split('.')[-1])]
+        return NS(model=NS(get_submodule=find),vllm_config=NS(model_config=NS(hf_text_config=cfg)),
+                  decoder_replay=body.decoder_replay_layers),body,layers
+
+    def test_last_real_uncompressed_non_hash(self):
+        from fault_injection.b3.service_moe import target_layer
+        for n,stop in ((4,3),(40,21),(4,4),(9,7)):
+            run,body,layers=self.instance(n,stop)
+            self.assertIs(target_layer(run,False)[1],layers[stop-1].mlp)
+            layers[stop-1].mlp.hash=True
+            self.assertIs(target_layer(run,False)[1],layers[stop-2].mlp)
+            for item in layers[:stop]:
+                item.mlp.gate.tid2eid=object()
+            with self.assertRaisesRegex(ValueError,'MOE_NO_ROUTED_LAYER'):
+                target_layer(run,False)
+
+    def test_refuse_missing_boundary_and_foreign_replay(self):
+        from fault_injection.b3.service_moe import target_layer
+        for mut in ('owner','invalid','missing','wrong_context','inactive'):
+            run,body,layers=self.instance(4,3)
+            if mut=='owner':
+                run.decoder_replay.run_layers=self.Body(4,3)._run_replay_layers
+            elif mut=='invalid':
+                body.decoder_replay_start=5
+            elif mut=='missing':
+                del body.decoder_replay_start
+            elif mut=='wrong_context':
+                run.decoder_replay=None
+            elif mut=='inactive':
+                body.decoder_replay_layers=None
+            with self.assertRaisesRegex(ValueError,'MOE_REPLAY'):
+                target_layer(run,False)
