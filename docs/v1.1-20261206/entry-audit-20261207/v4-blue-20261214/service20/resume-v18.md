@@ -1,5 +1,7 @@
 # 跨会话接续
 
+优先读 queue-state.json 的 `device_hold`。记录为 `HOLD_124_MAINTENANCE` 时禁止对 124 开设备窗或自动续跑。末窗 vrl21 已清理，保留失败，vi22 仅预检。负责人确认解除后仍先核卡位、告警、双卡无注入数值、通信与基线。
+
 按 [PLAN v1.8](../../../../PLAN-v1.md) 执行。当前状态从 [queue-state.json](queue-state.json) 中的 `handoff`、`current_window`、`last_window` 和 `preserved` 读取。[决定及首错](decisions.md)和各窗 review、scope、join、logits 按制品分别关联。记录的 HEAD 是检查时的父提交，最新提交另用 Git 核实。
 
 工作树在 `D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/.publish/blue-v11-multiimage-20261207`。分支 `codex/blue-v11-contracts-20261207`。在此目录执行 `git --work-tree=. -c core.bare=false status --short` 和 `git --work-tree=. -c core.bare=false log -1 --oneline`。保留本地未跟踪的 `fault_injection/b3/service_qsa.py`，不混入制品。现场、资格、标签和 LATEST 无新增操作授权。
