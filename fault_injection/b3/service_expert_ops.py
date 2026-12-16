@@ -41,6 +41,7 @@ def mlp_rows(source, positions, spans, contract, *, sample=False):
             require(torch.where(mask, got == 0, got == before).all().item(), 'MLP_MASK')
             witnesses.append(dict(start=span.start, stop=span.stop, first=int(pos[0, 0].item()),
                                   last=int(pos[0, -1].item()), selected=count, changed=changed_here,
+                                  kept_nonzero=int(((before!=0).any(dim=1) & ~mask[:,0]).sum().item()),
                                   source=_hash(before), operand=_hash(got)))
     metrics = dict(changed=changed, changed_rows=changed, selected_rows=selected, valid_rows=valid,
                    kept_rows=valid-selected, stride=contract.gain)

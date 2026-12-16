@@ -36,6 +36,13 @@ def owners(runner, model):
     return path+'3.mlp', layer, following.attn_hyper_connection
 
 
+def hc_channels(reader, q4, width):
+    count = reader.hc_count if q4 else reader.hc_mult
+    require(type(count) is int and count>0 and (not q4 or reader.hyper_hidden_size == count*width),
+            'MLP_HC_CHANNELS')
+    return count
+
+
 def mlp_candidate(runner, identity):
     model, api = identify(runner), runner_api(runner)
     require((model is Q4 and api=='v2') or (model is V41 and api=='v1'), 'MLP_RUNNER')
@@ -70,7 +77,7 @@ def mlp_candidate(runner, identity):
     require(identity['rank'] in tp and len(set(tp)) == len(tp) ==
             runner.vllm_config.parallel_config.tensor_parallel_size and
             target.gate.weight.ndim == 2 and target.gate.weight.shape[-1] == width, 'MLP_TP')
-    scope = dict(layout='replicated_hidden', width=width)
+    scope = dict(layout='replicated_hidden', width=width, channels=hc_channels(reader,q4,width))
     plan = dict(sources=sources, consumer=MLP.reader(adapter.model), readers=list(readers),
                 producer=type(target).__name__, layer=layer.layer_idx, sequence_parallel=False)
     replica = adapter.operands(target)
@@ -130,12 +137,22 @@ class MLPOperand(TextOperand):
         try:
             require(live.bound() and len(args)>idx and args[idx] is values and
                     values.ndim == 2 and values.shape[1] == live.width, 'MLP_READER')
+            # HC receives one MLP stream but returns the entire residual bundle.
+            # TextGR flattens C*H. V4.1 retains the explicit channel axis.
+            residual = args[1-idx]
+            channels = hc_channels(live.reader, bool(idx), live.width)
+            layout = ((len(values),channels*live.width) if idx else
+                      (len(values),channels,live.width))
+            require(isinstance(residual,torch.Tensor) and residual.shape==layout and
+                    residual.device==values.device and residual.dtype==values.dtype,
+                    'MLP_HC_INPUT_LAYOUT')
             info = self.frame(len(values))
             operand, metrics = mlp_rows(values, positions, info[0], live.spec, sample=info[-1])
             if info[-1]:
                 source = _hash(values)
                 metrics.update(reference=source, operand=_hash(operand), branch=base.__name__,
-                               reader=MLP.reader(self.model))
+                               reader=MLP.reader(self.model), channels=channels, width=live.width,
+                               residual_shape=list(layout), residual=_hash(residual))
             else:
                 source = None
         except Exception as exc:
@@ -144,10 +161,12 @@ class MLPOperand(TextOperand):
         result = base(*args[:idx], operand, *args[idx+1:], **kwargs)
         try:
             out = result[0] if isinstance(result,tuple) else result
-            require(isinstance(out, torch.Tensor) and out.shape[0] == len(values)
-                    and out.shape[-1] == live.width, 'MLP_HC_LAYOUT')
+            require(isinstance(out, torch.Tensor) and out.shape==layout and
+                    out.dtype==residual.dtype and out.device==residual.device, 'MLP_HC_LAYOUT')
             if info[-1]:
-                require(_hash(values) == source and _hash(operand) == metrics['operand'],
+                metrics['output_shape'] = list(out.shape)
+                require(_hash(residual)==metrics['residual'] and _hash(values) == source and
+                        _hash(operand) == metrics['operand'],
                         'MLP_HC_WRITEBACK')
             self.record_read(info,len(values),out,metrics,source)
         except Exception as exc:

@@ -46,6 +46,9 @@ class Producer:
 
 
 class Layer:
+    hc_count = 2
+    hyper_hidden_size = 8
+    hc_mult = 4
     layer_idx = 0
     use_sequence_parallel = use_hc_sequence_parallel = False
     def __init__(self):
@@ -56,11 +59,11 @@ class Layer:
 
     def hc_post(self,values,residual,*args):
         self.calls += 1
-        return values+residual
+        return values.unsqueeze(1)+residual
 
     def combine(self,residual,values,gate):
         self.calls += 1
-        return values+residual
+        return values.repeat(1,self.hc_count)+residual
 
     def combine_and_mix(self,residual,values,gate):
         return self.combine(residual,values,gate),values,gate
@@ -86,13 +89,18 @@ class Runner:
         pass
     _prepare_inputs = prepare_inputs
 
-    def execute_model(self,live,*,wrong=False,missing=False):
+    def execute_model(self,live,*,wrong=False,missing=False,bad_channels=False):
         live.steps += 1
         live.frame = (dict(request_ids=['a','b'],status='OBSERVED',token_row_status='OBSERVED',
                            token_row_ranges={'a':[0,2],'b':[2,3]}),{'a':2,'b':1})
-        res = torch.ones_like(self.rows)
+        res = torch.ones((3,8) if self.q4 else (3,4,4),dtype=self.rows.dtype)
         if not self.q4:
-            self.layer.hc_post(res,res,None,None)
+            self.layer.hc_post(self.rows,res,None,None)
+        if bad_channels:
+            if self.q4:
+                self.next.attn_hyper_connection.hyper_hidden_size = 4
+            else:
+                self.layer.hc_mult = 3
         x = self.layer.forward(x=self.rows,positions=torch.tensor([1,2,4]))
         if missing:
             return x
@@ -124,9 +132,13 @@ class PinTest(unittest.TestCase):
         self.assertEqual(summary['attempts']['failed' if kw else 'hits'],2)
         self.assertTrue(torch.equal(runner.rows,torch.ones_like(runner.rows)))
         if not kw:
-            self.assertEqual(result[:,0].tolist(),[2,1,1])
+            self.assertEqual(result.reshape(3,-1)[:,0].tolist(),[2,1,1])
+            m = next(iter(summary['examples'].values()))['detail']['metrics']
+            self.assertEqual(m['output_shape'],[3,8] if q4 else [3,4,4])
+            self.assertEqual(m['residual_shape'],m['output_shape'])
+            self.assertEqual(m['segments'][0]['kept_nonzero'],1)
             self.assertEqual(summary['readers'],4)
-        elif kw.get('wrong'):
+        elif kw.get('wrong') or kw.get('bad_channels'):
             self.assertTrue((result==2).all())
         stamp['action'] = 'disable'
         binding.step('drained',stamp,MLP_NAME)
@@ -138,6 +150,6 @@ class PinTest(unittest.TestCase):
 
     def test_both_readers(self):
         for q in (True,False):
-            for args in ({},{'wrong':True},{'missing':True}):
+            for args in ({},{'wrong':True},{'missing':True},{'bad_channels':True}):
                 with self.subTest(q=q,args=args):
                     self.exercise(q,**args)
