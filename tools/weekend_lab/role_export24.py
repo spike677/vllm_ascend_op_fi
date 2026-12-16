@@ -8,7 +8,8 @@ from q4_preflight19 import check, read, sha
 from service_review20 import OUTPUT
 from service_trial21 import ROLE_BUILDS
 
-HEADER='## 当前判据和归一化与位置回执'
+HEADER='## 当前判据和各批实测回执'
+DECISIONS=('role-decisions24.tsv','alias-decisions29.tsv')
 
 
 def table(name):
@@ -35,7 +36,7 @@ def binding(review,proof):
 
 def reviewed_groups(model):
     groups=defaultdict(list)
-    for review in table('role-decisions24.tsv'):
+    for review in (r for f in DECISIONS for r in table(f)):
         check(review['model'] in ('q4','v41'),'REVIEW_MODEL')
         if review['model']==model:
             groups[review['formal']].append(review)
@@ -57,7 +58,32 @@ def reviewed_groups(model):
                    configuration=scope['group']['deployment'],qualification_granted=False),results
 
 
-def observed_routes(row):
+def link_choices(matrix):
+    snapshots={}
+    for group in matrix['contract22']+matrix['roles24']:
+        tag=group.get('window',group.get('formal'))
+        filename=tag+'-choices.json'
+        data=read(OUTPUT/filename)
+        review=read(OUTPUT/(tag+'-review.json'))
+        check(data['archive']==review['archive'] and data['wheel']==review['build']['sha256']
+              and not data['measured'] and not data['qualification_granted'] and
+              data['text_available']==('--skip-tokenizer-init' not in review['native_preflight']['launch']),
+              'CHOICE_IDENTITY')
+        coverage={}
+        for z in data['records']:
+            check(z['rows'] and z['mode'] not in coverage.setdefault(z['public'],{}),'CHOICE_DUPLICATE')
+            coverage[z['public']][z['mode']]=z['rows']
+        snapshots[tag]=(data['text_available'],coverage)
+        matrix['criteria_source']['references'][filename]=sha((OUTPUT/filename).read_bytes())
+    return snapshots
+
+
+def effect(text_present,text_delta,token_delta):
+    return dict(text_available=text_present,text_changed=text_delta if text_present else None,
+                token_changed=token_delta)
+
+
+def observed_routes(row,choices=None):
     """Only join routes contained in the same signed-off input, never across deployments."""
     result=[]
     for item in row['contract22']:
@@ -65,32 +91,49 @@ def observed_routes(row):
             continue
         check(item['consumer'] and item['recovered'] and not item['qualification_granted'],
               'PROJECTION_CLOSURE')
-        result.append((item['window'],item['public'],item['deployment'],item['mechanism'],item['text_changed']))
+        result.append((item['window'],item['public'],item['deployment'],item['mechanism'],item['text_changed'],item['token_changed']))
     for item in row['roles24']:
         routes=item['routes']
         check({'cfe','dcat'}<=routes.keys() and item['writes_and_consumption'] and item['reader'] and
               not item['qualification_granted'] and all(p['audit'] and p['recovery']=='state_verified'
                   for p in routes.values()),'ROLE_CLOSURE')
         result.append((item['formal'],item['public'],item['deployment'],item['grade'],
-                       any(p['text_change'] for p in routes.values())))
-    return [dict(window=w,public=p,deployment=d,mechanism=g,text_changed=t)
-            for w,p,d,g,t in result]
+                       any(p['text_change'] for p in routes.values()),
+                       any(p['token_change'] for p in routes.values())))
+    proofs=[]
+    for w,p,d,g,t,k in result:
+        available=None
+        if choices is not None:
+            available,inputs=choices[w]
+            entries=inputs[p]
+            answers=[a for route in entries.values() for a in route]
+            check({'cfe','dcat'}<=entries.keys() and any(x['token_changed'] for x in answers)==k
+                  and (not available or any(x['text_changed'] for x in answers)==t),'CHOICE_DELTA')
+        proofs.append(dict(window=w,public=p,deployment=d,mechanism=g,**effect(available,t,k)))
+    return proofs
 
 
-def development(matrix):
+def development(matrix,choices=None):
     """The model union and historical work snapshot answer different questions."""
     active=[]
     names=set()
     changed=[]
+    tokens=[]
+    unavailable=[]
     for row in matrix['rows']:
-        proofs=observed_routes(row)
+        proofs=observed_routes(row,choices)
         if proofs:
             active.append(row['row'])
         names.update((row['row'],r['public']) for r in proofs)
         if any(p['text_changed'] for p in proofs):
             changed.append(row['row'])
+        if any(p['token_changed'] for p in proofs):
+            tokens.append(row['row'])
+        if proofs and not any(p['text_available'] for p in proofs):
+            unavailable.append(row['row'])
         row['installed_closures']=proofs
-    summary=dict(rows=active,variants=len(names),observed_changes=changed,
+    summary=dict(rows=active,variants=len(names),observed_changes=changed if active!=unavailable else None,
+                 token_changes=tokens,text_unavailable=unavailable,
                  basis='same deployment dcat + CFE, real consumption, clean and audit',
                  scope='per-build observations',qualification_granted=False)
     matrix['installed_summary']=summary
@@ -108,7 +151,7 @@ def attach(model):
     matrix['criteria_source']=dict(legacy='criteria and requirement remain historical',
             current='active_rule, review21, work and deployment-specific contracts',
             references={name:sha((OUTPUT/name).read_bytes())
-                        for name in ['active-criteria24.tsv','role-decisions24.tsv']})
+                        for name in ['active-criteria24.tsv',*DECISIONS]})
     matrix['roles24']=[g for g,_ in groups]
     for row in matrix['rows']:
         n=row['row']
@@ -116,21 +159,24 @@ def attach(model):
         row['roles24']=[dict(r,deployment=g['deployment'],source=g['source']) for g,entries in groups
                         for r in entries if int(r['row'])==n]
         check(len({(r['public'],r['deployment']) for r in row['roles24']})==len(row['roles24']),'DUPLICATE')
-    recent=development(matrix)
+    recent=development(matrix,link_choices(matrix))
     md=path.with_suffix('.md')
-    body=md.read_text(encoding='utf8').partition(HEADER)[0].rstrip()
+    body=md.read_text(encoding='utf8').partition(HEADER)[0].partition('## 当前判据和归一化与位置回执')[0].rstrip()
     lines=[body,'',HEADER,'',
            f"截至本次导出，按模型合并各部署已核实的安装后双入口记录，共 {len(recent['rows'])} 行、"
            f"{recent['variants']} 个公开变体。行号为 "+'、'.join(map(str,recent['rows']))+'。'
            '每个变体须在同一部署内完成 dcat 和 CFE、真实消费、恢复和审计。'
-           'JSON 的 installed_closures 保留窗口和部署，work 仍指 dev1505。统一候选与现场验证另计。','',
+           'JSON 的 installed_closures 保留窗口和部署，work 仍指 dev1505。统一候选与现场验证另计。',
+           '',f"同题末批按 choice index 对齐后，{len(recent['token_changes'])} 行观察到 token 变化。"+
+           ('文本不可用，工作实例未初始化分词器。' if recent['observed_changes'] is None else
+            f"可比文本中 {len(recent['observed_changes'])} 行回答变化。")+'完整 logits 另按实际采集范围记录。','',
            'JSON 中 criteria 和 requirement 保留历史描述。当前核对以原始资料、review21、work 和实测变体契约为准。'
            '下表列出[判据修订](active-criteria24.tsv)。其余各行仍须查对应的逐项审查。','',
            '|库行|口径|当前核对条件|','|---:|---|---|']
     for n,r in rules.items():
         lines.append(f"|{n}|{r['status']}|{r['condition']}|")
     if groups:
-        lines.extend(['','**归一化与位置**　[逐变体机理与反例](role-decisions24.tsv)按实际制品和读者核对。'
+        lines.extend(['','[归一化与位置](role-decisions24.tsv)和[别名断开](alias-decisions29.tsv)按实际制品和读者核对。'
                       '注入期间的变化取正式入口末批相对基线的观察，存在独立的正常波动。'
                       '状态恢复包括全组清理、缓存处理、新请求和空闲审计。现场 ELF、A3 与统一候选均未认定。','',
                       '|行|部署与变体|dcat / CFE|机理|业务效果|清理后 token 差异次数|恢复|读者|',
@@ -140,6 +186,9 @@ def attach(model):
             routes=list(r['routes'].values())
             effect='文本变化' if any(s['text_change'] for s in routes) else (
                 'token 变化' if any(s['token_change'] for s in routes) else '未见变化')
+            item=next(p for p in row['installed_closures'] if p['window']==r['formal'] and p['public']==r['public'])
+            if not item['text_available']:
+                effect='文本不可用，'+('token 变化' if item['token_changed'] else 'token 相同')
             lines.append(f"|{r['row']}|[{r['formal']} · {r['public']}]({r['source']})|通过 / 通过|"
                          f"{r['grade']}|{effect}|{sum(bool(s['off_change']) for s in routes)} / {len(routes)}|"
                          f"状态通过|{r['reader']}|")

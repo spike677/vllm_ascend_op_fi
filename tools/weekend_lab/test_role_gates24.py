@@ -7,10 +7,39 @@ from role_native24 import worker_pids
 
 
 class Window(unittest.TestCase):
+    def test_token_delta_without_decoding(self):
+        import json
+        from service_choice33 import matched
+        from role_export24 import development
+        def sample(last,prompt=128):
+            rec=dict(prompts=[[prompt],[2048]],tokens=[[1],[last]],text=['',''])
+            wire=dict(choices=[dict(index=j,text='',token_ids=rec['tokens'][j]) for j in (1,0)])
+            return rec,json.dumps(wire).encode()
+        answers=matched([sample(2),sample(3),sample(2)],True)
+        self.assertEqual([a['token_changed'] for a in answers],[False,True])
+        self.assertIsNone(answers[1]['text_changed'])
+        x=dict(deployment='one',window='one',public='op',limited=False,
+               mechanism='证据不足',text_changed=False,token_changed=True,consumer='qmm',
+               recovered=True,qualification_granted=False,routes=['dcat','cfe'])
+        matrix={'rows':[dict(row=3,contract22=[x],roles24=[])]}
+        linked={'one':(False,{'op':dict(dcat=answers,cfe=answers)})}
+        summary=development(matrix,linked)
+        self.assertIsNone(summary['observed_changes'])
+        self.assertEqual(summary['token_changes'],[3])
+        self.assertEqual(summary['text_unavailable'],[3])
+        x['token_changed']=False
+        with self.assertRaisesRegex(ValueError,'CHOICE_DELTA'):
+            development(matrix,linked)
+        with self.assertRaisesRegex(ValueError,'CHOICE_PROMPT'):
+            matched([sample(2),sample(3,127),sample(2)],True)
+        rec,raw=sample(2)
+        with self.assertRaisesRegex(ValueError,'CHOICE_INDEX'):
+            matched([sample(2),(rec,raw.replace(b'"index": 1',b'"index": 0')),sample(2)],True)
+
     def test_model_union_is_not_a_qualification(self):
         from role_export24 import development
         x=dict(deployment='A',window='one',public='op',limited=False,
-               mechanism='证据不足',text_changed=False,consumer='qmm',recovered=True,
+               mechanism='证据不足',text_changed=False,token_changed=False,consumer='qmm',recovered=True,
                qualification_granted=False,routes=['dcat'])
         y=dict(x,deployment='B',window='two',routes=['cfe'])
         row=dict(row=3,contract22=[x,y],roles24=[],work={'status':'snapshot'})
@@ -30,7 +59,7 @@ class Window(unittest.TestCase):
 
     def test_model_union_requires_both_audits(self):
         from role_export24 import observed_routes
-        ok=dict(audit=True,recovery='state_verified',text_change=False)
+        ok=dict(audit=True,recovery='state_verified',text_change=False,token_change=False)
         z=dict(public='alias',reader='conv',formal='device',deployment='B',
                grade='部分机理一致',writes_and_consumption=True,qualification_granted=False,
                routes=dict(cfe=ok,dcat=ok))

@@ -43,3 +43,35 @@ def q4_samples(recipe,records):
                   sha(edge['original']) and sha(edge['private']) and
                   edge['original']==edge['consumed']!=edge['private'],'ALIAS_RECURRENT_READER')
     return records
+
+def verify_decoded(joined, identity, maps, logits):
+    """Link a sampled update to the service PIDs and library, without inferring kernels from maps."""
+    check(maps['image']==joined['image'] and maps['wheel']==joined['artifact'] and
+          not maps['qualification_granted'] and maps['actual_operator_execution'] is False and
+          logits['archive']==joined['measurement_archive'] and not logits['formal_logits']
+          and logits['same_indices'] and not logits['nonfinite_tensors'],'ALIAS_RUNTIME')
+    pids={str(r['rank']):r['pid'] for r in identity}
+    workers={str(r['rank']):r for r in maps['ranks']}
+    check(len(pids)==len(identity)==len(maps['ranks'])==len(workers) and
+          pids=={r:w['pid'] for r,w in workers.items()} and
+          len(set(pids.values()))==len(pids)>0,'ALIAS_WORKER')
+    for public,variant in joined['variants'].items():
+        check(variant['dispatch'].keys()==pids.keys()==variant['samples'].keys() and
+              public in logits['post_clean'] and not logits['post_clean'][public]['nonfinite'],
+              'ALIAS_COVERAGE')
+        for rank,entry in variant['dispatch'].items():
+            d=entry['dispatch']
+            lib=d['native']
+            binary=maps['libraries'][lib['path']]
+            check(lib['path'] in workers[rank]['libraries'] and
+                  binary['sha256']==lib['sha256'] and sha(lib['sha256']) and
+                  binary['build_id'] and d['reader']==variant['recipe']['consumer'],'ALIAS_S2')
+            samples=variant['samples'][rank]
+            check(samples and any(int(k.split('-')[0])>1 for k in samples),'ALIAS_MULTI')
+            q4_samples(variant['recipe'],samples)
+            for route in [*variant['routes'].values(),variant['measurement']]:
+                data=route['readback'][rank]
+                check(data['writes']>=data['changed']>=data['reads']>0 and
+                      data['reads']+data['retired']==data['changed'] and
+                      route['audit'] and route['recovery']=='state_verified','ALIAS_RETIRED')
+    return {'workers':pids,'post_clean_nonfinite':0,'formal_logits':False}

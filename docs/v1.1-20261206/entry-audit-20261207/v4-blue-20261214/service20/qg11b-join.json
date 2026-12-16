@@ -1,0 +1,423 @@
+{
+  "artifact": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+  "environment_sha256": "cbe196ca30c48ac29c6ea2e3e44d8e4f0f5ea121e35dfa8b3ac4909f6c64424e",
+  "formal": "qg11b",
+  "formal_archive": "2588fc2e695f369e2faf55c4bd94810741182fc8efa92738a9471d82e9a8131e",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "install": {
+    "sha256": "54d724519f25f2c4f55e3d6caf62d74ca4ea7ee5c569a1581af8c83e50f7037b",
+    "version": "0.5.0.dev2026121511"
+  },
+  "measured": "qge11b",
+  "measured_logits": {
+    "0": {
+      "calls": 57,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "fdfc1e07aedc7c2eeb04a06402c1236640a89697f492bc0e40f0ecb07cb5d02b",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    },
+    "1": {
+      "calls": 57,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "fdfc1e07aedc7c2eeb04a06402c1236640a89697f492bc0e40f0ecb07cb5d02b",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    }
+  },
+  "measurement_archive": "df97ed9d4b00006a25ac0ccf9d10c8388bebb2f8a234183ddb0bdfd05cb895b9",
+  "measurement_environment_sha256": "ee1d5a3059f1863d1076be2ea1ad8ca970482314d85963e2dc1e141bd3d09568",
+  "measurement_only": {
+    "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "attention.alias_write_loss": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "core": {
+              "core": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention._forward_core",
+              "layer": "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn.QwenGatedDeltaNetAttention",
+              "patch": "vllm_ascend.patch.worker.patch_qwen3_5"
+            },
+            "kernel_width": 4,
+            "local": [
+              1024,
+              1024,
+              2048
+            ],
+            "native": {
+              "path": "/usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/libfla_npu_stable.so",
+              "sha256": "768f1218bdd97207926363eeb0ce2573e789f6aa4f62ddc806d72fb78d3fbf04"
+            },
+            "reader": "causal_conv1d_update",
+            "sources": {
+              "fla_npu.ops.ascendc": "34c118823f64c5d44126863636e1e22b951b81f3c9bcfbc0b591e6db4a89761d",
+              "fla_npu.ops.ascendc._stable": "b216b22ca2a646e8d7504457005b67d5b471c73b4bd9194c2699d6e25683bd7a",
+              "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn": "ab382eb452adb1466f68d0e9e303f70b2b5248f77f3e73f211ea07e94dfd3c92",
+              "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+              "vllm_ascend.attention.gdn": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+              "vllm_ascend.attention.gdn_attn_builder": "6fa5b6590ad4fe78142296756c2bdfe74b169a318aa909b87340e9c9bc9e7f56",
+              "vllm_ascend.patch.worker.patch_qwen3_5": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0"
+            }
+          },
+          "method": "Q4Alias",
+          "ownership": {
+            "columns": [
+              [
+                0,
+                1024
+              ],
+              [
+                0,
+                1024
+              ],
+              [
+                0,
+                2048
+              ]
+            ],
+            "layout": "gdn_qkv_columns"
+          },
+          "replica": {
+            "conv": [
+              784,
+              3,
+              4096
+            ],
+            "conv_dtype": "torch.bfloat16",
+            "ssm": [
+              784,
+              16,
+              128,
+              128
+            ],
+            "ssm_dtype": "torch.float32",
+            "stride": [
+              589824,
+              4096,
+              1
+            ]
+          },
+          "role": "alias",
+          "site": "language_model.model.layers.0.linear_attn"
+        },
+        "1": {
+          "dispatch": {
+            "core": {
+              "core": "vllm_ascend.attention.gdn.AscendGatedDeltaNetAttention._forward_core",
+              "layer": "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn.QwenGatedDeltaNetAttention",
+              "patch": "vllm_ascend.patch.worker.patch_qwen3_5"
+            },
+            "kernel_width": 4,
+            "local": [
+              1024,
+              1024,
+              2048
+            ],
+            "native": {
+              "path": "/usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/libfla_npu_stable.so",
+              "sha256": "768f1218bdd97207926363eeb0ce2573e789f6aa4f62ddc806d72fb78d3fbf04"
+            },
+            "reader": "causal_conv1d_update",
+            "sources": {
+              "fla_npu.ops.ascendc": "34c118823f64c5d44126863636e1e22b951b81f3c9bcfbc0b591e6db4a89761d",
+              "fla_npu.ops.ascendc._stable": "b216b22ca2a646e8d7504457005b67d5b471c73b4bd9194c2699d6e25683bd7a",
+              "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn": "ab382eb452adb1466f68d0e9e303f70b2b5248f77f3e73f211ea07e94dfd3c92",
+              "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+              "vllm_ascend.attention.gdn": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40",
+              "vllm_ascend.attention.gdn_attn_builder": "6fa5b6590ad4fe78142296756c2bdfe74b169a318aa909b87340e9c9bc9e7f56",
+              "vllm_ascend.patch.worker.patch_qwen3_5": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0"
+            }
+          },
+          "method": "Q4Alias",
+          "ownership": {
+            "columns": [
+              [
+                1024,
+                2048
+              ],
+              [
+                1024,
+                2048
+              ],
+              [
+                2048,
+                4096
+              ]
+            ],
+            "layout": "gdn_qkv_columns"
+          },
+          "replica": {
+            "conv": [
+              784,
+              3,
+              4096
+            ],
+            "conv_dtype": "torch.bfloat16",
+            "ssm": [
+              784,
+              16,
+              128,
+              128
+            ],
+            "ssm_dtype": "torch.float32",
+            "stride": [
+              589824,
+              4096,
+              1
+            ]
+          },
+          "role": "alias",
+          "site": "language_model.model.layers.0.linear_attn"
+        }
+      },
+      "inputs": "ba32505e036f32a17e381cecedb40b441812ff2c3caf1a88e4f5d3b5d4f39ff3",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 16,
+            "consumed": 16,
+            "failed": 0,
+            "hits": 12,
+            "skips": 4
+          },
+          "1": {
+            "attempts": 16,
+            "consumed": 16,
+            "failed": 0,
+            "hits": 12,
+            "skips": 4
+          }
+        },
+        "off_change": false,
+        "proof": "db986341823cf4bd515b3043b1cbf7566bd516daf677ebc238e7128421f9463b",
+        "query": "cf9282e842c10f06cad5a5f0ad4f9dc332a6723b8047b468ad66c99579202852",
+        "readback": {
+          "0": {
+            "changed": 21,
+            "reads": 14,
+            "retired": 7,
+            "writes": 21
+          },
+          "1": {
+            "changed": 21,
+            "reads": 14,
+            "retired": 7,
+            "writes": 21
+          }
+        },
+        "recovery": "state_verified",
+        "text_change": false,
+        "token_change": false
+      },
+      "recipe": {
+        "adapter_version": "alias.1",
+        "consumer": "causal_conv1d_update",
+        "gain": 1,
+        "handler": "alias",
+        "invariant": "真实写者只执行一次，不串写其他请求或状态",
+        "kind": "alias",
+        "legacy_scope": "attention.full_attention_backend",
+        "metric": "副本变化、原槽字节不变及真实读回",
+        "mode": "alias_lost_update",
+        "name": "b3.row15.alias_write_loss",
+        "relation": "ND 写者仅更新已初始化的私有副本，后继读者继续读取原视图",
+        "restore": "排空读者，释放副本、撤销绑定并失效受影响缓存",
+        "role": "alias",
+        "row": 15,
+        "scope": "language_model.model.layers.0.linear_attn",
+        "semantic_version": "2.0.0",
+        "timing": "ND 写者取得原状态后、实际写入前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 15,
+              "consumed": 15,
+              "failed": 0,
+              "hits": 11,
+              "skips": 4
+            },
+            "1": {
+              "attempts": 15,
+              "consumed": 15,
+              "failed": 0,
+              "hits": 11,
+              "skips": 4
+            }
+          },
+          "off_change": true,
+          "proof": "6223916641a562d693710e95f0594b567dc5966954ce9497bae63aeb44172c43",
+          "query": "3487f7b203fe9c6d8854676223cb6d8d26e78c81ba6999aa7b2fe455d613becf",
+          "readback": {
+            "0": {
+              "changed": 21,
+              "reads": 14,
+              "retired": 7,
+              "writes": 21
+            },
+            "1": {
+              "changed": 21,
+              "reads": 14,
+              "retired": 7,
+              "writes": 21
+            }
+          },
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": false
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 15,
+              "consumed": 15,
+              "failed": 0,
+              "hits": 11,
+              "skips": 4
+            },
+            "1": {
+              "attempts": 15,
+              "consumed": 15,
+              "failed": 0,
+              "hits": 11,
+              "skips": 4
+            }
+          },
+          "off_change": false,
+          "proof": "27d681a0e2d9b6d85a0df339387ab87c78c01fc68fd3b086562ddef4c5b2a6c1",
+          "query": "7676254fcbcc21c30251a98c33cf0c570f45765f51f08f746cf19dc6d4ad19e3",
+          "readback": {
+            "0": {
+              "changed": 21,
+              "reads": 14,
+              "retired": 7,
+              "writes": 21
+            },
+            "1": {
+              "changed": 21,
+              "reads": 14,
+              "retired": 7,
+              "writes": 21
+            }
+          },
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": false
+        }
+      },
+      "samples": {
+        "0": {
+          "1-single": {
+            "output": "91441aaf91a04a4bc693966afbfdc1cb4f2ef4f9a699686f8b1cbf9f0e3c21b7",
+            "reads": [
+              {
+                "consumed": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "from_position": 18,
+                "original": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "position": 19,
+                "private": "f46a1d2c7d6f519ad8067258890fd0d311e7da624f64f37fd8089a3f39f3730d",
+                "request_slot": 2,
+                "slot": 33
+              }
+            ],
+            "step": 3
+          },
+          "2-single": {
+            "output": "b427c922f90dfa2afb1a8db585a3972763b6995d8bd96d43bdb268c4d28dba1c",
+            "reads": [
+              {
+                "consumed": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "from_position": 19,
+                "original": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "position": 20,
+                "private": "060255bdc3655a29fbda05e2b0c9dfebd1ef0a733308d475af5dd2d39fe0e344",
+                "request_slot": 2,
+                "slot": 33
+              }
+            ],
+            "step": 12
+          },
+          "3-single": {
+            "output": "15a45c771d1379bfbb907a2a33ef72b9a95ee8ea31dae5c44b17352d55e60130",
+            "reads": [
+              {
+                "consumed": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "from_position": 19,
+                "original": "a6798451aa1f13b82225697a1a5b15557d861156aa82cb766e2c0cf445bfe4f0",
+                "position": 20,
+                "private": "060255bdc3655a29fbda05e2b0c9dfebd1ef0a733308d475af5dd2d39fe0e344",
+                "request_slot": 1,
+                "slot": 40
+              }
+            ],
+            "step": 18
+          }
+        },
+        "1": {
+          "1-single": {
+            "output": "4c8eec8f196a388e337277bb97089fb548ad368eea2496b11a29f4c8353d2aba",
+            "reads": [
+              {
+                "consumed": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "from_position": 18,
+                "original": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "position": 19,
+                "private": "4cac47b6463f2308f8029350307bf62ca9b223850a480dc40913b4a25e5dd04d",
+                "request_slot": 2,
+                "slot": 33
+              }
+            ],
+            "step": 3
+          },
+          "2-single": {
+            "output": "3f08298141ad5edc7c004dee394001116b47b0c894ed2fa0fe4c70e722af8def",
+            "reads": [
+              {
+                "consumed": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "from_position": 19,
+                "original": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "position": 20,
+                "private": "fea2a5ed0c10f6182a2f015ed7a5f9dc9049974b4e62787ec02818d7449e1b07",
+                "request_slot": 2,
+                "slot": 33
+              }
+            ],
+            "step": 12
+          },
+          "3-single": {
+            "output": "6a5f7df5413e96ee590ebd9b065df317ff5957a8d31e19710060fd964a312f64",
+            "reads": [
+              {
+                "consumed": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "from_position": 19,
+                "original": "40bd33df479b7b7eaadfb0e32d29b7ac2571473c1f48eae263a9c6948c52bcdb",
+                "position": 20,
+                "private": "fea2a5ed0c10f6182a2f015ed7a5f9dc9049974b4e62787ec02818d7449e1b07",
+                "request_slot": 1,
+                "slot": 40
+              }
+            ],
+            "step": 18
+          }
+        }
+      }
+    }
+  }
+}

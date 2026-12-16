@@ -39,3 +39,9 @@ if ($s.current_window) {
 ## 第三批 GDN 续接注意
 
 dev1510 的 qg10a 只读发现双拒，见 [首次选点](qg10a-review.json)。dev1511 产品源码 0e206a450 核实上游构造和 Ascend 两个补丁方法。离库安装、CPU 两种组规模和四镜像无设备预检见 build-dev11、install-dev11、cpu-dev11、cpu-dev11-groups 和 tp8-*-dev11。试验验证工具须另外核对七份源码和真实方法。以当前 [状态](queue-state.json) 中的 inputs 和 tools 为准，完整保留每次试验的输入。第一轮 qg11 的工具仍预期四份来源，qge11/qgl11 属于同一旧工具的本地未执行输入，禁止直接启动。后续定点验证必须重做输入预检。核实读回须同一请求代际、槽位、相邻位置且私有副本实际变化。独立测量和带载在正式入口后按顺序执行。Qwen4 第 14、40 行缓存预检和 V4.1 第 15 行本地源码单测不属于当前 dev1511 制品。
+
+## 12 月 16 日早间更新
+
+第 15 行 Qwen4 dev1511 使用正式 qg11b、隔离测量 qge11b、带载 qgl11b。已全部退出、核对卡位及审计，七项见 [qg11b](qg11b-gates.json)。继续第 14、40 行，随后 V4.1 同批。旧版的 K/V 成对交换不计作 K 错写及下一步读回。第 41 行维持 DEFER。不要启动 qge11、qgl11、qge10 或 qgl10。在途进度仍以 queue-state.json 为准。
+
+后续按原队列吸收 12 月 16 日参考。7、13 先核当步 dispatcher，AllGather 的 expert_map、unpermute、abs 及非本地原零要分开记录。区分选择器逻辑 ID、log2phy 和共享专家拼接。5a 的 V4.1 词表计算核 compute_logits、裁剪和丢弃行，未采完整数值时保留未知。5b 的 Qwen4 GBSA 显式 out 与 copy 分列。V4.1 sparse_flash_mla_torch_adpt.h 里的 empty_like 不证明外部输出重定向。第 28 行保持分子与 sink，同一基准按两个块的质量查分母。33、35 取实际模板和工作核，非 A5 的零暂存空间不算证据。第 8 行核 PCP 真实恢复索引。5c 的 HCCL 用实际组的 SUM，库名和空 build-id 无法判路径。Qwen4 的 forward_oot 卷积、V4.1 展平 Linear 与原文 17 转置卷积分别核实。

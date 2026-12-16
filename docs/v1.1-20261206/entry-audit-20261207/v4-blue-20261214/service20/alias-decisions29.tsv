@@ -1,0 +1,2 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qg11b	15	attention.alias_write_loss	2.0.0	1	causal_conv1d_update	原机理一致	第 0 层 GDN 在 decode 以真实 ND 状态初始化独立副本，真实卷积更新一次且副本变化。原槽字节保持，下一逻辑位置同代际读到原槽。只确认别名断开这一计算关系。原始根因链缺失，未复现历史硬件缺陷。	仅改变副本但无后继读者、请求更换后同号槽复用、下次实际读到新值、写者被重放或未核实布局时均不成立。序列末次更新不计后继读取。

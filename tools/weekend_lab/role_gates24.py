@@ -197,6 +197,20 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         refs.extend([tag+'-outputs.json',tag+'-logits.json'])
     status=dict.fromkeys(GATES,'verified')
     status[GATES[-1]]='pending_control_review'
+    if wheel==ALIAS_WHEEL:
+        from alias_review29 import verify_decoded
+        from role_logits24 import report
+        from service_review20 import read_archive
+        import json
+        raw,_,proof=read_archive(Path('.codex-tmp/dcat-blue-1215-service-'+tag))
+        identity=json.loads(raw['device/initial.json'])['identity']
+        trace=report(tag)
+        check(proof['archive']==joined['formal_archive'] and trace==read(ROOT/(tag+'-logits.json'))
+              and controls['idle_within_control'] and not any(controls['repeat_after_clean'].values())
+              and not any(controls['isolated_after_clean'].values()),'ALIAS_CONTROL')
+        mapped=tag+'-decode-mapped.json'
+        controls['alias']=verify_decoded(joined,identity,read(ROOT/mapped),trace)
+        refs.extend([mapped,'alias-decisions29.tsv'])
     if tag=='qt8' and pressure:
         controls['state_review']=reviewed_recovery(controls,pressure,joined)
         refs.append(tag+'-state-review.json')
@@ -221,7 +235,8 @@ def reports():
             ('v41','vt8','vte8','plainvm7','vtl8',False),
             ('v41','vl8','vle8','plainvl8','vlt8',True),
             ('v41','vt9','vte9','plainvm7','vtl9',False),
-            ('v41','vl9','vle9','plainvl8','vlt9',True)]:
+            ('v41','vl9','vle9','plainvl8','vlt9',True),
+            ('q4','qg11b','qge11b','qtplain8','qgl11b',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

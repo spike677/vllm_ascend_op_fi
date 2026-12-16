@@ -1,0 +1,159 @@
+{
+  "artifact": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+  "checkpoints": 2,
+  "control": {
+    "alias": {
+      "formal_logits": false,
+      "post_clean_nonfinite": 0,
+      "workers": {
+        "0": 114,
+        "1": 115
+      }
+    },
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "exact": {
+      "idle": true,
+      "warm": true
+    },
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": []
+    },
+    "outputs_sha256": "68b18061f83ee53901a74b26855ca433b1102044c07af1398997964eb5df297b",
+    "plain": "qtplain8",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "verified": true
+  },
+  "deployment": "f39e9ccaa166dbfcdce20f13e8c7b9cbead6be3d4a8d83711e1b08738a365c2a",
+  "field_validated": false,
+  "formal": "qg11b",
+  "formal_archive": "2588fc2e695f369e2faf55c4bd94810741182fc8efa92738a9471d82e9a8131e",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "54d724519f25f2c4f55e3d6caf62d74ca4ea7ee5c569a1581af8c83e50f7037b",
+    "version": "0.5.0.dev2026121511"
+  },
+  "load": {
+    "archive": "cfdaa958310beb22620f72a85389c3eb3ea30f4af4a25db2d0e69ec0ff484fa2",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "attention.alias_write_loss"
+      }
+    ],
+    "window": "qgl11b"
+  },
+  "measured": "qge11b",
+  "measured_archive": "df97ed9d4b00006a25ac0ccf9d10c8388bebb2f8a234183ddb0bdfd05cb895b9",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "a99cb4033f89de9e07a6aeae1bf7752c618662fe7d536242877f24fd7756a84b",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 1,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    15
+  ],
+  "scope": "blue_dev1511_gdn_tp2",
+  "sources": {
+    "active-criteria24.tsv": "642dac850f7c3cd66d8d476ebcdde2698600b5ec1a4e5935d720abce1cf6b5d5",
+    "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
+    "build-dev11.json": "a30b9dee7e0fb5e7f76d8eb70514f82d51917be388d1eb5c13b633781ff081c7",
+    "catalogue-dev11.json": "ac3ce8167d8edb119466075eb6e97e6b615909cd32914b8a5504d7f9e3987b0b",
+    "cpu-dev11-groups.json": "00be1b446a96fe84ffc2e7be16c042b52b69ec09da93b0e067f1ee2cf4983ac8",
+    "cpu-dev11.json": "67dc4ef5b0fab54ec2011ba835ded4b8a9638d202fee971f13eb8843fbee32fe",
+    "install-dev11.json": "808c4043579d007b14e9aa3031dd896fbd5c3f9629b825c7db24b1dfaef4dc64",
+    "native-dev11.md": "ac3d10e10fa8bb040f07f7c57aea1768d0b9343f5afd5ec4a404866f58f06ca0",
+    "qg11b-control.json": "10c234156e5d28d7e1ce1a332582c7dc73c00af15d36a233e9bc886e374ef77f",
+    "qg11b-decode-mapped.json": "6839dcf2f77b0b0deae2133415d22b026a1dde36898d6fcae245315a15d35035",
+    "qg11b-join.json": "f612732f513fbb8ca513da2623cfd4c3f26bf2b2905a2cdd5598a11914c34a09",
+    "qg11b-logits.json": "43bb30a657f8ad6214c5450fb2be573931342f91ad065bc6233a2bc517ac3ab3",
+    "qg11b-outputs.json": "68b18061f83ee53901a74b26855ca433b1102044c07af1398997964eb5df297b",
+    "qg11b-review.json": "d3d472a09b3f6477bf23137719fbeb34ae0bf79ce2a05251679b7f54da3b3bc1",
+    "qg11b-scope.json": "37a058b7933a6aa170e854b8da01dae3f721623f564525eccbbf7374ba798f4d",
+    "qge11b-review.json": "c41d2ecf1f09bb517bff5f071c083eb8ca81b50afa124c18143f4af7cdac608f",
+    "qge11b-scope.json": "62874671c4aa2593967d79898ebc402abaedd6d78ce2c63222c20daad4569d85",
+    "qgl11b-review.json": "6d9a0ab9f4c20bcfed3755013e59b89b71d987adc4b0e9001e1da745242ef946",
+    "qgl11b-scope.json": "b784a767d319ff287c1756b4c06bf40ce2c015419a284bc6d5a4d75ce165fc2d",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tp8-q2-dev11.json": "d39600442cafa7f4955c16f2851082ce963b1c2a1c5db5a57b31a3e3253d81e5",
+    "tp8-q3-dev11.json": "837d093f8872c6d0caccee096e4d40a8164fe57e9136213f25feb647e522b994",
+    "tp8-v2-dev11.json": "34f235be36bdfc5b3cf4221c9a272c00d8b9a60386e82aec9eb30f311e9e52d6",
+    "tp8-v3-dev11.json": "0ffe117a1a0742f39646a695333a2a9985bf867080c4eed7aae1d28256f50a45"
+  },
+  "tables": {
+    "q4": "be6e86694d3dcef1a4749906de52ffdcd10045e7c6c6f6aa4edcab45f13eff4f",
+    "v41": "189f825c753df5d8048d08aa4313088cc73ee847b25b19f18b8c12614ec224db"
+  },
+  "variants": [
+    "attention.alias_write_loss"
+  ]
+}

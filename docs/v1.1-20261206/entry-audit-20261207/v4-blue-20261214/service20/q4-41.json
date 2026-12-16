@@ -104,6 +104,10 @@
     "legacy": "criteria and requirement remain historical",
     "references": {
       "active-criteria24.tsv": "642dac850f7c3cd66d8d476ebcdde2698600b5ec1a4e5935d720abce1cf6b5d5",
+      "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
+      "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
+      "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
+      "qt8-choices.json": "152d97d18f9133eb89fcf37da48f3bb595e6e32167db09a999394b0cdb94b2dd",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf"
     }
   },
@@ -125,6 +129,7 @@
       9,
       10,
       11,
+      15,
       18,
       20,
       21,
@@ -134,7 +139,17 @@
       37
     ],
     "scope": "per-build observations",
-    "variants": 14
+    "text_unavailable": [],
+    "token_changes": [
+      2,
+      6,
+      10,
+      18,
+      20,
+      21,
+      30
+    ],
+    "variants": 15
   },
   "roles24": [
     {
@@ -253,6 +268,123 @@
       "qualification_granted": false,
       "sha256": "89e4b855f3d6dee18ccdd82bb981a8d010c045e0afcd5f213de251b25c7bcb56",
       "source": "qt8-join.json"
+    },
+    {
+      "archive": "2588fc2e695f369e2faf55c4bd94810741182fc8efa92738a9471d82e9a8131e",
+      "artifact": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "54d724519f25f2c4f55e3d6caf62d74ca4ea7ee5c569a1581af8c83e50f7037b",
+          "version": "0.5.0.dev2026121511"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "acceptance",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19729",
+          "--tensor-parallel-size",
+          "2",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--quantization",
+          "ascend",
+          "--enforce-eager",
+          "--enable-prefix-caching",
+          "--async-scheduling",
+          "--enable-prompt-tokens-details",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--seed",
+          "42",
+          "--language-model-only",
+          "--limit-mm-per-prompt",
+          "{\"image\":0,\"video\":0}",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "wheel": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e"
+      },
+      "deployment": "f39e9ccaa166dbfcdce20f13e8c7b9cbead6be3d4a8d83711e1b08738a365c2a",
+      "formal": "qg11b",
+      "measured": "qge11b",
+      "measurement_archive": "df97ed9d4b00006a25ac0ccf9d10c8388bebb2f8a234183ddb0bdfd05cb895b9",
+      "qualification_granted": false,
+      "sha256": "f612732f513fbb8ca513da2623cfd4c3f26bf2b2905a2cdd5598a11914c34a09",
+      "source": "qg11b-join.json"
     }
   ],
   "rows": [
@@ -516,7 +648,9 @@
           "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
           "mechanism": "部分机理一致",
           "public": "weight.requant_bias",
+          "text_available": true,
           "text_changed": true,
+          "token_changed": true,
           "window": "qad7"
         }
       ],
@@ -2086,7 +2220,9 @@
           "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
           "mechanism": "部分机理一致",
           "public": "rope.position_clip",
+          "text_available": true,
           "text_changed": true,
+          "token_changed": true,
           "window": "qt8"
         }
       ],
@@ -2634,7 +2770,9 @@
           "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
           "mechanism": "原机理一致",
           "public": "quant.saturation",
+          "text_available": true,
           "text_changed": false,
+          "token_changed": false,
           "window": "qad7"
         }
       ],
@@ -4224,14 +4362,18 @@
           "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
           "mechanism": "原机理一致",
           "public": "quant.batch_scale_crowding",
+          "text_available": true,
           "text_changed": true,
+          "token_changed": true,
           "window": "qad7"
         },
         {
           "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
           "mechanism": "原机理一致",
           "public": "quant.scale_overestimate",
+          "text_available": true,
           "text_changed": true,
+          "token_changed": true,
           "window": "qad7"
         }
       ],
@@ -7385,7 +7527,9 @@
           "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
           "mechanism": "部分机理一致",
           "public": "quant.activation_requant",
+          "text_available": true,
           "text_changed": false,
+          "token_changed": false,
           "window": "qad7"
         }
       ],
@@ -8897,7 +9041,17 @@
       "effect": "E1",
       "field_validation": null,
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "f39e9ccaa166dbfcdce20f13e8c7b9cbead6be3d4a8d83711e1b08738a365c2a",
+          "mechanism": "原机理一致",
+          "public": "attention.alias_write_loss",
+          "text_available": true,
+          "text_changed": false,
+          "token_changed": false,
+          "window": "qg11b"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "05938434053453d56a7857468245bb865a4ec48d1de7e179c1e4acd7ee59f8a5",
@@ -8958,7 +9112,149 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "alias.1",
+          "comparison": null,
+          "counterexample": "仅改变副本但无后继读者、请求更换后同号槽复用、下次实际读到新值、写者被重放或未核实布局时均不成立。序列末次更新不计后继读取。",
+          "deployment": "f39e9ccaa166dbfcdce20f13e8c7b9cbead6be3d4a8d83711e1b08738a365c2a",
+          "field_validated": false,
+          "finding": "第 0 层 GDN 在 decode 以真实 ND 状态初始化独立副本，真实卷积更新一次且副本变化。原槽字节保持，下一逻辑位置同代际读到原槽。只确认别名断开这一计算关系。原始根因链缺失，未复现历史硬件缺陷。",
+          "formal": "qg11b",
+          "gain": "1",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 16,
+                "consumed": 16,
+                "failed": 0,
+                "hits": 12,
+                "skips": 4
+              },
+              "1": {
+                "attempts": 16,
+                "consumed": 16,
+                "failed": 0,
+                "hits": 12,
+                "skips": 4
+              }
+            },
+            "off_change": false,
+            "proof": "db986341823cf4bd515b3043b1cbf7566bd516daf677ebc238e7128421f9463b",
+            "query": "cf9282e842c10f06cad5a5f0ad4f9dc332a6723b8047b468ad66c99579202852",
+            "readback": {
+              "0": {
+                "changed": 21,
+                "reads": 14,
+                "retired": 7,
+                "writes": 21
+              },
+              "1": {
+                "changed": 21,
+                "reads": 14,
+                "retired": 7,
+                "writes": 21
+              }
+            },
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "attention.alias_write_loss",
+          "qualification_granted": false,
+          "reader": "causal_conv1d_update",
+          "role": "alias",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 11,
+                  "skips": 4
+                },
+                "1": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 11,
+                  "skips": 4
+                }
+              },
+              "off_change": true,
+              "proof": "6223916641a562d693710e95f0594b567dc5966954ce9497bae63aeb44172c43",
+              "query": "3487f7b203fe9c6d8854676223cb6d8d26e78c81ba6999aa7b2fe455d613becf",
+              "readback": {
+                "0": {
+                  "changed": 21,
+                  "reads": 14,
+                  "retired": 7,
+                  "writes": 21
+                },
+                "1": {
+                  "changed": 21,
+                  "reads": 14,
+                  "retired": 7,
+                  "writes": 21
+                }
+              },
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 11,
+                  "skips": 4
+                },
+                "1": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 11,
+                  "skips": 4
+                }
+              },
+              "off_change": false,
+              "proof": "27d681a0e2d9b6d85a0df339387ab87c78c01fc68fd3b086562ddef4c5b2a6c1",
+              "query": "7676254fcbcc21c30251a98c33cf0c570f45765f51f08f746cf19dc6d4ad19e3",
+              "readback": {
+                "0": {
+                  "changed": 21,
+                  "reads": 14,
+                  "retired": 7,
+                  "writes": 21
+                },
+                "1": {
+                  "changed": 21,
+                  "reads": 14,
+                  "retired": 7,
+                  "writes": 21
+                }
+              },
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "15",
+          "site": "language_model.model.layers.0.linear_attn",
+          "source": "qg11b-join.json",
+          "version": "2.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 15,
       "timing": "首次 decode 更新时",
       "verification": "A2 真实权重 TP2",
@@ -9211,7 +9507,9 @@
           "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
           "mechanism": "部分机理一致",
           "public": "norm.output_gain",
+          "text_available": true,
           "text_changed": true,
+          "token_changed": true,
           "window": "qt8"
         }
       ],
@@ -9712,7 +10010,9 @@
           "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
           "mechanism": "原机理一致",
           "public": "projection.input_buffer_swap",
+          "text_available": true,
           "text_changed": true,
+          "token_changed": true,
           "window": "qad7"
         }
       ],
@@ -11034,7 +11334,9 @@
           "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
           "mechanism": "原机理一致",
           "public": "weight.scale_corruption",
+          "text_available": true,
           "text_changed": true,
+          "token_changed": true,
           "window": "qad7"
         }
       ],
@@ -12453,7 +12755,9 @@
           "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
           "mechanism": "原机理一致",
           "public": "rope.position_row_swap",
+          "text_available": true,
           "text_changed": false,
+          "token_changed": false,
           "window": "qt8"
         }
       ],
@@ -13251,14 +13555,18 @@
           "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
           "mechanism": "部分机理一致",
           "public": "norm.variance_over",
+          "text_available": true,
           "text_changed": true,
+          "token_changed": true,
           "window": "qt8"
         },
         {
           "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
           "mechanism": "部分机理一致",
           "public": "norm.variance_under",
+          "text_available": true,
           "text_changed": true,
+          "token_changed": true,
           "window": "qt8"
         }
       ],
@@ -13730,7 +14038,9 @@
           "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
           "mechanism": "效果代理",
           "public": "quant.scale_transfer_corruption",
+          "text_available": true,
           "text_changed": false,
+          "token_changed": false,
           "window": "qad7"
         }
       ],
@@ -15147,7 +15457,9 @@
           "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
           "mechanism": "部分机理一致",
           "public": "quant.rounding_bias",
+          "text_available": true,
           "text_changed": false,
+          "token_changed": false,
           "window": "qad7"
         }
       ],
