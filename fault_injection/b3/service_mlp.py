@@ -1,0 +1,207 @@
+"""Bind partial MLP loss to the actual residual reader, once per scheduled step."""
+import sys
+
+import torch
+
+from .quant_squeeze_v1 import SqueezeV1
+from .quant_squeeze_v2 import SqueezeV2, _hash, require
+from .service_admission import identify, location_identity, runner_api
+from .service_catalogue import MLP
+from .service_expert_ops import mlp_rows
+from .service_prepared_text import TextOperand
+from .service_profiles import Q4, V41
+from .service_qsa_input import _digest
+from .service_text import COMMON, UPSTREAM, _method
+from .service_v41_text import MODEL, SOURCES, first_decoder
+
+
+AMD = 'vllm.models.qwen4_exp.amd.model'
+HC = 'vllm_ascend.models.qwen4_exp.hc_fused'
+Q4_SOURCES = {
+    AMD: '4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e',
+    HC: 'ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24',
+    UPSTREAM: COMMON[UPSTREAM],
+}
+
+
+def owners(runner, model):
+    if model == 'v41':
+        path, layer = first_decoder(runner)
+        return path+'.mlp', layer, layer
+    path = 'language_model.model.layers.'
+    layer = runner.model.get_submodule(path+'3')
+    following = runner.model.get_submodule(path+'4')
+    require(layer.layer_idx == 3 and following.layer_idx == 4 and
+            following.use_hc_sequence_parallel is False, 'MLP_Q4_FOLLOWING')
+    return path+'3.mlp', layer, following.attn_hyper_connection
+
+
+def mlp_candidate(runner, identity):
+    model, api = identify(runner), runner_api(runner)
+    require((model is Q4 and api=='v2') or (model is V41 and api=='v1'), 'MLP_RUNNER')
+    q4 = model is Q4
+    adapter = Q4MLP if q4 else V41MLP
+    site, layer, reader = owners(runner, adapter.model)
+    target = layer.mlp
+    require([n for n,m in runner.model.named_modules(remove_duplicate=False) if m is target] == [site]
+            and runner.model.get_submodule(site) is target, 'MLP_ALIAS')
+    sources = Q4_SOURCES if q4 else {MODEL: SOURCES[MODEL]}
+    for name, sha in sources.items():
+        require(_digest(sys.modules.get(name)) == sha, 'MLP_SOURCE:'+name)
+    if q4:
+        amd = sys.modules[AMD]
+        require(type(layer) is amd.Qwen4ExpDecoderLayer and type(target) is amd.Qwen4ExpSparseMoeBlock
+                and type(reader) is sys.modules[HC].AscendTextGatedResidual, 'MLP_Q4_OWNER')
+        _method(target, 'forward', sys.modules[UPSTREAM].Qwen3NextSparseMoeBlock.forward)
+        readers = ('combine', 'combine_and_mix')
+    else:
+        deployment = sys.modules[MODEL]
+        require(isinstance(layer, deployment.DeepseekV41DecoderLayer) and
+                type(target) is deployment.DeepseekV41MoE, 'MLP_V41_OWNER')
+        _method(target, 'forward', deployment.DeepseekV41MoE.forward)
+        readers = ('hc_post',)
+    _method(layer, 'forward', (amd.Qwen4ExpDecoderLayer if q4 else deployment.DeepseekV41DecoderLayer).forward)
+    for name in readers:
+        _method(reader, name, getattr(sys.modules[HC].AscendTextGatedResidual if q4
+                                      else deployment.DeepseekV41DecoderLayer,name))
+    require(unsharded(layer,q4), 'MLP_TOKEN_SHARD')
+    width = runner.vllm_config.model_config.hf_text_config.hidden_size
+    tp = identity['tp']
+    require(identity['rank'] in tp and len(set(tp)) == len(tp) ==
+            runner.vllm_config.parallel_config.tensor_parallel_size and
+            target.gate.weight.ndim == 2 and target.gate.weight.shape[-1] == width, 'MLP_TP')
+    scope = dict(layout='replicated_hidden', width=width)
+    plan = dict(sources=sources, consumer=MLP.reader(adapter.model), readers=list(readers),
+                producer=type(target).__name__, layer=layer.layer_idx, sequence_parallel=False)
+    replica = adapter.operands(target)
+    proof = location_identity(identity,site,adapter.__name__,scope,
+                              dict(operands=replica,role=MLP.version,dispatch=plan))
+    return (dict(site=site,method=adapter.__name__,role=MLP.key,dispatch=plan,
+                 ownership=scope,witness=proof,replica=replica),target,adapter)
+
+
+def unsharded(layer,q4):
+    return (layer.use_sequence_parallel is False and layer.mlp.is_sequence_parallel is False
+            and (not q4 or layer.use_hc_sequence_parallel is False))
+
+
+class MLPOperand(TextOperand):
+    def __init__(self, live):
+        super().__init__(live)
+        self.model = live.model
+        self.positions = None
+
+    def failure(self, exc):
+        if not self.refused:
+            self.refused = True
+            code = str(exc)[:160] if str(exc).startswith(('MLP_', 'D032_')) else type(exc).__name__
+            self.live.first_failure = self.live.first_failure or code
+            self.live.stats.record('FAILED', error=code)
+        self.live.pending = None
+
+    def decoder(self, base, *args, **kwargs):
+        if not self.in_step():
+            return base(*args, **kwargs)
+        idx = 3 if self.model == 'q4' else 0
+        self.positions = args[idx] if len(args)>idx else kwargs.get('positions')
+        try:
+            return base(*args, **kwargs)
+        finally:
+            self.positions = None
+
+    def producer(self, base, *args, **kwargs):
+        values = base(*args, **kwargs)
+        if self.in_step() and not self.refused:
+            if self.live.pending is not None or self.positions is None:
+                self.failure(ValueError('MLP_PRODUCER_CONTEXT'))
+            else:
+                self.live.pending = values, self.positions
+        return values
+
+    def reader(self, base, *args, **kwargs):
+        live = self.live
+        # V4.1 attention uses this reader before the FFN. Q4 combine_and_mix
+        # may call combine internally. Neither should count as a second read.
+        if not self.in_step() or live.pending is None:
+            return base(*args, **kwargs)
+        values, positions = live.pending
+        live.pending = None
+        idx = int(self.model == 'q4')
+        try:
+            require(live.bound() and len(args)>idx and args[idx] is values and
+                    values.ndim == 2 and values.shape[1] == live.width, 'MLP_READER')
+            info = self.frame(len(values))
+            operand, metrics = mlp_rows(values, positions, info[0], live.spec, sample=info[-1])
+            if info[-1]:
+                source = _hash(values)
+                metrics.update(reference=source, operand=_hash(operand), branch=base.__name__,
+                               reader=MLP.reader(self.model))
+            else:
+                source = None
+        except Exception as exc:
+            self.failure(exc)
+            return base(*args, **kwargs)
+        result = base(*args[:idx], operand, *args[idx+1:], **kwargs)
+        try:
+            out = result[0] if isinstance(result,tuple) else result
+            require(isinstance(out, torch.Tensor) and out.shape[0] == len(values)
+                    and out.shape[-1] == live.width, 'MLP_HC_LAYOUT')
+            if info[-1]:
+                require(_hash(values) == source and _hash(operand) == metrics['operand'],
+                        'MLP_HC_WRITEBACK')
+            self.record_read(info,len(values),out,metrics,source)
+        except Exception as exc:
+            self.failure(exc)
+        return result
+
+
+class MLPBinding:
+    def __init__(self,runner,module,ops,spec,*,measure=False):
+        self._init_schedule(runner,module,ops,spec,measure)
+        self.site, self.layer, self.reader = owners(runner,self.model)
+        self.gate = module.gate.weight
+        self.width = runner.vllm_config.model_config.hf_text_config.hidden_size
+        self.path = MLPOperand(self)
+        require(self.bound(), 'MLP_REBOUND')
+
+    @staticmethod
+    def operands(module):
+        # No parameters are modified. Keep the replicated gate as an identity witness.
+        weight = module.gate.weight
+        return dict(shape=list(weight.shape),dtype=str(weight.dtype),sha256=_hash(weight))
+
+    def bound(self):
+        _, layer, reader = owners(self.runner,self.model)
+        return (layer is self.layer and layer.mlp is self.module and reader is self.reader and
+                self.module.gate.weight is self.gate and unsharded(layer,self.model == 'q4'))
+
+    def attach(self):
+        require(not self.pins and not self.steps, 'D032_ALREADY_ATTACHED')
+        try:
+            self._bind(self.runner,'execute_model',self.execute)
+            self._bind(self.runner,'prepare_inputs' if self.model=='q4' else '_prepare_inputs',self.prepare)
+            self._bind(self.layer,'forward',self.path.decoder)
+            self._bind(self.module,'forward',self.path.producer)
+            for name in (('combine','combine_and_mix') if self.model=='q4' else ('hc_post',)):
+                self._bind(self.reader,name,self.path.reader)
+        except Exception:
+            self.detach()
+            raise
+
+    def execute(self,base,scheduler_output,*args,**kwargs):
+        self.path.refused = False
+
+        def forward(*a,**kw):
+            result = base(*a,**kw)
+            if self.pending is not None:
+                self.path.failure(ValueError('MLP_NOT_CONSUMED'))
+            return result
+        return super().execute(forward,scheduler_output,*args,**kwargs)
+
+
+class Q4MLP(MLPBinding, SqueezeV2):
+    model = 'q4'
+
+
+class V41MLP(MLPBinding, SqueezeV1):
+    model = 'v41'

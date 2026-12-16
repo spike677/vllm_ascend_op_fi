@@ -14,7 +14,7 @@ from .service_admission import identify, deployment, ownership, runner_api, loca
 from .service_profiles import Q4, V41, PROFILES, group_members
 
 SITE = Q4.path.format(layer=Q4.layer)
-from .service_catalogue import CONTRACTS, PROJECTION, ALIAS, MAIN_CACHE
+from .service_catalogue import CONTRACTS, PROJECTION, ALIAS, MAIN_CACHE, MLP
 
 RECIPES = {n: (c if c.role != PROJECTION else
                PROJECTIONS[n] if n in PROJECTIONS else Squeeze(c.mode, c.gain))
@@ -196,6 +196,9 @@ def projection_candidate(runner, identity):
 def candidate(runner, identity, role=PROJECTION):
     if role == PROJECTION:
         return projection_candidate(runner, identity)
+    if role == MLP:
+        from .service_mlp import mlp_candidate
+        return mlp_candidate(runner, identity)
     if role in (ALIAS,MAIN_CACHE) and identify(runner) is V41:
         require(runner_api(runner)=='v1','SWA_PUBLISHER_UNAVAILABLE')
         if role==ALIAS:

@@ -84,8 +84,6 @@ class TextOperand:
         return spans,valid,key,sample
 
     def finish(self,info,n,out,metrics,source):
-        x=self.live
-        spans,valid,key,sample=info
         if self.model=='q4':
             require(isinstance(out,tuple) and len(out)==2,'TEXT_READER_PAIR')
             outputs=out
@@ -93,11 +91,16 @@ class TextOperand:
             outputs=(out,)
         require(all(isinstance(t,torch.Tensor) and t.shape[0]==n
                     and t.dtype==torch.bfloat16 for t in outputs),'TEXT_READER_RESULT')
+        self.record_read(info,n,outputs[0],metrics,source)
+
+    def record_read(self,info,n,output,metrics,source):
+        x=self.live
+        spans,valid,key,sample=info
         code='CHANGED' if metrics['changed'] else 'NO_OPERAND_CHANGE'
         example=None
         if sample:
-            example=dict(step=x.steps,source=source,output=_hash(outputs[0]),
-                         per_request_output=[_hash(outputs[0][s.start:s.stop]) for s in spans])
+            example=dict(step=x.steps,source=source,output=_hash(output),
+                         per_request_output=[_hash(output[s.start:s.stop]) for s in spans])
         x.trace.update(repr([(s.sequence,s.start,s.stop) for s in spans]).encode())
         x.batches[key]+=1
         x.completed+=len(spans)

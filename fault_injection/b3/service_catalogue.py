@@ -29,6 +29,10 @@ NORM = Role('norm','norm.1','归一化完成后、下游读取前',
 ROTARY = Role('rotary','rotary.1','根据本次有效位置读取旋转表时',
               '归还原表，撤销包装，隔离受影响的缓存','_forward_prepared','npu_sparse_flash_mla')
 
+MLP = Role('mlp_output','mlp_output.1','完成专家合并后，下一次残差合并读取前',
+           '撤销读者绑定，释放私有输出并失效受影响的缓存',
+           'attn_hyper_connection','npu_hc_post')
+
 MAIN_CACHE = Role('main_cache','main_cache.1','当前序列的旋转后 K 进入主缓存写者时',
                   '排空所有读者，撤销绑定，失效本服务的在途与前缀缓存',
                   'generic_block_sparse_attention','npu_sparse_flash_mla')
@@ -51,6 +55,8 @@ class Contract:
     def __post_init__(self):
         if type(self.gain) not in (int, float) or not isfinite(self.gain) or self.gain<=0:
             raise ValueError('SERVICE_INTENSITY')
+        if self.role==MLP and (self.mode!='mlp_rows' or type(self.gain) is not int or self.gain<2):
+            raise ValueError('SERVICE_MLP_STRIDE')
         if self.role==MAIN_CACHE and not ((self.mode=='key_post_int4' and self.gain>=1) or
                                           (self.mode=='misdirect_k' and self.gain==1)):
             raise ValueError('SERVICE_MAIN_CACHE_PARAMETER')
@@ -136,6 +142,14 @@ CACHE_CONTRACTS = {
 if not CACHE_CONTRACTS.keys()<=LIBRARY.keys() or not CONTRACTS.keys().isdisjoint(CACHE_CONTRACTS):
     raise ValueError('SERVICE_MAIN_CACHE_NAME')
 CONTRACTS.update(CACHE_CONTRACTS)
+
+MLP_NAME = 'b3.row7.mlp_contribution_loss'
+if MLP_NAME not in LIBRARY or MLP_NAME in CONTRACTS:
+    raise ValueError('SERVICE_MLP_NAME')
+CONTRACTS[MLP_NAME] = Contract('mlp_rows',2,'3.0.0',
+    '对每个序列将绝对位置为 {gain} 的倍数的 MLP 输出行置零',
+    '保留其余位置、填充、原输出和残差，按实际调度位置选择',
+    '有效位置、置零行、非目标行和残差合并读回',MLP)
 
 
 def model_contract(c, model):

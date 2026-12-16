@@ -66,6 +66,9 @@ def catalog(build,folder,*,output='catalogue.json'):
                                  method='fault_injection.b3.service_text.text_candidate',
                                  role_reader=contract.role.reader(m),site=None,requires_discovery=True)
                           for m in ('q4','v41')}
+            if contract.role.key=='mlp_output':
+                for detail in profiles.values():
+                    detail['method']='fault_injection.b3.service_mlp.mlp_candidate'
             if contract.role.key=='main_cache':
                 profiles['q4']['method']='fault_injection.b3.service_qsa_cache.cache_candidate'
                 if 'fault_injection/b3/service_v41_cache.py' in projection:

@@ -55,10 +55,16 @@ def role_sources(v41,worker):
         from fault_injection.b3 import service_qsa_cache as cache
         expected.update({'kv.key_quant.int4.token_post':'b3.row14.key_integer_quant.token_post',
                          'kv.misdirect.in_block':'b3.row40.kv_misdirect.in_block'})
+    mlp = 'b3.row7.mlp_contribution_loss' in worker.RECIPES
+    if mlp:
+        expected['mlp.contribution_loss']='b3.row7.mlp_contribution_loss'
+        from fault_injection.b3 import service_mlp
     check(set(worker.RECIPES)==set(expected.values()) and
           all(PUBLIC[k]['internal_name']==v for k,v in expected.items()),'ROLE_ROUTES')
     modules={**norm.SOURCES,**rotary.DEPS} if v41 else {**text.COMMON,**text.NORM_DEPS,text.QSA:text.PATHS}
     files={}
+    if mlp and not v41:
+        modules.update(service_mlp.Q4_SOURCES)
     if main and not v41:
         modules.update(cache.SOURCES)
     if alias and not v41:
@@ -146,21 +152,25 @@ def main():
     # also be detected when a damaged wheel reports only the legacy nine.
     installed={p.as_posix() for p in metadata.files('demoncatpfi')}
     has_text='fault_injection/b3/service_text.py' in installed
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121603','0.5.0.dev2026121604'):
+    if metadata.version('demoncatpfi') == '0.5.0.dev2026121605':
+        check('b3.row7.mlp_contribution_loss' in worker.RECIPES and
+              all('fault_injection/b3/service_'+k+'.py' in installed for k in ('mlp','expert_ops')),
+              'MISSING_MLP_MODULE')
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605'):
         from fault_injection.b3.service_key_reference import key_reference
         check(callable(key_reference) and 'fault_injection/b3/service_key_reference.py' in installed,
               'MISSING_KEY_REFERENCE')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604'):
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605'):
         check(all('fault_injection/b3/service_'+k+'.py' in installed for k in
                   ('v41_alias','v41_cache','swa_write')),'MISSING_JOINT_MODULE')
         from fault_injection.b3.service_v41_cache import joint_candidate
         from fault_injection.b3.service_v41_alias import alias_candidate
         check(callable(joint_candidate) and callable(alias_candidate),'JOINT_IMPORT')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121601','0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604'):
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121601','0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605'):
         check(has_text and 'b3.row14.key_integer_quant.token_post' in worker.RECIPES and
               all('fault_injection/b3/service_qsa_'+k+'.py' in installed for k in ('cache','pages','state')),
               'MISSING_QSA_MAIN_MODULE')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121510','0.5.0.dev2026121511','0.5.0.dev2026121601','0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604'):
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121510','0.5.0.dev2026121511','0.5.0.dev2026121601','0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605'):
         check(has_text and 'b3.row15.alias_write_loss' in worker.RECIPES and
               all('fault_injection/b3/service_'+k+'.py' in installed for k in ('alias','gdn')),
               'MISSING_ALIAS_MODULE')
