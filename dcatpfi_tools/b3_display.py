@@ -15,6 +15,7 @@ HANDLERS = {
     'batch': ('批内尺度挤压', '批内共享量化尺度'),
     'scale_over': ('量化尺度偏大', '增大量化尺度，降低数值分辨率'),
     'requant': ('激活重量化', '改写激活量化结果'),
+    'vocabulary_int8': ('词表映射坍塌', '放大量化步长，令选中词表行的编码重合'),
     'vocabulary_zero': ('词表权重坍塌', '将指定 token 对应的权重行置零'),
     'key_quant': ('Key 精度降低', '量化新写入的 Key'),
     'alias': ('别名写入丢失', '将写入转到私有副本，使原缓冲区保留旧值'),
@@ -95,6 +96,7 @@ def location(definition, rank_values):
     """Count observed target paths, never infer layer count from a recipe."""
     if 'semantic_version' in definition:
         label = {'expert_capacity':'专家合并', 'expert_routing':'专家路由', 'mlp_output':'MLP 输出',
+                 'vocabulary':'词表投影', 'shared_gate':'共享专家门控',
                  'main_cache':'主缓存', 'alias':'状态视图', 'norm':'归一化', 'rotary':'旋转位置'
                  }.get(definition.get('role'),'量化投影')
     else:

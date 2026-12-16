@@ -42,7 +42,7 @@ def suites_for(wheel):
             check(all('fault_injection/b3/service_'+name+'.py' in archive.namelist()
                       for name in ('mlp','expert_ops')), 'MLP_ADAPTER_MISSING')
         has_vocab='fault_injection/b3/service_vocabulary.py' in archive.namelist()
-        if has_vocab or 'dev2026121615' in wheel.name:
+        if has_vocab or any(x in wheel.name for x in ('dev2026121615','dev2026121616')):
             check(has_vocab and all('fault_injection/b3/service_vocabulary_'+k+'.py' in archive.namelist()
                                     for k in ('ops','site','group','read')),'VOCAB_ADAPTER_MISSING')
         has_gate='fault_injection/b3/service_gate.py' in archive.namelist()
@@ -73,6 +73,8 @@ def suites_for(wheel):
                 cache_tests+=(suite,)
     if has_vocab:
         cache_tests += ('test_vocabulary_ops74','test_vocabulary_service75')
+        if 'dev2026121615' not in wheel.name:
+            cache_tests += ('test_service_show',)
     if has_moe:
         cache_tests += ('test_service_dispatch47','test_service_moe47')
     return TESTS + cache_tests + (ROLE_TESTS if added else ()) + (('test_service_gdn29',) if has_alias else ()) + swa_tests
@@ -146,7 +148,9 @@ def main(root,report):
     py=[sys.executable,'-I','-B']
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
-        for file in [Path(__file__),*(Path(__file__).with_name(m+'.py') for m in suites_for(wheel))]:
+        fixtures=Path(__file__).resolve().parents[2]/'tests'/'product_tools'
+        for file in [Path(__file__),*((fixtures if m=='test_service_show' else Path(__file__).parent)/(m+'.py')
+                                      for m in suites_for(wheel))]:
             shutil.copyfile(file,folder/file.name)
         subprocess.run(py+['-m','pip','install','--no-index','--no-deps','--no-compile','--quiet',
                            '--target','installed',str(wheel)],cwd=tmp,env=env,check=True)
