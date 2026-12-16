@@ -31,6 +31,7 @@ JOINT_NAMES=(ALIAS_NAME,*CACHE_NAMES)
 KEY_WHEEL='40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041'
 MLP_WHEEL='82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2'
 MLP_NAME='b3.row7.mlp_contribution_loss'
+INDEX_WHEEL='a7214c30b819b0e5faf144a86ee64191552c547f7cb91785cc1356114aa6cb0e'
 MOE_WHEEL='755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e'
 MOE_NAMES=('b3.row7.expert_overflow','b3.row13.router_round')
 ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL)
@@ -79,7 +80,7 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
-    if build['sha256']==MOE_WHEEL:
+    if build['sha256'] in (MOE_WHEEL,INDEX_WHEEL):
         return REVIEWED|TEXT_NAMES|{ALIAS_NAME,*CACHE_NAMES,MLP_NAME,*MOE_NAMES}
     if build['sha256']==MLP_WHEEL:
         return REVIEWED|TEXT_NAMES|{ALIAS_NAME,*CACHE_NAMES,MLP_NAME}
@@ -112,7 +113,8 @@ def reviewed_scope(build,profile):
             (CONTRACT_WHEEL,'v41','admission'):REVIEWED-{SHARED},
             (CONTRACT_WHEEL,'v41','multi'):REVIEWED,
             (CONTRACT_WHEEL,'v41','multi-load'):LOAD_TARGETS,
-            (CONTRACT_WHEEL,'v41','multi-measure'):REVIEWED}
+            (CONTRACT_WHEEL,'v41','multi-measure'):REVIEWED,
+            (INDEX_WHEEL,'v41','multi-measure'):REVIEWED}
     for operation in ('roles','roles-measure'):
         scopes[ROLE_WHEEL,'q4',operation]=TEXT_NAMES
         scopes[ROLE_WHEEL,'v41',operation]=TEXT_NAMES-{CLIP}
@@ -422,7 +424,7 @@ def plan(discovery,begin,build,profile):
                 and r['eager'] and r['measure'] is measured and r['hardware']=='Ascend910B4'
                 and r['capacity']==(1 if v41 and not multi else 8) and r['async_scheduling']==(not v41)
                 and r['prefix']==(not v41) and hex_id(r['boot'],32),'UNREVIEWED_GROUP')
-        if text:
+        if text or build['sha256']==INDEX_WHEEL:
             runtime=r['runtime']
             limit=2048 if v41 and not long_case else 8192
             require(runtime['max_model_len']==runtime['max_batched_tokens']==limit and
@@ -443,6 +445,9 @@ def plan(discovery,begin,build,profile):
                 continue
             text_check(name,group,v41)
             targets[name]={k:f['witness'] for k,f in group.items()}
+            continue
+        if build['sha256']==INDEX_WHEEL and name not in scope:
+            require(all('permit' not in f and f.get('reason') for f in group.values()),'UNSCOPED_INDEX')
             continue
         if name==SHARED and v41 and not multi:
             require(all('SERVICE_SINGLE_SEQUENCE' in f['reason'] for f in group.values()),'EXPECTED_LIMIT')
@@ -493,7 +498,16 @@ def authorize(trial,session,check_session,software_sha):
     read=lambda p:json.loads(Path(p).read_bytes())
     build=read('/trial/build.json')
     require(digest((Path('/trial')/build['wheel']).read_bytes())==build['sha256']
-            and build['sha256'] in (WHEEL,QSA_WHEEL,CONTRACT_WHEEL,*ROLE_BUILDS),'WHEEL')
+            and build['sha256'] in (WHEEL,QSA_WHEEL,CONTRACT_WHEEL,INDEX_WHEEL,*ROLE_BUILDS),'WHEEL')
+    if build['sha256']==INDEX_WHEEL:
+        from index_run52 import verify_plan
+        require(trial.INDEX_TRACE and trial.MEASURE and trial.V41 and trial.MULTI,'INDEX_PROFILE')
+        verify_plan(read('/trial/index-protocol.json'),build,model='v41',operation=trial.OPERATION,
+                    flag=os.environ.get('DCAT_SERVICE_INDEX_TRACE'))
+        first=trial.status()
+        require(check_session(first)==session and not first['inflight'] and first['active_key'] is None and
+                all(r['ok'] and r['value']['trace']==dict(calls=0,written=0,bytes=0,failed=None)
+                    for r in first['ranks']),'INDEX_INITIAL')
     discovery=trial.command('read-only','list fault')
     require(check_session(discovery)==session and
             all(x['software']['sha256']==software_sha for x in discovery['identity']),'WORKER_IDENTITY')

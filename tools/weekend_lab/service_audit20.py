@@ -203,6 +203,13 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
                 from alias_review29 import q4_wave
                 waves[-1]['readback']=q4_wave(rpt,prior)
             prior = rpt
+        supplemental = None
+        if 'in/index-protocol.json' in data:
+            from index_archive52 import terminal
+            from service_trial21 import INDEX_WHEEL
+            check(json.loads(data['in/build.json'])['sha256']==INDEX_WHEEL and modern and
+                  item['measure'] and phase=='dcat','UNEXPECTED_INDEX_REPORT')
+            prior,supplemental=terminal(fetch,prefix,prior,key,rank,identity,service)
         end = closed[rank]
         check(end['owner']==owner and end['generation']==generation and end['synchronized'] and
               end['restored'] and end['bytes_verified'] and end['idle_audit'] and
@@ -225,6 +232,11 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
         ranks.append(dict(rank=rank,waves=waves,metrics=metrics,skipped=prior['skipped'],
                           physical_writes=prior['persistent_writes'],physical_recovery=snapshots,
                           idle_audit=True))
+        if supplemental is not None:
+            ranks[-1]['index_requests']=supplemental
+    if 'in/index-protocol.json' in data:
+        for i in range(6):
+            check(len({r['index_requests'][i]['membership'] for r in ranks})==1,'INDEX_JOIN')
     earlier={r:{} for r in group}
     for index in range(len(work)):
         check(len({r['waves'][index]['membership'] for r in ranks})==1, 'JOIN')

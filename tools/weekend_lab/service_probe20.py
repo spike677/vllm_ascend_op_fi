@@ -37,6 +37,7 @@ if V41:
 
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
 OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
+INDEX_TRACE=Path('/trial/index-protocol.json').is_file()
 PLAIN=OPERATION in ('plain','multi-plain')
 ROLES=OPERATION in ('roles','roles-measure','roles-long','roles-long-measure','roles-load','roles-long-load')
 LONG_CONTROL=Path('/trial/long-control.json').is_file()
@@ -344,6 +345,20 @@ def launch():
                   os.environ.get('DCAT_SERVICE_TRIAL_FILE')==str(scoped.PERMIT) and
                   scoped.digest((Path('/trial')/build['wheel']).read_bytes())==build['sha256'],'ISOLATED_ADMISSION')
         from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+        check(INDEX_TRACE==(build['sha256']==scoped.INDEX_WHEEL),'INDEX_WHEEL')
+        if INDEX_TRACE:
+            from fault_injection.b3.service_index_measure import IndexTrace
+            from index_run52 import verify_plan, waves
+            verify_plan(json.loads(Path('/trial/index-protocol.json').read_bytes()),build,
+                        model='v41' if V41 else 'q4',operation=OPERATION,
+                        flag=os.environ.get('DCAT_SERVICE_INDEX_TRACE'))
+            for shared in (True,False):
+                for i,batch in enumerate(waves(SAMPLE['prompt'],shared=shared)):
+                    tokens=4 if i==4 else 1
+                    request=CompletionRequest.model_validate(completion(batch,tokens))
+                    check(request.return_token_ids and request.prompt==(batch[0] if len(batch)==1 else batch)
+                          and max(map(len,batch))+tokens<=parsed.max_model_len
+                          and sum(map(len,batch))<=parsed.max_num_batched_tokens,'INDEX_PROMPTS')
         if ROLES and scoped.CLIP in scope:
             for batch in scoped.text_waves():
                 request=CompletionRequest.model_validate(completion(batch,4))

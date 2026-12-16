@@ -29,7 +29,8 @@ def read_archive(folder):
             check(member.isfile() and name not in hashes, 'DUPLICATE_OR_SPECIAL')
             raw=archive.extractfile(member).read()
             hashes[name]=sha(raw)
-            if name.endswith(('.json','.log','.jsonl','.txt','.cfe')):
+            if name.endswith(('.json','.log','.jsonl','.txt','.cfe')) or (
+                    name.startswith('device/attempt-') and '/index-' in name and name.endswith('.raw')):
                 data[name]=raw
     def read(name):
         return json.loads(data[name+'.json'])
@@ -197,6 +198,9 @@ def review(rev):
     if 'device/completed.json' in data and read('completed').get('stress'):
         from service_load_review20 import review_load
         review_load(read,hashes,info)
+    if 'in/index-protocol.json' in data and 'device/completed.json' in data:
+        from index_archive52 import review_supplement
+        info['index_observation']=review_supplement(data,hashes,read,info)
     (OUTPUT/(rev+'-review.json')).write_bytes(pack(info))
     print(rev,info.get('device',info.get('check')),info['archive'],info.get('failure',''))
 

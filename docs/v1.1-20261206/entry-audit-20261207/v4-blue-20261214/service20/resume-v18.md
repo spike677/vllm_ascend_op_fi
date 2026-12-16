@@ -66,3 +66,5 @@ Qwen4 先验公开 mlp.contribution_loss 3.0.0，按真实绝对位置偶数行�
 qm17 已收尾，见 [首错](qm17-first-failure.json) 与 [决策记录](decisions.md)。dev1607 取提交 5be167bd230181a6aa0434dce195291146db48c3，wheel 及 SHA 见 [build-dev18](build-dev18.json)。qm18 已预检，其他实例以 queue-state.json 为准。A3 的原下载在 124 的 /home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628，SSH 重连后确认原进程仍在运行。先核该目录 state.json、pull.log、真实 PID 和镜像配置 ID。只在解压与导入结束、复核服务归属和机器状态后手动开窗，自动设备接续保持关闭。
 
 第 4 批独立的路由与超额合并验证采用 dev1610，wheel 见 build-dev21.json。qr21b、qre21、qrl21、vr21、vre21、vrl21 完成无设备预检，均未开设备窗。先按 queue-state.json 涉及 dev1607 的六个手动窗口逐个核验，再按同样的双入口、测量、带载顺序核对 dev1610 的 Qwen4 及 V4.1。只读检查时核对各自 in/inputs.json 中执行器与试验哈希，不覆盖已经上传的目录。V4.1 A3 镜像恢复与清单验证保留独立回执。
+
+V4.1 第 1 批定点补证已准备 vi22，只完成无设备预检。dev1611 源码提交 3f60153ec，制品见 build-dev22.json 和 install-dev22.json，目录 /home/dcat-q38-full-20261201/dcat-blue-1215-service-vi22。只在独立 2048、容量 8、TP2/EP2、前缀关闭的四层测量实例启用。已有第 4 批顺序与在用制品不变。对应的投影验证须另行手动检查和开窗。用 service_review20.py 复核原件，index_observation 分列实际可比项。常规 4 token 验证保留，附加 64、1024、1025、1026、1536、64 输入的 OFF、ON、清理后对照。1536 输入另保留 4 token，其余临界对照各 1 个 token。第 10 行共享变体同时提交另一道 63 token 短题，按实际同批判定。完整前缀、有效区间、Worker 和前向无法对齐时报告缺证。不得算作普通产品入口、完整权重或 A3 实测。

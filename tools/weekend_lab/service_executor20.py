@@ -60,6 +60,9 @@ def run(public, route, selected, deployment, phase):
     before = command('show','show '+public)
     check(before['sites'][internal]==selected[internal] and
           all(r['value']['supported'] for r in before['ranks']), 'SHOW')
+    if trial.INDEX_TRACE:
+        from index_run52 import series
+        series(trial,internal,'off',deployment)
     base = infer('base',waves[-1],tokens)
     idle(status(),deployment)
     # Write intent before launching any mutating subprocess. No retry on a lost return.
@@ -75,6 +78,8 @@ def run(public, route, selected, deployment, phase):
             view = command(f'query-{i}',route['status'] if cfe else 'query '+public)
             check(view['active_key']==key and receipt_id(view)==deployment,'ACTIVE_IDENTITY')
             views.append(view)
+        if trial.INDEX_TRACE:
+            series(trial,internal,'on',deployment,key)
         if trial.SCOPED and (cfe or trial.MEASURE) and revoke_target()==public:
             from service_trial21 import revoke
             permit=selected[internal]['permit']
@@ -92,6 +97,8 @@ def run(public, route, selected, deployment, phase):
     end = command('idle','query')
     idle(end,deployment)
     check_clean(closed,end,spec.persistent)
+    if trial.INDEX_TRACE:
+        series(trial,internal,'restored',deployment)
     ranks = {x['rank'] for x in end['identity']}
     expected=(describe(internal, 'v41' if V41 else 'q4',selected[internal]['site'])
               if hasattr(spec,'role') else describe(internal))
@@ -118,7 +125,9 @@ def run(public, route, selected, deployment, phase):
                                  hits=counts['hits']-prior['hits'],membership=rpt['membership_sha256'],
                                  batches=delta,actual_multiple=multi))
             prior,batches=counts,rpt['batches']
-        if trial.ROLES and trial.MEASURE and not V41:
+        if trial.INDEX_TRACE:
+            check(item['trace'] and item['trace']['failed'] is None,'INDEX_TRACE')
+        elif trial.ROLES and trial.MEASURE and not V41:
             trace=item['trace']
             check(trace and trace['calls'] and not trace['dropped'] and not trace['failed'],'TEXT_LOGITS')
         else:
@@ -213,7 +222,7 @@ def main():
         check(not PERMIT.exists(),'REVOKE_MISSING')
         after=command('after-revoke','list fault')
         build=json.loads(Path('/trial/build.json').read_bytes())
-        if trial.ROLES:
+        if trial.ROLES or trial.INDEX_TRACE:
             initial=json.loads((EVIDENCE/'read-only.json').read_bytes())
             check(receipt_id(after)==deployment and after['sites']==initial['sites']
                   and all('permit' not in s and 'reason' in s for s in after['sites'].values()),

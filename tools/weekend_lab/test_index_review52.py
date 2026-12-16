@@ -74,3 +74,48 @@ class VisibleRows(unittest.TestCase):
                       ('members',[m['prefix']]*2),('ratio',1),('choice',1),('software','d'*64)]:
             with self.subTest(key=key),self.assertRaises(ValueError):
                 contrast(a,dict(c,**{key:v}),b)
+
+class IndexDriver(unittest.TestCase):
+    def test_only_verified_trial_in_exact_scope(self):
+        from index_run52 import verify_plan
+        from service_trial21 import REVIEWED,INDEX_WHEEL,reviewed_scope,catalogue
+        plan=dict(wheel=INDEX_WHEEL,targets=sorted(REVIEWED))
+        build=dict(sha256=INDEX_WHEEL)
+        profile=dict(model='v41',operation='multi-measure')
+        self.assertTrue(verify_plan(plan,build,flag='isolated',**profile))
+        self.assertEqual(reviewed_scope(build,profile),REVIEWED)
+        self.assertEqual((len(REVIEWED),len(catalogue(build))),(9,20))
+        for args in (dict(profile,model='q4'),dict(profile,operation='roles-measure'),
+                     dict(profile,operation='multi'),dict(profile,operation='multi-load')):
+            with self.assertRaises(ValueError):
+                reviewed_scope(build,args)
+            with self.assertRaises(ValueError):
+                verify_plan(plan,build,**args,flag='isolated')
+        with self.assertRaises(ValueError):
+            verify_plan(dict(plan,targets=sorted(catalogue(build))),build,**profile,flag='isolated')
+        for bad,flag in [(None,'isolated'),(plan,None)]:
+            with self.assertRaises(ValueError):
+                verify_plan(bad,build,**profile,flag=flag)
+
+    def test_failed_http_removes_only_current_marker(self):
+        from index_run52 import request
+        from service_trial21 import SHARED
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from types import SimpleNamespace
+        calls=[]
+        def fail(*args):
+            calls.append(args)
+            raise RuntimeError('HTTP')
+        with TemporaryDirectory() as temp:
+            marker=Path(temp)/'index-request.json'
+            args=(SimpleNamespace(infer=fail),marker,'off',dict(deployment='f'*64,
+                  variant=SHARED,phase='off',case=0),[[1],[2]],1)
+            with self.assertRaisesRegex(RuntimeError,'HTTP'):
+                request(*args)
+            self.assertFalse(marker.exists())
+            marker.write_bytes(b'other')
+            with self.assertRaises(FileExistsError):
+                request(*args)
+            self.assertEqual(marker.read_bytes(),b'other')
+            self.assertEqual(len(calls),1)

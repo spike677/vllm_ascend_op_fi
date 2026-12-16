@@ -7,7 +7,7 @@ export OMP_NUM_THREADS=4 VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V2_MODEL_RU
 export VLLM_HOST_IP=127.0.0.1 HCCL_CONNECT_TIMEOUT=120 HCCL_EXEC_TIMEOUT=120 GLOO_SOCKET_IFNAME=lo
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export LD_LIBRARY_PATH=/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:"$LD_LIBRARY_PATH"
-unset DCAT_SERVICE_MEASURE DCAT_B3_URL
+unset DCAT_SERVICE_MEASURE DCAT_SERVICE_INDEX_TRACE DCAT_B3_URL
 # Retain the CANN runtime from the image. Never add the repository or the driver.
 export PYTHONPATH="${PYTHONPATH%:}"
 IFS=: read -ra paths <<< "$PYTHONPATH"
@@ -39,6 +39,10 @@ case "$1" in
 esac
 if [[ "$3" == roles || "$3" == roles-load || "$3" == roles-long-load || "$3" == roles-measure || "$3" == roles-long || "$3" == roles-long-measure || "$3" == admission || "$3" == admission-load || "$3" == multi || "$3" == multi-measure || "$3" == multi-load ]]; then export DCAT_SERVICE_TRIAL_FILE=/tmp/dcatpfi/projection-trial.json; fi
 if [[ "$3" == multi-measure || "$3" == roles-measure || "$3" == roles-long-measure ]]; then export DCAT_SERVICE_MEASURE=isolated; fi
+if [[ -f /trial/index-protocol.json ]]; then
+  [[ "$2" == v41 && "$3" == multi-measure ]] || exit 2
+  export DCAT_SERVICE_INDEX_TRACE=isolated
+fi
 if [[ "$1" == --imports ]]; then
   if [[ "$3" != plain && "$3" != multi-plain ]]; then python -B /trial/test_service_native20.py; fi
   exec timeout -k 45s 3350s python -B /trial/service_probe20.py --imports

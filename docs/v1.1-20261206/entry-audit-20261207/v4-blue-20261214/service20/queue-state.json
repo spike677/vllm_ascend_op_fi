@@ -23,7 +23,8 @@
     "qrl21",
     "vr21",
     "vre21",
-    "vrl21"
+    "vrl21",
+    "vi22"
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
@@ -1276,8 +1277,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qm17",
-    "next_action": "从干净提交构建 dev1611 的隔离观测轮，准备独立协议。镜像处理结束后按原顺序单开 qm18。",
-    "updated_at": "2026-12-16T13:53:25+08:00",
+    "next_action": "准备核验 A3 恢复结果和有界窗口占用，按原次序 qm18。vi22 仅保存补证断点。",
+    "updated_at": "2026-12-16T14:04:23+08:00",
     "manual_queue": [
       "qm18",
       "qme18",
@@ -1703,15 +1704,24 @@
         "operation": "roles-load"
       },
       "auto_start": false
+    },
+    "vi22": {
+      "inputs": "00509527777d94e5f391d679d97f0cc4f617500321e6ff42482da5c3508c1162",
+      "wheel": "a7214c30b819b0e5faf144a86ee64191552c547f7cb91785cc1356114aa6cb0e",
+      "profile": {
+        "model": "v41",
+        "operation": "multi-measure"
+      },
+      "auto_start": false
     }
   },
   "handoff": {
-    "at": "2026-12-16T13:53:25+08:00",
-    "head_at_check": "130477cd874cf9be63f6d2d55d9c09495639c4f6",
+    "at": "2026-12-16T14:04:23+08:00",
+    "head_at_check": "3f60153ecee67221f0affccc9fd62cf16dac8e3d",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "从干净提交构建 dev1611 的隔离观测轮，准备独立协议。镜像处理结束后按原顺序单开 qm18。",
-    "status": "第 4 批预检冻结。当前无设备窗，A3 在原进程拉取。CPU 321 项、319 通过、2 跳过。隔离观测首次本地构建检查 423 份源码、798 项禁止依赖。",
+    "action": "准备核验 A3 恢复结果和有界窗口占用，按原次序 qm18。vi22 仅保存补证断点。",
+    "status": "vi22 安装、回退和隔离协议预检完成。21 文件逐一对齐，回放和 CPU 324 项通过、2 项跳过。无自动开窗。",
     "image_restore": {
       "path": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "state": "PULLING_PID_979287_RECONFIRMED",
@@ -1727,6 +1737,13 @@
       "vrl21"
     ],
     "moe_wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+    "index_dev": {
+      "artifact": "a7214c30b819b0e5faf144a86ee64191552c547f7cb91785cc1356114aa6cb0e",
+      "tag": "vi22",
+      "operation": "multi-measure",
+      "scheduled": false,
+      "preflight": "FINISHED"
+    },
     "latest_verified": {
       "name": "qm17",
       "local": ".codex-tmp/dcat-blue-1215-service-qm17",
@@ -1787,13 +1804,21 @@
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "19b8670318dde9a3126327129500546bf5353d1655247fdaf3d6e49cdaf4f3e3",
-      "fault_injection/b3/service_worker.py": "9158b5d2996f92c7c902c07b0a6f2f5ea87a09c99d998542b326b0b6be4ff59f",
-      "pyproject.toml": "b840c37464baeab3ad3cbf7302c1f9769cf6548823bf89e1fda63d6bbcae863b",
-      "fault_injection/b3/service_index_measure.py": "795229517920033c06d72dc4b6073a59ce4012aaad8acd8b25603a57d25c0a4a",
-      "tools/weekend_lab/index_review52.py": "d268169cb909d570448f6e3e1798a6c142df53f6942aba3c3be345f629e6bd4f",
-      "tools/weekend_lab/test_index_review52.py": "7eb06975db216d9ec28b0d3d21b3d5f1d0410f1ce8a69efb085c3189ff24e1eb",
-      "tools/weekend_lab/test_index_trace52.py": "bc1b399197d9d893b82b0cd673af68f708f0437f62720d891e5c6ee2fd892b83"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "9e89dd7c69871169c444b57fc692b3522b06da56dd8e416a678c7d0eac1a8b8f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "01a5df07f7cdf1a112c2b3fd02b55ab33263aaff9ede3093dadea2c3547f4ac8",
+      "tools/weekend_lab/build_service20.py": "4f44c78d2b0816997a75e82b6341e5a18cf522c08fc7cdc0ce6777fb8abc5c24",
+      "tools/weekend_lab/service_audit20.py": "25e67206f6908f1abf5592927195a69600f67f351cf8395696e51ee7a306e806",
+      "tools/weekend_lab/service_executor20.py": "ae8d82ebdd40a7846bf69dff19362824cfa690ff5a9cc0990fab01a33ea8e6fd",
+      "tools/weekend_lab/service_probe20.py": "7e41b7abe2b4699d1960ff9c1f98f87861a93dc8c8ad63212e856e90f42a62c8",
+      "tools/weekend_lab/service_review20.py": "950b9d99206ed5505992fd5c0e1ee4ff1ed85991a98bb827aed80a27855d178c",
+      "tools/weekend_lab/service_trial20.sh": "5f9fe6b9dc996f900d07b13fbb6d6c83d081d8f405005d501c7c6035a0f1addd",
+      "tools/weekend_lab/service_trial21.py": "1fb9bdc7dbfce3c62ea30457a817b1b8ec1aac2a126810bfd2fb48824842d810",
+      "tools/weekend_lab/test_index_review52.py": "933e1c04e6680595010ddf9339aa533785a49fbf4ad1de2213c302151ae05ad5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev22.json": "1074c936ad94d8302b0fb938bb34de5a433928619eb42801020c780c012e9ffa",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/install-dev22.json": "8bc3e1280378b6040e9e5f3496d40b8335dfa53d05d605d3faa510f7e5f4cad3",
+      "tools/weekend_lab/index_archive52.py": "7a2e017352bbf0284f0fd2bdb0dcd83191f1407e58aa2dd60569770aa1314b4e",
+      "tools/weekend_lab/index_run52.py": "d1450dd2b25dd9f56e9adae8e8b94958c808349fb0431fbe998fb3b24dda67fd",
+      "tools/weekend_lab/test_index_archive52.py": "7af1e88099c32a8efbf3800197ebb2e99ee24dab57c4f84a27256ae96b2edb0d"
     },
     "preflight_only": [
       "qkl12",
@@ -1811,7 +1836,8 @@
       "qrl21",
       "vr21",
       "vre21",
-      "vrl21"
+      "vrl21",
+      "vi22"
     ]
   }
 }

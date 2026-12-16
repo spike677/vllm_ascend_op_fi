@@ -73,6 +73,15 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         from service_trial21 import ROLE_WHEEL, text_waves
         check(operation=='plain' and model=='q4' and result['sha256']==ROLE_WHEEL,'ROLE_CONTROL_SCOPE')
         (dest/'role-control.json').write_bytes(pack(dict(pairs=6,waves=text_waves())))
+    elif protocol=='index':
+        from service_trial21 import INDEX_WHEEL, reviewed_scope, REVIEWED
+        check(model=='v41' and operation=='multi-measure' and result['sha256']==INDEX_WHEEL and
+              reviewed_scope(result,read(dest/'profile.json'))==REVIEWED,'INDEX_BUILD')
+        for name in ('index_review52.py','index_run52.py'):
+            source=D/name
+            compile(source.read_bytes(),source.name,'exec')
+            (dest/name).write_bytes(source.read_bytes())
+        (dest/'index-protocol.json').write_bytes(pack(dict(wheel=INDEX_WHEEL,targets=sorted(REVIEWED))))
     elif protocol is not None:
         from sequence_control22 import create
         from service_trial21 import QSA_WHEEL
