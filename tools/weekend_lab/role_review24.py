@@ -70,7 +70,7 @@ def checked_band(report,*,role='rotary'):
 
 
 def role_catalogue(doc):
-    from service_trial21 import ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL
+    from service_trial21 import ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL
     from q4_preflight19 import read
     from service_review20 import OUTPUT
     return read(OUTPUT/{ROLE_WHEEL:'catalogue-dev8.json',SWA_WHEEL:'catalogue-dev9.json',
@@ -78,7 +78,7 @@ def role_catalogue(doc):
                         JOINT_WHEEL:'catalogue-dev13.json',KEY_WHEEL:'catalogue-dev15.json',
                         MLP_WHEEL:'catalogue-dev18.json',MOE_WHEEL:'catalogue-dev21.json',
                         REPLAY_WHEEL:'catalogue-dev24.json', TAIL_WHEEL:'catalogue-dev23.json',
-                        ORDER_WHEEL:'catalogue-dev28.json',VOCAB_WHEEL:'catalogue-dev27.json',GATE_WHEEL:'catalogue-dev25.json'}[doc['build']['sha256']])
+                        OUTPUT_WHEEL:'catalogue-dev29.json',ORDER_WHEEL:'catalogue-dev28.json',VOCAB_WHEEL:'catalogue-dev27.json',GATE_WHEEL:'catalogue-dev25.json'}[doc['build']['sha256']])
 
 
 def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,keys):

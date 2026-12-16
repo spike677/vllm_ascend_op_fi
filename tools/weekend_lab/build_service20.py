@@ -65,9 +65,9 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         if src.suffix == '.py':
             compile(src.read_bytes(), src.name, 'exec')
         (dest/src.name).write_bytes(src.read_bytes())
-    from service_trial21 import ORDER_WHEEL
-    if result['sha256']==ORDER_WHEEL:
-        source=D.parent/'service_validation'/'reduction.py'
+    from service_trial21 import ORDER_WHEEL, OUTPUT_WHEEL
+    if result['sha256'] in (ORDER_WHEEL,OUTPUT_WHEEL):
+        source=D.parent/'service_validation'/('reduction.py' if result['sha256']==ORDER_WHEEL else 'nonfinite.py')
         compile(source.read_bytes(),source.name,'exec')
         (dest/source.name).write_bytes(source.read_bytes())
     if protocol=='health':

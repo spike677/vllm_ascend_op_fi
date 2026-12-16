@@ -79,10 +79,10 @@ def suites_for(wheel):
         for suite in ('test_key_reference38','test_service_mlp44'):
             if suite not in cache_tests:
                 cache_tests+=(suite,)
-    if has_output:
-        cache_tests+=('test_service_nonfinite_ops','test_service_nonfinite_binding')
     if has_reduction:
         cache_tests+=('test_service_reduction_ops','test_service_reduction_binding')
+    if has_output:
+        cache_tests+=('test_service_nonfinite_ops','test_service_nonfinite_binding')
     if has_vocab:
         cache_tests += ('test_vocabulary_ops74','test_vocabulary_service75')
         if 'dev2026121615' not in wheel.name:

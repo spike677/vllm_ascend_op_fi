@@ -27,6 +27,12 @@ def check_clean(close, end, persistent, *, vocabulary=False):
                                     'leases','bindings','owners','hooks')), 'WORKER_RESOURCES')
         snapshots=r['final'].get('physical_recovery',[])
         local_persistent=persistent
+        if r['final'].get('role')=='projection_output':
+            from service_trial21 import output_checks
+            profile=end['identity'][0]['profile']
+            check(profile in ('q4-tp2','v41-tp2-ep2') and
+                  all(x['profile']==profile for x in end['identity']),'OUTPUT_RECOVERY_SCOPE')
+            output_checks().recovery(r['final'],r['rank'],profile=='v41-tp2-ep2')
         if r['final'].get('role')=='head_reduction':
             from service_trial21 import reduction_checks
             profile=end['identity'][0]['profile']

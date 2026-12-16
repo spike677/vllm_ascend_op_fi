@@ -1,0 +1,2 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qo28	19	lm_head.accumulation_precision	3.0.0	32	logits_processor._gather_logits	原机理一致	Qwen4 真实权重 A2 TP2 在有效词表投影上重算。K=2048 等分 32 段，固定 BF16 部分积与逐次加法精度，只切换正逆序即可观察顺序差异。dcat 的 6952960 个有效元素中，正逆序不同 5683635，正序与原 GEMM 不同 5286554，逆序与原 GEMM 不同 5347357，树形与正序不同 5315767。真实汇聚逐位接收逆序结果，CFE 与独立测量分别确认。仅认定分段重算的累加顺序机理，未识别原 GEMM 内部顺序或复现历史内核。	不允许把输出差异全部归因于顺序。BF16 部分积 [256,1,1,1,1,256] 补 26 个零，正逆序均 512，高精度后转 BF16 为 516。若正逆序无差异，则顺序敏感未证实。若逆序与原结果无差异或汇聚未收到，则输出影响未证实。

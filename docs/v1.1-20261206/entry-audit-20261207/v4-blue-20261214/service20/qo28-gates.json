@@ -1,0 +1,158 @@
+{
+  "artifact": "6a9342f2ed55ae1e524290e9f9b350e0c758ca67f8988b46230cf466cc0889b6",
+  "checkpoints": 2,
+  "control": {
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "exact": {
+      "idle": true,
+      "warm": true
+    },
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": []
+    },
+    "outputs_sha256": "f914b60c383edf1798aaf6376d33e8fedd590c86e0ff4de595d8a8ac77225d78",
+    "plain": "qtplain8",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "state_review": "正式 dcat 恢复与本次基线相同。CFE 的 choice 2 恢复与本次基线不同，在无插件同题 38 个回答中，恢复答案出现 3 次，开启前基线出现 35 次。无插件对照 19 对中 4 对有差异，清理后九份回答全部落在逐题对照内。本次第 3 题差异和前一项第 2 题差异分列。独立测量和带载清理未见持续差异，核到两秩解绑、缓存失效、空闲与新请求，未证实具体波动来源。保留差异，不认定稳定部署逐位一致。",
+    "verified": true
+  },
+  "deployment": "e91eebf61dd228f4c705f7a37b237ad669e88a743ef410af6ac7639ef45b5b7b",
+  "field_validated": false,
+  "formal": "qo28",
+  "formal_archive": "a2b0372baa246b159d127fcc2c13e3ade10972a708c3e7690ba6e6cd0b7e97b1",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "617a3ec438d5205ab32ac9c8538508b8c39f158797af6ed85d44315f0b3080c8",
+    "version": "0.5.0.dev2026121617"
+  },
+  "load": {
+    "archive": "b4d71a7f6f30c0a810cbcb7086971e99ce4d3cc3ead99b0aeeb2f1f12c2b7c1d",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "lm_head.accumulation_precision"
+      }
+    ],
+    "window": "qol28"
+  },
+  "measured": "qoe28",
+  "measured_archive": "a2e3e0400b0f164d2e8664ccabb54d0427903a1bf0f7f9fad9a1d5b38e4f9f78",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "f967b293fb25ec5c9c6264559acc8507558990057a8e21926961db0529e33ba8",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 1,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    19
+  ],
+  "scope": "blue_dev1617_q4_order_tp2",
+  "sources": {
+    "active-criteria24.tsv": "17da0f4dd242f3c25656d234ec73588a14a5cb8e33601f41fd6270398d2e8df1",
+    "build-dev28.json": "a6ef8b59abf5a5fa0874de135eb8b0b6c9336b72b5e1b4d6ba3394d0d0be3ce9",
+    "catalogue-dev28.json": "430cb70215978c5708d137564d31ed049eb3b86fa65dd2882b8c2069cddb86e0",
+    "cpu-dev28-groups.json": "1e4610656a65a56384fe22facb9615df639c490c21391019d25c0f8b0b1e6cd2",
+    "cpu-dev28.json": "a838040dca0fed7a6ae2a440d130dc22ea3ecccc238b98bdb5cdd1ea29267ae2",
+    "install-dev28.json": "425f487b625cec8e9c0bc114b7d63cf119f113e6bd0bf9631946e506857c3700",
+    "native-dev28.md": "80932b8f35b207c58ddeb2414c68375435b6366c85c3f66bb4af484f2898279a",
+    "qo28-control.json": "34c48f3489258caf3d3cf42f658c6ea0c16defcded257f42587e1ab0c3d41717",
+    "qo28-decode-mapped.json": "26bb0ed4fc688cff757bc94bed3516e37bb1e970ee1f4fda22f9f0777b0253d1",
+    "qo28-join.json": "3a40cb9c397a630f4eb1708d2c53662043a8a4223f38f3b9f374ad9a2121d77c",
+    "qo28-logits.json": "7d7d3735c83ec466272c090f61b8732f5a3f08818610d75e4adcc54c11acc990",
+    "qo28-off-contrast.json": "e133abd0c1d6fb6cf4694cd94d9026e36d1815ffab9a5dd0b0295f9a8e30a44f",
+    "qo28-outputs.json": "f914b60c383edf1798aaf6376d33e8fedd590c86e0ff4de595d8a8ac77225d78",
+    "qo28-reduction.json": "28cf830c4c6de28441ba743404bf46e949f1496fbf9ac71901ac82fafbb285a8",
+    "qo28-reduction.md": "7aaa7d2692213053078faa3b8c196ad78c94b29e1fcb988f7733bb0958f356ca",
+    "qo28-review.json": "97510bcb37a59937e2651c41ae8dfa7ea4183e9b37691935e188281e33d995f1",
+    "qo28-scope.json": "305835127c396ca8f1d6ac8a876703722b59682a4612bf0ea0acaa2173ca8ca4",
+    "qo28-state-review.json": "c47a3188ccf47e200b0e4bdb0e5c201b740523bbd4a36786f1ab192b38964e23",
+    "qoe28-decode-mapped.json": "cf25afb58dcd89770b587477867496b8fbf6954c94ee60edcb79713e092c94cc",
+    "qoe28-review.json": "2628ac72b98dc04f965d4b8537b8e0dc5eb2834d2106e15bc776b1c941a5b06d",
+    "qoe28-scope.json": "e9027a1d7ceded42e6531ec11f46dd831fb533c44a638025f5f396ed45d973ed",
+    "qol28-decode-mapped.json": "dbb2024a9663b024c3abc2021cf97f1fb7188811223c062281d58aaa17abca28",
+    "qol28-review.json": "63e86dd0d3c76ee728be9b34905180f44cc973784efe3ad0e9f6337f6c19c3b6",
+    "qol28-scope.json": "3bfc5232300bdaf3cd9d0963fcee1073ba43035eec14d8db43d904c7e2e36afa",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "reduction-decisions.tsv": "01382fe24d0170355afdd2d52113a732d4d322c3530619911a4d77f97e2f8d57",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tp8-q2-dev28.json": "22cbe638e999014cdda7218a07cbc21791e07ee71d37c6fb55be8c0fa08b4413",
+    "tp8-q3-dev28.json": "a614a5fe88693f1eb941eaa41eb8d12ec98a5c74388e4339462d6efe38c51c84",
+    "tp8-v2-dev28.json": "8465393fce840dd900ef435f902462ed69f1e1060ce2a3883e7cf483407a3b96",
+    "tp8-v3-dev28.json": "b3d5c739f8e1f7ad796811eee8d3a21f3c21b30035929e70850091d2a588d1ac"
+  },
+  "tables": {
+    "q4": "44f16c3b6e20e5a6babdb0a8fc4cbb4ae4a5519a5be485028d44180b94dc8b68",
+    "v41": "c885d88b548ce61e2a39e09158611225a0374201d27a3a0c3d35bcb717e36652"
+  },
+  "variants": [
+    "lm_head.accumulation_precision"
+  ]
+}
