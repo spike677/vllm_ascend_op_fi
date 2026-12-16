@@ -8,7 +8,7 @@ from service_audit20 import validate_archive
 from service_plain_review20 import compare
 from service_recovery20 import check_clean
 from service_review20 import OUTPUT
-from service_trial21 import ROLE_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, KEY_WHEEL, MLP_WHEEL, text_waves
+from service_trial21 import ROLE_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, text_waves
 from sequence_control22 import PHASES, WIDTHS
 
 
@@ -61,13 +61,14 @@ def review(current,plain):
     artifact=run['build']['sha256']
     alias=artifact==ALIAS_WHEEL
     mlp=artifact==MLP_WHEEL
+    moe=artifact==MOE_WHEEL
     cache=artifact in (CACHE_WHEEL,KEY_WHEEL)
-    check(artifact in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL) and control['build']['sha256']==ROLE_WHEEL and
+    check(artifact in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL) and control['build']['sha256']==ROLE_WHEEL and
           all(r['profile']=='q4-tp2' and r['hardware']=='Ascend910B4' and r['prefix']
               and r['capacity']==8 and r['async_scheduling'] for r in reviewed['profiles']),'ROLE_PROFILE')
     comparison=compare(plain,current)
     validate_archive(data,get,hashes,run)
-    check(run['validated']==reviewed['validated'] and len(run['validated'])==(2 if alias or mlp else 4 if cache else 11),'REPLAY')
+    check(run['validated']==reviewed['validated'] and len(run['validated'])==(2 if alias or mlp else 4 if cache or moe else 11),'REPLAY')
     if alias:
         check(sorted((x['row'],x['mode']) for x in run['validated'])==[(15,'cfe'),(15,'dcat')],'ALIAS_COHORT')
     if mlp:
@@ -78,7 +79,11 @@ def review(current,plain):
     if cache:
         check(sorted((x['row'],x['mode']) for x in run['validated'])==
               [(i,p) for i in (14,40) for p in ('cfe','dcat')],'CACHE_COHORT')
-    if not (alias or cache or mlp):
+    if moe:
+        check(sorted((x['row'],x['mode'],x['primitive']) for x in run['validated'])==
+              [(r,p,k) for r,k in ((7,'expert_overflow'),(13,'router_round'))
+               for p in ('cfe','dcat')],'MOE_COHORT')
+    if not (alias or cache or mlp or moe):
         warm=validate_mix(prompts,original)
         last=test('paired-long-warm')
         warm['raw_sha256']=last['raw_sha256']
@@ -108,7 +113,7 @@ def review(current,plain):
             check(all(get(k+phase)['prompts']==original('warm-up')['prompts'][:width]
                       for phase,width in zip(PHASES,WIDTHS,strict=True)),'OBSERVED_SHORT')
             short.append((a,b))
-    check((len(short),len(mixed))==((2,0) if alias or mlp else (4,0) if cache else (9,2)),'COHORT')
+    check((len(short),len(mixed))==((2,0) if alias or mlp else (4,0) if cache or moe else (9,2)),'COHORT')
     def controls(prefix,n):
         return [(test(f'paired-{prefix}{i:02d}-base'),test(f'paired-{prefix}{i:02d}-restored')) for i in range(n)]
     old=[]

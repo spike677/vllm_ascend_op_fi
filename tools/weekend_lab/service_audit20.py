@@ -42,6 +42,9 @@ def measured(recipe, records, snapshots):
     if recipe.get('role')=='alias':
         from alias_review29 import q4_samples
         return q4_samples(recipe,records)
+    if recipe.get('role') in ('expert_capacity','expert_routing'):
+        from moe_review50 import samples
+        return samples(recipe,records)
     if recipe.get('role')=='mlp_output':
         from mlp_review44 import samples
         return samples(recipe,records)
@@ -185,7 +188,7 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             v = members(reply,group)[rank]['value']
             check(v['recipe']==recipe and v['owner']==owner, 'ACTIVE')
             rpt = v['report']
-            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output'):
+            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output','expert_capacity','expert_routing'):
                 check(recipe['scope']==key['site'] and rpt['role']==recipe['role'] and
                       rpt['reader']==recipe['consumer'] and not rpt.get('fused_steps'),'ROLE_READER')
             check(rpt['persistent_writes']==int(persistent), 'PHYSICAL_WRITES')
@@ -222,8 +225,22 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
         ranks.append(dict(rank=rank,waves=waves,metrics=metrics,skipped=prior['skipped'],
                           physical_writes=prior['persistent_writes'],physical_recovery=snapshots,
                           idle_audit=True))
+    earlier={r:{} for r in group}
     for index in range(len(work)):
         check(len({r['waves'][index]['membership'] for r in ranks})==1, 'JOIN')
+        if recipe.get('role') in ('expert_capacity','expert_routing'):
+            from moe_review50 import group_wave,cross_check
+            joined,earlier=group_wave(views[index]['ranks'],earlier,recipe['role'],
+                                     identity[0]['profile']=='v41-tp2-ep2')
+            pair=[]
+            for r in ranks:
+                one=r['waves'][index]
+                one['rank']=r['rank']
+                pair.append(one)
+            cross_check(pair,joined)
+    for rank,rpt in earlier.items():
+        if rpt:
+            check(closed[rank]['final']['routing']==rpt['routing'],'MOE_DETACH_PROOF')
     native = 'device/listener.json' in data
     measured_native = native and read('listener')['measure']
     if native:

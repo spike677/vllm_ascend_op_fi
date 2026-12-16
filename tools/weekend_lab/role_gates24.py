@@ -10,7 +10,7 @@ from role_export24 import reviewed_groups
 from role_join24 import join
 from service_accept20 import ROOT, GATES, ROWS, deployed, documented_command, linux_checks, receipt
 from service_plain_review20 import compare
-from service_trial21 import ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, load_targets
+from service_trial21 import ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, load_targets
 
 
 def verify_install(wheel=ROLE_WHEEL):
@@ -18,9 +18,9 @@ def verify_install(wheel=ROLE_WHEEL):
     version,folder={ROLE_WHEEL:('dev8','wheel24-a'),SWA_WHEEL:('dev9','wheel28-a'),
                     ALIAS_WHEEL:('dev11','wheel31-a'), CACHE_WHEEL:('dev12','wheel33-a'),
                     JOINT_WHEEL:('dev13','wheel36-a'), KEY_WHEEL:('dev15','wheel39-a'),
-                    MLP_WHEEL:('dev18','wheel46-a')}[wheel]
+                    MLP_WHEEL:('dev18','wheel46-a'),MOE_WHEEL:('dev21','wheel50-a')}[wheel]
     names,usage=installed_evidence(wheel,version,Path('.codex-tmp')/folder,
-                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
+                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
     for target in images:
         roles=read(ROOT/f'tp8-{target}-{version}.json')['roles']
         check(roles['public']=={k:v['source'] for k,v in names.items()} and not roles['bound']
@@ -112,8 +112,9 @@ def baseline(tag,plain,model):
         alias=outputs['artifact']==ALIAS_WHEEL
         cache=outputs['artifact'] in (CACHE_WHEEL,KEY_WHEEL)
         mlp=outputs['artifact']==MLP_WHEEL
-        cohorts=('short',) if alias or cache or mlp else ('short','mixed')
-        entry='mlp_rows' if mlp else 'alias_lost_update' if alias else 'key_post_int4' if cache else 'norm_output'
+        moe=outputs['artifact']==MOE_WHEEL
+        cohorts=('short',) if alias or cache or mlp or moe else ('short','mixed')
+        entry='expert_overflow' if moe else 'mlp_rows' if mlp else 'alias_lost_update' if alias else 'key_post_int4' if cache else 'norm_output'
         first,=[r['base'] for r in outputs['short']['queries']
                 if r['base']['name'].endswith('/'+entry+'-dcat/base')]
         base['idle_within_control']=not first['outside']
@@ -162,7 +163,7 @@ def reviewed_recovery(controls,pressure,joined):
 
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
     wheel=read(ROOT/(tag+'-scope.json'))['artifact']
-    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18'}[wheel]
+    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21'}[wheel]
     names,usage=verify_install(wheel)
     window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
     group=scope['group']['deployment_sha256']
@@ -184,6 +185,9 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     if wheel==JOINT_WHEEL or (wheel==KEY_WHEEL and model=='v41'):
         check(model=='v41' and not long_run,'JOINT_MODEL')
         expected=Counter([14,15,40])
+    if wheel==MOE_WHEEL:
+        check(not long_run and set(variants)=={'moe.expert_overflow','moe.router_round'},'MOE_SCOPE')
+        expected=Counter([7,13])
     if wheel==MLP_WHEEL:
         check(not long_run,'MLP_MODEL')
         expected=Counter([7])
@@ -266,6 +270,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
                 sources={k:sha((ROOT/k).read_bytes()) for k in refs},scope={ROLE_WHEEL:'blue_dev1508_isolated_tp2',
                 SWA_WHEEL:'blue_dev1509_rotary_tp2',ALIAS_WHEEL:'blue_dev1511_gdn_tp2',
     CACHE_WHEEL:'blue_dev1601_qsa_cache_tp2',JOINT_WHEEL:'blue_dev1602_swa_cache_tp2_ep2',
+    MOE_WHEEL:('blue_dev1610_q4_moe_tp2' if model=='q4' else 'blue_dev1610_v41_moe_tp2_ep2'),
     MLP_WHEEL:('blue_dev1607_q4_mlp_tp2' if model=='q4' else 'blue_dev1607_v41_mlp_tp2_ep2'),
     KEY_WHEEL:('blue_dev1604_qsa_cache_tp2' if model=='q4' else 'blue_dev1604_swa_cache_tp2_ep2')}[wheel],
                 qualification_granted=False,field_validated=False,real_elf=False,release_authorized=False)

@@ -56,6 +56,11 @@ def check_role_reader(recipe, report, name, micro):
     expected = ({'norm':'dsa_v41_forward','rotary':'npu_sparse_flash_mla'} if micro else
                 {'norm':'rotary_emb.forward','rotary':'_forward_prepared'})
     role = recipe['role']
+    if role in ('expert_capacity','expert_routing'):
+        expected[role]='npu_moe_token_unpermute'
+        check((role,recipe['mode'],recipe['gain']) in (
+            ('expert_capacity','expert_overflow',1),('expert_routing','router_round',3)),
+            'LOAD_EXPERT_ROLE')
     if role == 'mlp_output':
         expected[role] = 'npu_hc_post' if micro else 'attn_hyper_connection'
         check(recipe['mode']=='mlp_rows' and recipe['gain']==2,'LOAD_MLP_CONTRACT')
@@ -63,7 +68,7 @@ def check_role_reader(recipe, report, name, micro):
           and recipe['consumer']==report['reader']==expected[role]
           and report['readers']==sum(int(k.split('-')[0])*n for k,n in report['batches'].items())>0,
           'LOAD_ROLE_READER')
-    if micro or role=='mlp_output':
+    if micro or role in ('mlp_output','expert_capacity','expert_routing'):
         check('fused_steps' not in report, 'LOAD_UNEXPECTED_FUSION_FIELD')
     else:
         check(type(report.get('fused_steps')) is int and report['fused_steps']==0, 'LOAD_QSA_DISPATCH')
@@ -163,6 +168,7 @@ def review_load(read,hashes,info):
             check(key==view['active_key'] and view['identity']==end['identity'] and
                   members==[x['rank'] for x in view['ranks']], 'GROUP')
             ranks=[]
+            before=dict(prior)
             for x in view['ranks']:
                 report=x['value']['report']
                 check(x['value']['owner']==key['owner'] and not report['examples'] and
@@ -194,6 +200,11 @@ def review_load(read,hashes,info):
                 ranks.append(dict(rank=x['rank'],**wave))
                 prior[x['rank']]=report
             check(len({x['membership'] for x in ranks})==1,'MEMBERSHIP')
+            role=view['ranks'][0]['value']['recipe'].get('role') if role_load else None
+            if role in ('expert_capacity','expert_routing'):
+                from moe_review50 import group_wave,cross_check
+                joined,_=group_wave(view['ranks'],before,role,micro)
+                cross_check(ranks,joined)
             intervals=[]
             if label.startswith('batch-'):
                 for k in range(n):
@@ -218,9 +229,15 @@ def review_load(read,hashes,info):
             from alias_review29 import q4_wave
             for r in closed['ranks']:
                 q4_wave(r['final'],prior[r['rank']])
+        if role in ('expert_capacity','expert_routing'):
+            from service_trial21 import moe_wave
+            final={r['rank']:r['final'] for r in closed['ranks']}
+            terminal=moe_wave(final,prior,micro=micro,capacity=role=='expert_capacity')
         conditions=dict(under_load=all(i['inflight'] and i['wait']>0 for i in switches),
                         intervals=all(v['concurrent'] is not False for v in stats.values()),
                         consumer=all(x['matched'] for v in stats.values() for x in v['ranks']))
+        if role in ('expert_capacity','expert_routing'):
+            conditions['last_computation']=terminal['verified']
         if micro:
             conditions['cache_disabled']=proof['mode']=='disabled_control'
         else:

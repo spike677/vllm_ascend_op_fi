@@ -130,8 +130,19 @@ def run(public, route, selected, deployment, phase):
         check(len({r['waves'][i]['membership'] for r in facts})==1,'GROUP_JOIN')
     # A single sequence must skip the shared-scale fault. Two HTTP requests
     # are not proof that a device actually co-scheduled them.
-    ok = all((w['hits']==0 if w['requests']==1 and public==B8 else w['hits']>0)
+    grouped=expected.get('role') in ('expert_capacity','expert_routing')
+    ok = all((grouped or (w['hits']==0 if w['requests']==1 and public==B8 else w['hits']>0))
              and (w['requests']==1 or w['actual_multiple']) for r in facts for w in r['waves'])
+    if grouped:
+        from service_trial21 import moe_wave
+        previous={r:{} for r in ranks}
+        for i,view in enumerate(views):
+            reports={x['rank']:x['value']['report'] for x in view['ranks']}
+            joined=moe_wave(reports,previous,micro=V41,capacity=expected['role']=='expert_capacity')
+            for r in facts:
+                r['waves'][i]['dispatch']=joined['by_rank'][r['rank']]
+            ok=ok and joined['verified']
+            previous=reports
     recovery=check_output(base,restored,end['identity'],json.loads((EVIDENCE/'begin.json').read_bytes())['image'],
                           development=True)
     step('restored',dict(label,proof={k:sha(trial.OUT/(k+'.json')) for k in

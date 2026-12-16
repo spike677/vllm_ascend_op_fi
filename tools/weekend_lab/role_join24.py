@@ -9,7 +9,7 @@ from q4_compare19 import pack
 from q4_preflight19 import check, sha, read
 from service_review20 import OUTPUT, read_archive
 from service_audit20 import validate_archive
-from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL
+from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL
 
 
 def load(tag,measure):
@@ -42,7 +42,12 @@ def load(tag,measure):
         discovery=get('initial')['sites'][recipe['name']]['discovery']
         dispatch={r:{k:v for k,v in x.items() if k not in ('witness','permit')} for r,x in discovery.items()}
         counts={str(v['rank']):v['value']['report']['attempts'] for v in view['ranks']}
-        check(set(counts)==set(dispatch) and all(c['hits']>0 and c['attempts']==c['consumed']
+        remote=recipe.get('role')=='expert_capacity' and scope['profile']['model']=='v41'
+        if recipe.get('role') in ('expert_capacity','expert_routing'):
+            from moe_review50 import group_wave
+            joined,_=group_wave(view['ranks'],{0:{},1:{}},recipe['role'],scope['profile']['model']=='v41')
+            check(joined['verified'],'MOE_NO_WRITES')
+        check(set(counts)==set(dispatch) and all((c['hits']>0 or remote) and c['attempts']==c['consumed']>0
               and not c['failed'] for c in counts.values()),'CONSUMED')
         item=roles.setdefault(row['public'],dict(recipe=recipe,dispatch=dispatch,routes={}))
         check(recipe==item['recipe'] and dispatch==item['dispatch'] and row['mode'] not in item['routes'],'SITE')
@@ -56,6 +61,9 @@ def load(tag,measure):
             item['routes'][row['mode']]['main_cache']={str(v['rank']):
                 {k:v['value']['report'][k] for k in ('cache','main_writes','gbsa','batches')}
                 for v in view['ranks']}
+        if scope['artifact']==MOE_WHEEL:
+            item['routes'][row['mode']]['routing']={str(v['rank']):v['value']['report']['routing']
+                                                   for v in view['ranks']}
         if scope['artifact']==ALIAS_WHEEL:
             item['routes'][row['mode']]['readback']={str(v['rank']):v['value']['report']['readback']
                                                       for v in view['ranks']}
@@ -173,7 +181,7 @@ def join(formal,measured):
         observer='fault_injection/b3/service_logits.py'
         wheel=Path('.codex-tmp/dcat-blue-1215-service-'+measured)/'in'
         file=wheel/read(wheel/'build.json')['wheel']
-        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL),'MEASUREMENT_WHEEL')
+        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL),'MEASUREMENT_WHEEL')
         with ZipFile(file) as z:
             check(z.namelist().count(observer)==1,'OBSERVER_COUNT')
             extra={observer:sha(z.read(observer))}
@@ -187,6 +195,9 @@ def join(formal,measured):
         check({'dcat','cfe'}<=row['routes'].keys() and other['routes'].keys()=={'dcat'},'ROUTES')
         row['measurement']=other['routes']['dcat']
         row['samples']=other['sample_by_rank']
+    if env['wheel']==MOE_WHEEL:
+        from moe_review50 import compare_first
+        actual['moe.router_round']['selection_control']=compare_first(actual)
     return dict(formal=formal,formal_archive=archive,measured=measured,measurement_archive=source,
                 image=env['image'],model=env['model'],install=env['install'],artifact=env['wheel'],
                 environment_sha256=sha(pack(env)),measurement_environment_sha256=sha(pack(menv)),
