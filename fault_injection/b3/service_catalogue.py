@@ -36,6 +36,10 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
                 '释放临时合并权重，撤销绑定并隔离派生缓存',
                 'npu_moe_token_unpermute','npu_moe_token_unpermute')
 
+GATE = Role('shared_gate','shared_gate.1','共享专家 Gate-Up 投影完成后、SwiGLU 读取前',
+            '释放临时操作数、撤销绑定并失效本服务派生缓存',
+            'npu_swiglu','npu_dequant_swiglu_quant')
+
 MLP = Role('mlp_output','mlp_output.1','完成专家合并后，下一次残差合并读取前',
            '撤销读者绑定，释放私有输出并失效受影响的缓存',
            'attn_hyper_connection','npu_hc_post')
@@ -66,6 +70,8 @@ class Contract:
             raise ValueError('SERVICE_ROUTER_LEVELS')
         if self.role==OVERFLOW and (self.mode!='expert_overflow' or type(self.gain) is not int):
             raise ValueError('SERVICE_EXPERT_CAPACITY')
+        if self.role==GATE and (self.mode!='gate_precision' or type(self.gain) is not int or self.gain!=1):
+            raise ValueError('SERVICE_GATE_BITS')
         if self.role==MLP and (self.mode!='mlp_rows' or type(self.gain) is not int or self.gain<2):
             raise ValueError('SERVICE_MLP_STRIDE')
         if self.role==MAIN_CACHE and not ((self.mode=='key_post_int4' and self.gain>=1) or
@@ -158,6 +164,14 @@ CACHE_CONTRACTS = {
 if not CACHE_CONTRACTS.keys()<=LIBRARY.keys() or not CONTRACTS.keys().isdisjoint(CACHE_CONTRACTS):
     raise ValueError('SERVICE_MAIN_CACHE_NAME')
 CONTRACTS.update(CACHE_CONTRACTS)
+
+GATE_NAME = 'b3.row3.activation_precision'
+if GATE_NAME not in LIBRARY or GATE_NAME in CONTRACTS:
+    raise ValueError('SERVICE_GATE_NAME')
+CONTRACTS[GATE_NAME] = Contract('gate_precision',1,'3.0.0',
+    '只在共享专家有效行把 SwiGLU 的门控输入向零截为 {gain} 位有效二进制数',
+    '保留乘数半区、填充、尺度、原始缓冲和专家选择',
+    '按实际分片记录门控变化和激活读取，融合路径另核输出编码、尺度和下投影',GATE)
 
 MLP_NAME = 'b3.row7.mlp_contribution_loss'
 if MLP_NAME not in LIBRARY or MLP_NAME in CONTRACTS:

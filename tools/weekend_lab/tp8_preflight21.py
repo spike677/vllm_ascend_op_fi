@@ -70,12 +70,20 @@ def role_sources(v41,worker):
         PUBLIC=service_public_names()
         expected.update({'moe.expert_overflow':'b3.row7.expert_overflow',
                          'moe.router_round':'b3.row13.router_round'})
+    gate='b3.row3.activation_precision' in worker.RECIPES
+    if gate:
+        from fault_injection.b3 import service_gate
+        expected['activation.swiglu_precision']='b3.row3.activation_precision'
     check(set(worker.RECIPES)==set(expected.values()) and
           all(PUBLIC[k]['internal_name']==v for k,v in expected.items()),'ROLE_ROUTES')
     modules={**norm.SOURCES,**rotary.DEPS} if v41 else {**text.COMMON,**text.NORM_DEPS,text.QSA:text.PATHS}
     files={}
     if moe:
         modules.update(service_moe.SOURCES['v41' if v41 else 'q4'])
+    if gate:
+        modules[service_gate.SHARED]=service_gate.SHARED_HASH['v41' if v41 else 'q4']
+        if not v41:
+            modules[service_gate.ACTIVATION]=service_gate.ACTIVATION_HASH
     if mlp and not v41:
         modules.update(service_mlp.Q4_SOURCES)
     if main and not v41:
@@ -165,34 +173,39 @@ def main():
     # also be detected when a damaged wheel reports only the legacy nine.
     installed={p.as_posix() for p in metadata.files('demoncatpfi')}
     has_text='fault_injection/b3/service_text.py' in installed
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121612','0.5.0.dev2026121613'):
+    gated=metadata.version('demoncatpfi')=='0.5.0.dev2026121614'
+    if gated:
+        check('b3.row3.activation_precision' in worker.RECIPES and
+              all('fault_injection/b3/service_'+k+'.py' in installed
+                  for k in ('gate','gate_ops','gate_call')), 'MISSING_GATE_MODULE')
+    if gated or metadata.version('demoncatpfi') in ('0.5.0.dev2026121612','0.5.0.dev2026121613'):
         check('b3.row41.kv_tail_corruption' in worker.RECIPES and
-              'fault_injection/b3/service_tail.py' in installed and len(worker.RECIPES)==21,
+              'fault_injection/b3/service_tail.py' in installed and len(worker.RECIPES)==(22 if gated else 21),
               'MISSING_TAIL_MODULE')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
+    if gated or metadata.version('demoncatpfi') in ('0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
         check({'b3.row7.expert_overflow','b3.row13.router_round'}<=worker.RECIPES.keys()
               and all('fault_injection/b3/service_'+k+'.py' in installed
                       for k in ('moe','moe_sources','moe_call','dispatch_ops')),
               'MISSING_MOE_MODULE')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
+    if gated or metadata.version('demoncatpfi') in ('0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
         check('b3.row7.mlp_contribution_loss' in worker.RECIPES and
               all('fault_injection/b3/service_'+k+'.py' in installed for k in ('mlp','expert_ops')),
               'MISSING_MLP_MODULE')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
+    if gated or metadata.version('demoncatpfi') in ('0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
         from fault_injection.b3.service_key_reference import key_reference
         check(callable(key_reference) and 'fault_injection/b3/service_key_reference.py' in installed,
               'MISSING_KEY_REFERENCE')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
+    if gated or metadata.version('demoncatpfi') in ('0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
         check(all('fault_injection/b3/service_'+k+'.py' in installed for k in
                   ('v41_alias','v41_cache','swa_write')),'MISSING_JOINT_MODULE')
         from fault_injection.b3.service_v41_cache import joint_candidate
         from fault_injection.b3.service_v41_alias import alias_candidate
         check(callable(joint_candidate) and callable(alias_candidate),'JOINT_IMPORT')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121601','0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
+    if gated or metadata.version('demoncatpfi') in ('0.5.0.dev2026121601','0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
         check(has_text and 'b3.row14.key_integer_quant.token_post' in worker.RECIPES and
               all('fault_injection/b3/service_qsa_'+k+'.py' in installed for k in ('cache','pages','state')),
               'MISSING_QSA_MAIN_MODULE')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121510','0.5.0.dev2026121511','0.5.0.dev2026121601','0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
+    if gated or metadata.version('demoncatpfi') in ('0.5.0.dev2026121510','0.5.0.dev2026121511','0.5.0.dev2026121601','0.5.0.dev2026121602','0.5.0.dev2026121603','0.5.0.dev2026121604','0.5.0.dev2026121605','0.5.0.dev2026121606','0.5.0.dev2026121607','0.5.0.dev2026121608','0.5.0.dev2026121609','0.5.0.dev2026121610','0.5.0.dev2026121611','0.5.0.dev2026121612','0.5.0.dev2026121613'):
         check(has_text and 'b3.row15.alias_write_loss' in worker.RECIPES and
               all('fault_injection/b3/service_'+k+'.py' in installed for k in ('alias','gdn')),
               'MISSING_ALIAS_MODULE')

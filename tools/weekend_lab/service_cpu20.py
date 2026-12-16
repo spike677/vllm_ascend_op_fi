@@ -41,6 +41,12 @@ def suites_for(wheel):
         if any(v in wheel.name for v in ('dev2026121605','dev2026121606','dev2026121607','dev2026121608','dev2026121609','dev2026121610','dev2026121611','dev2026121612','dev2026121613')):
             check(all('fault_injection/b3/service_'+name+'.py' in archive.namelist()
                       for name in ('mlp','expert_ops')), 'MLP_ADAPTER_MISSING')
+        has_gate='fault_injection/b3/service_gate.py' in archive.namelist()
+        if has_gate or 'dev2026121614' in wheel.name:
+            check(has_gate and has_alias and has_cache and joint and added and all(
+                'fault_injection/b3/service_'+k+'.py' in archive.namelist()
+                for k in ('gate_call','gate_ops','mlp','expert_ops','key_reference','moe','tail')),
+                'GATE_ADAPTER_MISSING')
         tail='fault_injection/b3/service_tail.py' in archive.namelist()
         if any(v in wheel.name for v in ('dev2026121612','dev2026121613')):
             check(tail and joint and has_cache,'TAIL_ADAPTER_MISSING')
@@ -56,6 +62,11 @@ def suites_for(wheel):
         cache_tests += ('test_service_mlp44',)
     if tail:
         cache_tests += ('test_tail61',)
+    if has_gate:
+        cache_tests += ('test_gate_ops56','test_gate_call69')
+        for suite in ('test_key_reference38','test_service_mlp44'):
+            if suite not in cache_tests:
+                cache_tests+=(suite,)
     if has_moe:
         cache_tests += ('test_service_dispatch47','test_service_moe47')
     return TESTS + cache_tests + (ROLE_TESTS if added else ()) + (('test_service_gdn29',) if has_alias else ()) + swa_tests
