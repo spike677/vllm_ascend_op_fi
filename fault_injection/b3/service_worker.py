@@ -277,7 +277,13 @@ class ServiceExtension:
                     if native:
                         from dcatpfi_tools.service_native import plugin_ready
                         plugin_ready()
-                    self._dcat_service_identity = dict(
+                    index_measure = self._dcat_measure and os.environ.get('DCAT_SERVICE_INDEX_TRACE') == 'isolated'
+                    if index_measure:
+                        from pathlib import Path
+                        from .service_index_measure import IndexTrace
+                        require(native and identify(runner) is V41 and runner_api(runner)=='v1'
+                                and group==[0,1] and ep==group, 'INDEX_MEASUREMENT_SCOPE')
+                    identity = dict(
                         plugin=native, measure=self._dcat_measure, runtime=deployment(runner),
                         versions={k:metadata.version(k) for k in ('vllm','vllm-ascend','torch','torch-npu')},
                         rank=rank, boot=secrets.token_hex(16), pid=os.getpid(), tp=group, ep=ep,
@@ -287,6 +293,9 @@ class ServiceExtension:
                         async_scheduling=config.scheduler_config.async_scheduling,
                         prefix=config.cache_config.enable_prefix_caching,
                         eager=config.model_config.enforce_eager)
+                    if index_measure:
+                        self._dcat_tap = IndexTrace(runner, identity, Path('/evidence'))
+                    self._dcat_service_identity = identity
                 identity = self._dcat_service_identity
                 binding = self._dcat_binding
                 require(identity['tp'] == group and identity['ep'] == ep, 'SERVICE_GROUP_DRIFT')

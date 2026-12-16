@@ -1276,8 +1276,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qm17",
-    "next_action": "镜像归档后核查设备与监护进程，手动 qm18。当前补 V4.1 长题与索引读者的无设备对照。",
-    "updated_at": "2026-12-16T13:39:32+08:00",
+    "next_action": "从干净提交构建 dev1611 的隔离观测轮，准备独立协议。镜像处理结束后按原顺序单开 qm18。",
+    "updated_at": "2026-12-16T13:53:25+08:00",
     "manual_queue": [
       "qm18",
       "qme18",
@@ -1706,12 +1706,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-16T13:39:32+08:00",
-    "head_at_check": "77e4a2661c5e16f49c769598a6c0ce2f610c9645",
+    "at": "2026-12-16T13:53:25+08:00",
+    "head_at_check": "130477cd874cf9be63f6d2d55d9c09495639c4f6",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "镜像归档后核查设备与监护进程，手动 qm18。当前补 V4.1 长题与索引读者的无设备对照。",
-    "status": "第 4 批 dev1607、dev1610 各 6 组无设备预检结束，无本任务设备窗。镜像原进程 13:39 仍在运行。",
+    "action": "从干净提交构建 dev1611 的隔离观测轮，准备独立协议。镜像处理结束后按原顺序单开 qm18。",
+    "status": "第 4 批预检冻结。当前无设备窗，A3 在原进程拉取。CPU 321 项、319 通过、2 跳过。隔离观测首次本地构建检查 423 份源码、798 项禁止依赖。",
     "image_restore": {
       "path": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "state": "PULLING_PID_979287_RECONFIRMED",
@@ -1787,20 +1787,13 @@
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "7a2af299b89a3395542c22cac1cd6a5c98afc1e4c93ea63ce8f1b0654861c1f1",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "cf7ca6ce487c489a8094980b2aee572bf2a78014a4939e0556c7f00610fecd1b",
-      "tools/weekend_lab/role_controls24.py": "8fea688204bbfe05b5f627ee7af3da25786c699b486b3ecfbe5d0a963dc950c2",
-      "tools/weekend_lab/role_gates24.py": "1202ca6e957563cd7c0d6af440524fea4d28e31b0e05e89fc666728f3a849d52",
-      "tools/weekend_lab/role_join24.py": "e861916a62cb83fc807e379e2ea4962afe8894167835716c0f31bd0fa1813664",
-      "tools/weekend_lab/role_review24.py": "1aa24d6fff91c449a7da6ebaa12bfdec3b0411c48f6afe5c825c16af6f56b11d",
-      "tools/weekend_lab/service_audit20.py": "94ed0df2d80f266e83dad8432f39c7ae0453c839b50281a8b837fae3aa9557a1",
-      "tools/weekend_lab/service_executor20.py": "2f0f74bc767953825f43a5881751116346b37d189cfb1c4b356f8db8a459d00b",
-      "tools/weekend_lab/service_load_review20.py": "5673378d51cf793a404a34c4b6511946282bdce929081be6ade8b97619ee7b7a",
-      "tools/weekend_lab/service_plain_review20.py": "29bd6571c4100167677450d521195e19cad061eac57612408c566b00724606bb",
-      "tools/weekend_lab/service_review20.py": "ade5bc7694e5f50137faa795ff1035b24a6263438a1ca9f0c84a4215804f6de7",
-      "tools/weekend_lab/service_trial21.py": "513d9630289ab459247a256245eab2f1fbdab12042105367ab3cc3d4739967b1",
-      "tools/weekend_lab/moe_review50.py": "210b1c3bbcacb5cbb03dfc9707c0958b0f2b4f9382fccbd8c1e75f9bcb2c58b8",
-      "tools/weekend_lab/test_moe_trial50.py": "a4ca27162b68756395b419facaad30ca2d2da9a27a4cda5f0b07f618238b9a72"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "19b8670318dde9a3126327129500546bf5353d1655247fdaf3d6e49cdaf4f3e3",
+      "fault_injection/b3/service_worker.py": "9158b5d2996f92c7c902c07b0a6f2f5ea87a09c99d998542b326b0b6be4ff59f",
+      "pyproject.toml": "b840c37464baeab3ad3cbf7302c1f9769cf6548823bf89e1fda63d6bbcae863b",
+      "fault_injection/b3/service_index_measure.py": "795229517920033c06d72dc4b6073a59ce4012aaad8acd8b25603a57d25c0a4a",
+      "tools/weekend_lab/index_review52.py": "d268169cb909d570448f6e3e1798a6c142df53f6942aba3c3be345f629e6bd4f",
+      "tools/weekend_lab/test_index_review52.py": "7eb06975db216d9ec28b0d3d21b3d5f1d0410f1ce8a69efb085c3189ff24e1eb",
+      "tools/weekend_lab/test_index_trace52.py": "bc1b399197d9d893b82b0cd673af68f708f0437f62720d891e5c6ee2fd892b83"
     },
     "preflight_only": [
       "qkl12",
