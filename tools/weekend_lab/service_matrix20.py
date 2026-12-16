@@ -66,6 +66,9 @@ def catalog(build,folder,*,output='catalogue.json'):
                                  method='fault_injection.b3.service_text.text_candidate',
                                  role_reader=contract.role.reader(m),site=None,requires_discovery=True)
                           for m in ('q4','v41')}
+            if contract.role.key=='main_cache':
+                profiles['q4']['method']='fault_injection.b3.service_qsa_cache.cache_candidate'
+                profiles['v41'].update(method=None,restriction='MAIN_CACHE_ADAPTER_UNAVAILABLE')
             if contract.role.key=='alias':
                 profiles['q4']['method']='fault_injection.b3.service_gdn.select_gdn'
                 profiles['v41'].update(method=None,restriction='ALIAS_ADAPTER_UNAVAILABLE')

@@ -90,7 +90,7 @@ def mantissa(value, bits=0):
     return torch.where(finite, torch.bitwise_and(words, keep), words).view(value.dtype)
 
 
-def key_quant(value, *, granularity, format, pre_rope=None):
+def key_quant(value, *, granularity, format, pre_rope=None, gain=16):
     if value.ndim != 3 or value.dtype not in (torch.bfloat16, torch.float16, torch.float32):
         raise ValueError('B3_KEY_LAYOUT')
     source = value if pre_rope is None else pre_rope
@@ -100,7 +100,9 @@ def key_quant(value, *, granularity, format, pre_rope=None):
         raise ValueError('B3_KEY_QUANT_FORMAT')
     dims = (-2, -1) if granularity == 'token' else (-1,)
     limit = 7 if format == 'integer' else 448
-    scale = source.float().abs().amax(dim=dims, keepdim=True) / limit / 16
+    if type(gain) not in (int, float) or not 0 < gain < float('inf'):
+        raise ValueError('B3_KEY_INTENSITY')
+    scale = source.float().abs().amax(dim=dims, keepdim=True) / limit / gain
     divisor = torch.where(scale == 0, torch.ones_like(scale), scale)
     x = (value.float() / divisor).clamp(-limit, limit)
     if format == 'integer':

@@ -29,6 +29,10 @@ NORM = Role('norm','norm.1','归一化完成后、下游读取前',
 ROTARY = Role('rotary','rotary.1','根据本次有效位置读取旋转表时',
               '归还原表，撤销包装，隔离受影响的缓存','_forward_prepared','npu_sparse_flash_mla')
 
+MAIN_CACHE = Role('main_cache','main_cache.1','当前序列的旋转后 K 进入主缓存写者时',
+                  '排空所有读者，撤销绑定，失效本服务的在途与前缀缓存',
+                  'generic_block_sparse_attention','npu_sparse_flash_mla')
+
 ALIAS = Role('alias','alias.1','ND 写者取得原状态后、实际写入前',
              '排空读者，释放副本、撤销绑定并失效受影响缓存',
              'causal_conv1d_update','npu_sparse_flash_mla')
@@ -47,6 +51,9 @@ class Contract:
     def __post_init__(self):
         if type(self.gain) not in (int, float) or not isfinite(self.gain) or self.gain<=0:
             raise ValueError('SERVICE_INTENSITY')
+        if self.role==MAIN_CACHE and not ((self.mode=='key_post_int4' and self.gain>=1) or
+                                          (self.mode=='misdirect_k' and self.gain==1)):
+            raise ValueError('SERVICE_MAIN_CACHE_PARAMETER')
         if self.role==ALIAS and (self.mode!='alias_lost_update' or self.gain!=1):
             raise ValueError('SERVICE_ALIAS_PARAMETER')
         if self.role==ROTARY and type(self.gain) is not int:
@@ -115,6 +122,20 @@ if ALIAS_NAME not in LIBRARY or ALIAS_NAME in CONTRACTS:
 CONTRACTS[ALIAS_NAME] = Contract('alias_lost_update',1,'2.0.0',
     'ND 写者仅更新已初始化的私有副本，后继读者继续读取原视图',
     '真实写者只执行一次，不串写其他请求或状态','副本变化、原槽字节不变及真实读回',ALIAS)
+
+
+CACHE_CONTRACTS = {
+    'b3.row14.key_integer_quant.token_post': Contract('key_post_int4',16,'2.0.0',
+        '解码时逐 token 将旋转后 K 的对称 4 位量化步长缩至原步长的 1/{gain}，再写回 BF16',
+        'K 逻辑位置及 V 保持，压缩索引不改','比较同一次写入的源 K、缓存值和后继有效读取',MAIN_CACHE),
+    'b3.row40.kv_misdirect.in_block': Contract('misdirect_k',1,'2.0.0',
+        '同页解码中先用本请求前一 K 初始化新槽，再把真实 K 的目的错移到前 {gain} 个槽位',
+        '同一代际、同一页，逻辑 V 保持，下一步观察两槽后再选点',
+        '正常位置、实际写址、源槽旧值、目的变化及后继稀疏读取',MAIN_CACHE),
+}
+if not CACHE_CONTRACTS.keys()<=LIBRARY.keys() or not CONTRACTS.keys().isdisjoint(CACHE_CONTRACTS):
+    raise ValueError('SERVICE_MAIN_CACHE_NAME')
+CONTRACTS.update(CACHE_CONTRACTS)
 
 
 def describe(name, model=None, site=None):

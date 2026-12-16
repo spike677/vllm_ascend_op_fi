@@ -50,10 +50,17 @@ def role_sources(v41,worker):
     if alias:
         from fault_injection.b3 import service_gdn as gdn
         expected['attention.alias_write_loss']='b3.row15.alias_write_loss'
+    main='b3.row14.key_integer_quant.token_post' in worker.RECIPES
+    if main:
+        from fault_injection.b3 import service_qsa_cache as cache
+        expected.update({'kv.key_quant.int4.token_post':'b3.row14.key_integer_quant.token_post',
+                         'kv.misdirect.in_block':'b3.row40.kv_misdirect.in_block'})
     check(set(worker.RECIPES)==set(expected.values()) and
           all(PUBLIC[k]['internal_name']==v for k,v in expected.items()),'ROLE_ROUTES')
     modules={**norm.SOURCES,**rotary.DEPS} if v41 else {**text.COMMON,**text.NORM_DEPS,text.QSA:text.PATHS}
     files={}
+    if main and not v41:
+        modules.update(cache.SOURCES)
     if alias and not v41:
         modules.update(gdn.SOURCES)
         root,=map(Path,importlib.util.find_spec('fla_npu').submodule_search_locations)
@@ -139,7 +146,11 @@ def main():
     # also be detected when a damaged wheel reports only the legacy nine.
     installed={p.as_posix() for p in metadata.files('demoncatpfi')}
     has_text='fault_injection/b3/service_text.py' in installed
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121510','0.5.0.dev2026121511'):
+    if metadata.version('demoncatpfi')=='0.5.0.dev2026121601':
+        check(has_text and 'b3.row14.key_integer_quant.token_post' in worker.RECIPES and
+              all('fault_injection/b3/service_qsa_'+k+'.py' in installed for k in ('cache','pages','state')),
+              'MISSING_QSA_MAIN_MODULE')
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121510','0.5.0.dev2026121511','0.5.0.dev2026121601'):
         check(has_text and 'b3.row15.alias_write_loss' in worker.RECIPES and
               all('fault_injection/b3/service_'+k+'.py' in installed for k in ('alias','gdn')),
               'MISSING_ALIAS_MODULE')
