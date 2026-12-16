@@ -49,6 +49,30 @@ class Audit(unittest.TestCase):
             with self.assertRaises((ValueError,RuntimeError,AssertionError)):
                 run(dict(r,destination=dict(dst,**{k:v})))
 
+    def test_device_code_and_signed_zero(self):
+        import torch
+        from fault_injection.b3.primitives import key_quant
+        from fault_injection.b3.service_key_reference import key_reference
+        from cache_review34 import verify_integer_key
+        src=torch.tensor([-0.25,0.,0.25,2.,112.],dtype=torch.bfloat16)
+        trace={}
+        out,_=key_quant(src.view(1,1,-1),granularity='token',format='integer',witness=trace)
+        def run(r):
+            return verify_integer_key(r,r['source'],r['actual'],5,16)
+        self.assertEqual('exact',run(key_reference(src,out.flatten(),16,lattice=trace)))
+        out[0,0,0]=0.
+        ref=key_reference(src,out.flatten(),16,lattice=trace)
+        self.assertEqual('positive_zero',run(ref))
+        for wrong in (dict(ref,numeric_mismatches=1),dict(ref,positive_zero_key='a'*64),
+                      dict(ref,changed_zero_signs=0),dict(ref,prefix_unchanged=False),
+                      dict(ref,lattice=dict(ref['lattice'],invalid_writeback=1)),
+                      dict(ref,lattice=dict(ref['lattice'],code_mismatches=1))):
+            with self.assertRaises(ValueError):
+                run(wrong)
+        out[0,0,3]+=1
+        with self.assertRaises(ValueError):
+            run(key_reference(src,out.flatten(),16,lattice=trace))
+
     def test_actual_digest_and_shards(self):
         from fault_injection.b3.service_qsa_cache import SOURCES
         branch=dict(consumer=READER,qsa=QSA_PATH,hot=False,parent_fused=False,fuse_indexer=False,

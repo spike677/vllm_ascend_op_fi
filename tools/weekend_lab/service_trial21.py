@@ -26,10 +26,18 @@ ALIAS_WHEEL='6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e'
 ALIAS_NAME='b3.row15.alias_write_loss'
 CACHE_WHEEL='000ae1a1d82655f8c171a0922287ed1b14dc3729925626aaff90a2e0815cf2c7'
 CACHE_NAMES=('b3.row14.key_integer_quant.token_post','b3.row40.kv_misdirect.in_block')
-ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL)
+JOINT_WHEEL='2b2e21bcb21b6ae2c1b457a385c797fec3d47667ff0b8698eff8810771f4dadb'
+JOINT_NAMES=(ALIAS_NAME,*CACHE_NAMES)
+KEY_WHEEL='40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041'
+ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL)
 
 
-def load_targets(artifact):
+def load_targets(artifact,model=None):
+    if artifact==KEY_WHEEL:
+        require(model in ('q4','v41'),'CACHE_MODEL')
+        return JOINT_NAMES if model=='v41' else CACHE_NAMES
+    if artifact==JOINT_WHEEL:
+        return JOINT_NAMES
     if artifact==CACHE_WHEEL:
         return CACHE_NAMES
     return (ALIAS_NAME,) if artifact==ALIAS_WHEEL else ROLE_STRESS
@@ -62,7 +70,7 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
-    if build['sha256']==CACHE_WHEEL:
+    if build['sha256'] in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL):
         return REVIEWED|TEXT_NAMES|{ALIAS_NAME,*CACHE_NAMES}
     if build['sha256']==ALIAS_WHEEL:
         return REVIEWED|TEXT_NAMES|{ALIAS_NAME}
@@ -111,6 +119,9 @@ def reviewed_scope(build,profile):
     for operation in ('roles','roles-measure','roles-load'):
         scopes[ALIAS_WHEEL,'q4',operation]=frozenset({ALIAS_NAME})
         scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
+        scopes[JOINT_WHEEL,'v41',operation]=frozenset(JOINT_NAMES)
+        for family in ('q4','v41'):
+            scopes[KEY_WHEEL,family,operation]=frozenset(load_targets(KEY_WHEEL,family))
     require(key in scopes,'NOT_THIS_EXPERIMENT')
     return scopes[key]
 
@@ -177,7 +188,42 @@ def cache_check(group,v41):
                 'CACHE_OWNERSHIP')
 
 
+def joint_check(name,group):
+    require(set(group)=={'0','1'} and name in JOINT_NAMES,'SWA_GROUP')
+    first=group['0']
+    alias=name==ALIAS_NAME
+    for r,entry in group.items():
+        i=int(r)
+        path='language_model.model.layers.0.self_attn'
+        require(entry['reason']=='ValueError SERVICE_READ_ONLY' and
+                entry.get('role')==('alias' if alias else 'main_cache') and
+                entry['method']==('V41Alias' if alias else 'V41Cache') and
+                entry['site']==path and hex_id(entry['witness']) and
+                entry['ownership']==dict(layout='replicated_hidden',width=5120,
+                                         reader_heads=[i*32,(i+1)*32]),'SWA_OWNER')
+        branch=entry['dispatch']
+        require(branch==first['dispatch'] and branch['name']==path+'.v41_attn' and
+                branch['producer']=='kv_norm.forward' and branch['writer']=='inplace_partial_rotary_mul'
+                and branch['publisher']=='npu_scatter_nd_update_sk'
+                and branch['consumer']=='npu_sparse_flash_mla' and branch['overlap'] is True
+                and branch['sequence_parallel'] is False and
+                digest(json.dumps(branch['sources'],sort_keys=True,separators=(',',':')).encode())
+                =='98cc0ca1e0bb297700d4c166db7ca63a5a40f946bd4edbc828bd6665aa70f63b',
+                'SWA_CHAIN')
+        if not alias:
+            require(branch['joint_kv'] is True and branch['partial_slice']==[448,512]
+                    and branch['replay'] is False,'SWA_JOINT_BRANCH')
+        snapshot=entry['replica']
+        require(snapshot==first['replica'] and snapshot['dtype']=='torch.bfloat16' and
+                snapshot['geometry'][1:]==[128,1,512] and snapshot['geometry'][0]>8*16 and
+                len(snapshot['tables'])==2 and all(hex_id(t['sha256']) and
+                t['shape']==[1048576,1,1,64] and t['dtype']=='torch.float32'
+                for t in snapshot['tables']),'SWA_REPLICA')
+
+
 def text_check(name,group,v41):
+    if v41 and name in JOINT_NAMES:
+        return joint_check(name,group)
     if name in CACHE_NAMES:
         return cache_check(group,v41)
     if name==ALIAS_NAME:

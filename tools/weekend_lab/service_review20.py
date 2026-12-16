@@ -13,8 +13,8 @@ OUTPUT=O/'service20'
 
 
 def q4_measured_role(info,pre):
-    from service_trial21 import Q4,ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL
-    return (info['check']['image']==Q4[0] and info['build']['sha256'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL) and
+    from service_trial21 import Q4,ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL
+    return (info['check']['image']==Q4[0] and info['build']['sha256'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL) and
             pre['parsed']['role']=='qkv' and '--enable-prefix-caching' in pre['launch'] and
             '--async-scheduling' in pre['launch'])
 

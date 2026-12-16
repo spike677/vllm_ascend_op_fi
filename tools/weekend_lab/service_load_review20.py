@@ -88,9 +88,16 @@ def review_load(read,hashes,info):
     image=info['device']['image']
     summaries=[]
     previous=None
-    from service_trial21 import load_targets,ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL
-    ROLE_STRESS=load_targets(info.get('build',{}).get('sha256'))
-    role_load=info.get('build',{}).get('sha256') in ROLE_BUILDS
+    from service_trial21 import load_targets,ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL
+    artifact=info.get('build',{}).get('sha256')
+    role_load=artifact in ROLE_BUILDS
+    family=None
+    if artifact in (KEY_WHEEL,JOINT_WHEEL,CACHE_WHEEL):
+        profile,={r['profile'] for r in read('initial')['identity']}
+        family={'q4-tp2':'q4','v41-tp2-ep2':'v41'}[profile]
+    ROLE_STRESS=load_targets(artifact,family)
+    cache_case=artifact==CACHE_WHEEL or (artifact==KEY_WHEEL and family=='q4')
+    joint_case=artifact==JOINT_WHEEL or (artifact==KEY_WHEEL and family=='v41')
     cases=len(ROLE_STRESS) if role_load else 3
     if role_load:
         check({p for p in hashes if p.startswith('device/load-') and p.endswith('.json') and p.count('/')==1}
@@ -154,14 +161,20 @@ def review_load(read,hashes,info):
                 check(x['value']['owner']==key['owner'] and not report['examples'] and
                       report['persistent_writes']==int(persistent),'READER')
                 alias=role_load and info['build']['sha256']==ALIAS_WHEEL
-                cache_case=role_load and info['build']['sha256']==CACHE_WHEEL
-                if cache_case:
+                if joint_case:
+                    recipe=x['value']['recipe']
+                    check(micro and recipe['name']==ROLE_STRESS[i] and recipe['consumer']=='npu_sparse_flash_mla'
+                          and report['role']==recipe['role'] and not report.get('fused_steps'),'JOINT_LOAD')
+                elif cache_case:
                     check(x['value']['recipe']['name']==ROLE_STRESS[i] and not micro,'CACHE_LOAD')
                 elif alias:
                     check(x['value']['recipe']['name']==ROLE_STRESS[i] and not micro,'ALIAS_LOAD')
                 elif role_load:
                     check_role_reader(x['value']['recipe'],report,ROLE_STRESS[i],micro)
                 wave=validate_wave(report,prior[x['rank']],n,shared)
+                if joint_case:
+                    from joint_review36 import wave as joint_wave
+                    wave['swa']=joint_wave(report,prior[x['rank']])
                 if cache_case:
                     from cache_review34 import q4_wave
                     wave['main_cache']=q4_wave(report,prior[x['rank']])
@@ -186,7 +199,11 @@ def review_load(read,hashes,info):
                   and r['final']['persistent_writes']==int(persistent) and
                   not r['final']['first_failure'] and not r['final']['attempts']['failed']
                   for r in closed['ranks']),'CLOSE_REQUEST')
-        if role_load and info['build']['sha256']==CACHE_WHEEL:
+        if joint_case:
+            from joint_review36 import wave as joint_wave
+            for r in closed['ranks']:
+                joint_wave(r['final'],prior[r['rank']])
+        if cache_case:
             from cache_review34 import q4_wave
             for r in closed['ranks']:
                 q4_wave(r['final'],prior[r['rank']])

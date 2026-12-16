@@ -11,6 +11,7 @@
 本次只在 Qwen4 A2 开发副本验证第 14、40 行。保留 QSA、异步调度、容量和前缀缓存。A3 与 V4.1 的安装检查只提供环境参考，当前制品未开放 V4.1 的同名适配。
 
 | 库行 | 公开名 | 合格调用 |
+|---|---|---|
 |14|`kv.key_quant.int4.token_post`|在主缓存写入前量化旋转后的 K，下一步由稀疏注意力读到该 K|
 |40|`kv.misdirect.in_block`|同页连续三步，先保留前一 K，再让新 K 错写前槽，最后核对两槽均可读。V 保持原序|
 
@@ -31,7 +32,7 @@ docker inspect --format '{{.Config.Image}} {{.Image}}' "$container"
 
 保留原始部署命令，先在不安装 wheel 的副本上执行原命令和基线请求。下面两条蓝区服务命令去掉最后的 `--worker-extension-cls` 和 `--middleware` 两组选项及其取值，即为对应的原命令。保留原镜像已有插件。扩展空闲时复查相同请求、流式关闭、取消、启动和退出记录。镜像名相同仍须核对实际 ID、硬件、模型制品、有效参数和每个 Worker 的分片。现场不同的组合先做[独立只读发现](../upgrade19/)，无需为了普查预先开启故障。
 
-四份镜像预检分别见 [Qwen4 A2](tp8-q2-dev9.json)、[Qwen4 A3](tp8-q3-dev9.json)、[DeepSeek V4.1 A2](tp8-v2-dev9.json) 和 [DeepSeek V4.1 A3](tp8-v3-dev9.json)。镜像内检查使用安装制品，无设备。八进程 CPU 验证使用模拟张量，TP8 与 TP8/EP8 的设备行为待现场核对。保留 eager、单控制器和单 API 服务。两份历史验证包只供环境准备与独立只读普查，不与本版混装。
+四份镜像预检分别见 [Qwen4 A2](tp8-q2-dev12.json)、[Qwen4 A3](tp8-q3-dev12.json)、[DeepSeek V4.1 A2](tp8-v2-dev12.json) 和 [DeepSeek V4.1 A3](tp8-v3-dev12.json)。镜像内检查使用安装制品，无设备。八进程 CPU 验证使用模拟张量，TP8 与 TP8/EP8 的设备行为待现场核对。保留 eager、单控制器和单 API 服务。两份历史验证包只供环境准备与独立只读普查，不与本版混装。
 
 ## 准备环境
 
@@ -86,7 +87,7 @@ dcat "query"
 
 从输出末行进入原始 JSON。核对 identity 中实际软件、模型、Runner、TP/EP、每个 rank 的 boot、缓存与调度，再看 sites 中每个内部名称对应的 discovery。只读时 SERVICE_READ_ONLY 表示候选已找到但没有试验授权。发现模块不能证明该请求已执行此算子。若分片、共享输入、复制权重、恢复条件不符，保留该项的原始原因。
 
-仅隔离试验管理员按[准入规则](admission21.md)签发本次启动、逐项、全组有效的限时文件。目标键取 sites 内部名称，命令使用公开名称，见[名称对应表](catalogue-dev10.json)。文件由管理员放在上面声明的本地路径，全组读取同一内容。再次执行 list 与 show 核对实际目标、见证和权限。授权失效后禁止再次开启，已有绑定仍按原 owner 和代际正常清理。未授予任何正式资格。
+仅隔离试验管理员按[准入规则](admission21.md)签发本次启动、逐项、全组有效的限时文件。目标键取 sites 内部名称，命令使用公开名称，见[名称对应表](catalogue-dev12.json)。文件由管理员放在上面声明的本地路径，全组读取同一内容。再次执行 list 与 show 核对实际目标、见证和权限。授权失效后禁止再次开启，已有绑定仍按原 owner 和代际正常清理。未授予任何正式资格。
 
 使用 --layers 和 --module-glob 时，目标必须属于本次已授权交集。当前只选第 3 层的 `language_model.model.layers.3.self_attn`。
 

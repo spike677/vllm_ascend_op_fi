@@ -9,7 +9,7 @@ from q4_compare19 import pack
 from q4_preflight19 import check, sha, read
 from service_review20 import OUTPUT, read_archive
 from service_audit20 import validate_archive
-from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL
+from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL
 
 
 def load(tag,measure):
@@ -52,13 +52,17 @@ def load(tag,measure):
             text_change=row['changed_text'],off_change=row['off_token_difference'],recovery=row['recovery_result'],
             audit=row['audit'],proof=hashes['device/'+folder+'result.json'],
             query=hashes['device/'+folder+'query-3.json'])
-        if scope['artifact']==CACHE_WHEEL:
+        if scope['artifact']==CACHE_WHEEL or (scope['artifact']==KEY_WHEEL and scope['profile']['model']=='q4'):
             item['routes'][row['mode']]['main_cache']={str(v['rank']):
                 {k:v['value']['report'][k] for k in ('cache','main_writes','gbsa','batches')}
                 for v in view['ranks']}
         if scope['artifact']==ALIAS_WHEEL:
             item['routes'][row['mode']]['readback']={str(v['rank']):v['value']['report']['readback']
                                                       for v in view['ranks']}
+        if scope['artifact']==JOINT_WHEEL or (scope['artifact']==KEY_WHEEL and scope['profile']['model']=='v41'):
+            item['routes'][row['mode']]['swa']={str(v['rank']):
+                {k:v['value']['report'][k] for k in ('swa_band','batches','joint_cache')
+                 if k in v['value']['report']} for v in view['ranks']}
         if scope['artifact']==SWA_WHEEL:
             from role_review24 import checked_band
             item['routes'][row['mode']]['band']={str(v['rank']):checked_band(v['value']['report'])
@@ -155,7 +159,7 @@ def join(formal,measured):
         observer='fault_injection/b3/service_logits.py'
         wheel=Path('.codex-tmp/dcat-blue-1215-service-'+measured)/'in'
         file=wheel/read(wheel/'build.json')['wheel']
-        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL),'MEASUREMENT_WHEEL')
+        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL),'MEASUREMENT_WHEEL')
         with ZipFile(file) as z:
             check(z.namelist().count(observer)==1,'OBSERVER_COUNT')
             extra={observer:sha(z.read(observer))}

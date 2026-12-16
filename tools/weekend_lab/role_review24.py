@@ -53,10 +53,10 @@ def role_metrics(recipe,records):
         return {}
     return result
 
-def checked_band(report):
+def checked_band(report,*,role='rotary'):
     facts=report['swa_band']
     counts=report['attempts']
-    check(report['role']=='rotary' and report['reader']=='npu_sparse_flash_mla'
+    check(role in ('rotary','alias','main_cache') and report['role']==role and report['reader']=='npu_sparse_flash_mla'
           and facts['window']==128 and facts['checked']==counts['attempts']==counts['consumed']>0
           and counts['failed']==0 and not report['first_failure'],'SWA_NATIVE_READER')
     n=facts['expired_aliases']
@@ -70,11 +70,12 @@ def checked_band(report):
 
 
 def role_catalogue(doc):
-    from service_trial21 import ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL
+    from service_trial21 import ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL
     from q4_preflight19 import read
     from service_review20 import OUTPUT
     return read(OUTPUT/{ROLE_WHEEL:'catalogue-dev8.json',SWA_WHEEL:'catalogue-dev9.json',
-                        ALIAS_WHEEL:'catalogue-dev11.json',CACHE_WHEEL:'catalogue-dev12.json'}[doc['build']['sha256']])
+                        ALIAS_WHEEL:'catalogue-dev11.json',CACHE_WHEEL:'catalogue-dev12.json',
+                        JOINT_WHEEL:'catalogue-dev13.json',KEY_WHEEL:'catalogue-dev15.json'}[doc['build']['sha256']])
 
 
 def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,keys):
@@ -140,7 +141,7 @@ def validate_stress(doc,group,grant,expected,parsed,profile,data,hashes,get,*,ke
     from q4_preflight19 import read
     from service_review20 import OUTPUT
     from service_trial21 import load_targets,ROLE_BUILDS
-    ROLE_STRESS=load_targets(doc['build']['sha256'])
+    ROLE_STRESS=load_targets(doc['build']['sha256'],profile['model'])
     catalogue=role_catalogue(doc)
     check(profile['operation'] in ('roles-load','roles-long-load') and not doc['listener']['measure'] and
           catalogue['build']==doc['build']['sha256'] in ROLE_BUILDS and

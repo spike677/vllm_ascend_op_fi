@@ -33,6 +33,9 @@ def metric(sample):
 def measured(recipe, records, snapshots):
     """Evidence for this specific computation, independent of output wording."""
     mode = recipe['mode']
+    if recipe.get('role') in ('main_cache','alias') and recipe['consumer']=='npu_sparse_flash_mla':
+        from joint_review36 import samples
+        return samples(recipe,records)
     if recipe.get('role')=='main_cache':
         from cache_review34 import q4_samples
         return q4_samples(recipe,records)
@@ -102,7 +105,7 @@ def route(data, root, public):
         check(entries[0][k].split() == ['dcatpfi-registry', verb, '#mechanism#'], 'CFE_ROUTE')
 
 
-def audit(public, item, read, data, hashes, installed, prefix, modern, *, recheck=False):
+def audit(public, item, read, data, hashes, installed, prefix, modern, *, recheck=False, metric_errors=None):
     phase = item.get('mode', 'dcat')
     cfe = phase == 'cfe'
     root = prefix.split('/')[0]+'/' if modern else ''
@@ -179,10 +182,13 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
                       rpt['reader']==recipe['consumer'] and not rpt.get('fused_steps'),'ROLE_READER')
             check(rpt['persistent_writes']==int(persistent), 'PHYSICAL_WRITES')
             waves.append(validate_wave(rpt,prior,len(call['prompts']),recipe['mode']=='shared_int8'))
-            if recipe.get('role')=='main_cache':
+            if recipe.get('role') in ('main_cache','alias') and recipe['consumer']=='npu_sparse_flash_mla':
+                from joint_review36 import wave
+                waves[-1]['swa']=wave(rpt,prior)
+            elif recipe.get('role')=='main_cache':
                 from cache_review34 import q4_wave
                 waves[-1]['main_cache']=q4_wave(rpt,prior)
-            if recipe.get('role')=='alias':
+            elif recipe.get('role')=='alias':
                 from alias_review29 import q4_wave
                 waves[-1]['readback']=q4_wave(rpt,prior)
             prior = rpt
@@ -196,7 +202,15 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
         snapshots = end['final'].get('physical_recovery', [])
         check(bool(snapshots)==persistent and all(x['before_sha256']==x['restored_sha256'] and
               x['bytes']>0 for x in snapshots), 'PHYSICAL_RESTORE')
-        metrics = measured(recipe,prior['examples'],snapshots)
+        try:
+            metrics = measured(recipe,prior['examples'],snapshots)
+        except ValueError as error:
+            # A failed numerical witness must never be accepted. For a diagnostic
+            # replay only, finish verifying clean on every rank before reporting it.
+            if metric_errors is None:
+                raise
+            metric_errors.append(dict(public=public,rank=rank,reason=str(error)))
+            metrics = None
         ranks.append(dict(rank=rank,waves=waves,metrics=metrics,skipped=prior['skipped'],
                           physical_writes=prior['persistent_writes'],physical_recovery=snapshots,
                           idle_audit=True))
@@ -211,7 +225,7 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
               all(x['plugin'] and x['measure']==measured_native for x in identity) and
               all(bool(r['value']['report']['examples'])==measured_native for r in views[-1]['ranks']),
               'NATIVE_MODE')
-    ok = all((native and not measured_native or r['metrics']) and all(x['matched'] for x in r['waves']) for r in ranks)
+    ok = all(r['metrics'] is not None and (native and not measured_native or r['metrics']) and all(x['matched'] for x in r['waves']) for r in ranks)
     check_clean(close,idle,persistent)
     recovery=check_output(base,restored,identity,read('state')['image'],development=True)
     return dict(public=public,mode=phase,native_serve=native,measured_native=measured_native,passed=ok and (recheck or item['state']=='passed'),

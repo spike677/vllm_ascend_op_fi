@@ -15,7 +15,7 @@ REPRESENTATIVES=(B8,'quant.scale_overestimate','weight.scale_corruption')
 if trial.OPERATION in ('roles-load','roles-long-load'):
     from dcatpfi_tools.b3_public_names import PUBLIC
     from service_trial21 import load_targets
-    ROLE_STRESS=load_targets(json.loads(Path('/trial/build.json').read_bytes())['sha256'])
+    ROLE_STRESS=load_targets(json.loads(Path('/trial/build.json').read_bytes())['sha256'],'v41' if trial.V41 else 'q4')
     names={v['internal_name']:k for k,v in PUBLIC.items()}
     REPRESENTATIVES=tuple(names[t] for t in ROLE_STRESS)
     check(len(set(REPRESENTATIVES))==len(ROLE_STRESS),'LOAD_ROLES')

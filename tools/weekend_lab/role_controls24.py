@@ -8,7 +8,7 @@ from service_audit20 import validate_archive
 from service_plain_review20 import compare
 from service_recovery20 import check_clean
 from service_review20 import OUTPUT
-from service_trial21 import ROLE_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, text_waves
+from service_trial21 import ROLE_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, KEY_WHEEL, text_waves
 from sequence_control22 import PHASES, WIDTHS
 
 
@@ -60,8 +60,8 @@ def review(current,plain):
     # compare() checks image, model, CLI (apart from plugin registration) and API.
     artifact=run['build']['sha256']
     alias=artifact==ALIAS_WHEEL
-    cache=artifact==CACHE_WHEEL
-    check(artifact in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL) and control['build']['sha256']==ROLE_WHEEL and
+    cache=artifact in (CACHE_WHEEL,KEY_WHEEL)
+    check(artifact in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL) and control['build']['sha256']==ROLE_WHEEL and
           all(r['profile']=='q4-tp2' and r['hardware']=='Ascend910B4' and r['prefix']
               and r['capacity']==8 and r['async_scheduling'] for r in reviewed['profiles']),'ROLE_PROFILE')
     comparison=compare(plain,current)

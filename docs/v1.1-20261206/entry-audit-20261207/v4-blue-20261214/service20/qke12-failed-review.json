@@ -1,0 +1,121 @@
+{
+  "accepted": false,
+  "archive": "cd321bd7ba440ed035f0d7e8e52cf48bd5c059ecbe3b27ace4c60ed10a6c611d",
+  "diagnostic_only": true,
+  "errors": [
+    {
+      "public": "kv.key_quant.int4.token_post",
+      "rank": 0,
+      "reason": "CACHE_QUANT_REFERENCE"
+    },
+    {
+      "public": "kv.key_quant.int4.token_post",
+      "rank": 1,
+      "reason": "CACHE_QUANT_REFERENCE"
+    }
+  ],
+  "first_error": "CACHE_QUANT_REFERENCE",
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 603.3531325169606,
+    "exit": 0,
+    "reason": "completed",
+    "removed": true
+  },
+  "rows": [
+    {
+      "checkpoint": "d0db261dd8451c3f71898d9ddf201b62b547aa0b8d1c148dd5b70f5102201e64",
+      "distinct_written_keys": {
+        "0f214af1ca306f9cd348739bda14c419d1cf7979b838a49eece45e0a89c6b055": {
+          "cpu": "63bcd2bcc9a733861affc7f86b02c8efeb22c220ce136a036b1a83e2c7c0c443",
+          "rank": 1,
+          "source": "c1f2b41490e371dccc6e52bab5643338da4b86ee643b11fdd88fa21cb901f6ab"
+        },
+        "2e29ab79d627b0296db2fd2cf72b861dec548935eb12839a023a3d927780e3ef": {
+          "cpu": "2e29ab79d627b0296db2fd2cf72b861dec548935eb12839a023a3d927780e3ef",
+          "rank": 0,
+          "source": "5703489bccfcdb80c2edc4359afcce5ab4501b756fd4b16d50d591f820656151"
+        },
+        "556340cee47e2dfc365f111d5d1f4fd5e47cc024685a52811f0f27d9e9d43cef": {
+          "cpu": "556340cee47e2dfc365f111d5d1f4fd5e47cc024685a52811f0f27d9e9d43cef",
+          "rank": 0,
+          "source": "dbfb1aa6b0e67aa333059561692972c2accfd55a6c12e396c3b0bf6d76e19d29"
+        },
+        "68c6e223a373bf13a03e60d361ee9b3de561701ba72756ac993fcdb14ac89376": {
+          "cpu": "aabf447aad533ffe84fcc627c375082c2349caf46e27e15a1d5a94cb7b9bdf15",
+          "rank": 0,
+          "source": "5ca6fb91fcf1bc71e6d8f69d9496d7149b33a0f849dbd6be481da83ebb3d15d7"
+        },
+        "6aa1a43ef039a08fdd487747e6fd0e34507a3e9da1325945c13540f52d820f73": {
+          "cpu": "16c270fe8b27004fcf39bdc9a7d5d63d57013703ccbae2fd39b555f3a91a3328",
+          "rank": 1,
+          "source": "fbf8989e24dbae1a0d109afa2f05c26c3f0788bebe4170a3812903e791ce8476"
+        },
+        "ee2ce4a4e1eee4731f636dc9e377362a771da63909d90385c7cad712c963c658": {
+          "cpu": "d908cafbeb1920c6be55e973f6fe5acf587f03b324f400060c05ba8184f28fd4",
+          "rank": 1,
+          "source": "033d6405e1ebada57274e3f0ccb64ea93675ca1a3d99054d2597a1abf111902a"
+        }
+      },
+      "exact_sha": 2,
+      "idle": true,
+      "measured": false,
+      "mode": "dcat",
+      "ranks": [
+        0,
+        1
+      ],
+      "recovered": true,
+      "row": 14,
+      "token_drift": false
+    },
+    {
+      "checkpoint": "afe6649eb811ddee982400b3cb547aa99eaed9aca1f642eb44c898efec22549a",
+      "distinct_written_keys": {},
+      "exact_sha": 0,
+      "idle": true,
+      "measured": true,
+      "mode": "dcat",
+      "ranks": [
+        0,
+        1
+      ],
+      "recovered": true,
+      "row": 40,
+      "token_drift": false
+    }
+  ],
+  "trace": [
+    {
+      "file": "review_failed38.py",
+      "function": "diagnose",
+      "line": 20
+    },
+    {
+      "file": "service_audit20.py",
+      "function": "validate_archive",
+      "line": 258
+    },
+    {
+      "file": "service_audit20.py",
+      "function": "audit",
+      "line": 206
+    },
+    {
+      "file": "service_audit20.py",
+      "function": "measured",
+      "line": 41
+    },
+    {
+      "file": "cache_review34.py",
+      "function": "q4_samples",
+      "line": 58
+    },
+    {
+      "file": "service_recovery20.py",
+      "function": "check",
+      "line": 10
+    }
+  ],
+  "wheel": "000ae1a1d82655f8c171a0922287ed1b14dc3729925626aaff90a2e0815cf2c7"
+}

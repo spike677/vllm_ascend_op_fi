@@ -1,0 +1,85 @@
+"""Verify the V4.1 SWA publisher, causal reader and installed alias/combined KV witnesses."""
+from cache_review34 import READS, verify_integer_key
+from role_review24 import checked_band, sha
+from service_recovery20 import check
+
+READER='npu_sparse_flash_mla'
+
+
+def wave(report,prior):
+    role,mode=report['role'],report['mode']
+    alias=role=='alias'
+    check((alias and mode=='alias_lost_update') or (role=='main_cache' and mode in READS),'SWA_ROLE')
+    band=checked_band(report,role=role)
+    hist=report['batches']
+    n=sum(int(k.split('-')[0])*v for k,v in hist.items())
+    hits=report['attempts']['hits']-prior.get('attempts',{}).get('hits',0)
+    check(sum(hist.values())==band['checked'] and n==report['readers'] and
+          not report['missing'] and hits>0 and band['checked']>prior.get('swa_band',{}).get('checked',0),
+          'SWA_WAVE')
+    if alias:
+        check('joint_cache' not in report,'ALIAS_MODE')
+        return dict(band=band,hits=hits)
+    key=READS[mode]
+    now=report['joint_cache']
+    old=prior.get('joint_cache',{})
+    check(set(old)<=set(now)<={'writers','prefill','changed',key} and
+          all(type(v) is int and v>=old.get(k,0) for k,v in now.items()) and
+          now['writers']+now.get('prefill',0)==n and now['writers']>=now['changed']>=now[key]
+          >=report['attempts']['hits'] and 0<=report['tracked']<=8,'JOINT_COUNTERS')
+    delta={k:v-old.get(k,0) for k,v in now.items()}
+    check(delta['writers']>=delta['changed']>=delta[key]>=hits,'JOINT_NEXT_TOKEN')
+    return dict(band=band,hits=hits,counts=delta)
+
+
+def edge(x,quant,gain):
+    check(x['page']>0 and x['query']>=0 and x['position']>=0 and
+          x['position']%128==x['offset'] and x['next_position']==x['position']+1 and
+          x['next_offset']==x['offset']+1<128 and
+          sha(x['written']) and sha(x['normal']) and x['written']!=x['normal'],'JOINT_READ_EDGE')
+    if quant:
+        r=x['proof']
+        check('destination' not in x and sha(x['prefix']) and x['prefix']==x['saved_prefix'] and
+              x['reference']==r['key'] and x['changed']==r['changed'] and x['scale']==r['scale'],
+              'JOINT_TAIL')
+        verify_integer_key(r,x['normal'],x['written'],64,gain)
+    else:
+        dst=x['destination']
+        check('reference' not in x and 'proof' not in x and dst['page']==x['page'] and
+              0<=dst['offset']==x['offset']-1 and dst['position']==x['position']-1 and
+              dst['normal']==x['written'] and dst['written']==x['normal'],'JOINT_WRONG_SLOT')
+
+
+def samples(recipe,records):
+    mode=recipe['mode']
+    alias=mode=='alias_lost_update'
+    quant=mode=='key_post_int4'
+    check((alias or mode in READS) and recipe['consumer']==READER and
+          recipe['role']==('alias' if alias else 'main_cache') and recipe['gain']==(16 if quant else 1)
+          and recipe['semantic_version']==('2.0.0' if alias else '2.1.0'),'JOINT_SEMANTIC')
+    result={}
+    for group,s in records.items():
+        count=int(group.split('-')[0])
+        detail=s['detail']
+        m=detail['metrics']
+        if detail['code']=='NO_OPERAND_CHANGE':
+            check(m['changed']==0 and not m.get('reads'),'FALSE_MISS')
+            continue
+        check(detail['code']=='CHANGED' and sha(s['source']) and sha(s['output']) and
+              len(s['per_request_output'])==count and all(map(sha,s['per_request_output'])) and
+              m['changed']>=m['changed_rows']>0 and sha(m['cache_read']),'SWA_SAMPLE')
+        if alias:
+            check(m['changed_only_tail'] is True and sha(m['writer']) and m['writer']!=m['original'] and
+                  s['source']==m['original']==m['updates']==m['cache_read'] and
+                  m['mapping'] and all(p>0 and 0<=o<128 for p,o in m['mapping']),'SWA_LOST_WRITE')
+        else:
+            reads=m['reads']
+            check(m['expected']==m['cache_read'] and sha(m['submitted']) and
+                  len(reads)==m['changed']==m['writes'][READS[mode]]<=count and
+                  len({x['query'] for x in reads})==len({x['page'] for x in reads})==len(reads),
+                  'JOINT_PUBLISHED')
+            for x in reads:
+                edge(x,quant,recipe['gain'])
+        result[group]=dict(m,step=s['step'],source=s['source'],output=s['output'],
+                           per_request_output=s['per_request_output'])
+    return result

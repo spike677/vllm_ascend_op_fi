@@ -64,12 +64,17 @@ def compare(plain,native):
             return message.get('content'),message.get('reasoning')
         chat=response(a)==response(b)
     multi=y['profiles'][0]['profile']=='v41-tp2-ep2' and y['profiles'][0]['capacity']>1
-    from service_trial21 import ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL
+    from service_trial21 import ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL
     roles=y['build']['sha256'] in ROLE_BUILDS
     rotary_only=y['build']['sha256']==SWA_WHEEL
     long_role=roles and multi and {x['primitive'] for x in y['validated']}=={'position_clip'}
     first=('position_clip' if long_role else 'norm_output' if roles else 'shared_int8' if multi else 'requant_scale')
-    if y['build']['sha256']==CACHE_WHEEL:
+    if y['build']['sha256']==JOINT_WHEEL or (multi and y['build']['sha256']==KEY_WHEEL):
+        check(multi and {x['primitive'] for x in y['validated']}==
+              {'key_post_int4','alias_lost_update','misdirect_k'},'JOINT_ONLY')
+        candidates=[x['primitive'] for x in y['validated'] if x['mode']=='dcat']
+        first=min(candidates,key=lambda x:b('attempt-0/'+x+'-dcat/base')['started'])
+    if y['build']['sha256']==CACHE_WHEEL or (not multi and y['build']['sha256']==KEY_WHEEL):
         first='key_post_int4'
         check(y['profiles'][0]['profile']=='q4-tp2' and
               {step['primitive'] for step in y['validated']}=={first,'misdirect_k'},'CACHE_ONLY')
