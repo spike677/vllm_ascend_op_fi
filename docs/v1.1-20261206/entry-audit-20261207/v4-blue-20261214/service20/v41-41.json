@@ -147,8 +147,10 @@
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
       "tail-decisions63.tsv": "4dd9792fcf47611cfb115fc895fc19e880043304a9956d862cfe38762929cd6e",
-      "v41-effect62.json": "466a5b881d265336b6731f6cb91db39e5beade5f907ddafe49fc87446a4c8641",
+      "v41-effect62.json": "1f8356fdd96ccfbe21261ec9f795f16b1dd82171a1ee1a7e121d660cd0b28761",
       "vad7-choices.json": "0cf486a04f413a24caa314c293095967d304545128c77861604076c1452110b9",
+      "vh27-choices.json": "2520a68adf032128e2c66d30dfc5434251e5f67e062a50992199c1d361d478b7",
+      "vhe27-scores.json": "e73bcfd6990675745edef679b3f31c9d86548876f7c3d2760b650bdf87dae01e",
       "vk15-choices.json": "e68a1d3cf33738e48672b8fb33d43ca3b46d2644b95d63fa37cc863e4114b9cb",
       "vke15-scores.json": "dc2f026da86409e4e20b06509c8da806c6b8e8351f3f5e2657484b47b2499108",
       "vl8-choices.json": "a1321dfd01b339fc765d9ed0c15a098a7a8bf64f4aadc3f13230b59d1af99866",
@@ -159,7 +161,7 @@
       "vm7-choices.json": "97501d50e09522faf2d2ac543adbb1c7e1c242a86dffae592f02c75d2739f903",
       "vme18-scores.json": "56ab9ade3e78eb1b64c688268df05b1e96006b4685bab29c4301346ebd8e7510",
       "vme7-scores.json": "f2c7c0ffd38e6528e817d8e13a7f39309e43b0cc2551f4b29dba019f9fad1dcd",
-      "vocabulary-decisions75.tsv": "82263eee31767d4b95153833cde3a101dd119a0c08ef9ef2cff8bb9c63142c39",
+      "vocabulary-decisions75.tsv": "9b8f5d836810c01543c117a768e4bd93433e979842581a79c511a37693af10ab",
       "vr21-choices.json": "e5d347765c5e1042a3212ebee1f4776d6762983349b679b694261ce6d947e19e",
       "vr24-choices.json": "a95ff5bf87f9047fb82d893f62bf642cfe56304dfe29246cb4592384be055c1a",
       "vre21-scores.json": "becfe7f747c4fdcb96f0358e5b98c08882f83ca78d52c67a57b67820be624edc",
@@ -186,6 +188,7 @@
       9,
       10,
       11,
+      12,
       13,
       14,
       15,
@@ -208,6 +211,7 @@
       9,
       10,
       11,
+      12,
       13,
       14,
       15,
@@ -222,7 +226,7 @@
       41
     ],
     "token_changes": [],
-    "variants": 22
+    "variants": 23
   },
   "roles24": [
     {
@@ -1504,6 +1508,134 @@
       "qualification_granted": false,
       "sha256": "647e51ab4881e0fc69a96300c74190c8080e76908078f909ec5e5cdf028de553",
       "source": "vs25-join.json"
+    },
+    {
+      "archive": "b7609f58d12144c3c66f38a29c1adbc3f60862ce99798199e3e07302e4d001fe",
+      "artifact": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
+      "configuration": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "7536e873eff89685311b84239890a6f46d766b94b7dc5f3752eed7f937073f7c",
+          "version": "0.5.0.dev2026121616"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "micro41",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19731",
+          "--tensor-parallel-size",
+          "2",
+          "--enable-expert-parallel",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--load-format",
+          "dummy",
+          "--skip-tokenizer-init",
+          "--quantization",
+          "ascend",
+          "--language-model-only",
+          "--enforce-eager",
+          "--no-enable-prefix-caching",
+          "--no-async-scheduling",
+          "--block-size",
+          "128",
+          "--max-model-len",
+          "2048",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "2048",
+          "--gpu-memory-utilization",
+          "0.64",
+          "--seed",
+          "42",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 8,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 2048,
+          "max_model_len": 2048,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
+        "wheel": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec"
+      },
+      "deployment": "e10d5e79b45b68f227134ceb89634b2d224c8ecc2f2009b992efbc9c7e04e317",
+      "formal": "vh27",
+      "measured": "vhe27",
+      "measurement_archive": "8df9fe54bf9e3c8cc56aae57fe34e48aa886d8860923576b815d1648edbd39e1",
+      "qualification_granted": false,
+      "sha256": "e1cd0750715d21229c52883e17e39a35895691fadab170a11ca6665300e7fca9",
+      "source": "vh27-join.json"
     }
   ],
   "rows": [
@@ -9668,9 +9800,87 @@
       "difference": "多行碰撞由直接清零造成，未证明错误量化为根因",
       "effect": "E1",
       "field_validation": null,
-      "fixed_reference": [],
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "lm_head.vocabulary_collapse",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 12,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 11.76963210105896,
+              "ppl": 129266.58496193535,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.0,
+              "nll": 11.76963210105896,
+              "ppl": 129266.58496193535,
+              "ppl_ratio": 1.0,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.0,
+              "nll": 11.76963210105896,
+              "ppl": 129266.58496193535,
+              "ppl_ratio": 1.0,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "3.0.0",
+          "tag": "vhe27",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "e10d5e79b45b68f227134ceb89634b2d224c8ecc2f2009b992efbc9c7e04e317",
+          "mechanism": "原机理一致",
+          "public": "lm_head.vocabulary_collapse",
+          "text_available": false,
+          "text_changed": null,
+          "token_changed": false,
+          "window": "vh27"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "c0b568fc6e1979cdd14176fdf475453d5debca598e618133dbf36ad17e706f23",
@@ -9732,7 +9942,398 @@
         "reference_status": "INCOMPLETE_IDENTITY",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "vocabulary.1",
+          "comparison": null,
+          "counterexample": "原有重复行、整行清零、仅改输出、非持有秩写入或汇聚未收到变更，均不能证明该机理。小样选出 token 的分数不变，完整词表分布与自然量化误差未据此判定。",
+          "deployment": "e10d5e79b45b68f227134ceb89634b2d224c8ecc2f2009b992efbc9c7e04e317",
+          "field_validated": false,
+          "finding": "四层小样中词表 10、11、12 可区分。以逐特征均值为中心，人为将 INT8 参考步长乘 256，非零峰值归一化上界 127/256，零峰值残差为零。错误编码均为零，三行还原后重合于同一非零中心。两入口及测量每次仅持有秩改变 15331 个 BF16 元素，两秩各 18 次真实投影与汇聚，28 行有效输出，清理还原 30720 字节。强度用于保证碰撞。",
+          "formal": "vh27",
+          "gain": "256",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 0,
+                "skips": 18
+              }
+            },
+            "off_change": false,
+            "proof": "9ad19ff00dabddafe0b3a151f1d504880cb9e6ed28f8abadda56e8744079c6cb",
+            "query": "593991ef3799df8702e7912d80e4a38042a2d46e97272c69a764209cb783b66d",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false,
+            "vocabulary": {
+              "0": {
+                "joined": 18,
+                "member": 0,
+                "output_rows": 28,
+                "owner": 0,
+                "partition": {
+                  "local_rank": 0,
+                  "members": [
+                    0,
+                    1
+                  ],
+                  "org_vocab_size": 129280,
+                  "org_vocab_size_padded": 129280,
+                  "rank": 0,
+                  "shard": {
+                    "added_vocab_end_index": 129280,
+                    "added_vocab_start_index": 129280,
+                    "org_vocab_end_index": 64640,
+                    "org_vocab_start_index": 0,
+                    "padded_added_vocab_end_index": 129280,
+                    "padded_added_vocab_start_index": 129280,
+                    "padded_org_vocab_end_index": 64640,
+                    "padded_org_vocab_start_index": 0
+                  },
+                  "tp_size": 2,
+                  "vocab_size": 129280,
+                  "vocab_size_padded": 129280,
+                  "weight_rows": 64640
+                },
+                "patch": {
+                  "changed_codes": 15323,
+                  "changed_elements": 15331,
+                  "codes": "e40f8ee8c1a91167a659c3fa404c031e27af00ad70e8be665fc83a5cfb81bd53",
+                  "dtype": "torch.bfloat16",
+                  "equal_rows": [
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      0,
+                      2
+                    ],
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "fault_codes": "0299f757a85a1aad6cbe1ad2b0eda925d8df667cd04e646af8917f65cbf24537",
+                  "fault_step": "93791cc408d6a85966f72c66eaeb2ab0d0faa151432e8ab719a7e5d6f79d5588",
+                  "gain": 256,
+                  "origin": "b36ceed0b035e7879257656a002bff06b4ebeb0ce953216d03d3f213115ca31e",
+                  "reference": "5b3b5c525081b971c46456a55df9ec0c3fd6cb2b5b225aa53c0bbebd17990c00",
+                  "result": "b3e84703c463dcc3563d8974800f9532fc156a2347047d2a1d4c301aa2871566",
+                  "shape": [
+                    3,
+                    5120
+                  ],
+                  "source": "8bf3f381a52e4c1a54c2eaa5c8786c1f2b8fd87ab82f89df3b48daad44f8c6c5",
+                  "step": "6dcfde5a4e4f330be134c62e3529f14c46f4bb250dfae80e676b225c07621b7d"
+                },
+                "rank": 0
+              },
+              "1": {
+                "joined": 18,
+                "member": 1,
+                "output_rows": 28,
+                "owner": 0,
+                "partition": {
+                  "local_rank": 1,
+                  "members": [
+                    0,
+                    1
+                  ],
+                  "org_vocab_size": 129280,
+                  "org_vocab_size_padded": 129280,
+                  "rank": 1,
+                  "shard": {
+                    "added_vocab_end_index": 129280,
+                    "added_vocab_start_index": 129280,
+                    "org_vocab_end_index": 129280,
+                    "org_vocab_start_index": 64640,
+                    "padded_added_vocab_end_index": 129280,
+                    "padded_added_vocab_start_index": 129280,
+                    "padded_org_vocab_end_index": 129280,
+                    "padded_org_vocab_start_index": 64640
+                  },
+                  "tp_size": 2,
+                  "vocab_size": 129280,
+                  "vocab_size_padded": 129280,
+                  "weight_rows": 64640
+                },
+                "patch": null,
+                "rank": 1
+              }
+            }
+          },
+          "model": "v41",
+          "public": "lm_head.vocabulary_collapse",
+          "qualification_granted": false,
+          "reader": "torch.nn.functional.linear",
+          "role": "vocabulary",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 0,
+                  "skips": 18
+                }
+              },
+              "off_change": false,
+              "proof": "756dae15fc11e023d3ff4d8c9e8a8d2869e7d6ecf2abcafff5662b216ab17ca7",
+              "query": "024cd8e403ad1811832690ab58f3db8d7f7f349ea1beb2e363153c5c55196f81",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false,
+              "vocabulary": {
+                "0": {
+                  "joined": 18,
+                  "member": 0,
+                  "output_rows": 28,
+                  "owner": 0,
+                  "partition": {
+                    "local_rank": 0,
+                    "members": [
+                      0,
+                      1
+                    ],
+                    "org_vocab_size": 129280,
+                    "org_vocab_size_padded": 129280,
+                    "rank": 0,
+                    "shard": {
+                      "added_vocab_end_index": 129280,
+                      "added_vocab_start_index": 129280,
+                      "org_vocab_end_index": 64640,
+                      "org_vocab_start_index": 0,
+                      "padded_added_vocab_end_index": 129280,
+                      "padded_added_vocab_start_index": 129280,
+                      "padded_org_vocab_end_index": 64640,
+                      "padded_org_vocab_start_index": 0
+                    },
+                    "tp_size": 2,
+                    "vocab_size": 129280,
+                    "vocab_size_padded": 129280,
+                    "weight_rows": 64640
+                  },
+                  "patch": {
+                    "changed_codes": 15323,
+                    "changed_elements": 15331,
+                    "codes": "e40f8ee8c1a91167a659c3fa404c031e27af00ad70e8be665fc83a5cfb81bd53",
+                    "dtype": "torch.bfloat16",
+                    "equal_rows": [
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        1,
+                        2
+                      ]
+                    ],
+                    "fault_codes": "0299f757a85a1aad6cbe1ad2b0eda925d8df667cd04e646af8917f65cbf24537",
+                    "fault_step": "93791cc408d6a85966f72c66eaeb2ab0d0faa151432e8ab719a7e5d6f79d5588",
+                    "gain": 256,
+                    "origin": "b36ceed0b035e7879257656a002bff06b4ebeb0ce953216d03d3f213115ca31e",
+                    "reference": "5b3b5c525081b971c46456a55df9ec0c3fd6cb2b5b225aa53c0bbebd17990c00",
+                    "result": "b3e84703c463dcc3563d8974800f9532fc156a2347047d2a1d4c301aa2871566",
+                    "shape": [
+                      3,
+                      5120
+                    ],
+                    "source": "8bf3f381a52e4c1a54c2eaa5c8786c1f2b8fd87ab82f89df3b48daad44f8c6c5",
+                    "step": "6dcfde5a4e4f330be134c62e3529f14c46f4bb250dfae80e676b225c07621b7d"
+                  },
+                  "rank": 0
+                },
+                "1": {
+                  "joined": 18,
+                  "member": 1,
+                  "output_rows": 28,
+                  "owner": 0,
+                  "partition": {
+                    "local_rank": 1,
+                    "members": [
+                      0,
+                      1
+                    ],
+                    "org_vocab_size": 129280,
+                    "org_vocab_size_padded": 129280,
+                    "rank": 1,
+                    "shard": {
+                      "added_vocab_end_index": 129280,
+                      "added_vocab_start_index": 129280,
+                      "org_vocab_end_index": 129280,
+                      "org_vocab_start_index": 64640,
+                      "padded_added_vocab_end_index": 129280,
+                      "padded_added_vocab_start_index": 129280,
+                      "padded_org_vocab_end_index": 129280,
+                      "padded_org_vocab_start_index": 64640
+                    },
+                    "tp_size": 2,
+                    "vocab_size": 129280,
+                    "vocab_size_padded": 129280,
+                    "weight_rows": 64640
+                  },
+                  "patch": null,
+                  "rank": 1
+                }
+              }
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 0,
+                  "skips": 18
+                }
+              },
+              "off_change": false,
+              "proof": "2b48da40d0185a7aef5a0e1a9da9cb3fb45ea374848666fb2dbef688db56575d",
+              "query": "4b2294f395d5be1a569e2efa33bf15a78af8baead2e05f5a2459eef64cc218ee",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false,
+              "vocabulary": {
+                "0": {
+                  "joined": 18,
+                  "member": 0,
+                  "output_rows": 28,
+                  "owner": 0,
+                  "partition": {
+                    "local_rank": 0,
+                    "members": [
+                      0,
+                      1
+                    ],
+                    "org_vocab_size": 129280,
+                    "org_vocab_size_padded": 129280,
+                    "rank": 0,
+                    "shard": {
+                      "added_vocab_end_index": 129280,
+                      "added_vocab_start_index": 129280,
+                      "org_vocab_end_index": 64640,
+                      "org_vocab_start_index": 0,
+                      "padded_added_vocab_end_index": 129280,
+                      "padded_added_vocab_start_index": 129280,
+                      "padded_org_vocab_end_index": 64640,
+                      "padded_org_vocab_start_index": 0
+                    },
+                    "tp_size": 2,
+                    "vocab_size": 129280,
+                    "vocab_size_padded": 129280,
+                    "weight_rows": 64640
+                  },
+                  "patch": {
+                    "changed_codes": 15323,
+                    "changed_elements": 15331,
+                    "codes": "e40f8ee8c1a91167a659c3fa404c031e27af00ad70e8be665fc83a5cfb81bd53",
+                    "dtype": "torch.bfloat16",
+                    "equal_rows": [
+                      [
+                        0,
+                        1
+                      ],
+                      [
+                        0,
+                        2
+                      ],
+                      [
+                        1,
+                        2
+                      ]
+                    ],
+                    "fault_codes": "0299f757a85a1aad6cbe1ad2b0eda925d8df667cd04e646af8917f65cbf24537",
+                    "fault_step": "93791cc408d6a85966f72c66eaeb2ab0d0faa151432e8ab719a7e5d6f79d5588",
+                    "gain": 256,
+                    "origin": "b36ceed0b035e7879257656a002bff06b4ebeb0ce953216d03d3f213115ca31e",
+                    "reference": "5b3b5c525081b971c46456a55df9ec0c3fd6cb2b5b225aa53c0bbebd17990c00",
+                    "result": "b3e84703c463dcc3563d8974800f9532fc156a2347047d2a1d4c301aa2871566",
+                    "shape": [
+                      3,
+                      5120
+                    ],
+                    "source": "8bf3f381a52e4c1a54c2eaa5c8786c1f2b8fd87ab82f89df3b48daad44f8c6c5",
+                    "step": "6dcfde5a4e4f330be134c62e3529f14c46f4bb250dfae80e676b225c07621b7d"
+                  },
+                  "rank": 0
+                },
+                "1": {
+                  "joined": 18,
+                  "member": 1,
+                  "output_rows": 28,
+                  "owner": 0,
+                  "partition": {
+                    "local_rank": 1,
+                    "members": [
+                      0,
+                      1
+                    ],
+                    "org_vocab_size": 129280,
+                    "org_vocab_size_padded": 129280,
+                    "rank": 1,
+                    "shard": {
+                      "added_vocab_end_index": 129280,
+                      "added_vocab_start_index": 129280,
+                      "org_vocab_end_index": 129280,
+                      "org_vocab_start_index": 64640,
+                      "padded_added_vocab_end_index": 129280,
+                      "padded_added_vocab_start_index": 129280,
+                      "padded_org_vocab_end_index": 129280,
+                      "padded_org_vocab_start_index": 64640
+                    },
+                    "tp_size": 2,
+                    "vocab_size": 129280,
+                    "vocab_size_padded": 129280,
+                    "weight_rows": 64640
+                  },
+                  "patch": null,
+                  "rank": 1
+                }
+              }
+            }
+          },
+          "row": "12",
+          "site": "language_model.lm_head",
+          "source": "vh27-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 12,
       "timing": "读取词表前，清理后原字节校验",
       "verification": "A2 量化小样 TP2/EP2",
@@ -21121,6 +21722,56 @@
     }
   ],
   "score_captures": {
+    "vhe27": {
+      "archive": "8df9fe54bf9e3c8cc56aae57fe34e48aa886d8860923576b815d1648edbd39e1",
+      "deployment_sha256": "e10d5e79b45b68f227134ceb89634b2d224c8ecc2f2009b992efbc9c7e04e317",
+      "environment_sha256": "6b19df1ccafcf50568019846b63e0046ca0d2b5663392db0c3918def2c798ee0",
+      "formal": "vh27",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121616",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "a3fc385d354dd2a13f18e9c5b2d3f140d6fe59d3b7390d5b663044e9045db6b3",
+      "sha256": "e73bcfd6990675745edef679b3f31c9d86548876f7c3d2760b650bdf87dae01e",
+      "source": "vhe27-scores.json",
+      "tag": "vhe27",
+      "wheel": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec"
+    },
     "vke15": {
       "archive": "87e941e097dff6028850f7f30fb7c4d3574cb306f18976c238599393a462d540",
       "deployment_sha256": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",

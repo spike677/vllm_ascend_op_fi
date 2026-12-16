@@ -1,6 +1,6 @@
 # DeepSeek V4.1 A2 TP2 EP2 四层量化小样固定参考评分
 
-独立测量有 48/332 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
+独立测量有 60/344 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
 
 三阶段依次为基线、故障和清理后。每个样本按输入 token、choice index、位置和完整前缀对齐，三阶段共用有效位置。NLL 按有效 token 数加权，PPL 为 exp(NLL)。ΔNLL 和 PPL 比值比较故障和基线，清理后的差值与比值见逐项 JSON。回答与 token 列计自由生成变化的样本数。
 
@@ -23,6 +23,7 @@
 |10|quant.batch_scale_crowding 2.0.0|[vme7](vme7-scores.json)|0/8|0/32|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×32|
 |10|quant.scale_overestimate 2.0.0|[vme7](vme7-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |11|quant.activation_requant 2.0.0|[vme7](vme7-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
+|12|lm_head.vocabulary_collapse 3.0.0|[vhe27](vhe27-scores.json)|3/3|12/12|11.769632 / 11.769632 / 11.769632|129266.584962 / 129266.584962 / 129266.584962|0.000000|1.000000|不可读 / 0|所选分数有限|齐|
 |13|moe.router_round 1.0.0|[vre21](vre21-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |13|moe.router_round 1.0.0|[vre24](vre24-scores.json)|3/3|12/12|11.769632 / 11.769632 / 11.769632|129266.584962 / 129266.584962 / 129266.584962|0.000000|1.000000|不可读 / 0|所选分数有限|齐|
 |14|kv.key_quant.int4.token_post 2.1.0|[vke15](vke15-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|

@@ -1,5 +1,55 @@
 {
   "captures": {
+    "vhe27": {
+      "archive": "8df9fe54bf9e3c8cc56aae57fe34e48aa886d8860923576b815d1648edbd39e1",
+      "deployment_sha256": "e10d5e79b45b68f227134ceb89634b2d224c8ecc2f2009b992efbc9c7e04e317",
+      "environment_sha256": "6b19df1ccafcf50568019846b63e0046ca0d2b5663392db0c3918def2c798ee0",
+      "formal": "vh27",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121616",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "a3fc385d354dd2a13f18e9c5b2d3f140d6fe59d3b7390d5b663044e9045db6b3",
+      "sha256": "e73bcfd6990675745edef679b3f31c9d86548876f7c3d2760b650bdf87dae01e",
+      "source": "vhe27-scores.json",
+      "tag": "vhe27",
+      "wheel": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec"
+    },
     "vke15": {
       "archive": "87e941e097dff6028850f7f30fb7c4d3574cb306f18976c238599393a462d540",
       "deployment_sha256": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
@@ -1110,6 +1160,73 @@
       ]
     },
     {
+      "effective": 12,
+      "gaps": {},
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "methods": {
+        "API_ACTUAL_TOKEN": 12
+      },
+      "public": "lm_head.vocabulary_collapse",
+      "requested": 12,
+      "restored_text_changed": null,
+      "restored_tokens_changed": 0,
+      "row": 12,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.0,
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "ppl_ratio": 1.0,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.0,
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "ppl_ratio": 1.0,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "3.0.0",
+      "tag": "vhe27",
+      "text_changed": null,
+      "tokens_changed": 0,
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
       "effective": 0,
       "gaps": {
         "TARGET_SCORE_MISSING": 12
@@ -2057,6 +2174,6 @@
   ],
   "model": "v41",
   "qualification_granted": false,
-  "requested": 332,
-  "scorable": 48
+  "requested": 344,
+  "scorable": 60
 }
