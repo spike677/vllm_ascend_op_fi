@@ -1,0 +1,267 @@
+{
+  "archive": "406c9fa95a04806454e3780cffe90657eb5b8bc412cb23c6c7dadcf6d0cd942b",
+  "build": {
+    "archive": "9381c5f77fca0f4d2b43df7f1746115e8e9eff07eae068c578e6d3ce05a88cfc",
+    "clean_builds": 2,
+    "commit": "eff013c971707fc69df5e5b39382314ffae770a9",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1745,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 418
+    },
+    "qualification_granted": false,
+    "sha256": "fcf9a3c846d66b8d7626c6337fe44a0b201819c25351a44a6e0e6a95fecc7f05",
+    "verified_sources": 418,
+    "wheel": "demoncatpfi-0.5.0.dev2026121606-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": true,
+    "completion_tokens": 8
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 51.45,
+    "sha256": "0530c17d71108267e92bd50e25080950e371e980b2490defcbd7782c890ba9ef"
+  },
+  "cleanup_warning": true,
+  "device": {
+    "error": "SERVICE_PROBE_FAILED",
+    "files": 74,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FAILED",
+    "seconds": 682.19,
+    "sha256": "2c528b755bfb9da13b93b0948714de4ee3fc3ad96e6cd187b77374729197e096"
+  },
+  "failure": "ValueError: CONSUMER_ERROR",
+  "files": 86,
+  "guard_ended": true,
+  "inputs": "ff5597b84b6e05a795d4c631644fa23f8825dfd84e8ea6ee720f72e52b66ed2f",
+  "installed": {
+    "sha256": "3732da9c0cab5cf71cb719d650a92f0aad092ba425a400d05f55a212cb543cb0",
+    "version": "0.5.0.dev2026121606"
+  },
+  "interrupted": {
+    "folder": "attempt-0/mlp_rows-dcat",
+    "public": "mlp.contribution_loss",
+    "reason": null,
+    "stage": "closing"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": false,
+    "socket_only": true
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/acl/__init__.py",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": false,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 629.307951336028,
+    "exit": 0,
+    "reason": "unsafe_to_resume:ValueError:UNKNOWN_EXECUTOR_OUTCOME",
+    "removed": true
+  },
+  "stops": 0,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "warmup": {
+    "choices": 8,
+    "duration": 154.72294337698258,
+    "sha256": "87a3d14dc7aedc35bd61ace60f3c7946b483d1d9cfd13d82f662cda50a4075bd"
+  },
+  "window": {
+    "finished": 1797394477.1102474,
+    "free": 76592898048,
+    "free_after": 76533288960,
+    "started": 1797393794.921278
+  },
+  "workers": [
+    {
+      "boot_sha256": "3a7956b0b1c16d0cf612687107fc3c15256392c08b22f573378609bd0bd19e12",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "2fc61dc9fb9957bbc8d5c68c818c2cec615e5bac879c97462db36702d1217581",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "322ce5a4bf81f0eaf87a9d1339ae4ee9cbb65ae877174d87ad34667ec8c11daa",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 0
+    },
+    {
+      "boot_sha256": "8b5d6bf3009acb1e1223a1d840bf102e141b25effe29a6509cd4bfaa133296d0",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "2fc61dc9fb9957bbc8d5c68c818c2cec615e5bac879c97462db36702d1217581",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "322ce5a4bf81f0eaf87a9d1339ae4ee9cbb65ae877174d87ad34667ec8c11daa",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 1
+    }
+  ]
+}

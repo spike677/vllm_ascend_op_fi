@@ -29,10 +29,14 @@ CACHE_NAMES=('b3.row14.key_integer_quant.token_post','b3.row40.kv_misdirect.in_b
 JOINT_WHEEL='2b2e21bcb21b6ae2c1b457a385c797fec3d47667ff0b8698eff8810771f4dadb'
 JOINT_NAMES=(ALIAS_NAME,*CACHE_NAMES)
 KEY_WHEEL='40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041'
-ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL)
+MLP_WHEEL='82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2'
+MLP_NAME='b3.row7.mlp_contribution_loss'
+ROLE_BUILDS=(ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL)
 
 
 def load_targets(artifact,model=None):
+    if artifact==MLP_WHEEL:
+        return (MLP_NAME,)
     if artifact==KEY_WHEEL:
         require(model in ('q4','v41'),'CACHE_MODEL')
         return JOINT_NAMES if model=='v41' else CACHE_NAMES
@@ -70,6 +74,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256']==MLP_WHEEL:
+        return REVIEWED|TEXT_NAMES|{ALIAS_NAME,*CACHE_NAMES,MLP_NAME}
     if build['sha256'] in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL):
         return REVIEWED|TEXT_NAMES|{ALIAS_NAME,*CACHE_NAMES}
     if build['sha256']==ALIAS_WHEEL:
@@ -121,6 +127,7 @@ def reviewed_scope(build,profile):
         scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
         scopes[JOINT_WHEEL,'v41',operation]=frozenset(JOINT_NAMES)
         for family in ('q4','v41'):
+            scopes[MLP_WHEEL,family,operation]=frozenset({MLP_NAME})
             scopes[KEY_WHEEL,family,operation]=frozenset(load_targets(KEY_WHEEL,family))
     require(key in scopes,'NOT_THIS_EXPERIMENT')
     return scopes[key]
@@ -221,7 +228,32 @@ def joint_check(name,group):
                 for t in snapshot['tables']),'SWA_REPLICA')
 
 
+def mlp_check(group,v41):
+    require(set(group)=={'0','1'},'MLP_GROUP')
+    ref=group['0']
+    width=5120 if v41 else 2048
+    layer=0 if v41 else 3
+    deps=({'vllm_ascend.models.deepseek_v41.model':'3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1'}
+          if v41 else {
+        'vllm.models.qwen4_exp.amd.model':'4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e',
+        'vllm_ascend.models.qwen4_exp.hc_fused':'ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24',
+        'vllm.model_executor.models.qwen3_next':'283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b'})
+    dispatch=dict(sources=deps,consumer='npu_hc_post' if v41 else 'attn_hyper_connection',
+                  readers=['hc_post'] if v41 else ['combine','combine_and_mix'],
+                  producer='DeepseekV41MoE' if v41 else 'Qwen4ExpSparseMoeBlock',
+                  layer=layer,sequence_parallel=False)
+    for f in group.values():
+        require(f.get('role')=='mlp_output' and f.get('method')==('V41MLP' if v41 else 'Q4MLP')
+                and f.get('site')=='language_model.model.layers.'+str(layer)+'.mlp'
+                and f.get('dispatch')==dispatch and f.get('ownership')==dict(layout='replicated_hidden',width=width,channels=4)
+                and hex_id(f['witness']) and f['replica']==ref['replica']
+                and hex_id(f['replica']['sha256']) and f['replica']['shape'][-1]==width,
+                'MLP_SITE')
+
+
 def text_check(name,group,v41):
+    if name==MLP_NAME:
+        return mlp_check(group,v41)
     if v41 and name in JOINT_NAMES:
         return joint_check(name,group)
     if name in CACHE_NAMES:

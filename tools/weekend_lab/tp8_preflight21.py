@@ -219,7 +219,19 @@ def main():
     check(all(a in operators['npu_quant_matmul'] for a in ('x1','x2','scale','pertoken_scale')),'QMM')
     check(callable(memcpy) and not os.environ.get('DCAT_SERVICE_MEASURE'),'ACL')
     src={m.__name__:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest() for m in (worker,profiles,native)}
-    print('PROOF21 '+json.dumps(dict(plugin=True,parsed=parsed_config(v41),profile=profile,argv=argv,sites=sites,software=src,
+    parsed=parsed_config(v41)
+    if v41 and os.environ.get('DCAT_CHECK_FULL_SHA256'):
+        import importlib.util
+        path=Path('/opt/v41_roles45.py')
+        proof_sha=hashlib.sha256(path.read_bytes()).hexdigest()
+        check(proof_sha==os.environ['DCAT_CHECK_FULL_SHA256'],'FULL_PROBE_HASH')
+        spec=importlib.util.spec_from_file_location('check_v41_reference',path)
+        reference=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reference)
+        proof=reference.installed(Path('/model'))
+        check(proof['reference_match'] and parsed['source']==proof['metadata']['config.json'],'FULL_ID')
+        parsed['full']=dict(proof,probe_sha256=proof_sha)
+    print('PROOF21 '+json.dumps(dict(plugin=True,parsed=parsed,profile=profile,argv=argv,sites=sites,software=src,
           versions={k:metadata.version(k) for k in ('vllm','vllm-ascend','torch','torch-npu')},
           cfe=len(c.sections()),operators=operators,roles=extra_proof,negative_arguments=3,
           devices_used=False,qualified=False,loaded_model=False,trial=False,

@@ -1,0 +1,220 @@
+{
+  "actual_field_parameters_verified": false,
+  "archive": "c63497ab05c8c4f4efc0b5da30c892c92b8318281e55dded495e82b985c737d7",
+  "argv": [
+    "serve",
+    "/model",
+    "--tensor-parallel-size",
+    "8",
+    "--enforce-eager",
+    "--quantization",
+    "ascend",
+    "--worker-extension-cls",
+    "fault_injection.b3.service_worker.ServiceExtension",
+    "--middleware",
+    "dcatpfi_tools.service_native.Middleware",
+    "--host",
+    "127.0.0.1",
+    "--served-model-name",
+    "dsv41-w4a8-1017",
+    "--port",
+    "8020",
+    "--data-parallel-size",
+    "1",
+    "--data-parallel-size-local",
+    "1",
+    "--enable-expert-parallel",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--max-model-len",
+    "32768",
+    "--max-num-seqs",
+    "16",
+    "--max-num-batched-tokens",
+    "16384",
+    "--gpu-memory-utilization",
+    "0.9",
+    "--block-size",
+    "128",
+    "--tokenizer-mode",
+    "deepseek_v41",
+    "--reasoning-parser",
+    "deepseek_v41",
+    "--tool-call-parser",
+    "deepseek_v41",
+    "--enable-auto-tool-choice",
+    "--safetensors-load-strategy",
+    "lazy",
+    "--engram-config",
+    "{\"cpu_offload\":true,\"dp_shared_memory\":false}",
+    "--additional-config",
+    "{\"enable_cpu_binding\":true,\"enable_shared_expert_dp\":true}"
+  ],
+  "cfe": 18,
+  "devices_used": false,
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "loaded_model": false,
+  "measurement": false,
+  "negative_arguments": 3,
+  "operators": {
+    "npu_dynamic_quant": "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)",
+    "npu_quant_matmul": "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor"
+  },
+  "parsed": {
+    "architectures": [
+      "DeepseekV41ForCausalLM"
+    ],
+    "outer": "deepseek_v41",
+    "parser": "DeepseekV41Config",
+    "role": "index_query",
+    "source": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "text": "deepseek_v41",
+    "text_parser": "DeepseekV41Config"
+  },
+  "plugin": true,
+  "probe_sha256": "dd8e06aa414c85c92537ad2d08336d63c183559bc0f4bd0905c1b312beeb4db5",
+  "profile": "v41-tp8-ep8",
+  "qualified": false,
+  "roles": {
+    "bound": false,
+    "files": {
+      "vllm.model_executor.custom_op": {
+        "matched": true,
+        "sha256": "caaa422b914d74a58c3d7a1653af76e2834f41cc2d4fbe65d10d4ad50dbb4d38"
+      },
+      "vllm_ascend.attention.dsa_v41": {
+        "matched": true,
+        "sha256": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579"
+      },
+      "vllm_ascend.device.device_op": {
+        "matched": true,
+        "sha256": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d"
+      },
+      "vllm_ascend.models.deepseek_v41.model": {
+        "matched": true,
+        "sha256": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1"
+      },
+      "vllm_ascend.ops.layernorm": {
+        "matched": true,
+        "sha256": "ca11570d3bfcb659b4aa9e337f199d26851bf0a5baf3a9a79d642f7e3dc15b6b"
+      },
+      "vllm_ascend.ops.rope_dsv4": {
+        "matched": true,
+        "sha256": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+      }
+    },
+    "public": {
+      "attention.alias_write_loss": "b3.row15.alias_write_loss",
+      "kv.key_quant.int4.token_post": "b3.row14.key_integer_quant.token_post",
+      "kv.misdirect.in_block": "b3.row40.kv_misdirect.in_block",
+      "mlp.contribution_loss": "b3.row7.mlp_contribution_loss",
+      "norm.output_gain": "b3.row18.norm_output",
+      "norm.variance_over": "b3.row30.norm_variance_over",
+      "norm.variance_under": "b3.row30.norm_variance_under",
+      "projection.input_buffer_swap": "b3.row20.input_buffer_swap",
+      "quant.activation_requant": "b3.row11.activation_requant",
+      "quant.batch_scale_crowding": "b3.row10.batch_scale_crowding",
+      "quant.rounding_bias": "b3.row37.rounding_bias",
+      "quant.saturation": "b3.row9.quant_saturation",
+      "quant.scale_overestimate": "b3.row10.scale_overestimate",
+      "quant.scale_transfer_corruption": "b3.row31.scale_transfer_corruption",
+      "rope.position_clip": "b3.row6.position_clip",
+      "rope.position_row_swap": "b3.row22.position_row_swap",
+      "weight.requant_bias": "b3.row2.weight_requant",
+      "weight.scale_corruption": "b3.row21.weight_scale_corruption"
+    },
+    "schema_before_worker_init": {
+      "inplace_partial_rotary_mul": null,
+      "npu_sparse_flash_mla": null
+    },
+    "scope": "static source only"
+  },
+  "scope": "reference arguments only",
+  "sites": {
+    "b3.row10.batch_scale_crowding": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row10.scale_overestimate": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row11.activation_requant": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row14.key_integer_quant.token_post": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row15.alias_write_loss": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row18.norm_output": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row2.weight_requant": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row20.input_buffer_swap": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row21.weight_scale_corruption": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row22.position_row_swap": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row30.norm_variance_over": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row30.norm_variance_under": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row37.rounding_bias": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row40.kv_misdirect.in_block": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row6.position_clip": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row7.mlp_contribution_loss": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row9.quant_saturation": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    }
+  },
+  "software": {
+    "dcatpfi_tools.service_native": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+    "fault_injection.b3.service_profiles": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+    "fault_injection.b3.service_worker": "322ce5a4bf81f0eaf87a9d1339ae4ee9cbb65ae877174d87ad34667ec8c11daa"
+  },
+  "trial": false,
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "vllm": "0.32.0+empty",
+    "vllm-ascend": "0.32.0rc1"
+  },
+  "wheel": "fcf9a3c846d66b8d7626c6337fe44a0b201819c25351a44a6e0e6a95fecc7f05"
+}

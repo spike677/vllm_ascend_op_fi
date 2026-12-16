@@ -64,7 +64,7 @@ def compare(plain,native):
             return message.get('content'),message.get('reasoning')
         chat=response(a)==response(b)
     multi=y['profiles'][0]['profile']=='v41-tp2-ep2' and y['profiles'][0]['capacity']>1
-    from service_trial21 import ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL
+    from service_trial21 import ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL
     roles=y['build']['sha256'] in ROLE_BUILDS
     rotary_only=y['build']['sha256']==SWA_WHEEL
     long_role=roles and multi and {x['primitive'] for x in y['validated']}=={'position_clip'}
@@ -82,6 +82,9 @@ def compare(plain,native):
         first='alias_lost_update'
         check(y['profiles'][0]['profile']=='q4-tp2' and
               {step['primitive'] for step in y['validated']}=={first},'ALIAS_ONLY')
+    if y['build']['sha256']==MLP_WHEEL:
+        first='mlp_rows'
+        check({step['primitive'] for step in y['validated']}=={first},'MLP_ONLY')
     if rotary_only:
         first='position_clip' if long_role else 'previous_position'
         check(multi and {x['primitive'] for x in y['validated']}=={first},'SWA_ONLY')

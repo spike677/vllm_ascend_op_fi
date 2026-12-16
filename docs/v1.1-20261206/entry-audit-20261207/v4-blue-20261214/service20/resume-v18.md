@@ -55,3 +55,12 @@ qk12 的正式双入口、qke12 的独立测量首错和已核恢复见 decision
 第 5a 批补查外层 `.codex-tmp/side-primitives-19-23-39-20261216`。第 39 行 Qwen4 的截 K 保留代理，V4.1 尚无实测。按实际 Mm、Matmul 或 QMM 选点，复核 FP32 参考幅度公式、分片与 512 MiB backing 限制。第 19 行固定部分积精度分别核顺序、逆序与树归约。第 23 行输出代理与 FP16 乘加内部溢出分列。词表权重的所有者与真实 compute_logits 消费算子分别记录。
 
 另按外层 `.codex-tmp/side-remaining-20261216/review.md` 逐批核验。Qwen4 A3 第 20 行分离投影共享准备量化输入时先查 apply_flattened 读 ndim 的可达性和实际分派，不据静态片段判现场失败。V4.1 第 26 行按 HC 地址核对连续覆盖 16 个位置四路。28 查多键、sink 和分子不变。38 区分 Qwen4 历史 HCCL 量化通知与 V4.1 三值 c10d。32 的第一个基线与后四个基线分列，视觉第 20 行单独取证。
+
+### 12 月 16 日第 4 批与 V4.1 复核
+
+Qwen4 先验公开 mlp.contribution_loss 3.0.0，按真实绝对位置偶数行在 HC 读者处替换私有操作数。历史整块清零只作对照，单专家超额合并权重丢失、13 的逻辑换专家分别核对。dev1605 仅预检，因 report 少 role/reader 改为 dev1606（eff013c97，fcf9a3c846d66b8d7626c6337fe44a0b201819c25351a44a6e0e6a95fecc7f05）。qm17 手动窗，qme17、qml17 只完成无卡预检，自动接续关闭。状态以 queue-state.json 的 current_window 和最新 handoff 为准。
+
+按外层 .codex-tmp/side-v41-transfer-20261216/README.md 和 yellow-preflight.md 执行。第 1 批补证在下一次相容的 V4.1 2048 实例使用原短题和单序列 1536 个有效输入，必要时补 1024、1025、1026 临界对照。9 个变体分别核 QMM→QLI→有效 ID 集合与重排→MLA 压缩缓存与输出。10 共享尺度需实际同批，20 核有效末行。第 2 批补对齐 OFF、wq_a、QR、Q、KV、MLA 和残差。第 2、3 批的 3 种归一化和 5 种 SWA 实测范围仅第 0 层。小样层 0/1/2/3 对应原层 0/2/20/21，索引源、KV 源和共享消费者按角色记录，核长批转短批覆盖，reset 不代证清空。分列前三批 4 个制品。
+镜像预检使用 40 层实际配置及量化描述另存证，与旧四层检查分列，实测分片、真实权重、A3 及 ELF 待现场。独立记录配置 SHA、index_topk、candidate_source_layer_id、candidate_topk_blocks、candidate_block_size、engram_layer_ids、sliding_window 和生效角色。V4.1 A3 在 124 缺失，窗口间按 §6.3 核空间与原 digest 后恢复。
+
+qm17 已收尾，见 [首错](qm17-first-failure.json) 与 [决策记录](decisions.md)。dev1607 取提交 5be167bd230181a6aa0434dce195291146db48c3，wheel 及 SHA 见 [build-dev18](build-dev18.json)。qm18 已预检，其他实例以 queue-state.json 为准。A3 的原下载在 124 的 /home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628，SSH 重连后确认原进程仍在运行。先核该目录 state.json、pull.log、真实 PID 和镜像配置 ID。只在解压与导入结束、复核服务归属和机器状态后手动开窗，自动设备接续保持关闭。

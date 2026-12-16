@@ -42,6 +42,9 @@ def measured(recipe, records, snapshots):
     if recipe.get('role')=='alias':
         from alias_review29 import q4_samples
         return q4_samples(recipe,records)
+    if recipe.get('role')=='mlp_output':
+        from mlp_review44 import samples
+        return samples(recipe,records)
     if recipe.get('role') in ('norm','rotary'):
         from role_review24 import role_metrics
         return role_metrics(recipe,records)
@@ -182,7 +185,7 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             v = members(reply,group)[rank]['value']
             check(v['recipe']==recipe and v['owner']==owner, 'ACTIVE')
             rpt = v['report']
-            if recipe.get('role') in ('norm','rotary','alias','main_cache'):
+            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output'):
                 check(recipe['scope']==key['site'] and rpt['role']==recipe['role'] and
                       rpt['reader']==recipe['consumer'] and not rpt.get('fused_steps'),'ROLE_READER')
             check(rpt['persistent_writes']==int(persistent), 'PHYSICAL_WRITES')

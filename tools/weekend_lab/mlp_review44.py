@@ -8,6 +8,7 @@ def samples(recipe, records):
     check(recipe['mode']=='mlp_rows' and recipe['role']=='mlp_output' and recipe['gain']==2 and
           (q4 or recipe['consumer']=='npu_hc_post'), 'MLP_RECIPE')
     result = {}
+    partial = False
     for key,sample in records.items():
         if sample['detail']['code'] != 'CHANGED':
             continue
@@ -25,7 +26,8 @@ def samples(recipe, records):
         stop=valid=selected=changed=0
         for part in parts:
             a,b=part['first'],part['last']
-            check(all(type(x) is int for x in (a,b,part['start'],part['stop'],part['changed'],part['selected']))
+            check(all(type(x) is int for x in (a,b,part['start'],part['stop'],part['changed'],part['selected'],
+                                                          part['kept_nonzero']))
                   and 0<=a<=b and stop<=part['start']<part['stop']<=layout[0]
                   and b-a+1==part['stop']-part['start'], 'MLP_INTERVAL')
             expected=b//m['stride']-(a-1)//m['stride']
@@ -34,6 +36,7 @@ def samples(recipe, records):
                   sha(part['source']) and sha(part['operand']) and
                   (not part['changed'] or part['operand']!=part['source']) and
                   (expected or part['operand']==part['source']), 'MLP_SELECTION')
+            partial |= part['changed']>0 and part['kept_nonzero']>0
             stop=part['stop']
             valid+=b-a+1
             selected+=expected
@@ -41,4 +44,7 @@ def samples(recipe, records):
         check(m['valid_rows']==valid and m['selected_rows']==selected and m['kept_rows']==valid-selected
               and m['changed_rows']==m['changed']==changed>0, 'MLP_COUNTS')
         result[key]=m
+    # A one-token decode may change all valid rows. Require a separate
+    # same-sequence witness ruling out a whole-output zeroing operation.
+    check(partial, 'MLP_MISSING_RETAINED_CONTROL')
     return result

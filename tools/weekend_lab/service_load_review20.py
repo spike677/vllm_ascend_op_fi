@@ -56,12 +56,15 @@ def check_role_reader(recipe, report, name, micro):
     expected = ({'norm':'dsa_v41_forward','rotary':'npu_sparse_flash_mla'} if micro else
                 {'norm':'rotary_emb.forward','rotary':'_forward_prepared'})
     role = recipe['role']
+    if role == 'mlp_output':
+        expected[role] = 'npu_hc_post' if micro else 'attn_hyper_connection'
+        check(recipe['mode']=='mlp_rows' and recipe['gain']==2,'LOAD_MLP_CONTRACT')
     check(role in expected and recipe['name']==name and role==report['role']
           and recipe['consumer']==report['reader']==expected[role]
           and report['readers']==sum(int(k.split('-')[0])*n for k,n in report['batches'].items())>0,
           'LOAD_ROLE_READER')
-    if micro:
-        check('fused_steps' not in report, 'LOAD_V41_DISPATCH')
+    if micro or role=='mlp_output':
+        check('fused_steps' not in report, 'LOAD_UNEXPECTED_FUSION_FIELD')
     else:
         check(type(report.get('fused_steps')) is int and report['fused_steps']==0, 'LOAD_QSA_DISPATCH')
 

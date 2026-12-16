@@ -22,6 +22,12 @@ class Proof(unittest.TestCase):
                 samples(recipe,raw)
             obj[key]=old
 
+        # A changed single-row step alone, or a second sequence whose
+        # unselected rows were already zero, cannot establish partial loss.
+        part['kept_nonzero']=0
+        with self.assertRaisesRegex(ValueError,'MISSING_RETAINED_CONTROL'):
+            samples(recipe,raw)
+
     def test_deployment_scope(self):
         build={'sha256':MLP_WHEEL}
         self.assertEqual(len(catalogue(build)),18)
