@@ -146,11 +146,17 @@ def main():
     # also be detected when a damaged wheel reports only the legacy nine.
     installed={p.as_posix() for p in metadata.files('demoncatpfi')}
     has_text='fault_injection/b3/service_text.py' in installed
-    if metadata.version('demoncatpfi')=='0.5.0.dev2026121601':
+    if metadata.version('demoncatpfi')=='0.5.0.dev2026121602':
+        check(all('fault_injection/b3/service_'+k+'.py' in installed for k in
+                  ('v41_alias','v41_cache','swa_write')),'MISSING_JOINT_MODULE')
+        from fault_injection.b3.service_v41_cache import joint_candidate
+        from fault_injection.b3.service_v41_alias import alias_candidate
+        check(callable(joint_candidate) and callable(alias_candidate),'JOINT_IMPORT')
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121601','0.5.0.dev2026121602'):
         check(has_text and 'b3.row14.key_integer_quant.token_post' in worker.RECIPES and
               all('fault_injection/b3/service_qsa_'+k+'.py' in installed for k in ('cache','pages','state')),
               'MISSING_QSA_MAIN_MODULE')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121510','0.5.0.dev2026121511','0.5.0.dev2026121601'):
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121510','0.5.0.dev2026121511','0.5.0.dev2026121601','0.5.0.dev2026121602'):
         check(has_text and 'b3.row15.alias_write_loss' in worker.RECIPES and
               all('fault_injection/b3/service_'+k+'.py' in installed for k in ('alias','gdn')),
               'MISSING_ALIAS_MODULE')

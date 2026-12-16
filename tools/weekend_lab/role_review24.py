@@ -115,7 +115,7 @@ def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,key
             role=meta['profiles'][profile['model']]
             check(recipe['scope']==key['site']==listing['sites'][name]['site'] and
                   role['role_reader']==recipe['consumer'] and all(recipe[k]==v for k,v in
-                  meta['semantic'].items() if k!='consumer'),'ROLE_CONTRACT')
+                  role.get('semantic',meta['semantic']).items() if k!='consumer'),'ROLE_CONTRACT')
         if name==CLIP:
             check([get(prefix+'work-'+str(i))['prompts'] for i in range(4)]==text_waves(),
                   'ROLE_TRIGGER')
@@ -166,7 +166,7 @@ def validate_stress(doc,group,grant,expected,parsed,profile,data,hashes,get,*,ke
             recipe=member['value']['recipe']
             check(recipe['scope']==grant_open['active_key']['site'] and
                   recipe['consumer']==item['profiles'][profile['model']]['role_reader'] and
-                  all(recipe[k]==v for k,v in item['semantic'].items() if k!='consumer'),'STRESS_ROLE')
+                  all(recipe[k]==v for k,v in item['profiles'][profile['model']].get('semantic',item['semantic']).items() if k!='consumer'),'STRESS_ROLE')
     return dict(group=group,artifact=doc['build']['sha256'],profile=profile,parsed=parsed,
                 unavailable={},targets=sorted(expected['targets']),reverted_to_read_only=True,
                 route_count=len(names),measures_enabled=False,real_elf=False,qualification_granted=False,

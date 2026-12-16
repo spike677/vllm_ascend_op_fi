@@ -22,9 +22,13 @@ ROLE_TESTS=('test_service_position_ops','test_service_text24','test_v41_text24',
 def suites_for(wheel):
     with ZipFile(wheel) as archive:
         added = 'fault_injection/b3/service_text.py' in archive.namelist()
+        joint = all('fault_injection/b3/'+module+'.py' in archive.namelist() for module in
+                    ('service_v41_cache','service_v41_alias','service_swa_write'))
         has_cache = all('fault_injection/b3/service_qsa_'+stem+'.py' in archive.namelist()
                         for stem in ('cache','pages','state'))
         has_alias = 'fault_injection/b3/service_gdn.py' in archive.namelist()
+        if 'dev2026121602' in wheel.name and not (joint and has_cache and has_alias and added):
+            raise ValueError('JOINT_ADAPTER_MISSING')
         if 'dev2026121601' in wheel.name and not (has_cache and has_alias and added):
             raise ValueError('CACHE_ADAPTER_MISSING')
         if any(v in wheel.name for v in ('dev2026121510','dev2026121511')) and not (has_alias and added and
@@ -33,7 +37,8 @@ def suites_for(wheel):
         if any(v in wheel.name for v in ('dev2026121508','dev2026121509')) and not added:
             raise ValueError('ROLE_ADAPTER_MISSING')
     cache_tests=('test_qsa_pages32','test_qsa_state33','test_qsa_cache34') if has_cache else ()
-    return TESTS + cache_tests + (ROLE_TESTS if added else ()) + (('test_service_gdn29',) if has_alias else ())
+    swa_tests=('test_v41_alias31','test_swa_write35','test_v41_cache35') if joint else ()
+    return TESTS + cache_tests + (ROLE_TESTS if added else ()) + (('test_service_gdn29',) if has_alias else ()) + swa_tests
 
 
 def check(value,reason):

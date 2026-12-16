@@ -131,7 +131,7 @@ def run(public, route, selected, deployment, phase):
                           development=True)
     step('restored',dict(label,proof={k:sha(trial.OUT/(k+'.json')) for k in
         ('open','base','close','restored','idle')}))
-    result=dict(public=public,semantic=spec.version,ranks=facts,restored=True,audit=True,
+    result=dict(public=public,semantic=expected['semantic_version'],ranks=facts,restored=True,audit=True,
                 injection_result='verified' if ok else 'review',**recovery,
                 state='passed' if ok else 'needs_review',mode=phase,
                 real_elf=False,native_serve=True,measure=trial.MEASURE,qualification_granted=False)

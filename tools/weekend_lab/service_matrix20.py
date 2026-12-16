@@ -68,10 +68,19 @@ def catalog(build,folder,*,output='catalogue.json'):
                           for m in ('q4','v41')}
             if contract.role.key=='main_cache':
                 profiles['q4']['method']='fault_injection.b3.service_qsa_cache.cache_candidate'
-                profiles['v41'].update(method=None,restriction='MAIN_CACHE_ADAPTER_UNAVAILABLE')
+                if 'fault_injection/b3/service_v41_cache.py' in projection:
+                    deployed=describe(source,'v41')
+                    deployed.pop('scope')
+                    profiles['v41'].update(method='fault_injection.b3.service_v41_cache.joint_candidate',
+                                           semantic=deployed)
+                else:
+                    profiles['v41'].update(method=None,restriction='MAIN_CACHE_ADAPTER_UNAVAILABLE')
             if contract.role.key=='alias':
                 profiles['q4']['method']='fault_injection.b3.service_gdn.select_gdn'
-                profiles['v41'].update(method=None,restriction='ALIAS_ADAPTER_UNAVAILABLE')
+                if 'fault_injection/b3/service_v41_alias.py' in projection:
+                    profiles['v41']['method']='fault_injection.b3.service_v41_alias.alias_candidate'
+                else:
+                    profiles['v41'].update(method=None,restriction='ALIAS_ADAPTER_UNAVAILABLE')
             item.update(semantic=selected,profiles=profiles,
                         implementation=build['sha256'],status='development',qualification_granted=False)
         else:

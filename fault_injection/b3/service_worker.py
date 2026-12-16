@@ -196,6 +196,13 @@ def projection_candidate(runner, identity):
 def candidate(runner, identity, role=PROJECTION):
     if role == PROJECTION:
         return projection_candidate(runner, identity)
+    if role in (ALIAS,MAIN_CACHE) and identify(runner) is V41:
+        require(runner_api(runner)=='v1','SWA_PUBLISHER_UNAVAILABLE')
+        if role==ALIAS:
+            from .service_v41_alias import alias_candidate
+            return alias_candidate(runner,identity)
+        from .service_v41_cache import joint_candidate
+        return joint_candidate(runner,identity)
     if role == MAIN_CACHE:
         require(identify(runner) is Q4 and runner_api(runner)=='v2','MAIN_CACHE_ADAPTER_UNAVAILABLE')
         from .service_qsa_cache import cache_candidate

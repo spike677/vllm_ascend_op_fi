@@ -1,5 +1,5 @@
 """Semantic contracts for the installed service and its role-specific readers."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from math import isfinite
 from .catalogue import LIBRARY
@@ -138,8 +138,25 @@ if not CACHE_CONTRACTS.keys()<=LIBRARY.keys() or not CONTRACTS.keys().isdisjoint
 CONTRACTS.update(CACHE_CONTRACTS)
 
 
+def model_contract(c, model):
+    """Only the deployed reader determines whether an independent V is available."""
+    if model!='v41' or c.role!=MAIN_CACHE:
+        return c
+    if c.mode=='key_post_int4':
+        return replace(c,version='2.1.0',
+            relation_template='解码时仅量化 SWA 联合 KV 旋转后的末 64 维，对称 INT4 步长缩至 1/{gain}',
+            invariant='非旋转区和逻辑地址不变。K、V 共用行，值聚合也可能受影响',
+            metric='对照实际发布行、下一步窗口、页表与 MLA 读取')
+    if c.mode=='misdirect_k':
+        return replace(c,version='2.1.0',
+            relation_template='同页解码，前一联合 KV 行初始化新槽，真实联合 KV 写址前移 {gain} 槽',
+            invariant='只改同一请求的本页相邻两槽。联合行中的值与键同时移动',
+            metric='核对物理写址、两槽内容、后继 MLA 窗口和跨流同步')
+    raise ValueError('SERVICE_UNKNOWN_JOINT_ROLE')
+
+
 def describe(name, model=None, site=None):
-    c = CONTRACTS[name]
+    c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
     if site is not None or c.role!=PROJECTION:
