@@ -86,7 +86,7 @@ def previous(root, name, record, n):
     return data
 
 
-def acquire(root,layers,duration,stop):
+def acquire(root,layers,duration,stop,*,transfer=None):
     """Recheck each completed range. An interrupted unrecorded part is never trusted."""
     started=time.monotonic()
     ledger=root/'ranges.json'
@@ -110,12 +110,14 @@ def acquire(root,layers,duration,stop):
             h=hashlib.sha256()
             for name,lo,hi in parts(layer):
                 if stop.exists() or time.monotonic()-started>=duration:
+                    status['reason']='MANUAL_PAUSE' if stop.exists() else 'DOWNLOAD_BUDGET'
                     record('paused')
                     return
                 data=previous(root,name,saved,hi-lo)
                 if data is None:
                     require(shutil.disk_usage(root).free>=RESERVE+2*SIZE-status['bytes'],'SPACE')
-                    data=fetch(layer,lo,hi,started+duration)
+                    data=(transfer or fetch)(layer,lo,hi,started+duration)
+                    require(len(data)==hi-lo,'INCOMPLETE_RANGE')
                     temporary=root/(name+'.part')
                     with temporary.open('wb') as w:
                         w.write(data)
@@ -134,12 +136,16 @@ def acquire(root,layers,duration,stop):
         record('failed')
         raise
 
-def run():
-    layers=catalogue(META)
-    proof=json.loads((STORE/'server-result.json').read_bytes())
+def original_stopped(root):
+    proof=json.loads((root/'server-result.json').read_bytes())
     require(proof.get('status') in ('STOPPED_CAPACITY_OR_BUDGET','FAILED') and
             proof.get('pull_exited') is True and proof.get('present') is False and
             proof['manifest']==DIGEST and proof['config']==CONFIG,'ORIGINAL_STILL_ACTIVE')
+
+
+def run():
+    layers=catalogue(META)
+    original_stopped(STORE)
     ticket=STORE/'active.pid'
     with ticket.open('x') as f:
         f.write(str(os.getpid()))

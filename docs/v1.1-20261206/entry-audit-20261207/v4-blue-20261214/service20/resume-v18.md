@@ -70,3 +70,6 @@ qm17 已收尾，见 [首错](qm17-first-failure.json) 与 [决策记录](decisi
 V4.1 第 1 批定点补证已准备 vi22，只完成无设备预检。dev1611 源码提交 3f60153ec，制品见 build-dev22.json 和 install-dev22.json，目录 /home/dcat-q38-full-20261201/dcat-blue-1215-service-vi22。只在独立 2048、容量 8、TP2/EP2、前缀关闭的四层测量实例启用。已有第 4 批顺序与在用制品不变。对应的投影验证须另行手动检查和开窗。用 service_review20.py 复核原件，index_observation 分列实际可比项。常规 4 token 验证保留，附加 64、1024、1025、1026、1536、64 输入的 OFF、ON、清理后对照。1536 输入另保留 4 token，其余临界对照各 1 个 token。第 10 行共享变体同时提交另一道 63 token 短题，按实际同批判定。完整前缀、有效区间、Worker 和前向无法对齐时报告缺证。不得算作普通产品入口、完整权重或 A3 实测。
 
 14:17 后以 queue-state.json 为准，原镜像控制器已退出。恢复证据见 v41-a3-pull54.json。PC 断点在 .codex-tmp/v41-rc1-a3-parts/ranges.json。运行时 active.pid 对应 v41_parts54.py，先核进程、分片和空间，不重复启动。只在原执行器退出后使用同一工具续传。verified 且逐层核实后，另查 124 空间与窗口再安排导入。qm18 单窗起点 14:17:36，人工跟踪截止 15:17:36，服务自身更短时限优先。活动和收尾以本目录 queue-state.json 及远端原件为准。
+
+12 月 16 日 15:07 接续先核 queue-state.json、124 的 bounded.jsonl 和容器标签。原 qm18、qme18、qml18 已各自收尾。V4.1 vm18 实测两入口通过，后继 vme18、vml18 按实际状态判定。第 4 批后恢复 D032 的 41.tail_column，见 PLAN 第 2.3 节。
+V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.json 中记录阶段。核 monitor.pid、active.pid、ranges.json 和 transfers.jsonl，若进程活跃不另起下载。旧进程 14556 退出并释放锁后按 7200 秒预算和原摘要续传。暂停时在该目录创建 pause 文件，保留所有分片。人工暂停、磁盘和校验异常均须人工复核。监护不解压、不导入、不操作设备。只有核对完整 18 层后才按第 6.3 节安排窗口间导入。
