@@ -196,7 +196,8 @@ class MoEBinding:
 
     def report(self):
         return dict(super().report(),role=self.spec.role.key,
-                    reader=self.spec.role.reader(self.model),paths=dict(self.paths))
+                    reader=self.spec.role.reader(self.model),paths=dict(self.paths),
+                    routing=self.path.proof.snapshot())
 
 
 class Q4MoE(MoEBinding,SqueezeV2):

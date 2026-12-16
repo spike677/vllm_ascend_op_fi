@@ -154,6 +154,10 @@ class Invocation(unittest.TestCase):
             binding.step('applied',stamp,name)
             if drift=='dispatch':
                 ctx.moe_comm_method=object()
+            if drift=='map':
+                m.experts.routed_experts.router._use_gating_top_k_with_map=True
+            if drift=='pool':
+                m.experts.routed_experts.router._expert_pool_binding=NS(dspark_expert_pool=NS(active=True))
             if drift=='order':
                 d.bad=True
             live=binding.live
@@ -178,13 +182,21 @@ class Invocation(unittest.TestCase):
         if drift:
             self.assertEqual(report['attempts']['failed'],2,report)
             self.assertEqual(report['attempts']['hits'],0)
-            if drift=='dispatch':
+            self.assertEqual(report['routing']['calls'],0)
+            if drift in ('dispatch','pool','map'):
                 self.assertTrue(torch.equal(y,baseline))
         else:
             self.assertEqual(report['attempts']['hits'],2,report)
             self.assertFalse(torch.equal(y,baseline))
+            proof=report['routing']
+            self.assertEqual((proof['calls'],proof['changed']),(2,2))
+            self.assertEqual(proof['first']['2-multi']['step'],1)
+            self.assertEqual(proof['eligible'],{'0':2} if name==OVERFLOW_NAME else {})
+            self.assertEqual(proof['owned'],2 if name==OVERFLOW_NAME else 0)
             evidence=report['examples']['2-multi']['detail']['metrics']
             if name==OVERFLOW_NAME:
+                self.assertEqual(evidence['physical'],0)
+                self.assertEqual(len(evidence['physical_sha256']),64)
                 self.assertEqual((evidence['assigned'],evidence['changed'],evidence['capacity']),(3,1,2))
                 self.assertTrue(torch.equal(y[:2],baseline[:2]))
                 self.assertEqual(evidence['before_scores'],evidence['selector_input'])
@@ -201,7 +213,7 @@ class Invocation(unittest.TestCase):
                     self.exercise(name,cls,branch)
 
     def test_changed_dispatch_and_invalid_permutation(self):
-        for reason in ('dispatch','order'):
+        for reason in ('dispatch','order','map','pool'):
             self.exercise(OVERFLOW_NAME,Q4MoE,'_apply_router_linear',drift=reason,rollback=True)
 
     def test_extra_names_are_service_only(self):

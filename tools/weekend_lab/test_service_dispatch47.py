@@ -57,6 +57,30 @@ class Routing(unittest.TestCase):
         self.assertEqual(float((w[0]*y).sum()),10.)
         self.assertEqual(float((out[0]*y).sum()),7.)
 
+    def test_ep_evidence_is_bounded_and_commits_all_logical_rows(self):
+        from fault_injection.b3.service_moe_call import DispatchProof
+        a,b=DispatchProof(),DispatchProof()
+        for start,proof in ((0,a),(2,b)):
+            args=inputs(first=start,size=2,mapping=[2,1,0,3])
+            plan=checked_dispatch(**args)
+            ids=args['physical']
+            w=((ids>=start)&(ids<start+2)).float()
+            _,metrics=overflow_weights(plan,w,CAP)
+            for _ in range(100):
+                proof.record(dict(plan=plan,metrics=metrics),True)
+            self.assertEqual(proof.snapshot()['eligible'],{'2':100})
+            self.assertEqual(proof.owned,100 if start else 0)
+            self.assertEqual(proof.changed,proof.owned)
+            self.assertFalse(proof.first)
+        self.assertEqual(a.snapshot()['order_sha256'],b.snapshot()['order_sha256'])
+        self.assertIsNot(a.snapshot()['eligible'],a.eligible)
+        invalid=dict(metrics,owned=False)
+        with self.assertRaisesRegex(ValueError,'MOE_WRONG_OWNER'):
+            b.record(dict(plan=plan,metrics=invalid),True)
+        self.assertEqual(b.calls,100)
+        with self.assertRaisesRegex(ValueError,'MOE_OWNERSHIP_DRIFT'):
+            a.record(dict(plan=plan,metrics=metrics),True)
+
     def test_mapped_ep_and_nonlocal(self):
         kw=dict(shared=True,mapping=[2,1,0,3])
         for start,size in ((0,2),(2,3)):

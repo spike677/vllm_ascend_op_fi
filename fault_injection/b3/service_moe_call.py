@@ -1,4 +1,5 @@
 """Follow a single real MoE invocation through dispatch, inverse permutation and finalize."""
+import hashlib
 import sys
 
 import torch
@@ -10,7 +11,50 @@ from .service_moe import PREFIX, owning_range
 from .service_prepared_text import TextOperand
 
 
+class DispatchProof:
+    """Commit each completed selection. Retain counts per expert, never request history."""
+    def __init__(self):
+        self.trace=hashlib.sha256()
+        self.calls=self.changed=self.owned=self.zero=0
+        self.eligible={}
+        self.local=None
+        self.first={}
+
+    def record(self,step,capacity):
+        plan=step['plan']
+        local=(plan.local_start,plan.local_end)
+        require(self.local in (None,local),'MOE_OWNERSHIP_DRIFT')
+        self.local=local
+        m=step['metrics']
+        # Exclude padding and local permutations. Members with complementary expert
+        # ranges must agree on the same ordered logical top-k and physical mapping.
+        routed=tuple(plan.logical[i] for i in plan.valid)
+        if capacity:
+            expert=m['physical']
+            require(m['owned']==(local[0]<=expert<local[1]),'MOE_WRONG_OWNER')
+            over=m['over_capacity']>0
+            require(not m['changed'] or (m['owned'] and over),'MOE_UNOWNED_WRITE')
+            if over:
+                key=str(expert)
+                self.eligible[key]=self.eligible.get(key,0)+1
+                if m['owned']:
+                    self.owned+=1
+                    self.zero+=int(not m['changed'])
+        self.trace.update(repr((plan.valid,routed,plan.mapping)).encode())
+        self.changed+=int(m['changed']>0)
+        self.calls+=1
+
+    def snapshot(self):
+        return dict(order_sha256=self.trace.hexdigest(),local=self.local,calls=self.calls,
+                    changed=self.changed,eligible=dict(self.eligible),owned=self.owned,
+                    already_zero=self.zero,first=dict(self.first))
+
+
 class Forward(TextOperand):
+    def __init__(self,live):
+        super().__init__(live)
+        self.proof=DispatchProof()
+
     def install(self):
         x=self.live
         x._bind(x.module,'forward',self.forward)
@@ -53,9 +97,18 @@ class Forward(TextOperand):
                     info,m=step['frame'],step['metrics']
                     require(result.shape==(step['rows'],x.width),'MOE_OUTPUT_SHAPE')
                     if info[-1]:
+                        require(not (m.keys() & step['hashes'].keys()),'MOE_DUPLICATE_METRIC')
                         m.update(reader=x.spec.role.reader(x.model),producer=step['producer'],
                                  dispatch=type(x.dispatcher).__name__,**step['hashes'])
+                    self.proof.record(step,self.mode=='expert_overflow')
                     self.record_read(info,len(result),result,m,step.get('source'))
+                    if info[-1] and info[2] not in self.proof.first:
+                        # Unlike the normal sample, retain the first completed selector
+                        # even on a non-owning rank or a within-capacity step.
+                        self.proof.first[info[2]]=dict(
+                            step=x.steps,valid=info[1],membership=x.trace.hexdigest(),
+                            **{key:m[key] for key in ('before_scores','selector_input','logical',
+                                'logical_sets','dispatch_ids','first_ids','first_physical')})
                 except Exception as exc:
                     self.fail(exc)
             return result
@@ -94,6 +147,10 @@ class Forward(TextOperand):
             x.paths[path]=x.paths.get(path,0)+1
             require(ctx.moe_comm_method is x.comm and not ctx.in_profile_run and x.bound(),
                     'MOE_UNSUPPORTED_DISPATCH:'+path)
+            pool=getattr(getattr(x.router,'_expert_pool_binding',None),'dspark_expert_pool',None)
+            require(not (pool is not None and pool.active) and x.router.eplb_state is None
+                    and not getattr(x.router,'_use_gating_top_k_with_map',False),
+                    'MOE_REMAPPED_LOGICAL_IDS')
             require(len(args)>=2 and 'router_logits' not in kw and 'score' in step and
                     'frame' not in step and same(args[1],step['score']),'MOE_UNPROVEN_SCORES')
             scores=args[1]
@@ -157,7 +214,7 @@ class Forward(TextOperand):
                 valid=torch.tensor(plan.valid,device=w.device,dtype=torch.int64)
                 ids=step['logical'].index_select(0,valid)
                 step['hashes'].update(logical=_hash(ids),logical_sets=_hash(ids.sort(dim=1).values),
-                    first_ids=ids[0].tolist(),physical=_hash(p.topk_ids),permutation=_hash(md.expanded_row_idx),
+                    first_ids=ids[0].tolist(),physical_sha256=_hash(p.topk_ids),permutation=_hash(md.expanded_row_idx),
                     dispatch_ids=_hash(p.topk_ids[:,:k]),selected_weights=_hash(w),
                     group_list=_hash(result.group_list),local=[start,end],shared=x.shared,
                     sorted_input=_hash(result.hidden_states),first_physical=p.topk_ids[plan.valid[0]].tolist())
