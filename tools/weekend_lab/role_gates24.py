@@ -271,7 +271,8 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
                 from moe_state63 import compare_windows
                 contrast=read(ROOT/(tag+'-off-contrast.json'))
                 review=read(ROOT/(tag+'-state-review.json'))
-                check(contrast==compare_windows(tag,measure,wheel,persistent=False)
+                check(contrast==compare_windows(tag,measure,wheel,persistent=wheel==VOCAB_WHEEL,
+                                                vocabulary=wheel==VOCAB_WHEEL)
                       and review['contrast']==sha(pack(contrast))
                       and review['service']==tag and review['basis']=='PLAN v1.8 §5.2'
                       and review['decision']=='state_verified' and review['finding']

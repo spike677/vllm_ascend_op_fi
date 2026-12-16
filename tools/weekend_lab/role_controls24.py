@@ -108,7 +108,7 @@ def review(current,plain):
         result=get(k+'result')
         check(result['state']=='passed' and result['audit'] and result['restored']
               and not result['measure'],'STATE')
-        check_clean(get(k+'close'),get(k+'idle'),False)
+        check_clean(get(k+'close'),get(k+'idle'),vocab,vocabulary=vocab)
         for phase in ('open','close'):
             proof=get(k+phase)['evidence']['applied']
             reset=proof['engine']['prefix_reset']

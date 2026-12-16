@@ -1,0 +1,98 @@
+{
+  "added_arguments": [
+    "--worker-extension-cls",
+    "fault_injection.b3.service_worker.ServiceExtension",
+    "--middleware",
+    "dcatpfi_tools.service_native.Middleware"
+  ],
+  "cancelled": true,
+  "control_absent_before_install": true,
+  "enabled": "3c62e87b65d66ac77b203b718cf75baa5f5f0890bef80ed928a5dd04598f92ca",
+  "idle": {
+    "choices": 3,
+    "enabled_sha256": "de882d7b98c56534c51e46eb6a747ca4f1181190720f361076a49475ee1e8e3f",
+    "original_sha256": "4613715c8e922809f84d069f5fa1de56a33992027e73b7999144f3c77c763bac",
+    "same_text": true,
+    "same_tokens": true
+  },
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "original": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+  "original_cli": [
+    "vllm",
+    "serve",
+    "/model",
+    "--served-model-name",
+    "acceptance",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "19729",
+    "--tensor-parallel-size",
+    "2",
+    "--distributed-executor-backend",
+    "mp",
+    "--dtype",
+    "bfloat16",
+    "--quantization",
+    "ascend",
+    "--enforce-eager",
+    "--enable-prefix-caching",
+    "--async-scheduling",
+    "--enable-prompt-tokens-details",
+    "--max-model-len",
+    "8192",
+    "--max-num-seqs",
+    "8",
+    "--max-num-batched-tokens",
+    "8192",
+    "--seed",
+    "42",
+    "--language-model-only",
+    "--limit-mm-per-prompt",
+    "{\"image\":0,\"video\":0}",
+    "--gpu-memory-utilization",
+    "0.8",
+    "--trust-remote-code"
+  ],
+  "qualification_granted": false,
+  "release_sha256": [
+    "0bbf648f3dead6a560024f17a1984c7f561a61032e0793947b58436b7c6f35fc",
+    "7849b040a6a7a944c9fc90cd3b2f3f60705b4fb950945ed9a10d70adbe2376c6"
+  ],
+  "same_chat": true,
+  "same_stream_text": true,
+  "same_stream_token_ids": true,
+  "same_warnings": true,
+  "socket_removed": true,
+  "stacks": "separate fresh containers",
+  "stream_sha256": [
+    "3a51269084151d88215d13858d29a83cc5bbb7855fe75d447a755e294299b7f6",
+    "1ec525f8b198b7995f42572055a1e5b8280e24233f544f162337a3ce9e5b3c35"
+  ],
+  "warm": {
+    "choices": 8,
+    "enabled_sha256": "3fd6194dd372ec6b82379fe1995ba6623350d268c14d09a99f025988b344cce0",
+    "original_sha256": "b25ff7cb312db44f0d477f38c693b70c37c82084dbceae1e563692478183707c",
+    "same_text": true,
+    "same_tokens": true
+  },
+  "warning_counts": {
+    "enabled": {
+      "semaphore": [
+        2
+      ],
+      "shared_memory": [
+        4
+      ]
+    },
+    "original": {
+      "semaphore": [
+        2
+      ],
+      "shared_memory": [
+        4
+      ]
+    }
+  }
+}

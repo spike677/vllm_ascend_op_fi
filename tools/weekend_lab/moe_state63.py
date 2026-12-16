@@ -19,7 +19,10 @@ def analyze(formal='qr21b', measured='qre21d', wheel=MOE_WHEEL):
     return compare_windows(formal, measured, wheel, persistent=False)
 
 
-def compare_windows(formal, measured, wheel, *, persistent):
+def compare_windows(formal, measured, wheel, *, persistent, vocabulary=False):
+    if vocabulary:
+        from service_trial21 import VOCAB_WHEEL
+        check(wheel==VOCAB_WHEEL and persistent,'VOCAB_RECOVERY_CONTEXT')
     def load(file):
         return read(OUTPUT/file)
     comp=load(formal+'-outputs.json')
@@ -49,7 +52,9 @@ def compare_windows(formal, measured, wheel, *, persistent):
             root='attempt-0/'+row['primitive']+'-'+row['mode']+'/'
             check(row['passed'] and row['audit'] and row['recovery_result']=='state_verified'
                   and all(r['idle_audit'] for r in row['ranks']),'RESTORED')
-            check_clean(read1(root+'close'),read1(root+'idle'),persistent)
+            if vocabulary:
+                check(row['row']==12 and row['primitive']=='vocabulary_int8','VOCAB_CONTROL_SCOPE')
+            check_clean(read1(root+'close'),read1(root+'idle'),persistent,vocabulary=vocabulary)
             for i,(phase,width) in enumerate(zip(PHASES,WIDTHS,strict=True)):
                 check(read1(root+phase)['prompts']==get('sequence-00-'+str(i))['prompts'] and
                       len(read1(root+phase)['prompts'])==width,'COHORT')
