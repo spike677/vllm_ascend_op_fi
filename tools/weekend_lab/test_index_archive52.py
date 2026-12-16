@@ -18,6 +18,26 @@ def identity():
 
 
 class ArchiveCheck(unittest.TestCase):
+    def test_peer_and_control_drift_do_not_prove_long_row_effect(self):
+        from index_archive52 import target_deltas
+        tokens=dict(off=[[0],[1]],on=[[0],[2]],restored=[[0],[1]])
+        changed=['qmm_codes','qmm_scales','qmm_output']
+        q=dict(choice=0,changed=changed,post_clean=[],terminal=True,
+               selected=dict(set_changed=False,sorted_out=True),
+               off_again=dict(mla_ids_changed=False,raw_changed=False),
+               trigger_eligible=True,same_batch=True)
+        f=target_deltas(q,tokens,shared=True)
+        self.assertTrue(f['paired_codes_and_scale_delta'] and f['order_filtered'])
+        self.assertFalse(f['token_delta'] or f['mla_result'] or f['topk_set_changed'])
+        self.assertTrue(target_deltas(dict(q,choice=1),tokens,shared=True)['token_delta'])
+        for patch in (dict(trigger_eligible=False),dict(same_batch=False),
+                      dict(post_clean=['qmm_scales']),dict(changed=['qmm_codes']),
+                      dict(changed=['qmm_scales']),dict(terminal=False)):
+            f=target_deltas(dict(q,**patch),tokens,shared=True)
+            self.assertFalse(f['paired_codes_and_scale_delta'])
+        self.assertEqual(target_deltas(dict(choice=0),tokens,shared=True),
+                         dict(token_delta=False,off_token_delta=False))
+
     def test_only_nine_projection_witnesses_never_all_installed(self):
         pin,model,site=V41
         build=dict(sha256=INDEX_WHEEL)

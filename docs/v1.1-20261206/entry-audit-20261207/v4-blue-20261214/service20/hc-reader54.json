@@ -1,0 +1,171 @@
+{
+  "deployments": {
+    "q2": {
+      "archive": "2fc34f4aaa73275883349ccf3f5c768e63884bc882e40f8fe96897dc6b254cbf",
+      "files": [
+        {
+          "lines": [
+            289,
+            309
+          ],
+          "note": "有 PLE 时先合入前层输出。普通分支 pending 时 combine_and_mix 使用同一 prev_block_output。",
+          "path": "vllm/models/qwen4_exp/amd/model.py",
+          "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e"
+        },
+        {
+          "lines": [
+            275,
+            295
+          ],
+          "note": "有 textgr 且支持 NZ 时以 80 行分普通与分段归一化，其他分支分别退回 combine 或父实现。",
+          "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+          "sha256": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24"
+        },
+        {
+          "lines": [
+            466,
+            492,
+            912,
+            925,
+            976
+          ],
+          "note": "残差 [T,C*H]，块 [B,H]，B<=T。融合分支给不足的行补零，输出按残差形状分配。当前 eager 只验证 B=T。",
+          "path": "vllm_ascend/ops/triton/qwen4_exp/hc.py",
+          "sha256": "19c96a9a07b86128a19b17b892de7867d2cb09628fbae91d8dee0b3aa263c3f1"
+        }
+      ],
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7"
+    },
+    "q3": {
+      "archive": "5d6afc270f95185bd69368a705bfce1e2b88ec76cefb2c225a9b9c0759a3214f",
+      "files": [
+        {
+          "lines": [
+            289,
+            309
+          ],
+          "note": "有 PLE 时先合入前层输出。普通分支 pending 时 combine_and_mix 使用同一 prev_block_output。",
+          "path": "vllm/models/qwen4_exp/amd/model.py",
+          "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e"
+        },
+        {
+          "lines": [
+            275,
+            295
+          ],
+          "note": "有 textgr 且支持 NZ 时以 80 行分普通与分段归一化，其他分支分别退回 combine 或父实现。",
+          "path": "vllm_ascend/models/qwen4_exp/hc_fused.py",
+          "sha256": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24"
+        },
+        {
+          "lines": [
+            466,
+            492,
+            912,
+            925,
+            976
+          ],
+          "note": "残差 [T,C*H]，块 [B,H]，B<=T。融合分支给不足的行补零，输出按残差形状分配。当前 eager 只验证 B=T。",
+          "path": "vllm_ascend/ops/triton/qwen4_exp/hc.py",
+          "sha256": "19c96a9a07b86128a19b17b892de7867d2cb09628fbae91d8dee0b3aa263c3f1"
+        }
+      ],
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49"
+    },
+    "v2": {
+      "archive": "3f9402c8734a6d3916dba435702b0df17cbc5eacf0b0586d0a1de89b6de34c53",
+      "files": [
+        {
+          "lines": [
+            869,
+            875,
+            900,
+            918
+          ],
+          "note": "第 900 行为注意力，FFN 的真实读者在 917 行。接口补首维，返回去首维。核 X=[T,H]，residual 和返回 [T,C,H]。",
+          "path": "vllm_ascend/models/deepseek_v41/model.py",
+          "sha256": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1"
+        },
+        {
+          "lines": [
+            145,
+            173,
+            200
+          ],
+          "note": "按 D 寻址输入，按 C*D 寻址残差及输出。源码可见，内核命中另验。",
+          "path": "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/hc_post/hc_post_bfloat16.h",
+          "sha256": "72559bcd3201153c00b4493818ddef751104e964cce8691bffb52368b62b5a50"
+        },
+        {
+          "lines": [
+            11,
+            14
+          ],
+          "note": "核注册参数顺序。",
+          "path": "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_proto/inc/hc_post_proto.h",
+          "sha256": "5997c22f04ea7227d5af999c7504591cec0ad65646ccfe34d94b1f322c2cd956"
+        },
+        {
+          "lines": [
+            17,
+            31
+          ],
+          "note": "核 workspace 入口形参，不代替实际加载和设备回执。",
+          "path": "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/include/aclnnop/aclnn_hc_post.h",
+          "sha256": "45f89557388451e757b642ff3507d4164f94e141d5224e401a243b06319c7a1b"
+        }
+      ],
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1"
+    },
+    "v3": {
+      "archive": "9f600201e1067d915ae483fbe83711d706d1b61c4772218f7d281fc01060ffa9",
+      "files": [
+        {
+          "lines": [
+            869,
+            875,
+            900,
+            918
+          ],
+          "note": "第 900 行为注意力，FFN 的真实读者在 917 行。接口补首维，返回去首维。核 X=[T,H]，residual 和返回 [T,C,H]。",
+          "path": "vllm_ascend/models/deepseek_v41/model.py",
+          "sha256": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1"
+        },
+        {
+          "lines": [
+            145,
+            173,
+            200
+          ],
+          "note": "按 D 寻址输入，按 C*D 寻址残差及输出。源码可见，内核命中另验。",
+          "path": "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/custom_transformer_impl/ascendc/hc_post/hc_post_bfloat16.h",
+          "sha256": "72559bcd3201153c00b4493818ddef751104e964cce8691bffb52368b62b5a50"
+        },
+        {
+          "lines": [
+            11,
+            14
+          ],
+          "note": "核注册参数顺序。",
+          "path": "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_proto/inc/hc_post_proto.h",
+          "sha256": "5997c22f04ea7227d5af999c7504591cec0ad65646ccfe34d94b1f322c2cd956"
+        },
+        {
+          "lines": [
+            17,
+            31
+          ],
+          "note": "核 workspace 入口形参，不代替实际加载和设备回执。",
+          "path": "vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/include/aclnnop/aclnn_hc_post.h",
+          "sha256": "45f89557388451e757b642ff3507d4164f94e141d5224e401a243b06319c7a1b"
+        }
+      ],
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c"
+    }
+  },
+  "devices_used": false,
+  "qualification_granted": false,
+  "row": 7,
+  "status": "S0",
+  "variant": "mlp.contribution_loss"
+}

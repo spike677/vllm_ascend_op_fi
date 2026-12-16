@@ -70,6 +70,32 @@ def read_samples(data,hashed,identity,session):
     return result,sites
 
 
+def target_deltas(item, tokens, *, shared):
+    """Report only the selected sequence. A matched request is not a changed operand."""
+    i=item['choice']
+    a,b,c=(tokens[p][i] for p in ('off','on','restored'))
+    facts=dict(token_delta=a!=b,off_token_delta=a!=c)
+    if 'selected' not in item:
+        return facts
+    delta=set(item['changed'])
+    unstable=set(item['post_clean'])
+    sel=item['selected']
+    noisy=item['off_again']
+    # OFF controls are necessary for attribution. They do not certify state recovery.
+    eligible=item['terminal'] and item['trigger_eligible'] and item['same_batch']
+    facts.update(qmm_arguments=sorted(delta & {'qmm_codes','qmm_scales','weight','weight_scale'}),
+                 qmm_result='qmm_output' in delta,
+                 mla_result='mla_output' in delta,
+                 topk_set_changed=sel['set_changed'],order_filtered=sel['sorted_out'],
+                 stable_operands=not unstable,stable_ids=not noisy['mla_ids_changed'],
+                 stable_raw=not noisy['raw_changed'],eligible=eligible)
+    if shared:
+        fields={'qmm_codes','qmm_scales'}
+        facts['paired_codes_and_scale_delta']=bool(
+            eligible and fields<=delta and not fields.intersection(unstable))
+    return facts
+
+
 def review_supplement(data,hashes,read,info):
     from service_trial21 import REVIEWED,INDEX_WHEEL,SHARED,QSA_TARGET
     from service_audit20 import members
@@ -155,6 +181,7 @@ def review_supplement(data,hashes,read,info):
                             if not str(exc).startswith('INDEX_INCOMPARABLE_'):
                                 raise
                             item.update(reason=str(exc))
+                    item['sequence']=target_deltas(item,outcome,shared=name==SHARED)
                     aligned.append(item)
                 for p,steps in seen.items():
                     require(len(steps)==intervals[p,rank][2],'INDEX_WINDOW_MATCH')

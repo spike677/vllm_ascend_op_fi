@@ -68,3 +68,5 @@ qm17 已收尾，见 [首错](qm17-first-failure.json) 与 [决策记录](decisi
 第 4 批独立的路由与超额合并验证采用 dev1610，wheel 见 build-dev21.json。qr21b、qre21、qrl21、vr21、vre21、vrl21 完成无设备预检，均未开设备窗。先按 queue-state.json 涉及 dev1607 的六个手动窗口逐个核验，再按同样的双入口、测量、带载顺序核对 dev1610 的 Qwen4 及 V4.1。只读检查时核对各自 in/inputs.json 中执行器与试验哈希，不覆盖已经上传的目录。V4.1 A3 镜像恢复与清单验证保留独立回执。
 
 V4.1 第 1 批定点补证已准备 vi22，只完成无设备预检。dev1611 源码提交 3f60153ec，制品见 build-dev22.json 和 install-dev22.json，目录 /home/dcat-q38-full-20261201/dcat-blue-1215-service-vi22。只在独立 2048、容量 8、TP2/EP2、前缀关闭的四层测量实例启用。已有第 4 批顺序与在用制品不变。对应的投影验证须另行手动检查和开窗。用 service_review20.py 复核原件，index_observation 分列实际可比项。常规 4 token 验证保留，附加 64、1024、1025、1026、1536、64 输入的 OFF、ON、清理后对照。1536 输入另保留 4 token，其余临界对照各 1 个 token。第 10 行共享变体同时提交另一道 63 token 短题，按实际同批判定。完整前缀、有效区间、Worker 和前向无法对齐时报告缺证。不得算作普通产品入口、完整权重或 A3 实测。
+
+14:17 后以 queue-state.json 为准，原镜像控制器已退出。恢复证据见 v41-a3-pull54.json。PC 断点在 .codex-tmp/v41-rc1-a3-parts/ranges.json。运行时 active.pid 对应 v41_parts54.py，先核进程、分片和空间，不重复启动。只在原执行器退出后使用同一工具续传。verified 且逐层核实后，另查 124 空间与窗口再安排导入。qm18 单窗起点 14:17:36，人工跟踪截止 15:17:36，服务自身更短时限优先。活动和收尾以本目录 queue-state.json 及远端原件为准。
