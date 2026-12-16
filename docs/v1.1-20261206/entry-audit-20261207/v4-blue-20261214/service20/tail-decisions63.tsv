@@ -1,0 +1,2 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qt41	41	kv.tail_corruption	3.0.0	32	generic_block_sparse_attention	原机理一致	按 D032 恢复独立归属，以实际 V 尾部为准。第 3 层独立主缓存当前解码槽正确发布后，清零每头末 32 列。每入口各 rank 21 个槽可见并读取、恢复。独立测量核实了 K 和 V 前 224 列不变，发布值与读后复原值逐位一致。仅此分派和 A2 TP2，历史 K 的说法仍无对应证明。	若写入在发布前、只操作副本、覆盖非目标、读者看不到该槽或恢复成上轮旧值则不成立。不得将索引端融合日志当成主缓存融合写证明。

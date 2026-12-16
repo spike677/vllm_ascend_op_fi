@@ -9,7 +9,7 @@ from service_review20 import OUTPUT
 from service_trial21 import ROLE_BUILDS
 
 HEADER='## 当前判据和各批实测回执'
-DECISIONS=('role-decisions24.tsv','alias-decisions29.tsv','cache-decisions39.tsv','mlp-decisions56.tsv','moe-decisions57.tsv','moe-replay65.tsv')
+DECISIONS=('role-decisions24.tsv','alias-decisions29.tsv','cache-decisions39.tsv','mlp-decisions56.tsv','moe-decisions57.tsv','moe-replay65.tsv','tail-decisions63.tsv')
 
 
 def table(name):
@@ -149,8 +149,8 @@ def attach(model):
     rules={int(x['row']):dict(status=x['status'],condition=x['condition']) for x in reviewed}
     check(len(rules)==len(reviewed) and set(rules)<=set(range(1,42)),'RULES')
     groups=list(reviewed_groups(model))
-    matrix['criteria_source']=dict(legacy='criteria and requirement remain historical',
-            current='active_rule, review21, work and deployment-specific contracts',
+    matrix['criteria_source']=dict(legacy='criteria and requirement are historical, work records dev1505, mechanism and review21 retain their original review scope',
+            current='active_rule, installed_closures by deployment, contract22 and roles24 evidence, fixed_reference scores',
             references={name:sha((OUTPUT/name).read_bytes())
                         for name in ['active-criteria24.tsv',*DECISIONS]})
     matrix['roles24']=[g for g,_ in groups]
@@ -173,7 +173,7 @@ def attach(model):
            '',f"同题末批按 choice index 对齐后，{len(recent['token_changes'])} 行观察到 token 变化。"+
            ('文本不可用，工作实例未初始化分词器。' if recent['observed_changes'] is None else
             f"可比文本中 {len(recent['observed_changes'])} 行回答变化。")+'完整 logits 另按实际采集范围记录。','',
-           'JSON 中 criteria 和 requirement 保留历史描述。当前核对以原始资料、review21、work 和实测变体契约为准。'
+           'JSON 中 criteria 和 requirement 保留历史描述，work 为 dev1505 快照，mechanism 与 review21 仅适用于原审查范围。当前按 active_rule、同部署 installed_closures 和对应变体契约核对。'
            '下表列出[判据修订](active-criteria24.tsv)。其余各行仍须查对应的逐项审查。','',
            '|库行|口径|当前核对条件|','|---:|---|---|']
     for n,r in rules.items():

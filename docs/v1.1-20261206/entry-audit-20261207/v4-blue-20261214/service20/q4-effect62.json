@@ -220,6 +220,50 @@
       "tag": "qre21d",
       "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e"
     },
+    "qte41": {
+      "archive": "0ebe3cba5a7e395e4c75494051d990afa1743c8651ecfb20615e42d40f5fec3e",
+      "deployment_sha256": "b97589f01a4e4a9eb3b2e7603062495339b64cea2fb8e808955614b8654422c9",
+      "environment_sha256": "d5c6ed4b7fb394f083f196e2278a994e37c3204c9e07d025d7c9717979b84c97",
+      "formal": "qt41",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121612",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "3c9bb9770fa5dc13c482088e7044f2cc05a1ad1f3511b1b0efa1c6b29f0823c3",
+      "sha256": "0e1ec3a8324eb4ec0c6951edb09494e8131c67e308ce50a31ccfa9bd13e4d6b0",
+      "source": "qte41-scores.json",
+      "tag": "qte41",
+      "wheel": "72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6"
+    },
     "qte8": {
       "archive": "70f2a25f1f90d4365387eb59402021c840baeab56f08eae6e7bac176e8e1d3c2",
       "deployment_sha256": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
@@ -2240,6 +2284,73 @@
         "COMPLETE",
         "COMPLETE"
       ]
+    },
+    {
+      "effective": 12,
+      "gaps": {},
+      "health": [
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "methods": {
+        "FULL_BF16": 12
+      },
+      "public": "kv.tail_corruption",
+      "requested": 12,
+      "restored_text_changed": 0,
+      "restored_tokens_changed": 0,
+      "row": 41,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.08903744624231547,
+          "ppl": 1.0931215888558372,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 0.036775023699945314,
+          "nll": 0.12581246994226078,
+          "ppl": 1.1340694762262145,
+          "ppl_ratio": 1.0374595907608384,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.028995454628570685,
+          "nll": 0.11803290087088615,
+          "ppl": 1.1252811334875925,
+          "ppl_ratio": 1.0294199153686245,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "3.0.0",
+      "tag": "qte41",
+      "text_changed": 0,
+      "tokens_changed": 0,
+      "trace": [
+        "COMPLETE",
+        "COMPLETE",
+        "COMPLETE"
+      ]
     }
   ],
   "gaps": [
@@ -2345,6 +2456,6 @@
   ],
   "model": "q4",
   "qualification_granted": false,
-  "requested": 196,
-  "scorable": 190
+  "requested": 208,
+  "scorable": 202
 }

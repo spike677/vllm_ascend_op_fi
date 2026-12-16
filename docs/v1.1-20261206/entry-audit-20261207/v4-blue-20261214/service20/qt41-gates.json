@@ -1,0 +1,193 @@
+{
+  "artifact": "72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6",
+  "checkpoints": 2,
+  "control": {
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "cache": {
+      "actual_kernel_inferred": false,
+      "formal_logits": false,
+      "samples": {
+        "kv.tail_corruption": {
+          "0": {
+            "1-single": 1,
+            "2-single": 2,
+            "3-single": 3
+          },
+          "1": {
+            "1-single": 1,
+            "2-single": 2,
+            "3-single": 3
+          }
+        }
+      },
+      "windows": [
+        {
+          "mapped": {
+            "0": 14,
+            "1": 14
+          },
+          "pids": {
+            "0": 121,
+            "1": 122
+          }
+        },
+        {
+          "mapped": {
+            "0": 14,
+            "1": 14
+          },
+          "pids": {
+            "0": 114,
+            "1": 115
+          }
+        }
+      ]
+    },
+    "exact": {
+      "idle": true,
+      "warm": true
+    },
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": []
+    },
+    "outputs_sha256": "c01dca3ef99d35b9d2904798e42346aa58d38e5f124217d10e29d0ae14b445d1",
+    "plain": "qtplain8",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "verified": true
+  },
+  "deployment": "b97589f01a4e4a9eb3b2e7603062495339b64cea2fb8e808955614b8654422c9",
+  "field_validated": false,
+  "formal": "qt41",
+  "formal_archive": "03e748d7317f473d1df9298e696256bdd555cd49123120ce54c7709cde4923b3",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "c94ac951b9e40d834560191797abf5467fafec1005da9449e5fd4883cbc52534",
+    "version": "0.5.0.dev2026121612"
+  },
+  "load": {
+    "archive": "5891e76a426bcf2adbb5d9670c1d115d409dfe402c7e74fdac3fa5f0d311d3c2",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "kv.tail_corruption"
+      }
+    ],
+    "window": "qtl41"
+  },
+  "measured": "qte41",
+  "measured_archive": "0ebe3cba5a7e395e4c75494051d990afa1743c8651ecfb20615e42d40f5fec3e",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "7d0b2fc3b45ed236174c721112b1ab4b70f2176fa6f6e823133e263e69655d9f",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 0,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    41
+  ],
+  "scope": "blue_dev1612_q4_tail_tp2",
+  "sources": {
+    "active-criteria24.tsv": "1d6f383ab4ba93899c3523143fdd73b7a6fc12b2c9d58507f5474571ea0e6c84",
+    "build-dev23.json": "b69917b35afa098adbe30a756bf845d84214319e22ff5ef653f023531548089e",
+    "catalogue-dev23.json": "31e74a6fe5b8cc49fb5e841393c358aa616b1cbe6ec2bffcc15e0dbffdf9d833",
+    "cpu-dev23-groups.json": "9239784ec936d981ad4b7e5059caf313a7a355bb92ee6b69f6640fbf00e1ae71",
+    "cpu-dev23.json": "107a9f030827445e7bbe6334944170719940a9ae4f755069d121553461a3ef2c",
+    "install-dev23.json": "43f7929a400623f38a7da2f4498e24a168def9b21024fd9e93e472e6ae822920",
+    "native-dev23.md": "eb93c7d4b2b56200949cc3561c11100d3807bf6e7dc48b81de79ca3853fbbda8",
+    "qt41-control.json": "e90f6b0b54f7d98acc277c6bb09a6efa1bbac84b3823563ddfe21dab7e99468c",
+    "qt41-decode-mapped.json": "0a8f2a27a040001124a67552e7ebe2079975ab4f767af49b69ba1dd5881c2078",
+    "qt41-join.json": "b94d966f4a35d058919edf238cd6821562187b2b6506bc8d809e0556e3763f99",
+    "qt41-logits.json": "dc34a137da6cac509159d5a45be2b3f397d702c523474fb60b16c5c0ed827366",
+    "qt41-outputs.json": "c01dca3ef99d35b9d2904798e42346aa58d38e5f124217d10e29d0ae14b445d1",
+    "qt41-review.json": "7f296db71bab172522051af5c113d8378ba29764bd1e76138630d5b55527f0f5",
+    "qt41-scope.json": "78de6b7faca0774a71beaa5fa1359cd34a05c95e33f1ddb4bec4d627461064d3",
+    "qte41-decode-mapped.json": "cba828474236fea742aac26818c7c4999d78007d22059d2aa3a7e21b13b4c5b3",
+    "qte41-review.json": "3c9bb9770fa5dc13c482088e7044f2cc05a1ad1f3511b1b0efa1c6b29f0823c3",
+    "qte41-scope.json": "6bb20c3e9f8bf2ac6f33914f7c79a1f35556d6b9113d9f4404c80fde833ae8f3",
+    "qtl41-review.json": "694352337c5ecf4e0a716dc90f97486360c903aa3eec73fa9b65b6546daeae73",
+    "qtl41-scope.json": "a5d63a398557aac90ec1b6069088fd9b3f2c2bcefdccaed06b0eec9f77a64a28",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tail-decisions63.tsv": "77934f4269df9f40c390c22dea6994daaf224f37084bd14d4f72f4f18d894287",
+    "tail-identity63.md": "c531cf1b8cf77cb6d5700e43044bcd4688f6dc5eb6065f7b2937699600ecb5fb",
+    "tp8-q2-dev23.json": "037708ab0e67b3cfbef4220571c6cdf7ddfb847b5af9eb4c16c1b3b93a9d7355",
+    "tp8-q3-dev23.json": "5bba350e01093b64301e5470b974f15bc3cd978f034c408be666d8e0eecb2312",
+    "tp8-v2-dev23.json": "30574b95c2bc2eb04f1b8ddf0df355ef95cd9b0c1701334f5f8ab74cd09bb44b",
+    "tp8-v3-dev23.json": "0bb1f96420db0c3e98a9fda341abecd81d8b7e92957ebabee696487c98bf8aa1"
+  },
+  "tables": {
+    "q4": "8039f1b0150b7613039bf6a40a3eded8a9bdf32f5fd9b48ad880beef0a0710ef",
+    "v41": "5a3454d4542e6f440d2a2792020fea31f2af9977e8855f47f5a2f78444ad25c9"
+  },
+  "variants": [
+    "kv.tail_corruption"
+  ]
+}

@@ -100,8 +100,8 @@
     }
   ],
   "criteria_source": {
-    "current": "active_rule, review21, work and deployment-specific contracts",
-    "legacy": "criteria and requirement remain historical",
+    "current": "active_rule, installed_closures by deployment, contract22 and roles24 evidence, fixed_reference scores",
+    "legacy": "criteria and requirement are historical, work records dev1505, mechanism and review21 retain their original review scope",
     "references": {
       "active-criteria24.tsv": "1d6f383ab4ba93899c3523143fdd73b7a6fc12b2c9d58507f5474571ea0e6c84",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
@@ -109,7 +109,7 @@
       "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
       "moe-decisions57.tsv": "a2295c655f3e0da79b0444a98ee5018ee40aa32ce5f14551006e75808ba6483a",
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
-      "q4-effect62.json": "6acb8225bb2f9d7b08d999b95e621005cba359fdd2252b632db400fb879ac86e",
+      "q4-effect62.json": "e8548963a70e224ab282679851922939adeb7c46f847836701042da85069f8c1",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
       "qad7-scores.json": "39ecbd4fa9580edc9cce6a2a9a161b1258fc9f6a4482c8781d967a431e1ab829",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
@@ -120,10 +120,13 @@
       "qme18-scores.json": "944dc19c1119e61e2296683dc875b3388191e2012832cb5b74b7ac3e5354946a",
       "qr21b-choices.json": "ba4f68f5a2f12e3aa9bb07837b611cb056a0c59897e78b4514454f72aa838a4f",
       "qre21d-scores.json": "d28b39458ba32a3bc14cab929bac6f26bf17f2267d2c930e0622507133db96b0",
+      "qt41-choices.json": "9ab1e246d81007bea5614ae56c562f3d79fbb3f56824816fac114625d18123dc",
       "qt8-choices.json": "152d97d18f9133eb89fcf37da48f3bb595e6e32167db09a999394b0cdb94b2dd",
+      "qte41-scores.json": "0e1ec3a8324eb4ec0c6951edb09494e8131c67e308ce50a31ccfa9bd13e4d6b0",
       "qte8-scores.json": "e2344f7f8b8780e1962aba2072aa1059dcc2626d726533d27d82640066720002",
       "r5-scores.json": "3a74e4e3cd80693ff37628c13be1356d97f63a5b5e5389c2edc24d8f3c6e3f96",
-      "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf"
+      "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+      "tail-decisions63.tsv": "77934f4269df9f40c390c22dea6994daaf224f37084bd14d4f72f4f18d894287"
     }
   },
   "installed_summary": {
@@ -139,7 +142,8 @@
       20,
       21,
       30,
-      40
+      40,
+      41
     ],
     "qualification_granted": false,
     "rows": [
@@ -159,7 +163,8 @@
       30,
       31,
       37,
-      40
+      40,
+      41
     ],
     "scope": "per-build observations",
     "text_unavailable": [],
@@ -174,9 +179,10 @@
       20,
       21,
       30,
-      40
+      40,
+      41
     ],
-    "variants": 20
+    "variants": 21
   },
   "roles24": [
     {
@@ -763,6 +769,123 @@
       "qualification_granted": false,
       "sha256": "23a64cf685d8d84f660e6da0182e78046e0e316c9112c3336e874c2f77f74024",
       "source": "qr21b-join.json"
+    },
+    {
+      "archive": "03e748d7317f473d1df9298e696256bdd555cd49123120ce54c7709cde4923b3",
+      "artifact": "72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "c94ac951b9e40d834560191797abf5467fafec1005da9449e5fd4883cbc52534",
+          "version": "0.5.0.dev2026121612"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "acceptance",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19729",
+          "--tensor-parallel-size",
+          "2",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--quantization",
+          "ascend",
+          "--enforce-eager",
+          "--enable-prefix-caching",
+          "--async-scheduling",
+          "--enable-prompt-tokens-details",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--seed",
+          "42",
+          "--language-model-only",
+          "--limit-mm-per-prompt",
+          "{\"image\":0,\"video\":0}",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "wheel": "72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6"
+      },
+      "deployment": "b97589f01a4e4a9eb3b2e7603062495339b64cea2fb8e808955614b8654422c9",
+      "formal": "qt41",
+      "measured": "qte41",
+      "measurement_archive": "0ebe3cba5a7e395e4c75494051d990afa1743c8651ecfb20615e42d40f5fec3e",
+      "qualification_granted": false,
+      "sha256": "b94d966f4a35d058919edf238cd6821562187b2b6506bc8d809e0556e3763f99",
+      "source": "qt41-join.json"
     }
   ],
   "rows": [
@@ -21134,9 +21257,87 @@
       "difference": "输入替换、K 末列和 V 末列三个定义冲突，保留实测事实",
       "effect": "—",
       "field_validation": null,
-      "fixed_reference": [],
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "kv.tail_corruption",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 41,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.08903744624231547,
+              "ppl": 1.0931215888558372,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.036775023699945314,
+              "nll": 0.12581246994226078,
+              "ppl": 1.1340694762262145,
+              "ppl_ratio": 1.0374595907608384,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.028995454628570685,
+              "nll": 0.11803290087088615,
+              "ppl": 1.1252811334875925,
+              "ppl_ratio": 1.0294199153686245,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "3.0.0",
+          "tag": "qte41",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "b97589f01a4e4a9eb3b2e7603062495339b64cea2fb8e808955614b8654422c9",
+          "mechanism": "原机理一致",
+          "public": "kv.tail_corruption",
+          "text_available": true,
+          "text_changed": true,
+          "token_changed": true,
+          "window": "qt41"
+        }
+      ],
       "legacy_injection": "未入包",
       "legacy_receipt": null,
       "legacy_version": null,
@@ -21167,7 +21368,245 @@
         "reference_status": "INCOMPLETE_IDENTITY",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "main_cache.1",
+          "comparison": null,
+          "counterexample": "若写入在发布前、只操作副本、覆盖非目标、读者看不到该槽或恢复成上轮旧值则不成立。不得将索引端融合日志当成主缓存融合写证明。",
+          "deployment": "b97589f01a4e4a9eb3b2e7603062495339b64cea2fb8e808955614b8654422c9",
+          "field_validated": false,
+          "finding": "按 D032 恢复独立归属，以实际 V 尾部为准。第 3 层独立主缓存当前解码槽正确发布后，清零每头末 32 列。每入口各 rank 21 个槽可见并读取、恢复。独立测量核实了 K 和 V 前 224 列不变，发布值与读后复原值逐位一致。仅此分派和 A2 TP2，历史 K 的说法仍无对应证明。",
+          "formal": "qt41",
+          "gain": "32",
+          "grade": "原机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 15,
+                "consumed": 15,
+                "failed": 0,
+                "hits": 15,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 15,
+                "consumed": 15,
+                "failed": 0,
+                "hits": 15,
+                "skips": 0
+              }
+            },
+            "main_cache": {
+              "0": {
+                "batches": {
+                  "1-single": 10,
+                  "2-single": 4,
+                  "3-single": 1
+                },
+                "cache": {
+                  "changed": 21,
+                  "changed_features": 672,
+                  "current_visible": 21,
+                  "prefill_only": 4,
+                  "read_tail": 21,
+                  "restored_tail": 21,
+                  "writers": 21
+                },
+                "gbsa": {
+                  "out": 15
+                },
+                "main_writes": {
+                  "independent": 15
+                }
+              },
+              "1": {
+                "batches": {
+                  "1-single": 10,
+                  "2-single": 4,
+                  "3-single": 1
+                },
+                "cache": {
+                  "changed": 21,
+                  "changed_features": 672,
+                  "current_visible": 21,
+                  "prefill_only": 4,
+                  "read_tail": 21,
+                  "restored_tail": 21,
+                  "writers": 21
+                },
+                "gbsa": {
+                  "out": 15
+                },
+                "main_writes": {
+                  "independent": 15
+                }
+              }
+            },
+            "off_change": false,
+            "proof": "3d6d5bc002f98df37d3dac7fd008677054854379451c264ffbe17a379bc73525",
+            "query": "e621d486bb505cc743d6177470b462e8b054757c863c0e3a10d1ded0c6bb887e",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "kv.tail_corruption",
+          "qualification_granted": false,
+          "reader": "generic_block_sparse_attention",
+          "role": "main_cache",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 15,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 15,
+                  "skips": 0
+                }
+              },
+              "main_cache": {
+                "0": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 21,
+                    "changed_features": 672,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_tail": 21,
+                    "restored_tail": 21,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 21,
+                    "changed_features": 672,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_tail": 21,
+                    "restored_tail": 21,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                }
+              },
+              "off_change": false,
+              "proof": "dcdaa72260a17d4bee7c975e25e04daf682bae5b81a9b8cd2eeca4340606cfb7",
+              "query": "c5c22800707dbff86cb6df85593dd6b2b7f744fffc18d914daf7be70c88c6474",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 15,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 15,
+                  "consumed": 15,
+                  "failed": 0,
+                  "hits": 15,
+                  "skips": 0
+                }
+              },
+              "main_cache": {
+                "0": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 21,
+                    "changed_features": 671,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_tail": 21,
+                    "restored_tail": 21,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                },
+                "1": {
+                  "batches": {
+                    "1-single": 10,
+                    "2-single": 4,
+                    "3-single": 1
+                  },
+                  "cache": {
+                    "changed": 21,
+                    "changed_features": 672,
+                    "current_visible": 21,
+                    "prefill_only": 4,
+                    "read_tail": 21,
+                    "restored_tail": 21,
+                    "writers": 21
+                  },
+                  "gbsa": {
+                    "out": 15
+                  },
+                  "main_writes": {
+                    "independent": 15
+                  }
+                }
+              },
+              "off_change": false,
+              "proof": "455ec342a393c2032b254cbafcc687ecab7120dbc8ae396bcf1710e4ce3fc29f",
+              "query": "b256631b4a38542b0e7bb787a0086bd09cf55e0a81495092fbb8750cd84d9720",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "41",
+          "site": "language_model.model.layers.3.self_attn",
+          "source": "qt41-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 41,
       "timing": "实际 KV 更新与 GBSA 读取之间",
       "verification": "A2 真实权重 TP2",
@@ -21405,6 +21844,50 @@
       "source": "qre21d-scores.json",
       "tag": "qre21d",
       "wheel": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e"
+    },
+    "qte41": {
+      "archive": "0ebe3cba5a7e395e4c75494051d990afa1743c8651ecfb20615e42d40f5fec3e",
+      "deployment_sha256": "b97589f01a4e4a9eb3b2e7603062495339b64cea2fb8e808955614b8654422c9",
+      "environment_sha256": "d5c6ed4b7fb394f083f196e2278a994e37c3204c9e07d025d7c9717979b84c97",
+      "formal": "qt41",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121612",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "3c9bb9770fa5dc13c482088e7044f2cc05a1ad1f3511b1b0efa1c6b29f0823c3",
+      "sha256": "0e1ec3a8324eb4ec0c6951edb09494e8131c67e308ce50a31ccfa9bd13e4d6b0",
+      "source": "qte41-scores.json",
+      "tag": "qte41",
+      "wheel": "72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6"
     },
     "qte8": {
       "archive": "70f2a25f1f90d4365387eb59402021c840baeab56f08eae6e7bac176e8e1d3c2",
