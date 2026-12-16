@@ -436,7 +436,8 @@ def reports():
             ('v41','vs25','vse25','plainvm7','vsl25',False),
             ('q4','qh27','qhe27','qtplain8','qhl27',False),
             ('v41','vh27','vhe27','plainvm7','vhl27',False),
-            ('q4','qo28','qoe28','qtplain8','qol28',False)]:
+            ('q4','qo28','qoe28','qtplain8','qol28',False),
+            ('v41','vo28','voe28','plainvm7','vol28',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

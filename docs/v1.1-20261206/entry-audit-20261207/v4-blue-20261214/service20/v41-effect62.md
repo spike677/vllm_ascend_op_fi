@@ -1,6 +1,6 @@
 # DeepSeek V4.1 A2 TP2 EP2 四层量化小样固定参考评分
 
-独立测量有 60/344 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
+独立测量有 72/356 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
 
 三阶段依次为基线、故障和清理后。每个样本按输入 token、choice index、位置和完整前缀对齐，三阶段共用有效位置。NLL 按有效 token 数加权，PPL 为 exp(NLL)。ΔNLL 和 PPL 比值比较故障和基线，清理后的差值与比值见逐项 JSON。回答与 token 列计自由生成变化的样本数。
 
@@ -29,6 +29,7 @@
 |14|kv.key_quant.int4.token_post 2.1.0|[vke15](vke15-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |15|attention.alias_write_loss 2.0.0|[vke15](vke15-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |18|norm.output_gain 2.0.0|[vte8](vte8-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
+|19|lm_head.accumulation_precision 3.0.0|[voe28](voe28-scores.json)|3/3|12/12|11.769632 / 11.769632 / 11.769632|129266.584962 / 129266.595235 / 129266.584962|0.000000|1.000000|不可读 / 0|所选分数有限|齐|
 |20|projection.input_buffer_swap 2.0.0|[vme7](vme7-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |21|weight.scale_corruption 2.0.0|[vme7](vme7-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |22|rope.position_row_swap 2.0.0|[vte8](vte8-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|

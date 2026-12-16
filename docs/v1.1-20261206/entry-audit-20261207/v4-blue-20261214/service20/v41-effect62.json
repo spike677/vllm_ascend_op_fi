@@ -300,6 +300,56 @@
       "tag": "vme7",
       "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb"
     },
+    "voe28": {
+      "archive": "c0a88bbb46bacfd6c8e5eb640579a7b59fc9040038895196ea9281d9a76b40d8",
+      "deployment_sha256": "260646b76d68d5e6f68fd1cdbcef79b4a38e2144f213ffd4ee1c09fc28b5d45b",
+      "environment_sha256": "a4b9cfbeff6502a33057e8af0566d4201dbae8bd08d3631f351d3c4ca325f992",
+      "formal": "vo28",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121617",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "62cebd1119b23b816929e381acbaa43c74f1a09de59ff308f7d67fcf0f94af18",
+      "sha256": "36755b8ab913ced5efa6e2777d228700512b890778a841f3ef8526435a66db78",
+      "source": "voe28-scores.json",
+      "tag": "voe28",
+      "wheel": "6a9342f2ed55ae1e524290e9f9b350e0c758ca67f8988b46230cf466cc0889b6"
+    },
     "vre21": {
       "archive": "480526c722648b92217cd39eaa5127a738ce76270c3606dac9bc21ce60d000aa",
       "deployment_sha256": "67308c0463181fac7e30030505894b891448e726724f318fef6c7bb180bfdddf",
@@ -1482,6 +1532,73 @@
       ]
     },
     {
+      "effective": 12,
+      "gaps": {},
+      "health": [
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 0,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": null,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "methods": {
+        "API_ACTUAL_TOKEN": 12
+      },
+      "public": "lm_head.accumulation_precision",
+      "requested": 12,
+      "restored_text_changed": null,
+      "restored_tokens_changed": 0,
+      "row": 19,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 7.947286029263978e-08,
+          "nll": 11.76963218053182,
+          "ppl": 129266.59523512101,
+          "ppl_ratio": 1.0000000794728634,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.0,
+          "nll": 11.76963210105896,
+          "ppl": 129266.58496193535,
+          "ppl_ratio": 1.0,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "3.0.0",
+      "tag": "voe28",
+      "text_changed": null,
+      "tokens_changed": 0,
+      "trace": [
+        "NO_LOGITS",
+        "NO_LOGITS",
+        "NO_LOGITS"
+      ]
+    },
+    {
       "effective": 0,
       "gaps": {
         "TARGET_SCORE_MISSING": 12
@@ -2174,6 +2291,6 @@
   ],
   "model": "v41",
   "qualification_granted": false,
-  "requested": 344,
-  "scorable": 60
+  "requested": 356,
+  "scorable": 72
 }
