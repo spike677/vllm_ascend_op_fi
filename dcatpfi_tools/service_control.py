@@ -3,7 +3,7 @@ import asyncio
 import secrets
 import time
 
-from fault_injection.b3.service_catalogue import describe, VOCAB_NAME, ORDER_NAME
+from fault_injection.b3.service_catalogue import describe, VOCAB_NAME, ORDER_NAME, NONFINITE_NAME
 from fault_injection.b3.target_filter import select
 from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_worker import RECIPES, software
@@ -92,15 +92,18 @@ class Controller:
                       for k in ('site','method','permit','replica','role','dispatch')) for s in sites)):
                 result[name] = dict(reason='SERVICE_SITE_DRIFT', discovery=group)
             else:
-                if name in (VOCAB_NAME,ORDER_NAME):
+                if name in (VOCAB_NAME,ORDER_NAME,NONFINITE_NAME):
                     if name==VOCAB_NAME:
                         from fault_injection.b3.service_vocabulary_group import validate_group
+                    elif name==NONFINITE_NAME:
+                        from fault_injection.b3.service_nonfinite_group import validate_group
                     else:
                         from fault_injection.b3.service_reduction_site import validate_group
                     try:
                         validate_group(sites,self.members,RECIPES[name])
                     except (KeyError, TypeError, IndexError, ValueError, RuntimeError) as exc:
-                        reason='VOCAB_ADMISSION:' if name==VOCAB_NAME else 'ORDER_ADMISSION:'
+                        reason={VOCAB_NAME:'VOCAB_ADMISSION:',NONFINITE_NAME:'NONFINITE_ADMISSION:',
+                                ORDER_NAME:'ORDER_ADMISSION:'}[name]
                         result[name] = dict(reason=reason+str(exc)[:144], discovery=group)
                         continue
                 result[name] = dict(site=sites[0]['site'], permit=sites[0]['permit'], discovery=group)

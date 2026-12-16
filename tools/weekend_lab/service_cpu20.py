@@ -41,8 +41,12 @@ def suites_for(wheel):
         if any(v in wheel.name for v in ('dev2026121605','dev2026121606','dev2026121607','dev2026121608','dev2026121609','dev2026121610','dev2026121611','dev2026121612','dev2026121613')):
             check(all('fault_injection/b3/service_'+name+'.py' in archive.namelist()
                       for name in ('mlp','expert_ops')), 'MLP_ADAPTER_MISSING')
+        has_output='fault_injection/b3/service_nonfinite_head.py' in archive.namelist()
+        if has_output or 'dev2026121618' in wheel.name:
+            check(has_output and all('fault_injection/b3/service_nonfinite_'+part+'.py' in archive.namelist()
+                                     for part in ('ops','rows','group','call','shared')), 'OUTPUT_ADAPTER_MISSING')
         has_reduction='fault_injection/b3/service_reduction.py' in archive.namelist()
-        if has_reduction or 'dev2026121617' in wheel.name:
+        if has_output or has_reduction or 'dev2026121617' in wheel.name:
             check(has_reduction and all('fault_injection/b3/service_reduction_'+k+'.py' in archive.namelist()
                                        for k in ('ops','site','read')), 'ORDER_ADAPTER_MISSING')
         has_vocab='fault_injection/b3/service_vocabulary.py' in archive.namelist()
@@ -75,6 +79,8 @@ def suites_for(wheel):
         for suite in ('test_key_reference38','test_service_mlp44'):
             if suite not in cache_tests:
                 cache_tests+=(suite,)
+    if has_output:
+        cache_tests+=('test_service_nonfinite_ops','test_service_nonfinite_binding')
     if has_reduction:
         cache_tests+=('test_service_reduction_ops','test_service_reduction_binding')
     if has_vocab:
@@ -155,7 +161,7 @@ def main(root,report):
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
         fixtures=Path(__file__).resolve().parents[2]/'tests'/'product_tools'
-        for file in [Path(__file__),*((fixtures if m in ('test_service_show','test_service_reduction_ops','test_service_reduction_binding') else Path(__file__).parent)/(m+'.py')
+        for file in [Path(__file__),*((fixtures if m in ('test_service_show','test_service_reduction_ops','test_service_reduction_binding','test_service_nonfinite_ops','test_service_nonfinite_binding') else Path(__file__).parent)/(m+'.py')
                                       for m in suites_for(wheel))]:
             shutil.copyfile(file,folder/file.name)
         subprocess.run(py+['-m','pip','install','--no-index','--no-deps','--no-compile','--quiet',

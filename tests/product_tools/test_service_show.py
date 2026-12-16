@@ -28,6 +28,11 @@ class Show(unittest.TestCase):
                     self.assertIn(recipe['relation'],lines[1])
                     self.assertIn('1 个位置',lines[2])
                     self.assertIn('未验证',lines[3])
+                    if name=='b3.row23.nonfinite_projection':
+                        self.assertIn('投影非有限值',lines[0])
+                        self.assertIn('正无穷',lines[1])
+                        self.assertIn('投影输出',lines[2])
+                        self.assertIn('词表投影' if model=='q4' else '共享专家',lines[1])
                     if name=='b3.row19.accumulation_precision':
                         self.assertIn('词表投影逆序累加',lines[0])
                         self.assertIn('32',lines[1])

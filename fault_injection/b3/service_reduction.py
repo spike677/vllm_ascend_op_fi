@@ -8,7 +8,8 @@ from .service_reduction_site import local_partition,SITE
 from .service_vocabulary import HeadProjection
 
 
-class OrderBinding(HeadProjection):
+class TransientHead(HeadProjection):
+    """One sample mapping, projected local shard and real TP gather per invocation."""
     def __init__(self,runner,module,ops,spec,*,measure=False):
         from vllm.distributed.parallel_state import get_tp_group
         self._init_schedule(runner,module,ops,spec,measure)
@@ -20,7 +21,6 @@ class OrderBinding(HeadProjection):
         self.method=module.quant_method
         self.weight=module.weight
         self.before_version=self.version(self.weight)
-        self.totals=Counter(order_deltas=0,tree_deltas=0,baseline_deltas=0,output_deltas=0)
         self.joins=self.confirmed_rows=0
         require(self.bound(),'ORDER_TARGET_CHANGED')
 
@@ -62,8 +62,7 @@ class OrderBinding(HeadProjection):
                 # No write has occurred. Join the same gather as other ranks.
                 base(hidden_states,lm_head,embedding_bias)
                 raise
-            self.pending=OrderRead(hidden_states,self.weight,valid=valid,member=self.member,
-                                   groups=self.spec.gain)
+            self.pending=self.read(hidden_states,valid)
             result=base(hidden_states,lm_head,embedding_bias)
             key=str(len(valid))
             sample=self.measure and 0<len(valid)<=8 and key not in self.examples
@@ -75,13 +74,12 @@ class OrderBinding(HeadProjection):
             self.completed+=len(valid)
             self.joins+=1
             if facts:
-                # Only after OrderRead compared the gathered BF16 bits for all valid rows.
+                # Accept only the exact bits attested by the downstream reader.
                 self.confirmed_rows+=facts['valid_rows']
-                for field in ('order_deltas','tree_deltas','output_deltas','baseline_deltas'):
-                    self.totals[field]+=facts[field]
+                changed=self.collect(facts)
                 if sample:
                     self.examples[key]=dict(step=self.steps,read=facts)
-                self.stats.record('CHANGED' if facts['output_deltas'] else 'SAME_VALUE')
+                self.stats.record('CHANGED' if changed else 'SAME_VALUE')
             else:
                 self.stats.record('NO_OUTPUT')
             return result
@@ -91,6 +89,20 @@ class OrderBinding(HeadProjection):
             raise
         finally:
             self.pending=self.thread=None
+
+
+class OrderBinding(TransientHead):
+    def __init__(self,runner,module,ops,spec,*,measure=False):
+        super().__init__(runner,module,ops,spec,measure=measure)
+        self.totals=Counter(order_deltas=0,tree_deltas=0,baseline_deltas=0,output_deltas=0)
+
+    def read(self,hidden,valid):
+        return OrderRead(hidden,self.weight,valid=valid,member=self.member,groups=self.spec.gain)
+
+    def collect(self,facts):
+        for field in self.totals:
+            self.totals[field]+=facts[field]
+        return facts['output_deltas']
 
     def report(self):
         return dict(super().report(),role=self.spec.role.key,reader=self.spec.role.reader(self.model),

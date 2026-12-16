@@ -36,6 +36,9 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
                 '释放临时合并权重，撤销绑定并隔离派生缓存',
                 'npu_moe_token_unpermute','npu_moe_token_unpermute')
 
+NONFINITE = Role('projection_output','projection_output.1','投影已经完成、对应读者消费之前',
+                 '等待读者完成，释放私有结果、撤销绑定并隔离受影响的派生缓存',
+                 'logits_processor._gather_logits','torch._foreach_add')
 ORDER = Role('head_reduction','head_reduction.1','本地词表投影中按 K 分组重算，在原词表汇聚前送入逆序结果',
              '释放私有重算结果，撤销包装，排空并隔离本次缓存',
              'logits_processor._gather_logits','logits_processor._gather_logits')
@@ -77,6 +80,8 @@ class Contract:
             raise ValueError('SERVICE_ROUTER_LEVELS')
         if self.role==OVERFLOW and (self.mode!='expert_overflow' or type(self.gain) is not int):
             raise ValueError('SERVICE_EXPERT_CAPACITY')
+        if self.role==NONFINITE and (self.mode!='output_inf' or type(self.gain) is not int or self.gain!=1):
+            raise ValueError('SERVICE_OUTPUT_FEATURES')
         if self.role==ORDER and (self.mode!='reverse_bf16' or type(self.gain) is not int
                                 or not 2<=self.gain<=64 or (self.gain & (self.gain-1))):
             raise ValueError('SERVICE_REDUCTION_GROUPS')
@@ -205,6 +210,14 @@ CONTRACTS[VOCAB_NAME] = VocabularyContract('vocabulary_int8',256,'3.0.0',
     '核正确编码可区分、错误编码与还原行碰撞、真实线性投影和词表汇聚、逐位恢复',VOCAB)
 
 
+NONFINITE_NAME = 'b3.row23.nonfinite_projection'
+if NONFINITE_NAME not in LIBRARY or NONFINITE_NAME in CONTRACTS:
+    raise ValueError('SERVICE_NONFINITE_NAME')
+CONTRACTS[NONFINITE_NAME] = Contract('output_inf',1,'3.0.0',
+    '在每个有效采样行的本地词表投影首列写入正无穷，每个分片改 {gain} 列',
+    '只替换私有输出，保持其余位、词表权重、输入、填充及未完成的预填充行',
+    '核有限输入、原值、位差和分片汇聚的实收值。仅代表输出异常，内部溢出未证实',NONFINITE)
+
 ORDER_NAME = 'b3.row19.accumulation_precision'
 if ORDER_NAME not in LIBRARY or ORDER_NAME in CONTRACTS:
     raise ValueError('SERVICE_ORDER_NAME')
@@ -253,6 +266,11 @@ CONTRACTS[ROUTING_NAME] = Contract('router_round',3,'1.0.0',
 
 def model_contract(c, model):
     """Only the deployed reader determines whether an independent V is available."""
+    if model=='v41' and c.role==NONFINITE:
+        return replace(c,version='3.1.0',
+            relation_template='末层共享专家的下投影完成后，在各有效序列末行首列写入正无穷，每行改 {gain} 列',
+            invariant='只替换共享分支的私有结果，保持其他位、原量化输入和尺度、路由分支及填充',
+            metric='核实际 QMM 和分片归属、有限值、加法输入及结果。仅代表输出异常，内部溢出未证实')
     if model!='v41' or c.role!=MAIN_CACHE:
         return c
     if c.mode=='tail_column':
@@ -277,7 +295,7 @@ def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
-    if c.role==ORDER:
+    if c.role in (ORDER,NONFINITE):
         result['handler']=c.mode
     if c.role==VOCAB:
         result.update(handler=c.mode, token_ids=list(c.token_ids), snapshot_cap_bytes=c.snapshot_cap_bytes)

@@ -70,6 +70,12 @@ def role_sources(v41,worker):
         PUBLIC=service_public_names()
         expected.update({'moe.expert_overflow':'b3.row7.expert_overflow',
                          'moe.router_round':'b3.row13.router_round'})
+    if 'b3.row23.nonfinite_projection' in worker.RECIPES:
+        from fault_injection.b3 import service_nonfinite_head, service_nonfinite_shared, service_nonfinite_group
+        from fault_injection.b3.service_nonfinite_call import SharedRead
+        check(callable(service_nonfinite_head.Q4Nonfinite) and callable(service_nonfinite_shared.candidate)
+              and callable(service_nonfinite_group.validate_group) and callable(SharedRead), 'OUTPUT_IMPORT')
+        expected['projection.nonfinite']='b3.row23.nonfinite_projection'
     if 'b3.row19.accumulation_precision' in worker.RECIPES:
         from fault_injection.b3 import service_reduction_site, service_reduction
         check(callable(service_reduction_site.candidate) and callable(service_reduction.OrderBinding),
@@ -91,6 +97,8 @@ def role_sources(v41,worker):
         modules.update({k:h[int(v41)] for k,h in heads.SOURCES.items()})
     if moe:
         modules.update(service_moe.SOURCES['v41' if v41 else 'q4'])
+    if v41 and 'b3.row23.nonfinite_projection' in worker.RECIPES:
+        modules[service_nonfinite_shared.REPLAY]=service_nonfinite_shared.REPLAY_SHA
     if gate:
         modules[service_gate.SHARED]=service_gate.SHARED_HASH['v41' if v41 else 'q4']
         if not v41:

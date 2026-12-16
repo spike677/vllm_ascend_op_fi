@@ -1,0 +1,172 @@
+"""Trace one live QMM through the shared-expert join on a V4.1 forward."""
+import threading
+
+import torch
+
+from .quant import same
+from .quant_squeeze_v2 import _hash, require
+from .service_nonfinite_ops import confirm, substitute
+from .service_nonfinite_rows import terminal_rows
+
+
+class SharedRead:
+    def __init__(self, live):
+        self.live = live
+
+    def current(self):
+        live = self.live
+        if live.thread == threading.get_ident() and live.frame is not None:
+            return live.pending
+        return None
+
+    def reject(self, exc):
+        live = self.live
+        if live.pending is not None:
+            reason = str(exc)[:150] if str(exc).startswith(('NONFINITE_', 'D032_')) else type(exc).__name__
+            live.first_failure = live.first_failure or reason
+            live.stats.record('FAILED', error=reason)
+            live.pending = None
+
+    def experts(self, base, *args, **kwargs):
+        live = self.live
+        if live.thread != threading.get_ident() or live.frame is None:
+            return base(*args, **kwargs)
+        if live.pending is not None:
+            self.reject(ValueError('NONFINITE_NESTED_EXPERT'))
+            return base(*args, **kwargs)
+        live.pending = {}
+        try:
+            result = base(*args, **kwargs)
+            if live.pending is not None and not live.pending.get('read'):
+                self.reject(ValueError('NONFINITE_ADD_NOT_REACHED'))
+            return result
+        except Exception as exc:
+            self.reject(exc)
+            raise
+        finally:
+            live.pending = None
+
+    def qmm(self, base, *args, **kwargs):
+        step = self.current()
+        live = self.live
+        match = (step is not None and step.get('inside') and len(args) >= 2
+                 and same(args[1], live.module.weight))
+        y = base(*args, **kwargs)
+        if match:
+            try:
+                require('local' not in step and len(args)==3
+                        and args[0].dtype==torch.int8 and args[0].ndim==2
+                        and args[0].shape[1]==args[1].shape[0]
+                        and same(args[2],live.module.weight_scale)
+                        and kwargs.get('bias') is None and y.dtype==torch.bfloat16
+                        and y.shape==(len(args[0]),args[1].shape[1]), 'NONFINITE_PROJECTION')
+                scales = kwargs['pertoken_scale']
+                require(scales.numel()==len(y) and bool(torch.isfinite(args[2]).all().item()),
+                        'NONFINITE_QMM_SCALES')
+                step.update(local=y, codes=args[0], scales=scales)
+            except Exception as exc:
+                self.reject(exc)
+        return y
+
+    def shared(self, base, *args, **kwargs):
+        step = self.current()
+        if step is None:
+            return base(*args, **kwargs)
+        live = self.live
+        step['inside'] = True
+        result = base(*args, **kwargs)
+        step['inside'] = False
+        if self.current() is not None:
+            try:
+                require(live.bound() and 'local' in step and 'shared' not in step,
+                        'NONFINITE_SHARED_SOURCE')
+                selected, original, valid = terminal_rows(live.frame, live.replay, len(result))
+                y = step['local']
+                size = len(result)
+                if live.layout=='TENSOR_PARALLEL':
+                    require(same(result, y), 'NONFINITE_DIRECT_SOURCE')
+                    start = 0
+                else:
+                    # The original forward pads and gathers the replicated MLP by TP rank.
+                    tp = len(live.members)
+                    require(live.layout=='SHARED_EXPERT_DATA_PARALLEL_ONLY'
+                            and len(y)==(size+tp-1)//tp,'NONFINITE_DP_SLICE')
+                    start = live.member*len(y)
+                    length = max(0, min(valid-start, len(y)))
+                    require(torch.equal(result[start:start+length].view(torch.int16),
+                                        y[:length].view(torch.int16)), 'NONFINITE_DP_GATHER')
+                local_rows = [i-start for i in selected if start <= i < start+len(y)]
+                if local_rows:
+                    require(bool(torch.isfinite(step['scales'].reshape(-1)[local_rows]).all().item())
+                            and bool(torch.isfinite(y[local_rows,0]).all().item()),
+                            'NONFINITE_QMM_VALUE')
+                step.update(shared=result, valid=valid, rows=selected, original=original,
+                            offset=start, local_rows=local_rows)
+            except Exception as exc:
+                self.reject(exc)
+        return result
+
+    def reduce(self, base, shared_output, *args, **kwargs):
+        step = self.current()
+        result = base(shared_output, *args, **kwargs)
+        if step is not None:
+            try:
+                require('operand' not in step and same(step.get('shared'), shared_output)
+                        and result.shape==shared_output.shape and result.dtype==shared_output.dtype,
+                        'NONFINITE_SHARED_REDUCTION')
+                step.update(operand=result, same_address=same(result,shared_output))
+            except Exception as exc:
+                self.reject(exc)
+        return result
+
+    def add(self, base, *args, **kwargs):
+        step = self.current()
+        # Do not alter earlier adds, other layers or a different consumer.
+        if (step is None or 'operand' not in step or step.get('read') or not args
+                or not isinstance(args[0], (list, tuple)) or len(args[0])!=1
+                or not same(args[0][0],step['operand'])):
+            return base(*args,**kwargs)
+        live = self.live
+        source = step['operand']
+        rows = step['rows']
+        try:
+            require(len(args)==2 and not kwargs and len(args[1])==1
+                    and args[1][0].shape==source.shape and args[1][0].dtype==source.dtype
+                    and bool(torch.isfinite(args[1][0][list(rows),0]).all().item()),
+                    'NONFINITE_ADD_CONTRACT')
+            private = substitute(source, rows)
+        except Exception as exc:
+            self.reject(exc)
+            return base(*args,**kwargs)
+        # Exactly one original addition. A discrepancy after consumption is a
+        # failed observation and must not repeat the computation or collective.
+        result = base([private],args[1])
+        try:
+            require(len(result)==1 and result[0].shape==source.shape
+                    and bool(torch.isposinf(result[0][list(rows),0]).all().item()),
+                    'NONFINITE_ADD_RESULT')
+            self.record(step,source,private,result[0])
+            step['read'] = True
+        except Exception as exc:
+            self.reject(exc)
+        return result
+
+    def record(self, step, source, private, output):
+        live = self.live
+        n = len(step['rows'])
+        key = (str(n) if n<=8 else '9+') + ('-single' if sum(live.frame[1].values())==n else '-multi')
+        sample = live.measure and key not in live.examples
+        facts = confirm(source, private, step['rows'], sample=sample)
+        if sample:
+            facts.update(logical=list(step['original']), local=step['local_rows'], offset=step['offset'],
+                         shard_rows=len(step['local']), active=step['valid'], same_address=step['same_address'],
+                         qmm=_hash(step['local']), codes=_hash(step['codes']), scale=_hash(step['scales']),
+                         output=_hash(output), output_inf=True, finite_operands=True)
+            live.examples[key] = dict(step=live.steps, read=facts)
+        live.trace.update(repr((live.frame[0]['request_ids'],step['original'],step['rows'])).encode())
+        live.batches[key] += 1
+        live.completed += n
+        live.changed += facts['changed']
+        live.padding += len(source)-step['valid']
+        live.joins += 1
+        live.stats.record('CHANGED')

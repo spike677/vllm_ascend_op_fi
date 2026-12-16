@@ -22,6 +22,7 @@ HANDLERS = {
     'compute_precision': ('视觉计算精度降低', '降低视觉卷积的计算精度'),
     'padding': ('视觉填充偏移', '改变视觉卷积的空间填充'),
     'gain256': ('输出放大', '放大选定模块的输出'),
+    'output_inf': ('投影非有限值', '将当前有效投影的首列替换为正无穷'),
     'reverse_bf16': ('词表投影逆序累加', '将同一组 BF16 部分积逆序累加后送入词表汇聚'),
     'accumulation_precision': ('累加精度降低', '降低词表投影的累加精度'),
     'input_buffer_swap': ('输入缓冲区替换', '替换量化矩阵乘实际读取的输入'),
@@ -97,7 +98,7 @@ def location(definition, rank_values):
     """Count observed target paths, never infer layer count from a recipe."""
     if 'semantic_version' in definition:
         label = {'expert_capacity':'专家合并', 'expert_routing':'专家路由', 'mlp_output':'MLP 输出',
-                 'vocabulary':'词表投影', 'head_reduction':'词表投影', 'shared_gate':'共享专家门控',
+                 'projection_output':'投影输出', 'vocabulary':'词表投影', 'head_reduction':'词表投影', 'shared_gate':'共享专家门控',
                  'main_cache':'主缓存', 'alias':'状态视图', 'norm':'归一化', 'rotary':'旋转位置'
                  }.get(definition.get('role'),'量化投影')
     else:
