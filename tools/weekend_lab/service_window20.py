@@ -31,6 +31,41 @@ def micro():
     return target
 
 
+def model_files(root):
+    # Retain the same artifacts while waiting for the independent resource guard.
+    files={}
+    for p in root.rglob('*'):
+        require(not p.is_symlink(),'LINKED_ARTIFACT')
+        if p.is_file():
+            s=p.stat()
+            files[p.relative_to(root)]=(s.st_dev,s.st_ino,s.st_size,s.st_mtime_ns,s.st_ctime_ns)
+    return files
+
+
+def wait_for_cards(out, state, *, budget=60, clock=time.monotonic, sleep=time.sleep):
+    """A mapping can be assigned during the weight hash. Never signal a process here."""
+    from card_scan import inventory, passive, alert
+    started=clock()
+    deadline=started+budget
+    scans=0
+    try:
+        while clock()<deadline:
+            scans+=1
+            live,_=inventory()
+            busy=any(any(d['PathOnHost'] in ('/dev/davinci2','/dev/davinci5')
+                         for d in item['HostConfig'].get('Devices') or [])
+                     and not passive(item,pids) for item,pids in live)
+            if not busy and clock()<deadline:
+                return
+            sleep(max(0,min(2,deadline-clock())))
+        raise RuntimeError('MAPPING_WAIT_TIMEOUT')
+    except Exception as error:
+        alert(out,error)
+        raise
+    finally:
+        state['mapping_wait']=dict(scans=scans,seconds=round(clock()-started,3))
+
+
 def run(device, inputs):
     require(ROOT.parent == BASE and ROOT.name.startswith('dcat-blue-1215-service-') and
             HERE.name == 'in' and __debug__, 'SERVICE_DIRECTORY')
@@ -60,8 +95,12 @@ def run(device, inputs):
         if device:
             check = json.loads((ROOT/'check/state.json').read_bytes())
             require(check['phase'] == 'FINISHED' and check['inputs'] == inputs, 'PREFLIGHT')
+            files = model_files(model)
             state['model'] = V41_CONFIG if is_v41 else artifacts(model)
             require(is_v41 or state['model'] == BLUE_MODEL, 'MODEL_DRIFT')
+            wait_for_cards(out,state)
+            require(model_files(model)==files,'MODEL_CHANGED_WHILE_WAITING')
+            require(shutil.disk_usage('/home').free >= 10*1024**3,'SPACE')
             before = sp.check_output(['npu-smi', 'info']).decode()
             (out/'before.txt').write_text(before)
             require(all('No running processes found in NPU %s'%i in before for i in (2, 5)), 'BUSY')

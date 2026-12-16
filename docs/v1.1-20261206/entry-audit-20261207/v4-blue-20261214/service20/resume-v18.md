@@ -76,4 +76,4 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 
 12 月 16 日 15:31 生效。上段 PC 分片流程已由负责人叫停。74 片与人工 pause 均保留，下载器和监护退出，不再启用。仅用 124 直取 SWR，按 PLAN §6.3 核实完整 digest、下载与容器状态。窗口间执行 v41_image_restore45.py，核对 124 的 restore-v41-*/source.json、state.json、installed.json 和 pull.log。若已在拉取，先核 PID 和原件，切勿重复开进程。
 
-12 月 16 日 15:45 复核。124 上 SWR 已完成，取件目录 /home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-073426。见 [两次取件及校验](v41-a3-swr60.json)、[dev1607](tp8-v3-dev18.json)、[dev1610](tp8-v3-dev21.json)。两版在无设备容器内核到完整配置，未加载模型。无需再次取件、导入或恢复 PC 监护。第四批按 queue-state.json 逐窗核查，先看 qr21b、qre21、qrl21，再看 vr21、vre21、vrl21。发现同一窗口开始记录时先核原件与现状，不重复开窗。
+12 月 16 日 15:45 复核。124 上 SWR 已完成，取件目录 /home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-073426。见 [两次取件及校验](v41-a3-swr60.json)、[dev1607](tp8-v3-dev18.json)、[dev1610](tp8-v3-dev21.json)。两版在无设备容器内核到完整配置，未加载模型。无需再次取件、导入或恢复 PC 监护。第四批按 queue-state.json 逐窗核查，先看 qr21b、qre21 系列与 qrl21，再看 vr21、vre21、vrl21。发现同一窗口开始记录时先核原件与现状，不重复开窗。

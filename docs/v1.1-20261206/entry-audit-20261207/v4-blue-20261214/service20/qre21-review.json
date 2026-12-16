@@ -1,0 +1,120 @@
+{
+  "archive": "3a4a01da48aadc0038d84a952c74e8d9edc822e9ac63561b189ccff27e3b4abb",
+  "build": {
+    "archive": "b27b31325bd379fcfa60f7c07549e12bed3dae354f8af038f1f872b7bcb76f4e",
+    "clean_builds": 2,
+    "commit": "de1f0eca3336105130e840f3edfe1f429245c318",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1773,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 422
+    },
+    "qualification_granted": false,
+    "sha256": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+    "verified_sources": 422,
+    "wheel": "demoncatpfi-0.5.0.dev2026121610-py3-none-any.whl"
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 49.25,
+    "sha256": "9393f128dec690e1d75abc77211e32e45239bba9983416c803eabc20fc95c7ac"
+  },
+  "cleanup_warning": false,
+  "device": {
+    "error": "TARGET_DEVICE_ASSIGNED",
+    "files": 4,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FAILED",
+    "seconds": 46.02,
+    "sha256": "a2de5b59f81ccc628811d4653f8238d621632fafb0bacb76b52d371165eb974a"
+  },
+  "files": 16,
+  "guard_ended": true,
+  "inputs": "0948915a06e2b8436c5c13bfe9ac781b2177efeca7675e4a8b99ed6cd53a9fac",
+  "installed": {
+    "sha256": "1c0f12d5fb99405fe46e4d48fe00d7505179c9bbf0240cba0f43047b531d2a0e",
+    "version": "0.5.0.dev2026121610"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/acl/__init__.py",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": true,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "qualification_granted": false,
+  "stops": 3,
+  "window": {
+    "finished": 1797407166.3433614,
+    "free": 91324502016,
+    "free_after": 91330658304,
+    "started": 1797407120.323809
+  }
+}
