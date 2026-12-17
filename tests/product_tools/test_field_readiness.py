@@ -69,6 +69,12 @@ class WindowScope(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'PENDING'):
                 self.check()
 
+    def test_request_input_count_is_not_a_boolean(self):
+        for value in (1,False,None,0.0):
+            self.b['status'][-1]['encoder']['request_inputs']=value
+            with self.assertRaisesRegex(ValueError,'PENDING'):
+                self.check()
+
     def test_lease_and_pid(self):
         self.b['status'][0]['report']['pins'] = 1
         with self.assertRaisesRegex(ValueError, 'IDLE'):

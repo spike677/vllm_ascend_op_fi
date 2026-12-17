@@ -3,7 +3,7 @@ import unittest
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
-from fault_injection.b3.service_visual_cache import local_only, scheduled, worker, verify_empty
+from fault_injection.b3.service_visual_cache import local_only, scheduled, worker, verify_drained, verify_empty
 
 
 class Manager:
@@ -19,7 +19,7 @@ class Manager:
 class VisualCache(unittest.TestCase):
     def setUp(self):
         self.m = Manager()
-        self.s = NS(requests={},has_unfinished_requests=lambda:False,
+        self.s = NS(requests={},has_unfinished_requests=lambda:False,get_request_counts=lambda:(0,0),
                     ec_connector=None,encoder_cache_manager=self.m)
         self.core = NS(is_scheduler_paused=lambda:True,has_work=lambda:False,batch_queue=[],
                        scheduler=self.s,reset_encoder_cache=lambda:None)
@@ -37,6 +37,10 @@ class VisualCache(unittest.TestCase):
                 for r in (4,1,7,0,6,2,3,5)]
 
     def test_isolation_before_reset(self):
+        for pending in ((0,1), (1,0), (0,), (0,False)):
+            with patch.object(self.s, 'get_request_counts', return_value=pending), self.assertRaisesRegex(
+                    ValueError,'IN_FLIGHT'):
+                self.inspect()
         self.s.ec_connector = object()
         with self.assertRaisesRegex(ValueError,'CONNECTOR'):
             self.inspect()
@@ -59,6 +63,30 @@ class VisualCache(unittest.TestCase):
         rows[3]['encoder']['caches']['encoder_outputs'] = 1
         with self.assertRaisesRegex(ValueError,'WORKER_STALE'):
             verify_empty(self.inspect(),rows,members,'q4')
+
+    def test_references_are_counted_before_and_after_the_native_reset(self):
+        members = (4,1,7,0,6,2,3,5)
+        rows = self.actors('q4')
+        self.m.cached['x'] = {'a','b'}
+        self.m.cached['y'] = {'a'}
+        self.assertEqual(self.inspect()['counts']['reader_links'],3)
+        with self.assertRaisesRegex(ValueError,'SCHEDULER_READERS'):
+            verify_drained(self.inspect(),rows,members,'q4')
+        self.m.cached.update(x=set(),y=set())
+        verify_drained(self.inspect(),rows,members,'q4')
+        self.m.cached.clear()
+        encoder=rows[3]['encoder']
+        for bad in (1,None,True,False,0.0,'0',-1):
+            encoder['request_inputs']=bad
+            for check in (verify_drained,verify_empty):
+                with self.assertRaisesRegex(ValueError,'REQUEST_INPUTS'):
+                    check(self.inspect(),rows,members,'q4')
+        del encoder['request_inputs']
+        with self.assertRaisesRegex(ValueError,'REQUEST_INPUTS'):
+            verify_empty(self.inspect(),rows,members,'q4')
+        self.m.cached['x'] = {}
+        with self.assertRaisesRegex(ValueError,'READER_MAP'):
+            self.inspect()
 
     def test_reset_ack_does_not_prove_invalidation(self):
         rows = self.actors('v41')

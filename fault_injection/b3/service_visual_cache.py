@@ -22,7 +22,9 @@ def scheduled(core):
     """Must be called under the controller's own drained pause."""
     from vllm.v1.core.encoder_cache_manager import EncoderCacheManager
     scheduler = core.scheduler
-    _check(core.is_scheduler_paused() and not core.has_work() and not core.batch_queue
+    pending = tuple(scheduler.get_request_counts())
+    _check(len(pending) == 2 and all(type(n) is int and n == 0 for n in pending)
+           and core.is_scheduler_paused() and not core.has_work() and not core.batch_queue
            and not scheduler.requests and not scheduler.has_unfinished_requests(),
            'IN_FLIGHT')
     _check(getattr(scheduler,'ec_connector',False) is None, 'CONNECTOR')
@@ -34,7 +36,10 @@ def scheduled(core):
         keys.append('request_hash_refs')
     sizes = (manager.cache_size,manager.num_free_slots,manager.num_freeable_slots)
     _check(all(type(n) is int and 0 <= n <= sizes[0] for n in sizes), 'CAPACITY')
-    return dict(counts=_counts(manager,keys),capacity=sizes[0],free=sizes[1],freeable=sizes[2])
+    counts = _counts(manager,keys)
+    _check(all(isinstance(refs, set) for refs in manager.cached.values()), 'READER_MAP')
+    counts['reader_links'] = sum(len(refs) for refs in manager.cached.values())
+    return dict(counts=counts,capacity=sizes[0],free=sizes[1],freeable=sizes[2])
 
 
 def worker(runner, model):
@@ -50,21 +55,47 @@ def worker(runner, model):
                                        'cached','_pending_encoder_cache_copies')))
 
 
-def verify_empty(state, records, members, model):
-    """Call after native invalidation. A successful RPC alone is insufficient."""
-    keys = {'cached','num_embeds_by_hash','request_cached_ids','freeable','freed'}
+def _verify(state, records, members, model, *, empty):
+    """Separate live request references from reusable, idle cache entries."""
+    keys = {'cached','num_embeds_by_hash','request_cached_ids','freeable','freed','reader_links'}
+    readers = {'request_cached_ids','reader_links'}
     if model == 'q4':
         keys.add('request_hash_refs')
-    _check(model in ('q4','v41') and keys <= state['counts'].keys()
-           and all(type(n) is int and n==0 for n in state['counts'].values())
-           and type(state['capacity']) is int and state['capacity']>=0
-           and state['capacity']==state['free']==state['freeable'], 'SCHEDULER_STALE')
-    _check(members and len(records)==len(members)==len(set(members)) and
-           [r['rank'] for r in records]==list(members), 'RANKS')
+        readers.add('request_hash_refs')
+    counts = state.get('counts') if isinstance(state, dict) else None
+    _check(model in ('q4','v41') and isinstance(counts, dict) and keys <= counts.keys()
+           and all(type(n) is int and n >= 0 for n in counts.values())
+           and all(type(state.get(k)) is int for k in ('capacity','free','freeable'))
+           and 0 <= state['free'] <= state['freeable'] <= state['capacity'], 'SCHEDULER_STALE')
+    _check(all(counts[k] == 0 for k in readers) and state['freeable'] == state['capacity'],
+           'SCHEDULER_READERS')
+    if empty:
+        _check(not any(counts.values()) and state['free'] == state['capacity'], 'SCHEDULER_STALE')
+    _check(members and len(records)==len(members)==len(set(members))
+           and all(type(rank) is int and rank >= 0 for rank in members)
+           and all(isinstance(r,dict) and type(r.get('rank')) is int for r in records)
+           and [r['rank'] for r in records]==list(members), 'RANKS')
     required = ({'encoder_outputs'} if model=='q4' else
                 {'encoder_cache','tmp_encoder_cache','cpu_encoder_cache','cached',
                  '_pending_encoder_cache_copies'})
     for r in records:
-        counts = r['encoder']['caches']
-        _check(r['ok'] is True and counts.keys()==required
-               and all(type(n) is int and n==0 for n in counts.values()), 'WORKER_STALE')
+        encoder = r.get('encoder')
+        caches = encoder.get('caches') if isinstance(encoder,dict) else None
+        _check(r.get('ok') is True and isinstance(caches,dict) and caches.keys()==required
+               and all(type(n) is int and n >= 0 for n in caches.values())
+               and (not empty or not any(caches.values())), 'WORKER_STALE')
+        if model == 'q4':
+            # Native reset clears encoder_outputs but leaves mm_features alone.
+            # Only the runner may finish or discard the owning request.
+            inputs = encoder.get('request_inputs')
+            _check(type(inputs) is int and inputs == 0, 'REQUEST_INPUTS')
+
+
+def verify_drained(state, records, members, model):
+    """Require no request readers before switching or resetting a visual site."""
+    _verify(state, records, members, model, empty=False)
+
+
+def verify_empty(state, records, members, model):
+    """After native reset, require both the reader and cache proofs."""
+    _verify(state, records, members, model, empty=True)

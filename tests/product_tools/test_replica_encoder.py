@@ -11,19 +11,22 @@ def visual_sample(model,action='disable',outcome='applied',prefix=True,*,members
     ctx,census,boots,trace=sample(members if members is not None else (Q if model=='q4' else V),action,outcome)
     census['prefix']=prefix
     ctx=replace(ctx,prefix=prefix)
-    for e in trace[outcome]:
-        if not prefix:
-            del e['prefix_reset']
-        counts=dict(cached=0,num_embeds_by_hash=0,request_cached_ids=0,freeable=0,freed=0)
-        if model=='q4':
-            counts.update(request_hash_refs=0)
-        e.update(model=model,name=PATCH_CAST,external_encoder=False,encoder_invalidated=True,
-                 encoder=dict(counts=counts,capacity=16,free=16,freeable=16))
-        for w in e['workers']:
-            keys=(('encoder_outputs',) if model=='q4' else
-                  ('encoder_cache','tmp_encoder_cache','cpu_encoder_cache','cached',
-                   '_pending_encoder_cache_copies'))
-            w.update(name=PATCH_CAST,encoder=dict(caches=dict.fromkeys(keys,0)))
+    for phase in ('drained',outcome):
+        for e in trace[phase]:
+            if not prefix and phase==outcome:
+                del e['prefix_reset']
+            counts=dict(reader_links=0,cached=0,num_embeds_by_hash=0,request_cached_ids=0,freeable=0,freed=0)
+            if model=='q4':
+                counts.update(request_hash_refs=0)
+            e.update(model=model,name=PATCH_CAST,external_encoder=False,encoder_invalidated=phase==outcome,
+                     encoder=dict(counts=counts,capacity=16,free=16,freeable=16))
+            for w in e['workers']:
+                keys=(('encoder_outputs',) if model=='q4' else
+                      ('encoder_cache','tmp_encoder_cache','cpu_encoder_cache','cached',
+                       '_pending_encoder_cache_copies'))
+                w.update(name=PATCH_CAST,encoder=dict(caches=dict.fromkeys(keys,0)))
+                if model=='q4':
+                    w['encoder']['request_inputs']=0
     return ctx,census,boots,trace
 
 

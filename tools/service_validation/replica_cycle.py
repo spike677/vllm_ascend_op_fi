@@ -159,34 +159,36 @@ def _visual_layers(ctx, census, trace, outcome, model, name):
 def visual_cycle(ctx, census, engine_boots, trace, *, outcome, model, name):
     """Additionally check both local image caches. Never infer this from a KV reset.
 
-    Encoder snapshots are attached to the same terminal scheduler and worker
+    Encoder snapshots are attached to the same drain and terminal scheduler and worker
     receipts already checked by cycle. No separate cache RPC is performed here.
     """
     from fault_injection.b3.service_catalogue import PATCH_NAMES
-    from fault_injection.b3.service_visual_cache import verify_empty
+    from fault_injection.b3.service_visual_cache import verify_drained, verify_empty
 
     require(name in PATCH_NAMES and model in ('q4','v41') and outcome in ('applied','rolled_back'),
             'ENCODER_SCOPE')
     result=cycle(ctx,census,engine_boots,trace,outcome=outcome)
     checked={}
-    for e in trace[outcome]:
-        i=e['engine']
-        require(e.get('name')==name and e.get('model')==model
-                and e.get('encoder_invalidated') is True
-                and e.get('external_encoder') is False,'ENCODER_UNPROVEN')
-        # Each scheduler owns its own pool, even when the other DP engine was idle.
-        s=e.get('encoder')
-        require(isinstance(s,dict) and isinstance(s.get('counts'),dict)
-                and all(type(s.get(key)) is int for key in ('capacity','free','freeable')),
-                'ENCODER_SCHEDULER')
-        members=census['tp'][i]
-        rows={w['rank']:w for w in e['workers']}
-        for w in rows.values():
-            encoder=w.get('encoder')
-            require(w.get('name')==name and isinstance(encoder,dict)
-                    and isinstance(encoder.get('caches'),dict),'ENCODER_WORKER')
-        verify_empty(s,[rows[r] for r in members],members,model)
-        checked[i]=len(members)
+    for phase, verify in (('drained',verify_drained), (outcome,verify_empty)):
+        invalidated = phase == outcome
+        for e in trace[phase]:
+            i=e['engine']
+            require(e.get('name')==name and e.get('model')==model
+                    and e.get('encoder_invalidated') is invalidated
+                    and e.get('external_encoder') is False,'ENCODER_UNPROVEN')
+            # Each scheduler owns its own pool, even when the other DP engine was idle.
+            s=e.get('encoder')
+            require(isinstance(s,dict) and isinstance(s.get('counts'),dict)
+                    and all(type(s.get(key)) is int for key in ('capacity','free','freeable')),
+                    'ENCODER_SCHEDULER')
+            members=census['tp'][i]
+            rows={w['rank']:w for w in e['workers']}
+            for w in rows.values():
+                encoder=w.get('encoder')
+                require(w.get('name')==name and isinstance(encoder,dict)
+                        and isinstance(encoder.get('caches'),dict),'ENCODER_WORKER')
+            verify(s,[rows[r] for r in members],members,model)
+            checked[i]=len(members)
     cleared = (_visual_layers(ctx, census, trace, outcome, model, name)
                if result['apis'] == 2 else [])
     return dict(result,encoder_workers=checked,model=model,name=name,

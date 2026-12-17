@@ -50,19 +50,19 @@ def site_check(group, v41=False):
 
 
 def encoder(response):
+    from fault_injection.b3.service_visual_cache import verify_drained, verify_empty
     ev = response['evidence']
-    check(ev['drained']['encoder']['invalidated'] is False,'EARLY_RESET')
+    first = ev['drained']['encoder']
     end = ev['applied']['encoder']
-    after = end['after']
-    check(end['invalidated'] is True and
-          all(after['counts'][k]==0 for k in ('cached','num_embeds_by_hash','request_cached_ids',
-                                             'freeable','freed','request_hash_refs')) and
-          after['capacity']==after['free']==after['freeable']>0, 'STALE_CACHE')
-    workers = end['workers']
-    check([w['rank'] for w in workers]==[0,1] and
-          all(w['stage']=='encoder_state' and w['ok'] and
-              w['encoder']['caches']=={'encoder_outputs':0} and
-              all(w[k]==v for k,v in ev['stamp'].items()) for w in workers), 'CACHE_RANKS')
+    check(first['invalidated'] is False,'EARLY_RESET')
+    check(end['invalidated'] is True and end['after']['capacity']>0, 'STALE_CACHE')
+    for state, workers, review in ((first['before'], first['workers'], verify_drained),
+                                   (end['before'], end['before_workers'], verify_drained),
+                                   (end['after'], end['workers'], verify_empty)):
+        check(all(w['stage']=='encoder_state' and
+                  all(type(w.get(k)) is type(v) and w[k]==v for k,v in ev['stamp'].items())
+                  for w in workers), 'CACHE_RANKS')
+        review(state, workers, [0,1], 'q4')
     return end['before']['counts']['cached']
 
 

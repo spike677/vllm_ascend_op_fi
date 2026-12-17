@@ -210,7 +210,7 @@ def confirm_workers(startup, final, mapped, install, wheel_files):
             enc = status['encoder']
             caches = enc['caches']
             if 'encoder_outputs' in caches:
-                require(enc.get('request_inputs') == 0, 'PENDING')
+                require(type(enc.get('request_inputs')) is int and enc['request_inputs'] == 0, 'PENDING')
             else:
                 require('encoder_cache' in caches and caches.get('_pending_encoder_cache_copies') == 0,
                         'PENDING')

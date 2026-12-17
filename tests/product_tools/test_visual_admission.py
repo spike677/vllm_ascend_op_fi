@@ -62,9 +62,9 @@ class EncoderFence(unittest.IsolatedAsyncioTestCase):
         self.ctx = Transition('service',9,'owner',self.ids,False,True,False,'disable')
         self.state = dict(capacity=1024,free=1024,freeable=1024,
                           counts=dict(cached=0,freeable=0,freed=0,num_embeds_by_hash=0,
-                                      request_cached_ids=0,request_hash_refs=0))
+                                      request_cached_ids=0,request_hash_refs=0,reader_links=0))
         self.records = [dict(ok=True,**self.ctx.stamp(),stage='encoder_state',rank=r,
-                             encoder=dict(caches=dict(encoder_outputs=0))) for r in self.ids]
+                             encoder=dict(caches=dict(encoder_outputs=0),request_inputs=0)) for r in self.ids]
         self.rpc = AsyncMock(return_value=self.records)
         self.engine = AsyncMock()
         self.engine.reset_encoder_cache.return_value = None
@@ -84,6 +84,23 @@ class EncoderFence(unittest.IsolatedAsyncioTestCase):
             for call in inspect.await_args_list:
                 self.assertEqual(call.args[1:],('encoder_inspect','owned'))
 
+    async def test_tp2_replay_does_not_infer_no_readers_from_outputs(self):
+        import visual_evidence
+        self.ctx=replace(self.ctx,ranks=(0,1))
+        for i,row in enumerate(self.records):
+            row['rank']=i
+        with patch('dcatpfi_tools.service_encoder.boundary',return_value=self.state):
+            ev=dict(stamp=self.ctx.stamp(),drained=dict(encoder=await self.run_stage('drained')),
+                    applied=dict(encoder=await self.run_stage('applied')))
+        self.assertEqual(visual_evidence.encoder(dict(evidence=ev)),0)
+        for stage,field in (('drained','workers'),('applied','before_workers'),('applied','workers')):
+            original=ev[stage]['encoder'][field]
+            ev[stage]['encoder'][field]=copy.deepcopy(original)
+            ev[stage]['encoder'][field][1]['encoder']['request_inputs']=1
+            with self.assertRaisesRegex(ValueError,'REQUEST_INPUTS'):
+                visual_evidence.encoder(dict(evidence=ev))
+            ev[stage]['encoder'][field]=original
+
     async def test_lost_pause_or_foreign_cache_does_not_reset(self):
         with patch('dcatpfi_tools.service_encoder.boundary',side_effect=RuntimeError('pause lost')):
             with self.assertRaisesRegex(RuntimeError,'pause lost'):
@@ -97,7 +114,46 @@ class EncoderFence(unittest.IsolatedAsyncioTestCase):
                 self.engine.reset_encoder_cache.return_value = result
                 with self.assertRaisesRegex(RuntimeError,'ENCODER_RESET_REFUSED'):
                     await self.run_stage('rolled_back')
-            self.rpc.assert_not_called()
+            self.assertEqual(self.rpc.await_count,3)
+
+    async def test_live_input_blocks_reset_without_releasing_it(self):
+        self.records[-1]['encoder']['request_inputs']=1
+        with patch('dcatpfi_tools.service_encoder.boundary',return_value=self.state):
+            for stage in ('drained','applied','rolled_back'):
+                with self.subTest(stage=stage), self.assertRaisesRegex(ValueError,'REQUEST_INPUTS'):
+                    await self.run_stage(stage)
+                self.engine.reset_encoder_cache.assert_not_called()
+        self.assertEqual(self.records[-1]['encoder']['request_inputs'],1)
+
+    async def test_pre_and_post_proofs_are_independent(self):
+        for stage in ('applied','rolled_back'):
+            for phase in ('pending','finished'):
+                state = copy.deepcopy(self.state)
+                state['counts'].update(cached=1,freeable=1,num_embeds_by_hash=1)
+                state['free']-=3
+                prior,after = copy.deepcopy(self.records),copy.deepcopy(self.records)
+                prior[0]['encoder']['caches']['encoder_outputs']=1
+                after[-1]['encoder']['request_inputs']=int(phase=='pending')
+                self.rpc.side_effect=[prior,after]
+                self.engine.reset_mock()
+                with patch('dcatpfi_tools.service_encoder.boundary',side_effect=[state,self.state]):
+                    if phase=='pending':
+                        with self.assertRaisesRegex(ValueError,'REQUEST_INPUTS'):
+                            await self.run_stage(stage)
+                    else:
+                        report = await self.run_stage(stage)
+                        self.assertEqual(report['before_workers'],prior)
+                        self.assertEqual(report['workers'],after)
+                self.engine.reset_encoder_cache.assert_awaited_once()
+                self.engine.reset_mm_cache.assert_not_called()
+
+    async def test_scheduler_reader_blocks_prewrite_even_for_empty_outputs(self):
+        for key in ('request_hash_refs','request_cached_ids','reader_links'):
+            with patch.dict(self.state['counts'],{key:1}), patch(
+                    'dcatpfi_tools.service_encoder.boundary',return_value=self.state):
+                with self.assertRaisesRegex(ValueError,'SCHEDULER_READERS'):
+                    await self.run_stage('drained')
+        self.engine.reset_encoder_cache.assert_not_called()
 
     async def test_stamp_and_stale_cache(self):
         with patch('dcatpfi_tools.service_encoder.boundary',return_value=self.state):

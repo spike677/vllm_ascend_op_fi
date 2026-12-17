@@ -149,6 +149,23 @@ class TwoEntrances(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,'RENDERER_SCOPE_UNKNOWN'):
                         check(model,args,state)
 
+    def test_vision_request_held_by_one_worker(self):
+        for tp in (Q, ((7,),(11,))):
+            for action,outcome in [('enable','applied'),('disable','applied'),('enable','rolled_back')]:
+                for stage in ('drained', outcome):
+                    for engine in (0,1):
+                        args=dual(visual_sample('q4',action,outcome,False,members=tp),outcome)
+                        event=next(row for row in args[3][stage] if row['engine']==engine)
+                        cache=event['workers'][-1]['encoder']
+                        check('q4',args,outcome)
+                        cache['request_inputs']=1
+                        with self.assertRaisesRegex(ValueError,'REQUEST_INPUTS'):
+                            check('q4',args,outcome)
+                        cache['request_inputs']=0
+                        event['encoder']['counts']['reader_links']=1
+                        with self.assertRaisesRegex(ValueError,'SCHEDULER_READERS'):
+                            check('q4',args,outcome)
+
     def test_reject_native_fanout_and_stale_caches(self):
         for model in ('q4','v41'):
             for field, value in [('encoder_resets',2), ('mm_resets',2), ('mm_resets',0),

@@ -1,7 +1,7 @@
 """Local visual embedding invalidation while the ordinary service fence is held."""
 
 from fault_injection.b3.service_catalogue import PATCH_NAMES
-from fault_injection.b3.service_visual_cache import verify_empty
+from fault_injection.b3.service_visual_cache import verify_drained, verify_empty
 from .service_engine import boundary
 
 
@@ -24,8 +24,10 @@ async def encoder_fence(engine, rpc, ctx, token, stage, name, role):
             raise RuntimeError('PATCH_STALE_ENCODER_PROOF')
         return rows
 
+    prior = await snapshot()
+    verify_drained(before, prior, ctx.ranks, model)
     if stage == 'drained':
-        return dict(before=before,workers=await snapshot(),invalidated=False)
+        return dict(before=before,workers=prior,invalidated=False)
     # This is distinct from resetting prefix KV or purging MM processor data.
     # It is also required when the business service disables prefix caching.
     result = await engine.reset_encoder_cache()
@@ -34,4 +36,4 @@ async def encoder_fence(engine, rpc, ctx, token, stage, name, role):
     rows = await snapshot()
     after = await boundary(engine,'encoder_inspect',token)
     verify_empty(after,rows,ctx.ranks,model)
-    return dict(before=before,after=after,workers=rows,invalidated=True)
+    return dict(before=before,before_workers=prior,after=after,workers=rows,invalidated=True)
