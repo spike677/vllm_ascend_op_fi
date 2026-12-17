@@ -54,6 +54,57 @@ class Observation(unittest.TestCase):
         with self.assertRaises(ValueError):
             mla_record(q,{**kw,'ori_win_left':5},q,0,7,replay=True)
 
+    def test_v41_whole_call_swa_and_index_with_one_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            trace=AttentionSurvey.__new__(AttentionSurvey)
+            q=torch.ones(1,2,4,dtype=torch.bfloat16)
+            cache=torch.arange(32,dtype=q.dtype).view(2,4,1,4)
+            module=NS(attn_sink=torch.tensor([0.,1.]),
+                      long_kv_cache=NS(kv_cache=[cache]),
+                      dsa_attn=NS(swa_cache_layer=NS(kv_cache=[cache])))
+            trace.sites={id(module):'layer'}
+            trace.marker=Path(directory)/'marker'
+            trace.marker.touch()
+            trace.output=Path(directory)/'events.jsonl'
+            trace.identity=dict(rank=1,boot='a',tp=[0,1])
+            trace.frame=trace.thread=trace.failed=None
+            trace.calls=trace.dropped=0
+            swa=NS(num_reqs=1,num_actual_tokens=1,positions=torch.tensor([3]),
+                   block_table=torch.tensor([[1]]),replay_block_table=None)
+            result=q.clone()*2
+            op=Mock(return_value=(result,None))
+            def call(layer,x,metadata,indices):
+                state=metadata.swa
+                replay=state.replay_block_table is not None
+                table=state.replay_block_table if replay else state.block_table[:1]
+                kw=dict(ori_kv=cache,ori_sparse_indices=None,ori_topk_length=None,
+                        ori_win_left=3,ori_win_right=0,ori_mask_mode=4,
+                        cu_seqlens_q=torch.tensor([0,1]),ori_block_table=table,
+                        seqused_ori_kv=state.replay_seq_lens if replay else torch.tensor([4]),
+                        sinks=layer.attn_sink,cmp_ratio=2 if replay else 0,
+                        cmp_kv=cache if replay else None,cmp_mask_mode=3,
+                        cmp_block_table=torch.tensor([[1]]),topk_value_mode=1,
+                        cmp_sparse_indices=indices,seqused_cmp_kv=torch.tensor([4]),
+                        cmp_residual_kv=torch.tensor([0]),layout_q='TND',layout_kv='PA_BBND',
+                        softmax_scale=0.5)
+                return trace.mla(op,x,**kw)[0]
+            indices=torch.tensor([[[0,2,3,-1]]])
+            self.assertIs(trace.v41(call,module,q,NS(swa=swa),None),result)
+            self.assertIsNone(trace.failed)
+            swa.positions=torch.tensor([7])
+            swa.replay_block_table=torch.tensor([[0]])
+            swa.replay_seq_lens=torch.tensor([4])
+            self.assertIs(trace.v41(call,module,q,NS(swa=swa),indices),result)
+            self.assertIsNone(trace.failed)
+            a,b=(json.loads(s)['rows'][0] for s in trace.output.read_bytes().splitlines())
+            self.assertEqual((a['path'],a['replay'],b['path'],b['replay'],b['cmp_keys']),
+                             ('swa',False,'csa',True,3))
+            self.assertIs(trace.v41(call,module,q,NS(swa=swa),torch.tensor([[[0,-1,2,-1]]])),result)
+            self.assertEqual(trace.failed,'TRACE_CSA_HOLE')
+            self.assertEqual(op.call_count,3)
+            self.assertEqual(trace.calls,2)
+            self.assertFalse(trace.status()['pending'])
+
     def test_single_call_and_no_publication_override(self):
         with tempfile.TemporaryDirectory() as directory:
             trace=AttentionSurvey.__new__(AttentionSurvey)

@@ -140,7 +140,7 @@ class AttentionSurvey:
             try:
                 swa=metadata.swa
                 require(swa.num_reqs==1 and swa.num_actual_tokens==len(q),'TRACE_V41_REQUEST')
-                self.begin(attn,q,integers(swa.positions[:len(q)]),swa=swa,module=attn)
+                self.begin(attn,q,integers(swa.positions[:len(q)]),swa=swa,attention=attn)
             except Exception as error:
                 self.reject(error)
         result=base(attn,q,metadata,compressed_indices,**kw)
@@ -152,7 +152,7 @@ class AttentionSurvey:
         f=self.frame
         if f is not None and self.thread==threading.get_ident() and not self.failed:
             try:
-                m=f['extra']['module']
+                m=f['extra']['attention']
                 swa=f['extra']['swa']
                 replay=swa.replay_block_table is not None
                 require(not args and same(f['q'],q) and same(m.attn_sink,kw['sinks']),
