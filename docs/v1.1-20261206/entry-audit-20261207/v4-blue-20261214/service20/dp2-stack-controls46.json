@@ -1,0 +1,525 @@
+{
+  "qualification_granted": false,
+  "scope": "CPU replays of archived methods. Stack identity cross-checked with dev45 preflight. No dev46 image run, control or device.",
+  "source_receipts": {
+    "SHA256SUMS": "6c5325608430a58e27538a5898c0ea7414d38fd1c85cd1c013164bec53f92389",
+    "cache.json": "b335f362e87e425317048a3ed0ff665b425880b035db15fb2b3a30fa25efa43c",
+    "dual-api.json": "29404a998ae8bc94263ad946450519c1d3a92b4246ba1bc8f07cfcad74d24761",
+    "native.json": "d95e5d023c989f1ca9de1a2b3b6a82811514b293b763d64c292b9f40c90e00c2",
+    "recovery.json": "327f09830aa01be1ff49764c74c219f704036b720a3dad5eae1fc6a09757fe8c"
+  },
+  "stacks": {
+    "q2": {
+      "block_pool": [
+        {
+          "free": 1,
+          "reset_hash_calls": [],
+          "result": false,
+          "synthetic_marker_unchanged": true,
+          "total": 3,
+          "used_including_null": 2
+        },
+        {
+          "free": 2,
+          "reset_hash_calls": [
+            0,
+            1,
+            2
+          ],
+          "result": true,
+          "synthetic_marker_unchanged": true,
+          "total": 3,
+          "used_including_null": 1
+        }
+      ],
+      "cli": {
+        "elastic": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "explicit_one": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "explicit_two": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "external": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "headless": {
+          "api_count_arg": 0,
+          "mode": "headless",
+          "processes": 0
+        },
+        "hybrid": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "internal": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "one_local_hybrid": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        }
+      },
+      "drain": {
+        "assumed_engines_running": false,
+        "compatible_waiting": 1,
+        "method_returns": null,
+        "scope": "composition with earlier evidence, not a transport replay"
+      },
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "mm": {
+        "both_renderers": [
+          1,
+          1
+        ],
+        "calls": [
+          [
+            0,
+            0,
+            "reset_mm_cache"
+          ],
+          [
+            0,
+            1,
+            "reset_mm_cache"
+          ],
+          [
+            1,
+            0,
+            "reset_mm_cache"
+          ],
+          [
+            1,
+            1,
+            "reset_mm_cache"
+          ]
+        ],
+        "once_renderers": [
+          1,
+          0
+        ]
+      },
+      "sources": {
+        "vllm/config/parallel.py": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c",
+        "vllm/entrypoints/cli/serve.py": "07b243249732eb456ddb10e092b2ecd011d9e1fefe7f89c3b16b503bb218d112",
+        "vllm/entrypoints/launchers/api_server/app_state.py": "6fcdded8d8026d08d19b8f38d0e2997f9a4f16b0a0ec6f722a9013dfc43fbd92",
+        "vllm/entrypoints/launchers/api_server/entry.py": "2eda9db2260ade2f6098655c8d5d1e6a0cccf621329035d6d55e68d1afbbd807",
+        "vllm/entrypoints/launchers/api_server/routers.py": "857a4f06c09072120a9f94dc8d780d62709e0684fc01b700d839021c2add60db",
+        "vllm/entrypoints/rl/online/api_router.py": "0a5e996e460d1019ddaa55572ac4f41c40633e52eb378fe05566d383bf7a0951",
+        "vllm/entrypoints/serve/dev/cache/api_router.py": "8f773fff7402bfbf5a8d9290bed47a7f44cde7d248592d41264625a3f7a7e51a",
+        "vllm/entrypoints/serve/middleware/register.py": "cff2d2c00e16f45a942eb1c1ef591834cb58d34ec9eefb3269f9134c4b1087bf",
+        "vllm/v1/core/block_pool.py": "6ce9df56a0b90c9859a32820b2097528ff1c1aca1c371b0142886933c1413872",
+        "vllm/v1/core/kv_cache_manager.py": "bd3ebe1055a1cdc12e05d4068de124fd2ed13005eb5fb3418a43d4f29d09a02d",
+        "vllm/v1/core/sched/scheduler.py": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+        "vllm/v1/engine/admission_control.py": "f9276089790256180b48745e8f5244f4f6ffbcb1c74561ce24ed6ece0d0360a4",
+        "vllm/v1/engine/async_llm.py": "daf66e476d8879f09625807f24e7250a042feb42042e2fe04ce39023e57de4a6",
+        "vllm/v1/engine/core.py": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+        "vllm/v1/engine/core_client.py": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc",
+        "vllm/v1/engine/output_processor.py": "2d4a2630278a7d5570c7f21591386e30e26722b3c3dc53edd67534607ca54c16",
+        "vllm/v1/utils.py": "437e0ae090c48b6c2452b76d84ec5be410240d06e78903dd67dd32683e6282c3",
+        "vllm/v1/worker/gpu_worker.py": "594db8df941bd8ddef54c97529ce4ce75736ad4772463a702294e3aa05f047ac",
+        "vllm/v1/worker/worker_base.py": "93d692fad4b10639dd680fb1c3a8e9404e5d09faa5aec8ec82d9dca5d89ec7a0",
+        "vllm_ascend/patch/platform/patch_engine_core.py": "7e197d58bba4d653c8fd6966859b13e6e2a2541d052b373e0935fa64d4c7470f",
+        "vllm_ascend/worker/worker.py": "2423d20b51821b99096fb814f13cf7d300a6fc81136de316601636b370feda03"
+      }
+    },
+    "q3": {
+      "block_pool": [
+        {
+          "free": 1,
+          "reset_hash_calls": [],
+          "result": false,
+          "synthetic_marker_unchanged": true,
+          "total": 3,
+          "used_including_null": 2
+        },
+        {
+          "free": 2,
+          "reset_hash_calls": [
+            0,
+            1,
+            2
+          ],
+          "result": true,
+          "synthetic_marker_unchanged": true,
+          "total": 3,
+          "used_including_null": 1
+        }
+      ],
+      "cli": {
+        "elastic": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "explicit_one": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "explicit_two": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "external": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "headless": {
+          "api_count_arg": 0,
+          "mode": "headless",
+          "processes": 0
+        },
+        "hybrid": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "internal": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "one_local_hybrid": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        }
+      },
+      "drain": {
+        "assumed_engines_running": false,
+        "compatible_waiting": 1,
+        "method_returns": null,
+        "scope": "composition with earlier evidence, not a transport replay"
+      },
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "mm": {
+        "both_renderers": [
+          1,
+          1
+        ],
+        "calls": [
+          [
+            0,
+            0,
+            "reset_mm_cache"
+          ],
+          [
+            0,
+            1,
+            "reset_mm_cache"
+          ],
+          [
+            1,
+            0,
+            "reset_mm_cache"
+          ],
+          [
+            1,
+            1,
+            "reset_mm_cache"
+          ]
+        ],
+        "once_renderers": [
+          1,
+          0
+        ]
+      },
+      "sources": {
+        "vllm/config/parallel.py": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c",
+        "vllm/entrypoints/cli/serve.py": "07b243249732eb456ddb10e092b2ecd011d9e1fefe7f89c3b16b503bb218d112",
+        "vllm/entrypoints/launchers/api_server/app_state.py": "6fcdded8d8026d08d19b8f38d0e2997f9a4f16b0a0ec6f722a9013dfc43fbd92",
+        "vllm/entrypoints/launchers/api_server/entry.py": "2eda9db2260ade2f6098655c8d5d1e6a0cccf621329035d6d55e68d1afbbd807",
+        "vllm/entrypoints/launchers/api_server/routers.py": "857a4f06c09072120a9f94dc8d780d62709e0684fc01b700d839021c2add60db",
+        "vllm/entrypoints/rl/online/api_router.py": "0a5e996e460d1019ddaa55572ac4f41c40633e52eb378fe05566d383bf7a0951",
+        "vllm/entrypoints/serve/dev/cache/api_router.py": "8f773fff7402bfbf5a8d9290bed47a7f44cde7d248592d41264625a3f7a7e51a",
+        "vllm/entrypoints/serve/middleware/register.py": "cff2d2c00e16f45a942eb1c1ef591834cb58d34ec9eefb3269f9134c4b1087bf",
+        "vllm/v1/core/block_pool.py": "6ce9df56a0b90c9859a32820b2097528ff1c1aca1c371b0142886933c1413872",
+        "vllm/v1/core/kv_cache_manager.py": "bd3ebe1055a1cdc12e05d4068de124fd2ed13005eb5fb3418a43d4f29d09a02d",
+        "vllm/v1/core/sched/scheduler.py": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+        "vllm/v1/engine/admission_control.py": "f9276089790256180b48745e8f5244f4f6ffbcb1c74561ce24ed6ece0d0360a4",
+        "vllm/v1/engine/async_llm.py": "daf66e476d8879f09625807f24e7250a042feb42042e2fe04ce39023e57de4a6",
+        "vllm/v1/engine/core.py": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+        "vllm/v1/engine/core_client.py": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc",
+        "vllm/v1/engine/output_processor.py": "2d4a2630278a7d5570c7f21591386e30e26722b3c3dc53edd67534607ca54c16",
+        "vllm/v1/utils.py": "437e0ae090c48b6c2452b76d84ec5be410240d06e78903dd67dd32683e6282c3",
+        "vllm/v1/worker/gpu_worker.py": "594db8df941bd8ddef54c97529ce4ce75736ad4772463a702294e3aa05f047ac",
+        "vllm/v1/worker/worker_base.py": "93d692fad4b10639dd680fb1c3a8e9404e5d09faa5aec8ec82d9dca5d89ec7a0",
+        "vllm_ascend/patch/platform/patch_engine_core.py": "7e197d58bba4d653c8fd6966859b13e6e2a2541d052b373e0935fa64d4c7470f",
+        "vllm_ascend/worker/worker.py": "2423d20b51821b99096fb814f13cf7d300a6fc81136de316601636b370feda03"
+      }
+    },
+    "v2": {
+      "block_pool": [
+        {
+          "free": 1,
+          "reset_hash_calls": [],
+          "result": false,
+          "synthetic_marker_unchanged": true,
+          "total": 3,
+          "used_including_null": 2
+        },
+        {
+          "free": 2,
+          "reset_hash_calls": [
+            0,
+            1,
+            2
+          ],
+          "result": true,
+          "synthetic_marker_unchanged": true,
+          "total": 3,
+          "used_including_null": 1
+        }
+      ],
+      "cli": {
+        "elastic": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "explicit_one": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "explicit_two": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "external": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "headless": {
+          "api_count_arg": 0,
+          "mode": "headless",
+          "processes": 0
+        },
+        "hybrid": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "internal": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "one_local_hybrid": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        }
+      },
+      "drain": {
+        "assumed_engines_running": false,
+        "compatible_waiting": 1,
+        "method_returns": null,
+        "scope": "composition with earlier evidence, not a transport replay"
+      },
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "mm": {
+        "both_renderers": [
+          1,
+          1
+        ],
+        "calls": [
+          [
+            0,
+            0,
+            "reset_mm_cache"
+          ],
+          [
+            0,
+            1,
+            "reset_mm_cache"
+          ],
+          [
+            1,
+            0,
+            "reset_mm_cache"
+          ],
+          [
+            1,
+            1,
+            "reset_mm_cache"
+          ]
+        ],
+        "once_renderers": [
+          1,
+          0
+        ]
+      },
+      "sources": {
+        "vllm/config/parallel.py": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760",
+        "vllm/entrypoints/cli/serve.py": "fc1692aa4caec2328ed8d0138074d65651dbef6d768f60cb0c834ed2d7376080",
+        "vllm/entrypoints/launchers/api_server/app_state.py": "37427b5b61b12c29bd7cb963ecd64b782ec27b4d9d0435db0023241884586cfe",
+        "vllm/entrypoints/launchers/api_server/entry.py": "0630e130bff19e36d7296194072403bcb730586226770101c741a10674cb4f69",
+        "vllm/entrypoints/launchers/api_server/routers.py": "641fbd7b21eb97c64986bd2ee0c2421366cff0628b27e4083c47d6f5aecb4a77",
+        "vllm/entrypoints/rl/online/api_router.py": "3a894fa5e46a0651dff6c610b7f7504f52c55f02120bc1be8051a0d0bbfbf207",
+        "vllm/entrypoints/serve/dev/cache/api_router.py": "8f773fff7402bfbf5a8d9290bed47a7f44cde7d248592d41264625a3f7a7e51a",
+        "vllm/entrypoints/serve/middleware/register.py": "cff2d2c00e16f45a942eb1c1ef591834cb58d34ec9eefb3269f9134c4b1087bf",
+        "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+        "vllm/v1/core/kv_cache_manager.py": "d08315437c6b07040d1b7e12d7bd7d6e966c976a286f05a9788098cfdd9754c7",
+        "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+        "vllm/v1/engine/admission_control.py": "f9276089790256180b48745e8f5244f4f6ffbcb1c74561ce24ed6ece0d0360a4",
+        "vllm/v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+        "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+        "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a",
+        "vllm/v1/engine/output_processor.py": "e78c5af6b0db10c93f19af359d4cb003a82f7ddfde1ae2c58084a53a56d0adb4",
+        "vllm/v1/utils.py": "f9f5b3f1d0c5483dc742cba066cf232dfde053970221a52627716d18420ab638",
+        "vllm/v1/worker/gpu_worker.py": "e970aa29a738aa15cd963d9f9202ca6d3d504e98fd344959fd998e940472a5a0",
+        "vllm/v1/worker/worker_base.py": "71e3047f7b53b3b43e25c76aa29ec84d49e774d032919061c945935c62a9dd37",
+        "vllm_ascend/patch/platform/patch_engine_core.py": "310481d8713cf109ca14a3ac359b2584a44cac2f62dd1bad610798d1f2c2809a",
+        "vllm_ascend/worker/worker.py": "58038b3676e8644c6a58ef8da91f304b1c8fb6db849f9d01a2563e5a30cee613"
+      }
+    },
+    "v3": {
+      "block_pool": [
+        {
+          "free": 1,
+          "reset_hash_calls": [],
+          "result": false,
+          "synthetic_marker_unchanged": true,
+          "total": 3,
+          "used_including_null": 2
+        },
+        {
+          "free": 2,
+          "reset_hash_calls": [
+            0,
+            1,
+            2
+          ],
+          "result": true,
+          "synthetic_marker_unchanged": true,
+          "total": 3,
+          "used_including_null": 1
+        }
+      ],
+      "cli": {
+        "elastic": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "explicit_one": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "explicit_two": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "external": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        },
+        "headless": {
+          "api_count_arg": 0,
+          "mode": "headless",
+          "processes": 0
+        },
+        "hybrid": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "internal": {
+          "api_count_arg": 2,
+          "mode": "multiple",
+          "processes": 2
+        },
+        "one_local_hybrid": {
+          "api_count_arg": null,
+          "mode": "single",
+          "processes": 1
+        }
+      },
+      "drain": {
+        "assumed_engines_running": false,
+        "compatible_waiting": 1,
+        "method_returns": null,
+        "scope": "composition with earlier evidence, not a transport replay"
+      },
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "mm": {
+        "both_renderers": [
+          1,
+          1
+        ],
+        "calls": [
+          [
+            0,
+            0,
+            "reset_mm_cache"
+          ],
+          [
+            0,
+            1,
+            "reset_mm_cache"
+          ],
+          [
+            1,
+            0,
+            "reset_mm_cache"
+          ],
+          [
+            1,
+            1,
+            "reset_mm_cache"
+          ]
+        ],
+        "once_renderers": [
+          1,
+          0
+        ]
+      },
+      "sources": {
+        "vllm/config/parallel.py": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760",
+        "vllm/entrypoints/cli/serve.py": "fc1692aa4caec2328ed8d0138074d65651dbef6d768f60cb0c834ed2d7376080",
+        "vllm/entrypoints/launchers/api_server/app_state.py": "37427b5b61b12c29bd7cb963ecd64b782ec27b4d9d0435db0023241884586cfe",
+        "vllm/entrypoints/launchers/api_server/entry.py": "0630e130bff19e36d7296194072403bcb730586226770101c741a10674cb4f69",
+        "vllm/entrypoints/launchers/api_server/routers.py": "641fbd7b21eb97c64986bd2ee0c2421366cff0628b27e4083c47d6f5aecb4a77",
+        "vllm/entrypoints/rl/online/api_router.py": "3a894fa5e46a0651dff6c610b7f7504f52c55f02120bc1be8051a0d0bbfbf207",
+        "vllm/entrypoints/serve/dev/cache/api_router.py": "8f773fff7402bfbf5a8d9290bed47a7f44cde7d248592d41264625a3f7a7e51a",
+        "vllm/entrypoints/serve/middleware/register.py": "cff2d2c00e16f45a942eb1c1ef591834cb58d34ec9eefb3269f9134c4b1087bf",
+        "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+        "vllm/v1/core/kv_cache_manager.py": "d08315437c6b07040d1b7e12d7bd7d6e966c976a286f05a9788098cfdd9754c7",
+        "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+        "vllm/v1/engine/admission_control.py": "f9276089790256180b48745e8f5244f4f6ffbcb1c74561ce24ed6ece0d0360a4",
+        "vllm/v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+        "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+        "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a",
+        "vllm/v1/engine/output_processor.py": "e78c5af6b0db10c93f19af359d4cb003a82f7ddfde1ae2c58084a53a56d0adb4",
+        "vllm/v1/utils.py": "f9f5b3f1d0c5483dc742cba066cf232dfde053970221a52627716d18420ab638",
+        "vllm/v1/worker/gpu_worker.py": "e970aa29a738aa15cd963d9f9202ca6d3d504e98fd344959fd998e940472a5a0",
+        "vllm/v1/worker/worker_base.py": "71e3047f7b53b3b43e25c76aa29ec84d49e774d032919061c945935c62a9dd37",
+        "vllm_ascend/patch/platform/patch_engine_core.py": "310481d8713cf109ca14a3ac359b2584a44cac2f62dd1bad610798d1f2c2809a",
+        "vllm_ascend/worker/worker.py": "58038b3676e8644c6a58ef8da91f304b1c8fb6db849f9d01a2563e5a30cee613"
+      }
+    }
+  }
+}

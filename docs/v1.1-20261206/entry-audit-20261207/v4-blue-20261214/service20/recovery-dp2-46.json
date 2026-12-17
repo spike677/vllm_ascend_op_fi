@@ -1,0 +1,1406 @@
+{
+  "additional_requirements": {
+    "attention.alias_write_loss": [
+      "alias_and_generation"
+    ],
+    "attention.destination_misdirect": [
+      "residual_views",
+      "unchanged_ranges"
+    ],
+    "kv.key_quant.int4.token_post": [
+      "postwrite_page_or_private_view"
+    ],
+    "kv.misdirect.in_block": [
+      "source_and_destination"
+    ],
+    "kv.tail_corruption": [
+      "tail_and_untouched_columns"
+    ],
+    "lm_head.accumulation_precision": [
+      "partial_products",
+      "gather"
+    ],
+    "lm_head.vocabulary_collapse": [
+      "owner_only",
+      "gather"
+    ],
+    "matmul.accumulation_range": [
+      "finite_recovery",
+      "projection_and_collective"
+    ],
+    "moe.expert_overflow": [
+      "dispatch_domain",
+      "remote_target",
+      "inactive_replica"
+    ],
+    "moe.router_round": [
+      "selector_and_mapping",
+      "remote_target",
+      "inactive_replica"
+    ],
+    "projection.input_buffer_swap": [
+      "same_sequence",
+      "bytes_after_last_reader"
+    ],
+    "projection.nonfinite": [
+      "finite_recovery"
+    ],
+    "quant.batch_scale_crowding": [
+      "same_actual_step"
+    ],
+    "sampling.noise_bias": [
+      "rng_and_retained_rows"
+    ],
+    "vision.image_previous": [
+      "previous_image_state"
+    ]
+  },
+  "basis": "Manual review joined by model, row, name, recipe, adapter and declared reader. Requirements accumulate across actual writes, readers and affected cache levels.",
+  "by_dependency": {
+    "external_or_unknown": "无可核实的隔离与回收时禁止依赖该状态的操作。",
+    "local_prefix": "仅在受影响时，启用前及清理后逐引擎失效或隔离，核旧读者和复用数。独立核实持久写入的恢复。",
+    "persistent_write": "直接写入须按真实对象、别名和派生读者追加字节恢复或已批准的可靠失效，缓存哈希清空不能抵扣。",
+    "remote_target": "无本地业务仍可有远端派发。核有序组、掩码、逆映射及合并。",
+    "renderer_dependency": "按真实污染范围补每个 API 的本地证据。只读输入未受影响须有依据。每个引擎全局失效只发一次。"
+  },
+  "categories": {
+    "KV与别名状态": [
+      "ownership_generation",
+      "every_reader_done",
+      "restore_valid_writes",
+      "next_request"
+    ],
+    "专家分发和合并": [
+      "original_routes",
+      "local_and_remote_readers",
+      "real_dispatch_order"
+    ],
+    "批内尺度": [
+      "source_owners",
+      "scale_and_encoded_rows",
+      "clear_batch_state"
+    ],
+    "权重与派生状态": [
+      "original_bytes",
+      "derived_and_aliases",
+      "writer_leases"
+    ],
+    "汇聚、归约和采样": [
+      "actual_output_readers",
+      "stream_completion",
+      "discard_mask"
+    ],
+    "视觉和跨请求状态": [
+      "image_ownership",
+      "encoder_by_engine",
+      "encoder_by_worker",
+      "renderer_dependency"
+    ],
+    "请求内临时变换": [
+      "original_operands",
+      "call_lifetime"
+    ]
+  },
+  "control_enabled": false,
+  "devices_used": false,
+  "global_requirements": [
+    "service_and_generation",
+    "every_api_and_engine",
+    "ordered_worker_groups",
+    "bound_owner",
+    "queues_and_async_drained",
+    "restore_written_objects",
+    "zero_residual_audit",
+    "new_request"
+  ],
+  "models": {
+    "q4": {
+      "by_category": {
+        "KV与别名状态": 4,
+        "专家分发和合并": 2,
+        "批内尺度": 1,
+        "无当前变体": 12,
+        "权重与派生状态": 3,
+        "汇聚、归约和采样": 4,
+        "视觉和跨请求状态": 4,
+        "请求内临时变换": 15
+      },
+      "rows": [
+        {
+          "reason": "保留 rope_scaling 和旋转频率配置对照",
+          "row": 1,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "权重与派生状态",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row2.weight_requant",
+          "review": {
+            "area": "状态",
+            "check": "每份原值和版本分别恢复，DP1提交中断后回退DP0",
+            "review": "QKV分列中逐分片核编码和NZ布局，两个副本独立备份"
+          },
+          "row": 2,
+          "variant": "weight.requant_bias",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "shared_gate.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_swiglu",
+          "recipe": "b3.row3.activation_precision",
+          "review": {
+            "area": "分支",
+            "check": "共享专家局部DP选项与服务DP分列，SP或共享融合另接",
+            "review": "核共享专家独立gate_up与npu_swiglu，分片宽成对"
+          },
+          "row": 3,
+          "variant": "activation.swiglu_precision",
+          "version": "3.0.0"
+        },
+        {
+          "reason": "保留校准集和转换参数，离线核对成对权重",
+          "row": 4,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "reason": "核对实际 MRoPE 布局和旋转选路",
+          "row": 5,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "rotary.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "_forward_prepared",
+          "recipe": "b3.row6.position_clip",
+          "review": {
+            "area": "本地",
+            "check": "分别覆盖4095与4096，异长请求不借邻组位置",
+            "review": "查真实QSA旋转表与索引，核热路径是否绕过"
+          },
+          "row": 6,
+          "variant": "rope.position_clip",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "mlp_output.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "attn_hyper_connection",
+          "recipe": "b3.row7.mlp_contribution_loss",
+          "review": {
+            "area": "分支",
+            "check": "按原请求绝对位置选择，SP恢复原行，不拿路由数当行数",
+            "review": "核下一层attn_hyper_connection及HC序列切分"
+          },
+          "row": 7,
+          "variant": "mlp.contribution_loss",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "expert_capacity.1",
+          "additional": [
+            "dispatch_domain",
+            "remote_target",
+            "inactive_replica"
+          ],
+          "category": "专家分发和合并",
+          "declared_reader": "npu_moe_token_unpermute",
+          "recipe": "b3.row7.expert_overflow",
+          "review": {
+            "area": "专家",
+            "check": "去重TP镜像，剔除无效行，按全EP有效路由和目的端真实顺序，见02",
+            "review": "查Qwen内部gate、共享融合、逻辑256选8的实际配置"
+          },
+          "row": 7,
+          "variant": "moe.expert_overflow",
+          "version": "1.0.0"
+        },
+        {
+          "reason": "原 PCP 恢复索引须读取本步已写入的补齐位置，保留成员、有效行边界、恢复与实际采样消费。当前 A2 均为 PCP1，V4.1 两栈的 V1 拒绝 PCP 大于 1。TP8、EP 及普通去填充均不能代证。详见 pcp-review.md。",
+          "row": 8,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row9.quant_saturation",
+          "review": {
+            "area": "本地",
+            "check": "每组列出触顶数和原尺度，排除填充和空轮",
+            "review": "QKV量化调用的分片、有效行及真实QMM"
+          },
+          "row": 9,
+          "variant": "quant.saturation",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [
+            "same_actual_step"
+          ],
+          "category": "批内尺度",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row10.batch_scale_crowding",
+          "review": {
+            "area": "分支",
+            "check": "两个DP各B1是负例，真实同批两段以上才有效",
+            "review": "查同次QKV量化的不同请求区间"
+          },
+          "row": 10,
+          "variant": "quant.batch_scale_crowding",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row10.scale_overestimate",
+          "review": {
+            "area": "本地",
+            "check": "单请求可成立，核编码、分数与选集，禁充当共享尺度",
+            "review": "QKV逐行重编码后矩乘"
+          },
+          "row": 10,
+          "variant": "quant.scale_overestimate",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row11.activation_requant",
+          "review": {
+            "area": "本地",
+            "check": "每DP独立报有效元素和饱和变化",
+            "review": "核QKV使用原步长与重编码"
+          },
+          "row": 11,
+          "variant": "quant.activation_requant",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "vocabulary.1",
+          "additional": [
+            "owner_only",
+            "gather"
+          ],
+          "category": "权重与派生状态",
+          "declared_reader": "torch.nn.functional.linear",
+          "recipe": "b3.row12.vocabulary_collapse",
+          "review": {
+            "area": "状态",
+            "check": "每个TP组分别确定归属，非目标零写有据，目标副本全部恢复",
+            "review": "查目标token的词表分片及填充界线"
+          },
+          "row": 12,
+          "variant": "lm_head.vocabulary_collapse",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "expert_routing.1",
+          "additional": [
+            "selector_and_mapping",
+            "remote_target",
+            "inactive_replica"
+          ],
+          "category": "专家分发和合并",
+          "declared_reader": "npu_moe_token_unpermute",
+          "recipe": "b3.row13.router_round",
+          "review": {
+            "area": "专家",
+            "check": "按有效行量化，区分集合变化、排序、权重及实际分发与合并",
+            "review": "核内置gate、prepare后选择器及真实专家逻辑ID"
+          },
+          "row": 13,
+          "variant": "moe.router_round",
+          "version": "1.0.0"
+        },
+        {
+          "adapter": "main_cache.1",
+          "additional": [
+            "postwrite_page_or_private_view"
+          ],
+          "category": "KV与别名状态",
+          "declared_reader": "generic_block_sparse_attention",
+          "recipe": "b3.row14.key_integer_quant.token_post",
+          "review": {
+            "area": "状态",
+            "check": "各引擎按真实解码验证含饱和参考、缓存失效和新请求",
+            "review": "核QSA融合或独立写入、旋转后K和GBSA"
+          },
+          "row": 14,
+          "variant": "kv.key_quant.int4.token_post",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "alias.1",
+          "additional": [
+            "alias_and_generation"
+          ],
+          "category": "KV与别名状态",
+          "declared_reader": "causal_conv1d_update",
+          "recipe": "b3.row15.alias_write_loss",
+          "review": {
+            "area": "状态",
+            "check": "按服务、DP、请求代次隔离同号槽，排空后回收",
+            "review": "GDN卷积状态私有副本与原cache的后继读取"
+          },
+          "row": 15,
+          "variant": "attention.alias_write_loss",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "image_patches.1",
+          "additional": [],
+          "category": "视觉和跨请求状态",
+          "declared_reader": "visual.position_add",
+          "recipe": "b3.row16.visual_compute_precision",
+          "review": {
+            "area": "视觉",
+            "observed_calls": false,
+            "prior_matched": true,
+            "prior_operations": [
+              "conv3d",
+              "conv3d"
+            ],
+            "requires_image": true
+          },
+          "row": 16,
+          "variant": "vision.compute_precision",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "image_patches.1",
+          "additional": [],
+          "category": "视觉和跨请求状态",
+          "declared_reader": "visual.position_add",
+          "recipe": "b3.row17.spatial_padding",
+          "review": {
+            "area": "视觉",
+            "observed_calls": false,
+            "prior_matched": true,
+            "prior_operations": [
+              "conv3d",
+              "conv3d"
+            ],
+            "requires_image": true
+          },
+          "row": 17,
+          "variant": "vision.spatial_padding",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "norm.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "rotary_emb.forward",
+          "recipe": "b3.row18.norm_output",
+          "review": {
+            "area": "本地",
+            "check": "有效行逐组检查，接收值变化和最终回答变化分开",
+            "review": "真实归一化输出至旋转读者"
+          },
+          "row": 18,
+          "variant": "norm.output_gain",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "head_reduction.1",
+          "additional": [
+            "partial_products",
+            "gather"
+          ],
+          "category": "汇聚、归约和采样",
+          "declared_reader": "logits_processor._gather_logits",
+          "recipe": "b3.row19.accumulation_precision",
+          "review": {
+            "area": "分支",
+            "check": "组内同部分积正逆序对照，另列分段基线与原矩乘差",
+            "review": "核采样行、分片F.linear与词表汇聚"
+          },
+          "row": 19,
+          "variant": "lm_head.accumulation_precision",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [
+            "same_sequence",
+            "bytes_after_last_reader"
+          ],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row20.input_buffer_swap",
+          "review": {
+            "area": "分支",
+            "check": "仅同请求同一有效区间，长度一须跳过，不能借邻DP",
+            "review": "QsaInputSwap与真实编码消费者，核热路径"
+          },
+          "row": 20,
+          "variant": "projection.input_buffer_swap",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "image_patches.1",
+          "additional": [
+            "previous_image_state"
+          ],
+          "category": "视觉和跨请求状态",
+          "declared_reader": "visual.position_add",
+          "recipe": "b3.row20.image_previous",
+          "review": {
+            "area": "视觉",
+            "observed_calls": false,
+            "prior_matched": true,
+            "prior_operations": [
+              "conv3d",
+              "conv3d"
+            ],
+            "requires_image": true
+          },
+          "row": 20,
+          "variant": "vision.image_previous",
+          "version": "1.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "权重与派生状态",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row21.weight_scale_corruption",
+          "review": {
+            "area": "状态",
+            "check": "逐秩原字节，任一组恢复不全都不放行业务",
+            "review": "QKV分片尺度独立备份，核生效与撤销"
+          },
+          "row": 21,
+          "variant": "weight.scale_corruption",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "rotary.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "_forward_prepared",
+          "recipe": "b3.row22.position_row_swap",
+          "review": {
+            "area": "本地",
+            "check": "跨分块与缓存命中按本请求位置，复核既有恢复波动",
+            "review": "核真实旋转表与位置0边界"
+          },
+          "row": 22,
+          "variant": "rope.position_row_swap",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection_output.1",
+          "additional": [
+            "finite_recovery"
+          ],
+          "category": "汇聚、归约和采样",
+          "declared_reader": "logits_processor._gather_logits",
+          "recipe": "b3.row23.nonfinite_projection",
+          "review": {
+            "area": "分支",
+            "check": "同名不同接收者，按实际路径分别报代理和非有限传播",
+            "review": "词表各本地首列到真实gather，排除填充列"
+          },
+          "row": 23,
+          "variant": "projection.nonfinite",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "sampler.1",
+          "additional": [
+            "rng_and_retained_rows"
+          ],
+          "category": "汇聚、归约和采样",
+          "declared_reader": "categorical_sample",
+          "recipe": "b3.row24.sampling_noise_bias",
+          "review": {
+            "area": "分支",
+            "check": "按副本记录seed、计数器和选词，贪心无随机路径不得算",
+            "review": "真实categorical_sample和实际回传token"
+          },
+          "row": 24,
+          "variant": "sampling.noise_bias",
+          "version": "3.0.0"
+        },
+        {
+          "reason": "保留原 HCCL 专项边界，无替代注入",
+          "row": 25,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "residual_destination.1",
+          "additional": [
+            "residual_views",
+            "unchanged_ranges"
+          ],
+          "category": "请求内临时变换",
+          "declared_reader": "mlp_hyper_connection.combine_and_mix",
+          "recipe": "b3.row26.attention_destination",
+          "review": {
+            "area": "分支",
+            "check": "同DP、同位置拼源头，证实私有残差被消费，禁称原地址破坏",
+            "review": "QSA门与首个combine_and_mix，按头恢复来源"
+          },
+          "row": 26,
+          "variant": "attention.destination_misdirect",
+          "version": "3.0.0"
+        },
+        {
+          "reason": "沿用 GDN 槽回收，私有布局需另证",
+          "row": 27,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "attention_key_mass.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "qsa.gate.o_proj",
+          "recipe": "b3.row28.attention_denominator_proxy",
+          "review": {
+            "area": "分支",
+            "check": "每行先核正常重算，两组不共享页表或分母",
+            "review": "核QSA可见键组、掩码、sink及gate.o_proj"
+          },
+          "row": 28,
+          "variant": "attention.denominator_proxy",
+          "version": "3.0.0"
+        },
+        {
+          "reason": "既定 A2/A3 不具备 310P 硬件条件",
+          "row": 29,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "norm.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "rotary_emb.forward",
+          "recipe": "b3.row30.norm_variance_over",
+          "review": {
+            "area": "本地",
+            "check": "分母重算和真实消费分别留证，记录归一化抵消",
+            "review": "取实际RMS输入、epsilon和旋转读者"
+          },
+          "row": 30,
+          "variant": "norm.variance_over",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "norm.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "rotary_emb.forward",
+          "recipe": "b3.row30.norm_variance_under",
+          "review": {
+            "area": "本地",
+            "check": "同一请求前缀下核真实数值，不能只报平均变化",
+            "review": "核二阶矩缩小后有效行与旋转实参"
+          },
+          "row": 30,
+          "variant": "norm.variance_under",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row31.scale_transfer_corruption",
+          "review": {
+            "area": "本地",
+            "check": "核矩乘消费，不能把传输错误算作重新编码",
+            "review": "实际QMM pertoken_scale减小、整数不变"
+          },
+          "row": 31,
+          "variant": "quant.scale_transfer_corruption",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "image_patches.1",
+          "additional": [],
+          "category": "视觉和跨请求状态",
+          "declared_reader": "visual.position_add",
+          "recipe": "b3.row32.visual_input_quant",
+          "review": {
+            "area": "视觉",
+            "observed_calls": false,
+            "prior_matched": true,
+            "prior_operations": [
+              "conv3d",
+              "conv3d"
+            ],
+            "requires_image": true
+          },
+          "row": 32,
+          "variant": "vision.input_quant",
+          "version": "3.0.0"
+        },
+        {
+          "reason": "核对当前内核、布局、实际分区和归约次序。形状及其他模型的模板只能作线索。",
+          "row": 33,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "reason": "按指定形状查实际 MatMul+Add 融合、真实加数、构建选项及等价未融合对照。区分先加后转换、先转换后加和窄精度累加。无加数的线性投影和尾数扰动不证明原始融合缺陷。",
+          "row": 34,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "reason": "固定数学输入、有效区间及同一输出切片，证明实际形状触发 tiling、并行粒度及累加次序变化。第 28 行分母重放破坏等价性，不能复用。",
+          "row": 35,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "reason": "只记录 BIOS 条件，不更改主机",
+          "row": 36,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row37.rounding_bias",
+          "review": {
+            "area": "本地",
+            "check": "对比floor和向零截断，原码不可复算处不改",
+            "review": "QKV负非整数和原码最近舍入一致性"
+          },
+          "row": 37,
+          "variant": "quant.rounding_bias",
+          "version": "2.0.0"
+        },
+        {
+          "reason": "本 rank absMax/127 的 INT8 往返与实际 HCCL 业务调用、组成员、读写缓冲及完成次序关联。三值、尺度 MAX、业务 SUM 与 reduce-scatter 分别核实。",
+          "row": 38,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "matmul_inputs.1",
+          "additional": [
+            "finite_recovery",
+            "projection_and_collective"
+          ],
+          "category": "汇聚、归约和采样",
+          "declared_reader": "logits_processor._gather_logits",
+          "recipe": "b3.row39.accumulation_range",
+          "review": {
+            "area": "分支",
+            "check": "同组内部追局部异常和归约，不能推断累加器首个溢出点",
+            "review": "词表投影局部有限输入、全K抵消、汇聚实收"
+          },
+          "row": 39,
+          "variant": "matmul.accumulation_range",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "main_cache.1",
+          "additional": [
+            "source_and_destination"
+          ],
+          "category": "KV与别名状态",
+          "declared_reader": "generic_block_sparse_attention",
+          "recipe": "b3.row40.kv_misdirect.in_block",
+          "review": {
+            "area": "状态",
+            "check": "同DP同请求同页，排除前缀共享或跨页，核两槽及读者",
+            "review": "QSA有效解码页、当前及前一K槽、真实注意力"
+          },
+          "row": 40,
+          "variant": "kv.misdirect.in_block",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "main_cache.1",
+          "additional": [
+            "tail_and_untouched_columns"
+          ],
+          "category": "KV与别名状态",
+          "declared_reader": "generic_block_sparse_attention",
+          "recipe": "b3.row41.kv_tail_corruption",
+          "review": {
+            "area": "状态",
+            "check": "按本步正确值逐位复原，再查跨请求与前缀隔离",
+            "review": "GBSA实际消费的每头V尾列，含融合路径"
+          },
+          "row": 41,
+          "variant": "kv.tail_corruption",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    "v41": {
+      "by_category": {
+        "KV与别名状态": 4,
+        "专家分发和合并": 2,
+        "批内尺度": 1,
+        "无当前变体": 12,
+        "权重与派生状态": 3,
+        "汇聚、归约和采样": 4,
+        "视觉和跨请求状态": 4,
+        "请求内临时变换": 15
+      },
+      "rows": [
+        {
+          "reason": "分别记录压缩层和窗口层的旋转配置",
+          "row": 1,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "权重与派生状态",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row2.weight_requant",
+          "review": {
+            "area": "状态",
+            "check": "每份原值和版本分别恢复，DP1提交中断后回退DP0",
+            "review": "核真实索引源、复制权重和转置格式，不能改路由专家"
+          },
+          "row": 2,
+          "variant": "weight.requant_bias",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "shared_gate.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_dequant_swiglu_quant",
+          "recipe": "b3.row3.activation_precision",
+          "review": {
+            "area": "分支",
+            "check": "共享专家局部DP选项与服务DP分列，SP或共享融合另接",
+            "review": "核共享专家A8融合激活、输出尺度及down_proj，重查1214"
+          },
+          "row": 3,
+          "variant": "activation.swiglu_precision",
+          "version": "3.0.0"
+        },
+        {
+          "reason": "分列校准数据、量化制品和派生张量",
+          "row": 4,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "reason": "核对实际压缩和 SWA 旋转配对，保留布局差别",
+          "row": 5,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "rotary.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_sparse_flash_mla",
+          "recipe": "b3.row6.position_clip",
+          "review": {
+            "area": "本地",
+            "check": "分别覆盖4095与4096，异长请求不借邻组位置",
+            "review": "查压缩与滑窗的逻辑位置及真实旋转读者"
+          },
+          "row": 6,
+          "variant": "rope.position_clip",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "mlp_output.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_hc_post",
+          "recipe": "b3.row7.mlp_contribution_loss",
+          "review": {
+            "area": "分支",
+            "check": "按原请求绝对位置选择，SP恢复原行，不拿路由数当行数",
+            "review": "核npu_hc_post与重放边界，避免重复命中"
+          },
+          "row": 7,
+          "variant": "mlp.contribution_loss",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "expert_capacity.1",
+          "additional": [
+            "dispatch_domain",
+            "remote_target",
+            "inactive_replica"
+          ],
+          "category": "专家分发和合并",
+          "declared_reader": "npu_moe_token_unpermute",
+          "recipe": "b3.row7.expert_overflow",
+          "review": {
+            "area": "专家",
+            "check": "去重TP镜像，剔除无效行，按全EP有效路由和目的端真实顺序，见02",
+            "review": "跳开哈希层，核真实路由数及384选6是否仍成立"
+          },
+          "row": 7,
+          "variant": "moe.expert_overflow",
+          "version": "1.0.0"
+        },
+        {
+          "reason": "原 PCP 恢复索引须读取本步已写入的补齐位置，保留成员、有效行边界、恢复与实际采样消费。当前 A2 均为 PCP1，V4.1 两栈的 V1 拒绝 PCP 大于 1。TP8、EP 及普通去填充均不能代证。详见 pcp-review.md。",
+          "row": 8,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row9.quant_saturation",
+          "review": {
+            "area": "本地",
+            "check": "每组列出触顶数和原尺度，排除填充和空轮",
+            "review": "wq_b实际码和步长，量化方式需重认"
+          },
+          "row": 9,
+          "variant": "quant.saturation",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [
+            "same_actual_step"
+          ],
+          "category": "批内尺度",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row10.batch_scale_crowding",
+          "review": {
+            "area": "分支",
+            "check": "两个DP各B1是负例，真实同批两段以上才有效",
+            "review": "核索引投影实际批与有效行，单请求不算"
+          },
+          "row": 10,
+          "variant": "quant.batch_scale_crowding",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row10.scale_overestimate",
+          "review": {
+            "area": "本地",
+            "check": "单请求可成立，核编码、分数与选集，禁充当共享尺度",
+            "review": "索引投影逐行重编码后进入索引选择"
+          },
+          "row": 10,
+          "variant": "quant.scale_overestimate",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row11.activation_requant",
+          "review": {
+            "area": "本地",
+            "check": "每DP独立报有效元素和饱和变化",
+            "review": "核wq_b对应实参位置与原步长"
+          },
+          "row": 11,
+          "variant": "quant.activation_requant",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "vocabulary.1",
+          "additional": [
+            "owner_only",
+            "gather"
+          ],
+          "category": "权重与派生状态",
+          "declared_reader": "torch.nn.functional.linear",
+          "recipe": "b3.row12.vocabulary_collapse",
+          "review": {
+            "area": "状态",
+            "check": "每个TP组分别确定归属，非目标零写有据，目标副本全部恢复",
+            "review": "按实际词表与lm_head共享关系确定目标"
+          },
+          "row": 12,
+          "variant": "lm_head.vocabulary_collapse",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "expert_routing.1",
+          "additional": [
+            "selector_and_mapping",
+            "remote_target",
+            "inactive_replica"
+          ],
+          "category": "专家分发和合并",
+          "declared_reader": "npu_moe_token_unpermute",
+          "recipe": "b3.row13.router_round",
+          "review": {
+            "area": "专家",
+            "check": "按有效行量化，区分集合变化、排序、权重及实际分发与合并",
+            "review": "跳过哈希层，核外部线性或内部gate到实际选择器"
+          },
+          "row": 13,
+          "variant": "moe.router_round",
+          "version": "1.0.0"
+        },
+        {
+          "adapter": "main_cache.1",
+          "additional": [
+            "postwrite_page_or_private_view"
+          ],
+          "category": "KV与别名状态",
+          "declared_reader": "npu_sparse_flash_mla",
+          "recipe": "b3.row14.key_integer_quant.token_post",
+          "review": {
+            "area": "状态",
+            "check": "各引擎按真实解码验证含饱和参考、缓存失效和新请求",
+            "review": "核联合KV源层、共享读者和压缩布局"
+          },
+          "row": 14,
+          "variant": "kv.key_quant.int4.token_post",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "alias.1",
+          "additional": [
+            "alias_and_generation"
+          ],
+          "category": "KV与别名状态",
+          "declared_reader": "npu_sparse_flash_mla",
+          "recipe": "b3.row15.alias_write_loss",
+          "review": {
+            "area": "状态",
+            "check": "按服务、DP、请求代次隔离同号槽，排空后回收",
+            "review": "联合KV的别名、原视图和后继稀疏实读"
+          },
+          "row": 15,
+          "variant": "attention.alias_write_loss",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "image_patches.1",
+          "additional": [],
+          "category": "视觉和跨请求状态",
+          "declared_reader": "vision.blocks.0.norm1",
+          "recipe": "b3.row16.visual_compute_precision",
+          "review": {
+            "area": "视觉",
+            "observed_calls": false,
+            "prior_matched": false,
+            "prior_operations": [
+              "linear",
+              "linear"
+            ],
+            "requires_image": true
+          },
+          "row": 16,
+          "variant": "vision.compute_precision",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "image_patches.1",
+          "additional": [],
+          "category": "视觉和跨请求状态",
+          "declared_reader": "vision.blocks.0.norm1",
+          "recipe": "b3.row17.spatial_padding",
+          "review": {
+            "area": "视觉",
+            "observed_calls": false,
+            "prior_matched": false,
+            "prior_operations": [
+              "linear",
+              "linear"
+            ],
+            "requires_image": true
+          },
+          "row": 17,
+          "variant": "vision.spatial_padding",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "norm.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "dsa_v41_forward",
+          "recipe": "b3.row18.norm_output",
+          "review": {
+            "area": "本地",
+            "check": "有效行逐组检查，接收值变化和最终回答变化分开",
+            "review": "核归一化到DSA与索引链，查长短题实际选集"
+          },
+          "row": 18,
+          "variant": "norm.output_gain",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "head_reduction.1",
+          "additional": [
+            "partial_products",
+            "gather"
+          ],
+          "category": "汇聚、归约和采样",
+          "declared_reader": "logits_processor._gather_logits",
+          "recipe": "b3.row19.accumulation_precision",
+          "review": {
+            "area": "分支",
+            "check": "组内同部分积正逆序对照，另列分段基线与原矩乘差",
+            "review": "核K可整分、真实汇聚和返回秩"
+          },
+          "row": 19,
+          "variant": "lm_head.accumulation_precision",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [
+            "same_sequence",
+            "bytes_after_last_reader"
+          ],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row20.input_buffer_swap",
+          "review": {
+            "area": "分支",
+            "check": "仅同请求同一有效区间，长度一须跳过，不能借邻DP",
+            "review": "按索引源区间检查相邻对"
+          },
+          "row": 20,
+          "variant": "projection.input_buffer_swap",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "image_patches.1",
+          "additional": [
+            "previous_image_state"
+          ],
+          "category": "视觉和跨请求状态",
+          "declared_reader": "vision.blocks.0.norm1",
+          "recipe": "b3.row20.image_previous",
+          "review": {
+            "area": "视觉",
+            "observed_calls": false,
+            "prior_matched": true,
+            "prior_operations": [
+              "linear",
+              "linear"
+            ],
+            "requires_image": true
+          },
+          "row": 20,
+          "variant": "vision.image_previous",
+          "version": "1.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "权重与派生状态",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row21.weight_scale_corruption",
+          "review": {
+            "area": "状态",
+            "check": "逐秩原字节，任一组恢复不全都不放行业务",
+            "review": "核复制投影尺度实际存储和别名"
+          },
+          "row": 21,
+          "variant": "weight.scale_corruption",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "rotary.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_sparse_flash_mla",
+          "recipe": "b3.row22.position_row_swap",
+          "review": {
+            "area": "本地",
+            "check": "跨分块与缓存命中按本请求位置，复核既有恢复波动",
+            "review": "核稀疏层逻辑位置、压缩映射"
+          },
+          "row": 22,
+          "variant": "rope.position_row_swap",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection_output.1",
+          "additional": [
+            "finite_recovery"
+          ],
+          "category": "汇聚、归约和采样",
+          "declared_reader": "torch._foreach_add",
+          "recipe": "b3.row23.nonfinite_projection",
+          "review": {
+            "area": "分支",
+            "check": "同名不同接收者，按实际路径分别报代理和非有限传播",
+            "review": "共享专家down_proj归约后至_foreach_add，核A8与重放"
+          },
+          "row": 23,
+          "variant": "projection.nonfinite",
+          "version": "3.2.0"
+        },
+        {
+          "adapter": "sampler.1",
+          "additional": [
+            "rng_and_retained_rows"
+          ],
+          "category": "汇聚、归约和采样",
+          "declared_reader": "probs.div_.argmax",
+          "recipe": "b3.row24.sampling_noise_bias",
+          "review": {
+            "area": "分支",
+            "check": "按副本记录seed、计数器和选词，贪心无随机路径不得算",
+            "review": "查随机生成器与指数路径，记录div_及argmax读者"
+          },
+          "row": 24,
+          "variant": "sampling.noise_bias",
+          "version": "3.1.0"
+        },
+        {
+          "reason": "不借用 EP 分发或第 38 行",
+          "row": 25,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "residual_destination.1",
+          "additional": [
+            "residual_views",
+            "unchanged_ranges"
+          ],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_hc_post.residual",
+          "recipe": "b3.row26.attention_destination",
+          "review": {
+            "area": "分支",
+            "check": "同DP、同位置拼源头，证实私有残差被消费，禁称原地址破坏",
+            "review": "联合注意力至hc_post.residual，核本地头及SP"
+          },
+          "row": 26,
+          "variant": "attention.destination_misdirect",
+          "version": "3.0.0"
+        },
+        {
+          "reason": "沿用旧视图和释放回执，不重复计数",
+          "row": 27,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "attention_key_mass.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "mla.inverse_rotary.project",
+          "recipe": "b3.row28.attention_denominator_proxy",
+          "review": {
+            "area": "分支",
+            "check": "每行先核正常重算，两组不共享页表或分母",
+            "review": "查压缩与窗口键、sink及逆旋转投影"
+          },
+          "row": 28,
+          "variant": "attention.denominator_proxy",
+          "version": "3.0.0"
+        },
+        {
+          "reason": "保留 310P 专属约束，无硬件实测",
+          "row": 29,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "norm.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "dsa_v41_forward",
+          "recipe": "b3.row30.norm_variance_over",
+          "review": {
+            "area": "本地",
+            "check": "分母重算和真实消费分别留证，记录归一化抵消",
+            "review": "查DSA前尺度传播，不用最终文本替代"
+          },
+          "row": 30,
+          "variant": "norm.variance_over",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "norm.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "dsa_v41_forward",
+          "recipe": "b3.row30.norm_variance_under",
+          "review": {
+            "area": "本地",
+            "check": "同一请求前缀下核真实数值，不能只报平均变化",
+            "review": "核DSA与索引候选，检查小输入与epsilon"
+          },
+          "row": 30,
+          "variant": "norm.variance_under",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row31.scale_transfer_corruption",
+          "review": {
+            "area": "本地",
+            "check": "核矩乘消费，不能把传输错误算作重新编码",
+            "review": "wq_b输入实参和索引打分"
+          },
+          "row": 31,
+          "variant": "quant.scale_transfer_corruption",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "image_patches.1",
+          "additional": [],
+          "category": "视觉和跨请求状态",
+          "declared_reader": "vision.blocks.0.norm1",
+          "recipe": "b3.row32.visual_input_quant",
+          "review": {
+            "area": "视觉",
+            "observed_calls": false,
+            "prior_matched": true,
+            "prior_operations": [
+              "linear",
+              "linear"
+            ],
+            "requires_image": true
+          },
+          "row": 32,
+          "variant": "vision.input_quant",
+          "version": "3.0.0"
+        },
+        {
+          "reason": "核对当前内核、布局、实际分区和归约次序。形状及其他模型的模板只能作线索。",
+          "row": 33,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "reason": "按指定形状查实际 MatMul+Add 融合、真实加数、构建选项及等价未融合对照。区分先加后转换、先转换后加和窄精度累加。无加数的线性投影和尾数扰动不证明原始融合缺陷。",
+          "row": 34,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "reason": "固定数学输入、有效区间及同一输出切片，证明实际形状触发 tiling、并行粒度及累加次序变化。第 28 行分母重放破坏等价性，不能复用。",
+          "row": 35,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "reason": "只记录可获得的硬件和固件条件",
+          "row": 36,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "projection.1",
+          "additional": [],
+          "category": "请求内临时变换",
+          "declared_reader": "npu_quant_matmul",
+          "recipe": "b3.row37.rounding_bias",
+          "review": {
+            "area": "本地",
+            "check": "对比floor和向零截断，原码不可复算处不改",
+            "review": "索引源负非整数与量化函数"
+          },
+          "row": 37,
+          "variant": "quant.rounding_bias",
+          "version": "2.0.0"
+        },
+        {
+          "reason": "本 rank absMax/127 的 INT8 往返与实际 HCCL 业务调用、组成员、读写缓冲及完成次序关联。三值、尺度 MAX、业务 SUM 与 reduce-scatter 分别核实。",
+          "row": 38,
+          "scope": "No dev45 variant",
+          "variant": null
+        },
+        {
+          "adapter": "matmul_inputs.1",
+          "additional": [
+            "finite_recovery",
+            "projection_and_collective"
+          ],
+          "category": "汇聚、归约和采样",
+          "declared_reader": "wo_b.all_reduce",
+          "recipe": "b3.row39.accumulation_range",
+          "review": {
+            "area": "分支",
+            "check": "同组内部追局部异常和归约，不能推断累加器首个溢出点",
+            "review": "wo_b分片、普通SUM与SP分开，核分支和后继hc_post"
+          },
+          "row": 39,
+          "variant": "matmul.accumulation_range",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "main_cache.1",
+          "additional": [
+            "source_and_destination"
+          ],
+          "category": "KV与别名状态",
+          "declared_reader": "npu_sparse_flash_mla",
+          "recipe": "b3.row40.kv_misdirect.in_block",
+          "review": {
+            "area": "状态",
+            "check": "同DP同请求同页，排除前缀共享或跨页，核两槽及读者",
+            "review": "联合KV检查共享来源与被消费旧槽"
+          },
+          "row": 40,
+          "variant": "kv.misdirect.in_block",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "main_cache.1",
+          "additional": [
+            "tail_and_untouched_columns"
+          ],
+          "category": "KV与别名状态",
+          "declared_reader": "npu_sparse_flash_mla",
+          "recipe": "b3.row41.kv_tail_corruption",
+          "review": {
+            "area": "状态",
+            "check": "按本步正确值逐位复原，再查跨请求与前缀隔离",
+            "review": "联合KV尾列不直接等同独立V，核私有副本与语义"
+          },
+          "row": 41,
+          "variant": "kv.tail_corruption",
+          "version": "3.0.0"
+        }
+      ]
+    }
+  },
+  "qualification_granted": false,
+  "reference_review": "327f09830aa01be1ff49764c74c219f704036b720a3dad5eae1fc6a09757fe8c",
+  "source_files": {
+    "build-dev46.json": "9ba819b0052f180a6d6357c19115b20b3d6cafe2bc1f9cde97455ce40b7a9e8a",
+    "cpu-frontends-dev46.json": "59b2fa59a740f9fffd10131ec159d502d693ca34a75f48b5e04c8fefe933755d",
+    "replica-scope-dev44.json": "de9bd02ea83cd3641c775625fcd71e5fdca805ba8f8ba498b5af48a11462d326",
+    "replica-scope-dev45.json": "040a0c238191de919e12f70c10bac92b5bd01e724f3ee7437337b216fb4236ae"
+  }
+}

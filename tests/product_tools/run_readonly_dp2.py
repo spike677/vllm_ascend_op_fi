@@ -69,6 +69,7 @@ def serve(index, connection):
     def stub(name):
         return 'cpu-standin' if name in ('torch-npu','vllm','vllm-ascend') else version(name)
     workers=[]
+    launch=None
     while True:
         task=connection.recv()
         if task is None:
@@ -76,7 +77,10 @@ def serve(index, connection):
         try:
             stage, data, width, profile, run = task
             os.environ.update(DCAT_SERVICE_PROFILE=profile, DCAT_DISCOVERY_RUN_ID=run)
-            if stage == 'identity':
+            # Every API sees the same workers until the test moves to the next launch.
+            if launch != (run, profile, width):
+                check(stage == 'identity', 'NO_LAUNCH')
+                launch=None
                 workers.clear()
                 for local in range(width):
                     g=topology(width,index,local)
@@ -86,6 +90,7 @@ def serve(index, connection):
                     worker.model_runner=instance.model_runner
                     worker.model_runner.vllm_config.parallel_config=parallel(width,index)
                     workers.append((g,worker))
+                launch=(run,profile,width)
             rows=[]
             with patch.object(metadata,'version',stub):
                 for g, worker in workers:
