@@ -3497,8 +3497,8 @@
     "scheduled": false,
     "active": null,
     "latest": "vvis43",
-    "next_action": "5c 控制许可前保留只读，继续核对现场依赖和未解决的恢复审计差异。",
-    "updated_at": "2026-12-17T19:16:16+08:00",
+    "next_action": "5c 等引擎控制最小例外明确裁定或等价接口。验证条件满足后先核 Qwen4 视觉，随后 V4.1 适用项与第 38 行。",
+    "updated_at": "2026-12-17T19:21:24+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -4921,12 +4921,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-17T19:16:16+08:00",
-    "head_at_check": "acadb1b26a6b4f1182ad7e4b79c3f6b2e2f879fc",
+    "at": "2026-12-17T19:21:24+08:00",
+    "head_at_check": "ebcac449a77002eb0ddc25a78cd02332e3875eb5",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "5c 控制许可前保留只读，继续核对现场依赖和未解决的恢复审计差异。",
-    "status": "dev43 双模型既有正式闭环各 26 行 29 变体，未增加试注入。CPU 721 通过、2 跳过，八进程额外 10 个负例和通信分派 16 组。",
+    "action": "5c 等引擎控制最小例外明确裁定或等价接口。验证条件满足后先核 Qwen4 视觉，随后 V4.1 适用项与第 38 行。",
+    "status": "只读路径和离线复核完成，见 checkpoint-dev43.md。19:21:06 124 卡 2/5 健康空闲，设备队列关闭自动接续。无批准不启用旧插件。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -5414,6 +5414,31 @@
       "stack_fixtures": 16,
       "hardware_executed": false
     },
+    "evidence_checkpoint": {
+      "report": "checkpoint-dev43.md",
+      "control_dependency": "native-pause66.md",
+      "replay_verified": true,
+      "tests": {
+        "passed": 723,
+        "skipped": 2
+      },
+      "with_all_internal_gates": {
+        "q4": {
+          "rows": 26,
+          "variants": 29
+        },
+        "v41": {
+          "rows": 24,
+          "variants": 26
+        }
+      },
+      "v41_missing_full_gates": [
+        "norm.output_gain",
+        "norm.variance_over",
+        "norm.variance_under"
+      ],
+      "no_new_grants": true
+    },
     "latest_verified": {
       "name": "vvis43",
       "local": ".codex-tmp/dcat-blue-1215-service-vvis43",
@@ -5470,18 +5495,13 @@
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/communication38.md": "0a6a4af3a791c013c3322e99668117e5ec325195f83ccd05ad8e587ad88b1b04",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "8d8b41f7a140b1b7141ebdd9850158827359e3c2a2c79bb1bf08d11b0bbcbf40",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/field-readiness43.json": "21818c5ef1ef3fe954d5d1cb28a9c7dfa0c9101e1b876eab8fb5c7bc81902dc3",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "b6ddd321279b52954bef5c3d4ed1e83d20a4e89bd309e4f7ed8375cc3e29fe4e",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-tp8-review.md": "3fe921f972d9385bb8d7fb7d38ef5e0cdb2d78cb1e40cb47a29a8094111c1c03",
-      "tests/product_tools/test_field_readiness.py": "407e558d83992d30f2a2c4d7a8f08bd3bfc8d297e4d78fbb3fc48b12c77c27f8",
-      "tools/service_validation/field_readiness.py": "13d64a89bd6da0feab903ab08dc9ac3143b66afff08839414bdd4e31c492c87f",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/comm38-routes.json": "79d151388406cc2b3a0af1984c14c04e1a9a921c4faf6d344abf41210b132d5f",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev43-readonly.json": "a75985f7b4715dabd1e69bb62495fb051838dc708289d07a6d79a911154c5781",
-      "tests/product_tools/run_readonly_group.py": "b01327bb80790642eed1b06ad82d55e4a2090425e97d3bc3a49f4df6f60d884b",
-      "tests/product_tools/test_collective_routes.py": "da27b2273eb7fedfd90f1dd276d886c1535062d8efb858af03eadb26ffd9c659",
-      "tools/service_validation/collective_routes.py": "829bd854e6e868c011b5667ddf7fcd877bb77415d1fe7604ae6fd266d9225bf5"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "7808a5aae57e24ee0d6995d17577d6fd5bb0627b587c246eda251d0e42f536d4",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/field-readiness43.json": "200e5b00217f1f220c60440a78d7c2294cf1e7c323628937ad970100dc1ab722",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/gates.json": "99cceee7542b8cefeff66d5c72fe23c6b236011f76294c3c9b86f367661af44d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "08552162e932be4244d821ccac89b45041e1d11896bf6dc4328a9245f0ae4fc6",
+      "tests/product_tools/test_field_readiness.py": "acb0f81ed4b4b6c01d7f1c00665c26421fc7adb5f32ebad9a7d61a967eeb7cc3",
+      "tools/service_validation/field_readiness.py": "010676182d40a39cfaa983d7476eac2f286037d218a146e06c29a1606cca8990",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/checkpoint-dev43.md": "210a3c3df632d9ae0163e61af462f3b4eb840e329398988ca635234603cd71c1"
     },
     "preflight_only": [
       "qkl12",

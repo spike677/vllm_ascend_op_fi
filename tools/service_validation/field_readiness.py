@@ -203,6 +203,81 @@ def matrix_rows(matrix, active, picks, model):
     return rows
 
 
+def history(folder, model, matrix, ledger):
+    """Verify old reports by identity. Older gates and grade labels cannot qualify a new build."""
+    negative(ledger, 'published', 'qualification_granted')
+    receipts = {}
+
+    def verify_source(name, expected):
+        require(Path(name).name == name and digest((folder/name).read_bytes()) == expected,
+                'STALE_' + name)
+
+    for kind in ('deployments', 'admission21', 'contract22'):
+        for proof in ledger[kind]:
+            for name, expected in proof['evidence'].items():
+                verify_source(name, expected)
+            if kind != 'contract22' or proof['model'] != model:
+                continue
+            tag = proof['window']
+            checked = [g['complete'] for g in proof['gates']]
+            require(len(checked) == 7 and all(checked) == proof['complete'], 'GATE_LIST')
+            receipts[tag] = (proof['build'], proof['deployment'], sum(checked), None)
+    for proof in ledger['roles24']:
+        if proof['model'] != model:
+            continue
+        tag = proof['formal']
+        negative(proof, 'real_elf', 'qualification_granted')
+        require(tag not in receipts and proof['source'] == tag + '-gates.json', 'DUPLICATE_WINDOW')
+        verify_source(proof['source'], proof['sha256'])
+        require(len(proof['gates']) == 7 and
+                sum(v == 'verified' for v in proof['gates'].values()) == proof['passed'], 'GATE_COUNT')
+        receipts[tag] = (proof['artifact'], proof['deployment'], proof['passed'], set(proof['variants']))
+    for item in matrix['roles24'] + matrix['contract22']:
+        tag = item.get('formal', item.get('window'))
+        artifact, deployment, _, _ = receipts[tag]
+        require(artifact == item.get('artifact', item.get('build')) and item['deployment'] == deployment,
+                'MIXED_HISTORY')
+    return receipts
+
+
+def attach_history(matrix, rows, receipts):
+    counts = {}
+    opened = set()
+    complete = set()
+    pending = []
+    for original, row in zip(matrix['rows'], rows, strict=True):
+        require(original['row'] == row['row'], 'ROW_ORDER')
+        for entry in row['entries']:
+            observations = [o for o in original['installed_closures'] if o['public'] == entry['name']]
+            if not observations:
+                continue
+            details = []
+            for obs in observations:
+                tag = obs['window']
+                artifact, deployment, passed, variants = receipts[tag]
+                require(deployment == obs['deployment'] and (variants is None or obs['public'] in variants),
+                        'OLD_WINDOW_SCOPE')
+                details.append(dict(window=tag, gates_passed=passed, artifact=artifact, deployment=deployment,
+                                    grade=obs['mechanism'], token_changed=obs['token_changed'],
+                                    text_changed=obs['text_changed']))
+            require(len({r['window'] for r in details}) == len(details), 'DUPLICATE_VARIANT')
+            # Count each public name once, regardless of measurement or deployment repeats.
+            grades = {r['grade'] for r in details}
+            grade = next(iter(grades)) if len(grades)==1 else '分部署查看'
+            counts[grade] = counts.get(grade, 0) + 1
+            entry['prior_evidence'] = details
+            opened.add(row['row'])
+            if any(o['gates_passed']==7 for o in details):
+                complete.add(row['row'])
+            else:
+                pending.append(dict(row=row['row'], public=entry['name']))
+    return dict(historical_variant_grades=counts,
+                rows_with_two_entry_evidence=sorted(opened), rows_with_any_seven_gate_window=sorted(complete),
+                variants_without_seven_gate_window=pending,
+                variants_with_a_seven_gate_window=sum(counts.values())-len(pending),
+                candidate_pass_inferred=False)
+
+
 def assemble(folder, evidence, version='dev43'):
     sources = {}
 
@@ -247,6 +322,7 @@ def assemble(folder, evidence, version='dev43'):
     require(cpu_scope['wheel'] == wheel and cpu_scope['metadata']['metadata'] == stacks['v3']['metadata']
             and cpu_scope['metadata']['role_sha256'] == stacks['v3']['roles_sha256']
             and cpu_scope['metadata']['first'] == stacks['v3']['first_source'], 'CPU_REFERENCE')
+    ledger = record('gates')
     models = {}
     for prefix, model in (('q', 'q4'), ('v', 'v41')):
         tag = prefix + 'vis' + version.removeprefix('dev')
@@ -258,12 +334,13 @@ def assemble(folder, evidence, version='dev43'):
                                     files, visual)
         matrix = record(model + '-41')
         rows = matrix_rows(matrix, active, picks, model)
+        previous_gates = attach_history(matrix, rows, history(folder, model, matrix, ledger))
         group = cpu_scope['tests'][model]
         require(group['trials'] == 0 and group['repeated'] and group['fresh_identity']
                 and group['returned_per_rank'] == len(recipes) and group['idle']
                 and len(set(group['tp'])) == len(group['tp']) == cpu_scope['process_count']
                 and len(group['ownership']) == len(group['tp']), 'CPU_SCOPE')
-        models[model] = dict(rows=rows, window=tag, discovery=window,
+        models[model] = dict(rows=rows, window=tag, discovery=window, prior_gates=previous_gates,
                              cpu_projection=dict(members=group['tp'], ep=group['ep'], site=group['site'],
                                                  negatives=group['negatives'], loaded_model=False),
                              previous_warnings=warnings, historical=matrix['installed_summary'])

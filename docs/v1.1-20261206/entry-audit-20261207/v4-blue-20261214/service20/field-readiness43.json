@@ -184,6 +184,72 @@
         "semaphore": 2,
         "shared_memory": 4
       },
+      "prior_gates": {
+        "candidate_pass_inferred": false,
+        "historical_variant_grades": {
+          "原机理一致": 15,
+          "效果代理": 2,
+          "部分机理一致": 12
+        },
+        "rows_with_any_seven_gate_window": [
+          2,
+          3,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          30,
+          31,
+          37,
+          39,
+          40,
+          41
+        ],
+        "rows_with_two_entry_evidence": [
+          2,
+          3,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          30,
+          31,
+          37,
+          39,
+          40,
+          41
+        ],
+        "variants_with_a_seven_gate_window": 29,
+        "variants_without_seven_gate_window": []
+      },
       "rows": [
         {
           "active_rule": {
@@ -206,6 +272,17 @@
                 "qad7"
               ],
               "name": "weight.requant_bias",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qad7"
+                }
+              ],
               "recipe": "b3.row2.weight_requant",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -226,6 +303,17 @@
                 "qs25"
               ],
               "name": "activation.swiglu_precision",
+              "prior_evidence": [
+                {
+                  "artifact": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81",
+                  "deployment": "91eba799586f30b071c3b0a857d10d1eacca3fea9fcc55701de8dc80ac3e9e05",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qs25"
+                }
+              ],
               "recipe": "b3.row3.activation_precision",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -262,6 +350,17 @@
                 "qt8"
               ],
               "name": "rope.position_clip",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qt8"
+                }
+              ],
               "recipe": "b3.row6.position_clip",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -282,6 +381,17 @@
                 "qm18"
               ],
               "name": "mlp.contribution_loss",
+              "prior_evidence": [
+                {
+                  "artifact": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2",
+                  "deployment": "80cb4dc31be792031d5edf1cfc9cdbef359fc7acd1d70e97b06d3fd656aa25a2",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qm18"
+                }
+              ],
               "recipe": "b3.row7.mlp_contribution_loss",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -293,6 +403,17 @@
                 "qr21b"
               ],
               "name": "moe.expert_overflow",
+              "prior_evidence": [
+                {
+                  "artifact": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+                  "deployment": "8c5610887502ca8d4d7e5215bc8709798861eaf07ffd462002f18dfb668aac09",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": false,
+                  "token_changed": false,
+                  "window": "qr21b"
+                }
+              ],
               "recipe": "b3.row7.expert_overflow",
               "trial_proven_here": false,
               "version": "1.0.0"
@@ -321,6 +442,17 @@
                 "qad7"
               ],
               "name": "quant.saturation",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": false,
+                  "token_changed": false,
+                  "window": "qad7"
+                }
+              ],
               "recipe": "b3.row9.quant_saturation",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -341,6 +473,17 @@
                 "qad7"
               ],
               "name": "quant.batch_scale_crowding",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qad7"
+                }
+              ],
               "recipe": "b3.row10.batch_scale_crowding",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -352,6 +495,17 @@
                 "qad7"
               ],
               "name": "quant.scale_overestimate",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qad7"
+                }
+              ],
               "recipe": "b3.row10.scale_overestimate",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -372,6 +526,17 @@
                 "qad7"
               ],
               "name": "quant.activation_requant",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": false,
+                  "token_changed": false,
+                  "window": "qad7"
+                }
+              ],
               "recipe": "b3.row11.activation_requant",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -392,6 +557,17 @@
                 "qh27"
               ],
               "name": "lm_head.vocabulary_collapse",
+              "prior_evidence": [
+                {
+                  "artifact": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
+                  "deployment": "0ef4e475ab7e767df5c449f82698c816a3baf7efc22cd08938ddcf407f801565",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qh27"
+                }
+              ],
               "recipe": "b3.row12.vocabulary_collapse",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -412,6 +588,17 @@
                 "qr21b"
               ],
               "name": "moe.router_round",
+              "prior_evidence": [
+                {
+                  "artifact": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+                  "deployment": "8c5610887502ca8d4d7e5215bc8709798861eaf07ffd462002f18dfb668aac09",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qr21b"
+                }
+              ],
               "recipe": "b3.row13.router_round",
               "trial_proven_here": false,
               "version": "1.0.0"
@@ -432,6 +619,17 @@
                 "qk15"
               ],
               "name": "kv.key_quant.int4.token_post",
+              "prior_evidence": [
+                {
+                  "artifact": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041",
+                  "deployment": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qk15"
+                }
+              ],
               "recipe": "b3.row14.key_integer_quant.token_post",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -452,6 +650,17 @@
                 "qg11b"
               ],
               "name": "attention.alias_write_loss",
+              "prior_evidence": [
+                {
+                  "artifact": "6e4aef791541340430b2e380e65a59fcedff886d3158f106ec52262aac54d43e",
+                  "deployment": "f39e9ccaa166dbfcdce20f13e8c7b9cbead6be3d4a8d83711e1b08738a365c2a",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": false,
+                  "token_changed": false,
+                  "window": "qg11b"
+                }
+              ],
               "recipe": "b3.row15.alias_write_loss",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -550,6 +759,17 @@
                 "qt8"
               ],
               "name": "norm.output_gain",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qt8"
+                }
+              ],
               "recipe": "b3.row18.norm_output",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -570,6 +790,17 @@
                 "qo28"
               ],
               "name": "lm_head.accumulation_precision",
+              "prior_evidence": [
+                {
+                  "artifact": "6a9342f2ed55ae1e524290e9f9b350e0c758ca67f8988b46230cf466cc0889b6",
+                  "deployment": "e91eebf61dd228f4c705f7a37b237ad669e88a743ef410af6ac7639ef45b5b7b",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": false,
+                  "token_changed": false,
+                  "window": "qo28"
+                }
+              ],
               "recipe": "b3.row19.accumulation_precision",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -590,6 +821,17 @@
                 "qad7"
               ],
               "name": "projection.input_buffer_swap",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qad7"
+                }
+              ],
               "recipe": "b3.row20.input_buffer_swap",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -640,6 +882,17 @@
                 "qad7"
               ],
               "name": "weight.scale_corruption",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qad7"
+                }
+              ],
               "recipe": "b3.row21.weight_scale_corruption",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -660,6 +913,17 @@
                 "qt8"
               ],
               "name": "rope.position_row_swap",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": false,
+                  "token_changed": false,
+                  "window": "qt8"
+                }
+              ],
               "recipe": "b3.row22.position_row_swap",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -680,6 +944,17 @@
                 "qn29b"
               ],
               "name": "projection.nonfinite",
+              "prior_evidence": [
+                {
+                  "artifact": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54",
+                  "deployment": "e5bf6b422f9dec55f4d6ace5cff64bdb02c5ec8d85acf3d02c1ddbd6fd6e131f",
+                  "gates_passed": 7,
+                  "grade": "效果代理",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qn29b"
+                }
+              ],
               "recipe": "b3.row23.nonfinite_projection",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -700,6 +975,17 @@
                 "qs32"
               ],
               "name": "sampling.noise_bias",
+              "prior_evidence": [
+                {
+                  "artifact": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+                  "deployment": "320ad20e74899f188048e95ba7109be709de26c14517e4cd3327c25635d8f95e",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qs32"
+                }
+              ],
               "recipe": "b3.row24.sampling_noise_bias",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -728,6 +1014,17 @@
                 "qd37"
               ],
               "name": "attention.destination_misdirect",
+              "prior_evidence": [
+                {
+                  "artifact": "671bb92f6480aaea837e04824c5eb3a89214df811e89a9dc24b8f1b9556b577a",
+                  "deployment": "2d82818b7f78474a0b6484e3e9f1d51d222c8809307f046607ef06806ffc2b5e",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qd37"
+                }
+              ],
               "recipe": "b3.row26.attention_destination",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -756,6 +1053,17 @@
                 "qb38"
               ],
               "name": "attention.denominator_proxy",
+              "prior_evidence": [
+                {
+                  "artifact": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302",
+                  "deployment": "e486fc196dce4e3c3fd4a1f788781a7adbf62be34aad08fd5851c4b578c0e9e9",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qb38"
+                }
+              ],
               "recipe": "b3.row28.attention_denominator_proxy",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -784,6 +1092,17 @@
                 "qt8"
               ],
               "name": "norm.variance_over",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qt8"
+                }
+              ],
               "recipe": "b3.row30.norm_variance_over",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -795,6 +1114,17 @@
                 "qt8"
               ],
               "name": "norm.variance_under",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "bf4dada7b860703aab4a48f24f562b1a489682dae244b558521b8b3379e613b0",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qt8"
+                }
+              ],
               "recipe": "b3.row30.norm_variance_under",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -815,6 +1145,17 @@
                 "qad7"
               ],
               "name": "quant.scale_transfer_corruption",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+                  "gates_passed": 7,
+                  "grade": "效果代理",
+                  "text_changed": false,
+                  "token_changed": false,
+                  "window": "qad7"
+                }
+              ],
               "recipe": "b3.row31.scale_transfer_corruption",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -906,6 +1247,17 @@
                 "qad7"
               ],
               "name": "quant.rounding_bias",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "b73554affc010456e5a7bf11026a1707d4ba4bc8aa63e43168842d7b7ca05e08",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": false,
+                  "token_changed": false,
+                  "window": "qad7"
+                }
+              ],
               "recipe": "b3.row37.rounding_bias",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -934,6 +1286,17 @@
                 "qx35"
               ],
               "name": "matmul.accumulation_range",
+              "prior_evidence": [
+                {
+                  "artifact": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c",
+                  "deployment": "69290dc8ea04baedc497f69eb482564fb563d4c924728c8bd70bff35d80c6e19",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qx35"
+                }
+              ],
               "recipe": "b3.row39.accumulation_range",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -954,6 +1317,17 @@
                 "qk15"
               ],
               "name": "kv.misdirect.in_block",
+              "prior_evidence": [
+                {
+                  "artifact": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041",
+                  "deployment": "9790d78cd17b4769651b466b30583392d3577efd36af84d2dfba9b43f8c4b08a",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qk15"
+                }
+              ],
               "recipe": "b3.row40.kv_misdirect.in_block",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -974,6 +1348,17 @@
                 "qt41"
               ],
               "name": "kv.tail_corruption",
+              "prior_evidence": [
+                {
+                  "artifact": "72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6",
+                  "deployment": "b97589f01a4e4a9eb3b2e7603062495339b64cea2fb8e808955614b8654422c9",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": true,
+                  "token_changed": true,
+                  "window": "qt41"
+                }
+              ],
               "recipe": "b3.row41.kv_tail_corruption",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -1175,6 +1560,83 @@
       "previous_warnings": {
         "shared_memory": 4
       },
+      "prior_gates": {
+        "candidate_pass_inferred": false,
+        "historical_variant_grades": {
+          "原机理一致": 13,
+          "效果代理": 2,
+          "部分机理一致": 14
+        },
+        "rows_with_any_seven_gate_window": [
+          2,
+          3,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          31,
+          37,
+          39,
+          40,
+          41
+        ],
+        "rows_with_two_entry_evidence": [
+          2,
+          3,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          30,
+          31,
+          37,
+          39,
+          40,
+          41
+        ],
+        "variants_with_a_seven_gate_window": 26,
+        "variants_without_seven_gate_window": [
+          {
+            "public": "norm.output_gain",
+            "row": 18
+          },
+          {
+            "public": "norm.variance_over",
+            "row": 30
+          },
+          {
+            "public": "norm.variance_under",
+            "row": 30
+          }
+        ]
+      },
       "rows": [
         {
           "active_rule": {
@@ -1198,6 +1660,26 @@
                 "vm7"
               ],
               "name": "weight.requant_bias",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vad7"
+                },
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm7"
+                }
+              ],
               "recipe": "b3.row2.weight_requant",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1218,6 +1700,17 @@
                 "vs25"
               ],
               "name": "activation.swiglu_precision",
+              "prior_evidence": [
+                {
+                  "artifact": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81",
+                  "deployment": "b2cdfd0a8c099885c43fa6c0daec202ccb4249f9d349838892022f0758872b73",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vs25"
+                }
+              ],
               "recipe": "b3.row3.activation_precision",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -1255,6 +1748,26 @@
                 "vl9"
               ],
               "name": "rope.position_clip",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "f585f38ae9900525f5711cd0ba0cc53b84abbad0e94781c7353e82df87d008d7",
+                  "gates_passed": 6,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vl8"
+                },
+                {
+                  "artifact": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a",
+                  "deployment": "f55735930ad1b3548e33a3ac8b24e9ac3648c4a6faf342a4ee40331eb62ed65b",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vl9"
+                }
+              ],
               "recipe": "b3.row6.position_clip",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1275,6 +1788,17 @@
                 "vm18"
               ],
               "name": "mlp.contribution_loss",
+              "prior_evidence": [
+                {
+                  "artifact": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2",
+                  "deployment": "065a7d55b08316b90661fc37141875a5fcdac005133425c0149caac08f00d5b3",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm18"
+                }
+              ],
               "recipe": "b3.row7.mlp_contribution_loss",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -1287,6 +1811,26 @@
                 "vr24"
               ],
               "name": "moe.expert_overflow",
+              "prior_evidence": [
+                {
+                  "artifact": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+                  "deployment": "67308c0463181fac7e30030505894b891448e726724f318fef6c7bb180bfdddf",
+                  "gates_passed": 6,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vr21"
+                },
+                {
+                  "artifact": "21fe890339bbd82bb2fc2a14f9070aa58eade2e05596777e023902635e35f43f",
+                  "deployment": "f469d5117b3ab69cc7b7cb179280f701ef6ccc2cacdb5b4def4434a1d97b5622",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vr24"
+                }
+              ],
               "recipe": "b3.row7.expert_overflow",
               "trial_proven_here": false,
               "version": "1.0.0"
@@ -1316,6 +1860,26 @@
                 "vm7"
               ],
               "name": "quant.saturation",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vad7"
+                },
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm7"
+                }
+              ],
               "recipe": "b3.row9.quant_saturation",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1336,6 +1900,17 @@
                 "vm7"
               ],
               "name": "quant.batch_scale_crowding",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm7"
+                }
+              ],
               "recipe": "b3.row10.batch_scale_crowding",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1348,6 +1923,26 @@
                 "vm7"
               ],
               "name": "quant.scale_overestimate",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vad7"
+                },
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm7"
+                }
+              ],
               "recipe": "b3.row10.scale_overestimate",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1369,6 +1964,26 @@
                 "vm7"
               ],
               "name": "quant.activation_requant",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vad7"
+                },
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm7"
+                }
+              ],
               "recipe": "b3.row11.activation_requant",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1389,6 +2004,17 @@
                 "vh27"
               ],
               "name": "lm_head.vocabulary_collapse",
+              "prior_evidence": [
+                {
+                  "artifact": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
+                  "deployment": "e10d5e79b45b68f227134ceb89634b2d224c8ecc2f2009b992efbc9c7e04e317",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vh27"
+                }
+              ],
               "recipe": "b3.row12.vocabulary_collapse",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -1410,6 +2036,26 @@
                 "vr24"
               ],
               "name": "moe.router_round",
+              "prior_evidence": [
+                {
+                  "artifact": "755e2a3301222654c94b6ddfe5dbc9decaabcb64eee8739d55c6afad7394545e",
+                  "deployment": "67308c0463181fac7e30030505894b891448e726724f318fef6c7bb180bfdddf",
+                  "gates_passed": 6,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vr21"
+                },
+                {
+                  "artifact": "21fe890339bbd82bb2fc2a14f9070aa58eade2e05596777e023902635e35f43f",
+                  "deployment": "f469d5117b3ab69cc7b7cb179280f701ef6ccc2cacdb5b4def4434a1d97b5622",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vr24"
+                }
+              ],
               "recipe": "b3.row13.router_round",
               "trial_proven_here": false,
               "version": "1.0.0"
@@ -1430,6 +2076,17 @@
                 "vk15"
               ],
               "name": "kv.key_quant.int4.token_post",
+              "prior_evidence": [
+                {
+                  "artifact": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041",
+                  "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vk15"
+                }
+              ],
               "recipe": "b3.row14.key_integer_quant.token_post",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1450,6 +2107,17 @@
                 "vk15"
               ],
               "name": "attention.alias_write_loss",
+              "prior_evidence": [
+                {
+                  "artifact": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041",
+                  "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vk15"
+                }
+              ],
               "recipe": "b3.row15.alias_write_loss",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1548,6 +2216,17 @@
                 "vt8"
               ],
               "name": "norm.output_gain",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
+                  "gates_passed": 6,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vt8"
+                }
+              ],
               "recipe": "b3.row18.norm_output",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1568,6 +2247,17 @@
                 "vo28"
               ],
               "name": "lm_head.accumulation_precision",
+              "prior_evidence": [
+                {
+                  "artifact": "6a9342f2ed55ae1e524290e9f9b350e0c758ca67f8988b46230cf466cc0889b6",
+                  "deployment": "260646b76d68d5e6f68fd1cdbcef79b4a38e2144f213ffd4ee1c09fc28b5d45b",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vo28"
+                }
+              ],
               "recipe": "b3.row19.accumulation_precision",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -1589,6 +2279,26 @@
                 "vm7"
               ],
               "name": "projection.input_buffer_swap",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vad7"
+                },
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm7"
+                }
+              ],
               "recipe": "b3.row20.input_buffer_swap",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1640,6 +2350,26 @@
                 "vm7"
               ],
               "name": "weight.scale_corruption",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vad7"
+                },
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm7"
+                }
+              ],
               "recipe": "b3.row21.weight_scale_corruption",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1661,6 +2391,26 @@
                 "vt9"
               ],
               "name": "rope.position_row_swap",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
+                  "gates_passed": 6,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vt8"
+                },
+                {
+                  "artifact": "6a46e9a65f52baa0e276ff0cd6ac7c999af321c3c8b5e1c05d3cbfd832b0ec5a",
+                  "deployment": "225b89044bc03ca1a6bf94a6180e71d4addf6d664e866dd2cd8b388838b746e1",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vt9"
+                }
+              ],
               "recipe": "b3.row22.position_row_swap",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1682,6 +2432,26 @@
                 "vn31"
               ],
               "name": "projection.nonfinite",
+              "prior_evidence": [
+                {
+                  "artifact": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54",
+                  "deployment": "9ce7c7fd3d630e818cacc7a2501144b23b22a8964ee25487917188ee054a3816",
+                  "gates_passed": 6,
+                  "grade": "效果代理",
+                  "text_changed": null,
+                  "token_changed": true,
+                  "window": "vn29"
+                },
+                {
+                  "artifact": "1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2",
+                  "deployment": "29aead01d8ce32b284d78bca050cf1425951ac968d56d5d26b7d457732f0a2a6",
+                  "gates_passed": 7,
+                  "grade": "效果代理",
+                  "text_changed": null,
+                  "token_changed": true,
+                  "window": "vn31"
+                }
+              ],
               "recipe": "b3.row23.nonfinite_projection",
               "trial_proven_here": false,
               "version": "3.2.0"
@@ -1702,6 +2472,17 @@
                 "vs32"
               ],
               "name": "sampling.noise_bias",
+              "prior_evidence": [
+                {
+                  "artifact": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+                  "deployment": "8155041cc7e840d4506891a4f654e96cdd356f219638b2a80d39d8745e01de55",
+                  "gates_passed": 7,
+                  "grade": "原机理一致",
+                  "text_changed": null,
+                  "token_changed": true,
+                  "window": "vs32"
+                }
+              ],
               "recipe": "b3.row24.sampling_noise_bias",
               "trial_proven_here": false,
               "version": "3.1.0"
@@ -1730,6 +2511,17 @@
                 "vd37"
               ],
               "name": "attention.destination_misdirect",
+              "prior_evidence": [
+                {
+                  "artifact": "671bb92f6480aaea837e04824c5eb3a89214df811e89a9dc24b8f1b9556b577a",
+                  "deployment": "158ea0c0be152571ab74c4a2ad339abdd09259dc2a5e67c0cbd28072337949e8",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vd37"
+                }
+              ],
               "recipe": "b3.row26.attention_destination",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -1758,6 +2550,17 @@
                 "vb38"
               ],
               "name": "attention.denominator_proxy",
+              "prior_evidence": [
+                {
+                  "artifact": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302",
+                  "deployment": "0480c4d5745850e4e495b4883bda49d94f1e86920b46113b967170c6e23012eb",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vb38"
+                }
+              ],
               "recipe": "b3.row28.attention_denominator_proxy",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -1786,6 +2589,17 @@
                 "vt8"
               ],
               "name": "norm.variance_over",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
+                  "gates_passed": 6,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vt8"
+                }
+              ],
               "recipe": "b3.row30.norm_variance_over",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1797,6 +2611,17 @@
                 "vt8"
               ],
               "name": "norm.variance_under",
+              "prior_evidence": [
+                {
+                  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+                  "deployment": "cf553fa12b5c60b93e293f4ead7af6fc7ab6b47c80ac84e157098d60043cae95",
+                  "gates_passed": 6,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vt8"
+                }
+              ],
               "recipe": "b3.row30.norm_variance_under",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1818,6 +2643,26 @@
                 "vm7"
               ],
               "name": "quant.scale_transfer_corruption",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+                  "gates_passed": 7,
+                  "grade": "效果代理",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vad7"
+                },
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+                  "gates_passed": 7,
+                  "grade": "效果代理",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm7"
+                }
+              ],
               "recipe": "b3.row31.scale_transfer_corruption",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1910,6 +2755,26 @@
                 "vm7"
               ],
               "name": "quant.rounding_bias",
+              "prior_evidence": [
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "3797b9c1f3d977d5492260977e4e84429b43ffc023d65c68c2ab9907ad749e9e",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vad7"
+                },
+                {
+                  "artifact": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb",
+                  "deployment": "5554c2fcb27e8930d89a1210cc6bcdd1fe6c95816ac04fb1a32ba04ebac16bf4",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vm7"
+                }
+              ],
               "recipe": "b3.row37.rounding_bias",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1938,6 +2803,17 @@
                 "vx36"
               ],
               "name": "matmul.accumulation_range",
+              "prior_evidence": [
+                {
+                  "artifact": "f509aefbaf16c54a45bf5169f96601010ffb079a995f9e12a06f7938d501de96",
+                  "deployment": "0ddc0b8cbcec109942f8b3bca100d65332a5d02a840c3785b3cb1b53a46545f5",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": true,
+                  "window": "vx36"
+                }
+              ],
               "recipe": "b3.row39.accumulation_range",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -1958,6 +2834,17 @@
                 "vk15"
               ],
               "name": "kv.misdirect.in_block",
+              "prior_evidence": [
+                {
+                  "artifact": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041",
+                  "deployment": "573a5f1f9a4f7e35501bcad3323e1aaf32f5481139dcf7898b644ce57bc302d9",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vk15"
+                }
+              ],
               "recipe": "b3.row40.kv_misdirect.in_block",
               "trial_proven_here": false,
               "version": "2.0.0"
@@ -1978,6 +2865,17 @@
                 "vt41"
               ],
               "name": "kv.tail_corruption",
+              "prior_evidence": [
+                {
+                  "artifact": "72e0ce0ad8c94e93f2e484580622078912c26e69ef3fdc23a33e30402ad906b6",
+                  "deployment": "d66fe4f71df0a48b35de9e5427515020ba04a1495a5fe8397073ca5ea6fa4cc0",
+                  "gates_passed": 7,
+                  "grade": "部分机理一致",
+                  "text_changed": null,
+                  "token_changed": false,
+                  "window": "vt41"
+                }
+              ],
               "recipe": "b3.row41.kv_tail_corruption",
               "trial_proven_here": false,
               "version": "3.0.0"
@@ -1995,6 +2893,7 @@
     "catalogue-dev43.json": "7cd9f2c2dcc380c749b971063c6488b85a753e2af474744b6f4a936980d288dc",
     "cpu-dev43-readonly.json": "a75985f7b4715dabd1e69bb62495fb051838dc708289d07a6d79a911154c5781",
     "cpu-dev43.json": "da664a10d229d36c11566d868c7f5b0d18d437aff58a6c6e36418c58c22ea19d",
+    "gates.json": "99cceee7542b8cefeff66d5c72fe23c6b236011f76294c3c9b86f367661af44d",
     "install-dev43.json": "ee13982c68ed37902e64fe25278f284c5b57a13e0bd130c2fb8c4c623d0d0d96",
     "q4-41.json": "c6ba753a337247d98424b9847f7faa783eee464010e59af0dda228a53320fa69",
     "qvis42-review.json": "c45bb7c3073814af70a951683f5a0e239ccf1805772bd9f768a8de04873471c3",

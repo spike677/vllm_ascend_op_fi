@@ -1,4 +1,6 @@
 import copy
+from pathlib import Path
+import tempfile
 import unittest
 
 from tools.service_validation.field_readiness import (
@@ -112,3 +114,35 @@ class WindowScope(unittest.TestCase):
         active['image']['semantic']['row'] = 42
         with self.assertRaisesRegex(ValueError, 'UNMAPPED'):
             matrix_rows(matrix,active,{},'q4')
+
+
+class HistoricalGates(unittest.TestCase):
+    def test_variant_union_does_not_qualify_a_wheel(self):
+        from tools.service_validation.field_readiness import attach_history
+        rows = [dict(row=7, entries=[dict(name='one'), dict(name='another'), dict(name='unseen')])]
+        def observation(tag, name, grade):
+            return dict(window=tag, public=name, deployment='d', mechanism=grade,
+                        token_changed=True, text_changed=None)
+        ledger = dict(a=('old','d',6,{'one','another'}),b=('new','d',7,{'one'}))
+        old = [observation('a','one','partial'),observation('a','another','exact'),
+               observation('b','one','partial')]
+        matrix = dict(rows=[dict(row=7,installed_closures=old)])
+        result = attach_history(matrix,rows, ledger)
+        self.assertEqual(result['variants_without_seven_gate_window'],[dict(row=7,public='another')])
+        self.assertEqual(result['historical_variant_grades'],{'partial':1,'exact':1})
+        self.assertEqual(result['variants_with_a_seven_gate_window'],1)
+        self.assertFalse(result['candidate_pass_inferred'])
+        self.assertNotIn('prior_evidence',rows[0]['entries'][2])
+        old[1]['deployment']='different'
+        with self.assertRaisesRegex(ValueError,'OLD_WINDOW_SCOPE'):
+            attach_history(matrix,rows, ledger)
+
+    def test_stale_table(self):
+        from tools.service_validation.field_readiness import history
+        with tempfile.TemporaryDirectory() as folder:
+            p = Path(folder)/'summary.md'
+            p.write_text('changed',encoding='utf8')
+            ledger = dict(published=False,qualification_granted=False,
+                          deployments=[dict(evidence={p.name:'0'*64})])
+            with self.assertRaisesRegex(ValueError,'STALE_summary'):
+                history(p.parent,'q4',{},ledger)
