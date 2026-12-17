@@ -45,6 +45,7 @@ def suites_for(wheel):
         has_survey='fault_injection/b3/service_projection_survey.py' in archive.namelist()
         has_range='fault_injection/b3/service_matmul_head.py' in archive.namelist()
         has_reduce='fault_injection/b3/service_matmul_v41.py' in archive.namelist()
+        has_visual='fault_injection/b3/service_visual.py' in archive.namelist()
         has_attention_trace='fault_injection/b3/service_attention_survey.py' in archive.namelist()
         if has_attention_trace or 'dev2026121710' in wheel.name:
             check(has_attention_trace and 'fault_injection/b3/service_attention_snapshot.py'
@@ -129,6 +130,9 @@ def suites_for(wheel):
     if has_range:
         check(has_result and has_reduction, 'RANGE_READERS')
         cache_tests+=('test_service_range_head',)
+    if has_visual:
+        cache_tests+=('test_visual_operands','test_visual_reader','test_visual_binding',
+                      'test_visual_cache','test_visual_admission')
     if has_attention_trace:
         cache_tests+=('test_attention_survey',)
     if has_mass:

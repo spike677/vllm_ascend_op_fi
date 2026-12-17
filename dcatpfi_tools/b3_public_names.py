@@ -410,7 +410,7 @@ def service_public_names():
         if public in result or key in INTERNAL_TO_PUBLIC:
             raise ValueError('SERVICE_DUPLICATE_PUBLIC_NAME')
         result[public] = dict(internal_name=key, internal_names=[key], source_rows=[entry['row']],
-                              kind='library', group='文本', b2_old_names=[])
+                              kind='library', group=entry.get('group','文本'), b2_old_names=[])
     return result
 
 

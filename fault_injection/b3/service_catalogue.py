@@ -39,6 +39,10 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
 SAMPLING = Role('sampler','sampler.1','有效随机请求选词前',
                 '撤销采样包装，释放私有操作数，不回卷业务随机数流',
                 'categorical_sample','probs.div_.argmax')
+PATCH = Role('image_patches','image_patches.1',
+             '图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效',
+             '排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存',
+             'visual.position_add','vision.blocks.0.norm1')
 KEY_MASS = Role('attention_key_mass','attention_key_mass.1',
                 '每个有效请求在本步首个可分组的因果行，注意力发布后、门控或逆旋转前',
                 '排空后撤销包装，释放临时操作数并失效派生缓存',
@@ -98,6 +102,11 @@ class Contract:
                 (self.mode=='repeat_counter' and self.gain==1) or
                 (self.mode=='exponential_noise' and 1<self.gain<=65536))):
             raise ValueError('SERVICE_SAMPLING_PARAMETER')
+        if self.role==PATCH:
+            levels = {'patch_truncate_fp16':range(1,11),'patch_asymmetric':(15,),
+                      'patch_input_e4m3fn':(3,),'image_previous':(1,)}
+            if type(self.gain) is not int or self.gain not in levels.get(self.mode,()):
+                raise ValueError('SERVICE_PATCH_PARAMETERS')
         if self.role==KEY_MASS and (self.mode!='first_key_mass' or type(self.gain) is not int):
             raise ValueError('SERVICE_KEY_MASS_GROUP')
         if self.role==DESTINATION and (self.mode!='attention_residual' or type(self.gain) is not int or self.gain!=1):
@@ -299,10 +308,32 @@ CONTRACTS[MLP_NAME] = Contract('mlp_rows',2,'3.0.0',
     '有效位置、置零行、非目标行和残差合并读回',MLP)
 
 
+PATCH_PRECISION = 'b3.row16.visual_compute_precision'
+PATCH_PADDING = 'b3.row17.spatial_padding'
+PATCH_CAST = 'b3.row32.visual_input_quant'
+PATCH_PREVIOUS = 'b3.row20.image_previous'
+PATCH_NAMES = (PATCH_PRECISION,PATCH_PADDING,PATCH_CAST,PATCH_PREVIOUS)
+if not all(k in LIBRARY and k not in CONTRACTS for k in PATCH_NAMES[:-1]):
+    raise ValueError('SERVICE_PATCH_NAME')
+CONTRACTS[PATCH_PRECISION] = Contract('patch_truncate_fp16',10,'3.0.0',
+    '将图像 Conv3d 的输入、权重和偏置转为 FP16 并截去 {gain} 位小数尾数',
+    '仅在实际卷积使用副本，输出转回原类型，保持卷积属性与原权重',
+    '按实参核对位差、输出及位置加法。卷积内部累加精度待证',PATCH)
+CONTRACTS[PATCH_PADDING] = Contract('patch_asymmetric',15,'3.0.0',
+    '在图像 Conv3d 的输入顶部和左侧各补 {gain} 个零',
+    '保持输出网格、权重、时间轴、步幅和卷积属性',
+    '核对实际输入空间边界与位置相加。属于普通卷积代理，未复现转置卷积输出高度异常',PATCH)
+CONTRACTS[PATCH_CAST] = Contract('patch_input_e4m3fn',3,'3.0.0',
+    '图块投影输入按 E4M3FN 的 {gain} 位小数精度转换并回到原类型',
+    '不改变输入原件、权重、偏置和投影计算类型',
+    '区分实际卷积和线性投影，核实输入编码变化、投影及其首读者',PATCH)
+
 # These names exist only for the installed service. Keep the historical library intact.
 ROUTING_NAME = 'b3.row13.router_round'
 OVERFLOW_NAME = 'b3.row7.expert_overflow'
 SERVICE_ONLY = {
+    PATCH_PREVIOUS: dict(public='vision.image_previous', row=20, handler='image_previous',
+                         scope='vision.patch_embed.proj', kind='transient', group='视觉'),
     OVERFLOW_NAME: dict(public='moe.expert_overflow', row=7, handler='expert_overflow',
                         scope='decoder.moe.combine', kind='transient'),
     ROUTING_NAME: dict(public='moe.router_round', row=13, handler='router_round',
@@ -310,6 +341,10 @@ SERVICE_ONLY = {
 }
 if SERVICE_ONLY.keys() & (LIBRARY.keys() | CONTRACTS.keys()):
     raise ValueError('SERVICE_SHADOWED_NAME')
+CONTRACTS[PATCH_PREVIOUS] = Contract('image_previous',1,'1.0.0',
+    '每幅完整图或独立图块的末个补丁使用本组前 {gain} 行的输入',
+    '不跨图、不跨图块、不修改原输入或其他行，单行跳过',
+    '实际输入对、投影与首读者。私有输入替换不证明地址错写',PATCH)
 CONTRACTS[OVERFLOW_NAME] = Contract('expert_overflow',1,'1.0.0',
     '在有效路由最多的单个专家，按实际派发顺序丢失超出容量的贡献。容量取平均路由数上整的 {gain} 倍，并列选最小逻辑编号',
     '保留额度内、其他专家、共享贡献和原始派发，不重新归一化',
@@ -356,7 +391,7 @@ def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
-    if c.role in (DESTINATION, KEY_MASS):
+    if c.role in (DESTINATION, KEY_MASS, PATCH):
         result.update(handler=c.mode,kind='transient')
     if c.role in (ORDER,NONFINITE,SAMPLING,RANGE):
         result['handler']=c.mode

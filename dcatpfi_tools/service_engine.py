@@ -38,6 +38,9 @@ def service_boundary(self, action, token):
         raise RuntimeError('SERVICE_PAUSE_LOST')
     if action == 'inspect':
         return _state(self)
+    if action == 'encoder_inspect':
+        from fault_injection.b3.service_visual_cache import scheduled
+        return scheduled(self)
     if action == 'release':
         state = _state(self)
         if state['has_work'] or state['requests'] or state['batch_queue'] or state['active_sequences']:

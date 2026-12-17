@@ -3,7 +3,7 @@ import asyncio
 import secrets
 import time
 
-from fault_injection.b3.service_catalogue import describe, VOCAB_NAME, ORDER_NAME, NONFINITE_NAME, SAMPLING_NAME, RANGE_NAME, DESTINATION_NAME, MASS_NAME
+from fault_injection.b3.service_catalogue import describe, VOCAB_NAME, ORDER_NAME, NONFINITE_NAME, SAMPLING_NAME, RANGE_NAME, DESTINATION_NAME, MASS_NAME, PATCH_NAMES
 from fault_injection.b3.target_filter import select
 from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_worker import RECIPES, software
@@ -92,6 +92,14 @@ class Controller:
                       for k in ('site','method','permit','replica','role','dispatch')) for s in sites)):
                 result[name] = dict(reason='SERVICE_SITE_DRIFT', discovery=group)
             else:
+                if name in PATCH_NAMES:
+                    from fault_injection.b3.service_visual_site import validate_group
+                    try:
+                        validate_group(sites,self.members,RECIPES[name])
+                        check(callable(getattr(self.engine,'reset_encoder_cache',None)),'PATCH_CACHE_UNSUPPORTED')
+                    except (KeyError,TypeError,IndexError,AttributeError,ValueError,RuntimeError) as exc:
+                        result[name] = dict(reason='IMAGE_ADMISSION:'+str(exc)[:144], discovery=group)
+                        continue
                 if name in (VOCAB_NAME,ORDER_NAME,NONFINITE_NAME,SAMPLING_NAME,RANGE_NAME,DESTINATION_NAME,MASS_NAME):
                     if name==VOCAB_NAME:
                         from fault_injection.b3.service_vocabulary_group import validate_group
@@ -238,6 +246,10 @@ class Controller:
                 enable = ctx.action == 'enable'
                 async def proof(stage, rows):
                     evidence[stage] = await fence(self.engine, self.gate, ctx, token, stage, rows)
+                    if name in PATCH_NAMES and stage in ('drained','applied','rolled_back'):
+                        from .service_encoder import encoder_fence
+                        evidence[stage]['encoder'] = await encoder_fence(
+                            self.engine,self.rpc,ctx,token,stage,name,self.identity[0]['runtime']['model_role'])
                 async def apply(stage):
                     rows = await self.rpc(stage, stamp=ctx.stamp(), name=name, site=evidence['site'],
                                           permit=evidence.get('permit'))

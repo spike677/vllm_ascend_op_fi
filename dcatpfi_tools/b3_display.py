@@ -22,6 +22,10 @@ HANDLERS = {
     'compute_precision': ('视觉计算精度降低', '降低视觉卷积的计算精度'),
     'padding': ('视觉填充偏移', '改变视觉卷积的空间填充'),
     'gain256': ('输出放大', '放大选定模块的输出'),
+    'patch_truncate_fp16': ('视觉卷积操作数降精度', '用截短尾数的临时操作数计算图像投影'),
+    'patch_asymmetric': ('视觉卷积不对称补边', '改变普通卷积的输入边界，输出网格不变'),
+    'patch_input_e4m3fn': ('图块输入 E4M3FN 转换', '只对图块输入往返转换，不改变权重'),
+    'image_previous': ('同图前驱补丁替换', '使用当前图像或独立图块内部的相邻补丁'),
     'first_key_mass': ('注意力分母重复计入首组键', '保留分子和缓存，仅对实际可见多组键的行重算，sink 只计一次'),
     'attention_residual': ('注意力值误入残差', '合并读取同一位置的私有残差，原注意力输出和原残差保持不变'),
     'full_k_cancellation': ('矩阵乘全 K 抵消', '在有限操作数下核对真实投影结果和读者，不改写返回值'),
@@ -103,7 +107,7 @@ def location(definition, rank_values):
     """Count observed target paths, never infer layer count from a recipe."""
     if 'semantic_version' in definition:
         label = {'expert_capacity':'专家合并', 'expert_routing':'专家路由', 'mlp_output':'MLP 输出',
-                 'attention_key_mass':'注意力分母', 'residual_destination':'残差实参', 'matmul_inputs':'矩阵乘操作数',
+                 'image_patches':'图块投影', 'attention_key_mass':'注意力分母', 'residual_destination':'残差实参', 'matmul_inputs':'矩阵乘操作数',
                  'projection_output':'投影输出', 'vocabulary':'词表投影', 'head_reduction':'词表投影', 'shared_gate':'共享专家门控',
                  'main_cache':'主缓存', 'alias':'状态视图', 'norm':'归一化', 'rotary':'旋转位置'
                  }.get(definition.get('role'),'量化投影')

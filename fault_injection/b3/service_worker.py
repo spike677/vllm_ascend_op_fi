@@ -14,7 +14,7 @@ from .service_admission import identify, deployment, ownership, runner_api, loca
 from .service_profiles import Q4, V41, PROFILES, group_members
 
 SITE = Q4.path.format(layer=Q4.layer)
-from .service_catalogue import CONTRACTS, PROJECTION, ALIAS, MAIN_CACHE, MLP, ROUTING, OVERFLOW, GATE, VOCAB, ORDER, NONFINITE, SAMPLING, RANGE, DESTINATION, KEY_MASS
+from .service_catalogue import CONTRACTS, PROJECTION, ALIAS, MAIN_CACHE, MLP, ROUTING, OVERFLOW, GATE, VOCAB, ORDER, NONFINITE, SAMPLING, RANGE, DESTINATION, KEY_MASS, PATCH
 
 RECIPES = {n: (c if c.role != PROJECTION else
                PROJECTIONS[n] if n in PROJECTIONS else Squeeze(c.mode, c.gain))
@@ -171,6 +171,8 @@ def trial_checks(runner, profile, name, target, adapter, identity, selection):
     require(not config['speculative'] and not config['lora'], 'SERVICE_ROW_MAPPING_UNPROVEN')
     require(callable(getattr(runner, 'execute_model', None)), 'SERVICE_RUNNER_PROTOCOL')
     spec = RECIPES[name]
+    if CONTRACTS[name].role == PATCH and spec.mode in ('patch_truncate_fp16','patch_asymmetric'):
+        require(selection['dispatch']['operation']=='conv3d','PATCH_CONV_REQUIRED')
     if spec.mode == 'shared_int8':
         require(config['capacity'] >= 2, 'SERVICE_SINGLE_SEQUENCE')
     if spec.mode in ('position_clip','wrong_row_4096'):
@@ -217,6 +219,9 @@ def candidate(runner, identity, role=PROJECTION):
             return head_candidate(runner,identity,name=NONFINITE_NAME)
         from .service_nonfinite_shared import candidate as shared_candidate
         return shared_candidate(runner,identity)
+    if role == PATCH:
+        from .service_visual_site import candidate as patch_candidate
+        return patch_candidate(runner,identity,role)
     if role == KEY_MASS:
         from .service_replay_site import candidate as replay_candidate
         from .service_catalogue import MASS_NAME
@@ -386,6 +391,17 @@ class ServiceExtension:
                 stamp = data['stamp']
                 name = data['name']
                 require(name in RECIPES, 'SERVICE_UNREVIEWED')
+                if stage == 'encoder_state':
+                    from .service_visual_cache import worker
+                    require(CONTRACTS[name].role==PATCH and binding is not None and binding.role==PATCH
+                            and binding.owns_target(runner),'PATCH_CACHE_BINDING')
+                    expected = (stamp['service'],stamp['owner'],stamp['generation'],name)
+                    if binding.live:
+                        require(binding.key==expected and binding.matches(),'PATCH_CACHE_OWNER')
+                    else:
+                        binding.audit()
+                    return dict(row,**stamp,stage=stage,
+                                encoder=worker(runner,binding.adapter.model))
                 if enabling:
                     role = CONTRACTS[name].role
                     facts, module, adapter = candidate(runner, identity, role)
