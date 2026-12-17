@@ -46,7 +46,7 @@ class MockCore:
         self.engine_core = self
         self.log = []
         self.mutate = lambda rows: rows
-        self.args = NS(port=8181 if width == 2 else 8020, enable_expert_parallel=True,
+        self.args = NS(port=8181 if width <= 2 else 8020, enable_expert_parallel=True,
                        tensor_parallel_size=width, api_server_count=None, enforce_eager=True,
                        data_parallel_size=2, pipeline_parallel_size=1,
                        worker_extension_cls=view.WORKER, middleware=[view.MIDDLEWARE])
@@ -59,7 +59,7 @@ class MockCore:
             return dict(r, identity=dict(rank=g['rank'], boot=r['boot'], tp=g['tp'], ep=g['ep'],
                 replica=g, profile=g['profile'], plugin=False, measure=False, eager=True,
                 runtime=dict(dp=2, tp_size=self.width, ep_enabled=True,
-                             model_role='qkv' if self.width==2 else 'index_query'),
+                             model_role='qkv' if self.width <= 2 else 'index_query'),
                 software=dict(sha256='digest'), versions={}, hardware='CPU', capacity=32,
                 prefix=True, async_scheduling=True))
         assert data['boots'][str(g['rank'])] == r['boot']

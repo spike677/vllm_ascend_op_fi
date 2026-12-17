@@ -1,11 +1,11 @@
-"""Read-only census for the two native DP2 layouts. No scheduling or write RPC."""
+"""Read-only census for the reviewed native DP2 layouts. No scheduling or write RPC."""
 import asyncio
 from hashlib import sha256
 import json
 import os
 import re
 
-from fault_injection.b3.service_profiles import group_members
+from fault_injection.b3.service_profiles import group_members, replica_shape
 
 
 def require(ok, reason):
@@ -26,7 +26,7 @@ def launch():
 def layout(pc):
     profile = os.environ.get('DCAT_SERVICE_PROFILE')
     width = pc.tensor_parallel_size
-    require(natural(width) and (profile, width) in (('q4', 2), ('v41', 8))
+    require(replica_shape(profile, width)
             and pc.enable_expert_parallel is True and pc.data_parallel_size == 2
             and pc.pipeline_parallel_size == pc.prefill_context_parallel_size
             == pc.decode_context_parallel_size == 1 and pc.enable_dbo is False
@@ -107,6 +107,7 @@ def frontend(engine, args):
 def verify_identity(front, by_engine, package):
     """Check each measured ordered group, including the cross-replica DP columns."""
     size = front['width']
+    require(replica_shape(front.get('profile'), size), 'UNREVIEWED_GROUP')
     ids = {}
     groups = {}
     first = by_engine[0][0]['identity']
@@ -272,6 +273,7 @@ def merge_views(records, *, startup=None):
     return dict(run=front['run'], port=front['port'], apis=sorted(indexes), tp=groups,
                 api_roster=roster, phase=phase, operation=operation, api_count=count,
                 profile=front['profile'], width=front['width'], lb=front['lb'],
+                development_only=front['width']==1,
                 ep=first['identity'][0]['ep'], boots={x['rank']:x['boot'] for x in first['identity']},
                 async_scheduling=first['identity'][0]['async_scheduling'], prefix=first['identity'][0]['prefix'],
                 qualification_granted=False, control_enabled=False)

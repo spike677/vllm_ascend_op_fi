@@ -34,6 +34,10 @@ from dcatpfi_tools.service_replicas import merge_views
 from fault_injection.b3.service_worker import RECIPES
 
 
+# This port exists only as a simulated identity, never as a listening socket.
+CASES = [('q4', 18001, 1), ('q4', 8181, 2), ('q4', 8182, 2), ('v41', 8020, 8)]
+
+
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -84,7 +88,15 @@ def serve(index, connection):
                 workers.clear()
                 for local in range(width):
                     g=topology(width,index,local)
-                    instance,_=reference.build(g['rank'],g['tp'],profile=='v41')
+                    instance,proj=reference.build(g['rank'],g['tp'],profile=='v41')
+                    if width==1:
+                        # The archived TP2 fixture supplies one local KV head.
+                        # TP1 owns both heads and the complete query and gate.
+                        t=reference.torch
+                        proj.output_partition_sizes=[8192,512,512]
+                        proj.weight=t.nn.Parameter(t.ones((2048,9216),dtype=t.int8),requires_grad=False)
+                        proj.weight_scale=t.nn.Parameter(t.ones(9216,dtype=t.bfloat16),requires_grad=False)
+                        proj.weight_scale_fp32=proj.weight_scale.detach().float()
                     worker=ReadOnlyWorker()
                     worker.rank=local
                     worker.model_runner=instance.model_runner
@@ -123,8 +135,7 @@ class Engines(MockCore):
         return result
 
 
-async def census(profile, port, connections, folder):
-    width={'q4':2,'v41':8}[profile]
+async def census(profile, port, width, connections, folder):
     engine=Engines(width)
     engine.args.port=port
     engine.connections=connections
@@ -150,7 +161,13 @@ async def census(profile, port, connections, folder):
         witnesses.add(item['witness'])
         pos=identity['tp'].index(identity['rank'])
         expected=(dict(layout='replicated',heads=[0,32]) if v41 else
+                  dict(layout='q_gate_k_v',q=[0,16],kv=[0,2],columns=[8192,512,512]) if width==1 else
                   dict(layout='q_gate_k_v',q=[8*pos,8*pos+8],kv=[pos,pos+1],columns=[4096,256,256]))
+        if width==1:
+            from fault_injection.b3.service_catalogue import VOCAB_NAME, ORDER_NAME, NONFINITE_NAME, RANGE_NAME
+            check(joined['development_only'] and all(row['sites'][k]==dict(
+                reason='TP1_NO_VOCABULARY_GATHER',candidate_only=False)
+                for k in (VOCAB_NAME,ORDER_NAME,NONFINITE_NAME,RANGE_NAME)), 'SINGLETON_GATHER')
         check(item['ownership']==expected,'OWNERSHIP')
         owners.append(expected)
     check(len(witnesses)==2*width, 'WITNESS_ID')
@@ -177,8 +194,7 @@ async def run():
             pipes.append(p)
             processes.append(job)
         folder=Path(tempfile.mkdtemp(dir=ROOT)).resolve()
-        result['cases']=[await census(p,port,pipes,folder) for p,port in
-                         [('q4',8181),('q4',8182),('v41',8020)]]
+        result['cases']=[await census(p,port,width,pipes,folder) for p,port,width in CASES]
     finally:
         for p in pipes:
             try:

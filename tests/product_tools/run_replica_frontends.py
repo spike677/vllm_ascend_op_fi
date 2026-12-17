@@ -17,7 +17,7 @@ import tempfile
 from types import ModuleType, SimpleNamespace as NS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_readonly_dp2 import ROOT, Engines, check, digest, installation, serve
+from run_readonly_dp2 import ROOT, CASES, Engines, check, digest, installation, serve
 from dcatpfi_tools.b3_control import Ingress
 from dcatpfi_tools.service_discovery import discover, final_request, before_stop
 from dcatpfi_tools.service_replicas import merge_views
@@ -95,11 +95,11 @@ async def frontend(index, admin, pipes, folder):
                         isolated_by_test_harness=True)), encoding='utf8')
                 return
             if cmd == 'start':
-                profile, port, run = args
+                profile, port, run, width = args
                 check(lock is None and (ctl is None or finished), 'ACTIVE')
                 finished = False
                 gate = Ingress()
-                engine = Engines({'q4': 2, 'v41': 8}[profile])
+                engine = Engines(width)
                 engine.args.port = port
                 engine.connections = pipes
                 engine.client_count, engine.client_index = 2, index
@@ -181,9 +181,9 @@ def check_negative(launch, final):
 def exercise(channels, folder, result, pids):
     last = None
     cases = []
-    for profile, port in [('q4', 8181), ('q4', 8182), ('v41', 8020)]:
+    for profile, port, width in CASES:
         run = os.urandom(16).hex()
-        start = exchange(channels, 'start', (profile, port, run))
+        start = exchange(channels, 'start', (profile, port, run, width))
         check([r['pid'] for r in start] == pids[2:] and
               all(r['wheel'] == result['wheel'] for r in start), 'INSTALLATION')
         dirs = [folder / ('%s-api-%d' % (run, i)) for i in range(2)]
@@ -192,7 +192,8 @@ def exercise(channels, folder, result, pids):
         identity = merge_views(launch)
         check(set(x['pid'] for x in launch[0]['identity']) == set(pids[:2]), 'ENGINE_PIDS')
         check([identity['api_roster'][i]['pid'] for i in range(2)] == pids[2:], 'API_PIDS')
-        check(identity['apis'] == [0, 1] and not identity['control_enabled'], 'MODE')
+        check(identity['apis'] == [0, 1] and not identity['control_enabled'] and
+              identity['width']==width and identity['development_only']==(width==1), 'MODE')
         check(exchange(channels, 'probe') == ['admitted']*2, 'NOT_OPEN')
         exchange(channels[:1], 'close')
         partial = exchange(channels, 'probe')
@@ -213,6 +214,7 @@ def exercise(channels, folder, result, pids):
         last = launch
         cases.append(dict(profile=profile, port=port, run=run, api_roster=identity['api_roster'],
                           workers=len(identity['boots']), tp=identity['tp'], ep=identity['ep'],
+                          development_only=identity['development_only'],
                           recipes=start[0]['names'], api0_closed=partial, both_closed=closed,
                           read_only_calls_by_api=calls, rejected=failures,
                           startup_op=identity['operation'], final_op=joined['operation'],

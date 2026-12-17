@@ -7,8 +7,8 @@ from replica_cycle import visual_cycle
 from test_replica_cycle import Q,V,sample
 
 
-def visual_sample(model,action='disable',outcome='applied',prefix=True):
-    ctx,census,boots,trace=sample(Q if model=='q4' else V,action,outcome)
+def visual_sample(model,action='disable',outcome='applied',prefix=True,*,members=None):
+    ctx,census,boots,trace=sample(members if members is not None else (Q if model=='q4' else V),action,outcome)
     census['prefix']=prefix
     ctx=replace(ctx,prefix=prefix)
     for e in trace[outcome]:

@@ -2,6 +2,12 @@
 from dataclasses import dataclass
 
 
+def replica_shape(profile, width):
+    """DP2 discovery and CPU evidence only. The TP1 layout is a Qwen4 development case."""
+    return (type(width) is int and
+            (profile, width) in (('q4', 1), ('q4', 2), ('v41', 8)))
+
+
 @dataclass(frozen=True)
 class ProjectionProfile:
     role: str

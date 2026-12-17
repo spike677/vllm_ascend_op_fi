@@ -4,6 +4,7 @@ from dataclasses import dataclass
 import torch
 
 from fault_injection.b3.quant_squeeze import Span
+from fault_injection.b3.service_profiles import replica_shape
 from fault_injection.b3.service_catalogue import CONTRACTS, OVERFLOW_NAME, ROUTING_NAME
 from fault_injection.b3.service_dispatch_ops import (Dispatch, compare_selection, overflow_weights,
                                                       quantize_scores)
@@ -36,9 +37,10 @@ class Domain:
     ep: tuple
     origins: tuple
     dispatch: str
+    profile: str | None = None
 
     def __post_init__(self):
-        members = checked_tp(self.run, self.tp)
+        members = checked_tp(self.run, self.tp, self.profile)
         check(natural(self.step) and len(members)==len(self.ep) and set(self.ep)==set(members)
               and all(natural(i) for i in self.ep), 'TOPOLOGY')
         check(self.dispatch in ('AllGather','AllToAllV','MC2','FusedMC2'), 'UNREVIEWED_DISPATCH')
@@ -48,9 +50,10 @@ class Domain:
                   for o in self.origins), 'ROW_IDENTITY')
 
 
-def checked_tp(run, tp):
-    check(type(run) is str and run and len(tp)==2 and
-          len(tp[0])==len(tp[1]) in (2,8), 'TOPOLOGY')
+def checked_tp(run, tp, profile=None):
+    check(type(run) is str and run and len(tp)==2 and len(tp[0])==len(tp[1]),'TOPOLOGY')
+    width = len(tp[0])
+    check(replica_shape(profile,width) if profile is not None else width in (2,8), 'TOPOLOGY')
     members=tp[0]+tp[1]
     check(len(set(members))==len(members) and all(natural(i) for i in members),'TP_MEMBERS')
     return members
@@ -153,6 +156,7 @@ def selector_reference(domain, left, right, gate, prepared, selector, order, *, 
 
 def tp_routes(run, tp, reports):
     """Audit independent TP sequences. Ranks within a TP group must agree."""
+    check(len(tp)==2 and all(len(group)>1 for group in tp), 'TP_SUM_REQUIRES_MULTIPLE_MEMBERS')
     members=checked_tp(run, tp)
     check(len(reports)==len(members) and {r['rank'] for r in reports}==set(members), 'TP_RECEIPTS')
     summaries=[]

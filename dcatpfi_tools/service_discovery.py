@@ -65,9 +65,10 @@ def validate(args):
           and 'dcatpfi_tools.service_native.Middleware' not in args.middleware, 'ENTRIES')
     check(args.enforce_eager and args.pipeline_parallel_size == 1, 'FRONTEND_OR_GROUP')
     if args.data_parallel_size == 2:
+        from fault_injection.b3.service_profiles import replica_shape
         check(getattr(args, 'enable_expert_parallel', False) is True and
-              (os.environ.get('DCAT_SERVICE_PROFILE'), getattr(args, 'tensor_parallel_size', None))
-              in (('q4', 2), ('v41', 8)), 'FRONTEND_OR_GROUP')
+              replica_shape(os.environ.get('DCAT_SERVICE_PROFILE'),
+                            getattr(args, 'tensor_parallel_size', None)), 'FRONTEND_OR_GROUP')
         return
     check(args.data_parallel_size == 1 and getattr(args, 'api_server_count', 1) in (None, 1),
           'FRONTEND_OR_GROUP')

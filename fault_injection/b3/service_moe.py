@@ -9,7 +9,7 @@ from .service_admission import identify, location_identity, runner_api
 from .service_catalogue import ROUTING, OVERFLOW
 from .service_mlp import AMD, Q4_SOURCES, unsharded
 from .service_moe_sources import SOURCES
-from .service_profiles import Q4, V41
+from .service_profiles import Q4, V41, replica_shape
 from .service_qsa_input import _digest
 from .service_text import UPSTREAM, _method
 from .service_v41_text import MODEL, SOURCES as V41_SOURCES
@@ -42,7 +42,7 @@ def expert_domain(runner):
     return start,body,replay
 
 
-def target_layer(runner, q4):
+def _selected_decoder(runner, q4):
     """First Qwen4 MoE or last non-hash V4.1 MoE before decoder compaction."""
     for i in ([0] if q4 else reversed(range(expert_domain(runner)[0]))):
         path=f'language_model.model.layers.{i}'
@@ -51,9 +51,127 @@ def target_layer(runner, q4):
         mlp=decoder.mlp
         if not q4 and (mlp.hash or mlp.gate.tid2eid is not None):
             continue
-        require(unsharded(decoder,q4),'MOE_SEQUENCE_PARALLEL')
-        return path+'.mlp',mlp
+        return path+'.mlp',decoder
     raise ValueError('MOE_NO_ROUTED_LAYER')
+
+
+def target_layer(runner, q4):
+    site, decoder = _selected_decoder(runner, q4)
+    require(unsharded(decoder,q4),'MOE_SEQUENCE_PARALLEL')
+    return site, decoder.mlp
+
+
+def _declared_tensor(obj):
+    """Only metadata. In particular, never materialize a device expert map."""
+    if isinstance(obj, torch.Tensor):
+        return dict(shape=list(obj.shape), dtype=str(obj.dtype), device=obj.device.type)
+    if isinstance(obj, (tuple, list)):
+        return dict(items=len(obj), first=_declared_tensor(obj[0]) if obj and
+                    isinstance(obj[0], torch.Tensor) else None)
+    return None
+
+
+def _registered(model, config):
+    # All four reviewed stacks key the registry by expert counts. Do not
+    # initialize any communicator, or treat a registered object as active.
+    key = PREFIX + 'moe_comm_method'
+    mod = sys.modules.get(key)
+    result = dict(source=None, registered=None)
+    if not mod:
+        return result
+    try:
+        result['source'] = _digest(mod)
+    except (OSError, ValueError):
+        return result
+    if result['source'] != SOURCES[model][key]:
+        return result
+    counts = (getattr(config, 'num_experts', None), getattr(config, 'num_local_experts', None))
+    table = vars(mod).get('_MoECommMethods')
+    if type(table) is not dict or any(type(n) is not int or n <= 0 for n in counts):
+        return result
+    records = {}
+    for entry, value in tuple(table.items()):
+        if (type(entry) is tuple and len(entry) == 2 and type(entry[1]) is tuple
+                and all(type(i) is int for i in entry[1]) and entry[1] == counts):
+            kind = getattr(entry[0], 'name', None)
+            if kind in ('ALLGATHER', 'ALLTOALL', 'MC2', 'FUSED_MC2') and value is not None:
+                dispatcher = getattr(value, 'token_dispatcher', None)
+                records[kind] = dict(method=type(value).__name__,
+                                     dispatcher=type(dispatcher).__name__ if dispatcher is not None else None)
+    result['registered'] = records
+    return result
+
+
+def _quantizer(module, model):
+    if module is None:
+        return None
+    kind = type(module)
+    key = kind.__module__
+    source = None
+    expected = SOURCES[model].get(key)
+    implementation = sys.modules.get(key)
+    if expected and implementation is not None:
+        try:
+            source = _digest(implementation)
+        except (OSError, ValueError):
+            pass
+    return dict(module=key, name=kind.__name__, sha256=source,
+                source_matches_registration=bool(expected and source == expected))
+
+
+def replica_inventory(runner, identity):
+    """Describe the local object even when the current adapter cannot bind it.
+
+    This is intentionally outside moe_candidate and never issues a witness.
+    No route, effective mapping, execution or activation is certified.
+    """
+    profile = identify(runner)
+    q4 = profile is Q4
+    model = 'q4' if q4 else 'v41'
+    replica = identity['replica']
+    require((q4 or profile is V41) and identity['profile'] == replica['profile'] == model
+            and identity['rank'] == replica['rank'] and identity['tp'] == replica['tp']
+            and identity['ep'] == replica['ep'] and len(replica['dp']) == 2
+            and replica_shape(model, len(identity['tp']))
+            and len(identity['ep']) == 2*len(identity['tp'])
+            and all(len(set(replica[g])) == len(replica[g]) and identity['rank'] in replica[g]
+                    for g in ('tp', 'dp', 'ep'))
+            and set(replica['tp']) < set(replica['ep'])
+            and set(replica['dp']) & set(replica['tp']) == {identity['rank']}
+            and set(replica['dp']) <= set(replica['ep']), 'MOE_REPLICA_SCOPE')
+    site, decoder = _selected_decoder(runner, q4)
+    target = decoder.mlp
+    require([name for name, item in runner.model.named_modules(remove_duplicate=False)
+             if item is target] == [site], 'MOE_ALIAS')
+    expert = target.experts.routed_experts
+    config = expert.moe_config
+    quant = expert.quant_method
+    inner = getattr(quant, 'quant_method', None)
+    slots = ('w13_weight', 'w2_weight', 'w13_weight_scale', 'w2_weight_scale',
+             'w13_scale_bias', 'w2_scale_bias', 'w13_weight_list', 'w2_weight_list',
+             'fused_w1_scale_bias', 'fused_w2_scale_bias')
+    fields = {k:_declared_tensor(getattr(expert,k,None)) for k in slots}
+    mapping = getattr(expert, 'ascend_expert_map', None)
+    cpu_map = None
+    local = getattr(config, 'num_local_experts', None)
+    if (type(mapping) is torch.Tensor and mapping.device.type == 'cpu'
+            and mapping.ndim == 1 and 0 < mapping.numel() <= 4096
+            and mapping.dtype in (torch.int32, torch.int64)):
+        cpu_map = mapping.tolist()
+    flags = {}
+    for key, obj, attr in (('decoder_sp', decoder, 'use_sequence_parallel'),
+                           ('mlp_sp', target, 'is_sequence_parallel'),
+                           ('hc_sp', decoder, 'use_hc_sequence_parallel'),
+                           ('dynamic_eplb', expert, 'dynamic_eplb'),
+                           ('mix_placement', expert, 'mix_placement')):
+        val = getattr(obj, attr, None)
+        flags[key] = val if type(val) is bool else None
+    return dict(site=site, runner=runner_api(runner), gate=_declared_tensor(target.gate.weight),
+                local=local if type(local) is int else None, expert_map=_declared_tensor(mapping),
+                cpu_map=cpu_map, log2phy=_declared_tensor(getattr(expert, 'log2phy', None)),
+                wrapper=_quantizer(quant, model), quantizer=_quantizer(inner, model),
+                tensors=fields, flags=flags, registry=_registered(model, config),
+                actual_dispatch=None, consumption_proven=False, ownership_proven=False)
 
 
 def gather_for(expert):

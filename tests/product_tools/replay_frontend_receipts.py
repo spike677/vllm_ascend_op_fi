@@ -58,16 +58,8 @@ def review(folder):
                 refusals[action+'-'+outcome] = str(err)
             else:
                 raise AssertionError('stale API accepted')
-        # Reuse only the cache structure. Recreate the worker records in the
-        # observed TP order to avoid treating local ranks as world ranks.
-        visual = visual_sample(case['profile'], prefix=observed['prefix'])
-        from dataclasses import replace
-        data = visual[3]
-        for stage in ('drained', 'applied'):
-            for e in data[stage]:
-                for w, rank in zip(e['workers'], reversed(tp[e['engine']]), strict=True):
-                    w['rank'] = rank
-        args = dual((replace(visual[0], ranks=tp[0]+tp[1]), *visual[1:]), startup=observed)
+        visual = visual_sample(case['profile'], prefix=observed['prefix'], members=tp)
+        args = dual(visual, startup=observed)
         reviewed = check_visual(case['profile'], args)
         check(reviewed['renderer_invalidations'] == [0,1] and
               not reviewed['device_execution_proven'], 'RENDERERS')
@@ -80,12 +72,14 @@ def review(folder):
         else:
             raise AssertionError('duplicate reset')
         cases.append(dict(profile=observed['profile'], port=observed['port'], run=observed['run'],
-                          tp=tp, ep=observed['ep'], prefix=observed['prefix'],
+                          tp=observed['tp'], ep=observed['ep'], prefix=observed['prefix'],
+                          development_only=observed['development_only'],
                           async_scheduling=observed['async_scheduling'], workers=len(observed['boots']),
                           census_operation=observed['operation'], checks=checked,
                           synthetic_encoder_workers=reviewed['encoder_workers'], rejected=refusals))
     suite = unittest.defaultTestLoader.loadTestsFromNames(
-        ['test_replica_cycle', 'test_replica_encoder', 'test_replica_frontends', 'test_service_replicas'])
+        ['test_replica_cycle', 'test_replica_encoder', 'test_replica_frontends', 'test_service_replicas',
+         'test_replica_tp1', 'test_replica_expert_inventory'])
     tests = unittest.TextTestRunner().run(suite)
     check(tests.wasSuccessful() and not tests.skipped, 'OFFLINE_TESTS')
     result.update(cases=cases, tests=tests.testsRun, census_sha256=digest(path),

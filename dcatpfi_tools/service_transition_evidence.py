@@ -1,6 +1,8 @@
 """Evidence gates for an existing SchedulerControl. These functions do not call a service."""
 from dataclasses import dataclass
 
+from fault_injection.b3.service_profiles import replica_shape
+
 
 @dataclass(frozen=True)
 class Transition:
@@ -111,6 +113,11 @@ def review_ingress(ctx, census, ingress):
     from .service_replicas import capture_id
     apis = census.get('apis')
     roster = census.get('api_roster')
+    if census.get('width') == 1:
+        _check(replica_shape(census.get('profile'), census['width']) and
+               census.get('development_only') is True and roster is not None and
+               census.get('phase') == 'startup' and census.get('lb') == 'internal' and
+               census.get('operation') == capture_id(census, 'startup'), 'DEVELOPMENT_SCOPE')
     _check(apis in ([0], [0, 1]) and all(_natural(i) for i in apis) and
            type(census.get('api_count', len(apis))) is int and
            census.get('api_count', len(apis)) == len(apis), 'API_COUNT')
@@ -125,7 +132,7 @@ def review_ingress(ctx, census, ingress):
     _stamp(ctx, ingress)
     _check(census['run'] == ctx.service and census.get('phase') == 'startup' and
            census.get('api_count') == 2 and census.get('lb') == 'internal' and
-           (census.get('profile'), census.get('width')) in (('q4', 2), ('v41', 8)) and
+           replica_shape(census.get('profile'), census.get('width')) and
            len(ctx.ranks) == 2 * census['width'] and _natural(census.get('port')) and
            0 < census['port'] <= 65535 and census['port'] == ingress.get('port') and
            census.get('operation') == ingress.get('launch') == capture_id(census, 'startup'),
@@ -201,7 +208,9 @@ def review_replicas(ctx, census, engine_boots, receipts, *, stage, ingress=None)
            len(set(engine_boots.values())) == 2, 'ENGINE_IDENTITY')
     _check(census['run'] == ctx.service and census['prefix'] is ctx.prefix and
            tuple(groups[0]+groups[1]) == ctx.ranks and
-           len(groups[0]) == len(groups[1]) in (2, 8) and set(census['boots']) == set(ctx.ranks)
+           len(groups[0]) == len(groups[1]) == census.get('width', len(groups[0])) and
+           (len(groups[0]) in (2, 8) or len(groups[0]) == 1 and census.get('development_only') is True
+            and census.get('width') == 1) and set(census['boots']) == set(ctx.ranks)
            and len(set(census['boots'].values())) == len(ctx.ranks), 'CONTROL_SCOPE')
     _check(isinstance(receipts, (list, tuple)) and len(receipts) == 2, 'INCOMPLETE_ENGINES')
     checked = {}

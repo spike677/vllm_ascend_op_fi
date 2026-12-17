@@ -292,11 +292,23 @@ def resolve_sites(runner, profile, names, identity, boots):
     """Read-only inventory remains visible on an unapproved instance."""
     sites = {}
     chosen = {}
+    expert_inventory = None
     for name in names:
         require(name in RECIPES, 'SERVICE_RECIPE')
         item = {}
         try:
             role = CONTRACTS[name].role
+            if ('replica' in identity and role in (VOCAB, ORDER, NONFINITE, RANGE)
+                    and identity['profile']=='q4' and len(identity['tp'])==1):
+                sites[name] = dict(reason='TP1_NO_VOCABULARY_GATHER', candidate_only=False)
+                continue
+            if 'replica' in identity and role in (OVERFLOW, ROUTING):
+                from .service_moe import replica_inventory
+                if expert_inventory is None:
+                    expert_inventory = replica_inventory(runner, identity)
+                sites[name] = dict(reason='DP2_EXPERT_DOMAIN_UNVERIFIED', candidate_only=False,
+                                   inventory=expert_inventory)
+                continue
             if role not in chosen:
                 chosen[role] = candidate(runner, identity, role)
             facts, target, adapter = chosen[role]

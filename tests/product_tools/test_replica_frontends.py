@@ -16,8 +16,8 @@ def dual(proof, outcome='applied', *, startup=None):
     if startup is None:
         census.update(apis=[0, 1], api_count=2, phase='startup', lb='internal',
                       api_roster={i: dict(pid=25+i, boot=str(i)*32) for i in (0, 1)},
-                      width=w, profile='q4' if w == 2 else 'v41', run='f'*32,
-                      port=8181 if w == 2 else 8020)
+                      width=w, profile='q4' if w <= 2 else 'v41', run='f'*32,
+                      development_only=w==1, port=8181 if w <= 2 else 8020)
         census['operation'] = capture_id(census, 'startup')
     else:
         census = startup
