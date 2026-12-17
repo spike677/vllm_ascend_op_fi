@@ -111,7 +111,7 @@
       "moe-decisions57.tsv": "a2295c655f3e0da79b0444a98ee5018ee40aa32ce5f14551006e75808ba6483a",
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
       "nonfinite-decisions.tsv": "97ae042dbec6299cc8876fbff48aefefea396d0243a00a7021542f4843ce941a",
-      "q4-effect62.json": "a6f698cde3950262fe3c6ea721e6162e70df55316c85e8aba0ad03fe2621d499",
+      "q4-effect62.json": "125633294a00f33bdb9b878845f03f183ffb8f3ac3b3dcfc24efd04cce5b0413",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
       "qad7-scores.json": "39ecbd4fa9580edc9cce6a2a9a161b1258fc9f6a4482c8781d967a431e1ab829",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
@@ -129,7 +129,9 @@
       "qr21b-choices.json": "ba4f68f5a2f12e3aa9bb07837b611cb056a0c59897e78b4514454f72aa838a4f",
       "qre21d-scores.json": "d28b39458ba32a3bc14cab929bac6f26bf17f2267d2c930e0622507133db96b0",
       "qs25-choices.json": "67082f259af56ef02b2462914d68cb2abfb6506c09c66fa65cb38af94a131b43",
+      "qs32-choices.json": "4030a85009c4f801d59e2c2858be05b3f9124879933a263ce6b17829a09c5df3",
       "qse25-scores.json": "2101ae11e33bf3e4cfb2a4cd16de67bd0337c228401b961f5c26d94d29123427",
+      "qse32-scores.json": "3ab5a6241b7612e7efc42d530402a5f9004afac24708afeaff5a4074b984f78e",
       "qt41-choices.json": "9ab1e246d81007bea5614ae56c562f3d79fbb3f56824816fac114625d18123dc",
       "qt8-choices.json": "152d97d18f9133eb89fcf37da48f3bb595e6e32167db09a999394b0cdb94b2dd",
       "qte41-scores.json": "0e1ec3a8324eb4ec0c6951edb09494e8131c67e308ce50a31ccfa9bd13e4d6b0",
@@ -137,6 +139,7 @@
       "r5-scores.json": "3a74e4e3cd80693ff37628c13be1356d97f63a5b5e5389c2edc24d8f3c6e3f96",
       "reduction-decisions.tsv": "9eb483753eb53b03271aeeea059b27bb699d34df963bf3774a59dd0655540632",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+      "sampling-decisions.tsv": "225547ce96cae4d6e02fd6ec326d3ad939d5c6d1f07d9bc5afce71c356bc9c79",
       "tail-decisions63.tsv": "4dd9792fcf47611cfb115fc895fc19e880043304a9956d862cfe38762929cd6e",
       "vocabulary-decisions75.tsv": "9b8f5d836810c01543c117a768e4bd93433e979842581a79c511a37693af10ab"
     }
@@ -156,6 +159,7 @@
       20,
       21,
       23,
+      24,
       30,
       40,
       41
@@ -179,6 +183,7 @@
       21,
       22,
       23,
+      24,
       30,
       31,
       37,
@@ -200,11 +205,12 @@
       20,
       21,
       23,
+      24,
       30,
       40,
       41
     ],
-    "variants": 25
+    "variants": 26
   },
   "roles24": [
     {
@@ -1376,6 +1382,123 @@
       "qualification_granted": false,
       "sha256": "1bf9834ebd7db6a878696268dc4d1ec2194d81f5c35f0f5982cee228ca0eb391",
       "source": "qn29b-join.json"
+    },
+    {
+      "archive": "33127774d1be719e3e148e4f11dea71fc66315df11b8fbb160bb1c5b64bcb3cd",
+      "artifact": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "933ee62ae4b62d85146e90fb7af9e3fb9c7f8c0182c3677459aac7e616813814",
+          "version": "0.5.0.dev2026121703"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "acceptance",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19729",
+          "--tensor-parallel-size",
+          "2",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--quantization",
+          "ascend",
+          "--enforce-eager",
+          "--enable-prefix-caching",
+          "--async-scheduling",
+          "--enable-prompt-tokens-details",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--seed",
+          "42",
+          "--language-model-only",
+          "--limit-mm-per-prompt",
+          "{\"image\":0,\"video\":0}",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934"
+      },
+      "deployment": "320ad20e74899f188048e95ba7109be709de26c14517e4cd3327c25635d8f95e",
+      "formal": "qs32",
+      "measured": "qse32",
+      "measurement_archive": "7ccabb8cc69fdfda922d1399bbcb63ba9c8b5702dba7ab4cd86f1c8b8e32516f",
+      "qualification_granted": false,
+      "sha256": "aadf6ba4873af445fad8ce7ba05e6fd36b2485a0918a871cea353617ef9021a9",
+      "source": "qs32-join.json"
     }
   ],
   "rows": [
@@ -18746,9 +18869,90 @@
       "difference": "已观察 _categorical_sample_main。未调用指数噪声除法，阈值扰动尚无独立闭环",
       "effect": "—",
       "field_validation": null,
-      "fixed_reference": [],
+      "fixed_reference": [
+        {
+          "effective": 4,
+          "gaps": {
+            "PREFIX_DIVERGED": 6,
+            "TARGET_SCORE_MISSING": 2
+          },
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 4
+          },
+          "public": "sampling.noise_bias",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 24,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.11321449279785156,
+              "ppl": 1.1198721116918327,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.019665241241455078,
+              "nll": 0.09354925155639648,
+              "ppl": 1.0980646834042067,
+              "ppl_ratio": 0.9805268583260989,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.07533502578735352,
+              "nll": 0.18854951858520508,
+              "ppl": 1.2074968750430854,
+              "ppl_ratio": 1.0782453303697999,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 1,
+          "semantic": "3.0.0",
+          "tag": "qse32",
+          "text_changed": 2,
+          "tokens_changed": 2,
+          "trace": [
+            "RANDOM_UNBOUND",
+            "RANDOM_UNBOUND",
+            "RANDOM_UNBOUND"
+          ]
+        }
+      ],
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "320ad20e74899f188048e95ba7109be709de26c14517e4cd3327c25635d8f95e",
+          "mechanism": "部分机理一致",
+          "public": "sampling.noise_bias",
+          "text_available": true,
+          "text_changed": true,
+          "token_changed": true,
+          "window": "qs32"
+        }
+      ],
       "legacy_injection": "未入包",
       "legacy_receipt": null,
       "legacy_version": null,
@@ -18778,7 +18982,134 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "sampler.1",
+          "comparison": null,
+          "counterexample": "原文要求指数噪声被除法读取。分类采样修改随机计数，不证明指数除法或直接观测到内核随机键。多行示例不证明同一序列逐步重用。位置 0 即使调用也不算改值。重复 token 或 NLL 差值不能替代读证。",
+          "deployment": "320ad20e74899f188048e95ba7109be709de26c14517e4cd3327c25635d8f95e",
+          "field_validated": false,
+          "finding": "A2 TP2 随机分类采样。固定 seed 42 和温度 0.8，选词前对私有位置按 1 取余，原位置未改。两入口和独立测量均核实 28 个有效随机选词。独立测量两秩的 1、2、3 行示例分别记录 17、18/17、19/18/17 映射到 0。两次单题各连续四步，与不同请求各一步分列。",
+          "formal": "qs32",
+          "gain": "1",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "1a9cec0588735e1daac086fe6068fbdef063843170dcd24d7671c4b069e3d6da",
+            "query": "923ff9714e92e60acca4ef1096de153da7f4c24f555038be138b7b6a6b520dfa",
+            "recovery": "state_verified",
+            "sampling": {
+              "changed": 28,
+              "discarded": 0,
+              "eligible": 28,
+              "greedy": 0,
+              "mixed": 0,
+              "valid": 28,
+              "verified": true
+            },
+            "text_change": true,
+            "token_change": true
+          },
+          "model": "q4",
+          "public": "sampling.noise_bias",
+          "qualification_granted": false,
+          "reader": "categorical_sample",
+          "role": "sampler",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 20,
+                  "consumed": 20,
+                  "failed": 0,
+                  "hits": 20,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 20,
+                  "consumed": 20,
+                  "failed": 0,
+                  "hits": 20,
+                  "skips": 0
+                }
+              },
+              "off_change": true,
+              "proof": "952996ea3cce3737fbbd26704db1a89c2952267c7a1f13661c52a80e81a7733f",
+              "query": "d5eb15a412641d0ce2fbec792f7f09ac1cc8855ddaae493df027549790f2f570",
+              "recovery": "state_verified",
+              "sampling": {
+                "changed": 28,
+                "discarded": 0,
+                "eligible": 28,
+                "greedy": 0,
+                "mixed": 0,
+                "valid": 28,
+                "verified": true
+              },
+              "text_change": true,
+              "token_change": true
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "a3b93ac2bc1551c2a2bc87c0fa8b1934cec5c30c494b0a9e370c0199b8a2d4e5",
+              "query": "c1a90f452f829ba2645300a14b895d8d04915f4f30edbe21a753f39a9df0f185",
+              "recovery": "state_verified",
+              "sampling": {
+                "changed": 28,
+                "discarded": 0,
+                "eligible": 28,
+                "greedy": 0,
+                "mixed": 0,
+                "valid": 28,
+                "verified": true
+              },
+              "text_change": true,
+              "token_change": true
+            }
+          },
+          "row": "24",
+          "site": "sampler.categorical_sample",
+          "source": "qs32-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 24,
       "timing": "未执行",
       "verification": "无独立注入回执",
@@ -23817,6 +24148,50 @@
       "source": "qse25-scores.json",
       "tag": "qse25",
       "wheel": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81"
+    },
+    "qse32": {
+      "archive": "7ccabb8cc69fdfda922d1399bbcb63ba9c8b5702dba7ab4cd86f1c8b8e32516f",
+      "deployment_sha256": "320ad20e74899f188048e95ba7109be709de26c14517e4cd3327c25635d8f95e",
+      "environment_sha256": "a31f5c52229f952e74e0c1fd2983a9b027305125d022050377893c827d0efdda",
+      "formal": "qs32",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121703",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "e265c8f6f246d5f7568b2afb3673b9f3f9b821a88f198f75a43ea18f04df42b4",
+      "sha256": "3ab5a6241b7612e7efc42d530402a5f9004afac24708afeaff5a4074b984f78e",
+      "source": "qse32-scores.json",
+      "tag": "qse32",
+      "wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934"
     },
     "qte41": {
       "archive": "0ebe3cba5a7e395e4c75494051d990afa1743c8651ecfb20615e42d40f5fec3e",

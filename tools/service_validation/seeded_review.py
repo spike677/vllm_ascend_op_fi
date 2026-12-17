@@ -31,6 +31,17 @@ def validate_row(doc, response, *, count, greedy):
     return items
 
 
+def first_score_gap(item):
+    """Distance from the best returned logprob. No reverse mapping of decoded text to ID."""
+    distribution=item['logprobs']['top_logprobs'][0]
+    selected=item['logprobs']['token_logprobs'][0]
+    check(distribution and all(type(p) in (float,int) and -9999<p<=0
+                               for p in distribution.values()),'SEEDED_FIRST_DISTRIBUTION')
+    check(type(selected) in (float,int) and -9999<selected<=0,'SEEDED_FIRST_SELECTION')
+    # A text-keyed map can drop distinct tokens which decode identically.
+    return max(selected,max(distribution.values()))-selected
+
+
 def inspect_window(folder, review, plain):
     stats=review['release']
     check(review['guard_ended'] and stats['exit']==0 and stats['removed']
@@ -75,6 +86,7 @@ def inspect_window(folder, review, plain):
             items=validate_row(rec,response,count=size,greedy=label=='greedy-control')
             records[label]=dict(prompts=[x['prompt_token_ids'] for x in items],
                                 tokens=rec['tokens'],first_lps=[x['logprobs']['token_logprobs'][0] for x in items],
+                                first_gap_to_best_returned=[first_score_gap(x) for x in items],
                                 raw=digest(raw),record=digest(doc))
     return result
 
@@ -84,6 +96,22 @@ def digest_stream(f):
     for block in iter(lambda:f.read(1<<20),b''):
         h.update(block)
     return h.hexdigest()
+
+
+def control_support(restored, rows):
+    """Compare joint responses as well as individual first draws at the same prefix."""
+    choices=restored['tokens']
+    check(rows and all(r['prompts']==restored['prompts'] and
+          len(r['tokens'])==len(choices)==len(r['first_lps']) for r in rows),
+          'SEEDED_SUPPORT_PROMPTS')
+    support=[]
+    for i,tokens in enumerate(choices):
+        lp=[r['first_lps'][i] for r in rows if r['tokens'][i][0]==tokens[0]]
+        support.append(dict(choice=i,first=tokens[0],first_count=len(lp),
+                            first_lp=restored['first_lps'][i],
+                            same_id_lp_range=[min(lp),max(lp)] if lp else None))
+    return dict(count=len(rows),whole_matches=sum(choices==r['tokens'] for r in rows),
+                by_choice=support)
 
 
 def compare(root, output, plain, formal, measured):
@@ -117,7 +145,12 @@ def compare(root, output, plain, formal, measured):
             diffs=[i for i,v in enumerate(off) if v!=call['base']['tokens'][i]]
             all_batches=[wave[label]['tokens'] for wave in controls
                          for label,count in WAVES if count==3 and label!='greedy-control']
+            restored=call['restored']
+            paired=control_support(restored,[w['restored'] for w in controls])
+            all_random=control_support(restored,[w[k] for w in controls
+                       for k,n in WAVES if n==3 and k!='greedy-control'])
             matched.append(dict(window=tag,entry=entry,diffs=diffs,
+                                paired=paired,random_triplets=all_random,
                                 same_slot=[sum(v==wave['restored']['tokens'][i] for wave in controls)
                                            for i,v in enumerate(off)],
                                 any_triplet=[sum(v==batch[i] for batch in all_batches) for i,v in enumerate(off)],

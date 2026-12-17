@@ -1,0 +1,344 @@
+{
+  "archive": "7ccabb8cc69fdfda922d1399bbcb63ba9c8b5702dba7ab4cd86f1c8b8e32516f",
+  "deployment_sha256": "320ad20e74899f188048e95ba7109be709de26c14517e4cd3327c25635d8f95e",
+  "environment_sha256": "a31f5c52229f952e74e0c1fd2983a9b027305125d022050377893c827d0efdda",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "installation": "0.5.0.dev2026121703",
+  "measured": true,
+  "model": "q4",
+  "policy": "common_prefix_including_first_difference_if_scored",
+  "profile_sha256": "e5f010f153ead9079302f266f643985480cb310187d50bae9ce6cc2060efc3fe",
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "reference": "baseline.token_ids",
+  "results": [
+    {
+      "choices": [
+        {
+          "choice": 0,
+          "mask": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "position": 0,
+              "prefix": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+              "reason": "TARGET_SCORE_MISSING",
+              "token": 220,
+              "valid": false
+            },
+            {
+              "absolute_position": 19,
+              "position": 1,
+              "prefix": "e6ab7e10c669c05c694cf876ce2d4b2ee0ce8ff8b8a9e306261e197e0b657f90",
+              "reason": "PREFIX_DIVERGED",
+              "token": 17,
+              "valid": false
+            },
+            {
+              "absolute_position": 20,
+              "position": 2,
+              "prefix": "61f121fb1ac62febcb14e1d763c98166f816569fc590628f29c39ab026f4f2df",
+              "reason": "PREFIX_DIVERGED",
+              "token": 11,
+              "valid": false
+            },
+            {
+              "absolute_position": 21,
+              "position": 3,
+              "prefix": "22bb754c888fdb34241ebe24409a2445dc559cef40ab58e2cb052480d7e00318",
+              "reason": "PREFIX_DIVERGED",
+              "token": 220,
+              "valid": false
+            }
+          ],
+          "prompt": "fa1dead8605ae72e1c0fe01e0e31d853b306bf9d229dc0d17769956381ead5ca",
+          "reference": "eb5bf0f18fa187a2df50d2f18629a0fb307783dd064efb3143f8c5244e6353c7",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": null,
+          "text_changed": true,
+          "tokens_changed": true
+        },
+        {
+          "choice": 1,
+          "mask": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "position": 0,
+              "prefix": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+              "reason": "TARGET_SCORE_MISSING",
+              "token": 220,
+              "valid": false
+            },
+            {
+              "absolute_position": 19,
+              "position": 1,
+              "prefix": "54e6a8c1a86432f9f3a9693e7eb21432cb577eab4ee2a92c8a19e4a7a4924c82",
+              "reason": "PREFIX_DIVERGED",
+              "token": 18,
+              "valid": false
+            },
+            {
+              "absolute_position": 20,
+              "position": 2,
+              "prefix": "00056593885acb8ba3e512fd44837eaa99709ccf0a79bb5b88e1f8e28ef9b560",
+              "reason": "PREFIX_DIVERGED",
+              "token": 11,
+              "valid": false
+            },
+            {
+              "absolute_position": 21,
+              "position": 3,
+              "prefix": "52dd5cc8ff19900a76435b60887b0bcf2abfa68f8f56c9dcd1ccc1268d612d34",
+              "reason": "PREFIX_DIVERGED",
+              "token": 220,
+              "valid": false
+            }
+          ],
+          "prompt": "2f6d708a6279ebb2e04c91ad718c0970dc2a7804834360111cbce6d33edc27ba",
+          "reference": "7df613fa1edca677284bd2374e5f6a3de8ddce1a32566aaa3c109560bca734b1",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": null,
+          "text_changed": true,
+          "tokens_changed": true
+        },
+        {
+          "choice": 2,
+          "mask": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "positions": [
+            {
+              "absolute_position": 18,
+              "logprob": [
+                -0.29425621032714844,
+                -0.242462158203125,
+                -0.7034969329833984
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 0,
+              "prefix": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+              "token": 220,
+              "valid": true
+            },
+            {
+              "absolute_position": 19,
+              "logprob": [
+                -0.05943107604980469,
+                -0.04129791259765625,
+                -0.018293380737304688
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 1,
+              "prefix": "2a37509dffc2e63f39d4f33e7daadff05ff1c868234fc26077bc1a87c17dbc51",
+              "token": 16,
+              "valid": true
+            },
+            {
+              "absolute_position": 20,
+              "logprob": [
+                -0.08021354675292969,
+                -0.07079505920410156,
+                -0.009065628051757812
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 2,
+              "prefix": "8be031c85ea65138fe3b9b97f642bd014d48219530d295a2592190d486e896ce",
+              "token": 11,
+              "valid": true
+            },
+            {
+              "absolute_position": 21,
+              "logprob": [
+                -0.018957138061523438,
+                -0.019641876220703125,
+                -0.023342132568359375
+              ],
+              "method": "API_ACTUAL_TOKEN",
+              "position": 3,
+              "prefix": "91bcf698075732c133fd32cea2deef4982e70ba46277184ec21e1b5cb50d39ff",
+              "token": 220,
+              "valid": true
+            }
+          ],
+          "prompt": "8c08e3cb0193dca9fbb6fd09bc0ec5b1b9a102a8ffcb6925d5e8aefdf4d3393f",
+          "reference": "b6a5e77e8089d04b670fa259949569fcc337b3fcad9c4747688b8567450463de",
+          "restored_text_changed": false,
+          "restored_tokens_changed": false,
+          "score": {
+            "baseline": {
+              "nll": 0.11321449279785156,
+              "ppl": 1.1198721116918327,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": -0.019665241241455078,
+              "nll": 0.09354925155639648,
+              "ppl": 1.0980646834042067,
+              "ppl_ratio": 0.9805268583260989,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.07533502578735352,
+              "nll": 0.18854951858520508,
+              "ppl": 1.2074968750430854,
+              "ppl_ratio": 1.0782453303697999,
+              "status": "FINITE"
+            }
+          },
+          "text_changed": false,
+          "tokens_changed": false
+        }
+      ],
+      "effective": 4,
+      "health": [
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "public": "sampling.noise_bias",
+      "requested": 12,
+      "row": 24,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.11321449279785156,
+          "ppl": 1.1198721116918327,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": -0.019665241241455078,
+          "nll": 0.09354925155639648,
+          "ppl": 1.0980646834042067,
+          "ppl_ratio": 0.9805268583260989,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.07533502578735352,
+          "nll": 0.18854951858520508,
+          "ppl": 1.2074968750430854,
+          "ppl_ratio": 1.0782453303697999,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 1,
+      "semantic": "3.0.0",
+      "stages": [
+        {
+          "file": "device/attempt-0/repeat_counter-dcat/base",
+          "raw": "57888556901f44c1f2220843fd047aaf9ed80284c76349f9dd09fc291d8070d6",
+          "record": "9c010bf69f8c4cf431622f7143e9e6822c51ad1a26c70da7ddab595df4369842",
+          "request_id_sha256": "4505a2b5b67a247daf23cfb63ec03feba9eda6f82edac69e79743d68f320dced",
+          "steps": [
+            40,
+            41,
+            42,
+            43
+          ]
+        },
+        {
+          "file": "device/attempt-0/repeat_counter-dcat/work-3",
+          "raw": "9525d7f4d35cf8a808685d51ea81ad0b715c1fd0c0af1450a734607b1fdf94ab",
+          "record": "8a16e8b0864151e3d4fe228477fdb5c3512c59548f9bead1090103ac36f5a0a6",
+          "request_id_sha256": "0fcbe2e7ca449b3dcedbacaa39cccb8ab8a159b0648a5f147ae35710ca50de3f",
+          "steps": [
+            57,
+            58,
+            59,
+            60,
+            61,
+            62
+          ]
+        },
+        {
+          "file": "device/attempt-0/repeat_counter-dcat/restored",
+          "raw": "185da0eed7808f3a3e5ad2300d878e6f9fc11b6ff63dcf9a5a602488e247f179",
+          "record": "02d80a29ab5c7c7527c4c2d669a685ed00e6e24351040f521f0f9a9dabdc300c",
+          "request_id_sha256": "cdf1f4c51a5a0b0559a6c279500eabb87f60cb24ce0f30461c17a758c795a7bc",
+          "steps": [
+            63,
+            64,
+            65,
+            66,
+            67,
+            68
+          ]
+        }
+      ],
+      "trace": [
+        "RANDOM_UNBOUND",
+        "RANDOM_UNBOUND",
+        "RANDOM_UNBOUND"
+      ]
+    }
+  ],
+  "sample": false,
+  "tag": "qse32",
+  "trace_index": [
+    "f0207a194bc37eebf6716f1055aa880fe97c7c1963728c791973bfab687fea80",
+    "f0207a194bc37eebf6716f1055aa880fe97c7c1963728c791973bfab687fea80"
+  ],
+  "wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934"
+}

@@ -396,6 +396,50 @@
       "tag": "qse25",
       "wheel": "25c4c9926381803bebf7bc3827b259b3322f935fdcb3e7642a5caac4f57a0f81"
     },
+    "qse32": {
+      "archive": "7ccabb8cc69fdfda922d1399bbcb63ba9c8b5702dba7ab4cd86f1c8b8e32516f",
+      "deployment_sha256": "320ad20e74899f188048e95ba7109be709de26c14517e4cd3327c25635d8f95e",
+      "environment_sha256": "a31f5c52229f952e74e0c1fd2983a9b027305125d022050377893c827d0efdda",
+      "formal": "qs32",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121703",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "e265c8f6f246d5f7568b2afb3673b9f3f9b821a88f198f75a43ea18f04df42b4",
+      "sha256": "3ab5a6241b7612e7efc42d530402a5f9004afac24708afeaff5a4074b984f78e",
+      "source": "qse32-scores.json",
+      "tag": "qse32",
+      "wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934"
+    },
     "qte41": {
       "archive": "0ebe3cba5a7e395e4c75494051d990afa1743c8651ecfb20615e42d40f5fec3e",
       "deployment_sha256": "b97589f01a4e4a9eb3b2e7603062495339b64cea2fb8e808955614b8654422c9",
@@ -2241,6 +2285,76 @@
       ]
     },
     {
+      "effective": 4,
+      "gaps": {
+        "PREFIX_DIVERGED": 6,
+        "TARGET_SCORE_MISSING": 2
+      },
+      "health": [
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "methods": {
+        "API_ACTUAL_TOKEN": 4
+      },
+      "public": "sampling.noise_bias",
+      "requested": 12,
+      "restored_text_changed": 0,
+      "restored_tokens_changed": 0,
+      "row": 24,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.11321449279785156,
+          "ppl": 1.1198721116918327,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": -0.019665241241455078,
+          "nll": 0.09354925155639648,
+          "ppl": 1.0980646834042067,
+          "ppl_ratio": 0.9805268583260989,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.07533502578735352,
+          "nll": 0.18854951858520508,
+          "ppl": 1.2074968750430854,
+          "ppl_ratio": 1.0782453303697999,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 1,
+      "semantic": "3.0.0",
+      "tag": "qse32",
+      "text_changed": 2,
+      "tokens_changed": 2,
+      "trace": [
+        "RANDOM_UNBOUND",
+        "RANDOM_UNBOUND",
+        "RANDOM_UNBOUND"
+      ]
+    },
+    {
       "effective": 12,
       "gaps": {},
       "health": [
@@ -2819,6 +2933,16 @@
       "tag": "qne29b"
     },
     {
+      "public": "sampling.noise_bias",
+      "reason": {
+        "PREFIX_DIVERGED": 6,
+        "TARGET_SCORE_MISSING": 2
+      },
+      "row": 24,
+      "semantic": "3.0.0",
+      "tag": "qse32"
+    },
+    {
       "public": "weight.requant_bias",
       "reason": {
         "no_independent_capture": true
@@ -2902,6 +3026,6 @@
   ],
   "model": "q4",
   "qualification_granted": false,
-  "requested": 256,
-  "scorable": 235
+  "requested": 268,
+  "scorable": 239
 }

@@ -283,7 +283,14 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
             check(len(routes)==3 and all(v['sampling']['verified'] and v['sampling']['changed']>0
                   and v['sampling']['eligible']==28 and not v['sampling']['greedy'] for v in routes),
                   'SAMPLER_SELECTIONS')
-            refs.append('sampling-decisions.tsv')
+            from score_archive62 import report as score_report
+            scores = score_report(measure)
+            check(scores==read(ROOT/(measure+'-scores.json')) and
+                  scores['archive']==joined['measurement_archive'] and
+                  scores['wheel']==wheel and len(scores['results'])==1 and
+                  scores['results'][0]['public']=='sampling.noise_bias' and
+                  not scores['qualification_granted'], 'SAMPLER_SCORE_LINK')
+            refs.extend(['sampling-decisions.tsv',measure+'-scores.json'])
             if model=='v41':
                 refs.append(tag+'-outputs.json')
         elif wheel in OUTPUT_BUILDS:
@@ -488,7 +495,9 @@ def reports():
             ('v41','vo28','voe28','plainvm7','vol28',False),
             ('q4','qn29b','qne29b','qtplain8','qnl29b',False),
             ('v41','vn29','vne29c','plainvm7','vnl29b',False),
-            ('v41','vn31','vne31','plainvm7','vnl31',False)]:
+            ('v41','vn31','vne31','plainvm7','vnl31',False),
+            ('q4','qs32','qse32','qtplain8','qsl32',False),
+            ('v41','vs32','vse32','plainvm7','vsl32',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

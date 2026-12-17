@@ -1,0 +1,346 @@
+{
+  "artifact": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+  "environment_sha256": "7abb85ccd1f0f84e5e29a457ae2c74b4355198b6d8a69f85514237250967aff9",
+  "formal": "qs32",
+  "formal_archive": "33127774d1be719e3e148e4f11dea71fc66315df11b8fbb160bb1c5b64bcb3cd",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "install": {
+    "sha256": "933ee62ae4b62d85146e90fb7af9e3fb9c7f8c0182c3677459aac7e616813814",
+    "version": "0.5.0.dev2026121703"
+  },
+  "measured": "qse32",
+  "measured_logits": {
+    "0": {
+      "calls": 68,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "f0207a194bc37eebf6716f1055aa880fe97c7c1963728c791973bfab687fea80",
+      "total_rows": 139,
+      "widths": [
+        248320
+      ]
+    },
+    "1": {
+      "calls": 68,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "f0207a194bc37eebf6716f1055aa880fe97c7c1963728c791973bfab687fea80",
+      "total_rows": 139,
+      "widths": [
+        248320
+      ]
+    }
+  },
+  "measurement_archive": "7ccabb8cc69fdfda922d1399bbcb63ba9c8b5702dba7ab4cd86f1c8b8e32516f",
+  "measurement_environment_sha256": "d8a85293bc0b9cdf1a62cf960f4c971fa9f04bf37c00373159d03c4d519b44ad",
+  "measurement_only": {
+    "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "sampling.noise_bias": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "consumer": "categorical_sample",
+            "gain": 1,
+            "mode": "repeat_counter",
+            "model": "q4",
+            "sources": {
+              "vllm.triton_utils.dispatcher": "b7827576f02fba67c55fc99cd72f69825c2b20ea5136cb5f87c2136f319fa185",
+              "vllm.v1.worker.gpu.model_runner": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72",
+              "vllm.v1.worker.gpu.sample.sampler": "984b334c4d996550481d9bae4d9ccd57b3c208ad3fe1579d9c9f794e0be58b40",
+              "vllm_ascend.ops.triton.sample.categorical_sample": "bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a",
+              "vllm_ascend.triton_kernel_overrides": "1c7f4f935a1883dcee9b806c00f3e4bf31a9617e67d4e82b2f06a54cf2d40c3e",
+              "vllm_ascend.worker.v2.model_runner": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066"
+            },
+            "version": "3.0.0"
+          },
+          "method": "Q4Sampling",
+          "operands": {
+            "draws": "framework",
+            "sampler": "vllm.v1.worker.gpu.sample.sampler.Sampler",
+            "transient": true
+          },
+          "ownership": {
+            "layout": "unsharded_sampler",
+            "member": 0,
+            "members": [
+              0,
+              1
+            ]
+          },
+          "replica": {
+            "draws": "framework",
+            "sampler": "vllm.v1.worker.gpu.sample.sampler.Sampler",
+            "transient": true
+          },
+          "role": "sampler",
+          "site": "sampler.categorical_sample"
+        },
+        "1": {
+          "dispatch": {
+            "consumer": "categorical_sample",
+            "gain": 1,
+            "mode": "repeat_counter",
+            "model": "q4",
+            "sources": {
+              "vllm.triton_utils.dispatcher": "b7827576f02fba67c55fc99cd72f69825c2b20ea5136cb5f87c2136f319fa185",
+              "vllm.v1.worker.gpu.model_runner": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72",
+              "vllm.v1.worker.gpu.sample.sampler": "984b334c4d996550481d9bae4d9ccd57b3c208ad3fe1579d9c9f794e0be58b40",
+              "vllm_ascend.ops.triton.sample.categorical_sample": "bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a",
+              "vllm_ascend.triton_kernel_overrides": "1c7f4f935a1883dcee9b806c00f3e4bf31a9617e67d4e82b2f06a54cf2d40c3e",
+              "vllm_ascend.worker.v2.model_runner": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066"
+            },
+            "version": "3.0.0"
+          },
+          "method": "Q4Sampling",
+          "operands": {
+            "draws": "framework",
+            "sampler": "vllm.v1.worker.gpu.sample.sampler.Sampler",
+            "transient": true
+          },
+          "ownership": {
+            "layout": "unsharded_sampler",
+            "member": 1,
+            "members": [
+              0,
+              1
+            ]
+          },
+          "replica": {
+            "draws": "framework",
+            "sampler": "vllm.v1.worker.gpu.sample.sampler.Sampler",
+            "transient": true
+          },
+          "role": "sampler",
+          "site": "sampler.categorical_sample"
+        }
+      },
+      "inputs": "ba32505e036f32a17e381cecedb40b441812ff2c3caf1a88e4f5d3b5d4f39ff3",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          }
+        },
+        "off_change": false,
+        "proof": "1a9cec0588735e1daac086fe6068fbdef063843170dcd24d7671c4b069e3d6da",
+        "query": "923ff9714e92e60acca4ef1096de153da7f4c24f555038be138b7b6a6b520dfa",
+        "recovery": "state_verified",
+        "sampling": {
+          "changed": 28,
+          "discarded": 0,
+          "eligible": 28,
+          "greedy": 0,
+          "mixed": 0,
+          "valid": 28,
+          "verified": true
+        },
+        "text_change": true,
+        "token_change": true
+      },
+      "recipe": {
+        "adapter_version": "sampler.1",
+        "consumer": "categorical_sample",
+        "gain": 1,
+        "handler": "repeat_counter",
+        "invariant": "只改随机采样的私有计数器，保留种子、温度、原序列位置、贪心行与未完成预填充行",
+        "kind": "sampling",
+        "legacy_scope": "sampler.exponential_noise",
+        "metric": "核实际分类采样入口、计数器差异与最终有效选词。与指数噪声除法分列",
+        "mode": "repeat_counter",
+        "name": "b3.row24.sampling_noise_bias",
+        "relation": "将分类采样的随机位置计数器按 1 取余，在同一随机种子下重复取样位置",
+        "restore": "撤销采样包装，释放私有操作数，不回卷业务随机数流",
+        "role": "sampler",
+        "row": 24,
+        "scope": "sampler.categorical_sample",
+        "semantic_version": "3.0.0",
+        "timing": "有效随机请求选词前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 20,
+              "consumed": 20,
+              "failed": 0,
+              "hits": 20,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 20,
+              "consumed": 20,
+              "failed": 0,
+              "hits": 20,
+              "skips": 0
+            }
+          },
+          "off_change": true,
+          "proof": "952996ea3cce3737fbbd26704db1a89c2952267c7a1f13661c52a80e81a7733f",
+          "query": "d5eb15a412641d0ce2fbec792f7f09ac1cc8855ddaae493df027549790f2f570",
+          "recovery": "state_verified",
+          "sampling": {
+            "changed": 28,
+            "discarded": 0,
+            "eligible": 28,
+            "greedy": 0,
+            "mixed": 0,
+            "valid": 28,
+            "verified": true
+          },
+          "text_change": true,
+          "token_change": true
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            }
+          },
+          "off_change": false,
+          "proof": "a3b93ac2bc1551c2a2bc87c0fa8b1934cec5c30c494b0a9e370c0199b8a2d4e5",
+          "query": "c1a90f452f829ba2645300a14b895d8d04915f4f30edbe21a753f39a9df0f185",
+          "recovery": "state_verified",
+          "sampling": {
+            "changed": 28,
+            "discarded": 0,
+            "eligible": 28,
+            "greedy": 0,
+            "mixed": 0,
+            "valid": 28,
+            "verified": true
+          },
+          "text_change": true,
+          "token_change": true
+        }
+      },
+      "samples": {
+        "0": {
+          "1-random": {
+            "changed": 1,
+            "chosen": "c8d7defc0465e39e45585759dc611fd8b0d03d34973ce41f557406229bec6012",
+            "data": "35e3a6176b50da27fcb868bf840f0e76290bd9bf55c40545e67bac66353d0674",
+            "operand": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "selected": [
+              0
+            ],
+            "step": 1,
+            "valid": [
+              0
+            ]
+          },
+          "2-random": {
+            "changed": 2,
+            "chosen": "ff875a845173a189b3a06f75c8f6a3024ada823b9765752f2f0b1f9c3f64534b",
+            "data": "fffa9d909eae2d8c4d2f5d7d77c92529bc854373535be95a35998528d4b7325c",
+            "operand": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+            "selected": [
+              0,
+              1
+            ],
+            "step": 10,
+            "valid": [
+              0,
+              1
+            ]
+          },
+          "3-random": {
+            "changed": 3,
+            "chosen": "1c3fe9a01dc7774fe2cb239699dab1653e451f6083dd80fa4e561db1e4b94ea6",
+            "data": "f4d3ab46e134ad12d71991a5bf34a46942aafc82840cd14c0ec2eb3fc67edf1d",
+            "operand": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+            "selected": [
+              0,
+              1,
+              2
+            ],
+            "step": 16,
+            "valid": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "1": {
+          "1-random": {
+            "changed": 1,
+            "chosen": "c8d7defc0465e39e45585759dc611fd8b0d03d34973ce41f557406229bec6012",
+            "data": "35e3a6176b50da27fcb868bf840f0e76290bd9bf55c40545e67bac66353d0674",
+            "operand": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "selected": [
+              0
+            ],
+            "step": 1,
+            "valid": [
+              0
+            ]
+          },
+          "2-random": {
+            "changed": 2,
+            "chosen": "ff875a845173a189b3a06f75c8f6a3024ada823b9765752f2f0b1f9c3f64534b",
+            "data": "fffa9d909eae2d8c4d2f5d7d77c92529bc854373535be95a35998528d4b7325c",
+            "operand": "374708fff7719dd5979ec875d56cd2286f6d3cf7ec317a3b25632aab28ec37bb",
+            "selected": [
+              0,
+              1
+            ],
+            "step": 10,
+            "valid": [
+              0,
+              1
+            ]
+          },
+          "3-random": {
+            "changed": 3,
+            "chosen": "1c3fe9a01dc7774fe2cb239699dab1653e451f6083dd80fa4e561db1e4b94ea6",
+            "data": "f4d3ab46e134ad12d71991a5bf34a46942aafc82840cd14c0ec2eb3fc67edf1d",
+            "operand": "9d908ecfb6b256def8b49a7c504e6c889c4b0e41fe6ce3e01863dd7b61a20aa0",
+            "selected": [
+              0,
+              1,
+              2
+            ],
+            "step": 16,
+            "valid": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      }
+    }
+  }
+}

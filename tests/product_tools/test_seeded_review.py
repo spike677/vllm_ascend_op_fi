@@ -7,6 +7,28 @@ from tools.service_validation.seeded_review import validate_row
 
 
 class PlainProtocol(TestCase):
+    def test_selected_is_not_necessarily_best(self):
+        from tools.service_validation.seeded_review import first_score_gap
+        p=dict(top_logprobs=[{' To':-2.5,' ':-.875}],token_logprobs=[-2.5])
+        self.assertEqual(first_score_gap(dict(logprobs=p)),1.625)
+        p['token_logprobs'][0]=-.5
+        self.assertEqual(first_score_gap(dict(logprobs=p)),0)
+        p['top_logprobs'][0][' ']=float('nan')
+        with self.assertRaisesRegex(ValueError,'SEEDED_FIRST_DISTRIBUTION'):
+            first_score_gap(dict(logprobs=p))
+
+    def test_first_draw_and_entire_response_are_independent(self):
+        from tools.service_validation.seeded_review import control_support
+        r=dict(prompts=[[8,9],[6,7]],tokens=[[1946,3],[7,6]],first_lps=[-1.4,-.8])
+        controls=[dict(r,tokens=[[1946,4],[8,1]],first_lps=[-.2,-.1]),
+                  dict(r,tokens=[[220,3],[6,6]],first_lps=[-4.,-.6])]
+        s=control_support(r,controls)
+        self.assertEqual(s['whole_matches'],0)
+        self.assertEqual(s['by_choice'][0]['same_id_lp_range'],[-.2,-.2])
+        self.assertIsNone(s['by_choice'][1]['same_id_lp_range'])
+        with self.assertRaisesRegex(ValueError,'SEEDED_SUPPORT_PROMPTS'):
+            control_support(r,[dict(r,prompts=r['prompts'][::-1])])
+
     def test_exact_replay(self):
         trial=N(PLAIN=True,RANDOM_TRIAL=True,infer=Mock(),SAMPLE={'prompt':list(range(8))})
         exercise(trial,lambda no_plugin: no_plugin)
