@@ -57,6 +57,30 @@ def observe_rows(tensor, width):
     return tensor.detach().cpu()
 
 
+def row_evidence(cpu, width):
+    """Bounded CPU-only witnesses. Preserve signed zero and NaN payload bits."""
+    import torch
+    check(width in (8, 2048) and cpu.device.type == 'cpu' and cpu.ndim == 2
+          and 0 < cpu.shape[0] <= ROWS and cpu.shape[1] == width
+          and cpu.dtype in (torch.float16, torch.bfloat16, torch.float32), 'EP_ROW_MATRIX')
+    raw = cpu.contiguous().view(torch.uint8).numpy()
+    result = dict(dtype=str(cpu.dtype), shape=list(cpu.shape),
+                  sha256=sha256(raw).hexdigest(),
+                  digests=[sha256(row).hexdigest() for row in raw],
+                  nonfinite=(~torch.isfinite(cpu.float())).sum(dim=1).tolist())
+    if width == 8:
+        check(cpu.dtype == torch.bfloat16, 'EP_EXPECTED_BF16')
+        # Only report the encodings of NaNs, never the business values.
+        nan = torch.isnan(cpu.float())
+        codes = cpu.contiguous().view(torch.int16)[nan].tolist()
+        result['nan_bits'] = sorted({format(v & 65535, '04x') for v in codes})
+    return result
+
+
+def output_rows(value):
+    return row_evidence(observe_rows(value, 2048), 2048)
+
+
 def observed_dispatch(item, inputs, result):
     """Read both sides of the owner mask without reexecuting a device operation."""
     import torch
@@ -65,8 +89,10 @@ def observed_dispatch(item, inputs, result):
     md=result.combine_metadata
     local=observe_rows(md.topk_weights,8)
     check(md.expanded_row_idx.numel()==before.numel(), 'EP_PERMUTATION')
+    reference = local.to(torch.bfloat16)
     item.update(physical=fingerprint(before),weights=floating(weights),
-                masked=floating(local),converted=floating(local.to(torch.bfloat16)),
+                masked=floating(local),converted=floating(reference),
+                reference_rows=row_evidence(reference, 8),
                 shared_input=bool(inputs.routing.apply_router_weight_on_input),
                 expanded_digest=fingerprint(md.expanded_row_idx.detach().cpu().reshape(-1,8)))
 
@@ -79,6 +105,7 @@ def observed_combine(item, probs, positions):
     raw=positions.detach().cpu()
     # Retain original signed indices, prior to DeviceOperator's abs().
     item.update(dtype=str(values.dtype), effective=(values!=0).tolist(),
+                received_rows=row_evidence(values, 8),
                 weights=floating(values), expanded_digest=fingerprint(raw.reshape(-1,8)),
                 expanded=raw.tolist(),
                 finite=torch.isfinite(values.float()).tolist())
@@ -225,6 +252,9 @@ class Calls:
                     gathered=observe_rows(value,256)
                     item['gathered']=floating(gathered)
                     item['parts']=[fingerprint(x) for x in gathered.chunk(2,dim=0)]
+                if name=='reduce_scatter':
+                    item.update(scatter_input=output_rows(local['input_']),
+                                scatter_output=output_rows(value))
             elif name=='_select_experts' and 'router_logits' in local:
                 weights,logical=value
                 choices=observe_rows(logical,8)
@@ -240,8 +270,12 @@ class Calls:
                     observed_dispatch(item,local['token_dispatch_input'],value)
                 else:
                     item['shape'] = list(value.shape)
+                    item['combined'] = output_rows(value)
             elif name == 'npu_moe_token_unpermute':
+                item['unpermuted'] = output_rows(value)
                 observed_combine(item,local['probs'],local['sorted_indices'])
+            elif name == 'finalize':
+                item['returned'] = output_rows(value)
             elif name == 'fused_experts':
                 inp, out = local['token_dispatch_input'], local['token_dispatch_output']
                 item.update(ids=compact(inp.topk_ids, ROWS*8),
@@ -257,7 +291,7 @@ class Calls:
     def report(self):
         return dict(finished=self.slot is None, sources=self.sources, steps=self.total,
                     rows=self.records if self.slot is None else [], errors=self.errors,
-                    limited=self.total>=STEPS, pending=len(self.events), schema=2,
+                    limited=self.total>=STEPS, pending=len(self.events), schema=3,
                     qualification_granted=False)
 
 

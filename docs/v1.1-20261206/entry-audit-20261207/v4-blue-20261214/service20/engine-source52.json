@@ -1,0 +1,864 @@
+{
+  "control": false,
+  "devices_used": false,
+  "qualification_granted": false,
+  "scope": "Source locations only. UTF-8 method text starts at def/async def and excludes decorators.",
+  "stacks": {
+    "q2": {
+      "archive": "2fc34f4aaa73275883349ccf3f5c768e63884bc882e40f8fe96897dc6b254cbf",
+      "files": {
+        "vllm/config/parallel.py": {
+          "methods": {
+            "ParallelConfig.has_unfinished_dp": {
+              "args": "dp_group: ProcessGroup, has_unfinished: bool",
+              "lines": [
+                1074,
+                1082
+              ],
+              "segment_utf8_sha256": "5d3b0ae87e6ad349d73c1f247bac068407c01c269a8fed4aade1f462a68ac5a4"
+            }
+          },
+          "sha256": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c"
+        },
+        "vllm/v1/engine/async_llm.py": {
+          "methods": {
+            "AsyncLLM.is_paused": {
+              "args": "self",
+              "lines": [
+                1051,
+                1053
+              ],
+              "segment_utf8_sha256": "1d5b211ea74ba1e55cb5810d040a061a932d75fadcdb29130ea6be39172553be"
+            },
+            "AsyncLLM.pause_generation": {
+              "args": "self, *, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                1010,
+                1045
+              ],
+              "segment_utf8_sha256": "ad4db7edf42c110fb7765185622072495241e396f2a8273b398084ab729c6bd0"
+            },
+            "AsyncLLM.reset_prefix_cache": {
+              "args": "self, reset_running_requests: bool=False, reset_connector: bool=False",
+              "lines": [
+                1209,
+                1214
+              ],
+              "segment_utf8_sha256": "70613ed142914c296d6e72ae83efcebab3c42a0747029242b56a5e3ca65ab7aa"
+            },
+            "AsyncLLM.resume_generation": {
+              "args": "self",
+              "lines": [
+                1047,
+                1049
+              ],
+              "segment_utf8_sha256": "05bdec242b748c2b8c2923797b68e0269da5be61c33a2b140d85dcdc77e47d50"
+            },
+            "AsyncLLM.wait_for_requests_to_drain": {
+              "args": "self, drain_timeout: int=300",
+              "lines": [
+                1291,
+                1305
+              ],
+              "segment_utf8_sha256": "b404761112cd582e644f2b1aff0e30616f9116df097e8f85a14de74f60977600"
+            }
+          },
+          "sha256": "daf66e476d8879f09625807f24e7250a042feb42042e2fe04ce39023e57de4a6"
+        },
+        "vllm/v1/engine/core.py": {
+          "methods": {
+            "DPEngineCoreProc._has_global_unfinished_reqs": {
+              "args": "self, local_unfinished: bool",
+              "lines": [
+                2855,
+                2876
+              ],
+              "segment_utf8_sha256": "44428d1f592d2dff7ac1cccf587ad5feb4ac72befbdf41eec00703d13593e8b8"
+            },
+            "DPEngineCoreProc._pause_complete": {
+              "args": "self",
+              "lines": [
+                2650,
+                2666
+              ],
+              "segment_utf8_sha256": "82afa743332ffe3fd963c0ee7c18df4665efae9cb79d54e472f240f9669fead3"
+            },
+            "DPEngineCoreProc.resume_scheduler": {
+              "args": "self",
+              "lines": [
+                2683,
+                2711
+              ],
+              "segment_utf8_sha256": "3652835088c925e3b146e277b3f5ce6b4c5b7e2fcb9c14e7cc302d04378ca929"
+            },
+            "EngineCore._finish_pause": {
+              "args": "self, clear_cache: bool, reset_connector: bool",
+              "lines": [
+                997,
+                1016
+              ],
+              "segment_utf8_sha256": "d6bd08a3b0d146d7cae5149d7fd7408a338ee4ccf399e4e38add24a2cac4d4af"
+            },
+            "EngineCore.collective_rpc": {
+              "args": "self, method: str | Callable[..., _R], timeout: float | None=None, args: tuple=(), kwargs: dict[str, Any] | None=None",
+              "lines": [
+                1242,
+                1249
+              ],
+              "segment_utf8_sha256": "e279102e183b3f7862277b5efd642e7f214ebc94bec8774469002cf9888a238f"
+            },
+            "EngineCore.is_scheduler_paused": {
+              "args": "self",
+              "lines": [
+                1086,
+                1088
+              ],
+              "segment_utf8_sha256": "892ab8799b093571444681e8d6a16f2b9b3c51ada581189b44764a72d5bb5766"
+            },
+            "EngineCore.reset_prefix_cache": {
+              "args": "self, reset_running_requests: bool=False, reset_connector: bool=False",
+              "lines": [
+                932,
+                937
+              ],
+              "segment_utf8_sha256": "6992278315d562919530cb50bd107ded3504563621302edcd696e8874e06cc23"
+            },
+            "EngineCore.resume_scheduler": {
+              "args": "self",
+              "lines": [
+                1063,
+                1073
+              ],
+              "segment_utf8_sha256": "e51dbbdad4589cd57fd43c7a4f62799042378e240e9c21f3c3648951150d3c2a"
+            },
+            "EngineCoreProc._notify_idle_state_callbacks": {
+              "args": "self",
+              "lines": [
+                1889,
+                1892
+              ],
+              "segment_utf8_sha256": "c6622ef89866f780cf6e48746d78b6cc86df28b66164e5c06e06d5db920a48ce"
+            },
+            "EngineCoreProc.has_work": {
+              "args": "self",
+              "lines": [
+                1788,
+                1794
+              ],
+              "segment_utf8_sha256": "5b1bd882fda37f2710e60d7d141b8a789738b5945eb1e7e54348466856043356"
+            },
+            "EngineCoreProc.pause_generation": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                2478,
+                2486
+              ],
+              "segment_utf8_sha256": "150dc7df9cdabecf8651ee808889b99777bf1d52fc7573164ec127c8bffa1654"
+            },
+            "EngineCoreProc.pause_scheduler": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True, reset_connector: bool=True",
+              "lines": [
+                2431,
+                2476
+              ],
+              "segment_utf8_sha256": "2a4c39468a7e370634e7e4e58b25218b5deb361a52e4d8d6f9ec34a99bb35a62"
+            }
+          },
+          "sha256": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973"
+        },
+        "vllm/v1/engine/core_client.py": {
+          "methods": {
+            "AsyncMPClient.call_utility_all_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1340,
+                1347
+              ],
+              "segment_utf8_sha256": "c9411f98aab3ec773790266801a7747044d96ee12acaf0509743c0fec6370765"
+            },
+            "AsyncMPClient.call_utility_consensus_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1349,
+                1355
+              ],
+              "segment_utf8_sha256": "e881fdfb52be65ba8832cc3a75bdc5bb5e57699d35cc16116464bf9d19956511"
+            },
+            "AsyncMPClient.is_scheduler_paused_async": {
+              "args": "self",
+              "lines": [
+                1396,
+                1397
+              ],
+              "segment_utf8_sha256": "4ad43418318febb6da09f0e82aaa15b191f1b31b39a4353f74138682e874d34d"
+            },
+            "AsyncMPClient.pause_scheduler_async": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                1383,
+                1386
+              ],
+              "segment_utf8_sha256": "cdf39cec33da2ee86690108dc91561e6a90d91ff25b31441afd4b335387f5dde"
+            },
+            "AsyncMPClient.resume_scheduler_async": {
+              "args": "self",
+              "lines": [
+                1393,
+                1394
+              ],
+              "segment_utf8_sha256": "c7c6be25ae104a4a147e5af1bb9cceee8d542c071c1a5def853908d0fd6a0cb3"
+            },
+            "DPLBAsyncMPClient.call_utility_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1884,
+                1886
+              ],
+              "segment_utf8_sha256": "62763839b6011f11e5995aecf638ef824361dfa7c10930ccdea36e84080a34c0"
+            }
+          },
+          "sha256": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc"
+        }
+      },
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7"
+    },
+    "q3": {
+      "archive": "5d6afc270f95185bd69368a705bfce1e2b88ec76cefb2c225a9b9c0759a3214f",
+      "files": {
+        "vllm/config/parallel.py": {
+          "methods": {
+            "ParallelConfig.has_unfinished_dp": {
+              "args": "dp_group: ProcessGroup, has_unfinished: bool",
+              "lines": [
+                1074,
+                1082
+              ],
+              "segment_utf8_sha256": "5d3b0ae87e6ad349d73c1f247bac068407c01c269a8fed4aade1f462a68ac5a4"
+            }
+          },
+          "sha256": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c"
+        },
+        "vllm/v1/engine/async_llm.py": {
+          "methods": {
+            "AsyncLLM.is_paused": {
+              "args": "self",
+              "lines": [
+                1051,
+                1053
+              ],
+              "segment_utf8_sha256": "1d5b211ea74ba1e55cb5810d040a061a932d75fadcdb29130ea6be39172553be"
+            },
+            "AsyncLLM.pause_generation": {
+              "args": "self, *, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                1010,
+                1045
+              ],
+              "segment_utf8_sha256": "ad4db7edf42c110fb7765185622072495241e396f2a8273b398084ab729c6bd0"
+            },
+            "AsyncLLM.reset_prefix_cache": {
+              "args": "self, reset_running_requests: bool=False, reset_connector: bool=False",
+              "lines": [
+                1209,
+                1214
+              ],
+              "segment_utf8_sha256": "70613ed142914c296d6e72ae83efcebab3c42a0747029242b56a5e3ca65ab7aa"
+            },
+            "AsyncLLM.resume_generation": {
+              "args": "self",
+              "lines": [
+                1047,
+                1049
+              ],
+              "segment_utf8_sha256": "05bdec242b748c2b8c2923797b68e0269da5be61c33a2b140d85dcdc77e47d50"
+            },
+            "AsyncLLM.wait_for_requests_to_drain": {
+              "args": "self, drain_timeout: int=300",
+              "lines": [
+                1291,
+                1305
+              ],
+              "segment_utf8_sha256": "b404761112cd582e644f2b1aff0e30616f9116df097e8f85a14de74f60977600"
+            }
+          },
+          "sha256": "daf66e476d8879f09625807f24e7250a042feb42042e2fe04ce39023e57de4a6"
+        },
+        "vllm/v1/engine/core.py": {
+          "methods": {
+            "DPEngineCoreProc._has_global_unfinished_reqs": {
+              "args": "self, local_unfinished: bool",
+              "lines": [
+                2855,
+                2876
+              ],
+              "segment_utf8_sha256": "44428d1f592d2dff7ac1cccf587ad5feb4ac72befbdf41eec00703d13593e8b8"
+            },
+            "DPEngineCoreProc._pause_complete": {
+              "args": "self",
+              "lines": [
+                2650,
+                2666
+              ],
+              "segment_utf8_sha256": "82afa743332ffe3fd963c0ee7c18df4665efae9cb79d54e472f240f9669fead3"
+            },
+            "DPEngineCoreProc.resume_scheduler": {
+              "args": "self",
+              "lines": [
+                2683,
+                2711
+              ],
+              "segment_utf8_sha256": "3652835088c925e3b146e277b3f5ce6b4c5b7e2fcb9c14e7cc302d04378ca929"
+            },
+            "EngineCore._finish_pause": {
+              "args": "self, clear_cache: bool, reset_connector: bool",
+              "lines": [
+                997,
+                1016
+              ],
+              "segment_utf8_sha256": "d6bd08a3b0d146d7cae5149d7fd7408a338ee4ccf399e4e38add24a2cac4d4af"
+            },
+            "EngineCore.collective_rpc": {
+              "args": "self, method: str | Callable[..., _R], timeout: float | None=None, args: tuple=(), kwargs: dict[str, Any] | None=None",
+              "lines": [
+                1242,
+                1249
+              ],
+              "segment_utf8_sha256": "e279102e183b3f7862277b5efd642e7f214ebc94bec8774469002cf9888a238f"
+            },
+            "EngineCore.is_scheduler_paused": {
+              "args": "self",
+              "lines": [
+                1086,
+                1088
+              ],
+              "segment_utf8_sha256": "892ab8799b093571444681e8d6a16f2b9b3c51ada581189b44764a72d5bb5766"
+            },
+            "EngineCore.reset_prefix_cache": {
+              "args": "self, reset_running_requests: bool=False, reset_connector: bool=False",
+              "lines": [
+                932,
+                937
+              ],
+              "segment_utf8_sha256": "6992278315d562919530cb50bd107ded3504563621302edcd696e8874e06cc23"
+            },
+            "EngineCore.resume_scheduler": {
+              "args": "self",
+              "lines": [
+                1063,
+                1073
+              ],
+              "segment_utf8_sha256": "e51dbbdad4589cd57fd43c7a4f62799042378e240e9c21f3c3648951150d3c2a"
+            },
+            "EngineCoreProc._notify_idle_state_callbacks": {
+              "args": "self",
+              "lines": [
+                1889,
+                1892
+              ],
+              "segment_utf8_sha256": "c6622ef89866f780cf6e48746d78b6cc86df28b66164e5c06e06d5db920a48ce"
+            },
+            "EngineCoreProc.has_work": {
+              "args": "self",
+              "lines": [
+                1788,
+                1794
+              ],
+              "segment_utf8_sha256": "5b1bd882fda37f2710e60d7d141b8a789738b5945eb1e7e54348466856043356"
+            },
+            "EngineCoreProc.pause_generation": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                2478,
+                2486
+              ],
+              "segment_utf8_sha256": "150dc7df9cdabecf8651ee808889b99777bf1d52fc7573164ec127c8bffa1654"
+            },
+            "EngineCoreProc.pause_scheduler": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True, reset_connector: bool=True",
+              "lines": [
+                2431,
+                2476
+              ],
+              "segment_utf8_sha256": "2a4c39468a7e370634e7e4e58b25218b5deb361a52e4d8d6f9ec34a99bb35a62"
+            }
+          },
+          "sha256": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973"
+        },
+        "vllm/v1/engine/core_client.py": {
+          "methods": {
+            "AsyncMPClient.call_utility_all_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1340,
+                1347
+              ],
+              "segment_utf8_sha256": "c9411f98aab3ec773790266801a7747044d96ee12acaf0509743c0fec6370765"
+            },
+            "AsyncMPClient.call_utility_consensus_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1349,
+                1355
+              ],
+              "segment_utf8_sha256": "e881fdfb52be65ba8832cc3a75bdc5bb5e57699d35cc16116464bf9d19956511"
+            },
+            "AsyncMPClient.is_scheduler_paused_async": {
+              "args": "self",
+              "lines": [
+                1396,
+                1397
+              ],
+              "segment_utf8_sha256": "4ad43418318febb6da09f0e82aaa15b191f1b31b39a4353f74138682e874d34d"
+            },
+            "AsyncMPClient.pause_scheduler_async": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                1383,
+                1386
+              ],
+              "segment_utf8_sha256": "cdf39cec33da2ee86690108dc91561e6a90d91ff25b31441afd4b335387f5dde"
+            },
+            "AsyncMPClient.resume_scheduler_async": {
+              "args": "self",
+              "lines": [
+                1393,
+                1394
+              ],
+              "segment_utf8_sha256": "c7c6be25ae104a4a147e5af1bb9cceee8d542c071c1a5def853908d0fd6a0cb3"
+            },
+            "DPLBAsyncMPClient.call_utility_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1884,
+                1886
+              ],
+              "segment_utf8_sha256": "62763839b6011f11e5995aecf638ef824361dfa7c10930ccdea36e84080a34c0"
+            }
+          },
+          "sha256": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc"
+        }
+      },
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49"
+    },
+    "v2": {
+      "archive": "3f9402c8734a6d3916dba435702b0df17cbc5eacf0b0586d0a1de89b6de34c53",
+      "files": {
+        "vllm/config/parallel.py": {
+          "methods": {
+            "ParallelConfig.has_unfinished_dp": {
+              "args": "dp_group: ProcessGroup, has_unfinished: bool",
+              "lines": [
+                839,
+                847
+              ],
+              "segment_utf8_sha256": "5d3b0ae87e6ad349d73c1f247bac068407c01c269a8fed4aade1f462a68ac5a4"
+            }
+          },
+          "sha256": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760"
+        },
+        "vllm/v1/engine/async_llm.py": {
+          "methods": {
+            "AsyncLLM.is_paused": {
+              "args": "self",
+              "lines": [
+                990,
+                992
+              ],
+              "segment_utf8_sha256": "1d5b211ea74ba1e55cb5810d040a061a932d75fadcdb29130ea6be39172553be"
+            },
+            "AsyncLLM.pause_generation": {
+              "args": "self, *, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                952,
+                984
+              ],
+              "segment_utf8_sha256": "b9ba8f18c1556ba6ee2e87b7e8e736e7a69c827f3d60e1639d8fd824f6f9f04a"
+            },
+            "AsyncLLM.reset_prefix_cache": {
+              "args": "self, reset_running_requests: bool=False, reset_connector: bool=False",
+              "lines": [
+                1144,
+                1149
+              ],
+              "segment_utf8_sha256": "70613ed142914c296d6e72ae83efcebab3c42a0747029242b56a5e3ca65ab7aa"
+            },
+            "AsyncLLM.resume_generation": {
+              "args": "self",
+              "lines": [
+                986,
+                988
+              ],
+              "segment_utf8_sha256": "b7f3d394122acecef2e8f6b263264fc5057a34500a443bfb0dd2af6144c2723f"
+            },
+            "AsyncLLM.wait_for_requests_to_drain": {
+              "args": "self, drain_timeout: int=300",
+              "lines": [
+                1217,
+                1231
+              ],
+              "segment_utf8_sha256": "b404761112cd582e644f2b1aff0e30616f9116df097e8f85a14de74f60977600"
+            }
+          },
+          "sha256": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c"
+        },
+        "vllm/v1/engine/core.py": {
+          "methods": {
+            "DPEngineCoreProc._has_global_unfinished_reqs": {
+              "args": "self, local_unfinished: bool",
+              "lines": [
+                2410,
+                2427
+              ],
+              "segment_utf8_sha256": "b8894be13eda2dced435db872b7e28b971de36912f5fe96211bcb28e094ace94"
+            },
+            "DPEngineCoreProc._pause_complete": {
+              "args": "self",
+              "lines": [
+                2216,
+                2232
+              ],
+              "segment_utf8_sha256": "fff5e7225d1d07c61fd7ae54632beb4f3a1d820995d8810d0381aa2e05906345"
+            },
+            "DPEngineCoreProc.resume_scheduler": {
+              "args": "self",
+              "lines": [
+                2250,
+                2273
+              ],
+              "segment_utf8_sha256": "ef1eb6f349e8c177427277792dbe3b9e4db552d1373caa0414d69f0ee49cc1ab"
+            },
+            "EngineCore._finish_pause": {
+              "args": "self, clear_cache: bool",
+              "lines": [
+                914,
+                919
+              ],
+              "segment_utf8_sha256": "1c15acba4ea4bef5adaf479128e2a403aebb8672c351ee2482eba5ab07263662"
+            },
+            "EngineCore.collective_rpc": {
+              "args": "self, method: str | Callable[..., _R], timeout: float | None=None, args: tuple=(), kwargs: dict[str, Any] | None=None",
+              "lines": [
+                1073,
+                1080
+              ],
+              "segment_utf8_sha256": "e279102e183b3f7862277b5efd642e7f214ebc94bec8774469002cf9888a238f"
+            },
+            "EngineCore.is_scheduler_paused": {
+              "args": "self",
+              "lines": [
+                955,
+                957
+              ],
+              "segment_utf8_sha256": "892ab8799b093571444681e8d6a16f2b9b3c51ada581189b44764a72d5bb5766"
+            },
+            "EngineCore.reset_prefix_cache": {
+              "args": "self, reset_running_requests: bool=False, reset_connector: bool=False",
+              "lines": [
+                871,
+                876
+              ],
+              "segment_utf8_sha256": "6992278315d562919530cb50bd107ded3504563621302edcd696e8874e06cc23"
+            },
+            "EngineCore.resume_scheduler": {
+              "args": "self",
+              "lines": [
+                951,
+                953
+              ],
+              "segment_utf8_sha256": "b844f5b824dc47d115212841c104e8d20f7ceba8f1e85c04901c6be8e4714491"
+            },
+            "EngineCoreProc._notify_idle_state_callbacks": {
+              "args": "self",
+              "lines": [
+                1621,
+                1624
+              ],
+              "segment_utf8_sha256": "c6622ef89866f780cf6e48746d78b6cc86df28b66164e5c06e06d5db920a48ce"
+            },
+            "EngineCoreProc.has_work": {
+              "args": "self",
+              "lines": [
+                1534,
+                1540
+              ],
+              "segment_utf8_sha256": "5b1bd882fda37f2710e60d7d141b8a789738b5945eb1e7e54348466856043356"
+            },
+            "EngineCoreProc.pause_scheduler": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                2061,
+                2103
+              ],
+              "segment_utf8_sha256": "929d6206dd608a70b1f0c988393a5245a321f656ad5c8f0b1849d14a3c7f113b"
+            }
+          },
+          "sha256": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87"
+        },
+        "vllm/v1/engine/core_client.py": {
+          "methods": {
+            "AsyncMPClient.call_utility_all_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1262,
+                1269
+              ],
+              "segment_utf8_sha256": "c9411f98aab3ec773790266801a7747044d96ee12acaf0509743c0fec6370765"
+            },
+            "AsyncMPClient.call_utility_consensus_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1271,
+                1277
+              ],
+              "segment_utf8_sha256": "e881fdfb52be65ba8832cc3a75bdc5bb5e57699d35cc16116464bf9d19956511"
+            },
+            "AsyncMPClient.is_scheduler_paused_async": {
+              "args": "self",
+              "lines": [
+                1313,
+                1314
+              ],
+              "segment_utf8_sha256": "4ad43418318febb6da09f0e82aaa15b191f1b31b39a4353f74138682e874d34d"
+            },
+            "AsyncMPClient.pause_scheduler_async": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                1305,
+                1308
+              ],
+              "segment_utf8_sha256": "cdf39cec33da2ee86690108dc91561e6a90d91ff25b31441afd4b335387f5dde"
+            },
+            "AsyncMPClient.resume_scheduler_async": {
+              "args": "self",
+              "lines": [
+                1310,
+                1311
+              ],
+              "segment_utf8_sha256": "c7c6be25ae104a4a147e5af1bb9cceee8d542c071c1a5def853908d0fd6a0cb3"
+            },
+            "DPLBAsyncMPClient.call_utility_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1699,
+                1701
+              ],
+              "segment_utf8_sha256": "62763839b6011f11e5995aecf638ef824361dfa7c10930ccdea36e84080a34c0"
+            }
+          },
+          "sha256": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+        }
+      },
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1"
+    },
+    "v3": {
+      "archive": "9f600201e1067d915ae483fbe83711d706d1b61c4772218f7d281fc01060ffa9",
+      "files": {
+        "vllm/config/parallel.py": {
+          "methods": {
+            "ParallelConfig.has_unfinished_dp": {
+              "args": "dp_group: ProcessGroup, has_unfinished: bool",
+              "lines": [
+                839,
+                847
+              ],
+              "segment_utf8_sha256": "5d3b0ae87e6ad349d73c1f247bac068407c01c269a8fed4aade1f462a68ac5a4"
+            }
+          },
+          "sha256": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760"
+        },
+        "vllm/v1/engine/async_llm.py": {
+          "methods": {
+            "AsyncLLM.is_paused": {
+              "args": "self",
+              "lines": [
+                990,
+                992
+              ],
+              "segment_utf8_sha256": "1d5b211ea74ba1e55cb5810d040a061a932d75fadcdb29130ea6be39172553be"
+            },
+            "AsyncLLM.pause_generation": {
+              "args": "self, *, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                952,
+                984
+              ],
+              "segment_utf8_sha256": "b9ba8f18c1556ba6ee2e87b7e8e736e7a69c827f3d60e1639d8fd824f6f9f04a"
+            },
+            "AsyncLLM.reset_prefix_cache": {
+              "args": "self, reset_running_requests: bool=False, reset_connector: bool=False",
+              "lines": [
+                1144,
+                1149
+              ],
+              "segment_utf8_sha256": "70613ed142914c296d6e72ae83efcebab3c42a0747029242b56a5e3ca65ab7aa"
+            },
+            "AsyncLLM.resume_generation": {
+              "args": "self",
+              "lines": [
+                986,
+                988
+              ],
+              "segment_utf8_sha256": "b7f3d394122acecef2e8f6b263264fc5057a34500a443bfb0dd2af6144c2723f"
+            },
+            "AsyncLLM.wait_for_requests_to_drain": {
+              "args": "self, drain_timeout: int=300",
+              "lines": [
+                1217,
+                1231
+              ],
+              "segment_utf8_sha256": "b404761112cd582e644f2b1aff0e30616f9116df097e8f85a14de74f60977600"
+            }
+          },
+          "sha256": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c"
+        },
+        "vllm/v1/engine/core.py": {
+          "methods": {
+            "DPEngineCoreProc._has_global_unfinished_reqs": {
+              "args": "self, local_unfinished: bool",
+              "lines": [
+                2410,
+                2427
+              ],
+              "segment_utf8_sha256": "b8894be13eda2dced435db872b7e28b971de36912f5fe96211bcb28e094ace94"
+            },
+            "DPEngineCoreProc._pause_complete": {
+              "args": "self",
+              "lines": [
+                2216,
+                2232
+              ],
+              "segment_utf8_sha256": "fff5e7225d1d07c61fd7ae54632beb4f3a1d820995d8810d0381aa2e05906345"
+            },
+            "DPEngineCoreProc.resume_scheduler": {
+              "args": "self",
+              "lines": [
+                2250,
+                2273
+              ],
+              "segment_utf8_sha256": "ef1eb6f349e8c177427277792dbe3b9e4db552d1373caa0414d69f0ee49cc1ab"
+            },
+            "EngineCore._finish_pause": {
+              "args": "self, clear_cache: bool",
+              "lines": [
+                914,
+                919
+              ],
+              "segment_utf8_sha256": "1c15acba4ea4bef5adaf479128e2a403aebb8672c351ee2482eba5ab07263662"
+            },
+            "EngineCore.collective_rpc": {
+              "args": "self, method: str | Callable[..., _R], timeout: float | None=None, args: tuple=(), kwargs: dict[str, Any] | None=None",
+              "lines": [
+                1073,
+                1080
+              ],
+              "segment_utf8_sha256": "e279102e183b3f7862277b5efd642e7f214ebc94bec8774469002cf9888a238f"
+            },
+            "EngineCore.is_scheduler_paused": {
+              "args": "self",
+              "lines": [
+                955,
+                957
+              ],
+              "segment_utf8_sha256": "892ab8799b093571444681e8d6a16f2b9b3c51ada581189b44764a72d5bb5766"
+            },
+            "EngineCore.reset_prefix_cache": {
+              "args": "self, reset_running_requests: bool=False, reset_connector: bool=False",
+              "lines": [
+                871,
+                876
+              ],
+              "segment_utf8_sha256": "6992278315d562919530cb50bd107ded3504563621302edcd696e8874e06cc23"
+            },
+            "EngineCore.resume_scheduler": {
+              "args": "self",
+              "lines": [
+                951,
+                953
+              ],
+              "segment_utf8_sha256": "b844f5b824dc47d115212841c104e8d20f7ceba8f1e85c04901c6be8e4714491"
+            },
+            "EngineCoreProc._notify_idle_state_callbacks": {
+              "args": "self",
+              "lines": [
+                1621,
+                1624
+              ],
+              "segment_utf8_sha256": "c6622ef89866f780cf6e48746d78b6cc86df28b66164e5c06e06d5db920a48ce"
+            },
+            "EngineCoreProc.has_work": {
+              "args": "self",
+              "lines": [
+                1534,
+                1540
+              ],
+              "segment_utf8_sha256": "5b1bd882fda37f2710e60d7d141b8a789738b5945eb1e7e54348466856043356"
+            },
+            "EngineCoreProc.pause_scheduler": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                2061,
+                2103
+              ],
+              "segment_utf8_sha256": "929d6206dd608a70b1f0c988393a5245a321f656ad5c8f0b1849d14a3c7f113b"
+            }
+          },
+          "sha256": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87"
+        },
+        "vllm/v1/engine/core_client.py": {
+          "methods": {
+            "AsyncMPClient.call_utility_all_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1262,
+                1269
+              ],
+              "segment_utf8_sha256": "c9411f98aab3ec773790266801a7747044d96ee12acaf0509743c0fec6370765"
+            },
+            "AsyncMPClient.call_utility_consensus_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1271,
+                1277
+              ],
+              "segment_utf8_sha256": "e881fdfb52be65ba8832cc3a75bdc5bb5e57699d35cc16116464bf9d19956511"
+            },
+            "AsyncMPClient.is_scheduler_paused_async": {
+              "args": "self",
+              "lines": [
+                1313,
+                1314
+              ],
+              "segment_utf8_sha256": "4ad43418318febb6da09f0e82aaa15b191f1b31b39a4353f74138682e874d34d"
+            },
+            "AsyncMPClient.pause_scheduler_async": {
+              "args": "self, mode: PauseMode='abort', clear_cache: bool=True",
+              "lines": [
+                1305,
+                1308
+              ],
+              "segment_utf8_sha256": "cdf39cec33da2ee86690108dc91561e6a90d91ff25b31441afd4b335387f5dde"
+            },
+            "AsyncMPClient.resume_scheduler_async": {
+              "args": "self",
+              "lines": [
+                1310,
+                1311
+              ],
+              "segment_utf8_sha256": "c7c6be25ae104a4a147e5af1bb9cceee8d542c071c1a5def853908d0fd6a0cb3"
+            },
+            "DPLBAsyncMPClient.call_utility_async": {
+              "args": "self, method: str, *args",
+              "lines": [
+                1699,
+                1701
+              ],
+              "segment_utf8_sha256": "62763839b6011f11e5995aecf638ef824361dfa7c10930ccdea36e84080a34c0"
+            }
+          },
+          "sha256": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+        }
+      },
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c"
+    }
+  }
+}

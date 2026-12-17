@@ -96,3 +96,59 @@ class Pair(TestCase):
             event[field]=tuple(False if i==0 else i for i in event[field])
             with self.assertRaisesRegex(ValueError,'STALE_reserve'):
                 review.accept('reserve',t['reserve'])
+
+class NativePair(TestCase):
+    def replay_until(self, stage, tp=Q):
+        from dcatpfi_tools.service_replica_checks import NativeReceipts
+        (ctx, census, boots, trace), options = evidence(tp)
+        client = options['client']
+        review = NativeReceipts(ctx, census, boots, trace['ingress'], client)
+        for phase in ('reserve', 'drained', 'applied', 'release_ready', 'resume'):
+            broadcast = client.get(phase)
+            if phase == stage:
+                return review, trace[phase], broadcast
+            review.accept(phase, trace[phase], broadcast=broadcast)
+        self.fail(stage)
+
+    def test_late_completion_cannot_recover_a_timeout(self):
+        for tp in (Q, V, ((7,), (11,))):
+            for stage in ('drained', 'resume'):
+                review, pair, broadcast = self.replay_until(stage, tp)
+                bad = deepcopy(pair)
+                second = next(e for e in bad if e['engine'] == 1)
+                self.assertIs(second['paused'], stage == 'drained')
+                second['control_sync']['completed'] = False
+                with self.assertRaisesRegex(ValueError, 'DP_COMPLETION'):
+                    review.accept(stage, bad, broadcast=broadcast)
+                self.assertEqual(review.failure, (stage, 'DP_COMPLETION'))
+                with self.assertRaisesRegex(ValueError, 'TRANSACTION_CLOSED'):
+                    review.accept(stage, pair, broadcast=broadcast)
+
+    def test_preparation_precedes_collective(self):
+        for stage, key, value in [('reserve', 'waiting', 1), ('release_ready', 'collectives', 1),
+                                  ('release_ready', 'transition_ready', False),
+                                  ('release_ready', 'pending_operation', True)]:
+            review, pair, _ = self.replay_until(stage)
+            pair[1][key] = value
+            with self.assertRaisesRegex(ValueError, 'PRE_PAUSE_DRAIN|DP_NOT_PREPARED'):
+                review.accept(stage, pair)
+            self.assertIsNone(review.next_stage)
+
+    def test_no_snapshot_can_substitute_for_a_paired_receipt(self):
+        for field in ('round', 'ticket', 'group', 'previous', 'missing'):
+            review, pair, broadcast = self.replay_until('resume')
+            event = pair[1]
+            if field == 'round':
+                event['control_sync']['round'] += 1
+            elif field == 'ticket':
+                event['ticket'] = event['control_sync']['ticket'] = 'same-owner-new-pause'
+            elif field == 'group':
+                event['control_sync']['group'] = (1, 0)
+            elif field == 'previous':
+                broadcast['id'] = 'single-drained'
+            else:
+                broadcast = None
+            with self.assertRaises(ValueError):
+                review.accept('resume', pair, broadcast=broadcast)
+            self.assertIsNone(review.next_stage)
+            self.assertEqual(review.failure[0], 'resume')

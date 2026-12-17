@@ -185,3 +185,7 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 分支 `codex/blue-v11-contracts-20261207`，在测制品来自 b2c07db0af16824cc40a4ab1703f21648746b409。读 [queue-state.json](queue-state.json) 的 handoff.latest_verified 和 [实测报告](ep-qdpc51.md)。两侧均 42 步、共 10 个请求。每份校验用的镜像、模型、输入、日志、守卫及原件 SHA 见 [cold-qdpc51.json](cold-qdpc51.json)。原件 SHA256 为 `0129f0f821fdc96619d44a34e880cb04ea720f409aaee74f72e3ca60f0b28b1e`。22:52:06 已确认卡 2/5 健康空闲，容器、守卫和监听均已释放。勿重启旧窗口或自动续跑。
 
 下一步沿 5c 先核专用实例双引擎切换的原生接口和实际证据。测试器独占业务，不启旧插件、不改框架。对两组回执分别核身份、排空、缓存处理、恢复与审计。缺调度线程同代控制证明时拒绝写入，继续处理原生能力与逐步证据。控制接线具备后，逐窗复查占用、健康、时间和磁盘，按身份隔离旧原件。
+
+### 12 月 17 日 23:16:33　qdpc52 已释放
+
+见 [首层实测和未通过项](ep-qdpc52.md)、[离线判据](engine-source52.md)。输入源 a8a57a9396469864fc8150b84de9c5226ccaa21c。守卫结束，卡 2、5 均健康空闲。没有自动接续。既有原件在 `.codex-tmp/dcat-blue-1215-service-qdpc52/evidence.tar.gz`，摘要 `c6c433f6454d1790c0deb28c31c200fdd78174dad77d351f38e59aaba69e8769`，不可覆盖。10 次请求、每侧 42 步、两 Worker 正常退出。第 3 步起的 COLD_EP_PROBS_CHANGE 已归档。第一层 AllGather 的业务权重均有限，仍有 9 个混合步缺逐行对照。按影响范围补业务原位与合并读者的只读证据。控制路径缺同代引擎授权，禁止改门禁、启旧插件或改框架。

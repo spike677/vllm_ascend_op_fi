@@ -105,3 +105,31 @@ class ReaderEvidence(unittest.TestCase):
         for s in [(0,8),(ROWS+1,8),(2,7)]:
             with self.assertRaisesRegex(ValueError,'EP_MATRIX'):
                 observe_rows(torch.zeros(s),8)
+
+class RowEvidence(unittest.TestCase):
+    def test_mixed_nan_payload_cannot_hide_a_valid_change(self):
+        import torch
+        from dcatpfi_tools.service_ep_observer import row_evidence
+        a = torch.zeros((2, 8), dtype=torch.bfloat16)
+        a[0].view(torch.int16).fill_(0x7fc0)
+        b = a.clone()
+        b[0].view(torch.int16).fill_(0x7fff)
+        x, y = (row_evidence(t, 8) for t in (a, b))
+        self.assertNotEqual(x['sha256'], y['sha256'])
+        self.assertEqual(x['nonfinite'], [8, 0])
+        self.assertEqual(x['nan_bits'], ['7fc0'])
+        self.assertEqual(y['nan_bits'], ['7fff'])
+        self.assertEqual(x['digests'][1], y['digests'][1])
+        b[1,0] = -0.
+        self.assertNotEqual(x['digests'][1], row_evidence(b, 8)['digests'][1])
+
+    def test_output_rows_are_bounded_and_respect_stride(self):
+        import torch
+        from dcatpfi_tools.service_ep_observer import output_rows
+        src = torch.zeros((2, 4096), dtype=torch.bfloat16)
+        src[:, 1::2] = float('nan')
+        expected = output_rows(src[:, ::2].contiguous())
+        self.assertEqual(output_rows(src[:, ::2]), expected)
+        self.assertEqual(expected['nonfinite'], [0, 0])
+        with self.assertRaisesRegex(ValueError,'EP_MATRIX'):
+            output_rows(src)

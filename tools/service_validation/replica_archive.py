@@ -85,7 +85,18 @@ def views(files, hashes, run, pre, sources, names, *, observe=False):
     return summary, phases
 
 
-def audit(folder, archive, *, wheel, image, model, names, guards):
+def exit_budget(pre, started, seconds):
+    check(type(seconds) is int and seconds > 0, 'EXIT_BUDGET')
+    argv = pre['argv']
+    check(argv == started['argv'] and argv.count('--shutdown-timeout') == 1, 'EXIT_ARGV')
+    i = argv.index('--shutdown-timeout')
+    check(i + 1 < len(argv) and argv[i+1] == '40' and seconds < 40 and
+          pre.get('worker_timeout') == started.get('worker_timeout') == str(seconds),
+          'EXIT_TIMEOUT_MISMATCH')
+    return dict(worker_seconds=seconds, service_seconds=40)
+
+
+def audit(folder, archive, *, wheel, image, model, names, guards, worker_timeout=None):
     files, hashes, inputs = read(folder, archive)
     def doc(k):
         return json.loads(files[k+'.json'])
@@ -122,6 +133,13 @@ def audit(folder, archive, *, wheel, image, model, names, guards):
     result['groups'] = engine_map(log)
     result['memory'] = loading(log)
     result['shutdown'] = shutdown(log)
+    if any(x is not None for x in (worker_timeout, pre.get('worker_timeout'), started.get('worker_timeout'))):
+        result['exit_budget'] = exit_budget(pre, started, worker_timeout)
+        result['shutdown']['clean_shutdown_proven'] = (
+            result['shutdown']['paired_teardown_observed'] and
+            result['shutdown']['grace_seconds'] == [result['exit_budget']['service_seconds']] and
+            b['phase']=='FINISHED' and result['release']['exit']==0
+            and result['release']['reason']=='completed')
     if 'device/shared-memory.json' in files:
         result['ipc'] = doc('device/shared-memory')
     if b['phase'] != 'FINISHED':
@@ -280,7 +298,17 @@ def shutdown(log):
                          r'workers still running[^\n]*?sending (SIGTERM|SIGKILL) count=(\d+)', log)
     drained = re.findall(r'\(EngineCore_DP(\d+) pid=\d+\)[^\n]*?\[shutdown\] EngineCore: '
                          r'request processing complete; starting resource teardown', log)
+    graceful = re.findall(r'\(EngineCore_DP(\d+) pid=\d+\)[^\n]*?\[shutdown\] Executor: '
+                          r'all workers exited gracefully', log)
+    tables = re.findall(r'\(Worker_DP(\d+)_EP\d+ pid=\d+\)[^\n]*?PLE registered host table released', log)
+    clients = re.findall(r'\(ApiServer_(\d+) pid=\d+\)[^\n]*?API server: engine client stopped', log)
+    pair = ['0', '1']
+    all_exited = (all(sorted(group)==pair for group in (graceful, tables, clients, drained))
+                  and not (signals or forced or warnings))
     return dict(grace_seconds=[int(x) for x in grace],
+                worker_exit_by_engine=list(map(int, graceful)),
+                ple_released_by_engine=list(map(int, tables)), api_clients_stopped=list(map(int, clients)),
+                paired_teardown_observed=all_exited,
                 drained_engines=[int(i) for i in drained],
                 worker_signals=[dict(engine=int(i),pid=int(pid),signal=sig,count=int(n))
                                 for i,pid,sig,n in signals],

@@ -132,3 +132,32 @@ class ChildBudget(unittest.TestCase):
             self.assertEqual(os.environ[key],'5')
         with patch.object(driver,'EP',None), patch.dict(os.environ,{},clear=True):
             self.assertNotIn(key,driver.child_env())
+
+class ExitBudget(unittest.TestCase):
+    def test_worker_budget_is_distinct_and_bound(self):
+        from replica_archive import exit_budget
+        original = dict(argv=['vllm', 'serve', '--shutdown-timeout', '40'], worker_timeout='22')
+        self.assertEqual(exit_budget(original, original, 22), dict(worker_seconds=22, service_seconds=40))
+        for altered in (dict(original, worker_timeout=22), dict(original, worker_timeout='5'),
+                        dict(original, worker_timeout=None), dict(original, argv=['--shutdown-timeout']),
+                        dict(original, argv=original['argv'] * 2)):
+            with self.assertRaisesRegex(ValueError, 'COLD_EXIT_'):
+                exit_budget(original, altered, 22)
+            with self.assertRaisesRegex(ValueError, 'COLD_EXIT_'):
+                exit_budget(altered, altered, 22)
+
+class GracefulShutdown(unittest.TestCase):
+    def test_both_workers_and_ple_releases_are_required(self):
+        from replica_archive import shutdown
+        rows = [
+            f'(EngineCore_DP{i} pid=1) [shutdown] EngineCore: request processing complete; '
+            f'starting resource teardown\n'
+            f'(ApiServer_{i} pid=2) [shutdown] API server: engine client stopped\n'
+            f'(Worker_DP{i}_EP{i} pid=3) PLE registered host table released\n'
+            f'(EngineCore_DP{i} pid=1) [shutdown] Executor: all workers exited gracefully\n'
+            for i in (0, 1)]
+        full = ''.join(rows)
+        self.assertTrue(shutdown(full)['paired_teardown_observed'])
+        for bad in (rows[1], rows[0]*2, full.replace('DP1_EP1','DP0_EP0'),
+                    full + 'force killing remaining process EngineCore_DP0 pid 40'):
+            self.assertFalse(shutdown(bad)['paired_teardown_observed'])
