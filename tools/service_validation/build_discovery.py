@@ -1,0 +1,99 @@
+"""Seal a non-injecting image check. The regular trial launcher is deliberately absent."""
+import base64
+from hashlib import sha256
+from io import BytesIO
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+HERE = Path(__file__).resolve().parent
+TOOLS = HERE.parent
+D = TOOLS/'weekend_lab'
+ROOT = TOOLS.parent
+
+
+def write(path, data):
+    with path.open('xb') as out:
+        out.write(data)
+
+
+def pack(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2)+'\n').encode()
+
+
+def digest(data):
+    return sha256(data).hexdigest()
+
+
+def fixtures():
+    from PIL import Image
+    from tools.effect_visual_runner import fixture_images
+    imgs, ids = fixture_images()
+    out = [dict(base64=x.split(',',1)[1], sha256=i['encoded_sha256'], pixels=i['pixel_sha256'])
+           for x,i in zip(imgs,ids,strict=True)]
+    for shift in (67,97,131,227):
+        im = Image.new('RGB',(64,64))
+        im.putdata([((x*4+shift)%256,(y*4+shift)%256,((x+y)*3+shift)%256)
+                    for y in range(64) for x in range(64)])
+        buf = BytesIO()
+        im.save(buf,format='PNG')
+        out.append(dict(base64=base64.b64encode(buf.getvalue()).decode(),
+                        sha256=digest(buf.getvalue()),pixels=digest(im.tobytes())))
+    if len(out)!=7 or len({x['pixels'] for x in out})!=7:
+        raise ValueError('DISTINCT_FIXTURES')
+    return out
+
+
+TOKENS = {"tokenizer.json":"c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b","tokenizer_config.json":"6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"}
+
+
+def tokenizer(source):
+    meta=json.loads((source/'metadata-manifest.json').read_bytes())
+    records={x['path']:x['sha256'] for x in meta['files']}
+    files={}
+    for name,sha in TOKENS.items():
+        file=source/name
+        data=file.read_bytes()
+        if file.is_symlink() or records.get(name)!=sha or digest(data)!=sha:
+            raise ValueError('TOKENIZER_SOURCE')
+        files[name]=data
+    return files
+
+
+def stage(dest, artifact, tokenizer_root=None):
+    build = json.loads((artifact/'build.json').read_bytes())
+    wheel = artifact/build['wheel']
+    if wheel.parent!=artifact or build['clean_builds']!=2 or build['qualification_granted'] or (
+            digest(wheel.read_bytes())!=build['sha256']):
+        raise ValueError('DISCOVERY_BUILD')
+    with ZipFile(wheel) as z:
+        if 'dcatpfi_tools/service_discovery.py' not in z.namelist():
+            raise ValueError('NO_DISCOVERY')
+    images = fixtures()
+    dest.mkdir(parents=True,exist_ok=False)
+    for source in (D/'service_window20.py',D/'d032_window19.py',D/'q4_field17.py',
+                   TOOLS/'card_scan.py',TOOLS/'p3_docker_inventory.py',HERE/'visual_cases.py',
+                   HERE/'discovery_entry.sh',HERE/'visual_discovery.py',wheel,artifact/'build.json'):
+        data = source.read_bytes()
+        if source.suffix=='.py':
+            compile(data,source.name,'exec')
+        if source.suffix=='.sh' and b'\r' in data:
+            raise ValueError('SHELL_FORMAT')
+        write(dest/source.name,data)
+    if tokenizer_root:
+        for name,data in tokenizer(tokenizer_root).items():
+            write(dest/name,data)
+    write(dest/'profile.json',pack(dict(model='v41' if tokenizer_root else 'q4',operation='image-discovery')))
+    write(dest/'images.json',pack(images))
+    files={x.name:digest(x.read_bytes()) for x in sorted(dest.iterdir())}
+    raw=pack(files)
+    write(dest/'inputs.json',raw)
+    files['inputs.json']=digest(raw)
+    write(dest/'SHA256SUMS',''.join(h+'  '+f+'\n' for f,h in sorted(files.items())).encode())
+    print(build['sha256'],digest(raw))
+
+
+if __name__=='__main__':
+    sys.path.insert(0,str(ROOT))
+    stage(*map(Path,sys.argv[1:]))

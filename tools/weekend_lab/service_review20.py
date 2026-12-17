@@ -30,7 +30,7 @@ def read_archive(folder, *, keep_sampling=False):
             raw=archive.extractfile(member).read()
             hashes[name]=sha(raw)
             if name.endswith(('.json','.log','.jsonl','.txt','.cfe')) or (
-                    name.startswith('device/survey-') and name.endswith('.raw')) or (
+                    name.startswith(('device/survey-', 'device/image-wave-')) and name.endswith('.raw')) or (
                     name.startswith('device/attempt-') and name.endswith('.raw') and (
                         '/index-' in name or (keep_sampling and name.endswith(('/work-0.raw','/work-1.raw'))))):
                 data[name]=raw
@@ -78,6 +78,13 @@ def read_archive(folder, *, keep_sampling=False):
                         cleanup_warning=b'resource_tracker:' in log)
         if stage=='check' and state['phase']=='FINISHED':
             pre=read('check/precheck')
+            if pre.get('discovery'):
+                check(pre['plugin'] is pre['trial'] is pre['control'] is False and
+                      pre['devices_used'] is False and pre['argv'][:2]==['vllm','serve'] and
+                      'dcatpfi_service' not in pre['framework_plugins'] and
+                      'discovery_entry.sh' in manifest and 'service_trial20.sh' not in manifest,
+                      'DISCOVERY_PREFLIGHT')
+                info['discovery_preflight']={k:pre[k] for k in ('argv','plugin','framework_plugins')}
             if pre.get('plain'):
                 check(not pre['plugin'] and not pre['devices_used'] and pre['argv'][:2]==['vllm','serve']
                       and all(p not in pre['argv'] for p in pre['delta']),'PLAIN_PREFLIGHT')
@@ -231,6 +238,13 @@ def review(rev):
     if 'device/completed.json' in data and read('completed').get('stress'):
         from service_load_review20 import review_load
         review_load(read,hashes,info)
+    if 'discovery_preflight' in info and 'device/completed.json' in data:
+        import importlib.util
+        source=Path(__file__).resolve().parents[1]/'service_validation'/'visual_evidence.py'
+        spec=importlib.util.spec_from_file_location('visual_evidence',source)
+        reviewer=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reviewer)
+        info['image_discovery']=reviewer.read_only(folder,data,hashes,info)
     if attention_completion(data,info):
         import importlib.util
         source=Path(__file__).resolve().parents[1]/'service_validation'/'attention_evidence.py'

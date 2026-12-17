@@ -17,18 +17,23 @@ V41_CONFIG = {'config.json':'5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7
               'quant_model_description.json':'09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa'}
 
 
-def micro():
+V41_TOKENIZER = {"tokenizer.json":"c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b","tokenizer_config.json":"6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"}
+
+
+def micro(*, images=False):
     source = BASE/'dcat-blue-1214-v41-dsmass-r3'
     target = ROOT/'micro'
     target.mkdir(exist_ok=True)
-    for name, h in V41_CONFIG.items():
-        original = source/name
+    wanted = dict(V41_CONFIG, **(V41_TOKENIZER if images else {}))
+    for name,h in wanted.items():
+        original = (HERE if name in V41_TOKENIZER else source)/name
         require(not original.is_symlink() and digest(original.read_bytes()) == h, 'MICRO_SOURCE')
         p = target/name
         if not p.exists():
             with p.open('xb') as f:
                 f.write(original.read_bytes())
         require(not p.is_symlink() and digest(p.read_bytes()) == h, 'MICRO_CONFIG')
+    require({p.name for p in target.iterdir()} == set(wanted), 'MICRO_EXTRA_FILE')
     return target
 
 
@@ -77,7 +82,8 @@ def run(device, inputs):
     profile = json.loads((HERE/'profile.json').read_bytes())
     variant = profile['model']
     operation = profile['operation']
-    require(operation in ('roles','roles-measure','roles-load') and variant in ('q4','v41') or
+    require(operation=='image-discovery' and variant in ('q4','v41') or
+            operation in ('roles','roles-measure','roles-load') and variant in ('q4','v41') or
             operation in ('roles-long','roles-long-measure','roles-long-load') and variant=='v41' or
             operation in ('plain','sweep') or operation=='admission' and variant in ('q4','v41') or operation in ('load','admission-load') and variant=='q4' or
             operation in ('multi','multi-measure','multi-plain','multi-load') and variant=='v41','OPERATION')
@@ -92,12 +98,12 @@ def run(device, inputs):
         require(state['free'] >= 10*1024**3, 'SPACE')
         actual = sp.check_output(['docker', 'image', 'inspect', pin, '--format', '{{.Id}}'])
         require(actual.decode().strip() == pin, 'IMAGE')
-        model = micro() if is_v41 else MODEL
+        model = micro(images=operation=='image-discovery') if is_v41 else MODEL
         if device:
             check = json.loads((ROOT/'check/state.json').read_bytes())
             require(check['phase'] == 'FINISHED' and check['inputs'] == inputs, 'PREFLIGHT')
             files = model_files(model)
-            state['model'] = V41_CONFIG if is_v41 else artifacts(model)
+            state['model'] = dict(V41_CONFIG, **(V41_TOKENIZER if operation=='image-discovery' else {})) if is_v41 else artifacts(model)
             require(is_v41 or state['model'] == BLUE_MODEL, 'MODEL_DRIFT')
             wait_for_cards(out,state)
             require(model_files(model)==files,'MODEL_CHANGED_WHILE_WAITING')
@@ -112,7 +118,12 @@ def run(device, inputs):
                 sock.bind(('127.0.0.1', 19731 if is_v41 else 19729))
         args = cmd(device, out)
         require(args[-2] == '/trial/d032_trial19.sh', 'CONTAINER_TEMPLATE')
-        args[-2] = '/trial/service_trial20.sh'
+        if operation == 'image-discovery':
+            require('discovery_entry.sh' in json.loads(description)
+                    and not (HERE/'service_trial20.sh').exists(), 'DISCOVERY_ISOLATION')
+            args[-2] = '/trial/discovery_entry.sh'
+        else:
+            args[-2] = '/trial/service_trial20.sh'
         args[args.index(PIN)] = pin
         if is_v41:
             args[args.index(str(MODEL)+':/model:ro')] = str(model)+':/model:ro'

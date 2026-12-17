@@ -1,0 +1,385 @@
+{
+  "archive": "3a309af57df830f83ea83cd94a37399d89ae88600d8702e33cf01795cbad263d",
+  "build": {
+    "archive": "e5c1ba596e9cbb265390dc9a7e6a5672974d5b548d3014e41006d9b7d2de855a",
+    "clean_builds": 2,
+    "commit": "ad7e03aca208ec6e646f7994d24cf216709c86cd",
+    "dependencies": {
+      "denied": 798,
+      "edges": 2178,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl",
+        "dcatpfi_tools.service_discovery:Discovery",
+        "dcatpfi_tools.service_discovery:ReadOnlyWorker"
+      ],
+      "scanned": 480
+    },
+    "qualification_granted": false,
+    "sha256": "428f4e939457d1fb3340e70210393a980aecd24eb0936925e2c2307b396f4d80",
+    "verified_sources": 480,
+    "wheel": "demoncatpfi-0.5.0.dev2026121714-py3-none-any.whl"
+  },
+  "check": {
+    "error": null,
+    "files": 4,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 47.64,
+    "sha256": "ca9b1737090a5cf2857971582ff461da8aece91f285f5b9c802cce0635ad1351"
+  },
+  "cleanup_warning": true,
+  "device": {
+    "error": null,
+    "files": 24,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 715.51,
+    "sha256": "b790b79b7c72a774c2f1130e82264a42b4d71e6bf233e82f3b6fd008d4d51e59"
+  },
+  "discovery_preflight": {
+    "argv": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--limit-mm-per-prompt",
+      "{\"image\":1,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "dcatpfi_tools.service_discovery.ReadOnlyWorker",
+      "--middleware",
+      "dcatpfi_tools.service_discovery.Discovery"
+    ],
+    "framework_plugins": [
+      "ascend",
+      "ascend_kv_connector",
+      "ascend_model",
+      "ascend_model_loader",
+      "ascend_service_profiling",
+      "lora_filesystem_resolver",
+      "lora_hf_hub_resolver"
+    ],
+    "plugin": false
+  },
+  "files": 35,
+  "guard_ended": true,
+  "image_discovery": {
+    "candidates": {
+      "b3.row16.visual_compute_precision": {
+        "matched": true,
+        "reason": {
+          "0": "ValueError SERVICE_READ_ONLY",
+          "1": "ValueError SERVICE_READ_ONLY"
+        },
+        "site": [
+          "visual.patch_embed.proj",
+          "visual.patch_embed.proj"
+        ],
+        "witnesses": [
+          "8fdd7e192cd8c2cefc30208fa939bc9843dd519406b38048f040e4a44731a294",
+          "8d37e46c8c2b4d7b3ea29df237927ceba1fe48c61496714673db0f73de82aa49"
+        ]
+      },
+      "b3.row17.spatial_padding": {
+        "matched": true,
+        "reason": {
+          "0": "ValueError SERVICE_READ_ONLY",
+          "1": "ValueError SERVICE_READ_ONLY"
+        },
+        "site": [
+          "visual.patch_embed.proj",
+          "visual.patch_embed.proj"
+        ],
+        "witnesses": [
+          "8fdd7e192cd8c2cefc30208fa939bc9843dd519406b38048f040e4a44731a294",
+          "8d37e46c8c2b4d7b3ea29df237927ceba1fe48c61496714673db0f73de82aa49"
+        ]
+      },
+      "b3.row20.image_previous": {
+        "matched": true,
+        "reason": {
+          "0": "ValueError SERVICE_READ_ONLY",
+          "1": "ValueError SERVICE_READ_ONLY"
+        },
+        "site": [
+          "visual.patch_embed.proj",
+          "visual.patch_embed.proj"
+        ],
+        "witnesses": [
+          "8fdd7e192cd8c2cefc30208fa939bc9843dd519406b38048f040e4a44731a294",
+          "8d37e46c8c2b4d7b3ea29df237927ceba1fe48c61496714673db0f73de82aa49"
+        ]
+      },
+      "b3.row32.visual_input_quant": {
+        "matched": true,
+        "reason": {
+          "0": "ValueError SERVICE_READ_ONLY",
+          "1": "ValueError SERVICE_READ_ONLY"
+        },
+        "site": [
+          "visual.patch_embed.proj",
+          "visual.patch_embed.proj"
+        ],
+        "witnesses": [
+          "8fdd7e192cd8c2cefc30208fa939bc9843dd519406b38048f040e4a44731a294",
+          "8d37e46c8c2b4d7b3ea29df237927ceba1fe48c61496714673db0f73de82aa49"
+        ]
+      }
+    },
+    "encoder_end": [],
+    "encoder_start": [
+      {
+        "caches": {
+          "encoder_outputs": 0
+        },
+        "request_inputs": 0
+      },
+      {
+        "caches": {
+          "encoder_outputs": 0
+        },
+        "request_inputs": 0
+      }
+    ],
+    "idle_on_shutdown": false,
+    "inputs": "85e8a9f904a97ae4900af7b536331f6cfd86b1e22b364fddfe8e6ad177d6e53d",
+    "no_control": true,
+    "observed_calls": false,
+    "overlap": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "preprocessing": null,
+    "qualification_granted": false,
+    "repeat_tokens_equal": false,
+    "request_counts": [
+      1,
+      1,
+      2,
+      3,
+      3
+    ],
+    "response_count": 10,
+    "shutdown_problem": "EngineDeadError EngineCore encountered an issue. See stack trace (above) for the root cause.",
+    "trial": false,
+    "unique_images": 7,
+    "usage": [
+      [
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        }
+      ],
+      [
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        }
+      ],
+      [
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        },
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        }
+      ],
+      [
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        },
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        },
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        }
+      ],
+      [
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        },
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        },
+        {
+          "completion_tokens": 4,
+          "completion_tokens_details": null,
+          "prompt_tokens": 101,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": {
+              "image": 64
+            }
+          },
+          "total_tokens": 105
+        }
+      ]
+    ],
+    "workers": [
+      {
+        "implementation": "add682690464eb072d2ac9923703389d752aed3d33e890bbf479450c2b4c5eec",
+        "rank": 0,
+        "version": "0.5.0.dev2026121714"
+      },
+      {
+        "implementation": "add682690464eb072d2ac9923703389d752aed3d33e890bbf479450c2b4c5eec",
+        "rank": 1,
+        "version": "0.5.0.dev2026121714"
+      }
+    ]
+  },
+  "inputs": "fe3c186000caf78028400e33651951618cd8e90fa1f711ffb149bebfe23bd570",
+  "installed": {
+    "sha256": "add682690464eb072d2ac9923703389d752aed3d33e890bbf479450c2b4c5eec",
+    "version": "0.5.0.dev2026121714"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "no_process_after": [
+    2,
+    5
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 668.5714029480005,
+    "exit": 0,
+    "reason": "completed",
+    "removed": true
+  },
+  "stops": 0,
+  "window": {
+    "finished": 1797503739.7349522,
+    "free": 86296702976,
+    "free_after": 86260621312,
+    "started": 1797503024.222204
+  }
+}

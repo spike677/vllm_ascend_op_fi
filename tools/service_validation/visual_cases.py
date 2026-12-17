@@ -1,0 +1,97 @@
+"""Cold and repeated real image requests for the installed visual service."""
+import base64
+import hashlib
+import json
+from pathlib import Path
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+ENDPOINT = '/v1/chat/completions'
+
+
+def require(value, reason):
+    if not value:
+        raise ValueError('IMAGE_' + reason)
+
+
+def cases(v41=False):
+    # One fresh image per request. OFF and recovery use the exact last wave.
+    return [[0], [1], [2]] if v41 else [[0], [1], [2, 3], [4, 5, 6]]
+
+
+def images():
+    doc = json.loads(Path('/trial/images.json').read_bytes())
+    require(len(doc) == 7 and len({x['sha256'] for x in doc}) == 7, 'DISTINCT')
+    for x in doc:
+        raw = base64.b64decode(x['base64'], validate=True)
+        require(raw.startswith(b'\x89PNG\r\n\x1a\n') and
+                hashlib.sha256(raw).hexdigest() == x['sha256'], 'INPUT_IDENTITY')
+    return doc
+
+
+def request(image, n):
+    url = 'data:image/png;base64,' + image['base64']
+    content = [dict(type='image_url', image_url=dict(url=url)),
+               dict(type='text', text='What colors are visible? Reply with just the color names.')]
+    return dict(model='acceptance', messages=[dict(role='user', content=content)],
+                max_tokens=n, ignore_eos=True, seed=42, temperature=0,
+                logprobs=True, top_logprobs=5, return_token_ids=True,
+                chat_template_kwargs=dict(enable_thinking=False))
+
+
+def verify(protocol):
+    for image in images():
+        obj = protocol.model_validate(request(image,4))
+        require(obj.return_token_ids and obj.logprobs and obj.top_logprobs == 5 and
+                obj.max_tokens == 4 and obj.temperature == 0 and obj.ignore_eos and
+                obj.messages[0]['content'][0]['type']=='image_url','WIRE')
+
+
+def choice(data, n):
+    c, = data['choices']
+    ids = c.get('token_ids')
+    require(c['index'] == 0 and type(ids) is list and len(ids) == n and
+            all(type(i) is int and i >= 0 for i in ids), 'CHOICE')
+    message = c['message']
+    require(any(isinstance(message.get(k),str) for k in ('content','reasoning','reasoning_content')),
+            'MESSAGE')
+    return ids, message.get('content') or '', message.get('reasoning') or message.get('reasoning_content') or ''
+
+
+def run(trial, label, indices, n):
+    require(indices in cases(trial.V41) and n==4,'SCOPE')
+    fixtures = images()
+
+    def one(index):
+        record = fixtures[index]
+        dest = trial.OUT / (label + '-image-' + str(index))
+        body = trial.request_json(ENDPOINT,request(record,n))
+        t = time.monotonic()
+        try:
+            with urllib.request.urlopen(body, timeout=300) as response:
+                raw = response.read()
+        except urllib.error.HTTPError as exc:
+            dest.with_suffix('.error').write_bytes(exc.read())
+            raise
+        end = time.monotonic()
+        dest.with_suffix('.raw').write_bytes(raw)
+        answer = json.loads(raw)
+        tokens,text,reasoning = choice(answer,n)
+        sha = lambda b: hashlib.sha256(b).hexdigest()
+        return dict(id=answer['id'],image=record['sha256'],request_sha256=sha(body.data),
+                    reply_sha256=sha(raw),started=t,ended=end,usage=answer['usage'],
+                    tokens=tokens,text=text,reasoning=reasoning,
+                    prompt_token_ids=answer.get('prompt_token_ids'))
+
+    t = time.monotonic()
+    with ThreadPoolExecutor(max_workers=len(indices)) as pool:
+        rows = list(pool.map(one,indices))
+    require(len({r['id'] for r in rows}) == len(rows),'DUPLICATE_RESPONSE')
+    result = dict(tokens=[r['tokens'] for r in rows],text=[r['text'] for r in rows],
+                  prompts=[r['request_sha256'] for r in rows],started=t,ended=time.monotonic(),
+                  duration=time.monotonic()-t,wire=rows,cached=None,
+                  overlap=max(r['started'] for r in rows)<min(r['ended'] for r in rows))
+    trial.save(label,result)
+    return result
