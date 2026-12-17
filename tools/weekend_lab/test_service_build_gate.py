@@ -49,6 +49,22 @@ class BuildGateTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'DEVELOPMENT_IMPORT|UNRESOLVED_DYNAMIC_IMPORT'):
                     self.run_check()
 
+    def test_missing_lazy_runtime_module(self):
+        for statement,member in [
+            ('from .service_encoder import encoder_fence','dcatpfi_tools/service_encoder.py'),
+            ('from . import service_encoder','dcatpfi_tools/service_encoder.py'),
+            ('from fault_injection.b3.service_visual import Visual','fault_injection/b3/service_visual.py'),
+            ('import importlib; importlib.import_module("dcatpfi_tools.service_encoder")',
+             'dcatpfi_tools/service_encoder.py'),
+        ]:
+            with self.subTest(statement=statement):
+                self.files['dcatpfi_tools/service_control.py']='def switch():\n    '+statement
+                with self.assertRaisesRegex(ValueError,'MISSING_SERVICE_MODULE'):
+                    self.run_check()
+                self.files[member]='class Visual: pass\ndef encoder_fence(): pass'
+                self.run_check()
+                del self.files[member]
+
     def test_uninstalled_plugin_or_worker(self):
         for member in list(self.files):
             raw=self.files.pop(member)

@@ -99,6 +99,13 @@ def verify(z, *, inventory=None):
             # Include implicitly loaded package initializers in the traversal.
             for k in range(1,len(parts)+1):
                 dep='.'.join(parts[:k])
+                # A delayed import may never run in the installation smoke test.
+                # dependencies() includes both modules and imported symbols. Check
+                # only the module at the service package boundary, including
+                # "from . import service_x" and literal dynamic imports.
+                if ((k == 2 and parts[0]=='dcatpfi_tools') or
+                        (k == 3 and parts[:2]==['fault_injection','b3'])) and parts[k-1].startswith('service_'):
+                    require(dep in modules, 'MISSING_SERVICE_MODULE:'+m+' -> '+dep)
                 if dep in modules or dep in blocked or dep in contaminated or parts[0] in DEV:
                     edges[m].add(dep)
     seen=set()

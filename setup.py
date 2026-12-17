@@ -7,7 +7,7 @@ HOST = frozenset("""
     __init__ b3_cli b3_control b3_display b3_host_entry b3_public_names b3_registry
     consistency_gate deployment_metadata effect_consistency effect_modalities
     effect_recovery equivalence frozen_identity hidden_rows measured_registration
-    records release_chain service_baseline service_api service_control service_engine
+    records release_chain service_baseline service_api service_control service_engine service_encoder
     service_transition_evidence service_entry service_install service_native service_socket
 """.split())
 
