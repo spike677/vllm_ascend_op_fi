@@ -3497,8 +3497,8 @@
     "scheduled": false,
     "active": null,
     "latest": "vvis43",
-    "next_action": "5c 等引擎控制最小例外明确裁定或等价接口。验证条件满足后先核 Qwen4 视觉，随后 V4.1 适用项与第 38 行。",
-    "updated_at": "2026-12-17T19:21:24+08:00",
+    "next_action": "保持 5c 顺序。接续 DP2 每步专家归属和两组 TP 通信的离线复核。未授权启用控制。",
+    "updated_at": "2026-12-17T19:36:10+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -4921,12 +4921,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-17T19:21:24+08:00",
-    "head_at_check": "ebcac449a77002eb0ddc25a78cd02332e3875eb5",
+    "at": "2026-12-17T19:36:10+08:00",
+    "head_at_check": "efb4a2cdd9bd25165b8af0e3161522547bde81aa",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "5c 等引擎控制最小例外明确裁定或等价接口。验证条件满足后先核 Qwen4 视觉，随后 V4.1 适用项与第 38 行。",
-    "status": "只读路径和离线复核完成，见 checkpoint-dev43.md。19:21:06 124 卡 2/5 健康空闲，设备队列关闭自动接续。无批准不启用旧插件。",
+    "action": "保持 5c 顺序。接续 DP2 每步专家归属和两组 TP 通信的离线复核。未授权启用控制。",
+    "status": "dev44 安装只读两进程模拟 4、4、16 个 Worker，四栈客户端显式收齐，第二组拒绝、超时、失联可识别。1214 元数据待核。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -5414,30 +5414,28 @@
       "stack_fixtures": 16,
       "hardware_executed": false
     },
-    "evidence_checkpoint": {
-      "report": "checkpoint-dev43.md",
-      "control_dependency": "native-pause66.md",
-      "replay_verified": true,
-      "tests": {
-        "passed": 723,
-        "skipped": 2
-      },
-      "with_all_internal_gates": {
-        "q4": {
-          "rows": 26,
-          "variants": 29
-        },
-        "v41": {
-          "rows": 24,
-          "variants": 26
-        }
-      },
-      "v41_missing_full_gates": [
-        "norm.output_gain",
-        "norm.variance_over",
-        "norm.variance_under"
+    "dp2_priority": {
+      "order": "Preserve 5c Q4 vision, V4.1 vision and 38. Address both DP2 deployments before freeze.",
+      "current": "CPU and read-only only. Never collapse engines. No active control permission or qualification.",
+      "targets": [
+        ".84/8181 and .84/8182 independently 2 x 2 EP4",
+        ".88/8020 2 x 8 EP16"
       ],
-      "no_new_grants": true
+      "artifact": "v41-1214-check.json",
+      "source": "side-dp2-1214-29-20261217",
+      "inventory": "cpu-dp2-dev44.json",
+      "transport": "dp2-transport-dev44.json",
+      "activation_enabled": false,
+      "scope": "Read-only simulated DP2. Two engine processes per case. No 1214, no device, no permission to operate."
+    },
+    "dev44": {
+      "commit": "efb4a2cdd9bd25165b8af0e3161522547bde81aa",
+      "wheel": "a39b9b8098a616fe29fe7c79cd49234b7a7371e305a46185434fdb822722ffc8",
+      "fixture_folder": ".codex-tmp/cpu-dp2-dev44/tmp35v8qpic",
+      "installed": true,
+      "devices": false,
+      "scheduled": false,
+      "approved": false
     },
     "latest_verified": {
       "name": "vvis43",
@@ -5495,13 +5493,16 @@
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "7808a5aae57e24ee0d6995d17577d6fd5bb0627b587c246eda251d0e42f536d4",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/field-readiness43.json": "200e5b00217f1f220c60440a78d7c2294cf1e7c323628937ad970100dc1ab722",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/gates.json": "99cceee7542b8cefeff66d5c72fe23c6b236011f76294c3c9b86f367661af44d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "08552162e932be4244d821ccac89b45041e1d11896bf6dc4328a9245f0ae4fc6",
-      "tests/product_tools/test_field_readiness.py": "acb0f81ed4b4b6c01d7f1c00665c26421fc7adb5f32ebad9a7d61a967eeb7cc3",
-      "tools/service_validation/field_readiness.py": "010676182d40a39cfaa983d7476eac2f286037d218a146e06c29a1606cca8990",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/checkpoint-dev43.md": "210a3c3df632d9ae0163e61af462f3b4eb840e329398988ca635234603cd71c1"
+      "docs/PLAN-v1.md": "642bcca3b2b2bd8345ea7c4286cbc0ffe17497acea955255c233baea81b013b3",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev44.json": "e8d5d967331efaa39518ccf0defb2897360709bb61d18415a6a48aca5e157df2",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/catalogue-dev44.json": "d3a2958346677b5abd3ebe9086552ce7357c96066be1fd529ca7f85dd1267edd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dp2-dev44.json": "bdd8431971835ba460fbf67d7af049dd585f73b3481365ae7e12ab89c3e4c515",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-transport-dev44.json": "5c254c21c4d9a2066541be2ed667985b8072a50146ce610c90fd4b6bced6e419",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-1214-check.json": "d2d3dcbbc5def2bd0049cd41df0fff31c39c4469e1d24346655c27a813947d34",
+      "tests/product_tools/replay_dp2_transport.py": "8ae833d850ef80b54cb1190c31c86b171626278c2df4d45860290bc078f9a68b",
+      "tests/product_tools/run_readonly_dp2.py": "0f6732b4b783e33d423a519a57b8410947b09c92ad04d22de09868d1dca3838d",
+      "tests/product_tools/test_artifact_comparison.py": "4f6077cdbfbd962d5bd97c70224c34022dbda2c59bf374da9eef4ec3e8f68a7b",
+      "tools/service_validation/artifact_comparison.py": "59a0959a9b022baa22886dc7bb35163aabfb3686606a2fbf01935c66e1dee70e"
     },
     "preflight_only": [
       "qkl12",
