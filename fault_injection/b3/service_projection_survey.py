@@ -1,6 +1,6 @@
 """Read-only projection survey for a dedicated, unarmed measurement process.
 
-Only operand metadata are retained. Dispatch observations do not identify the
+Retain operand metadata and summaries of isolated synthetic comparisons. Dispatch observations do not identify the
 native accumulator or the compiler pass. Never retry a model call.
 """
 import json
@@ -35,10 +35,13 @@ class Boundary(TorchDispatchMode):
     def __init__(self):
         self.edges = []
         self.truncated = False
+        self.measuring = False
         self.local = self.projected = None
 
     def __torch_dispatch__(self, func, types, args=(), kwargs=None):
         result = func(*args, **(kwargs or {}))
+        if self.measuring:
+            return result
         name = str(func)
         if any(key in name for key in ('reduce', 'all_to_all', 'copy_', 'all_gather')):
             if len(self.edges) >= 16:
@@ -63,6 +66,8 @@ class ProjectionSurvey:
         self.fmt = storage_format
         self.identity = identity
         self.linear_op = None
+        self.controls_seen = set()
+        self.measure_start = root / 'survey-before.json'
         self.file = root / ('projection-%d.jsonl' % identity['rank'])
         self.file.touch(mode=0o600, exist_ok=False)
         try:
@@ -150,6 +155,31 @@ class ProjectionSurvey:
         facts = watch.review(local, linear_op=self.linear_op)
         facts.update(method=type(layer.quant_method).__qualname__, bias=bias is not None)
         self.pending['applications'].append(facts)
+        # The controller writes this marker only after the business warmup,
+        # cancellation and idle audit. Never substitute a probe for the result.
+        if len(x)==1 and self.measure_start.is_file() and not self.controls_seen:
+            self.controls_seen.add(self.pending['call'])
+            if 'valid' in self.pending:
+                live=self.pending['rows']==1 and self.pending['valid']==[0] and not self.pending['bias']
+            else:
+                live=(self.pending['actual']==self.pending['hidden_rows']==self.pending['attention_rows']==1
+                      and self.pending['reduce_results'] is True)
+            if not live or not facts.get('layout') or facts['bias']:
+                facts['control_skip']='INCOMPLETE_ROW_OR_LAYOUT'
+            else:
+                try:
+                    self.boundary.measuring = True
+                    from .service_matmul_measure import local_controls
+                    facts['comparison']=local_controls(x,layer.weight,local,facts,
+                        linear_op=self.linear_op,storage_format=self.fmt,live_rows=(0,),
+                        free_bytes=torch.npu.mem_get_info()[0])
+                except Exception as exc:
+                    # Preserve the original result for the pending TP collective.
+                    # A failed comparison is never retried in this process.
+                    facts['control_error']=type(exc).__name__+':'+str(exc)[:140]
+                    self.failed='RANGE_CONTROL'
+                finally:
+                    self.boundary.measuring = False
         return local
 
     def gather(self, base, logits):

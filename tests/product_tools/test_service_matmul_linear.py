@@ -5,6 +5,20 @@ import torch
 from fault_injection.b3.service_matmul_trace import ProjectionTrace
 
 
+_stub = None
+
+
+def unquantized_stub():
+    # Keep the schema registered as long as torch.ops caches the packet.
+    global _stub
+    if _stub is None:
+        lib=torch.library.Library('vllm','FRAGMENT')
+        lib.define('unquantized_gemm(Tensor x, Tensor weight, Tensor? bias=None) -> Tensor')
+        lib.impl('unquantized_gemm', torch.nn.functional.linear, 'CPU')
+        _stub = lib
+    return torch.ops.vllm.unquantized_gemm.default
+
+
 class LinearTests(TestCase):
     def setUp(self):
         self.x = torch.ones((3,16),dtype=torch.bfloat16)
@@ -34,10 +48,7 @@ class LinearTests(TestCase):
 
     @torch.inference_mode()
     def test_unquantized_gemm_requires_explicit_operator(self):
-        lib=torch.library.Library('vllm','FRAGMENT')
-        lib.define('unquantized_gemm(Tensor x, Tensor weight, Tensor? bias=None) -> Tensor')
-        lib.impl('unquantized_gemm', torch.nn.functional.linear, 'CPU')
-        op=torch.ops.vllm.unquantized_gemm.default
+        op=unquantized_stub()
         with self.trace:
             y=op(self.x,self.w)
         self.assertEqual(self.trace.review(y)['reason'],'RANGE_MM_DISPATCH')
