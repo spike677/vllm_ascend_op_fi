@@ -161,3 +161,7 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 ## 12 月 17 日　21:15:57 四栈回收检查
 
 [dev49 四镜像记录](dp2-stacks-dev49.json)已完成独立预检和回收。[适用范围与下一步](blue-dp2-tp1.md)见末两节。CPU 读取 74 份模拟配置，未加载模型，未创建通信组。两套 V4.1 用 1017 参考配置。工具回归 786 项通过、2 项平台跳过。原件在 `.codex-tmp/review21/`，回收检查为 `dev49-static-closed.json`。无设备控制器在跑。最近设备窗仍为 vvis43，已复核本地 evidence.tar.gz 摘要、release.json 和 guard_ended。设备与控制的授权条件保持原状。
+
+## 12 月 17 日　dev50 视觉读者
+
+[对照与复测清单](visual-readers50.md)。源提交 `7db7beeaecf6988a77720b519d7c3b07e4861116`，wheel `629c35bb3a75ecc214339f34dc762f988b7bc11b2a98bef9eef34b88a9417213`。CPU 完成请求槽和缓存读者反例。dev49 镜像和 vvis43 历史身份不变。下接双入口停流和分引擎回执、7 和 13 的跨组有效行与 38 的通信证明。仅离线及 CPU，不启控制或开设备窗。
