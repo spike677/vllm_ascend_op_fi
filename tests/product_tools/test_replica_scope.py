@@ -6,6 +6,25 @@ from static_image import read_only_args
 
 
 class Scope(unittest.TestCase):
+    def test_cannot_mix_catalogue_and_build(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from replica_scope import summarize
+        with TemporaryDirectory() as tmp:
+            base=Path(tmp)
+            for filename,data in [('field-readiness43.json',{}),('catalogue-dev43.json',{'public':{}}),
+                                  ('build-dev45.json',{'sha256':'wheel-A'}),
+                                  ('catalogue-dev45.json',{'public':{},'build':'wheel-B'})]:
+                (base/filename).write_text(json.dumps(data),encoding='utf8')
+            notes=base/'notes.csv'
+            notes.write_text('model',encoding='utf8')
+            with self.assertRaisesRegex(ValueError,'BUILD_MISMATCH'):
+                summarize(base,notes,build='dev45')
+            for bad in ('dev','dev0/xx','dev４５','45'):
+                with self.assertRaisesRegex(ValueError,'INVALID_BUILD'):
+                    summarize(base,notes,build=bad)
+
     def test_no_duplicates_in_reference(self):
         from dcatpfi_tools import service_discovery as view
         for v in (False,True):

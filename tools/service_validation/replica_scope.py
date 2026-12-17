@@ -52,7 +52,9 @@ def reconcile(model, inventory, old, new, wheel, notes):
                 control_enabled=False,qualified=False,actual_routing_proven=False)
 
 
-def summarize(folder, notes_file):
+def summarize(folder, notes_file, *, build='dev44'):
+    require(build.startswith('dev') and build[3:].isascii() and build[3:].isdigit(),
+            'INVALID_BUILD')
     checks={}
     def read(file):
         raw=file.read_bytes()
@@ -63,8 +65,10 @@ def summarize(folder, notes_file):
     notes=list(csv.DictReader(read(notes_file).decode('utf-8-sig').splitlines()))
     prior=load('field-readiness43.json')
     old=load('catalogue-dev43.json')['public']
-    new=load('catalogue-dev44.json')['public']
-    wheel=load('build-dev44.json')['sha256']
+    catalogue=load(f'catalogue-{build}.json')
+    new=catalogue['public']
+    wheel=load(f'build-{build}.json')['sha256']
+    require(catalogue['build']==wheel,'BUILD_MISMATCH')
     require(all(x['implementation']==prior['artifact'] for x in old.values() if 'semantic' in x),
             'OLD_IDENTITY')
     models={}
@@ -80,6 +84,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('records',type=Path)
     p.add_argument('notes',type=Path)
+    p.add_argument('--build',default='dev44')
     args=p.parse_args()
-    result=summarize(args.records,args.notes)
+    result=summarize(args.records,args.notes,build=args.build)
     print(json.dumps(result,sort_keys=True,indent=2,ensure_ascii=False))
