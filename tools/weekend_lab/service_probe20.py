@@ -408,7 +408,7 @@ def launch():
         from vllm.entrypoints.openai.completion.protocol import CompletionRequest
         check(INDEX_TRACE==(build['sha256']==scoped.INDEX_WHEEL),'INDEX_WHEEL')
         check(SURVEY==(build['sha256'] in scoped.SURVEY_BUILDS), 'SURVEY_WHEEL')
-        check(ATTENTION_TRACE==(build['sha256']==scoped.ATTENTION_WHEEL), 'ATTENTION_ARTIFACT')
+        check(ATTENTION_TRACE==(build['sha256'] in scoped.ATTENTION_BUILDS), 'ATTENTION_ARTIFACT')
         if ATTENTION_TRACE:
             from fault_injection.b3.service_attention_survey import AttentionSurvey
             from attention_survey import run, cases

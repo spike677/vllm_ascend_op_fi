@@ -22179,6 +22179,20 @@
       "original_recovery": "未提供写入，发现后保持只读",
       "product": [],
       "qualification_granted": false,
+      "read_only_attention": {
+        "archive": "a30e180f9451e7667365926905fbf9b3d7befbd31faa7f44aa24e58d0a705775",
+        "changed": 0,
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "input_groups": 20,
+        "model": "q4",
+        "qualification_granted": false,
+        "record": "qatt39-contrast.json",
+        "remaining": "actual kernel and S2 grouping",
+        "review": "attention-partitions.md",
+        "stable_equal": 0,
+        "trial": false,
+        "wheel": "352e97fef6d90a8ed56ea9e71d7114ae46f540ccd847fa1434df7f793041f262"
+      },
       "reason": "当前 BF16 稀疏 GBSA 与旧 FP16 内核 ABI 不同，接口没有分区累加控制",
       "requirement": "paged decode 累加故障",
       "review21": {
@@ -22325,6 +22339,20 @@
       "original_recovery": "未提供写入，发现后保持只读",
       "product": [],
       "qualification_granted": false,
+      "read_only_attention": {
+        "archive": "a30e180f9451e7667365926905fbf9b3d7befbd31faa7f44aa24e58d0a705775",
+        "changed": 0,
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "input_groups": 20,
+        "model": "q4",
+        "qualification_granted": false,
+        "record": "qatt39-contrast.json",
+        "remaining": "same-input first delta and actual reduction order",
+        "review": "attention-partitions.md",
+        "stable_equal": 0,
+        "trial": false,
+        "wheel": "352e97fef6d90a8ed56ea9e71d7114ae46f540ccd847fa1434df7f793041f262"
+      },
       "reason": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序",
       "requirement": "注意力输入形状改变 tiling 和并行粒度，影响浮点累加顺序",
       "review21": {

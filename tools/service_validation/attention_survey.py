@@ -14,11 +14,11 @@ def cases(v41):
 
 
 def run(trial, idle, receipt_id, installed):
-    from service_trial21 import PERMIT, ATTENTION_WHEEL, ATTENTION_RUNS
+    from service_trial21 import PERMIT, ATTENTION_BUILDS, ATTENTION_RUNS
     check = trial.check
     build = json.loads(Path('/trial/build.json').read_bytes())
     artifact = Path('/trial') / build['wheel']
-    check(hashlib.sha256(artifact.read_bytes()).hexdigest() == build['sha256'] == ATTENTION_WHEEL
+    check(hashlib.sha256(artifact.read_bytes()).hexdigest() == build['sha256'] in ATTENTION_BUILDS
           and trial.MEASURE and trial.ATTENTION_TRACE and not trial.SURVEY and not trial.INDEX_TRACE
           and trial.OPERATION == ATTENTION_RUNS['v41' if trial.V41 else 'q4'], 'ATTENTION_INSTALL')
     original = trial.status()

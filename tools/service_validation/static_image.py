@@ -1,0 +1,113 @@
+"""Plugin-free inspection of one TP8 reference configuration in a device-less image.
+
+No inference service, service-side control, registration or trial is started.
+This tool deliberately does not call any controller startup or patch routine.
+"""
+import configparser
+import hashlib
+from importlib import metadata
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from tp8_preflight21 import parsed_config, role_sources
+
+
+def require(value, name):
+    if not value:
+        raise ValueError('STATIC_' + name)
+
+
+def prepare(env, eps):
+    require(not any(k.startswith('DCAT_') and v for k,v in env.items()),'CONTROL_ENV')
+    allowed = set(filter(None,env.get('VLLM_PLUGINS','').split(',')))
+    if not allowed:
+        allowed = {e.name for e in eps if e.group.startswith('vllm.')
+                   and e.module.split('.',1)[0] in ('vllm_ascend','vllm')}
+    excluded = {e.name for e in eps if e.group.startswith('vllm.') and
+                e.value.startswith(('dcatpfi_tools.', 'fault_injection.'))}
+    allowed -= excluded | {'dcatpfi_service'}
+    # An empty string permits entry point auto-discovery in some versions.
+    env['VLLM_PLUGINS'] = ','.join(sorted(allowed)) or '__no_vllm_plugins__'
+    return sorted(allowed)
+
+
+def verify_idle():
+    from vllm.v1.engine.core import EngineCoreProc
+    from dcatpfi_tools import service_native
+    require(not hasattr(EngineCoreProc,'dcat_service_boundary') and
+            getattr(service_native,'_registered',None) is None and
+            'dcatpfi_service' not in os.environ['VLLM_PLUGINS'].split(',') and
+            not os.environ.get('DCAT_SERVICE_ENABLED'), 'UNEXPECTED_REGISTRATION')
+
+
+def main():
+    require(not list(Path('/dev').glob('davinci*')) and 'vllm' not in sys.modules,'ISOLATED')
+    eps = [e for d in metadata.distributions() for e in d.entry_points]
+    allowed = prepare(os.environ,eps)
+    print('Framework plugins',allowed,flush=True)
+    from vllm.engine.arg_utils import AsyncEngineArgs
+    from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser
+    from fault_injection.b3 import service_worker as worker, service_visual_site, service_admission
+    from dcatpfi_tools import service_encoder
+    from dcatpfi_tools.records import section
+    import torch
+    import torch_npu
+    verify_idle()
+    require(callable(service_encoder.encoder_fence) and callable(service_visual_site.candidate),
+            'IMPORTS')
+    args = ['serve','/model','--tensor-parallel-size','8','--enforce-eager',
+            '--quantization','ascend','--dtype','bfloat16','--enable-prefix-caching',
+            '--async-scheduling','--max-num-seqs','8','--max-model-len','8192',
+            '--max-num-batched-tokens','8192','--limit-mm-per-prompt','{"image":1,"video":0}']
+    cli = ServeSubcommand()
+    parser = FlexibleArgumentParser()
+    cli.subparser_init(parser.add_subparsers())
+    parsed = parser.parse_args(args)
+    cli.validate(parsed)
+    parsed.model = parsed.model_tag
+    config = AsyncEngineArgs.from_cli_args(parsed)
+    require(config.enforce_eager and config.tensor_parallel_size==8 and config.enable_prefix_caching
+            and config.async_scheduling and config.max_num_seqs==8 and not config.language_model_only,
+            'PARSER')
+    result = parsed_config(False)
+    roles = role_sources(False,worker)
+    require(roles['files'] and not roles['bound'],'ROLE')
+    for name in worker.RECIPES:
+        try:
+            service_admission.permit(name,None,0,(),{})
+        except ValueError as exc:
+            require(str(exc)=='SERVICE_READ_ONLY','NO_GRANT')
+        else:
+            raise ValueError('STATIC_UNEXPECTED_AUTHORITY')
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder)/'candidate.cfe'
+        subprocess.run(['dcatpfi-registry','export-cfe','--output',str(path)],check=True)
+        c = configparser.ConfigParser(interpolation=None, strict=True)
+        c.read(path)
+        require(len(c.sections())==len(roles['public'])==len(worker.RECIPES),'COUNT')
+        for name in roles['public']:
+            s=c[section(name)]
+            require(s['mechanism']==name and all(s[op].split()==['dcatpfi-registry',verb,'#mechanism#']
+                    for op,verb in (('+','enable'),('?','status'),('-','disable'))),'CFE')
+    operators = {k:str(getattr(torch.ops.npu,k).default._schema)
+                 for k in ('npu_dynamic_quant','npu_quant_matmul')}
+    require(all(hasattr(torch_npu,k) for k in operators) and
+            all(k in operators['npu_quant_matmul'] for k in ('x1','x2','scale','pertoken_scale')),
+            'OPERATORS')
+    verify_idle()
+    doc = dict(software={m.__name__:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
+                         for m in (worker,service_visual_site,service_encoder)},
+               framework_plugins=allowed,plugin=False,control_started=False,
+               versions={k:metadata.version(k) for k in ('vllm','vllm-ascend','torch','torch-npu')},
+               roles=roles,argv=args,parsed=result,cfe=len(c.sections()),operators=operators,
+               devices_used=False,loaded_model=False,trial=False,qualified=False,
+               scope='Qwen4 TP8 image parser and installed static entries only')
+    print('STATIC41 '+json.dumps(doc,sort_keys=True))
+
+
+if __name__=='__main__':
+    main()

@@ -52,6 +52,11 @@ SURVEY_WHEEL='ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d'
 CONTROL_WHEEL='34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f'
 SURVEY_BUILDS=(SURVEY_WHEEL,CONTROL_WHEEL)
 ATTENTION_WHEEL='352e97fef6d90a8ed56ea9e71d7114ae46f540ccd847fa1434df7f793041f262'
+ATTENTION_FIX='638f0a6cac19bf969aacf2e5723d90789108fb478c86535f0b803762273ee8a7'
+ATTENTION_BUILDS=(ATTENTION_WHEEL,ATTENTION_FIX)
+VISUAL_WHEEL='51aa94660604f645c2d5ec589deb281ae66fb4f7efb67f406730fc4df9938a97'
+VISUAL_NAMES=frozenset(('b3.row16.visual_compute_precision','b3.row17.spatial_padding',
+                        'b3.row32.visual_input_quant','b3.row20.image_previous'))
 ATTENTION_RUNS={'q4':'roles-measure','v41':'roles-long-measure'}
 SAMPLING_WHEEL='a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934'
 SAMPLING_NAME='b3.row24.sampling_noise_bias'
@@ -216,6 +221,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256'] in (ATTENTION_FIX,VISUAL_WHEEL):
+        return catalogue(dict(sha256=MASS_WHEEL))|VISUAL_NAMES
     if build['sha256']==ATTENTION_WHEEL:
         return catalogue(dict(sha256=MASS_WHEEL))
     if build['sha256']==MASS_WHEEL:
@@ -313,6 +320,8 @@ def reviewed_scope(build,profile):
         scopes[ATTENTION_WHEEL,family,ATTENTION_RUNS[family]]=frozenset()
         for survey in SURVEY_BUILDS:
             scopes[survey,family,'roles-measure']=frozenset()
+    # Replacement observer is V-only. A survey can never issue a scope.
+    scopes[ATTENTION_FIX,'v41',ATTENTION_RUNS['v41']]=frozenset()
     require(key in scopes,'NOT_THIS_EXPERIMENT')
     return scopes[key]
 

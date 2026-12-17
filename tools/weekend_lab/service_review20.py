@@ -154,10 +154,10 @@ def attention_completion(data,info):
     """The archive contains the frozen input manifest, not a second copy of the driver."""
     if 'device/completed.json' not in data:
         return False
-    from service_trial21 import ATTENTION_WHEEL
+    from service_trial21 import ATTENTION_BUILDS
     marker=json.loads(data['device/completed.json']).get('attention_survey') is True
     included='attention_survey.py' in json.loads(data['in/inputs.json'])
-    selected=info['build']['sha256']==ATTENTION_WHEEL
+    selected=info['build']['sha256'] in ATTENTION_BUILDS
     if not (selected or marker or included):
         return False
     check(selected and included and marker and info['native_preflight']['measure'],

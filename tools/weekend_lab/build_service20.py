@@ -77,8 +77,8 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         source=D.parent/'service_validation'/'range_v41.py'
         compile(source.read_bytes(),source.name,'exec')
         (dest/source.name).write_bytes(source.read_bytes())
-    from service_trial21 import SURVEY_BUILDS, ATTENTION_WHEEL, ATTENTION_RUNS
-    if result['sha256']==ATTENTION_WHEEL:
+    from service_trial21 import SURVEY_BUILDS, ATTENTION_BUILDS, ATTENTION_RUNS
+    if result['sha256'] in ATTENTION_BUILDS:
         check(protocol is None and ATTENTION_RUNS.get(model)==operation, 'OBSERVE_ONLY')
         source=D.parent/'service_validation'/'attention_survey.py'
         compile(source.read_bytes(),source.name,'exec')

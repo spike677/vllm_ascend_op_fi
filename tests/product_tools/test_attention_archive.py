@@ -91,6 +91,15 @@ class MatchedRows(unittest.TestCase):
         self.assertFalse(b['changed_in_both'])
         self.assertEqual(b['input_mismatches'],[['k'],[]])
 
+    def test_equal_rows_on_different_paths_are_not_shape_controls(self):
+        samples=self.pairs()
+        for i in (3,7):
+            samples[i]['steps']['0'][0]['rows'][0].update(path='gbsa_union',blocks=[8,4])
+        r,=audit.same_input_controls(samples,audit.compare(samples))
+        self.assertEqual(r['path_change'],[True,True])
+        self.assertEqual(r['stable'],[True,True])
+        self.assertFalse(r['comparable'] or r['changed_in_both'])
+
     def test_same_shape_drift(self):
         samples=self.pairs()
         samples[4]['steps']['0'][0]['rows'][0]['raw']='2'*64

@@ -85,6 +85,17 @@ def catalog(build,folder,*,output='catalogue.json'):
                 profiles['v41']['method']='fault_injection.b3.service_nonfinite_shared.candidate'
                 for key, detail in profiles.items():
                     detail['contract']=describe(source,key)
+            if contract.role.key in ('attention_key_mass','image_patches'):
+                visual=contract.role.key=='image_patches'
+                adapter='service_visual_site' if visual else 'service_replay_site'
+                check('fault_injection/b3/'+adapter+'.py' in projection,'ROLE_FACTORY_ABSENT')
+                for key,detail in profiles.items():
+                    detail.update(method='fault_injection.b3.'+adapter+'.candidate',
+                                  contract_name=source,contract=describe(source,key))
+                    if visual:
+                        detail.update(requires_image=True,projection='conv3d' if key=='q4' else 'linear')
+                        if key=='v41' and contract.mode in ('patch_truncate_fp16','patch_asymmetric'):
+                            detail.update(method=None,restriction='PATCH_CONV_REQUIRED')
             if contract.role.key=='residual_destination':
                 for key,detail in profiles.items():
                     detail.update(method='fault_injection.b3.service_destination_site.candidate',

@@ -149,7 +149,8 @@ def same_input_controls(samples, pairs):
         if not all((by_request[r['first']]['length'],by_request[r['second']]['length']) == (91,4096)
                    for r in contrasts):
             raise ValueError('TRACE_SHAPES')
-        comparable = all(stable) and all(r['same_operands'] and r['shape_change'] for r in contrasts)
+        comparable = all(stable) and all(r['same_operands'] and r['shape_change']
+                                         and not r['path_change'] for r in contrasts)
         evidence.append(dict(rank=rank, site=site, position=90, lengths=[91,4096],
                              stable=stable, comparable=comparable,
                              changed_in_both=comparable and all(r['output_change'] for r in contrasts),

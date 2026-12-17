@@ -235,6 +235,19 @@ def attach(model):
         row['roles24']=[dict(r,deployment=g['deployment'],source=g['source']) for g,entries in groups
                         for r in entries if int(r['row'])==n]
         check(len({(r['public'],r['deployment']) for r in row['roles24']})==len(row['roles24']),'DUPLICATE')
+    trace_tag={'q4':'qatt39','v41':'vatt41'}[model]
+    trace=read(OUTPUT/(trace_tag+'-contrast.json'))
+    check(trace['source']==trace_tag+'-review.json' and trace['model']==model and
+          sha((OUTPUT/trace['source']).read_bytes())==trace['sha256'] and
+          not any(trace[k] for k in ('trial','qualification_granted','actual_partition_proven',
+                                     'reduction_order_proven')), 'UNARMED_SCOPE')
+    for n in (33,35):
+        matrix['rows'][n-1]['read_only_attention']=dict(
+            model=model,archive=trace['archive'],wheel=trace['wheel'],image=trace['image'],
+            record=trace_tag+'-contrast.json',review='attention-partitions.md',
+            input_groups=len(trace['contrasts']),stable_equal=trace['stable_equal'],
+            changed=trace['stable_equal_with_output_change'],trial=False,qualification_granted=False,
+            remaining='actual kernel and S2 grouping' if n==33 else 'same-input first delta and actual reduction order')
     recent=development(matrix,link_choices(matrix))
     if model=='v41':
         matrix['field_target']=full_target()
@@ -248,6 +261,10 @@ def attach(model):
     md=path.with_suffix('.md')
     body=md.read_text(encoding='utf8').partition(HEADER)[0].partition('## 当前判据和归一化与位置回执')[0].rstrip()
     lines=[body,'',HEADER,'',scores_link,'',
+           f"[第 33、35 行只读观测](attention-partitions.md)　[逐秩对照]({trace_tag}-contrast.json)中，"
+           +f"{len(trace['contrasts'])} 组跨形状对照有 {trace['stable_equal']} 组重复稳定且操作数相同。"
+           +("这些组未观察到输出差异。" if trace['stable_equal'] and not trace['stable_equal_with_output_change']
+             else "未取得归约差异证据。")+"未开启故障，两行不计入双入口统计。",'',
            f"截至本次导出，按模型合并各部署已核实的安装后双入口记录，共 {len(recent['rows'])} 行、"
            f"{recent['variants']} 个公开变体。行号为 "+'、'.join(map(str,recent['rows']))+'。'
            '每个变体须在同一部署内完成 dcat 和 CFE、真实消费、恢复和审计。'
