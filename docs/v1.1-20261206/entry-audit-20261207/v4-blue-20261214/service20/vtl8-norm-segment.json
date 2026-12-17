@@ -1,0 +1,443 @@
+{
+  "artifact": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c",
+  "contracts": {
+    "norm.output_gain": {
+      "load_reasons": [
+        "ValueError SERVICE_TRIAL_TARGET",
+        "ValueError SERVICE_TRIAL_TARGET"
+      ],
+      "loaded_in_this_segment": false,
+      "reader": "dsa_v41_forward",
+      "recovery": "撤销包装并释放临时结果，隔离派生缓存",
+      "static_view_sha256": "93a7c69b7954e6cbe520df9521338877d015bc996d29d176f584704b3d733fc3"
+    },
+    "norm.variance_over": {
+      "load_reasons": [
+        null,
+        null
+      ],
+      "loaded_in_this_segment": true,
+      "reader": "dsa_v41_forward",
+      "recovery": "撤销包装并释放临时结果，隔离派生缓存",
+      "static_view_sha256": "93a7c69b7954e6cbe520df9521338877d015bc996d29d176f584704b3d733fc3"
+    },
+    "norm.variance_under": {
+      "load_reasons": [
+        "ValueError SERVICE_TRIAL_TARGET",
+        "ValueError SERVICE_TRIAL_TARGET"
+      ],
+      "loaded_in_this_segment": false,
+      "reader": "dsa_v41_forward",
+      "recovery": "撤销包装并释放临时结果，隔离派生缓存",
+      "static_view_sha256": "93a7c69b7954e6cbe520df9521338877d015bc996d29d176f584704b3d733fc3"
+    }
+  },
+  "direct_case": {
+    "audit": true,
+    "cache": [
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ],
+      [
+        null,
+        null,
+        null
+      ]
+    ],
+    "cache_proof": {
+      "enabled": false,
+      "hit_tested": false,
+      "invalidation_tested": false,
+      "mode": "disabled_control"
+    },
+    "conditions": {
+      "cache_disabled": true,
+      "consumer": true,
+      "intervals": true,
+      "under_load": true
+    },
+    "duplicate": "SERVICE_ALREADY_ACTIVE",
+    "passed": true,
+    "public": "norm.variance_over",
+    "restored": [
+      {
+        "off_text_difference": false,
+        "off_token_difference": false,
+        "recovery_method": "clean",
+        "recovery_result": "state_verified",
+        "reset_result": "not_used"
+      },
+      {
+        "off_text_difference": false,
+        "off_token_difference": false,
+        "recovery_method": "clean",
+        "recovery_result": "state_verified",
+        "reset_result": "not_used"
+      },
+      {
+        "off_text_difference": false,
+        "off_token_difference": false,
+        "recovery_method": "clean",
+        "recovery_result": "state_verified",
+        "reset_result": "not_used"
+      }
+    ],
+    "switches": [
+      {
+        "duration": 4.593295322032645,
+        "inflight": 1,
+        "wait": 4.582745934021659
+      },
+      {
+        "duration": 4.58514375903178,
+        "inflight": 1,
+        "wait": 4.579758048057556
+      }
+    ],
+    "workloads": {
+      "batch-1": {
+        "concurrent": true,
+        "ranks": [
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "1-single": 7
+            },
+            "hits": 8,
+            "matched": true,
+            "membership": "e42dbc1201353df0b32a5dd72631bfbbf2b02938b2f3ba75abbfc15dad0e18ef",
+            "observed_max": 1,
+            "rank": 0,
+            "requests": 1,
+            "skips": 0
+          },
+          {
+            "attempts": 8,
+            "consumed": 8,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "1-single": 7
+            },
+            "hits": 8,
+            "matched": true,
+            "membership": "e42dbc1201353df0b32a5dd72631bfbbf2b02938b2f3ba75abbfc15dad0e18ef",
+            "observed_max": 1,
+            "rank": 1,
+            "requests": 1,
+            "skips": 0
+          }
+        ]
+      },
+      "batch-2": {
+        "concurrent": true,
+        "ranks": [
+          {
+            "attempts": 9,
+            "consumed": 9,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "1-single": 1,
+              "2-multi": 1,
+              "2-single": 6
+            },
+            "hits": 9,
+            "matched": true,
+            "membership": "abf4368f18a367e6d3aa5911a4c87f01ca17c4c65ef4500acae03633492e04d2",
+            "observed_max": 2,
+            "rank": 0,
+            "requests": 2,
+            "skips": 0
+          },
+          {
+            "attempts": 9,
+            "consumed": 9,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "1-single": 1,
+              "2-multi": 1,
+              "2-single": 6
+            },
+            "hits": 9,
+            "matched": true,
+            "membership": "abf4368f18a367e6d3aa5911a4c87f01ca17c4c65ef4500acae03633492e04d2",
+            "observed_max": 2,
+            "rank": 1,
+            "requests": 2,
+            "skips": 0
+          }
+        ]
+      },
+      "batch-8": {
+        "concurrent": true,
+        "ranks": [
+          {
+            "attempts": 10,
+            "consumed": 10,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "2-single": 1,
+              "6-multi": 1,
+              "7-single": 1,
+              "8-multi": 1,
+              "8-single": 5
+            },
+            "hits": 10,
+            "matched": true,
+            "membership": "1ed7149aa9a122ae9470fb537af51bc60c859c38ed8b4a3ebf6ec76c2b55b03a",
+            "observed_max": 8,
+            "rank": 0,
+            "requests": 8,
+            "skips": 0
+          },
+          {
+            "attempts": 10,
+            "consumed": 10,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "2-single": 1,
+              "6-multi": 1,
+              "7-single": 1,
+              "8-multi": 1,
+              "8-single": 5
+            },
+            "hits": 10,
+            "matched": true,
+            "membership": "1ed7149aa9a122ae9470fb537af51bc60c859c38ed8b4a3ebf6ec76c2b55b03a",
+            "observed_max": 8,
+            "rank": 1,
+            "requests": 8,
+            "skips": 0
+          }
+        ]
+      },
+      "eight": {
+        "concurrent": null,
+        "ranks": [
+          {
+            "attempts": 6,
+            "consumed": 6,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "2-single": 1,
+              "6-multi": 1,
+              "7-single": 1,
+              "8-multi": 1,
+              "8-single": 1
+            },
+            "hits": 6,
+            "matched": true,
+            "membership": "457fa2abbc0a257f6433da47ff4584bacd64568371ed35a189a532d7b430c45e",
+            "observed_max": 8,
+            "rank": 0,
+            "requests": 8,
+            "skips": 0
+          },
+          {
+            "attempts": 6,
+            "consumed": 6,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "2-single": 1,
+              "6-multi": 1,
+              "7-single": 1,
+              "8-multi": 1,
+              "8-single": 1
+            },
+            "hits": 6,
+            "matched": true,
+            "membership": "457fa2abbc0a257f6433da47ff4584bacd64568371ed35a189a532d7b430c45e",
+            "observed_max": 8,
+            "rank": 1,
+            "requests": 8,
+            "skips": 0
+          }
+        ]
+      },
+      "last": {
+        "concurrent": null,
+        "ranks": [
+          {
+            "attempts": 5,
+            "consumed": 5,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "1-single": 1,
+              "2-multi": 1,
+              "2-single": 2
+            },
+            "hits": 5,
+            "matched": true,
+            "membership": "e4044b80dc71ff3863cde1009d4707d3f6001c10303c2a73d97dccbf7fb873f2",
+            "observed_max": 2,
+            "rank": 0,
+            "requests": 2,
+            "skips": 0
+          },
+          {
+            "attempts": 5,
+            "consumed": 5,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "1-single": 1,
+              "2-multi": 1,
+              "2-single": 2
+            },
+            "hits": 5,
+            "matched": true,
+            "membership": "e4044b80dc71ff3863cde1009d4707d3f6001c10303c2a73d97dccbf7fb873f2",
+            "observed_max": 2,
+            "rank": 1,
+            "requests": 2,
+            "skips": 0
+          }
+        ]
+      },
+      "one": {
+        "concurrent": null,
+        "ranks": [
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 3,
+              "1-single": 9
+            },
+            "hits": 12,
+            "matched": true,
+            "membership": "15e56d63f6d61001a7425fe14c38844f41394b25cf99ff0f742baf52e953c541",
+            "observed_max": 1,
+            "rank": 0,
+            "requests": 1,
+            "skips": 0
+          },
+          {
+            "attempts": 12,
+            "consumed": 12,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 3,
+              "1-single": 9
+            },
+            "hits": 12,
+            "matched": true,
+            "membership": "15e56d63f6d61001a7425fe14c38844f41394b25cf99ff0f742baf52e953c541",
+            "observed_max": 1,
+            "rank": 1,
+            "requests": 1,
+            "skips": 0
+          }
+        ]
+      },
+      "pair": {
+        "concurrent": null,
+        "ranks": [
+          {
+            "attempts": 5,
+            "consumed": 5,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "1-single": 1,
+              "2-multi": 1,
+              "2-single": 2
+            },
+            "hits": 5,
+            "matched": true,
+            "membership": "591ea9db725c53d0492de4c2374f805015673c930709251fc937678a34ed26fa",
+            "observed_max": 2,
+            "rank": 0,
+            "requests": 2,
+            "skips": 0
+          },
+          {
+            "attempts": 5,
+            "consumed": 5,
+            "failed": 0,
+            "histogram": {
+              "1-multi": 1,
+              "1-single": 1,
+              "2-multi": 1,
+              "2-single": 2
+            },
+            "hits": 5,
+            "matched": true,
+            "membership": "591ea9db725c53d0492de4c2374f805015673c930709251fc937678a34ed26fa",
+            "observed_max": 2,
+            "rank": 1,
+            "requests": 2,
+            "skips": 0
+          }
+        ]
+      }
+    }
+  },
+  "failed_case": "rope.position_row_swap",
+  "first_error": "CONSUMPTION",
+  "formal_archive": "ea2b6f7b7b96ddc08da6020288dd8ba9ff8533861c02a8a5e56962603444c7d3",
+  "load_archive": "556ed823c90f0235c3912780a0fb182ebbf1d6f5126f67003507d7906ac79466",
+  "qualification_granted": false,
+  "rank_totals": [
+    [
+      {
+        "attempts": 183,
+        "consumed": 183,
+        "error": null,
+        "failed": 0,
+        "hits": 183,
+        "rank": 0,
+        "skips": 0
+      },
+      {
+        "attempts": 183,
+        "consumed": 183,
+        "error": null,
+        "failed": 0,
+        "hits": 183,
+        "rank": 1,
+        "skips": 0
+      }
+    ],
+    [
+      {
+        "attempts": 184,
+        "consumed": 174,
+        "error": "TEXT_SWA_SHARED_READER",
+        "failed": 10,
+        "hits": 174,
+        "rank": 0,
+        "skips": 0
+      },
+      {
+        "attempts": 184,
+        "consumed": 174,
+        "error": "TEXT_SWA_SHARED_READER",
+        "failed": 10,
+        "hits": 174,
+        "rank": 1,
+        "skips": 0
+      }
+    ]
+  ],
+  "scope": "dev1508 V4.1 A2 TP2/EP2. Compare structural discovery only. Boot, object witness and permits remain local.",
+  "whole_window_passed": false
+}

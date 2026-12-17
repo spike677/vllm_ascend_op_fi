@@ -151,6 +151,31 @@ def development(matrix,choices=None):
     return summary
 
 
+def full_target():
+    """Link the installed parser observations, never infer a runtime binding."""
+    from v41_roles45 import digest
+    records={}
+    for stack in ('v2','v3'):
+        name=f'tp8-{stack}-dev32.json'
+        observation=read(OUTPUT/name)
+        roles=observation['parsed']['full']
+        check(not any(roles[k] for k in ('actual_routing_proven','bound','device_used',
+              'loaded_model','qualification_granted')) and not observation['roles']['bound']
+              and not observation['devices_used'] and not observation['loaded_model']
+              and not observation['qualified'] and roles['reference_match']
+              and digest([roles['fields'],roles['owners'],roles['projected_roles']])==
+              roles['role_sha256'],'FIELD_REFERENCE')
+        records[stack]=dict(source=name,sha256=sha((OUTPUT/name).read_bytes()),
+              image=observation['image'],wheel=observation['wheel'],
+              reference=roles['metadata'],roles=roles['role_sha256'])
+    check(all(records['v2'][k]==records['v3'][k] for k in ('reference','roles','wheel'))
+          and records['v2']['image']!=records['v3']['image'],'FIELD_STACKS')
+    return dict(hardware='A3',weights='full',tp=8,reference=dict(ep=8,dp=1,runner='V1'),
+                field_topology_observed=False,static_preflight=records,
+                actual_routing_proven=False,qualification_granted=False,
+                review='v41-tp8-review.md',review_sha256=sha((OUTPUT/'v41-tp8-review.md').read_bytes()))
+
+
 def attach(model):
     path=OUTPUT/(model+'-41.json')
     matrix=read(path)
@@ -171,6 +196,13 @@ def attach(model):
                         for r in entries if int(r['row'])==n]
         check(len({(r['public'],r['deployment']) for r in row['roles24']})==len(row['roles24']),'DUPLICATE')
     recent=development(matrix,link_choices(matrix))
+    if model=='v41':
+        matrix['field_target']=full_target()
+        for r in matrix['rows']:
+            r['field_scope']=dict(target='#/field_target',
+                blue='A2 TP2/EP2 development only',
+                blue_variants=sorted({c['public'] for c in r['installed_closures']}),
+                runtime_binding_verified=False,field_validation=False)
     from score_report62 import publish
     scores_link=publish(model,matrix)
     md=path.with_suffix('.md')
@@ -186,6 +218,8 @@ def attach(model):
            'JSON 中 criteria 和 requirement 保留历史描述，work 为 dev1505 快照，mechanism 与 review21 仅适用于原审查范围。当前按 active_rule、同部署 installed_closures 和对应变体契约核对。'
            '下表列出[判据修订](active-criteria24.tsv)。其余各行仍须查对应的逐项审查。','',
            '|库行|口径|当前核对条件|','|---:|---|---|']
+    if model=='v41':
+        lines[4:4]=['[完整权重目标与逐项取证](v41-tp8-review.md)适用于下表全部库行。目标为 A3 TP8。A2 TP2/EP2 小样只作开发回归，现场身份、真实分派与实机结果单列。','']
     for n,r in rules.items():
         lines.append(f"|{n}|{r['status']}|{r['condition']}|")
     if groups:

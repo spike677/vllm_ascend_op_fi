@@ -5,7 +5,14 @@ import json
 from pathlib import Path
 import tarfile
 
-from tools.service_validation.sampling_plain import WAVES, REPEATS, check
+if __package__:
+    from .sampling_plain import WAVES, REPEATS, check
+else:
+    import importlib.util
+    spec=importlib.util.spec_from_file_location('sampling_plain',Path(__file__).with_name('sampling_plain.py'))
+    protocol=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(protocol)
+    WAVES,REPEATS,check=protocol.WAVES,protocol.REPEATS,protocol.check
 
 
 def digest(data):
@@ -161,3 +168,23 @@ def compare(root, output, plain, formal, measured):
                                     for k,n in WAVES if n==3},
                 samples=samples,qualification_granted=False,
                 scope='Matched requests and token IDs, no claim of identical scheduling, kernel or random state.')
+
+def corroborate(contrast):
+    """Require clean paths and empirical support for each previously unseen answer.
+
+    A hit is a comparison of outcomes, never a causal attribution. Human review
+    of the independent pressure and restoration evidence remains mandatory.
+    """
+    formal=contrast['formal']
+    measured=contrast['measured']
+    records={(m['window'],m['entry']):m for m in contrast['matched']}
+    check(len(contrast['matched'])==3 and set(records)=={
+        (formal,'dcat'),(formal,'cfe'),(measured,'dcat')},'SEEDED_ROUTE_SET')
+    check(all(r['paired_denom']==REPEATS and r['triplet_denom']==REPEATS*5
+              for r in records.values()),'SEEDED_SAMPLE_COUNT')
+    check(not records[formal,'dcat']['diffs'] and not records[measured,'dcat']['diffs']
+          and records[formal,'cfe']['diffs']==[0],'SEEDED_REPEAT_DRIFT')
+    changed=records[formal,'cfe']
+    check(changed['any_triplet'][0]>0,'SEEDED_UNSEEN_RESPONSE')
+    return dict(paired=changed['same_slot'][0],paired_total=changed['paired_denom'],
+                pooled=changed['any_triplet'][0],pooled_total=changed['triplet_denom'])

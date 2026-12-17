@@ -7,6 +7,23 @@ from tools.service_validation.seeded_review import validate_row
 
 
 class PlainProtocol(TestCase):
+    def test_repeated_or_unseen_clean_drift_is_not_supported(self):
+        from tools.service_validation.seeded_review import corroborate
+        def record(window,entry,diffs):
+            return dict(window=window,entry=entry,diffs=diffs,paired_denom=REPEATS,
+                        triplet_denom=5*REPEATS,same_slot=[0,1,2],any_triplet=[2,3,4])
+        cfe=record('f','cfe',[0])
+        measured=record('m','dcat',[])
+        bundle=dict(formal='f',measured='m',matched=[record('f','dcat',[]),cfe,measured])
+        self.assertEqual(corroborate(bundle)['pooled'],2)
+        cfe['any_triplet'][0]=0
+        with self.assertRaisesRegex(ValueError,'UNSEEN_RESPONSE'):
+            corroborate(bundle)
+        measured['diffs']=[0]
+        with self.assertRaisesRegex(ValueError,'REPEAT_DRIFT'):
+            corroborate(bundle)
+
+
     def test_selected_is_not_necessarily_best(self):
         from tools.service_validation.seeded_review import first_score_gap
         p=dict(top_logprobs=[{' To':-2.5,' ':-.875}],token_logprobs=[-2.5])

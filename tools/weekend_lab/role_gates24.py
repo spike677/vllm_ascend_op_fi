@@ -346,6 +346,29 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         if model=='q4':
             from role_logits24 import report
             check(report(tag)==read(ROOT/(tag+'-logits.json')),'LOGIT_IDENTITY')
+            if tag=='qs32' and pressure and (ROOT/(tag+'-state-review.json')).exists():
+                import importlib.util
+                src=Path(__file__).resolve().parents[1]/'service_validation'/'seeded_review.py'
+                spec=importlib.util.spec_from_file_location('seeded_review',src)
+                compare_seed=importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(compare_seed)
+                contrast=compare_seed.compare('.codex-tmp',ROOT,'qsplain32',tag,measure)
+                review=read(ROOT/(tag+'-state-review.json'))
+                check(contrast==read(ROOT/(tag+'-seed-contrast.json'))
+                      and review['contrast_sha256']==sha(pack(contrast))
+                      and review['service']==tag and review['basis']=='PLAN v1.8 §5.2'
+                      and review['outputs_sha256']==controls['outputs_sha256']
+                      and review['decision']=='state_verified' and review['finding']
+                      and review['archives']==contrast['archives']
+                      and review['support']==compare_seed.corroborate(contrast)
+                      and not review['qualification_granted'] and not review['exact_tokens']
+                      and all(controls['exact'].values()) and not report(tag)['nonfinite_tensors']
+                      and review['pressure_archive']==pressure['archive']
+                      and not any(r['off_token_drift'] for r in pressure['evidence'])
+                      and {r['entry']:r['outside'] for r in controls['random_controls']}==
+                          {'dcat':[],'cfe':[0]},'SAMPLER_STATE_REVIEW')
+                refs.extend([tag+'-seed-contrast.json',tag+'-state-review.json','qsplain32-review.json'])
+                controls['state_review']=review['finding']
             if wheel in (GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,REPLAY_OUTPUT_WHEEL) and pressure and (ROOT/(tag+'-state-review.json')).exists():
                 from moe_state63 import compare_windows
                 contrast=read(ROOT/(tag+'-off-contrast.json'))

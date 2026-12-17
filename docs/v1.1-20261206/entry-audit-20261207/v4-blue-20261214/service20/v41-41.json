@@ -185,6 +185,45 @@
       "vte9-scores.json": "e1eff2da5e22c01450f70a127fce142c029be0d7055d19b0b07600b453741a1e"
     }
   },
+  "field_target": {
+    "actual_routing_proven": false,
+    "field_topology_observed": false,
+    "hardware": "A3",
+    "qualification_granted": false,
+    "reference": {
+      "dp": 1,
+      "ep": 8,
+      "runner": "V1"
+    },
+    "review": "v41-tp8-review.md",
+    "review_sha256": "0c99d42e93d68155b33a921b820efb93d09aba58f80dce892ec255dd3acfd2c5",
+    "static_preflight": {
+      "v2": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "reference": {
+          "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+          "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+        },
+        "roles": "1582304ac568da8bb562565881e3f7e5f6ddc06789e647a8d5c8d3a0d5865157",
+        "sha256": "17f95349a36a54d66484e1137c2be796c3f8c3d500ea306a988e8da8ae4c9faa",
+        "source": "tp8-v2-dev32.json",
+        "wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934"
+      },
+      "v3": {
+        "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+        "reference": {
+          "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+          "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+        },
+        "roles": "1582304ac568da8bb562565881e3f7e5f6ddc06789e647a8d5c8d3a0d5865157",
+        "sha256": "0409ebd4eefb023be49e726cc59027bbba75a071f7452b6628c33ff095ba9a08",
+        "source": "tp8-v3-dev32.json",
+        "wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934"
+      }
+    },
+    "tp": 8,
+    "weights": "full"
+  },
   "installed_summary": {
     "basis": "same deployment dcat + CFE, real consumption, clean and audit",
     "observed_changes": null,
@@ -2059,6 +2098,13 @@
       "development_recovery": false,
       "difference": "核对启动 rope_scaling 与模型配置，另建错误配置对照",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -2292,6 +2338,15 @@
       "development_recovery": true,
       "difference": "实测选中投影的参数扰动，不外推专家权重",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "weight.requant_bias"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -3347,6 +3402,15 @@
       "development_recovery": true,
       "difference": "时点从乘前移到乘后。量化对照未形成可证改写，严禁外推 W8A8",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "activation.swiglu_precision"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -3663,6 +3727,13 @@
       "development_recovery": false,
       "difference": "在制品构建阶段对照校准集与量化参数清单",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -3731,6 +3802,13 @@
       "development_recovery": false,
       "difference": "对照实际旋转算子的 NeoX 与 interleave 模式，核实选型",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -3802,6 +3880,15 @@
       "development_recovery": true,
       "difference": "证明越界位置错读，未造成缓存容量不足或钳至 4095",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "rope.position_clip"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -4572,6 +4659,16 @@
       "development_recovery": true,
       "difference": "整块贡献丢失，缺单专家部分有效行容量证据",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "mlp.contribution_loss",
+          "moe.expert_overflow"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -6379,6 +6476,13 @@
       "development_recovery": false,
       "difference": "PCP2 与 TP2 至少需 4 个 Worker，现部署不生成恢复索引",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -6613,6 +6717,15 @@
       "development_recovery": true,
       "difference": "饱和算术成立，不复现离群值来源",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "quant.saturation"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -7870,6 +7983,16 @@
       "development_recovery": true,
       "difference": "整数不变，属于第 31 行同类尺度传递错误。单请求也可发生挤压，但需要按新尺度重新量化并证明分辨率损失",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "quant.batch_scale_crowding",
+          "quant.scale_overestimate"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -9208,6 +9331,15 @@
       "development_recovery": true,
       "difference": "激活错误重量化成立",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "quant.activation_requant"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -10198,6 +10330,15 @@
       "development_recovery": true,
       "difference": "多行碰撞由直接清零造成，未证明错误量化为根因",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "lm_head.vocabulary_collapse"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -10773,6 +10914,15 @@
       "development_recovery": true,
       "difference": "独立只观测对照和注入的 ID 不同，覆盖非哈希专家",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "moe.router_round"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -12415,6 +12565,15 @@
       "development_recovery": true,
       "difference": "数值机理一致，私有联合页缺持久 K 写入和跨步证据",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "kv.key_quant.int4.token_post"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -12993,6 +13152,15 @@
       "development_recovery": true,
       "difference": "原槽丢失更新，未声称复现私有格式触发",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "attention.alias_write_loss"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -13518,6 +13686,13 @@
       "development_recovery": false,
       "difference": "非重叠图块投影等价于核大小等于步长的卷积，未改变硬件累加位宽",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -13589,6 +13764,13 @@
       "development_recovery": false,
       "difference": "普通宽高比走灰色 ImageOps.pad，极宽图走 resize。Aligner 的 F.pad 位于投影后，不能代替原卷积补边",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -13662,6 +13844,15 @@
       "development_recovery": true,
       "difference": "实际缩放，范围与单元素 api_half 及 FP16 强转不同",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "norm.output_gain"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -13951,6 +14142,15 @@
       "development_recovery": true,
       "difference": "累加次序及精度一起改变，不能归因于单一因素",
       "effect": "E3",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "lm_head.accumulation_precision"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -14561,6 +14761,15 @@
       "development_recovery": true,
       "difference": "真实读入错误操作数，未断言硬件错址",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "projection.input_buffer_swap"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -15709,6 +15918,15 @@
       "development_recovery": true,
       "difference": "本次读取链存在实写与真实消费",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "weight.scale_corruption"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -16819,6 +17037,15 @@
       "development_recovery": true,
       "difference": "短序列位置偏移，独立于第 6 行长上下文边界",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "rope.position_row_swap"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -17434,6 +17661,15 @@
       "development_recovery": true,
       "difference": "未在 baddbmm 内部触发溢出",
       "effect": "E3",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "projection.nonfinite"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -18034,6 +18270,13 @@
       "development_recovery": true,
       "difference": "固定 seed 的非贪心请求，验证采样噪声消费",
       "effect": "E3",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -18137,6 +18380,13 @@
       "development_recovery": false,
       "difference": "负责人决定不支持独立 HCCL 故障工具",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -18210,6 +18460,13 @@
       "development_recovery": true,
       "difference": "有残差目的区写入证据，未定位历史 FIA 内部错误",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -18312,6 +18569,13 @@
       "development_recovery": false,
       "difference": "按 D032 引用第 15 行别名断开，不重复计数",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -18385,6 +18649,13 @@
       "development_recovery": true,
       "difference": "局部公式相符，未改融合内核归约状态",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -18487,6 +18758,13 @@
       "development_recovery": false,
       "difference": "蓝区实测硬件为 A2，目标专有分支不适用",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -18559,6 +18837,16 @@
       "development_recovery": true,
       "difference": "忽略 epsilon 时对应二阶矩缩至 1/64，保留固定增益代理，未重算含 epsilon 的分母",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "norm.variance_over",
+          "norm.variance_under"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -19138,6 +19426,15 @@
       "development_recovery": true,
       "difference": "成对读取的尺度传递错误",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "quant.scale_transfer_corruption"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -20117,6 +20414,13 @@
       "development_recovery": false,
       "difference": "图块投影可观察输入和权重，未验证低精度格式转换和实际 addmm 消费",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -20188,6 +20492,13 @@
       "development_recovery": false,
       "difference": "Source105 的真实 Worker 单点有效果和恢复，不能外推到当前镜像、形状和完整层集",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -20258,6 +20569,13 @@
       "development_recovery": false,
       "difference": "eager 关闭图编译。未排除底层显式融合",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -20328,6 +20646,13 @@
       "development_recovery": false,
       "difference": "第 28 行为分母重放，不能证明输入形状改变了 tiling 和浮点累加顺序",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -20396,6 +20721,13 @@
       "development_recovery": false,
       "difference": "按部署记录核对 BIOS，不修改硬件设置",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -20628,6 +20960,15 @@
       "development_recovery": true,
       "difference": "符合 D032 明列的 floor，不等同负数向零截断",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "quant.rounding_bias"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -21616,6 +21957,13 @@
       "development_recovery": true,
       "difference": "INT2 入口，不等同 Native HCCL 的 absMax/127 INT8",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -21719,6 +22067,13 @@
       "development_recovery": false,
       "difference": "选累加范围异常，输出非有限不证明内部溢出",
       "effect": "—",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [],
       "historical_reproduction": false,
@@ -21793,6 +22148,15 @@
       "development_recovery": true,
       "difference": "仅私有页，未证明真实写错槽且持续到后续 decode",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "kv.misdirect.in_block"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {
@@ -22371,6 +22735,15 @@
       "development_recovery": true,
       "difference": "联合尾列与历史 K 末列、输入替换的关系未决",
       "effect": "E1",
+      "field_scope": {
+        "blue": "A2 TP2/EP2 development only",
+        "blue_variants": [
+          "kv.tail_corruption"
+        ],
+        "field_validation": false,
+        "runtime_binding_verified": false,
+        "target": "#/field_target"
+      },
       "field_validation": null,
       "fixed_reference": [
         {

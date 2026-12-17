@@ -126,7 +126,8 @@ def load_family(members):
     return families[profiles.pop()]
 
 
-def review_load(read,hashes,info):
+def review_load(read,hashes,info,*,completed_case=None):
+    """Retain independently checked cases for diagnosis without certifying a failed window."""
     session=read('identity')['id']
     image=info['device']['image']
     summaries=[]
@@ -345,4 +346,7 @@ def review_load(read,hashes,info):
                               passed=all(conditions.values())))
         if role_load and info['build']['sha256']==SWA_WHEEL and any(x['role']=='rotary' for x in prior.values()):
             summaries[-1]['terminal_band']=terminal_band(closed['ranks'],prior)
+        if completed_case is not None:
+            from copy import deepcopy
+            completed_case(i,deepcopy(summaries[-1]))
     info['representatives']=summaries

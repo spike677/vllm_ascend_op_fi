@@ -57,6 +57,16 @@ class CancellationTests(unittest.TestCase):
                 if pattern == 'alternating':
                     self.assertEqual(p.peak_terms, 1)
 
+    def test_rank_local_shorter_contraction(self):
+        control = cancellation(1024, pattern='half', exponent=59)
+        stress = cancellation(1024, pattern='half')
+        self.assertFalse(control.reference_overflow)
+        self.assertEqual(stress.exponent,60)
+        self.assertTrue(stress.reference_overflow)
+        for order in ('block512','block1024'):
+            self.assertEqual(directions(stress),directions(cancellation(1024, pattern=order)))
+        self.assertNotEqual(directions(stress),directions(cancellation(1024, pattern='block256')))
+
     def test_do_not_count_duplicate_order(self):
         for k in (2048, 5120):
             half = directions(cancellation(k, pattern='half'))
