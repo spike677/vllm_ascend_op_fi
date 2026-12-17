@@ -13,8 +13,8 @@ OUTPUT=O/'service20'
 
 
 def q4_measured_role(info,pre):
-    from service_trial21 import Q4,ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, RANGE_WHEEL, DESTINATION_WHEEL, MASS_WHEEL, SURVEY_BUILDS
-    return (info['check']['image']==Q4[0] and info['build']['sha256'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,RANGE_WHEEL,DESTINATION_WHEEL,MASS_WHEEL,*SURVEY_BUILDS) and
+    from service_trial21 import Q4,ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, RANGE_WHEEL, DESTINATION_WHEEL, MASS_WHEEL, ATTENTION_WHEEL, SURVEY_BUILDS
+    return (info['check']['image']==Q4[0] and info['build']['sha256'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,RANGE_WHEEL,DESTINATION_WHEEL,MASS_WHEEL,ATTENTION_WHEEL,*SURVEY_BUILDS) and
             pre['parsed']['role']=='qkv' and '--enable-prefix-caching' in pre['launch'] and
             '--async-scheduling' in pre['launch'])
 
@@ -30,6 +30,7 @@ def read_archive(folder, *, keep_sampling=False):
             raw=archive.extractfile(member).read()
             hashes[name]=sha(raw)
             if name.endswith(('.json','.log','.jsonl','.txt','.cfe')) or (
+                    name.startswith('device/survey-') and name.endswith('.raw')) or (
                     name.startswith('device/attempt-') and name.endswith('.raw') and (
                         '/index-' in name or (keep_sampling and name.endswith(('/work-0.raw','/work-1.raw'))))):
                 data[name]=raw
@@ -215,6 +216,20 @@ def review(rev):
     if 'device/completed.json' in data and read('completed').get('stress'):
         from service_load_review20 import review_load
         review_load(read,hashes,info)
+    if 'in/attention_survey.py' in hashes and 'device/completed.json' in data:
+        from service_trial21 import ATTENTION_WHEEL
+        check(info['build']['sha256']==ATTENTION_WHEEL and info['native_preflight']['measure'],
+              'ATTENTION_ARTIFACT')
+        import importlib.util
+        source=Path(__file__).resolve().parents[1]/'service_validation'/'attention_evidence.py'
+        spec=importlib.util.spec_from_file_location('attention_evidence',source)
+        reviewer=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(reviewer)
+        common=importlib.util.spec_from_file_location('projection_evidence',
+                                                       source.with_name('projection_evidence.py'))
+        protocol=importlib.util.module_from_spec(common)
+        common.loader.exec_module(protocol)
+        info['attention']=reviewer.review(folder,data,hashes,info,protocol.unarmed)
     if 'device/completed.json' in data and read('completed').get('survey'):
         from service_trial21 import SURVEY_BUILDS
         check(info['build']['sha256'] in SURVEY_BUILDS and info['native_preflight']['measure'],

@@ -38,6 +38,7 @@ if V41:
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
 OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
 SURVEY=Path('/trial/projection_survey.py').is_file()
+ATTENTION_TRACE=Path('/trial/attention_survey.py').is_file()
 INDEX_TRACE=Path('/trial/index-protocol.json').is_file()
 PLAIN=OPERATION in ('plain','multi-plain')
 ROLES=OPERATION in ('roles','roles-measure','roles-long','roles-long-measure','roles-load','roles-long-load')
@@ -149,7 +150,8 @@ def infer(label, prompts, n=4, *, control_salt=None, sampling=False):
         body=trial_request(prompts,n,sampling)
     check(not sampling or control_salt is None,'RANDOM_CACHE_SALT')
     if control_salt is not None:
-        check(PLAIN and not V41 and Path('/trial/role-control.json').is_file(),'CONTROL_SALT')
+        check(not V41 and ((PLAIN and Path('/trial/role-control.json').is_file()) or
+                           (ATTENTION_TRACE and MEASURE and label.startswith('survey-'))),'CONTROL_SALT')
         body['cache_salt']=control_salt
     t = time.monotonic()
     try:
@@ -406,6 +408,22 @@ def launch():
         from vllm.entrypoints.openai.completion.protocol import CompletionRequest
         check(INDEX_TRACE==(build['sha256']==scoped.INDEX_WHEEL),'INDEX_WHEEL')
         check(SURVEY==(build['sha256'] in scoped.SURVEY_BUILDS), 'SURVEY_WHEEL')
+        check(ATTENTION_TRACE==(build['sha256']==scoped.ATTENTION_WHEEL), 'ATTENTION_ARTIFACT')
+        if ATTENTION_TRACE:
+            from fault_injection.b3.service_attention_survey import AttentionSurvey
+            from attention_survey import run, cases
+            check(not scope and not SURVEY and not INDEX_TRACE and MEASURE and
+                  os.environ.get('DCAT_SERVICE_PROJECTION_SURVEY')=='attention' and
+                  OPERATION==scoped.ATTENTION_RUNS['v41' if V41 else 'q4'], 'ATTENTION_UNARMED')
+            for batch,salt in cases(V41):
+                body=completion(batch,3)
+                if salt:
+                    body['cache_salt']=salt
+                request=CompletionRequest.model_validate(body)
+                check(request.prompt==(batch[0] if V41 else batch) and request.max_tokens==3 and
+                      len(batch[0])+3<=parsed.max_model_len and
+                      len(batch[0])<=parsed.max_num_batched_tokens and
+                      getattr(request,'cache_salt',None)==salt, 'ATTENTION_PROMPTS')
         if SURVEY:
             from fault_injection.b3.service_projection_survey import ProjectionSurvey
             from projection_survey import run

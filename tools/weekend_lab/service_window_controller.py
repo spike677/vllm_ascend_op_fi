@@ -159,6 +159,12 @@ def launch():
             activate(EVIDENCE/'completed.json',dict(plain=True,argv=launcher,qualification_granted=False))
             cause='plain'
             return
+        if trial.ATTENTION_TRACE:
+            from attention_survey import run
+            cause='attention_survey'
+            run(trial,idle,receipt_id,software()['sha256'])
+            cause='completed'
+            return
         if trial.SURVEY:
             from projection_survey import run
             cause='survey'

@@ -10,13 +10,16 @@ def check(ok, reason):
         raise ValueError(reason)
 
 
-def review(folder, data, hashes, info):
+def unarmed(folder, data, hashes, info, *, attention=False):
+    source = 'attention' if attention else 'projection'
+    marker = 'attention_survey' if attention else 'survey'
     def get(key):
         return json.loads(data['device/'+key+'.json'])
 
     inputs=folder/'in'
     manifest=json.loads(data['in/inputs.json'])
-    check('projection_survey.py' in manifest and 'index-protocol.json' not in manifest
+    check({k for k in manifest if k.endswith('_survey.py')}=={source+'_survey.py'}
+          and 'index-protocol.json' not in manifest
           and all(Path(name).name==name and hashlib.sha256((inputs/name).read_bytes()).hexdigest()==sha
                   for name,sha in manifest.items()), 'SURVEY_INPUT_MANIFEST')
     artifact=inputs/info['build']['wheel']
@@ -25,7 +28,7 @@ def review(folder, data, hashes, info):
         expected={name:hashlib.sha256(wheel.read(name)).hexdigest()
                   for name in wheel.namelist() if name.endswith('.py')}
     check(not any(k.startswith('device/attempt-') or k in ('device/scoped-trial.json','device/initial.json')
-                  for k in hashes) and get('completed')==dict(survey=True,qualification_granted=False,injections=0),
+                  for k in hashes) and get('completed')=={marker:True,'qualification_granted':False,'injections':0},
           'SURVEY_WRITE')
     original=get('survey-before')
     ranks=[w['rank'] for w in original['identity']]
@@ -40,10 +43,10 @@ def review(folder, data, hashes, info):
     for w in original['identity']:
         code=w['software']
         check(code['sha256']==info['installed']['sha256'] and code['version']==info['installed']['version']
-              and 'site-packages' in code['root'] and 'fault_injection/b3/service_projection_survey.py' in code['loaded']
+              and 'site-packages' in code['root'] and f'fault_injection/b3/service_{source}_survey.py' in code['loaded']
               and all(expected.get(k)==v for k,v in code['loaded'].items()) and w['survey_only']
               and w['eager'] and w['measure'] and w['tp']==ranks,'SURVEY_DEPLOYMENT')
-        key='device/projection-%d.jsonl'%w['rank']
+        key=f"device/{source}-{w['rank']}.jsonl"
         rows=[json.loads(line) for line in data[key].splitlines()]
         check(rows and all(x['boot']==w['boot'] and x['call']==i and x['rank']==w['rank']
               and x['tp']==ranks and x['qualified'] is False for i,x in enumerate(rows)), 'SURVEY_GENERATION')
@@ -64,6 +67,12 @@ def review(folder, data, hashes, info):
         return result
 
     profile=json.loads((inputs/'profile.json').read_bytes())
+    return get, original, records, counts, profile
+
+
+def review(folder, data, hashes, info):
+    get,original,records,counts,profile=unarmed(folder,data,hashes,info)
+    inputs=folder/'in'
     check(profile['operation']=='roles-measure' and profile['model'] in ('v41','q4'), 'SURVEY_PROFILE')
     prompts=([list(range(30+10*i,94+10*i-i%3)) for i in range(8)] if profile['model']=='v41'
              else json.loads((inputs/'prompts.json').read_bytes())['prompt'])

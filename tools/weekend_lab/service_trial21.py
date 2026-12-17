@@ -51,6 +51,8 @@ SAMPLING_FIRST_REFUSAL='0135d90a508b646cd3d916dcc1de8bd19d31a7774ad0c7b7f2305fdc
 SURVEY_WHEEL='ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d'
 CONTROL_WHEEL='34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f'
 SURVEY_BUILDS=(SURVEY_WHEEL,CONTROL_WHEEL)
+ATTENTION_WHEEL='352e97fef6d90a8ed56ea9e71d7114ae46f540ccd847fa1434df7f793041f262'
+ATTENTION_RUNS={'q4':'roles-measure','v41':'roles-long-measure'}
 SAMPLING_WHEEL='a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934'
 SAMPLING_NAME='b3.row24.sampling_noise_bias'
 REPLAY_OUTPUT_WHEEL='1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2'
@@ -214,6 +216,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256']==ATTENTION_WHEEL:
+        return catalogue(dict(sha256=MASS_WHEEL))
     if build['sha256']==MASS_WHEEL:
         return catalogue(dict(sha256=DESTINATION_WHEEL))|{MASS_NAME}
     if build['sha256']==DESTINATION_WHEEL:
@@ -306,6 +310,7 @@ def reviewed_scope(build,profile):
             scopes[MLP_WHEEL,family,operation]=frozenset({MLP_NAME})
             scopes[KEY_WHEEL,family,operation]=frozenset(load_targets(KEY_WHEEL,family))
     for family in ('q4','v41'):
+        scopes[ATTENTION_WHEEL,family,ATTENTION_RUNS[family]]=frozenset()
         for survey in SURVEY_BUILDS:
             scopes[survey,family,'roles-measure']=frozenset()
     require(key in scopes,'NOT_THIS_EXPERIMENT')

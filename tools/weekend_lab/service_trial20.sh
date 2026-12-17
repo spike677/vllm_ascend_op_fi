@@ -43,6 +43,11 @@ if [[ -f /trial/health_pair65.py ]]; then
   [[ "$2" == v41 && "$3" == multi-plain ]] || exit 2
   timeout -k 20s 150s python -P -B /trial/health_pair65.py "$1"
 fi
+if [[ -f /trial/attention_survey.py ]]; then
+  [[ ! -f /trial/index-protocol.json && ! -f /trial/projection_survey.py ]] || exit 2
+  [[ "$2:$3" == q4:roles-measure || "$2:$3" == v41:roles-long-measure ]] || exit 2
+  export DCAT_SERVICE_PROJECTION_SURVEY=attention
+fi
 if [[ -f /trial/projection_survey.py ]]; then
   [[ "$3" == roles-measure && ! -f /trial/index-protocol.json ]] || exit 2
   export DCAT_SERVICE_PROJECTION_SURVEY=isolated

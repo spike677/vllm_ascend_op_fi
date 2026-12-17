@@ -1,0 +1,131 @@
+"""Audit cold attention calls. Do not confuse logical blocks, launches and reductions."""
+import hashlib
+import json
+from collections import defaultdict
+from itertools import combinations
+
+
+def check(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def hex_digest(value):
+    return isinstance(value, str) and len(value) == 64 and all(c in '0123456789abcdef' for c in value)
+
+
+def validate_row(row, v41):
+    path = row['path']
+    check(row['actual_tiling_key'] is None and row['actual_partition'] is None
+          and 0 <= row['local'] < row['q_shape'][0] and len(row['q_shape']) == 3
+          and row['keys'] > 0 and row['keys'] <= row['position']+1
+          and all(hex_digest(row[k]) for k in ('query','raw','key_order')), 'TRACE_ROW')
+    check(row['pages'] and row['page_size'] > 0 and
+          len(set(p[1] for p in row['pages'])) == len(row['pages']), 'TRACE_PAGES')
+    if v41:
+        check(path in ('csa','swa') and row['ratio'] == (2 if path == 'csa' else 0)
+              and row['keys'] == min(row['left'],row['position']) + 1
+              and row['mode'] == 4 and hex_digest(row['sink']) and hex_digest(row['joint']),
+              'TRACE_SWA')
+        if path == 'csa':
+            check(row['cmp_causal'] == (row['position'] + 1)//2 and
+                  0 <= row['cmp_unique'] <= row['cmp_keys'] <= row['cmp_bound'] <= row['cmp_causal']
+                  and hex_digest(row['cmp_order']) and hex_digest(row['cmp_slot_digest'])
+                  and (hex_digest(row['cmp_joint']) if row['cmp_keys'] else row['cmp_joint'] is None),
+                  'TRACE_CSA')
+    else:
+        check(path in ('gbsa','gbsa_union') and row['blocks'] == ([1,4] if path=='gbsa' else [8,4])
+              and row['sink'] is None and hex_digest(row['k']) and hex_digest(row['v']), 'TRACE_GBSA')
+
+
+def span(calls, length, sites, v41):
+    """Demand complete cold prefill and both subsequent decode forwards, per site."""
+    by_site = defaultdict(list)
+    for c in calls:
+        by_site[c['site']].append(c)
+    check(set(by_site) == set(sites) and len(sites) == (2 if v41 else 1), 'TRACE_SITES')
+    coords = {}
+    for site, steps in by_site.items():
+        start = 0
+        coords[site] = []
+        for step in steps:
+            end = step['last']
+            check(step['first'] == start <= end and step['length'] == end-start+1, 'TRACE_GAP')
+            wanted = sorted(i for i in {90,511,513,end} if start <= i <= end)
+            check([row['position'] for row in step['rows']] == wanted and
+                  [row['parent_row'] for row in step['rows']] == [i-start for i in wanted], 'TRACE_SELECTION')
+            for row in step['rows']:
+                validate_row(row, v41)
+            coords[site].append([start,end])
+            start = end+1
+        check(start == length+2 and coords[site][-2:] == [[length,length],[length+1,length+1]],
+              'TRACE_FORWARD_COUNT')
+    if v41:
+        check({row['path'] for call in calls for row in call['rows']} == {'swa','csa'}, 'TRACE_CSA_SOURCE')
+    return coords
+
+
+def compare(samples):
+    """Only compare prefill rows present in both requests with the same token prefix."""
+    groups = defaultdict(list)
+    for sample in samples:
+        for rank, calls in sample['steps'].items():
+            for c in calls:
+                for row in c['rows']:
+                    if row['position'] < sample['length']:
+                        groups[rank,c['site'],row['position']].append((sample['case'],row))
+    pairs = []
+    for (rank,site,pos), items in sorted(groups.items()):
+        for (left,a),(right,b) in combinations(items,2):
+            # Page addresses can change. Contents and the ordered logical support must match.
+            operands = ('query','scale','dtype','keys','key_order','sink','k','v','joint',
+                        'cmp_keys','cmp_order','cmp_joint','ratio')
+            differ = [k for k in operands if a.get(k) != b.get(k)]
+            if a['q_shape'][1:] != b['q_shape'][1:]:
+                differ.append('head_shape')
+            pairs.append(dict(rank=int(rank), site=site, position=pos, first=left, second=right,
+                              mismatch=differ, same_operands=not differ,
+                              path_change=a['path'] != b['path'],
+                              shape_change=a['q_shape'] != b['q_shape'],
+                              output_change=a['raw'] != b['raw']))
+    return pairs
+
+
+def review(folder, data, hashes, info, unarmed):
+    get,original,records,counts,profile = unarmed(folder,data,hashes,info,attention=True)
+    v41 = profile['model']=='v41'
+    check(profile['model'] in ('v41','q4') and
+          profile['operation'] == ('roles-long-measure' if v41 else 'roles-measure'), 'TRACE_PROFILE')
+    sites = {r['rank']: r['value']['trace']['sites'] for r in original['ranks']}
+    start = counts(original)
+    check(start == {0:0,1:0} and sites[0] == sites[1], 'TRACE_ORIGIN')
+    samples = []
+    for i,length in enumerate((91,512,514,4096)*2):
+        req = get('survey-%d'%i)
+        file = 'device/survey-%d'%i
+        raw = json.loads(data[file+'.raw'])
+        prefix = [400]+[51+(j%200) for j in range(length-1)]
+        check(req['prompts']==[prefix] and len(req['tokens'])==1 and len(req['tokens'][0])==3
+              and req.get('cache_salt') == (None if v41 else 'attention-shape-%02d'%i)
+              and len(raw['choices']) == 1 and raw['choices'][0]['index'] == 0
+              and raw['choices'][0]['token_ids'] == req['tokens'][0]
+              and raw['usage']['prompt_tokens'] == length, 'TRACE_REQUEST')
+        state = get('survey-after-%d'%i)
+        after = counts(state)
+        check(sites == {r['rank']: r['value']['trace']['sites'] for r in state['ranks']}, 'TRACE_SITE_DRIFT')
+        spans, sample = {}, {}
+        for rank,events in records.items():
+            check(0 <= start[rank] < after[rank] <= len(events), 'TRACE_CALLS')
+            calls = events[start[rank]:after[rank]]
+            spans[rank] = span(calls,length,sites[rank],v41)
+            sample[str(rank)] = [{k:v for k,v in c.items() if k!='boot'} for c in calls]
+        check(spans[0] == spans[1], 'TRACE_RANK_SPANS')
+        samples.append(dict(case=i, length=length, tokens=req['tokens'][0], steps=sample,
+                            prompt_sha256=hashlib.sha256(json.dumps(prefix).encode()).hexdigest(),
+                            request_sha256=hashes[file+'.json'], response_sha256=hashes[file+'.raw']))
+        start = after
+    check(all(len(rows)==start[r] for r,rows in records.items()), 'TRACE_TRAILING')
+    return dict(protocol='attention-survey-v1', injections=0, qualified=False,
+                actual_partition_proven=False, reduction_proven=False,
+                samples=samples, pairs=compare(samples),
+                jsonl_sha256={k:v for k,v in hashes.items() if k.startswith('device/attention-')})
