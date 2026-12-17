@@ -117,3 +117,18 @@ class ExitReview(unittest.TestCase):
         self.assertEqual(result['drained_engines'], [1])
         self.assertEqual(result['worker_signals'], [dict(engine=1,pid=117,signal='SIGTERM',count=1)])
         self.assertFalse(result['clean_shutdown_proven'])
+
+class ChildBudget(unittest.TestCase):
+    def test_original_process_and_explicit_conflict(self):
+        import os
+        from unittest.mock import patch
+        key='VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS'
+        with patch.object(driver,'EP','q4-dp2-tp1-ep2'), patch.dict(os.environ,{},clear=True):
+            self.assertEqual(driver.child_env()[key],'22')
+            self.assertNotIn(key,os.environ)
+            os.environ[key]='5'
+            with self.assertRaisesRegex(ValueError,'WORKER_EXIT_BUDGET'):
+                driver.child_env()
+            self.assertEqual(os.environ[key],'5')
+        with patch.object(driver,'EP',None), patch.dict(os.environ,{},clear=True):
+            self.assertNotIn(key,driver.child_env())

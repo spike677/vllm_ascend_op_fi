@@ -74,3 +74,34 @@ class Observer(unittest.TestCase):
             args.tensor_parallel_size=2
             with self.assertRaisesRegex(ValueError,'EP_SCOPE'):
                 discovery.validate(args)
+
+class ReaderEvidence(unittest.TestCase):
+    def test_dummy_nonfinite_and_signed_positions(self):
+        import torch
+        from dcatpfi_tools.service_ep_observer import observed_combine, observed_dispatch
+        scores = torch.tensor([[1.,2.,float('nan'),float('inf'),float('-inf'),0.,0.,0.],
+                               [0.,0.,0.,0.,1.,2.,3.,4.]])
+        addresses = torch.arange(16, dtype=torch.int32).neg()
+        original = scores.view(torch.int32).clone()
+        md = NS(topk_weights=scores, expanded_row_idx=addresses)
+        data = NS(topk_weights=scores, topk_ids=torch.arange(16).reshape(2,8),
+                  routing=NS(apply_router_weight_on_input=False))
+        before, after = {}, {}
+        observed_dispatch(before,data,NS(combine_metadata=md))
+        observed_combine(after,scores.bfloat16(),addresses)
+        self.assertEqual(before['converted'],after['weights'])
+        self.assertEqual(before['expanded_digest'],after['expanded_digest'])
+        self.assertEqual(after['expanded'],addresses.tolist())
+        self.assertEqual(after['finite'][0],[True,True,False,False,False,True,True,True])
+        self.assertEqual(after['effective'][0][2:5],[True,True,True])
+        self.assertEqual([after['weights'][k] for k in ('nan','posinf','neginf')], [[1,0]]*3)
+        self.assertTrue(torch.equal(original,scores.view(torch.int32)))
+        with self.assertRaisesRegex(ValueError,'EP_PERMUTATION'):
+            observed_combine({},scores,addresses[:8])
+
+    def test_observer_limits(self):
+        import torch
+        from dcatpfi_tools.service_ep_observer import observe_rows, ROWS
+        for s in [(0,8),(ROWS+1,8),(2,7)]:
+            with self.assertRaisesRegex(ValueError,'EP_MATRIX'):
+                observe_rows(torch.zeros(s),8)

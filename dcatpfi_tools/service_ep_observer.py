@@ -19,6 +19,7 @@ QUANT = 'vllm_ascend.quantization.methods.w4a8.w4a8'
 GROUP = 'vllm.distributed.parallel_state'
 MODULES = {
     GROUP: '1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e',
+    'vllm.v1.worker.gpu.model_runner': '50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72',
     RUNNER: 'd19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066',
     PREFIX+'moe_mlp': 'b47a886e5c22fc6dcf9db539056a9874b68735a215dbb91a04fc8b690b0f10ca',
 }
@@ -30,6 +31,57 @@ STEPS = 64
 def compact(tensor, limit):
     check(tensor.numel() <= limit, 'EP_SAMPLE_SIZE')
     return tensor.detach().cpu().tolist()
+
+
+def fingerprint(cpu):
+    import torch
+    check(cpu.device.type=='cpu' and cpu.ndim==2 and 0 < cpu.shape[0] <= ROWS
+          and cpu.shape[1] in (8,256), 'EP_MATRIX')
+    raw = cpu.contiguous().view(torch.uint8).numpy().tobytes()
+    return dict(sha256=sha256(raw).hexdigest(), shape=list(cpu.shape), dtype=str(cpu.dtype))
+
+
+def floating(cpu):
+    """Use CPU classifications. An unordered compare is not a nonzero witness."""
+    import torch
+    result=fingerprint(cpu)
+    check(cpu.dtype in (torch.bfloat16,torch.float16,torch.float32),'EP_DTYPE')
+    values=cpu.float()
+    return dict(result, nan=torch.isnan(values).sum(dim=1).tolist(),
+                posinf=torch.isposinf(values).sum(dim=1).tolist(),
+                neginf=torch.isneginf(values).sum(dim=1).tolist())
+
+
+def observe_rows(tensor, width):
+    check(tensor.ndim==2 and 0<tensor.shape[0]<=ROWS and tensor.shape[1]==width, 'EP_MATRIX')
+    return tensor.detach().cpu()
+
+
+def observed_dispatch(item, inputs, result):
+    """Read both sides of the owner mask without reexecuting a device operation."""
+    import torch
+    weights=observe_rows(inputs.topk_weights,8)
+    before=observe_rows(inputs.topk_ids,8)
+    md=result.combine_metadata
+    local=observe_rows(md.topk_weights,8)
+    check(md.expanded_row_idx.numel()==before.numel(), 'EP_PERMUTATION')
+    item.update(physical=fingerprint(before),weights=floating(weights),
+                masked=floating(local),converted=floating(local.to(torch.bfloat16)),
+                shared_input=bool(inputs.routing.apply_router_weight_on_input),
+                expanded_digest=fingerprint(md.expanded_row_idx.detach().cpu().reshape(-1,8)))
+
+
+def observed_combine(item, probs, positions):
+    import torch
+    values=observe_rows(probs,8)
+    check(positions.numel()==values.numel() and positions.ndim==1
+          and positions.dtype in (torch.int32,torch.int64), 'EP_PERMUTATION')
+    raw=positions.detach().cpu()
+    # Retain original signed indices, prior to DeviceOperator's abs().
+    item.update(dtype=str(values.dtype), effective=(values!=0).tolist(),
+                weights=floating(values), expanded_digest=fingerprint(raw.reshape(-1,8)),
+                expanded=raw.tolist(),
+                finite=torch.isfinite(values.float()).tolist())
 
 
 def widths(frame, runner):
@@ -82,6 +134,7 @@ class Calls:
 
     def select(self):
         self.watch(RUNNER, 'NPUModelRunner', ())
+        self.watch('vllm.v1.worker.gpu.model_runner', None, ())
         self.watch(PREFIX+'routed_experts','AscendRoutedExperts', ('_select_experts','forward_impl'))
         self.watch(PREFIX+'moe_comm_method','MoECommMethod',('prepare','fused_experts','finalize'))
         self.watch(PREFIX+'moe_mlp',None,('apply_moe_mlp',))
@@ -155,6 +208,8 @@ class Calls:
                     scheduler=widths(root,self.runner), method=type(comm).__name__,
                     dispatcher=type(getattr(comm,'token_dispatcher',None)).__name__,
                     profile=bool(owner.get('enable_force_load_balance')),
+                    sequence_parallel=getattr(getattr(self.expert, 'moe_config', None),
+                                              'is_sequence_parallel', None),
                     local=int(owner['num_source_tokens']), ready=int(owner['hidden_states'].shape[0]),
                     returned=int(owner['routed_out'].shape[0])))
                 return
@@ -165,16 +220,28 @@ class Calls:
             if name in ('all_gather', 'reduce_scatter'):
                 item.update(group=list(local['self'].ranks), dim=local['dim'],
                             before=list(local['input_'].shape), after=list(value.shape))
+                if name=='all_gather' and item['before'][-1]==256:
+                    item['source']=floating(observe_rows(local['input_'],256))
+                    gathered=observe_rows(value,256)
+                    item['gathered']=floating(gathered)
+                    item['parts']=[fingerprint(x) for x in gathered.chunk(2,dim=0)]
+            elif name=='_select_experts' and 'router_logits' in local:
+                weights,logical=value
+                choices=observe_rows(logical,8)
+                item.update(scores=floating(observe_rows(local['router_logits'],256)),
+                            weights=floating(observe_rows(weights,8)),
+                            logical=fingerprint(choices),selected=choices.tolist(),
+                            router=type(self.expert.router).__name__,
+                            input_ids=local.get('input_ids') is not None)
             elif name in ('token_dispatch','token_combine'):
                 item['method'] = type(local['self']).__name__
                 if name == 'token_dispatch':
                     item['shape'] = list(local['token_dispatch_input'].topk_ids.shape)
+                    observed_dispatch(item,local['token_dispatch_input'],value)
                 else:
                     item['shape'] = list(value.shape)
             elif name == 'npu_moe_token_unpermute':
-                probs = local['probs']
-                check(probs.numel()<=ROWS*8, 'EP_MASK_SIZE')
-                item.update(dtype=str(probs.dtype), effective=(probs.detach().cpu()!=0).tolist())
+                observed_combine(item,local['probs'],local['sorted_indices'])
             elif name == 'fused_experts':
                 inp, out = local['token_dispatch_input'], local['token_dispatch_output']
                 item.update(ids=compact(inp.topk_ids, ROWS*8),
@@ -190,7 +257,7 @@ class Calls:
     def report(self):
         return dict(finished=self.slot is None, sources=self.sources, steps=self.total,
                     rows=self.records if self.slot is None else [], errors=self.errors,
-                    limited=self.total>=STEPS, pending=len(self.events),
+                    limited=self.total>=STEPS, pending=len(self.events), schema=2,
                     qualification_granted=False)
 
 

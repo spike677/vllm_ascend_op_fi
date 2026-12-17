@@ -197,21 +197,33 @@ def review_reopen(ctx, census, ingress, final, verified_at):
         acks.add(ack)
 
 
+def _replica_identity(ctx, census, engine_boots):
+    groups = census.get('tp')
+    workers = census.get('boots')
+    _check(type(groups) is dict and type(engine_boots) is dict
+           and set(groups) == set(engine_boots) == {0, 1}
+           and all(_natural(k) for k in (*groups, *engine_boots))
+           and all(type(v) is str and v for v in engine_boots.values())
+           and len(set(engine_boots.values())) == 2, 'ENGINE_IDENTITY')
+    _check(census.get('run') == ctx.service and census.get('prefix') is ctx.prefix
+           and type(census.get('async_scheduling')) is bool
+           and all(type(g) in (list, tuple) and all(_natural(i) for i in g) for g in groups.values())
+           and (*groups[0], *groups[1]) == ctx.ranks
+           and type(census.get('width', len(groups[0]))) is int
+           and len(groups[0]) == len(groups[1]) == census.get('width', len(groups[0]))
+           and (len(groups[0]) in (2, 8) or len(groups[0]) == 1
+                and census.get('development_only') is True and census.get('width') == 1)
+           and type(workers) is dict and set(workers) == set(ctx.ranks)
+           and all(_natural(i) and type(boot) is str and boot for i, boot in workers.items())
+           and len(set(workers.values())) == len(ctx.ranks), 'CONTROL_SCOPE')
+    return groups
+
+
 def review_replicas(ctx, census, engine_boots, receipts, *, stage, ingress=None):
     """Offline check of two owner-held boundaries. Never opens or resumes a service."""
     from dataclasses import replace
     review_ingress(ctx, census, ingress)
-    groups = census['tp']
-    _check(set(groups) == set(engine_boots) == {0, 1} and
-           all(type(k) is int for k in (*groups, *engine_boots)) and
-           all(type(v) is str and v for v in engine_boots.values()) and
-           len(set(engine_boots.values())) == 2, 'ENGINE_IDENTITY')
-    _check(census['run'] == ctx.service and census['prefix'] is ctx.prefix and
-           tuple(groups[0]+groups[1]) == ctx.ranks and
-           len(groups[0]) == len(groups[1]) == census.get('width', len(groups[0])) and
-           (len(groups[0]) in (2, 8) or len(groups[0]) == 1 and census.get('development_only') is True
-            and census.get('width') == 1) and set(census['boots']) == set(ctx.ranks)
-           and len(set(census['boots'].values())) == len(ctx.ranks), 'CONTROL_SCOPE')
+    groups = _replica_identity(ctx, census, engine_boots)
     _check(isinstance(receipts, (list, tuple)) and len(receipts) == 2, 'INCOMPLETE_ENGINES')
     checked = {}
     for item in receipts:
@@ -222,7 +234,7 @@ def review_replicas(ctx, census, engine_boots, receipts, *, stage, ingress=None)
         workers = item.get('workers')
         _check(isinstance(workers, (list, tuple)) and all(
             type(x) is dict and x.get('ok') is True and type(x.get('engine')) is int
-            and x['engine'] == i and x.get('rank') in groups[i]
+            and x['engine'] == i and _natural(x.get('rank')) and x['rank'] in groups[i]
             and x.get('boot') == census['boots'][x['rank']]
             and x.get('async_scheduling') is census['async_scheduling'] for x in workers),
             'WORKER_IDENTITY')
@@ -235,3 +247,129 @@ def review_replicas(ctx, census, engine_boots, receipts, *, stage, ingress=None)
         checked[i] = result['ranks']
     return dict(engines=checked, stage=stage, control_enabled=False, resume_allowed=False,
                 business_hits_proven=False, qualification_granted=False)
+
+
+class ReplicaReceipts:
+    """Validate both engines at each boundary, without operating the service.
+
+    Passing one phase does not grant a pause, a write, or permission to resume.
+    A timeout, duplicate, invalid receipt or out-of-order event closes the
+    transaction permanently. A late reply cannot repair an uncertain switch.
+    """
+    def __init__(self, ctx, census, engine_boots, ingress):
+        from copy import deepcopy
+        self.ctx = ctx
+        self.census, self.boots, self.ingress = deepcopy((census, engine_boots, ingress))
+        self.dual = census.get('apis') == [0, 1]
+        ep = census.get('ep')
+        _check(type(ep) in (list,tuple) and len(ep)==len(ctx.ranks)
+               and all(type(r) is int for r in ep) and set(ep)==set(ctx.ranks), 'EP_MEMBERS')
+        review_ingress(ctx, census, ingress if self.dual else None)
+        _replica_identity(ctx, census, engine_boots)
+        _check(type(ingress) is dict, 'INGRESS_DRAIN')
+        if not self.dual:
+            _check(type(ingress.get('api')) is int and ingress['api']==0 and ingress.get('closed') is True
+                   and _all_zero(ingress, ('accepted','streams','submissions','pending_outputs'))
+                   and all(type(ingress.get(k)) is type(v) and ingress[k]==v for k,v in ctx.stamp().items()),
+                   'INGRESS_DRAIN')
+        self.operation = self.ingress.get('operation')
+        self.previous = self.ingress.get('sequence')
+        _check(type(self.operation) is str and self.operation and _natural(self.previous), 'OPERATION')
+        self.tickets = {}
+        self.next_stage = 'reserve'
+        self.outcome = None
+        self.failure = None
+
+    def uncertain(self, why):
+        if self.failure is None:
+            self.failure = (self.next_stage, str(why))
+        self.next_stage = None
+
+    def accept(self, phase, events):
+        _check(self.failure is None and self.next_stage is not None, 'TRANSACTION_CLOSED')
+        try:
+            if self.next_stage == 'outcome':
+                _check(phase=='applied' or self.ctx.action=='enable' and
+                       phase in ('rolled_back','no_write'), 'OUTCOME')
+                self.outcome = phase
+            else:
+                _check(phase==self.next_stage, 'UNEXPECTED_STAGE')
+            if phase=='reopen':
+                self._reopened(events)
+                self.next_stage = None
+                return
+            self._pair(phase, events)
+            self.next_stage = {'reserve':'drained','drained':'outcome','outcome':'release_ready',
+                               'release_ready':'resume','resume':'verified','verified':'reopen'}[self.next_stage]
+        except BaseException as error:
+            self.uncertain(error)
+            raise
+
+    def _pair(self, phase, events):
+        _check(type(events) is list and len(events)==2 and
+               all(type(r) is dict and _natural(r.get('engine')) for r in events)
+               and {r['engine'] for r in events}=={0,1}, 'INCOMPLETE_'+phase)
+        sends, replies = [], []
+        for event in events:
+            if self.dual:
+                review_dispatch(self.ctx,event,self.ingress)
+            i = event['engine']
+            _check(event.get('ok') is True and event.get('operation')==self.operation
+                   and event.get('stage')==phase and event.get('boot')==self.boots[i]
+                   and event.get('tp')==self.census['tp'][i] and event.get('ep')==self.census['ep']
+                   and all(_natural(v) for v in (*event['tp'], *event['ep']))
+                   and all(type(event.get(k)) is type(v) and event[k]==v for k,v in self.ctx.stamp().items()),
+                   'STALE_'+phase)
+            send, done = event.get('send'), event.get('reply')
+            _check(type(send) is type(done) is int and self.previous < send < done, 'COORDINATOR_ORDER')
+            sends.append(send)
+            replies.append(done)
+            self._check_ticket(phase, event)
+        _check(len(set(sends+replies))==4,'DUPLICATE_EVENT')
+        if phase in ('drained','resume'):
+            _check(max(sends)<min(replies),'SEQUENTIAL_'+phase)
+        if phase in ('drained',self.outcome):
+            proof = review_replicas(self.ctx,self.census,self.boots,events,stage=phase,
+                                    ingress=self.ingress if self.dual else None)
+            _check(sum(proof['engines'].values())==len(self.ctx.ranks),'WORKER_COVERAGE')
+        self.previous = max(replies)
+
+    def _check_ticket(self, phase, event):
+        i, ticket = event['engine'], event.get('ticket')
+        if phase=='reserve':
+            _check(type(ticket) is str and ticket and ticket not in self.tickets.values()
+                   and event.get('scheduler_owned') is True and event.get('paused') is False
+                   and event.get('exclusive_control') is True and _all_zero(event,('collectives',))
+                   and event.get('pending_operation') is False,'RESERVATION')
+            self.tickets[i]=ticket
+        _check(type(ticket) is str and ticket==self.tickets[i] and event.get('epoch_intact') is True
+               and event.get('exclusive_control') is True and event.get('admission_closed') is True,
+               'FOREIGN_OR_LOST_PAUSE')
+        if phase in ('drained',self.outcome):
+            _check(all(w.get('operation')==self.operation for w in event.get('workers',())),
+                   'STALE_WORKER_OPERATION')
+        if phase in ('drained',self.outcome,'release_ready'):
+            _check(event.get('paused') is True and event.get('scheduler_owned') is True
+                   and event.get('has_work') is False and _all_zero(event, (
+                       'requests','running','waiting','streaming','batch_queue','async_results',
+                       'active_sequences','pending_submissions','cache_readers')), 'DRAIN_INCOMPLETE')
+        if phase=='release_ready':
+            _check(event.get('cache_checked') is True and event.get('ready_to_release') is True
+                   and event.get('same_binding_state') is True, 'NOT_READY_TO_RELEASE')
+        if phase=='resume':
+            _check(event.get('paused') is False and event.get('peer_completed') is True
+                   and type(event.get('attempts')) is int and event['attempts']==1,'PARTIAL_RESUME')
+        if phase=='verified':
+            _check(event.get('healthy') is True and event.get('paused') is False
+                   and event.get('owner_released') is True and event.get('binding_expected') is True
+                   and event.get('audit_matches') is True, 'POST_STATE')
+
+    def _reopened(self, final):
+        if self.dual:
+            review_reopen(self.ctx,self.census,self.ingress,final,self.previous)
+            return
+        _check(final.get('operation')==self.operation
+               and all(type(final.get(k)) is type(v) and final[k]==v for k,v in self.ctx.stamp().items())
+               and type(final.get('sequence')) is int and final['sequence']>self.previous
+               and type(final.get('api')) is int and final['api']==0
+               and final.get('verified_both') is True, 'EARLY_REOPEN')

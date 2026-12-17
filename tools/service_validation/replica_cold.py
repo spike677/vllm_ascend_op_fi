@@ -38,6 +38,15 @@ def check_env():
             and not os.path.lexists('/tmp/dcatpfi/control.sock'), 'ISOLATION')
 
 
+def child_env():
+    env = os.environ.copy()
+    # Leave room for both engine shutdown and the coordinator inside 40 s.
+    if EP:
+        env.setdefault('VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS','22')
+        require(env['VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS']=='22','WORKER_EXIT_BUDGET')
+    return env
+
+
 def precheck():
     from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser
     from vllm.engine.arg_utils import AsyncEngineArgs
@@ -63,6 +72,7 @@ def precheck():
             and not cfg.language_model_only and not cfg.skip_tokenizer_init, 'CONFIG')
     cases.verify(ChatCompletionRequest)
     trial.save('precheck', dict(software=software(), argv=COMMAND, devices_used=False,
+                                worker_timeout=child_env().get('VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS'),
                                 images=[x['sha256'] for x in cases.images()], plugin=False,
                                 discovery=True, trial=False, control=False, qualification_granted=False))
 
@@ -116,9 +126,11 @@ def run():
     from dcatpfi_tools.service_discovery import final_request
     run = os.urandom(16).hex()
     os.environ['DCAT_DISCOVERY_RUN_ID'] = run
-    trial.save('starting', dict(run=run, argv=COMMAND, control=False, qualification_granted=False))
+    env = child_env()
+    trial.save('starting', dict(run=run, argv=COMMAND, control=False, qualification_granted=False,
+                                worker_timeout=env.get('VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS')))
     start = time.monotonic()
-    proc = subprocess.Popen(COMMAND)
+    proc = subprocess.Popen(COMMAND, env=env)
     reason = 'startup'
     snapshots = None
     try:
