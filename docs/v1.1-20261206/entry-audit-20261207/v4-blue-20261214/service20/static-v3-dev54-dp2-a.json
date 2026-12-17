@@ -1,0 +1,1112 @@
+{
+  "actual_field_parameters_verified": false,
+  "actual_routing_proven": false,
+  "archive": "31fad0af6b48ab1901ac9786533cf5f0f251138ef65343a1d3d5949b9eb83789",
+  "argv": [
+    "serve",
+    "/model",
+    "--tensor-parallel-size",
+    "8",
+    "--enforce-eager",
+    "--quantization",
+    "ascend",
+    "--worker-extension-cls",
+    "dcatpfi_tools.service_discovery.ReadOnlyWorker",
+    "--middleware",
+    "dcatpfi_tools.service_discovery.Discovery",
+    "--data-parallel-size",
+    "2",
+    "--data-parallel-size-local",
+    "2",
+    "--enable-expert-parallel",
+    "--host",
+    "127.0.0.1",
+    "--served-model-name",
+    "dsv41-w4a8-1017",
+    "--port",
+    "8020",
+    "--no-enable-prefix-caching",
+    "--no-async-scheduling",
+    "--max-model-len",
+    "32768",
+    "--max-num-seqs",
+    "16",
+    "--max-num-batched-tokens",
+    "16384",
+    "--gpu-memory-utilization",
+    "0.9",
+    "--block-size",
+    "128",
+    "--tokenizer-mode",
+    "deepseek_v41",
+    "--reasoning-parser",
+    "deepseek_v41",
+    "--tool-call-parser",
+    "deepseek_v41",
+    "--enable-auto-tool-choice",
+    "--safetensors-load-strategy",
+    "lazy",
+    "--engram-config",
+    "{\"cpu_offload\":true,\"dp_shared_memory\":false}",
+    "--additional-config",
+    "{\"enable_cpu_binding\":true,\"enable_shared_expert_dp\":true}"
+  ],
+  "cfe": 33,
+  "control_started": false,
+  "devices_used": false,
+  "dp2": {
+    "api_argument": null,
+    "dp": 2,
+    "engine_invoked": false,
+    "ep_expected": 16,
+    "ep_observed": null,
+    "lb_proven": false,
+    "port": 8020,
+    "sources": {
+      "vllm.distributed.parallel_state": "0e47cff9a89717183bdce6403f0454961848247f51306a0f1dfbe3d6e1b93336",
+      "vllm.v1.engine.core_client": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+    },
+    "tp": 8,
+    "weight_revision_proven": false
+  },
+  "expert_config": {
+    "adapter": "4f5eef12c2de9aa18ed360b6fb31626bc6710d4b813ccfc832852d34e468e96f",
+    "framework": "575248839aa351e8a1ab47a0965882b32c35932eb3e6e780271606e5b3451d9d",
+    "initialized_group": false,
+    "layouts": [
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 0,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 1,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 2,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 3,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 4,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 5,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 6,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 7,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 8,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 9,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 10,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 11,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 12,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 13,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 14,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 15,
+        "ep_size": 16,
+        "is_sequence_parallel": false,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 1,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 0,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 1,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 2,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 3,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 4,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 5,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 6,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 0,
+        "dp_size": 2,
+        "ep_rank": 7,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 8,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 9,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 10,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 11,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 12,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 13,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 14,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      },
+      {
+        "all2all_backend": "allgather_reducescatter",
+        "dp_rank": 1,
+        "dp_size": 2,
+        "ep_rank": 15,
+        "ep_size": 16,
+        "is_sequence_parallel": true,
+        "pcp_rank": 0,
+        "pcp_size": 1,
+        "sp_size": 8,
+        "tp_rank": 0,
+        "tp_size": 1
+      }
+    ],
+    "observed_dispatch": false,
+    "synthetic": true
+  },
+  "framework_plugins": [
+    "ascend",
+    "ascend_kv_connector",
+    "ascend_model",
+    "ascend_model_loader",
+    "ascend_service_profiling",
+    "lora_filesystem_resolver",
+    "lora_hf_hub_resolver"
+  ],
+  "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+  "loaded_model": false,
+  "lookup": "91d8f0650f57c6879af352d916dcc5c8d7ec63fcefa36894aa3768a613079c96",
+  "operators": {
+    "npu_dynamic_quant": "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)",
+    "npu_quant_matmul": "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor"
+  },
+  "parsed": {
+    "architectures": [
+      "DeepseekV41ForCausalLM"
+    ],
+    "full": {
+      "actual_routing_proven": false,
+      "bound": false,
+      "device_used": false,
+      "fields": {
+        "candidate_block_size": 8,
+        "candidate_source_layer_id": 20,
+        "candidate_topk_blocks": 2048,
+        "compress_ratios": [
+          0,
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "engram_layer_ids": [
+          1,
+          14
+        ],
+        "index_head_dim": 128,
+        "index_n_heads": 32,
+        "index_source_layer_ids": [
+          2,
+          8,
+          14,
+          20,
+          24,
+          28,
+          32,
+          36
+        ],
+        "index_topk": 512,
+        "kv_source_layer_ids": [
+          2,
+          8,
+          14,
+          20
+        ],
+        "num_attention_heads": 64,
+        "num_hidden_layers": 40,
+        "sliding_window": 128
+      },
+      "first_index_source": 2,
+      "loaded_model": false,
+      "metadata": {
+        "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+        "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+      },
+      "owners": {
+        "compressed": [
+          2,
+          8,
+          14,
+          20
+        ],
+        "key": [
+          2,
+          8,
+          14,
+          20
+        ],
+        "query": [
+          2,
+          8,
+          14,
+          20,
+          24,
+          28,
+          32,
+          36
+        ]
+      },
+      "parser": "DeepseekV41Config",
+      "probe_sha256": "94c3b5871c476e7d543edc8ce7d72df85f7135ef28a875ab1b3c30afe87eaeca",
+      "projected_roles": [
+        {
+          "candidate": null,
+          "index": null,
+          "kv": null,
+          "layer": 0,
+          "ratio": 0
+        },
+        {
+          "candidate": null,
+          "index": null,
+          "kv": null,
+          "layer": 1,
+          "ratio": 0
+        },
+        {
+          "candidate": null,
+          "index": 2,
+          "kv": 2,
+          "layer": 2,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 2,
+          "kv": 2,
+          "layer": 3,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 2,
+          "kv": 2,
+          "layer": 4,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 2,
+          "kv": 2,
+          "layer": 5,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 2,
+          "kv": 2,
+          "layer": 6,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 2,
+          "kv": 2,
+          "layer": 7,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 8,
+          "kv": 8,
+          "layer": 8,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 8,
+          "kv": 8,
+          "layer": 9,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 8,
+          "kv": 8,
+          "layer": 10,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 8,
+          "kv": 8,
+          "layer": 11,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 8,
+          "kv": 8,
+          "layer": 12,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 8,
+          "kv": 8,
+          "layer": 13,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 14,
+          "kv": 14,
+          "layer": 14,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 14,
+          "kv": 14,
+          "layer": 15,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 14,
+          "kv": 14,
+          "layer": 16,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 14,
+          "kv": 14,
+          "layer": 17,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 14,
+          "kv": 14,
+          "layer": 18,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 14,
+          "kv": 14,
+          "layer": 19,
+          "ratio": 2
+        },
+        {
+          "candidate": null,
+          "index": 20,
+          "kv": 20,
+          "layer": 20,
+          "ratio": 1
+        },
+        {
+          "candidate": null,
+          "index": 20,
+          "kv": 20,
+          "layer": 21,
+          "ratio": 1
+        },
+        {
+          "candidate": null,
+          "index": 20,
+          "kv": 20,
+          "layer": 22,
+          "ratio": 1
+        },
+        {
+          "candidate": null,
+          "index": 20,
+          "kv": 20,
+          "layer": 23,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 24,
+          "kv": 20,
+          "layer": 24,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 24,
+          "kv": 20,
+          "layer": 25,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 24,
+          "kv": 20,
+          "layer": 26,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 24,
+          "kv": 20,
+          "layer": 27,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 28,
+          "kv": 20,
+          "layer": 28,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 28,
+          "kv": 20,
+          "layer": 29,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 28,
+          "kv": 20,
+          "layer": 30,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 28,
+          "kv": 20,
+          "layer": 31,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 32,
+          "kv": 20,
+          "layer": 32,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 32,
+          "kv": 20,
+          "layer": 33,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 32,
+          "kv": 20,
+          "layer": 34,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 32,
+          "kv": 20,
+          "layer": 35,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 36,
+          "kv": 20,
+          "layer": 36,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 36,
+          "kv": 20,
+          "layer": 37,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 36,
+          "kv": 20,
+          "layer": 38,
+          "ratio": 1
+        },
+        {
+          "candidate": 20,
+          "index": 36,
+          "kv": 20,
+          "layer": 39,
+          "ratio": 1
+        }
+      ],
+      "qualification_granted": false,
+      "reference_match": true,
+      "role_sha256": "1582304ac568da8bb562565881e3f7e5f6ddc06789e647a8d5c8d3a0d5865157",
+      "text_parser": "DeepseekV41Config"
+    },
+    "outer": "deepseek_v41",
+    "parser": "DeepseekV41Config",
+    "role": "index_query",
+    "source": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+    "text": "deepseek_v41",
+    "text_parser": "DeepseekV41Config"
+  },
+  "plugin": false,
+  "probe_sha256": "a20bedc27a98abbba1df17f1a39e1238dfe8a761c59fe2c5b52bbcacf5f79d1f",
+  "qualified": false,
+  "roles": {
+    "bound": false,
+    "files": {
+      "vllm.model_executor.custom_op": {
+        "matched": true,
+        "sha256": "caaa422b914d74a58c3d7a1653af76e2834f41cc2d4fbe65d10d4ad50dbb4d38"
+      },
+      "vllm.model_executor.layers.fused_moe.router.base_router": {
+        "matched": true,
+        "sha256": "c909924fcfa461ccdaa6290d215d4d35bd4062fb02feeb23619b234da993f6bf"
+      },
+      "vllm.model_executor.layers.logits_processor": {
+        "matched": true,
+        "sha256": "35cf8235cb529ba2d37358fe9b9e5a29f40b5c3cbcc9e6750c8480c51bd7da83"
+      },
+      "vllm.model_executor.layers.utils": {
+        "matched": true,
+        "sha256": "f36f9bcae56b78dac817058b2a2bb0b0609f4c5de10cfe93db8c76e49bdaf03e"
+      },
+      "vllm.model_executor.layers.vocab_parallel_embedding": {
+        "matched": true,
+        "sha256": "10e17024bd5a5915e0d486e7a78a96d62e77bce803e1afd27feae7ad2042edc0"
+      },
+      "vllm.v1.sample.sampler": {
+        "matched": true,
+        "sha256": "a67286eb78aac98185b6922ac33d8c754ca5ff9788d893965ba52f2b5a0e18d1"
+      },
+      "vllm_ascend.attention.dsa_v41": {
+        "matched": true,
+        "sha256": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579"
+      },
+      "vllm_ascend.device.device_op": {
+        "matched": true,
+        "sha256": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d"
+      },
+      "vllm_ascend.models.deepseek_v41.decoder_replay_layers": {
+        "matched": true,
+        "sha256": "8c03e8d66d39609b8987c4065825c76b163db79ed9b824d4b8ecd5890d3fc944"
+      },
+      "vllm_ascend.models.deepseek_v41.model": {
+        "matched": true,
+        "sha256": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1"
+      },
+      "vllm_ascend.models.deepseek_v41.vision": {
+        "matched": true,
+        "sha256": "b40a59a5a3bb8adf47cbcfaf024bc1d557db9dcf3ba89a519a6591f5906d9562"
+      },
+      "vllm_ascend.models.deepseek_v41.vl_model": {
+        "matched": true,
+        "sha256": "478009a71b95ec233610332a90cad5c8fde98d830dfe2fa5611d113a42830c6b"
+      },
+      "vllm_ascend.ops.fused_moe.dataclass.token_dispatcher": {
+        "matched": true,
+        "sha256": "9f0841fcea304267b39a3c2bdfdace3177185ec1497055d083d06e0dd4e28284"
+      },
+      "vllm_ascend.ops.fused_moe.fused_moe": {
+        "matched": true,
+        "sha256": "d4dfab36e66bd0a2ab9d78b9a867335adfc8cf0c418c93b34f5ccef63df00e27"
+      },
+      "vllm_ascend.ops.fused_moe.moe_comm_method": {
+        "matched": true,
+        "sha256": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494"
+      },
+      "vllm_ascend.ops.fused_moe.prepare_finalize": {
+        "matched": true,
+        "sha256": "50af2e56317d71606aaa5627547eff9e0e54fef8b0521667cf039f30ef361a91"
+      },
+      "vllm_ascend.ops.fused_moe.routed_experts": {
+        "matched": true,
+        "sha256": "39adcab85a576c27b02d92dbf68837dd808b4b2ac1d76f7e95a4597ffc3b0982"
+      },
+      "vllm_ascend.ops.fused_moe.router.fused_topk_router": {
+        "matched": true,
+        "sha256": "06c47fd91e8c36f6f5465cea0b32a184280f842833c2bff27a18fc6d17fcb838"
+      },
+      "vllm_ascend.ops.fused_moe.router.grouped_topk_router": {
+        "matched": true,
+        "sha256": "c938852d62a3e9488ee9c08b713cf6bc86c5b52b1312f7ed6b14a1a2fcc1db7a"
+      },
+      "vllm_ascend.ops.fused_moe.shared_experts": {
+        "matched": true,
+        "sha256": "2892f5523cdbb3aba209654f2c9e0a8f5090406881dd94202a06b87ccc5f358a"
+      },
+      "vllm_ascend.ops.fused_moe.token_dispatcher": {
+        "matched": true,
+        "sha256": "1638f673bd4ed58af2e996c20a0197a076e5f6ba7420eba447f0ee75430d96a5"
+      },
+      "vllm_ascend.ops.layernorm": {
+        "matched": true,
+        "sha256": "ca11570d3bfcb659b4aa9e337f199d26851bf0a5baf3a9a79d642f7e3dc15b6b"
+      },
+      "vllm_ascend.ops.rope_dsv4": {
+        "matched": true,
+        "sha256": "9cbcd2cb2a1123dcbf5afc3999025035d155dfd3b160f186c36aebb5aa7c706b"
+      },
+      "vllm_ascend.ops.vocab_parallel_embedding": {
+        "matched": true,
+        "sha256": "dbbbfde1231ae4375954dca530f2c6594c50c065ae85494497c9b1d447cacde1"
+      },
+      "vllm_ascend.quantization.method_adapters": {
+        "matched": true,
+        "sha256": "341d93cae5774414a810444a50eb752cd425330156f404d1b9a10381e6bc0138"
+      },
+      "vllm_ascend.quantization.methods.w4a8.w4a8": {
+        "matched": true,
+        "sha256": "8e189bbc84e741872cfcc3a1ddd01412fd508790784fbf9e083056eff42ad673"
+      },
+      "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic": {
+        "matched": true,
+        "sha256": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f"
+      },
+      "vllm_ascend.sample.sampler": {
+        "matched": true,
+        "sha256": "9a571abd9ee3e9203e0487c32f8d270591a0631226c3fa83d69fef86b426edd4"
+      },
+      "vllm_ascend.worker.v1.model_runner": {
+        "matched": true,
+        "sha256": "9a7092b0a88a40692c6e4f7bae31dace61a01de7213ae94af909e597bdaa5ea6"
+      }
+    },
+    "public": {
+      "activation.swiglu_precision": "b3.row3.activation_precision",
+      "attention.alias_write_loss": "b3.row15.alias_write_loss",
+      "attention.denominator_proxy": "b3.row28.attention_denominator_proxy",
+      "attention.destination_misdirect": "b3.row26.attention_destination",
+      "kv.key_quant.int4.token_post": "b3.row14.key_integer_quant.token_post",
+      "kv.misdirect.in_block": "b3.row40.kv_misdirect.in_block",
+      "kv.tail_corruption": "b3.row41.kv_tail_corruption",
+      "lm_head.accumulation_precision": "b3.row19.accumulation_precision",
+      "lm_head.vocabulary_collapse": "b3.row12.vocabulary_collapse",
+      "matmul.accumulation_range": "b3.row39.accumulation_range",
+      "mlp.contribution_loss": "b3.row7.mlp_contribution_loss",
+      "moe.expert_overflow": "b3.row7.expert_overflow",
+      "moe.router_round": "b3.row13.router_round",
+      "norm.output_gain": "b3.row18.norm_output",
+      "norm.variance_over": "b3.row30.norm_variance_over",
+      "norm.variance_under": "b3.row30.norm_variance_under",
+      "projection.input_buffer_swap": "b3.row20.input_buffer_swap",
+      "projection.nonfinite": "b3.row23.nonfinite_projection",
+      "quant.activation_requant": "b3.row11.activation_requant",
+      "quant.batch_scale_crowding": "b3.row10.batch_scale_crowding",
+      "quant.rounding_bias": "b3.row37.rounding_bias",
+      "quant.saturation": "b3.row9.quant_saturation",
+      "quant.scale_overestimate": "b3.row10.scale_overestimate",
+      "quant.scale_transfer_corruption": "b3.row31.scale_transfer_corruption",
+      "rope.position_clip": "b3.row6.position_clip",
+      "rope.position_row_swap": "b3.row22.position_row_swap",
+      "sampling.noise_bias": "b3.row24.sampling_noise_bias",
+      "vision.compute_precision": "b3.row16.visual_compute_precision",
+      "vision.image_previous": "b3.row20.image_previous",
+      "vision.input_quant": "b3.row32.visual_input_quant",
+      "vision.spatial_padding": "b3.row17.spatial_padding",
+      "weight.requant_bias": "b3.row2.weight_requant",
+      "weight.scale_corruption": "b3.row21.weight_scale_corruption"
+    },
+    "scope": "static source only"
+  },
+  "scope": "V4.1 1017 DP2 TP8 reference parser and installed static entries only",
+  "software": {
+    "dcatpfi_tools.service_discovery": "b695b5d0059b1efd8e3dbab500f9c0e4d0024b80ef88b7f727e0b3ffbc7cec7c",
+    "dcatpfi_tools.service_encoder": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
+    "dcatpfi_tools.service_replicas": "441fb59db1a302ea38949fcc8ee66aede2db0471ec156cc74a5d9bb87a267c6d",
+    "dcatpfi_tools.service_transition_evidence": "d8df52d5a8b96e3e547af588695d4bb4b6b080d40680f41ab7cf26a36aa21729",
+    "fault_injection.b3.service_visual_site": "ae1bc7796a9dcae3529ba46eeda2807ab06ea0a573bbe832905bdcc434316c06",
+    "fault_injection.b3.service_worker": "4dd91a4b1f6af7ffa8a8c3688cb2e9f2ff76cd507837d6340e771b3c83505ecc"
+  },
+  "test_receipt": {
+    "interleaved": false,
+    "passed": [
+      "test_capacity_is_per_variant",
+      "test_qsa_input_needs_readers_only_for_its_own_variant",
+      "test_scale_replica_validation",
+      "test_visual_shared_role_preserves_linear"
+    ]
+  },
+  "torchcodec_missing": false,
+  "trial": false,
+  "variant_probe": "39dc3bb25cc1a2b389baeea3ec52488184636db9652cc35ad6afa426668f8653",
+  "variant_tests": 4,
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "vllm": "0.32.0+empty",
+    "vllm-ascend": "0.32.0rc1"
+  },
+  "wheel": "8bc259d2dcc867132cd3fce0c0c5252bfb437778febca09d097dd787845dfcdf"
+}

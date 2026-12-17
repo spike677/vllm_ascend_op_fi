@@ -1,0 +1,291 @@
+{
+  "changed": {
+    "dcatpfi_tools/service_discovery.py": [
+      "f92d0bff0a55dcb35385c120cad28044d8e41b68d4a06522c9efa59b11fe4e3f",
+      "b695b5d0059b1efd8e3dbab500f9c0e4d0024b80ef88b7f727e0b3ffbc7cec7c"
+    ],
+    "dcatpfi_tools/service_encoder.py": [
+      "f45e593c193c7c878e01818fcc308156a3021a6dddec0bafa6943f9f0bbc4368",
+      "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a"
+    ],
+    "dcatpfi_tools/service_ep_observer.py": [
+      null,
+      "1bb8a9ac28878048a644c317b52c2b311264f05767a6707929188e4de4cb9bd0"
+    ],
+    "dcatpfi_tools/service_replica_checks.py": [
+      null,
+      "4d91f674d94ebd46b03f803274185752ef92a3ae50fbe3229f9b60c92bfc502b"
+    ],
+    "dcatpfi_tools/service_transition_evidence.py": [
+      "d0369768211278461d2521cadddca0350b639ca5b0ee92dfdfd74c17620d488d",
+      "d8df52d5a8b96e3e547af588695d4bb4b6b080d40680f41ab7cf26a36aa21729"
+    ],
+    "fault_injection/b3/service_gdn.py": [
+      "6f3815ce4bdc26e941f317218774ab9a85a9663f1ff90e3110674e473edf78d6",
+      "ad74953ba9e1eb083dbf15dc379d92565af81f30304c2d0c70591b5c7302269f"
+    ],
+    "fault_injection/b3/service_visual_cache.py": [
+      "24ad94764d0a3517e1918d59d6e9ec63db1fd16f2f1c629aa8d577090d2b97e6",
+      "30e2efc73643e94d4e36fa3f0fa9e5c56b401fd4b12c73bef6a06b508b5402c0"
+    ]
+  },
+  "control": false,
+  "devices_used": false,
+  "paired_source_check": {
+    "q": {
+      "different": {
+        "vllm_ascend.models.qwen4_exp.qsa": {
+          "a2": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+          "a3": "7a442219c595c78d552626403cfa562022c88043d96d4d883a49116d0719476e"
+        }
+      },
+      "operator_signatures": {
+        "npu_dynamic_quant": true,
+        "npu_quant_matmul": true
+      },
+      "parsed_config_equal": true,
+      "releases": {
+        "a2": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post7",
+          "vllm": "0.1.dev1+g65ada0c40.empty",
+          "vllm-ascend": "0.1.dev7496+g1557e5b95"
+        },
+        "a3": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post7",
+          "vllm": "0.1.dev1+g65ada0c40.empty",
+          "vllm-ascend": "0.1.dev7495+gcd01a021e"
+        }
+      },
+      "roles_equal": true,
+      "software_equal": true
+    },
+    "v": {
+      "different": {},
+      "operator_signatures": {
+        "npu_dynamic_quant": true,
+        "npu_quant_matmul": true
+      },
+      "parsed_config_equal": true,
+      "releases": {
+        "a2": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post7",
+          "vllm": "0.32.0+empty",
+          "vllm-ascend": "0.32.0rc1"
+        },
+        "a3": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post7",
+          "vllm": "0.32.0+empty",
+          "vllm-ascend": "0.32.0rc1"
+        }
+      },
+      "roles_equal": true,
+      "software_equal": true
+    }
+  },
+  "prior_wheel": "fad30c228b144c9019cc98d626ef470b7ff467de3efdac1a87a7ef76cdaa4be4",
+  "python_modules": 483,
+  "qualified": false,
+  "site_1214_verified": false,
+  "stacks": {
+    "q2": {
+      "cfe_sections": 33,
+      "config": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "dp2": {
+        "api_argument": null,
+        "capacity_proven": false,
+        "development_only": true,
+        "dp": 2,
+        "effective_sp": null,
+        "engine_invoked": false,
+        "ep_expected": 2,
+        "ep_observed": null,
+        "executor": "mp",
+        "lb_proven": false,
+        "port": 18001,
+        "sources": {
+          "vllm.distributed.parallel_state": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+          "vllm.v1.engine.core_client": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc"
+        },
+        "tp": 1,
+        "weight_revision_proven": false
+      },
+      "files": 51,
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "loaded": false,
+      "log": "5fae7901c6fc1e24365184c87545b13fd27785e9dde06aeeb207b4a704a0b629",
+      "receipt": "7e85352b91b28712dd2154992c34b6bcc7af322c2e3bd23243a522415a4cb100",
+      "rechecked_software": [
+        "dcatpfi_tools.service_discovery",
+        "dcatpfi_tools.service_encoder",
+        "dcatpfi_tools.service_transition_evidence"
+      ],
+      "reference_same": {
+        "argv": true,
+        "dp2": true,
+        "expert_config": true,
+        "framework_plugins": true,
+        "image": true,
+        "parsed": true,
+        "roles": true,
+        "versions": true
+      },
+      "runtime_dispatch": false,
+      "scope": "Qwen4 development DP2 TP1 reference parser and installed static entries only",
+      "synthetic_layouts": 2,
+      "torchcodec_missing": true,
+      "variant_tests": 4
+    },
+    "q3": {
+      "cfe_sections": 33,
+      "config": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "dp2": {
+        "api_argument": null,
+        "dp": 2,
+        "engine_invoked": false,
+        "ep_expected": 4,
+        "ep_observed": null,
+        "lb_proven": false,
+        "port": 8181,
+        "sources": {
+          "vllm.distributed.parallel_state": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+          "vllm.v1.engine.core_client": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc"
+        },
+        "tp": 2,
+        "weight_revision_proven": false
+      },
+      "files": 51,
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "loaded": false,
+      "log": "c462009619b10cbcc5b891de38b29fef79794433e2313a30cb6cb84f338b6e78",
+      "receipt": "9262efc7838f45f789ed87eff796cc04d04549b5c32e84d6fb6572819447fdd1",
+      "rechecked_software": [
+        "dcatpfi_tools.service_discovery",
+        "dcatpfi_tools.service_encoder",
+        "dcatpfi_tools.service_transition_evidence"
+      ],
+      "reference_same": {
+        "argv": true,
+        "dp2": true,
+        "expert_config": true,
+        "framework_plugins": true,
+        "image": true,
+        "parsed": true,
+        "roles": true,
+        "versions": true
+      },
+      "runtime_dispatch": false,
+      "scope": "Qwen4 DP2 TP2 reference parser and installed static entries only",
+      "synthetic_layouts": 8,
+      "torchcodec_missing": true,
+      "variant_tests": 4
+    },
+    "v2": {
+      "cfe_sections": 33,
+      "config": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+      "dp2": {
+        "api_argument": null,
+        "dp": 2,
+        "engine_invoked": false,
+        "ep_expected": 16,
+        "ep_observed": null,
+        "lb_proven": false,
+        "port": 8020,
+        "sources": {
+          "vllm.distributed.parallel_state": "0e47cff9a89717183bdce6403f0454961848247f51306a0f1dfbe3d6e1b93336",
+          "vllm.v1.engine.core_client": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+        },
+        "tp": 8,
+        "weight_revision_proven": false
+      },
+      "files": 29,
+      "first_source": 2,
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "layers": 40,
+      "loaded": false,
+      "log": "ab609e4fb55e1a7ca3a6c16400bdef95a73bd0bae132a6283665e7f3ee3aaddb",
+      "metadata": {
+        "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+        "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+      },
+      "receipt": "17033695cac9383fe732d8fcbcca6a37ba9d1a6e6dd23f0282b6c6b46e3d6f41",
+      "rechecked_software": [
+        "dcatpfi_tools.service_discovery",
+        "dcatpfi_tools.service_encoder",
+        "dcatpfi_tools.service_transition_evidence"
+      ],
+      "reference_same": {
+        "argv": true,
+        "dp2": true,
+        "expert_config": true,
+        "framework_plugins": true,
+        "image": true,
+        "parsed": true,
+        "roles": true,
+        "versions": true
+      },
+      "roles_sha256": "1582304ac568da8bb562565881e3f7e5f6ddc06789e647a8d5c8d3a0d5865157",
+      "runtime_dispatch": false,
+      "scope": "V4.1 1017 DP2 TP8 reference parser and installed static entries only",
+      "synthetic_layouts": 32,
+      "torchcodec_missing": false,
+      "variant_tests": 4
+    },
+    "v3": {
+      "cfe_sections": 33,
+      "config": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+      "dp2": {
+        "api_argument": null,
+        "dp": 2,
+        "engine_invoked": false,
+        "ep_expected": 16,
+        "ep_observed": null,
+        "lb_proven": false,
+        "port": 8020,
+        "sources": {
+          "vllm.distributed.parallel_state": "0e47cff9a89717183bdce6403f0454961848247f51306a0f1dfbe3d6e1b93336",
+          "vllm.v1.engine.core_client": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+        },
+        "tp": 8,
+        "weight_revision_proven": false
+      },
+      "files": 29,
+      "first_source": 2,
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "layers": 40,
+      "loaded": false,
+      "log": "31fad0af6b48ab1901ac9786533cf5f0f251138ef65343a1d3d5949b9eb83789",
+      "metadata": {
+        "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+        "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+      },
+      "receipt": "f5d8d80d568aff5d09eed3544d656eb8724eb688916e20d71f5fdfd34c244ebd",
+      "rechecked_software": [
+        "dcatpfi_tools.service_discovery",
+        "dcatpfi_tools.service_encoder",
+        "dcatpfi_tools.service_transition_evidence"
+      ],
+      "reference_same": {
+        "argv": true,
+        "dp2": true,
+        "expert_config": true,
+        "framework_plugins": true,
+        "image": true,
+        "parsed": true,
+        "roles": true,
+        "versions": true
+      },
+      "roles_sha256": "1582304ac568da8bb562565881e3f7e5f6ddc06789e647a8d5c8d3a0d5865157",
+      "runtime_dispatch": false,
+      "scope": "V4.1 1017 DP2 TP8 reference parser and installed static entries only",
+      "synthetic_layouts": 32,
+      "torchcodec_missing": false,
+      "variant_tests": 4
+    }
+  },
+  "trial": false,
+  "wheel": "8bc259d2dcc867132cd3fce0c0c5252bfb437778febca09d097dd787845dfcdf"
+}
