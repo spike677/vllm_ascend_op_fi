@@ -312,7 +312,9 @@ class ServiceExtension:
                     self._dcat_measure = os.environ.get('DCAT_SERVICE_MEASURE') == 'isolated'
                     self._dcat_binding = None
                     self._dcat_tap = None
-                    survey = os.environ.get('DCAT_SERVICE_PROJECTION_SURVEY') == 'isolated'
+                    survey_mode = os.environ.get('DCAT_SERVICE_PROJECTION_SURVEY')
+                    require(survey_mode in (None, '', 'isolated', 'attention'), 'SERVICE_SURVEY_MODE')
+                    survey = survey_mode in ('isolated', 'attention')
                     if survey:
                         require(self._dcat_measure and not os.environ.get('DCAT_SERVICE_INDEX_TRACE'),
                                 'PROJECTION_SURVEY_SCOPE')
@@ -343,15 +345,19 @@ class ServiceExtension:
                         self._dcat_tap = IndexTrace(runner, identity, Path('/evidence'))
                     if survey:
                         from pathlib import Path
-                        from .service_projection_survey import ProjectionSurvey
                         q4 = identify(runner) is Q4
                         require(native and identity['eager'] and
                                 ((q4 and runner_api(runner)=='v2' and runner.batch_sharder is None)
                                  or (identify(runner) is V41 and runner_api(runner)=='v1')),
                                 'PROJECTION_SURVEY_RUNNER')
                         identity['survey_only'] = True
-                        self._dcat_tap = ProjectionSurvey(runner, identity, Path('/evidence'),
-                                                          torch_npu.get_npu_format, q4=q4)
+                        if survey_mode == 'attention':
+                            from .service_attention_survey import AttentionSurvey
+                            self._dcat_tap = AttentionSurvey(runner, identity, Path('/evidence'), q4=q4)
+                        else:
+                            from .service_projection_survey import ProjectionSurvey
+                            self._dcat_tap = ProjectionSurvey(runner, identity, Path('/evidence'),
+                                                              torch_npu.get_npu_format, q4=q4)
                         identity['software'] = software()
                     self._dcat_service_identity = identity
                 identity = self._dcat_service_identity
