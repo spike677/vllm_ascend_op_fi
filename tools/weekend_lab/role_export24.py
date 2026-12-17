@@ -261,6 +261,7 @@ def attach(model):
     md=path.with_suffix('.md')
     body=md.read_text(encoding='utf8').partition(HEADER)[0].partition('## 当前判据和归一化与位置回执')[0].rstrip()
     lines=[body,'',HEADER,'',scores_link,'',
+           '[视觉只读复核](visual-discovery42.md)和[四镜像逐行核对](field-readiness43.json)单列候选与历史实测。第 20 行的投影回执只覆盖文本变体。视觉与[第 38 行](communication38.md)均未新增正式入口通过项。','',
            f"[第 33、35 行只读观测](attention-partitions.md)　[逐秩对照]({trace_tag}-contrast.json)中，"
            +f"{len(trace['contrasts'])} 组跨形状对照有 {trace['stable_equal']} 组重复稳定且操作数相同。"
            +("这些组未观察到输出差异。" if trace['stable_equal'] and not trace['stable_equal_with_output_change']

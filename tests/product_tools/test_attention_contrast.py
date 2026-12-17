@@ -5,11 +5,31 @@ import hashlib
 import json
 import unittest
 
-from static_image import prepare
+from static_image import prepare, read_only_args
 from attention_contrast import summarize
 
 
 class Startup(unittest.TestCase):
+    def test_read_only_reference_stacks(self):
+        for v41 in (True,False):
+            args = read_only_args(v41)
+            def option(k):
+                self.assertEqual(args.count(k),1)
+                return args[args.index(k)+1]
+            self.assertEqual(option('--tensor-parallel-size'),'8')
+            self.assertEqual(option('--worker-extension-cls'),'dcatpfi_tools.service_discovery.ReadOnlyWorker')
+            self.assertEqual(option('--middleware'),'dcatpfi_tools.service_discovery.Discovery')
+            self.assertEqual('--enable-expert-parallel' in args,v41)
+            self.assertEqual('--enable-prefix-caching' in args,not v41)
+            self.assertEqual('--async-scheduling' in args,not v41)
+            self.assertEqual(option('--max-num-seqs'),'16' if v41 else '8')
+            self.assertNotIn('dcatpfi_service',' '.join(args))
+            self.assertIn('--enforce-eager',args)
+            if v41:
+                self.assertEqual(option('--data-parallel-size'),'1')
+                self.assertIn('--no-async-scheduling',args)
+                self.assertIn('--no-enable-prefix-caching',args)
+
     def test_exclusion_even_in_explicit_list(self):
         eps = [EntryPoint('ascend','vllm_ascend:register','vllm.platform_plugins'),
                EntryPoint('ascend_model','vllm_ascend.models:register','vllm.general_plugins'),

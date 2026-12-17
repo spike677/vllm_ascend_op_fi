@@ -1,0 +1,2013 @@
+{
+  "artifact": "e336b82ffc761968aa84949cc9b764cc4fd1fbf03b9dfeebda83a2a5134ccc18",
+  "commit": "e6e85ecd479df2c2701b2142fac4439719320f83",
+  "control_started": false,
+  "formal_closures_from_discovery": 0,
+  "models": {
+    "q4": {
+      "discovery": {
+        "archive": "5dac8a259dd58dd806c00e4ce91cd39b37dafe63d40cfe1f28341bd3f616974c",
+        "cache_invalidation_proven": false,
+        "idle_before_stop": true,
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "images": 7,
+        "inputs": "2eedb7bec3e1c5c8fe138ff3b7c1425c66df8be415ed82329e1a135122c7c482",
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "no_process_after": [
+          2,
+          5
+        ],
+        "repeat": {
+          "changed": 2,
+          "pairs": 3,
+          "phase": "OFF/OFF",
+          "scored": 4
+        },
+        "responses": 10,
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "trial": false,
+        "warnings": {
+          "semaphore": 2,
+          "shared_memory": 4
+        },
+        "workers": [
+          {
+            "boot": "987df2e67065de683fb9e0f6f0ce5313",
+            "encoder_before_stop": {
+              "caches": {
+                "encoder_outputs": 7
+              },
+              "request_inputs": 0
+            },
+            "loaded_files": 33,
+            "pid": 117,
+            "rank": 0
+          },
+          {
+            "boot": "918f80e3cb2eff9d1e35713c7c2c4312",
+            "encoder_before_stop": {
+              "caches": {
+                "encoder_outputs": 7
+              },
+              "request_inputs": 0
+            },
+            "loaded_files": 33,
+            "pid": 118,
+            "rank": 1
+          }
+        ]
+      },
+      "historical": {
+        "basis": "same deployment dcat + CFE, real consumption, clean and audit",
+        "observed_changes": [
+          2,
+          3,
+          6,
+          7,
+          10,
+          12,
+          13,
+          14,
+          18,
+          20,
+          21,
+          23,
+          24,
+          26,
+          28,
+          30,
+          39,
+          40,
+          41
+        ],
+        "qualification_granted": false,
+        "rows": [
+          2,
+          3,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          30,
+          31,
+          37,
+          39,
+          40,
+          41
+        ],
+        "scope": "per-build observations",
+        "text_unavailable": [],
+        "token_changes": [
+          2,
+          3,
+          6,
+          7,
+          10,
+          12,
+          13,
+          14,
+          18,
+          20,
+          21,
+          23,
+          24,
+          26,
+          28,
+          30,
+          39,
+          40,
+          41
+        ],
+        "variants": 29
+      },
+      "previous_warnings": {
+        "semaphore": 2,
+        "shared_memory": 4
+      },
+      "rows": [
+        {
+          "active_rule": {
+            "condition": "保留 rope_scaling 和旋转频率配置对照",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 1
+        },
+        {
+          "active_rule": {
+            "condition": "复核 NZ 字节扰动与错误重编码的差别，跟踪分片和派生读取",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "qad7"
+              ],
+              "name": "weight.requant_bias",
+              "recipe": "b3.row2.weight_requant",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 2
+        },
+        {
+          "active_rule": {
+            "condition": "原文限定门控分支精度分歧，历史配置为门输出经 FP16 取整。3.0.0 在 SwiGLU 读取前降低有效行 Gate 精度。分别核 BF16 与融合 INT32 入口、Up 与源不变、实收参数、激活结果、下投影消费及解绑。不可由改变整块输出或只有调用次数证明。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "shared_gate.1",
+              "consumer_required": "npu_swiglu",
+              "historical_windows": [
+                "qs25"
+              ],
+              "name": "activation.swiglu_precision",
+              "recipe": "b3.row3.activation_precision",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 3
+        },
+        {
+          "active_rule": {
+            "condition": "保留校准集和转换参数，离线核对成对权重",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 4
+        },
+        {
+          "active_rule": {
+            "condition": "核对实际 MRoPE 布局和旋转选路",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 5
+        },
+        {
+          "active_rule": {
+            "condition": "位置截断在 4095、4096、4097 处应读 4095、4095、4095，历史回绕读 4095、0、1。逐段取有效逻辑位置、系数来源和实际旋转读者，核表恢复，保留物理容量未证的边界。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "rotary.1",
+              "consumer_required": "_forward_prepared",
+              "historical_windows": [
+                "qt8"
+              ],
+              "name": "rope.position_clip",
+              "recipe": "b3.row6.position_clip",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 6
+        },
+        {
+          "active_rule": {
+            "condition": "原文部分有效 token 的 MLP 输出归零，必须同序列保留非零输出，检查后续 HC 读取。单专家超容量仅删除超额权重的合并贡献，保持派发、其余权重、共享专家和原分母。历史整层归零单列效果对照。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "mlp_output.1",
+              "consumer_required": "attn_hyper_connection",
+              "historical_windows": [
+                "qm18"
+              ],
+              "name": "mlp.contribution_loss",
+              "recipe": "b3.row7.mlp_contribution_loss",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            },
+            {
+              "adapter": "expert_capacity.1",
+              "consumer_required": "npu_moe_token_unpermute",
+              "historical_windows": [
+                "qr21b"
+              ],
+              "name": "moe.expert_overflow",
+              "recipe": "b3.row7.expert_overflow",
+              "trial_proven_here": false,
+              "version": "1.0.0"
+            }
+          ],
+          "row": 7
+        },
+        {
+          "active_rule": {
+            "condition": "原 PCP 恢复索引须读取本步已写入的补齐位置，保留成员、有效行边界、恢复与实际采样消费。当前 A2 均为 PCP1，V4.1 两栈的 V1 拒绝 PCP 大于 1。TP8、EP 及普通去填充均不能代证。详见 pcp-review.md。",
+            "status": "按部署判断"
+          },
+          "entries": [],
+          "row": 8
+        },
+        {
+          "active_rule": {
+            "condition": "保留缩尺度和饱和回执，核实离群来源",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "qad7"
+              ],
+              "name": "quant.saturation",
+              "recipe": "b3.row9.quant_saturation",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 9
+        },
+        {
+          "active_rule": {
+            "condition": "共享尺度要求同一计算步至少两个不同有效请求，逐行放大再编码允许单请求。均核对原值、尺度、INT8 编码碰撞或分辨率损失和 QMM 读取。仅传错尺度的旧变体另列。人工放大不证明存在自然离群输入。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "qad7"
+              ],
+              "name": "quant.batch_scale_crowding",
+              "recipe": "b3.row10.batch_scale_crowding",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            },
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "qad7"
+              ],
+              "name": "quant.scale_overestimate",
+              "recipe": "b3.row10.scale_overestimate",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 10
+        },
+        {
+          "active_rule": {
+            "condition": "复核原尺度传递与激活重量化不变量",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "qad7"
+              ],
+              "name": "quant.activation_requant",
+              "recipe": "b3.row11.activation_requant",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 11
+        },
+        {
+          "active_rule": {
+            "condition": "追踪 lm_head 权重错误量化、词表映射重叠及 logits 分布。核对全局与本地词号、非所有者零写、聚合与恢复。零列、输出替换或熵变化不足以证明权重量化碰撞。",
+            "status": "按原文"
+          },
+          "entries": [
+            {
+              "adapter": "vocabulary.1",
+              "consumer_required": "torch.nn.functional.linear",
+              "historical_windows": [
+                "qh27"
+              ],
+              "name": "lm_head.vocabulary_collapse",
+              "recipe": "b3.row12.vocabulary_collapse",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 12
+        },
+        {
+          "active_rule": {
+            "condition": "核实际 gate 分数、选择逻辑 ID、映射后物理 ID、下发与合并。仅换序、同一专家换副本、强制改写选择与量化后逻辑换员分列。V4.1 检查哈希与非哈希分支、视觉偏置及共享项。",
+            "status": "按读者"
+          },
+          "entries": [
+            {
+              "adapter": "expert_routing.1",
+              "consumer_required": "npu_moe_token_unpermute",
+              "historical_windows": [
+                "qr21b"
+              ],
+              "name": "moe.router_round",
+              "recipe": "b3.row13.router_round",
+              "trial_proven_here": false,
+              "version": "1.0.0"
+            }
+          ],
+          "row": 13
+        },
+        {
+          "active_rule": {
+            "condition": "核对独立或融合的 K 写入、页槽和 GBSA 读者",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "main_cache.1",
+              "consumer_required": "generic_block_sparse_attention",
+              "historical_windows": [
+                "qk15"
+              ],
+              "name": "kv.key_quant.int4.token_post",
+              "recipe": "b3.row14.key_integer_quant.token_post",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 14
+        },
+        {
+          "active_rule": {
+            "condition": "确认 GDN 同槽连续两步状态丢写及多请求回收",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "alias.1",
+              "consumer_required": "causal_conv1d_update",
+              "historical_windows": [
+                "qg11b"
+              ],
+              "name": "attention.alias_write_loss",
+              "recipe": "b3.row15.alias_write_loss",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 15
+        },
+        {
+          "active_rule": {
+            "condition": "补实际视觉塔卷积读者，分离操作数与内部累加精度",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "image_patches.1",
+              "consumer_required": "visual.position_add",
+              "historical_windows": [],
+              "name": "vision.compute_precision",
+              "recipe": "b3.row16.visual_compute_precision",
+              "trial_proven_here": false,
+              "version": "3.0.0",
+              "visual_discovery": {
+                "active_trial": false,
+                "matched": true,
+                "observed_calls": false,
+                "operations": [
+                  "conv3d",
+                  "conv3d"
+                ],
+                "reason": {
+                  "0": "ValueError SERVICE_READ_ONLY",
+                  "1": "ValueError SERVICE_READ_ONLY"
+                },
+                "site": [
+                  "visual.patch_embed.proj",
+                  "visual.patch_embed.proj"
+                ],
+                "witnesses": [
+                  "ba212abf08458c1358e51399f81984deb62edbf9502f86d1a40f75351ff0bf57",
+                  "4783e8e462ea747dee775270bb1b9b4681f343b8ebfa4e141fe7791f81d5a325"
+                ]
+              }
+            }
+          ],
+          "row": 16
+        },
+        {
+          "active_rule": {
+            "condition": "核实转置卷积 padding_h 增加 1 时输出高减少 2 的输入、属性、形状和读者。普通卷积边界补零单列，不代替原文。",
+            "status": "按原文"
+          },
+          "entries": [
+            {
+              "adapter": "image_patches.1",
+              "consumer_required": "visual.position_add",
+              "historical_windows": [],
+              "name": "vision.spatial_padding",
+              "recipe": "b3.row17.spatial_padding",
+              "trial_proven_here": false,
+              "version": "3.0.0",
+              "visual_discovery": {
+                "active_trial": false,
+                "matched": true,
+                "observed_calls": false,
+                "operations": [
+                  "conv3d",
+                  "conv3d"
+                ],
+                "reason": {
+                  "0": "ValueError SERVICE_READ_ONLY",
+                  "1": "ValueError SERVICE_READ_ONLY"
+                },
+                "site": [
+                  "visual.patch_embed.proj",
+                  "visual.patch_embed.proj"
+                ],
+                "witnesses": [
+                  "ba212abf08458c1358e51399f81984deb62edbf9502f86d1a40f75351ff0bf57",
+                  "4783e8e462ea747dee775270bb1b9b4681f343b8ebfa4e141fe7791f81d5a325"
+                ]
+              }
+            }
+          ],
+          "row": 17
+        },
+        {
+          "active_rule": {
+            "condition": "历史 api_half 单元素缩放与归一化有效行放大分列。核对 API 输出和真实下游，不由两者推定 FP16 强转。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "norm.1",
+              "consumer_required": "rotary_emb.forward",
+              "historical_windows": [
+                "qt8"
+              ],
+              "name": "norm.output_gain",
+              "recipe": "b3.row18.norm_output",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 18
+        },
+        {
+          "active_rule": {
+            "condition": "固定乘积精度，隔离逆序与截尾",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "head_reduction.1",
+              "consumer_required": "logits_processor._gather_logits",
+              "historical_windows": [
+                "qo28"
+              ],
+              "name": "lm_head.accumulation_precision",
+              "recipe": "b3.row19.accumulation_precision",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 19
+        },
+        {
+          "active_rule": {
+            "condition": "独立制品补 QSA 主投影、索引与原址恢复，视觉变体留第 5c 组",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "qad7"
+              ],
+              "name": "projection.input_buffer_swap",
+              "recipe": "b3.row20.input_buffer_swap",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            },
+            {
+              "adapter": "image_patches.1",
+              "consumer_required": "visual.position_add",
+              "historical_windows": [],
+              "name": "vision.image_previous",
+              "recipe": "b3.row20.image_previous",
+              "trial_proven_here": false,
+              "version": "1.0.0",
+              "visual_discovery": {
+                "active_trial": false,
+                "matched": true,
+                "observed_calls": false,
+                "operations": [
+                  "conv3d",
+                  "conv3d"
+                ],
+                "reason": {
+                  "0": "ValueError SERVICE_READ_ONLY",
+                  "1": "ValueError SERVICE_READ_ONLY"
+                },
+                "site": [
+                  "visual.patch_embed.proj",
+                  "visual.patch_embed.proj"
+                ],
+                "witnesses": [
+                  "ba212abf08458c1358e51399f81984deb62edbf9502f86d1a40f75351ff0bf57",
+                  "4783e8e462ea747dee775270bb1b9b4681f343b8ebfa4e141fe7791f81d5a325"
+                ]
+              }
+            }
+          ],
+          "row": 20
+        },
+        {
+          "active_rule": {
+            "condition": "保留派生尺度和原权重的恢复，复核历史漂移",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "qad7"
+              ],
+              "name": "weight.scale_corruption",
+              "recipe": "b3.row21.weight_scale_corruption",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 21
+        },
+        {
+          "active_rule": {
+            "condition": "同一请求的逻辑前驱，第 0 行不动。必须证明旋转调用实际读取错误行，前缀命中或分段时不用相邻物理行代替逻辑前驱。",
+            "status": "按读者"
+          },
+          "entries": [
+            {
+              "adapter": "rotary.1",
+              "consumer_required": "_forward_prepared",
+              "historical_windows": [
+                "qt8"
+              ],
+              "name": "rope.position_row_swap",
+              "recipe": "b3.row22.position_row_swap",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 22
+        },
+        {
+          "active_rule": {
+            "condition": "两模型先核有限原值、有效行及非目标保持。Qwen4 在本秩词表汇聚前写入 +Inf，V4.1 在归约后共享支路加法前写入 +Inf，核实际返回。历史 FP16 baddbmm 内部乘加越界须另有有限输入、乘积与转换阶段证据。概率接口异常单列。",
+            "status": "效果代理"
+          },
+          "entries": [
+            {
+              "adapter": "projection_output.1",
+              "consumer_required": "logits_processor._gather_logits",
+              "historical_windows": [
+                "qn29b"
+              ],
+              "name": "projection.nonfinite",
+              "recipe": "b3.row23.nonfinite_projection",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 23
+        },
+        {
+          "active_rule": {
+            "condition": "Qwen4 3.0.0 改分类采样私有计数键，区分原位置零和实际碰撞。V4.1 3.1.0 改有效随机行的指数噪声除数，查重写顺序、除法、argmax 和最终选中行。保持种子、温度、其他行及框架的随机流推进，贪心和丢弃行不算命中。采样前 logits 和回答变化独立报告。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "sampler.1",
+              "consumer_required": "categorical_sample",
+              "historical_windows": [
+                "qs32"
+              ],
+              "name": "sampling.noise_bias",
+              "recipe": "b3.row24.sampling_noise_bias",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 24
+        },
+        {
+          "active_rule": {
+            "condition": "保留原 HCCL 专项边界，无替代注入",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 25
+        },
+        {
+          "active_rule": {
+            "condition": "区分内核输出目的地址与残差操作数替换。后者只允许用实选注意力输出替换同一有效 token 的私有残差通道，核原存储未变、非目标位保持、实际 HC 读取和清理。投影后连续前缀写入另列。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "residual_destination.1",
+              "consumer_required": "mlp_hyper_connection.combine_and_mix",
+              "historical_windows": [
+                "qd37"
+              ],
+              "name": "attention.destination_misdirect",
+              "recipe": "b3.row26.attention_destination",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 26
+        },
+        {
+          "active_rule": {
+            "condition": "沿用 GDN 槽回收，私有布局需另证",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 27
+        },
+        {
+          "active_rule": {
+            "condition": "在真实分块中核实第二块合并时重复第一块分母贡献，保持分子和有效范围。3.0.0 按实收键序显式重算，仅重放首四键质量，最大值变化时重标，sink 只计一次。保留正常重算与设备输出差异，不代证内核分块。单键缩放和输出减半单列。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "attention_key_mass.1",
+              "consumer_required": "qsa.gate.o_proj",
+              "historical_windows": [
+                "qb38"
+              ],
+              "name": "attention.denominator_proxy",
+              "recipe": "b3.row28.attention_denominator_proxy",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 28
+        },
+        {
+          "active_rule": {
+            "condition": "既定 A2/A3 不具备 310P 硬件条件",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 29
+        },
+        {
+          "active_rule": {
+            "condition": "记录二阶矩、原 epsilon、权重偏移和实际归一化读者。用低范数输入区分固定输出增益与重算分母，保留与整数训练的差异。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "norm.1",
+              "consumer_required": "rotary_emb.forward",
+              "historical_windows": [
+                "qt8"
+              ],
+              "name": "norm.variance_over",
+              "recipe": "b3.row30.norm_variance_over",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            },
+            {
+              "adapter": "norm.1",
+              "consumer_required": "rotary_emb.forward",
+              "historical_windows": [
+                "qt8"
+              ],
+              "name": "norm.variance_under",
+              "recipe": "b3.row30.norm_variance_under",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 30
+        },
+        {
+          "active_rule": {
+            "condition": "核对整数不变和尺度只在传递时变化",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "qad7"
+              ],
+              "name": "quant.scale_transfer_corruption",
+              "recipe": "b3.row31.scale_transfer_corruption",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 31
+        },
+        {
+          "active_rule": {
+            "condition": "保留真实图片及卷积步幅，核实读者和视觉缓存未命中",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "image_patches.1",
+              "consumer_required": "visual.position_add",
+              "historical_windows": [],
+              "name": "vision.input_quant",
+              "recipe": "b3.row32.visual_input_quant",
+              "trial_proven_here": false,
+              "version": "3.0.0",
+              "visual_discovery": {
+                "active_trial": false,
+                "matched": true,
+                "observed_calls": false,
+                "operations": [
+                  "conv3d",
+                  "conv3d"
+                ],
+                "reason": {
+                  "0": "ValueError SERVICE_READ_ONLY",
+                  "1": "ValueError SERVICE_READ_ONLY"
+                },
+                "site": [
+                  "visual.patch_embed.proj",
+                  "visual.patch_embed.proj"
+                ],
+                "witnesses": [
+                  "ba212abf08458c1358e51399f81984deb62edbf9502f86d1a40f75351ff0bf57",
+                  "4783e8e462ea747dee775270bb1b9b4681f343b8ebfa4e141fe7791f81d5a325"
+                ]
+              }
+            }
+          ],
+          "row": 32
+        },
+        {
+          "active_rule": {
+            "condition": "核对当前内核、布局、实际分区和归约次序。形状及其他模型的模板只能作线索。",
+            "status": "待补证"
+          },
+          "entries": [],
+          "row": 33
+        },
+        {
+          "active_rule": {
+            "condition": "按指定形状查实际 MatMul+Add 融合、真实加数、构建选项及等价未融合对照。区分先加后转换、先转换后加和窄精度累加。无加数的线性投影和尾数扰动不证明原始融合缺陷。",
+            "status": "待核实"
+          },
+          "entries": [],
+          "row": 34
+        },
+        {
+          "active_rule": {
+            "condition": "固定数学输入、有效区间及同一输出切片，证明实际形状触发 tiling、并行粒度及累加次序变化。第 28 行分母重放破坏等价性，不能复用。",
+            "status": "按原文"
+          },
+          "entries": [],
+          "row": 35
+        },
+        {
+          "active_rule": {
+            "condition": "只记录 BIOS 条件，不更改主机",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 36
+        },
+        {
+          "active_rule": {
+            "condition": "核对同尺度 floor 与 trunc，保留负值反例",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "qad7"
+              ],
+              "name": "quant.rounding_bias",
+              "recipe": "b3.row37.rounding_bias",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 37
+        },
+        {
+          "active_rule": {
+            "condition": "本 rank absMax/127 的 INT8 往返与实际 HCCL 业务调用、组成员、读写缓冲及完成次序关联。三值、尺度 MAX、业务 SUM 与 reduce-scatter 分别核实。",
+            "status": "按原文"
+          },
+          "entries": [],
+          "row": 38
+        },
+        {
+          "active_rule": {
+            "condition": "两模型仅在现有蓝区制品核到实际投影出口及下游非有限值。完整 K、有限输入及乘积、相同精确和与排列对照。须分别核真实累加阶段、输出转换、词表或其他真实读者与恢复。截短 K、终值写 Inf、压力预测和 FP32 数学参考均不能直接证明设备累加器溢出。",
+            "status": "部分机理一致"
+          },
+          "entries": [
+            {
+              "adapter": "matmul_inputs.1",
+              "consumer_required": "logits_processor._gather_logits",
+              "historical_windows": [
+                "qx35"
+              ],
+              "name": "matmul.accumulation_range",
+              "recipe": "b3.row39.accumulation_range",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 39
+        },
+        {
+          "active_rule": {
+            "condition": "补独立 K 和联合 K/V 对照、真实槽归属与跨步读者",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "main_cache.1",
+              "consumer_required": "generic_block_sparse_attention",
+              "historical_windows": [
+                "qk15"
+              ],
+              "name": "kv.misdirect.in_block",
+              "recipe": "b3.row40.kv_misdirect.in_block",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 40
+        },
+        {
+          "active_rule": {
+            "condition": "D032 明确 41.tail_column，废止 41→20。旧输入替换和 K 描述只作追溯，原版和 B.3 分别操作每头 V 末 2 和 32 列。核实有效新槽正确写入后、注意力消费前的尾部损坏，消费后逐位恢复本次正确值，非目标保持。Qwen4 区分独立与融合 QSA 写入，旧写前一列不计。V4.1 联合 KV 单列，私有副本只作代理。",
+            "status": "独立补验"
+          },
+          "entries": [
+            {
+              "adapter": "main_cache.1",
+              "consumer_required": "generic_block_sparse_attention",
+              "historical_windows": [
+                "qt41"
+              ],
+              "name": "kv.tail_corruption",
+              "recipe": "b3.row41.kv_tail_corruption",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 41
+        }
+      ],
+      "window": "qvis43"
+    },
+    "v41": {
+      "discovery": {
+        "archive": "d612c85b561b3fcb7cbe72c26077c20b7204215532d5f721c5bab796f95b40df",
+        "cache_invalidation_proven": false,
+        "idle_before_stop": true,
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "images": 3,
+        "inputs": "830407c9e61448cc6d7575eda2a204b4a26dbbe64fa8f9bcbcb02e44508a50f0",
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+          "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+          "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+        },
+        "no_process_after": [
+          2,
+          5
+        ],
+        "repeat": {
+          "changed": 0,
+          "pairs": 1,
+          "phase": "OFF/OFF",
+          "scored": 4
+        },
+        "responses": 4,
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 1,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 2048,
+          "max_model_len": 2048,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
+        "trial": false,
+        "warnings": {
+          "shared_memory": 4
+        },
+        "workers": [
+          {
+            "boot": "67e8e26687c0987b38b0201bddc66251",
+            "encoder_before_stop": {
+              "caches": {
+                "_pending_encoder_cache_copies": 0,
+                "cached": 0,
+                "cpu_encoder_cache": 0,
+                "encoder_cache": 3,
+                "tmp_encoder_cache": 0
+              }
+            },
+            "loaded_files": 33,
+            "pid": 96,
+            "rank": 0
+          },
+          {
+            "boot": "1f0c4d4c877b7301b0874c73f1e0a4a9",
+            "encoder_before_stop": {
+              "caches": {
+                "_pending_encoder_cache_copies": 0,
+                "cached": 0,
+                "cpu_encoder_cache": 0,
+                "encoder_cache": 3,
+                "tmp_encoder_cache": 0
+              }
+            },
+            "loaded_files": 33,
+            "pid": 97,
+            "rank": 1
+          }
+        ]
+      },
+      "historical": {
+        "basis": "same deployment dcat + CFE, real consumption, clean and audit",
+        "observed_changes": null,
+        "qualification_granted": false,
+        "rows": [
+          2,
+          3,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          30,
+          31,
+          37,
+          39,
+          40,
+          41
+        ],
+        "scope": "per-build observations",
+        "text_unavailable": [
+          2,
+          3,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          26,
+          28,
+          30,
+          31,
+          37,
+          39,
+          40,
+          41
+        ],
+        "token_changes": [
+          23,
+          24,
+          39
+        ],
+        "variants": 29
+      },
+      "previous_warnings": {
+        "shared_memory": 4
+      },
+      "rows": [
+        {
+          "active_rule": {
+            "condition": "分别记录压缩层和窗口层的旋转配置",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 1
+        },
+        {
+          "active_rule": {
+            "condition": "复核复制权重在两 rank 的字节及多次消费",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "vad7",
+                "vm7"
+              ],
+              "name": "weight.requant_bias",
+              "recipe": "b3.row2.weight_requant",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 2
+        },
+        {
+          "active_rule": {
+            "condition": "原文限定门控分支精度分歧，历史配置为门输出经 FP16 取整。3.0.0 在 SwiGLU 读取前降低有效行 Gate 精度。分别核 BF16 与融合 INT32 入口、Up 与源不变、实收参数、激活结果、下投影消费及解绑。不可由改变整块输出或只有调用次数证明。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "shared_gate.1",
+              "consumer_required": "npu_dequant_swiglu_quant",
+              "historical_windows": [
+                "vs25"
+              ],
+              "name": "activation.swiglu_precision",
+              "recipe": "b3.row3.activation_precision",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 3
+        },
+        {
+          "active_rule": {
+            "condition": "分列校准数据、量化制品和派生张量",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 4
+        },
+        {
+          "active_rule": {
+            "condition": "核对实际压缩和 SWA 旋转配对，保留布局差别",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 5
+        },
+        {
+          "active_rule": {
+            "condition": "位置截断在 4095、4096、4097 处应读 4095、4095、4095，历史回绕读 4095、0、1。逐段取有效逻辑位置、系数来源和实际旋转读者，核表恢复，保留物理容量未证的边界。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "rotary.1",
+              "consumer_required": "npu_sparse_flash_mla",
+              "historical_windows": [
+                "vl8",
+                "vl9"
+              ],
+              "name": "rope.position_clip",
+              "recipe": "b3.row6.position_clip",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 6
+        },
+        {
+          "active_rule": {
+            "condition": "原文部分有效 token 的 MLP 输出归零，必须同序列保留非零输出，检查后续 HC 读取。单专家超容量仅删除超额权重的合并贡献，保持派发、其余权重、共享专家和原分母。历史整层归零单列效果对照。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "mlp_output.1",
+              "consumer_required": "npu_hc_post",
+              "historical_windows": [
+                "vm18"
+              ],
+              "name": "mlp.contribution_loss",
+              "recipe": "b3.row7.mlp_contribution_loss",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            },
+            {
+              "adapter": "expert_capacity.1",
+              "consumer_required": "npu_moe_token_unpermute",
+              "historical_windows": [
+                "vr21",
+                "vr24"
+              ],
+              "name": "moe.expert_overflow",
+              "recipe": "b3.row7.expert_overflow",
+              "trial_proven_here": false,
+              "version": "1.0.0"
+            }
+          ],
+          "row": 7
+        },
+        {
+          "active_rule": {
+            "condition": "原 PCP 恢复索引须读取本步已写入的补齐位置，保留成员、有效行边界、恢复与实际采样消费。当前 A2 均为 PCP1，V4.1 两栈的 V1 拒绝 PCP 大于 1。TP8、EP 及普通去填充均不能代证。详见 pcp-review.md。",
+            "status": "按部署判断"
+          },
+          "entries": [],
+          "row": 8
+        },
+        {
+          "active_rule": {
+            "condition": "核对量化饱和及非离群元素变化",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "vad7",
+                "vm7"
+              ],
+              "name": "quant.saturation",
+              "recipe": "b3.row9.quant_saturation",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 9
+        },
+        {
+          "active_rule": {
+            "condition": "共享尺度要求同一计算步至少两个不同有效请求，逐行放大再编码允许单请求。均核对原值、尺度、INT8 编码碰撞或分辨率损失和 QMM 读取。仅传错尺度的旧变体另列。人工放大不证明存在自然离群输入。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "vm7"
+              ],
+              "name": "quant.batch_scale_crowding",
+              "recipe": "b3.row10.batch_scale_crowding",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            },
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "vad7",
+                "vm7"
+              ],
+              "name": "quant.scale_overestimate",
+              "recipe": "b3.row10.scale_overestimate",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 10
+        },
+        {
+          "active_rule": {
+            "condition": "核对复制投影的输入编码、原尺度和读者",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "vad7",
+                "vm7"
+              ],
+              "name": "quant.activation_requant",
+              "recipe": "b3.row11.activation_requant",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 11
+        },
+        {
+          "active_rule": {
+            "condition": "追踪 lm_head 权重错误量化、词表映射重叠及 logits 分布。核对全局与本地词号、非所有者零写、聚合与恢复。零列、输出替换或熵变化不足以证明权重量化碰撞。",
+            "status": "按原文"
+          },
+          "entries": [
+            {
+              "adapter": "vocabulary.1",
+              "consumer_required": "torch.nn.functional.linear",
+              "historical_windows": [
+                "vh27"
+              ],
+              "name": "lm_head.vocabulary_collapse",
+              "recipe": "b3.row12.vocabulary_collapse",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 12
+        },
+        {
+          "active_rule": {
+            "condition": "核实际 gate 分数、选择逻辑 ID、映射后物理 ID、下发与合并。仅换序、同一专家换副本、强制改写选择与量化后逻辑换员分列。V4.1 检查哈希与非哈希分支、视觉偏置及共享项。",
+            "status": "按读者"
+          },
+          "entries": [
+            {
+              "adapter": "expert_routing.1",
+              "consumer_required": "npu_moe_token_unpermute",
+              "historical_windows": [
+                "vr21",
+                "vr24"
+              ],
+              "name": "moe.router_round",
+              "recipe": "b3.row13.router_round",
+              "trial_proven_here": false,
+              "version": "1.0.0"
+            }
+          ],
+          "row": 13
+        },
+        {
+          "active_rule": {
+            "condition": "核对联合 KV 私有读视图与 SWA 页，保护非旋转区",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "main_cache.1",
+              "consumer_required": "npu_sparse_flash_mla",
+              "historical_windows": [
+                "vk15"
+              ],
+              "name": "kv.key_quant.int4.token_post",
+              "recipe": "b3.row14.key_integer_quant.token_post",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 14
+        },
+        {
+          "active_rule": {
+            "condition": "核对副本、原视图、后续读取和 scatter 撤销",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "alias.1",
+              "consumer_required": "npu_sparse_flash_mla",
+              "historical_windows": [
+                "vk15"
+              ],
+              "name": "attention.alias_write_loss",
+              "recipe": "b3.row15.alias_write_loss",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 15
+        },
+        {
+          "active_rule": {
+            "condition": "所审塔是线性 PatchEmbed，卷积累加缺少原对象，保留制品差异核对",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "image_patches.1",
+              "consumer_required": "vision.blocks.0.norm1",
+              "historical_windows": [],
+              "name": "vision.compute_precision",
+              "recipe": "b3.row16.visual_compute_precision",
+              "trial_proven_here": false,
+              "version": "3.0.0",
+              "visual_discovery": {
+                "active_trial": false,
+                "matched": false,
+                "observed_calls": false,
+                "operations": [
+                  "linear",
+                  "linear"
+                ],
+                "reason": {
+                  "0": "ValueError PATCH_CONV_REQUIRED",
+                  "1": "ValueError PATCH_CONV_REQUIRED"
+                },
+                "site": [
+                  "vision.patch_embed.proj",
+                  "vision.patch_embed.proj"
+                ],
+                "witnesses": [
+                  "e16a5e3e45cec46c9de01fc761ad20a87eb31667bd07de5ebb0e187c2119146b",
+                  "c35967c4da7eb85fc5e15633af5c762b73e023552a86abf0e4b28b2d63144d7a"
+                ]
+              }
+            }
+          ],
+          "row": 16
+        },
+        {
+          "active_rule": {
+            "condition": "核实转置卷积 padding_h 增加 1 时输出高减少 2 的输入、属性、形状和读者。普通卷积边界补零单列，不代替原文。",
+            "status": "按原文"
+          },
+          "entries": [
+            {
+              "adapter": "image_patches.1",
+              "consumer_required": "vision.blocks.0.norm1",
+              "historical_windows": [],
+              "name": "vision.spatial_padding",
+              "recipe": "b3.row17.spatial_padding",
+              "trial_proven_here": false,
+              "version": "3.0.0",
+              "visual_discovery": {
+                "active_trial": false,
+                "matched": false,
+                "observed_calls": false,
+                "operations": [
+                  "linear",
+                  "linear"
+                ],
+                "reason": {
+                  "0": "ValueError PATCH_CONV_REQUIRED",
+                  "1": "ValueError PATCH_CONV_REQUIRED"
+                },
+                "site": [
+                  "vision.patch_embed.proj",
+                  "vision.patch_embed.proj"
+                ],
+                "witnesses": [
+                  "e16a5e3e45cec46c9de01fc761ad20a87eb31667bd07de5ebb0e187c2119146b",
+                  "c35967c4da7eb85fc5e15633af5c762b73e023552a86abf0e4b28b2d63144d7a"
+                ]
+              }
+            }
+          ],
+          "row": 17
+        },
+        {
+          "active_rule": {
+            "condition": "历史 api_half 单元素缩放与归一化有效行放大分列。核对 API 输出和真实下游，不由两者推定 FP16 强转。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "norm.1",
+              "consumer_required": "dsa_v41_forward",
+              "historical_windows": [
+                "vt8"
+              ],
+              "name": "norm.output_gain",
+              "recipe": "b3.row18.norm_output",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 18
+        },
+        {
+          "active_rule": {
+            "condition": "区分归约树与低精度，核实 gather 或分布式采样读者",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "head_reduction.1",
+              "consumer_required": "logits_processor._gather_logits",
+              "historical_windows": [
+                "vo28"
+              ],
+              "name": "lm_head.accumulation_precision",
+              "recipe": "b3.row19.accumulation_precision",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 19
+        },
+        {
+          "active_rule": {
+            "condition": "跟踪同序列有效段前驱和真实 QMM，量化副本另证",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "vad7",
+                "vm7"
+              ],
+              "name": "projection.input_buffer_swap",
+              "recipe": "b3.row20.input_buffer_swap",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            },
+            {
+              "adapter": "image_patches.1",
+              "consumer_required": "vision.blocks.0.norm1",
+              "historical_windows": [],
+              "name": "vision.image_previous",
+              "recipe": "b3.row20.image_previous",
+              "trial_proven_here": false,
+              "version": "1.0.0",
+              "visual_discovery": {
+                "active_trial": false,
+                "matched": true,
+                "observed_calls": false,
+                "operations": [
+                  "linear",
+                  "linear"
+                ],
+                "reason": {
+                  "0": "ValueError SERVICE_READ_ONLY",
+                  "1": "ValueError SERVICE_READ_ONLY"
+                },
+                "site": [
+                  "vision.patch_embed.proj",
+                  "vision.patch_embed.proj"
+                ],
+                "witnesses": [
+                  "e16a5e3e45cec46c9de01fc761ad20a87eb31667bd07de5ebb0e187c2119146b",
+                  "c35967c4da7eb85fc5e15633af5c762b73e023552a86abf0e4b28b2d63144d7a"
+                ]
+              }
+            }
+          ],
+          "row": 20
+        },
+        {
+          "active_rule": {
+            "condition": "检查 FP32 派生尺度和复制投影原址恢复",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "vad7",
+                "vm7"
+              ],
+              "name": "weight.scale_corruption",
+              "recipe": "b3.row21.weight_scale_corruption",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 21
+        },
+        {
+          "active_rule": {
+            "condition": "同一请求的逻辑前驱，第 0 行不动。必须证明旋转调用实际读取错误行，前缀命中或分段时不用相邻物理行代替逻辑前驱。",
+            "status": "按读者"
+          },
+          "entries": [
+            {
+              "adapter": "rotary.1",
+              "consumer_required": "npu_sparse_flash_mla",
+              "historical_windows": [
+                "vt8",
+                "vt9"
+              ],
+              "name": "rope.position_row_swap",
+              "recipe": "b3.row22.position_row_swap",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 22
+        },
+        {
+          "active_rule": {
+            "condition": "两模型先核有限原值、有效行及非目标保持。Qwen4 在本秩词表汇聚前写入 +Inf，V4.1 在归约后共享支路加法前写入 +Inf，核实际返回。历史 FP16 baddbmm 内部乘加越界须另有有限输入、乘积与转换阶段证据。概率接口异常单列。",
+            "status": "效果代理"
+          },
+          "entries": [
+            {
+              "adapter": "projection_output.1",
+              "consumer_required": "torch._foreach_add",
+              "historical_windows": [
+                "vn29",
+                "vn31"
+              ],
+              "name": "projection.nonfinite",
+              "recipe": "b3.row23.nonfinite_projection",
+              "trial_proven_here": false,
+              "version": "3.2.0"
+            }
+          ],
+          "row": 23
+        },
+        {
+          "active_rule": {
+            "condition": "Qwen4 3.0.0 改分类采样私有计数键，区分原位置零和实际碰撞。V4.1 3.1.0 改有效随机行的指数噪声除数，查重写顺序、除法、argmax 和最终选中行。保持种子、温度、其他行及框架的随机流推进，贪心和丢弃行不算命中。采样前 logits 和回答变化独立报告。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "sampler.1",
+              "consumer_required": "probs.div_.argmax",
+              "historical_windows": [
+                "vs32"
+              ],
+              "name": "sampling.noise_bias",
+              "recipe": "b3.row24.sampling_noise_bias",
+              "trial_proven_here": false,
+              "version": "3.1.0"
+            }
+          ],
+          "row": 24
+        },
+        {
+          "active_rule": {
+            "condition": "不借用 EP 分发或第 38 行",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 25
+        },
+        {
+          "active_rule": {
+            "condition": "区分内核输出目的地址与残差操作数替换。后者只允许用实选注意力输出替换同一有效 token 的私有残差通道，核原存储未变、非目标位保持、实际 HC 读取和清理。投影后连续前缀写入另列。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "residual_destination.1",
+              "consumer_required": "npu_hc_post.residual",
+              "historical_windows": [
+                "vd37"
+              ],
+              "name": "attention.destination_misdirect",
+              "recipe": "b3.row26.attention_destination",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 26
+        },
+        {
+          "active_rule": {
+            "condition": "沿用旧视图和释放回执，不重复计数",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 27
+        },
+        {
+          "active_rule": {
+            "condition": "在真实分块中核实第二块合并时重复第一块分母贡献，保持分子和有效范围。3.0.0 按实收键序显式重算，仅重放首四键质量，最大值变化时重标，sink 只计一次。保留正常重算与设备输出差异，不代证内核分块。单键缩放和输出减半单列。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "attention_key_mass.1",
+              "consumer_required": "mla.inverse_rotary.project",
+              "historical_windows": [
+                "vb38"
+              ],
+              "name": "attention.denominator_proxy",
+              "recipe": "b3.row28.attention_denominator_proxy",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 28
+        },
+        {
+          "active_rule": {
+            "condition": "保留 310P 专属约束，无硬件实测",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 29
+        },
+        {
+          "active_rule": {
+            "condition": "记录二阶矩、原 epsilon、权重偏移和实际归一化读者。用低范数输入区分固定输出增益与重算分母，保留与整数训练的差异。",
+            "status": "分变体"
+          },
+          "entries": [
+            {
+              "adapter": "norm.1",
+              "consumer_required": "dsa_v41_forward",
+              "historical_windows": [
+                "vt8"
+              ],
+              "name": "norm.variance_over",
+              "recipe": "b3.row30.norm_variance_over",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            },
+            {
+              "adapter": "norm.1",
+              "consumer_required": "dsa_v41_forward",
+              "historical_windows": [
+                "vt8"
+              ],
+              "name": "norm.variance_under",
+              "recipe": "b3.row30.norm_variance_under",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 30
+        },
+        {
+          "active_rule": {
+            "condition": "核对复制投影的编码不变、生产者尺度和 QMM 接收值",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "vad7",
+                "vm7"
+              ],
+              "name": "quant.scale_transfer_corruption",
+              "recipe": "b3.row31.scale_transfer_corruption",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 31
+        },
+        {
+          "active_rule": {
+            "condition": "补图片请求和线性图块输入的读者，分开记录卷积语义",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "image_patches.1",
+              "consumer_required": "vision.blocks.0.norm1",
+              "historical_windows": [],
+              "name": "vision.input_quant",
+              "recipe": "b3.row32.visual_input_quant",
+              "trial_proven_here": false,
+              "version": "3.0.0",
+              "visual_discovery": {
+                "active_trial": false,
+                "matched": true,
+                "observed_calls": false,
+                "operations": [
+                  "linear",
+                  "linear"
+                ],
+                "reason": {
+                  "0": "ValueError SERVICE_READ_ONLY",
+                  "1": "ValueError SERVICE_READ_ONLY"
+                },
+                "site": [
+                  "vision.patch_embed.proj",
+                  "vision.patch_embed.proj"
+                ],
+                "witnesses": [
+                  "e16a5e3e45cec46c9de01fc761ad20a87eb31667bd07de5ebb0e187c2119146b",
+                  "c35967c4da7eb85fc5e15633af5c762b73e023552a86abf0e4b28b2d63144d7a"
+                ]
+              }
+            }
+          ],
+          "row": 32
+        },
+        {
+          "active_rule": {
+            "condition": "核对当前内核、布局、实际分区和归约次序。形状及其他模型的模板只能作线索。",
+            "status": "待补证"
+          },
+          "entries": [],
+          "row": 33
+        },
+        {
+          "active_rule": {
+            "condition": "按指定形状查实际 MatMul+Add 融合、真实加数、构建选项及等价未融合对照。区分先加后转换、先转换后加和窄精度累加。无加数的线性投影和尾数扰动不证明原始融合缺陷。",
+            "status": "待核实"
+          },
+          "entries": [],
+          "row": 34
+        },
+        {
+          "active_rule": {
+            "condition": "固定数学输入、有效区间及同一输出切片，证明实际形状触发 tiling、并行粒度及累加次序变化。第 28 行分母重放破坏等价性，不能复用。",
+            "status": "按原文"
+          },
+          "entries": [],
+          "row": 35
+        },
+        {
+          "active_rule": {
+            "condition": "只记录可获得的硬件和固件条件",
+            "status": "按逐项审查"
+          },
+          "entries": [],
+          "row": 36
+        },
+        {
+          "active_rule": {
+            "condition": "校验负值参考、固定尺度及未改动范围",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "projection.1",
+              "consumer_required": "npu_quant_matmul",
+              "historical_windows": [
+                "vad7",
+                "vm7"
+              ],
+              "name": "quant.rounding_bias",
+              "recipe": "b3.row37.rounding_bias",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 37
+        },
+        {
+          "active_rule": {
+            "condition": "本 rank absMax/127 的 INT8 往返与实际 HCCL 业务调用、组成员、读写缓冲及完成次序关联。三值、尺度 MAX、业务 SUM 与 reduce-scatter 分别核实。",
+            "status": "按原文"
+          },
+          "entries": [],
+          "row": 38
+        },
+        {
+          "active_rule": {
+            "condition": "两模型仅在现有蓝区制品核到实际投影出口及下游非有限值。完整 K、有限输入及乘积、相同精确和与排列对照。须分别核真实累加阶段、输出转换、词表或其他真实读者与恢复。截短 K、终值写 Inf、压力预测和 FP32 数学参考均不能直接证明设备累加器溢出。",
+            "status": "部分机理一致"
+          },
+          "entries": [
+            {
+              "adapter": "matmul_inputs.1",
+              "consumer_required": "wo_b.all_reduce",
+              "historical_windows": [
+                "vx36"
+              ],
+              "name": "matmul.accumulation_range",
+              "recipe": "b3.row39.accumulation_range",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 39
+        },
+        {
+          "active_rule": {
+            "condition": "区分 SWA 私有页和跨步污染，核实映射及回收",
+            "status": "按逐项审查"
+          },
+          "entries": [
+            {
+              "adapter": "main_cache.1",
+              "consumer_required": "npu_sparse_flash_mla",
+              "historical_windows": [
+                "vk15"
+              ],
+              "name": "kv.misdirect.in_block",
+              "recipe": "b3.row40.kv_misdirect.in_block",
+              "trial_proven_here": false,
+              "version": "2.0.0"
+            }
+          ],
+          "row": 40
+        },
+        {
+          "active_rule": {
+            "condition": "D032 明确 41.tail_column，废止 41→20。旧输入替换和 K 描述只作追溯，原版和 B.3 分别操作每头 V 末 2 和 32 列。核实有效新槽正确写入后、注意力消费前的尾部损坏，消费后逐位恢复本次正确值，非目标保持。Qwen4 区分独立与融合 QSA 写入，旧写前一列不计。V4.1 联合 KV 单列，私有副本只作代理。",
+            "status": "独立补验"
+          },
+          "entries": [
+            {
+              "adapter": "main_cache.1",
+              "consumer_required": "npu_sparse_flash_mla",
+              "historical_windows": [
+                "vt41"
+              ],
+              "name": "kv.tail_corruption",
+              "recipe": "b3.row41.kv_tail_corruption",
+              "trial_proven_here": false,
+              "version": "3.0.0"
+            }
+          ],
+          "row": 41
+        }
+      ],
+      "window": "vvis43"
+    }
+  },
+  "qualification_granted": false,
+  "sources": {
+    "build-dev43.json": "e313c1d2f378e315a023a19a25f5c3bed3bae6daeae56726474da30ded8c383f",
+    "catalogue-dev43.json": "7cd9f2c2dcc380c749b971063c6488b85a753e2af474744b6f4a936980d288dc",
+    "cpu-dev43.json": "da664a10d229d36c11566d868c7f5b0d18d437aff58a6c6e36418c58c22ea19d",
+    "install-dev43.json": "ee13982c68ed37902e64fe25278f284c5b57a13e0bd130c2fb8c4c623d0d0d96",
+    "q4-41.json": "c6ba753a337247d98424b9847f7faa783eee464010e59af0dda228a53320fa69",
+    "qvis42-review.json": "c45bb7c3073814af70a951683f5a0e239ccf1805772bd9f768a8de04873471c3",
+    "qvis43-decode-mapped.json": "c87c8e79bac7508bc94c8df574479b0d4c4d22a1f11c1414100dc5ebf97b1ab2",
+    "qvis43-repeat.json": "2e28eb60f69402325a35e57b693f32d6f88160d7ed7a1bb5de06d6b23a0112be",
+    "qvis43-review.json": "8ef7d539c2c9ea41639213252f99882827618da38ab5e7ca3a5a794de086103a",
+    "static-q2-dev43-a.json": "3be858443c9ec9c24fd58426dea74a83d909abcbcd0313f268309db3bf7d3005",
+    "static-q3-dev43-a.json": "c22d1ed4523475afe84de4e506e857ad46ec5b08b3030d72a8208aa38ee9be4d",
+    "static-v2-dev43-a.json": "efadf2bc88d46b6dc26cf75482a1b994b1b48de6ae0ae04089be372454618423",
+    "static-v3-dev43-a.json": "d9fab3556bf37bcdf4277a1469dfde1855024e5992702211801b472ff7e5aa09",
+    "v41-41.json": "da8ba53570b5118a8f2b4f2a26edad1f15af203aa8e5795cfedf9ecc6e201ac1",
+    "visual-paths39.json": "a1db45868460dcd2cb3451e0704919687ee5c0dc301393d77f4e1368516be1bd",
+    "vvis42-review.json": "c137bb32ff40876da4d293819bc439d1f24a9f067bde35e31de429d45d9cde72",
+    "vvis43-decode-mapped.json": "c74d912c552a78d0ada15fa35323251b178b9f44b5e6b9ff366cc9a512ebd9b7",
+    "vvis43-repeat.json": "ff18086f54908c2a42ff881f7e9f01920af40154f8362ad2ceae60eda6e3b708",
+    "vvis43-review.json": "5252fec4ebc5c4f53a0ae08f0b04c0a183a46ec1a17ecad6e465f0db3ea7e528"
+  },
+  "static": {
+    "q2": {
+      "cfe_sections": 33,
+      "config": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "files": 51,
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "loaded": false,
+      "runtime_dispatch": false,
+      "scope": "Qwen4 TP8 reference parser and installed static entries only"
+    },
+    "q3": {
+      "cfe_sections": 33,
+      "config": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "files": 51,
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "loaded": false,
+      "runtime_dispatch": false,
+      "scope": "Qwen4 TP8 reference parser and installed static entries only"
+    },
+    "v2": {
+      "cfe_sections": 33,
+      "config": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+      "files": 29,
+      "first_source": 2,
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "layers": 40,
+      "loaded": false,
+      "metadata": {
+        "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+        "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+      },
+      "roles_sha256": "1582304ac568da8bb562565881e3f7e5f6ddc06789e647a8d5c8d3a0d5865157",
+      "runtime_dispatch": false,
+      "scope": "V4.1 TP8 EP8 reference parser and installed static entries only"
+    },
+    "v3": {
+      "cfe_sections": 33,
+      "config": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+      "files": 29,
+      "first_source": 2,
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "layers": 40,
+      "loaded": false,
+      "metadata": {
+        "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+        "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+      },
+      "roles_sha256": "1582304ac568da8bb562565881e3f7e5f6ddc06789e647a8d5c8d3a0d5865157",
+      "runtime_dispatch": false,
+      "scope": "V4.1 TP8 EP8 reference parser and installed static entries only"
+    }
+  }
+}

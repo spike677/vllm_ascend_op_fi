@@ -1,0 +1,280 @@
+{
+  "actual_operator_execution": false,
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "jit": {
+    "inplace_partial_rotary_mul": {
+      "compile_lines": [
+        "c336d89bffffb30c0c5d30e73454a886c58f230831e7ea5dd2e2859e716e8985"
+      ],
+      "input": "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages/cann_ops_transformer/csrc/posembedding/inplace_partial_rotary_mul.cpp",
+      "link_lines": [
+        "6972c0945cd98d1b23febc51ef4b1c21e4e6b45643fcdecba7ce0b2d57550c60"
+      ],
+      "resolved": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/cann_ops_transformer/csrc/posembedding/inplace_partial_rotary_mul.cpp",
+      "source": "51255f0f7a34ee9f7043f93f0e5a93343f9b9ff704358dd7301f5249da3bfc18"
+    },
+    "partial_rotary_mul_quant": {
+      "compile_lines": [
+        "d52b4f69e5898261819b28a8931e5b6fd06f5213f151bfe183597ac06d38011e"
+      ],
+      "input": "/usr/local/Ascend/ascend-toolkit/latest/python/site-packages/cann_ops_transformer/csrc/posembedding/partial_rotary_mul_quant.cpp",
+      "link_lines": [
+        "f07b966cdf389caeacaee35f8622b209c8828dc3331cb1dcb9a8ef5b09b631b3"
+      ],
+      "resolved": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/cann_ops_transformer/csrc/posembedding/partial_rotary_mul_quant.cpp",
+      "source": "233009fe906d855f7eb374d3e7f98d87ee22589be0886dd0f7abef03acd3acf9"
+    }
+  },
+  "level": "S2",
+  "libraries": {
+    "/root/.cache/torch_extensions/py312_cpu/inplace_partial_rotary_mul/inplace_partial_rotary_mul.so": {
+      "build_id": "3e8f9bd1068e4e9721dd472bded3036e0ec06fa0",
+      "needed": [
+        "libascendcl.so",
+        "libtorch_npu.so",
+        "libc10.so",
+        "libtorch_cpu.so",
+        "libtorch_python.so",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/root/.cache/torch_extensions/py312_cpu/inplace_partial_rotary_mul/inplace_partial_rotary_mul.so",
+      "sha256": "dc0763ec58e90b38fc7911376dec8368ab8a4ac0eafe7c84554ea78b52caa001"
+    },
+    "/root/.cache/torch_extensions/py312_cpu/partial_rotary_mul_quant/partial_rotary_mul_quant.so": {
+      "build_id": "073b39b3c65765690c972d388426898d1587de66",
+      "needed": [
+        "libascendcl.so",
+        "libtorch_npu.so",
+        "libc10.so",
+        "libtorch_cpu.so",
+        "libtorch_python.so",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/root/.cache/torch_extensions/py312_cpu/partial_rotary_mul_quant/partial_rotary_mul_quant.so",
+      "sha256": "e11c87fcddf631d99d0a338487437fed31da07f89e6b47dc9f5f8f15215ca2cc"
+    },
+    "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libascendcl.so": {
+      "build_id": null,
+      "needed": [
+        "libmsprofiler.so",
+        "libascend_dump.so",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libpthread.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libascendcl.so",
+      "sha256": "585d758c37b6523b15af273add626d25293076a5491e031feeb44bfbc5878c53"
+    },
+    "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libhccl.so": {
+      "build_id": null,
+      "needed": [
+        "libhcomm.so",
+        "libhccl_compat.so",
+        "libacl_rt.so",
+        "libc_sec.so",
+        "libunified_dlog.so",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libpthread.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libhccl.so",
+      "sha256": "5e6358c993749f9cc0a2c7fd28ec13d842a2603d3a0746dd59fd54abc08b580f"
+    },
+    "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libopapi.so": {
+      "build_id": null,
+      "needed": [
+        "libnnopbase.so",
+        "libge_common_base.so",
+        "libdl.so.2",
+        "libexe_graph.so",
+        "libascend_dump.so",
+        "libprofapi.so",
+        "libregister.so",
+        "libunified_dlog.so",
+        "libc_sec.so",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libpthread.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libopapi.so",
+      "sha256": "134162d3b6a74ff36a78ed980b9103263e2198c1d8ab8cbde03e0117fc2a3d2e"
+    },
+    "/usr/local/Ascend/cann-9.3.0.P253/opp/vendors/batch_invariant/op_api/lib/libcust_opapi.so": {
+      "build_id": null,
+      "needed": [
+        "libnnopbase.so",
+        "libopapi_math.so",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/usr/local/Ascend/cann-9.3.0.P253/opp/vendors/batch_invariant/op_api/lib/libcust_opapi.so",
+      "sha256": "d1eecbbe84ac8b32af671b09a988f43d953198f671e34c379bb38c2b356670b8"
+    },
+    "/usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/opp/vendors/fla_npu_transformer/op_api/lib/libcust_opapi.so": {
+      "build_id": "8216581d4555f68eba09dcf10710b1f1d30e0162",
+      "needed": [
+        "libnnopbase.so",
+        "libprofapi.so",
+        "libascend_dump.so",
+        "libopapi_math.so",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/opp/vendors/fla_npu_transformer/op_api/lib/libcust_opapi.so",
+      "sha256": "69a9537e295049b7ea74ce16f7d64eda95e8e9444ba2580d6760a822d299179d"
+    },
+    "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/_C.cpython-312-aarch64-linux-gnu.so": {
+      "build_id": "09a4c5fc7759b722ec8200cf4fde58f9777c34d4",
+      "needed": [
+        "libtorch_npu.so",
+        "libc10.so",
+        "libtorch.so",
+        "libtorch_cpu.so",
+        "libtorch_python.so",
+        "libhccl.so",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libpthread.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/_C.cpython-312-aarch64-linux-gnu.so",
+      "sha256": "b962f628c9cb2169ea141450e26d713946f00979772bc688dd57f6b6d2c7c80f"
+    },
+    "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so": {
+      "build_id": "f84b8d8cecb422b6c190d0470622b5768f813bea",
+      "needed": [
+        "libhccl.so",
+        "libtorch_python.so",
+        "libascendcl.so",
+        "libacl_op_compiler.so",
+        "libge_runner.so",
+        "libgraph.so",
+        "libtensorpipe.so",
+        "libtorch.so",
+        "libnpu_profiler.so",
+        "libtorch_cpu.so",
+        "libc10.so",
+        "libstdc++.so.6",
+        "libm.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so",
+      "sha256": "65e6be1984c686d91d064d252d030f4d73384e4c623eb38172e233b8aa294ab0"
+    },
+    "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib/libcust_opapi.so": {
+      "build_id": "907384fa3df73619c08dbdd17b553814600935c7",
+      "needed": [
+        "libnnopbase.so",
+        "libprofapi.so",
+        "libopapi_math.so",
+        "libops_base.so",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib/libcust_opapi.so",
+      "sha256": "a38815aa9c21ffbc6253544a288bef7d46be455c2e51b121bfc5c174305bde87"
+    },
+    "/vllm-workspace/vllm-ascend/vllm_ascend/libvllm_ascend_kernels.so": {
+      "build_id": "04d05e6b252994ef6742b71d7b250f1887746149",
+      "needed": [
+        "libc_sec.so",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/vllm-workspace/vllm-ascend/vllm_ascend/libvllm_ascend_kernels.so",
+      "sha256": "a51b5ace7f39ec8ef172c652aaabd96e38924f1ea7df0529a44e28712bd14a76"
+    },
+    "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-aarch64-linux-gnu.so": {
+      "build_id": "292c068e63daf58555ac5c2b8f7d9d22b2e4daee",
+      "needed": [
+        "libvllm_ascend_kernels.so",
+        "libtorch.so",
+        "libc10.so",
+        "libtorch_npu.so",
+        "libascendcl.so",
+        "libregister.so",
+        "libplatform.so",
+        "libopapi.so",
+        "libruntime.so",
+        "libunified_dlog.so",
+        "libtorch_cpu.so",
+        "libstdc++.so.6",
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "path": "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-aarch64-linux-gnu.so",
+      "sha256": "e260e70af8bd860d66e1bea8cc596e31c9a7daa5b5529432b007e0ed2d66235a"
+    }
+  },
+  "probe_sha256": "68030e7167548e456849f2b79f88fc4062c2ef74198305f2aebb79e075108220",
+  "qualification_granted": false,
+  "ranks": [
+    {
+      "libraries": [
+        "/root/.cache/torch_extensions/py312_cpu/inplace_partial_rotary_mul/inplace_partial_rotary_mul.so",
+        "/root/.cache/torch_extensions/py312_cpu/partial_rotary_mul_quant/partial_rotary_mul_quant.so",
+        "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libascendcl.so",
+        "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libhccl.so",
+        "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libopapi.so",
+        "/usr/local/Ascend/cann-9.3.0.P253/opp/vendors/batch_invariant/op_api/lib/libcust_opapi.so",
+        "/usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/opp/vendors/fla_npu_transformer/op_api/lib/libcust_opapi.so",
+        "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/_C.cpython-312-aarch64-linux-gnu.so",
+        "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so",
+        "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib/libcust_opapi.so",
+        "/vllm-workspace/vllm-ascend/vllm_ascend/libvllm_ascend_kernels.so",
+        "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-aarch64-linux-gnu.so"
+      ],
+      "pid": 117,
+      "rank": 0
+    },
+    {
+      "libraries": [
+        "/root/.cache/torch_extensions/py312_cpu/inplace_partial_rotary_mul/inplace_partial_rotary_mul.so",
+        "/root/.cache/torch_extensions/py312_cpu/partial_rotary_mul_quant/partial_rotary_mul_quant.so",
+        "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libascendcl.so",
+        "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libhccl.so",
+        "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libopapi.so",
+        "/usr/local/Ascend/cann-9.3.0.P253/opp/vendors/batch_invariant/op_api/lib/libcust_opapi.so",
+        "/usr/local/python3.12.13/lib/python3.12/site-packages/fla_npu/opp/vendors/fla_npu_transformer/op_api/lib/libcust_opapi.so",
+        "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/_C.cpython-312-aarch64-linux-gnu.so",
+        "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so",
+        "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_api/lib/libcust_opapi.so",
+        "/vllm-workspace/vllm-ascend/vllm_ascend/libvllm_ascend_kernels.so",
+        "/vllm-workspace/vllm-ascend/vllm_ascend/vllm_ascend_C.cpython-312-aarch64-linux-gnu.so"
+      ],
+      "pid": 118,
+      "rank": 1
+    }
+  ],
+  "scope": "worker mappings and logged JIT inputs only",
+  "source_binary_equivalence_proven": false,
+  "wheel": "e336b82ffc761968aa84949cc9b764cc4fd1fbf03b9dfeebda83a2a5134ccc18"
+}

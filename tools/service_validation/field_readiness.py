@@ -1,0 +1,268 @@
+"""Reconcile offline image and unarmed discovery evidence. Never issue a service command."""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import tarfile
+import zipfile
+
+from tools.service_validation.visual_repeat import replay
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def digest(raw):
+    return sha256(raw).hexdigest()
+
+
+def negative(data, *flags):
+    for key in flags:
+        require(data.get(key) is False, 'UNPROVEN_OFF_' + key)
+
+
+def tracker(log):
+    # Count warnings, not objects proven to survive process teardown.
+    pattern = rb'UserWarning: resource_tracker: There appear to be (\d+) leaked (\w+) objects'
+    counts = {}
+    for n, key in re.findall(pattern, log):
+        name = key.decode('ascii')
+        counts[name] = counts.get(name, 0) + int(n)
+    return counts
+
+
+def source_check(files, wheel_files):
+    require(files and all(wheel_files.get(k) == v for k, v in files.items()), 'IMPLEMENTATION')
+
+
+def inspect_static(proof, image, wheel, recipes, wheel_files, v41):
+    negative(proof, 'plugin', 'control_started', 'trial', 'devices_used', 'loaded_model',
+             'qualified', 'actual_field_parameters_verified', 'actual_routing_proven')
+    require(proof['wheel'] == wheel and proof['image'] == image, 'STACK')
+    require('dcatpfi_service' not in proof['framework_plugins'], 'PLUGIN')
+    roles = proof['roles']
+    negative(roles, 'bound')
+    require(roles['public'] == recipes and len(recipes) == proof['cfe'], 'ROLE_MAP')
+    require(roles['files'] and all(i['matched'] is True for i in roles['files'].values()), 'SOURCE')
+    require(set(proof['software']) == {'dcatpfi_tools.service_discovery', 'dcatpfi_tools.service_encoder',
+                                      'fault_injection.b3.service_visual_site', 'fault_injection.b3.service_worker'},
+            'STATIC_FILES')
+    source_check({k.replace('.', '/') + '.py': v for k, v in proof['software'].items()}, wheel_files)
+    cfg = proof['parsed']
+    extra = {}
+    if v41:
+        full = cfg['full']
+        negative(full, 'bound', 'loaded_model', 'device_used', 'qualification_granted', 'actual_routing_proven')
+        fields = full['fields']
+        require(full['reference_match'] and cfg['source'] == full['metadata']['config.json']
+                and full['first_index_source'] == min(fields['index_source_layer_ids'])
+                and len(full['projected_roles']) == fields['num_hidden_layers'], 'REFERENCE')
+        extra = dict(metadata=full['metadata'], layers=fields['num_hidden_layers'],
+                     first_source=full['first_index_source'], roles_sha256=full['role_sha256'])
+    return dict(scope=proof['scope'], image=image, config=cfg['source'], files=len(roles['files']),
+                cfe_sections=len(recipes), loaded=False, runtime_dispatch=False, **extra)
+
+
+def confirm_workers(startup, final, mapped, install, wheel_files):
+    group = startup['members']
+    require(group and len(group) == len(set(group)) and group == final['members'], 'GROUP')
+    for key in ('identity', 'status', 'sites'):
+        for snapshot in (startup, final):
+            require([it['rank'] for it in snapshot[key]] == group, 'ORDER_' + key)
+    for snapshot in (startup, final):
+        negative(snapshot, 'plugin', 'bindings', 'calls_observed', 'qualification_granted')
+    for field in ('sites', 'identity'):
+        require(startup[field] == final[field], 'CHANGED_' + field)
+    require(final['phase'] == 'before_stop', 'PHASE')
+    require([(row['rank'], row['pid']) for row in mapped['ranks']] ==
+            [(it['rank'], it['pid']) for it in final['identity']], 'PROCESS_MAP')
+    require(len({it['boot'] for it in final['identity']}) == len(group), 'DUPLICATE_BOOT')
+    workers = []
+    for n, ident in enumerate(final['identity']):
+        negative(ident, 'plugin', 'measure')
+        require(ident['tp'] == group and ident['eager'], 'WORKER')
+        software = ident['software']
+        source_check(software['loaded'], wheel_files)
+        require('dcatpfi_tools/service_discovery.py' in software['loaded'], 'DISCOVERY_MISSING')
+        require(all(software[k] == install[k] for k in ('version', 'sha256')), 'INSTALL')
+        for snapshot in (startup, final):
+            status = snapshot['status'][n]
+            site = snapshot['sites'][n]
+            require(status['ok'] and site['ok'] and ident['boot'] == site['boot'] == status['boot'], 'BOOT')
+            require(status['binding'] is None and status['trace'] is None and
+                    status['report']['idle'] and status['report']['pins'] == 0, 'IDLE')
+            enc = status['encoder']
+            caches = enc['caches']
+            if 'encoder_outputs' in caches:
+                require(enc.get('request_inputs') == 0, 'PENDING')
+            else:
+                require('encoder_cache' in caches and caches.get('_pending_encoder_cache_copies') == 0,
+                        'PENDING')
+        workers.append(dict(rank=ident['rank'], boot=ident['boot'], pid=ident['pid'],
+                            loaded_files=len(software['loaded']), encoder_before_stop=status['encoder']))
+    return workers
+
+
+def raw_window(root, tag, review):
+    path = root / ('dcat-blue-1215-service-' + tag) / 'evidence.tar.gz'
+    require(digest(path.read_bytes()) == review['archive'], 'ARCHIVE')
+    with tarfile.open(path, 'r:gz') as archive:
+        names = [m.name for m in archive if m.isfile() and m.name.startswith('device/')]
+        require(len(set(names)) == len(names), 'DUPLICATE_MEMBER')
+        data = {k: archive.extractfile(k).read() for k in names}
+    require(review['guard_ended'] and review['release']['removed'] and review['release']['exit'] == 0
+            and review['release']['reason'] == 'completed' and review['device']['result'] == 'FINISHED'
+            and review['release'] == json.loads(data['device/release.json']), 'RELEASE')
+    negative(review, 'qualification_granted')
+    warnings = tracker(data['device/trial.log'])
+    require(bool(warnings) == review['cleanup_warning'], 'TRACKER')
+    return data, warnings
+
+
+def read_window(root, tag, report, repeat, mapped, build, image, wheel_files, visual):
+    data, warnings = raw_window(root, tag, report)
+    require(report['build'] == build and mapped['wheel'] == build['sha256']
+            and report['device']['image'] == image == mapped['image'], 'BUILD')
+    negative(mapped, 'actual_operator_execution', 'qualification_granted')
+    desc = report['image_discovery']
+    negative(desc, 'qualification_granted', 'trial', 'observed_calls')
+    negative(report['discovery_preflight'], 'plugin')
+    require(desc['no_control'] and desc['idle_before_stop'] and
+            'dcatpfi_service' not in report['discovery_preflight']['framework_plugins'], 'SCOPE')
+    start_raw = data['device/discovery-startup.json']
+    final = json.loads(data['device/discovery-final.json'])
+    require(final['startup_sha256'] == digest(start_raw), 'STARTUP')
+    workers = confirm_workers(json.loads(start_raw), final, mapped, report['installed'], wheel_files)
+    require(desc['encoder_end'] == [w['encoder_before_stop'] for w in workers], 'ENCODERS')
+    require(replay(data, report) == repeat, 'PAIRING')
+    require(set(desc['candidates']) == set(visual.values()), 'CANDIDATES')
+    results = {}
+    for name, key in visual.items():
+        sites = [x['sites'][key] for x in final['sites']]
+        cand = desc['candidates'][key]
+        require(cand['site'] == [s['site'] for s in sites] and
+                cand['witnesses'] == [s['witness'] for s in sites] and
+                cand['reason'] == {str(x['rank']): x['sites'][key]['reason'] for x in final['sites']},
+                'SITE')
+        require(cand['matched'] == all(s['reason'] == 'ValueError SERVICE_READ_ONLY' for s in sites),
+                'MATCH')
+        results[name] = dict(cand, operations=[s['dispatch']['operation'] for s in sites],
+                             observed_calls=False, active_trial=False)
+    proof = dict(archive=report['archive'], runtime=final['identity'][0]['runtime'],
+                 model=report['model'], inputs=report['inputs'], image=image, workers=workers,
+                 responses=desc['response_count'], images=desc['unique_images'],
+                 warnings=warnings, no_process_after=report['no_process_after'],
+                 idle_before_stop=True, cache_invalidation_proven=False, trial=False,
+                 repeat=dict(pairs=len(repeat['pairs']), changed=repeat['token_changed'],
+                             scored=repeat['scored'], phase=repeat['phase']))
+    return proof, results
+
+
+def matrix_rows(matrix, active, picks, model):
+    require([x['row'] for x in matrix['rows']] == list(range(1, 42)), 'LIBRARY')
+    rows = []
+    history = set()
+    for item in matrix['rows']:
+        n = item['row']
+        entries = []
+        for name, value in active.items():
+            profile = value['profiles'][model]
+            contract = profile.get('contract', value['semantic'])
+            if contract['row'] != n:
+                continue
+            previous = [r['window'] for r in item['installed_closures'] if r['public'] == name]
+            if previous:
+                history.add(name)
+            require(contract['name'] == value['source'], 'WRONG_CONTRACT')
+            entry = dict(name=name, version=contract['semantic_version'], recipe=value['source'],
+                         adapter=profile.get('version', contract['adapter_version']),
+                         historical_windows=previous, trial_proven_here=False,
+                         consumer_required=profile.get('role_reader') or contract['consumer'])
+            if name in picks:
+                entry['visual_discovery'] = picks[name]
+            entries.append(entry)
+        require(all(c['public'] in {r['name'] for r in entries} for c in item['installed_closures']),
+                'WRONG_ROW')
+        rows.append(dict(row=n, entries=entries, active_rule=item.get('active_rule')))
+    require(len(active) == sum(len(r['entries']) for r in rows), 'UNMAPPED')
+    summary = matrix['installed_summary']
+    require(len(history) == summary['variants'] and
+            [r['row'] for r in rows if any(s['historical_windows'] for s in r['entries'])] == summary['rows'],
+            'HISTORY')
+    return rows
+
+
+def assemble(folder, evidence, version='dev43'):
+    sources = {}
+
+    def record(name):
+        raw = (folder / (name + '.json')).read_bytes()
+        sources[name+'.json'] = digest(raw)
+        return json.loads(raw)
+
+    build = record('build-' + version)
+    wheel = build['sha256']
+    install = record('install-' + version)
+    cpu = record('cpu-' + version)
+    cat = record('catalogue-' + version)
+    for artifact in (build, install, cpu):
+        negative(artifact, 'qualification_granted')
+    require(build['clean_builds'] >= 2 and wheel == install['sha256'] == cpu['artifact'] == cat['build']
+            and install['commit'] == build['commit'] and install['no_pythonpath'] and cpu['isolated'],
+            'ARTIFACT')
+    path = evidence / ('artifact-' + version) / build['wheel']
+    require(digest(path.read_bytes()) == wheel, 'WHEEL')
+    with zipfile.ZipFile(path) as z:
+        require(len(z.namelist()) == len(set(z.namelist())), 'WHEEL_DUPLICATE')
+        files = {p: digest(z.read(p)) for p in z.namelist()}
+    source_check(cat['installed_files'], files)
+    active = {k: v for k, v in cat['public'].items() if v['status'] == 'development'}
+    require(all(v['implementation'] == wheel and v['qualification_granted'] is False for v in active.values()),
+            'CATALOGUE')
+    recipes = {k: v['source'] for k, v in active.items()}
+    visual = {k: recipes[k] for k, v in active.items() if v['semantic'].get('role') == 'image_patches'}
+    images = record('visual-paths39')
+    stacks = {}
+    for stack in ('q2', 'q3', 'v2', 'v3'):
+        proof = record('static-' + stack + '-' + version + '-a')
+        stacks[stack] = inspect_static(proof, images[stack]['image'], wheel, recipes, files,
+                                      stack.startswith('v'))
+    require(len({r['image'] for r in stacks.values()}) == len(stacks), 'MIXED_IMAGES')
+    for a, b in (('q2','q3'), ('v2','v3')):
+        require(stacks[a]['config'] == stacks[b]['config'] and
+                stacks[a].get('metadata') == stacks[b].get('metadata'), 'MIXED_CONFIG')
+    models = {}
+    for prefix, model in (('q', 'q4'), ('v', 'v41')):
+        tag = prefix + 'vis' + version.removeprefix('dev')
+        previous = prefix + 'vis42'
+        old = record(previous + '-review')
+        _, warnings = raw_window(evidence, previous, old)
+        window, picks = read_window(evidence, tag, record(tag + '-review'), record(tag + '-repeat'),
+                                    record(tag + '-decode-mapped'), build, stacks[prefix+'2']['image'],
+                                    files, visual)
+        matrix = record(model + '-41')
+        rows = matrix_rows(matrix, active, picks, model)
+        models[model] = dict(rows=rows, window=tag, discovery=window,
+                             previous_warnings=warnings, historical=matrix['installed_summary'])
+    return dict(artifact=wheel, commit=build['commit'], static=stacks, models=models, sources=sources,
+                control_started=False, formal_closures_from_discovery=0, qualification_granted=False)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('records', type=Path)
+    parser.add_argument('archives', type=Path)
+    args = parser.parse_args()
+    report = assemble(args.records, args.archives)
+    (args.records / 'field-readiness43.json').write_text(
+        json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False) + '\n',
+        encoding='utf-8', newline='\n')
+
+
+if __name__ == '__main__':
+    main()
