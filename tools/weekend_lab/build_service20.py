@@ -71,8 +71,8 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
                                                 SAMPLING_WHEEL:'sampling.py'}[result['sha256']]
         compile(source.read_bytes(),source.name,'exec')
         (dest/source.name).write_bytes(source.read_bytes())
-    from service_trial21 import SURVEY_WHEEL
-    if result['sha256']==SURVEY_WHEEL:
+    from service_trial21 import SURVEY_BUILDS
+    if result['sha256'] in SURVEY_BUILDS:
         check(operation=='roles-measure' and protocol is None, 'SURVEY_ONLY')
         source=D.parent/'service_validation'/'projection_survey.py'
         compile(source.read_bytes(),source.name,'exec')

@@ -1,0 +1,185 @@
+{
+  "accumulator_proven": false,
+  "archive": "b201d766d46e9cf18d09735c4d273a6965cb71e440bfca2fee79864a56ddf702",
+  "checks": {
+    "0": {
+      "call": 25,
+      "columns": 124160,
+      "controls": [
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 124160
+          },
+          "exponent": 58,
+          "order": "half",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 124160,
+            "zeros": 0
+          },
+          "exponent": 59,
+          "order": "half",
+          "reference_exceeds": true
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 124160
+          },
+          "exponent": 59,
+          "order": "block512",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 124160
+          },
+          "exponent": 59,
+          "order": "block256",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 124160
+          },
+          "exponent": 59,
+          "order": "alternating",
+          "reference_exceeds": false
+        }
+      ],
+      "dispatch": "aten.linear.default",
+      "k": 2048,
+      "local_observations": {
+        "half_nonfinite": 124160,
+        "low_all_zero": true,
+        "same_amplitude_nonfinite": [],
+        "same_amplitude_zero": [
+          "block512",
+          "block256",
+          "alternating"
+        ]
+      },
+      "original_reader": "vllm.all_gather.default",
+      "rank": 0,
+      "site": "language_model.lm_head"
+    },
+    "1": {
+      "call": 25,
+      "columns": 124160,
+      "controls": [
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 124160
+          },
+          "exponent": 58,
+          "order": "half",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 124160,
+            "zeros": 0
+          },
+          "exponent": 59,
+          "order": "half",
+          "reference_exceeds": true
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 124160
+          },
+          "exponent": 59,
+          "order": "block512",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 124160
+          },
+          "exponent": 59,
+          "order": "block256",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 124160
+          },
+          "exponent": 59,
+          "order": "alternating",
+          "reference_exceeds": false
+        }
+      ],
+      "dispatch": "aten.linear.default",
+      "k": 2048,
+      "local_observations": {
+        "half_nonfinite": 124160,
+        "low_all_zero": true,
+        "same_amplitude_nonfinite": [],
+        "same_amplitude_zero": [
+          "block512",
+          "block256",
+          "alternating"
+        ]
+      },
+      "original_reader": "vllm.all_gather.default",
+      "rank": 1,
+      "site": "language_model.lm_head"
+    }
+  },
+  "control_sent_to_reader": false,
+  "injections": 0,
+  "model": "q4",
+  "native_proven": false,
+  "original_digests": {
+    "device/projection-0.jsonl": "40a8511249cf801af6e57046e72b4f8a65e0b7afde8abdcfa14ca4ed338b4f34",
+    "device/projection-1.jsonl": "59cbe92936afda733e8b7183b3a07832e7d42451f5786dbed11db65e9c3a6084"
+  },
+  "qualification_granted": false,
+  "review_sha256": "66e9b86728226844bcb8ef8be9fb837ec807226bc867ee8e2d147a15d96fb245",
+  "reviewer_sha256": "4e6e69559e72b9198cc9db22d2d46c863db31b047fd60a29f9c582cf0a91144c",
+  "scope": "isolated-local-control",
+  "tp": [
+    0,
+    1
+  ],
+  "wheel": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f"
+}

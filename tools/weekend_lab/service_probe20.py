@@ -398,7 +398,7 @@ def launch():
                   scoped.digest((Path('/trial')/build['wheel']).read_bytes())==build['sha256'],'ISOLATED_ADMISSION')
         from vllm.entrypoints.openai.completion.protocol import CompletionRequest
         check(INDEX_TRACE==(build['sha256']==scoped.INDEX_WHEEL),'INDEX_WHEEL')
-        check(SURVEY==(build['sha256']==scoped.SURVEY_WHEEL), 'SURVEY_WHEEL')
+        check(SURVEY==(build['sha256'] in scoped.SURVEY_BUILDS), 'SURVEY_WHEEL')
         if SURVEY:
             from fault_injection.b3.service_projection_survey import ProjectionSurvey
             from projection_survey import run

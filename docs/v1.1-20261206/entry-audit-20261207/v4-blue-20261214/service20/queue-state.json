@@ -24,14 +24,14 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "vobs33",
+    "name": "vctrl34",
     "manual": true,
-    "scope": "V4.1 A2 TP2/EP2 dev33 零注入观察 wo_a、wo_b 与 hc_post，V1 量化小样。",
-    "wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
-    "guard": 1797481759.1296508,
-    "archive": "fb04badda8eca6375a5af4b8fce142811710d2ae8cb27dc11324af3a07e8faae",
+    "scope": "V4.1 小样 dev34 私有完整 K 对照，零注入",
+    "wheel": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f",
+    "guard": 1797483306.4115489,
+    "archive": "0bdd206e0a37c0876b8f6f3918f422bd03f162d4b9a8461edc320e11ac21ef95",
     "release": {
-      "elapsed": 205.49453087092843,
+      "elapsed": 202.43286429799628,
       "exit": 0,
       "reason": "completed",
       "removed": true
@@ -45,7 +45,7 @@
     "verified": 0,
     "capacity": 8,
     "max_len": 2048,
-    "closure": "V4.1 各秩 18 次、861 行。wo_b 40 MiB，实测 unquantized_gemm、all_reduce 和 hc_post 读址。未试写。完成后 MPClient 退出时 EngineDeadError，附共享内存清理警告，保留日志。双卡 OK，无进程。"
+    "closure": "V4.1 TP2/EP2 缩模 wo_b。每秩 K4096，2^59 半正半负时 2816 正 Inf、2304 负 Inf，block512 仍有 1024 非有限，block256 及交替全零。原业务未使用对照，卡 2/5 OK 空闲。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -2800,6 +2800,54 @@
       "capacity": 8,
       "max_len": 8192,
       "closure": "Qwen4 只读 4 波两秩各 20 调用、52 行。权重 485 MiB，实测 aten.linear.default 和 vllm.all_gather.default。保留 RANGE_MM_DISPATCH，代码修复 CPU 已验。零注入，卡 2/5 已释放。"
+    },
+    {
+      "name": "vobs33",
+      "manual": true,
+      "scope": "V4.1 A2 TP2/EP2 dev33 零注入观察 wo_a、wo_b 与 hc_post，V1 量化小样。",
+      "wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+      "guard": 1797481759.1296508,
+      "archive": "fb04badda8eca6375a5af4b8fce142811710d2ae8cb27dc11324af3a07e8faae",
+      "release": {
+        "elapsed": 205.49453087092843,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false,
+      "verified": 0,
+      "capacity": 8,
+      "max_len": 2048,
+      "closure": "V4.1 各秩 18 次、861 行。wo_b 40 MiB，实测 unquantized_gemm、all_reduce 和 hc_post 读址。未试写。完成后 MPClient 退出时 EngineDeadError，附共享内存清理警告，保留日志。双卡 OK，无进程。"
+    },
+    {
+      "name": "qctrl34",
+      "manual": true,
+      "scope": "Qwen4 dev34 私有完整 K 对照，零注入。",
+      "wheel": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f",
+      "guard": 1797482583.0236552,
+      "archive": "b201d766d46e9cf18d09735c4d273a6965cb71e440bfca2fee79864a56ddf702",
+      "release": {
+        "elapsed": 598.5544582239818,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false,
+      "verified": 0,
+      "capacity": 8,
+      "max_len": 8192,
+      "closure": "Qwen4 完整 K2048 私有局部对照。两秩 half 2^59 各 124160 个正 Inf，低档、两种分块和交替均全零。原结果汇聚，独立对照无业务消费，核内阶段未证。退出审计归零，卡 2/5 OK 空闲。"
     }
   ],
   "preflight_refusals": [
@@ -2853,7 +2901,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+    "wheel": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f",
     "rows": [
       3,
       12,
@@ -2866,9 +2914,9 @@
     "stage": "P2_5a",
     "scheduled": false,
     "active": null,
-    "latest": "vobs33",
-    "next_action": "P2_5a 第39行真实全 K 私有输入、排列和低幅对照。下一制品核对 Q4 linear 和 V4.1 unquantized_gemm。第 34 行视觉加数留 5c。",
-    "updated_at": "2026-12-17T12:35:28+08:00",
+    "latest": "vctrl34",
+    "next_action": "5a 第 39 行接正式算子操作数和下游实收证据。完整 K 同一原语，Qwen4 先行，V4.1 分列；保留 34 视觉加数待核。",
+    "updated_at": "2026-12-17T12:59:20+08:00",
     "manual_queue": [
       "qne29",
       "qnl29"
@@ -4039,15 +4087,33 @@
         "operation": "roles-measure"
       },
       "auto_start": false
+    },
+    "qctrl34": {
+      "inputs": "a02217b08571d4cb59d2df6679b35087716a2df60ad726efad65e76fc54aa1dd",
+      "wheel": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f",
+      "profile": {
+        "model": "q4",
+        "operation": "roles-measure"
+      },
+      "auto_start": false
+    },
+    "vctrl34": {
+      "inputs": "a44e8f8e0c8dadedb145d4da8ae943dde27b7b02f038bc422ba54019dba2e433",
+      "wheel": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f",
+      "profile": {
+        "model": "v41",
+        "operation": "roles-measure"
+      },
+      "auto_start": false
     }
   },
   "handoff": {
-    "at": "2026-12-17T12:35:28+08:00",
-    "head_at_check": "6a0a374bab27a15a1a5dab0fc62ab3348061ea95",
+    "at": "2026-12-17T12:59:20+08:00",
+    "head_at_check": "305831cf827cd1a4225383df2423015ddbe172aa",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "P2_5a 第39行真实全 K 私有输入、排列和低幅对照。下一制品核对 Q4 linear 和 V4.1 unquantized_gemm。第 34 行视觉加数留 5c。",
-    "status": "两只读窗归档完成，未注入。已核 7 窗停服时序，保留 EngineDeadError 与共享内存提示。当前卡位已释放。",
+    "action": "5a 第 39 行接正式算子操作数和下游实收证据。完整 K 同一原语，Qwen4 先行，V4.1 分列；保留 34 视觉加数待核。",
+    "status": "V4.1 TP2/EP2 缩模 wo_b。每秩 K4096，2^59 半正半负时 2816 正 Inf、2304 负 Inf，block512 仍有 1024 非有限，block256 及交替全零。原业务未使用对照，卡 2/5 OK 空闲。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -4122,7 +4188,7 @@
         "b3.row10.batch_scale_crowding"
       ]
     },
-    "pending_wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+    "pending_wheel": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f",
     "row12": {
       "artifact": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
       "commit": "63d51877625f44344326ed59e67c30212a5203c1",
@@ -4133,6 +4199,18 @@
       "qualified": false,
       "q4": "qh27-gates.json",
       "v41": "vh27-gates.json"
+    },
+    "private_controls": {
+      "version": "dev34",
+      "scope": "独立对照，无故障授权，保持原业务投影结果。",
+      "commit": "305831cf827cd1a4225383df2423015ddbe172aa",
+      "wheel": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f",
+      "q4": "qctrl34",
+      "v41": "vctrl34",
+      "q4_evidence": "qctrl34-controls.json",
+      "v41_evidence": "vctrl34-controls.json",
+      "state": "Both A2 closed. Full K private operators reproduced local nonfinite. No business substitution. No hardware accumulator claim.",
+      "qualification_granted": false
     },
     "projection_survey": {
       "version": "dev33",
@@ -4281,31 +4359,30 @@
       "artifact": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54",
       "scope": "Private output +Inf, not proof of FP16 baddbmm overflow"
     },
-    "survey_recheck": {
-      "q4": "qobs33-review.json",
-      "v41": "vobs33-review.json",
-      "dispatch_repair": "CPU only, device pending",
-      "shutdown": "projection-shutdown-review.json",
-      "cpu": "cpu-dev33-readonly.json"
+    "upcoming_review": {
+      "pcp": "pcp-review.md",
+      "delivery": "5a, 5b, 5c, then primitive and engineering review",
+      "attention": "Confirm selected GBSA and MLA template keys, sink and actual grouped accumulation",
+      "communication": "Confirm TP SUM, owner, runtime symbol and buffer, preserve /127 vs ternary distinction"
     },
     "latest_verified": {
-      "name": "vobs33",
-      "local": ".codex-tmp/dcat-blue-1215-service-vobs33",
-      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vobs33",
-      "controller": "dcat-blue-1215-service-vobs33-device",
-      "inputs": "62ec81783131cddbdedb24fdf0bd141663dbb5ea9ab2fba0d1b594d448264047",
+      "name": "vctrl34",
+      "local": ".codex-tmp/dcat-blue-1215-service-vctrl34",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vctrl34",
+      "controller": "dcat-blue-1215-service-vctrl34-device",
+      "inputs": "a44e8f8e0c8dadedb145d4da8ae943dde27b7b02f038bc422ba54019dba2e433",
       "tools": {
         "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
         "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
         "p3_docker_inventory.py": "c230d4d750453f9114f4de0bb8a787b267e1694331fe8b495cb42825616f36a0",
-        "projection_survey.py": "280b54affdd3a1c7bf205a0b4685c32ca97288a3c8ea859ac2a5959bf651010c",
+        "projection_survey.py": "b7287fd4329ac7f2e613ca509b56bb6f9d67015ebf48b59e2ce87cfc533ae9e1",
         "q4_field17.py": "e925cf014a435275417270ef325f87fa20c7d6676edefaf9c185732ea07cdbdc",
         "service_executor20.py": "078279176ce72cd520f0015c59c020342e468fdc26a41141fde3e81b671d7db9",
         "service_load20.py": "21565f16c5d184bfa369e0be370851485201924fcf2ad6ff30ce4fca69534905",
-        "service_probe20.py": "da2cbee620b0649d50ba8e82da4a253602f078ac96b6b16778f07cebca2c7efc",
+        "service_probe20.py": "4cec0896a4ba5c0022796362587dfd9f2403fabac3b826d6eb5b9cc559b55ff1",
         "service_recovery20.py": "e75d35a32db709b5f6a2a2e3fe06d06539be680416aa77e001fcae20c8ceb039",
         "service_trial20.sh": "3f7b812a4379e5ad0d41d74e559a84515d0f4c5ce59003d0334b88f25ccec57c",
-        "service_trial21.py": "c2d0987fe76f2395796050b4fa94902b3344781d4df2bc9b39be835e368a6bd7",
+        "service_trial21.py": "364fbf7d3245ce4061957945fe6a03f1d39933241314223f3f0ededdd15f6b6a",
         "service_window20.py": "6ebcdce67d5c3040480a892560be6c038dad8b839d85d134a95af37cb93fe8bf",
         "service_window_controller.py": "4770c7260f7ec9aac3211293ec462cfa2c1890c98729c264c457e134be269986",
         "test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
@@ -4313,12 +4390,12 @@
         "vocabulary_trial75.py": "9a0ac088176202068f9346a637d7cc7e69811fb17ea9611b72af163f00b2ed44"
       },
       "build": {
-        "archive": "4874212ba093dc58e92d7865957eb5fdab2084b4358d84079b464e8aecbc8dce",
+        "archive": "1ffb4c22459f97909c370d35de277a21e90a6210f0124a22ae8766c8b7a7b58d",
         "clean_builds": 2,
-        "commit": "6a0a374bab27a15a1a5dab0fc62ab3348061ea95",
+        "commit": "305831cf827cd1a4225383df2423015ddbe172aa",
         "dependencies": {
           "denied": 798,
-          "edges": 1974,
+          "edges": 1988,
           "entrypoints": [
             "dcatpfi_tools.service_entry:dcat",
             "dcatpfi_tools.service_entry:host",
@@ -4332,53 +4409,49 @@
             "fault_injection.b3.service_worker:ServiceExtension",
             "dcatpfi_tools.service_socket:LocalControl"
           ],
-          "scanned": 452
+          "scanned": 454
         },
         "qualification_granted": false,
-        "sha256": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
-        "verified_sources": 452,
-        "wheel": "demoncatpfi-0.5.0.dev2026121704-py3-none-any.whl"
+        "sha256": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f",
+        "verified_sources": 454,
+        "wheel": "demoncatpfi-0.5.0.dev2026121705-py3-none-any.whl"
       },
       "profile": {
         "model": "v41",
         "operation": "roles-measure"
       },
-      "archive": "fb04badda8eca6375a5af4b8fce142811710d2ae8cb27dc11324af3a07e8faae"
+      "archive": "0bdd206e0a37c0876b8f6f3918f422bd03f162d4b9a8461edc320e11ac21ef95"
     },
     "guard_tools": {
       "guard_service20.py": "4880b3482225d08ece1f5b1a6b95413b35f096c07ede7049e2dcfa9c73001df0",
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "027e788129cb171dec0da17c7253bbc0df69ba22046b48eaeea7f13e1c015874",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/matmul-preparation.md": "408336a0cf43a1b5513fb91a9d733ce44b41cc4a04f9f4d0cd326c422cb505b8",
-      "fault_injection/b3/service_matmul_trace.py": "e2a9f1bec39f7d9cdf121085b0e0c57c65fc1a5bfe49f2c6d52176d92c871247",
-      "fault_injection/b3/service_projection_survey.py": "ea94ea03eca775f019549af13c5aee49fbf329d45e1223737a8abfd33708115d",
-      "tests/product_tools/test_projection_survey.py": "76556ba8627b523304452c717d43196fa013f94e5aac9a0f46c24334192496e1",
-      "tools/weekend_lab/build_service20.py": "ecc53bc42f726aecade3b62b30773952baf4a375e07f2f5a28be28b29c29fc3e",
-      "tools/weekend_lab/service_cpu20.py": "c2f1ca3113156213436379b13e033bda7bdb9bc45a92176208b56da0e40bb22b",
-      "tools/weekend_lab/service_probe20.py": "da2cbee620b0649d50ba8e82da4a253602f078ac96b6b16778f07cebca2c7efc",
-      "tools/weekend_lab/service_review20.py": "d363ba5a0bee2ede1cc31519e3c23e7affbd1ee983de8a45e17880a4146f62f7",
-      "tools/weekend_lab/service_trial20.sh": "3f7b812a4379e5ad0d41d74e559a84515d0f4c5ce59003d0334b88f25ccec57c",
-      "tools/weekend_lab/service_trial21.py": "c2d0987fe76f2395796050b4fa94902b3344781d4df2bc9b39be835e368a6bd7",
-      "tools/weekend_lab/service_window_controller.py": "4770c7260f7ec9aac3211293ec462cfa2c1890c98729c264c457e134be269986",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev33.json": "fe7d4000511952313937e3cbc79e48bfd0f1e269895a1df4c700f97741998ecd",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/catalogue-dev33.json": "41ccf06e58f992a8ae040cda07fb0acc4c1079506702472317e92775e1d1c5a1",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev33-readonly.json": "96f9e6d171ad0ae3cae2ef7cd2c3fa77637da2e26e6b020c331c161076a0536a",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev33.json": "10761b72acfb7dc21de30ae5ced002b354d0b74465799e308ea6b12921e906ce",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/install-dev33.json": "2183059ccb943cbb81d260e757c136d479a1a869ed92a4a482144f637470c9ba",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/matmul-source34.json": "c46b28953c0e48fa62c6e314af36c09f646c6a4df5fa84a325eba2f1ff6e8f64",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-shutdown-review.json": "e302c6454857634350c0984279e8acff7bfdd7e0cbd7431099eda59c94f176dd",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qobs33-decode-mapped.json": "286a80fd063d57c2b57fed83af7d093f2dbbc28a02db4301d033510b48465c33",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qobs33-review.json": "ecb1a4f38706f977e62928f653aab7e523e09d3eb835f87cf6cbd11cba2d2d49",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vobs33-decode-mapped.json": "1b63244ac8da18c4d60f06b68b4242b13f779c58d2a29afd4c872135e5351c18",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vobs33-review.json": "66193c8f20cf17337f24d8d34bc8d5b235ed8ff200c74050ab9ed835f207f982",
-      "fault_injection/b3/service_matmul_result.py": "fc68554e1c8ac4a83b817440afe5c512a9104761d757311191daaddf61de4660",
-      "tests/product_tools/test_projection_evidence.py": "12491acda5f4f22845dd7668552947c8d3e236b935d90011179b4af867094e1b",
-      "tests/product_tools/test_service_matmul_linear.py": "71ba64bb072af9aa1e176a9023819769498d117d7887d2801b5b858a93cf52a2",
-      "tests/product_tools/test_service_matmul_result.py": "c25b44b88077ba5b334972ecec1b0dd831b889d99be8bedb1176feaab34ec478",
-      "tools/service_validation/projection_evidence.py": "acc192ae5b0b9166554d42789d5640ba2aa064249ef84607dfd56485d47e5d52",
-      "tools/service_validation/projection_survey.py": "280b54affdd3a1c7bf205a0b4685c32ca97288a3c8ea859ac2a5959bf651010c"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "a812f27103d1b39beb96f32d1edecf62cea084fa8987bbf3d41ad7f90b41db49",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/matmul-preparation.md": "95fb7ead56f377403337a85d93fc2b9dace24077f45c804c812cfb18eeeacd56",
+      "tools/service_validation/projection_survey.py": "b7287fd4329ac7f2e613ca509b56bb6f9d67015ebf48b59e2ce87cfc533ae9e1",
+      "tools/weekend_lab/build_service20.py": "e9e425a99b8d4705b2de40ab1d5b48ac8aba88442c044da8b11819d6edfe9e9c",
+      "tools/weekend_lab/service_cpu20.py": "8644181c768dd1e5193b57ca31fa155d635068f8c97e4b2198a737348350986a",
+      "tools/weekend_lab/service_probe20.py": "4cec0896a4ba5c0022796362587dfd9f2403fabac3b826d6eb5b9cc559b55ff1",
+      "tools/weekend_lab/service_review20.py": "603ac752d7ad0965e23e9d17644ba0dd424c0efff1561f900ad320b37fc17d25",
+      "tools/weekend_lab/service_trial21.py": "364fbf7d3245ce4061957945fe6a03f1d39933241314223f3f0ededdd15f6b6a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev34.json": "0ad1d5b7ca46af6c7ab3c62132f52bcbe988259da5220c965c4a88cbb59b5ca6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/catalogue-dev34.json": "de78ef2e1430378518f457cbd42afebe0f7ea469419a90a4c0e50aa4a9134dca",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev34.json": "9bfa98caca59da242ab07e6f9014587a5cc3ce1dc2e24ecc2b776ca1f2299c92",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/install-dev34.json": "3a7d8c4624ca89ecaa9a892db653a8299ed9a65564f48b3c3a6a4813eb315e2e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/pcp-review.md": "aa60157e86bb6941298fa48ad318468c46b66e1fab9408e3b5e94b8edac84989",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/pcp-sources.json": "55435fa2d18e070fea845913dacd09ba9efb4c02b3c34f2f2747e18cede7e5ff",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qctrl34-controls.json": "ad5faafdfdf4e80f9b83cb652bb7ec28f0e68806f8584f80babadfd0ebaf5a47",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qctrl34-decode-mapped.json": "694f37af5597828dccae83455d54197aa86efd8b4ad19d66a6bb507e03ffd1b8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qctrl34-review.json": "66e9b86728226844bcb8ef8be9fb837ec807226bc867ee8e2d147a15d96fb245",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vctrl34-controls.json": "192e5324ea161fd18200eecc1e2527cacab955c1a7b215151e9d93a3b55c9608",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vctrl34-decode-mapped.json": "4dd25f5f2cdf7527eadbd6120133a7c0f62ecb565507544d6cb58354e81cd8bc",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vctrl34-review.json": "f9b7e1e4b33a4e4122f951c626e550353fde45e0e73e5bfbcd040a261e09eb50",
+      "fault_injection/b3/service_restore_index.py": "331129056371d847b21763ec164884c841b3a942e1dc6bda6d88eceb5380baf0",
+      "tests/product_tools/test_projection_controls.py": "489dad4358ad8cdd19e0cd1760f0736e2c0d46e2644fa9ee81ae65adfcbdb3ae",
+      "tests/product_tools/test_service_attention_mass.py": "212365881237f78eb81fccd81468e281ec3a40171061d590ae59de8982a61c20",
+      "tests/product_tools/test_service_restore_index.py": "f7b5fa8718644bfd5a205a641d58358b59e60d9ac9d64d2cf04c6157ee30d396",
+      "tools/service_validation/projection_controls.py": "4e6e69559e72b9198cc9db22d2d46c863db31b047fd60a29f9c582cf0a91144c"
     },
     "preflight_only": [
       "qkl12",

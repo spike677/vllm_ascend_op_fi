@@ -13,8 +13,8 @@ OUTPUT=O/'service20'
 
 
 def q4_measured_role(info,pre):
-    from service_trial21 import Q4,ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, SURVEY_WHEEL
-    return (info['check']['image']==Q4[0] and info['build']['sha256'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,SURVEY_WHEEL) and
+    from service_trial21 import Q4,ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, SURVEY_BUILDS
+    return (info['check']['image']==Q4[0] and info['build']['sha256'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,*SURVEY_BUILDS) and
             pre['parsed']['role']=='qkv' and '--enable-prefix-caching' in pre['launch'] and
             '--async-scheduling' in pre['launch'])
 
@@ -216,8 +216,8 @@ def review(rev):
         from service_load_review20 import review_load
         review_load(read,hashes,info)
     if 'device/completed.json' in data and read('completed').get('survey'):
-        from service_trial21 import SURVEY_WHEEL
-        check(info['build']['sha256']==SURVEY_WHEEL and info['native_preflight']['measure'],
+        from service_trial21 import SURVEY_BUILDS
+        check(info['build']['sha256'] in SURVEY_BUILDS and info['native_preflight']['measure'],
               'SURVEY_ARTIFACT')
         import importlib.util
         source=Path(__file__).resolve().parents[1]/'service_validation'/'projection_evidence.py'

@@ -2,14 +2,14 @@
 
 
 def run(trial, idle, receipt_id, installed):
-    from service_trial21 import PERMIT, SURVEY_WHEEL
+    from service_trial21 import PERMIT, SURVEY_BUILDS
     check = trial.check
     import hashlib
     import json
     from pathlib import Path
     build=json.loads(Path('/trial/build.json').read_bytes())
     artifact=Path('/trial')/build['wheel']
-    check(hashlib.sha256(artifact.read_bytes()).hexdigest()==build['sha256']==SURVEY_WHEEL and trial.MEASURE and trial.OPERATION == 'roles-measure',
+    check(hashlib.sha256(artifact.read_bytes()).hexdigest()==build['sha256'] in SURVEY_BUILDS and trial.MEASURE and trial.OPERATION == 'roles-measure',
           'SURVEY_INSTALL')
     original = trial.status()
     session = receipt_id(original)

@@ -1,0 +1,4341 @@
+{
+  "archive": "b201d766d46e9cf18d09735c4d273a6965cb71e440bfca2fee79864a56ddf702",
+  "build": {
+    "archive": "1ffb4c22459f97909c370d35de277a21e90a6210f0124a22ae8766c8b7a7b58d",
+    "clean_builds": 2,
+    "commit": "305831cf827cd1a4225383df2423015ddbe172aa",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1988,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 454
+    },
+    "qualification_granted": false,
+    "sha256": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f",
+    "verified_sources": 454,
+    "wheel": "demoncatpfi-0.5.0.dev2026121705-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": true,
+    "completion_tokens": 8
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 51.36,
+    "sha256": "bac15508aebde56f23747a43d73d8774bc3d0081201abb06bd95467e1ee57a0c"
+  },
+  "cleanup_warning": true,
+  "device": {
+    "error": null,
+    "files": 29,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 651.4,
+    "sha256": "dc3ce2fb5d5541675a533b30c51e697c3f6396a92c0731692e474e42af78beca"
+  },
+  "files": 41,
+  "guard_ended": true,
+  "inputs": "a02217b08571d4cb59d2df6679b35087716a2df60ad726efad65e76fc54aa1dd",
+  "installed": {
+    "sha256": "11c0bc87af08401320e521542a9f8f97be9527a9116b9a27e4e37b6d8fbbcbb3",
+    "version": "0.5.0.dev2026121705"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": true,
+    "socket_only": true
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/acl/__init__.py",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": true,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 598.5544582239818,
+    "exit": 0,
+    "reason": "completed",
+    "removed": true
+  },
+  "stops": 0,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "survey": {
+    "accumulator_proven": false,
+    "actual_native_symbol": false,
+    "business": [
+      {
+        "request_sha256": "e3eedc5a7a5b5ec43d33589226a95ceb045c6610f6a531779d407033a492b611",
+        "requested": 1,
+        "response_sha256": "d80740b9778bcfb4b873b452c2677098f0431ab1ecb29d8376afa3eef0497b8a",
+        "steps": {
+          "0": [
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "comparison": {
+                    "accumulator_proven": false,
+                    "baseline": {
+                      "dtype": "torch.bfloat16",
+                      "finite_nonzero": 124160,
+                      "nan": 0,
+                      "negative_inf": 0,
+                      "nonfinite": 0,
+                      "positive_inf": 0,
+                      "shape": [
+                        1,
+                        124160
+                      ],
+                      "zeros": 0
+                    },
+                    "business_consumed": false,
+                    "controls": [
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 58,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 0,
+                          "positive_inf": 0,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 124160
+                        },
+                        "operands_verified": true,
+                        "pattern": "half",
+                        "product_exponent": 116,
+                        "reference_prefix_exceeds_fp32": false
+                      },
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 59,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 124160,
+                          "positive_inf": 124160,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 0
+                        },
+                        "operands_verified": true,
+                        "pattern": "half",
+                        "product_exponent": 118,
+                        "reference_prefix_exceeds_fp32": true
+                      },
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 59,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 0,
+                          "positive_inf": 0,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 124160
+                        },
+                        "operands_verified": true,
+                        "pattern": "block512",
+                        "product_exponent": 118,
+                        "reference_prefix_exceeds_fp32": false
+                      },
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 59,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 0,
+                          "positive_inf": 0,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 124160
+                        },
+                        "operands_verified": true,
+                        "pattern": "block256",
+                        "product_exponent": 118,
+                        "reference_prefix_exceeds_fp32": false
+                      },
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 59,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 0,
+                          "positive_inf": 0,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 124160
+                        },
+                        "operands_verified": true,
+                        "pattern": "alternating",
+                        "product_exponent": 118,
+                        "reference_prefix_exceeds_fp32": false
+                      }
+                    ],
+                    "free_bytes": 6239350784,
+                    "native_proven": false,
+                    "reserve": 2147731968
+                  },
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 25,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 26,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 27,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 28,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            }
+          ],
+          "1": [
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "comparison": {
+                    "accumulator_proven": false,
+                    "baseline": {
+                      "dtype": "torch.bfloat16",
+                      "finite_nonzero": 124160,
+                      "nan": 0,
+                      "negative_inf": 0,
+                      "nonfinite": 0,
+                      "positive_inf": 0,
+                      "shape": [
+                        1,
+                        124160
+                      ],
+                      "zeros": 0
+                    },
+                    "business_consumed": false,
+                    "controls": [
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 58,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 0,
+                          "positive_inf": 0,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 124160
+                        },
+                        "operands_verified": true,
+                        "pattern": "half",
+                        "product_exponent": 116,
+                        "reference_prefix_exceeds_fp32": false
+                      },
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 59,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 124160,
+                          "positive_inf": 124160,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 0
+                        },
+                        "operands_verified": true,
+                        "pattern": "half",
+                        "product_exponent": 118,
+                        "reference_prefix_exceeds_fp32": true
+                      },
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 59,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 0,
+                          "positive_inf": 0,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 124160
+                        },
+                        "operands_verified": true,
+                        "pattern": "block512",
+                        "product_exponent": 118,
+                        "reference_prefix_exceeds_fp32": false
+                      },
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 59,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 0,
+                          "positive_inf": 0,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 124160
+                        },
+                        "operands_verified": true,
+                        "pattern": "block256",
+                        "product_exponent": 118,
+                        "reference_prefix_exceeds_fp32": false
+                      },
+                      {
+                        "dispatch": "aten.linear.default",
+                        "exact_dot": 0,
+                        "exponent": 59,
+                        "k": 2048,
+                        "observed": {
+                          "dtype": "torch.bfloat16",
+                          "finite_nonzero": 0,
+                          "nan": 0,
+                          "negative_inf": 0,
+                          "nonfinite": 0,
+                          "positive_inf": 0,
+                          "shape": [
+                            1,
+                            124160
+                          ],
+                          "zeros": 124160
+                        },
+                        "operands_verified": true,
+                        "pattern": "alternating",
+                        "product_exponent": 118,
+                        "reference_prefix_exceeds_fp32": false
+                      }
+                    ],
+                    "free_bytes": 6303821824,
+                    "native_proven": false,
+                    "reserve": 2147731968
+                  },
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 25,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 26,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 27,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 28,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "request_sha256": "5c945dbe29850304e7c6805a9117902688dc1d23cd76a028957706b540bb148a",
+        "requested": 3,
+        "response_sha256": "c9faf4b198f7c842342309c94e3841f87c8a054434e3e031c1810a75439e4166",
+        "steps": {
+          "0": [
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 29,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 8192,
+                    "k": 2048,
+                    "tokens": 2,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 496640,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 30,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 2,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 12288,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 12288,
+                    "k": 2048,
+                    "tokens": 3,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 744960,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 31,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 3,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 12288,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 12288,
+                    "k": 2048,
+                    "tokens": 3,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 744960,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 32,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 3,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 8192,
+                    "k": 2048,
+                    "tokens": 2,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 496640,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 33,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 2,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 34,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            }
+          ],
+          "1": [
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 29,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 8192,
+                    "k": 2048,
+                    "tokens": 2,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 496640,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 30,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 2,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 12288,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 12288,
+                    "k": 2048,
+                    "tokens": 3,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 744960,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 31,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 3,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 12288,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 12288,
+                    "k": 2048,
+                    "tokens": 3,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 744960,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 32,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 3,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 8192,
+                    "k": 2048,
+                    "tokens": 2,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 496640,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 33,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 2,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 34,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "request_sha256": "cb467a02744c53e24bc4f91e824f228c04a1cd3b719bf080a99803e00f7ee5a2",
+        "requested": 8,
+        "response_sha256": "5b96c1f2258935e6c55dd0a125b87e8bd99640efa9364c695aa80171da949aaa",
+        "steps": {
+          "0": [
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 35,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 36,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 32768,
+                    "k": 2048,
+                    "tokens": 8,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 1986560,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 37,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 8,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 32768,
+                    "k": 2048,
+                    "tokens": 8,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 1986560,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 38,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 8,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 28672,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 28672,
+                    "k": 2048,
+                    "tokens": 7,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 1738240,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 39,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 7,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 28672,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 28672,
+                    "k": 2048,
+                    "tokens": 7,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 1738240,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 40,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 7,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            }
+          ],
+          "1": [
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 35,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 36,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 32768,
+                    "k": 2048,
+                    "tokens": 8,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 1986560,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 37,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 8,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 32768,
+                    "k": 2048,
+                    "tokens": 8,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 1986560,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 38,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 8,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 28672,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 28672,
+                    "k": 2048,
+                    "tokens": 7,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 1738240,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 39,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 7,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 28672,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 28672,
+                    "k": 2048,
+                    "tokens": 7,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 1738240,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 40,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 7,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "request_sha256": "68cd51dbba877c7101a90076adcea035e9d1f79d5bcc6ac8891761f7d8c45b86",
+        "requested": 1,
+        "response_sha256": "178a2c6733a99ae954671d960f99e72133c24a86d7268ef2bd529b141a188b8f",
+        "steps": {
+          "0": [
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 41,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 42,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 43,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 44,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 0,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            }
+          ],
+          "1": [
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 41,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 42,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 43,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            },
+            {
+              "applications": [
+                {
+                  "bias": false,
+                  "dispatch": "aten.linear.default",
+                  "input": {
+                    "backing_bytes": 4096,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "layout": {
+                    "columns": 124160,
+                    "groups": 1,
+                    "input_backing": 4096,
+                    "k": 2048,
+                    "tokens": 1,
+                    "weight_backing": 508559360
+                  },
+                  "method": "UnquantizedEmbeddingMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "aten.linear.default"
+                  ],
+                  "output": {
+                    "backing_bytes": 248320,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      124160
+                    ],
+                    "stride": [
+                      124160,
+                      1
+                    ]
+                  },
+                  "qualified": false,
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 508559360,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      124160,
+                      2048
+                    ],
+                    "stride": [
+                      2048,
+                      1
+                    ]
+                  },
+                  "weight_view": "direct"
+                }
+              ],
+              "bias": false,
+              "call": 44,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_gather.default",
+                  "projected_destination": false
+                }
+              ],
+              "gathers": [
+                true
+              ],
+              "qualified": false,
+              "rank": 1,
+              "rows": 1,
+              "site": "language_model.lm_head",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false,
+              "valid": [
+                0
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "injections": 0,
+    "jsonl_sha256": {
+      "device/projection-0.jsonl": "40a8511249cf801af6e57046e72b4f8a65e0b7afde8abdcfa14ca4ed338b4f34",
+      "device/projection-1.jsonl": "59cbe92936afda733e8b7183b3a07832e7d42451f5786dbed11db65e9c3a6084"
+    },
+    "protocol": "projection-survey-v1",
+    "qualified": false
+  },
+  "warmup": {
+    "choices": 8,
+    "duration": 173.173167789937,
+    "sha256": "a2720d896d52a300f9da3cfea656cd4b88be285b1fafac51abba912cce0e1866"
+  },
+  "window": {
+    "finished": 1797483237.9381533,
+    "free": 87289430016,
+    "free_after": 87275835392,
+    "started": 1797482586.5399246
+  }
+}

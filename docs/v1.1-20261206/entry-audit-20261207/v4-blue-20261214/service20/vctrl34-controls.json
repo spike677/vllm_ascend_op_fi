@@ -1,0 +1,213 @@
+{
+  "accumulator_proven": false,
+  "archive": "0bdd206e0a37c0876b8f6f3918f422bd03f162d4b9a8461edc320e11ac21ef95",
+  "checks": {
+    "0": {
+      "call": 12,
+      "columns": 5120,
+      "controls": [
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 5120
+          },
+          "exponent": 58,
+          "order": "half",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 2304,
+            "positive_inf": 2816,
+            "zeros": 0
+          },
+          "exponent": 59,
+          "order": "half",
+          "reference_exceeds": true
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 2560,
+            "positive_inf": 2560,
+            "zeros": 0
+          },
+          "exponent": 59,
+          "order": "block1024",
+          "reference_exceeds": true
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 512,
+            "positive_inf": 512,
+            "zeros": 4096
+          },
+          "exponent": 59,
+          "order": "block512",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 5120
+          },
+          "exponent": 59,
+          "order": "block256",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 5120
+          },
+          "exponent": 59,
+          "order": "alternating",
+          "reference_exceeds": false
+        }
+      ],
+      "dispatch": "vllm.unquantized_gemm.default",
+      "k": 4096,
+      "local_observations": {
+        "half_nonfinite": 5120,
+        "low_all_zero": true,
+        "same_amplitude_nonfinite": [
+          "block1024",
+          "block512"
+        ],
+        "same_amplitude_zero": [
+          "block256",
+          "alternating"
+        ]
+      },
+      "original_reader": "vllm.all_reduce.default",
+      "rank": 0,
+      "site": "language_model.model.layers.0.self_attn.wo_b"
+    },
+    "1": {
+      "call": 12,
+      "columns": 5120,
+      "controls": [
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 5120
+          },
+          "exponent": 58,
+          "order": "half",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 2304,
+            "positive_inf": 2816,
+            "zeros": 0
+          },
+          "exponent": 59,
+          "order": "half",
+          "reference_exceeds": true
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 2560,
+            "positive_inf": 2560,
+            "zeros": 0
+          },
+          "exponent": 59,
+          "order": "block1024",
+          "reference_exceeds": true
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 512,
+            "positive_inf": 512,
+            "zeros": 4096
+          },
+          "exponent": 59,
+          "order": "block512",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 5120
+          },
+          "exponent": 59,
+          "order": "block256",
+          "reference_exceeds": false
+        },
+        {
+          "counts": {
+            "finite_nonzero": 0,
+            "nan": 0,
+            "negative_inf": 0,
+            "positive_inf": 0,
+            "zeros": 5120
+          },
+          "exponent": 59,
+          "order": "alternating",
+          "reference_exceeds": false
+        }
+      ],
+      "dispatch": "vllm.unquantized_gemm.default",
+      "k": 4096,
+      "local_observations": {
+        "half_nonfinite": 5120,
+        "low_all_zero": true,
+        "same_amplitude_nonfinite": [
+          "block1024",
+          "block512"
+        ],
+        "same_amplitude_zero": [
+          "block256",
+          "alternating"
+        ]
+      },
+      "original_reader": "vllm.all_reduce.default",
+      "rank": 1,
+      "site": "language_model.model.layers.0.self_attn.wo_b"
+    }
+  },
+  "control_sent_to_reader": false,
+  "injections": 0,
+  "model": "v41",
+  "native_proven": false,
+  "original_digests": {
+    "device/projection-0.jsonl": "d42001c6efc0d384ceee558279b61163042f8659f8f071946d6104b2236ef252",
+    "device/projection-1.jsonl": "7950bf46520ee2f77e86bc5884a9c166b387a81293b1f378a045f43cc540fac1"
+  },
+  "qualification_granted": false,
+  "review_sha256": "f9b7e1e4b33a4e4122f951c626e550353fde45e0e73e5bfbcd040a261e09eb50",
+  "reviewer_sha256": "4e6e69559e72b9198cc9db22d2d46c863db31b047fd60a29f9c582cf0a91144c",
+  "scope": "isolated-local-control",
+  "tp": [
+    0,
+    1
+  ],
+  "wheel": "34264e4f8efdca30acea8a7b195644e50148868865ee826c9f25dde008bdc47f"
+}
