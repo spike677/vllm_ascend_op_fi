@@ -1,0 +1,759 @@
+{
+  "absent": [
+    1,
+    4,
+    5,
+    8,
+    25,
+    27,
+    29,
+    33,
+    34,
+    35,
+    36,
+    38
+  ],
+  "control_enabled": false,
+  "counts": {
+    "现有 TP>1 词表契约": 4,
+    "跨 DP 行映射": 2,
+    "需逐项探测": 27
+  },
+  "development_only": true,
+  "devices_used": false,
+  "engine_count": 2,
+  "ep_expected": 2,
+  "estimate": {
+    "cache_and_extra": 2.4368750000000006,
+    "host_ple": 38.1478271484375,
+    "measured_for_tp1": false,
+    "metadata": {
+      "config.json": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+      "quant_model_description.json": "89f02e3cb1d8d23095d3956e90556c6471ce2e0994c70b989a27c74a44527360",
+      "quant_model_weights.safetensors.index.json": "f2cc7ce5ea34ef20505a9d7006a6c5e9300d5453e3d47c36f1e68cacede37d05"
+    },
+    "packed_experts": 7.5,
+    "resident": 18.493125,
+    "shard_headers": 14,
+    "source": "5dac8a259dd58dd806c00e4ce91cd39b37dafe63d40cfe1f28341bd3f616974c",
+    "tensor_bytes": 48842456568,
+    "tensors": 125240,
+    "unit": "GiB"
+  },
+  "installed_contracts": "ae711cf448d6c7f72b661150ec4ff2e75b2768cea1fc8c70c82f99b7ed11d1af",
+  "notes_directory": "side-qwen4-dp2-tp1-ep2-20261217",
+  "prior_review": "040a0c238191de919e12f70c10bac92b5bd01e724f3ee7437337b216fb4236ae",
+  "qualified": false,
+  "rows": [
+    {
+      "reviewed_rule": {
+        "condition": "保留 rope_scaling 和旋转频率配置对照",
+        "status": "按逐项审查"
+      },
+      "row": 1,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "复核 NZ 字节扰动与错误重编码的差别，跟踪分片和派生读取",
+        "status": "按逐项审查"
+      },
+      "row": 2,
+      "variants": [
+        {
+          "adapter": "projection.1",
+          "checks": "完整投影的格式及写域，两个 DP 独立保存原值并精确恢复",
+          "execution_proven": false,
+          "name": "weight.requant_bias",
+          "reader": "npu_quant_matmul",
+          "recipe": "b3.row2.weight_requant",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "原文限定门控分支精度分歧，历史配置为门输出经 FP16 取整。3.0.0 在 SwiGLU 读取前降低有效行 Gate 精度。分别核 BF16 与融合 INT32 入口、Up 与源不变、实收参数、激活结果、下投影消费及解绑。不可由改变整块输出或只有调用次数证明。",
+        "status": "分变体"
+      },
+      "row": 3,
+      "variants": [
+        {
+          "adapter": "shared_gate.1",
+          "checks": "确认独立共享专家门与激活没有被融合替换，不能按路由专家切分",
+          "execution_proven": false,
+          "name": "activation.swiglu_precision",
+          "reader": "npu_swiglu",
+          "recipe": "b3.row3.activation_precision",
+          "review": "需逐项探测",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "保留校准集和转换参数，离线核对成对权重",
+        "status": "按逐项审查"
+      },
+      "row": 4,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "核对实际 MRoPE 布局和旋转选路",
+        "status": "按逐项审查"
+      },
+      "row": 5,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "位置截断在 4095、4096、4097 处应读 4095、4095、4095，历史回绕读 4095、0、1。逐段取有效逻辑位置、系数来源和实际旋转读者，核表恢复，保留物理容量未证的边界。",
+        "status": "分变体"
+      },
+      "row": 6,
+      "variants": [
+        {
+          "adapter": "rotary.1",
+          "checks": "按本 DP 的位置、前缀命中及有效行核对旋转输入",
+          "execution_proven": false,
+          "name": "rope.position_clip",
+          "reader": "_forward_prepared",
+          "recipe": "b3.row6.position_clip",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "原文部分有效 token 的 MLP 输出归零，必须同序列保留非零输出，检查后续 HC 读取。单专家超容量仅删除超额权重的合并贡献，保持派发、其余权重、共享专家和原分母。历史整层归零单列效果对照。",
+        "status": "分变体"
+      },
+      "row": 7,
+      "variants": [
+        {
+          "adapter": "mlp_output.1",
+          "checks": "聚合后核对本地有效行与下一层消费者，不能当作专家超额",
+          "execution_proven": false,
+          "name": "mlp.contribution_loss",
+          "reader": "attn_hyper_connection",
+          "recipe": "b3.row7.mlp_contribution_loss",
+          "review": "需逐项探测",
+          "version": "3.0.0"
+        },
+        {
+          "adapter": "expert_capacity.1",
+          "checks": "汇集后按全组有效令牌计算专家压力，按 expert_map 定位真实消费与回传",
+          "execution_proven": false,
+          "name": "moe.expert_overflow",
+          "reader": "npu_moe_token_unpermute",
+          "recipe": "b3.row7.expert_overflow",
+          "review": "跨 DP 行映射",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "原 PCP 恢复索引须读取本步已写入的补齐位置，保留成员、有效行边界、恢复与实际采样消费。当前 A2 均为 PCP1，V4.1 两栈的 V1 拒绝 PCP 大于 1。TP8、EP 及普通去填充均不能代证。详见 pcp-review.md。",
+        "status": "按部署判断"
+      },
+      "row": 8,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "保留缩尺度和饱和回执，核实离群来源",
+        "status": "按逐项审查"
+      },
+      "row": 9,
+      "variants": [
+        {
+          "adapter": "projection.1",
+          "checks": "两副本各取完整 QKV 列和真实读入形状，按 engine 独立记录",
+          "execution_proven": false,
+          "name": "quant.saturation",
+          "reader": "npu_quant_matmul",
+          "recipe": "b3.row9.quant_saturation",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "共享尺度要求同一计算步至少两个不同有效请求，逐行放大再编码允许单请求。均核对原值、尺度、INT8 编码碰撞或分辨率损失和 QMM 读取。仅传错尺度的旧变体另列。人工放大不证明存在自然离群输入。",
+        "status": "分变体"
+      },
+      "row": 10,
+      "variants": [
+        {
+          "adapter": "projection.1",
+          "checks": "必须同一引擎同一量化调用中出现目标多请求，两个 DP 各 B1 不合并",
+          "execution_proven": false,
+          "name": "quant.batch_scale_crowding",
+          "reader": "npu_quant_matmul",
+          "recipe": "b3.row10.batch_scale_crowding",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "projection.1",
+          "checks": "与共享尺度挤压分开验收，核对真实量化尺度及输入消费者",
+          "execution_proven": false,
+          "name": "quant.scale_overestimate",
+          "reader": "npu_quant_matmul",
+          "recipe": "b3.row10.scale_overestimate",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "复核原尺度传递与激活重量化不变量",
+        "status": "按逐项审查"
+      },
+      "row": 11,
+      "variants": [
+        {
+          "adapter": "projection.1",
+          "checks": "两副本各取完整 QKV 列和真实读入形状，按 engine 独立记录",
+          "execution_proven": false,
+          "name": "quant.activation_requant",
+          "reader": "npu_quant_matmul",
+          "recipe": "b3.row11.activation_requant",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "追踪 lm_head 权重错误量化、词表映射重叠及 logits 分布。核对全局与本地词号、非所有者零写、聚合与恢复。零列、输出替换或熵变化不足以证明权重量化碰撞。",
+        "status": "按原文"
+      },
+      "row": 12,
+      "variants": [
+        {
+          "adapter": "vocabulary.1",
+          "checks": "TP1 需要证明完整本地词表和采样消费者，保留 TP2 分片复验",
+          "execution_proven": false,
+          "name": "lm_head.vocabulary_collapse",
+          "reader": "torch.nn.functional.linear",
+          "recipe": "b3.row12.vocabulary_collapse",
+          "review": "现有 TP>1 词表契约",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "核实际 gate 分数、选择逻辑 ID、映射后物理 ID、下发与合并。仅换序、同一专家换副本、强制改写选择与量化后逻辑换员分列。V4.1 检查哈希与非哈希分支、视觉偏置及共享项。",
+        "status": "按读者"
+      },
+      "row": 13,
+      "variants": [
+        {
+          "adapter": "expert_routing.1",
+          "checks": "局部分数到选择器逐段关联，检查真实路由集合和专家消费",
+          "execution_proven": false,
+          "name": "moe.router_round",
+          "reader": "npu_moe_token_unpermute",
+          "recipe": "b3.row13.router_round",
+          "review": "跨 DP 行映射",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "核对独立或融合的 K 写入、页槽和 GBSA 读者",
+        "status": "按逐项审查"
+      },
+      "row": 14,
+      "variants": [
+        {
+          "adapter": "main_cache.1",
+          "checks": "分开记录两侧的块表、版本、有效槽、读者、复用和回收",
+          "execution_proven": false,
+          "name": "kv.key_quant.int4.token_post",
+          "reader": "generic_block_sparse_attention",
+          "recipe": "b3.row14.key_integer_quant.token_post",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "确认 GDN 同槽连续两步状态丢写及多请求回收",
+        "status": "按逐项审查"
+      },
+      "row": 15,
+      "variants": [
+        {
+          "adapter": "alias.1",
+          "checks": "每侧核对别名共享存储、写入丢失和真实下一读者",
+          "execution_proven": false,
+          "name": "attention.alias_write_loss",
+          "reader": "causal_conv1d_update",
+          "recipe": "b3.row15.alias_write_loss",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "补实际视觉塔卷积读者，分离操作数与内部累加精度",
+        "status": "按逐项审查"
+      },
+      "row": 16,
+      "variants": [
+        {
+          "adapter": "image_patches.1",
+          "checks": "两引擎分别检查真实视觉塔及缓存命中，不以仅文本空载代证",
+          "execution_proven": false,
+          "name": "vision.compute_precision",
+          "reader": "visual.position_add",
+          "recipe": "b3.row16.visual_compute_precision",
+          "review": "需逐项探测",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "核实转置卷积 padding_h 增加 1 时输出高减少 2 的输入、属性、形状和读者。普通卷积边界补零单列，不代替原文。",
+        "status": "按原文"
+      },
+      "row": 17,
+      "variants": [
+        {
+          "adapter": "image_patches.1",
+          "checks": "两引擎分别检查真实视觉塔及缓存命中，不以仅文本空载代证",
+          "execution_proven": false,
+          "name": "vision.spatial_padding",
+          "reader": "visual.position_add",
+          "recipe": "b3.row17.spatial_padding",
+          "review": "需逐项探测",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "历史 api_half 单元素缩放与归一化有效行放大分列。核对 API 输出和真实下游，不由两者推定 FP16 强转。",
+        "status": "分变体"
+      },
+      "row": 18,
+      "variants": [
+        {
+          "adapter": "norm.1",
+          "checks": "按真实层与同请求下一读者确认，每 DP 核对作用次数",
+          "execution_proven": false,
+          "name": "norm.output_gain",
+          "reader": "rotary_emb.forward",
+          "recipe": "b3.row18.norm_output",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "固定乘积精度，隔离逆序与截尾",
+        "status": "按逐项审查"
+      },
+      "row": 19,
+      "variants": [
+        {
+          "adapter": "head_reduction.1",
+          "checks": "TP1 缺现用词表拼接证据，区分累加顺序与单纯换了分段",
+          "execution_proven": false,
+          "name": "lm_head.accumulation_precision",
+          "reader": "logits_processor._gather_logits",
+          "recipe": "b3.row19.accumulation_precision",
+          "review": "现有 TP>1 词表契约",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "独立制品补 QSA 主投影、索引与原址恢复，视觉变体留第 5c 组",
+        "status": "按逐项审查"
+      },
+      "row": 20,
+      "variants": [
+        {
+          "adapter": "projection.1",
+          "checks": "两副本各取完整 QKV 列和真实读入形状，按 engine 独立记录",
+          "execution_proven": false,
+          "name": "projection.input_buffer_swap",
+          "reader": "npu_quant_matmul",
+          "recipe": "b3.row20.input_buffer_swap",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "image_patches.1",
+          "checks": "两引擎分别检查真实视觉塔及缓存命中，不以仅文本空载代证",
+          "execution_proven": false,
+          "name": "vision.image_previous",
+          "reader": "visual.position_add",
+          "recipe": "b3.row20.image_previous",
+          "review": "需逐项探测",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "保留派生尺度和原权重的恢复，复核历史漂移",
+        "status": "按逐项审查"
+      },
+      "row": 21,
+      "variants": [
+        {
+          "adapter": "projection.1",
+          "checks": "定位真实尺度和存储别名，验证两侧原值与版本均恢复",
+          "execution_proven": false,
+          "name": "weight.scale_corruption",
+          "reader": "npu_quant_matmul",
+          "recipe": "b3.row21.weight_scale_corruption",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "同一请求的逻辑前驱，第 0 行不动。必须证明旋转调用实际读取错误行，前缀命中或分段时不用相邻物理行代替逻辑前驱。",
+        "status": "按读者"
+      },
+      "row": 22,
+      "variants": [
+        {
+          "adapter": "rotary.1",
+          "checks": "按本 DP 的位置、前缀命中及有效行核对旋转输入",
+          "execution_proven": false,
+          "name": "rope.position_row_swap",
+          "reader": "_forward_prepared",
+          "recipe": "b3.row22.position_row_swap",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "两模型先核有限原值、有效行及非目标保持。Qwen4 在本秩词表汇聚前写入 +Inf，V4.1 在归约后共享支路加法前写入 +Inf，核实际返回。历史 FP16 baddbmm 内部乘加越界须另有有限输入、乘积与转换阶段证据。概率接口异常单列。",
+        "status": "效果代理"
+      },
+      "row": 23,
+      "variants": [
+        {
+          "adapter": "projection_output.1",
+          "checks": "TP1 单列真实本地 logits 传递，不能伪造 all_gather",
+          "execution_proven": false,
+          "name": "projection.nonfinite",
+          "reader": "logits_processor._gather_logits",
+          "recipe": "b3.row23.nonfinite_projection",
+          "review": "现有 TP>1 词表契约",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "Qwen4 3.0.0 改分类采样私有计数键，区分原位置零和实际碰撞。V4.1 3.1.0 改有效随机行的指数噪声除数，查重写顺序、除法、argmax 和最终选中行。保持种子、温度、其他行及框架的随机流推进，贪心和丢弃行不算命中。采样前 logits 和回答变化独立报告。",
+        "status": "分变体"
+      },
+      "row": 24,
+      "variants": [
+        {
+          "adapter": "sampler.1",
+          "checks": "两侧记录各自采样输入、种子、参数与实际选择",
+          "execution_proven": false,
+          "name": "sampling.noise_bias",
+          "reader": "categorical_sample",
+          "recipe": "b3.row24.sampling_noise_bias",
+          "review": "需逐项探测",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "保留原 HCCL 专项边界，无替代注入",
+        "status": "按逐项审查"
+      },
+      "row": 25,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "区分内核输出目的地址与残差操作数替换。后者只允许用实选注意力输出替换同一有效 token 的私有残差通道，核原存储未变、非目标位保持、实际 HC 读取和清理。投影后连续前缀写入另列。",
+        "status": "分变体"
+      },
+      "row": 26,
+      "variants": [
+        {
+          "adapter": "residual_destination.1",
+          "checks": "按本地残差写目标和下游读取确认，未覆盖 TP 分片还原",
+          "execution_proven": false,
+          "name": "attention.destination_misdirect",
+          "reader": "mlp_hyper_connection.combine_and_mix",
+          "recipe": "b3.row26.attention_destination",
+          "review": "需逐项探测",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "沿用 GDN 槽回收，私有布局需另证",
+        "status": "按逐项审查"
+      },
+      "row": 27,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "在真实分块中核实第二块合并时重复第一块分母贡献，保持分子和有效范围。3.0.0 按实收键序显式重算，仅重放首四键质量，最大值变化时重标，sink 只计一次。保留正常重算与设备输出差异，不代证内核分块。单键缩放和输出减半单列。",
+        "status": "分变体"
+      },
+      "row": 28,
+      "variants": [
+        {
+          "adapter": "attention_key_mass.1",
+          "checks": "核对 QSA 分支的实际归一化与 sink，保留代理标注",
+          "execution_proven": false,
+          "name": "attention.denominator_proxy",
+          "reader": "qsa.gate.o_proj",
+          "recipe": "b3.row28.attention_denominator_proxy",
+          "review": "需逐项探测",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "既定 A2/A3 不具备 310P 硬件条件",
+        "status": "按逐项审查"
+      },
+      "row": 29,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "记录二阶矩、原 epsilon、权重偏移和实际归一化读者。用低范数输入区分固定输出增益与重算分母，保留与整数训练的差异。",
+        "status": "分变体"
+      },
+      "row": 30,
+      "variants": [
+        {
+          "adapter": "norm.1",
+          "checks": "按真实层与同请求下一读者确认，每 DP 核对作用次数",
+          "execution_proven": false,
+          "name": "norm.variance_over",
+          "reader": "rotary_emb.forward",
+          "recipe": "b3.row30.norm_variance_over",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        },
+        {
+          "adapter": "norm.1",
+          "checks": "按真实层与同请求下一读者确认，每 DP 核对作用次数",
+          "execution_proven": false,
+          "name": "norm.variance_under",
+          "reader": "rotary_emb.forward",
+          "recipe": "b3.row30.norm_variance_under",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "核对整数不变和尺度只在传递时变化",
+        "status": "按逐项审查"
+      },
+      "row": 31,
+      "variants": [
+        {
+          "adapter": "projection.1",
+          "checks": "两副本各取完整 QKV 列和真实读入形状，按 engine 独立记录",
+          "execution_proven": false,
+          "name": "quant.scale_transfer_corruption",
+          "reader": "npu_quant_matmul",
+          "recipe": "b3.row31.scale_transfer_corruption",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "保留真实图片及卷积步幅，核实读者和视觉缓存未命中",
+        "status": "按逐项审查"
+      },
+      "row": 32,
+      "variants": [
+        {
+          "adapter": "image_patches.1",
+          "checks": "两引擎分别检查真实视觉塔及缓存命中，不以仅文本空载代证",
+          "execution_proven": false,
+          "name": "vision.input_quant",
+          "reader": "visual.position_add",
+          "recipe": "b3.row32.visual_input_quant",
+          "review": "需逐项探测",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "核对当前内核、布局、实际分区和归约次序。形状及其他模型的模板只能作线索。",
+        "status": "待补证"
+      },
+      "row": 33,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "按指定形状查实际 MatMul+Add 融合、真实加数、构建选项及等价未融合对照。区分先加后转换、先转换后加和窄精度累加。无加数的线性投影和尾数扰动不证明原始融合缺陷。",
+        "status": "待核实"
+      },
+      "row": 34,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "固定数学输入、有效区间及同一输出切片，证明实际形状触发 tiling、并行粒度及累加次序变化。第 28 行分母重放破坏等价性，不能复用。",
+        "status": "按原文"
+      },
+      "row": 35,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "只记录 BIOS 条件，不更改主机",
+        "status": "按逐项审查"
+      },
+      "row": 36,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "核对同尺度 floor 与 trunc，保留负值反例",
+        "status": "按逐项审查"
+      },
+      "row": 37,
+      "variants": [
+        {
+          "adapter": "projection.1",
+          "checks": "两副本各取完整 QKV 列和真实读入形状，按 engine 独立记录",
+          "execution_proven": false,
+          "name": "quant.rounding_bias",
+          "reader": "npu_quant_matmul",
+          "recipe": "b3.row37.rounding_bias",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "本 rank absMax/127 的 INT8 往返与实际 HCCL 业务调用、组成员、读写缓冲及完成次序关联。三值、尺度 MAX、业务 SUM 与 reduce-scatter 分别核实。",
+        "status": "按原文"
+      },
+      "row": 38,
+      "variants": []
+    },
+    {
+      "reviewed_rule": {
+        "condition": "两模型仅在现有蓝区制品核到实际投影出口及下游非有限值。完整 K、有限输入及乘积、相同精确和与排列对照。须分别核真实累加阶段、输出转换、词表或其他真实读者与恢复。截短 K、终值写 Inf、压力预测和 FP32 数学参考均不能直接证明设备累加器溢出。",
+        "status": "部分机理一致"
+      },
+      "row": 39,
+      "variants": [
+        {
+          "adapter": "matmul_inputs.1",
+          "checks": "Qwen4 词表头按本地 K 和真实读者重核，未覆盖 TP2 拼接",
+          "execution_proven": false,
+          "name": "matmul.accumulation_range",
+          "reader": "logits_processor._gather_logits",
+          "recipe": "b3.row39.accumulation_range",
+          "review": "现有 TP>1 词表契约",
+          "version": "3.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "补独立 K 和联合 K/V 对照、真实槽归属与跨步读者",
+        "status": "按逐项审查"
+      },
+      "row": 40,
+      "variants": [
+        {
+          "adapter": "main_cache.1",
+          "checks": "分开记录两侧的块表、版本、有效槽、读者、复用和回收",
+          "execution_proven": false,
+          "name": "kv.misdirect.in_block",
+          "reader": "generic_block_sparse_attention",
+          "recipe": "b3.row40.kv_misdirect.in_block",
+          "review": "需逐项探测",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    {
+      "reviewed_rule": {
+        "condition": "D032 明确 41.tail_column，废止 41→20。旧输入替换和 K 描述只作追溯，原版和 B.3 分别操作每头 V 末 2 和 32 列。核实有效新槽正确写入后、注意力消费前的尾部损坏，消费后逐位恢复本次正确值，非目标保持。Qwen4 区分独立与融合 QSA 写入，旧写前一列不计。V4.1 联合 KV 单列，私有副本只作代理。",
+        "status": "独立补验"
+      },
+      "row": 41,
+      "variants": [
+        {
+          "adapter": "main_cache.1",
+          "checks": "分开记录两侧的块表、版本、有效槽、读者、复用和回收",
+          "execution_proven": false,
+          "name": "kv.tail_corruption",
+          "reader": "generic_block_sparse_attention",
+          "recipe": "b3.row41.kv_tail_corruption",
+          "review": "需逐项探测",
+          "version": "3.0.0"
+        }
+      ]
+    }
+  ],
+  "tp_width": 1,
+  "verified_inputs": {
+    "01-memory.md": "a2bbe88ffd8094cc18ac941b53507df6c56870a4a9e9c73681ee30cfb4a20d2b",
+    "02-framework.md": "b46638cc93b3d197900e0d6e3600a304219ba19094fe0f7886bc39d2fa9ce989",
+    "03-adapter.md": "743f41ebcdc92b3a5ec4e6d738da3d0a48f7d785278f6e66df1abe66dbe57a4e",
+    "README.md": "0f6150a7eae31813fb34c2105d9e79154f939a5597bd8269d8d703a3a49ce3c4",
+    "budget.json": "1b5b6889c1930869620659bb557642180c42feec388b3fc1dfd0cc1935cae2ed",
+    "budget.py": "e85d51787aec53e61e8a17c897975d8710c623bfa1e0a729f4c60723b5402eb5",
+    "common.py": "2dc665408b3a0703ab87f44f9e4236eb32d58c727e8866923282332f78b80df4",
+    "delta47.json": "e6eeb3ec7f1ecf122d1c45530295dba4f90a7b2d19de5658caa62f25280dfb3c",
+    "delta47.py": "be221ac695fb3f8aef38e87058ecb178a69266f6cf5658b8bcc8fa9f813d4301",
+    "framework.json": "9f09657eecb1e52d1a87343ea5e95997a6d32496f81f019e0e5a19ad01b2ef10",
+    "framework.py": "712aee3add23a2d6dc753ef42f242fdbb2abb3361dae85314cb65fa89b6d3198",
+    "headers.json": "144980cde7d5eabda9c351cd83b12319704204a1ce5de0a160fb55a6f082378a",
+    "headers.py": "992078732ce12c9ecb620b09ea06e7a32709c70c8dbf1a977aa9488c3bb7d678",
+    "matrix.py": "75c9eeb46ba1dc63d82a15223feac7b656b1da6317500eb7d1d12ecc580fad00",
+    "product.json": "d6fa407327eeddb77a5be91b70e9302448a31a6ba30f445ce69e1c69c2dad364",
+    "product.py": "aa3ae55ddea242775803390c2d76954c20bcfadbf5969a7a015d9bdd00f76542",
+    "q4-33.csv": "1cc31df15f5db6caa3acfb4171e28aa2460966dd4f8237c69a63790d4603e5f1",
+    "scope.json": "00d6e40043ccdb7b5ede351f23f265e9134532c6e886b7f47dc65a818bca3d54",
+    "verify.py": "d40d94581752c32e54cce321b4bee85250947189c2044462ae525258c2aecfa1"
+  },
+  "wheel": "860cc0031b71416947030ea952803f54600fd916a3d5e9e01b56a6c608b041a6"
+}

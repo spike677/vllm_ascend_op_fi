@@ -26,6 +26,30 @@ def negative(data, *flags):
         require(data.get(key) is False, 'UNPROVEN_OFF_' + key)
 
 
+def variant_test_receipt(raw, expected):
+    """Match the named unittest results across the two container output streams."""
+    names=sorted(expected)
+    require(names and len(set(names))==len(names)
+            and all(re.fullmatch(r'test_[a-zA-Z0-9_]+', n) for n in names), 'TEST_NAMES')
+    marker='LOCAL_VARIANTS_PASS '+str(len(names))
+    text=raw.decode('utf-8')
+    before,separator,_=text.partition('Framework plugins ')
+    require(separator and before.count('LOCAL_VARIANTS_PASS')==1 and
+            before.count(marker+'\n')==1, 'TEST_MARKER')
+    # Docker can insert the single stdout record after the test name but
+    # before unittest emits "ok" to stderr. Do not reorder either stream.
+    prefix=before.partition(marker+'\n')[0]
+    require(not prefix or prefix.endswith(('\n',' ... ')), 'TEST_INTERLEAVE')
+    lines=before.replace(marker+'\n','').splitlines()
+    results=[line for line in lines if '.LocalVariant.' in line]
+    require(results==[f'{n} (<run_path>.LocalVariant.{n}) ... ok' for n in names], 'TEST_CASES')
+    summaries=[i for i,line in enumerate(lines) if line.startswith('Ran ')]
+    require(len(summaries)==1 and re.fullmatch(rf'Ran {len(names)} tests in [0-9]+[.][0-9]+s',
+            lines[summaries[0]]) and lines[summaries[0]+1:summaries[0]+3]==['','OK'] and
+            not any(line.startswith(('FAILED','ERROR:','FAIL:')) for line in lines), 'TEST_SUMMARY')
+    return dict(passed=names,interleaved=prefix.endswith(' ... '))
+
+
 def tracker(log):
     # Count warnings, not objects proven to survive process teardown.
     pattern = rb'UserWarning: resource_tracker: There appear to be (\d+) leaked (\w+) objects'
@@ -40,7 +64,9 @@ def source_check(files, wheel_files):
     require(files and all(wheel_files.get(k) == v for k, v in files.items()), 'IMPLEMENTATION')
 
 
-def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_sources=None):
+def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_sources=None, development=False):
+    require(type(development) is bool and (not development or (not v41 and dp2_sources is not None)),
+            'DEVELOPMENT_SCOPE')
     negative(proof, 'plugin', 'control_started', 'trial', 'devices_used', 'loaded_model',
              'qualified', 'actual_field_parameters_verified', 'actual_routing_proven')
     require(proof['wheel'] == wheel and proof['image'] == image, 'STACK')
@@ -57,8 +83,15 @@ def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_source
         required_files.update(('dcatpfi_tools.service_replicas','dcatpfi_tools.service_transition_evidence'))
         dp = proof['dp2']
         negative(dp, 'engine_invoked','lb_proven','weight_revision_proven')
-        tp = 8 if v41 else 2
-        require(dp['dp']==2 and dp['tp']==tp and dp['ep_expected']==tp*2 and
+        tp = 1 if development else 8 if v41 else 2
+        require(dp.get('development_only', False) is development, 'DEVELOPMENT_SCOPE')
+        if development:
+            require(dp['effective_sp'] is None and dp['capacity_proven'] is False and
+                    dp['executor']=='mp' and dp['port']==18001, 'DEVELOPMENT_FACTS')
+            from tools.service_validation.static_image import read_only_args
+            require(proof['argv']==read_only_args(False,True,development=True), 'DEVELOPMENT_ARGS')
+        require(all(type(dp[k]) is int for k in ('dp','tp','ep_expected')) and
+                dp['dp']==2 and dp['tp']==tp and dp['ep_expected']==tp*2 and
                 dp['ep_observed'] is None, 'DP2_LAYOUT')
         require(set(dp2_sources)=={'vllm.v1.engine.core_client','vllm.distributed.parallel_state'}
                 and dp['sources']==dp2_sources,'DP2_SOURCE')

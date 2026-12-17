@@ -44,15 +44,20 @@ def verify_idle():
             not os.environ.get('DCAT_SERVICE_ENABLED'), 'UNEXPECTED_REGISTRATION')
 
 
-def read_only_args(v41, dp2=False):
+def read_only_args(v41, dp2=False, *, development=False):
+    require(type(development) is bool and (not development or (dp2 and not v41)), 'DEVELOPMENT_SCOPE')
     from dcatpfi_tools import service_discovery as discover
-    args = ['serve','/model','--tensor-parallel-size','2' if dp2 and not v41 else '8','--enforce-eager',
+    args = ['serve','/model','--tensor-parallel-size','1' if development else '2' if dp2 and not v41 else '8','--enforce-eager',
             '--quantization','ascend','--worker-extension-cls',discover.WORKER,
             '--middleware',discover.MIDDLEWARE]
     if dp2:
         args += ['--data-parallel-size','2','--data-parallel-size-local','2','--enable-expert-parallel']
         if not v41:
-            args += ['--port','8181']
+            if development:
+                args += ['--host','127.0.0.1','--port','18001','--distributed-executor-backend','mp',
+                         '--gpu-memory-utilization','0.8','--seed','42','--enable-prompt-tokens-details']
+            else:
+                args += ['--port','8181']
     elif v41:
         args += ['--data-parallel-size','1','--data-parallel-size-local','1','--enable-expert-parallel']
     if v41:
@@ -69,7 +74,8 @@ def read_only_args(v41, dp2=False):
 
 
 def main():
-    require(sys.argv[1:] in ([], ['q4'], ['v41'], ['q4-dp2'], ['v41-dp2']), 'MODEL')
+    require(sys.argv[1:] in ([], ['q4'], ['v41'], ['q4-dp2'], ['v41-dp2'], ['q4-tp1-dp2']), 'MODEL')
+    development = sys.argv[1:] == ['q4-tp1-dp2']
     v41 = sys.argv[1:] in (['v41'], ['v41-dp2'])
     dp2 = len(sys.argv)>1 and sys.argv[1].endswith('-dp2')
     require(not list(Path('/dev').glob('davinci*')) and 'vllm' not in sys.modules,'ISOLATED')
@@ -87,7 +93,7 @@ def main():
     require(callable(service_encoder.encoder_fence) and callable(service_visual_site.candidate),
             'IMPORTS')
     from dcatpfi_tools import service_discovery
-    args = read_only_args(v41,dp2)
+    args = read_only_args(v41,dp2,development=development)
     cli = ServeSubcommand()
     parser = FlexibleArgumentParser()
     cli.subparser_init(parser.add_subparsers())
@@ -122,7 +128,13 @@ def main():
                           for m in (core_client,parallel_state)})
     else:
         service_discovery.validate(parsed)
-    require(config.enforce_eager and config.tensor_parallel_size==(2 if dp2 and not v41 else 8) and
+    if development:
+        require(config.tensor_parallel_size == 1 and config.distributed_executor_backend == 'mp'
+                and config.gpu_memory_utilization == 0.8 and parsed.host == '127.0.0.1'
+                and parsed.port == 18001, 'TP1_ARGUMENTS')
+        extra['dp2'].update(development_only=True, effective_sp=None, capacity_proven=False,
+                            executor=config.distributed_executor_backend)
+    require(config.enforce_eager and config.tensor_parallel_size==(1 if development else 2 if dp2 and not v41 else 8) and
             config.enable_expert_parallel is (v41 or dp2) and config.data_parallel_size==(2 if dp2 else 1) and
             config.enable_prefix_caching is (not v41) and config.async_scheduling is (not v41)
             and config.max_num_seqs==(16 if v41 else 8) and not config.language_model_only, 'PARSER')
@@ -165,7 +177,7 @@ def main():
                roles=roles,argv=args,parsed=result,cfe=len(c.sections()),operators=operators,
                devices_used=False,loaded_model=False,trial=False,qualified=False,
                actual_field_parameters_verified=False, actual_routing_proven=False,
-               scope=(('V4.1 1017 DP2 TP8' if v41 else 'Qwen4 DP2 TP2') if dp2 else
+               scope=('Qwen4 development DP2 TP1' if development else ('V4.1 1017 DP2 TP8' if v41 else 'Qwen4 DP2 TP2') if dp2 else
                       ('V4.1 TP8 EP8' if v41 else 'Qwen4 TP8'))+' reference parser and installed static entries only')
     print('STATIC41 '+json.dumps(doc,sort_keys=True))
 

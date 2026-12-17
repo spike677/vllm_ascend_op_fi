@@ -52,6 +52,34 @@ def reconcile(model, inventory, old, new, wheel, notes):
                 control_enabled=False,qualified=False,actual_routing_proven=False)
 
 
+def development_rows(matrix, notes, contracts):
+    """Join a human TP1 review with the installed catalogue, never infer applicability."""
+    require([r['row'] for r in matrix]==list(range(1,42)), 'INCOMPLETE_MATRIX')
+    reviewed={row['变体']:row for row in notes}
+    require(len(reviewed)==len(notes), 'DUPLICATE_REVIEW')
+    seen=set()
+    result=[]
+    for row in matrix:
+        variants=[]
+        for v in row['variants']:
+            name,recipe=v['name'],v['recipe']
+            require(name in reviewed and recipe in contracts and recipe not in seen,'REVIEW_SCOPE')
+            seen.add(recipe)
+            note=reviewed.pop(name)
+            contract=contracts[recipe]
+            require((int(note['库行']),note['适配器'],note['声明读者，待实测']) ==
+                    (row['row'],v['adapter'],v['reader']), 'NOTE_DRIFT')
+            require((row['row'],recipe,v['version'],v['adapter'],v['reader']) ==
+                    (contract['row'],contract['name'],contract['semantic_version'],
+                     contract['adapter_version'],contract['consumer']), 'MAPPING_DRIFT')
+            variants.append(dict(name=name,**{k:v[k] for k in ('recipe','version','adapter','reader')},
+                                 review=note['TP1复核分类'],checks=note['本轮复核重点'],
+                                 execution_proven=False))
+        result.append(dict(row=row['row'],variants=variants,reviewed_rule=row['reviewed_rule']))
+    require(not reviewed and seen==set(contracts), 'UNREVIEWED_VARIANT')
+    return result
+
+
 def summarize(folder, notes_file, *, build='dev44'):
     require(build.startswith('dev') and build[3:].isascii() and build[3:].isdigit(),
             'INVALID_BUILD')

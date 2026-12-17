@@ -63,6 +63,43 @@ class Scope(unittest.TestCase):
         base[1]['entries'].append(entry)
         with self.assertRaisesRegex(ValueError,'DUPLICATE_NAME'):run()
 
+    def test_combined_output_needs_complete_named_results(self):
+        from tools.service_validation.field_readiness import variant_test_receipt
+        names=['test_alpha','test_beta']
+        data=''.join(f'{n} (<run_path>.LocalVariant.{n}) ... ok\n' for n in names)
+        data+='\n------\nRan 2 tests in 0.123s\n\nOK\n'
+        marker='LOCAL_VARIANTS_PASS 2\n'
+        def verify(report):
+            return variant_test_receipt((report+'Framework plugins [x]\n').encode(),names)
+        self.assertFalse(verify(data+marker)['interleaved'])
+        mixed=data.replace('test_beta) ... ','test_beta) ... '+marker)
+        self.assertTrue(verify(mixed)['interleaved'])
+        for bad in (mixed+marker,data,mixed.replace('ok','FAIL',1),mixed.replace('test_alpha','test_beta'),
+                    mixed.replace('OK','OK (skipped=1)'),mixed.replace('Ran 2','Ran 1'),
+                    data.replace('ok','o'+marker+'k',1)):
+            with self.assertRaises(ValueError):
+                verify(bad)
+
+    def test_development_map_requires_actual_installed_contract_and_review(self):
+        from replica_scope import development_rows
+        base=[dict(row=i,reviewed_rule={},variants=[]) for i in range(1,42)]
+        v=dict(name='test',recipe='recipe',version='version',adapter='adapter',reader='reader')
+        base[6]['variants'].append(v)
+        note={'变体':'test','库行':'7','适配器':'adapter','声明读者，待实测':'reader',
+              'TP1复核分类':'review','本轮复核重点':'check'}
+        contract=dict(row=7,name='recipe',semantic_version='version',adapter_version='adapter',consumer='reader')
+        installed={'recipe':contract}
+        result=development_rows(base,[note],installed)
+        self.assertFalse(result[6]['variants'][0]['execution_proven'])
+        for notes,catalogue in [([],installed),([note,note],installed),([note],{}),
+                                ([note],dict(installed,extra=contract)),
+                                ([dict(note,库行='13')],installed),
+                                ([note],dict(recipe=dict(contract,consumer='other')))]:
+            with self.assertRaises(ValueError):
+                development_rows(base,notes,catalogue)
+        with self.assertRaises(ValueError):
+            development_rows(base[:-1],[note],installed)
+
     def test_dp2_and_single_engine_evidence_are_distinct(self):
         from copy import deepcopy
         from tools.service_validation.field_readiness import inspect_static
@@ -90,5 +127,25 @@ class Scope(unittest.TestCase):
             changed=deepcopy(proof)
             changed['dp2'][k]=v
             with self.subTest(field=k),self.assertRaises(ValueError):inspect(changed,sources)
+        dev=deepcopy(proof)
+        dev.update(argv=read_only_args(False,True,development=True))
+        dev['dp2'].update(development_only=True, tp=1, ep_expected=2, port=18001,
+                          executor='mp', effective_sp=None, capacity_proven=False)
+        with self.assertRaisesRegex(ValueError,'DEVELOPMENT_SCOPE'):
+            inspect(dev,sources)
+        files_sha = {name.replace('.','/')+'.py':'same' for name in files}
+        def review(dev, model=False):
+            return inspect_static(dev,'A2','new',sections,files_sha,model,dp2_sources=sources,development=True)
+        self.assertFalse(review(dev)['runtime_dispatch'])
+        for key,val in [('tp', True),('ep_expected',4),('capacity_proven',True),('effective_sp',False)]:
+            with patch.dict(dev['dp2'],{key:val}),self.assertRaises(ValueError):
+                review(dev)
+        with self.assertRaises(ValueError):
+            review(dev,True)
+        for v,multiple in [(False,False),(True,True)]:
+            with self.assertRaises(ValueError):
+                read_only_args(v,multiple,development=True)
+        with patch.dict(dev,argv=dev['argv']+['--tensor-parallel-size','2']),self.assertRaises(ValueError):
+            review(dev)
         proof['argv']=read_only_args(False,False)
         with self.assertRaisesRegex(ValueError,'DP2_ARGUMENT'):inspect(proof,sources)

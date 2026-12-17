@@ -1,0 +1,599 @@
+{
+  "archive_source": "9aa06a2d841b8e2cb54fb66c5a760a35ea04870ad78bf02252c7593e8eaf95b1",
+  "contracts": {
+    "b3.row10.batch_scale_crowding": {
+      "adapter_version": "projection.1",
+      "consumer": "npu_quant_matmul",
+      "name": "b3.row10.batch_scale_crowding",
+      "row": 10,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row10.scale_overestimate": {
+      "adapter_version": "projection.1",
+      "consumer": "npu_quant_matmul",
+      "name": "b3.row10.scale_overestimate",
+      "row": 10,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row11.activation_requant": {
+      "adapter_version": "projection.1",
+      "consumer": "npu_quant_matmul",
+      "name": "b3.row11.activation_requant",
+      "row": 11,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row12.vocabulary_collapse": {
+      "adapter_version": "vocabulary.1",
+      "consumer": "torch.nn.functional.linear",
+      "name": "b3.row12.vocabulary_collapse",
+      "row": 12,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row13.router_round": {
+      "adapter_version": "expert_routing.1",
+      "consumer": "npu_moe_token_unpermute",
+      "name": "b3.row13.router_round",
+      "row": 13,
+      "semantic_version": "1.0.0"
+    },
+    "b3.row14.key_integer_quant.token_post": {
+      "adapter_version": "main_cache.1",
+      "consumer": "generic_block_sparse_attention",
+      "name": "b3.row14.key_integer_quant.token_post",
+      "row": 14,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row15.alias_write_loss": {
+      "adapter_version": "alias.1",
+      "consumer": "causal_conv1d_update",
+      "name": "b3.row15.alias_write_loss",
+      "row": 15,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row16.visual_compute_precision": {
+      "adapter_version": "image_patches.1",
+      "consumer": "visual.position_add",
+      "name": "b3.row16.visual_compute_precision",
+      "row": 16,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row17.spatial_padding": {
+      "adapter_version": "image_patches.1",
+      "consumer": "visual.position_add",
+      "name": "b3.row17.spatial_padding",
+      "row": 17,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row18.norm_output": {
+      "adapter_version": "norm.1",
+      "consumer": "rotary_emb.forward",
+      "name": "b3.row18.norm_output",
+      "row": 18,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row19.accumulation_precision": {
+      "adapter_version": "head_reduction.1",
+      "consumer": "logits_processor._gather_logits",
+      "name": "b3.row19.accumulation_precision",
+      "row": 19,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row2.weight_requant": {
+      "adapter_version": "projection.1",
+      "consumer": "npu_quant_matmul",
+      "name": "b3.row2.weight_requant",
+      "row": 2,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row20.image_previous": {
+      "adapter_version": "image_patches.1",
+      "consumer": "visual.position_add",
+      "name": "b3.row20.image_previous",
+      "row": 20,
+      "semantic_version": "1.0.0"
+    },
+    "b3.row20.input_buffer_swap": {
+      "adapter_version": "projection.1",
+      "consumer": "npu_quant_matmul",
+      "name": "b3.row20.input_buffer_swap",
+      "row": 20,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row21.weight_scale_corruption": {
+      "adapter_version": "projection.1",
+      "consumer": "npu_quant_matmul",
+      "name": "b3.row21.weight_scale_corruption",
+      "row": 21,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row22.position_row_swap": {
+      "adapter_version": "rotary.1",
+      "consumer": "_forward_prepared",
+      "name": "b3.row22.position_row_swap",
+      "row": 22,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row23.nonfinite_projection": {
+      "adapter_version": "projection_output.1",
+      "consumer": "logits_processor._gather_logits",
+      "name": "b3.row23.nonfinite_projection",
+      "row": 23,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row24.sampling_noise_bias": {
+      "adapter_version": "sampler.1",
+      "consumer": "categorical_sample",
+      "name": "b3.row24.sampling_noise_bias",
+      "row": 24,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row26.attention_destination": {
+      "adapter_version": "residual_destination.1",
+      "consumer": "mlp_hyper_connection.combine_and_mix",
+      "name": "b3.row26.attention_destination",
+      "row": 26,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row28.attention_denominator_proxy": {
+      "adapter_version": "attention_key_mass.1",
+      "consumer": "qsa.gate.o_proj",
+      "name": "b3.row28.attention_denominator_proxy",
+      "row": 28,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row3.activation_precision": {
+      "adapter_version": "shared_gate.1",
+      "consumer": "npu_swiglu",
+      "name": "b3.row3.activation_precision",
+      "row": 3,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row30.norm_variance_over": {
+      "adapter_version": "norm.1",
+      "consumer": "rotary_emb.forward",
+      "name": "b3.row30.norm_variance_over",
+      "row": 30,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row30.norm_variance_under": {
+      "adapter_version": "norm.1",
+      "consumer": "rotary_emb.forward",
+      "name": "b3.row30.norm_variance_under",
+      "row": 30,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "adapter_version": "projection.1",
+      "consumer": "npu_quant_matmul",
+      "name": "b3.row31.scale_transfer_corruption",
+      "row": 31,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row32.visual_input_quant": {
+      "adapter_version": "image_patches.1",
+      "consumer": "visual.position_add",
+      "name": "b3.row32.visual_input_quant",
+      "row": 32,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row37.rounding_bias": {
+      "adapter_version": "projection.1",
+      "consumer": "npu_quant_matmul",
+      "name": "b3.row37.rounding_bias",
+      "row": 37,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row39.accumulation_range": {
+      "adapter_version": "matmul_inputs.1",
+      "consumer": "logits_processor._gather_logits",
+      "name": "b3.row39.accumulation_range",
+      "row": 39,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row40.kv_misdirect.in_block": {
+      "adapter_version": "main_cache.1",
+      "consumer": "generic_block_sparse_attention",
+      "name": "b3.row40.kv_misdirect.in_block",
+      "row": 40,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row41.kv_tail_corruption": {
+      "adapter_version": "main_cache.1",
+      "consumer": "generic_block_sparse_attention",
+      "name": "b3.row41.kv_tail_corruption",
+      "row": 41,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row6.position_clip": {
+      "adapter_version": "rotary.1",
+      "consumer": "_forward_prepared",
+      "name": "b3.row6.position_clip",
+      "row": 6,
+      "semantic_version": "2.0.0"
+    },
+    "b3.row7.expert_overflow": {
+      "adapter_version": "expert_capacity.1",
+      "consumer": "npu_moe_token_unpermute",
+      "name": "b3.row7.expert_overflow",
+      "row": 7,
+      "semantic_version": "1.0.0"
+    },
+    "b3.row7.mlp_contribution_loss": {
+      "adapter_version": "mlp_output.1",
+      "consumer": "attn_hyper_connection",
+      "name": "b3.row7.mlp_contribution_loss",
+      "row": 7,
+      "semantic_version": "3.0.0"
+    },
+    "b3.row9.quant_saturation": {
+      "adapter_version": "projection.1",
+      "consumer": "npu_quant_matmul",
+      "name": "b3.row9.quant_saturation",
+      "row": 9,
+      "semantic_version": "2.0.0"
+    }
+  },
+  "device_execution": false,
+  "independent_references": {
+    "q2": {
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "matched": 3
+    },
+    "q3": {
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "matched": 3
+    }
+  },
+  "metadata": {
+    "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+    "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+  },
+  "methods": [
+    "_finalize_with_dp_group",
+    "_prepare_with_dp_group",
+    "_use_ep_sequence_parallel",
+    "finalize",
+    "prepare"
+  ],
+  "model_loaded": false,
+  "qualification_granted": false,
+  "reader_simulated": true,
+  "reference_only_wheel": "e336b82ffc761968aa84949cc9b764cc4fd1fbf03b9dfeebda83a2a5134ccc18",
+  "routing_proven": false,
+  "simulated_collective": true,
+  "source_index": "9f09657eecb1e52d1a87343ea5e95997a6d32496f81f019e0e5a19ad01b2ef10",
+  "source_report": "401253b232580a5d3d5f566331b74aa37de4bc3b070557f79e81760d5939dde2",
+  "sources": 481,
+  "stacks": {
+    "q2": [
+      {
+        "active": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "actual_lengths": [
+          3,
+          1
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          3,
+          1
+        ],
+        "outputs": [
+          [
+            11,
+            12,
+            13
+          ],
+          [
+            21
+          ]
+        ],
+        "packed": [
+          11,
+          12,
+          13,
+          21,
+          0,
+          0
+        ]
+      },
+      {
+        "active": [
+          0,
+          1,
+          2
+        ],
+        "actual_lengths": [
+          3,
+          0
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          3,
+          1
+        ],
+        "outputs": [
+          [
+            11,
+            12,
+            13
+          ],
+          [
+            0
+          ]
+        ],
+        "packed": [
+          11,
+          12,
+          13,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "actual_lengths": [
+          0,
+          2
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          1,
+          2
+        ],
+        "outputs": [
+          [
+            0
+          ],
+          [
+            21,
+            22
+          ]
+        ],
+        "packed": [
+          0,
+          0,
+          21,
+          22
+        ]
+      },
+      {
+        "active": [
+          0,
+          1
+        ],
+        "actual_lengths": [
+          1,
+          1
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          1,
+          1
+        ],
+        "outputs": [
+          [
+            11
+          ],
+          [
+            21
+          ]
+        ],
+        "packed": [
+          11,
+          21
+        ]
+      },
+      {
+        "active": [],
+        "actual_lengths": [
+          0,
+          0
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          1,
+          1
+        ],
+        "outputs": [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "packed": [
+          0,
+          0
+        ]
+      }
+    ],
+    "q3": [
+      {
+        "active": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "actual_lengths": [
+          3,
+          1
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          3,
+          1
+        ],
+        "outputs": [
+          [
+            11,
+            12,
+            13
+          ],
+          [
+            21
+          ]
+        ],
+        "packed": [
+          11,
+          12,
+          13,
+          21,
+          0,
+          0
+        ]
+      },
+      {
+        "active": [
+          0,
+          1,
+          2
+        ],
+        "actual_lengths": [
+          3,
+          0
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          3,
+          1
+        ],
+        "outputs": [
+          [
+            11,
+            12,
+            13
+          ],
+          [
+            0
+          ]
+        ],
+        "packed": [
+          11,
+          12,
+          13,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "active": [
+          2,
+          3
+        ],
+        "actual_lengths": [
+          0,
+          2
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          1,
+          2
+        ],
+        "outputs": [
+          [
+            0
+          ],
+          [
+            21,
+            22
+          ]
+        ],
+        "packed": [
+          0,
+          0,
+          21,
+          22
+        ]
+      },
+      {
+        "active": [
+          0,
+          1
+        ],
+        "actual_lengths": [
+          1,
+          1
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          1,
+          1
+        ],
+        "outputs": [
+          [
+            11
+          ],
+          [
+            21
+          ]
+        ],
+        "packed": [
+          11,
+          21
+        ]
+      },
+      {
+        "active": [],
+        "actual_lengths": [
+          0,
+          0
+        ],
+        "gate_same_pointer": false,
+        "local_tensor_lengths": [
+          1,
+          1
+        ],
+        "outputs": [
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "packed": [
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "tests": 19,
+  "tools": {
+    "collective_routes.py": "829bd854e6e868c011b5667ddf7fcd877bb77415d1fe7604ae6fd266d9225bf5",
+    "full_index_fixture.py": "0c71c7d707b7385d86e5d5ef1a4cb0eb403829fbe2d64dab633d8c12d41bfdf8",
+    "installed_tp8_21.py": "ec40f6391ae33821c130f99987693ec2e3aa7ab923e43127f15139f4214d9e20",
+    "replay_frontend_receipts.py": "823e35c1994c275aca2e3c58f8b39b899a8d4182f808249274c3357c0400df79",
+    "replay_replica_gather.py": "689936381140993218c6106dbdaf552c021cf65f557907a3c9f3b104a3497b0e",
+    "replica_cycle.py": "32c8a7db362825df7596e7a04f6272a7d7a4c8bf82534d7dfc5ee02b59998fce",
+    "replica_gather.py": "9a932e1c824abe0c1bb2dfa99d7665b1c9fed57ed096e17ce3b610f90b63d1ea",
+    "replica_routes.py": "9e480db10f3ba847b989ea78db522a6859240c91ece6a075a378793a1e63aa22",
+    "run_readonly_dp2.py": "e4dbfee595dc10a20478555d99c4410901364aa218b3b0a19388199b8edafd62",
+    "run_replica_frontends.py": "5808012d1323b849d6c80e9505139384d4e8ac8cd69af98527c43c5db29e2a82",
+    "test_replica_cycle.py": "006f7f68d554dc696c9e1c0a4d049f68b89623171c39e2d1f4977a6e31dd1111",
+    "test_replica_encoder.py": "62021164658c4fef6d0fbb26b66be67c6b581e9becbf777bef0a17c79322ef36",
+    "test_replica_expert_inventory.py": "1c498b11f47a018bc8f8007ecb09909a5250c0833a200108c9b7c96b07fbfffb",
+    "test_replica_frontends.py": "7d0a592645489b0b5e16ffc536d425815c5077d199aad596ce35a1b89b25d53e",
+    "test_replica_gather.py": "e7fc46ca610344af4d1e8242598a66ca4bfa76e3ff9ee2426b2b9262a7e7995e",
+    "test_replica_routes.py": "77974b4c361e2f75448139ccdddd57da7e52f994c2d7a05538928c9dfb546df6",
+    "test_replica_tp1.py": "9e22022ce6971f77ec440612401dc204fdd3eee704ea2dc85c085e421a6240f6",
+    "test_service20.py": "00187875c94a36e50d89e50748b930a0e8a4885385705b1b18abed2a5805ad12",
+    "test_service_replicas.py": "7af86496504ae24003a3043d4e97fb8bfffad4a5723c79166d61413a5953bc8e",
+    "test_squeeze_v1_19.py": "ee9a817ec8eda819857f8c168eb136220eaf674cb43b61e8dc0458df7e211100",
+    "test_squeeze_v2_19.py": "b6ae615f05a7d0a20cd125b59d74b8da5b24901bdb7fde48cea4b94a7b81a16c",
+    "v41_roles45.py": "94c3b5871c476e7d543edc8ce7d72df85f7135ef28a875ab1b3c30afe87eaeca"
+  },
+  "wheel": "860cc0031b71416947030ea952803f54600fd916a3d5e9e01b56a6c608b041a6"
+}
