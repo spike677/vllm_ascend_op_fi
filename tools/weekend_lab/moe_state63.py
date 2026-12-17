@@ -28,8 +28,8 @@ def compare_windows(formal, measured, wheel, *, persistent, vocabulary=False):
     comp=load(formal+'-outputs.json')
     logits=load(formal+'-logits.json')
     joint=load(formal+'-join.json')
-    from service_trial21 import OUTPUT_WHEEL
-    if wheel==OUTPUT_WHEEL:
+    from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, OUTPUT_WHEEL
+    if wheel in OUTPUT_BUILDS:
         # +Inf is the explicit target in this ON interval only. Re-derive the
         # signed positions, counts, and both finite OFF segments from raw bytes.
         from role_logits24 import report

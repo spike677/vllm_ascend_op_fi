@@ -1,0 +1,163 @@
+{
+  "artifact": "1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2",
+  "group": {
+    "archive": "1e3cbdfe052ff96221092107f3a4c7a97ddbdf0fbd53161c4bc24ad598720349",
+    "base_deployment_sha256": "ffd7ec0929337ef208e5769a90401aa24f4d5fe6d653720f36f188efd031b064",
+    "deployment": {
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": {
+        "sha256": "f35566ef03bf587d97b3b09f78549e27e054258d25741822ecc265100a02c808",
+        "version": "0.5.0.dev2026121702"
+      },
+      "launch": [
+        "vllm",
+        "serve",
+        "/model",
+        "--served-model-name",
+        "micro41",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19731",
+        "--tensor-parallel-size",
+        "2",
+        "--enable-expert-parallel",
+        "--distributed-executor-backend",
+        "mp",
+        "--dtype",
+        "bfloat16",
+        "--load-format",
+        "dummy",
+        "--skip-tokenizer-init",
+        "--quantization",
+        "ascend",
+        "--language-model-only",
+        "--enforce-eager",
+        "--no-enable-prefix-caching",
+        "--no-async-scheduling",
+        "--block-size",
+        "128",
+        "--max-model-len",
+        "2048",
+        "--max-num-seqs",
+        "8",
+        "--max-num-batched-tokens",
+        "2048",
+        "--gpu-memory-utilization",
+        "0.64",
+        "--seed",
+        "42",
+        "--worker-extension-cls",
+        "fault_injection.b3.service_worker.ServiceExtension",
+        "--middleware",
+        "dcatpfi_tools.service_native.Middleware"
+      ],
+      "model": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+      },
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "runtime": {
+        "architectures": [
+          "DeepseekV41ForCausalLM"
+        ],
+        "asynchronous": false,
+        "capacity": 8,
+        "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+        "dbo": false,
+        "dcp": 1,
+        "dp": 1,
+        "eager": true,
+        "ep_enabled": true,
+        "external_kv": false,
+        "lora": false,
+        "max_batched_tokens": 2048,
+        "max_model_len": 2048,
+        "model_role": "index_query",
+        "outer_type": "deepseek_v41",
+        "pcp": 1,
+        "pp": 1,
+        "prefix": false,
+        "runner": "v1",
+        "speculative": false,
+        "text_type": "deepseek_v41",
+        "tp_size": 2
+      },
+      "wheel": "1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2"
+    },
+    "deployment_sha256": "29aead01d8ce32b284d78bca050cf1425951ac968d56d5d26b7d457732f0a2a6",
+    "group_sha256": "ffc2480750afd9f9e130bea4936e0093fed3f05977f6ca064d4e6b6947dc670e",
+    "ranks": [
+      0,
+      1
+    ]
+  },
+  "measures_enabled": false,
+  "parsed": {
+    "architectures": [
+      "DeepseekV41ForCausalLM"
+    ],
+    "outer": "deepseek_v41",
+    "parser": "DeepseekV41Config",
+    "role": "index_query",
+    "source": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "text": "deepseek_v41",
+    "text_parser": "DeepseekV41Config"
+  },
+  "profile": {
+    "model": "v41",
+    "operation": "roles-load"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "reverted_to_read_only": true,
+  "route_count": 1,
+  "sha256": {
+    "attempt-0/after-revoke": "0c1a60c0e42033d3e81208427dc4ded4f56b3cff6a143efe3e1ea890f50407bb",
+    "identity": "75e5d378d48279257cde34ffa60ff510a4cdfd52f264a53103bae12c395e7bec",
+    "initial": "e14d75d2d6268ac0c83e90bdb8c0c9331a4df24bb12617a988bcb7987032b004",
+    "read-only": "0c1a60c0e42033d3e81208427dc4ded4f56b3cff6a143efe3e1ea890f50407bb",
+    "release": "0e0e652289174b002f16940aab9517316ba52ad522f38561ce3f4cdf47b63cd1",
+    "scoped-trial": "693cc2463cdd2e80215f616a2281f10457e8799205d1396f42a9f57065ebcb7b"
+  },
+  "targets": [
+    "b3.row23.nonfinite_projection"
+  ],
+  "unavailable": {},
+  "verified_routes": 1
+}

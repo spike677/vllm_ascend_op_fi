@@ -64,7 +64,7 @@ def compare(plain,native):
             return message.get('content'),message.get('reasoning')
         chat=response(a)==response(b)
     multi=y['profiles'][0]['profile']=='v41-tp2-ep2' and y['profiles'][0]['capacity']>1
-    from service_trial21 import ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL
+    from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, ROLE_BUILDS,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL
     roles=y['build']['sha256'] in ROLE_BUILDS
     rotary_only=y['build']['sha256']==SWA_WHEEL
     long_role=roles and multi and {x['primitive'] for x in y['validated']}=={'position_clip'}
@@ -86,7 +86,7 @@ def compare(plain,native):
     if sampling:
         first='exponential_noise' if multi else 'repeat_counter'
         check({step['primitive'] for step in y['validated']}=={first},'SAMPLING_ONLY')
-    if y['build']['sha256']==OUTPUT_WHEEL:
+    if y['build']['sha256'] in OUTPUT_BUILDS:
         first='output_inf'
         check({step['primitive'] for step in y['validated']}=={first},'OUTPUT_ONLY')
     if y['build']['sha256']==ORDER_WHEEL:

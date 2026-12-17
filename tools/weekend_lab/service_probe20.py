@@ -95,12 +95,12 @@ def request_json(path, body):
 
 
 # qn29: softmax(+Inf) generates a non-JSON probability. Keep the HTTP 400 as
-# an effect and request token IDs in all three phases for this Q4-only trial.
-# The independent measurement retains unmodified, pre-softmax logits.
+# an effect. Use token IDs for all three phases of the output proxy.
+# Q4 captures logits separately. V4.1 adds distinct scored OFF controls.
 TOKEN_ONLY_OUTPUT = False
 if ROLES:
-    from service_trial21 import OUTPUT_WHEEL
-    TOKEN_ONLY_OUTPUT = json.loads(Path('/trial/build.json').read_bytes())['sha256'] == OUTPUT_WHEEL
+    from service_trial21 import OUTPUT_BUILDS
+    TOKEN_ONLY_OUTPUT = json.loads(Path('/trial/build.json').read_bytes())['sha256'] in OUTPUT_BUILDS
 
 
 SEPARATE_OFF_SCORES=V41 and OPERATION=='roles-measure' and TOKEN_ONLY_OUTPUT
@@ -111,7 +111,7 @@ def completion(prompts, n, *, off_scores=False):
                 logprobs=5, return_token_ids=True, ignore_eos=True)
     if V41:
         body.update(model='micro41', prompt=prompts[0] if len(prompts)==1 else prompts)
-        if OPERATION=='roles-measure' and (not SEPARATE_OFF_SCORES or off_scores):
+        if MEASURE and (not SEPARATE_OFF_SCORES or off_scores):
             # Ask for the sampled token's score even when skip_tokenizer_init is set.
             # Never substitute a top candidate for a missing reference score.
             body.update(logprobs=1, return_tokens_as_token_ids=True)
@@ -161,6 +161,12 @@ def infer(label, prompts, n=4, *, control_salt=None, sampling=False):
     result = dict(tokens=[c.get('token_ids') or c['logprobs']['tokens'] for c in ordered],
                   cached=cached, duration=time.monotonic()-t, started=t, ended=time.monotonic(),
                   text=[c['text'] for c in ordered], prompts=prompts)
+    if V41 and MEASURE:
+        # Keep the wire response unchanged, including null or non-finite scores.
+        # Presence alone says nothing about the reference token after divergence.
+        result['score_request'] = dict(logprobs=body.get('logprobs'),
+            token_ids=body.get('return_tokens_as_token_ids',False),
+            returned=[len((c.get('logprobs') or {}).get('token_logprobs') or []) for c in ordered])
     if control_salt is not None:
         result['cache_salt']=control_salt
     if RANDOM_TRIAL:
@@ -428,7 +434,7 @@ def launch():
             if TOKEN_ONLY_OUTPUT:
                 check(scope=={scoped.OUTPUT_NAME} and parsed_body.logprobs is None
                       and parsed_body.return_token_ids,'NONFINITE_TOKEN_PROTOCOL')
-            if V41 and OPERATION=='roles-measure':
+            if V41 and MEASURE:
                 scored=(CompletionRequest.model_validate(completion(sample,4,off_scores=True))
                         if SEPARATE_OFF_SCORES else parsed_body)
                 check(scored.logprobs==1 and scored.return_tokens_as_token_ids

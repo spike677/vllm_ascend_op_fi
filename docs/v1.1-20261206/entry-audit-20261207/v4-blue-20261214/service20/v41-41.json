@@ -145,11 +145,11 @@
       "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
       "moe-decisions57.tsv": "a2295c655f3e0da79b0444a98ee5018ee40aa32ce5f14551006e75808ba6483a",
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
-      "nonfinite-decisions.tsv": "15555f19b2bc0b931d830e35969773c0c4c4011138c3b4e887ff6c8f96fab539",
+      "nonfinite-decisions.tsv": "97ae042dbec6299cc8876fbff48aefefea396d0243a00a7021542f4843ce941a",
       "reduction-decisions.tsv": "9eb483753eb53b03271aeeea059b27bb699d34df963bf3774a59dd0655540632",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
       "tail-decisions63.tsv": "4dd9792fcf47611cfb115fc895fc19e880043304a9956d862cfe38762929cd6e",
-      "v41-effect62.json": "0921350dfb3942b0969401ad58c369c415978dad3149182bc0a24ccac40484b4",
+      "v41-effect62.json": "23e5ef8a7a020031f6112fe8991159412b731c8f0ac140e8765f5b0b18902330",
       "vad7-choices.json": "0cf486a04f413a24caa314c293095967d304545128c77861604076c1452110b9",
       "vh27-choices.json": "2520a68adf032128e2c66d30dfc5434251e5f67e062a50992199c1d361d478b7",
       "vhe27-scores.json": "e73bcfd6990675745edef679b3f31c9d86548876f7c3d2760b650bdf87dae01e",
@@ -164,7 +164,9 @@
       "vme18-scores.json": "56ab9ade3e78eb1b64c688268df05b1e96006b4685bab29c4301346ebd8e7510",
       "vme7-scores.json": "f2c7c0ffd38e6528e817d8e13a7f39309e43b0cc2551f4b29dba019f9fad1dcd",
       "vn29-choices.json": "aca3949b1f85d642ba0ccec594a16d1b9aed45c0d0d071e47b931ee4af5efcb3",
+      "vn31-choices.json": "ad95abc201114e4f8f09e4deb056865eec385b7d02661975572d2b4bf3a8bfaf",
       "vne29c-scores.json": "b6c19652ad05a42c1851663b1f69e5f678320e40b7a6918ee4a96c5006f3590f",
+      "vne31-scores.json": "339f6d138df57398892c90c06083071524c4a39475e37256722594b1fbee0976",
       "vo28-choices.json": "c94ef7fb760041f9877f5a2cce9fa9643679a43f7f034c049a895e06f12edd57",
       "vocabulary-decisions75.tsv": "9b8f5d836810c01543c117a768e4bd93433e979842581a79c511a37693af10ab",
       "voe28-scores.json": "36755b8ab913ced5efa6e2777d228700512b890778a841f3ef8526435a66db78",
@@ -1904,6 +1906,134 @@
       "qualification_granted": false,
       "sha256": "f89716d31a8ed9a8159f9457e7fb88f3cef89d2b2af528fe09da63cb2e500efb",
       "source": "vn29-join.json"
+    },
+    {
+      "archive": "fdc309ef270de17a8bfa534655a32e99d46b5779f609c826509f1e9f2ff348b4",
+      "artifact": "1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2",
+      "configuration": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "f35566ef03bf587d97b3b09f78549e27e054258d25741822ecc265100a02c808",
+          "version": "0.5.0.dev2026121702"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "micro41",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19731",
+          "--tensor-parallel-size",
+          "2",
+          "--enable-expert-parallel",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--load-format",
+          "dummy",
+          "--skip-tokenizer-init",
+          "--quantization",
+          "ascend",
+          "--language-model-only",
+          "--enforce-eager",
+          "--no-enable-prefix-caching",
+          "--no-async-scheduling",
+          "--block-size",
+          "128",
+          "--max-model-len",
+          "2048",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "2048",
+          "--gpu-memory-utilization",
+          "0.64",
+          "--seed",
+          "42",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 8,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 2048,
+          "max_model_len": 2048,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
+        "wheel": "1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2"
+      },
+      "deployment": "29aead01d8ce32b284d78bca050cf1425951ac968d56d5d26b7d457732f0a2a6",
+      "formal": "vn31",
+      "measured": "vne31",
+      "measurement_archive": "3b1c7ca03e415e10163527cf45ce88a2692fd54c30b0b6370950e5c6901efc89",
+      "qualification_granted": false,
+      "sha256": "bb648bd1c0e0c7ed08eea26b5c373f2efa64ccd2fcfeacbc78e290d93878f733",
+      "source": "vn31-join.json"
     }
   ],
   "rows": [
@@ -17352,6 +17482,54 @@
             "NO_LOGITS",
             "NO_LOGITS"
           ]
+        },
+        {
+          "effective": 0,
+          "gaps": {
+            "PREFIX_DIVERGED": 9,
+            "TARGET_SCORE_MISSING": 3
+          },
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "projection.nonfinite",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 23,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "3.2.0",
+          "tag": "vne31",
+          "text_changed": null,
+          "tokens_changed": 3,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
         }
       ],
       "historical_reproduction": false,
@@ -17364,6 +17542,15 @@
           "text_changed": null,
           "token_changed": true,
           "window": "vn29"
+        },
+        {
+          "deployment": "29aead01d8ce32b284d78bca050cf1425951ac968d56d5d26b7d457732f0a2a6",
+          "mechanism": "效果代理",
+          "public": "projection.nonfinite",
+          "text_available": false,
+          "text_changed": null,
+          "token_changed": true,
+          "window": "vn31"
         }
       ],
       "legacy_injection": "已验证",
@@ -17615,6 +17802,195 @@
           "site": "language_model.model.layers.3.mlp.shared_experts.down_proj",
           "source": "vn29-join.json",
           "version": "3.1.0",
+          "writes_and_consumption": true
+        },
+        {
+          "adapter": "projection_output.1",
+          "comparison": null,
+          "counterexample": "短题实选层 3。带载每秩 184 步，回放实选层 0 的 7 步共 17 行，全轴层 3 的 177 步共 259 行。不能由逻辑层号推断实际来源。非有限值始于投影后，未证实内部乘加溢出。两次独立 OFF 请求不能代替开启期评分。",
+          "deployment": "29aead01d8ce32b284d78bca050cf1425951ac968d56d5d26b7d457732f0a2a6",
+          "field_validated": false,
+          "finding": "A2 四层量化小样 TP2/EP2。逻辑末层核实际共享专家下投影及其进入归约的操作数，归约后的目标值与加法第一输入逐位核对。仅在私有副本替换有效序列末行第 0 列。双入口与独立测量各每秩 18 步 28 行。",
+          "formal": "vn31",
+          "gain": "1",
+          "grade": "效果代理",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              }
+            },
+            "nonfinite": {
+              "by_rank": {
+                "0": {
+                  "attempts": 18,
+                  "changed": 28,
+                  "consumed": 18,
+                  "failed": 0,
+                  "global_column": null,
+                  "hits": 18,
+                  "reader": "torch._foreach_add",
+                  "received": 28,
+                  "skips": 0,
+                  "valid_rows": 28
+                },
+                "1": {
+                  "attempts": 18,
+                  "changed": 28,
+                  "consumed": 18,
+                  "failed": 0,
+                  "global_column": null,
+                  "hits": 18,
+                  "reader": "torch._foreach_add",
+                  "received": 28,
+                  "skips": 0,
+                  "valid_rows": 28
+                }
+              },
+              "intermediate_overflow_proven": false,
+              "verified": true
+            },
+            "off_change": false,
+            "proof": "9edb02e725f67d58bacba9210fd67ed479c8fa008dffc85f9b944b5552e728b8",
+            "query": "70e43a74912adb9d678a78445873dfb778bdde3b3f3a2cca26c7da3876324762",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": true
+          },
+          "model": "v41",
+          "public": "projection.nonfinite",
+          "qualification_granted": false,
+          "reader": "torch._foreach_add",
+          "role": "projection_output",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "nonfinite": {
+                "by_rank": {
+                  "0": {
+                    "attempts": 18,
+                    "changed": 28,
+                    "consumed": 18,
+                    "failed": 0,
+                    "global_column": null,
+                    "hits": 18,
+                    "reader": "torch._foreach_add",
+                    "received": 28,
+                    "skips": 0,
+                    "valid_rows": 28
+                  },
+                  "1": {
+                    "attempts": 18,
+                    "changed": 28,
+                    "consumed": 18,
+                    "failed": 0,
+                    "global_column": null,
+                    "hits": 18,
+                    "reader": "torch._foreach_add",
+                    "received": 28,
+                    "skips": 0,
+                    "valid_rows": 28
+                  }
+                },
+                "intermediate_overflow_proven": false,
+                "verified": true
+              },
+              "off_change": false,
+              "proof": "2cbe67b4caafd75dbed5e879d89be94077107b6b4974d354eacc4f2fb1e94677",
+              "query": "0179d707e833be3082a9a617b9761be42e4f92f637957f7ed8894a8fd4bb5958",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": true
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "nonfinite": {
+                "by_rank": {
+                  "0": {
+                    "attempts": 18,
+                    "changed": 28,
+                    "consumed": 18,
+                    "failed": 0,
+                    "global_column": null,
+                    "hits": 18,
+                    "reader": "torch._foreach_add",
+                    "received": 28,
+                    "skips": 0,
+                    "valid_rows": 28
+                  },
+                  "1": {
+                    "attempts": 18,
+                    "changed": 28,
+                    "consumed": 18,
+                    "failed": 0,
+                    "global_column": null,
+                    "hits": 18,
+                    "reader": "torch._foreach_add",
+                    "received": 28,
+                    "skips": 0,
+                    "valid_rows": 28
+                  }
+                },
+                "intermediate_overflow_proven": false,
+                "verified": true
+              },
+              "off_change": false,
+              "proof": "e193c0a8f828a5e39360e275c3d31f947dce5dbf1556928d1c653227d8e55d9a",
+              "query": "c6b930891a3d26401323fdbbb8e8c03ed0a5e852a468d2deb09bfa7018bee786",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": true
+            }
+          },
+          "row": "23",
+          "site": "language_model.model.layers.3.mlp.shared_experts.down_proj",
+          "source": "vn31-join.json",
+          "version": "3.2.0",
           "writes_and_consumption": true
         }
       ],
@@ -22931,6 +23307,56 @@
       "source": "vne29c-scores.json",
       "tag": "vne29c",
       "wheel": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54"
+    },
+    "vne31": {
+      "archive": "3b1c7ca03e415e10163527cf45ce88a2692fd54c30b0b6370950e5c6901efc89",
+      "deployment_sha256": "29aead01d8ce32b284d78bca050cf1425951ac968d56d5d26b7d457732f0a2a6",
+      "environment_sha256": "a581e442b97453755834710a92bd2e779490c33a59b937ca4b06629cfb302489",
+      "formal": "vn31",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121702",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "fc7f42c80b6e6660e1e5e41b6737cf2759f914053db062b8c30ad1ccf04feeec",
+      "sha256": "339f6d138df57398892c90c06083071524c4a39475e37256722594b1fbee0976",
+      "source": "vne31-scores.json",
+      "tag": "vne31",
+      "wheel": "1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2"
     },
     "voe28": {
       "archive": "c0a88bbb46bacfd6c8e5eb640579a7b59fc9040038895196ea9281d9a76b40d8",

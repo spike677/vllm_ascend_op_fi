@@ -1,6 +1,6 @@
 # DeepSeek V4.1 A2 TP2 EP2 四层量化小样固定参考评分
 
-独立测量有 72/368 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
+独立测量有 72/380 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
 
 三阶段依次为基线、故障和清理后。每个样本按输入 token、choice index、位置和完整前缀对齐，三阶段共用有效位置。NLL 按有效 token 数加权，PPL 为 exp(NLL)。ΔNLL 和 PPL 比值比较故障和基线，清理后的差值与比值见逐项 JSON。回答与 token 列计自由生成变化的样本数。
 
@@ -35,6 +35,7 @@
 |22|rope.position_row_swap 2.0.0|[vte8](vte8-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |22|rope.position_row_swap 2.0.0|[vte9](vte9-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |23|projection.nonfinite 3.1.0|[vne29c](vne29c-scores.json)|0/3|0/12|—|—|—|—|不可读 / 3|无完整分数|TARGET_SCORE_MISSING×3、PREFIX_DIVERGED×9|
+|23|projection.nonfinite 3.2.0|[vne31](vne31-scores.json)|0/3|0/12|—|—|—|—|不可读 / 3|无完整分数|TARGET_SCORE_MISSING×3、PREFIX_DIVERGED×9|
 |30|norm.variance_over 2.0.0|[vte8](vte8-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |30|norm.variance_under 2.0.0|[vte8](vte8-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |31|quant.scale_transfer_corruption 2.0.0|[vme7](vme7-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
@@ -55,5 +56,6 @@
 - vme18 补参考 token 分数。mlp.contribution_loss。
 - vre21 补参考 token 分数。moe.expert_overflow、moe.router_round。
 - vne29c 补参考 token 分数。projection.nonfinite。
+- vne31 补参考 token 分数。projection.nonfinite。
 
 [制品、部署、原件摘要与分项结果](v41-effect62.json)

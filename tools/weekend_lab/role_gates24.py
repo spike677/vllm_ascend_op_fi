@@ -10,7 +10,7 @@ from role_export24 import reviewed_groups
 from role_join24 import join
 from service_accept20 import ROOT, GATES, ROWS, deployed, documented_command, linux_checks, receipt
 from service_plain_review20 import compare
-from service_trial21 import ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, load_targets
+from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, load_targets
 
 
 def verify_install(wheel=ROLE_WHEEL,*,pending=None):
@@ -20,7 +20,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
                     JOINT_WHEEL:('dev13','wheel36-a'), KEY_WHEEL:('dev15','wheel39-a'),
                     MLP_WHEEL:('dev18','wheel46-a'),MOE_WHEEL:('dev21','wheel50-a'),
                     TAIL_WHEEL:('dev23','wheel63-a'), REPLAY_WHEEL:('dev24','wheel65-a'),
-                    SAMPLING_WHEEL:('dev30','artifact-dev30'),
+                    REPLAY_OUTPUT_WHEEL:('dev31','artifact-dev31'), SAMPLING_WHEEL:('dev30','artifact-dev30'),
                     OUTPUT_WHEEL:('dev29','artifact-dev29'),
                     ORDER_WHEEL:('dev28','artifact-dev28'),
                     VOCAB_WHEEL:('dev27','artifact-dev27'),
@@ -32,7 +32,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
         pending.append(f'tp8-v3-{version}.json')
         images=images[:-1]
     names,usage=installed_evidence(wheel,version,Path('.codex-tmp')/folder,
-                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13,41,3,12,19,23,24] if wheel==SAMPLING_WHEEL else [15,14,40,7,7,13,41,3,12,19,23] if wheel==OUTPUT_WHEEL else [15,14,40,7,7,13,41,3,12,19] if wheel==ORDER_WHEEL else [15,14,40,7,7,13,41,3,12] if wheel==VOCAB_WHEEL else [15,14,40,7,7,13,41,3] if wheel==GATE_WHEEL else [15,14,40,7,7,13,41] if wheel in (TAIL_WHEEL,REPLAY_WHEEL) else [15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
+                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13,41,3,12,19,23,24] if wheel in (REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL) else [15,14,40,7,7,13,41,3,12,19,23] if wheel in OUTPUT_BUILDS else [15,14,40,7,7,13,41,3,12,19] if wheel==ORDER_WHEEL else [15,14,40,7,7,13,41,3,12] if wheel==VOCAB_WHEEL else [15,14,40,7,7,13,41,3] if wheel==GATE_WHEEL else [15,14,40,7,7,13,41] if wheel in (TAIL_WHEEL,REPLAY_WHEEL) else [15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
     for target in images:
         roles=read(ROOT/f'tp8-{target}-{version}.json')['roles']
         check(roles['public']=={k:v['source'] for k,v in names.items()} and not roles['bound']
@@ -144,7 +144,7 @@ def baseline(tag,plain,model):
         mlp=outputs['artifact']==MLP_WHEEL
         moe=outputs['artifact'] in (MOE_WHEEL,REPLAY_WHEEL)
         tail=outputs['artifact']==TAIL_WHEEL
-        proxy=outputs['artifact']==OUTPUT_WHEEL
+        proxy=outputs['artifact'] in OUTPUT_BUILDS
         order=outputs['artifact']==ORDER_WHEEL
         vocab=outputs['artifact']==VOCAB_WHEEL
         gate=outputs['artifact']==GATE_WHEEL
@@ -198,7 +198,7 @@ def reviewed_recovery(controls,pressure,joined):
 
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
     wheel=read(ROOT/(tag+'-scope.json'))['artifact']
-    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev27',ORDER_WHEEL:'dev28',OUTPUT_WHEEL:'dev29',SAMPLING_WHEEL:'dev30'}[wheel]
+    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev27',ORDER_WHEEL:'dev28',OUTPUT_WHEEL:'dev29',SAMPLING_WHEEL:'dev30',REPLAY_OUTPUT_WHEEL:'dev31'}[wheel]
     pending=[]
     names,usage=verify_install(wheel,pending=pending)
     window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
@@ -224,7 +224,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     if wheel==SAMPLING_WHEEL:
         check(not long_run and set(variants)=={'sampling.noise_bias'},'SAMPLING_SCOPE')
         expected=Counter([24])
-    if wheel==OUTPUT_WHEEL:
+    if wheel in OUTPUT_BUILDS:
         check(not long_run and set(variants)=={'projection.nonfinite'},'OUTPUT_SCOPE')
         expected=Counter([23])
     if wheel==ORDER_WHEEL:
@@ -274,7 +274,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         check(all(f in refs for f in pending),'INSTALLATION_PENDING')
         refs=[f for f in refs if f not in pending]
         controls['pending_installation']=pending
-    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL):
+    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL):
         if wheel==REPLAY_WHEEL:
             refs.extend(['moe-replay64.json','moe-replay65.tsv','health-check65.json'])
         if wheel==SAMPLING_WHEEL:
@@ -286,7 +286,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
             refs.append('sampling-decisions.tsv')
             if model=='v41':
                 refs.append(tag+'-outputs.json')
-        elif wheel==OUTPUT_WHEEL:
+        elif wheel in OUTPUT_BUILDS:
             from service_trial21 import output_checks
             import importlib.util
             spec=importlib.util.spec_from_file_location('output_report', Path(__file__).resolve().parents[1]/'service_validation'/'output_report.py')
@@ -294,6 +294,21 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
             spec.loader.exec_module(validator)
             validator.review(joined,output_checks())
             refs.append('nonfinite-decisions.tsv')
+            if wheel == REPLAY_OUTPUT_WHEEL:
+                check(model == 'v41' and not long_run, 'OUTPUT_REPLAY_DEPLOYMENT')
+                file = Path(__file__).resolve().parents[1]/'service_validation'/'replay_projection.py'
+                spec = importlib.util.spec_from_file_location('projection_replay', file)
+                replay = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(replay)
+                cases = [(tag, 'roles'), (measure, 'roles-measure')]
+                if pressure:
+                    cases.append((stress, 'roles-load'))
+                for run, mode in cases:
+                    archive = Path('.codex-tmp/dcat-blue-1215-service-'+run)/'evidence.tar.gz'
+                    source = run+'-origins.json'
+                    report = replay.verify(archive,receipt(run),mode)
+                    check(report['wheel']==wheel and report==read(ROOT/source),'OUTPUT_REPLAY_CHAIN')
+                    refs.append(source)
         elif wheel==ORDER_WHEEL:
             from service_trial21 import reduction_checks
             checker=reduction_checks()
@@ -324,7 +339,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         if model=='q4':
             from role_logits24 import report
             check(report(tag)==read(ROOT/(tag+'-logits.json')),'LOGIT_IDENTITY')
-            if wheel in (GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL) and pressure and (ROOT/(tag+'-state-review.json')).exists():
+            if wheel in (GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,REPLAY_OUTPUT_WHEEL) and pressure and (ROOT/(tag+'-state-review.json')).exists():
                 from moe_state63 import compare_windows
                 contrast=read(ROOT/(tag+'-off-contrast.json'))
                 review=read(ROOT/(tag+'-state-review.json'))
@@ -435,6 +450,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     CACHE_WHEEL:'blue_dev1601_qsa_cache_tp2',JOINT_WHEEL:'blue_dev1602_swa_cache_tp2_ep2',
     TAIL_WHEEL:('blue_dev1612_q4_tail_tp2' if model=='q4' else 'blue_dev1612_v41_joint_tail_tp2_ep2'),
     SAMPLING_WHEEL:('blue_dev1701_q4_counter_tp2' if model=='q4' else 'blue_dev1701_v41_noise_tp2_ep2'),
+    REPLAY_OUTPUT_WHEEL:'blue_dev1702_v41_output_tp2_ep2',
     OUTPUT_WHEEL:('blue_dev1618_q4_output_tp2' if model=='q4' else 'blue_dev1618_v41_output_tp2_ep2'),
     ORDER_WHEEL:('blue_dev1617_q4_order_tp2' if model=='q4' else 'blue_dev1617_v41_order_tp2_ep2'),
     VOCAB_WHEEL:('blue_dev1616_q4_vocab_tp2' if model=='q4' else 'blue_dev1616_v41_vocab_tp2_ep2'),
@@ -471,7 +487,8 @@ def reports():
             ('q4','qo28','qoe28','qtplain8','qol28',False),
             ('v41','vo28','voe28','plainvm7','vol28',False),
             ('q4','qn29b','qne29b','qtplain8','qnl29b',False),
-            ('v41','vn29','vne29c','plainvm7','vnl29b',False)]:
+            ('v41','vn29','vne29c','plainvm7','vnl29b',False),
+            ('v41','vn31','vne31','plainvm7','vnl31',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

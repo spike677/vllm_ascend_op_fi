@@ -11,7 +11,7 @@ from service_plain_review20 import compare
 from service_recovery20 import check_clean
 from service_review20 import read_archive, OUTPUT
 from service_audit20 import validate_archive
-from service_trial21 import WHEEL, CONTRACT_WHEEL, OUTPUT_WHEEL
+from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, WHEEL, CONTRACT_WHEEL, OUTPUT_WHEEL
 
 
 def read_case(tag):
@@ -38,7 +38,7 @@ def closed_artifacts(tag):
     # sealed Q4 role trials requested tokens without optional probabilities.
     inputs=d['in/inputs.json']
     check(sha(inputs)==record['inputs'],'PAIR_INPUTS')
-    token_only=(record['build']['sha256']==OUTPUT_WHEEL and
+    token_only=(record['build']['sha256'] in OUTPUT_BUILDS and
                 json.loads(inputs)['service_probe20.py']=='3710096a9cf35b4d213dca095343d65b9fe550e129777464f38e5db1fa93a52e'
                 and all(p['profile']=='q4-tp2' for p in reviewed['profiles']) and bool(reviewed['profiles']))
     def sample(k):

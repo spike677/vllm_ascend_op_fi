@@ -16,6 +16,24 @@ def record(rank, count):
 
 
 class OutputEvidence(unittest.TestCase):
+    def test_actual_replay_sources(self):
+        d=record(0,1)
+        other=ev.V41_SITE.replace('layers.3.','layers.0.')
+        info=dict(steps=1,rows=2,scheduled=510,valid=190,shape=[190,5120],
+                  selected=[127,189],logical=[447,509],reduction_input_verified=True,
+                  add_feature_exact=True)
+        d['nonfinite']['origins']={other+'/compact':info}
+        ev.observed(d,0,True)
+        for field,value in [('rows',1), ('steps',2), ('logical',[447,510]), ('selected',[127,190]),
+                            ('reduction_input_verified',False), ('add_feature_exact',False)]:
+            bad=deepcopy(d)
+            bad['nonfinite']['origins'][other+'/compact'][field]=value
+            with self.assertRaises(ValueError):
+                ev.observed(bad,0,True)
+        d['nonfinite']['origins']={other+'/full':info}
+        with self.assertRaises(ValueError):
+            ev.observed(d,0,True)
+
     def test_repeated_hits_required(self):
         a={i:record(i,1) for i in (0,1)}
         b={i:record(i,2) for i in (0,1)}

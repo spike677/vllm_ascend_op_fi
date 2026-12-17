@@ -34,7 +34,7 @@ def recipe_check(recipe):
             and recipe['mode'] == recipe['handler'] == 'output_inf'
             and type(recipe['gain']) is int and recipe['gain'] == 1
             and recipe['consumer'] == (SHARED if micro else HEAD)
-            and recipe['semantic_version'] == ('3.1.0' if micro else '3.0.0')
+            and recipe['semantic_version'] in (('3.1.0','3.2.0') if micro else ('3.0.0',))
             and recipe['scope'] == (V41_SITE if micro else HEAD_SITE), 'OUTPUT_RECIPE')
     return micro
 
@@ -131,6 +131,20 @@ def observed(r, rank, micro):
     require(count(r['readers']) and d['received_rows'] == d['changed'] == r['readers']
             and d['joined'] == r['steps'] == r['attempts']['consumed']
             and set(r['skipped']) <= (set() if micro else {'NO_OUTPUT'}), 'OUTPUT_READER')
+    if micro and 'origins' in d:
+        origins = d['origins']
+        require(sum(f['steps'] for f in origins.values()) == d['joined']
+                and sum(f['rows'] for f in origins.values()) == d['received_rows'],'OUTPUT_ORIGIN_COUNT')
+        for path, f in origins.items():
+            name, mode = path.rsplit('/',1)
+            compact = f['scheduled'] > f['valid']
+            require(mode == ('compact' if compact else 'full')
+                    and (name == V41_SITE or (compact and name==V41_SITE.replace('layers.3.','layers.0.')))
+                    and f['scheduled'] >= f['valid'] > 0 and f['shape'][1] == 5120
+                    and f['shape'][0] >= f['valid'] and f['logical'][-1] == f['scheduled']-1
+                    and f['selected'][-1] == f['valid']-1
+                    and f['reduction_input_verified'] is True and f['add_feature_exact'] is True,
+                    'OUTPUT_ORIGIN_EVIDENCE')
     if micro:
         require(d['members'] == [0,1] and d['layout'] in (DP,TP), 'OUTPUT_MEMBERS')
     else:

@@ -119,8 +119,8 @@ def report(tag):
         needed.update(f+'.raw' for f in fn)
         pair_paths=['device/'+stem+'score-'+k for k in ('base','restored')]
         if any(f+'.json' in d for f in pair_paths):
-            from service_trial21 import OUTPUT_WHEEL
-            check(not q4 and info['build']['sha256']==OUTPUT_WHEEL and row['row']==23
+            from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, OUTPUT_WHEEL
+            check(not q4 and info['build']['sha256'] in OUTPUT_BUILDS and row['row']==23
                   and doc['listener']['measure'] and not idx and all(f+'.json' in d for f in pair_paths),
                   'OFF_SCORE_SCOPE')
             needed.update(f+'.raw' for f in pair_paths)

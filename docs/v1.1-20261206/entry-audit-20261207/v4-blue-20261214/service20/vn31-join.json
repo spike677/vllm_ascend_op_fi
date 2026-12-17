@@ -1,0 +1,859 @@
+{
+  "artifact": "1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2",
+  "environment_sha256": "d25720f9d3f3a990fd3c44a36d20da39d6cd9e6ff2f6a636ce88d98da49f2e6a",
+  "formal": "vn31",
+  "formal_archive": "fdc309ef270de17a8bfa534655a32e99d46b5779f609c826509f1e9f2ff348b4",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "install": {
+    "sha256": "f35566ef03bf587d97b3b09f78549e27e054258d25741822ecc265100a02c808",
+    "version": "0.5.0.dev2026121702"
+  },
+  "measured": "vne31",
+  "measured_logits": {},
+  "measurement_archive": "3b1c7ca03e415e10163527cf45ce88a2692fd54c30b0b6370950e5c6901efc89",
+  "measurement_environment_sha256": "d25720f9d3f3a990fd3c44a36d20da39d6cd9e6ff2f6a636ce88d98da49f2e6a",
+  "measurement_only": {},
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "projection.nonfinite": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "columns": 1,
+            "consumer": "torch._foreach_add",
+            "depth": 4,
+            "hidden": 5120,
+            "intermediate": 1152,
+            "layer": 3,
+            "layout": "TENSOR_PARALLEL",
+            "path": "A8_INT_FUSED",
+            "replay_replica": {
+              "weight": {
+                "dtype": "torch.int8",
+                "shape": [
+                  1152,
+                  5120
+                ]
+              },
+              "weight_scale": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  5120
+                ]
+              },
+              "weight_scale_fp32": {
+                "dtype": "torch.float32",
+                "shape": [
+                  5120
+                ]
+              }
+            },
+            "replay_source": "language_model.model.layers.0.mlp.shared_experts.down_proj",
+            "replay_start": 3,
+            "sources": {
+              "vllm_ascend.models.deepseek_v41.decoder_replay_layers": "8c03e8d66d39609b8987c4065825c76b163db79ed9b824d4b8ecd5890d3fc944",
+              "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+              "vllm_ascend.ops.fused_moe.fused_moe": "d4dfab36e66bd0a2ab9d78b9a867335adfc8cf0c418c93b34f5ccef63df00e27",
+              "vllm_ascend.ops.fused_moe.shared_experts": "2892f5523cdbb3aba209654f2c9e0a8f5090406881dd94202a06b87ccc5f358a"
+            }
+          },
+          "method": "V41Nonfinite",
+          "operands": {
+            "weight": {
+              "dtype": "torch.int8",
+              "sha256": "91e0c31eb2d6776a903dc5456c5e72e1e447c2d835cebbcde87581738cac735b",
+              "shape": [
+                1152,
+                5120
+              ]
+            },
+            "weight_scale": {
+              "dtype": "torch.bfloat16",
+              "sha256": "1654375daed24fbf09a7e8a3ce04a1b34dd1551b31ece905ae9ba5abb8ef8724",
+              "shape": [
+                5120
+              ]
+            },
+            "weight_scale_fp32": {
+              "dtype": "torch.float32",
+              "sha256": "c501fac243b4047bf38121ad6d56739efb9cff16c01a6518eca30f9df90b4e45",
+              "shape": [
+                5120
+              ]
+            }
+          },
+          "ownership": {
+            "layout": "TENSOR_PARALLEL",
+            "member": 0,
+            "members": [
+              0,
+              1
+            ]
+          },
+          "replica": {
+            "weight": {
+              "dtype": "torch.int8",
+              "shape": [
+                1152,
+                5120
+              ]
+            },
+            "weight_scale": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                5120
+              ]
+            },
+            "weight_scale_fp32": {
+              "dtype": "torch.float32",
+              "shape": [
+                5120
+              ]
+            }
+          },
+          "role": "projection_output",
+          "site": "language_model.model.layers.3.mlp.shared_experts.down_proj"
+        },
+        "1": {
+          "dispatch": {
+            "columns": 1,
+            "consumer": "torch._foreach_add",
+            "depth": 4,
+            "hidden": 5120,
+            "intermediate": 1152,
+            "layer": 3,
+            "layout": "TENSOR_PARALLEL",
+            "path": "A8_INT_FUSED",
+            "replay_replica": {
+              "weight": {
+                "dtype": "torch.int8",
+                "shape": [
+                  1152,
+                  5120
+                ]
+              },
+              "weight_scale": {
+                "dtype": "torch.bfloat16",
+                "shape": [
+                  5120
+                ]
+              },
+              "weight_scale_fp32": {
+                "dtype": "torch.float32",
+                "shape": [
+                  5120
+                ]
+              }
+            },
+            "replay_source": "language_model.model.layers.0.mlp.shared_experts.down_proj",
+            "replay_start": 3,
+            "sources": {
+              "vllm_ascend.models.deepseek_v41.decoder_replay_layers": "8c03e8d66d39609b8987c4065825c76b163db79ed9b824d4b8ecd5890d3fc944",
+              "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+              "vllm_ascend.ops.fused_moe.fused_moe": "d4dfab36e66bd0a2ab9d78b9a867335adfc8cf0c418c93b34f5ccef63df00e27",
+              "vllm_ascend.ops.fused_moe.shared_experts": "2892f5523cdbb3aba209654f2c9e0a8f5090406881dd94202a06b87ccc5f358a"
+            }
+          },
+          "method": "V41Nonfinite",
+          "operands": {
+            "weight": {
+              "dtype": "torch.int8",
+              "sha256": "91e0c31eb2d6776a903dc5456c5e72e1e447c2d835cebbcde87581738cac735b",
+              "shape": [
+                1152,
+                5120
+              ]
+            },
+            "weight_scale": {
+              "dtype": "torch.bfloat16",
+              "sha256": "1654375daed24fbf09a7e8a3ce04a1b34dd1551b31ece905ae9ba5abb8ef8724",
+              "shape": [
+                5120
+              ]
+            },
+            "weight_scale_fp32": {
+              "dtype": "torch.float32",
+              "sha256": "c501fac243b4047bf38121ad6d56739efb9cff16c01a6518eca30f9df90b4e45",
+              "shape": [
+                5120
+              ]
+            }
+          },
+          "ownership": {
+            "layout": "TENSOR_PARALLEL",
+            "member": 1,
+            "members": [
+              0,
+              1
+            ]
+          },
+          "replica": {
+            "weight": {
+              "dtype": "torch.int8",
+              "shape": [
+                1152,
+                5120
+              ]
+            },
+            "weight_scale": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                5120
+              ]
+            },
+            "weight_scale_fp32": {
+              "dtype": "torch.float32",
+              "shape": [
+                5120
+              ]
+            }
+          },
+          "role": "projection_output",
+          "site": "language_model.model.layers.3.mlp.shared_experts.down_proj"
+        }
+      },
+      "inputs": "fa6a31b7a2cad8e0f7cb8bd910b919c90a720efd925d0fb665394932e0f4dd1c",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 18,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 18,
+            "skips": 0
+          }
+        },
+        "nonfinite": {
+          "by_rank": {
+            "0": {
+              "attempts": 18,
+              "changed": 28,
+              "consumed": 18,
+              "failed": 0,
+              "global_column": null,
+              "hits": 18,
+              "reader": "torch._foreach_add",
+              "received": 28,
+              "skips": 0,
+              "valid_rows": 28
+            },
+            "1": {
+              "attempts": 18,
+              "changed": 28,
+              "consumed": 18,
+              "failed": 0,
+              "global_column": null,
+              "hits": 18,
+              "reader": "torch._foreach_add",
+              "received": 28,
+              "skips": 0,
+              "valid_rows": 28
+            }
+          },
+          "intermediate_overflow_proven": false,
+          "verified": true
+        },
+        "off_change": false,
+        "proof": "9edb02e725f67d58bacba9210fd67ed479c8fa008dffc85f9b944b5552e728b8",
+        "query": "70e43a74912adb9d678a78445873dfb778bdde3b3f3a2cca26c7da3876324762",
+        "recovery": "state_verified",
+        "text_change": false,
+        "token_change": true
+      },
+      "recipe": {
+        "adapter_version": "projection_output.1",
+        "consumer": "torch._foreach_add",
+        "gain": 1,
+        "handler": "output_inf",
+        "invariant": "只替换共享分支的私有结果，保持其他位、原量化输入和尺度、路由分支及填充",
+        "kind": "transient",
+        "legacy_scope": "decoder.final_mlp_output_projection.last_valid_token",
+        "metric": "核实际 QMM 和分片归属、有限值、加法输入及结果。仅代表输出异常，内部溢出未证实",
+        "mode": "output_inf",
+        "name": "b3.row23.nonfinite_projection",
+        "relation": "末层调用实际收到的共享专家下投影归约完成后，在各有效序列末行首列写入正无穷，每行改 1 列",
+        "restore": "等待读者完成，释放私有结果、撤销绑定并隔离受影响的派生缓存",
+        "role": "projection_output",
+        "row": 23,
+        "scope": "language_model.model.layers.3.mlp.shared_experts.down_proj",
+        "semantic_version": "3.2.0",
+        "timing": "投影已经完成、对应读者消费之前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            }
+          },
+          "nonfinite": {
+            "by_rank": {
+              "0": {
+                "attempts": 18,
+                "changed": 28,
+                "consumed": 18,
+                "failed": 0,
+                "global_column": null,
+                "hits": 18,
+                "reader": "torch._foreach_add",
+                "received": 28,
+                "skips": 0,
+                "valid_rows": 28
+              },
+              "1": {
+                "attempts": 18,
+                "changed": 28,
+                "consumed": 18,
+                "failed": 0,
+                "global_column": null,
+                "hits": 18,
+                "reader": "torch._foreach_add",
+                "received": 28,
+                "skips": 0,
+                "valid_rows": 28
+              }
+            },
+            "intermediate_overflow_proven": false,
+            "verified": true
+          },
+          "off_change": false,
+          "proof": "2cbe67b4caafd75dbed5e879d89be94077107b6b4974d354eacc4f2fb1e94677",
+          "query": "0179d707e833be3082a9a617b9761be42e4f92f637957f7ed8894a8fd4bb5958",
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": true
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            }
+          },
+          "nonfinite": {
+            "by_rank": {
+              "0": {
+                "attempts": 18,
+                "changed": 28,
+                "consumed": 18,
+                "failed": 0,
+                "global_column": null,
+                "hits": 18,
+                "reader": "torch._foreach_add",
+                "received": 28,
+                "skips": 0,
+                "valid_rows": 28
+              },
+              "1": {
+                "attempts": 18,
+                "changed": 28,
+                "consumed": 18,
+                "failed": 0,
+                "global_column": null,
+                "hits": 18,
+                "reader": "torch._foreach_add",
+                "received": 28,
+                "skips": 0,
+                "valid_rows": 28
+              }
+            },
+            "intermediate_overflow_proven": false,
+            "verified": true
+          },
+          "off_change": false,
+          "proof": "e193c0a8f828a5e39360e275c3d31f947dce5dbf1556928d1c653227d8e55d9a",
+          "query": "c6b930891a3d26401323fdbbb8e8c03ed0a5e852a468d2deb09bfa7018bee786",
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": true
+        }
+      },
+      "samples": {
+        "0": {
+          "1-multi": {
+            "active": 64,
+            "after": "e65aceb89baab6ddba7f8ff28bdaf5da68026060445be6ac268c138d9a959b3f",
+            "before": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+            "changed": 1,
+            "codes": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              63
+            ],
+            "logical": [
+              63
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "1e2177442ddb2e68227a8f85ec073d2c086dec47fa6062bd8fd1f397fe690b7e",
+            "original_finite": true,
+            "output": "15ddc6813fd27756ba010283825069e9b3de7078f779c7d5a342cbc8c319343f",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "1e2177442ddb2e68227a8f85ec073d2c086dec47fa6062bd8fd1f397fe690b7e",
+            "received": "cbce99bdd83f839fd9d48d732b0f2835badd94d37be9173d55aa40c15f0f01a6",
+            "rows": 64,
+            "same_address": true,
+            "scale": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+            "shard_rows": 64,
+            "step": 1,
+            "valid": [
+              63
+            ],
+            "valid_rows": 1,
+            "width": 5120
+          },
+          "1-single": {
+            "active": 1,
+            "after": "e65aceb89baab6ddba7f8ff28bdaf5da68026060445be6ac268c138d9a959b3f",
+            "before": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+            "changed": 1,
+            "codes": "4cf9816ed1062189ff0c8d427fba5e912cc68fc9af76cf7f08fd255977de3b33",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0
+            ],
+            "logical": [
+              0
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "4b85565cf6def29afeea231c07c106de8fab2b829c4dcc0a55141e1e8ef1c72a",
+            "original_finite": true,
+            "output": "9d64a2e47a457d44bc10d3cb4fc20179bad0e2a4878c6f66843d40f2c24296d8",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "4b85565cf6def29afeea231c07c106de8fab2b829c4dcc0a55141e1e8ef1c72a",
+            "received": "e2c553a106f83c329804709e90de69775d1e7930665de11a1797857ba2ed4525",
+            "rows": 1,
+            "same_address": true,
+            "scale": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+            "shard_rows": 1,
+            "step": 2,
+            "valid": [
+              0
+            ],
+            "valid_rows": 1,
+            "width": 5120
+          },
+          "2-multi": {
+            "active": 64,
+            "after": "097cc04024bd7603d88420e4f46457428945cdcd7d73bc3ece314b28c35a71f5",
+            "before": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+            "changed": 2,
+            "codes": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0,
+              63
+            ],
+            "logical": [
+              0,
+              63
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "1e2177442ddb2e68227a8f85ec073d2c086dec47fa6062bd8fd1f397fe690b7e",
+            "original_finite": true,
+            "output": "83bdaa8fbed709cf5e2eec8492d9b702cd58708fb20a68589f3b1264db7cd24a",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "1e2177442ddb2e68227a8f85ec073d2c086dec47fa6062bd8fd1f397fe690b7e",
+            "received": "0dd05b940d9b22553474034470a2bc2be9949ddf8f37afbeac4b37b3331f245c",
+            "rows": 64,
+            "same_address": true,
+            "scale": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+            "shard_rows": 64,
+            "step": 10,
+            "valid": [
+              0,
+              63
+            ],
+            "valid_rows": 2,
+            "width": 5120
+          },
+          "2-single": {
+            "active": 2,
+            "after": "097cc04024bd7603d88420e4f46457428945cdcd7d73bc3ece314b28c35a71f5",
+            "before": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+            "changed": 2,
+            "codes": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0,
+              1
+            ],
+            "logical": [
+              0,
+              1
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "11a4303575a6e5f11c970b4c2086c5383938236b9dfcf003850bd6f9b04974ab",
+            "original_finite": true,
+            "output": "410c3f7143174160cd463c55dc162d20517cbdd632e398470e58df27a8ea7503",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "11a4303575a6e5f11c970b4c2086c5383938236b9dfcf003850bd6f9b04974ab",
+            "received": "f972643c0494447c02797da65f0e4a2ff6c855625dd0af99280074edefe951c3",
+            "rows": 2,
+            "same_address": true,
+            "scale": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "shard_rows": 2,
+            "step": 11,
+            "valid": [
+              0,
+              1
+            ],
+            "valid_rows": 2,
+            "width": 5120
+          },
+          "3-multi": {
+            "active": 126,
+            "after": "ee7446cca91ea2c329fc2ac5b631bc45cf50bc1b0377a434e4752cd8bc603052",
+            "before": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+            "changed": 3,
+            "codes": "d8f9bd8c98a6078a6ef315d3fd0fa9efa4b62a272285b9d8712f4182ea6716b8",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0,
+              63,
+              125
+            ],
+            "logical": [
+              0,
+              63,
+              125
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "6d068a8859288731943b88dd5d0f0966db7fe6b0bf1049f3927339bcc910bdbf",
+            "original_finite": true,
+            "output": "d457e06fe7dcf5cfe3125d053b3157762f09af1609f3dcf1477782e668f9be5d",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "6d068a8859288731943b88dd5d0f0966db7fe6b0bf1049f3927339bcc910bdbf",
+            "received": "e53b413686ae6948d2ad57c3e5cb2765f3ce79a83cc068b2c05f88b0a88429f6",
+            "rows": 126,
+            "same_address": true,
+            "scale": "696bda342649ec9268da57b6a279df6f24b0e857d5e6d0605fd25af95adc3cee",
+            "shard_rows": 126,
+            "step": 15,
+            "valid": [
+              0,
+              63,
+              125
+            ],
+            "valid_rows": 3,
+            "width": 5120
+          },
+          "3-single": {
+            "active": 3,
+            "after": "ee7446cca91ea2c329fc2ac5b631bc45cf50bc1b0377a434e4752cd8bc603052",
+            "before": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+            "changed": 3,
+            "codes": "0ee0c7ac0933cd2c9de481994bf578c44ac305c8b99c0baf4b95701bb50c9476",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0,
+              1,
+              2
+            ],
+            "logical": [
+              0,
+              1,
+              2
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "6688ae033fbe094be0ad5e748a86f8ebd0dc3775f871ed64afba5e18a3760cc3",
+            "original_finite": true,
+            "output": "134becb8e1da9572e91b2ba9b6bca27c14c95f88b348c3aa81a6250622012fec",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "6688ae033fbe094be0ad5e748a86f8ebd0dc3775f871ed64afba5e18a3760cc3",
+            "received": "8f6dde0ea58bc1c41f9d894b865ef112e20bc5337757c44809e2c78821d96244",
+            "rows": 3,
+            "same_address": true,
+            "scale": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+            "shard_rows": 3,
+            "step": 16,
+            "valid": [
+              0,
+              1,
+              2
+            ],
+            "valid_rows": 3,
+            "width": 5120
+          }
+        },
+        "1": {
+          "1-multi": {
+            "active": 64,
+            "after": "e65aceb89baab6ddba7f8ff28bdaf5da68026060445be6ac268c138d9a959b3f",
+            "before": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+            "changed": 1,
+            "codes": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              63
+            ],
+            "logical": [
+              63
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "1e2177442ddb2e68227a8f85ec073d2c086dec47fa6062bd8fd1f397fe690b7e",
+            "original_finite": true,
+            "output": "7b0c13d2b1e55b6a645a70584f70d6431a77e3735d6009af8981fcf797da4c9d",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "1e2177442ddb2e68227a8f85ec073d2c086dec47fa6062bd8fd1f397fe690b7e",
+            "received": "cbce99bdd83f839fd9d48d732b0f2835badd94d37be9173d55aa40c15f0f01a6",
+            "rows": 64,
+            "same_address": true,
+            "scale": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+            "shard_rows": 64,
+            "step": 1,
+            "valid": [
+              63
+            ],
+            "valid_rows": 1,
+            "width": 5120
+          },
+          "1-single": {
+            "active": 1,
+            "after": "e65aceb89baab6ddba7f8ff28bdaf5da68026060445be6ac268c138d9a959b3f",
+            "before": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7",
+            "changed": 1,
+            "codes": "4cf9816ed1062189ff0c8d427fba5e912cc68fc9af76cf7f08fd255977de3b33",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0
+            ],
+            "logical": [
+              0
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "4b85565cf6def29afeea231c07c106de8fab2b829c4dcc0a55141e1e8ef1c72a",
+            "original_finite": true,
+            "output": "4a13b61debf49d8c70ff8495d51f2c70c7dff976b29d5cacf93ace749ecf4695",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "4b85565cf6def29afeea231c07c106de8fab2b829c4dcc0a55141e1e8ef1c72a",
+            "received": "e2c553a106f83c329804709e90de69775d1e7930665de11a1797857ba2ed4525",
+            "rows": 1,
+            "same_address": true,
+            "scale": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+            "shard_rows": 1,
+            "step": 2,
+            "valid": [
+              0
+            ],
+            "valid_rows": 1,
+            "width": 5120
+          },
+          "2-multi": {
+            "active": 64,
+            "after": "097cc04024bd7603d88420e4f46457428945cdcd7d73bc3ece314b28c35a71f5",
+            "before": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+            "changed": 2,
+            "codes": "484eaa327eae22dd9073858b0599e43fb5e06cabfbc8de88c83763edcb8d2446",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0,
+              63
+            ],
+            "logical": [
+              0,
+              63
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "1e2177442ddb2e68227a8f85ec073d2c086dec47fa6062bd8fd1f397fe690b7e",
+            "original_finite": true,
+            "output": "3f393067ee32998d8e82f5f0dacb2b05a3d8b1273bde5b52a89510185a38cc91",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "1e2177442ddb2e68227a8f85ec073d2c086dec47fa6062bd8fd1f397fe690b7e",
+            "received": "0dd05b940d9b22553474034470a2bc2be9949ddf8f37afbeac4b37b3331f245c",
+            "rows": 64,
+            "same_address": true,
+            "scale": "5341e6b2646979a70e57653007a1f310169421ec9bdd9f1a5648f75ade005af1",
+            "shard_rows": 64,
+            "step": 10,
+            "valid": [
+              0,
+              63
+            ],
+            "valid_rows": 2,
+            "width": 5120
+          },
+          "2-single": {
+            "active": 2,
+            "after": "097cc04024bd7603d88420e4f46457428945cdcd7d73bc3ece314b28c35a71f5",
+            "before": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+            "changed": 2,
+            "codes": "cfc335996cfae29fdf14fd2db7ea853366d350a5d387aa3c322616e81dacd56b",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0,
+              1
+            ],
+            "logical": [
+              0,
+              1
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "11a4303575a6e5f11c970b4c2086c5383938236b9dfcf003850bd6f9b04974ab",
+            "original_finite": true,
+            "output": "3992a3fe4bb95414d672321160ee60cf092fdd7eb64b7d0553d7fe3506f1201e",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "11a4303575a6e5f11c970b4c2086c5383938236b9dfcf003850bd6f9b04974ab",
+            "received": "f972643c0494447c02797da65f0e4a2ff6c855625dd0af99280074edefe951c3",
+            "rows": 2,
+            "same_address": true,
+            "scale": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+            "shard_rows": 2,
+            "step": 11,
+            "valid": [
+              0,
+              1
+            ],
+            "valid_rows": 2,
+            "width": 5120
+          },
+          "3-multi": {
+            "active": 126,
+            "after": "ee7446cca91ea2c329fc2ac5b631bc45cf50bc1b0377a434e4752cd8bc603052",
+            "before": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+            "changed": 3,
+            "codes": "d8f9bd8c98a6078a6ef315d3fd0fa9efa4b62a272285b9d8712f4182ea6716b8",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0,
+              63,
+              125
+            ],
+            "logical": [
+              0,
+              63,
+              125
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "6d068a8859288731943b88dd5d0f0966db7fe6b0bf1049f3927339bcc910bdbf",
+            "original_finite": true,
+            "output": "8b41ada5064b636734d6a17ae6941c29930a5abfa20d3ff971273c3113288504",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "6d068a8859288731943b88dd5d0f0966db7fe6b0bf1049f3927339bcc910bdbf",
+            "received": "e53b413686ae6948d2ad57c3e5cb2765f3ce79a83cc068b2c05f88b0a88429f6",
+            "rows": 126,
+            "same_address": true,
+            "scale": "696bda342649ec9268da57b6a279df6f24b0e857d5e6d0605fd25af95adc3cee",
+            "shard_rows": 126,
+            "step": 15,
+            "valid": [
+              0,
+              63,
+              125
+            ],
+            "valid_rows": 3,
+            "width": 5120
+          },
+          "3-single": {
+            "active": 3,
+            "after": "ee7446cca91ea2c329fc2ac5b631bc45cf50bc1b0377a434e4752cd8bc603052",
+            "before": "b0f66adc83641586656866813fd9dd0b8ebb63796075661ba45d1aa8089e1d44",
+            "changed": 3,
+            "codes": "0ee0c7ac0933cd2c9de481994bf578c44ac305c8b99c0baf4b95701bb50c9476",
+            "feature": 0,
+            "finite_operands": true,
+            "local": [
+              0,
+              1,
+              2
+            ],
+            "logical": [
+              0,
+              1,
+              2
+            ],
+            "nontarget_exact": true,
+            "offset": 0,
+            "original": "6688ae033fbe094be0ad5e748a86f8ebd0dc3775f871ed64afba5e18a3760cc3",
+            "original_finite": true,
+            "output": "c46d8cf84a561980692fac9fc5caa642a1ce329cc38614bc6780405af844c569",
+            "output_inf": true,
+            "positive_infinity": true,
+            "qmm": "6688ae033fbe094be0ad5e748a86f8ebd0dc3775f871ed64afba5e18a3760cc3",
+            "received": "8f6dde0ea58bc1c41f9d894b865ef112e20bc5337757c44809e2c78821d96244",
+            "rows": 3,
+            "same_address": true,
+            "scale": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b",
+            "shard_rows": 3,
+            "step": 16,
+            "valid": [
+              0,
+              1,
+              2
+            ],
+            "valid_rows": 3,
+            "width": 5120
+          }
+        }
+      }
+    }
+  }
+}

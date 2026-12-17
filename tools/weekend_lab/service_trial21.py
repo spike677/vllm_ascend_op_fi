@@ -48,7 +48,9 @@ OUTPUT_WHEEL='2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54'
 OUTPUT_NAME='b3.row23.nonfinite_projection'
 SAMPLING_WHEEL='0135d90a508b646cd3d916dcc1de8bd19d31a7774ad0c7b7f2305fdcc4909d9d'
 SAMPLING_NAME='b3.row24.sampling_noise_bias'
-ROLE_BUILDS=(SAMPLING_WHEEL,OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+REPLAY_OUTPUT_WHEEL='1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2'
+OUTPUT_BUILDS=(OUTPUT_WHEEL,REPLAY_OUTPUT_WHEEL)
+ROLE_BUILDS=(REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
 
 
 def sampling_checks():
@@ -89,6 +91,9 @@ def load_targets(artifact,model=None):
     if artifact==SAMPLING_WHEEL:
         require(model in ('q4','v41'),'SAMPLING_TRIAL_MODEL')
         return (SAMPLING_NAME,)
+    if artifact==REPLAY_OUTPUT_WHEEL:
+        require(model=='v41','OUTPUT_REPLAY_MODEL')
+        return (OUTPUT_NAME,)
     if artifact==OUTPUT_WHEEL:
         require(model in ('q4','v41'),'OUTPUT_TRIAL_MODEL')
         return (OUTPUT_NAME,)
@@ -149,7 +154,7 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
-    if build['sha256']==SAMPLING_WHEEL:
+    if build['sha256'] in (SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL):
         return catalogue(dict(sha256=OUTPUT_WHEEL))|{SAMPLING_NAME}
     if build['sha256']==OUTPUT_WHEEL:
         return catalogue(dict(sha256=ORDER_WHEEL))|{OUTPUT_NAME}
@@ -213,6 +218,7 @@ def reviewed_scope(build,profile):
     for operation in ('roles-load','roles-long-load'):
         scopes[SWA_WHEEL,'v41',operation]=frozenset(ROLE_STRESS)
     for operation in ('roles','roles-measure','roles-load'):
+        scopes[REPLAY_OUTPUT_WHEEL,'v41',operation]=frozenset({OUTPUT_NAME})
         scopes[REPLAY_WHEEL,'v41',operation]=frozenset(MOE_NAMES)
         scopes[ALIAS_WHEEL,'q4',operation]=frozenset({ALIAS_NAME})
         scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
@@ -575,7 +581,11 @@ def text_check(name,group,v41,*,artifact=None):
         require(artifact==SAMPLING_WHEEL,'SAMPLING_UNREVIEWED_WHEEL')
         return sampling_checks().site_check(group,v41)
     if name==OUTPUT_NAME:
-        require(artifact==OUTPUT_WHEEL,'OUTPUT_UNREVIEWED_WHEEL')
+        require(artifact in OUTPUT_BUILDS and (artifact==OUTPUT_WHEEL or v41),'OUTPUT_UNREVIEWED_WHEEL')
+        if artifact==REPLAY_OUTPUT_WHEEL:
+            require(all(v['dispatch'].get('replay_source') ==
+                        'language_model.model.layers.0.mlp.shared_experts.down_proj'
+                        for v in group.values()),'OUTPUT_REPLAY_SOURCE')
         return output_checks().site_check(group,v41)
     if name==ORDER_NAME:
         require(artifact==ORDER_WHEEL,'ORDER_UNREVIEWED_WHEEL')
