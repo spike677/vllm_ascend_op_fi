@@ -8,7 +8,7 @@ HOST = frozenset("""
     consistency_gate deployment_metadata effect_consistency effect_modalities
     effect_recovery equivalence frozen_identity hidden_rows measured_registration
     records release_chain service_baseline service_api service_control service_engine service_encoder
-    service_transition_evidence service_entry service_install service_native service_socket service_discovery
+    service_transition_evidence service_entry service_install service_native service_socket service_discovery service_replicas
 """.split())
 
 

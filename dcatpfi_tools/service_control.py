@@ -31,7 +31,9 @@ class Controller:
     def __init__(self, engine, *, timeout=150):
         self.engine, self.timeout = engine, timeout
         self.members = ()
-        self.world = engine.vllm_config.parallel_config.tensor_parallel_size
+        pc = engine.vllm_config.parallel_config
+        check(getattr(pc, 'data_parallel_size', 1) == 1, 'SERVICE_MULTIPLE_ENGINES_UNPROVEN')
+        self.world = pc.tensor_parallel_size
         check(type(self.world) is int and self.world > 0, 'SERVICE_TP_UNREVIEWED')
         self.gate = Ingress()
         self.lock = asyncio.Lock()

@@ -93,3 +93,35 @@ def complete(ctx,engine,ranks,*,stage):
     return dict(stage=stage, action=ctx.action, ranks=len(seen), async_scheduling=ranks[0]['async_scheduling'],
                 resume_allowed=stage!='drained', state_unchanged=stage=='no_write',
                 prefix_reset_verified=ctx.invalidate and stage in ('applied','rolled_back'))
+
+def review_replicas(ctx, census, engine_boots, receipts, *, stage):
+    """Offline check of two owner-held boundaries. Never opens or resumes a service."""
+    from dataclasses import replace
+    groups = census['tp']
+    _check(set(groups) == set(engine_boots) == {0, 1} and
+           all(type(k) is int for k in (*groups, *engine_boots)) and
+           all(type(v) is str and v for v in engine_boots.values()) and
+           len(set(engine_boots.values())) == 2, 'ENGINE_IDENTITY')
+    _check(census['run'] == ctx.service and census['prefix'] is ctx.prefix and
+           census['apis'] == [0] and tuple(groups[0]+groups[1]) == ctx.ranks and
+           len(groups[0]) == len(groups[1]) in (2, 8) and set(census['boots']) == set(ctx.ranks)
+           and len(set(census['boots'].values())) == len(ctx.ranks), 'CONTROL_SCOPE')
+    _check(isinstance(receipts, (list, tuple)) and len(receipts) == 2, 'INCOMPLETE_ENGINES')
+    checked = {}
+    for item in receipts:
+        _check(type(item) is dict and item.get('ok') is True, 'ENGINE_REJECTED')
+        i = item.get('engine')
+        _check(type(i) is int and i in groups and i not in checked and
+               item.get('boot') == engine_boots[i], 'ENGINE_IDENTITY')
+        workers = item.get('workers')
+        _check(isinstance(workers, (list, tuple)) and all(
+            type(x) is dict and x.get('ok') is True and type(x.get('engine')) is int
+            and x['engine'] == i and x.get('rank') in groups[i]
+            and x.get('boot') == census['boots'][x['rank']]
+            and x.get('async_scheduling') is census['async_scheduling'] for x in workers),
+            'WORKER_IDENTITY')
+        _check(_all_zero(item, ('requests',)), 'ENGINE_NOT_DRAINED')
+        result = complete(replace(ctx, ranks=tuple(groups[i])), item, workers, stage=stage)
+        checked[i] = result['ranks']
+    return dict(engines=checked, stage=stage, control_enabled=False, resume_allowed=False,
+                business_hits_proven=False, qualification_granted=False)

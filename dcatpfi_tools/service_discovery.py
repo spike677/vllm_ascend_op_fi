@@ -42,7 +42,14 @@ class ReadOnlyWorker:
         from fault_injection.b3.service_worker import ServiceExtension
         check(getattr(self, '_dcat_binding', None) is None and
               getattr(self, '_dcat_tap', None) is None, 'WORKER_BUSY')
-        row = ServiceExtension.dcat_service(self, stage, data)
+        pc = self.model_runner.vllm_config.parallel_config
+        stored = getattr(self, '_dcat_service_identity', {})
+        if pc.data_parallel_size == 2 or 'replica' in stored:
+            from .service_replicas import observe
+            row = observe(self, stage, data)
+        else:
+            check(pc.data_parallel_size == 1, 'GROUP')
+            row = ServiceExtension.dcat_service(self, stage, data)
         if row.get('ok') and stage == 'status':
             from fault_injection.b3.service_visual_cache import worker
             key = self._dcat_service_identity['runtime']['model_role']
@@ -56,8 +63,14 @@ class ReadOnlyWorker:
 def validate(args):
     check(args.worker_extension_cls == WORKER and list(args.middleware).count(MIDDLEWARE) == 1
           and 'dcatpfi_tools.service_native.Middleware' not in args.middleware, 'ENTRIES')
-    check(args.enforce_eager and getattr(args, 'api_server_count', 1) in (None, 1) and
-          args.data_parallel_size == args.pipeline_parallel_size == 1, 'FRONTEND_OR_GROUP')
+    check(args.enforce_eager and args.pipeline_parallel_size == 1, 'FRONTEND_OR_GROUP')
+    if args.data_parallel_size == 2:
+        check(getattr(args, 'enable_expert_parallel', False) is True and
+              (os.environ.get('DCAT_SERVICE_PROFILE'), getattr(args, 'tensor_parallel_size', None))
+              in (('q4', 2), ('v41', 8)), 'FRONTEND_OR_GROUP')
+        return
+    check(args.data_parallel_size == 1 and getattr(args, 'api_server_count', 1) in (None, 1),
+          'FRONTEND_OR_GROUP')
 
 
 async def snapshot(controller, names):
@@ -71,7 +84,10 @@ async def snapshot(controller, names):
         check(set(row['sites']) == set(names) and
               all('permit' not in site and site.get('reason') for site in row['sites'].values()),
               'UNEXPECTED_AUTHORITY')
-    return dict(members=controller.members, identity=controller.identity, sites=rows, status=status,
+    extra = {}
+    if hasattr(controller, 'front'):
+        extra.update(frontend=controller.front, tp_groups=controller.groups, control_enabled=False)
+    return dict(**extra, members=controller.members, identity=controller.identity, sites=rows, status=status,
                 plugin=False, bindings=False, qualification_granted=False, calls_observed=False)
 
 
@@ -88,7 +104,11 @@ async def discover(app):
     validate(app.state.args)
     check(not hasattr(app.state, 'dcat_control') and
           not any(getattr(r, 'path', '') == '/b3/control' for r in app.routes), 'ADMIN')
-    controller = Controller(app.state.engine_client)
+    if app.state.args.data_parallel_size == 2:
+        from .service_replicas import ReplicaDiscovery
+        controller = ReplicaDiscovery(app.state.engine_client, app.state.args)
+    else:
+        controller = Controller(app.state.engine_client)
     await controller.start()
     check(all(x['plugin'] is False and x['measure'] is False for x in controller.identity),
           'WORKER_MODE')
@@ -96,6 +116,10 @@ async def discover(app):
     check(mode in ('catalogue', 'image'), 'SCOPE')
     names = PATCH_NAMES if mode == 'image' else tuple(RECIPES)
     folder = Path(os.environ['DCAT_DISCOVERY_DIR'])
+    if hasattr(controller, 'front'):
+        check(folder.is_absolute() and folder.resolve() == folder and folder.is_dir(), 'FOLDER')
+        folder = folder / ('%s-api-%d' % (controller.front['run'], controller.front['api_index']))
+        folder.mkdir(mode=0o700)
     save(folder, 'startup', await snapshot(controller, names))
     return folder, controller, names
 

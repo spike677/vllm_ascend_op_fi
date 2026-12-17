@@ -1,0 +1,239 @@
+"""Read-only census for the two native DP2 layouts. No scheduling or write RPC."""
+import asyncio
+import os
+import re
+
+from fault_injection.b3.service_profiles import group_members
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError('DP2_' + reason)
+
+
+def natural(value):
+    return type(value) is int and value >= 0
+
+
+def launch():
+    value = os.environ.get('DCAT_DISCOVERY_RUN_ID', '')
+    require(re.fullmatch('[0-9a-f]{32}', value), 'RUN_ID')
+    return value
+
+
+def layout(pc):
+    profile = os.environ.get('DCAT_SERVICE_PROFILE')
+    width = pc.tensor_parallel_size
+    require(natural(width) and (profile, width) in (('q4', 2), ('v41', 8))
+            and pc.enable_expert_parallel is True and pc.data_parallel_size == 2
+            and pc.pipeline_parallel_size == pc.prefill_context_parallel_size
+            == pc.decode_context_parallel_size == 1 and pc.enable_dbo is False
+            and pc.enable_elastic_ep is False, 'UNREVIEWED_GROUP')
+    return profile, width
+
+
+def observed_groups(worker_rank, pc, world, tp, dp, ep):
+    """Keep the executor label separate from the distributed rank."""
+    profile, width = layout(pc)
+    rank = world.rank
+    require(natural(worker_rank) and natural(rank) and natural(pc.data_parallel_rank)
+            and pc.data_parallel_rank in (0, 1), 'RANK')
+    groups = {}
+    for name, group, size in (('world', world, 2*width), ('tp', tp, width),
+                              ('dp', dp, 2), ('ep', ep, 2*width)):
+        require(group.rank == rank and natural(group.rank) and group.world_size == size,
+                'GROUP_COORDINATOR')
+        groups[name] = group_members(group, rank, size)
+    require(dp.rank_in_group == pc.data_parallel_rank and
+            set(groups['ep']) == set(groups['world']), 'GROUP_OWNER')
+    return dict(**groups, run=launch(), engine=pc.data_parallel_rank, rank=rank,
+                worker_rank=worker_rank, profile=profile)
+
+
+def observe(worker, stage, data):
+    """Only ReadOnlyWorker calls this, after its environment and operation checks."""
+    import torch
+    from vllm.distributed.parallel_state import get_world_group, get_tp_group, get_dp_group, get_ep_group
+    from fault_injection.b3 import service_worker as sw
+    from .service_discovery import ALLOWED
+    require(stage in ALLOWED and set(data) == ALLOWED[stage], 'OPERATION')
+    runner = worker.model_runner
+    pc = runner.vllm_config.parallel_config
+    groups = observed_groups(worker.rank, pc, get_world_group(), get_tp_group(), get_dp_group(), get_ep_group())
+    rank = groups['rank']
+    with torch.inference_mode():
+        if not hasattr(worker, '_dcat_service_identity'):
+            require(stage == 'identity', 'NO_IDENTITY')
+            identity = sw.worker_identity(runner, rank, groups['tp'], groups['ep'], False, False)
+            identity['replica'] = groups
+            worker._dcat_service_identity = identity
+        identity = worker._dcat_service_identity
+        require(identity.get('replica') == groups and identity['runtime'] == sw.deployment(runner),
+                'GROUP_DRIFT')
+        row = dict(ok=True, rank=rank, boot=identity['boot'], run=groups['run'],
+                   engine=groups['engine'], stage=stage)
+        if stage == 'identity':
+            return dict(row, identity=identity)
+        require(data['boots'][str(rank)] == identity['boot'], 'BOOT_DRIFT')
+        if stage == 'resolve':
+            sites = sw.resolve_sites(runner, sw.PROFILES[groups['profile']], data['names'],
+                                     identity, data['boots'])
+            return dict(row, sites=sites)
+        return dict(row, binding=None, report=dict(idle=True, pins=0), trace=None)
+
+
+def frontend(engine, args):
+    pc = engine.vllm_config.parallel_config
+    profile, width = layout(pc)
+    client = engine.engine_core
+    ids = tuple(client.engine_ranks_managed)
+    require(len(ids) == 2 and all(natural(i) for i in ids) and set(ids) == {0, 1}
+            and tuple(client.core_engines) == tuple(i.to_bytes(2, 'little') for i in ids)
+            and callable(getattr(client, 'call_utility_all_async', None)), 'ENGINE_SET')
+    count, index = client.client_count, client.client_index
+    require(natural(count) and natural(index) and index < count and
+            getattr(args, 'api_server_count', None) in (None, count)
+            and args.tensor_parallel_size == width and args.enable_expert_parallel is True
+            and natural(args.port) and 0 < args.port < 65536, 'FRONTEND')
+    flags = pc.data_parallel_external_lb, pc.data_parallel_hybrid_lb
+    require(all(type(f) is bool for f in flags) and not all(flags), 'LB_MODE')
+    return dict(profile=profile, width=width, run=launch(), port=args.port, api_count=count,
+                api_index=index, engines=ids, client=type(client).__name__,
+                lb='external' if flags[0] else 'hybrid' if flags[1] else 'internal')
+
+
+def verify_identity(front, by_engine, package):
+    """Check each measured ordered group, including the cross-replica DP columns."""
+    size = front['width']
+    ids = {}
+    groups = {}
+    first = by_engine[0][0]['identity']
+    for engine, rows in by_engine.items():
+        tp = rows[0]['identity']['tp']
+        require(len(tp) == size and set(tp) == {r['rank'] for r in rows}, 'TP')
+        groups[engine] = tp
+        labels = set()
+        for row in rows:
+            rank = row['rank']
+            x = row['identity']
+            r = x['replica']
+            require(natural(x['rank']) and natural(r['rank']) and rank == x['rank'] == r['rank']
+                    and x['boot'] == row['boot'] and rank not in ids
+                    and r['run'] == front['run'] and natural(r['engine']) and r['engine'] == engine
+                    and natural(r['worker_rank']) and r['worker_rank'] not in labels, 'WORKER_ID')
+            labels.add(r['worker_rank'])
+            require(all(type(seq) is list and all(natural(i) for i in seq)
+                        for seq in (r['tp'], r['ep'], r['world'], r['dp'], x['tp'], x['ep']))
+                    and r['tp'] == x['tp'] == tp and r['ep'] == x['ep'] == first['ep']
+                    and r['world'] == first['replica']['world'], 'GROUP_ORDER')
+            require(x['software']['sha256'] == package and x['plugin'] is x['measure'] is False
+                    and x['profile'] == r['profile'] == front['profile'] and x['eager'] is True
+                    and type(x['prefix']) is bool and type(x['async_scheduling']) is bool
+                    and x['runtime']['model_role'] == {'q4':'qkv', 'v41':'index_query'}[x['profile']]
+                    and x['runtime']['dp'] == 2 and x['runtime']['tp_size'] == size
+                    and x['runtime']['ep_enabled'] is True and all(x[k] == first[k] for k in
+                    ('runtime', 'versions', 'hardware', 'capacity', 'prefix', 'async_scheduling')),
+                    'DEPLOYMENT')
+            ids[rank] = x
+    for seq in (first['ep'], first['replica']['world']):
+        require(len(seq) == 2*size and set(seq) == set(ids), 'WORLD')
+    require(len({x['boot'] for x in ids.values()}) == 2*size, 'DUPLICATE_BOOT')
+    for pair in zip(groups[0], groups[1]):
+        require(all(ids[i]['replica']['dp'] == list(pair) for i in pair), 'DP_COLUMN')
+    return groups
+
+
+class ReplicaDiscovery:
+    """Uses the per-engine API exclusively. A missing engine is never a success."""
+    def __init__(self, engine, args, timeout=45):
+        self.engine, self.args, self.timeout = engine, args, timeout
+        self.front = frontend(engine, args)
+        self.client = engine.engine_core
+        self.groups = None
+
+    async def _collect(self, stage, payload):
+        require(self.client is self.engine.engine_core and self.front == frontend(self.engine, self.args),
+                'CLIENT_DRIFT')
+        result = await asyncio.wait_for(self.client.call_utility_all_async(
+            'collective_rpc', 'dcat_service', self.timeout, (stage, payload), None), self.timeout)
+        require(self.client is self.engine.engine_core and self.front == frontend(self.engine, self.args),
+                'CLIENT_DRIFT')
+        require(isinstance(result, (tuple, list)) and len(result) == 2, 'ENGINE_REPLY_COUNT')
+        by_engine = dict(zip(self.front['engines'], result))
+        for e, rows in by_engine.items():
+            require(isinstance(rows, (tuple, list)) and len(rows) == self.front['width'],
+                    'REPLY_COUNT_' + str(e))
+            for x in rows:
+                require(isinstance(x, dict) and x.get('ok') is True and x.get('stage') == stage
+                        and x.get('run') == self.front['run'] and natural(x.get('engine'))
+                        and x['engine'] == e and natural(x.get('rank')) and
+                        type(x.get('boot')) is str and x['boot'], 'REPLY_' + str(e))
+        return by_engine
+
+    async def start(self):
+        from fault_injection.b3.service_worker import software
+        require(self.groups is None, 'ALREADY_STARTED')
+        rows = await self._collect('identity', {})
+        self.groups = verify_identity(self.front, rows, software()['sha256'])
+        self.members = tuple(self.groups[0] + self.groups[1])
+        identities = {x['rank']: x['identity'] for group in rows.values() for x in group}
+        self.identity = [identities[i] for i in self.members]
+        self.boots = {str(x['rank']): x['boot'] for x in self.identity}
+
+    async def rpc(self, stage, **payload):
+        require(self.groups is not None and stage in ('resolve', 'status')
+                and set(payload) == ({'names'} if stage == 'resolve' else set()), 'OPERATION')
+        rows = await self._collect(stage, dict(payload, boots=self.boots))
+        for e, group in rows.items():
+            require({x['rank'] for x in group} == set(self.groups[e]) and
+                    all(x['boot'] == self.boots[str(x['rank'])] for x in group), 'MEMBERS_OR_BOOT')
+        by_rank = {x['rank']: x for group in rows.values() for x in group}
+        return [by_rank[i] for i in self.members]
+
+def merge_views(records):
+    """Join a single phase from all API processes. This grants no control."""
+    require(type(records) is list and records, 'NO_API')
+    first = records[0]
+    front = first['frontend']
+    count = front['api_count']
+    require(natural(count) and count == len(records), 'API_COUNT')
+    indexes = set()
+    by_engine = {}
+    for record in records:
+        other = record['frontend']
+        index = other['api_index']
+        require(natural(index) and index < count and index not in indexes and
+                dict(other, api_index=front['api_index']) == front, 'API_IDENTITY')
+        indexes.add(index)
+        require(record.get('phase') == first.get('phase') and
+                all(record[k] is False for k in ('plugin','control_enabled','bindings',
+                                                 'qualification_granted','calls_observed')) and
+                all(record[k] == first[k] for k in ('members', 'identity', 'tp_groups')),
+                'API_DRIFT')
+        members = list(first['members'])
+        require(len(members) == len(first['identity']) == 2 * front['width']
+                and [x['rank'] for x in first['identity']] == members, 'API_WORKERS')
+        for stage, key in (('status', 'status'), ('resolve', 'sites')):
+            require([row['rank'] for row in record[key]] == members, 'API_WORKERS')
+            for x, row in zip(first['identity'], record[key]):
+                require(row['ok'] is True and row['boot'] == x['boot'] and row['stage'] == stage
+                        and row['run'] == front['run'] and row['engine'] == x['replica']['engine'],
+                        'API_RECEIPT')
+                if stage == 'status':
+                    require(row['binding'] is row['trace'] is None and
+                            row['report'] == dict(idle=True, pins=0), 'WORKER_BUSY')
+                else:
+                    require(row['sites'] and all(site.get('reason') and 'permit' not in site
+                            for site in row['sites'].values()), 'API_AUTHORITY')
+        require(record['sites'] == first['sites'], 'API_SITE_DRIFT')
+    for x in first['identity']:
+        by_engine.setdefault(x['replica']['engine'], []).append(
+            dict(identity=x, rank=x['rank'], boot=x['boot']))
+    require(set(by_engine) == {0, 1}, 'ENGINE_SET')
+    groups = verify_identity(front, by_engine, first['identity'][0]['software']['sha256'])
+    require({str(k):v for k,v in first['tp_groups'].items()} == {str(k):v for k,v in groups.items()}
+            and members == groups[0]+groups[1], 'TP_ORDER')
+    return dict(run=front['run'], port=front['port'], apis=sorted(indexes), tp=groups,
+                ep=first['identity'][0]['ep'], boots={x['rank']:x['boot'] for x in first['identity']},
+                async_scheduling=first['identity'][0]['async_scheduling'], prefix=first['identity'][0]['prefix'],
+                qualification_granted=False, control_enabled=False)

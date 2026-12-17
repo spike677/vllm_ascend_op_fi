@@ -29,6 +29,21 @@ def software():
     return result
 
 
+def worker_identity(runner, rank, group, ep, native, measure):
+    import torch
+    config = runner.vllm_config
+    return dict(
+        plugin=native, measure=measure, runtime=deployment(runner),
+        versions={k:metadata.version(k) for k in ('vllm','vllm-ascend','torch','torch-npu')},
+        rank=rank, boot=secrets.token_hex(16), pid=os.getpid(), tp=group, ep=ep,
+        profile=os.environ['DCAT_SERVICE_PROFILE'], software=software(),
+        hardware=torch.npu.get_device_name(torch.npu.current_device()),
+        capacity=config.scheduler_config.max_num_seqs,
+        async_scheduling=config.scheduler_config.async_scheduling,
+        prefix=config.cache_config.enable_prefix_caching,
+        eager=config.model_config.enforce_eager)
+
+
 def fingerprint(module):
     import torch
     def operand(t):
@@ -281,6 +296,12 @@ def resolve_sites(runner, profile, names, identity, boots):
                 chosen[role] = candidate(runner, identity, role)
             facts, target, adapter = chosen[role]
             item.update(facts)
+            if 'replica' in identity:
+                # Existence of a local site does not establish the DP dispatch
+                # domain or a safe transition over all engines.
+                item.update(reason='DP2_READ_ONLY', candidate_only=True)
+                sites[name] = item
+                continue
             trial_checks(runner, profile, name, target, adapter, identity, item)
             item['permit'] = permit(name, item['witness'], identity['rank'], identity['tp'], boots)
         except Exception as exc:
@@ -336,16 +357,7 @@ class ServiceExtension:
                         from .service_index_measure import IndexTrace
                         require(native and identify(runner) is V41 and runner_api(runner)=='v1'
                                 and group==[0,1] and ep==group, 'INDEX_MEASUREMENT_SCOPE')
-                    identity = dict(
-                        plugin=native, measure=self._dcat_measure, runtime=deployment(runner),
-                        versions={k:metadata.version(k) for k in ('vllm','vllm-ascend','torch','torch-npu')},
-                        rank=rank, boot=secrets.token_hex(16), pid=os.getpid(), tp=group, ep=ep,
-                        profile=os.environ['DCAT_SERVICE_PROFILE'], software=software(),
-                        hardware=torch.npu.get_device_name(torch.npu.current_device()),
-                        capacity=config.scheduler_config.max_num_seqs,
-                        async_scheduling=config.scheduler_config.async_scheduling,
-                        prefix=config.cache_config.enable_prefix_caching,
-                        eager=config.model_config.enforce_eager)
+                    identity = worker_identity(runner, rank, group, ep, native, self._dcat_measure)
                     if index_measure:
                         self._dcat_tap = IndexTrace(runner, identity, Path('/evidence'))
                     if survey:
