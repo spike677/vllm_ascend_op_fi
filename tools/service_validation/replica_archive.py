@@ -50,7 +50,7 @@ def verify_install(software, pre, sources):
           all(sources.get(p) == h for p,h in software['loaded'].items()), 'INSTALL')
 
 
-def views(files, hashes, run, pre, sources, names):
+def views(files, hashes, run, pre, sources, names, *, observe=False):
     phases = []
     for phase in ('startup','final'):
         records = []
@@ -71,6 +71,8 @@ def views(files, hashes, run, pre, sources, names):
                 check({'dcatpfi_tools/service_discovery.py','dcatpfi_tools/service_replicas.py',
                        'fault_injection/b3/service_worker.py'} <= set(x['software']['loaded']),
                       'WORKER_CODE')
+                if observe:
+                    check('dcatpfi_tools/service_ep_observer.py' in x['software']['loaded'], 'EP_INSTALL')
             for row in record['sites']:
                 check(set(row['sites']) == set(names), 'NAMES')
             records.append(record)
@@ -130,7 +132,8 @@ def audit(folder, archive, *, wheel, image, model, names, guards):
     check(done['argv'] == pre['argv'] and done['run'] == started['run'] and
           done['control'] is done['trial'] is done['plugin'] is done['qualification_granted'] is False
           and result['release']['reason']=='completed', 'COMPLETION')
-    census, phases = views(files, hashes, done['run'], pre['software'], sources, names)
+    census, phases = views(files, hashes, done['run'], pre['software'], sources, names,
+                           observe='ep-observation' in inputs)
     for x in phases[0][0]['identity']:
         group = x['replica']
         rank = group['rank']
@@ -273,7 +276,14 @@ def shutdown(log):
     grace = re.findall(r'Waiting up to (\d+) seconds for processes to exit', log)
     forced = re.findall(r'force killing (?:remaining |sub )process (\S+) pid (\d+)', log)
     warnings = re.findall(r'resource_tracker: There appear to be (\d+) leaked (\w+) objects', log)
+    signals = re.findall(r'\(EngineCore_DP(\d+) pid=(\d+)\)[^\n]*?\[shutdown\] Executor: '
+                         r'workers still running[^\n]*?sending (SIGTERM|SIGKILL) count=(\d+)', log)
+    drained = re.findall(r'\(EngineCore_DP(\d+) pid=\d+\)[^\n]*?\[shutdown\] EngineCore: '
+                         r'request processing complete; starting resource teardown', log)
     return dict(grace_seconds=[int(x) for x in grace],
+                drained_engines=[int(i) for i in drained],
+                worker_signals=[dict(engine=int(i),pid=int(pid),signal=sig,count=int(n))
+                                for i,pid,sig,n in signals],
                 forced=[dict(name=name, pid=int(pid)) for name,pid in forced],
                 resource_warnings=[dict(count=int(count), kind=k) for count,k in warnings],
                 clean_shutdown_proven=False)

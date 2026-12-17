@@ -104,3 +104,16 @@ class ExitReview(unittest.TestCase):
         self.assertEqual(facts['resource_warnings'],[dict(count=4,kind='shared_memory')])
         self.assertFalse(facts['clean_shutdown_proven'])
         self.assertFalse(shutdown('')['clean_shutdown_proven'])
+
+    def test_worker_timeout_distinct_from_manager_timeout(self):
+        from replica_archive import shutdown
+        result = shutdown(
+            'Waiting up to 40 seconds for processes to exit\n'
+            '(EngineCore_DP1 pid=117) INFO [shutdown] EngineCore: request processing complete; '
+            'starting resource teardown\n'
+            '(EngineCore_DP1 pid=117) WARNING [shutdown] Executor: workers still running '
+            'after grace period; sending SIGTERM count=1')
+        self.assertEqual(result['forced'], [])
+        self.assertEqual(result['drained_engines'], [1])
+        self.assertEqual(result['worker_signals'], [dict(engine=1,pid=117,signal='SIGTERM',count=1)])
+        self.assertFalse(result['clean_shutdown_proven'])
