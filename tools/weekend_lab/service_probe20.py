@@ -37,6 +37,7 @@ if V41:
 
 ARGS = [ARGS[1], *ARGS[2:], '--middleware', 'dcatpfi_tools.service_native.Middleware']
 OPERATION=json.loads(Path('/trial/profile.json').read_bytes()).get('operation')
+SURVEY=Path('/trial/projection_survey.py').is_file()
 INDEX_TRACE=Path('/trial/index-protocol.json').is_file()
 PLAIN=OPERATION in ('plain','multi-plain')
 ROLES=OPERATION in ('roles','roles-measure','roles-long','roles-long-measure','roles-load','roles-long-load')
@@ -397,6 +398,12 @@ def launch():
                   scoped.digest((Path('/trial')/build['wheel']).read_bytes())==build['sha256'],'ISOLATED_ADMISSION')
         from vllm.entrypoints.openai.completion.protocol import CompletionRequest
         check(INDEX_TRACE==(build['sha256']==scoped.INDEX_WHEEL),'INDEX_WHEEL')
+        check(SURVEY==(build['sha256']==scoped.SURVEY_WHEEL), 'SURVEY_WHEEL')
+        if SURVEY:
+            from fault_injection.b3.service_projection_survey import ProjectionSurvey
+            from projection_survey import run
+            check(not scope and os.environ.get('DCAT_SERVICE_PROJECTION_SURVEY')=='isolated'
+                  and MEASURE and OPERATION=='roles-measure', 'SURVEY_ONLY')
         if INDEX_TRACE:
             from fault_injection.b3.service_index_measure import IndexTrace
             from index_run52 import verify_plan, only_shared, series_batches, answer_length

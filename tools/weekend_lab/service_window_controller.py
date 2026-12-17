@@ -156,6 +156,12 @@ def launch():
             activate(EVIDENCE/'completed.json',dict(plain=True,argv=launcher,qualification_granted=False))
             cause='plain'
             return
+        if trial.SURVEY:
+            from projection_survey import run
+            cause='survey'
+            run(trial,idle,receipt_id,software()['sha256'])
+            cause='completed'
+            return
         if trial.MULTI:
             # Match the clean, three-prompt plain baseline before an isolated trial.
             from service_trial21 import PERMIT

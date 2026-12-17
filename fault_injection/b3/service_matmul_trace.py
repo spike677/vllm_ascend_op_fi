@@ -77,7 +77,7 @@ class ProjectionTrace(TorchDispatchMode):
                 break
         return result
 
-    def review(self, result, *, transpose_op=None, transpose_options=None):
+    def review(self, result, *, transpose_op=None, transpose_options=None, linear_op=None):
         x, w = self.x, self.weight
         facts = dict(input=tensor_info(x,self.fmt), weight=tensor_info(w,self.fmt),
                      operators=[str(f) for f,*_ in self.reads], truncated=self.overflow,
@@ -89,8 +89,24 @@ class ProjectionTrace(TorchDispatchMode):
             require(len(matches) == 1, 'RANGE_OUTPUT_DISPATCH')
             f, args, kw, y = matches[0]
             if not self.grouped:
-                require(f is torch.ops.aten.mm.default and len(args)==2 and not kw,
-                        'RANGE_MM_DISPATCH')
+                if f is torch.ops.aten.linear.default or (linear_op is not None and f is linear_op):
+                    if f is linear_op:
+                        spec=f._schema
+                        require(spec.name=='vllm::unquantized_gemm' and not spec.overload_name
+                                and [s.name for s in spec.arguments]==['x','weight','bias']
+                                and [str(s.type) for s in spec.arguments]==['Tensor','Tensor','Optional[Tensor]']
+                                and all(s.alias_info is None for s in spec.arguments)
+                                and spec.arguments[-1].has_default_value()
+                                and spec.arguments[-1].default_value is None
+                                and len(spec.returns)==1 and str(spec.returns[0].type)=='Tensor'
+                                and spec.returns[0].alias_info is None, 'RANGE_LINEAR_SCHEMA')
+                    # InferenceMode can keep the native linear boundary. Its
+                    # weight is [out,in], unlike mm's transposed right operand.
+                    require(len(args) in (2,3) and not kw and
+                            (len(args)==2 or args[2] is None), 'RANGE_LINEAR_BIAS')
+                else:
+                    require(f is torch.ops.aten.mm.default and len(args)==2 and not kw,
+                            'RANGE_MM_DISPATCH')
             require(len(args)>=2 and same(args[0],x), 'RANGE_INPUT_VIEW')
             if self.grouped:
                 # Operator schemas can omit default arguments. Require the
@@ -103,7 +119,9 @@ class ProjectionTrace(TorchDispatchMode):
                 facts['operator_options'] = actual
                 expected=(layout.tokens,layout.groups,layout.columns)
             else:
-                require(same(args[1],w.t()), 'RANGE_WEIGHT_VIEW')
+                direct = f is torch.ops.aten.linear.default or f is linear_op
+                require(same(args[1], w if direct else w.t()), 'RANGE_WEIGHT_VIEW')
+                facts['weight_view'] = 'direct' if direct else 'transpose'
                 expected=(layout.tokens,layout.columns)
             require(y.shape==expected and y.device==x.device and self.fmt(y)==2,
                     'RANGE_OUTPUT_GEOMETRY')

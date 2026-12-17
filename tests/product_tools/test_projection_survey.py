@@ -84,6 +84,31 @@ class SurveyTests(unittest.TestCase):
         self.assertFalse(row['qualified'])
         self.assertFalse(tap.status()['pending'])
 
+    def test_read_only_worker_cannot_arm(self):
+        import sys
+        import os
+        from unittest.mock import patch
+        from fault_injection.b3 import service_worker as worker
+        group=Obj(ranks=[0,1],rank_in_group=0)
+        modules={'torch_npu':Obj(), 'vllm.distributed.parallel_state':Obj(get_tp_group=lambda:group)}
+        ext=worker.ServiceExtension()
+        ext.rank=0
+        ext.model_runner=self.r
+        self.r.vllm_config=Obj(parallel_config=Obj(tensor_parallel_size=2,enable_expert_parallel=False))
+        ext._dcat_binding=None
+        ext._dcat_service_identity=dict(self.identity,survey_only=True,ep=None)
+        ext._dcat_tap=self.observe()
+        payload=dict(stamp={'action':'enable'},boots={'0':'test'})
+        with patch.dict(sys.modules,modules), patch.dict(os.environ,DCAT_SERVICE_PROFILE='q4-tp2',
+                VLLM_SERVER_DEV_MODE=''), patch.object(worker,'candidate') as choose:
+            self.assertTrue(ext.dcat_service('status',payload)['ok'])
+            for stage in ('drained','applied'):
+                result=ext.dcat_service(stage,payload)
+                self.assertFalse(result['ok'])
+                self.assertIn('PROJECTION_SURVEY_READ_ONLY',result['error'])
+            choose.assert_not_called()
+            self.assertIsNone(ext._dcat_binding)
+
     def test_foreign_format_is_only_observed(self):
         tap=self.observe(fmt=29)
         self.r.sample(self.x,self.batch)

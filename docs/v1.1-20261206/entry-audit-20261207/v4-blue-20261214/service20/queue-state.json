@@ -24,14 +24,14 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "vsl32",
+    "name": "vobs33",
     "manual": true,
-    "scope": "V4.1 A2 第 24 行随机与贪心混批带载",
-    "wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
-    "guard": 1797480169.3583548,
-    "archive": "c6961fd6f39257e3ef103e391234a7ba516743d06feab72529a8de0be35bab7b",
+    "scope": "V4.1 A2 TP2/EP2 dev33 零注入观察 wo_a、wo_b 与 hc_post，V1 量化小样。",
+    "wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+    "guard": 1797481759.1296508,
+    "archive": "fb04badda8eca6375a5af4b8fce142811710d2ae8cb27dc11324af3a07e8faae",
     "release": {
-      "elapsed": 234.51809119305108,
+      "elapsed": 205.49453087092843,
       "exit": 0,
       "reason": "completed",
       "removed": true
@@ -41,11 +41,11 @@
       2,
       5
     ],
-    "injection": true,
-    "verified": 1,
+    "injection": false,
+    "verified": 0,
     "capacity": 8,
     "max_len": 2048,
-    "closure": "A2 TP2/EP2 实际合批 1、2、8，混批 32 随机和 32 贪心，两个 rank 均确认消费。三组恢复一致，全组审计归零，卡 2/5 OK 且无进程。"
+    "closure": "V4.1 各秩 18 次、861 行。wo_b 40 MiB，实测 unquantized_gemm、all_reduce 和 hc_post 读址。未试写。完成后 MPClient 退出时 EngineDeadError，附共享内存清理警告，保留日志。双卡 OK，无进程。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -2752,6 +2752,54 @@
       "capacity": 8,
       "max_len": 2048,
       "closure": "实际指数除数与独立参考一致，原噪声未变，每秩 18/18 次真实读取。三阶段 API 每题 4 个分数，不能跨分叉直接比较。"
+    },
+    {
+      "name": "vsl32",
+      "manual": true,
+      "scope": "V4.1 A2 第 24 行随机与贪心混批带载",
+      "wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+      "guard": 1797480169.3583548,
+      "archive": "c6961fd6f39257e3ef103e391234a7ba516743d06feab72529a8de0be35bab7b",
+      "release": {
+        "elapsed": 234.51809119305108,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": true,
+      "verified": 1,
+      "capacity": 8,
+      "max_len": 2048,
+      "closure": "A2 TP2/EP2 实际合批 1、2、8，混批 32 随机和 32 贪心，两个 rank 均确认消费。三组恢复一致，全组审计归零，卡 2/5 OK 且无进程。"
+    },
+    {
+      "name": "qobs33",
+      "manual": true,
+      "scope": "Qwen4 dev33 隔离只读，观察真实词表投影和汇聚，零注入。",
+      "wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+      "guard": 1797480998.411118,
+      "archive": "a1109cea2a90e53c181f31d936039c1a6b7eb05ae375c9ca278f772b199d28c9",
+      "release": {
+        "elapsed": 622.9999022989068,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "guard_ended": true,
+      "no_process_after": [
+        2,
+        5
+      ],
+      "injection": false,
+      "verified": 0,
+      "capacity": 8,
+      "max_len": 8192,
+      "closure": "Qwen4 只读 4 波两秩各 20 调用、52 行。权重 485 MiB，实测 aten.linear.default 和 vllm.all_gather.default。保留 RANGE_MM_DISPATCH，代码修复 CPU 已验。零注入，卡 2/5 已释放。"
     }
   ],
   "preflight_refusals": [
@@ -2805,7 +2853,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+    "wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
     "rows": [
       3,
       12,
@@ -2818,9 +2866,9 @@
     "stage": "P2_5a",
     "scheduled": false,
     "active": null,
-    "latest": "vsl32",
-    "next_action": "P2_5a 第 34 行实际乘加和图融合取证，第 39 行完整 K 真实投影分派核查，Qwen4 在先。",
-    "updated_at": "2026-12-17T12:08:54+08:00",
+    "latest": "vobs33",
+    "next_action": "P2_5a 第39行真实全 K 私有输入、排列和低幅对照。下一制品核对 Q4 linear 和 V4.1 unquantized_gemm。第 34 行视觉加数留 5c。",
+    "updated_at": "2026-12-17T12:35:28+08:00",
     "manual_queue": [
       "qne29",
       "qnl29"
@@ -3973,15 +4021,33 @@
         "operation": "plain"
       },
       "auto_start": false
+    },
+    "qobs33": {
+      "inputs": "01ad355547d9990d2a255f7bf699f978d6057a18f93e851c290d07cb62ca8e5c",
+      "wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+      "profile": {
+        "model": "q4",
+        "operation": "roles-measure"
+      },
+      "auto_start": false
+    },
+    "vobs33": {
+      "inputs": "62ec81783131cddbdedb24fdf0bd141663dbb5ea9ab2fba0d1b594d448264047",
+      "wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+      "profile": {
+        "model": "v41",
+        "operation": "roles-measure"
+      },
+      "auto_start": false
     }
   },
   "handoff": {
-    "at": "2026-12-17T12:08:54+08:00",
-    "head_at_check": "f0cbfe81f74d177d40e9afc26c56ba484eb55ee2",
+    "at": "2026-12-17T12:35:28+08:00",
+    "head_at_check": "6a0a374bab27a15a1a5dab0fc62ab3348061ea95",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "P2_5a 第 34 行实际乘加和图融合取证，第 39 行完整 K 真实投影分派核查，Qwen4 在先。",
-    "status": "vs32 和 qs32 均 7/7，按 A2 各自制品保留。V4.1 故障阶段参考 ID 缺分，0/12，未推断效果分值。",
+    "action": "P2_5a 第39行真实全 K 私有输入、排列和低幅对照。下一制品核对 Q4 linear 和 V4.1 unquantized_gemm。第 34 行视觉加数留 5c。",
+    "status": "两只读窗归档完成，未注入。已核 7 窗停服时序，保留 EngineDeadError 与共享内存提示。当前卡位已释放。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -4056,7 +4122,7 @@
         "b3.row10.batch_scale_crowding"
       ]
     },
-    "pending_wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+    "pending_wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
     "row12": {
       "artifact": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
       "commit": "63d51877625f44344326ed59e67c30212a5203c1",
@@ -4067,6 +4133,18 @@
       "qualified": false,
       "q4": "qh27-gates.json",
       "v41": "vh27-gates.json"
+    },
+    "projection_survey": {
+      "version": "dev33",
+      "read_only": true,
+      "scope": "P2_5a 34/39 物理布局及真实算子。禁止授权和写入。",
+      "ref": "6a0a374bab27a15a1a5dab0fc62ab3348061ea95",
+      "wheel": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+      "q4": "qobs33",
+      "q4_closed": "A2 20 business calls per rank, 52 valid rows, aten.linear.default, gather reads same local, 485 MiB. RANGE_MM_DISPATCH retained, adapter change CPU only.",
+      "v41": "vobs33",
+      "v41_closed": "18 calls and 861 effective rows per rank. 40 MiB wo_b, unquantized_gemm => all_reduce => copy => hc_post address. 32 MiB wo_a. Original composite and grouped dispatch not admitted. Shutdown after MPClient complete saw EngineDeadError and resource_tracker warning.",
+      "qualification_granted": false
     },
     "row19": {
       "artifact": "6a9342f2ed55ae1e524290e9f9b350e0c758ca67f8988b46230cf466cc0889b6",
@@ -4203,37 +4281,44 @@
       "artifact": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54",
       "scope": "Private output +Inf, not proof of FP16 baddbmm overflow"
     },
+    "survey_recheck": {
+      "q4": "qobs33-review.json",
+      "v41": "vobs33-review.json",
+      "dispatch_repair": "CPU only, device pending",
+      "shutdown": "projection-shutdown-review.json",
+      "cpu": "cpu-dev33-readonly.json"
+    },
     "latest_verified": {
-      "name": "vsl32",
-      "local": ".codex-tmp/dcat-blue-1215-service-vsl32",
-      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vsl32",
-      "controller": "dcat-blue-1215-service-vsl32-device",
-      "inputs": "1c1c9aeaba210d76b8d0f9faee60c9450789154d50efe5397432e2d5b7382eba",
+      "name": "vobs33",
+      "local": ".codex-tmp/dcat-blue-1215-service-vobs33",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vobs33",
+      "controller": "dcat-blue-1215-service-vobs33-device",
+      "inputs": "62ec81783131cddbdedb24fdf0bd141663dbb5ea9ab2fba0d1b594d448264047",
       "tools": {
         "card_scan.py": "a7faa297d74361266bffe78861a1345a90186a58cb98d2c2986cfa9e39e6e9d9",
         "d032_window19.py": "3d6ad25cf2737c9b04096f5bad1c8bba31a583355946ffb3b57204e9637ae791",
         "p3_docker_inventory.py": "c230d4d750453f9114f4de0bb8a787b267e1694331fe8b495cb42825616f36a0",
+        "projection_survey.py": "280b54affdd3a1c7bf205a0b4685c32ca97288a3c8ea859ac2a5959bf651010c",
         "q4_field17.py": "e925cf014a435275417270ef325f87fa20c7d6676edefaf9c185732ea07cdbdc",
-        "sampling.py": "042b149611618baf27a7d97f4d3d482e0f1bf8ed60b6000f83aa7e4234227f59",
         "service_executor20.py": "078279176ce72cd520f0015c59c020342e468fdc26a41141fde3e81b671d7db9",
         "service_load20.py": "21565f16c5d184bfa369e0be370851485201924fcf2ad6ff30ce4fca69534905",
-        "service_probe20.py": "9778b44ac3ed937684110c2345400a3990bc64a218baab7be7d1f1954be22c62",
+        "service_probe20.py": "da2cbee620b0649d50ba8e82da4a253602f078ac96b6b16778f07cebca2c7efc",
         "service_recovery20.py": "e75d35a32db709b5f6a2a2e3fe06d06539be680416aa77e001fcae20c8ceb039",
-        "service_trial20.sh": "d783a03f641d65dd4b31bbdc97f99a5fbf19939574b149a9f91701cf8c5d331a",
-        "service_trial21.py": "91bbe149c4b0d531057cd4c2a509496b89f956b5fb723c276566399fec834df5",
+        "service_trial20.sh": "3f7b812a4379e5ad0d41d74e559a84515d0f4c5ce59003d0334b88f25ccec57c",
+        "service_trial21.py": "c2d0987fe76f2395796050b4fa94902b3344781d4df2bc9b39be835e368a6bd7",
         "service_window20.py": "6ebcdce67d5c3040480a892560be6c038dad8b839d85d134a95af37cb93fe8bf",
-        "service_window_controller.py": "841532903e7d52ae350029b8f3f460cc5f705529aab3c910c63ffe01af7616be",
+        "service_window_controller.py": "4770c7260f7ec9aac3211293ec462cfa2c1890c98729c264c457e134be269986",
         "test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
         "tp8_preflight21.py": "5e01c1387a3cbfec29a318a0fcfa17160f80e89d3bccc5da3db18bbe32143fbe",
         "vocabulary_trial75.py": "9a0ac088176202068f9346a637d7cc7e69811fb17ea9611b72af163f00b2ed44"
       },
       "build": {
-        "archive": "199f73257f88a5765d2df2db142c886ec377ee5aa0e896bc696b29023cedead7",
+        "archive": "4874212ba093dc58e92d7865957eb5fdab2084b4358d84079b464e8aecbc8dce",
         "clean_builds": 2,
-        "commit": "82d5eee53c35304fb16dd405682c022d7f4bba0b",
+        "commit": "6a0a374bab27a15a1a5dab0fc62ab3348061ea95",
         "dependencies": {
           "denied": 798,
-          "edges": 1949,
+          "edges": 1974,
           "entrypoints": [
             "dcatpfi_tools.service_entry:dcat",
             "dcatpfi_tools.service_entry:host",
@@ -4247,83 +4332,53 @@
             "fault_injection.b3.service_worker:ServiceExtension",
             "dcatpfi_tools.service_socket:LocalControl"
           ],
-          "scanned": 447
+          "scanned": 452
         },
         "qualification_granted": false,
-        "sha256": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
-        "verified_sources": 447,
-        "wheel": "demoncatpfi-0.5.0.dev2026121703-py3-none-any.whl"
+        "sha256": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+        "verified_sources": 452,
+        "wheel": "demoncatpfi-0.5.0.dev2026121704-py3-none-any.whl"
       },
       "profile": {
         "model": "v41",
-        "operation": "roles-load"
+        "operation": "roles-measure"
       },
-      "archive": "c6961fd6f39257e3ef103e391234a7ba516743d06feab72529a8de0be35bab7b"
+      "archive": "fb04badda8eca6375a5af4b8fce142811710d2ae8cb27dc11324af3a07e8faae"
     },
     "guard_tools": {
       "guard_service20.py": "4880b3482225d08ece1f5b1a6b95413b35f096c07ede7049e2dcfa9c73001df0",
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "62734f30c639eee63cff62e89a513b1b1f03e3f4b7d3e77a899b16ab5937105d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/gates.json": "87369ec1263ac7ea96eef84433d839ba2bd5fb66c57c75902c62e553421fe2a2",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/matmul-preparation.md": "3bc110083f8be814320fb56b12057ee290cbc940e8524ac09287e24319945b5c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-41.json": "860fccd45ee92033e64aebd2f5a3187a69cd6eee8fde6444fc2d2f57aad8d564",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qg11b-gates.json": "683a9478a6616288dffcf65c27e4d98ebe4068e1fa346a7fb0b4883b40bc57fc",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qh27-gates.json": "54fdfa17d1544a3c5b8fc70619940822213ac15bbcd099bd42d63fc64034ac19",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qk15-gates.json": "0e1222c04d34daa43944cff243787cb56adc80ca5bcd725ef08c65437d2bcb05",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qm18-gates.json": "a80a581c6d5b005db6ffb8491bf59189e7a480e00c57bca9bb65caf9351a8912",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qn29b-gates.json": "77970c36d51106e989de939280dc5569677aa5ac8f3acb23c3c53b32fdb57872",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qo28-gates.json": "a4b32e62ccd2d688da6c7e4d139f7a9d49fb78eeb0a01e52f806c6e75b14323e",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qr21b-gates.json": "669003669b53e2acaf2ecad03e8ac439b9abc5b519f7e69e4bcd56aa936f4147",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qs25-gates.json": "a9717c226882b4cf25503d7e0844cb883ed0b38b6e30aeb6fd424859e3b28d4d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qs32-gates.json": "a9cebe07bc08f2e7b86646b1ba431ec406ae5170384350b75da0f7317d159236",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qt41-gates.json": "6f9c64a62e8f3ce56c2cfc0999680050a51afcbade26e8f021c1e04dc1eecfe7",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qt8-gates.json": "d791ed5f0167b4a5a70a2e3e73f60029754da2cd5c8c4eaad6ca70a65f1b8b14",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/sampling-decisions.tsv": "995df6c6ca1e81a67092a53f7f5563d30dd6778ea9b4847be0f9895e62c4daf4",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-41.json": "279a3735cc956b5e9097c51f97d31c98847d21c7b736ff2fa97f0e2e781733c3",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-41.md": "c14015490c90acaa81403b684dbef4e5d87b8745400d4592bd618ed1b28cf7a2",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-effect62.json": "23c3049e479dde1937bd6579bc061cdc8a2fb4afcff59c2b87df55219afdea12",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-effect62.md": "fd9f749eb3809ee9c3d24d17e6717156072f7eaa0d1bf32654adc0748e49edc4",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-tp8-review.md": "182d80fde421dabd429aca021c5199949d7996d47fdc2d46c5fd9b631a7cedf0",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vh27-gates.json": "3d41780cb17dc62dea17f5f4540c678339282342f8eac847400449e657bf4519",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vk15-gates.json": "c5a84c356038418c8d43ac6bfd64509d05dfebea1495cd630fe2871cac215ebd",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl8-gates.json": "ff4a1c7eab6acdf60133fcc75cf93248eb79f34d3f3a85ba06006d4719926bd4",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vl9-gates.json": "5603f83bac3f7d7485e59697db608cb0d863e952e1948b9fdc075a96e4f3c603",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vm18-gates.json": "4a78c12fd5f7188cc649d7dbe4e6c13fb925f4a465385b8971f8585104f15f78",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vn29-gates.json": "86bdae3e00b79dcdf45523de861f9a3eba85a71fa826022c90ee3cd490f653a7",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vn31-gates.json": "808faafdd72768cbb74f35d3efdbb94b1e31212048c1cd87683a748726c0e010",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vo28-gates.json": "4c830ea55548604cdfe32ccd9ba16e8e7e590111dfdad8888ed6762f592c2f6d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vr21-gates.json": "c6ecc67cc8bfb5bb9a5bfecea30d3ffac610342a184dfb4a8a4fc56cff842a21",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vr24-gates.json": "ee578329f65f35effca01f4a3c3ef1a9126dd361ca024b15e6f84016dd62aa93",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vs25-gates.json": "239273739ca0f1614f92faf2094183f9f65bd1678f2094e27417de0b0565a8ae",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt41-gates.json": "0f7057db0e63e6ccd4729167f377ac04c8683d7f8c59cf571038a571a9bd867d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt8-gates.json": "072ac34070a4cd669ff4ce5f460baae578cc3e833411e289fe403e8d4f82b82e",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vt9-gates.json": "871c9de608771e823dae23b59d3c69126b85699b8700e3a897b0e28396aa24b7",
-      "tools/weekend_lab/installed_tp8_21.py": "ec40f6391ae33821c130f99987693ec2e3aa7ab923e43127f15139f4214d9e20",
-      "tools/weekend_lab/role_export24.py": "a8a2bb804a3dece653f8ef8c301e7016220a25efdc1205ee42f1e32274d6a198",
-      "tools/weekend_lab/score_reference62.py": "fc8f13c8fabc803cb91553c9c7bfa5891e7f41c648004702ae418c2f293e7a45",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev32-full-index-group.json": "c2539a22b319d69004e08794bc914a2cfd945b1e2a57e3432edaceb698dc80ea",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev32-full-index.json": "4f59d167e7d928c3f63e3790fe967f0be8cd1fa8ddf971d565fca2011f290f56",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev32-legacy-recheck.json": "2770215dafc3cbc56e3288111fc99c2b2862ab24b38db43e267dfae0c44216dd",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vs32-choices.json": "174e3bb224181735c2e12755068de5173d752f37475cc57c1acadc0140c22d88",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vs32-control.json": "7f17d3bb3cbde2a16174ca29f0cd8cd06b7ce8c1e0c37de244399fe25d9bafef",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vs32-decode-mapped.json": "86c2ea06f63556c6a2f9f37b8e6fe128fa7fa04d1112b64eb5c559a75435c65b",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vs32-gates.json": "21310ee0f47c51ee14c1bf37f47cefe2fd2383fcdb48e6f1518e8689404d2bd0",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vs32-join.json": "cd4d2f8a33376fa595cae22397c4bd355b9cbe161537101e372f6d6510ad7a7d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vs32-outputs.json": "5394920da20affb9c23bf809ef3db3811b6908b6e46ed7224cd8a8450802beb3",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vs32-review.json": "e4f1e5f6f56ed189d7856fc950a970dd73a18609713bdb4a86230c3d0f53868a",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vs32-scope.json": "175ec71ce5d286eb7033082a2720a72b6f7c3651882eaa30446a272a827bbf96",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vse32-decode-mapped.json": "86c2ea06f63556c6a2f9f37b8e6fe128fa7fa04d1112b64eb5c559a75435c65b",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vse32-review.json": "19ca8af2bad2cc94893e6db7e731b2cb6453dc720a6c773ca7764b383c0b56f1",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vse32-scope.json": "342522101c202ed0a147a6c658624b8cb980e799d208751b103c3e8b68985720",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vse32-scores.json": "f4be2a1f361ac7c870355f050d46fd570ddb1dc1787d8a9a5f0790d860cb33e9",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vsl32-decode-mapped.json": "e1d697b26d2206770da0947224d150dbb54d7516b6b835814f8f1f4894b48cee",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vsl32-review.json": "a48a6b02c3da91d73f73c9e61b3d4c88166400736ea1add39ab4d55b0fee31fa",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vsl32-scope.json": "a6c2236847c350e4597ee39e83c3ebd610f85c792189e226d9941afb8487a387",
-      "tests/product_tools/test_score_response.py": "4ca66a19f2181c95fb331e4964bf7e97accf4200d49b84edd5941abbd18c4e1b",
-      "tools/service_validation/full_index_fixture.py": "0c71c7d707b7385d86e5d5ef1a4cb0eb403829fbe2d64dab633d8c12d41bfdf8",
-      "tools/service_validation/score_response.py": "56bce20357f8a73a155871320a9f48c3e39607d79ec883d6fc2350cf04580c20"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "027e788129cb171dec0da17c7253bbc0df69ba22046b48eaeea7f13e1c015874",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/matmul-preparation.md": "408336a0cf43a1b5513fb91a9d733ce44b41cc4a04f9f4d0cd326c422cb505b8",
+      "fault_injection/b3/service_matmul_trace.py": "e2a9f1bec39f7d9cdf121085b0e0c57c65fc1a5bfe49f2c6d52176d92c871247",
+      "fault_injection/b3/service_projection_survey.py": "ea94ea03eca775f019549af13c5aee49fbf329d45e1223737a8abfd33708115d",
+      "tests/product_tools/test_projection_survey.py": "76556ba8627b523304452c717d43196fa013f94e5aac9a0f46c24334192496e1",
+      "tools/weekend_lab/build_service20.py": "ecc53bc42f726aecade3b62b30773952baf4a375e07f2f5a28be28b29c29fc3e",
+      "tools/weekend_lab/service_cpu20.py": "c2f1ca3113156213436379b13e033bda7bdb9bc45a92176208b56da0e40bb22b",
+      "tools/weekend_lab/service_probe20.py": "da2cbee620b0649d50ba8e82da4a253602f078ac96b6b16778f07cebca2c7efc",
+      "tools/weekend_lab/service_review20.py": "d363ba5a0bee2ede1cc31519e3c23e7affbd1ee983de8a45e17880a4146f62f7",
+      "tools/weekend_lab/service_trial20.sh": "3f7b812a4379e5ad0d41d74e559a84515d0f4c5ce59003d0334b88f25ccec57c",
+      "tools/weekend_lab/service_trial21.py": "c2d0987fe76f2395796050b4fa94902b3344781d4df2bc9b39be835e368a6bd7",
+      "tools/weekend_lab/service_window_controller.py": "4770c7260f7ec9aac3211293ec462cfa2c1890c98729c264c457e134be269986",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev33.json": "fe7d4000511952313937e3cbc79e48bfd0f1e269895a1df4c700f97741998ecd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/catalogue-dev33.json": "41ccf06e58f992a8ae040cda07fb0acc4c1079506702472317e92775e1d1c5a1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev33-readonly.json": "96f9e6d171ad0ae3cae2ef7cd2c3fa77637da2e26e6b020c331c161076a0536a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev33.json": "10761b72acfb7dc21de30ae5ced002b354d0b74465799e308ea6b12921e906ce",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/install-dev33.json": "2183059ccb943cbb81d260e757c136d479a1a869ed92a4a482144f637470c9ba",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/matmul-source34.json": "c46b28953c0e48fa62c6e314af36c09f646c6a4df5fa84a325eba2f1ff6e8f64",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-shutdown-review.json": "e302c6454857634350c0984279e8acff7bfdd7e0cbd7431099eda59c94f176dd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qobs33-decode-mapped.json": "286a80fd063d57c2b57fed83af7d093f2dbbc28a02db4301d033510b48465c33",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qobs33-review.json": "ecb1a4f38706f977e62928f653aab7e523e09d3eb835f87cf6cbd11cba2d2d49",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vobs33-decode-mapped.json": "1b63244ac8da18c4d60f06b68b4242b13f779c58d2a29afd4c872135e5351c18",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vobs33-review.json": "66193c8f20cf17337f24d8d34bc8d5b235ed8ff200c74050ab9ed835f207f982",
+      "fault_injection/b3/service_matmul_result.py": "fc68554e1c8ac4a83b817440afe5c512a9104761d757311191daaddf61de4660",
+      "tests/product_tools/test_projection_evidence.py": "12491acda5f4f22845dd7668552947c8d3e236b935d90011179b4af867094e1b",
+      "tests/product_tools/test_service_matmul_linear.py": "71ba64bb072af9aa1e176a9023819769498d117d7887d2801b5b858a93cf52a2",
+      "tests/product_tools/test_service_matmul_result.py": "c25b44b88077ba5b334972ecec1b0dd831b889d99be8bedb1176feaab34ec478",
+      "tools/service_validation/projection_evidence.py": "acc192ae5b0b9166554d42789d5640ba2aa064249ef84607dfd56485d47e5d52",
+      "tools/service_validation/projection_survey.py": "280b54affdd3a1c7bf205a0b4685c32ca97288a3c8ea859ac2a5959bf651010c"
     },
     "preflight_only": [
       "qkl12",

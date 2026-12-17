@@ -7,7 +7,7 @@ export OMP_NUM_THREADS=4 VLLM_WORKER_MULTIPROC_METHOD=spawn VLLM_USE_V2_MODEL_RU
 export VLLM_HOST_IP=127.0.0.1 HCCL_CONNECT_TIMEOUT=120 HCCL_EXEC_TIMEOUT=120 GLOO_SOCKET_IFNAME=lo
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export LD_LIBRARY_PATH=/usr/local/Ascend/driver/lib64/driver:/usr/local/Ascend/driver/lib64/common:"$LD_LIBRARY_PATH"
-unset DCAT_SERVICE_MEASURE DCAT_SERVICE_INDEX_TRACE DCAT_B3_URL
+unset DCAT_SERVICE_MEASURE DCAT_SERVICE_INDEX_TRACE DCAT_SERVICE_PROJECTION_SURVEY DCAT_B3_URL
 # Retain the CANN runtime from the image. Never add the repository or the driver.
 export PYTHONPATH="${PYTHONPATH%:}"
 IFS=: read -ra paths <<< "$PYTHONPATH"
@@ -42,6 +42,10 @@ if [[ "$3" == multi-measure || "$3" == roles-measure || "$3" == roles-long-measu
 if [[ -f /trial/health_pair65.py ]]; then
   [[ "$2" == v41 && "$3" == multi-plain ]] || exit 2
   timeout -k 20s 150s python -P -B /trial/health_pair65.py "$1"
+fi
+if [[ -f /trial/projection_survey.py ]]; then
+  [[ "$3" == roles-measure && ! -f /trial/index-protocol.json ]] || exit 2
+  export DCAT_SERVICE_PROJECTION_SURVEY=isolated
 fi
 if [[ -f /trial/index-protocol.json ]]; then
   [[ "$2" == v41 && "$3" == multi-measure ]] || exit 2

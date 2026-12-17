@@ -48,6 +48,7 @@ OUTPUT_WHEEL='2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54'
 OUTPUT_NAME='b3.row23.nonfinite_projection'
 # dev30 refused both ranks at drained. Keep the archived inputs read-only.
 SAMPLING_FIRST_REFUSAL='0135d90a508b646cd3d916dcc1de8bd19d31a7774ad0c7b7f2305fdcc4909d9d'
+SURVEY_WHEEL='ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d'
 SAMPLING_WHEEL='a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934'
 SAMPLING_NAME='b3.row24.sampling_noise_bias'
 REPLAY_OUTPUT_WHEEL='1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2'
@@ -156,7 +157,7 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
-    if build['sha256'] in (SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL):
+    if build['sha256'] in (SURVEY_WHEEL,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL):
         return catalogue(dict(sha256=OUTPUT_WHEEL))|{SAMPLING_NAME}
     if build['sha256']==OUTPUT_WHEEL:
         return catalogue(dict(sha256=ORDER_WHEEL))|{OUTPUT_NAME}
@@ -237,6 +238,8 @@ def reviewed_scope(build,profile):
             scopes[MOE_WHEEL,family,operation]=frozenset(MOE_NAMES)
             scopes[MLP_WHEEL,family,operation]=frozenset({MLP_NAME})
             scopes[KEY_WHEEL,family,operation]=frozenset(load_targets(KEY_WHEEL,family))
+    for family in ('q4','v41'):
+        scopes[SURVEY_WHEEL,family,'roles-measure']=frozenset()
     require(key in scopes,'NOT_THIS_EXPERIMENT')
     return scopes[key]
 

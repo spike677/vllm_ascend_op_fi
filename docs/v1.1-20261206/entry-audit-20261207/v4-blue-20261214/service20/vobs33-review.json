@@ -1,0 +1,4672 @@
+{
+  "archive": "fb04badda8eca6375a5af4b8fce142811710d2ae8cb27dc11324af3a07e8faae",
+  "build": {
+    "archive": "4874212ba093dc58e92d7865957eb5fdab2084b4358d84079b464e8aecbc8dce",
+    "clean_builds": 2,
+    "commit": "6a0a374bab27a15a1a5dab0fc62ab3348061ea95",
+    "dependencies": {
+      "denied": 798,
+      "edges": 1974,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 452
+    },
+    "qualification_granted": false,
+    "sha256": "ff4d117e4f1751be7c9f72d70c8414e121e6e8afa4d8a2f90278d4decc95184d",
+    "verified_sources": 452,
+    "wheel": "demoncatpfi-0.5.0.dev2026121704-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": false,
+    "reason": "tokenizer disabled in V4.1 micro"
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+    "result": "FINISHED",
+    "seconds": 49.35,
+    "sha256": "5a10f5594a7d01ddfd8116878d2124efdcb754d025ca4e518d6808cacef50b6c"
+  },
+  "cleanup_warning": true,
+  "device": {
+    "error": null,
+    "files": 29,
+    "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+    "result": "FINISHED",
+    "seconds": 215.19,
+    "sha256": "b16d103cd3ee93a4a93c6ba47bee1c92c1c12ba76bc2d56fd49932e66c76a0b1"
+  },
+  "files": 41,
+  "guard_ended": true,
+  "inputs": "62ec81783131cddbdedb24fdf0bd141663dbb5ea9ab2fba0d1b594d448264047",
+  "installed": {
+    "sha256": "5ed6eb806a26a11bcc034c1d9a65e69a8ad4329ee3f87c4217cbd130c0e712f5",
+    "version": "0.5.0.dev2026121704"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": true,
+    "socket_only": true
+  },
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+  },
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.2.1/python/site-packages/acl.so",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "micro41",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19731",
+      "--tensor-parallel-size",
+      "2",
+      "--enable-expert-parallel",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--load-format",
+      "dummy",
+      "--skip-tokenizer-init",
+      "--quantization",
+      "ascend",
+      "--language-model-only",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--no-async-scheduling",
+      "--block-size",
+      "128",
+      "--max-model-len",
+      "2048",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "2048",
+      "--gpu-memory-utilization",
+      "0.64",
+      "--seed",
+      "42",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": true,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 205.49453087092843,
+    "exit": 0,
+    "reason": "completed",
+    "removed": true
+  },
+  "stops": 0,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "survey": {
+    "accumulator_proven": false,
+    "actual_native_symbol": false,
+    "business": [
+      {
+        "request_sha256": "5ba8697164a0275e3e7d92ae6a87efbcd391982e72d7537a196fd790fee200d0",
+        "requested": 1,
+        "response_sha256": "c65ec5ba83cba89accf193714722437c60fa100f9ca854d279b1f32018314bb9",
+        "steps": {
+          "0": [
+            {
+              "actual": 64,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 524288,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 64,
+              "call": 11,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 2097152,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 64,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 12,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 13,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 14,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            }
+          ],
+          "1": [
+            {
+              "actual": 64,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 524288,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 64,
+              "call": 11,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 2097152,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 64,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 12,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 13,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 14,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            }
+          ]
+        }
+      },
+      {
+        "request_sha256": "060ffb80693bdfff2290504c7159d766df983fedc095477ce930f5a3b5d9a21e",
+        "requested": 3,
+        "response_sha256": "6d8a7e1e34ff0340b4a849e3ac1b354f135a19146f5c9a0efe838904922ba3c6",
+        "steps": {
+          "0": [
+            {
+              "actual": 64,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 524288,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 64,
+              "call": 15,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 2097152,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 64,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 126,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 1032192,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      126,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 126,
+              "call": 16,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 4128768,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      126,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 126,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 3,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 24576,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 3,
+              "call": 17,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 98304,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 3,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 3,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 24576,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 3,
+              "call": 18,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 98304,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 3,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 2,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 16384,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 2,
+              "call": 19,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 65536,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 2,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            }
+          ],
+          "1": [
+            {
+              "actual": 64,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 524288,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 64,
+              "call": 15,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 2097152,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 64,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 126,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 1032192,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      126,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 126,
+              "call": 16,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 4128768,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      126,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 126,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 3,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 24576,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 3,
+              "call": 17,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 98304,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 3,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 3,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 24576,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 3,
+              "call": 18,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 98304,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      3,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 3,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 2,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 16384,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 2,
+              "call": 19,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 65536,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      2,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 2,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            }
+          ]
+        }
+      },
+      {
+        "request_sha256": "ccf918853005b23443c204ab1f15b71f1fb0b0d54c15662a116b5bc57abd3969",
+        "requested": 8,
+        "response_sha256": "55cd1d75a3caf699af5afe96bc8e25a0e2c2ad10c5904ea5978cb4d399a68f70",
+        "steps": {
+          "0": [
+            {
+              "actual": 64,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 524288,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 64,
+              "call": 20,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 2097152,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 64,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 442,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 3620864,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      442,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 442,
+              "call": 21,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 14483456,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      442,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 442,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 8,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 65536,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 8,
+              "call": 22,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 262144,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 8,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 8,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 65536,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 8,
+              "call": 23,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 262144,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 8,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 7,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 57344,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 7,
+              "call": 24,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 229376,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 7,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            }
+          ],
+          "1": [
+            {
+              "actual": 64,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 524288,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 64,
+              "call": 20,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 2097152,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 64,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 442,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 3620864,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      442,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 442,
+              "call": 21,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 14483456,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      442,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 442,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 8,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 65536,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 8,
+              "call": 22,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 262144,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 8,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 8,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 65536,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 8,
+              "call": 23,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 262144,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      8,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 8,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 7,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 57344,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 7,
+              "call": 24,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 229376,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      7,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 7,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            }
+          ]
+        }
+      },
+      {
+        "request_sha256": "07456e1cb307365f433aec63b907434b02448f9dbbc9e2cbeb7e856e984959c9",
+        "requested": 1,
+        "response_sha256": "7815343e5a84967a97478811738adad9a7a3ee9ec01f4f8e3548df44102f2dab",
+        "steps": {
+          "0": [
+            {
+              "actual": 64,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 524288,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 64,
+              "call": 25,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 2097152,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 64,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 26,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 27,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 28,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:0",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 0,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            }
+          ],
+          "1": [
+            {
+              "actual": 64,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 524288,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 64,
+              "call": 25,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 2097152,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      64,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 64,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 26,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 27,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            },
+            {
+              "actual": 1,
+              "applications": [
+                {
+                  "bias": false,
+                  "input": {
+                    "backing_bytes": 8192,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "method": "AscendUnquantizedLinearMethod",
+                  "native_call_proven": false,
+                  "operators": [
+                    "vllm.unquantized_gemm.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_MM_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 41943040,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      5120,
+                      4096
+                    ],
+                    "stride": [
+                      4096,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "attention_rows": 1,
+              "call": 28,
+              "edges": [
+                {
+                  "local_inputs": [
+                    0
+                  ],
+                  "op": "vllm.all_reduce.default",
+                  "projected_destination": false
+                },
+                {
+                  "local_inputs": [
+                    1
+                  ],
+                  "op": "aten.copy_.default",
+                  "projected_destination": true
+                }
+              ],
+              "gathers": [],
+              "grouped": [
+                {
+                  "input": {
+                    "backing_bytes": 32768,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      1,
+                      4,
+                      4096
+                    ],
+                    "stride": [
+                      16384,
+                      4096,
+                      1
+                    ]
+                  },
+                  "layout": null,
+                  "native_call_proven": false,
+                  "operators": [
+                    "npu.npu_transpose_batchmatmul.default"
+                  ],
+                  "qualified": false,
+                  "reason": "RANGE_WO_A_DISPATCH",
+                  "truncated": false,
+                  "weight": {
+                    "backing_bytes": 33554432,
+                    "device": "npu:1",
+                    "dtype": "torch.bfloat16",
+                    "format": 2,
+                    "offset": 0,
+                    "shape": [
+                      4,
+                      4096,
+                      1024
+                    ],
+                    "stride": [
+                      4194304,
+                      1024,
+                      1
+                    ]
+                  }
+                }
+              ],
+              "hidden_rows": 1,
+              "post_input": true,
+              "projected_return": true,
+              "qualified": false,
+              "rank": 1,
+              "reduce_results": true,
+              "site": "language_model.model.layers.0.self_attn.wo_b",
+              "tp": [
+                0,
+                1
+              ],
+              "truncated": false
+            }
+          ]
+        }
+      }
+    ],
+    "injections": 0,
+    "jsonl_sha256": {
+      "device/projection-0.jsonl": "6bcacdc0aba26097000d74af2ab5c2f5ada68ad0533a55db44ee4e7ade4c10f8",
+      "device/projection-1.jsonl": "af6d0f51c5ac34c9d315c77e076cc652e5182d0ffc6d6083c2f8031371c35ea3"
+    },
+    "protocol": "projection-survey-v1",
+    "qualified": false
+  },
+  "warmup": {
+    "choices": 1,
+    "duration": 25.40870804898441,
+    "sha256": "0ce6adac343001fafcfae2ea6398f3fb386bea11c2fd03f7e5e65cf427610c6f"
+  },
+  "window": {
+    "finished": 1797481977.6135786,
+    "free": 87323254784,
+    "free_after": 87316725760,
+    "started": 1797481762.4267612
+  }
+}

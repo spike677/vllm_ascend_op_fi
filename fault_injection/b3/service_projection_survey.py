@@ -16,6 +16,20 @@ from .service_vocabulary_read import sample_rows
 from .service_vocabulary_site import SITE
 
 
+def v41_linear_op(layer):
+    """Bind the reviewed frontend only. Do not infer the native provider."""
+    import sys
+    from .service_qsa_input import _digest
+    module = sys.modules.get('vllm_ascend.ops.linear')
+    method = layer.quant_method
+    if (module is None or type(method) is not getattr(module,'AscendUnquantizedLinearMethod',None)
+            or getattr(method.apply,'__func__',None) is not type(method).apply
+            or _digest(module) != '28a0e5ec9ac35a82fa3d9a95e0e45fc6f7e0bbaf32e968d5cc5a007a7beb5b44'):
+        return None
+    packet = getattr(torch.ops.vllm, 'unquantized_gemm', None)
+    return getattr(packet,'default',None)
+
+
 class Boundary(TorchDispatchMode):
     """Report observed copies and collectives. Never infer missing edges."""
     def __init__(self):
@@ -48,6 +62,7 @@ class ProjectionSurvey:
         self.failed = None
         self.fmt = storage_format
         self.identity = identity
+        self.linear_op = None
         self.file = root / ('projection-%d.jsonl' % identity['rank'])
         self.file.touch(mode=0o600, exist_ok=False)
         try:
@@ -66,6 +81,7 @@ class ProjectionSurvey:
                 impl = attention.dsa_attn.dsa_attn.impl
                 self.module = attention.wo_b
                 self.grouped = attention.wo_a
+                self.linear_op = v41_linear_op(self.module)
                 require(impl.wo_a is self.grouped and impl.wo_b is self.module, 'RANGE_PROJECTOR')
                 self._bind(attention.v41_impl, '_project_output', self.project)
                 self._bind(impl, '_wo_a_bmm', self.bmm)
@@ -131,7 +147,7 @@ class ProjectionSurvey:
         with ProjectionTrace(x, layer.weight, storage_format=self.fmt) as watch:
             local = base(layer, x, bias=bias)
         self.boundary.local = local
-        facts = watch.review(local)
+        facts = watch.review(local, linear_op=self.linear_op)
         facts.update(method=type(layer.quant_method).__qualname__, bias=bias is not None)
         self.pending['applications'].append(facts)
         return local
