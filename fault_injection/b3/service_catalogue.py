@@ -287,8 +287,8 @@ def model_contract(c, model):
             invariant='只改私有除数，保留概率输入、种子、原噪声、未选行和业务随机数推进次数',
             metric='核逐行覆盖后的噪声、实收除数、最大值位置及最终随机选词')
     if model=='v41' and c.role==NONFINITE:
-        return replace(c,version='3.1.0',
-            relation_template='末层共享专家的下投影完成后，在各有效序列末行首列写入正无穷，每行改 {gain} 列',
+        return replace(c,version='3.2.0',
+            relation_template='末层调用实际收到的共享专家下投影归约完成后，在各有效序列末行首列写入正无穷，每行改 {gain} 列',
             invariant='只替换共享分支的私有结果，保持其他位、原量化输入和尺度、路由分支及填充',
             metric='核实际 QMM 和分片归属、有限值、加法输入及结果。仅代表输出异常，内部溢出未证实')
     if model!='v41' or c.role!=MAIN_CACHE:

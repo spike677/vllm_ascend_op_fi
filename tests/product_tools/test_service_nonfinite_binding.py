@@ -97,7 +97,7 @@ class HeadBinding(unittest.TestCase):
                 validate_group(sites,members,SPEC)
 
 class SharedConsumer(unittest.TestCase):
-    def step(self, layout='TENSOR_PARALLEL', member=0, *, clone=False, preexisting=False, other=False):
+    def step(self, layout='TENSOR_PARALLEL', member=0, *, clone=False, preexisting=False, other=False, alternate=False, wrong=False, scaled=False):
         live = SqueezeV2.__new__(SqueezeV2)
         mod = NS(weight=torch.ones(3,4,dtype=torch.int8),weight_scale=torch.ones(4))
         live._init_schedule(None,mod,None,SPEC,True)
@@ -114,7 +114,19 @@ class SharedConsumer(unittest.TestCase):
             source[3,0] = float('inf')
         self.reference = source.clone()
         self.count = 0
-        def project():
+        live.ctl = NS()
+        live.origins, live.site = {}, 'terminal'
+        live.alt = None
+        live.domain = (None,None,None,None,3,None,4)
+        owner = NS()
+        replay_ctl = NS()
+        replay_mod = NS(weight=mod.weight.clone(),weight_scale=mod.weight_scale.clone())
+        ctx = NS(moe_layer_index=1, all_moe_layers=['source'], no_compile_layers={'source':owner})
+        if alternate:
+            live.alt = ('alias',NS(down_proj=replay_mod),owner,replay_ctl)
+            if not wrong:
+                mod = replay_mod
+        def project(controller):
             t = source
             if layout!='TENSOR_PARALLEL':
                 t = torch.cat([t,t.new_zeros(1,4)])[member*3:(member+1)*3]
@@ -128,8 +140,12 @@ class SharedConsumer(unittest.TestCase):
             self.count+=1
             return torch._foreach_add(x,y)
         def forward():
-            y = c.shared(project)
+            with patch.dict(sys.modules,{'vllm.forward_context':NS(get_forward_context=lambda:ctx)}):
+                y = c.shared(project.__get__(replay_ctl if alternate else live.ctl))
             y = c.reduce(lambda a:a.clone() if clone else a,y)
+            if scaled:
+                y[1,0] *= 2
+                self.reference[1,0] *= 2
             if other:
                 y = y.clone()
             return c.add(add,[y],[torch.ones_like(y)])[0]
@@ -138,6 +154,17 @@ class SharedConsumer(unittest.TestCase):
         self.assertIsNone(live.pending)
         self.assertTrue(torch.equal(source,self.reference))
         return result
+
+    def test_replay_producer(self):
+        self.step(alternate=True)
+        self.assertEqual(self.live.joins,1)
+        self.assertEqual(set(self.live.origins),{'alias/compact'})
+        self.step(alternate=True,wrong=True)
+        self.assertEqual(self.live.first_failure,'NONFINITE_SHARED_SOURCE')
+        self.assertEqual(self.live.joins,0)
+        self.step(scaled=True)
+        self.assertEqual(self.live.first_failure,'NONFINITE_POST_REDUCTION_SCALE')
+        self.assertEqual(self.live.joins,0)
 
     def test_qmm_to_sum(self):
         for mode in ('TENSOR_PARALLEL','SHARED_EXPERT_DATA_PARALLEL_ONLY'):

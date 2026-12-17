@@ -9,6 +9,23 @@ from .service_nonfinite_ops import confirm, substitute
 from .service_nonfinite_rows import terminal_rows
 
 
+def producer(live, controller):
+    """Resolve the source actually called inside the terminal runner, without advancing the cursor."""
+    if controller is live.ctl:
+        return live.module, live.site
+    alt = live.alt
+    require(alt is not None and controller is alt[3] and live.replay.rows is not None,
+            'NONFINITE_UNEXPECTED_SOURCE')
+    from vllm.forward_context import get_forward_context
+    ctx = get_forward_context()
+    idx = ctx.moe_layer_index - 1
+    require(idx == live.domain[6]-1-live.domain[4] and ctx.all_moe_layers is not None
+            and 0 <= idx < len(ctx.all_moe_layers)
+            and ctx.no_compile_layers[ctx.all_moe_layers[idx]] is alt[2],
+            'NONFINITE_REPLAY_CURSOR')
+    return alt[1].down_proj, alt[0]
+
+
 class SharedRead:
     def __init__(self, live):
         self.live = live
@@ -50,14 +67,14 @@ class SharedRead:
         step = self.current()
         live = self.live
         match = (step is not None and step.get('inside') and len(args) >= 2
-                 and same(args[1], live.module.weight))
+                 and same(args[1], step['down'].weight))
         y = base(*args, **kwargs)
         if match:
             try:
                 require('local' not in step and len(args)==3
                         and args[0].dtype==torch.int8 and args[0].ndim==2
                         and args[0].shape[1]==args[1].shape[0]
-                        and same(args[2],live.module.weight_scale)
+                        and same(args[2],step['down'].weight_scale)
                         and kwargs.get('bias') is None and y.dtype==torch.bfloat16
                         and y.shape==(len(args[0]),args[1].shape[1]), 'NONFINITE_PROJECTION')
                 scales = kwargs['pertoken_scale']
@@ -73,6 +90,11 @@ class SharedRead:
         if step is None:
             return base(*args, **kwargs)
         live = self.live
+        try:
+            step['down'],step['origin'] = producer(live,base.__self__)
+        except Exception as exc:
+            self.reject(exc)
+            return base(*args, **kwargs)
         step['inside'] = True
         result = base(*args, **kwargs)
         step['inside'] = False
@@ -111,9 +133,12 @@ class SharedRead:
         result = base(shared_output, *args, **kwargs)
         if step is not None:
             try:
-                require('operand' not in step and same(step.get('shared'), shared_output)
-                        and result.shape==shared_output.shape and result.dtype==shared_output.dtype,
-                        'NONFINITE_SHARED_REDUCTION')
+                require('shared' in step,'NONFINITE_NO_PRODUCER')
+                require('operand' not in step and same(step['shared'], shared_output),
+                        'NONFINITE_REDUCTION_INPUT')
+                require(result.shape==shared_output.shape and result.dtype==shared_output.dtype,
+                        'NONFINITE_REDUCTION_SHAPE')
+                step['reduced'] = result[list(step['rows']),0].clone()
                 step.update(operand=result, same_address=same(result,shared_output))
             except Exception as exc:
                 self.reject(exc)
@@ -134,6 +159,8 @@ class SharedRead:
                     and args[1][0].shape==source.shape and args[1][0].dtype==source.dtype
                     and bool(torch.isfinite(args[1][0][list(rows),0]).all().item()),
                     'NONFINITE_ADD_CONTRACT')
+            require(torch.equal(source[list(rows),0].view(torch.int16),step['reduced'].view(torch.int16)),
+                    'NONFINITE_POST_REDUCTION_SCALE')
             private = substitute(source, rows)
         except Exception as exc:
             self.reject(exc)
@@ -163,7 +190,16 @@ class SharedRead:
                          qmm=_hash(step['local']), codes=_hash(step['codes']), scale=_hash(step['scales']),
                          output=_hash(output), output_inf=True, finite_operands=True)
             live.examples[key] = dict(step=live.steps, read=facts)
-        live.trace.update(repr((live.frame[0]['request_ids'],step['original'],step['rows'])).encode())
+        origin = step.get('origin')
+        if origin is not None:
+            bucket = origin + ('/compact' if step['valid'] < sum(live.frame[1].values()) else '/full')
+            proof = live.origins.setdefault(bucket,dict(steps=0,rows=0,scheduled=sum(live.frame[1].values()),
+                valid=step['valid'],shape=list(source.shape),logical=list(step['original'][:8]),
+                selected=list(step['rows'][:8]),same_address=step['same_address'],
+                reduction_input_verified=True,add_feature_exact=True))
+            proof['steps'] += 1
+            proof['rows'] += n
+        live.trace.update(repr((origin,live.frame[0]['request_ids'],step['original'],step['rows'])).encode())
         live.batches[key] += 1
         live.completed += n
         live.changed += facts['changed']

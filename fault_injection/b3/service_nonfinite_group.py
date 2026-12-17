@@ -20,6 +20,14 @@ def validate_group(sites, members, spec):
                 and d['layer'] + 1 == d['depth'] and d['path'] == 'A8_INT_FUSED'
                 and d['layout'] in ('TENSOR_PARALLEL','SHARED_EXPERT_DATA_PARALLEL_ONLY'),
                 'NONFINITE_SHARED_GROUP')
+        if 'replay_source' in d:
+            idx = d['layer'] - d['replay_start']
+            require(0 <= idx < d['layer'] and d['replay_source'] ==
+                    f"language_model.model.layers.{idx}.mlp.shared_experts.down_proj"
+                    and d['replay_replica'].keys() == site['replica'].keys()
+                    and all(v['shape'] == site['replica'][k]['shape'] and
+                            v['dtype'] == site['replica'][k]['dtype']
+                            for k,v in d['replay_replica'].items()),'NONFINITE_REPLAY_GROUP')
         w = site['operands']['weight']
         require(w['dtype'] == 'torch.int8' and all(n > 0 for n in w['shape'])
                 and w['shape'] == [d['intermediate'], d['hidden']]

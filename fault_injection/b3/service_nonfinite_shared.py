@@ -19,21 +19,39 @@ REPLAY = 'vllm_ascend.models.deepseek_v41.decoder_replay_layers'
 REPLAY_SHA = '8c03e8d66d39609b8987c4065825c76b163db79ed9b824d4b8ecd5890d3fc944'
 
 
-def terminal(runner):
+def terminal(runner, *, replay_source=False):
     start, body, replay = expert_domain(runner)
     depth = body.end_layer
-    root = f'language_model.model.layers.{depth-1}'
+    # The nested decoder context can restart the MoE cursor at zero.
+    # Only observe this extra source inside the last logical runner.
+    index = depth-1-start if replay_source else depth-1
+    require(0 <= index < depth, 'NONFINITE_LAYER')
+    root = f'language_model.model.layers.{index}'
     layer = runner.model.get_submodule(root)
     shared = layer.mlp.shared_experts
     experts = layer.mlp.experts
     controller = experts.ascend_shared_experts
-    require(layer.layer_idx == depth-1 and unsharded(layer, False)
+    require(layer.layer_idx == index and unsharded(layer, False)
             and shared is not None and getattr(shared,'expert_gate',None) is None
             and controller.layer is shared and controller.moe_config is experts.moe_config
             and controller.situ_activation is None, 'NONFINITE_TERMINAL_SHARED')
     path = root+'.mlp.shared_experts.down_proj'
     require(runner.model.get_submodule(path) is shared.down_proj, 'NONFINITE_DOWN_IDENTITY')
     return path, shared, experts, controller, start, replay, depth
+
+
+def alternate(runner, domain):
+    if domain[5] is None:
+        return None
+    alt = terminal(runner, replay_source=True)
+    ctl, other = domain[3], alt[3]
+    require(other is not ctl and alt[2] is not domain[2]
+            and type(other) is type(ctl) and type(alt[2]) is type(domain[2])
+            and other.moe_config.tp_group is ctl.moe_config.tp_group
+            and other.parallel_mode() == ctl.parallel_mode()
+            and other._select_mlp_path() == ctl._select_mlp_path()
+            and geometry(alt[1]) == geometry(domain[1]), 'NONFINITE_REPLAY_DOMAIN')
+    return alt
 
 
 def params(projection):
@@ -76,10 +94,18 @@ def candidate(runner, identity):
     dispatch = dict(layer=depth-1,depth=depth,path=path,layout=layout,consumer=NONFINITE.reader('v41'),
                     sources=sources,replay_start=start,intermediate=width,hidden=hidden,
                     columns=CONTRACTS[NONFINITE_NAME].gain)
+    alt = alternate(runner, terminal(runner))
+    if alt:
+        _method(alt[3], 'forward', cls.forward)
+        other = V41Nonfinite.operands(alt[1].down_proj)
+        require(other.keys()==proof.keys() and all(other[k]['shape']==proof[k]['shape']
+                and other[k]['dtype']==proof[k]['dtype'] for k in proof), 'NONFINITE_REPLAY_SHARD')
+        dispatch['replay_source'] = alt[0]
+        dispatch['replay_replica'] = gate_replica(layout, other)
     owner = dict(layout=layout,member=group.rank_in_group,members=ranks)
     method = V41Nonfinite.__name__
     witness = location_identity(identity,site,method,owner,
-                                dict(operands=proof,role=NONFINITE.version,dispatch=dispatch))
+                                dict(operands=proof,replay_operands=other if alt else None,role=NONFINITE.version,dispatch=dispatch))
     return dict(site=site,method=method,role=NONFINITE.key,dispatch=dispatch,ownership=owner,
                 witness=witness,operands=proof,replica=gate_replica(layout,proof)),down,V41Nonfinite
 
@@ -101,6 +127,10 @@ class V41Nonfinite(SqueezeV1):
         self.members = tuple(self.group.ranks)
         self.member = self.group.rank_in_group
         self.layout = self.ctl.parallel_mode().name
+        self.alt = alternate(runner,self.domain)
+        self.alt_refs = params(self.alt[1].down_proj) if self.alt else {}
+        self.alt_before = self.operands(self.alt[1].down_proj) if self.alt else None
+        self.origins = {}
         self.refs = params(module)
         self.hooks = SharedRead(self)
         self.joins = self.changed = 0
@@ -108,6 +138,13 @@ class V41Nonfinite(SqueezeV1):
 
     def bound(self):
         refs = params(self.module)
+        if self.alt:
+            current = alternate(self.runner, self.domain)
+            if current != self.alt:
+                return False
+            other = params(current[1].down_proj)
+            if other.keys()!=self.alt_refs.keys() or any(other[k] is not x for k,x in self.alt_refs.items()):
+                return False
         return (terminal(self.runner)==self.domain and self.shared.down_proj is self.module
                 and refs.keys()==self.refs.keys() and all(t is refs[k] for k,t in self.refs.items())
                 and self.ctl._select_mlp_path().name==A8 and self.ctl.parallel_mode().name==self.layout
@@ -121,6 +158,8 @@ class V41Nonfinite(SqueezeV1):
             self._bind(self.runner,'_prepare_inputs',self.prepare)
             self._bind(self.experts,'forward',self.hooks.experts)
             self._bind(self.ctl,'forward',self.hooks.shared)
+            if self.alt:
+                self._bind(self.alt[3],'forward',self.hooks.shared)
             self._bind(self.ops,'npu_quant_matmul',self.hooks.qmm)
             self._bind(self.experts,'_maybe_reduce_shared_expert_output',self.hooks.reduce)
             self._bind(torch,'_foreach_add',self.hooks.add)
@@ -128,8 +167,13 @@ class V41Nonfinite(SqueezeV1):
             self.detach()
             raise
 
+    def detach(self):
+        super().detach()
+        if self.alt:
+            require(self.operands(self.alt[1].down_proj)==self.alt_before,'NONFINITE_REPLAY_BYTES')
+
     def report(self):
         return dict(super().report(),role=NONFINITE.key,reader=NONFINITE.reader(self.model),
                     nonfinite=dict(member=self.member,members=list(self.members),layout=self.layout,
-                                   joined=self.joins,changed=self.changed,stage='projection_output',
+                                   origins=self.origins,joined=self.joins,changed=self.changed,stage='projection_output',
                                    received_rows=self.completed))
