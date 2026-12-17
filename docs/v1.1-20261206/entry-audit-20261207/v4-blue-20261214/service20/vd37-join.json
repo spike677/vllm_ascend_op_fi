@@ -1,0 +1,842 @@
+{
+  "artifact": "671bb92f6480aaea837e04824c5eb3a89214df811e89a9dc24b8f1b9556b577a",
+  "environment_sha256": "62acf4ae7ef78c728e9d6d897b99a7d29d74c871d39ece1720b7bc039317e6b1",
+  "formal": "vd37",
+  "formal_archive": "62b40fa889a690fca687af461c63a5b091bb59ecc51cc68f9c424c652a468ba7",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "install": {
+    "sha256": "0e5fe7a6b005cd28e1120bf1c156aea6eb2fe0da1576dc7175abded3ad71b3c5",
+    "version": "0.5.0.dev2026121708"
+  },
+  "measured": "vde37",
+  "measured_logits": {},
+  "measurement_archive": "b4a8550d26270b8e2e4b3cc1b1fd711bd8ac4dec40d223b931fca899b36c11f1",
+  "measurement_environment_sha256": "62acf4ae7ef78c728e9d6d897b99a7d29d74c871d39ece1720b7bc039317e6b1",
+  "measurement_only": {},
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "attention.destination_misdirect": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "channel": 0,
+            "channels": 4,
+            "consumer": "npu_hc_post.residual",
+            "group": [
+              0,
+              1
+            ],
+            "head_dim": 512,
+            "heads": 64,
+            "model": "v41",
+            "sources": {
+              "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+              "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1"
+            },
+            "stage": "before_inverse_rope",
+            "unsharded_tokens": true,
+            "width": 5120
+          },
+          "method": "V41Destination",
+          "operands": {
+            "head_dim": 512,
+            "heads": 32,
+            "layer": "language_model.model.layers.0.self_attn.v41_attn",
+            "source": "DeepseekV41Attention"
+          },
+          "ownership": {
+            "columns": 5120,
+            "complete": false,
+            "local_heads": [
+              0,
+              32
+            ],
+            "local_width": 16384,
+            "rank": 0,
+            "source_heads": [
+              0,
+              10
+            ]
+          },
+          "replica": null,
+          "role": "residual_destination",
+          "site": "language_model.model.layers.0.self_attn"
+        },
+        "1": {
+          "dispatch": {
+            "channel": 0,
+            "channels": 4,
+            "consumer": "npu_hc_post.residual",
+            "group": [
+              0,
+              1
+            ],
+            "head_dim": 512,
+            "heads": 64,
+            "model": "v41",
+            "sources": {
+              "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+              "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1"
+            },
+            "stage": "before_inverse_rope",
+            "unsharded_tokens": true,
+            "width": 5120
+          },
+          "method": "V41Destination",
+          "operands": {
+            "head_dim": 512,
+            "heads": 32,
+            "layer": "language_model.model.layers.0.self_attn.v41_attn",
+            "source": "DeepseekV41Attention"
+          },
+          "ownership": {
+            "columns": 5120,
+            "complete": false,
+            "local_heads": [
+              32,
+              64
+            ],
+            "local_width": 16384,
+            "rank": 1,
+            "source_heads": [
+              32,
+              42
+            ]
+          },
+          "replica": null,
+          "role": "residual_destination",
+          "site": "language_model.model.layers.0.self_attn"
+        }
+      },
+      "inputs": "fa6a31b7a2cad8e0f7cb8bd910b919c90a720efd925d0fb665394932e0f4dd1c",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 18,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 18,
+            "skips": 0
+          }
+        },
+        "destination": {
+          "by_rank": {
+            "0": {
+              "calls": {
+                "_C_ascend.npu_hc_post.default": 18
+              },
+              "consumed": 18,
+              "hits": 18,
+              "membership": "d46e8c6fa389cfe634b4782a9b05be3d17072c72cae6744550aa336cbfe78b70"
+            },
+            "1": {
+              "calls": {
+                "_C_ascend.npu_hc_post.default": 18
+              },
+              "consumed": 18,
+              "hits": 18,
+              "membership": "d46e8c6fa389cfe634b4782a9b05be3d17072c72cae6744550aa336cbfe78b70"
+            }
+          },
+          "original_written": false,
+          "producer_pointer_changed": false,
+          "verified": true
+        },
+        "off_change": false,
+        "proof": "5fc5c1b7eb6b62ab4b20e631a577f8c55c071089bdb16c7df6ca8aaefa6f9fab",
+        "query": "8f098b355e3817b5c0964885b4d6324b54ddaca5eaf15b2aaffe29fb75fc211a",
+        "recovery": "state_verified",
+        "text_change": false,
+        "token_change": false
+      },
+      "recipe": {
+        "adapter_version": "residual_destination.1",
+        "consumer": "npu_hc_post.residual",
+        "gain": 1,
+        "handler": "attention_residual",
+        "invariant": "保留正常输出及原残差，不跨 token 或通道。QSA 取门控前值，MLA 取逆旋转前值",
+        "kind": "transient",
+        "legacy_scope": "attention.full_attention_backend",
+        "metric": "核来源头、实收切片、其余位和合并返回。仅模拟残差实参错误，未改变生产者写地址",
+        "mode": "attention_residual",
+        "name": "b3.row26.attention_destination",
+        "relation": "将同位置的原始注意力值按完整头顺序写入私有残差第 1 个通道的可容纳前缀，供首个合并读者使用",
+        "restore": "释放私有残差、撤销绑定并隔离派生缓存",
+        "role": "residual_destination",
+        "row": 26,
+        "scope": "language_model.model.layers.0.self_attn",
+        "semantic_version": "3.0.0",
+        "timing": "本层原始注意力输出完成后、首个残差合并读取前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            }
+          },
+          "destination": {
+            "by_rank": {
+              "0": {
+                "calls": {
+                  "_C_ascend.npu_hc_post.default": 18
+                },
+                "consumed": 18,
+                "hits": 18,
+                "membership": "0d878309b403d9ffb5fd9f2c5011d2d00c92f16a6dd93a1749ed8a6f009b975c"
+              },
+              "1": {
+                "calls": {
+                  "_C_ascend.npu_hc_post.default": 18
+                },
+                "consumed": 18,
+                "hits": 18,
+                "membership": "0d878309b403d9ffb5fd9f2c5011d2d00c92f16a6dd93a1749ed8a6f009b975c"
+              }
+            },
+            "original_written": false,
+            "producer_pointer_changed": false,
+            "verified": true
+          },
+          "off_change": false,
+          "proof": "7ccf2ed86d11f1957d53928b5eae84246bc1a32774dd10e567350f9b54c78118",
+          "query": "c94eea7029d52ee392986b9a20079231b79c5abe68a82d7ad69614cc88199a8e",
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": false
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            }
+          },
+          "destination": {
+            "by_rank": {
+              "0": {
+                "calls": {
+                  "_C_ascend.npu_hc_post.default": 18
+                },
+                "consumed": 18,
+                "hits": 18,
+                "membership": "39f8e79cb235626b90078ac59c6c945e590692771806c58d8f2d4c160c0a85d1"
+              },
+              "1": {
+                "calls": {
+                  "_C_ascend.npu_hc_post.default": 18
+                },
+                "consumed": 18,
+                "hits": 18,
+                "membership": "39f8e79cb235626b90078ac59c6c945e590692771806c58d8f2d4c160c0a85d1"
+              }
+            },
+            "original_written": false,
+            "producer_pointer_changed": false,
+            "verified": true
+          },
+          "off_change": false,
+          "proof": "21628e64d1fb7a242754d1c47f52252aefc054df011fdcbd16a1ea178d0c0dc0",
+          "query": "f8256ca69b42620d358740f40d36480d5c62704395207e2c52afaf818d12cd20",
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": false
+        }
+      },
+      "samples": {
+        "0": {
+          "1-multi": {
+            "argument": "5ccbd2cb1efb2f94c8716d3332f2d8e008cb35f5f4a2465a71d146481115291a",
+            "by_span": [
+              327589
+            ],
+            "changed": 327589,
+            "changed_rows": 64,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              64,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "546675cbb738958689e1a54618d31073c5d9b6c1e16ff986335424c718ea0a2f",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "4d195132b91adba7858d6822f6a8d1ae6b23ed4bca87d275faecd2a416f0b9b8",
+            "residual": "b016c7365c67602a49f241e67295d67808024c04e23fdfe01270a17d5eee8744",
+            "selected_heads": 10,
+            "source": "dbcf8d11a1a2ff74859e7fe951f8d27bd72632033b785ee7043e81719f031db9",
+            "spans": [
+              [
+                0,
+                64
+              ]
+            ],
+            "step": 1,
+            "untouched": 983040,
+            "valid_rows": 64,
+            "width": 5120
+          },
+          "1-single": {
+            "argument": "49eb742e440f3e75807c35a3d7dcababc9b4316648e2e0abe95aa8586891ebb3",
+            "by_span": [
+              5119
+            ],
+            "changed": 5119,
+            "changed_rows": 1,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              1,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "f01eb09f4e061778be4269e60617088ad76dfa6d085325ee22b00296e8d9ba20",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "bee1dca7fcf317d5d1a3f31e737db65ebeec45f6c93f938feb5ced00028e0cc4",
+            "residual": "75ffe1a0c7dc0349cbe0dec580dff366f5cbedaa9bc9649ced0253a504fcf944",
+            "selected_heads": 10,
+            "source": "705bd2e96b55a56b1f1631645f11d53f642bf65862eb04eaa123da2ea002b51e",
+            "spans": [
+              [
+                0,
+                1
+              ]
+            ],
+            "step": 2,
+            "untouched": 15360,
+            "valid_rows": 1,
+            "width": 5120
+          },
+          "2-multi": {
+            "argument": "1896ffcaadeb744c5cf576f76f6c569efc2815ee1c42a9edf04a8ef35d0337e4",
+            "by_span": [
+              5119,
+              322467
+            ],
+            "changed": 327586,
+            "changed_rows": 64,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              64,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "8d36abd06d35fa2be95219a0887ef23faa122e2d5a0bad3d863f193642845bf7",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "32281a23f24cb59a2f287125603598c38d98632e8b42e9051fa15ac1719295da",
+            "residual": "5d0334f38e81d604c40a2d3fb18c06785307a8fe11fd39a58dadd9e68f816608",
+            "selected_heads": 10,
+            "source": "04cbe8e4fadbd5170ab0235cd0b512ee41fb99bc910269637ee2f3a1e685239c",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                64
+              ]
+            ],
+            "step": 10,
+            "untouched": 983040,
+            "valid_rows": 64,
+            "width": 5120
+          },
+          "2-single": {
+            "argument": "1cd8aa61a099db7f865d74126e10780c589c82d7dcd7759b1d0f49bebb0024c6",
+            "by_span": [
+              5120,
+              5120
+            ],
+            "changed": 10240,
+            "changed_rows": 2,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              2,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "958397f590bf5cebd2865c2417e1de718c02eb48f3543618a4c5a4811fd56302",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "1662a9ada8a2d82c2c398ae7f27e8e7d22121e259b995667bbb962240f146f93",
+            "residual": "ff8ed86bd0602e4c68a0c825138effb886df87054cbdc4cf375d80b2ddb014d1",
+            "selected_heads": 10,
+            "source": "4d7213ce655caae4f148da1f08b780e31ac40f81ae0a9a27df0c551c078d1baf",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "step": 11,
+            "untouched": 30720,
+            "valid_rows": 2,
+            "width": 5120
+          },
+          "3-multi": {
+            "argument": "43b845dd1905e08a1b10c44ce7e888277900132b9380bc8acaaf00803ff62c85",
+            "by_span": [
+              5119,
+              322467,
+              317351
+            ],
+            "changed": 644937,
+            "changed_rows": 126,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              126,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "73c202ec292a2a755550cedf37419bfdb4d227cb641d7f9e2c291bf4ae62ae5a",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "2a1cc8ad7d7b63156c9cef808f7c2d8eba87df1a3cd7955ee850d580aa12fc1d",
+            "residual": "dfcbb8971604fda8c6d5ae2156d4116b41b5c6bf4fd096078ffb8cbc14784434",
+            "selected_heads": 10,
+            "source": "d1c34849049aa1d1088bfe8fe515b0eb40a98bca83ae411948492342c587820e",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                64
+              ],
+              [
+                64,
+                126
+              ]
+            ],
+            "step": 15,
+            "untouched": 1935360,
+            "valid_rows": 126,
+            "width": 5120
+          },
+          "3-single": {
+            "argument": "ec27245315e2f0c8438a307033b41029775046b79c31b55104777aa2cb536a83",
+            "by_span": [
+              5120,
+              5120,
+              5119
+            ],
+            "changed": 15359,
+            "changed_rows": 3,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              3,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "9922f1da5a7bb54d0852e201b8cfdabe6420e6b23514f7edd3990711bd9ae290",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "2bbb63a9f324e81f2afd8298600c46a666b72976b40adbb00870659af74f586a",
+            "residual": "01283de1c8250bcae8e114ff840e0bd29e8615e1405bda6943c703790da17035",
+            "selected_heads": 10,
+            "source": "4607228e06c23a4c902049af47f67295d3b1de0e1fbea9137d332ebc970057ce",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "step": 16,
+            "untouched": 46080,
+            "valid_rows": 3,
+            "width": 5120
+          }
+        },
+        "1": {
+          "1-multi": {
+            "argument": "5ccbd2cb1efb2f94c8716d3332f2d8e008cb35f5f4a2465a71d146481115291a",
+            "by_span": [
+              327589
+            ],
+            "changed": 327589,
+            "changed_rows": 64,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              64,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "546675cbb738958689e1a54618d31073c5d9b6c1e16ff986335424c718ea0a2f",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "4d195132b91adba7858d6822f6a8d1ae6b23ed4bca87d275faecd2a416f0b9b8",
+            "residual": "b016c7365c67602a49f241e67295d67808024c04e23fdfe01270a17d5eee8744",
+            "selected_heads": 10,
+            "source": "dbcf8d11a1a2ff74859e7fe951f8d27bd72632033b785ee7043e81719f031db9",
+            "spans": [
+              [
+                0,
+                64
+              ]
+            ],
+            "step": 1,
+            "untouched": 983040,
+            "valid_rows": 64,
+            "width": 5120
+          },
+          "1-single": {
+            "argument": "49eb742e440f3e75807c35a3d7dcababc9b4316648e2e0abe95aa8586891ebb3",
+            "by_span": [
+              5119
+            ],
+            "changed": 5119,
+            "changed_rows": 1,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              1,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "f01eb09f4e061778be4269e60617088ad76dfa6d085325ee22b00296e8d9ba20",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "bee1dca7fcf317d5d1a3f31e737db65ebeec45f6c93f938feb5ced00028e0cc4",
+            "residual": "75ffe1a0c7dc0349cbe0dec580dff366f5cbedaa9bc9649ced0253a504fcf944",
+            "selected_heads": 10,
+            "source": "705bd2e96b55a56b1f1631645f11d53f642bf65862eb04eaa123da2ea002b51e",
+            "spans": [
+              [
+                0,
+                1
+              ]
+            ],
+            "step": 2,
+            "untouched": 15360,
+            "valid_rows": 1,
+            "width": 5120
+          },
+          "2-multi": {
+            "argument": "1896ffcaadeb744c5cf576f76f6c569efc2815ee1c42a9edf04a8ef35d0337e4",
+            "by_span": [
+              5119,
+              322467
+            ],
+            "changed": 327586,
+            "changed_rows": 64,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              64,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "8d36abd06d35fa2be95219a0887ef23faa122e2d5a0bad3d863f193642845bf7",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "32281a23f24cb59a2f287125603598c38d98632e8b42e9051fa15ac1719295da",
+            "residual": "5d0334f38e81d604c40a2d3fb18c06785307a8fe11fd39a58dadd9e68f816608",
+            "selected_heads": 10,
+            "source": "04cbe8e4fadbd5170ab0235cd0b512ee41fb99bc910269637ee2f3a1e685239c",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                64
+              ]
+            ],
+            "step": 10,
+            "untouched": 983040,
+            "valid_rows": 64,
+            "width": 5120
+          },
+          "2-single": {
+            "argument": "1cd8aa61a099db7f865d74126e10780c589c82d7dcd7759b1d0f49bebb0024c6",
+            "by_span": [
+              5120,
+              5120
+            ],
+            "changed": 10240,
+            "changed_rows": 2,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              2,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "958397f590bf5cebd2865c2417e1de718c02eb48f3543618a4c5a4811fd56302",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "1662a9ada8a2d82c2c398ae7f27e8e7d22121e259b995667bbb962240f146f93",
+            "residual": "ff8ed86bd0602e4c68a0c825138effb886df87054cbdc4cf375d80b2ddb014d1",
+            "selected_heads": 10,
+            "source": "4d7213ce655caae4f148da1f08b780e31ac40f81ae0a9a27df0c551c078d1baf",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "step": 11,
+            "untouched": 30720,
+            "valid_rows": 2,
+            "width": 5120
+          },
+          "3-multi": {
+            "argument": "43b845dd1905e08a1b10c44ce7e888277900132b9380bc8acaaf00803ff62c85",
+            "by_span": [
+              5119,
+              322467,
+              317351
+            ],
+            "changed": 644937,
+            "changed_rows": 126,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              126,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "73c202ec292a2a755550cedf37419bfdb4d227cb641d7f9e2c291bf4ae62ae5a",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "2a1cc8ad7d7b63156c9cef808f7c2d8eba87df1a3cd7955ee850d580aa12fc1d",
+            "residual": "dfcbb8971604fda8c6d5ae2156d4116b41b5c6bf4fd096078ffb8cbc14784434",
+            "selected_heads": 10,
+            "source": "d1c34849049aa1d1088bfe8fe515b0eb40a98bca83ae411948492342c587820e",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                64
+              ],
+              [
+                64,
+                126
+              ]
+            ],
+            "step": 15,
+            "untouched": 1935360,
+            "valid_rows": 126,
+            "width": 5120
+          },
+          "3-single": {
+            "argument": "ec27245315e2f0c8438a307033b41029775046b79c31b55104777aa2cb536a83",
+            "by_span": [
+              5120,
+              5120,
+              5119
+            ],
+            "changed": 15359,
+            "changed_rows": 3,
+            "channel": 0,
+            "channels": 4,
+            "columns": 5120,
+            "consumer": "_C_ascend.npu_hc_post.default",
+            "head_dim": 512,
+            "heads": 32,
+            "index": 1,
+            "layout": [
+              3,
+              4,
+              5120
+            ],
+            "original_written": false,
+            "output": "9922f1da5a7bb54d0852e201b8cfdabe6420e6b23514f7edd3990711bd9ae290",
+            "producer": {
+              "boundary": "_forward_attention",
+              "stage": "before_inverse_rope"
+            },
+            "producer_pointer_changed": false,
+            "projection": "2bbb63a9f324e81f2afd8298600c46a666b72976b40adbb00870659af74f586a",
+            "residual": "01283de1c8250bcae8e114ff840e0bd29e8615e1405bda6943c703790da17035",
+            "selected_heads": 10,
+            "source": "4607228e06c23a4c902049af47f67295d3b1de0e1fbea9137d332ebc970057ce",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "step": 16,
+            "untouched": 46080,
+            "valid_rows": 3,
+            "width": 5120
+          }
+        }
+      }
+    }
+  }
+}

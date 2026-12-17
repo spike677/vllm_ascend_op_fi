@@ -33,12 +33,12 @@ def check_clean(close, end, persistent, *, vocabulary=False):
             check(profile in ('q4-tp2','v41-tp2-ep2') and
                   all(x['profile']==profile for x in end['identity']),'OUTPUT_RECOVERY_SCOPE')
             output_checks().recovery(r['final'],r['rank'],profile=='v41-tp2-ep2')
-        if r['final'].get('role')=='residual_destination':
-            from service_trial21 import destination_checks
+        if r['final'].get('role') in ('residual_destination','attention_key_mass'):
+            from service_trial21 import attention_checks
             profile=end['identity'][0]['profile']
             check(not persistent and not vocabulary and profile in BLUE and group=={0,1} and
                   all(x['profile']==profile for x in end['identity']),'DESTINATION_RECOVERY_SCOPE')
-            destination_checks().totals(r['final'],profile=='v41-tp2-ep2')
+            attention_checks(r['final']['role']).totals(r['final'],profile=='v41-tp2-ep2')
         if r['final'].get('role')=='matmul_inputs':
             from service_trial21 import range_checks
             profile=end['identity'][0]['profile']

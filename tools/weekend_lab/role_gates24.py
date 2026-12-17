@@ -10,7 +10,7 @@ from role_export24 import reviewed_groups
 from role_join24 import join
 from service_accept20 import ROOT, GATES, ROWS, deployed, documented_command, linux_checks, receipt
 from service_plain_review20 import compare
-from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, RANGE_WHEEL, RANGE_V41_WHEEL, RANGE_BUILDS, DESTINATION_WHEEL, load_targets
+from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, RANGE_WHEEL, RANGE_V41_WHEEL, RANGE_BUILDS, DESTINATION_WHEEL, MASS_WHEEL, load_targets
 
 
 def verify_install(wheel=ROLE_WHEEL,*,pending=None):
@@ -23,6 +23,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
                     REPLAY_OUTPUT_WHEEL:('dev31','artifact-dev31'), SAMPLING_WHEEL:('dev32','artifact-dev32'),
                     RANGE_WHEEL:('dev35','artifact-dev35'), RANGE_V41_WHEEL:('dev36','artifact-dev36'),
                     DESTINATION_WHEEL:('dev37','artifact-dev37'),
+                    MASS_WHEEL:('dev38','artifact-dev38'),
                     OUTPUT_WHEEL:('dev29','artifact-dev29'),
                     ORDER_WHEEL:('dev28','artifact-dev28'),
                     VOCAB_WHEEL:('dev27','artifact-dev27'),
@@ -34,7 +35,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
         pending.append(f'tp8-v3-{version}.json')
         images=images[:-1]
     names,usage=installed_evidence(wheel,version,Path('.codex-tmp')/folder,
-                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13,41,3,12,19,23,24,39,26] if wheel==DESTINATION_WHEEL else [15,14,40,7,7,13,41,3,12,19,23,24,39] if wheel in RANGE_BUILDS else [15,14,40,7,7,13,41,3,12,19,23,24] if wheel in (REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL) else [15,14,40,7,7,13,41,3,12,19,23] if wheel in OUTPUT_BUILDS else [15,14,40,7,7,13,41,3,12,19] if wheel==ORDER_WHEEL else [15,14,40,7,7,13,41,3,12] if wheel==VOCAB_WHEEL else [15,14,40,7,7,13,41,3] if wheel==GATE_WHEEL else [15,14,40,7,7,13,41] if wheel in (TAIL_WHEEL,REPLAY_WHEEL) else [15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
+                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13,41,3,12,19,23,24,39,26]+([28] if wheel==MASS_WHEEL else []) if wheel in (DESTINATION_WHEEL,MASS_WHEEL) else [15,14,40,7,7,13,41,3,12,19,23,24,39] if wheel in RANGE_BUILDS else [15,14,40,7,7,13,41,3,12,19,23,24] if wheel in (REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL) else [15,14,40,7,7,13,41,3,12,19,23] if wheel in OUTPUT_BUILDS else [15,14,40,7,7,13,41,3,12,19] if wheel==ORDER_WHEEL else [15,14,40,7,7,13,41,3,12] if wheel==VOCAB_WHEEL else [15,14,40,7,7,13,41,3] if wheel==GATE_WHEEL else [15,14,40,7,7,13,41] if wheel in (TAIL_WHEEL,REPLAY_WHEEL) else [15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
     for target in images:
         roles=read(ROOT/f'tp8-{target}-{version}.json')['roles']
         check(roles['public']=={k:v['source'] for k,v in names.items()} and not roles['bound']
@@ -143,6 +144,7 @@ def baseline(tag,plain,model):
         check(outputs==read(ROOT/(tag+'-outputs.json')) and outputs['comparison']==facts,'PAIR_REVIEW')
         alias=outputs['artifact']==ALIAS_WHEEL
         cache=outputs['artifact'] in (CACHE_WHEEL,KEY_WHEEL)
+        mass=outputs['artifact']==MASS_WHEEL
         destination=outputs['artifact']==DESTINATION_WHEEL
         mlp=outputs['artifact']==MLP_WHEEL
         moe=outputs['artifact'] in (MOE_WHEEL,REPLAY_WHEEL)
@@ -152,8 +154,8 @@ def baseline(tag,plain,model):
         order=outputs['artifact']==ORDER_WHEEL
         vocab=outputs['artifact']==VOCAB_WHEEL
         gate=outputs['artifact']==GATE_WHEEL
-        cohorts=('short',) if destination or cancellation or proxy or order or vocab or gate or tail or alias or cache or mlp or moe else ('short','mixed')
-        entry='attention_residual' if destination else 'full_k_cancellation' if cancellation else 'output_inf' if proxy else 'reverse_bf16' if order else 'vocabulary_int8' if vocab else 'gate_precision' if gate else 'tail_column' if tail else 'expert_overflow' if moe else 'mlp_rows' if mlp else 'alias_lost_update' if alias else 'key_post_int4' if cache else 'norm_output'
+        cohorts=('short',) if mass or destination or cancellation or proxy or order or vocab or gate or tail or alias or cache or mlp or moe else ('short','mixed')
+        entry='first_key_mass' if mass else 'attention_residual' if destination else 'full_k_cancellation' if cancellation else 'output_inf' if proxy else 'reverse_bf16' if order else 'vocabulary_int8' if vocab else 'gate_precision' if gate else 'tail_column' if tail else 'expert_overflow' if moe else 'mlp_rows' if mlp else 'alias_lost_update' if alias else 'key_post_int4' if cache else 'norm_output'
         first,=[r['base'] for r in outputs['short']['queries']
                 if r['base']['name'].endswith('/'+entry+'-dcat/base')]
         base['idle_within_control']=not first['outside']
@@ -248,16 +250,18 @@ def range_recovery(controls, window, measurement, joined, pressure, refs):
                  'qxe35-off-candidates.json','qxplain35-review.json'])
 
 
-def destination_sources(checker):
-    manifest=read(ROOT/'destination-source37.json')
-    check(manifest['build']==DESTINATION_WHEEL and manifest['qualification_granted'] is False
+def attention_sources(checker,wheel):
+    table,version={DESTINATION_WHEEL:('destination-source37.json','dev37'),
+                   MASS_WHEEL:('key-mass-source38.json','dev38')}[wheel]
+    manifest=read(ROOT/table)
+    check(manifest['build']==wheel and manifest['qualification_granted'] is False
           and set(manifest['stacks'])=={'q2','q3','v2','v3'},'DESTINATION_SOURCE_SCOPE')
-    refs=['destination-source37.json']
+    refs=[table]
     for key,stack in manifest['stacks'].items():
-        name='tp8-'+key+'-dev37.json'
+        name='tp8-'+key+'-'+version+'.json'
         pre=read(ROOT/name)
         check(stack['preflight']==name and stack['preflight_sha256']==sha((ROOT/name).read_bytes())
-              and pre['wheel']==DESTINATION_WHEEL and pre['image']==stack['image']
+              and pre['wheel']==wheel and pre['image']==stack['image']
               and not any(pre[k] for k in ('devices_used','qualified','trial','loaded_model'))
               and not stack['actual_dispatch_proven'] and not stack['model_loaded'],'DESTINATION_STATIC')
         files=pre['roles']['files']
@@ -273,15 +277,16 @@ def destination_sources(checker):
             if source in files:
                 check(files[source]['matched'] and files[source]['sha256']==digest,'DESTINATION_PREFLIGHT_HASH')
             else:
-                check(source=='vllm_ascend.ops.triton.qwen4_exp.hc' and dep['extracted'],
-                      'DESTINATION_ARCHIVE_ONLY')
+                archive_only={DESTINATION_WHEEL:'vllm_ascend.ops.triton.qwen4_exp.hc',
+                              MASS_WHEEL:'vllm_ascend.models.qwen4_exp.gbsa_union'}[wheel]
+                check(source==archive_only and dep['extracted'],'ATTENTION_ARCHIVE_ONLY')
         refs.append(name)
     return refs
 
 
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
     wheel=read(ROOT/(tag+'-scope.json'))['artifact']
-    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev27',ORDER_WHEEL:'dev28',OUTPUT_WHEEL:'dev29',SAMPLING_WHEEL:'dev32',REPLAY_OUTPUT_WHEEL:'dev31',RANGE_WHEEL:'dev35',RANGE_V41_WHEEL:'dev36',DESTINATION_WHEEL:'dev37'}[wheel]
+    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev27',ORDER_WHEEL:'dev28',OUTPUT_WHEEL:'dev29',SAMPLING_WHEEL:'dev32',REPLAY_OUTPUT_WHEEL:'dev31',RANGE_WHEEL:'dev35',RANGE_V41_WHEEL:'dev36',DESTINATION_WHEEL:'dev37',MASS_WHEEL:'dev38'}[wheel]
     pending=[]
     names,usage=verify_install(wheel,pending=pending)
     window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
@@ -310,6 +315,9 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     if wheel in OUTPUT_BUILDS:
         check(not long_run and set(variants)=={'projection.nonfinite'},'OUTPUT_SCOPE')
         expected=Counter([23])
+    if wheel==MASS_WHEEL:
+        check(not long_run and set(variants)=={'attention.denominator_proxy'},'KEY_MASS_SCOPE')
+        expected=Counter([28])
     if wheel==DESTINATION_WHEEL:
         check(not long_run and set(variants)=={'attention.destination_misdirect'},'DESTINATION_SCOPE')
         expected=Counter([26])
@@ -363,7 +371,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         check(all(f in refs for f in pending),'INSTALLATION_PENDING')
         refs=[f for f in refs if f not in pending]
         controls['pending_installation']=pending
-    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL,DESTINATION_WHEEL,*RANGE_BUILDS):
+    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL,DESTINATION_WHEEL,MASS_WHEEL,*RANGE_BUILDS):
         if wheel==REPLAY_WHEEL:
             refs.extend(['moe-replay64.json','moe-replay65.tsv','health-check65.json'])
         if wheel==SAMPLING_WHEEL:
@@ -405,6 +413,19 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
                     report = replay.verify(archive,receipt(run),mode)
                     check(report['wheel']==wheel and report==read(ROOT/source),'OUTPUT_REPLAY_CHAIN')
                     refs.append(source)
+        elif wheel==MASS_WHEEL:
+            from service_trial21 import mass_checks
+            checker=mass_checks()
+            sample=variants[checker.PUBLIC]
+            checker.cross_samples(sample['samples'])
+            for run in [*sample['routes'].values(),sample['measurement']]:
+                replay=run['key_mass']
+                check(replay['verified'] and not replay['kernel_modified'] and not replay['cache_written']
+                      and set(replay['by_rank'])=={'0','1'}
+                      and all(0<r['hits']==r['consumed'] for r in replay['by_rank'].values()),
+                      'KEY_MASS_CLOSURE')
+            refs.extend(attention_sources(checker,wheel))
+            refs.append('key-mass-decisions.tsv')
         elif wheel==DESTINATION_WHEEL:
             from service_trial21 import destination_checks
             checker=destination_checks()
@@ -416,7 +437,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
                       not destination['producer_pointer_changed'] and set(destination['by_rank'])=={'0','1'}
                       and all(0<r['hits']<=r['consumed'] for r in destination['by_rank'].values()),
                       'DESTINATION_CLOSURE')
-            refs.extend(destination_sources(checker))
+            refs.extend(attention_sources(checker,wheel))
             refs.append('destination-decisions.tsv')
         elif wheel in RANGE_BUILDS:
             from service_trial21 import range_checks
@@ -572,6 +593,9 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     if tag=='qt8' and pressure:
         controls['state_review']=reviewed_recovery(controls,pressure,joined)
         refs.append(tag+'-state-review.json')
+    if wheel==MASS_WHEEL and any(x['off_token_difference'] for run in (window,receipt(measure))
+                                 for x in run['validated']):
+        controls.update(verified=False,post_clean='pending_review',exact_recovery=False)
     if wheel==DESTINATION_WHEEL and any(x['off_token_difference'] for run in (window,receipt(measure))
                                         for x in run['validated']):
         controls.update(verified=False,post_clean='pending_review',exact_recovery=False)
@@ -598,6 +622,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     CACHE_WHEEL:'blue_dev1601_qsa_cache_tp2',JOINT_WHEEL:'blue_dev1602_swa_cache_tp2_ep2',
     TAIL_WHEEL:('blue_dev1612_q4_tail_tp2' if model=='q4' else 'blue_dev1612_v41_joint_tail_tp2_ep2'),
     SAMPLING_WHEEL:('blue_dev1703_q4_counter_tp2' if model=='q4' else 'blue_dev1703_v41_noise_tp2_ep2'),
+    MASS_WHEEL:('blue_dev1709_q4_key_mass_tp2' if model=='q4' else 'blue_dev1709_v41_key_mass_tp2_ep2'),
     DESTINATION_WHEEL:('blue_dev1708_q4_residual_tp2' if model=='q4' else 'blue_dev1708_v41_residual_tp2_ep2'),
     RANGE_WHEEL:'blue_dev1706_q4_range_tp2',
     RANGE_V41_WHEEL:'blue_dev1707_v41_range_tp2_ep2',
@@ -644,7 +669,8 @@ def reports():
             ('v41','vs32','vse32','plainvm7','vsl32',False),
             ('q4','qx35','qxe35','qtplain8','qxl35',False),
             ('v41','vx36','vxe36','plainvm7','vxl36',False),
-            ('q4','qd37','qde37','qtplain8','qdl37',False)]:
+            ('q4','qd37','qde37','qtplain8','qdl37',False),
+            ('v41','vd37','vde37','plainvm7','vdl37',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

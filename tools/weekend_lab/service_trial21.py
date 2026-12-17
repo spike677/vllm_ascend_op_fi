@@ -61,7 +61,9 @@ RANGE_BUILDS=(RANGE_WHEEL,RANGE_V41_WHEEL)
 RANGE_NAME='b3.row39.accumulation_range'
 DESTINATION_WHEEL='671bb92f6480aaea837e04824c5eb3a89214df811e89a9dc24b8f1b9556b577a'
 DESTINATION_NAME='b3.row26.attention_destination'
-ROLE_BUILDS=(DESTINATION_WHEEL,*RANGE_BUILDS,REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+MASS_WHEEL='da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302'
+MASS_NAME='b3.row28.attention_denominator_proxy'
+ROLE_BUILDS=(MASS_WHEEL,DESTINATION_WHEEL,*RANGE_BUILDS,REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
 
 
 def sampling_checks():
@@ -98,6 +100,22 @@ def reduction_checks():
     return module
 
 
+def mass_checks():
+    import importlib.util
+    directory=Path(__file__).resolve().parent
+    source=(directory.parent/'service_validation' if directory.name=='weekend_lab' else directory)/'replay_evidence.py'
+    spec=importlib.util.spec_from_file_location('replay_evidence',source)
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    require(module.NAME==MASS_NAME,'KEY_MASS_REVIEW_PROVIDER')
+    return module
+
+
+def attention_checks(role):
+    require(role in ('attention_key_mass','residual_destination'),'ATTENTION_CHECKS')
+    return mass_checks() if role=='attention_key_mass' else destination_checks()
+
+
 def destination_checks():
     import importlib.util
     directory=Path(__file__).resolve().parent
@@ -121,6 +139,9 @@ def range_checks(micro=False):
 
 
 def load_targets(artifact,model=None):
+    if artifact==MASS_WHEEL:
+        require(model in ('q4','v41'),'KEY_MASS_TRIAL_MODEL')
+        return (MASS_NAME,)
     if artifact==DESTINATION_WHEEL:
         require(model in ('q4','v41'),'DESTINATION_TRIAL_MODEL')
         return (DESTINATION_NAME,)
@@ -193,6 +214,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256']==MASS_WHEEL:
+        return catalogue(dict(sha256=DESTINATION_WHEEL))|{MASS_NAME}
     if build['sha256']==DESTINATION_WHEEL:
         return catalogue(dict(sha256=RANGE_V41_WHEEL))|{DESTINATION_NAME}
     if build['sha256'] in RANGE_BUILDS:
@@ -269,6 +292,7 @@ def reviewed_scope(build,profile):
         scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
         scopes[JOINT_WHEEL,'v41',operation]=frozenset(JOINT_NAMES)
         for family in ('q4','v41'):
+            scopes[MASS_WHEEL,family,operation]=frozenset({MASS_NAME})
             scopes[DESTINATION_WHEEL,family,operation]=frozenset({DESTINATION_NAME})
             scopes[SAMPLING_WHEEL,family,operation]=frozenset({SAMPLING_NAME})
             scopes[OUTPUT_WHEEL,family,operation]=frozenset({OUTPUT_NAME})
@@ -626,6 +650,9 @@ def moe_check(name,group,v41,*,artifact=None):
 
 
 def text_check(name,group,v41,*,artifact=None):
+    if name==MASS_NAME:
+        require(artifact==MASS_WHEEL,'KEY_MASS_UNREVIEWED_WHEEL')
+        return mass_checks().site_check(group,v41)
     if name==DESTINATION_NAME:
         require(artifact==DESTINATION_WHEEL,'DESTINATION_UNREVIEWED_WHEEL')
         return destination_checks().site_check(group,v41)

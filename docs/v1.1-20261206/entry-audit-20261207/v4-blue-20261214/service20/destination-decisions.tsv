@@ -1,2 +1,3 @@
 model	formal	row	public	version	gain	reader	grade	finding	counterexample
 q4	qd37	26	attention.destination_misdirect	3.0.0	1	mlp_hyper_connection.combine_and_mix	部分机理一致	Qwen4 A2 TP2 第 3 层，在 _dispatch_qsa 的门控前取同位置 8 个原始头共 2048 列，只替换私有残差通道 0。两入口每秩 19/19 次由 combine_and_mix 传给 combine_final，独立测量每秩六类样本，包含有计划和无计划的调用。原残差与其他通道保持，状态恢复和审计通过。CFE 启用前首题已有一次输出差异，保留三阶段对照。	原始后端输出和写地址未变，不能证明 FIA 目的区写错。实测 hot=false，未覆盖 HC 分片、A3 或黄区 ELF。
+v41	vd37	26	attention.destination_misdirect	3.0.0	1	npu_hc_post.residual	部分机理一致	V4.1 A2 TP2/EP2 四层小样第 0 层，在逆旋转前取同位置 32 个原始头中的前 10 头共 5120 列，替换私有残差通道 0。两入口每秩各 18/18 次交给首次 npu_hc_post 的参数 1。测量两秩各六类样本，覆盖 1、2、3 个序列，多序列按有效行取值，另外三个通道和原残差保持。恢复与空闲审计通过。	普通投影与 MLA 原始写地址均未改。该参数替换不能证明内核写址错误。完整 A3 TP8 须按本地头数及实际组和行归属复核，不能按小样 10 头截取。
