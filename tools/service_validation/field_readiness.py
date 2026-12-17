@@ -79,13 +79,19 @@ def confirm_workers(startup, final, mapped, install, wheel_files):
     for field in ('sites', 'identity'):
         require(startup[field] == final[field], 'CHANGED_' + field)
     require(final['phase'] == 'before_stop', 'PHASE')
-    require([(row['rank'], row['pid']) for row in mapped['ranks']] ==
-            [(it['rank'], it['pid']) for it in final['identity']], 'PROCESS_MAP')
+    # Library inventories are sorted for serialization. Resolve by rank, not by file order.
+    ep = final['identity'][0]['ep']
+    require(ep is None or (len(ep) == len(group) and set(ep) == set(group)), 'EP_MEMBERSHIP')
+    if 'tp' in mapped:
+        require(mapped['tp'] == group and mapped['ep'] == (ep or []), 'MAPPED_GROUP')
+    ids = {it['rank']: it['pid'] for it in final['identity']}
+    require(len(set(ids.values())) == len(group) == len(mapped['ranks']) and
+            {row['rank']: row['pid'] for row in mapped['ranks']} == ids, 'PROCESS_MAP')
     require(len({it['boot'] for it in final['identity']}) == len(group), 'DUPLICATE_BOOT')
     workers = []
     for n, ident in enumerate(final['identity']):
         negative(ident, 'plugin', 'measure')
-        require(ident['tp'] == group and ident['eager'], 'WORKER')
+        require(ident['tp'] == group and ident['ep'] == ep and ident['eager'], 'WORKER')
         software = ident['software']
         source_check(software['loaded'], wheel_files)
         require('dcatpfi_tools/service_discovery.py' in software['loaded'], 'DISCOVERY_MISSING')
@@ -236,6 +242,11 @@ def assemble(folder, evidence, version='dev43'):
     for a, b in (('q2','q3'), ('v2','v3')):
         require(stacks[a]['config'] == stacks[b]['config'] and
                 stacks[a].get('metadata') == stacks[b].get('metadata'), 'MIXED_CONFIG')
+    cpu_scope = record('cpu-' + version + '-readonly')
+    negative(cpu_scope, 'model_loaded', 'devices_used', 'plugin', 'control', 'qualification_granted')
+    require(cpu_scope['wheel'] == wheel and cpu_scope['metadata']['metadata'] == stacks['v3']['metadata']
+            and cpu_scope['metadata']['role_sha256'] == stacks['v3']['roles_sha256']
+            and cpu_scope['metadata']['first'] == stacks['v3']['first_source'], 'CPU_REFERENCE')
     models = {}
     for prefix, model in (('q', 'q4'), ('v', 'v41')):
         tag = prefix + 'vis' + version.removeprefix('dev')
@@ -247,7 +258,14 @@ def assemble(folder, evidence, version='dev43'):
                                     files, visual)
         matrix = record(model + '-41')
         rows = matrix_rows(matrix, active, picks, model)
+        group = cpu_scope['tests'][model]
+        require(group['trials'] == 0 and group['repeated'] and group['fresh_identity']
+                and group['returned_per_rank'] == len(recipes) and group['idle']
+                and len(set(group['tp'])) == len(group['tp']) == cpu_scope['process_count']
+                and len(group['ownership']) == len(group['tp']), 'CPU_SCOPE')
         models[model] = dict(rows=rows, window=tag, discovery=window,
+                             cpu_projection=dict(members=group['tp'], ep=group['ep'], site=group['site'],
+                                                 negatives=group['negatives'], loaded_model=False),
                              previous_warnings=warnings, historical=matrix['installed_summary'])
     return dict(artifact=wheel, commit=build['commit'], static=stacks, models=models, sources=sources,
                 control_started=False, formal_closures_from_discovery=0, qualification_granted=False)

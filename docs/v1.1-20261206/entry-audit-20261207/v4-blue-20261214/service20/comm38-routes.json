@@ -1,0 +1,733 @@
+{
+  "scope": "CPU method replay only. No group communication or numerical qualification.",
+  "sha256_index": "a4bac44b8ba99094e22d0e68d6029c668912ae03ee9a8af1fa19419bd96d1c1b",
+  "stacks": {
+    "q2": {
+      "actual_dispatch": false,
+      "archive": "2fc34f4aaa73275883349ccf3f5c768e63884bc882e40f8fe96897dc6b254cbf",
+      "cases": [
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            }
+          ],
+          "group": [
+            0,
+            1
+          ],
+          "mode": "off"
+        },
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.float32",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "MAX",
+                  "original": false,
+                  "shape": [
+                    64
+                  ]
+                },
+                {
+                  "dtype": "torch.int8",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": false,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": false,
+              "route": "FRAMEWORK_CHANNEL_MAX_INT8_SUM"
+            }
+          ],
+          "default_2048_rows": [
+            4095,
+            4096
+          ],
+          "default_min_numel": 8388608,
+          "fixture_min_numel": 128,
+          "group": [
+            0,
+            1
+          ],
+          "max_q": 63,
+          "mode": "int8",
+          "skip_reasons": [
+            "below_threshold",
+            null
+          ]
+        },
+        {
+          "construction_rejected": "MXFP8 AllToAll quantized all-reduce requires Atlas A5.",
+          "group": [
+            0,
+            1
+          ],
+          "mode": "mxfp8"
+        },
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            }
+          ],
+          "group": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "mode": "off"
+        },
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.float32",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "MAX",
+                  "original": false,
+                  "shape": [
+                    64
+                  ]
+                },
+                {
+                  "dtype": "torch.int8",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": false,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": false,
+              "route": "FRAMEWORK_CHANNEL_MAX_INT8_SUM"
+            }
+          ],
+          "default_2048_rows": [
+            15359,
+            15360
+          ],
+          "default_min_numel": 31457280,
+          "fixture_min_numel": 128,
+          "group": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "max_q": 15,
+          "mode": "int8",
+          "skip_reasons": [
+            "below_threshold",
+            null
+          ]
+        },
+        {
+          "construction_rejected": "MXFP8 AllToAll quantized all-reduce requires Atlas A5.",
+          "group": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "mode": "mxfp8"
+        }
+      ],
+      "communicator_override": true,
+      "devices_used": false,
+      "family_fixture": "A2",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "qualified": false,
+      "real_collective": false
+    },
+    "q3": {
+      "actual_dispatch": false,
+      "archive": "5d6afc270f95185bd69368a705bfce1e2b88ec76cefb2c225a9b9c0759a3214f",
+      "cases": [
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            }
+          ],
+          "group": [
+            0,
+            1
+          ],
+          "mode": "off"
+        },
+        {
+          "construction_rejected": "additional_config.quantized_all_reduce_config is only validated on A2/A5 devices, but the current device family is A3. Disable it or use a supported device.",
+          "group": [
+            0,
+            1
+          ],
+          "mode": "int8"
+        },
+        {
+          "construction_rejected": "MXFP8 AllToAll quantized all-reduce requires Atlas A5.",
+          "group": [
+            0,
+            1
+          ],
+          "mode": "mxfp8"
+        },
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            }
+          ],
+          "group": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "mode": "off"
+        },
+        {
+          "construction_rejected": "additional_config.quantized_all_reduce_config is only validated on A2/A5 devices, but the current device family is A3. Disable it or use a supported device.",
+          "group": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "mode": "int8"
+        },
+        {
+          "construction_rejected": "MXFP8 AllToAll quantized all-reduce requires Atlas A5.",
+          "group": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "mode": "mxfp8"
+        }
+      ],
+      "communicator_override": true,
+      "devices_used": false,
+      "family_fixture": "A3",
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "qualified": false,
+      "real_collective": false
+    },
+    "v2": {
+      "actual_dispatch": false,
+      "archive": "3f9402c8734a6d3916dba435702b0df17cbc5eacf0b0586d0a1de89b6de34c53",
+      "cases": [
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            }
+          ],
+          "group": [
+            0,
+            1
+          ],
+          "mode": "inherited"
+        },
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            }
+          ],
+          "group": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "mode": "inherited"
+        }
+      ],
+      "communicator_override": false,
+      "devices_used": false,
+      "family_fixture": "A2",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "qualified": false,
+      "real_collective": false
+    },
+    "v3": {
+      "actual_dispatch": false,
+      "archive": "9f600201e1067d915ae483fbe83711d706d1b61c4772218f7d281fc01060ffa9",
+      "cases": [
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            }
+          ],
+          "group": [
+            0,
+            1
+          ],
+          "mode": "inherited"
+        },
+        {
+          "calls": [
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    1,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            },
+            {
+              "events": [
+                {
+                  "dtype": "torch.bfloat16",
+                  "group": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "op": "SUM",
+                  "original": true,
+                  "shape": [
+                    2,
+                    64
+                  ]
+                }
+              ],
+              "output_alias": true,
+              "route": "BF16_SUM_ARGUMENT"
+            }
+          ],
+          "group": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "mode": "inherited"
+        }
+      ],
+      "communicator_override": false,
+      "devices_used": false,
+      "family_fixture": "A3",
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "qualified": false,
+      "real_collective": false
+    }
+  },
+  "tool_sha256": "829bd854e6e868c011b5667ddf7fcd877bb77415d1fe7604ae6fd266d9225bf5"
+}

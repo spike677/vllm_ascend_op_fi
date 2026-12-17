@@ -115,3 +115,7 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 最后的 vvis43 已完成并归档，守卫已退出，卡 2、5 复核空闲。两款模型均已采集[停机前的只读 Worker 证据](visual-discovery42.md)，四份[无设备预检与逐行关联](field-readiness43.json)已完成。不重复启动 qvis42、vvis42、qvis43、vvis43。保留原生停机告警。
 
 下一项核对第 38 行通信分派及用户入口缺口。未解决[暂停归属、缓存证明和授权边界](native-pause66.md)前，禁止启用旧控制插件或重启受控窗口。视觉激活、真实消费、恢复与带载仍待验。继续按 [queue-state.json](queue-state.json) 最后写入的 handoff 核对，不自动开窗。
+
+## 12 月 17 日 19:15　只读组与通信
+
+[dev43 八进程只读组](cpu-dev43-readonly.json)和[四栈通信器调用边界](comm38-routes.json)已归档。无新增设备窗口。保留未启用 dcatpfi_service 的限制。当前无法取得正式受控注入和清理证据。切换账户后先核对队列、现有服务和[引擎最小例外](native-pause66.md)的明确决定，不因已有旧插件制品或空闲卡位发起重试。

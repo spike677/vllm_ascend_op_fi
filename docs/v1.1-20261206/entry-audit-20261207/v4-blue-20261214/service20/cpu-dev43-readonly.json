@@ -1,0 +1,297 @@
+{
+  "control": false,
+  "devices_used": false,
+  "fixtures": {
+    "full_index_fixture.py": "0c71c7d707b7385d86e5d5ef1a4cb0eb403829fbe2d64dab633d8c12d41bfdf8",
+    "installed_tp8_21.py": "ec40f6391ae33821c130f99987693ec2e3aa7ab923e43127f15139f4214d9e20",
+    "run_readonly_group.py": "b01327bb80790642eed1b06ad82d55e4a2090425e97d3bc3a49f4df6f60d884b",
+    "test_service20.py": "00187875c94a36e50d89e50748b930a0e8a4885385705b1b18abed2a5805ad12",
+    "test_squeeze_v1_19.py": "ee9a817ec8eda819857f8c168eb136220eaf674cb43b61e8dc0458df7e211100",
+    "test_squeeze_v2_19.py": "b6ae615f05a7d0a20cd125b59d74b8da5b24901bdb7fde48cea4b94a7b81a16c",
+    "v41_roles45.py": "94c3b5871c476e7d543edc8ce7d72df85f7135ef28a875ab1b3c30afe87eaeca"
+  },
+  "installed_python": 480,
+  "metadata": {
+    "actual_routing_proven": false,
+    "candidates": [
+      2,
+      8,
+      14,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "first": 2,
+    "layers": 40,
+    "loaded_model": false,
+    "metadata": {
+      "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+      "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+    },
+    "projection_shape": [
+      1280,
+      4096
+    ],
+    "reference_wheel": "e336b82ffc761968aa84949cc9b764cc4fd1fbf03b9dfeebda83a2a5134ccc18",
+    "role_sha256": "1582304ac568da8bb562565881e3f7e5f6ddc06789e647a8d5c8d3a0d5865157"
+  },
+  "model_loaded": false,
+  "plugin": false,
+  "process_count": 8,
+  "qualification_granted": false,
+  "scope": "Projection only. CPU fixtures for model, tensors, runtime, group and software versions. No traffic, no trial grant, no inference, no A3 result.",
+  "tests": {
+    "q4": {
+      "ep": null,
+      "fresh_identity": true,
+      "idle": true,
+      "negatives": {
+        "boot_drift": "SERVICE_BOOT_DRIFT",
+        "geometry": "ValueError D032_SEGMENTS",
+        "missing": "B3_CONTROL_RANK_SET",
+        "pins": "READ_ONLY_GROUP_OR_ACTIVE"
+      },
+      "ownership": [
+        {
+          "columns": [
+            1024,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            0,
+            2
+          ]
+        },
+        {
+          "columns": [
+            1024,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            2,
+            4
+          ]
+        },
+        {
+          "columns": [
+            1024,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            4,
+            6
+          ]
+        },
+        {
+          "columns": [
+            1024,
+            256,
+            256
+          ],
+          "kv": [
+            0,
+            1
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            6,
+            8
+          ]
+        },
+        {
+          "columns": [
+            1024,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            8,
+            10
+          ]
+        },
+        {
+          "columns": [
+            1024,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            10,
+            12
+          ]
+        },
+        {
+          "columns": [
+            1024,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            12,
+            14
+          ]
+        },
+        {
+          "columns": [
+            1024,
+            256,
+            256
+          ],
+          "kv": [
+            1,
+            2
+          ],
+          "layout": "q_gate_k_v",
+          "q": [
+            14,
+            16
+          ]
+        }
+      ],
+      "repeated": true,
+      "returned_per_rank": 33,
+      "site": "language_model.model.layers.3.self_attn.qkv_proj",
+      "tp": [
+        16,
+        4,
+        5,
+        14,
+        7,
+        2,
+        11,
+        30
+      ],
+      "trials": 0
+    },
+    "v41": {
+      "ep": [
+        30,
+        11,
+        2,
+        7,
+        14,
+        5,
+        4,
+        16
+      ],
+      "fresh_identity": true,
+      "idle": true,
+      "negatives": {
+        "boot_drift": "SERVICE_BOOT_DRIFT",
+        "different_ep_order": "SERVICE_PROFILE_DRIFT:ep",
+        "geometry": "ValueError D032_INDEX_LAYOUT",
+        "missing": "B3_CONTROL_RANK_SET",
+        "moved_source": "SERVICE_RUNTIME_DRIFT:runtime",
+        "pins": "READ_ONLY_GROUP_OR_ACTIVE"
+      },
+      "ownership": [
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      ],
+      "repeated": true,
+      "returned_per_rank": 33,
+      "site": "language_model.model.layers.2.self_attn.indexer.wq_b",
+      "tp": [
+        16,
+        4,
+        5,
+        14,
+        7,
+        2,
+        11,
+        30
+      ],
+      "trials": 0
+    }
+  },
+  "wheel": "e336b82ffc761968aa84949cc9b764cc4fd1fbf03b9dfeebda83a2a5134ccc18"
+}

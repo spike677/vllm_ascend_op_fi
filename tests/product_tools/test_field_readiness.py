@@ -18,7 +18,7 @@ class WindowScope(unittest.TestCase):
         for row in ranks:
             ref = dict(rank=row['rank'], boot='run' + str(row['rank']))
             self.a['identity'].append(dict(ref, pid=row['pid'], plugin=False, measure=False,
-                                           tp=self.ranks, eager=True,
+                                           tp=self.ranks, ep=None, eager=True,
                                            software=dict(self.install, loaded=dict(self.files))))
             self.a['sites'].append(dict(ref, ok=True))
             self.a['status'].append(dict(ref, ok=True, binding=None, trace=None,
@@ -45,6 +45,20 @@ class WindowScope(unittest.TestCase):
             self.check()
         self.b['status'].pop()
         with self.assertRaisesRegex(ValueError, 'ORDER_status'):
+            self.check()
+
+    def test_library_inventory_order_is_not_group_order(self):
+        self.mapped['ranks'].reverse()
+        self.assertEqual([r['rank'] for r in self.check()], self.ranks)
+        self.mapped.update(tp=list(reversed(self.ranks)), ep=[])
+        with self.assertRaisesRegex(ValueError, 'MAPPED_GROUP'):
+            self.check()
+
+    def test_ep_order_must_agree(self):
+        for snapshot in (self.a,self.b):
+            snapshot['identity'][0]['ep'] = [4, 1]
+            snapshot['identity'][1]['ep'] = [1, 4]
+        with self.assertRaisesRegex(ValueError, 'WORKER'):
             self.check()
 
     def test_pending_or_unreported(self):
