@@ -122,6 +122,43 @@ class Diagnostics(unittest.TestCase):
         with patch.dict(sys.modules,{key:obj}), patch.object(moe, '_digest',return_value='changed'):
             self.assertIsNone(observe(run,identity)['registry']['registered'])
 
+    def test_prepare_config_and_expert_config_can_disagree(self):
+        for model,width in [('q4',1),('q4',2),('v41',8)]:
+            run, ident, expert = fixture(model,0,0,8,sp=False,tp=width)
+            cfg = expert.moe_config
+            cfg.is_sequence_parallel, cfg.sp_size = False, 1
+            cfg.moe_parallel_config = NS(all2all_backend='allgather_reducescatter')
+            # Same count key, different prepare object. Never conclude the
+            # active path from source, layer flags or the registry alone.
+            key = moe.PREFIX+'moe_comm_method'
+            stage = moe.PREFIX+'prepare_finalize'
+            module = ModuleType(key)
+            mode = Enum('Mode','ALLGATHER').ALLGATHER
+            prepare = type('PrepareAndFinalizeWithAllGather', (), {'__module__':stage})()
+            comm = NS(moe_config=cfg, prepare_finalize=prepare)
+            module._MoECommMethods = {(mode,(cfg.num_experts,cfg.num_local_experts)):comm}
+            with patch.dict(sys.modules,{key:module,stage:ModuleType(stage)}), patch.object(
+                    moe,'_digest',side_effect=lambda m:moe.SOURCES[model][m.__name__]):
+                for other, expected in [(cfg,False),(NS(is_sequence_parallel=True,sp_size=2),True),
+                                        (NS(is_sequence_parallel=0,sp_size=True),None),(None,None)]:
+                    prepare.moe_config=other
+                    original=observe(run,ident)
+                    site=original['registry']['registered']['ALLGATHER']
+                    self.assertIsNone(original['actual_dispatch'])
+                    self.assertFalse(original['flags']['mlp_sp'])
+                    self.assertIs(original['expert_layout']['is_sequence_parallel'],False)
+                    self.assertEqual(original['expert_layout'],site['communication_layout'])
+                    self.assertTrue(site['prepare']['source_matches_registration'])
+                    if other is None:
+                        self.assertIsNone(site['prepare_layout'])
+                        self.assertIsNone(site['same_comm_config'])
+                    else:
+                        self.assertIs(site['prepare_layout']['is_sequence_parallel'],expected)
+                        self.assertIs(site['same_expert_config'], other is cfg)
+                        self.assertIs(site['same_comm_config'], other is cfg)
+                        if expected is None:
+                            self.assertIsNone(site['prepare_layout']['sp_size'])
+
     def test_wrong_group_missing_id_and_alias(self):
         for defect in ('tp','dp','ep','alias','role'):
             run, ident, _ = fixture('q4',0,1,8,sp=False)

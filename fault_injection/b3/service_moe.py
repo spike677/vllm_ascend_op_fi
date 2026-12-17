@@ -71,6 +71,23 @@ def _declared_tensor(obj):
     return None
 
 
+def _moe_layout(config):
+    """Describe an MoE object, not the service topology or an observed dispatch."""
+    if config is None:
+        return None
+    fields = {}
+    for key in ('tp_size', 'dp_size', 'ep_size', 'pcp_size', 'sp_size',
+                'tp_rank', 'dp_rank', 'ep_rank', 'pcp_rank'):
+        value = getattr(config, key, None)
+        fields[key] = value if type(value) is int else None
+    sp = getattr(config, 'is_sequence_parallel', None)
+    fields['is_sequence_parallel'] = sp if type(sp) is bool else None
+    pc = getattr(config, 'moe_parallel_config', None)
+    backend = getattr(pc, 'all2all_backend', None)
+    fields['all2all_backend'] = backend if type(backend) is str else None
+    return fields
+
+
 def _registered(model, config):
     # All four reviewed stacks key the registry by expert counts. Do not
     # initialize any communicator, or treat a registered object as active.
@@ -96,13 +113,26 @@ def _registered(model, config):
             kind = getattr(entry[0], 'name', None)
             if kind in ('ALLGATHER', 'ALLTOALL', 'MC2', 'FUSED_MC2') and value is not None:
                 dispatcher = getattr(value, 'token_dispatcher', None)
-                records[kind] = dict(method=type(value).__name__,
-                                     dispatcher=type(dispatcher).__name__ if dispatcher is not None else None)
+                # The registry key is a pair of expert counts. Neither a
+                # matching key nor an MLP flag identifies the config used by
+                # prepare/finalize. Retain all three views independently.
+                prepare = getattr(value, 'prepare_finalize', None)
+                local = getattr(value, 'moe_config', None)
+                cfg = getattr(prepare, 'moe_config', None)
+                records[kind] = dict(
+                    method=type(value).__name__,
+                    dispatcher=type(dispatcher).__name__ if dispatcher is not None else None,
+                    communication_layout=_moe_layout(local),
+                    prepare_layout=_moe_layout(cfg),
+                    prepare=_implementation(prepare, model),
+                    same_expert_config=(cfg is config) if cfg is not None else None,
+                    same_comm_config=(cfg is local) if cfg is not None and local is not None else None)
+
     result['registered'] = records
     return result
 
 
-def _quantizer(module, model):
+def _implementation(module, model):
     if module is None:
         return None
     kind = type(module)
@@ -169,7 +199,8 @@ def replica_inventory(runner, identity):
     return dict(site=site, runner=runner_api(runner), gate=_declared_tensor(target.gate.weight),
                 local=local if type(local) is int else None, expert_map=_declared_tensor(mapping),
                 cpu_map=cpu_map, log2phy=_declared_tensor(getattr(expert, 'log2phy', None)),
-                wrapper=_quantizer(quant, model), quantizer=_quantizer(inner, model),
+                wrapper=_implementation(quant, model), quantizer=_implementation(inner, model),
+                expert_layout=_moe_layout(config),
                 tensors=fields, flags=flags, registry=_registered(model, config),
                 actual_dispatch=None, consumption_proven=False, ownership_proven=False)
 
