@@ -154,6 +154,53 @@ def selector_reference(domain, left, right, gate, prepared, selector, order, *, 
                 selector_order_verified=True, consumer_proven=False)
 
 
+def allgather_layout(identity, observation):
+    """Compare one registered AllGather path against its measured ordered groups.
+
+    Call after verifying the API/worker census. An agreement here cannot prove
+    the path was selected at runtime, or establish destination slot order.
+    """
+    from fault_injection.b3.service_moe_sources import SOURCES
+    group=identity['replica']
+    profile=identity['profile']
+    rank=identity['rank']
+    tp,dp,ep=group['tp'], group['dp'], group['ep']
+    check(profile==group['profile'] and replica_shape(profile,len(tp))
+          and natural(rank) and group['rank']==rank and tp==identity['tp'] and ep==identity['ep']
+          and len(ep)==len(tp)*2 and len(dp)==2 and rank in dp and rank in tp
+          and set(tp)&set(dp)=={rank} and set(tp+dp)<=set(ep)
+          and all(natural(i) for i in tp+dp+ep)
+          and all(len(set(g))==len(g) for g in (tp,dp,ep))
+          and group['engine']==dp.index(rank), 'LAYOUT_GROUP')
+    registry=observation['registry']
+    prefix='vllm_ascend.ops.fused_moe.'
+    sources=SOURCES[profile]
+    check(registry['source']==sources[prefix+'moe_comm_method'] and
+          isinstance(registry['registered'],dict) and 'ALLGATHER' in registry['registered'],
+          'UNPROVEN_REGISTRY')
+    path=registry['registered']['ALLGATHER']
+    implementation=path['prepare']
+    check(implementation and implementation['module']==prefix+'prepare_finalize'
+          and implementation['name']=='PrepareAndFinalizeWithAllGather'
+          and implementation['sha256']==sources[prefix+'prepare_finalize']
+          and implementation['source_matches_registration'] is True, 'UNPROVEN_PREPARE')
+    expected=dict(tp_size=1,tp_rank=0,dp_size=len(dp),dp_rank=dp.index(rank),
+                  ep_size=len(ep),ep_rank=ep.index(rank),pcp_size=1,pcp_rank=0)
+    for layout in (observation['expert_layout'],path['communication_layout'],path['prepare_layout']):
+        check(isinstance(layout,dict) and all(natural(layout.get(k)) and layout[k]==v
+                                               for k,v in expected.items()), 'EXPERT_OWNER_LAYOUT')
+        check(type(layout.get('is_sequence_parallel')) is bool and natural(layout.get('sp_size'))
+              and layout['sp_size']==(len(tp) if layout['is_sequence_parallel'] else 1)
+              and (len(tp)>1 or not layout['is_sequence_parallel'])
+              and type(layout.get('all2all_backend')) is str and layout['all2all_backend'],
+              'UNPROVEN_SP')
+    layout=observation['expert_layout']
+    check(layout==path['communication_layout']==path['prepare_layout']
+          and observation['flags']['mlp_sp'] is layout['is_sequence_parallel'], 'PREPARE_LAYOUT_DRIFT')
+    return dict(sequence_parallel=layout['is_sequence_parallel'],ep_index=layout['ep_rank'],
+                same_config=path['same_expert_config'],dispatch_proven=False,consumption_proven=False)
+
+
 def tp_routes(run, tp, reports):
     """Audit independent TP sequences. Ranks within a TP group must agree."""
     check(len(tp)==2 and all(len(group)>1 for group in tp), 'TP_SUM_REQUIRES_MULTIPLE_MEMBERS')

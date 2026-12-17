@@ -13,8 +13,6 @@ import subprocess
 import sys
 import tempfile
 
-from tp8_preflight21 import parsed_config, role_sources
-
 
 def require(value, name):
     if not value:
@@ -74,6 +72,9 @@ def read_only_args(v41, dp2=False, *, development=False):
 
 
 def main():
+    # The sealed image probe provides this adjacent helper. Offline argument
+    # and receipt review must work from the repository without its tool path.
+    from tp8_preflight21 import parsed_config, role_sources
     require(sys.argv[1:] in ([], ['q4'], ['v41'], ['q4-dp2'], ['v41-dp2'], ['q4-tp1-dp2']), 'MODEL')
     development = sys.argv[1:] == ['q4-tp1-dp2']
     v41 = sys.argv[1:] in (['v41'], ['v41-dp2'])

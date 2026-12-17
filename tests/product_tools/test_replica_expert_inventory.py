@@ -14,13 +14,16 @@ from fault_injection.b3.service_catalogue import OVERFLOW_NAME, ROUTING_NAME
 from test_service_replicas import topology
 
 
-def fixture(model, index, local, label, sp, tp=None):
+def fixture(model, index, local, label, sp, tp=None, ep_members=None):
     q = model == 'q4'
     width, count, stop = (2, 256, 1) if q else (8, 384, 40)
     if tp is not None:
         width=tp
     with patch.dict(os.environ, DCAT_SERVICE_PROFILE=model, DCAT_DISCOVERY_RUN_ID='a'*32):
         g = topology(width, index, local)
+    if ep_members is not None:
+        assert set(ep_members)==set(g['ep']) and len(ep_members)==len(g['ep'])
+        g['ep']=list(ep_members)
     identity = dict(rank=g['rank'], profile=model, tp=g['tp'], ep=g['ep'], replica=g)
     owner = g['ep'].index(g['rank'])
     slots = count//len(g['ep'])
@@ -158,6 +161,37 @@ class Diagnostics(unittest.TestCase):
                         self.assertIs(site['same_comm_config'], other is cfg)
                         if expected is None:
                             self.assertIsNone(site['prepare_layout']['sp_size'])
+
+    def test_sp_disagreement_is_not_a_path_match(self):
+        from replica_routes import allgather_layout
+        run, ident, expert = fixture('q4',0,0,4,sp=False,tp=2)
+        cfg = expert.moe_config
+        cfg.__dict__.update(tp_size=1,dp_size=2,pcp_size=1,ep_size=4,tp_rank=0,dp_rank=0,pcp_rank=0,
+                            ep_rank=ident['ep'].index(ident['rank']),sp_size=1,is_sequence_parallel=False,
+                            moe_parallel_config=NS(all2all_backend='allgather_reducescatter'))
+        key = moe.PREFIX+'moe_comm_method'
+        stage = moe.PREFIX+'prepare_finalize'
+        mod = ModuleType(key)
+        mode = Enum('Mode','ALLGATHER').ALLGATHER
+        prepare = type('PrepareAndFinalizeWithAllGather', (), {'__module__':stage})()
+        prepare.moe_config=NS(**vars(cfg))
+        mod._MoECommMethods = {(mode,(256,64)):NS(moe_config=cfg,prepare_finalize=prepare)}
+        with patch.dict(sys.modules,{key:mod,stage:ModuleType(stage)}), patch.object(
+                moe,'_digest',side_effect=lambda m:moe.SOURCES['q4'][m.__name__]):
+            def align():
+                return allgather_layout(ident,observe(run,ident))
+            self.assertFalse(align()['same_config'])
+            for name,value,why in [('ep_rank',0,'EXPERT_OWNER_LAYOUT'), ('dp_rank',1,'EXPERT_OWNER_LAYOUT'),
+                                   ('sp_size',2,'UNPROVEN_SP'), ('is_sequence_parallel',None,'UNPROVEN_SP')]:
+                with patch.object(prepare.moe_config,name,value),self.assertRaisesRegex(ValueError,why):
+                    align()
+            with patch.object(prepare.moe_config,'sp_size',2),patch.object(
+                    prepare.moe_config,'is_sequence_parallel',True),self.assertRaisesRegex(
+                        ValueError,'PREPARE_LAYOUT_DRIFT'):
+                align()
+            prepare.moe_config=None
+            with self.assertRaisesRegex(ValueError,'EXPERT_OWNER_LAYOUT'):
+                align()
 
     def test_wrong_group_missing_id_and_alias(self):
         for defect in ('tp','dp','ep','alias','role'):

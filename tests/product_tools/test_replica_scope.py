@@ -25,6 +25,20 @@ class Scope(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'INVALID_BUILD'):
                     summarize(base,notes,build=bad)
 
+    def test_parser_reference_does_not_import_image_probe(self):
+        import subprocess
+        import sys
+        from pathlib import Path
+        root=Path(__file__).resolve().parents[2]
+        code="""import sys
+sys.path.insert(0,sys.argv[1])
+from tools.service_validation.static_image import read_only_args
+args=read_only_args(False,True,development=True)
+assert args[args.index('--tensor-parallel-size')+1]=='1'
+assert 'tp8_preflight21' not in sys.modules
+"""
+        subprocess.run([sys.executable,'-I','-B','-S','-c',code,str(root)],check=True,timeout=20)
+
     def test_no_duplicates_in_reference(self):
         from dcatpfi_tools import service_discovery as view
         for v in (False,True):

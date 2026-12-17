@@ -1,0 +1,778 @@
+{
+  "devices_used": false,
+  "diff": [
+    "fault_injection/b3/service_moe.py"
+  ],
+  "fixture_sources": {
+    "collective_routes.py": "829bd854e6e868c011b5667ddf7fcd877bb77415d1fe7604ae6fd266d9225bf5",
+    "full_index_fixture.py": "0c71c7d707b7385d86e5d5ef1a4cb0eb403829fbe2d64dab633d8c12d41bfdf8",
+    "installed_tp8_21.py": "ec40f6391ae33821c130f99987693ec2e3aa7ab923e43127f15139f4214d9e20",
+    "replay_moe_config.py": "1213d5b7e77e5254035b3bad2e8c5cce37160f02337c457f511f08a888a9331c",
+    "replica_cycle.py": "32c8a7db362825df7596e7a04f6272a7d7a4c8bf82534d7dfc5ee02b59998fce",
+    "replica_routes.py": "059ec635e6be88b39b24f56e95b20ef4cef838ff086007b0db6f974f524d408a",
+    "run_readonly_dp2.py": "e4dbfee595dc10a20478555d99c4410901364aa218b3b0a19388199b8edafd62",
+    "test_replica_cycle.py": "006f7f68d554dc696c9e1c0a4d049f68b89623171c39e2d1f4977a6e31dd1111",
+    "test_replica_encoder.py": "62021164658c4fef6d0fbb26b66be67c6b581e9becbf777bef0a17c79322ef36",
+    "test_replica_expert_inventory.py": "e9075ec8cd700794d6abcec24517df93719c44fd6291fdd29dd5ae008ae85588",
+    "test_replica_frontends.py": "7d0a592645489b0b5e16ffc536d425815c5077d199aad596ce35a1b89b25d53e",
+    "test_replica_routes.py": "77974b4c361e2f75448139ccdddd57da7e52f994c2d7a05538928c9dfb546df6",
+    "test_replica_tp1.py": "9e22022ce6971f77ec440612401dc204fdd3eee704ea2dc85c085e421a6240f6",
+    "test_service20.py": "00187875c94a36e50d89e50748b930a0e8a4885385705b1b18abed2a5805ad12",
+    "test_service_replicas.py": "7af86496504ae24003a3043d4e97fb8bfffad4a5723c79166d61413a5953bc8e",
+    "test_squeeze_v1_19.py": "ee9a817ec8eda819857f8c168eb136220eaf674cb43b61e8dc0458df7e211100",
+    "test_squeeze_v2_19.py": "b6ae615f05a7d0a20cd125b59d74b8da5b24901bdb7fde48cea4b94a7b81a16c",
+    "v41_roles45.py": "94c3b5871c476e7d543edc8ce7d72df85f7135ef28a875ab1b3c30afe87eaeca"
+  },
+  "metadata": {
+    "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+    "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+  },
+  "observed_routing": false,
+  "prior": "860cc0031b71416947030ea952803f54600fd916a3d5e9e01b56a6c608b041a6",
+  "product_control": false,
+  "qualification_granted": false,
+  "raw": "c0a800259da1ffb75ec2f877b85d2f18bbd94022ef4223390f0c76fbbf4053a4",
+  "reference_only_wheel": "e336b82ffc761968aa84949cc9b764cc4fd1fbf03b9dfeebda83a2a5134ccc18",
+  "registration_simulated": true,
+  "reversed_order_rejections": 88,
+  "sources": 481,
+  "stacks": {
+    "q2": {
+      "cases": [
+        {
+          "backend": "allgather_reducescatter",
+          "ep_indices": [
+            0,
+            1
+          ],
+          "expert_tp": 1,
+          "members": [
+            7,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 2,
+          "service_dp": 2,
+          "service_tp": 1,
+          "sp_size": 1,
+          "use_ep_prepare": false
+        },
+        {
+          "backend": "offline-unlisted",
+          "ep_indices": [
+            0,
+            1
+          ],
+          "expert_tp": 1,
+          "members": [
+            7,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 2,
+          "service_dp": 2,
+          "service_tp": 1,
+          "sp_size": 1,
+          "use_ep_prepare": false
+        },
+        {
+          "backend": "allgather_reducescatter",
+          "ep_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "expert_tp": 1,
+          "members": [
+            15,
+            7,
+            19,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 4,
+          "service_dp": 2,
+          "service_tp": 2,
+          "sp_size": 2,
+          "use_ep_prepare": true
+        },
+        {
+          "backend": "offline-unlisted",
+          "ep_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "expert_tp": 1,
+          "members": [
+            15,
+            7,
+            19,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 4,
+          "service_dp": 2,
+          "service_tp": 2,
+          "sp_size": 1,
+          "use_ep_prepare": false
+        }
+      ],
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "lines": {
+        "vllm/model_executor/layers/fused_moe/config.py": {
+          "FusedMoEConfig.dp_rank": [
+            1551,
+            1552
+          ],
+          "FusedMoEConfig.dp_size": [
+            1527,
+            1528
+          ],
+          "FusedMoEConfig.ep_rank": [
+            1559,
+            1560
+          ],
+          "FusedMoEConfig.ep_size": [
+            1535,
+            1536
+          ],
+          "FusedMoEConfig.is_sequence_parallel": [
+            1543,
+            1544
+          ],
+          "FusedMoEConfig.pcp_rank": [
+            1555,
+            1556
+          ],
+          "FusedMoEConfig.pcp_size": [
+            1531,
+            1532
+          ],
+          "FusedMoEConfig.sp_size": [
+            1539,
+            1540
+          ],
+          "FusedMoEConfig.tp_rank": [
+            1547,
+            1548
+          ],
+          "FusedMoEConfig.tp_size": [
+            1523,
+            1524
+          ],
+          "FusedMoEParallelConfig.flatten_tp_across_dp_and_pcp": [
+            1169,
+            1177
+          ],
+          "FusedMoEParallelConfig.is_sequence_parallel": [
+            1084,
+            1085
+          ],
+          "FusedMoEParallelConfig.make": [
+            1180,
+            1310
+          ]
+        },
+        "vllm/model_executor/layers/fused_moe/layer.py": {
+          "make_parallel_config": [
+            50,
+            76
+          ]
+        },
+        "vllm_ascend/ops/fused_moe/moe_comm_method.py": {
+          "_moe_config_key": [
+            53,
+            58
+          ]
+        },
+        "vllm_ascend/ops/fused_moe/prepare_finalize.py": {
+          "PrepareAndFinalizeWithAllGather._use_ep_sequence_parallel": [
+            433,
+            440
+          ]
+        },
+        "vllm_ascend/patch/platform/patch_parallel_config.py": {
+          "_use_sequence_parallel_moe": [
+            7,
+            23
+          ]
+        }
+      },
+      "references": {
+        "vllm/model_executor/models/qwen3_next.py": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+        "vllm/models/qwen4_exp/amd/model.py": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+        "vllm_ascend/ops/fused_moe/routed_experts.py": "b8e1e8b222eca58de3edaa0a5f7f758b2d5bcee29538c096da7fe693f68a3147"
+      },
+      "reviewed": {
+        "vllm/model_executor/layers/fused_moe/config.py": "0faab10a4965c61ed718c2077a9e50a06d42489b65e058d8cbe6f5df1b57f7a0",
+        "vllm/model_executor/layers/fused_moe/layer.py": "d4f904ed74a1145e0bb678fe1be38c6ea8f71544870f761d20898197bedc0356",
+        "vllm_ascend/ops/fused_moe/moe_comm_method.py": "5c10acb1b3a8907e55e5140c3475ca0e6af6de29dd857caaf3143ec0556f7ad0",
+        "vllm_ascend/ops/fused_moe/prepare_finalize.py": "9aa06a2d841b8e2cb54fb66c5a760a35ea04870ad78bf02252c7593e8eaf95b1",
+        "vllm_ascend/patch/platform/patch_parallel_config.py": "9e9da2af17be05caa7e4684cf1fb35081b8cf9448a44b614d46b9b40b3ab7665"
+      },
+      "source_archive": "2fc34f4aaa73275883349ccf3f5c768e63884bc882e40f8fe96897dc6b254cbf"
+    },
+    "q3": {
+      "cases": [
+        {
+          "backend": "allgather_reducescatter",
+          "ep_indices": [
+            0,
+            1
+          ],
+          "expert_tp": 1,
+          "members": [
+            7,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 2,
+          "service_dp": 2,
+          "service_tp": 1,
+          "sp_size": 1,
+          "use_ep_prepare": false
+        },
+        {
+          "backend": "offline-unlisted",
+          "ep_indices": [
+            0,
+            1
+          ],
+          "expert_tp": 1,
+          "members": [
+            7,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 2,
+          "service_dp": 2,
+          "service_tp": 1,
+          "sp_size": 1,
+          "use_ep_prepare": false
+        },
+        {
+          "backend": "allgather_reducescatter",
+          "ep_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "expert_tp": 1,
+          "members": [
+            15,
+            7,
+            19,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 4,
+          "service_dp": 2,
+          "service_tp": 2,
+          "sp_size": 2,
+          "use_ep_prepare": true
+        },
+        {
+          "backend": "offline-unlisted",
+          "ep_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "expert_tp": 1,
+          "members": [
+            15,
+            7,
+            19,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 4,
+          "service_dp": 2,
+          "service_tp": 2,
+          "sp_size": 1,
+          "use_ep_prepare": false
+        }
+      ],
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "lines": {
+        "vllm/model_executor/layers/fused_moe/config.py": {
+          "FusedMoEConfig.dp_rank": [
+            1551,
+            1552
+          ],
+          "FusedMoEConfig.dp_size": [
+            1527,
+            1528
+          ],
+          "FusedMoEConfig.ep_rank": [
+            1559,
+            1560
+          ],
+          "FusedMoEConfig.ep_size": [
+            1535,
+            1536
+          ],
+          "FusedMoEConfig.is_sequence_parallel": [
+            1543,
+            1544
+          ],
+          "FusedMoEConfig.pcp_rank": [
+            1555,
+            1556
+          ],
+          "FusedMoEConfig.pcp_size": [
+            1531,
+            1532
+          ],
+          "FusedMoEConfig.sp_size": [
+            1539,
+            1540
+          ],
+          "FusedMoEConfig.tp_rank": [
+            1547,
+            1548
+          ],
+          "FusedMoEConfig.tp_size": [
+            1523,
+            1524
+          ],
+          "FusedMoEParallelConfig.flatten_tp_across_dp_and_pcp": [
+            1169,
+            1177
+          ],
+          "FusedMoEParallelConfig.is_sequence_parallel": [
+            1084,
+            1085
+          ],
+          "FusedMoEParallelConfig.make": [
+            1180,
+            1310
+          ]
+        },
+        "vllm/model_executor/layers/fused_moe/layer.py": {
+          "make_parallel_config": [
+            50,
+            76
+          ]
+        },
+        "vllm_ascend/ops/fused_moe/moe_comm_method.py": {
+          "_moe_config_key": [
+            53,
+            58
+          ]
+        },
+        "vllm_ascend/ops/fused_moe/prepare_finalize.py": {
+          "PrepareAndFinalizeWithAllGather._use_ep_sequence_parallel": [
+            433,
+            440
+          ]
+        },
+        "vllm_ascend/patch/platform/patch_parallel_config.py": {
+          "_use_sequence_parallel_moe": [
+            7,
+            23
+          ]
+        }
+      },
+      "references": {
+        "vllm/model_executor/models/qwen3_next.py": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+        "vllm/models/qwen4_exp/amd/model.py": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+        "vllm_ascend/ops/fused_moe/routed_experts.py": "b8e1e8b222eca58de3edaa0a5f7f758b2d5bcee29538c096da7fe693f68a3147"
+      },
+      "reviewed": {
+        "vllm/model_executor/layers/fused_moe/config.py": "0faab10a4965c61ed718c2077a9e50a06d42489b65e058d8cbe6f5df1b57f7a0",
+        "vllm/model_executor/layers/fused_moe/layer.py": "d4f904ed74a1145e0bb678fe1be38c6ea8f71544870f761d20898197bedc0356",
+        "vllm_ascend/ops/fused_moe/moe_comm_method.py": "5c10acb1b3a8907e55e5140c3475ca0e6af6de29dd857caaf3143ec0556f7ad0",
+        "vllm_ascend/ops/fused_moe/prepare_finalize.py": "9aa06a2d841b8e2cb54fb66c5a760a35ea04870ad78bf02252c7593e8eaf95b1",
+        "vllm_ascend/patch/platform/patch_parallel_config.py": "9e9da2af17be05caa7e4684cf1fb35081b8cf9448a44b614d46b9b40b3ab7665"
+      },
+      "source_archive": "5d6afc270f95185bd69368a705bfce1e2b88ec76cefb2c225a9b9c0759a3214f"
+    },
+    "v2": {
+      "cases": [
+        {
+          "backend": "allgather_reducescatter",
+          "ep_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "expert_tp": 1,
+          "members": [
+            63,
+            55,
+            47,
+            39,
+            31,
+            23,
+            15,
+            7,
+            67,
+            59,
+            51,
+            43,
+            35,
+            27,
+            19,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 16,
+          "service_dp": 2,
+          "service_tp": 8,
+          "sp_size": 8,
+          "use_ep_prepare": true
+        },
+        {
+          "backend": "offline-unlisted",
+          "ep_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "expert_tp": 1,
+          "members": [
+            63,
+            55,
+            47,
+            39,
+            31,
+            23,
+            15,
+            7,
+            67,
+            59,
+            51,
+            43,
+            35,
+            27,
+            19,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 16,
+          "service_dp": 2,
+          "service_tp": 8,
+          "sp_size": 1,
+          "use_ep_prepare": false
+        }
+      ],
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "lines": {
+        "vllm/model_executor/layers/fused_moe/config.py": {
+          "FusedMoEConfig.dp_rank": [
+            1444,
+            1445
+          ],
+          "FusedMoEConfig.dp_size": [
+            1420,
+            1421
+          ],
+          "FusedMoEConfig.ep_rank": [
+            1452,
+            1453
+          ],
+          "FusedMoEConfig.ep_size": [
+            1428,
+            1429
+          ],
+          "FusedMoEConfig.is_sequence_parallel": [
+            1436,
+            1437
+          ],
+          "FusedMoEConfig.pcp_rank": [
+            1448,
+            1449
+          ],
+          "FusedMoEConfig.pcp_size": [
+            1424,
+            1425
+          ],
+          "FusedMoEConfig.sp_size": [
+            1432,
+            1433
+          ],
+          "FusedMoEConfig.tp_rank": [
+            1440,
+            1441
+          ],
+          "FusedMoEConfig.tp_size": [
+            1416,
+            1417
+          ],
+          "FusedMoEParallelConfig.flatten_tp_across_dp_and_pcp": [
+            1097,
+            1105
+          ],
+          "FusedMoEParallelConfig.is_sequence_parallel": [
+            1022,
+            1023
+          ],
+          "FusedMoEParallelConfig.make": [
+            1108,
+            1236
+          ]
+        },
+        "vllm/model_executor/layers/fused_moe/layer.py": {
+          "make_parallel_config": [
+            43,
+            69
+          ]
+        },
+        "vllm_ascend/ops/fused_moe/moe_comm_method.py": {
+          "_moe_config_key": [
+            53,
+            58
+          ]
+        },
+        "vllm_ascend/ops/fused_moe/prepare_finalize.py": {
+          "PrepareAndFinalizeWithAllGather._use_ep_sequence_parallel": [
+            373,
+            380
+          ]
+        },
+        "vllm_ascend/patch/platform/patch_parallel_config.py": {
+          "_use_sequence_parallel_moe": [
+            7,
+            23
+          ]
+        }
+      },
+      "references": {
+        "vllm_ascend/models/deepseek_v41/model.py": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+        "vllm_ascend/ops/fused_moe/routed_experts.py": "39adcab85a576c27b02d92dbf68837dd808b4b2ac1d76f7e95a4597ffc3b0982"
+      },
+      "reviewed": {
+        "vllm/model_executor/layers/fused_moe/config.py": "575248839aa351e8a1ab47a0965882b32c35932eb3e6e780271606e5b3451d9d",
+        "vllm/model_executor/layers/fused_moe/layer.py": "ddc92bf76eabaf0465e2dc515b844293c16691bb6e66f92a45e47c4956b6e328",
+        "vllm_ascend/ops/fused_moe/moe_comm_method.py": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494",
+        "vllm_ascend/ops/fused_moe/prepare_finalize.py": "50af2e56317d71606aaa5627547eff9e0e54fef8b0521667cf039f30ef361a91",
+        "vllm_ascend/patch/platform/patch_parallel_config.py": "9e9da2af17be05caa7e4684cf1fb35081b8cf9448a44b614d46b9b40b3ab7665"
+      },
+      "source_archive": "3f9402c8734a6d3916dba435702b0df17cbc5eacf0b0586d0a1de89b6de34c53"
+    },
+    "v3": {
+      "cases": [
+        {
+          "backend": "allgather_reducescatter",
+          "ep_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "expert_tp": 1,
+          "members": [
+            63,
+            55,
+            47,
+            39,
+            31,
+            23,
+            15,
+            7,
+            67,
+            59,
+            51,
+            43,
+            35,
+            27,
+            19,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 16,
+          "service_dp": 2,
+          "service_tp": 8,
+          "sp_size": 8,
+          "use_ep_prepare": true
+        },
+        {
+          "backend": "offline-unlisted",
+          "ep_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "expert_tp": 1,
+          "members": [
+            63,
+            55,
+            47,
+            39,
+            31,
+            23,
+            15,
+            7,
+            67,
+            59,
+            51,
+            43,
+            35,
+            27,
+            19,
+            11
+          ],
+          "observed_dispatch": false,
+          "rejected_reversals": 16,
+          "service_dp": 2,
+          "service_tp": 8,
+          "sp_size": 1,
+          "use_ep_prepare": false
+        }
+      ],
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "lines": {
+        "vllm/model_executor/layers/fused_moe/config.py": {
+          "FusedMoEConfig.dp_rank": [
+            1444,
+            1445
+          ],
+          "FusedMoEConfig.dp_size": [
+            1420,
+            1421
+          ],
+          "FusedMoEConfig.ep_rank": [
+            1452,
+            1453
+          ],
+          "FusedMoEConfig.ep_size": [
+            1428,
+            1429
+          ],
+          "FusedMoEConfig.is_sequence_parallel": [
+            1436,
+            1437
+          ],
+          "FusedMoEConfig.pcp_rank": [
+            1448,
+            1449
+          ],
+          "FusedMoEConfig.pcp_size": [
+            1424,
+            1425
+          ],
+          "FusedMoEConfig.sp_size": [
+            1432,
+            1433
+          ],
+          "FusedMoEConfig.tp_rank": [
+            1440,
+            1441
+          ],
+          "FusedMoEConfig.tp_size": [
+            1416,
+            1417
+          ],
+          "FusedMoEParallelConfig.flatten_tp_across_dp_and_pcp": [
+            1097,
+            1105
+          ],
+          "FusedMoEParallelConfig.is_sequence_parallel": [
+            1022,
+            1023
+          ],
+          "FusedMoEParallelConfig.make": [
+            1108,
+            1236
+          ]
+        },
+        "vllm/model_executor/layers/fused_moe/layer.py": {
+          "make_parallel_config": [
+            43,
+            69
+          ]
+        },
+        "vllm_ascend/ops/fused_moe/moe_comm_method.py": {
+          "_moe_config_key": [
+            53,
+            58
+          ]
+        },
+        "vllm_ascend/ops/fused_moe/prepare_finalize.py": {
+          "PrepareAndFinalizeWithAllGather._use_ep_sequence_parallel": [
+            373,
+            380
+          ]
+        },
+        "vllm_ascend/patch/platform/patch_parallel_config.py": {
+          "_use_sequence_parallel_moe": [
+            7,
+            23
+          ]
+        }
+      },
+      "references": {
+        "vllm_ascend/models/deepseek_v41/model.py": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+        "vllm_ascend/ops/fused_moe/routed_experts.py": "39adcab85a576c27b02d92dbf68837dd808b4b2ac1d76f7e95a4597ffc3b0982"
+      },
+      "reviewed": {
+        "vllm/model_executor/layers/fused_moe/config.py": "575248839aa351e8a1ab47a0965882b32c35932eb3e6e780271606e5b3451d9d",
+        "vllm/model_executor/layers/fused_moe/layer.py": "ddc92bf76eabaf0465e2dc515b844293c16691bb6e66f92a45e47c4956b6e328",
+        "vllm_ascend/ops/fused_moe/moe_comm_method.py": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494",
+        "vllm_ascend/ops/fused_moe/prepare_finalize.py": "50af2e56317d71606aaa5627547eff9e0e54fef8b0521667cf039f30ef361a91",
+        "vllm_ascend/patch/platform/patch_parallel_config.py": "9e9da2af17be05caa7e4684cf1fb35081b8cf9448a44b614d46b9b40b3ab7665"
+      },
+      "source_archive": "9f600201e1067d915ae483fbe83711d706d1b61c4772218f7d281fc01060ffa9"
+    }
+  },
+  "tests": 10,
+  "trial": false,
+  "wheel": "fad30c228b144c9019cc98d626ef470b7ff467de3efdac1a87a7ef76cdaa4be4"
+}
