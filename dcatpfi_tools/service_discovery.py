@@ -1,4 +1,5 @@
 """Read-only vllm serve lifecycle. No engine patch, control listener or trial authority."""
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -18,6 +19,7 @@ def environment(env):
           not any(k.startswith('DCAT_SERVICE_') and k != 'DCAT_SERVICE_PROFILE'
                   for k in env) and not env.get('VLLM_SERVER_DEV_MODE') and
           not env.get('DCAT_B3_URL'), 'CONTROL_ENV')
+    check(env.get('DCAT_DISCOVERY_FINAL') in (None, 'before_stop'), 'FINAL_MODE')
     plugins = env.get('VLLM_PLUGINS', '').split(',')
     check(all(s.strip() for s in plugins) and
           'dcatpfi_service' not in [s.strip() for s in plugins], 'PLUGIN_SELECTION')
@@ -98,6 +100,30 @@ async def discover(app):
     return folder, controller, names
 
 
+def final_request(folder):
+    """Bind the one-shot marker to this launch. It carries no command or arguments."""
+    from hashlib import sha256
+    launch = (folder / 'discovery-startup.json').read_bytes()
+    return folder / ('request-final-' + sha256(launch).hexdigest())
+
+
+async def before_stop(folder, controller, names):
+    # The native launcher can stop EngineCore before it stops HTTP. Observe live
+    # workers after the local validation driver has finished its last request.
+    marker = final_request(folder)
+    try:
+        while not marker.exists():
+            await asyncio.sleep(0.25)
+        check(not marker.is_symlink() and marker.is_file() and marker.stat().st_size == 0, 'MARKER')
+        unarmed()
+        record = await asyncio.wait_for(snapshot(controller, names), timeout=55)
+        record.update(startup_sha256=marker.name.split('-')[-1], phase='before_stop')
+    except Exception as exc:
+        record = dict(error=type(exc).__name__ + ' ' + str(exc)[:256],
+                      qualification_granted=False)
+    save(folder, 'final', record)
+
+
 class Discovery:
     def __init__(self, app):
         self.app = app
@@ -106,13 +132,19 @@ class Discovery:
         if scope['type'] != 'lifespan':
             return await self.app(scope, receive, send)
         session = None
+        monitor = None
 
         async def events(message):
-            nonlocal session
+            nonlocal session, monitor
             if message['type'] == 'lifespan.startup.complete':
                 try:
                     check(session is None, 'DUPLICATE_START')
                     session = await discover(scope['app'])
+                    if os.environ.get('DCAT_DISCOVERY_FINAL') == 'before_stop':
+                        folder = session[0]
+                        check(not final_request(folder).exists() and
+                              not (folder / 'discovery-final.json').exists(), 'STALE_FINAL')
+                        monitor = asyncio.create_task(before_stop(*session))
                 except Exception as exc:
                     await send(dict(type='lifespan.startup.failed', message=str(exc)[:256]))
                     raise
@@ -120,7 +152,7 @@ class Discovery:
 
         async def lifecycle():
             message = await receive()
-            if message['type'] == 'lifespan.shutdown' and session is not None:
+            if message['type'] == 'lifespan.shutdown' and session is not None and monitor is None:
                 folder, controller, names = session
                 # Native shutdown must run even if a worker already went away.
                 try:
@@ -136,4 +168,12 @@ class Discovery:
                     logging.getLogger(__name__).exception('Discovery shutdown report unavailable')
             return message
 
-        await self.app(scope, lifecycle, events)
+        try:
+            await self.app(scope, lifecycle, events)
+        finally:
+            if monitor is not None:
+                monitor.cancel()
+                try:
+                    await monitor
+                except asyncio.CancelledError:
+                    pass

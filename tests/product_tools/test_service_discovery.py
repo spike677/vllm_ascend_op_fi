@@ -95,6 +95,62 @@ class ReadOnlyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(engine.commands,['identity','resolve','status'])
             self.assertFalse(result['calls_observed'] or result['qualification_granted'])
 
+    @patch('dcatpfi_tools.service_control.software',return_value={'sha256':'a'})
+    @patch.object(view, 'unarmed')
+    async def test_live_final_uses_existing_boot_and_has_no_write_path(self, unarmed, software):
+        import json
+        for problem in [None, 'missing', 'changed', 'busy', 'request']:
+            with self.subTest(problem=problem), tempfile.TemporaryDirectory() as root:
+                path=Path(root).resolve()
+                engine=Engine()
+                ctl=Controller(engine)
+                await ctl.start()
+                view.save(path, 'startup', await view.snapshot(ctl, ['x']))
+                engine.problem=problem
+                marker=view.final_request(path)
+                marker.write_bytes(b'forbidden' if problem=='request' else b'')
+                await view.before_stop(path, ctl, ['x'])
+                final=json.loads((path/'discovery-final.json').read_bytes())
+                if problem:
+                    self.assertIn('error', final)
+                else:
+                    self.assertEqual(final['phase'],'before_stop')
+                    self.assertFalse(final['bindings'])
+                    self.assertEqual(engine.commands,['identity','resolve','status','resolve','status'])
+                self.assertFalse(final['qualification_granted'])
+                self.assertLessEqual(set(engine.commands),set(view.ALLOWED))
+
+    async def test_native_shutdown_after_engine_exit_cannot_replace_live_receipt(self):
+        import asyncio
+        import json
+
+        with tempfile.TemporaryDirectory() as root:
+            folder=Path(root).resolve()
+            view.save(folder,'startup',{'boot':'first'})
+            receipt=dict(bindings=False,qualification_granted=False)
+            sent=[]
+            async def app(scope, receive, send):
+                await send({'type':'lifespan.startup.complete'})
+                self.assertEqual((await receive())['type'],'lifespan.shutdown')
+                await send({'type':'lifespan.shutdown.complete'})
+            async def receive():
+                view.final_request(folder).touch()
+                for _ in range(50):
+                    if (folder/'discovery-final.json').exists():
+                        return {'type':'lifespan.shutdown'}
+                    await asyncio.sleep(0.02)
+                self.fail('No live receipt')
+            async def send(event):
+                sent.append(event['type'])
+            with patch.dict(os.environ,DCAT_DISCOVERY_FINAL='before_stop'), \
+                    patch.object(view,'discover',return_value=(folder,None,('x',))), \
+                    patch.object(view,'unarmed'), patch.object(view,'snapshot',return_value=receipt) as read:
+                await view.Discovery(app)({'type':'lifespan','app':object()},receive,send)
+                self.assertEqual(read.await_count,1)
+            self.assertEqual(sent,['lifespan.startup.complete','lifespan.shutdown.complete'])
+            self.assertFalse((folder/'discovery-shutdown.json').exists())
+            self.assertEqual(json.loads((folder/'discovery-final.json').read_bytes())['phase'],'before_stop')
+
     def test_no_overwrite(self):
         with tempfile.TemporaryDirectory() as t:
             folder=Path(t).resolve()
