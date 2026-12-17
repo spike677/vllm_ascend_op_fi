@@ -297,7 +297,11 @@ class ServiceExtension:
                     self._dcat_measure = os.environ.get('DCAT_SERVICE_MEASURE') == 'isolated'
                     self._dcat_binding = None
                     self._dcat_tap = None
-                    if self._dcat_measure and identify(runner) is Q4 and runner_api(runner)=='v2':
+                    survey = os.environ.get('DCAT_SERVICE_PROJECTION_SURVEY') == 'isolated'
+                    if survey:
+                        require(self._dcat_measure and not os.environ.get('DCAT_SERVICE_INDEX_TRACE'),
+                                'PROJECTION_SURVEY_SCOPE')
+                    if not survey and self._dcat_measure and identify(runner) is Q4 and runner_api(runner)=='v2':
                         from .service_logits import LogitTap
                         self._dcat_tap = LogitTap(runner, rank)
                     native = os.environ.get('DCAT_SERVICE_ENABLED') == '1'
@@ -322,9 +326,24 @@ class ServiceExtension:
                         eager=config.model_config.enforce_eager)
                     if index_measure:
                         self._dcat_tap = IndexTrace(runner, identity, Path('/evidence'))
+                    if survey:
+                        from pathlib import Path
+                        from .service_projection_survey import ProjectionSurvey
+                        q4 = identify(runner) is Q4
+                        require(native and identity['eager'] and
+                                ((q4 and runner_api(runner)=='v2' and runner.batch_sharder is None)
+                                 or (identify(runner) is V41 and runner_api(runner)=='v1')),
+                                'PROJECTION_SURVEY_RUNNER')
+                        identity['survey_only'] = True
+                        self._dcat_tap = ProjectionSurvey(runner, identity, Path('/evidence'),
+                                                          torch_npu.get_npu_format, q4=q4)
+                        identity['software'] = software()
                     self._dcat_service_identity = identity
                 identity = self._dcat_service_identity
                 binding = self._dcat_binding
+                if identity.get('survey_only'):
+                    require(stage in ('identity', 'status', 'resolve') and binding is None,
+                            'PROJECTION_SURVEY_READ_ONLY')
                 require(identity['tp'] == group and identity['ep'] == ep, 'SERVICE_GROUP_DRIFT')
                 if stage == 'resolve' or enabling:
                     require(identity['profile'] == os.environ['DCAT_SERVICE_PROFILE'], 'SERVICE_PROFILE_DRIFT')
