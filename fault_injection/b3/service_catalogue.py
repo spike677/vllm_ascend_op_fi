@@ -36,6 +36,9 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
                 '释放临时合并权重，撤销绑定并隔离派生缓存',
                 'npu_moe_token_unpermute','npu_moe_token_unpermute')
 
+SAMPLING = Role('sampler','sampler.1','有效随机请求选词前',
+                '撤销采样包装，释放私有操作数，不回卷业务随机数流',
+                'categorical_sample','probs.div_.argmax')
 NONFINITE = Role('projection_output','projection_output.1','投影已经完成、对应读者消费之前',
                  '等待读者完成，释放私有结果、撤销绑定并隔离受影响的派生缓存',
                  'logits_processor._gather_logits','torch._foreach_add')
@@ -80,6 +83,10 @@ class Contract:
             raise ValueError('SERVICE_ROUTER_LEVELS')
         if self.role==OVERFLOW and (self.mode!='expert_overflow' or type(self.gain) is not int):
             raise ValueError('SERVICE_EXPERT_CAPACITY')
+        if self.role==SAMPLING and not (type(self.gain) is int and (
+                (self.mode=='repeat_counter' and self.gain==1) or
+                (self.mode=='exponential_noise' and 1<self.gain<=65536))):
+            raise ValueError('SERVICE_SAMPLING_PARAMETER')
         if self.role==NONFINITE and (self.mode!='output_inf' or type(self.gain) is not int or self.gain!=1):
             raise ValueError('SERVICE_OUTPUT_FEATURES')
         if self.role==ORDER and (self.mode!='reverse_bf16' or type(self.gain) is not int
@@ -210,6 +217,14 @@ CONTRACTS[VOCAB_NAME] = VocabularyContract('vocabulary_int8',256,'3.0.0',
     '核正确编码可区分、错误编码与还原行碰撞、真实线性投影和词表汇聚、逐位恢复',VOCAB)
 
 
+SAMPLING_NAME = 'b3.row24.sampling_noise_bias'
+if SAMPLING_NAME not in LIBRARY or SAMPLING_NAME in CONTRACTS:
+    raise ValueError('SERVICE_SAMPLING_NAME')
+CONTRACTS[SAMPLING_NAME] = Contract('repeat_counter',1,'3.0.0',
+    '将分类采样的随机位置计数器按 {gain} 取余，在同一随机种子下重复取样位置',
+    '只改随机采样的私有计数器，保留种子、温度、原序列位置、贪心行与未完成预填充行',
+    '核实际分类采样入口、计数器差异与最终有效选词。与指数噪声除法分列',SAMPLING)
+
 NONFINITE_NAME = 'b3.row23.nonfinite_projection'
 if NONFINITE_NAME not in LIBRARY or NONFINITE_NAME in CONTRACTS:
     raise ValueError('SERVICE_NONFINITE_NAME')
@@ -266,6 +281,11 @@ CONTRACTS[ROUTING_NAME] = Contract('router_round',3,'1.0.0',
 
 def model_contract(c, model):
     """Only the deployed reader determines whether an independent V is available."""
+    if model=='v41' and c.role==SAMPLING:
+        return replace(c,mode='exponential_noise',gain=65536,version='3.1.0',
+            relation_template='将有效随机行的奇数词表列指数噪声放大 {gain} 倍后用于真实概率除法',
+            invariant='只改私有除数，保留概率输入、种子、原噪声、未选行和业务随机数推进次数',
+            metric='核逐行覆盖后的噪声、实收除数、最大值位置及最终随机选词')
     if model=='v41' and c.role==NONFINITE:
         return replace(c,version='3.1.0',
             relation_template='末层共享专家的下投影完成后，在各有效序列末行首列写入正无穷，每行改 {gain} 列',
@@ -295,7 +315,7 @@ def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
-    if c.role in (ORDER,NONFINITE):
+    if c.role in (ORDER,NONFINITE,SAMPLING):
         result['handler']=c.mode
     if c.role==VOCAB:
         result.update(handler=c.mode, token_ids=list(c.token_ids), snapshot_cap_bytes=c.snapshot_cap_bytes)

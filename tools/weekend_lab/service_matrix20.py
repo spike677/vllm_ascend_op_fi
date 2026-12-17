@@ -75,6 +75,10 @@ def catalog(build,folder,*,output='catalogue.json'):
             if contract.role.key=='shared_gate':
                 for detail in profiles.values():
                     detail['method']='fault_injection.b3.service_gate.gate_candidate'
+            if contract.role.key=='sampler':
+                for key,detail in profiles.items():
+                    detail['method']='fault_injection.b3.service_sampling_site.candidate'
+                    detail['contract']=describe(source,key)
             if contract.role.key=='projection_output':
                 profiles['q4']['method']='fault_injection.b3.service_reduction_site.candidate'
                 profiles['q4']['contract_name']=source

@@ -42,7 +42,11 @@ def suites_for(wheel):
             check(all('fault_injection/b3/service_'+name+'.py' in archive.namelist()
                       for name in ('mlp','expert_ops')), 'MLP_ADAPTER_MISSING')
         has_output='fault_injection/b3/service_nonfinite_head.py' in archive.namelist()
-        if has_output or 'dev2026121618' in wheel.name:
+        has_sampler='fault_injection/b3/service_sampling.py' in archive.namelist()
+        if has_sampler or 'dev2026121701' in wheel.name:
+            check(has_sampler and all('fault_injection/b3/service_sampling_'+part+'.py' in archive.namelist()
+                                     for part in ('ops','cdf','noise','site')), 'SAMPLING_ADAPTER_MISSING')
+        if has_sampler or has_output or 'dev2026121618' in wheel.name:
             check(has_output and all('fault_injection/b3/service_nonfinite_'+part+'.py' in archive.namelist()
                                      for part in ('ops','rows','group','call','shared')), 'OUTPUT_ADAPTER_MISSING')
         has_reduction='fault_injection/b3/service_reduction.py' in archive.namelist()
@@ -81,6 +85,8 @@ def suites_for(wheel):
                 cache_tests+=(suite,)
     if has_reduction:
         cache_tests+=('test_service_reduction_ops','test_service_reduction_binding')
+    if has_sampler:
+        cache_tests+=('test_service_sampling_ops','test_service_sampling_cdf','test_service_sampling_binding')
     if has_output:
         cache_tests+=('test_service_nonfinite_ops','test_service_nonfinite_binding')
     if has_vocab:
@@ -161,7 +167,8 @@ def main(root,report):
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
         fixtures=Path(__file__).resolve().parents[2]/'tests'/'product_tools'
-        for file in [Path(__file__),*((fixtures if m in ('test_service_show','test_service_reduction_ops','test_service_reduction_binding','test_service_nonfinite_ops','test_service_nonfinite_binding') else Path(__file__).parent)/(m+'.py')
+        for file in [Path(__file__),*((fixtures if m in ('test_service_show','test_service_reduction_ops','test_service_reduction_binding','test_service_nonfinite_ops','test_service_nonfinite_binding',
+                                             'test_service_sampling_ops','test_service_sampling_cdf','test_service_sampling_binding') else Path(__file__).parent)/(m+'.py')
                                       for m in suites_for(wheel))]:
             shutil.copyfile(file,folder/file.name)
         subprocess.run(py+['-m','pip','install','--no-index','--no-deps','--no-compile','--quiet',
