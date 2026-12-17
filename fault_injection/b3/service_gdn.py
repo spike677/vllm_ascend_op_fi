@@ -54,7 +54,11 @@ def actual_entry(fn, fla, stable, *, executed):
 
 
 def library(stable):
-    path = Path(stable._loaded_path).resolve(strict=True)
+    # The first decode may load the stable launcher. Discovery must not load it.
+    raw = getattr(stable, '_loaded_path', None)
+    require(raw is not None, 'ALIAS_LAUNCHER_NOT_LOADED')
+    require(isinstance(raw, (str, Path)) and Path(raw).is_absolute(), 'ALIAS_LAUNCHER_PATH')
+    path = Path(raw).resolve(strict=True)
     require(path.name == 'libfla_npu_stable.so' and
             hashlib.sha256(path.read_bytes()).hexdigest() == LAUNCHER, 'ALIAS_LAUNCHER')
     # The kernel dispatch is checked separately on the function actually invoked.

@@ -9,7 +9,7 @@ case "$1" in
   --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5 ;;
   *) exit 2 ;;
 esac
-unset LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
+unset DCAT_DISCOVERY_EP LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
 unset DCAT_SERVICE_ENABLED DCAT_SERVICE_TRIAL_FILE DCAT_SERVICE_SOCKET DCAT_B3_URL
 unset DCAT_SERVICE_MEASURE DCAT_SERVICE_INDEX_TRACE DCAT_SERVICE_PROJECTION_SURVEY
 export VLLM_PLUGINS=ascend,ascend_kv_connector,ascend_model,ascend_model_loader,ascend_service_profiling,lora_filesystem_resolver,lora_hf_hub_resolver
@@ -32,6 +32,10 @@ python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl
 if [[ -f /trial/replica_cold.py ]]; then
   [[ "$2" == q4 && -f /trial/images.json ]]
   export DCAT_SERVICE_PROFILE=q4 DCAT_DISCOVERY_SCOPE=catalogue
+  if [[ -f /trial/ep-observation ]]; then
+    [[ "$(cat /trial/ep-observation)" == q4-dp2-tp1-ep2 ]]
+    export DCAT_DISCOVERY_EP=q4-dp2-tp1-ep2
+  fi
   exec timeout -k 45s 3350s python -B /trial/replica_cold.py "$1"
 fi
 exec timeout -k 45s 3350s python -B /trial/visual_discovery.py "$1"

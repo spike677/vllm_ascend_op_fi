@@ -94,8 +94,12 @@ def audit(folder, archive, *, wheel, image, model, names, guards):
           a['image'] == b['image'] == image and b['model'] == model and
           build['sha256'] == inputs[build['wheel']] == wheel and
           a['phase'] == 'FINISHED' and not a['devices_used'] and b['devices_used'], 'IDENTITY')
+    worker = 'dcatpfi_tools.service_discovery.ReadOnlyWorker'
+    if 'ep-observation' in inputs:
+        check((folder/'in/ep-observation').read_bytes()==b'q4-dp2-tp1-ep2','OBSERVER')
+        worker = 'dcatpfi_tools.service_ep_observer.ObserverWorker'
     check(pre['argv'] == started['argv'] and pre['argv'][-4:] == ['--worker-extension-cls',
-          'dcatpfi_tools.service_discovery.ReadOnlyWorker','--middleware',
+          worker,'--middleware',
           'dcatpfi_tools.service_discovery.Discovery'] and
           pre['plugin'] is pre['trial'] is started['control'] is pre['control'] is False, 'MODE')
     guard = [json.loads(l) for l in files['bounded.jsonl'].splitlines()]

@@ -61,7 +61,16 @@ class ReadOnlyWorker:
 
 
 def validate(args):
-    check(args.worker_extension_cls == WORKER and list(args.middleware).count(MIDDLEWARE) == 1
+    expected = WORKER
+    if 'DCAT_DISCOVERY_EP' in os.environ:
+        from .service_ep_observer import MODE, ObserverWorker
+        check(os.environ['DCAT_DISCOVERY_EP'] == MODE and args.data_parallel_size == 2
+              and args.tensor_parallel_size == 1 and os.environ.get('DCAT_SERVICE_PROFILE') == 'q4'
+              and os.environ.get('DCAT_DISCOVERY_FINAL') == 'before_stop'
+              and os.environ.get('DCAT_DISCOVERY_SCOPE') == 'catalogue'
+              and os.environ.get('DCAT_DISCOVERY_DIR') == '/evidence', 'EP_SCOPE')
+        expected = ObserverWorker.__module__ + '.ObserverWorker'
+    check(args.worker_extension_cls == expected and list(args.middleware).count(MIDDLEWARE) == 1
           and 'dcatpfi_tools.service_native.Middleware' not in args.middleware, 'ENTRIES')
     check(args.enforce_eager and args.pipeline_parallel_size == 1, 'FRONTEND_OR_GROUP')
     if args.data_parallel_size == 2:

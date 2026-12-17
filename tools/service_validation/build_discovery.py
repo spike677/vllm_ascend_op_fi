@@ -61,7 +61,9 @@ def tokenizer(source):
     return files
 
 
-def stage(dest, artifact, tokenizer_root=None, *, replica=False):
+def stage(dest, artifact, tokenizer_root=None, *, replica=False, observe_ep=False):
+    if observe_ep and not replica:
+        raise ValueError('EP_NEEDS_REPLICA')
     if replica and tokenizer_root is not None:
         raise ValueError('Q4_TP1_ONLY')
     build = json.loads((artifact/'build.json').read_bytes())
@@ -83,6 +85,11 @@ def stage(dest, artifact, tokenizer_root=None, *, replica=False):
         if source.suffix=='.sh' and b'\r' in data:
             raise ValueError('SHELL_FORMAT')
         write(dest/source.name,data)
+    if observe_ep:
+        with ZipFile(wheel) as z:
+            if 'dcatpfi_tools/service_ep_observer.py' not in z.namelist():
+                raise ValueError('MISSING_OBSERVER')
+        write(dest/'ep-observation', b'q4-dp2-tp1-ep2')
     if replica:
         for source in (HERE/'replica_cold.py', HERE/'replica_resources.py'):
             data = source.read_bytes()

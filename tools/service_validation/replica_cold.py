@@ -12,6 +12,8 @@ import visual_cases as cases
 
 require = cases.require
 OUT = trial.OUT
+EP = os.environ.get('DCAT_DISCOVERY_EP')
+OBSERVER = 'dcatpfi_tools.service_ep_observer.ObserverWorker'
 COMMAND = ['vllm', 'serve', '/model', '--served-model-name', 'acceptance', '--host', '127.0.0.1',
            '--port', '19729', '--tensor-parallel-size', '1', '--data-parallel-size', '2',
            '--data-parallel-size-local', '2', '--enable-expert-parallel',
@@ -21,12 +23,14 @@ COMMAND = ['vllm', 'serve', '/model', '--served-model-name', 'acceptance', '--ho
            '--max-num-batched-tokens', '8192', '--seed', '42', '--limit-mm-per-prompt',
            '{"image":1,"video":0}', '--gpu-memory-utilization', '0.8', '--trust-remote-code',
            '--shutdown-timeout', '40',  # one common budget for frontends, cores and coordinator
-           '--worker-extension-cls', trial.WORKER, '--middleware', trial.MIDDLEWARE]
+           '--worker-extension-cls', OBSERVER if EP else trial.WORKER, '--middleware', trial.MIDDLEWARE]
 
 
 def check_env():
     from dcatpfi_tools.service_discovery import environment
     environment(os.environ)
+    require(EP in (None,'q4-dp2-tp1-ep2') and (EP is not None)==Path('/trial/ep-observation').is_file(),
+            'EP_SETTING')
     require(os.environ.get('DCAT_DISCOVERY_DIR') == str(OUT)
             and os.environ.get('DCAT_SERVICE_PROFILE') == 'q4'
             and os.environ.get('DCAT_DISCOVERY_SCOPE') == 'catalogue'
@@ -50,6 +54,9 @@ def precheck():
     cfg = AsyncEngineArgs.from_cli_args(args)
     discovery.validate(args)
     discovery.unarmed()
+    if EP:
+        from dcatpfi_tools.service_ep_observer import Calls
+        require(Calls(None,None).monitor is not None, 'EP_MONITOR')
     require(cfg.enable_expert_parallel and cfg.enforce_eager and cfg.enable_prefix_caching
             and cfg.async_scheduling and cfg.shutdown_timeout == 40 and cfg.tensor_parallel_size == 1 and cfg.max_num_seqs == 8
             and cfg.data_parallel_size == cfg.data_parallel_size_local == 2 and cfg.model == '/model'
@@ -81,6 +88,10 @@ def wait_views(process, run, start=None):
                         and merged['width'] == 1 and merged['profile'] == 'q4'
                         and merged['development_only'] and not merged['control_enabled']
                         and len(merged['boots']) == len(merged['ep']) == 2, 'LIVE_LAYOUT')
+                if EP:
+                    groups=[[r['ep_observation'] for r in api['status']] for api in rows]
+                    require(len(groups)==2 and len(groups[0])==2 and groups[0]==groups[1]
+                            and all(s['finished']==(phase=='final') for s in groups[0]),'OBSERVER_PHASE')
                 trial.save('merged-' + phase, merged)
                 return rows
         time.sleep(.25)
