@@ -59,7 +59,9 @@ RANGE_WHEEL='4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c'
 RANGE_V41_WHEEL='f509aefbaf16c54a45bf5169f96601010ffb079a995f9e12a06f7938d501de96'
 RANGE_BUILDS=(RANGE_WHEEL,RANGE_V41_WHEEL)
 RANGE_NAME='b3.row39.accumulation_range'
-ROLE_BUILDS=(*RANGE_BUILDS,REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+DESTINATION_WHEEL='671bb92f6480aaea837e04824c5eb3a89214df811e89a9dc24b8f1b9556b577a'
+DESTINATION_NAME='b3.row26.attention_destination'
+ROLE_BUILDS=(DESTINATION_WHEEL,*RANGE_BUILDS,REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
 
 
 def sampling_checks():
@@ -96,6 +98,17 @@ def reduction_checks():
     return module
 
 
+def destination_checks():
+    import importlib.util
+    directory=Path(__file__).resolve().parent
+    source=(directory.parent/'service_validation' if directory.name=='weekend_lab' else directory)/'destination_evidence.py'
+    spec=importlib.util.spec_from_file_location('destination_evidence',source)
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    require(module.NAME==DESTINATION_NAME,'DESTINATION_REVIEW_PROVIDER')
+    return module
+
+
 def range_checks(micro=False):
     import importlib.util
     directory=Path(__file__).resolve().parent
@@ -108,6 +121,9 @@ def range_checks(micro=False):
 
 
 def load_targets(artifact,model=None):
+    if artifact==DESTINATION_WHEEL:
+        require(model in ('q4','v41'),'DESTINATION_TRIAL_MODEL')
+        return (DESTINATION_NAME,)
     if artifact in RANGE_BUILDS:
         require(model==('v41' if artifact==RANGE_V41_WHEEL else 'q4'),'RANGE_TRIAL_MODEL')
         return (RANGE_NAME,)
@@ -177,6 +193,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256']==DESTINATION_WHEEL:
+        return catalogue(dict(sha256=RANGE_V41_WHEEL))|{DESTINATION_NAME}
     if build['sha256'] in RANGE_BUILDS:
         return catalogue(dict(sha256=SAMPLING_WHEEL))|{RANGE_NAME}
     if build['sha256'] in (*SURVEY_BUILDS,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL):
@@ -251,6 +269,7 @@ def reviewed_scope(build,profile):
         scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
         scopes[JOINT_WHEEL,'v41',operation]=frozenset(JOINT_NAMES)
         for family in ('q4','v41'):
+            scopes[DESTINATION_WHEEL,family,operation]=frozenset({DESTINATION_NAME})
             scopes[SAMPLING_WHEEL,family,operation]=frozenset({SAMPLING_NAME})
             scopes[OUTPUT_WHEEL,family,operation]=frozenset({OUTPUT_NAME})
             scopes[ORDER_WHEEL,family,operation]=frozenset({ORDER_NAME})
@@ -607,6 +626,9 @@ def moe_check(name,group,v41,*,artifact=None):
 
 
 def text_check(name,group,v41,*,artifact=None):
+    if name==DESTINATION_NAME:
+        require(artifact==DESTINATION_WHEEL,'DESTINATION_UNREVIEWED_WHEEL')
+        return destination_checks().site_check(group,v41)
     if name==RANGE_NAME:
         require(artifact==(RANGE_V41_WHEEL if v41 else RANGE_WHEEL),'RANGE_UNREVIEWED_WHEEL')
         return range_checks(v41).site_check(group,v41)

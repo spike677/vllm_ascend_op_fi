@@ -1,0 +1,886 @@
+{
+  "artifact": "671bb92f6480aaea837e04824c5eb3a89214df811e89a9dc24b8f1b9556b577a",
+  "environment_sha256": "1989294c5fe48622a97f414b2b88de1cb7ee60f5864ee27d2fd038fedf101fec",
+  "formal": "qd37",
+  "formal_archive": "f2c08be1466f73dfca25724759f0b4e0855322dafd64b87bdfd4dcf4c38a89f0",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "install": {
+    "sha256": "0e5fe7a6b005cd28e1120bf1c156aea6eb2fe0da1576dc7175abded3ad71b3c5",
+    "version": "0.5.0.dev2026121708"
+  },
+  "measured": "qde37",
+  "measured_logits": {
+    "0": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "263ee9875d8ca24c21b62f293c1936630da7f8a501e018d040d852a903abdf70",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    },
+    "1": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "263ee9875d8ca24c21b62f293c1936630da7f8a501e018d040d852a903abdf70",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    }
+  },
+  "measurement_archive": "4d99b1351cea265618b2aeeceddbe2d433e9786a76fbf053490b73138b4bde23",
+  "measurement_environment_sha256": "a8ac094b04b02156ceab22310a0e407e89a1ff73b6a37a9cf5d60f04d962b69f",
+  "measurement_only": {
+    "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "attention.destination_misdirect": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "channel": 0,
+            "channels": 4,
+            "consumer": "mlp_hyper_connection.combine_and_mix",
+            "group": [
+              0,
+              1
+            ],
+            "head_dim": 256,
+            "heads": 16,
+            "hot": false,
+            "model": "q4",
+            "parent_fused": false,
+            "qsa": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+            "sources": {
+              "vllm.model_executor.models.qwen3_next": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+              "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+              "vllm.models.qwen4_exp.amd.qsa": "e370279369fdcda929ccd92b0b5bc88d463e1790f52c17b3e2b0437221939389",
+              "vllm_ascend.device.hardware_profile": "9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125",
+              "vllm_ascend.models.qwen4_exp.attention_dispatch": "ae41a90fb1837993d0393d99c59d0eb2ca44e512b94b767892f92e46de7b39a0",
+              "vllm_ascend.models.qwen4_exp.capabilities": "6f1130d47747a4db8909a955fdbcf1d4ac586e7b0f5709c426a7b5b35ece434d",
+              "vllm_ascend.models.qwen4_exp.gbsa": "4e073f6548df93ca4a552121f36f313c20556e423a9cc448009b80fba005dc38",
+              "vllm_ascend.models.qwen4_exp.hc_fused": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24",
+              "vllm_ascend.models.qwen4_exp.input_adapter": "bdda88340c7918236214e1d63fed58f90ad5e32cbe32fa671f9394b10c19bc10",
+              "vllm_ascend.ops.triton.qwen4_exp.hc": "19c96a9a07b86128a19b17b892de7867d2cb09628fbae91d8dee0b3aa263c3f1"
+            },
+            "stage": "before_gate",
+            "unsharded_tokens": true,
+            "width": 2048
+          },
+          "method": "Q4Destination",
+          "operands": {
+            "head_dim": 256,
+            "heads": 8,
+            "layer": "language_model.model.layers.3.self_attn.attn",
+            "source": "AscendQwen4ExpQSAAttention"
+          },
+          "ownership": {
+            "columns": 2048,
+            "complete": true,
+            "local_heads": [
+              0,
+              8
+            ],
+            "local_width": 2048,
+            "rank": 0,
+            "source_heads": [
+              0,
+              8
+            ]
+          },
+          "replica": null,
+          "role": "residual_destination",
+          "site": "language_model.model.layers.3.self_attn"
+        },
+        "1": {
+          "dispatch": {
+            "channel": 0,
+            "channels": 4,
+            "consumer": "mlp_hyper_connection.combine_and_mix",
+            "group": [
+              0,
+              1
+            ],
+            "head_dim": 256,
+            "heads": 16,
+            "hot": false,
+            "model": "q4",
+            "parent_fused": false,
+            "qsa": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+            "sources": {
+              "vllm.model_executor.models.qwen3_next": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b",
+              "vllm.models.qwen4_exp.amd.model": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e",
+              "vllm.models.qwen4_exp.amd.qsa": "e370279369fdcda929ccd92b0b5bc88d463e1790f52c17b3e2b0437221939389",
+              "vllm_ascend.device.hardware_profile": "9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125",
+              "vllm_ascend.models.qwen4_exp.attention_dispatch": "ae41a90fb1837993d0393d99c59d0eb2ca44e512b94b767892f92e46de7b39a0",
+              "vllm_ascend.models.qwen4_exp.capabilities": "6f1130d47747a4db8909a955fdbcf1d4ac586e7b0f5709c426a7b5b35ece434d",
+              "vllm_ascend.models.qwen4_exp.gbsa": "4e073f6548df93ca4a552121f36f313c20556e423a9cc448009b80fba005dc38",
+              "vllm_ascend.models.qwen4_exp.hc_fused": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24",
+              "vllm_ascend.models.qwen4_exp.input_adapter": "bdda88340c7918236214e1d63fed58f90ad5e32cbe32fa671f9394b10c19bc10",
+              "vllm_ascend.ops.triton.qwen4_exp.hc": "19c96a9a07b86128a19b17b892de7867d2cb09628fbae91d8dee0b3aa263c3f1"
+            },
+            "stage": "before_gate",
+            "unsharded_tokens": true,
+            "width": 2048
+          },
+          "method": "Q4Destination",
+          "operands": {
+            "head_dim": 256,
+            "heads": 8,
+            "layer": "language_model.model.layers.3.self_attn.attn",
+            "source": "AscendQwen4ExpQSAAttention"
+          },
+          "ownership": {
+            "columns": 2048,
+            "complete": true,
+            "local_heads": [
+              8,
+              16
+            ],
+            "local_width": 2048,
+            "rank": 1,
+            "source_heads": [
+              8,
+              16
+            ]
+          },
+          "replica": null,
+          "role": "residual_destination",
+          "site": "language_model.model.layers.3.self_attn"
+        }
+      },
+      "inputs": "ba32505e036f32a17e381cecedb40b441812ff2c3caf1a88e4f5d3b5d4f39ff3",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          }
+        },
+        "destination": {
+          "by_rank": {
+            "0": {
+              "calls": {
+                "combine_final": 19
+              },
+              "consumed": 19,
+              "hits": 19,
+              "membership": "ae4ffed5730336770d14caf375e9d1250ec035e55bd513979cb298bf136ef537"
+            },
+            "1": {
+              "calls": {
+                "combine_final": 19
+              },
+              "consumed": 19,
+              "hits": 19,
+              "membership": "ae4ffed5730336770d14caf375e9d1250ec035e55bd513979cb298bf136ef537"
+            }
+          },
+          "original_written": false,
+          "producer_pointer_changed": false,
+          "verified": true
+        },
+        "off_change": false,
+        "proof": "c4ea2f30d1dd1e9e3654e5621bd33fc63dff3f46eca421ec37d590ef7bb05a32",
+        "query": "935592b6d876eea62d00296d75fb002c4189ad261e7e9993a4612656a01e09ca",
+        "recovery": "state_verified",
+        "text_change": true,
+        "token_change": true
+      },
+      "recipe": {
+        "adapter_version": "residual_destination.1",
+        "consumer": "mlp_hyper_connection.combine_and_mix",
+        "gain": 1,
+        "handler": "attention_residual",
+        "invariant": "保留正常输出及原残差，不跨 token 或通道。QSA 取门控前值，MLA 取逆旋转前值",
+        "kind": "transient",
+        "legacy_scope": "attention.full_attention_backend",
+        "metric": "核来源头、实收切片、其余位和合并返回。仅模拟残差实参错误，未改变生产者写地址",
+        "mode": "attention_residual",
+        "name": "b3.row26.attention_destination",
+        "relation": "将同位置的原始注意力值按完整头顺序写入私有残差第 1 个通道的可容纳前缀，供首个合并读者使用",
+        "restore": "释放私有残差、撤销绑定并隔离派生缓存",
+        "role": "residual_destination",
+        "row": 26,
+        "scope": "language_model.model.layers.3.self_attn",
+        "semantic_version": "3.0.0",
+        "timing": "本层原始注意力输出完成后、首个残差合并读取前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            }
+          },
+          "destination": {
+            "by_rank": {
+              "0": {
+                "calls": {
+                  "combine_final": 19
+                },
+                "consumed": 19,
+                "hits": 19,
+                "membership": "88e1038d5763b60f3452a7d50735fe440fb4a95a0488e92b5d3a22ea31b62863"
+              },
+              "1": {
+                "calls": {
+                  "combine_final": 19
+                },
+                "consumed": 19,
+                "hits": 19,
+                "membership": "88e1038d5763b60f3452a7d50735fe440fb4a95a0488e92b5d3a22ea31b62863"
+              }
+            },
+            "original_written": false,
+            "producer_pointer_changed": false,
+            "verified": true
+          },
+          "off_change": true,
+          "proof": "af2eb6206b49bac23742e6fc3fe928204e3784b5c4c507a80c34f06855ffd809",
+          "query": "573abb15e85f69cbf8bede5ba5b54cbba74b1943967c79eb9d4d516faf77bf8a",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            }
+          },
+          "destination": {
+            "by_rank": {
+              "0": {
+                "calls": {
+                  "combine_final": 19
+                },
+                "consumed": 19,
+                "hits": 19,
+                "membership": "6f906e770d9581914e4fbe5b89098fbcfa47482aa28dfadd39c6df6ab9ee8168"
+              },
+              "1": {
+                "calls": {
+                  "combine_final": 19
+                },
+                "consumed": 19,
+                "hits": 19,
+                "membership": "6f906e770d9581914e4fbe5b89098fbcfa47482aa28dfadd39c6df6ab9ee8168"
+              }
+            },
+            "original_written": false,
+            "producer_pointer_changed": false,
+            "verified": true
+          },
+          "off_change": false,
+          "proof": "9acd881778425032d366c595d365cb2288ff1882ee0d00db2e136fde762415c9",
+          "query": "a2bd0f3b0416ec5a9628c8a5ad752282fea4d45b2063fdeb07546df7a63e2ad9",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true
+        }
+      },
+      "samples": {
+        "0": {
+          "1-multi": {
+            "argument": "1a77a30069f5d0ba98b115fb0f8b7ecafe947edf8b16197419b4c851b5c79955",
+            "by_span": [
+              36855
+            ],
+            "changed": 36855,
+            "changed_rows": 18,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              18,
+              8192
+            ],
+            "original_written": false,
+            "output": "9752c24acc0cc44c9b44711078c37726a549e782207fe12475bf29ae9a3c98da",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": true,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "5807f33a798b488a691abdb9416cbaa335a3868d134095bce4ea049fbd269d82",
+            "residual": "198ff0f420ec70659d86abae6eb40eb9fe416841a0c22dc0b7a024b3f99b8338",
+            "selected_heads": 8,
+            "source": "b9d13bdcdaabe8e2385f5cf0a512c6463291f7353e65bb9e3c0e282a0b299484",
+            "spans": [
+              [
+                0,
+                18
+              ]
+            ],
+            "step": 1,
+            "untouched": 110592,
+            "valid_rows": 18,
+            "width": 2048
+          },
+          "1-single": {
+            "argument": "2ab8bc8a67379f8b1b66067dd24fbcc8d8e10a3d1d33b1553068580f20fde758",
+            "by_span": [
+              2048
+            ],
+            "changed": 2048,
+            "changed_rows": 1,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              1,
+              8192
+            ],
+            "original_written": false,
+            "output": "4d539ce4d51066064a8f9a0f0bbecb0a0f5cc1de693372eea26da91ca885f0a3",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": false,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "974666ff676f901daf733744727b66857bcf0eb732f09b02c92231fc1366b18c",
+            "residual": "e2ef6c9343da2367732a733d91dde05f56f51209863e85d4c9bfdf0688f98306",
+            "selected_heads": 8,
+            "source": "c2c64c2d9d7dcd5108e0b1001da0c27f92b0ddf5d283009f548a87d922c5668e",
+            "spans": [
+              [
+                0,
+                1
+              ]
+            ],
+            "step": 2,
+            "untouched": 6144,
+            "valid_rows": 1,
+            "width": 2048
+          },
+          "2-multi": {
+            "argument": "903b6b459965af6ff438ce080fa9a997d99506e4e678907c027c799ee5e9ae1d",
+            "by_span": [
+              2048,
+              36856
+            ],
+            "changed": 38904,
+            "changed_rows": 19,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              19,
+              8192
+            ],
+            "original_written": false,
+            "output": "c5ae93a9ef0ee78f79250ca2b1143b980c3346b6220ce39b7ad0cdf7e1815e76",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": true,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "d86fba6dc67543ddb1eaaaf93eb572372254e5b36bcd8ecbde8b068da6c10568",
+            "residual": "e4e7c15f75f95d5cb8ed64f4c475ca618a2517706d077040bfb0d9359f187516",
+            "selected_heads": 8,
+            "source": "da0216d21f413ef98e34ea4d0355cccb86ed552ecc9ec9e9133ab8b6171f66ae",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                19
+              ]
+            ],
+            "step": 10,
+            "untouched": 116736,
+            "valid_rows": 19,
+            "width": 2048
+          },
+          "2-single": {
+            "argument": "c6e33d464267cb0e90b94124ae8642168f2b5a284bdf5d1bb997de913e57f38e",
+            "by_span": [
+              2048,
+              2048
+            ],
+            "changed": 4096,
+            "changed_rows": 2,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              2,
+              8192
+            ],
+            "original_written": false,
+            "output": "59e8f4404c5e6f4670127957d05a5baf929c6a47eb10d03b39f3729a407ec63e",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": false,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "f4f9327860d2553fcc0a5c8b66603d3f1bb78243eb08d9d1d3ae7dc6cbb8fd46",
+            "residual": "60f67b277657dda52bd4611e99dbfd1ed5124b4ac857a0c21b1ce91c240a4cbc",
+            "selected_heads": 8,
+            "source": "8d25329c25a671c288968f0226847ca5190763c761640defe7a2ce086e4d9d05",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "step": 11,
+            "untouched": 12288,
+            "valid_rows": 2,
+            "width": 2048
+          },
+          "3-multi": {
+            "argument": "e635c8e787813cb92f3a6b51426789164978d194838a34b8822918e2a1985f8e",
+            "by_span": [
+              2048,
+              2048,
+              36859
+            ],
+            "changed": 40955,
+            "changed_rows": 20,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              20,
+              8192
+            ],
+            "original_written": false,
+            "output": "6085490118302e66a35d17cf866bafb62d54bdb8d4f9e32576d1394a89d83dc9",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": true,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "39fba1939bd24fcac9423c02c4bc48a0ee831a78124104bd285fc6c5e7857e4f",
+            "residual": "ce739c684f92c0ca62cc3658b4a8de7774735a3eb27a7f914c672b57bc1b4443",
+            "selected_heads": 8,
+            "source": "3f69d3c8371ef31413db446994e841815dff47f264bd5a795f6a97781578e36a",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                20
+              ]
+            ],
+            "step": 16,
+            "untouched": 122880,
+            "valid_rows": 20,
+            "width": 2048
+          },
+          "3-single": {
+            "argument": "c978ee4dee8753a4d1825537faaa3670f7a05b5f593a4e4426511090fac5a209",
+            "by_span": [
+              2048,
+              2048,
+              2048
+            ],
+            "changed": 6144,
+            "changed_rows": 3,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              3,
+              8192
+            ],
+            "original_written": false,
+            "output": "282993ab83676f0381a4cf4a42491f9953860b4ff82128fbb39f0abb8c56e716",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": false,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "fb579953a53acb77beabe0729201f979f36d1b5237a47c06ac1929330b473dc6",
+            "residual": "1fae04042baa3716d928fcb515348b8ea8cc2ce6633620caf45ba165ea6d0f9f",
+            "selected_heads": 8,
+            "source": "61a33501b08c99e6ddbc2fc93eb039ad04094b311a455e27601b00db5512ab73",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "step": 17,
+            "untouched": 18432,
+            "valid_rows": 3,
+            "width": 2048
+          }
+        },
+        "1": {
+          "1-multi": {
+            "argument": "8880e5271d9eb6124267a09029ff41f687b5d9b9abfe4a6969bf6ed39273b5de",
+            "by_span": [
+              36856
+            ],
+            "changed": 36856,
+            "changed_rows": 18,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              18,
+              8192
+            ],
+            "original_written": false,
+            "output": "51adecdcdcbffd4aa63765cc0e79d6598fc0e94fabb8df9394fb793d7815b611",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": true,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "5807f33a798b488a691abdb9416cbaa335a3868d134095bce4ea049fbd269d82",
+            "residual": "198ff0f420ec70659d86abae6eb40eb9fe416841a0c22dc0b7a024b3f99b8338",
+            "selected_heads": 8,
+            "source": "d4a14af9827e57ec0385c7e34e77dd22b1a08820a087191dfda7912f4b832eca",
+            "spans": [
+              [
+                0,
+                18
+              ]
+            ],
+            "step": 1,
+            "untouched": 110592,
+            "valid_rows": 18,
+            "width": 2048
+          },
+          "1-single": {
+            "argument": "3060f374da93d0cc70128bf3ba3eba1aa5e66c22c7b693efeede50c9310111b8",
+            "by_span": [
+              2048
+            ],
+            "changed": 2048,
+            "changed_rows": 1,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              1,
+              8192
+            ],
+            "original_written": false,
+            "output": "a9fdf14602e1ed6b7e1de39ca4046c5b514b51274ea03e400600f98d29304247",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": false,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "974666ff676f901daf733744727b66857bcf0eb732f09b02c92231fc1366b18c",
+            "residual": "e2ef6c9343da2367732a733d91dde05f56f51209863e85d4c9bfdf0688f98306",
+            "selected_heads": 8,
+            "source": "6aef8907d802b27a76eda005547e5fadd65a4135a9220f577ee80b264765a4ca",
+            "spans": [
+              [
+                0,
+                1
+              ]
+            ],
+            "step": 2,
+            "untouched": 6144,
+            "valid_rows": 1,
+            "width": 2048
+          },
+          "2-multi": {
+            "argument": "c2e4be893de4d1f84b8c6aefb4a3910882a8a540555e466f11bb40e794becf39",
+            "by_span": [
+              2048,
+              36860
+            ],
+            "changed": 38908,
+            "changed_rows": 19,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              19,
+              8192
+            ],
+            "original_written": false,
+            "output": "e240ce4c96dc86df6461545adcedf02a3b08f32accd705c6a782c46373d7747a",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": true,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "d86fba6dc67543ddb1eaaaf93eb572372254e5b36bcd8ecbde8b068da6c10568",
+            "residual": "e4e7c15f75f95d5cb8ed64f4c475ca618a2517706d077040bfb0d9359f187516",
+            "selected_heads": 8,
+            "source": "a145f126f65c1cca0558ff1523e624da21a6a5ea517d749b5bb61a274b8f3696",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                19
+              ]
+            ],
+            "step": 10,
+            "untouched": 116736,
+            "valid_rows": 19,
+            "width": 2048
+          },
+          "2-single": {
+            "argument": "c7d97a9ea8146a800a35afdfbbcf3f9d7fd6daf1eaa8388ebe0424f179bb9b84",
+            "by_span": [
+              2048,
+              2048
+            ],
+            "changed": 4096,
+            "changed_rows": 2,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              2,
+              8192
+            ],
+            "original_written": false,
+            "output": "96c4545dc67d637940fb9c33705680dd5eea83f460b1e80bff50675aff468f2b",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": false,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "f4f9327860d2553fcc0a5c8b66603d3f1bb78243eb08d9d1d3ae7dc6cbb8fd46",
+            "residual": "60f67b277657dda52bd4611e99dbfd1ed5124b4ac857a0c21b1ce91c240a4cbc",
+            "selected_heads": 8,
+            "source": "39c24317ef39077a938dbc7d8297df1f20b69ec8b0a416a4fb64435ec2071ac1",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "step": 11,
+            "untouched": 12288,
+            "valid_rows": 2,
+            "width": 2048
+          },
+          "3-multi": {
+            "argument": "b6d89d410a0c04d893ce6e4f1a1b51a7532b9580eeaf3caa4cbc64bd5dcbdd0a",
+            "by_span": [
+              2048,
+              2048,
+              36855
+            ],
+            "changed": 40951,
+            "changed_rows": 20,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              20,
+              8192
+            ],
+            "original_written": false,
+            "output": "7b839c7c68c0e5412ea47ded3a1966528a3b4e0cfcf3ca17bf9b03e8c3d93663",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": true,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "39fba1939bd24fcac9423c02c4bc48a0ee831a78124104bd285fc6c5e7857e4f",
+            "residual": "ce739c684f92c0ca62cc3658b4a8de7774735a3eb27a7f914c672b57bc1b4443",
+            "selected_heads": 8,
+            "source": "5f8742ddde51dd85d28d019045e5ce1028b053ba514746731d5b72b5a9033194",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                20
+              ]
+            ],
+            "step": 16,
+            "untouched": 122880,
+            "valid_rows": 20,
+            "width": 2048
+          },
+          "3-single": {
+            "argument": "a9e408c1417c137ddb52e3765d31b5729e285383f1bcf3d6d09f33b6e57e6b4a",
+            "by_span": [
+              2048,
+              2048,
+              2048
+            ],
+            "changed": 6144,
+            "changed_rows": 3,
+            "channel": 0,
+            "channels": 4,
+            "columns": 2048,
+            "consumer": "combine_final",
+            "head_dim": 256,
+            "heads": 8,
+            "index": 0,
+            "layout": [
+              3,
+              8192
+            ],
+            "original_written": false,
+            "output": "bfa506091a45712bd87d7db8f09ac49b5310cec21fe5d0c379e3c3c00da8b6cb",
+            "producer": {
+              "boundary": "_dispatch_qsa",
+              "plan": false,
+              "stage": "before_gate"
+            },
+            "producer_pointer_changed": false,
+            "projection": "fb579953a53acb77beabe0729201f979f36d1b5237a47c06ac1929330b473dc6",
+            "residual": "1fae04042baa3716d928fcb515348b8ea8cc2ce6633620caf45ba165ea6d0f9f",
+            "selected_heads": 8,
+            "source": "120b9720d5d2cafedc960bbccab09f69697568a4938858e328483bd22c3c96c4",
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "step": 17,
+            "untouched": 18432,
+            "valid_rows": 3,
+            "width": 2048
+          }
+        }
+      }
+    }
+  }
+}

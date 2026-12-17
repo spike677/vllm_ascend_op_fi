@@ -208,10 +208,12 @@ def main(root,report):
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
         fixtures=Path(__file__).resolve().parents[2]/'tests'/'product_tools'
-        for file in [Path(__file__),*((fixtures if m.startswith(('test_service_matmul_','test_service_destination_')) or m in ('test_projection_survey','test_service_restore_index','test_service_range_head','test_service_show','test_service_reduction_ops','test_service_reduction_binding','test_service_nonfinite_ops','test_service_nonfinite_binding',
-                                             'test_service_sampling_ops','test_service_sampling_cdf','test_service_sampling_binding','test_service_sampling_worker') else Path(__file__).parent)/(m+'.py')
-                                      for m in suites_for(wheel))]:
-            shutil.copyfile(file,folder/file.name)
+        shutil.copyfile(__file__,folder/Path(__file__).name)
+        for name in suites_for(wheel):
+            locations=[base/(name+'.py') for base in (fixtures,Path(__file__).resolve().parent)]
+            candidates=[p for p in locations if p.is_file()]
+            check(len(candidates)==1,'FIXTURE_MISSING_OR_AMBIGUOUS:'+name)
+            shutil.copyfile(candidates[0],folder/candidates[0].name)
         subprocess.run(py+['-m','pip','install','--no-index','--no-deps','--no-compile','--quiet',
                            '--target','installed',str(wheel)],cwd=tmp,env=env,check=True)
         clean=py+(['-S'] if env.get('DCAT_CPU_DEPENDENCIES') else [])

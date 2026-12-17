@@ -1,0 +1,12 @@
+{
+  "basis": "PLAN v1.8 §5.2",
+  "contrast_sha256": "8ce16011aeb5f511bc8eeea736e16bf3ab473c1d5a8fa5d09caf299f06f029f8",
+  "decision": "state_verified",
+  "exact_tokens": false,
+  "finding": "Qwen4 A2 的 dcat 和独立测量清理后三题完全恢复。CFE 基线首题以 1946 开头，清理后回到前一入口注入前的 220，其他题未变。两套无插件同序对照各 38 组，各 1 组复现 CFE 基线，34 组及 37 组匹配其恢复回复。独立测量 56 次每秩共 103 行 logits 有限，恢复 PPL 有变化。按本部署核对两秩空闲、撤销绑定、缓存和新请求，保留首差，不能定因或外推正式部署。",
+  "formal_archive": "f2c08be1466f73dfca25724759f0b4e0855322dafd64b87bdfd4dcf4c38a89f0",
+  "measurement_archive": "4d99b1351cea265618b2aeeceddbe2d433e9786a76fbf053490b73138b4bde23",
+  "pressure_archive": "7d12937116e7e2bfd902d666e584c7bae770c711536f3756228b7263d321e1fb",
+  "proven_cause": false,
+  "qualification_granted": false
+}

@@ -65,11 +65,11 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         if src.suffix == '.py':
             compile(src.read_bytes(), src.name, 'exec')
         (dest/src.name).write_bytes(src.read_bytes())
-    from service_trial21 import ORDER_WHEEL, OUTPUT_WHEEL, REPLAY_OUTPUT_WHEEL, SAMPLING_WHEEL, RANGE_WHEEL, RANGE_V41_WHEEL
-    if result['sha256'] in (ORDER_WHEEL,OUTPUT_WHEEL,REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,RANGE_WHEEL,RANGE_V41_WHEEL):
+    from service_trial21 import ORDER_WHEEL, OUTPUT_WHEEL, REPLAY_OUTPUT_WHEEL, SAMPLING_WHEEL, RANGE_WHEEL, RANGE_V41_WHEEL, DESTINATION_WHEEL
+    if result['sha256'] in (ORDER_WHEEL,OUTPUT_WHEEL,REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,RANGE_WHEEL,RANGE_V41_WHEEL,DESTINATION_WHEEL):
         source=D.parent/'service_validation'/{ORDER_WHEEL:'reduction.py',OUTPUT_WHEEL:'nonfinite.py',REPLAY_OUTPUT_WHEEL:'nonfinite.py',
                                                 SAMPLING_WHEEL:'sampling.py',RANGE_WHEEL:'range_evidence.py',
-                                                RANGE_V41_WHEEL:'range_evidence.py'}[result['sha256']]
+                                                RANGE_V41_WHEEL:'range_evidence.py',DESTINATION_WHEEL:'destination_evidence.py'}[result['sha256']]
         compile(source.read_bytes(),source.name,'exec')
         (dest/source.name).write_bytes(source.read_bytes())
     if result['sha256']==RANGE_V41_WHEEL:

@@ -1,0 +1,160 @@
+{
+  "artifact": "671bb92f6480aaea837e04824c5eb3a89214df811e89a9dc24b8f1b9556b577a",
+  "checkpoints": 2,
+  "control": {
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "exact": {
+      "idle": true,
+      "warm": true
+    },
+    "exact_recovery": false,
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": []
+    },
+    "outputs_sha256": "c1bfca3adc2d5592fd866b6d01f026741339d90f2ef7973ff9ed47c3dc89d68b",
+    "plain": "qtplain8",
+    "post_clean": "state_verified",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "state_review": "Qwen4 A2 的 dcat 和独立测量清理后三题完全恢复。CFE 基线首题以 1946 开头，清理后回到前一入口注入前的 220，其他题未变。两套无插件同序对照各 38 组，各 1 组复现 CFE 基线，34 组及 37 组匹配其恢复回复。独立测量 56 次每秩共 103 行 logits 有限，恢复 PPL 有变化。按本部署核对两秩空闲、撤销绑定、缓存和新请求，保留首差，不能定因或外推正式部署。",
+    "verified": false
+  },
+  "deployment": "2d82818b7f78474a0b6484e3e9f1d51d222c8809307f046607ef06806ffc2b5e",
+  "field_validated": false,
+  "formal": "qd37",
+  "formal_archive": "f2c08be1466f73dfca25724759f0b4e0855322dafd64b87bdfd4dcf4c38a89f0",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "0e5fe7a6b005cd28e1120bf1c156aea6eb2fe0da1576dc7175abded3ad71b3c5",
+    "version": "0.5.0.dev2026121708"
+  },
+  "load": {
+    "archive": "7d12937116e7e2bfd902d666e584c7bae770c711536f3756228b7263d321e1fb",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "attention.destination_misdirect"
+      }
+    ],
+    "window": "qdl37"
+  },
+  "measured": "qde37",
+  "measured_archive": "4d99b1351cea265618b2aeeceddbe2d433e9786a76fbf053490b73138b4bde23",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "5a5ff120e23df8fbdc2eef8bc7db1f783ea277f7a3a898cb0d0b0b6144b262ef",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 1,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    26
+  ],
+  "scope": "blue_dev1708_q4_residual_tp2",
+  "sources": {
+    "active-criteria24.tsv": "c741c454313c41398f8e2878a1a92bc81ebf6a3cce9677b6a8d5eae3ad39b6cb",
+    "build-dev37.json": "67fe077415b6bfe64e4694c8187154fb7ca937ba9abec1fcfac5a450ce008147",
+    "catalogue-dev37.json": "64d5160bbbbb9007cd4119f59d51ddfc0027d97e1a451f35e029201f7c780235",
+    "cpu-dev37-groups.json": "ed9f3315950ab0aa30338cf8219060242c77ae29cf8b6420aafc3903acb29115",
+    "cpu-dev37.json": "23e14aa7406d33eb6a2f0cba6cee11656a33900cfd1175232b43973eb4ef6882",
+    "destination-decisions.tsv": "68656e42732b2e247224192e2a4f9282d85b8ef53d192dcd52fb148292b97661",
+    "destination-source37.json": "b26f3d157157d490b779d8f90a2d15e2ec95548d1f3f760502e28fc4bb5c8586",
+    "install-dev37.json": "85269ab58621af3a24f84d65e9587ac5266a2551013d4ddef926de728fb90221",
+    "native-dev37.md": "588f44851f8388e1a55ebb7783e265c215007f7476e2df053353b4a4072661a4",
+    "plainq4-review.json": "5269d563e8554aa5c0175de809ea799ad622501bbc3be0793cb7db1bc636cc0c",
+    "qd37-control.json": "bb360901e27cd3221aee21c626c399dacbf80b5145bdbacfd5a900d96f4bc9a9",
+    "qd37-decode-mapped.json": "ec62e5a0857b1db4760894adc75c80245b028cfcb48dc751947f13651befbedc",
+    "qd37-join.json": "78ad215d88535a51c7024e90b44605e456f6eb5f7404eed3ff4bcfc2f83b577d",
+    "qd37-logits.json": "456c40ada655b70192b328df5e3cf750e6671bc0ea0727d932ff0be4100d9446",
+    "qd37-off-contrast.json": "8ce16011aeb5f511bc8eeea736e16bf3ab473c1d5a8fa5d09caf299f06f029f8",
+    "qd37-outputs.json": "c1bfca3adc2d5592fd866b6d01f026741339d90f2ef7973ff9ed47c3dc89d68b",
+    "qd37-review.json": "c37ac0b3b042161ed42ed0a77671fe5920a1d870b5b9a73a771a7d55e5599a0c",
+    "qd37-scope.json": "e5d25cfbb5158509970717ae8feb639e89f2c6bb93f435ef8a0fa4073d1d32ce",
+    "qd37-state-review.json": "a4d21bde0b536e0f7c70469e6ac9906071361a7cef2e68db705af94f87d033c3",
+    "qde37-decode-mapped.json": "66982cd6df43026a5286283468ae264c78c9e22037547f0b4c4e21ac230b8636",
+    "qde37-review.json": "32c22fda4b58f5572c07f7659efa5148eb5303c52678c9b8290fd329dfb5b4f2",
+    "qde37-scope.json": "e12665c509786add23a12a8cdd9a733e3165a353dc3f5039ff93c7432064df52",
+    "qdl37-decode-mapped.json": "e7490984b1e854b17efe217496164c780288d55d57497f41d14860812f8b67d5",
+    "qdl37-review.json": "069cbaabe221e5bbb9b7bcdf69d4ad450f879ba7fb3c17367d87cfdd75885ec7",
+    "qdl37-scope.json": "6936cc659e7fa0ddfa145d4d807647fad56a7692d235df8210aed42a1d03c69f",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tp8-q2-dev37.json": "723907ed0abda231ab0d6526ded81e90064a4003d099fa99e2d8c3f779dfff9c",
+    "tp8-q3-dev37.json": "68b915ab87076bff052f1a70cfaf4d4926893c5a00330b4a5d71fe405a7ae730",
+    "tp8-v2-dev37.json": "a339d78affaddafedbbc49cf90190ce79da611c0baee31645734998fb8191945",
+    "tp8-v3-dev37.json": "91b552b4cab070b4bf271f913ce6cfb8257b02e8e868b5f5175627ee8f2b1d94"
+  },
+  "tables": {
+    "q4": "eda54ad7e244f6cf0d032e9f028d064df24aa7609202b4adc8553691d29ea5b6",
+    "v41": "a5af1908230d7809d29c68d80c989f6ed2c60549882465083c19e4d09054ecd1"
+  },
+  "variants": [
+    "attention.destination_misdirect"
+  ]
+}

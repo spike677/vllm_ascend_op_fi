@@ -8,7 +8,7 @@ from service_audit20 import validate_archive
 from service_plain_review20 import compare
 from service_recovery20 import check_clean
 from service_review20 import OUTPUT
-from service_trial21 import ROLE_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, RANGE_WHEEL, text_waves
+from service_trial21 import ROLE_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, RANGE_WHEEL, DESTINATION_WHEEL, text_waves
 from sequence_control22 import PHASES, WIDTHS
 
 
@@ -64,22 +64,26 @@ def review(current,plain):
     moe=artifact==MOE_WHEEL
     tail=artifact==TAIL_WHEEL
     proxy=artifact==OUTPUT_WHEEL
+    destination=artifact==DESTINATION_WHEEL
     cancellation=artifact==RANGE_WHEEL
     order=artifact==ORDER_WHEEL
     vocab=artifact==VOCAB_WHEEL
     gate=artifact==GATE_WHEEL
     cache=artifact in (CACHE_WHEEL,KEY_WHEEL)
-    check(artifact in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,RANGE_WHEEL) and control['build']['sha256']==ROLE_WHEEL and
+    check(artifact in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,RANGE_WHEEL,DESTINATION_WHEEL) and control['build']['sha256']==ROLE_WHEEL and
           all(r['profile']=='q4-tp2' and r['hardware']=='Ascend910B4' and r['prefix']
               and r['capacity']==8 and r['async_scheduling'] for r in reviewed['profiles']),'ROLE_PROFILE')
     comparison=compare(plain,current)
     validate_archive(data,get,hashes,run)
-    check(run['validated']==reviewed['validated'] and len(run['validated'])==(2 if cancellation or proxy or order or vocab or gate or alias or mlp or tail else 4 if cache or moe else 11),'REPLAY')
+    check(run['validated']==reviewed['validated'] and len(run['validated'])==(2 if destination or cancellation or proxy or order or vocab or gate or alias or mlp or tail else 4 if cache or moe else 11),'REPLAY')
     if alias:
         check(sorted((x['row'],x['mode']) for x in run['validated'])==[(15,'cfe'),(15,'dcat')],'ALIAS_COHORT')
     if proxy:
         check(sorted((x['row'],x['mode'],x['primitive']) for x in run['validated'])==
               [(23,p,'output_inf') for p in ('cfe','dcat')],'OUTPUT_COHORT')
+    if destination:
+        check(sorted((x['row'],x['mode'],x['primitive']) for x in run['validated'])==
+              [(26,p,'attention_residual') for p in ('cfe','dcat')],'DESTINATION_COHORT')
     if cancellation:
         check(sorted((x['row'],x['mode'],x['primitive']) for x in run['validated'])==
               [(39,p,'full_k_cancellation') for p in ('cfe','dcat')],'RANGE_COHORT')
@@ -107,7 +111,7 @@ def review(current,plain):
         check(sorted((x['row'],x['mode'],x['primitive']) for x in run['validated'])==
               [(r,p,k) for r,k in ((7,'expert_overflow'),(13,'router_round'))
                for p in ('cfe','dcat')],'MOE_COHORT')
-    if not (alias or cache or mlp or moe or tail or gate or vocab or order or proxy or cancellation):
+    if not (alias or cache or mlp or moe or tail or gate or vocab or order or proxy or cancellation or destination):
         warm=validate_mix(prompts,original)
         last=test('paired-long-warm')
         warm['raw_sha256']=last['raw_sha256']
@@ -137,7 +141,7 @@ def review(current,plain):
             check(all(get(k+phase)['prompts']==original('warm-up')['prompts'][:width]
                       for phase,width in zip(PHASES,WIDTHS,strict=True)),'OBSERVED_SHORT')
             short.append((a,b))
-    check((len(short),len(mixed))==((2,0) if cancellation or proxy or order or vocab or gate or alias or mlp or tail else (4,0) if cache or moe else (9,2)),'COHORT')
+    check((len(short),len(mixed))==((2,0) if destination or cancellation or proxy or order or vocab or gate or alias or mlp or tail else (4,0) if cache or moe else (9,2)),'COHORT')
     def controls(prefix,n):
         return [(test(f'paired-{prefix}{i:02d}-base'),test(f'paired-{prefix}{i:02d}-restored')) for i in range(n)]
     old=[]

@@ -70,6 +70,8 @@ def role_sources(v41,worker):
         PUBLIC=service_public_names()
         expected.update({'moe.expert_overflow':'b3.row7.expert_overflow',
                          'moe.router_round':'b3.row13.router_round'})
+    if 'b3.row26.attention_destination' in worker.RECIPES:
+        expected['attention.destination_misdirect']='b3.row26.attention_destination'
     if 'b3.row39.accumulation_range' in worker.RECIPES:
         from fault_injection.b3 import service_matmul_head, service_matmul_call, service_matmul_result
         check(callable(service_matmul_head.Q4Range) and callable(service_matmul_call.OperandCall)
@@ -204,13 +206,20 @@ def main():
     # also be detected when a damaged wheel reports only the legacy nine.
     installed={p.as_posix() for p in metadata.files('demoncatpfi')}
     has_text='fault_injection/b3/service_text.py' in installed
-    if metadata.version('demoncatpfi')=='0.5.0.dev2026121707':
+    if metadata.version('demoncatpfi')=='0.5.0.dev2026121708':
+        check('b3.row26.attention_destination' in worker.RECIPES and
+              all('fault_injection/b3/service_destination'+k+'.py' in installed
+                  for k in ('','_group','_ops','_read','_site')), 'MISSING_DESTINATION')
+        from fault_injection.b3 import service_destination, service_destination_site
+        check(all(callable(f) for f in (service_destination.Q4Destination, service_destination.V41Destination,
+              service_destination_site.candidate)), 'DESTINATION_IMPORT')
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121707','0.5.0.dev2026121708'):
         check(all('fault_injection/b3/service_matmul_'+k+'.py' in installed
                   for k in ('v41','site','reduce')), 'MISSING_RANGE_V41')
         from fault_injection.b3 import service_matmul_site, service_matmul_reduce, service_matmul_v41
         check(callable(service_matmul_site.candidate) and callable(service_matmul_reduce.HCRead)
               and callable(service_matmul_v41.V41Range),'RANGE_V41_IMPORT')
-    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121706','0.5.0.dev2026121707'):
+    if metadata.version('demoncatpfi') in ('0.5.0.dev2026121706','0.5.0.dev2026121707','0.5.0.dev2026121708'):
         check('b3.row39.accumulation_range' in worker.RECIPES and
               all('fault_injection/b3/service_matmul_'+k+'.py' in installed
                   for k in ('head','call','layout','ops','result','private')), 'MISSING_RANGE_MODULE')

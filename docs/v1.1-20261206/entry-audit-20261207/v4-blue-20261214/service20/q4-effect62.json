@@ -44,6 +44,50 @@
       "tag": "qad7",
       "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb"
     },
+    "qde37": {
+      "archive": "4d99b1351cea265618b2aeeceddbe2d433e9786a76fbf053490b73138b4bde23",
+      "deployment_sha256": "2d82818b7f78474a0b6484e3e9f1d51d222c8809307f046607ef06806ffc2b5e",
+      "environment_sha256": "23884f8a5213f8dcee366db58d18b543788bf72890efa6900f5710abde999e6d",
+      "formal": "qd37",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121708",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "32c22fda4b58f5572c07f7659efa5148eb5303c52678c9b8290fd329dfb5b4f2",
+      "sha256": "d78ef2d37f0efeaa6acd99d2daead5396bec288bc41bf01229cdabb09d013043",
+      "source": "qde37-scores.json",
+      "tag": "qde37",
+      "wheel": "671bb92f6480aaea837e04824c5eb3a89214df811e89a9dc24b8f1b9556b577a"
+    },
     "qge11b": {
       "archive": "df97ed9d4b00006a25ac0ccf9d10c8388bebb2f8a234183ddb0bdfd05cb895b9",
       "deployment_sha256": "f39e9ccaa166dbfcdce20f13e8c7b9cbead6be3d4a8d83711e1b08738a365c2a",
@@ -2399,6 +2443,75 @@
       ]
     },
     {
+      "effective": 6,
+      "gaps": {
+        "PREFIX_DIVERGED": 6
+      },
+      "health": [
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": 0,
+          "selected_scores": 12
+        }
+      ],
+      "methods": {
+        "FULL_BF16": 6
+      },
+      "public": "attention.destination_misdirect",
+      "requested": 12,
+      "restored_text_changed": 0,
+      "restored_tokens_changed": 0,
+      "row": 26,
+      "samples": 3,
+      "score": {
+        "baseline": {
+          "nll": 0.12755375716818187,
+          "ppl": 1.1360459372122087,
+          "status": "FINITE"
+        },
+        "fault": {
+          "delta_nll": 1.0766397435592592,
+          "nll": 1.2041935007274411,
+          "ppl": 3.334069069189159,
+          "ppl_ratio": 2.934801278697208,
+          "status": "FINITE"
+        },
+        "restored": {
+          "delta_nll": 0.08866158055953352,
+          "nll": 0.2162153377277154,
+          "ppl": 1.2413696639440612,
+          "ppl_ratio": 1.0927107991691876,
+          "status": "FINITE"
+        }
+      },
+      "scored_samples": 3,
+      "semantic": "3.0.0",
+      "tag": "qde37",
+      "text_changed": 3,
+      "tokens_changed": 3,
+      "trace": [
+        "COMPLETE",
+        "COMPLETE",
+        "COMPLETE"
+      ]
+    },
+    {
       "effective": 12,
       "gaps": {},
       "health": [
@@ -3035,6 +3148,15 @@
       "tag": "qse32"
     },
     {
+      "public": "attention.destination_misdirect",
+      "reason": {
+        "PREFIX_DIVERGED": 6
+      },
+      "row": 26,
+      "semantic": "3.0.0",
+      "tag": "qde37"
+    },
+    {
       "public": "matmul.accumulation_range",
       "reason": {
         "NONFINITE_LOGITS": 3,
@@ -3128,6 +3250,6 @@
   ],
   "model": "q4",
   "qualification_granted": false,
-  "requested": 280,
-  "scorable": 239
+  "requested": 292,
+  "scorable": 245
 }
