@@ -9,6 +9,21 @@ def choice(*tokens, index=0):
 
 
 class PairedControl(unittest.TestCase):
+    def test_scope_is_bound_to_the_deployed_semantic_version(self):
+        from score_archive62 import permits_off_pair
+        from service_trial21 import OUTPUT_WHEEL, REPLAY_OUTPUT_WHEEL, RANGE_WHEEL, RANGE_V41_WHEEL
+        row=dict(row=39,public='matmul.accumulation_range',primitive='full_k_cancellation',semantic='3.0.0')
+        self.assertTrue(permits_off_pair(RANGE_V41_WHEEL,row))
+        for wrong in (OUTPUT_WHEEL,REPLAY_OUTPUT_WHEEL,RANGE_WHEEL,'unverified'):
+            self.assertFalse(permits_off_pair(wrong,row))
+        for patch in (dict(row=23),dict(public='projection.nonfinite'),dict(primitive='output_inf'),
+                      dict(semantic='3.1.0')):
+            self.assertFalse(permits_off_pair(RANGE_V41_WHEEL,dict(row,**patch)))
+        old=dict(row=23,public='projection.nonfinite',primitive='output_inf',semantic='3.1.0')
+        self.assertTrue(permits_off_pair(OUTPUT_WHEEL,old))
+        self.assertFalse(permits_off_pair(REPLAY_OUTPUT_WHEEL,old))
+        self.assertTrue(permits_off_pair(REPLAY_OUTPUT_WHEEL,dict(old,semantic='3.2.0')))
+
     def test_paired(self):
         first = choice(1, 2)
         result = pair([first], [first])

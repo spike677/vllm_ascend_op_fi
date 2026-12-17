@@ -93,3 +93,7 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 - 第 39 行 Qwen4 [正式双入口](qx35-review.json)、[独立测量](qxe35-review.json)及[带载](qxl35-review.json)均已归档。dcat OFF 第二题一次首 token 220 → 561，见[分题差异](qx35-off-contrast.json)。[独立测量的候选行](qxe35-off-candidates.json)缺显式掩码，不能回填正式值。qxplain35 同请求顺序无插件对照，保留 in/range-requests.json 并与 in/inputs.json 交叉校验，按 §5.2 单独判状态。
 - V4.1 依次 vx36、vxe36、vxl36，dev36 四镜像无设备检查完成，加载后按各自身份验 wo_b、TP 归约、回拷与首个 HC 实收。旧 qctrl34、vctrl34 仅为私有对照。脚本状态以队列与各窗真实回执为准。
 - 第 5b 批先核[第 8 行](pcp-review.md)，再接 26、28、33、35。26 的离线反例与新原语尚未装入 dev36。第 28 行已加第三块再重标度、sink 与分子对照。当前 606 项 CPU 测试通过 604 项，跳过 2 项。5c 及统一验收沿用 PLAN v1.8，不发单批。
+
+## 12 月 17 日 15:34 · 第 5b 批
+
+[第 39 行](range-39.md)两模型的正式入口、独立测量和带载均已退出，最后 vxl36 的归档摘要、工具、制品、审计及释放见 [队列](queue-state.json)和[回执](vxl36-review.json)。第 8 行当前无 PCP 路径。[第 26 行 dev37](build-dev37.json) 的计算与读者已进入产品，下一步接入验证工具，核四镜像离线预检，依次 Qwen4 和 V4.1。先检查队列 current_window 和远端归属。后续为 28、33、35，再接 5c。旧窗口不因报告变更重跑。

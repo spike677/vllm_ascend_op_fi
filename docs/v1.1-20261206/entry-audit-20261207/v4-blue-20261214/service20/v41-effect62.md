@@ -1,6 +1,6 @@
 # DeepSeek V4.1 A2 TP2 EP2 四层量化小样固定参考评分
 
-独立测量有 72/392 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
+独立测量有 72/404 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
 
 三阶段依次为基线、故障和清理后。每个样本按输入 token、choice index、位置和完整前缀对齐，三阶段共用有效位置。NLL 按有效 token 数加权，PPL 为 exp(NLL)。ΔNLL 和 PPL 比值比较故障和基线，清理后的差值与比值见逐项 JSON。回答与 token 列计自由生成变化的样本数。
 
@@ -41,6 +41,7 @@
 |30|norm.variance_under 2.0.0|[vte8](vte8-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |31|quant.scale_transfer_corruption 2.0.0|[vme7](vme7-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |37|quant.rounding_bias 2.0.0|[vme7](vme7-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
+|39|matmul.accumulation_range 3.0.0|[vxe36](vxe36-scores.json)|0/3|0/12|—|—|—|—|不可读 / 3|无完整分数|TARGET_SCORE_MISSING×3、PREFIX_DIVERGED×9|
 |40|kv.misdirect.in_block 2.1.0|[vke15](vke15-scores.json)|0/3|0/12|—|—|—|—|不可读 / 0|无完整分数|TARGET_SCORE_MISSING×12|
 |41|kv.tail_corruption 3.1.0|[vte41](vte41-scores.json)|3/3|12/12|11.769632 / 11.769632 / 11.769632|129266.584962 / 129266.584962 / 129266.584962|0.000000|1.000000|不可读 / 0|所选分数有限|齐|
 
@@ -59,5 +60,6 @@
 - vne29c 补参考 token 分数。projection.nonfinite。
 - vne31 补参考 token 分数。projection.nonfinite。
 - vse32 补参考 token 分数。sampling.noise_bias。
+- vxe36 补参考 token 分数。matmul.accumulation_range。
 
 [制品、部署、原件摘要与分项结果](v41-effect62.json)

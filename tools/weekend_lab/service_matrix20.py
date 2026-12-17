@@ -85,6 +85,10 @@ def catalog(build,folder,*,output='catalogue.json'):
                 profiles['v41']['method']='fault_injection.b3.service_nonfinite_shared.candidate'
                 for key, detail in profiles.items():
                     detail['contract']=describe(source,key)
+            if contract.role.key=='residual_destination':
+                for key,detail in profiles.items():
+                    detail.update(method='fault_injection.b3.service_destination_site.candidate',
+                                  contract_name=source,contract=describe(source,key))
             if contract.role.key=='matmul_inputs':
                 profiles['q4'].update(method='fault_injection.b3.service_reduction_site.candidate',
                                       contract_name=source,contract=describe(source,'q4'))

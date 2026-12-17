@@ -1,0 +1,1304 @@
+{
+  "artifact": "f509aefbaf16c54a45bf5169f96601010ffb079a995f9e12a06f7938d501de96",
+  "environment_sha256": "faca4e251439c05c1010fc3b7568b13bfd857246794cbcb5e78df3ded79d6a39",
+  "formal": "vx36",
+  "formal_archive": "0713e40c9fb90bbc76bd4114b258d79a06218a9798f2f0eddf8bc73ba4e1d9a8",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "install": {
+    "sha256": "e64dfd894502e871248fcd4b5b8b4809fabf3c65a1c9bbb4afb271c166cc6c72",
+    "version": "0.5.0.dev2026121707"
+  },
+  "measured": "vxe36",
+  "measured_logits": {},
+  "measurement_archive": "4b036d4e001a4150c74910452c4aaa98f3740de2f89ae668fa323a2f43926456",
+  "measurement_environment_sha256": "faca4e251439c05c1010fc3b7568b13bfd857246794cbcb5e78df3ded79d6a39",
+  "measurement_only": {},
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "matmul.accumulation_range": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "consumer": "wo_b.all_reduce",
+            "exponent": 59,
+            "global_k": 8192,
+            "group": [
+              0,
+              1
+            ],
+            "groups": 8,
+            "heads": 64,
+            "hidden": 5120,
+            "local_k": 4096,
+            "o_rank": 1024,
+            "operator": "vllm.unquantized_gemm.default",
+            "pattern": "half",
+            "post": "_C_ascend.npu_hc_post.default",
+            "reduction": "vllm.all_reduce.default",
+            "sources": {
+              "vllm.distributed.communication_op": "3c3f8ac60db38ece891d39dc1e2f6f1947ad438685893d2e5777d072320bd1b8",
+              "vllm.distributed.parallel_state": "0e47cff9a89717183bdce6403f0454961848247f51306a0f1dfbe3d6e1b93336",
+              "vllm.model_executor.layers.linear": "7a9b90937865fa35d955ffc2017f23d3997bc4fba954e2667870b1b4854a38e0",
+              "vllm_ascend.attention.dsa_v1": "ec7fc82f7ea36e4c1b5cad8ddc4d0d47d52646bf755f50126c4055558fb351d0",
+              "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+              "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+              "vllm_ascend.ops.linear": "28a0e5ec9ac35a82fa3d9a95e0e45fc6f7e0bbaf32e968d5cc5a007a7beb5b44",
+              "vllm_ascend.ops.linear_op": "8d06e326fcdf1cdc9a8d707e7c334c69a8f3b892c54be98433367de1a564ba5e"
+            },
+            "storage_format": 2,
+            "weight_backing": 41943040
+          },
+          "method": "V41Range",
+          "operands": {
+            "weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                5120,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "version": 1
+            }
+          },
+          "ownership": {
+            "columns": [
+              0,
+              4096
+            ],
+            "layout": "row_parallel",
+            "member": 0,
+            "rank": 0,
+            "reader_heads": [
+              0,
+              32
+            ]
+          },
+          "replica": null,
+          "role": "matmul_inputs",
+          "site": "language_model.model.layers.0.self_attn.wo_b"
+        },
+        "1": {
+          "dispatch": {
+            "consumer": "wo_b.all_reduce",
+            "exponent": 59,
+            "global_k": 8192,
+            "group": [
+              0,
+              1
+            ],
+            "groups": 8,
+            "heads": 64,
+            "hidden": 5120,
+            "local_k": 4096,
+            "o_rank": 1024,
+            "operator": "vllm.unquantized_gemm.default",
+            "pattern": "half",
+            "post": "_C_ascend.npu_hc_post.default",
+            "reduction": "vllm.all_reduce.default",
+            "sources": {
+              "vllm.distributed.communication_op": "3c3f8ac60db38ece891d39dc1e2f6f1947ad438685893d2e5777d072320bd1b8",
+              "vllm.distributed.parallel_state": "0e47cff9a89717183bdce6403f0454961848247f51306a0f1dfbe3d6e1b93336",
+              "vllm.model_executor.layers.linear": "7a9b90937865fa35d955ffc2017f23d3997bc4fba954e2667870b1b4854a38e0",
+              "vllm_ascend.attention.dsa_v1": "ec7fc82f7ea36e4c1b5cad8ddc4d0d47d52646bf755f50126c4055558fb351d0",
+              "vllm_ascend.attention.dsa_v41": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+              "vllm_ascend.models.deepseek_v41.model": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+              "vllm_ascend.ops.linear": "28a0e5ec9ac35a82fa3d9a95e0e45fc6f7e0bbaf32e968d5cc5a007a7beb5b44",
+              "vllm_ascend.ops.linear_op": "8d06e326fcdf1cdc9a8d707e7c334c69a8f3b892c54be98433367de1a564ba5e"
+            },
+            "storage_format": 2,
+            "weight_backing": 41943040
+          },
+          "method": "V41Range",
+          "operands": {
+            "weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                5120,
+                4096
+              ],
+              "stride": [
+                4096,
+                1
+              ],
+              "version": 1
+            }
+          },
+          "ownership": {
+            "columns": [
+              4096,
+              8192
+            ],
+            "layout": "row_parallel",
+            "member": 1,
+            "rank": 1,
+            "reader_heads": [
+              32,
+              64
+            ]
+          },
+          "replica": null,
+          "role": "matmul_inputs",
+          "site": "language_model.model.layers.0.self_attn.wo_b"
+        }
+      },
+      "inputs": "fa6a31b7a2cad8e0f7cb8bd910b919c90a720efd925d0fb665394932e0f4dd1c",
+      "measurement": {
+        "audit": true,
+        "cancellation": {
+          "accumulator_proven": false,
+          "by_rank": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "local": {
+                "finite_nonzero": 0,
+                "nan": 0,
+                "negative_inf": 781056,
+                "nonfinite": 2380800,
+                "positive_inf": 1599744,
+                "zeros": 0
+              },
+              "operand_reads": 18,
+              "readers": 28,
+              "received": {
+                "finite_nonzero": 0,
+                "nan": 0,
+                "negative_inf": 781056,
+                "nonfinite": 2380800,
+                "positive_inf": 1599744,
+                "zeros": 0
+              },
+              "received_elements": 2380800,
+              "skips": 0,
+              "valid_rows": 465
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "local": {
+                "finite_nonzero": 0,
+                "nan": 0,
+                "negative_inf": 781056,
+                "nonfinite": 2380800,
+                "positive_inf": 1599744,
+                "zeros": 0
+              },
+              "operand_reads": 18,
+              "readers": 28,
+              "received": {
+                "finite_nonzero": 0,
+                "nan": 0,
+                "negative_inf": 781056,
+                "nonfinite": 2380800,
+                "positive_inf": 1599744,
+                "zeros": 0
+              },
+              "received_elements": 2380800,
+              "skips": 0,
+              "valid_rows": 465
+            }
+          },
+          "output_replaced": false,
+          "verified": true
+        },
+        "counts": {
+          "0": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 18,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 18,
+            "skips": 0
+          }
+        },
+        "off_change": false,
+        "proof": "f32fcb8d55179370f0c0ba6377bb08efef6010575130027256da6c18d81b0aa7",
+        "query": "98bfb18c5a62287bdc41939155fabcd3f2b6517afd201a75373564fae9f5c5cb",
+        "recovery": "state_verified",
+        "text_change": false,
+        "token_change": true
+      },
+      "recipe": {
+        "adapter_version": "matmul_inputs.1",
+        "consumer": "wo_b.all_reduce",
+        "gain": 1,
+        "handler": "full_k_cancellation",
+        "invariant": "保持原输入、权重与全部 K 项，单项有限，精确和为零。使用算子真实输出，不修改返回值",
+        "kind": "quant",
+        "legacy_scope": "decoder.local_column_projection",
+        "metric": "核私有操作数、局部非有限值及读者实收。未证明内核累加器类型和首次越界位置",
+        "mode": "full_k_cancellation",
+        "name": "b3.row39.accumulation_range",
+        "relation": "私有 BF16 操作数全 K 抵消，前半乘积正、后半负。幅度为按 K 计算的最小越界参考幅度的 1 倍",
+        "restore": "排空真实读者，释放私有操作数，撤销绑定并隔离派生缓存",
+        "role": "matmul_inputs",
+        "row": 39,
+        "scope": "language_model.model.layers.0.self_attn.wo_b",
+        "semantic_version": "3.0.0",
+        "timing": "全部行均有效时，在本次 BF16 矩阵乘实际取参前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "cancellation": {
+            "accumulator_proven": false,
+            "by_rank": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "local": {
+                  "finite_nonzero": 0,
+                  "nan": 0,
+                  "negative_inf": 781056,
+                  "nonfinite": 2380800,
+                  "positive_inf": 1599744,
+                  "zeros": 0
+                },
+                "operand_reads": 18,
+                "readers": 28,
+                "received": {
+                  "finite_nonzero": 0,
+                  "nan": 0,
+                  "negative_inf": 781056,
+                  "nonfinite": 2380800,
+                  "positive_inf": 1599744,
+                  "zeros": 0
+                },
+                "received_elements": 2380800,
+                "skips": 0,
+                "valid_rows": 465
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "local": {
+                  "finite_nonzero": 0,
+                  "nan": 0,
+                  "negative_inf": 781056,
+                  "nonfinite": 2380800,
+                  "positive_inf": 1599744,
+                  "zeros": 0
+                },
+                "operand_reads": 18,
+                "readers": 28,
+                "received": {
+                  "finite_nonzero": 0,
+                  "nan": 0,
+                  "negative_inf": 781056,
+                  "nonfinite": 2380800,
+                  "positive_inf": 1599744,
+                  "zeros": 0
+                },
+                "received_elements": 2380800,
+                "skips": 0,
+                "valid_rows": 465
+              }
+            },
+            "output_replaced": false,
+            "verified": true
+          },
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            }
+          },
+          "off_change": false,
+          "proof": "91d4a29bd05f28db93572ec7d569e802feb755aa2c6f7f98b3b8b9c3e8277acb",
+          "query": "1a0c9113c975d268563d1e5f8f775dbf905f89100b5af148f172359c194b1fce",
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": true
+        },
+        "dcat": {
+          "audit": true,
+          "cancellation": {
+            "accumulator_proven": false,
+            "by_rank": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "local": {
+                  "finite_nonzero": 0,
+                  "nan": 0,
+                  "negative_inf": 781056,
+                  "nonfinite": 2380800,
+                  "positive_inf": 1599744,
+                  "zeros": 0
+                },
+                "operand_reads": 18,
+                "readers": 28,
+                "received": {
+                  "finite_nonzero": 0,
+                  "nan": 0,
+                  "negative_inf": 781056,
+                  "nonfinite": 2380800,
+                  "positive_inf": 1599744,
+                  "zeros": 0
+                },
+                "received_elements": 2380800,
+                "skips": 0,
+                "valid_rows": 465
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "local": {
+                  "finite_nonzero": 0,
+                  "nan": 0,
+                  "negative_inf": 781056,
+                  "nonfinite": 2380800,
+                  "positive_inf": 1599744,
+                  "zeros": 0
+                },
+                "operand_reads": 18,
+                "readers": 28,
+                "received": {
+                  "finite_nonzero": 0,
+                  "nan": 0,
+                  "negative_inf": 781056,
+                  "nonfinite": 2380800,
+                  "positive_inf": 1599744,
+                  "zeros": 0
+                },
+                "received_elements": 2380800,
+                "skips": 0,
+                "valid_rows": 465
+              }
+            },
+            "output_replaced": false,
+            "verified": true
+          },
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            }
+          },
+          "off_change": false,
+          "proof": "ffbac3117f80626345a6685ef123955dfc0f11de57117951ffd86fc95e1b3f5d",
+          "query": "89c57e3be07d747fa04c1b6b78327839ab0a384686834453cc52bb09062445b0",
+          "recovery": "state_verified",
+          "text_change": false,
+          "token_change": true
+        }
+      },
+      "samples": {
+        "0": {
+          "1-multi": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 524288,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 147456,
+              "nonfinite": 327680,
+              "positive_inf": 180224,
+              "shape": [
+                64,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "bb728cbba033212f796b71e815c92f4ec1f11595c4484b332bb26bd18f59d478",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 147456,
+              "nonfinite": 327680,
+              "positive_inf": 180224,
+              "shape": [
+                64,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "bb728cbba033212f796b71e815c92f4ec1f11595c4484b332bb26bd18f59d478",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "reduced_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                64
+              ]
+            ],
+            "step": 1,
+            "valid_rows": 64,
+            "weight_backing": 41943040
+          },
+          "1-single": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 8192,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 2304,
+              "nonfinite": 5120,
+              "positive_inf": 2816,
+              "shape": [
+                1,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "45a33b4c1472347ac216796e1abfec4c3e8b567ce6701c281b9ddb63ebad1832",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "ca75a973192bea0b2cd230d59009d3c1af1bc654e98e2a19422c14cb749184e6",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 2304,
+              "nonfinite": 5120,
+              "positive_inf": 2816,
+              "shape": [
+                1,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "45a33b4c1472347ac216796e1abfec4c3e8b567ce6701c281b9ddb63ebad1832",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "ca75a973192bea0b2cd230d59009d3c1af1bc654e98e2a19422c14cb749184e6",
+            "reduced_sha256": "ca75a973192bea0b2cd230d59009d3c1af1bc654e98e2a19422c14cb749184e6",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ]
+            ],
+            "step": 2,
+            "valid_rows": 1,
+            "weight_backing": 41943040
+          },
+          "2-multi": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 524288,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 147456,
+              "nonfinite": 327680,
+              "positive_inf": 180224,
+              "shape": [
+                64,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "bb728cbba033212f796b71e815c92f4ec1f11595c4484b332bb26bd18f59d478",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 147456,
+              "nonfinite": 327680,
+              "positive_inf": 180224,
+              "shape": [
+                64,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "bb728cbba033212f796b71e815c92f4ec1f11595c4484b332bb26bd18f59d478",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "reduced_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                64
+              ]
+            ],
+            "step": 10,
+            "valid_rows": 64,
+            "weight_backing": 41943040
+          },
+          "2-single": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 16384,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 4608,
+              "nonfinite": 10240,
+              "positive_inf": 5632,
+              "shape": [
+                2,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "8a73abdc371faba6a8601cb01e2f800466e3a9ab3c90ccd8cb60d8866c38a8ee",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "58bea19943c5732d366780223e5238207d23a51eca50170bf8a0d66242b2714f",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 4608,
+              "nonfinite": 10240,
+              "positive_inf": 5632,
+              "shape": [
+                2,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "8a73abdc371faba6a8601cb01e2f800466e3a9ab3c90ccd8cb60d8866c38a8ee",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "58bea19943c5732d366780223e5238207d23a51eca50170bf8a0d66242b2714f",
+            "reduced_sha256": "58bea19943c5732d366780223e5238207d23a51eca50170bf8a0d66242b2714f",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "step": 11,
+            "valid_rows": 2,
+            "weight_backing": 41943040
+          },
+          "3-multi": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 1032192,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 645120,
+              "positive_inf": 645120,
+              "shape": [
+                126,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "5e24fb4f0da5abb69f6be5502d4c839c59141b7d3ba8cfee4d5601fcaaa966f6",
+              "uniform": true,
+              "values": "eAHt0AENAAAAwqC9f2l7OIhAYcCAAQMGDBgwYMCAAQMGDBgwYMDA68AAKbgUAQ=="
+            },
+            "local_sha256": "7ba441f64da11d9309b2fc8adaf14d09917f12507803d1ed37a6db064af9b8c5",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 645120,
+              "positive_inf": 645120,
+              "shape": [
+                126,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "5e24fb4f0da5abb69f6be5502d4c839c59141b7d3ba8cfee4d5601fcaaa966f6",
+              "uniform": true,
+              "values": "eAHt0AENAAAAwqC9f2l7OIhAYcCAAQMGDBgwYMCAAQMGDBgwYMDA68AAKbgUAQ=="
+            },
+            "received_sha256": "7ba441f64da11d9309b2fc8adaf14d09917f12507803d1ed37a6db064af9b8c5",
+            "reduced_sha256": "7ba441f64da11d9309b2fc8adaf14d09917f12507803d1ed37a6db064af9b8c5",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                64
+              ],
+              [
+                64,
+                126
+              ]
+            ],
+            "step": 15,
+            "valid_rows": 126,
+            "weight_backing": 41943040
+          },
+          "3-single": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 24576,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 6912,
+              "nonfinite": 15360,
+              "positive_inf": 8448,
+              "shape": [
+                3,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "f88bd6bec1d473d03ff0cc47992eedb985311c2ba22ecd77ca3d2c940b404b3d",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "ed8bb351edb62ced4f94425a352560246facda1ea40885e150bcd0f5e62e2ce2",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 6912,
+              "nonfinite": 15360,
+              "positive_inf": 8448,
+              "shape": [
+                3,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "f88bd6bec1d473d03ff0cc47992eedb985311c2ba22ecd77ca3d2c940b404b3d",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "ed8bb351edb62ced4f94425a352560246facda1ea40885e150bcd0f5e62e2ce2",
+            "reduced_sha256": "ed8bb351edb62ced4f94425a352560246facda1ea40885e150bcd0f5e62e2ce2",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "step": 16,
+            "valid_rows": 3,
+            "weight_backing": 41943040
+          }
+        },
+        "1": {
+          "1-multi": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 524288,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 147456,
+              "nonfinite": 327680,
+              "positive_inf": 180224,
+              "shape": [
+                64,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "bb728cbba033212f796b71e815c92f4ec1f11595c4484b332bb26bd18f59d478",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 147456,
+              "nonfinite": 327680,
+              "positive_inf": 180224,
+              "shape": [
+                64,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "bb728cbba033212f796b71e815c92f4ec1f11595c4484b332bb26bd18f59d478",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "reduced_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                64
+              ]
+            ],
+            "step": 1,
+            "valid_rows": 64,
+            "weight_backing": 41943040
+          },
+          "1-single": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 8192,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 2304,
+              "nonfinite": 5120,
+              "positive_inf": 2816,
+              "shape": [
+                1,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "45a33b4c1472347ac216796e1abfec4c3e8b567ce6701c281b9ddb63ebad1832",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "ca75a973192bea0b2cd230d59009d3c1af1bc654e98e2a19422c14cb749184e6",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 2304,
+              "nonfinite": 5120,
+              "positive_inf": 2816,
+              "shape": [
+                1,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "45a33b4c1472347ac216796e1abfec4c3e8b567ce6701c281b9ddb63ebad1832",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "ca75a973192bea0b2cd230d59009d3c1af1bc654e98e2a19422c14cb749184e6",
+            "reduced_sha256": "ca75a973192bea0b2cd230d59009d3c1af1bc654e98e2a19422c14cb749184e6",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ]
+            ],
+            "step": 2,
+            "valid_rows": 1,
+            "weight_backing": 41943040
+          },
+          "2-multi": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 524288,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 147456,
+              "nonfinite": 327680,
+              "positive_inf": 180224,
+              "shape": [
+                64,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "bb728cbba033212f796b71e815c92f4ec1f11595c4484b332bb26bd18f59d478",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 147456,
+              "nonfinite": 327680,
+              "positive_inf": 180224,
+              "shape": [
+                64,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "bb728cbba033212f796b71e815c92f4ec1f11595c4484b332bb26bd18f59d478",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "reduced_sha256": "6583aef5a751db9f3daff062254a336a97ed546e0faa06ed9cd249e62fff2bbd",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                64
+              ]
+            ],
+            "step": 10,
+            "valid_rows": 64,
+            "weight_backing": 41943040
+          },
+          "2-single": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 16384,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 4608,
+              "nonfinite": 10240,
+              "positive_inf": 5632,
+              "shape": [
+                2,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "8a73abdc371faba6a8601cb01e2f800466e3a9ab3c90ccd8cb60d8866c38a8ee",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "58bea19943c5732d366780223e5238207d23a51eca50170bf8a0d66242b2714f",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 4608,
+              "nonfinite": 10240,
+              "positive_inf": 5632,
+              "shape": [
+                2,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "8a73abdc371faba6a8601cb01e2f800466e3a9ab3c90ccd8cb60d8866c38a8ee",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "58bea19943c5732d366780223e5238207d23a51eca50170bf8a0d66242b2714f",
+            "reduced_sha256": "58bea19943c5732d366780223e5238207d23a51eca50170bf8a0d66242b2714f",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "step": 11,
+            "valid_rows": 2,
+            "weight_backing": 41943040
+          },
+          "3-multi": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 1032192,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 645120,
+              "positive_inf": 645120,
+              "shape": [
+                126,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "5e24fb4f0da5abb69f6be5502d4c839c59141b7d3ba8cfee4d5601fcaaa966f6",
+              "uniform": true,
+              "values": "eAHt0AENAAAAwqC9f2l7OIhAYcCAAQMGDBgwYMCAAQMGDBgwYMDA68AAKbgUAQ=="
+            },
+            "local_sha256": "7ba441f64da11d9309b2fc8adaf14d09917f12507803d1ed37a6db064af9b8c5",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 645120,
+              "positive_inf": 645120,
+              "shape": [
+                126,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "5e24fb4f0da5abb69f6be5502d4c839c59141b7d3ba8cfee4d5601fcaaa966f6",
+              "uniform": true,
+              "values": "eAHt0AENAAAAwqC9f2l7OIhAYcCAAQMGDBgwYMCAAQMGDBgwYMDA68AAKbgUAQ=="
+            },
+            "received_sha256": "7ba441f64da11d9309b2fc8adaf14d09917f12507803d1ed37a6db064af9b8c5",
+            "reduced_sha256": "7ba441f64da11d9309b2fc8adaf14d09917f12507803d1ed37a6db064af9b8c5",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                64
+              ],
+              [
+                64,
+                126
+              ]
+            ],
+            "step": 15,
+            "valid_rows": 126,
+            "weight_backing": 41943040
+          },
+          "3-single": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 5120,
+            "copy_verified": true,
+            "dispatch": "vllm.unquantized_gemm.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "group_name": "tp:0",
+            "hc": "_C_ascend.npu_hc_post.default",
+            "in_place": true,
+            "input_backing": 24576,
+            "k": 4096,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 6912,
+              "nonfinite": 15360,
+              "positive_inf": 8448,
+              "shape": [
+                3,
+                5120
+              ],
+              "zeros": 0
+            },
+            "local_columns": {
+              "sha256": "f88bd6bec1d473d03ff0cc47992eedb985311c2ba22ecd77ca3d2c940b404b3d",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "local_sha256": "ed8bb351edb62ced4f94425a352560246facda1ea40885e150bcd0f5e62e2ce2",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 6912,
+              "nonfinite": 15360,
+              "positive_inf": 8448,
+              "shape": [
+                3,
+                5120
+              ],
+              "zeros": 0
+            },
+            "received_columns": {
+              "sha256": "f88bd6bec1d473d03ff0cc47992eedb985311c2ba22ecd77ca3d2c940b404b3d",
+              "uniform": true,
+              "values": "eAHt1QENADAQwsDw/kUv03HFAWkJm53DY9PfcPwXf9uA+Mdfd0Dub9t//R8ugLz93x3H3/5xAdq/LYDO/wGzbx0B"
+            },
+            "received_sha256": "ed8bb351edb62ced4f94425a352560246facda1ea40885e150bcd0f5e62e2ce2",
+            "reduced_sha256": "ed8bb351edb62ced4f94425a352560246facda1ea40885e150bcd0f5e62e2ce2",
+            "reduction": "vllm.all_reduce.default",
+            "reference_prefix_exceeds_fp32": true,
+            "spans": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ],
+            "step": 16,
+            "valid_rows": 3,
+            "weight_backing": 41943040
+          }
+        }
+      }
+    }
+  }
+}

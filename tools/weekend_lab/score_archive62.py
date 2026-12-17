@@ -13,6 +13,15 @@ from service_review20 import OUTPUT, read_archive
 from service_recovery20 import BLUE
 
 
+def permits_off_pair(artifact,row):
+    """Validate a sealed token-only trial before reading the two extra OFF RPCs."""
+    from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_WHEEL, RANGE_V41_WHEEL
+    routes={OUTPUT_WHEEL:(23,'projection.nonfinite','output_inf','3.1.0'),
+            REPLAY_OUTPUT_WHEEL:(23,'projection.nonfinite','output_inf','3.2.0'),
+            RANGE_V41_WHEEL:(39,'matmul.accumulation_range','full_k_cancellation','3.0.0')}
+    return routes.get(artifact)==tuple(row.get(k) for k in ('row','public','primitive','semantic'))
+
+
 def steps(index,get,waves,legacy,previous):
     def boundary(label):
         ranks=get(label)['ranks']
@@ -119,8 +128,7 @@ def report(tag):
         needed.update(f+'.raw' for f in fn)
         pair_paths=['device/'+stem+'score-'+k for k in ('base','restored')]
         if any(f+'.json' in d for f in pair_paths):
-            from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, OUTPUT_WHEEL
-            check(not q4 and info['build']['sha256'] in OUTPUT_BUILDS and row['row']==23
+            check(not q4 and permits_off_pair(info['build']['sha256'],row)
                   and doc['listener']['measure'] and not idx and all(f+'.json' in d for f in pair_paths),
                   'OFF_SCORE_SCOPE')
             needed.update(f+'.raw' for f in pair_paths)
