@@ -133,3 +133,7 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 ## 12 月 17 日 19:49　四栈 DP2 无设备检查收尾
 
 [四栈](dp2-stacks-dev44.json)、[双组回放](replica-routes-dev44.json)、[两模型清单](replica-scope-dev44.json)与[适用说明](dp2-readonly44.md)已核对。临时容器已回收，末窗 vvis43 保留。转入两阶段控制与远端专家离线反例。无 1214 确切来源和 revision，1017 本地比对目录没有权重索引。
+
+## 12 月 17 日 19:57　dev44 两阶段离线回放
+
+[核对记录](dp2-readonly44.md)、[双引擎反例](dp2-cycle-dev44.json)、[CPU 回归](cpu-regression-dev44.json)及 [1214 待核项](v41-1214-check.json)已更新。前一组双 TP 实验工具固定在 7e375f2a。当前回放目录为 .codex-tmp/cpu-dp2-dev44/followup，使用原 dev44 隔离安装。未开新窗，vvis43 保留释放回执。正式控制等待可以证明调度线程持有暂停、缓存失效及恢复的路径。先核负责人接口决定和现场只读身份。保持 5c 先 Qwen4 视觉、再 V4.1 视觉与第 38 行，入口条件未具备时不发设备许可。

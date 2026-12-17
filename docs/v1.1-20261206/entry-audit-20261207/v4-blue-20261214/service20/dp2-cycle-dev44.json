@@ -1,0 +1,615 @@
+{
+  "actual_scheduler": false,
+  "control_started": false,
+  "devices_used": false,
+  "evidence_kind": "archived framework CPU runs + synthetic coordinator traces and remote expert contributions",
+  "fixtures": {
+    "q4": {
+      "including_dummy": {
+        "assigned": 2,
+        "changed": [
+          [
+            2,
+            0
+          ]
+        ],
+        "consumption_proven": false,
+        "local_business": 2,
+        "owner": 7,
+        "source_rows": 2,
+        "target": 0
+      },
+      "separate_tp_controls": {
+        "fixture_members": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "idle_hits": 0,
+        "rejections": {
+          "ALIGN": "ALIGN",
+          "BOOT": "BOOT",
+          "CLEAN": "CLEAN",
+          "CONSUMER": "CONSUMER",
+          "CPU_DP_STATE": "ROUTE",
+          "DUMMY": "DUMMY",
+          "DUPLICATE": "DUPLICATE",
+          "EP_ALLTOALL": "ROUTE",
+          "FRAMEWORK_CHANNEL_MAX_INT8_SUM": "ROUTE",
+          "ORDER": "ORDER",
+          "REDUCE_SCATTER": "ROUTE",
+          "REFERENCE": "REFERENCE",
+          "SEQUENCE": "SEQUENCE",
+          "missing": "WORKERS"
+        }
+      },
+      "tp": [
+        [
+          7,
+          1
+        ],
+        [
+          12,
+          3
+        ]
+      ],
+      "traces": [
+        {
+          "action": "enable",
+          "engines": 2,
+          "offline": true,
+          "outcome": "applied",
+          "qualification_granted": false,
+          "resume_allowed": false,
+          "workers": 4
+        },
+        {
+          "action": "enable",
+          "engines": 2,
+          "offline": true,
+          "outcome": "no_write",
+          "qualification_granted": false,
+          "resume_allowed": false,
+          "workers": 4
+        },
+        {
+          "action": "enable",
+          "engines": 2,
+          "offline": true,
+          "outcome": "rolled_back",
+          "qualification_granted": false,
+          "resume_allowed": false,
+          "workers": 4
+        },
+        {
+          "action": "disable",
+          "engines": 2,
+          "offline": true,
+          "outcome": "applied",
+          "qualification_granted": false,
+          "resume_allowed": false,
+          "workers": 4
+        }
+      ],
+      "valid_only": {
+        "assigned": 2,
+        "changed": [
+          [
+            0,
+            0
+          ]
+        ],
+        "consumption_proven": false,
+        "local_business": 0,
+        "owner": 12,
+        "source_rows": 2,
+        "target": 128
+      }
+    },
+    "v41": {
+      "including_dummy": {
+        "assigned": 2,
+        "changed": [
+          [
+            2,
+            0
+          ]
+        ],
+        "consumption_proven": false,
+        "local_business": 2,
+        "owner": 0,
+        "source_rows": 2,
+        "target": 0
+      },
+      "separate_tp_controls": {
+        "fixture_members": [
+          [
+            0,
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14
+          ],
+          [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15
+          ]
+        ],
+        "idle_hits": 0,
+        "rejections": {
+          "ALIGN": "ALIGN",
+          "BOOT": "BOOT",
+          "CLEAN": "CLEAN",
+          "CONSUMER": "CONSUMER",
+          "CPU_DP_STATE": "ROUTE",
+          "DUMMY": "DUMMY",
+          "DUPLICATE": "DUPLICATE",
+          "EP_ALLTOALL": "ROUTE",
+          "FRAMEWORK_CHANNEL_MAX_INT8_SUM": "ROUTE",
+          "ORDER": "ORDER",
+          "REDUCE_SCATTER": "ROUTE",
+          "REFERENCE": "REFERENCE",
+          "SEQUENCE": "SEQUENCE",
+          "missing": "WORKERS"
+        }
+      },
+      "tp": [
+        [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14
+        ],
+        [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15
+        ]
+      ],
+      "traces": [
+        {
+          "action": "enable",
+          "engines": 2,
+          "offline": true,
+          "outcome": "applied",
+          "qualification_granted": false,
+          "resume_allowed": false,
+          "workers": 16
+        },
+        {
+          "action": "enable",
+          "engines": 2,
+          "offline": true,
+          "outcome": "no_write",
+          "qualification_granted": false,
+          "resume_allowed": false,
+          "workers": 16
+        },
+        {
+          "action": "enable",
+          "engines": 2,
+          "offline": true,
+          "outcome": "rolled_back",
+          "qualification_granted": false,
+          "resume_allowed": false,
+          "workers": 16
+        },
+        {
+          "action": "disable",
+          "engines": 2,
+          "offline": true,
+          "outcome": "applied",
+          "qualification_granted": false,
+          "resume_allowed": false,
+          "workers": 16
+        }
+      ],
+      "valid_only": {
+        "assigned": 2,
+        "changed": [
+          [
+            0,
+            0
+          ]
+        ],
+        "consumption_proven": false,
+        "local_business": 0,
+        "owner": 1,
+        "source_rows": 2,
+        "target": 192
+      }
+    }
+  },
+  "inputs": {
+    "cpu-regression-dev44.json": "c9d498a3e7260fd91084dcfb8bdde145e97d4e109cdcd3d7af21377c7d47fd2b",
+    "dp2-stacks-dev44.json": "0512daf497e76bd68eb50b43bdc76d189ee14ca08e3f36f0f8a6356512f08de5",
+    "replica-routes-dev44.json": "9e21f340672bd53b47d3ab6c02ce08791dcb536778f2a8156c4a3f96c9fb0571"
+  },
+  "previous_routes_commit": "7e375f2a7998956e23c50611b1871b35415ac7e4",
+  "qualification_granted": false,
+  "real_model": false,
+  "resume_allowed": false,
+  "side_archive": "side-engine-dp2-moe-20261217",
+  "side_checksums": {
+    "01-engine.md": "943cf378c987cc2eb9636f53c3c0b820d06f6401f09e95c7926c44ede994ea57",
+    "02-dp.md": "00fd36f401351500b31c672bb2ac4ef73247cb0cc6957d21f64cec488ee05680",
+    "03-communication.md": "572d573cfb4299fa1b29bffc0f6b233157adece9d28c68abeca1ee79474355e9",
+    "04-tp.md": "61959c574b8b08ea3511e78d4b11e6d2754b47c67f5856261c7f867f89189ef5",
+    "README.md": "68bada106558b352386821f20e5e0d07c7eec45703441016ede8fd57e0a97f49",
+    "ownership.json": "c7b80c97dd76d1104c707b302c7515f1eec4b5260490385a3675f022907cdbbb",
+    "ownership.py": "8a89fc9b46ab6248ecc26fd639266ba02a5034df1f5e68e13c0e0f94797e734d",
+    "signals.json": "3b17d3b7755f0678a8b3f3ebc19734195a65dcf716fbc045f45bacd9e2992b83",
+    "signals.py": "c65e8bd0b5fac21d8f043d92bc0f58f4abae639095981750fceb8f0b8485c968",
+    "source_map.py": "e9a00e4551003b5a7a42d59694c041abb013c8df82454e8ae123654b2b773ab5",
+    "sources.json": "9158c7ecb0f9592c4428afaee77116ad6b30c553850f1ea7bf00042340212c8c",
+    "stacks.py": "3aabf68ae52fa7dbdbdc126da129261375a33ee25a432aae0cb6cee0fbf7e329",
+    "tp-pairs.json": "939e6095acd18d6e520e76751716ebf23e8523b11d82de23a850cf59c95ce686",
+    "tp_pairs.py": "e4a4f900c46f73a9e35497227bda29739612ed3a8ed1ea4611c5cf76406d8d5c",
+    "two-engines.json": "936761fe7aaee2ec109ccdb570f2229695b0c211b71fc6972aa52fff4a13b7a9",
+    "two_engines.py": "42113896af1bb8baa573b9aba2377488c0d8df7310ed0a5f83fda5d48a7ab1ff",
+    "wire.json": "958fd0deda93465cb6c22e2eb6a0c8bd7c96f0768d9e6e010c1fc0a2eed33f6b",
+    "wire.py": "cb057791c62942be81631d1a191d7ab91cb6d838e2deea9b50d2e172b65c16ae"
+  },
+  "sources": {
+    "collective_routes.py": "829bd854e6e868c011b5667ddf7fcd877bb77415d1fe7604ae6fd266d9225bf5",
+    "dcatpfi_tools/service_transition_evidence.py": "5ae1d1e22b9ddf1352ea453bd0cf1648b9fd36811fa6ffc340164d1a363c3c02",
+    "fault_injection/b3/service_catalogue.py": "3eb45584c5cd31f6039c040ce099f21cfc0c4c7dde09002fcf535b67ef4bc177",
+    "fault_injection/b3/service_dispatch_ops.py": "684b0380674668e7810da9778d1dc7c8e62d0cbd09b1789d9ed57e57c23e1ce7",
+    "fault_injection/b3/service_moe_call.py": "f307c2bdc8ccedcc699a4a86fdd6a9aeb92479ba29bd8e4ae07b89e2c71a02c7",
+    "fault_injection/b3/service_prepared_text.py": "cf560486da2622eda357ff962e1de4c484e241384267dbbb2dcc0206dc994f82",
+    "installed_tp8_21.py": "ec40f6391ae33821c130f99987693ec2e3aa7ab923e43127f15139f4214d9e20",
+    "replay_replica_cycle.py": "24e1210c3b42b90e2f37ed6799507260cdb84bf85d4f6c3faded1943804395e2",
+    "replica_cycle.py": "f4c6936226c9ab81227d637878c1274b290454d2bbc96150d97607ca71e756b4",
+    "replica_routes.py": "c49f80a82ca17c66c9e32126c513574e3428857912ec742dd1b4a8323eee48ae",
+    "test_replica_cycle.py": "006f7f68d554dc696c9e1c0a4d049f68b89623171c39e2d1f4977a6e31dd1111",
+    "test_replica_routes.py": "77974b4c361e2f75448139ccdddd57da7e52f994c2d7a05538928c9dfb546df6",
+    "two-engines.json": "936761fe7aaee2ec109ccdb570f2229695b0c211b71fc6972aa52fff4a13b7a9"
+  },
+  "stacks": {
+    "q2": {
+      "after_release": {
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            12
+          ],
+          "e1": [
+            0,
+            0,
+            4
+          ]
+        },
+        "result": true
+      },
+      "archive": "2fc34f4aaa73275883349ccf3f5c768e63884bc882e40f8fe96897dc6b254cbf",
+      "asymmetric_resume": "PARTIAL_RESUME",
+      "both_results": {
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            4
+          ],
+          "e1": [
+            1,
+            1,
+            0
+          ]
+        },
+        "result": false
+      },
+      "code": {
+        "vllm/config/parallel.py": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c",
+        "vllm/v1/core/block_pool.py": "6ce9df56a0b90c9859a32820b2097528ff1c1aca1c371b0142886933c1413872",
+        "vllm/v1/core/sched/interface.py": "0a7317200e93e6ef6bc8b18dacc4e1b2e542612828b0959b0f8a2622f9647cf2",
+        "vllm/v1/core/sched/scheduler.py": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+        "vllm/v1/engine/core.py": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+        "vllm/v1/engine/core_client.py": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc"
+      },
+      "consensus_at": 1,
+      "drain": "DRAIN_INCOMPLETE",
+      "early_signal": {
+        "paused": true,
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            8
+          ],
+          "e1": [
+            1,
+            1,
+            0
+          ]
+        },
+        "result": true
+      },
+      "extra_resume_exchanges": 0,
+      "finished_at": 16,
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "mask": {
+        "disabled_tp0": [
+          true,
+          true
+        ],
+        "dummy_tp0": [
+          false,
+          false
+        ],
+        "mask_input": [
+          true,
+          true
+        ],
+        "runner_mask_helper": true,
+        "skip_model_dp_sync_without_kv_transfer": false
+      },
+      "observed_counts": [
+        0,
+        1
+      ],
+      "scope": "archived methods with simulated DP CPU transport; dev44 image match by image ID and client digest",
+      "second_engine_rejected": true,
+      "waiting_alone": "DRAIN_INCOMPLETE"
+    },
+    "q3": {
+      "after_release": {
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            12
+          ],
+          "e1": [
+            0,
+            0,
+            4
+          ]
+        },
+        "result": true
+      },
+      "archive": "5d6afc270f95185bd69368a705bfce1e2b88ec76cefb2c225a9b9c0759a3214f",
+      "asymmetric_resume": "PARTIAL_RESUME",
+      "both_results": {
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            4
+          ],
+          "e1": [
+            1,
+            1,
+            0
+          ]
+        },
+        "result": false
+      },
+      "code": {
+        "vllm/config/parallel.py": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c",
+        "vllm/v1/core/block_pool.py": "6ce9df56a0b90c9859a32820b2097528ff1c1aca1c371b0142886933c1413872",
+        "vllm/v1/core/sched/interface.py": "0a7317200e93e6ef6bc8b18dacc4e1b2e542612828b0959b0f8a2622f9647cf2",
+        "vllm/v1/core/sched/scheduler.py": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+        "vllm/v1/engine/core.py": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+        "vllm/v1/engine/core_client.py": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc"
+      },
+      "consensus_at": 1,
+      "drain": "DRAIN_INCOMPLETE",
+      "early_signal": {
+        "paused": true,
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            8
+          ],
+          "e1": [
+            1,
+            1,
+            0
+          ]
+        },
+        "result": true
+      },
+      "extra_resume_exchanges": 0,
+      "finished_at": 16,
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "mask": {
+        "disabled_tp0": [
+          true,
+          true
+        ],
+        "dummy_tp0": [
+          false,
+          false
+        ],
+        "mask_input": [
+          true,
+          true
+        ],
+        "runner_mask_helper": true,
+        "skip_model_dp_sync_without_kv_transfer": false
+      },
+      "observed_counts": [
+        0,
+        1
+      ],
+      "scope": "archived methods with simulated DP CPU transport; dev44 image match by image ID and client digest",
+      "second_engine_rejected": true,
+      "waiting_alone": "DRAIN_INCOMPLETE"
+    },
+    "v2": {
+      "after_release": {
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            12
+          ],
+          "e1": [
+            0,
+            0,
+            4
+          ]
+        },
+        "result": true
+      },
+      "archive": "3f9402c8734a6d3916dba435702b0df17cbc5eacf0b0586d0a1de89b6de34c53",
+      "asymmetric_resume": "PARTIAL_RESUME",
+      "both_results": {
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            4
+          ],
+          "e1": [
+            1,
+            1,
+            0
+          ]
+        },
+        "result": false
+      },
+      "code": {
+        "vllm/config/parallel.py": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760",
+        "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+        "vllm/v1/core/sched/interface.py": "ae946f9beb96941498bb1003893615d8b2203e60fa83fb29ce128fb747d84a25",
+        "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+        "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+        "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+      },
+      "consensus_at": 1,
+      "drain": "DRAIN_INCOMPLETE",
+      "early_signal": {
+        "paused": true,
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            8
+          ],
+          "e1": [
+            1,
+            1,
+            0
+          ]
+        },
+        "result": true
+      },
+      "extra_resume_exchanges": 1,
+      "finished_at": 16,
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "mask": {
+        "runner_mask_helper": false,
+        "skip_model_dp_sync_without_kv_transfer": false
+      },
+      "observed_counts": [
+        0,
+        1
+      ],
+      "scope": "archived methods with simulated DP CPU transport; dev44 image match by image ID and client digest",
+      "second_engine_rejected": true,
+      "waiting_alone": "DRAIN_INCOMPLETE"
+    },
+    "v3": {
+      "after_release": {
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            12
+          ],
+          "e1": [
+            0,
+            0,
+            4
+          ]
+        },
+        "result": true
+      },
+      "archive": "9f600201e1067d915ae483fbe83711d706d1b61c4772218f7d281fc01060ffa9",
+      "asymmetric_resume": "PARTIAL_RESUME",
+      "both_results": {
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            4
+          ],
+          "e1": [
+            1,
+            1,
+            0
+          ]
+        },
+        "result": false
+      },
+      "code": {
+        "vllm/config/parallel.py": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760",
+        "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+        "vllm/v1/core/sched/interface.py": "ae946f9beb96941498bb1003893615d8b2203e60fa83fb29ce128fb747d84a25",
+        "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+        "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+        "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+      },
+      "consensus_at": 1,
+      "drain": "DRAIN_INCOMPLETE",
+      "early_signal": {
+        "paused": true,
+        "per_pool": {
+          "e0": [
+            0,
+            0,
+            8
+          ],
+          "e1": [
+            1,
+            1,
+            0
+          ]
+        },
+        "result": true
+      },
+      "extra_resume_exchanges": 1,
+      "finished_at": 16,
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "mask": {
+        "runner_mask_helper": false,
+        "skip_model_dp_sync_without_kv_transfer": false
+      },
+      "observed_counts": [
+        0,
+        1
+      ],
+      "scope": "archived methods with simulated DP CPU transport; dev44 image match by image ID and client digest",
+      "second_engine_rejected": true,
+      "waiting_alone": "DRAIN_INCOMPLETE"
+    }
+  },
+  "tests": 7,
+  "wheel": "a39b9b8098a616fe29fe7c79cd49234b7a7371e305a46185434fdb822722ffc8"
+}

@@ -180,3 +180,36 @@ def tp_routes(run, tp, reports):
                               business_bf16_arguments=sum(c['route']=='BF16_SUM_ARGUMENT' and
                                                          not c['dummy'] for c in observed)))
     return dict(groups=summaries, native_proven=False, qualification_granted=False)
+
+def mc2_source_rows(domain, *, model, runner, prepared, global_bs, runner_padding,
+                    dispatch_mask, combine_mask):
+    """Check a source shard, not remote destinations. None denotes non-business rows.
+
+    Active transport lanes alone prove no business. The scheduler and prepare
+    map must first identify each source row. Do not use this for fused MC2.
+    """
+    check(domain.dispatch=='MC2' and (model,runner) in (('q4','v2'),('v41','v1')),
+          'MC2_STACK')
+    check(natural(global_bs), 'GLOBAL_BS')
+    def mask(x):
+        return type(x) in (tuple,list) and len(x)==len(prepared) and all(type(i) is bool for i in x)
+    if model=='q4' or runner_padding is not None:
+        check(mask(runner_padding),'RUNNER_PADDING')
+    if global_bs==0:
+        check(mask(dispatch_mask) and mask(combine_mask) and
+              tuple(dispatch_mask)==tuple(combine_mask),'MC2_MASK')
+    else:
+        check(dispatch_mask is None and combine_mask is None,'MC2_UNEXPECTED_MASK')
+    rows=[]
+    extra=[]
+    for i,o in enumerate(prepared):
+        if o is None:
+            if global_bs==0 and dispatch_mask[i]:
+                extra.append(i)
+            continue
+        check(o in domain.origins and o not in rows and
+              (runner_padding is None or not runner_padding[i]),'MC2_UNPROVEN_SOURCE')
+        check(global_bs>0 or dispatch_mask[i],'MC2_INACTIVE_BUSINESS')
+        rows.append(o)
+    return dict(origins=tuple(rows),masked_transport=global_bs==0,
+                active_nonbusiness=tuple(extra),remote_contributions_known=False)
