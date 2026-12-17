@@ -1,5 +1,7 @@
 """Read-only census for the two native DP2 layouts. No scheduling or write RPC."""
 import asyncio
+from hashlib import sha256
+import json
 import os
 import re
 
@@ -148,6 +150,8 @@ class ReplicaDiscovery:
     def __init__(self, engine, args, timeout=45):
         self.engine, self.args, self.timeout = engine, args, timeout
         self.front = frontend(engine, args)
+        self.api_pid = os.getpid()
+        self.api_boot = os.urandom(16).hex()
         self.client = engine.engine_core
         self.groups = None
 
@@ -190,14 +194,33 @@ class ReplicaDiscovery:
         by_rank = {x['rank']: x for group in rows.values() for x in group}
         return [by_rank[i] for i in self.members]
 
-def merge_views(records):
+def capture_id(front, phase):
+    """One discovery per service launch and phase, shared by all visible APIs."""
+    require(phase in ('startup','before_stop','shutdown'), 'PHASE')
+    require(isinstance(front.get('run'),str) and re.fullmatch('[0-9a-f]{32}',front['run']), 'RUN_ID')
+    scope=[front[k] for k in ('run','profile','port','api_count')]
+    return sha256(json.dumps([*scope,phase],separators=(',',':')).encode()).hexdigest()
+
+
+def merge_views(records, *, startup=None):
     """Join a single phase from all API processes. This grants no control."""
     require(type(records) is list and records, 'NO_API')
     first = records[0]
     front = first['frontend']
     count = front['api_count']
     require(natural(count) and count == len(records), 'API_COUNT')
+    phase = first.get('phase')
+    operation = capture_id(front,phase)
+    previous = {}
+    if phase=='startup':
+        require(startup is None, 'UNEXPECTED_STARTUP')
+    else:
+        require(type(startup) is list and startup and startup[0].get('phase')=='startup',
+                'STARTUP_REQUIRED')
+        merge_views(startup)
+        previous={x['frontend']['api_index']:x for x in startup}
     indexes = set()
+    roster = {}
     by_engine = {}
     for record in records:
         other = record['frontend']
@@ -205,7 +228,20 @@ def merge_views(records):
         require(natural(index) and index < count and index not in indexes and
                 dict(other, api_index=front['api_index']) == front, 'API_IDENTITY')
         indexes.add(index)
-        require(record.get('phase') == first.get('phase') and
+        pid,boot=record.get('api_pid'),record.get('api_boot')
+        require(natural(pid) and pid>0 and type(boot) is str and re.fullmatch('[0-9a-f]{32}',boot)
+                and all(r['boot']!=boot and r['pid']!=pid for r in roster.values()), 'API_PROCESS')
+        roster[index]=dict(pid=pid,boot=boot)
+        require(record.get('phase')==phase and record.get('operation')==operation,'PHASE')
+        if previous:
+            start=previous.get(index)
+            require(start and all(start[k]==record[k] for k in
+                    ('frontend','api_boot','api_pid','identity','members','tp_groups')) and
+                    record.get('startup_sha256')==sha256(json.dumps(start,sort_keys=True,
+                                            ensure_ascii=False).encode()).hexdigest(), 'STARTUP_DRIFT')
+        else:
+            require('startup_sha256' not in record,'UNEXPECTED_STARTUP')
+        require(
                 all(record[k] is False for k in ('plugin','control_enabled','bindings',
                                                  'qualification_granted','calls_observed')) and
                 all(record[k] == first[k] for k in ('members', 'identity', 'tp_groups')),
@@ -234,6 +270,7 @@ def merge_views(records):
     require({str(k):v for k,v in first['tp_groups'].items()} == {str(k):v for k,v in groups.items()}
             and members == groups[0]+groups[1], 'TP_ORDER')
     return dict(run=front['run'], port=front['port'], apis=sorted(indexes), tp=groups,
+                api_roster=roster, phase=phase, operation=operation,
                 ep=first['identity'][0]['ep'], boots={x['rank']:x['boot'] for x in first['identity']},
                 async_scheduling=first['identity'][0]['async_scheduling'], prefix=first['identity'][0]['prefix'],
                 qualification_granted=False, control_enabled=False)

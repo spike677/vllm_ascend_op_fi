@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from artifact_comparison import inventory, compare, CONFIG, QUANT, INDEX
+from artifact_comparison import inventory, compare, CONFIG, QUANT, INDEX, QUANT_INDEX
 
 
 class TestArtifacts(unittest.TestCase):
@@ -59,6 +59,48 @@ class TestArtifacts(unittest.TestCase):
         self.write(CONFIG,{'num_hidden_layers':4})
         with self.assertRaisesRegex(ValueError,'METADATA_MISMATCH'):
             inventory(self.root,self.root/'proof')
+
+    def test_per_key_precedence_and_conflicts(self):
+        keys=['layers.1.engram.embed.weight','layers.14.engram.embed.weight']
+        self.write(CONFIG,dict(engram_layer_ids=[1,14,16]))
+        self.assertEqual(inventory(self.root)[0]['index_audit']['status'],'no_index')
+        self.write('unrecognized.index.json',{'weight_map':{'unknown':'ignore'}})
+        self.assertEqual(inventory(self.root)[0]['index_audit']['status'],'unknown_index')
+        self.write(QUANT_INDEX,dict(weight_map={keys[0]:'a'}))
+        report=inventory(self.root)[0]
+        self.assertEqual(report['weight_index']['keys'],1)
+        self.assertFalse(report['index_audit']['engram'][keys[1]]['found'])
+        self.write(INDEX,dict(weight_map=dict(zip(keys,('a','b')))))
+        report=inventory(self.root)[0]
+        audit=report['index_audit']
+        self.assertEqual([audit['engram'][k]['index'] for k in keys],[QUANT_INDEX,INDEX])
+        self.assertEqual(audit['indices'][INDEX]['overlap'],1)
+        self.assertEqual(report['weight_index']['keys'],2)
+        self.assertFalse(audit['shards_read'])
+        self.write('facts',dict(metadata=report['raw_sha256']))
+        self.write(INDEX,dict(weight_map={keys[1]:'d'}))
+        with self.assertRaisesRegex(ValueError,'FACTS_INDEX'):
+            inventory(self.root,self.root/'facts')
+        self.write(INDEX,dict(weight_map={keys[0]:'b'}))
+        with self.assertRaisesRegex(ValueError,'CONFLICTING_WEIGHT_MAP'):
+            inventory(self.root)
+
+    def test_file_listing_is_not_a_loaded_shard(self):
+        self.write(QUANT_INDEX,dict(weight_map={'key':'one.safetensors'}))
+        files=[dict(Name=name,Size=(self.root/name).stat().st_size) for name in (CONFIG,QUANT,QUANT_INDEX)]
+        listing=self.root/'manifest.json'
+        self.write(listing.name,dict(files=files))
+        out=inventory(self.root,manifest=listing)[0]['index_audit']
+        self.assertEqual(out['missing_shards'],['one.safetensors'])
+        self.assertIsNone(out['listed_shard_bytes'])
+        files.append(dict(Name='one.safetensors',Size=128))
+        self.write(listing.name,dict(files=files))
+        out=inventory(self.root,manifest=listing)[0]['index_audit']
+        self.assertEqual(out['listed_shard_bytes'],128)
+        self.assertFalse(out['shards_read'])
+        self.write(listing.name,dict(files=files+files))
+        with self.assertRaisesRegex(ValueError,'MANIFEST_FILE'):
+            inventory(self.root,manifest=listing)
 
     def test_duplicate_and_nonfinite_keys_rejected(self):
         for s in ['{"w":1,"w":2}','{"w":NaN}']:

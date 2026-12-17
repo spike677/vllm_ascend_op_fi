@@ -89,7 +89,7 @@ class TestDiscovery(unittest.IsolatedAsyncioTestCase):
         view.validate(engine.args)
         ctl=ReplicaDiscovery(engine, engine.args)
         await ctl.start()
-        return await view.snapshot(ctl,['projection'])
+        return await view.snapshot(ctl,['projection'],phase='startup')
 
     async def test_layout_and_utility(self):
         for width, profile in [(2,'q4'),(8,'v41')]:
@@ -141,13 +141,59 @@ class TestDiscovery(unittest.IsolatedAsyncioTestCase):
         engine.client_count=2
         a=await self.capture(engine)
         engine.client_index=1
-        b=await self.capture(engine)
+        with patch('os.getpid',return_value=os.getpid()+1):
+            b=await self.capture(engine)
         self.assertEqual(merge_views([b,a])['apis'],[0,1])
         with self.assertRaises(ValueError):merge_views([a])
         with self.assertRaises(ValueError):merge_views([a,a])
         engine.args.port=8182
         os.environ['DCAT_DISCOVERY_RUN_ID']='e'*32
         with self.assertRaises(ValueError):merge_views([a, await self.capture(engine)])
+
+    async def test_phases_and_frontend_boot(self):
+        from hashlib import sha256
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        engine=MockCore()
+        engine.client_count=2
+        starts=[]
+        ends=[]
+        for i in range(2):
+            engine.client_index=i
+            with patch('os.getpid',return_value=600+i),TemporaryDirectory() as folder:
+                ctl=ReplicaDiscovery(engine,engine.args)
+                await ctl.start()
+                with self.assertRaisesRegex(ValueError,'PHASE'):
+                    await view.snapshot(ctl,['projection'])
+                start=await view.snapshot(ctl,['projection'],phase='startup')
+                view.save(Path(folder),'startup',start)
+                end=await view.snapshot(ctl,['projection'],phase='before_stop')
+                raw=(Path(folder)/'discovery-startup.json').read_bytes()
+                end['startup_sha256']=sha256(raw).hexdigest()
+                starts.append(json.loads(raw))
+                ends.append(json.loads(json.dumps(end)))
+                with self.assertRaisesRegex(ValueError,'PHASE'):
+                    view.save(Path(folder),'shutdown',end)
+        self.assertEqual(merge_views(ends[::-1],startup=starts)['phase'],'before_stop')
+        with self.assertRaisesRegex(ValueError,'STARTUP_REQUIRED'):merge_views(ends)
+        with self.assertRaisesRegex(ValueError,'PHASE'):merge_views([starts[0],ends[1]])
+        for key in ('operation','phase','api_pid','api_boot'):
+            bad=deepcopy(starts)
+            for item in bad:
+                del item[key]
+            with self.assertRaises(ValueError):merge_views(bad)
+        for field in ('api_boot','api_pid'):
+            bad=deepcopy(starts)
+            bad[1][field]=bad[0][field]
+            with self.assertRaisesRegex(ValueError,'API_PROCESS'):merge_views(bad)
+        for field,value in [('api_pid',700),('api_boot','b'*32),('operation','lost'),
+                            ('phase','shutdown'),('startup_sha256',ends[0]['startup_sha256'])]:
+            bad=deepcopy(ends)
+            bad[1][field]=value
+            with self.assertRaises(ValueError):merge_views(bad,startup=starts)
+        changed=deepcopy(starts)
+        changed[1]['status'][0]['encoder']={'caches':{}}
+        with self.assertRaisesRegex(ValueError,'STARTUP_DRIFT'):merge_views(ends,startup=changed)
 
     async def test_only_scoped(self):
         engine=MockCore()

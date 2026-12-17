@@ -9,6 +9,9 @@ from pathlib import Path
 CONFIG = 'config.json'
 QUANT = 'quant_model_description.json'
 INDEX = 'model.safetensors.index.json'
+QUANT_INDEX = 'quant_model_weights.safetensors.index.json'
+# AscendParallelEngramEmbedding._checkpoint_index searches in this order per key.
+INDEX_ORDER = (QUANT_INDEX, INDEX)
 RUNTIME = ('effective_config','parsed_role_fields','model_classes','shards','versions','image','patches',
            'quantization_methods','readers','weight_revision','weight_manifest_sha256')
 
@@ -48,19 +51,69 @@ def delta(left, right):
                 equal=not (added or removed or changed))
 
 
-def inventory(root, facts=None):
+def index_inventory(root, source, text, manifest=None):
+    """Resolve keys from metadata only. Never open a tensor file or execute model code."""
+    keys, origins, details = {}, {}, {}
+    unknown = sorted(p.name for p in root.glob('*.index.json') if p.name not in INDEX_ORDER)
+    for name in INDEX_ORDER:
+        path = root/name
+        if not path.is_file():
+            continue
+        index, source[name] = read(path)
+        mapping = index.get('weight_map')
+        if not isinstance(mapping, dict) or not mapping or not all(
+                key and type(v) is str and v for key,v in mapping.items()):
+            raise ValueError('WEIGHT_MAP')
+        overlap = 0
+        for key, shard in mapping.items():
+            if key in keys:
+                if keys[key] != shard:
+                    raise ValueError('CONFLICTING_WEIGHT_MAP ' + key)
+                overlap += 1
+                continue
+            keys[key], origins[key] = shard, name
+        details[name] = dict(keys=len(mapping),selected=len(mapping)-overlap,overlap=overlap,
+                             map_sha256=signature(mapping))
+    audit = dict(search_order=list(INDEX_ORDER),unrecognized=unknown,indices=details,
+                 status='indexed' if keys else ('unknown_index' if unknown else 'no_index'),
+                 shards_read=False,repository=None,revision=None,manifest_checked=False)
+    if manifest is not None:
+        files, source['manifest'] = read(manifest)
+        sizes = {}
+        if not isinstance(files.get('files'),list) or not files['files']:
+            raise ValueError('MANIFEST_FILES')
+        for item in files['files']:
+            if (not isinstance(item,dict) or type(item.get('Name')) is not str or not item['Name']
+                    or type(item.get('Size')) is not int or item['Size']<0 or item['Name'] in sizes):
+                raise ValueError('MANIFEST_FILE')
+            sizes[item['Name']] = item['Size']
+        for k in (CONFIG,QUANT,*details):
+            if sizes.get(k)!=(root/k).stat().st_size:
+                raise ValueError('MANIFEST_METADATA_MISMATCH '+k)
+        shards = set(keys.values())
+        missing = sorted(shards - sizes.keys())
+        audit.update(manifest_checked=True,repository=files.get('repository'),revision=files.get('revision'),
+                     missing_shards=missing,listed_shard_bytes=None if missing or not shards else
+                     sum(sizes[k] for k in shards))
+    engram = {}
+    for layer in text.get('engram_layer_ids') or []:
+        key = f'layers.{layer}.engram.embed.weight'
+        engram[key] = dict(index=origins.get(key),shard=keys.get(key),found=key in keys)
+    audit['engram'] = engram
+    return keys or None,audit
+
+
+def inventory(root, facts=None, *, manifest=None):
     config, a = read(root/CONFIG)
     quant, b = read(root/QUANT)
     text = config.get('text_config', config)
     if not isinstance(text,dict) or not text:
         raise ValueError('TEXT_CONFIG')
     source = {CONFIG:a, QUANT:b}
-    idx = None
-    if (root/INDEX).is_file():
-        index, source[INDEX] = read(root/INDEX)
-        idx = index.get('weight_map')
-        if not isinstance(idx, dict) or not idx or not all(type(v) is str and v for v in idx.values()):
-            raise ValueError('WEIGHT_MAP')
+    idx, index_audit = index_inventory(root,source,text,manifest)
+    recipe = root/'quantization_recipe.yaml'
+    if recipe.is_file():
+        source[recipe.name] = sha256(recipe.read_bytes()).hexdigest()
     record = {}
     if facts is not None:
         proof, source['evidence'] = read(facts)
@@ -68,7 +121,7 @@ def inventory(root, facts=None):
         bound = full.get('metadata',proof.get('metadata',{}))
         if not all(bound.get(k)==source[k] for k in (CONFIG,QUANT)):
             raise ValueError('FACTS_METADATA_MISMATCH')
-        if idx is not None and bound.get(INDEX)!=source[INDEX]:
+        if any(bound.get(name)!=source.get(name) for name in INDEX_ORDER):
             raise ValueError('FACTS_INDEX_MISMATCH')
         record = {k:proof[k] for k in RUNTIME if k in proof and proof[k] not in (None,'',[],{})}
         if full.get('fields'):
@@ -77,7 +130,8 @@ def inventory(root, facts=None):
             raise ValueError('EFFECTIVE_FIELDS')
     methods = Counter(v if type(v) is str and v in ('FLOAT','W8A8_DYNAMIC','W4A8_DYNAMIC')
                       else 'other' for v in quant.values())
-    report = dict(raw_sha256=source, config_sha256=signature(config), quant_sha256=signature(quant),
+    report = dict(raw_sha256=source, index_audit=index_audit,
+                  config_sha256=signature(config), quant_sha256=signature(quant),
                   quant_keys=len(quant), methods=dict(methods), layers=text.get('num_hidden_layers'),
                   index_sources=text.get('index_source_layer_ids'), kv_sources=text.get('kv_source_layer_ids'),
                   weight_index=None if idx is None else dict(keys=len(idx),shards=len(set(idx.values())),
@@ -112,11 +166,12 @@ def main():
     parser.add_argument('target',type=Path,nargs='?')
     parser.add_argument('--reference-facts',type=Path)
     parser.add_argument('--target-facts',type=Path)
+    parser.add_argument('--target-manifest',type=Path,help='Pinned file listing with Name and Size')
     args=parser.parse_args()
-    if args.target_facts and not args.target:
-        parser.error('--target-facts needs a target directory')
+    if (args.target_facts or args.target_manifest) and not args.target:
+        parser.error('Target metadata requires a target directory')
     result=compare(inventory(args.reference,args.reference_facts),
-                   inventory(args.target,args.target_facts) if args.target else None)
+                   inventory(args.target,args.target_facts,manifest=args.target_manifest) if args.target else None)
     print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
 
 

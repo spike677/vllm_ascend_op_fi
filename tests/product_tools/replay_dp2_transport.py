@@ -89,7 +89,7 @@ async def run(sources, root):
             ctl=ReplicaDiscovery(core,core.args,timeout=.1 if mode=='timeout' else 4)
             try:
                 await ctl.start()
-                group=await snapshot(ctl,[fixture.NAME])
+                group=await snapshot(ctl,[fixture.NAME],phase='startup')
             except (ValueError, ConnectionError,asyncio.TimeoutError) as error:
                 if mode in ('identity','resolve','status'):
                     check(str(error)=='DP2_REPLY_1' and core.log[-1][0]==mode,'WRONG_ERROR')

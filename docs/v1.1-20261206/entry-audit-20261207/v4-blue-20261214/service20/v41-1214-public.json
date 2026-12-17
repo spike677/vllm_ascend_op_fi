@@ -1,0 +1,468 @@
+{
+  "actual_routing_proven": false,
+  "affected": {
+    "expert_weights": 46080,
+    "expert_weights_scale_offset": 138240,
+    "mtp_weights": 1164,
+    "removed_scale_bias": 46080,
+    "unchanged_main_roles": {
+      "attn.indexer.wq_b": {
+        "count": 8,
+        "methods": [
+          "W8A8_DYNAMIC"
+        ]
+      },
+      "attn.wo_b": {
+        "count": 40,
+        "methods": [
+          "FLOAT"
+        ]
+      },
+      "attn.wq_b": {
+        "count": 40,
+        "methods": [
+          "W8A8_DYNAMIC"
+        ]
+      },
+      "ffn.gate": {
+        "count": 40,
+        "methods": [
+          "FLOAT"
+        ]
+      },
+      "ffn.shared_experts.w1": {
+        "count": 40,
+        "methods": [
+          "W8A8_DYNAMIC"
+        ]
+      },
+      "ffn.shared_experts.w2": {
+        "count": 40,
+        "methods": [
+          "W8A8_DYNAMIC"
+        ]
+      },
+      "ffn.shared_experts.w3": {
+        "count": 40,
+        "methods": [
+          "W8A8_DYNAMIC"
+        ]
+      }
+    }
+  },
+  "belongs_to_88": null,
+  "differences": {
+    "config": {
+      "added": {
+        "count": 0,
+        "first": [],
+        "keys_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "changed": {
+        "count": 0,
+        "first": [],
+        "keys_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "equal": true,
+      "removed": {
+        "count": 0,
+        "first": [],
+        "keys_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "quant": {
+      "added": {
+        "count": 2328,
+        "first": [
+          "mtp.0.attn.wq_b.weight_offset",
+          "mtp.0.attn.wq_b.weight_scale",
+          "mtp.0.ffn.experts.0.w1.weight_offset",
+          "mtp.0.ffn.experts.0.w1.weight_scale",
+          "mtp.0.ffn.experts.0.w2.weight_offset",
+          "mtp.0.ffn.experts.0.w2.weight_scale",
+          "mtp.0.ffn.experts.0.w3.weight_offset",
+          "mtp.0.ffn.experts.0.w3.weight_scale",
+          "mtp.0.ffn.experts.1.w1.weight_offset",
+          "mtp.0.ffn.experts.1.w1.weight_scale",
+          "mtp.0.ffn.experts.1.w2.weight_offset",
+          "mtp.0.ffn.experts.1.w2.weight_scale"
+        ],
+        "keys_sha256": "57d218192b7ee099811a449e8521099061a93485aba5b0217932c30d28a1910b"
+      },
+      "changed": {
+        "count": 139404,
+        "first": [
+          "layers.0.ffn.experts.0.w1.weight",
+          "layers.0.ffn.experts.0.w1.weight_offset",
+          "layers.0.ffn.experts.0.w1.weight_scale",
+          "layers.0.ffn.experts.0.w2.weight",
+          "layers.0.ffn.experts.0.w2.weight_offset",
+          "layers.0.ffn.experts.0.w2.weight_scale",
+          "layers.0.ffn.experts.0.w3.weight",
+          "layers.0.ffn.experts.0.w3.weight_offset",
+          "layers.0.ffn.experts.0.w3.weight_scale",
+          "layers.0.ffn.experts.1.w1.weight",
+          "layers.0.ffn.experts.1.w1.weight_offset",
+          "layers.0.ffn.experts.1.w1.weight_scale"
+        ],
+        "keys_sha256": "b830168c213f6a6fb8141ce199ed407b29a337ae79b42c038f9f6d70227f5422"
+      },
+      "equal": false,
+      "removed": {
+        "count": 46080,
+        "first": [
+          "layers.0.ffn.experts.0.w1.scale_bias",
+          "layers.0.ffn.experts.0.w2.scale_bias",
+          "layers.0.ffn.experts.0.w3.scale_bias",
+          "layers.0.ffn.experts.1.w1.scale_bias",
+          "layers.0.ffn.experts.1.w2.scale_bias",
+          "layers.0.ffn.experts.1.w3.scale_bias",
+          "layers.0.ffn.experts.10.w1.scale_bias",
+          "layers.0.ffn.experts.10.w2.scale_bias",
+          "layers.0.ffn.experts.10.w3.scale_bias",
+          "layers.0.ffn.experts.100.w1.scale_bias",
+          "layers.0.ffn.experts.100.w2.scale_bias",
+          "layers.0.ffn.experts.100.w3.scale_bias"
+        ],
+        "keys_sha256": "46f9abbcf0c727483ea74ddfa6160b1ce979988728e60894fec38a8dc9c28c0c"
+      }
+    },
+    "text": {
+      "added": {
+        "count": 0,
+        "first": [],
+        "keys_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "changed": {
+        "count": 0,
+        "first": [],
+        "keys_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "equal": true,
+      "removed": {
+        "count": 0,
+        "first": [],
+        "keys_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "weight_map": null
+  },
+  "facts": {
+    "effective_config": "pending",
+    "image": "pending",
+    "model_classes": "pending",
+    "parsed_role_fields": "pending",
+    "patches": "pending",
+    "quantization_methods": "pending",
+    "readers": "pending",
+    "shards": "pending",
+    "versions": "pending",
+    "weight_manifest_sha256": "pending",
+    "weight_revision": "pending"
+  },
+  "index_checks": {
+    "q2": {
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "loader": {
+        "cls": "AscendParallelEngramEmbedding",
+        "indices": [
+          "quant_model_weights.safetensors.index.json",
+          "model.safetensors.index.json"
+        ],
+        "method": [
+          467,
+          488
+        ],
+        "rejected": [
+          "no index",
+          "wrong key"
+        ],
+        "resolved": {
+          "layers.1.engram.embed.weight": "quant_model_weights-engram-1.safetensors",
+          "layers.14.engram.embed.weight": "quant_model_weights-engram-14.safetensors"
+        }
+      },
+      "sources": {
+        "vllm/model_executor/model_loader/default_loader.py": "f0e1090244ceb2cea8292e77e2c5d9e3a95dc8ecc3f16020de185084b6c2b306",
+        "vllm_ascend/models/deepseek_v41/engram/embedding.py": "b8584be5684f541111592212f9dfee447fa634fb12b2a158b1f594366fd60ad2",
+        "vllm_ascend/quantization/configs/modelslim_config.py": "f944519960a967bf57b6dfd3fade1e56b48149345c967fdb2a4c687787e72591",
+        "vllm_ascend/quantization/methods/w4a8/w4a8.py": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+        "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01"
+      }
+    },
+    "q3": {
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "loader": {
+        "cls": "AscendParallelEngramEmbedding",
+        "indices": [
+          "quant_model_weights.safetensors.index.json",
+          "model.safetensors.index.json"
+        ],
+        "method": [
+          467,
+          488
+        ],
+        "rejected": [
+          "no index",
+          "wrong key"
+        ],
+        "resolved": {
+          "layers.1.engram.embed.weight": "quant_model_weights-engram-1.safetensors",
+          "layers.14.engram.embed.weight": "quant_model_weights-engram-14.safetensors"
+        }
+      },
+      "sources": {
+        "vllm/model_executor/model_loader/default_loader.py": "f0e1090244ceb2cea8292e77e2c5d9e3a95dc8ecc3f16020de185084b6c2b306",
+        "vllm_ascend/models/deepseek_v41/engram/embedding.py": "b8584be5684f541111592212f9dfee447fa634fb12b2a158b1f594366fd60ad2",
+        "vllm_ascend/quantization/configs/modelslim_config.py": "f944519960a967bf57b6dfd3fade1e56b48149345c967fdb2a4c687787e72591",
+        "vllm_ascend/quantization/methods/w4a8/w4a8.py": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a",
+        "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01"
+      }
+    },
+    "v2": {
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "loader": {
+        "cls": "AscendParallelEngramEmbedding",
+        "indices": [
+          "quant_model_weights.safetensors.index.json",
+          "model.safetensors.index.json"
+        ],
+        "method": [
+          245,
+          266
+        ],
+        "rejected": [
+          "no index",
+          "wrong key"
+        ],
+        "resolved": {
+          "layers.1.engram.embed.weight": "quant_model_weights-engram-1.safetensors",
+          "layers.14.engram.embed.weight": "quant_model_weights-engram-14.safetensors"
+        }
+      },
+      "sources": {
+        "vllm/model_executor/model_loader/default_loader.py": "3101d49e14d78321ad9aa2aa5fb1a8d478d1c8a57511d12433afa5a174a53615",
+        "vllm_ascend/models/deepseek_v41/engram/embedding.py": "7aeb09a8fa6db216ffee9caf11cb7468bde48a7f1fe8b74ac69c335bc08b6ee0",
+        "vllm_ascend/quantization/configs/modelslim_config.py": "8759ea7d1574fa0dbb148a0c766418eb7edbcd9310a26f36987ded4669fac9f8",
+        "vllm_ascend/quantization/methods/w4a8/w4a8.py": "8e189bbc84e741872cfcc3a1ddd01412fd508790784fbf9e083056eff42ad673",
+        "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f"
+      }
+    },
+    "v3": {
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "loader": {
+        "cls": "AscendParallelEngramEmbedding",
+        "indices": [
+          "quant_model_weights.safetensors.index.json",
+          "model.safetensors.index.json"
+        ],
+        "method": [
+          245,
+          266
+        ],
+        "rejected": [
+          "no index",
+          "wrong key"
+        ],
+        "resolved": {
+          "layers.1.engram.embed.weight": "quant_model_weights-engram-1.safetensors",
+          "layers.14.engram.embed.weight": "quant_model_weights-engram-14.safetensors"
+        }
+      },
+      "sources": {
+        "vllm/model_executor/model_loader/default_loader.py": "3101d49e14d78321ad9aa2aa5fb1a8d478d1c8a57511d12433afa5a174a53615",
+        "vllm_ascend/models/deepseek_v41/engram/embedding.py": "7aeb09a8fa6db216ffee9caf11cb7468bde48a7f1fe8b74ac69c335bc08b6ee0",
+        "vllm_ascend/quantization/configs/modelslim_config.py": "8759ea7d1574fa0dbb148a0c766418eb7edbcd9310a26f36987ded4669fac9f8",
+        "vllm_ascend/quantization/methods/w4a8/w4a8.py": "8e189bbc84e741872cfcc3a1ddd01412fd508790784fbf9e083056eff42ad673",
+        "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f"
+      }
+    }
+  },
+  "loaded_model": false,
+  "manifest_reported_size": 577940550344,
+  "metadata_only": true,
+  "qualification_granted": false,
+  "reference": {
+    "config_sha256": "e06c440cc095b121f3d6bc92ff40d42b30e92a449be3f1fc0477554fb5b4395a",
+    "facts_sha256": {},
+    "index_audit": {
+      "engram": {
+        "layers.1.engram.embed.weight": {
+          "found": false,
+          "index": null,
+          "shard": null
+        },
+        "layers.14.engram.embed.weight": {
+          "found": false,
+          "index": null,
+          "shard": null
+        }
+      },
+      "indices": {},
+      "manifest_checked": false,
+      "repository": null,
+      "revision": null,
+      "search_order": [
+        "quant_model_weights.safetensors.index.json",
+        "model.safetensors.index.json"
+      ],
+      "shards_read": false,
+      "status": "no_index",
+      "unrecognized": []
+    },
+    "index_sources": [
+      2,
+      8,
+      14,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "kv_sources": [
+      2,
+      8,
+      14,
+      20
+    ],
+    "layers": 40,
+    "methods": {
+      "FLOAT": 2248,
+      "W4A8_DYNAMIC": 184320,
+      "W8A8_DYNAMIC": 505,
+      "other": 6
+    },
+    "quant_keys": 187079,
+    "quant_sha256": "3376d0affb9cf311c23f56516cbfcc89230ff08df921000786e93053003a78a6",
+    "raw_sha256": {
+      "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+      "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+    },
+    "weight_index": null
+  },
+  "reference_name": "1017 archived metadata",
+  "require_new_target": [
+    "baseline",
+    "recovery",
+    "effects",
+    "routing",
+    "topk",
+    "shared_experts"
+  ],
+  "review_status": "PUBLIC_CANDIDATE_ONLY",
+  "side_sha256": {
+    "index-stack.json": "f9a88e49fee0115e355cef9c814a0b05772255be008eb0f75bebb330a4276922",
+    "metadata.json": "ab23c3f86d4c914540f110f599c42524a3548667f454130e9a20956457bdc0ca",
+    "modelscope-list.json": "1d68b9cd71ae5d8505da479158189bd35b85e7abef67158f836e34e7a3cb8318",
+    "product-comparison.json": "da217b53cd68cb578b4c6c0d53e1a9d930e77b0dff57b8c8eb8709158269bad2"
+  },
+  "side_source": "side-native-multiapi-1214-20261217",
+  "source_candidate": {
+    "device_used": false,
+    "directory": "/home/dcat-q38-full-20261201/public-metadata-xinyanyy-v41-1214-39869eb7928963ce70bdc3ac385f30c7f87dac85",
+    "files": {
+      "config.json": [
+        3355,
+        "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7"
+      ],
+      "quant_model_description.json": [
+        8677636,
+        "2f4020a0a12daa621cfd2ff9d09a2c73e5674af7c624ef47df5c66796c3774bf"
+      ],
+      "quant_model_weights.safetensors.index.json": [
+        13843891,
+        "45660dee143d405474b71f0643d18ab9da2c0ec336ee17cb9f8b04b7e5da62de"
+      ],
+      "quantization_recipe.yaml": [
+        2679,
+        "4779326782ca418282761cfa3cb4ff6609f0b0585792f8691ed0360afeb94b0f"
+      ]
+    },
+    "free_home": 86046048256,
+    "new": true,
+    "repository": "xinyanyy/DeepSeek-V4.1-Flash-1214-W8A8-Ascend",
+    "revision": "39869eb7928963ce70bdc3ac385f30c7f87dac85",
+    "scope": "public candidate only; not attributed to .88",
+    "source_record": "1d68b9cd71ae5d8505da479158189bd35b85e7abef67158f836e34e7a3cb8318",
+    "time": "2026-12-17T12:12:39Z",
+    "weights_copied": false
+  },
+  "status": "REVIEW_REQUIRED",
+  "target": {
+    "config_sha256": "e06c440cc095b121f3d6bc92ff40d42b30e92a449be3f1fc0477554fb5b4395a",
+    "facts_sha256": {},
+    "index_audit": {
+      "engram": {
+        "layers.1.engram.embed.weight": {
+          "found": true,
+          "index": "quant_model_weights.safetensors.index.json",
+          "shard": "quant_model_weights-engram-1.safetensors"
+        },
+        "layers.14.engram.embed.weight": {
+          "found": true,
+          "index": "quant_model_weights.safetensors.index.json",
+          "shard": "quant_model_weights-engram-14.safetensors"
+        }
+      },
+      "indices": {
+        "quant_model_weights.safetensors.index.json": {
+          "keys": 143324,
+          "map_sha256": "836bd214e504adae2981889a7980784663bd5a4abc5d4eb64ade11e02b5d284a",
+          "overlap": 0,
+          "selected": 143324
+        }
+      },
+      "listed_shard_bytes": 780714357808,
+      "manifest_checked": true,
+      "missing_shards": [],
+      "repository": "xinyanyy/DeepSeek-V4.1-Flash-1214-W8A8-Ascend",
+      "revision": "39869eb7928963ce70bdc3ac385f30c7f87dac85",
+      "search_order": [
+        "quant_model_weights.safetensors.index.json",
+        "model.safetensors.index.json"
+      ],
+      "shards_read": false,
+      "status": "indexed",
+      "unrecognized": []
+    },
+    "index_sources": [
+      2,
+      8,
+      14,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "kv_sources": [
+      2,
+      8,
+      14,
+      20
+    ],
+    "layers": 40,
+    "methods": {
+      "FLOAT": 1084,
+      "W8A8_DYNAMIC": 142237,
+      "other": 6
+    },
+    "quant_keys": 143327,
+    "quant_sha256": "425ed1733c91f445a09b53244b68577faab63f79b6b7c590ce755f55431a3b6f",
+    "raw_sha256": {
+      "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+      "manifest": "1d68b9cd71ae5d8505da479158189bd35b85e7abef67158f836e34e7a3cb8318",
+      "quant_model_description.json": "2f4020a0a12daa621cfd2ff9d09a2c73e5674af7c624ef47df5c66796c3774bf",
+      "quant_model_weights.safetensors.index.json": "45660dee143d405474b71f0643d18ab9da2c0ec336ee17cb9f8b04b7e5da62de",
+      "quantization_recipe.yaml": "4779326782ca418282761cfa3cb4ff6609f0b0585792f8691ed0360afeb94b0f"
+    },
+    "weight_index": {
+      "keys": 143324,
+      "map_sha256": "836bd214e504adae2981889a7980784663bd5a4abc5d4eb64ade11e02b5d284a",
+      "shards": 138
+    }
+  },
+  "tool_sha256": "fdae4f740f9177552d704097df93070f69b028db3b0391adf828f2fe82ff9964",
+  "weight_equality_proven": false
+}

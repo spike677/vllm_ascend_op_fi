@@ -73,7 +73,14 @@ def validate(args):
           'FRONTEND_OR_GROUP')
 
 
-async def snapshot(controller, names):
+async def snapshot(controller, names, *, phase=None):
+    extra = {}
+    if hasattr(controller, 'front'):
+        from .service_replicas import capture_id
+        check(controller.api_pid==os.getpid(), 'API_PROCESS')
+        extra.update(frontend=controller.front, tp_groups=controller.groups, control_enabled=False,
+                     api_boot=controller.api_boot,api_pid=controller.api_pid,phase=phase,
+                     operation=capture_id(controller.front,phase))
     rows = await controller.rpc('resolve', names=list(names))
     status = await controller.rpc('status')
     check(all(x.get('ok') is True for x in rows + status) and
@@ -84,15 +91,17 @@ async def snapshot(controller, names):
         check(set(row['sites']) == set(names) and
               all('permit' not in site and site.get('reason') for site in row['sites'].values()),
               'UNEXPECTED_AUTHORITY')
-    extra = {}
-    if hasattr(controller, 'front'):
-        extra.update(frontend=controller.front, tp_groups=controller.groups, control_enabled=False)
     return dict(**extra, members=controller.members, identity=controller.identity, sites=rows, status=status,
                 plugin=False, bindings=False, qualification_granted=False, calls_observed=False)
 
 
 def save(folder, phase, record):
     check(folder.is_absolute() and folder.resolve() == folder and folder.is_dir(), 'FOLDER')
+    if 'frontend' in record:
+        from .service_replicas import capture_id
+        label='before_stop' if phase=='final' else phase
+        check(record.get('phase')==label and
+              record.get('operation')==capture_id(record['frontend'],label),'PHASE')
     with (folder / ('discovery-' + phase + '.json')).open('x', encoding='utf8') as out:
         json.dump(record, out, sort_keys=True, ensure_ascii=False)
 
@@ -120,7 +129,7 @@ async def discover(app):
         check(folder.is_absolute() and folder.resolve() == folder and folder.is_dir(), 'FOLDER')
         folder = folder / ('%s-api-%d' % (controller.front['run'], controller.front['api_index']))
         folder.mkdir(mode=0o700)
-    save(folder, 'startup', await snapshot(controller, names))
+    save(folder, 'startup', await snapshot(controller, names, phase='startup'))
     return folder, controller, names
 
 
@@ -140,7 +149,8 @@ async def before_stop(folder, controller, names):
             await asyncio.sleep(0.25)
         check(not marker.is_symlink() and marker.is_file() and marker.stat().st_size == 0, 'MARKER')
         unarmed()
-        record = await asyncio.wait_for(snapshot(controller, names), timeout=55)
+        entry = snapshot(controller, names, phase='before_stop') if hasattr(controller,'front') else snapshot(controller,names)
+        record = await asyncio.wait_for(entry, timeout=55)
         record.update(startup_sha256=marker.name.split('-')[-1], phase='before_stop')
     except Exception as exc:
         record = dict(error=type(exc).__name__ + ' ' + str(exc)[:256],
@@ -181,7 +191,11 @@ class Discovery:
                 # Native shutdown must run even if a worker already went away.
                 try:
                     unarmed()
-                    record = await snapshot(controller, names)
+                    if hasattr(controller,'front'):
+                        record = await snapshot(controller,names,phase='shutdown')
+                        record['startup_sha256']=final_request(folder).name.split('-')[-1]
+                    else:
+                        record = await snapshot(controller, names)
                 except Exception as exc:
                     record = dict(error=type(exc).__name__ + ' ' + str(exc)[:256],
                                   qualification_granted=False)
