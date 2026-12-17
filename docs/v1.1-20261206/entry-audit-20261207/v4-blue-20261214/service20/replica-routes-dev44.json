@@ -1,0 +1,414 @@
+{
+  "actual_dispatch": false,
+  "devices_used": false,
+  "overflow": [
+    {
+      "actual_consumption": false,
+      "assigned": 4,
+      "capacity": 3,
+      "changed": 1,
+      "changed_rows": 1,
+      "effective_weight_deltas": 1,
+      "expert": 2,
+      "first_omitted": [
+        9,
+        0
+      ],
+      "last_kept": [
+        8,
+        0
+      ],
+      "over_capacity": 1,
+      "owned": true,
+      "physical": 0,
+      "valid_pairs": 10,
+      "valid_rows": 10
+    },
+    {
+      "actual_consumption": false,
+      "assigned": 4,
+      "capacity": 3,
+      "changed": 1,
+      "changed_rows": 1,
+      "effective_weight_deltas": 1,
+      "expert": 2,
+      "first_omitted": [
+        3,
+        0
+      ],
+      "last_kept": [
+        4,
+        0
+      ],
+      "over_capacity": 1,
+      "owned": true,
+      "physical": 0,
+      "valid_pairs": 10,
+      "valid_rows": 10
+    }
+  ],
+  "qualification_granted": false,
+  "real_collective": false,
+  "real_model": false,
+  "sources": {
+    "collective_routes.py": "829bd854e6e868c011b5667ddf7fcd877bb77415d1fe7604ae6fd266d9225bf5",
+    "comm38-paths.json": "a4bac44b8ba99094e22d0e68d6029c668912ae03ee9a8af1fa19419bd96d1c1b",
+    "cpu-dp2-dev44.json": "bdd8431971835ba460fbf67d7af049dd585f73b3481365ae7e12ab89c3e4c515",
+    "replay_replica_routes.py": "3d79952bf416f144ef8059101d7ec34f92d6d36de52b125af7e2f5720f925bce",
+    "replica_routes.py": "1a1e6a15bb9ba49f524783542b2c071b7575514c24b401c34a5d8f5396496412",
+    "service_dispatch_ops.py": "684b0380674668e7810da9778d1dc7c8e62d0cbd09b1789d9ed57e57c23e1ce7",
+    "test_replica_routes.py": "77974b4c361e2f75448139ccdddd57da7e52f994c2d7a05538928c9dfb546df6"
+  },
+  "stacks": {
+    "q2": {
+      "cases": {
+        "int8": {
+          "groups": [
+            {
+              "business_bf16_arguments": 1,
+              "calls": [
+                {
+                  "dummy": false,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 1,
+                  "shape": [
+                    1,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                },
+                {
+                  "dummy": false,
+                  "route": "FRAMEWORK_CHANNEL_MAX_INT8_SUM",
+                  "sequence": 2,
+                  "shape": [
+                    2,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 0,
+              "group": [
+                15,
+                7
+              ]
+            },
+            {
+              "business_bf16_arguments": 0,
+              "calls": [
+                {
+                  "dummy": true,
+                  "route": "FRAMEWORK_CHANNEL_MAX_INT8_SUM",
+                  "sequence": 3,
+                  "shape": [
+                    3,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 1,
+              "group": [
+                19,
+                11
+              ]
+            }
+          ],
+          "native_proven": false,
+          "qualification_granted": false
+        },
+        "off": {
+          "groups": [
+            {
+              "business_bf16_arguments": 2,
+              "calls": [
+                {
+                  "dummy": false,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 1,
+                  "shape": [
+                    1,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                },
+                {
+                  "dummy": false,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 2,
+                  "shape": [
+                    2,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 0,
+              "group": [
+                15,
+                7
+              ]
+            },
+            {
+              "business_bf16_arguments": 0,
+              "calls": [
+                {
+                  "dummy": true,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 3,
+                  "shape": [
+                    3,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 1,
+              "group": [
+                19,
+                11
+              ]
+            }
+          ],
+          "native_proven": false,
+          "qualification_granted": false
+        }
+      },
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "int8_fixture_min_numel": 128,
+      "sources": {
+        "vllm/distributed/device_communicators/base_device_communicator.py": "396ed5e6bedf9ded2b5737923708ff6bee84e9a5fa5aa625e2ef279b3085a7d8",
+        "vllm_ascend/distributed/device_communicators/int8_all_reduce.py": "79715dbe62d0ee0599c0133b1cdd4f950255925addfa0d56bcc107df8172f9a1",
+        "vllm_ascend/distributed/device_communicators/mxfp8_all_reduce.py": "5f50b72acabe9f55e165b3d17d63cec3eae9d9b6aedf0df0398f28b35ee497d4",
+        "vllm_ascend/distributed/device_communicators/npu_communicator.py": "3601589d5568683831d2539db1113b7d4a7ca517af509f0ea752d48134528547"
+      }
+    },
+    "q3": {
+      "cases": {
+        "off": {
+          "groups": [
+            {
+              "business_bf16_arguments": 2,
+              "calls": [
+                {
+                  "dummy": false,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 1,
+                  "shape": [
+                    1,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                },
+                {
+                  "dummy": false,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 2,
+                  "shape": [
+                    2,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 0,
+              "group": [
+                15,
+                7
+              ]
+            },
+            {
+              "business_bf16_arguments": 0,
+              "calls": [
+                {
+                  "dummy": true,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 3,
+                  "shape": [
+                    3,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 1,
+              "group": [
+                19,
+                11
+              ]
+            }
+          ],
+          "native_proven": false,
+          "qualification_granted": false
+        }
+      },
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "int8_fixture_min_numel": null,
+      "sources": {
+        "vllm/distributed/device_communicators/base_device_communicator.py": "396ed5e6bedf9ded2b5737923708ff6bee84e9a5fa5aa625e2ef279b3085a7d8",
+        "vllm_ascend/distributed/device_communicators/int8_all_reduce.py": "79715dbe62d0ee0599c0133b1cdd4f950255925addfa0d56bcc107df8172f9a1",
+        "vllm_ascend/distributed/device_communicators/mxfp8_all_reduce.py": "5f50b72acabe9f55e165b3d17d63cec3eae9d9b6aedf0df0398f28b35ee497d4",
+        "vllm_ascend/distributed/device_communicators/npu_communicator.py": "3601589d5568683831d2539db1113b7d4a7ca517af509f0ea752d48134528547"
+      }
+    },
+    "v2": {
+      "cases": {
+        "off": {
+          "groups": [
+            {
+              "business_bf16_arguments": 2,
+              "calls": [
+                {
+                  "dummy": false,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 1,
+                  "shape": [
+                    1,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                },
+                {
+                  "dummy": false,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 2,
+                  "shape": [
+                    2,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 0,
+              "group": [
+                63,
+                55,
+                47,
+                39,
+                31,
+                23,
+                15,
+                7
+              ]
+            },
+            {
+              "business_bf16_arguments": 0,
+              "calls": [
+                {
+                  "dummy": true,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 3,
+                  "shape": [
+                    3,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 1,
+              "group": [
+                67,
+                59,
+                51,
+                43,
+                35,
+                27,
+                19,
+                11
+              ]
+            }
+          ],
+          "native_proven": false,
+          "qualification_granted": false
+        }
+      },
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "int8_fixture_min_numel": null,
+      "sources": {
+        "vllm/distributed/device_communicators/base_device_communicator.py": "e50d348c1818cd3ef4fc6451ccbcd23ee269226b6ef71dac705c48c7dac85715",
+        "vllm_ascend/distributed/device_communicators/npu_communicator.py": "90aaa39c4d53caecb5493ba00a45d953e89992cff5d2d5996388781aa302d5a8"
+      }
+    },
+    "v3": {
+      "cases": {
+        "off": {
+          "groups": [
+            {
+              "business_bf16_arguments": 2,
+              "calls": [
+                {
+                  "dummy": false,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 1,
+                  "shape": [
+                    1,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                },
+                {
+                  "dummy": false,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 2,
+                  "shape": [
+                    2,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 0,
+              "group": [
+                63,
+                55,
+                47,
+                39,
+                31,
+                23,
+                15,
+                7
+              ]
+            },
+            {
+              "business_bf16_arguments": 0,
+              "calls": [
+                {
+                  "dummy": true,
+                  "route": "BF16_SUM_ARGUMENT",
+                  "sequence": 3,
+                  "shape": [
+                    3,
+                    64
+                  ],
+                  "site": "cpu.reference"
+                }
+              ],
+              "engine": 1,
+              "group": [
+                67,
+                59,
+                51,
+                43,
+                35,
+                27,
+                19,
+                11
+              ]
+            }
+          ],
+          "native_proven": false,
+          "qualification_granted": false
+        }
+      },
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "int8_fixture_min_numel": null,
+      "sources": {
+        "vllm/distributed/device_communicators/base_device_communicator.py": "e50d348c1818cd3ef4fc6451ccbcd23ee269226b6ef71dac705c48c7dac85715",
+        "vllm_ascend/distributed/device_communicators/npu_communicator.py": "90aaa39c4d53caecb5493ba00a45d953e89992cff5d2d5996388781aa302d5a8"
+      }
+    }
+  },
+  "tests": 5,
+  "wheel": "a39b9b8098a616fe29fe7c79cd49234b7a7371e305a46185434fdb822722ffc8"
+}

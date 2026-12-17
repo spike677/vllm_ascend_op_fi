@@ -1,4 +1,4 @@
-"""Plugin-free inspection of one TP8 reference configuration in a device-less image.
+"""Plugin-free inspection of one reference configuration in a device-less image.
 
 No inference service, service-side control, registration or trial is started.
 This tool deliberately does not call any controller startup or patch routine.
@@ -44,14 +44,19 @@ def verify_idle():
             not os.environ.get('DCAT_SERVICE_ENABLED'), 'UNEXPECTED_REGISTRATION')
 
 
-def read_only_args(v41):
+def read_only_args(v41, dp2=False):
     from dcatpfi_tools import service_discovery as discover
-    args = ['serve','/model','--tensor-parallel-size','8','--enforce-eager',
+    args = ['serve','/model','--tensor-parallel-size','2' if dp2 and not v41 else '8','--enforce-eager',
             '--quantization','ascend','--worker-extension-cls',discover.WORKER,
             '--middleware',discover.MIDDLEWARE]
+    if dp2:
+        args += ['--data-parallel-size','2','--data-parallel-size-local','2','--enable-expert-parallel']
+        if not v41:
+            args += ['--port','8181']
+    elif v41:
+        args += ['--data-parallel-size','1','--data-parallel-size-local','1','--enable-expert-parallel']
     if v41:
         return args + ['--host','127.0.0.1','--served-model-name','dsv41-w4a8-1017','--port','8020',
-            '--data-parallel-size','1','--data-parallel-size-local','1','--enable-expert-parallel',
             '--no-enable-prefix-caching','--no-async-scheduling','--max-model-len','32768',
             '--max-num-seqs','16','--max-num-batched-tokens','16384','--gpu-memory-utilization','0.9',
             '--block-size','128','--tokenizer-mode','deepseek_v41','--reasoning-parser','deepseek_v41',
@@ -64,8 +69,9 @@ def read_only_args(v41):
 
 
 def main():
-    require(sys.argv[1:] in ([], ['q4'], ['v41']), 'MODEL')
-    v41 = sys.argv[1:] == ['v41']
+    require(sys.argv[1:] in ([], ['q4'], ['v41'], ['q4-dp2'], ['v41-dp2']), 'MODEL')
+    v41 = sys.argv[1:] in (['v41'], ['v41-dp2'])
+    dp2 = len(sys.argv)>1 and sys.argv[1].endswith('-dp2')
     require(not list(Path('/dev').glob('davinci*')) and 'vllm' not in sys.modules,'ISOLATED')
     eps = [e for d in metadata.distributions() for e in d.entry_points]
     allowed = prepare(os.environ,eps)
@@ -81,7 +87,7 @@ def main():
     require(callable(service_encoder.encoder_fence) and callable(service_visual_site.candidate),
             'IMPORTS')
     from dcatpfi_tools import service_discovery
-    args = read_only_args(v41)
+    args = read_only_args(v41,dp2)
     cli = ServeSubcommand()
     parser = FlexibleArgumentParser()
     cli.subparser_init(parser.add_subparsers())
@@ -89,9 +95,35 @@ def main():
     cli.validate(parsed)
     parsed.model = parsed.model_tag
     config = AsyncEngineArgs.from_cli_args(parsed)
-    service_discovery.validate(parsed)
-    require(config.enforce_eager and config.tensor_parallel_size==8 and
-            config.enable_expert_parallel is v41 and config.data_parallel_size==1 and
+    extra = {}
+    modules = [worker,service_visual_site,service_encoder,service_discovery]
+    if dp2:
+        from vllm.v1.engine import core_client
+        from vllm.distributed import parallel_state
+        from dcatpfi_tools import service_replicas,service_transition_evidence
+        modules.extend([service_replicas,service_transition_evidence])
+        require(callable(getattr(core_client.AsyncMPClient, 'call_utility_all_async', None)) and
+                all(callable(getattr(parallel_state, 'get_'+k+'_group', None))
+                    for k in ('world','tp','dp','ep')), 'GROUP_API')
+        # Supply the neutral discovery profile only while validating the parser.
+        os.environ['DCAT_SERVICE_PROFILE']='v41' if v41 else 'q4'
+        try:
+            service_discovery.validate(parsed)
+        finally:
+            del os.environ['DCAT_SERVICE_PROFILE']
+        require(config.data_parallel_size_local==2 and config.pipeline_parallel_size==1 and
+                config.prefill_context_parallel_size==config.decode_context_parallel_size==1
+                and not config.enable_dbo, 'GROUP_CONFIG')
+        extra['dp2']=dict(tp=config.tensor_parallel_size, dp=config.data_parallel_size,
+                 ep_expected=2*config.tensor_parallel_size,ep_observed=None,
+                 api_argument=getattr(parsed,'api_server_count',None),lb_proven=False,
+                 port=parsed.port,engine_invoked=False,weight_revision_proven=False,
+                 sources={m.__name__:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
+                          for m in (core_client,parallel_state)})
+    else:
+        service_discovery.validate(parsed)
+    require(config.enforce_eager and config.tensor_parallel_size==(2 if dp2 and not v41 else 8) and
+            config.enable_expert_parallel is (v41 or dp2) and config.data_parallel_size==(2 if dp2 else 1) and
             config.enable_prefix_caching is (not v41) and config.async_scheduling is (not v41)
             and config.max_num_seqs==(16 if v41 else 8) and not config.language_model_only, 'PARSER')
     result = parsed_config(v41)
@@ -126,14 +158,15 @@ def main():
             all(k in operators['npu_quant_matmul'] for k in ('x1','x2','scale','pertoken_scale')),
             'OPERATORS')
     verify_idle()
-    doc = dict(software={m.__name__:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
-                         for m in (worker,service_visual_site,service_encoder,service_discovery)},
+    doc = dict(**extra,software={m.__name__:hashlib.sha256(Path(m.__file__).read_bytes()).hexdigest()
+                         for m in modules},
                framework_plugins=allowed,plugin=False,control_started=False,
                versions={k:metadata.version(k) for k in ('vllm','vllm-ascend','torch','torch-npu')},
                roles=roles,argv=args,parsed=result,cfe=len(c.sections()),operators=operators,
                devices_used=False,loaded_model=False,trial=False,qualified=False,
                actual_field_parameters_verified=False, actual_routing_proven=False,
-               scope=('V4.1 TP8 EP8' if v41 else 'Qwen4 TP8')+' reference parser and installed static entries only')
+               scope=(('V4.1 1017 DP2 TP8' if v41 else 'Qwen4 DP2 TP2') if dp2 else
+                      ('V4.1 TP8 EP8' if v41 else 'Qwen4 TP8'))+' reference parser and installed static entries only')
     print('STATIC41 '+json.dumps(doc,sort_keys=True))
 
 

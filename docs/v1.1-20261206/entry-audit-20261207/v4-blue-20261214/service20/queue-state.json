@@ -3497,8 +3497,8 @@
     "scheduled": false,
     "active": null,
     "latest": "vvis43",
-    "next_action": "保持 5c 顺序。接续 DP2 每步专家归属和两组 TP 通信的离线复核。未授权启用控制。",
-    "updated_at": "2026-12-17T19:36:10+08:00",
+    "next_action": "5c 原顺序。先完成双引擎预占和并发释放离线反例、远端专家行与空转对照，正式控制及新设备窗未授权。",
+    "updated_at": "2026-12-17T19:49:21+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -4921,12 +4921,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-17T19:36:10+08:00",
-    "head_at_check": "efb4a2cdd9bd25165b8af0e3161522547bde81aa",
+    "at": "2026-12-17T19:49:21+08:00",
+    "head_at_check": "10c3ba4e9092e99c3f8ff8a8644487374a067664",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "保持 5c 顺序。接续 DP2 每步专家归属和两组 TP 通信的离线复核。未授权启用控制。",
-    "status": "dev44 安装只读两进程模拟 4、4、16 个 Worker，四栈客户端显式收齐，第二组拒绝、超时、失联可识别。1214 元数据待核。",
+    "action": "5c 原顺序。先完成双引擎预占和并发释放离线反例、远端专家行与空转对照，正式控制及新设备窗未授权。",
+    "status": "dev44 四栈安装与 DP2 解析通过，仅静态证据。19:48:55 124 检查临时容器已回收，/home 余 86116630528 B。末窗 vvis43。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -5426,7 +5426,14 @@
       "inventory": "cpu-dp2-dev44.json",
       "transport": "dp2-transport-dev44.json",
       "activation_enabled": false,
-      "scope": "Read-only simulated DP2. Two engine processes per case. No 1214, no device, no permission to operate."
+      "scope": "Read-only simulated DP2. Two engine processes per case. No 1214, no device, no permission to operate.",
+      "dev44_stacks": "dp2-stacks-dev44.json",
+      "coverage": "replica-scope-dev44.json",
+      "cpu_routes": "replica-routes-dev44.json",
+      "two_phase": "reserve without collective then concurrent pause, inspect waiting/readers, concurrent release only with both proofs; no controller started",
+      "reference_1017_index": null,
+      "source_1214_revision": null,
+      "remote_experts": "local idle is not proof of no expert work"
     },
     "dev44": {
       "commit": "efb4a2cdd9bd25165b8af0e3161522547bde81aa",
@@ -5493,16 +5500,21 @@
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
     },
     "changed_at_check": {
-      "docs/PLAN-v1.md": "642bcca3b2b2bd8345ea7c4286cbc0ffe17497acea955255c233baea81b013b3",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev44.json": "e8d5d967331efaa39518ccf0defb2897360709bb61d18415a6a48aca5e157df2",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/catalogue-dev44.json": "d3a2958346677b5abd3ebe9086552ce7357c96066be1fd529ca7f85dd1267edd",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dp2-dev44.json": "bdd8431971835ba460fbf67d7af049dd585f73b3481365ae7e12ab89c3e4c515",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-transport-dev44.json": "5c254c21c4d9a2066541be2ed667985b8072a50146ce610c90fd4b6bced6e419",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-1214-check.json": "d2d3dcbbc5def2bd0049cd41df0fff31c39c4469e1d24346655c27a813947d34",
-      "tests/product_tools/replay_dp2_transport.py": "8ae833d850ef80b54cb1190c31c86b171626278c2df4d45860290bc078f9a68b",
-      "tests/product_tools/run_readonly_dp2.py": "0f6732b4b783e33d423a519a57b8410947b09c92ad04d22de09868d1dca3838d",
-      "tests/product_tools/test_artifact_comparison.py": "4f6077cdbfbd962d5bd97c70224c34022dbda2c59bf374da9eef4ec3e8f68a7b",
-      "tools/service_validation/artifact_comparison.py": "59a0959a9b022baa22886dc7bb35163aabfb3686606a2fbf01935c66e1dee70e"
+      "docs/PLAN-v1.md": "d2bdfe06f2aef4340b5cd53c1212ce829bdffce6a96d7041a106f220bed77481",
+      "tools/service_validation/field_readiness.py": "4b06e76ed5a84a296df25cb67df7acdfb58f40a05da421b1447eedd917881077",
+      "tools/service_validation/static_image.py": "c16dd790ed23fb23681ea103f5e9d897810e981c080b9b298a14436a980465d7",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-stacks-dev44.json": "0512daf497e76bd68eb50b43bdc76d189ee14ca08e3f36f0f8a6356512f08de5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-routes-dev44.json": "9e21f340672bd53b47d3ab6c02ce08791dcb536778f2a8156c4a3f96c9fb0571",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev44.json": "de9bd02ea83cd3641c775625fcd71e5fdca805ba8f8ba498b5af48a11462d326",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev44-dp2-a.json": "166bf9c91144d9917f1b6a36c551f56e93976ca3857d83b82117b5664d44285b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev44-dp2-a.json": "585a2edfc9b8387491d436726743e9fa38cc7aac2035ddc08857a32bb9dc5d9e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-v2-dev44-dp2-a.json": "4df76909b616114181fa1932b4f16cf2206cb2624056be2760ee20bc2f5c32e2",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-v3-dev44-dp2-a.json": "b4288709fe28e644328be5b1760b0647504b73c47ec665e580c21cfdb045d1a1",
+      "tests/product_tools/replay_replica_routes.py": "3d79952bf416f144ef8059101d7ec34f92d6d36de52b125af7e2f5720f925bce",
+      "tests/product_tools/test_replica_routes.py": "77974b4c361e2f75448139ccdddd57da7e52f994c2d7a05538928c9dfb546df6",
+      "tests/product_tools/test_replica_scope.py": "26e03a06d9a54f3097680cf849e1a4921ab50e37e75d634d28f1d1ce9f41ab72",
+      "tools/service_validation/replica_routes.py": "1a1e6a15bb9ba49f524783542b2c071b7575514c24b401c34a5d8f5396496412",
+      "tools/service_validation/replica_scope.py": "521f419bb4760dc0b8034827ef22bb9cdf629557fd0b238abfcf367a56af192d"
     },
     "preflight_only": [
       "qkl12",

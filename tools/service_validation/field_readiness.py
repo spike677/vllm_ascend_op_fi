@@ -40,7 +40,7 @@ def source_check(files, wheel_files):
     require(files and all(wheel_files.get(k) == v for k, v in files.items()), 'IMPLEMENTATION')
 
 
-def inspect_static(proof, image, wheel, recipes, wheel_files, v41):
+def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_sources=None):
     negative(proof, 'plugin', 'control_started', 'trial', 'devices_used', 'loaded_model',
              'qualified', 'actual_field_parameters_verified', 'actual_routing_proven')
     require(proof['wheel'] == wheel and proof['image'] == image, 'STACK')
@@ -49,9 +49,27 @@ def inspect_static(proof, image, wheel, recipes, wheel_files, v41):
     negative(roles, 'bound')
     require(roles['public'] == recipes and len(recipes) == proof['cfe'], 'ROLE_MAP')
     require(roles['files'] and all(i['matched'] is True for i in roles['files'].values()), 'SOURCE')
-    require(set(proof['software']) == {'dcatpfi_tools.service_discovery', 'dcatpfi_tools.service_encoder',
-                                      'fault_injection.b3.service_visual_site', 'fault_injection.b3.service_worker'},
-            'STATIC_FILES')
+    required_files = {'dcatpfi_tools.service_discovery', 'dcatpfi_tools.service_encoder',
+                      'fault_injection.b3.service_visual_site', 'fault_injection.b3.service_worker'}
+    if dp2_sources is None:
+        require('dp2' not in proof, 'UNEXPECTED_DP2')
+    else:
+        required_files.update(('dcatpfi_tools.service_replicas','dcatpfi_tools.service_transition_evidence'))
+        dp = proof['dp2']
+        negative(dp, 'engine_invoked','lb_proven','weight_revision_proven')
+        tp = 8 if v41 else 2
+        require(dp['dp']==2 and dp['tp']==tp and dp['ep_expected']==tp*2 and
+                dp['ep_observed'] is None, 'DP2_LAYOUT')
+        require(set(dp2_sources)=={'vllm.v1.engine.core_client','vllm.distributed.parallel_state'}
+                and dp['sources']==dp2_sources,'DP2_SOURCE')
+        args = proof['argv']
+        for key,expected in (('--tensor-parallel-size',str(tp)),('--data-parallel-size','2'),
+                             ('--data-parallel-size-local','2'),
+                             ('--worker-extension-cls','dcatpfi_tools.service_discovery.ReadOnlyWorker'),
+                             ('--middleware','dcatpfi_tools.service_discovery.Discovery')):
+            require(args.count(key)==1 and args[args.index(key)+1]==expected, 'DP2_ARGUMENT')
+        require(args.count('--enable-expert-parallel')==args.count('--enforce-eager')==1,'DP2_ARGUMENT')
+    require(set(proof['software']) == required_files, 'STATIC_FILES')
     source_check({k.replace('.', '/') + '.py': v for k, v in proof['software'].items()}, wheel_files)
     cfg = proof['parsed']
     extra = {}
@@ -64,6 +82,8 @@ def inspect_static(proof, image, wheel, recipes, wheel_files, v41):
                 and len(full['projected_roles']) == fields['num_hidden_layers'], 'REFERENCE')
         extra = dict(metadata=full['metadata'], layers=fields['num_hidden_layers'],
                      first_source=full['first_index_source'], roles_sha256=full['role_sha256'])
+    if dp2_sources is not None:
+        extra['dp2'] = proof['dp2']
     return dict(scope=proof['scope'], image=image, config=cfg['source'], files=len(roles['files']),
                 cfe_sections=len(recipes), loaded=False, runtime_dispatch=False, **extra)
 
