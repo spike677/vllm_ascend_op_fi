@@ -39,6 +39,10 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
 SAMPLING = Role('sampler','sampler.1','有效随机请求选词前',
                 '撤销采样包装，释放私有操作数，不回卷业务随机数流',
                 'categorical_sample','probs.div_.argmax')
+DESTINATION = Role('residual_destination','residual_destination.1',
+                   '本层原始注意力输出完成后、首个残差合并读取前',
+                   '释放私有残差、撤销绑定并隔离派生缓存',
+                   'mlp_hyper_connection.combine_and_mix','npu_hc_post.residual')
 RANGE = Role('matmul_inputs','matmul_inputs.1','全部行均有效时，在本次 BF16 矩阵乘实际取参前',
              '排空真实读者，释放私有操作数，撤销绑定并隔离派生缓存',
              'logits_processor._gather_logits','wo_b.all_reduce')
@@ -90,6 +94,8 @@ class Contract:
                 (self.mode=='repeat_counter' and self.gain==1) or
                 (self.mode=='exponential_noise' and 1<self.gain<=65536))):
             raise ValueError('SERVICE_SAMPLING_PARAMETER')
+        if self.role==DESTINATION and (self.mode!='attention_residual' or type(self.gain) is not int or self.gain!=1):
+            raise ValueError('SERVICE_DESTINATION_CHANNEL')
         if self.role==RANGE and (self.mode!='full_k_cancellation' or type(self.gain) is not int or self.gain!=1):
             raise ValueError('SERVICE_RANGE_PARAMETER')
         if self.role==NONFINITE and (self.mode!='output_inf' or type(self.gain) is not int or self.gain!=1):
@@ -230,6 +236,14 @@ CONTRACTS[SAMPLING_NAME] = Contract('repeat_counter',1,'3.0.0',
     '只改随机采样的私有计数器，保留种子、温度、原序列位置、贪心行与未完成预填充行',
     '核实际分类采样入口、计数器差异与最终有效选词。与指数噪声除法分列',SAMPLING)
 
+DESTINATION_NAME = 'b3.row26.attention_destination'
+if DESTINATION_NAME not in LIBRARY or DESTINATION_NAME in CONTRACTS:
+    raise ValueError('SERVICE_DESTINATION_NAME')
+CONTRACTS[DESTINATION_NAME] = Contract('attention_residual',1,'3.0.0',
+    '将同位置的原始注意力值按完整头顺序写入私有残差第 {gain} 个通道的可容纳前缀，供首个合并读者使用',
+    '保留正常输出及原残差，不跨 token 或通道。QSA 取门控前值，MLA 取逆旋转前值',
+    '核来源头、实收切片、其余位和合并返回。仅模拟残差实参错误，未改变生产者写地址',DESTINATION)
+
 RANGE_NAME = 'b3.row39.accumulation_range'
 if RANGE_NAME not in LIBRARY or RANGE_NAME in CONTRACTS:
     raise ValueError('SERVICE_RANGE_NAME')
@@ -328,6 +342,8 @@ def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
+    if c.role==DESTINATION:
+        result.update(handler=c.mode,kind='transient')
     if c.role in (ORDER,NONFINITE,SAMPLING,RANGE):
         result['handler']=c.mode
     if c.role==VOCAB:
