@@ -89,6 +89,14 @@ class Binding:
         self.live = self.key = None
         self.generation = 0
 
+    def owns_target(self, runner):
+        # Sampling sites identify a registered algorithm on the Runner. They
+        # are not paths under runner.model. Cleanup checks the pinned object
+        # without a fresh discovery, including after a failed attach.
+        if self.role == SAMPLING:
+            return self.runner is runner and getattr(runner, 'sampler', None) is self.target
+        return runner.model.get_submodule(self.site) is self.target
+
     def audit(self):
         require(self.live is None and self.key is None, 'D032_ACTIVE_BINDING')
         require(self._snapshot(self.target) == self.before, 'D032_BYTES_CHANGED')
@@ -364,7 +372,7 @@ class ServiceExtension:
                         binding.audit()
                     changes = dict(no_write_proven=True, prior_state_intact=True)
                 else:
-                    require(binding is not None and runner.model.get_submodule(binding.site) is binding.target,
+                    require(binding is not None and binding.owns_target(runner),
                             'SERVICE_TARGET_DRIFT')
                     changes = binding.step(stage, stamp, name)
                 torch.npu.synchronize()

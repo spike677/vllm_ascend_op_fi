@@ -87,6 +87,8 @@ def suites_for(wheel):
         cache_tests+=('test_service_reduction_ops','test_service_reduction_binding')
     if has_sampler:
         cache_tests+=('test_service_sampling_ops','test_service_sampling_cdf','test_service_sampling_binding')
+    if 'dev2026121703' in wheel.name:
+        cache_tests+=('test_service_sampling_worker',)
     if has_output:
         cache_tests+=('test_service_nonfinite_ops','test_service_nonfinite_binding')
     if has_vocab:
@@ -168,7 +170,7 @@ def main(root,report):
         folder=Path(tmp)
         fixtures=Path(__file__).resolve().parents[2]/'tests'/'product_tools'
         for file in [Path(__file__),*((fixtures if m in ('test_service_show','test_service_reduction_ops','test_service_reduction_binding','test_service_nonfinite_ops','test_service_nonfinite_binding',
-                                             'test_service_sampling_ops','test_service_sampling_cdf','test_service_sampling_binding') else Path(__file__).parent)/(m+'.py')
+                                             'test_service_sampling_ops','test_service_sampling_cdf','test_service_sampling_binding','test_service_sampling_worker') else Path(__file__).parent)/(m+'.py')
                                       for m in suites_for(wheel))]:
             shutil.copyfile(file,folder/file.name)
         subprocess.run(py+['-m','pip','install','--no-index','--no-deps','--no-compile','--quiet',

@@ -1,0 +1,113 @@
+{
+  "archive": "45855b8e071798cb8c19e63be4a70ce00f826462a19bca5fc394c032a9e7c218",
+  "code": "SERVICE_DRAINED_REFUSED",
+  "exit": 4,
+  "no_write": {
+    "engine": {
+      "action": "enable",
+      "active_sequences": 0,
+      "admission_closed": true,
+      "aliases": 0,
+      "async_results": 0,
+      "batch_queue": 0,
+      "duplicates": 0,
+      "exclusive_control": true,
+      "generation": 1,
+      "has_work": false,
+      "live_old_readers": 0,
+      "mode": "wait",
+      "owner": "dcat-4adc189d5f54431b9f660a157d691726",
+      "pause_acquired": true,
+      "paused": true,
+      "requests": 0,
+      "reusable_old_blocks": 0,
+      "scheduler_counts": [
+        0,
+        0
+      ],
+      "service": "7f6a07895d8eef8755ad177f81df91a6",
+      "stage": "no_write",
+      "wait_complete": true
+    },
+    "proof": {
+      "action": "enable",
+      "async_scheduling": true,
+      "prefix_reset_verified": false,
+      "ranks": 2,
+      "resume_allowed": true,
+      "stage": "no_write",
+      "state_unchanged": true
+    },
+    "workers": [
+      {
+        "action": "enable",
+        "active_readers": 0,
+        "async_scheduling": true,
+        "boot": "db72869338f3e9df1b4ba4630f36a194",
+        "generation": 1,
+        "local_cache_isolated": true,
+        "no_write_proven": true,
+        "ok": true,
+        "owner": "dcat-4adc189d5f54431b9f660a157d691726",
+        "pending_outputs": 0,
+        "pending_streams": 0,
+        "prior_state_intact": true,
+        "rank": 0,
+        "report": {
+          "idle": true,
+          "pins": 0
+        },
+        "service": "7f6a07895d8eef8755ad177f81df91a6",
+        "stage": "no_write",
+        "synchronized": true
+      },
+      {
+        "action": "enable",
+        "active_readers": 0,
+        "async_scheduling": true,
+        "boot": "861f21f2a234b45a68aca797dfed09aa",
+        "generation": 1,
+        "local_cache_isolated": true,
+        "no_write_proven": true,
+        "ok": true,
+        "owner": "dcat-4adc189d5f54431b9f660a157d691726",
+        "pending_outputs": 0,
+        "pending_streams": 0,
+        "prior_state_intact": true,
+        "rank": 1,
+        "report": {
+          "idle": true,
+          "pins": 0
+        },
+        "service": "7f6a07895d8eef8755ad177f81df91a6",
+        "stage": "no_write",
+        "synchronized": true
+      }
+    ]
+  },
+  "op": "device/ops/20261217-024842-inject-4ac9f3589b1e4dc49f1c980b5cffd2a2.json",
+  "phase": "drained",
+  "qualification_granted": false,
+  "reason": [
+    {
+      "boot": "db72869338f3e9df1b4ba4630f36a194",
+      "error": "AttributeError AscendQwen4ExpForConditionalGeneration has no attribute `sampler`",
+      "ok": false,
+      "rank": 0
+    },
+    {
+      "boot": "861f21f2a234b45a68aca797dfed09aa",
+      "error": "AttributeError AscendQwen4ExpForConditionalGeneration has no attribute `sampler`",
+      "ok": false,
+      "rank": 1
+    }
+  ],
+  "release": {
+    "elapsed": 601.0937008369947,
+    "exit": 0,
+    "reason": "unsafe_to_resume:ValueError:UNKNOWN_EXECUTOR_OUTCOME",
+    "removed": true
+  },
+  "sha256": "9631d64714d51ab93a46d476bc040b5ba1a0bc6985d793d93f74b1773d95a562",
+  "wheel": "0135d90a508b646cd3d916dcc1de8bd19d31a7774ad0c7b7f2305fdcc4909d9d"
+}
