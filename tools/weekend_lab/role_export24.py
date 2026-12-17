@@ -170,7 +170,28 @@ def full_target():
               reference=roles['metadata'],roles=roles['role_sha256'])
     check(all(records['v2'][k]==records['v3'][k] for k in ('reference','roles','wheel'))
           and records['v2']['image']!=records['v3']['image'],'FIELD_STACKS')
+    group_file=OUTPUT/'cpu-dev32-full-index-group.json'
+    group=read(group_file)
+    fixture=group['full_index']
+    trials={t['case']:t for t in group['tests']}
+    normal=trials['normal']
+    check(group['artifact']==records['v3']['wheel']==fixture['reference_wheel']
+          and fixture['role_sha256']==records['v3']['roles']
+          and fixture['metadata']==records['v3']['reference']
+          and fixture['first']==roles['first_index_source']
+          and fixture['candidates']==roles['owners']['query']
+          and not group['devices_used'] and not group['qualification_granted']
+          and not fixture['actual_routing_proven'] and not fixture['loaded_model']
+          and normal['site']==f"language_model.model.layers.{fixture['first']}.self_attn.indexer.wq_b"
+          and normal['restored'] and normal['distinct_processes']==normal['tp']==8
+          and normal['consumed_per_rank']==2 and normal['trial_revoked_before_clean']
+          and len(trials)==len(group['tests'])==15
+          and all(trials[v]['exit']==4 for v in ('partial_heads','moved_owner','replica','reject'))
+          and all(trials[v]['isolated'] and trials[v]['exit']==5
+                  for v in ('missing','timeout','recovery','unknown')),'FIELD_INDEX_SIMULATION')
     return dict(hardware='A3',weights='full',tp=8,reference=dict(ep=8,dp=1,runner='V1'),
+                index_control=dict(public='quant.scale_overestimate',mode='simulated',cases=len(trials),
+                                   source=group_file.name,sha256=sha(group_file.read_bytes())),
                 field_topology_observed=False,static_preflight=records,
                 actual_routing_proven=False,qualification_granted=False,
                 review='v41-tp8-review.md',review_sha256=sha((OUTPUT/'v41-tp8-review.md').read_bytes()))

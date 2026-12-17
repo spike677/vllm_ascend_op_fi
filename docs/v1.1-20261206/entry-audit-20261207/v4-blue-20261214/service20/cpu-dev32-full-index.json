@@ -1,0 +1,234 @@
+{
+  "artifact": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+  "devices_used": false,
+  "files": 447,
+  "fixtures": {
+    "full_index_fixture.py": "0c71c7d707b7385d86e5d5ef1a4cb0eb403829fbe2d64dab633d8c12d41bfdf8",
+    "installed_tp8_21.py": "afd35caa41881c1c309d07f25e0edf4a0e1df3f736889594de1828eadb7ca809",
+    "test_service20.py": "00187875c94a36e50d89e50748b930a0e8a4885385705b1b18abed2a5805ad12",
+    "test_squeeze_v1_19.py": "ee9a817ec8eda819857f8c168eb136220eaf674cb43b61e8dc0458df7e211100",
+    "test_squeeze_v2_19.py": "b6ae615f05a7d0a20cd125b59d74b8da5b24901bdb7fde48cea4b94a7b81a16c",
+    "v41_roles45.py": "94c3b5871c476e7d543edc8ce7d72df85f7135ef28a875ab1b3c30afe87eaeca"
+  },
+  "full_index": {
+    "actual_routing_proven": false,
+    "candidates": [
+      2,
+      8,
+      14,
+      20,
+      24,
+      28,
+      32,
+      36
+    ],
+    "first": 2,
+    "layers": 40,
+    "loaded_model": false,
+    "metadata": {
+      "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+      "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+    },
+    "projection_shape": [
+      1280,
+      4096
+    ],
+    "reference_wheel": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+    "role_sha256": "1582304ac568da8bb562565881e3f7e5f6ddc06789e647a8d5c8d3a0d5865157"
+  },
+  "mocked": [
+    "torch_npu and scheduler data",
+    "CPU matrix multiplication",
+    "vLLM group objects and versions"
+  ],
+  "qualification_granted": false,
+  "site_elf": false,
+  "tests": [
+    {
+      "case": "normal",
+      "consumed_per_rank": 2,
+      "distinct_processes": 8,
+      "ep": [
+        30,
+        11,
+        2,
+        7,
+        14,
+        5,
+        4,
+        16
+      ],
+      "exit": 0,
+      "expert_parallel": true,
+      "ownership": [
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        },
+        {
+          "heads": [
+            0,
+            32
+          ],
+          "layout": "replicated"
+        }
+      ],
+      "ranks": [
+        16,
+        4,
+        5,
+        14,
+        7,
+        2,
+        11,
+        30
+      ],
+      "restored": true,
+      "site": "language_model.model.layers.2.self_attn.indexer.wq_b",
+      "software": "933ee62ae4b62d85146e90fb7af9e3fb9c7f8c0182c3677459aac7e616813814",
+      "tp": 8,
+      "trial_revoked_before_clean": true
+    },
+    {
+      "case": "missing",
+      "exit": 5,
+      "expert_parallel": true,
+      "isolated": true,
+      "reason": "\u670d\u52a1\u5df2\u9694\u79bb\uff0c\u8bf7\u91cd\u542f\u4e13\u7528\u5b9e\u4f8b\u3002RuntimeError B3_CONTROL_RANK_SET",
+      "tp": 8
+    },
+    {
+      "case": "unknown",
+      "exit": 5,
+      "expert_parallel": true,
+      "isolated": true,
+      "reason": "\u670d\u52a1\u5df2\u9694\u79bb\uff0c\u8bf7\u91cd\u542f\u4e13\u7528\u5b9e\u4f8b\u3002ValueError WORKER_NOT_DRAINED",
+      "tp": 8
+    },
+    {
+      "case": "reject",
+      "exit": 4,
+      "expert_parallel": true,
+      "isolated": false,
+      "reason": "SERVICE_APPLIED_REFUSED",
+      "tp": 8
+    },
+    {
+      "case": "recovery",
+      "exit": 5,
+      "expert_parallel": true,
+      "isolated": true,
+      "reason": "\u670d\u52a1\u5df2\u9694\u79bb\uff0c\u8bf7\u91cd\u542f\u4e13\u7528\u5b9e\u4f8b\u3002ValueError SERVICE_APPLIED_REFUSED",
+      "tp": 8
+    },
+    {
+      "case": "timeout",
+      "exit": 5,
+      "expert_parallel": true,
+      "isolated": true,
+      "reason": "\u670d\u52a1\u5df2\u9694\u79bb\uff0c\u8bf7\u91cd\u542f\u4e13\u7528\u5b9e\u4f8b\u3002TimeoutError ",
+      "tp": 8
+    },
+    {
+      "case": "stale",
+      "exit": 4,
+      "expert_parallel": true,
+      "isolated": false,
+      "reason": "SERVICE_ITEM_INAPPLICABLE",
+      "tp": 8
+    },
+    {
+      "case": "geometry",
+      "exit": 4,
+      "expert_parallel": true,
+      "isolated": false,
+      "reason": "SERVICE_ITEM_INAPPLICABLE",
+      "tp": 8
+    },
+    {
+      "case": "wrong_model",
+      "exit": 4,
+      "expert_parallel": true,
+      "isolated": false,
+      "reason": "SERVICE_ITEM_INAPPLICABLE",
+      "tp": 8
+    },
+    {
+      "case": "unknown_runner",
+      "exit": 4,
+      "expert_parallel": true,
+      "isolated": false,
+      "reason": "SERVICE_ITEM_INAPPLICABLE",
+      "tp": 8
+    },
+    {
+      "case": "expired",
+      "exit": 4,
+      "expert_parallel": true,
+      "isolated": false,
+      "reason": "SERVICE_ITEM_INAPPLICABLE",
+      "tp": 8
+    },
+    {
+      "case": "wrong_target",
+      "exit": 4,
+      "expert_parallel": true,
+      "isolated": false,
+      "reason": "SERVICE_ITEM_INAPPLICABLE",
+      "tp": 8
+    },
+    {
+      "case": "replica",
+      "exit": 4,
+      "expert_parallel": true,
+      "isolated": false,
+      "reason": "SERVICE_ITEM_INAPPLICABLE",
+      "tp": 8
+    }
+  ]
+}

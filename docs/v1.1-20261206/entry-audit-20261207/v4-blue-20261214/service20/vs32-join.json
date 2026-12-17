@@ -1,0 +1,318 @@
+{
+  "artifact": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+  "environment_sha256": "4897ee19a56d342e0bca59a581333194c7e353840773ffa31332b9b72f17dc06",
+  "formal": "vs32",
+  "formal_archive": "e874e880db6ad0955a82b7dea286e3c897e5005a592cf93742376e5d124f2c71",
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "install": {
+    "sha256": "933ee62ae4b62d85146e90fb7af9e3fb9c7f8c0182c3677459aac7e616813814",
+    "version": "0.5.0.dev2026121703"
+  },
+  "measured": "vse32",
+  "measured_logits": {},
+  "measurement_archive": "b0aeeb9f39c98aef62edc94d2d241907b006c4b2b22fbe0db89f940e766a1d20",
+  "measurement_environment_sha256": "4897ee19a56d342e0bca59a581333194c7e353840773ffa31332b9b72f17dc06",
+  "measurement_only": {},
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "sampling.noise_bias": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "consumer": "probs.div_.argmax",
+            "gain": 65536,
+            "mode": "exponential_noise",
+            "model": "v41",
+            "sources": {
+              "vllm.v1.sample.sampler": "a67286eb78aac98185b6922ac33d8c754ca5ff9788d893965ba52f2b5a0e18d1",
+              "vllm_ascend.sample.sampler": "9a571abd9ee3e9203e0487c32f8d270591a0631226c3fa83d69fef86b426edd4",
+              "vllm_ascend.worker.v1.model_runner": "9a7092b0a88a40692c6e4f7bae31dace61a01de7213ae94af909e597bdaa5ea6"
+            },
+            "version": "3.1.0"
+          },
+          "method": "V41Sampling",
+          "operands": {
+            "draws": "framework",
+            "sampler": "vllm_ascend.sample.sampler.AscendSampler",
+            "transient": true
+          },
+          "ownership": {
+            "layout": "unsharded_sampler",
+            "member": 0,
+            "members": [
+              0,
+              1
+            ]
+          },
+          "replica": {
+            "draws": "framework",
+            "sampler": "vllm_ascend.sample.sampler.AscendSampler",
+            "transient": true
+          },
+          "role": "sampler",
+          "site": "sampler.exponential_noise"
+        },
+        "1": {
+          "dispatch": {
+            "consumer": "probs.div_.argmax",
+            "gain": 65536,
+            "mode": "exponential_noise",
+            "model": "v41",
+            "sources": {
+              "vllm.v1.sample.sampler": "a67286eb78aac98185b6922ac33d8c754ca5ff9788d893965ba52f2b5a0e18d1",
+              "vllm_ascend.sample.sampler": "9a571abd9ee3e9203e0487c32f8d270591a0631226c3fa83d69fef86b426edd4",
+              "vllm_ascend.worker.v1.model_runner": "9a7092b0a88a40692c6e4f7bae31dace61a01de7213ae94af909e597bdaa5ea6"
+            },
+            "version": "3.1.0"
+          },
+          "method": "V41Sampling",
+          "operands": {
+            "draws": "framework",
+            "sampler": "vllm_ascend.sample.sampler.AscendSampler",
+            "transient": true
+          },
+          "ownership": {
+            "layout": "unsharded_sampler",
+            "member": 1,
+            "members": [
+              0,
+              1
+            ]
+          },
+          "replica": {
+            "draws": "framework",
+            "sampler": "vllm_ascend.sample.sampler.AscendSampler",
+            "transient": true
+          },
+          "role": "sampler",
+          "site": "sampler.exponential_noise"
+        }
+      },
+      "inputs": "fa6a31b7a2cad8e0f7cb8bd910b919c90a720efd925d0fb665394932e0f4dd1c",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 18,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 18,
+            "consumed": 18,
+            "failed": 0,
+            "hits": 18,
+            "skips": 0
+          }
+        },
+        "off_change": false,
+        "proof": "6f606ea2aec5020e5a17dd00470d48aca2e630dcc01c92c19e369b0219ed3ed4",
+        "query": "8c37e6793d2757eb02921f24d001390e3729d98f422c8e2ff68e1514bee0756f",
+        "recovery": "state_verified",
+        "sampling": {
+          "changed": 1809920,
+          "discarded": 0,
+          "eligible": 28,
+          "greedy": 0,
+          "mixed": 0,
+          "valid": 28,
+          "verified": true
+        },
+        "text_change": false,
+        "token_change": true
+      },
+      "recipe": {
+        "adapter_version": "sampler.1",
+        "consumer": "probs.div_.argmax",
+        "gain": 65536,
+        "handler": "exponential_noise",
+        "invariant": "只改私有除数，保留概率输入、种子、原噪声、未选行和业务随机数推进次数",
+        "kind": "sampling",
+        "legacy_scope": "sampler.exponential_noise",
+        "metric": "核逐行覆盖后的噪声、实收除数、最大值位置及最终随机选词",
+        "mode": "exponential_noise",
+        "name": "b3.row24.sampling_noise_bias",
+        "relation": "将有效随机行的奇数词表列指数噪声放大 65536 倍后用于真实概率除法",
+        "restore": "撤销采样包装，释放私有操作数，不回卷业务随机数流",
+        "role": "sampler",
+        "row": 24,
+        "scope": "sampler.exponential_noise",
+        "semantic_version": "3.1.0",
+        "timing": "有效随机请求选词前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            }
+          },
+          "off_change": false,
+          "proof": "6954cda3198905bb49cf846a2ca57f53e172de3671cf4828b0e9b8e717aa9616",
+          "query": "22fcaa7e19bb029c337d22038496101767d4eaa4d6749e610b41110b78cec4ff",
+          "recovery": "state_verified",
+          "sampling": {
+            "changed": 1809920,
+            "discarded": 0,
+            "eligible": 28,
+            "greedy": 0,
+            "mixed": 0,
+            "valid": 28,
+            "verified": true
+          },
+          "text_change": false,
+          "token_change": true
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 18,
+              "consumed": 18,
+              "failed": 0,
+              "hits": 18,
+              "skips": 0
+            }
+          },
+          "off_change": false,
+          "proof": "df4fc547d9e54a5d953e6bf65379b906c8e2530c2d1128f73dcea479f02a775d",
+          "query": "ff4b9e2edc6bba34a9cbeda86e080a58d5c77c2b6be81e87c0f521adb2023c75",
+          "recovery": "state_verified",
+          "sampling": {
+            "changed": 1809920,
+            "discarded": 0,
+            "eligible": 28,
+            "greedy": 0,
+            "mixed": 0,
+            "valid": 28,
+            "verified": true
+          },
+          "text_change": false,
+          "token_change": true
+        }
+      },
+      "samples": {
+        "0": {
+          "1-random": {
+            "changed": 64640,
+            "chosen": "c3ee25e70ee9b6acab478f7b2fd8c2ef4aede6e2a1575a60929b33cc2eee63af",
+            "data": "0215775535742b164a78b179858a04837d8b1709f90d0c3081f6cb8386445f0a",
+            "operand": "2c3aae18d370c8762d85fc9c8c11eb49556fe292068c979702c7908731ca5ba5",
+            "selected": [
+              0
+            ],
+            "step": 1,
+            "valid": [
+              0
+            ]
+          },
+          "2-random": {
+            "changed": 129280,
+            "chosen": "0d6f455824e09dc08a258151e8da6fa2efbb8366ef7592bb6bc7c52fdbb89de6",
+            "data": "37f93c43d0c9d8f999a6044b7358066e17fb9b472ea0c64fdd699e9aa0c8650e",
+            "operand": "0837727baffb85fbba6a243a4967347edb63150ed25d22453fee157e529cfd6e",
+            "selected": [
+              0,
+              1
+            ],
+            "step": 10,
+            "valid": [
+              0,
+              1
+            ]
+          },
+          "3-random": {
+            "changed": 193920,
+            "chosen": "2fb31b70a7fb3ac71564d3f84c199b0a44b1db229193713e3548eec424377179",
+            "data": "8085c45b8e8e8b5a57c5ef703ad62d390598e117d1534c508c26457648574381",
+            "operand": "f6009c1ba7dbe9d1832cd67a83e42c9f84d55bee1255df8132b393bed14e5ff1",
+            "selected": [
+              0,
+              1,
+              2
+            ],
+            "step": 15,
+            "valid": [
+              0,
+              1,
+              2
+            ]
+          }
+        },
+        "1": {
+          "1-random": {
+            "changed": 64640,
+            "chosen": "c3ee25e70ee9b6acab478f7b2fd8c2ef4aede6e2a1575a60929b33cc2eee63af",
+            "data": "0215775535742b164a78b179858a04837d8b1709f90d0c3081f6cb8386445f0a",
+            "operand": "2c3aae18d370c8762d85fc9c8c11eb49556fe292068c979702c7908731ca5ba5",
+            "selected": [
+              0
+            ],
+            "step": 1,
+            "valid": [
+              0
+            ]
+          },
+          "2-random": {
+            "changed": 129280,
+            "chosen": "0d6f455824e09dc08a258151e8da6fa2efbb8366ef7592bb6bc7c52fdbb89de6",
+            "data": "37f93c43d0c9d8f999a6044b7358066e17fb9b472ea0c64fdd699e9aa0c8650e",
+            "operand": "0837727baffb85fbba6a243a4967347edb63150ed25d22453fee157e529cfd6e",
+            "selected": [
+              0,
+              1
+            ],
+            "step": 10,
+            "valid": [
+              0,
+              1
+            ]
+          },
+          "3-random": {
+            "changed": 193920,
+            "chosen": "2fb31b70a7fb3ac71564d3f84c199b0a44b1db229193713e3548eec424377179",
+            "data": "8085c45b8e8e8b5a57c5ef703ad62d390598e117d1534c508c26457648574381",
+            "operand": "f6009c1ba7dbe9d1832cd67a83e42c9f84d55bee1255df8132b393bed14e5ff1",
+            "selected": [
+              0,
+              1,
+              2
+            ],
+            "step": 15,
+            "valid": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      }
+    }
+  }
+}

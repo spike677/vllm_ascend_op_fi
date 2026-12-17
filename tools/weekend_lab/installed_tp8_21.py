@@ -31,6 +31,14 @@ from test_squeeze_v2_19 import Runner as V2
 
 NAME='b3.row10.scale_overestimate'
 GROUP=[16,4,5,14,7,2,11,30]
+FULL = (ROOT/'full-preflight.json').is_file()
+if FULL:
+    from full_index_fixture import full_index
+    OUTER, TEXT, REFERENCE = full_index()
+
+
+def index_layer():
+    return REFERENCE['first'] if FULL else 1
 
 
 class DeepseekV41Config(Obj):
@@ -63,8 +71,9 @@ def build(rank, members, v41):
     model=torch.nn.Module()
     model.language_model=torch.nn.Module()
     m=model.language_model.model=torch.nn.Module()
-    m.layers=torch.nn.ModuleList([torch.nn.Module() for _ in range(4)])
-    layer=m.layers[1 if v41 else 3].self_attn=torch.nn.Module()
+    depth=REFERENCE['layers'] if v41 and FULL else 4
+    m.layers=torch.nn.ModuleList([torch.nn.Module() for _ in range(depth)])
+    layer=m.layers[index_layer() if v41 else 3].self_attn=torch.nn.Module()
     if v41:
         runner=V1Step()
         layer.indexer=DeepseekV41Indexer()
@@ -74,6 +83,15 @@ def build(rank, members, v41):
         outer=cfg=DeepseekV41Config(model_type='deepseek_v41',architectures=['DeepseekV41ForCausalLM'],
                 index_source_layer_ids=[1,2],kv_source_layer_ids=[1,2],
                 compress_ratios=[0,2,1,1],num_hidden_layers=4,q_lora_rank=1280,index_n_heads=32,index_head_dim=128)
+        if FULL:
+            outer, cfg=Obj(**OUTER), Obj(**TEXT)
+            assert list(target.weight.shape)==REFERENCE['projection_shape']
+            # Alternative sources are deliberate decoys. The installed worker must
+            # find the first source, not just accept any index projection.
+            for i in REFERENCE['candidates'][1:]:
+                attn=m.layers[i].self_attn=torch.nn.Module()
+                attn.indexer=DeepseekV41Indexer()
+                attn.indexer.wq_b.weight_scale_fp32=attn.indexer.wq_b.weight_scale.detach().float()
     else:
         runner=V2Step()
         target=runner.proj=layer.qkv_proj=torch.nn.Module()
@@ -139,6 +157,15 @@ def child(rank, members, channel):
             continue
         if stage=='resolve' and special and trouble=='geometry':
             target.weight_scale=torch.nn.Parameter(torch.ones(1,dtype=torch.bfloat16),requires_grad=False)
+        if stage=='resolve' and special and trouble=='partial_heads':
+            # The full index projection is replicated. One rank incorrectly
+            # advertises a local slice instead of all index heads.
+            cfg=runner.vllm_config.model_config.hf_text_config
+            local=cfg.index_n_heads*cfg.index_head_dim//len(members)
+            target.weight=torch.nn.Parameter(target.weight[:,:local].contiguous(),requires_grad=False)
+        if stage=='resolve' and special and trouble=='moved_owner':
+            cfg=runner.vllm_config.model_config.hf_text_config
+            cfg.index_source_layer_ids=cfg.index_source_layer_ids[1:]
         if stage=='resolve' and special and trouble=='replica':
             target.weight.data[0,0]=0
         if stage=='resolve' and special and trouble=='wrong_model':
@@ -214,7 +241,7 @@ async def exercise(engine,v41,error):
     item=doc['sites'][NAME]
     assert 'SERVICE_READ_ONLY' in item['reason'],item['reason'][:120]
     records=item['discovery']
-    expected='language_model.model.layers.'+('1.self_attn.indexer.wq_b' if v41 else '3.self_attn.qkv_proj')
+    expected='language_model.model.layers.'+(f'{index_layer()}.self_attn.indexer.wq_b' if v41 else '3.self_attn.qkv_proj')
     assert set(records)==set(ctl.boots) and all(r['site']==expected for r in records.values())
     for pos,rank in enumerate(engine.members):
         actual=records[str(rank)]['ownership']
@@ -246,7 +273,7 @@ async def exercise(engine,v41,error):
             assert (await ctl.command('enable',dict(payload,target_filter={'module_glob':'*wrong*'})))['exit_code']==4
             assert (await ctl.command('enable',dict(payload,target_filter={'other':1})))['exit_code']==4
         baseline=await engine.collective_rpc('dcat_service',('step',{}),30)
-        args=b3_cli.parse(['inject', 'quant.scale_overestimate','--layers','1' if v41 else '2-4',
+        args=b3_cli.parse(['inject', 'quant.scale_overestimate','--layers',str(index_layer()) if v41 else '2-4',
                            '--module-glob','*.indexer.wq_b' if v41 else '*.self_attn.qkv_proj'])
         args.name=b3_cli.internal_name(args.name)
         action,selected=b3_cli.execute(args,lambda action,data:(action,data))
@@ -295,12 +322,16 @@ def main():
         files={n:hashlib.sha256(z.read(n)).hexdigest() for n in z.namelist() if n.endswith('.py')}
     assert all(hashlib.sha256((INSTALL/n).read_bytes()).hexdigest()==h for n,h in files.items())
     results=[]
-    for size in (8,2):
+    if FULL:
+        assert hashlib.sha256(wheel.read_bytes()).hexdigest()==REFERENCE['reference_wheel']
+    for size in ((8,) if FULL else (8,2)):
         pool=Pool(size)
         try:
-            for ep in (False,True):
+            for ep in ((True,) if FULL else (False,True)):
                 cases=[None,'missing','unknown','reject','recovery','timeout','stale','geometry',
                        'wrong_model','unknown_runner','expired','wrong_target']+(['replica'] if ep else [])
+                if FULL:
+                    cases.extend(['partial_heads','moved_owner'])
                 for case in cases:
                     value=asyncio.run(exercise(pool,ep,case))
                     results.append(dict(tp=size,expert_parallel=ep,**value))
@@ -311,6 +342,8 @@ def main():
         tests=results,devices_used=False,site_elf=False,qualification_granted=False,
         fixtures={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in ROOT.glob('*.py')},
         mocked=['torch_npu and scheduler data','CPU matrix multiplication','vLLM group objects and versions'])
+    if FULL:
+        result['full_index']=REFERENCE
     (ROOT/'simulated.json').write_bytes((json.dumps(result,indent=2,sort_keys=True)+'\n').encode())
 
 

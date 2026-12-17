@@ -118,6 +118,11 @@ def triple(parts,rows,*,skip_text=False):
     check(len(parts)==len(rows)==3 and all(p[0]['prompts']==parts[0][0]['prompts']
           for p in parts),'SCORE_REQUEST')
     items=[choices(raw,doc) for doc,raw in parts]
+    wire=None
+    if any(p[0].get('score_request',{}).get('logprobs') is not None for p in parts):
+        from tools.service_validation.score_response import selected_scores
+        check(skip_text and all('score_request' in p[0] for p in parts),'WIRE_STAGE_IDENTITY')
+        wire=[selected_scores(p[0],c) for p,c in zip(parts,items,strict=True)]
     configs=[p[0].get('sampling') for p in parts]
     check(configs[0]==configs[1]==configs[2],'SCORE_SAMPLING_PROTOCOL')
     random=False
@@ -185,7 +190,7 @@ def triple(parts,rows,*,skip_text=False):
             text_changed=None if skip_text else cs[0]['text']!=cs[1]['text'],
             restored_text_changed=None if skip_text else cs[0]['text']!=cs[2]['text'],
             tokens_changed=tokens[0]!=tokens[1],restored_tokens_changed=tokens[0]!=tokens[2]))
-    return dict(trace=status,health=[stage_health(c,r) for c,r in zip(items,rows,strict=True)],
+    return dict(**({'wire':wire} if wire is not None else {}),trace=status,health=[stage_health(c,r) for c,r in zip(items,rows,strict=True)],
                 samples=len(outputs),scored_samples=sum(bool(x['score']) for x in outputs),
                 effective=len(summary[0]),requested=sum(len(x['positions']) for x in outputs),
                 score=scores(summary),choices=outputs)
