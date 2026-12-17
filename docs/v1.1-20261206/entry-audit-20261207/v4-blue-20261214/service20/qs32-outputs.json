@@ -1,0 +1,224 @@
+{
+  "archive": "33127774d1be719e3e148e4f11dea71fc66315df11b8fbb160bb1c5b64bcb3cd",
+  "artifact": "a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934",
+  "comparison": {
+    "added_arguments": [
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "cancelled": true,
+    "control_absent_before_install": true,
+    "enabled": "33127774d1be719e3e148e4f11dea71fc66315df11b8fbb160bb1c5b64bcb3cd",
+    "idle": {
+      "choices": 3,
+      "enabled_sha256": "397f8b9f5ab652d5b17a784c1dbcec46f32fd000f938993e1fa02398a63cfd8f",
+      "original_sha256": "4613715c8e922809f84d069f5fa1de56a33992027e73b7999144f3c77c763bac",
+      "same_text": true,
+      "same_tokens": true
+    },
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "original": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "original_cli": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code"
+    ],
+    "qualification_granted": false,
+    "release_sha256": [
+      "0bbf648f3dead6a560024f17a1984c7f561a61032e0793947b58436b7c6f35fc",
+      "07031be47bd5b9af61d5c643041204147230138a9140f6142d3568c7b20c9b9b"
+    ],
+    "same_chat": true,
+    "same_stream_text": true,
+    "same_stream_token_ids": true,
+    "same_warnings": true,
+    "socket_removed": true,
+    "stacks": "separate fresh containers",
+    "stream_sha256": [
+      "3a51269084151d88215d13858d29a83cc5bbb7855fe75d447a755e294299b7f6",
+      "052237ae084cfd361bf39ba4f794a7bae23c08a9a6333c6cfe3defac98f694f1"
+    ],
+    "warm": {
+      "choices": 8,
+      "enabled_sha256": "c04c83e8951e5018530c178dde580283547d83cfb51058ae832d9ed07db1469e",
+      "original_sha256": "b25ff7cb312db44f0d477f38c693b70c37c82084dbceae1e563692478183707c",
+      "same_text": true,
+      "same_tokens": true
+    },
+    "warning_counts": {
+      "enabled": {
+        "semaphore": [
+          2
+        ],
+        "shared_memory": [
+          4
+        ]
+      },
+      "original": {
+        "semaphore": [
+          2
+        ],
+        "shared_memory": [
+          4
+        ]
+      }
+    }
+  },
+  "qualification_granted": false,
+  "random_controls": [
+    {
+      "clean_changes": [
+        0
+      ],
+      "distinct_before": [
+        1,
+        1,
+        1
+      ],
+      "entry": "cfe",
+      "on_changes": [
+        0,
+        1
+      ],
+      "outside": [
+        0
+      ],
+      "receipts": {
+        "base": "ec24e74a693ca2cc808b926edb163773e00f41af8069dcc4f2a64ec5d89535a2",
+        "greedy-control": "7ed82e90b85264d5de582a695632d11d2c1d1ef4ba4f33826581df1f853310f7",
+        "random-control-0": "7dbfe5613de983c8a45bd2d8f803b9eb690387498525e64aff37bfb7580ea04d",
+        "random-control-1": "6d7751165d6ca0196c7fef5aeac70cb730f04d0a8c19cb5cdd4ad2cdb3202989",
+        "restored": "c981442d7ed1ea5feba552548f6842f99fe21b6947639efdf1163d56b53cf027",
+        "work-0.json": "f6651413bd6de91e2e9b92b1993616e750f8dd5ed30cf7d9253f814add1c67b0",
+        "work-0.raw": "15902f290398e99f5432fc9a1a0697c89cf500fdc58894ad48d44ea4dab3ea2a",
+        "work-1.json": "4a1a3a487d330687965ef404b5f11622d3686b6050bafdc3230d9b7e99c1cd53",
+        "work-1.raw": "8f3b86955d908f665fe529b63add009ca2789f161ee06d1fe15aca35990c9ef2",
+        "work-3": "399f36fbfbbe1d9a4564c8b1e51e8ca44a35757cb5af34c15a6876dc470355fa"
+      },
+      "sequences": [
+        {
+          "choices": 1,
+          "derived_prediction_positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "direct_rng_key_trace": false,
+          "draws": 4,
+          "payload_sha256": "cf28caf58187f9f47785b11a4559c065db754365652b47349f3de274ffe92f40",
+          "private_period": 1,
+          "seed": 42
+        },
+        {
+          "choices": 1,
+          "derived_prediction_positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "direct_rng_key_trace": false,
+          "draws": 4,
+          "payload_sha256": "44d9f98fb837385ed310a25c46ea333523f7f5007f9a8cde7fe341941bb2dee0",
+          "private_period": 1,
+          "seed": 42
+        }
+      ]
+    },
+    {
+      "clean_changes": [],
+      "distinct_before": [
+        1,
+        1,
+        1
+      ],
+      "entry": "dcat",
+      "on_changes": [
+        0,
+        1,
+        2
+      ],
+      "outside": [],
+      "receipts": {
+        "base": "5c6137866dfdacd3f6168a8770b742dd25e64821e6107de007df507368ada57b",
+        "greedy-control": "397f8b9f5ab652d5b17a784c1dbcec46f32fd000f938993e1fa02398a63cfd8f",
+        "random-control-0": "8ad3195bc44cd0661cfc28d6a5c6ef14b6d5330d7e85a155b2016097eed1865f",
+        "random-control-1": "0e77e77da4cd1ad17ef6510663230bb3bc6d88d5b1215786efb10b24c83c4c20",
+        "restored": "47caeb852a94b72db1148add8dc7c4f8c5acf4b4527f5ed71bcd20bebfdd28cb",
+        "work-0.json": "ec3bf08817b9fdecbf64fcf5f40a0dcb16516c33e3b552f61fffb278e0847630",
+        "work-0.raw": "890456c0b291f56986f28ae535e6cc62d61c43ce044c8474b0a3aa323ee534a0",
+        "work-1.json": "8729e1ce1488a1c08cd4f9072174a5628bb6d620494ad4ca5fcb01482b6d38be",
+        "work-1.raw": "b58020da27301d9392d65faee1706d5036d2c2997373089387f570254f73a09c",
+        "work-3": "27f9c4558763cdf9658cc352d139c02e8dff12ec68d0e19169dd44dbe2a1a449"
+      },
+      "sequences": [
+        {
+          "choices": 1,
+          "derived_prediction_positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "direct_rng_key_trace": false,
+          "draws": 4,
+          "payload_sha256": "44d9f98fb837385ed310a25c46ea333523f7f5007f9a8cde7fe341941bb2dee0",
+          "private_period": 1,
+          "seed": 42
+        },
+        {
+          "choices": 1,
+          "derived_prediction_positions": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "direct_rng_key_trace": false,
+          "draws": 4,
+          "payload_sha256": "cf28caf58187f9f47785b11a4559c065db754365652b47349f3de274ffe92f40",
+          "private_period": 1,
+          "seed": 42
+        }
+      ]
+    }
+  ],
+  "scope": "Greedy service comparison without plugins. Random controls on the same idle service.",
+  "tag": "qs32"
+}

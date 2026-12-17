@@ -71,7 +71,13 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
                                                 SAMPLING_WHEEL:'sampling.py'}[result['sha256']]
         compile(source.read_bytes(),source.name,'exec')
         (dest/source.name).write_bytes(source.read_bytes())
-    if protocol=='health':
+    if protocol=='seeded-control':
+        check(model=='q4' and operation=='plain' and result['sha256']==SAMPLING_WHEEL,
+              'RANDOM_CONTROL_BUILD')
+        source=D.parent/'service_validation'/'sampling_plain.py'
+        compile(source.read_bytes(),source.name,'exec')
+        (dest/source.name).write_bytes(source.read_bytes())
+    elif protocol=='health':
         check(model=='v41' and operation=='multi-plain','HEALTH_SCOPE')
         source=D/'health_pair65.py'
         compile(source.read_bytes(),source.name,'exec')

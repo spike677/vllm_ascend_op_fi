@@ -19,7 +19,7 @@ def q4_measured_role(info,pre):
             '--async-scheduling' in pre['launch'])
 
 
-def read_archive(folder):
+def read_archive(folder, *, keep_sampling=False):
     data, hashes = {}, {}
     p=folder/'evidence.tar.gz'
     with tarfile.open(p,'r|gz') as archive:
@@ -30,7 +30,8 @@ def read_archive(folder):
             raw=archive.extractfile(member).read()
             hashes[name]=sha(raw)
             if name.endswith(('.json','.log','.jsonl','.txt','.cfe')) or (
-                    name.startswith('device/attempt-') and '/index-' in name and name.endswith('.raw')):
+                    name.startswith('device/attempt-') and name.endswith('.raw') and (
+                        '/index-' in name or (keep_sampling and name.endswith(('/work-0.raw','/work-1.raw'))))):
                 data[name]=raw
     def read(name):
         return json.loads(data[name+'.json'])

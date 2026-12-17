@@ -114,7 +114,10 @@ def launch():
             single=trial.V41 and not trial.MULTI
             trial.infer('baseline',[list(range(30,94))] if single else trial.SAMPLE['prompt'][:3],
                         1 if single else 4)
-            if not trial.V41 and not sequence:
+            if trial.SEEDED_CONTROL:
+                from sampling_plain import exercise as seeded
+                seeded(trial, control_absent)
+            elif not trial.V41 and not sequence:
                 # Repeat the exact short prompts on an independent extension-free instance.
                 # Preserve the startup warmup and first baseline above, even if they differ.
                 for step in range(19):

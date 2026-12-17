@@ -118,7 +118,22 @@ def triple(parts,rows,*,skip_text=False):
     check(len(parts)==len(rows)==3 and all(p[0]['prompts']==parts[0][0]['prompts']
           for p in parts),'SCORE_REQUEST')
     items=[choices(raw,doc) for doc,raw in parts]
-    traces=[bind(v,c) for v,c in zip(rows,items,strict=True)]
+    configs=[p[0].get('sampling') for p in parts]
+    check(configs[0]==configs[1]==configs[2],'SCORE_SAMPLING_PROTOCOL')
+    random=False
+    if configs[0] is not None:
+        config=configs[0]
+        temp=config['temperature']
+        check(type(temp) in (int,float) and math.isfinite(temp) and temp>=0 and
+              type(config['seed']) is int and config['ignore_eos'] is True,'SCORE_SAMPLING_FIELDS')
+        random=temp>0
+    if random:
+        # Free sampling can legitimately select a nonmaximum. A coincident
+        # argmax elsewhere cannot bind an anonymous logit row to this choice.
+        traces=[({}, 'NO_LOGITS' if not v else 'NONFINITE_LOGITS' if any(r['special'] for r in v)
+                 else 'RANDOM_UNBOUND') for v in rows]
+    else:
+        traces=[bind(v,c) for v,c in zip(rows,items,strict=True)]
     status=[t[1] for t in traces]
     outputs=[]
     summary=[[],[],[]]

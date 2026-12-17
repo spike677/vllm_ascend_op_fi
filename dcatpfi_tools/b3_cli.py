@@ -124,6 +124,18 @@ def render(values,result):
     return lines
 
 
+def _drained_unchanged(result):
+    """Only the controller's completed group fence can establish no write."""
+    if (result.get('code') != 'SERVICE_DRAINED_REFUSED' or result.get('exit_code') != 4
+            or result.get('recovery_proven') is not True or result.get('recovery_required')
+            or result.get('service_healthy', True) is not True):
+        return False
+    facts = (result.get('evidence') or {}).get('no_write') or {}
+    proof = facts.get('proof') or {}
+    return (proof.get('stage') == 'no_write' and proof.get('action') == 'enable'
+            and proof.get('state_unchanged') is True and proof.get('resume_allowed') is True)
+
+
 def _render(values,result):
     code=result['exit_code'];name=values.name or 'B.3'
     if code:
@@ -139,6 +151,9 @@ def _render(values,result):
                      'B3_TARGET_FILTER_GLOB':'模块匹配表达式无效'}.get(error,error)
         return [f'[未完成] {name}',str(error),
                 '服务已隔离，需要重启专用实例' if result.get('recovery_required') else
+                '请查看服务状态' if result.get('service_healthy') is False else
+                '未改动状态，服务可继续' if _drained_unchanged(result) else
+                '请查看服务状态' if result.get('code') == 'SERVICE_DRAINED_REFUSED' else
                 '已恢复，可以继续服务' if result.get('recovery_proven') else
                 '未改动状态，服务可继续' if result.get('state_unchanged') and result.get('service_healthy',True) else '请查看服务状态']
     if values.verb=='list':

@@ -90,7 +90,7 @@ def role_catalogue(doc):
                         JOINT_WHEEL:'catalogue-dev13.json',KEY_WHEEL:'catalogue-dev15.json',
                         MLP_WHEEL:'catalogue-dev18.json',MOE_WHEEL:'catalogue-dev21.json',
                         REPLAY_WHEEL:'catalogue-dev24.json', TAIL_WHEEL:'catalogue-dev23.json',
-                        REPLAY_OUTPUT_WHEEL:'catalogue-dev31.json',SAMPLING_WHEEL:'catalogue-dev30.json',OUTPUT_WHEEL:'catalogue-dev29.json',ORDER_WHEEL:'catalogue-dev28.json',VOCAB_WHEEL:'catalogue-dev27.json',GATE_WHEEL:'catalogue-dev25.json'}[doc['build']['sha256']])
+                        REPLAY_OUTPUT_WHEEL:'catalogue-dev31.json',SAMPLING_WHEEL:'catalogue-dev32.json',OUTPUT_WHEEL:'catalogue-dev29.json',ORDER_WHEEL:'catalogue-dev28.json',VOCAB_WHEEL:'catalogue-dev27.json',GATE_WHEEL:'catalogue-dev25.json'}[doc['build']['sha256']])
 
 
 def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,keys):

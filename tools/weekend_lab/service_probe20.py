@@ -122,8 +122,9 @@ def completion(prompts, n, *, off_scores=False):
     return body
 
 
+SEEDED_CONTROL=Path('/trial/sampling_plain.py').is_file()
 RANDOM_TRIAL = False
-if ROLES:
+if ROLES or SEEDED_CONTROL:
     from service_trial21 import SAMPLING_WHEEL
     RANDOM_TRIAL = json.loads(Path('/trial/build.json').read_bytes())['sha256'] == SAMPLING_WHEEL
 
@@ -285,6 +286,10 @@ def launch():
                   and all(util.find_spec(m) is None for m in ('fault_injection','dcatpfi_tools'))
                   and not any(os.environ.get(k) for k in ('DCAT_SERVICE_ENABLED','DCAT_SERVICE_SOCKET',
                                                          'DCAT_SERVICE_MEASURE')),'PLAIN_SERVICE')
+            if SEEDED_CONTROL:
+                import sampling_plain
+                from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+                sampling_plain.validate(sys.modules[__name__], CompletionRequest)
             if LONG_CONTROL:
                 from vllm.entrypoints.openai.completion.protocol import CompletionRequest
                 from service_trial21 import ROLE_WHEEL, text_waves

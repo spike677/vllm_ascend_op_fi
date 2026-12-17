@@ -20,7 +20,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
                     JOINT_WHEEL:('dev13','wheel36-a'), KEY_WHEEL:('dev15','wheel39-a'),
                     MLP_WHEEL:('dev18','wheel46-a'),MOE_WHEEL:('dev21','wheel50-a'),
                     TAIL_WHEEL:('dev23','wheel63-a'), REPLAY_WHEEL:('dev24','wheel65-a'),
-                    REPLAY_OUTPUT_WHEEL:('dev31','artifact-dev31'), SAMPLING_WHEEL:('dev30','artifact-dev30'),
+                    REPLAY_OUTPUT_WHEEL:('dev31','artifact-dev31'), SAMPLING_WHEEL:('dev32','artifact-dev32'),
                     OUTPUT_WHEEL:('dev29','artifact-dev29'),
                     ORDER_WHEEL:('dev28','artifact-dev28'),
                     VOCAB_WHEEL:('dev27','artifact-dev27'),
@@ -117,7 +117,7 @@ def sampler_controls(tag,comparison):
     spec=importlib.util.spec_from_file_location('sampling_report',source)
     tool=importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)
-    raw,hashes,proof=read_archive(Path('.codex-tmp/dcat-blue-1215-service-'+tag))
+    raw,hashes,proof=read_archive(Path('.codex-tmp/dcat-blue-1215-service-'+tag),keep_sampling=True)
     return tool.report(tag,raw,hashes,proof,receipt(tag),comparison,sampling_checks())
 
 
@@ -198,7 +198,7 @@ def reviewed_recovery(controls,pressure,joined):
 
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
     wheel=read(ROOT/(tag+'-scope.json'))['artifact']
-    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev27',ORDER_WHEEL:'dev28',OUTPUT_WHEEL:'dev29',SAMPLING_WHEEL:'dev30',REPLAY_OUTPUT_WHEEL:'dev31'}[wheel]
+    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev27',ORDER_WHEEL:'dev28',OUTPUT_WHEEL:'dev29',SAMPLING_WHEEL:'dev32',REPLAY_OUTPUT_WHEEL:'dev31'}[wheel]
     pending=[]
     names,usage=verify_install(wheel,pending=pending)
     window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
@@ -449,7 +449,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
                 SWA_WHEEL:'blue_dev1509_rotary_tp2',ALIAS_WHEEL:'blue_dev1511_gdn_tp2',
     CACHE_WHEEL:'blue_dev1601_qsa_cache_tp2',JOINT_WHEEL:'blue_dev1602_swa_cache_tp2_ep2',
     TAIL_WHEEL:('blue_dev1612_q4_tail_tp2' if model=='q4' else 'blue_dev1612_v41_joint_tail_tp2_ep2'),
-    SAMPLING_WHEEL:('blue_dev1701_q4_counter_tp2' if model=='q4' else 'blue_dev1701_v41_noise_tp2_ep2'),
+    SAMPLING_WHEEL:('blue_dev1703_q4_counter_tp2' if model=='q4' else 'blue_dev1703_v41_noise_tp2_ep2'),
     REPLAY_OUTPUT_WHEEL:'blue_dev1702_v41_output_tp2_ep2',
     OUTPUT_WHEEL:('blue_dev1618_q4_output_tp2' if model=='q4' else 'blue_dev1618_v41_output_tp2_ep2'),
     ORDER_WHEEL:('blue_dev1617_q4_order_tp2' if model=='q4' else 'blue_dev1617_v41_order_tp2_ep2'),
