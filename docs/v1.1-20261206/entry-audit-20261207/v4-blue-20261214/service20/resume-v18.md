@@ -169,3 +169,13 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 ## 12 月 17 日　dev50 双入口与切片
 
 [5c 离线复核](dp2-edges50.md)已关联四栈、双入口、120 份切片、通信算术和 CPU 检查。开发分支未更换制品，未启动新设备窗。新增第二组独立 TP 序列测试后，813 项中 811 项通过，2 项平台跳过。历史分片工具的临时文件替换首错与复测见回执。下一步核双引擎提交后迟到和跨组表决、按成员独立编码的第 38 行数值对照。旁路 side-native-scheduling-38-20261217 的 17 份文件已核。下一合法窗口先 Qwen4 真实权重 DP2×TP1、EP2 原生只读冷启。在线控制仍缺引擎归属、排空、条件释放和全组完成。
+
+## 12 月 17 日　卡 2、5 的专用实例与首窗断点
+
+当前分支 `codex/blue-v11-contracts-20261207`，从 `ecd4ed83` 接续。沿用[dev50](build-dev50.json) 及[无设备镜像检查](static-q2-dev50-dp2-a.json)，采用原生 vllm serve、Worker Extension、只读发现 Middleware。专用实例由测试器独占请求。授权限 124 指定卡，人工逐窗管理，不启旧插件，不改框架，不开放管理端口。优先核蓝区 Qwen4 W4A8 DP2×TP1/EP2；黄区拓扑仍独立。DP2 不能替代 TP SUM。
+
+[qdpc50 首错](cold-qdpc50.json)在两个 Worker 的 PLE 主表注册。HCCL 建组后尚未推理。已复核全文件 SHA、两卡空闲、守卫退出及释放。保留原件 `.codex-tmp/dcat-blue-1215-service-qdpc50/evidence.tar.gz`。定点复测 qdpc50b 从北京时间 22:12:49 开始，截止 23:12:49。只改变该容器私有共享内存预算与记录。当前控制器、制品和身份读 [queue-state.json](queue-state.json)。对应目录为 124 的 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-<窗口名>`，看 bounded.jsonl、device/trial.log、state.json、release.json、files.json 和 after.txt，已有守卫只接续监看。由本窗控制器回收，核实 guard_ended、容器和卡位后再归档。状态未知时隔离，不重发。
+
+### 22:23:56 复验完成
+
+[qdpc50b 已归档](cold-qdpc50b.json)，[首错、停机告警与下一步](cold-dp2-50.md)。守卫退出，两卡无进程且健康，不再监看旧控制器。dev50 安装后只读回执确认每个引擎 5 个请求，未开放写入。保留输入和旧退出参数，下一相容窗核原生退出、首次解析和专家实际分派。禁止重复开 qdpc50 系列原窗。

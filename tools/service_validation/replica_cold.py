@@ -1,0 +1,166 @@
+"""Read-only Qwen4 DP2/TP1 cold start. Native server, no controller or plugin."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+import urllib.request
+
+import visual_discovery as trial
+import visual_cases as cases
+
+require = cases.require
+OUT = trial.OUT
+COMMAND = ['vllm', 'serve', '/model', '--served-model-name', 'acceptance', '--host', '127.0.0.1',
+           '--port', '19729', '--tensor-parallel-size', '1', '--data-parallel-size', '2',
+           '--data-parallel-size-local', '2', '--enable-expert-parallel',
+           '--distributed-executor-backend', 'mp', '--dtype', 'bfloat16', '--quantization', 'ascend',
+           '--enforce-eager', '--enable-prefix-caching', '--async-scheduling',
+           '--enable-prompt-tokens-details', '--max-model-len', '8192', '--max-num-seqs', '8',
+           '--max-num-batched-tokens', '8192', '--seed', '42', '--limit-mm-per-prompt',
+           '{"image":1,"video":0}', '--gpu-memory-utilization', '0.8', '--trust-remote-code',
+           '--shutdown-timeout', '40',  # one common budget for frontends, cores and coordinator
+           '--worker-extension-cls', trial.WORKER, '--middleware', trial.MIDDLEWARE]
+
+
+def check_env():
+    from dcatpfi_tools.service_discovery import environment
+    environment(os.environ)
+    require(os.environ.get('DCAT_DISCOVERY_DIR') == str(OUT)
+            and os.environ.get('DCAT_SERVICE_PROFILE') == 'q4'
+            and os.environ.get('DCAT_DISCOVERY_SCOPE') == 'catalogue'
+            and os.environ.get('DCAT_DISCOVERY_FINAL') == 'before_stop'
+            and not os.path.lexists('/tmp/dcatpfi/control.sock'), 'ISOLATION')
+
+
+def precheck():
+    from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser
+    from vllm.engine.arg_utils import AsyncEngineArgs
+    from vllm.entrypoints.openai.chat_completion.protocol import ChatCompletionRequest
+    from dcatpfi_tools import service_discovery as discovery
+    from fault_injection.b3.service_worker import software
+    require(not list(Path('/dev').glob('davinci*')), 'PREFLIGHT_DEVICE')
+    parser = FlexibleArgumentParser()
+    cli = ServeSubcommand()
+    cli.subparser_init(parser.add_subparsers())
+    args = parser.parse_args(COMMAND[1:])
+    cli.validate(args)
+    args.model = args.model_tag
+    cfg = AsyncEngineArgs.from_cli_args(args)
+    discovery.validate(args)
+    discovery.unarmed()
+    require(cfg.enable_expert_parallel and cfg.enforce_eager and cfg.enable_prefix_caching
+            and cfg.async_scheduling and cfg.shutdown_timeout == 40 and cfg.tensor_parallel_size == 1 and cfg.max_num_seqs == 8
+            and cfg.data_parallel_size == cfg.data_parallel_size_local == 2 and cfg.model == '/model'
+            and not cfg.language_model_only and not cfg.skip_tokenizer_init, 'CONFIG')
+    cases.verify(ChatCompletionRequest)
+    trial.save('precheck', dict(software=software(), argv=COMMAND, devices_used=False,
+                                images=[x['sha256'] for x in cases.images()], plugin=False,
+                                discovery=True, trial=False, control=False, qualification_granted=False))
+
+
+def wait_views(process, run, start=None):
+    from dcatpfi_tools.service_replicas import merge_views
+    phase = 'startup' if start is None else 'final'
+    end = time.monotonic() + 85
+    while time.monotonic() < end:
+        require(process.poll() is None, 'DISCOVERY_EXIT')
+        files = sorted(OUT.glob(run + '-api-*/discovery-' + phase + '.json'))
+        if files:
+            try:
+                rows = [json.loads(p.read_bytes()) for p in files]
+            except json.JSONDecodeError:
+                time.sleep(.2)
+                continue
+            require(all('error' not in r for r in rows), 'DISCOVERY_' + phase)
+            front = rows[0]['frontend']
+            if len(rows) == front['api_count']:
+                merged = merge_views(rows, startup=start)
+                require(merged['run'] == run and merged['lb'] == 'internal'
+                        and merged['width'] == 1 and merged['profile'] == 'q4'
+                        and merged['development_only'] and not merged['control_enabled']
+                        and len(merged['boots']) == len(merged['ep']) == 2, 'LIVE_LAYOUT')
+                trial.save('merged-' + phase, merged)
+                return rows
+        time.sleep(.25)
+    raise TimeoutError('DISCOVERY_' + phase)
+
+
+def metrics(label):
+    # The service's normal Prometheus output can distinguish source engines.
+    # Never infer a remote contribution solely from API overlap or counters.
+    try:
+        with urllib.request.urlopen(trial.BASE+'/metrics', timeout=10) as r:
+            text = r.read(4*1024*1024).decode()
+        lines = [s for s in text.splitlines() if s.startswith('vllm:') and
+                 any(x in s for x in ('request_success','num_requests','prompt_tokens_total',
+                     'generation_tokens_total','kv_cache_usage','prefix_cache','mm_cache'))]
+        trial.save(label, dict(lines=lines))
+    except (OSError, ValueError) as exc:
+        trial.save(label + '-unavailable', dict(reason=type(exc).__name__))
+
+
+def run():
+    from dcatpfi_tools.service_discovery import final_request
+    run = os.urandom(16).hex()
+    os.environ['DCAT_DISCOVERY_RUN_ID'] = run
+    trial.save('starting', dict(run=run, argv=COMMAND, control=False, qualification_granted=False))
+    start = time.monotonic()
+    proc = subprocess.Popen(COMMAND)
+    reason = 'startup'
+    snapshots = None
+    try:
+        while time.monotonic() - start < 1580:
+            require(proc.poll() is None, 'SERVICE_EXIT')
+            try:
+                with urllib.request.urlopen(trial.BASE+'/health', timeout=5) as r:
+                    if r.status == 200:
+                        break
+            except OSError:
+                pass
+            time.sleep(2)
+        else:
+            raise TimeoutError('STARTUP')
+        reason = 'startup_identity'
+        snapshots = wait_views(proc, run)
+        check_env()
+        metrics('metrics-start')
+        reason = 'inference'
+        waves = []
+        for k, indices in enumerate([*cases.cases(False), cases.cases(False)[-1]]):
+            require(proc.poll() is None and time.monotonic() - start < 2770, 'WINDOW')
+            waves.append(cases.run(trial, 'image-wave-' + str(k), indices, 4))
+            time.sleep(1.2)
+            metrics('metrics-' + str(k))
+        require(waves[-1]['prompts'] == waves[-2]['prompts'], 'REPEAT')
+        reason = 'before_stop'
+        check_env()
+    finally:
+        try:
+            if snapshots and proc.poll() is None:
+                for r in snapshots:
+                    folder = OUT/(run + '-api-' + str(r['frontend']['api_index']))
+                    final_request(folder).touch(exist_ok=False)
+                wait_views(proc, run, snapshots)
+                if reason == 'before_stop':
+                    trial.save('completed', dict(argv=COMMAND, run=run, final='before_stop', discovery=True,
+                        waves=[len(w['tokens']) for w in waves], repeat_tokens_equal=waves[-2]['tokens']==waves[-1]['tokens'],
+                        trial=False, control=False, plugin=False, qualification_granted=False))
+                    reason = 'completed'
+            elif reason == 'before_stop':
+                raise RuntimeError('EARLY_STOP')
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                proc.wait(100)
+            trial.save('release', dict(reason=reason, exit=proc.returncode, elapsed=time.monotonic()-start,
+                       removed=not os.path.lexists('/tmp/dcatpfi/control.sock')))
+
+
+if __name__ == '__main__':
+    check_env()
+    from replica_resources import attest
+    trial.save('shared-memory', attest(os.statvfs('/dev/shm')))
+    require(sys.argv[1:] in (['--imports'], ['--offline']), 'MODE')
+    precheck() if sys.argv[1] == '--imports' else run()

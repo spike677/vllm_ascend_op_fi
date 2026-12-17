@@ -90,6 +90,43 @@ def _entrances(census, ingress):
     require(max(sealed) < min(r['ack'] for r in ingress['receipts']), 'DRAIN_BEFORE_SEAL')
 
 
+def _dp_completion(trace, client, stage):
+    """Require both participants to finish the same control synchronization.
+
+    The pause vote can iterate. Check its last successful round, after drain.
+    The resume MAX runs *after* local state may already say unpaused.
+    """
+    pausing = stage == 'drained'
+    prepare = 'reserve' if pausing else 'release_ready'
+    completed = trace[stage]
+    ready = {e['engine']: e for e in trace[prepare]}
+    group = client.get('dp_engines')
+    require(type(group) is tuple and all(type(i) is int for i in group)
+            and len(group) == 2 and set(group) == {0, 1}, 'DP_ENGINE_GROUP')
+    syncs = set()
+    for event in completed:
+        before = ready[event['engine']]
+        require(zero(before, 'collectives') and before.get('pending_operation') is False
+                and before.get('transition_ready') is True, 'DP_NOT_PREPARED')
+        # This is a normalized completion receipt, not an is_paused snapshot.
+        sync = event.get('control_sync')
+        require(type(sync) is dict and sync.get('completed') is True
+                and sync.get('group') == group and all(type(i) is int for i in sync['group'])
+                and sync.get('operation') == event['operation']
+                and sync.get('broadcast_id') == event['broadcast_id']
+                and sync.get('boot') == event['boot'] and sync.get('ticket') == event['ticket']
+                and sync.get('scope') == 'dp_cpu' and sync.get('status') == 'ok'
+                and type(sync.get('round')) is int and sync['round'] >= 0, 'DP_COMPLETION')
+        syncs.add(sync['round'])
+        if pausing:
+            require(sync.get('op') == 'SUM' and type(sync.get('votes')) is int
+                    and sync['votes'] == len(group) and zero(sync, 'unfinished'), 'PAUSE_VOTE')
+        else:
+            require(sync.get('op') == 'MAX' and zero(sync, 'unfinished')
+                    and sync.get('release_confirmed') is True, 'RESUME_MAX')
+    require(len(syncs) == 1, 'DP_ROUND')
+
+
 def review_native_cycle(ctx, census, boots, trace, *, outcome, client, visual_name=None):
     """Additional evidence for a single DPLB client, never permission to resume."""
     require(census.get('apis') == [0, 1], 'DUAL_API_ONLY')
@@ -124,4 +161,5 @@ def review_native_cycle(ctx, census, boots, trace, *, outcome, client, visual_na
         for e in trace[stage]:
             require(e.get('broadcast_id') == call['id'] and e.get('pause_observed') is expected
                     and e.get('ticket_checked_in_scheduler') is True, 'CONDITIONAL_TRANSITION')
+        _dp_completion(trace, client, stage)
     return dict(report, scheduler_calls=2, device_execution_proven=False)

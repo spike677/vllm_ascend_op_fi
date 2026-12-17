@@ -61,7 +61,9 @@ def tokenizer(source):
     return files
 
 
-def stage(dest, artifact, tokenizer_root=None):
+def stage(dest, artifact, tokenizer_root=None, *, replica=False):
+    if replica and tokenizer_root is not None:
+        raise ValueError('Q4_TP1_ONLY')
     build = json.loads((artifact/'build.json').read_bytes())
     wheel = artifact/build['wheel']
     if wheel.parent!=artifact or build['clean_builds']!=2 or build['qualification_granted'] or (
@@ -81,6 +83,11 @@ def stage(dest, artifact, tokenizer_root=None):
         if source.suffix=='.sh' and b'\r' in data:
             raise ValueError('SHELL_FORMAT')
         write(dest/source.name,data)
+    if replica:
+        for source in (HERE/'replica_cold.py', HERE/'replica_resources.py'):
+            data = source.read_bytes()
+            compile(data, source.name, 'exec')
+            write(dest/source.name, data)
     if tokenizer_root:
         for name,data in tokenizer(tokenizer_root).items():
             write(dest/name,data)

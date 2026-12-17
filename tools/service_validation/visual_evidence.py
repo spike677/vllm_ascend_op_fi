@@ -197,18 +197,40 @@ def read_only(folder,data,hashes,info):
     if 'error' not in end:
         check(discovery_record(end,info['installed']['sha256'],v41)==start and
               doc['identity']==end['identity'],'BOOT_OR_TARGET_CHANGED')
+    return dict(candidates=start,workers=[dict(rank=r['rank'],version=r['software']['version'],
+                 implementation=r['software']['sha256']) for r in doc['identity']],
+                no_control=True,observed_calls=False,trial=False,qualification_granted=False,
+                idle_on_shutdown=not early and 'error' not in end,shutdown_problem=end.get('error'),
+                idle_before_stop=early and 'error' not in end,
+                encoder_start=[r.get('encoder') for r in doc['status']],
+                encoder_end=[r.get('encoder') for r in end.get('status',[])],
+                **image_waves(data, hashes, pre, done, src, v41))
+
+
+def image_waves(data, hashes, pre, done, src, v41=False):
+    """Replay the ordinary request and reply bytes, independent of parallel layout."""
+    from hashlib import sha256
+    import json
+    import base64
+    from visual_cases import request
+    fixtures=json.loads((src/'images.json').read_bytes())
+    check(len(fixtures)==len(pre['images'])==7 and all(
+        sha256(base64.b64decode(pic['base64'],validate=True)).hexdigest()==pic['sha256']==expected
+        for pic,expected in zip(fixtures,pre['images'],strict=True)), 'IMAGE_INPUTS')
     ids=set()
     waves=[]
     plan=([[0],[1],[2],[2]] if v41 else [[0],[1],[2,3],[4,5,6],[4,5,6]])
     check(len(done['waves'])==len(plan),'COUNT')
     for k,indices in enumerate(plan):
         name='device/image-wave-'+str(k)
-        wave=load(name)
+        wave=json.loads(data[name+'.json'])
         check(len(wave['wire'])==len(indices)==done['waves'][k],'WIRE')
         for rec,i in zip(wave['wire'],indices,strict=True):
             raw=name+'-image-'+str(i)+'.raw'
             ans=json.loads(data[raw])
             choice,=ans['choices']
+            check(sha256(json.dumps(request(fixtures[i],4)).encode()).hexdigest()==rec['request_sha256']
+                  and ans.get('prompt_token_ids')==rec.get('prompt_token_ids'),'REQUEST_BYTES')
             check(hashes[raw]==rec['reply_sha256'] and rec['image']==pre['images'][i] and
                   ans['id']==rec['id'] and rec['id'] not in ids and rec['usage']==ans['usage'] and
                   choice['index']==0 and choice['token_ids']==rec['tokens'] and
@@ -220,15 +242,8 @@ def read_only(folder,data,hashes,info):
         waves.append(wave)
     check(len(set(pre['images']))==7 and waves[-2]['prompts']==waves[-1]['prompts']
           and done['repeat_tokens_equal']==(waves[-2]['tokens']==waves[-1]['tokens']),'REPEAT')
-    return dict(candidates=start,workers=[dict(rank=r['rank'],version=r['software']['version'],
-                 implementation=r['software']['sha256']) for r in doc['identity']],
-                no_control=True,observed_calls=False,trial=False,qualification_granted=False,
-                idle_on_shutdown=not early and 'error' not in end,shutdown_problem=end.get('error'),
-                idle_before_stop=early and 'error' not in end,
-                response_count=len(ids),unique_images=len({j for indices in plan for j in indices}),
+    return dict(response_count=len(ids),unique_images=len({j for indices in plan for j in indices}),
                 preprocessing=pre.get('preprocessing'),repeat_tokens_equal=done['repeat_tokens_equal'],
-                inputs=digest((src/'images.json').read_bytes()),
-                encoder_start=[r.get('encoder') for r in doc['status']],
-                encoder_end=[r.get('encoder') for r in end.get('status',[])],
+                inputs=sha256((src/'images.json').read_bytes()).hexdigest(),
                 request_counts=done['waves'],overlap=[x['overlap'] for x in waves],
                 usage=[[r['usage'] for r in x['wire']] for x in waves])

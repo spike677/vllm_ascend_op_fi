@@ -29,4 +29,9 @@ if [[ "$2" == v41 ]]; then
 fi
 cd /tmp
 python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl
+if [[ -f /trial/replica_cold.py ]]; then
+  [[ "$2" == q4 && -f /trial/images.json ]]
+  export DCAT_SERVICE_PROFILE=q4 DCAT_DISCOVERY_SCOPE=catalogue
+  exec timeout -k 45s 3350s python -B /trial/replica_cold.py "$1"
+fi
 exec timeout -k 45s 3350s python -B /trial/visual_discovery.py "$1"

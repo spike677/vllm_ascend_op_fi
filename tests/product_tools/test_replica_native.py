@@ -26,17 +26,24 @@ def evidence(tp=Q, action='disable', outcome='applied', visual=False):
             for k in ('send', 'reply', 'ack', 'sequence'):
                 if k in e:
                     e[k] += 2
-    client = dict(ctx.stamp(), api=1, boot=census['api_roster'][1]['boot'], full_trace=True,
+    client = dict(ctx.stamp(), dp_engines=(0, 1), api=1, boot=census['api_roster'][1]['boot'], full_trace=True,
                   **{k: ingress[k] for k in ('launch', 'coordinator', 'operation', 'port')})
     pause = 'pause_generation' if profile == 'q4' else 'pause_scheduler'
     client['wire'] = [[op, i, ['wait', False] if op == pause else []]
                       for op in (pause, 'is_scheduler_paused', 'resume_scheduler',
                                  'is_scheduler_paused') for i in (1, 0)]
+    for phase in ('reserve', 'release_ready'):
+        for e in trace[phase]:
+            e.update(collectives=0, pending_operation=False, transition_ready=True)
     for phase in ('drained', 'resume'):
         client[phase] = dict(id='single-' + phase, broadcasts=1, consensus=phase == 'drained')
         for e in trace[phase]:
             e.update(broadcast_id=client[phase]['id'], pause_observed=phase == 'drained',
                      ticket_checked_in_scheduler=True)
+            e['control_sync'] = dict(group=client['dp_engines'], status='ok', boot=e['boot'],
+                operation=e['operation'], broadcast_id=e['broadcast_id'], ticket=e['ticket'],
+                scope='dp_cpu', round=7, completed=True, unfinished=0, votes=2,
+                op='SUM' if phase == 'drained' else 'MAX', release_confirmed=phase == 'resume')
     return (ctx, census, boots, trace), dict(client=client, outcome=outcome,
                                              visual_name=PATCH_CAST if visual else None)
 
@@ -54,6 +61,34 @@ class NativeTests(unittest.TestCase):
             review_native_cycle(*args, **kw)
             with self.assertRaisesRegex(ValueError, 'VISUAL_REVIEW_REQUIRED'):
                 review_native_cycle(*args, **dict(kw, visual_name=None))
+
+    def test_rejected_before_collective_or_failure_after_local_unpause(self):
+        for phase in ('reserve', 'release_ready'):
+            for key, val in (('collectives',1), ('pending_operation',True), ('transition_ready',False)):
+                args, kw = evidence()
+                args[3][phase][0][key] = val
+                with self.assertRaises(ValueError):
+                    review_native_cycle(*args, **kw)
+        for phase in ('drained', 'resume'):
+            for key, val in [('round',8), ('completed',False), ('status','timeout'), ('boot','stale'),
+                             ('scope','tp_data'), ('group',(1,0)), ('unfinished',1),
+                             ('operation','other'), ('ticket','old'),
+                             ('votes',1) if phase == 'drained' else ('release_confirmed',False)]:
+                args, kw = evidence(V)
+                event = args[3][phase][0]
+                event['control_sync'][key] = val
+                self.assertIs(event['paused'], phase == 'drained')
+                with self.subTest(phase=phase, key=key), self.assertRaises(ValueError):
+                    review_native_cycle(*args, **kw)
+
+    def test_one_failure_and_one_late_completion_cannot_restore_a_pair(self):
+        for phase in ('drained', 'resume'):
+            for i in (0, 1):
+                args, kw = evidence()
+                del args[3][phase][i]['control_sync']
+                # Both client sends and both local pause states still look normal.
+                with self.assertRaisesRegex(ValueError, 'DP_COMPLETION'):
+                    review_native_cycle(*args, **kw)
 
     def test_engine_can_report_no_work_with_waiters(self):
         for key in ('requests', 'running', 'waiting', 'pending_submissions', 'active_sequences',

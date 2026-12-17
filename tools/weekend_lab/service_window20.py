@@ -117,6 +117,9 @@ def run(device, inputs):
             with socket.socket() as sock:
                 sock.bind(('127.0.0.1', 19731 if is_v41 else 19729))
         args = cmd(device, out)
+        if operation == 'image-discovery' and 'replica_cold.py' in json.loads(description):
+            from replica_resources import private_shm
+            state['shm_bytes'] = private_shm(args, variant)
         require(args[-2] == '/trial/d032_trial19.sh', 'CONTAINER_TEMPLATE')
         if operation == 'image-discovery':
             require('discovery_entry.sh' in json.loads(description)

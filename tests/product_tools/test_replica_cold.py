@@ -1,0 +1,106 @@
+"""Device-free checks for the exact lab IPC reservation and read-only cold launcher."""
+from types import SimpleNamespace
+import unittest
+
+import replica_cold as driver
+from replica_resources import GIB, SIZE, attest, private_shm
+
+
+class ReplicaCold(unittest.TestCase):
+    def test_capacity(self):
+        def stat(total, free):
+            return SimpleNamespace(f_frsize=4096, f_blocks=total//4096, f_bavail=free//4096)
+        self.assertEqual(attest(stat(SIZE, 24*GIB))['shared_ple'], 20480458752)
+        for s in [stat(8*GIB, 8*GIB), stat(SIZE, 18*GIB), stat(191*GIB, 100*GIB)]:
+            with self.assertRaisesRegex(ValueError, 'CAPACITY'):
+                attest(s)
+
+    def test_docker_arguments(self):
+        args = ['docker','run','--memory','256g','--shm-size','8g','--ulimit','core=0']
+        saved = args.copy()
+        self.assertEqual(private_shm(args, 'q4'), 32*GIB)
+        self.assertEqual(args[5], '32g')
+        self.assertEqual(args[:5]+args[6:], saved[:5]+saved[6:])
+        for other in [[], args, saved+['--shm-size','8g'], saved+['--shm-size=1g'],
+                      saved+['--ipc=host'], saved+['--ipc','host'], saved+['-v','/dev/shm:/dev/shm']]:
+            before = other.copy()
+            with self.assertRaisesRegex(ValueError, 'IPC_'):
+                private_shm(other, 'q4')
+            self.assertEqual(other,before)
+        with self.assertRaisesRegex(ValueError, 'SCOPE'):
+            private_shm(saved,'v41')
+
+    def test_same_business_settings(self):
+        cmd = driver.COMMAND
+        self.assertEqual(cmd[:3], ['vllm', 'serve', '/model'])
+        for key,value in [('host','127.0.0.1'), ('port','19729'), ('shutdown-timeout','40'), ('data-parallel-size','2'),
+                          ('tensor-parallel-size','1'), ('data-parallel-size-local','2'),
+                          ('worker-extension-cls',driver.trial.WORKER),('middleware',driver.trial.MIDDLEWARE),
+                          ('max-num-seqs','8'),('max-model-len','8192'),('max-num-batched-tokens','8192')]:
+            self.assertEqual(cmd.count('--'+key), 1)
+            self.assertEqual(cmd[cmd.index('--'+key)+1], value)
+        for flag in ['--enable-expert-parallel','--enforce-eager','--enable-prefix-caching','--async-scheduling']:
+            self.assertIn(flag,cmd)
+        self.assertNotIn('dcatpfi_service',' '.join(cmd))
+
+class ObservedGroups(unittest.TestCase):
+    @staticmethod
+    def logs():
+        lines = []
+        for i in (1,0):
+            lines.append(f'world_size=2 rank={i} local_rank=0 distributed_init_method=tcp://127.0.0.1:12345 backend=hccl')
+            lines.append(f'rank {i} in world size 2 is assigned as DP rank {i}, PP rank 0, '
+                         f'PCP rank 0, TP rank 0, ETP rank 0, EP rank {i}, EPLB rank N/A')
+            lines.append(f'[EP Rank {i}/2] Local/global number of experts: 128/256. '
+                         'Experts local to global index map: '+
+                         ', '.join(f'{k}->{(1-i)*128+k}' for k in range(128)))
+        return '\n'.join(lines)
+
+    def test_actual_placement(self):
+        from replica_archive import engine_map
+        info = engine_map(self.logs())
+        self.assertEqual(info['experts_by_ep']['0'][0],128)
+        self.assertFalse(info['tp_sum'] or info['dispatch_proven'])
+        self.assertEqual(info['local_ranks'], {'0':0,'1':0})
+
+    def test_missing_or_aliased(self):
+        from replica_archive import engine_map
+        s = self.logs()
+        for bad in [s.splitlines()[0],s.replace('127->255','127->127'),
+                    s.replace('0->128','1->128'),s.replace('backend=hccl','backend=gloo'),
+                    s.replace(':12345',':54321',1),s.replace('DP rank 1','DP rank 0'),
+                    s.replace('EP rank 1','EP rank 0')]:
+            with self.assertRaisesRegex(ValueError,'COLD_'):
+                engine_map(bad)
+
+class RequestCounters(unittest.TestCase):
+    def counter(self, a, b):
+        return ['vllm:request_success_total{engine="%d",finished_reason="length",model_name="acceptance"} %d.0'
+                % (i,n) for i,n in enumerate((a,b))]
+
+    def test_partial_load_is_not_expert_consumption(self):
+        from replica_archive import load_split
+        split = load_split([1,2,3],[self.counter(*x) for x in [(0,0),(0,1),(1,2),(3,3)]])
+        self.assertEqual(split['completed_by_wave'], [[0,1],[1,1],[2,1]])
+        self.assertFalse(split['actual_batch_proven'] or split['remote_expert_consumption_proven'])
+
+    def test_missing_reset_or_delayed_metric(self):
+        from replica_archive import load_split
+        b = self.counter(1,2)
+        for sample in [b[1:], b+b, [], self.counter(0,4), self.counter(2,3),
+                       [r.replace('acceptance','foreign') for r in b]]:
+            self.assertEqual(load_split([1],[b,sample])['completed_by_wave'], [None])
+
+class ExitReview(unittest.TestCase):
+    def test_released_container_cannot_prove_normal_exit(self):
+        from replica_archive import shutdown
+        facts = shutdown(
+            'Waiting up to 0 seconds for processes to exit\n'
+            'force killing remaining process EngineCore_DP1 pid 90\n'
+            'force killing sub process VLLM::Worker_DP1_EP1 pid 101\n'
+            'resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown')
+        self.assertEqual(facts['grace_seconds'], [0])
+        self.assertEqual([p['pid'] for p in facts['forced']], [90,101])
+        self.assertEqual(facts['resource_warnings'],[dict(count=4,kind='shared_memory')])
+        self.assertFalse(facts['clean_shutdown_proven'])
+        self.assertFalse(shutdown('')['clean_shutdown_proven'])

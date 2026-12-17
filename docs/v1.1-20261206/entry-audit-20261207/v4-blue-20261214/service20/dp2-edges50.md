@@ -42,3 +42,11 @@
 [本机 813 项](cpu-dp2-edges50.json)中 811 通过，2 项需 Linux 或 POSIX。离库安装环境另跑 42 项通过，逐文件核对 59 个加载路径。两套数字不相加。第一次扩充到 813 项时历史分片下载工具的临时文件替换遇到 WinError 5。相同测试文件连续三轮 15 项和原全套复测均通过。原因未定，未触发真实下载、改写原件或改变历史工具。
 
 本地重放用 `--dispatch` 和 `--native` 分别指向 `side-dp-gate-cache-dispatch-20261217` 和 `side-engine-owner-vision-moe-native-20261217`，`--sources` 指向四栈提取根目录 `.codex-tmp/1214-method-replay`，`--reports` 指向本目录。由安装环境提供 `--installed`、`--wheel` 及独立 `--output`。工具核对实际导入路径及 wheel 成员，原始目录不进入用户包。
+
+## 操作提交后的反例与专用测试
+
+[四个镜像的 CPU 回放](dp2-schedule50.json)由 [replay_dp2_schedule.py](../../../../../tests/product_tools/replay_dp2_schedule.py) 关联 17 项旁路资料、四份归档和各自 4 份运行源码。在 64 次表决、24 种恢复分支和 8 次迟到响应中，四栈均有本地暂停标记已清除、DP 的 MAX 同步却超时的反例。V4.1 在未暂停的空闲状态再次恢复也可能参与 MAX。调用方收到异常时另一侧仍可能完成。已在 [replica_native.py](../../../../../tools/service_validation/replica_native.py) 分开审核不含集合操作的准备、两侧暂停的 SUM 表决、放行的 MAX 和同代完成回执。此处是验证工具测试，不代表线上可以切换。
+
+先在测试器独占的服务中做原生无注入基线。可复用现有的发现 Middleware 与 Worker Extension。不添加对外路由。后续专用切换需用实际客户端与 Worker 回执验证流量独占、旧请求和异步任务排空、缓存和对象恢复，不能只依赖前端计数或单机文件。多 API 在线控制另需证明所有入口均守住同代操作，核对其他可生效的暂停调用者，保留客户中间件顺序。任何控制器都不能接管来历未知的暂停。
+
+[第 38 行成员对照](../../../../../tools/service_validation/collective_members.py)在四栈各自的 TP2、TP8 输入中给各成员独立编码，56 组改动都改变参考，涵盖错组、错槽、缺员、重员、未改、三值及共用峰值。旧等值输入仍保留。SUM 交换律意味着结果不能证明通信成员的顺序。映射库、预热首调用、相同 count 都不足以锁定业务。头文件有缓存函数指针，归档不足以串起 ProcessGroupHCCL 全链。PyHCCL 可分离收发，旧同址库须另验。保留真实调用、进程代际、业务层、DP 来源、有序 TP 组、通信器、收发、流完成及首读证据要求。TP1 不计本项。
