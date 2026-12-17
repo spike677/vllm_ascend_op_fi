@@ -99,6 +99,8 @@ class Controller:
                         from fault_injection.b3.service_sampling_site import validate_group
                     elif name==NONFINITE_NAME:
                         from fault_injection.b3.service_nonfinite_group import validate_group
+                    elif name==RANGE_NAME:
+                        from fault_injection.b3.service_matmul_site import validate_group
                     else:
                         from fault_injection.b3.service_reduction_site import validate_group
                     try:

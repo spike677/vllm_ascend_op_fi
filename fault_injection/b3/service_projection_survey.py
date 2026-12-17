@@ -16,18 +16,7 @@ from .service_vocabulary_read import sample_rows
 from .service_vocabulary_site import SITE
 
 
-def v41_linear_op(layer):
-    """Bind the reviewed frontend only. Do not infer the native provider."""
-    import sys
-    from .service_qsa_input import _digest
-    module = sys.modules.get('vllm_ascend.ops.linear')
-    method = layer.quant_method
-    if (module is None or type(method) is not getattr(module,'AscendUnquantizedLinearMethod',None)
-            or getattr(method.apply,'__func__',None) is not type(method).apply
-            or _digest(module) != '28a0e5ec9ac35a82fa3d9a95e0e45fc6f7e0bbaf32e968d5cc5a007a7beb5b44'):
-        return None
-    packet = getattr(torch.ops.vllm, 'unquantized_gemm', None)
-    return getattr(packet,'default',None)
+from .service_matmul_call import v41_linear_op
 
 
 class Boundary(TorchDispatchMode):

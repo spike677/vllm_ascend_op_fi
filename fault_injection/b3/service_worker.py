@@ -220,7 +220,9 @@ def candidate(runner, identity, role=PROJECTION):
     if role == RANGE:
         from .service_reduction_site import candidate as range_candidate
         from .service_catalogue import RANGE_NAME
-        require(identify(runner) is Q4,'RANGE_REDUCE_UNBOUND')
+        if identify(runner) is not Q4:
+            from .service_matmul_site import candidate as row_candidate
+            return row_candidate(runner,identity)
         return range_candidate(runner,identity,name=RANGE_NAME)
     if role == ORDER:
         from .service_reduction_site import candidate as reduction_candidate
