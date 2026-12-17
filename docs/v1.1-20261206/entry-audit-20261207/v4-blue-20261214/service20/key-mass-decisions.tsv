@@ -1,1 +1,3 @@
 model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qb38	28	attention.denominator_proxy	3.0.0	4	qsa.gate.o_proj	部分机理一致	第3层普通 GBSA 和 Union 的同一有效行上，取实际有序键集，保留重算分子并重放首四键质量。每秩六类共十二个位置 96/96 个头的分母增加，私有结果经门控乘法进入 o_proj。	四键是逻辑分组。没有内核分块、内部归一化状态写入或真实旧 FIA 缺陷证据。单键减半、舍入后缩放、只改分组均不等价。
+v41	vb38	28	attention.denominator_proxy	3.0.0	4	mla.inverse_rotary.project	部分机理一致	第 0 层 MLA SWA 在真实页序中重放首四键的分母质量，sink 计一次。每秩六组共十二个位置，384/384 个头分母增加，私有结果经逆旋转进入投影。	仅证明显式重算中的质量重放。未改写内核，不把四键分组当作物理分区。重复旧状态含 sink、以终态 BF16 输出减半均不等价。

@@ -1,0 +1,746 @@
+{
+  "archive": "e4e3186b4e32c2990428ec9a8a03c578b63b714119e205c2400c6e7d995e324b",
+  "build": {
+    "archive": "d9e6c1b90a5235551f6f759bf86554b7b94679369fc8ab50218e1bbcc1e985d0",
+    "clean_builds": 2,
+    "commit": "613d71ada7977392c95ea571d837f2becc0d4de8",
+    "dependencies": {
+      "denied": 798,
+      "edges": 2112,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 470
+    },
+    "qualification_granted": false,
+    "sha256": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302",
+    "verified_sources": 470,
+    "wheel": "demoncatpfi-0.5.0.dev2026121709-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": false,
+    "reason": "tokenizer disabled in V4.1 micro"
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+    "result": "FINISHED",
+    "seconds": 49.4,
+    "sha256": "ab5154cdb7733448183fd2791a7af348ae83e36aef56e474c58217a0b775a2d8"
+  },
+  "cleanup_warning": true,
+  "closed": {},
+  "device": {
+    "error": null,
+    "files": 133,
+    "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+    "result": "FINISHED",
+    "seconds": 249.07,
+    "sha256": "622d6ff9fe5ee47b15a0512f4d341f0a3d14bf9ddca98e0c85ceac02a5f57fc0"
+  },
+  "files": 145,
+  "guard_ended": true,
+  "inputs": "75aae3448756ccdd53603c54276329788580be5046e1ee3737b8dcc1a1ec6b5c",
+  "installed": {
+    "sha256": "d5b363bab503bf57ed267dbb38838d626c9d7e4dae18a68ab5f0b8e5203a4c45",
+    "version": "0.5.0.dev2026121709"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": false,
+    "socket_only": true
+  },
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+  },
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.2.1/python/site-packages/acl.so",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "micro41",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19731",
+      "--tensor-parallel-size",
+      "2",
+      "--enable-expert-parallel",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--load-format",
+      "dummy",
+      "--skip-tokenizer-init",
+      "--quantization",
+      "ascend",
+      "--language-model-only",
+      "--enforce-eager",
+      "--no-enable-prefix-caching",
+      "--no-async-scheduling",
+      "--block-size",
+      "128",
+      "--max-model-len",
+      "2048",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "2048",
+      "--gpu-memory-utilization",
+      "0.64",
+      "--seed",
+      "42",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": false,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "profiles": [
+    {
+      "async_scheduling": false,
+      "capacity": 8,
+      "eager": true,
+      "ep": [
+        0,
+        1
+      ],
+      "hardware": "Ascend910B4",
+      "prefix": false,
+      "profile": "v41-tp2-ep2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": false,
+      "capacity": 8,
+      "eager": true,
+      "ep": [
+        0,
+        1
+      ],
+      "hardware": "Ascend910B4",
+      "prefix": false,
+      "profile": "v41-tp2-ep2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 239.25229512504302,
+    "exit": 0,
+    "reason": "completed",
+    "removed": true
+  },
+  "representatives": [
+    {
+      "audit": true,
+      "cache": [
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null
+        ]
+      ],
+      "cache_proof": {
+        "enabled": false,
+        "hit_tested": false,
+        "invalidation_tested": false,
+        "mode": "disabled_control"
+      },
+      "conditions": {
+        "cache_disabled": true,
+        "consumer": true,
+        "intervals": true,
+        "last_computation": true,
+        "under_load": true
+      },
+      "duplicate": "SERVICE_ALREADY_ACTIVE",
+      "passed": true,
+      "public": "attention.denominator_proxy",
+      "restored": [
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        },
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        },
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        }
+      ],
+      "switches": [
+        {
+          "duration": 4.532330251066014,
+          "inflight": 1,
+          "wait": 4.522862413083203
+        },
+        {
+          "duration": 8.15851997199934,
+          "inflight": 1,
+          "wait": 8.1530749599915
+        }
+      ],
+      "workloads": {
+        "batch-1": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 8,
+              "consumed": 8,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 7
+              },
+              "hits": 8,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 8
+                },
+                "consumed": 8,
+                "hits": 8,
+                "membership": "20978ed2ceaabe7c45381588925f435d1008250d65a2bcd45ea0384fd261aac4"
+              },
+              "matched": true,
+              "membership": "20978ed2ceaabe7c45381588925f435d1008250d65a2bcd45ea0384fd261aac4",
+              "observed_max": 1,
+              "rank": 0,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 8,
+              "consumed": 8,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 7
+              },
+              "hits": 8,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 8
+                },
+                "consumed": 8,
+                "hits": 8,
+                "membership": "20978ed2ceaabe7c45381588925f435d1008250d65a2bcd45ea0384fd261aac4"
+              },
+              "matched": true,
+              "membership": "20978ed2ceaabe7c45381588925f435d1008250d65a2bcd45ea0384fd261aac4",
+              "observed_max": 1,
+              "rank": 1,
+              "requests": 1,
+              "skips": 0
+            }
+          ]
+        },
+        "batch-2": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 9,
+              "consumed": 9,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 6
+              },
+              "hits": 9,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 9
+                },
+                "consumed": 9,
+                "hits": 9,
+                "membership": "2bf38458edde85241bcad26cbb60b12339e2468c254bd7161f27295c71bbf489"
+              },
+              "matched": true,
+              "membership": "2bf38458edde85241bcad26cbb60b12339e2468c254bd7161f27295c71bbf489",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 9,
+              "consumed": 9,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 6
+              },
+              "hits": 9,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 9
+                },
+                "consumed": 9,
+                "hits": 9,
+                "membership": "2bf38458edde85241bcad26cbb60b12339e2468c254bd7161f27295c71bbf489"
+              },
+              "matched": true,
+              "membership": "2bf38458edde85241bcad26cbb60b12339e2468c254bd7161f27295c71bbf489",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 0
+            }
+          ]
+        },
+        "batch-8": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-single": 1,
+                "6-multi": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 5
+              },
+              "hits": 10,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 10
+                },
+                "consumed": 10,
+                "hits": 10,
+                "membership": "ddf0a874d0059e128ba951b5912a334e9732fcae6ea9060626357e5791adbe42"
+              },
+              "matched": true,
+              "membership": "ddf0a874d0059e128ba951b5912a334e9732fcae6ea9060626357e5791adbe42",
+              "observed_max": 8,
+              "rank": 0,
+              "requests": 8,
+              "skips": 0
+            },
+            {
+              "attempts": 10,
+              "consumed": 10,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "2-single": 1,
+                "6-multi": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 5
+              },
+              "hits": 10,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 10
+                },
+                "consumed": 10,
+                "hits": 10,
+                "membership": "ddf0a874d0059e128ba951b5912a334e9732fcae6ea9060626357e5791adbe42"
+              },
+              "matched": true,
+              "membership": "ddf0a874d0059e128ba951b5912a334e9732fcae6ea9060626357e5791adbe42",
+              "observed_max": 8,
+              "rank": 1,
+              "requests": 8,
+              "skips": 0
+            }
+          ]
+        },
+        "eight": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "4-multi": 1,
+                "4-single": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 1
+              },
+              "hits": 6,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 6
+                },
+                "consumed": 6,
+                "hits": 6,
+                "membership": "5a42769be94ff7fdc9f7b62ddff248edb20248ee202f147ccbed2fb99889ed43"
+              },
+              "matched": true,
+              "membership": "5a42769be94ff7fdc9f7b62ddff248edb20248ee202f147ccbed2fb99889ed43",
+              "observed_max": 8,
+              "rank": 0,
+              "requests": 8,
+              "skips": 0
+            },
+            {
+              "attempts": 6,
+              "consumed": 6,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "4-multi": 1,
+                "4-single": 1,
+                "7-single": 1,
+                "8-multi": 1,
+                "8-single": 1
+              },
+              "hits": 6,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 6
+                },
+                "consumed": 6,
+                "hits": 6,
+                "membership": "5a42769be94ff7fdc9f7b62ddff248edb20248ee202f147ccbed2fb99889ed43"
+              },
+              "matched": true,
+              "membership": "5a42769be94ff7fdc9f7b62ddff248edb20248ee202f147ccbed2fb99889ed43",
+              "observed_max": 8,
+              "rank": 1,
+              "requests": 8,
+              "skips": 0
+            }
+          ]
+        },
+        "last": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 5
+                },
+                "consumed": 5,
+                "hits": 5,
+                "membership": "340c83cf9641a7feae053fb97c1fd2d9888056a65d6afc78821dea5c054c33ac"
+              },
+              "matched": true,
+              "membership": "340c83cf9641a7feae053fb97c1fd2d9888056a65d6afc78821dea5c054c33ac",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 5
+                },
+                "consumed": 5,
+                "hits": 5,
+                "membership": "340c83cf9641a7feae053fb97c1fd2d9888056a65d6afc78821dea5c054c33ac"
+              },
+              "matched": true,
+              "membership": "340c83cf9641a7feae053fb97c1fd2d9888056a65d6afc78821dea5c054c33ac",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 0
+            }
+          ]
+        },
+        "one": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 12,
+              "consumed": 12,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 3,
+                "1-single": 9
+              },
+              "hits": 12,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 12
+                },
+                "consumed": 12,
+                "hits": 12,
+                "membership": "a35d5557ca98ca3f76a452ff32be0cb032f680bbca0e70e41ef4816751ff46b8"
+              },
+              "matched": true,
+              "membership": "a35d5557ca98ca3f76a452ff32be0cb032f680bbca0e70e41ef4816751ff46b8",
+              "observed_max": 1,
+              "rank": 0,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 12,
+              "consumed": 12,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 3,
+                "1-single": 9
+              },
+              "hits": 12,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 12
+                },
+                "consumed": 12,
+                "hits": 12,
+                "membership": "a35d5557ca98ca3f76a452ff32be0cb032f680bbca0e70e41ef4816751ff46b8"
+              },
+              "matched": true,
+              "membership": "a35d5557ca98ca3f76a452ff32be0cb032f680bbca0e70e41ef4816751ff46b8",
+              "observed_max": 1,
+              "rank": 1,
+              "requests": 1,
+              "skips": 0
+            }
+          ]
+        },
+        "pair": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 5
+                },
+                "consumed": 5,
+                "hits": 5,
+                "membership": "c1d9f5803f638d9af00d75ce942a4bfb6aaf73f5565bb86ccd71eaf8378a5b5e"
+              },
+              "matched": true,
+              "membership": "c1d9f5803f638d9af00d75ce942a4bfb6aaf73f5565bb86ccd71eaf8378a5b5e",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-multi": 1,
+                "1-single": 1,
+                "2-multi": 1,
+                "2-single": 2
+              },
+              "hits": 5,
+              "key_mass": {
+                "calls": {
+                  "inverse_partial_rotary": 5
+                },
+                "consumed": 5,
+                "hits": 5,
+                "membership": "c1d9f5803f638d9af00d75ce942a4bfb6aaf73f5565bb86ccd71eaf8378a5b5e"
+              },
+              "matched": true,
+              "membership": "c1d9f5803f638d9af00d75ce942a4bfb6aaf73f5565bb86ccd71eaf8378a5b5e",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "stops": 0,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "warmup": {
+    "choices": 1,
+    "duration": 25.084766695974395,
+    "sha256": "2ba9430bbe4c9062a16e2110e86a83251e30c05db60079cd3af2801b90c12b28"
+  },
+  "window": {
+    "finished": 1797500393.562939,
+    "free": 86387658752,
+    "free_after": 86378065920,
+    "started": 1797500144.493156
+  },
+  "workers": [
+    {
+      "boot_sha256": "33c1d63d338b001f367c922654a44fa34924b4825975eff30a907662d23a6fad",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "ded3ae8dff38e10be584916bb947dc7bc5d89c43d3ec66283afffefd394fe7de",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "57105d78d0dc1fc261ca1450b8539a9d849ee6581444946ebeba86fe61637d4e",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 0
+    },
+    {
+      "boot_sha256": "d3945447a3f0887a43d719624172f3819a3a3ed4f66a5a4ae3c38aad179f9b35",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "ded3ae8dff38e10be584916bb947dc7bc5d89c43d3ec66283afffefd394fe7de",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "57105d78d0dc1fc261ca1450b8539a9d849ee6581444946ebeba86fe61637d4e",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 1
+    }
+  ]
+}

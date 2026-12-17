@@ -69,3 +69,78 @@ class AttentionArchive(unittest.TestCase):
         for value in (dict(cmp_causal=46),dict(cmp_unique=46),dict(cmp_bound=44),dict(cmp_joint=None)):
             with self.assertRaisesRegex(ValueError,'TRACE_CSA'):
                 audit.validate_row(row|value,True)
+
+class MatchedRows(unittest.TestCase):
+    def pairs(self):
+        samples=[]
+        for i,n in enumerate((91,512,514,4096)*2):
+            row=record(n)
+            if n==4096:
+                row.update(raw='1'*64)
+            samples.append(item(i,n,row))
+        return samples
+
+    def test_equal_prefix_is_not_equal_operand(self):
+        samples=self.pairs()
+        a,=audit.same_input_controls(samples,audit.compare(samples))
+        self.assertTrue(a['comparable'] and a['changed_in_both'])
+        self.assertFalse(a['reduction_order_proven'])
+        samples[3]['steps']['0'][0]['rows'][0]['k']='0'*64
+        b,=audit.same_input_controls(samples,audit.compare(samples))
+        self.assertFalse(b['comparable'])
+        self.assertFalse(b['changed_in_both'])
+        self.assertEqual(b['input_mismatches'],[['k'],[]])
+
+    def test_same_shape_drift(self):
+        samples=self.pairs()
+        samples[4]['steps']['0'][0]['rows'][0]['raw']='2'*64
+        b,=audit.same_input_controls(samples,audit.compare(samples))
+        self.assertEqual(b['stable'],[False,True])
+        self.assertFalse(b['comparable'])
+
+    def test_real_decode_only(self):
+        c=record(1)
+        c.update(path='csa',position=514,ratio=2,cmp_keys=257,cmp_unique=256,keys=128)
+        request=item(2,514,c)
+        step=request['steps']['0'][0]
+        step.update(first=514,length=1)
+        decode,=audit.decode_rows([request])
+        self.assertEqual((decode['logical_keys'],decode['compressed_keys'],decode['distinct']),(128,257,256))
+        self.assertIsNone(decode['reduction_partition'])
+        self.assertIsNone(decode['tiling_key'])
+        step.update(first=513)
+        self.assertEqual(audit.decode_rows([request]),[])
+
+    def test_finite_partition_example(self):
+        # Same 513 positions and scores. Change only the FP32 partial sum boundaries.
+        from struct import pack,unpack
+        def rounded(s):
+            return unpack('f',pack('f',s))[0]
+        def fold(xs):
+            acc=0.
+            for x in xs:
+                acc=rounded(acc+x)
+            return acc
+        values=[0.]*513
+        values[0],values[256],values[257]=1.,2.**-24,-1.
+        def partial(width):
+            return fold(fold(values[n:n+width]) for n in range(0,len(values),width))
+        self.assertEqual(partial(512),0)
+        self.assertEqual(partial(256),2.**-24)
+        self.assertEqual(sum(values),2.**-24)
+        self.assertNotEqual(rounded(partial(256)/513),rounded(partial(512)/513))
+
+class ArchiveSelection(unittest.TestCase):
+    def test_only_manifest_retained(self):
+        from service_review20 import attention_completion
+        data={'in/inputs.json':b'{"attention_survey.py":"test"}',
+              'device/completed.json':b'{"attention_survey":true}'}
+        info=dict(build=dict(sha256=trial.ATTENTION_WHEEL),native_preflight=dict(measure=True))
+        self.assertTrue(attention_completion(data,info))
+        for name in data:
+            with self.assertRaisesRegex(ValueError,'ATTENTION_ARTIFACT'):
+                attention_completion(data|{name:b'{}'},info)
+        for change in (dict(build=dict(sha256=trial.MASS_WHEEL)),dict(native_preflight=dict(measure=False))):
+            with self.assertRaisesRegex(ValueError,'ATTENTION_ARTIFACT'):
+                attention_completion(data,info|change)
+        self.assertFalse(attention_completion({'in/inputs.json':b'{}'},info))

@@ -150,6 +150,21 @@ def concurrent(read, data, hashes):
                                  for i in (0,1)], independent_b8_increment=True, per_request_join_proven=False)
 
 
+def attention_completion(data,info):
+    """The archive contains the frozen input manifest, not a second copy of the driver."""
+    if 'device/completed.json' not in data:
+        return False
+    from service_trial21 import ATTENTION_WHEEL
+    marker=json.loads(data['device/completed.json']).get('attention_survey') is True
+    included='attention_survey.py' in json.loads(data['in/inputs.json'])
+    selected=info['build']['sha256']==ATTENTION_WHEEL
+    if not (selected or marker or included):
+        return False
+    check(selected and included and marker and info['native_preflight']['measure'],
+          'ATTENTION_ARTIFACT')
+    return True
+
+
 def review(rev):
     folder=Path('.codex-tmp/dcat-blue-1215-service-'+rev)
     data, hashes, info=read_archive(folder)
@@ -216,10 +231,7 @@ def review(rev):
     if 'device/completed.json' in data and read('completed').get('stress'):
         from service_load_review20 import review_load
         review_load(read,hashes,info)
-    if 'in/attention_survey.py' in hashes and 'device/completed.json' in data:
-        from service_trial21 import ATTENTION_WHEEL
-        check(info['build']['sha256']==ATTENTION_WHEEL and info['native_preflight']['measure'],
-              'ATTENTION_ARTIFACT')
+    if attention_completion(data,info):
         import importlib.util
         source=Path(__file__).resolve().parents[1]/'service_validation'/'attention_evidence.py'
         spec=importlib.util.spec_from_file_location('attention_evidence',source)

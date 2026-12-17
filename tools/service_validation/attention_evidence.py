@@ -125,7 +125,61 @@ def review(folder, data, hashes, info, unarmed):
                             request_sha256=hashes[file+'.json'], response_sha256=hashes[file+'.raw']))
         start = after
     check(all(len(rows)==start[r] for r,rows in records.items()), 'TRACE_TRAILING')
+    pairs = compare(samples)
     return dict(protocol='attention-survey-v1', injections=0, qualified=False,
                 actual_partition_proven=False, reduction_proven=False,
-                samples=samples, pairs=compare(samples),
+                samples=samples, pairs=pairs, decode=decode_rows(samples),
+                controls=same_input_controls(samples,pairs),
                 jsonl_sha256={k:v for k,v in hashes.items() if k.startswith('device/attention-')})
+
+def same_input_controls(samples, pairs):
+    """Require both repeat pairs to be stable before counting a shape contrast."""
+    by_request = {s['case']: s for s in samples}
+    groups = defaultdict(dict)
+    for p in pairs:
+        if p['position'] == 90:
+            groups[p['rank'], p['site']][p['first'],p['second']] = p
+    evidence = []
+    for (rank,site),rows in sorted(groups.items()):
+        repeated = [rows[i, i+4] for i in (0,3)]
+        # Compare the actual rank-local raw attention output before subsequent layers.
+        stable = [r['same_operands'] and not r['output_change'] and not r['shape_change']
+                  and not r['path_change'] for r in repeated]
+        contrasts = [rows[i, i+3] for i in (0,4)]
+        if not all((by_request[r['first']]['length'],by_request[r['second']]['length']) == (91,4096)
+                   for r in contrasts):
+            raise ValueError('TRACE_SHAPES')
+        comparable = all(stable) and all(r['same_operands'] and r['shape_change'] for r in contrasts)
+        evidence.append(dict(rank=rank, site=site, position=90, lengths=[91,4096],
+                             stable=stable, comparable=comparable,
+                             changed_in_both=comparable and all(r['output_change'] for r in contrasts),
+                             path_change=[r['path_change'] for r in contrasts],
+                             input_mismatches=[r['mismatch'] for r in contrasts],
+                             shape_change=[r['shape_change'] for r in contrasts],
+                             raw_differences=[r['output_change'] for r in contrasts],
+                             reduction_order_proven=False))
+    if not evidence:
+        raise ValueError('TRACE_NO_PAIRS')
+    return evidence
+
+
+def decode_rows(samples):
+    """Keep the original window and the compressed operand separate."""
+    result = []
+    for sample in samples:
+        n = sample['length']
+        for rank,calls in sample['steps'].items():
+            for c in calls:
+                if c['first'] < n:
+                    continue
+                row, = c['rows']
+                if row['position'] not in (n,n+1) or c['length'] != 1:
+                    raise ValueError('TRACE_DECODE_POSITION')
+                result.append(dict(case=sample['case'], rank=int(rank), length=n, site=c['site'],
+                                   position=row['position'], path=row['path'], q_shape=row['q_shape'],
+                                   pages=len(row['pages']), page_size=row['page_size'],
+                                   logical_keys=row['keys'], compression=row.get('ratio'),
+                                   compressed_keys=row.get('cmp_keys'), distinct=row.get('cmp_unique'),
+                                   replay=row.get('replay'), sparse_blocks=row.get('blocks'),
+                                   tiling_key=None, reduction_partition=None))
+    return result

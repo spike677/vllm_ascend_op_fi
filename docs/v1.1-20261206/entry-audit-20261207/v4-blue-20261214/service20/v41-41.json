@@ -138,12 +138,12 @@
     "current": "active_rule, installed_closures by deployment, contract22 and roles24 evidence, fixed_reference scores",
     "legacy": "criteria and requirement are historical, work records dev1505, mechanism and review21 retain their original review scope",
     "references": {
-      "active-criteria24.tsv": "c741c454313c41398f8e2878a1a92bc81ebf6a3cce9677b6a8d5eae3ad39b6cb",
+      "active-criteria24.tsv": "4c2070fe46c853e3f4f180e23917b9e8cbe8b464ac3fefa49f8cde3aa2dc12be",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
       "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
       "destination-decisions.tsv": "6638e85dc73e12a72941c202cf2b0fe8e25b01d628978e5ad1858fc9b26e4e3e",
       "gate-decisions69.tsv": "136027ebb265b4d1f83c23bffd3ec3ed69d0fbb8d88aba05682137810a4023a6",
-      "key-mass-decisions.tsv": "c73153b06eb67c793747a126bcf246778f2617e7bfcd983607dda4c150c947bc",
+      "key-mass-decisions.tsv": "02f4d56521071fd311a80ef16d00b8cd63773cd23b2a92be0e424076ea5d0867",
       "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
       "moe-decisions57.tsv": "a2295c655f3e0da79b0444a98ee5018ee40aa32ce5f14551006e75808ba6483a",
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
@@ -153,8 +153,10 @@
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
       "sampling-decisions.tsv": "995df6c6ca1e81a67092a53f7f5563d30dd6778ea9b4847be0f9895e62c4daf4",
       "tail-decisions63.tsv": "4dd9792fcf47611cfb115fc895fc19e880043304a9956d862cfe38762929cd6e",
-      "v41-effect62.json": "f52c1ac5268451d8d2620925ac4840a63f8c883513e509c23715bf7c292ce634",
+      "v41-effect62.json": "6759e1c1b9d81017d42d2a5100df1ae302743399a42057dbe374445091c81f5d",
       "vad7-choices.json": "0cf486a04f413a24caa314c293095967d304545128c77861604076c1452110b9",
+      "vb38-choices.json": "23788c82a65a53fc82410d9f169a15087dac780f95cb2d8871373ca7ed9646f9",
+      "vbe38-scores.json": "cccb21ac9d50ae33fc7f128d67dcd8cf567038bd59257a1c7dc422e83846b3f7",
       "vd37-choices.json": "06cc623ac023da200461460293f350fc4d0cbd46e581b47c9208e142cabb4c3a",
       "vde37-scores.json": "3e557895cd89d76406aa45d98dfbda85cbc3e9ee31d5a2fff4fa6452347164dc",
       "vh27-choices.json": "2520a68adf032128e2c66d30dfc5434251e5f67e062a50992199c1d361d478b7",
@@ -264,6 +266,7 @@
       23,
       24,
       26,
+      28,
       30,
       31,
       37,
@@ -292,6 +295,7 @@
       23,
       24,
       26,
+      28,
       30,
       31,
       37,
@@ -304,7 +308,7 @@
       24,
       39
     ],
-    "variants": 28
+    "variants": 29
   },
   "roles24": [
     {
@@ -2482,6 +2486,134 @@
       "qualification_granted": false,
       "sha256": "a5cc1cd627dd71c5f66aaa23231550b2cde163e3d7e26d4bed192b15f68bc44b",
       "source": "vd37-join.json"
+    },
+    {
+      "archive": "925f562ac6caa33c3cd27b42e263bc93d685e4e624687ca25f479b207a49a0a4",
+      "artifact": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302",
+      "configuration": {
+        "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+        "installation": {
+          "sha256": "d5b363bab503bf57ed267dbb38838d626c9d7e4dae18a68ab5f0b8e5203a4c45",
+          "version": "0.5.0.dev2026121709"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "micro41",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19731",
+          "--tensor-parallel-size",
+          "2",
+          "--enable-expert-parallel",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--load-format",
+          "dummy",
+          "--skip-tokenizer-init",
+          "--quantization",
+          "ascend",
+          "--language-model-only",
+          "--enforce-eager",
+          "--no-enable-prefix-caching",
+          "--no-async-scheduling",
+          "--block-size",
+          "128",
+          "--max-model-len",
+          "2048",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "2048",
+          "--gpu-memory-utilization",
+          "0.64",
+          "--seed",
+          "42",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": {
+          "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+          "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+        },
+        "profiles": [
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": false,
+            "capacity": 8,
+            "eager": true,
+            "ep": [
+              0,
+              1
+            ],
+            "hardware": "Ascend910B4",
+            "prefix": false,
+            "profile": "v41-tp2-ep2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "DeepseekV41ForCausalLM"
+          ],
+          "asynchronous": false,
+          "capacity": 8,
+          "config_sha256": "78d99641bae144d2974e317b5eca2dd855d74eb42d4f4c2c99a524e5805c39ab",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": true,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 2048,
+          "max_model_len": 2048,
+          "model_role": "index_query",
+          "outer_type": "deepseek_v41",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": false,
+          "runner": "v1",
+          "speculative": false,
+          "text_type": "deepseek_v41",
+          "tp_size": 2
+        },
+        "wheel": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302"
+      },
+      "deployment": "0480c4d5745850e4e495b4883bda49d94f1e86920b46113b967170c6e23012eb",
+      "formal": "vb38",
+      "measured": "vbe38",
+      "measurement_archive": "f38e16f4d2bc84dbaa7f99f44893bf2d4a7c4ab2af2b1b19cfd17e6c0f50d66f",
+      "qualification_granted": false,
+      "sha256": "170f14031e3f422604d9d0ca066775daccf6dca7171bcc0a7f87cf1ab08a590b",
+      "source": "vb38-join.json"
     }
   ],
   "rows": [
@@ -19470,8 +19602,8 @@
     },
     {
       "active_rule": {
-        "condition": "在真实分块中核实第二块合并时重复第一块分母贡献，保持分子和有效范围。单键缩放和输出减半单列。",
-        "status": "错误归约代理"
+        "condition": "在真实分块中核实第二块合并时重复第一块分母贡献，保持分子和有效范围。3.0.0 按实收键序显式重算，仅重放首四键质量，最大值变化时重标，sink 只计一次。保留正常重算与设备输出差异，不代证内核分块。单键缩放和输出减半单列。",
+        "status": "分变体"
       },
       "admission21": [],
       "change": "首个因果键保留分子和真实 sink，分母重复一次键贡献",
@@ -19496,15 +19628,95 @@
       "effect": "E1",
       "field_scope": {
         "blue": "A2 TP2/EP2 development only",
-        "blue_variants": [],
+        "blue_variants": [
+          "attention.denominator_proxy"
+        ],
         "field_validation": false,
         "runtime_binding_verified": false,
         "target": "#/field_target"
       },
       "field_validation": null,
-      "fixed_reference": [],
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 0,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": null,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "API_ACTUAL_TOKEN": 12
+          },
+          "public": "attention.denominator_proxy",
+          "requested": 12,
+          "restored_text_changed": null,
+          "restored_tokens_changed": 0,
+          "row": 28,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 11.76963210105896,
+              "ppl": 129266.58496193535,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.0,
+              "nll": 11.76963210105896,
+              "ppl": 129266.58496193535,
+              "ppl_ratio": 1.0,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.0,
+              "nll": 11.76963210105896,
+              "ppl": 129266.58496193535,
+              "ppl_ratio": 1.0,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "3.0.0",
+          "tag": "vbe38",
+          "text_changed": null,
+          "tokens_changed": 0,
+          "trace": [
+            "NO_LOGITS",
+            "NO_LOGITS",
+            "NO_LOGITS"
+          ]
+        }
+      ],
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "0480c4d5745850e4e495b4883bda49d94f1e86920b46113b967170c6e23012eb",
+          "mechanism": "部分机理一致",
+          "public": "attention.denominator_proxy",
+          "text_available": false,
+          "text_changed": null,
+          "token_changed": false,
+          "window": "vb38"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "c0b568fc6e1979cdd14176fdf475453d5debca598e618133dbf36ad17e706f23",
@@ -19565,7 +19777,176 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-v41.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "attention_key_mass.1",
+          "comparison": null,
+          "counterexample": "仅证明显式重算中的质量重放。未改写内核，不把四键分组当作物理分区。重复旧状态含 sink、以终态 BF16 输出减半均不等价。",
+          "deployment": "0480c4d5745850e4e495b4883bda49d94f1e86920b46113b967170c6e23012eb",
+          "field_validated": false,
+          "finding": "第 0 层 MLA SWA 在真实页序中重放首四键的分母质量，sink 计一次。每秩六组共十二个位置，384/384 个头分母增加，私有结果经逆旋转进入投影。",
+          "formal": "vb38",
+          "gain": "4",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 18,
+                "consumed": 18,
+                "failed": 0,
+                "hits": 18,
+                "skips": 0
+              }
+            },
+            "key_mass": {
+              "by_rank": {
+                "0": {
+                  "calls": {
+                    "inverse_partial_rotary": 18
+                  },
+                  "consumed": 18,
+                  "hits": 18,
+                  "membership": "da0785dda8807bac3961c2258cc92c658f6ffc48b7a9f110d8ff5391bcea4f89"
+                },
+                "1": {
+                  "calls": {
+                    "inverse_partial_rotary": 18
+                  },
+                  "consumed": 18,
+                  "hits": 18,
+                  "membership": "da0785dda8807bac3961c2258cc92c658f6ffc48b7a9f110d8ff5391bcea4f89"
+                }
+              },
+              "cache_written": false,
+              "kernel_modified": false,
+              "verified": true
+            },
+            "off_change": false,
+            "proof": "8312f09afb199a76af6a1811c197c9611e76c1091ed8a5e62279c150013a2415",
+            "query": "0d8407964d3d348c5c7cd1bcb5690c15171ff6be7ba49119ab9f13d0636b8bdb",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "v41",
+          "public": "attention.denominator_proxy",
+          "qualification_granted": false,
+          "reader": "mla.inverse_rotary.project",
+          "role": "attention_key_mass",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "key_mass": {
+                "by_rank": {
+                  "0": {
+                    "calls": {
+                      "inverse_partial_rotary": 18
+                    },
+                    "consumed": 18,
+                    "hits": 18,
+                    "membership": "91ebcf89489ed5828c8dc4f4d958fd583df4e44755ed8cf92808ec2e34c1d8ea"
+                  },
+                  "1": {
+                    "calls": {
+                      "inverse_partial_rotary": 18
+                    },
+                    "consumed": 18,
+                    "hits": 18,
+                    "membership": "91ebcf89489ed5828c8dc4f4d958fd583df4e44755ed8cf92808ec2e34c1d8ea"
+                  }
+                },
+                "cache_written": false,
+                "kernel_modified": false,
+                "verified": true
+              },
+              "off_change": false,
+              "proof": "9a917c2f558a8cb8498eb3baf09476ea9b4ba03da0a3f45472baa9b5a2d00f5a",
+              "query": "26211f1b86e8eaee4a0dc0b1b3c0eaa3c326469dcc25a958cadcc0901ca9c328",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 18,
+                  "consumed": 18,
+                  "failed": 0,
+                  "hits": 18,
+                  "skips": 0
+                }
+              },
+              "key_mass": {
+                "by_rank": {
+                  "0": {
+                    "calls": {
+                      "inverse_partial_rotary": 18
+                    },
+                    "consumed": 18,
+                    "hits": 18,
+                    "membership": "b001b587fdf019d6cbefbc7aeeedbe333040f0959c07cb933def5662d0669ab4"
+                  },
+                  "1": {
+                    "calls": {
+                      "inverse_partial_rotary": 18
+                    },
+                    "consumed": 18,
+                    "hits": 18,
+                    "membership": "b001b587fdf019d6cbefbc7aeeedbe333040f0959c07cb933def5662d0669ab4"
+                  }
+                },
+                "cache_written": false,
+                "kernel_modified": false,
+                "verified": true
+              },
+              "off_change": false,
+              "proof": "ffd035280d95dfdc2c7995247e7a654c152c2270c340007194e87b894fab19a7",
+              "query": "a3593fe0d7365825c806d33c831f57d427053b6a5b4a09df3293bbd9ba1775d7",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "28",
+          "site": "language_model.model.layers.0.self_attn",
+          "source": "vb38-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 28,
       "timing": "注意力归一化结果交付前",
       "verification": "A2 量化小样 TP2/EP2",
@@ -24521,6 +24902,56 @@
     }
   ],
   "score_captures": {
+    "vbe38": {
+      "archive": "f38e16f4d2bc84dbaa7f99f44893bf2d4a7c4ab2af2b1b19cfd17e6c0f50d66f",
+      "deployment_sha256": "0480c4d5745850e4e495b4883bda49d94f1e86920b46113b967170c6e23012eb",
+      "environment_sha256": "9553aa96f96a38fe3626c02b125f1c0ba756602466a1307f451b6c6ba6308608",
+      "formal": "vb38",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "installation": "0.5.0.dev2026121709",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "68e53434cabc0db1992d8abec32b70be1dac082e7cf502969bc84b09b807a4ee",
+      "sha256": "cccb21ac9d50ae33fc7f128d67dcd8cf567038bd59257a1c7dc422e83846b3f7",
+      "source": "vbe38-scores.json",
+      "tag": "vbe38",
+      "wheel": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302"
+    },
     "vde37": {
       "archive": "b4a8550d26270b8e2e4b3cc1b1fd711bd8ac4dec40d223b931fca899b36c11f1",
       "deployment_sha256": "158ea0c0be152571ab74c4a2ad339abdd09259dc2a5e67c0cbd28072337949e8",

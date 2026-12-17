@@ -103,19 +103,21 @@
     "current": "active_rule, installed_closures by deployment, contract22 and roles24 evidence, fixed_reference scores",
     "legacy": "criteria and requirement are historical, work records dev1505, mechanism and review21 retain their original review scope",
     "references": {
-      "active-criteria24.tsv": "c741c454313c41398f8e2878a1a92bc81ebf6a3cce9677b6a8d5eae3ad39b6cb",
+      "active-criteria24.tsv": "4c2070fe46c853e3f4f180e23917b9e8cbe8b464ac3fefa49f8cde3aa2dc12be",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
       "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
       "destination-decisions.tsv": "6638e85dc73e12a72941c202cf2b0fe8e25b01d628978e5ad1858fc9b26e4e3e",
       "gate-decisions69.tsv": "136027ebb265b4d1f83c23bffd3ec3ed69d0fbb8d88aba05682137810a4023a6",
-      "key-mass-decisions.tsv": "c73153b06eb67c793747a126bcf246778f2617e7bfcd983607dda4c150c947bc",
+      "key-mass-decisions.tsv": "02f4d56521071fd311a80ef16d00b8cd63773cd23b2a92be0e424076ea5d0867",
       "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
       "moe-decisions57.tsv": "a2295c655f3e0da79b0444a98ee5018ee40aa32ce5f14551006e75808ba6483a",
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
       "nonfinite-decisions.tsv": "97ae042dbec6299cc8876fbff48aefefea396d0243a00a7021542f4843ce941a",
-      "q4-effect62.json": "80ae140a81b1f3b9829d2d819f7303d7f2ae1265ed273335ce3596be81ca938d",
+      "q4-effect62.json": "969178b53f9578379a5f2de83884481f28cf4ca6832c38b033e85ef53031b8fa",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
       "qad7-scores.json": "39ecbd4fa9580edc9cce6a2a9a161b1258fc9f6a4482c8781d967a431e1ab829",
+      "qb38-choices.json": "62194ec19fb6a6e43c9a5eeab666374c78360e99709ca73a267968a5fb6a4109",
+      "qbe38-scores.json": "11e8101a9ba6bda9957fa7560e523125e3219005f89b1026aa35a381f6635354",
       "qd37-choices.json": "9a4ebcae738ca79ea223cd345671661ca29697a1fddae487780c01f98b601be3",
       "qde37-scores.json": "d78ef2d37f0efeaa6acd99d2daead5396bec288bc41bf01229cdabb09d013043",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
@@ -168,6 +170,7 @@
       23,
       24,
       26,
+      28,
       30,
       39,
       40,
@@ -194,6 +197,7 @@
       23,
       24,
       26,
+      28,
       30,
       31,
       37,
@@ -218,12 +222,13 @@
       23,
       24,
       26,
+      28,
       30,
       39,
       40,
       41
     ],
-    "variants": 28
+    "variants": 29
   },
   "roles24": [
     {
@@ -1746,6 +1751,123 @@
       "qualification_granted": false,
       "sha256": "78ad215d88535a51c7024e90b44605e456f6eb5f7404eed3ff4bcfc2f83b577d",
       "source": "qd37-join.json"
+    },
+    {
+      "archive": "90ebe11959b23c81f91f75e2ee1eda9658e62d537768f770a0b24d93076b4ff4",
+      "artifact": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "d5b363bab503bf57ed267dbb38838d626c9d7e4dae18a68ab5f0b8e5203a4c45",
+          "version": "0.5.0.dev2026121709"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "acceptance",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19729",
+          "--tensor-parallel-size",
+          "2",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--quantization",
+          "ascend",
+          "--enforce-eager",
+          "--enable-prefix-caching",
+          "--async-scheduling",
+          "--enable-prompt-tokens-details",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--seed",
+          "42",
+          "--language-model-only",
+          "--limit-mm-per-prompt",
+          "{\"image\":0,\"video\":0}",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "wheel": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302"
+      },
+      "deployment": "e486fc196dce4e3c3fd4a1f788781a7adbf62be34aad08fd5851c4b578c0e9e9",
+      "formal": "qb38",
+      "measured": "qbe38",
+      "measurement_archive": "0985baf6afe5120ded1824a1aa57da2266788163c55c2a05301bedf29eb8d560",
+      "qualification_granted": false,
+      "sha256": "5e06843670603551af664f312c7f77b61bb0fc8ac7a3d55f11d65eab292253fe",
+      "source": "qb38-join.json"
     }
   ],
   "rows": [
@@ -19867,8 +19989,8 @@
     },
     {
       "active_rule": {
-        "condition": "在真实分块中核实第二块合并时重复第一块分母贡献，保持分子和有效范围。单键缩放和输出减半单列。",
-        "status": "错误归约代理"
+        "condition": "在真实分块中核实第二块合并时重复第一块分母贡献，保持分子和有效范围。3.0.0 按实收键序显式重算，仅重放首四键质量，最大值变化时重标，sink 只计一次。保留正常重算与设备输出差异，不代证内核分块。单键缩放和输出减半单列。",
+        "status": "分变体"
       },
       "admission21": [],
       "change": "首个因果行分子固定，重复一次有效键的分母贡献",
@@ -19891,9 +20013,87 @@
       "difference": "局部公式相符，未改变融合内核的原始归约状态",
       "effect": "E1",
       "field_validation": null,
-      "fixed_reference": [],
+      "fixed_reference": [
+        {
+          "effective": 12,
+          "gaps": {},
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": 0,
+              "selected_scores": 12
+            }
+          ],
+          "methods": {
+            "FULL_BF16": 12
+          },
+          "public": "attention.denominator_proxy",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 28,
+          "samples": 3,
+          "score": {
+            "baseline": {
+              "nll": 0.08055018436788601,
+              "ppl": 1.0838832392726345,
+              "status": "FINITE"
+            },
+            "fault": {
+              "delta_nll": 0.03109277355997031,
+              "nll": 0.11164295792785632,
+              "ppl": 1.1181135757805505,
+              "ppl_ratio": 1.0315812029078768,
+              "status": "FINITE"
+            },
+            "restored": {
+              "delta_nll": 0.027665353861284103,
+              "nll": 0.10821553822917011,
+              "ppl": 1.1142878911440852,
+              "ppl_ratio": 1.028051593354146,
+              "status": "FINITE"
+            }
+          },
+          "scored_samples": 3,
+          "semantic": "3.0.0",
+          "tag": "qbe38",
+          "text_changed": 0,
+          "tokens_changed": 0,
+          "trace": [
+            "COMPLETE",
+            "COMPLETE",
+            "COMPLETE"
+          ]
+        }
+      ],
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "e486fc196dce4e3c3fd4a1f788781a7adbf62be34aad08fd5851c4b578c0e9e9",
+          "mechanism": "部分机理一致",
+          "public": "attention.denominator_proxy",
+          "text_available": true,
+          "text_changed": true,
+          "token_changed": true,
+          "window": "qb38"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "05938434053453d56a7857468245bb865a4ec48d1de7e179c1e4acd7ee59f8a5",
@@ -19954,7 +20154,176 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "attention_key_mass.1",
+          "comparison": null,
+          "counterexample": "四键是逻辑分组。没有内核分块、内部归一化状态写入或真实旧 FIA 缺陷证据。单键减半、舍入后缩放、只改分组均不等价。",
+          "deployment": "e486fc196dce4e3c3fd4a1f788781a7adbf62be34aad08fd5851c4b578c0e9e9",
+          "field_validated": false,
+          "finding": "第3层普通 GBSA 和 Union 的同一有效行上，取实际有序键集，保留重算分子并重放首四键质量。每秩六类共十二个位置 96/96 个头的分母增加，私有结果经门控乘法进入 o_proj。",
+          "formal": "qb38",
+          "gain": "4",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              }
+            },
+            "key_mass": {
+              "by_rank": {
+                "0": {
+                  "calls": {
+                    "aten::mul": 19
+                  },
+                  "consumed": 19,
+                  "hits": 19,
+                  "membership": "44f96e9a69b44b9cde009bba43c6ca6432aa79667a33773e02d88d2016585bcf"
+                },
+                "1": {
+                  "calls": {
+                    "aten::mul": 19
+                  },
+                  "consumed": 19,
+                  "hits": 19,
+                  "membership": "44f96e9a69b44b9cde009bba43c6ca6432aa79667a33773e02d88d2016585bcf"
+                }
+              },
+              "cache_written": false,
+              "kernel_modified": false,
+              "verified": true
+            },
+            "off_change": false,
+            "proof": "0bf6cbc1ddd4272bfd1bb5a25695f7e47863881ce8b06e1314dec6d84917f3bd",
+            "query": "81b596130c5f0d257990dc23f6757dbb7c20459c614187e15f31d01abdc1a3da",
+            "recovery": "state_verified",
+            "text_change": false,
+            "token_change": false
+          },
+          "model": "q4",
+          "public": "attention.denominator_proxy",
+          "qualification_granted": false,
+          "reader": "qsa.gate.o_proj",
+          "role": "attention_key_mass",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "key_mass": {
+                "by_rank": {
+                  "0": {
+                    "calls": {
+                      "aten::mul": 19
+                    },
+                    "consumed": 19,
+                    "hits": 19,
+                    "membership": "24ed4ea78058442bfd58cf3a549251c48102c8dd942989be8af5597dcfad2fc5"
+                  },
+                  "1": {
+                    "calls": {
+                      "aten::mul": 19
+                    },
+                    "consumed": 19,
+                    "hits": 19,
+                    "membership": "24ed4ea78058442bfd58cf3a549251c48102c8dd942989be8af5597dcfad2fc5"
+                  }
+                },
+                "cache_written": false,
+                "kernel_modified": false,
+                "verified": true
+              },
+              "off_change": false,
+              "proof": "5f06e7363878239ff8e1719c519ad738568d5b487843d2a6f3dfaaf08cee37c1",
+              "query": "24d9ed80f586d63b651aab2914e3e25104cbde238b23374dc631b819d211ded2",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "key_mass": {
+                "by_rank": {
+                  "0": {
+                    "calls": {
+                      "aten::mul": 19
+                    },
+                    "consumed": 19,
+                    "hits": 19,
+                    "membership": "dd463c589067382ed3a6b8de980a04770a4e69ea35275fb47079496ab87ee2cc"
+                  },
+                  "1": {
+                    "calls": {
+                      "aten::mul": 19
+                    },
+                    "consumed": 19,
+                    "hits": 19,
+                    "membership": "dd463c589067382ed3a6b8de980a04770a4e69ea35275fb47079496ab87ee2cc"
+                  }
+                },
+                "cache_written": false,
+                "kernel_modified": false,
+                "verified": true
+              },
+              "off_change": false,
+              "proof": "86ec00a1e2233911d2929c6d1a062d3b69193a8de49ba511f032b9e3d2b83b38",
+              "query": "451e88a6064e9f3f91ea91e9395a246552ad0074b464dab8009a0a79e8908fbd",
+              "recovery": "state_verified",
+              "text_change": false,
+              "token_change": false
+            }
+          },
+          "row": "28",
+          "site": "language_model.model.layers.3.self_attn",
+          "source": "qb38-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 28,
       "timing": "重算归一化结果后替换，门控前",
       "verification": "A2 真实权重 TP2",
@@ -24568,6 +24937,50 @@
       "source": "qad7-scores.json",
       "tag": "qad7",
       "wheel": "284f059d271b746454657a7b494965e00e28371ecf11c949209cc152a84ed3cb"
+    },
+    "qbe38": {
+      "archive": "0985baf6afe5120ded1824a1aa57da2266788163c55c2a05301bedf29eb8d560",
+      "deployment_sha256": "e486fc196dce4e3c3fd4a1f788781a7adbf62be34aad08fd5851c4b578c0e9e9",
+      "environment_sha256": "1d69c09a248d730a5a0076f3a0929b29fe5b8343106e2d66bbaa592c723177c4",
+      "formal": "qb38",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121709",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "13c6bc5c13cb31cc806397a85e04cf7810ea0e7c23e1f573b9bba44bf1d3f40e",
+      "sha256": "11e8101a9ba6bda9957fa7560e523125e3219005f89b1026aa35a381f6635354",
+      "source": "qbe38-scores.json",
+      "tag": "qbe38",
+      "wheel": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302"
     },
     "qde37": {
       "archive": "4d99b1351cea265618b2aeeceddbe2d433e9786a76fbf053490b73138b4bde23",

@@ -1,0 +1,156 @@
+{
+  "artifact": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302",
+  "group": {
+    "archive": "0985baf6afe5120ded1824a1aa57da2266788163c55c2a05301bedf29eb8d560",
+    "base_deployment_sha256": "7e60a4ccf824335d73281acf8bf2d359142a8470fbda6a5914342551ba9925f2",
+    "deployment": {
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": {
+        "sha256": "d5b363bab503bf57ed267dbb38838d626c9d7e4dae18a68ab5f0b8e5203a4c45",
+        "version": "0.5.0.dev2026121709"
+      },
+      "launch": [
+        "vllm",
+        "serve",
+        "/model",
+        "--served-model-name",
+        "acceptance",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "19729",
+        "--tensor-parallel-size",
+        "2",
+        "--distributed-executor-backend",
+        "mp",
+        "--dtype",
+        "bfloat16",
+        "--quantization",
+        "ascend",
+        "--enforce-eager",
+        "--enable-prefix-caching",
+        "--async-scheduling",
+        "--enable-prompt-tokens-details",
+        "--max-model-len",
+        "8192",
+        "--max-num-seqs",
+        "8",
+        "--max-num-batched-tokens",
+        "8192",
+        "--seed",
+        "42",
+        "--language-model-only",
+        "--limit-mm-per-prompt",
+        "{\"image\":0,\"video\":0}",
+        "--gpu-memory-utilization",
+        "0.8",
+        "--trust-remote-code",
+        "--worker-extension-cls",
+        "fault_injection.b3.service_worker.ServiceExtension",
+        "--middleware",
+        "dcatpfi_tools.service_native.Middleware"
+      ],
+      "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "runtime": {
+        "architectures": [
+          "Qwen4MoeForConditionalGeneration"
+        ],
+        "asynchronous": true,
+        "capacity": 8,
+        "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+        "dbo": false,
+        "dcp": 1,
+        "dp": 1,
+        "eager": true,
+        "ep_enabled": false,
+        "external_kv": false,
+        "lora": false,
+        "max_batched_tokens": 8192,
+        "max_model_len": 8192,
+        "model_role": "qkv",
+        "outer_type": "qwen4_exp",
+        "pcp": 1,
+        "pp": 1,
+        "prefix": true,
+        "runner": "v2",
+        "speculative": false,
+        "text_type": "qwen4_exp_text",
+        "tp_size": 2
+      },
+      "wheel": "da146db46cd48be85af1ae97e43bead101b99b9f6ced012775dceb47a409a302"
+    },
+    "deployment_sha256": "e486fc196dce4e3c3fd4a1f788781a7adbf62be34aad08fd5851c4b578c0e9e9",
+    "group_sha256": "697f10aa2ec401ae47e07b23d8b5c77533f44b48e124041962e11cf2730ba1fe",
+    "ranks": [
+      0,
+      1
+    ]
+  },
+  "measures_enabled": true,
+  "parsed": {
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "outer": "qwen4_exp",
+    "parser": "Qwen4ExpConfig",
+    "role": "qkv",
+    "source": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+    "text": "qwen4_exp_text",
+    "text_parser": "Qwen4ExpTextConfig"
+  },
+  "profile": {
+    "model": "q4",
+    "operation": "roles-measure"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "reverted_to_read_only": true,
+  "revoked_before_clean": {
+    "sha256": "da1df47f8d56b6e5dbba635bf94c765a5875f0f7ddd15de791cbd0602a70d6c4",
+    "variant": "attention.denominator_proxy"
+  },
+  "route_count": 1,
+  "sha256": {
+    "attempt-0/after-revoke": "59493b0a2f399a8e8fd98202962f19b22c7f5a028ae2070d24de77722359b2d7",
+    "identity": "fe3cc23170de887fb44755da6be93249893b8bf3f822486c225732ec17fc6a51",
+    "initial": "f218e7c1ad20a136bf6bf95006861bf69ea7f99456b70349b5551c15c335ff8a",
+    "read-only": "59493b0a2f399a8e8fd98202962f19b22c7f5a028ae2070d24de77722359b2d7",
+    "release": "63805567bf05b3846b39e230f2a1e05db6bb2b4c375e79d42efe7056c1cd12de",
+    "scoped-trial": "6e248ae5eb32af9eba952e094a0102de3b9e75279aaeee8d3311d19698902b4c"
+  },
+  "targets": [
+    "b3.row28.attention_denominator_proxy"
+  ],
+  "unavailable": {},
+  "verified_routes": 1
+}

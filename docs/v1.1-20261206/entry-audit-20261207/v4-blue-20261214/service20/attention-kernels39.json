@@ -15,6 +15,7 @@
       115778
     ],
     "devices_used": false,
+    "execution_proven": false,
     "image_id": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
     "installed_files": {
       "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/ascend910b/sparse_flash_mla_vllm/SparseFlashMlaVllm_1580cf9b9373093e343c16cdf236055e.json": "d00d522a5172178343a11bd23d7a5b518c6020d905831b37fe4e502badc44380",
@@ -40,10 +41,16 @@
       "vllm_ascend/ops/gbsa.py": "95916bcc0a106b8d5369592c2f4f342ce616262bb58a7a86862f48def34daf74",
       "vllm_ascend/ops/triton/qwen4_exp/qsa.py": "a8aba52e31834360815826bcdf95d004ffd8e3814d7060b1ec44c6891c2fc057"
     },
+    "native_source": {
+      "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/cann_ops_transformer/csrc/attention/generic_block_sparse_attention.cpp": "6e148e11fcb03cfa4f2e41385674c8e51318f151ecd16c679527d63bd0802fe3",
+      "/vllm-workspace/vllm-ascend/csrc/torch_binding.cpp": "51e4d3e4ea4b5c170b962bb7b1aa74e66f541edcd48e013efb1f6aedea1dd1a5"
+    },
     "object_rehashed": true,
     "operator": "sparse_flash_mla_vllm",
     "qualified": false,
-    "served_model_uses_this_operator": null
+    "served_model_uses_this_operator": null,
+    "source_match_to_installed_headers": {},
+    "source_to_binary_proven": false
   },
   "q3": {
     "applicable_to_gbsa": false,
@@ -61,6 +68,7 @@
       115778
     ],
     "devices_used": false,
+    "execution_proven": false,
     "image_id": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
     "installed_files": {
       "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/ascend910_93/sparse_flash_mla_vllm/SparseFlashMlaVllm_1580cf9b9373093e343c16cdf236055e.json": "8485dc5d04c9d2d13831ef52e06cb6f9c83a6d3d218658df39ec1d3b1c0a64bd",
@@ -86,10 +94,16 @@
       "vllm_ascend/ops/gbsa.py": "95916bcc0a106b8d5369592c2f4f342ce616262bb58a7a86862f48def34daf74",
       "vllm_ascend/ops/triton/qwen4_exp/qsa.py": "a8aba52e31834360815826bcdf95d004ffd8e3814d7060b1ec44c6891c2fc057"
     },
+    "native_source": {
+      "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/cann_ops_transformer/csrc/attention/generic_block_sparse_attention.cpp": "6e148e11fcb03cfa4f2e41385674c8e51318f151ecd16c679527d63bd0802fe3",
+      "/vllm-workspace/vllm-ascend/csrc/torch_binding.cpp": "51e4d3e4ea4b5c170b962bb7b1aa74e66f541edcd48e013efb1f6aedea1dd1a5"
+    },
     "object_rehashed": true,
     "operator": "sparse_flash_mla_vllm",
     "qualified": false,
-    "served_model_uses_this_operator": null
+    "served_model_uses_this_operator": null,
+    "source_match_to_installed_headers": {},
+    "source_to_binary_proven": false
   },
   "v2": {
     "applicable_to_gbsa": false,
@@ -103,6 +117,7 @@
       50242
     ],
     "devices_used": false,
+    "execution_proven": false,
     "image_id": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
     "installed_files": {
       "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/ascend910b/sparse_flash_mla/SparseFlashMla_3c28573c57336785d951119c50c861fa.json": "01791379d778b29260b245b5bd10e19af77068e8512ba258029d25cdbbdf78f5",
@@ -136,10 +151,28 @@
       "vllm_ascend/ops/triton/qwen4_exp/gbsa.py": "968c2f6e3c7da1e85c208385d313c86a3358c7016a29325d925821c81cd7b21b",
       "vllm_ascend/ops/triton/qwen4_exp/qsa.py": "019fc0379a420f0cda2e2ec321bc391bd0bfabc289dd086c5db4a402f9549ec1"
     },
+    "native_source": {
+      "/usr/local/Ascend/cann-9.2.1/python/site-packages/cann_ops_transformer/csrc/attention/generic_block_sparse_attention.cpp": "d74a3ce1b7bb5ebec4f9acb3035b162c38491d1893906abb3baa61d77b946c70",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_host/sparse_flash_mla_tiling.cpp": "ba2d179223e020c9eb99f82655033cced595d52467fb2e80bfc542d89b32c37a",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_host/sparse_flash_mla_tiling.h": "1bb27ec22f75d818e861416a669ee472b1ca78988c043a2f40c6d440fa3ac748",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_kernel/arch22/sparse_flash_mla_csa_block_vector.h": "685190e19519b9a44da7fa95832c06e4b41849577488f4efd0d2df80e1158757",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_kernel/arch22/sparse_flash_mla_csa_kernel.h": "67623b307e5ac98427a9fb41f65dd63289589ae19df5abb7393f82508405dbd3",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_kernel/arch22/sparse_flash_mla_swa_kernel.h": "a1fb434e82c9b9ef1d15bc16d3efa57df8dbe96df1679e530a20ae7ed1708415",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_kernel/sparse_flash_mla_template_tiling_key.h": "0565e6f5919de5044bb474a675f0d84936899598b20889360f9cf73ab5b2c8ef",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/sparse_flash_mla_torch_adpt.h": "a943eec32dc779e1a99ed72027a6ea3da4775836c95209481b9689f0b367bf3d",
+      "/vllm-workspace/vllm-ascend/csrc/torch_binding.cpp": "eab51af8d05449c1e3709b1047a7c611b9b98be430ead03635adeeab9b757a40"
+    },
     "object_rehashed": true,
     "operator": "sparse_flash_mla",
     "qualified": false,
-    "served_model_uses_this_operator": null
+    "served_model_uses_this_operator": null,
+    "source_match_to_installed_headers": {
+      "sparse_flash_mla_csa_block_vector.h": true,
+      "sparse_flash_mla_csa_kernel.h": true,
+      "sparse_flash_mla_swa_kernel.h": true,
+      "sparse_flash_mla_template_tiling_key.h": true
+    },
+    "source_to_binary_proven": false
   },
   "v3": {
     "applicable_to_gbsa": false,
@@ -153,6 +186,7 @@
       50242
     ],
     "devices_used": false,
+    "execution_proven": false,
     "image_id": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
     "installed_files": {
       "/vllm-workspace/vllm-ascend/vllm_ascend/_cann_ops_custom/vendors/custom_transformer/op_impl/ai_core/tbe/kernel/ascend910_93/sparse_flash_mla/SparseFlashMla_3c28573c57336785d951119c50c861fa.json": "6c84ba674402051ae765bd696f09547dfa3c183ebf25ed46af05b7c8c4c3bbe4",
@@ -186,9 +220,27 @@
       "vllm_ascend/ops/triton/qwen4_exp/gbsa.py": "968c2f6e3c7da1e85c208385d313c86a3358c7016a29325d925821c81cd7b21b",
       "vllm_ascend/ops/triton/qwen4_exp/qsa.py": "019fc0379a420f0cda2e2ec321bc391bd0bfabc289dd086c5db4a402f9549ec1"
     },
+    "native_source": {
+      "/usr/local/Ascend/cann-9.2.1/python/site-packages/cann_ops_transformer/csrc/attention/generic_block_sparse_attention.cpp": "d74a3ce1b7bb5ebec4f9acb3035b162c38491d1893906abb3baa61d77b946c70",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_host/sparse_flash_mla_tiling.cpp": "ba2d179223e020c9eb99f82655033cced595d52467fb2e80bfc542d89b32c37a",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_host/sparse_flash_mla_tiling.h": "1bb27ec22f75d818e861416a669ee472b1ca78988c043a2f40c6d440fa3ac748",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_kernel/arch22/sparse_flash_mla_csa_block_vector.h": "685190e19519b9a44da7fa95832c06e4b41849577488f4efd0d2df80e1158757",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_kernel/arch22/sparse_flash_mla_csa_kernel.h": "67623b307e5ac98427a9fb41f65dd63289589ae19df5abb7393f82508405dbd3",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_kernel/arch22/sparse_flash_mla_swa_kernel.h": "a1fb434e82c9b9ef1d15bc16d3efa57df8dbe96df1679e530a20ae7ed1708415",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/op_kernel/sparse_flash_mla_template_tiling_key.h": "0565e6f5919de5044bb474a675f0d84936899598b20889360f9cf73ab5b2c8ef",
+      "/vllm-workspace/vllm-ascend/csrc/attention/sparse_flash_mla/sparse_flash_mla_torch_adpt.h": "a943eec32dc779e1a99ed72027a6ea3da4775836c95209481b9689f0b367bf3d",
+      "/vllm-workspace/vllm-ascend/csrc/torch_binding.cpp": "eab51af8d05449c1e3709b1047a7c611b9b98be430ead03635adeeab9b757a40"
+    },
     "object_rehashed": true,
     "operator": "sparse_flash_mla",
     "qualified": false,
-    "served_model_uses_this_operator": null
+    "served_model_uses_this_operator": null,
+    "source_match_to_installed_headers": {
+      "sparse_flash_mla_csa_block_vector.h": true,
+      "sparse_flash_mla_csa_kernel.h": true,
+      "sparse_flash_mla_swa_kernel.h": true,
+      "sparse_flash_mla_template_tiling_key.h": true
+    },
+    "source_to_binary_proven": false
   }
 }
