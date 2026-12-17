@@ -34,3 +34,21 @@
 原件在 `.codex-tmp/dcat-blue-1215-service-qdpc54/evidence.tar.gz`，SHA256 为 `be0075efb4dc27ac6d13c87b904ed2a88415dc258fda487a8fb9da4b85f4c6fc`。输入清单 SHA256 为 `68b47cfb2357512b8f2531c06d4e6d9ff80175489bac6761c840ae3417e01cec`。远端目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qdpc54`。检查守卫、预检及设备文件清单、两 API 启停四份原件和安装来源。见[离库安装](installed-dev54.json)、[离库回放](replay-qdpc54.json)、[CPU 回归](cpu-dev54-final.json)。首轮离库读证发现图文评分工具依赖未入包的历史驱动，已移除该依赖，对齐原有有限分数公式并复核原件。第二次漏带 visual_cases，补齐离线读证依赖。未修改运行制品。
 
 保留[双引擎调度接口限制](engine-source52.md)。本次成果支持独占流量的原生无注入运行。正式写入仍需同一操作的两引擎暂停归属、排空、缓存读者、条件释放和同步完成的真实凭据。不得从空闲指标、CPU 回放或停服反推。旧插件仍关闭。黄区 DP2×TP2/EP4、DP2×TP8/EP16、真实 ELF 和闭源路径另验。
+
+## 第 7 行超额路由的反例和可复核命令
+
+[逐步对照](order-qdpc54.json)按每个有效位置的逻辑专家、持有者、实际反排列槽位独立算出目标，再与安装版 `overflow_weights` 对 0/1 参与标记的 CPU 结果逐坐标比较。24 个业务步共 8,320 条路由，508 个超额坐标完全吻合。只校验目标集合。实际 BF16 权重没有作为原始数值存入文件，无法由这些标记推出贡献大小或回答影响。
+
+- 如果两个引擎分别计算容量，结果会在第 27、28、30、39、41、42 步出错。合计 502 条，漏 12 条，另选错 6 条。第 28 步两侧各 1 个有效位置，最忙专家都是 15。全组有 1 条超额，分侧统计均为 0。
+- 第 1、17 步各有 101 个位置来自引擎 1，专家 18 由本地没有业务的引擎 0 持有。分别有 47、52 条超额。如按本地无请求直接跳过，会漏掉 99 条。
+- 本窗按来源拼接和按实际槽位取序碰巧选到相同坐标。保留[反向派发反例](../../../../../tests/product_tools/test_ep_order.py)，同一个超额数也能选错位置。未从样本相同推断两种顺序通用等价。
+
+离线使用本窗 wheel、配套 CPU 依赖和 `tools/service_validation` 中[读证清单](order-replay-qdpc54.json)所列的文件。保持已安装的 `dcatpfi_tools` 和 `fault_injection` 为唯一产品来源。下列变量分别指向独立放置的审查工具目录、保留 `in/` 及 `evidence.tar.gz` 的原件目录和本页所在目录。
+
+```bash
+python "$REVIEW/ep_installed.py" "$QDP54" "$REPORTS/order-replay-qdpc54.json" "$REPORTS/q4-tp1-scope48.json"
+```
+
+已从库外以隔离解释器复核。七份报告的字节摘要均重现，`reproduced=true`，严格核验仍为 `strict_passed=false`，按设计返回 4 并保留 COLD_EP_PROBS_CHANGE。离库 36 项测试通过。[回归](cpu-dev54-order.json) 883 项通过，2 项平台相关跳过。前次回放清单保留原版摘要。
+
+[实际控制器的离线拒绝](controller-qdpc54.json)以本窗两个真实并行参数构造只含配置的对象，加载相同安装制品的 Controller，构造时返回 SERVICE_MULTIPLE_ENGINES_UNPROVEN。无引擎连接，未调用任何 RPC。此证据与实机无注入运行分别保存。

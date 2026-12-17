@@ -60,3 +60,36 @@ def replay(folder, expected):
                          loaded=check_sources, loaded_count=len(identity['loaded']),
                          strict_error=strict_error, strict_passed=strict_error is None,
                          injected=False, control=False, qualification_granted=False)
+
+def verify_replay(folder, spec, scope):
+    """Verify a sealed run without modifying the archive or contacting the service."""
+    from ep_order import order_review
+    from ep_scope import manifest
+    raw = scope.read_bytes()
+    check(digest(raw)==spec['baseline'], 'EP_SCOPE_HASH')
+    results, receipt = replay(folder,spec)
+    files, _, _ = read(folder,spec['archive'])
+    results['sites'] = manifest(files,results['cold'],json.loads(raw)['rows'])
+    results['order'] = order_review(files,results['cold'])
+    output = {k:digest((json.dumps(v,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode())
+              for k,v in results.items()}
+    check(output==spec['results'], 'EP_RESULT_DIGESTS')
+    check(receipt['installed']==spec['installed'], 'EP_INSTALL_DIGEST')
+    return dict(receipt, reproduced=True, results=output)
+
+
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder',type=Path,help='sealed directory with in/ and evidence.tar.gz')
+    parser.add_argument('spec',type=Path,help='approved input identities and report digests')
+    parser.add_argument('scope',type=Path,help='reviewed row-to-recipe map')
+    args = parser.parse_args(argv)
+    result = verify_replay(args.folder, json.loads(args.spec.read_bytes()), args.scope)
+    print(json.dumps(result,sort_keys=True))
+    # Reproducing a strict failure is still a failed strict test.
+    return 0 if result['strict_passed'] else 4
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

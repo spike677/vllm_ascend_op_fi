@@ -29,3 +29,22 @@ class InstalledReplay(TestCase):
         self.installed['loaded']['fault_injection/b3/service_dispatch_ops.py']='e'*64
         with self.assertRaisesRegex(ValueError,'EP_LOADED_PRODUCT'):
             verify_sources(self.files,self.installed,self.before)
+
+class ReplayCLI(TestCase):
+    def test_reproduced_failure_never_becomes_success(self):
+        import io
+        from unittest.mock import patch
+        from ep_installed import main
+        for ok in (False,True):
+            with patch('ep_installed.verify_replay',return_value=dict(strict_passed=ok)), \
+                    patch('pathlib.Path.read_bytes',return_value=b'{}'), \
+                    patch('sys.stdout',new_callable=io.StringIO):
+                self.assertEqual(main(['place','expected','scope']),0 if ok else 4)
+
+    def test_scope_drift_before_reading_archive(self):
+        from unittest.mock import Mock
+        from ep_installed import verify_replay
+        scope = Mock()
+        scope.read_bytes.return_value = b'{}'
+        with self.assertRaisesRegex(ValueError,'EP_SCOPE_HASH'):
+            verify_replay(None,{'baseline':'a'*64},scope)
