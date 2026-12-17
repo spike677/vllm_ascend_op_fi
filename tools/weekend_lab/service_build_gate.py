@@ -17,7 +17,8 @@ PLUGINS = {
     ('console_scripts','dcatpfi-service'): 'dcatpfi_tools.service_entry:host',
 }
 BOUND = ('dcatpfi_tools.service_native:Middleware', 'fault_injection.b3.service_worker:ServiceExtension',
-         'dcatpfi_tools.service_socket:LocalControl')
+         'dcatpfi_tools.service_socket:LocalControl', 'dcatpfi_tools.service_discovery:Discovery',
+         'dcatpfi_tools.service_discovery:ReadOnlyWorker')
 
 
 def require(cond, why):

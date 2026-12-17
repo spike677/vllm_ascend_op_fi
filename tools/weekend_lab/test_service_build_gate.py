@@ -21,6 +21,7 @@ class BuildGateTests(unittest.TestCase):
             'dcatpfi_tools/service_native.py':'def register(): pass\nclass Middleware: pass\n',
             'fault_injection/b3/service_worker.py':'class ServiceExtension: pass\n',
             'dcatpfi_tools/service_socket.py':'class LocalControl: pass\n',
+            'dcatpfi_tools/service_discovery.py':'class Discovery: pass\nclass ReadOnlyWorker: pass\n',
         }
 
     def run_check(self):
@@ -28,6 +29,11 @@ class BuildGateTests(unittest.TestCase):
             for p,raw in self.files.items():
                 z.writestr(p,raw)
             return verify(z,inventory=self.table)
+
+    def test_missing_read_only_class(self):
+        self.files['dcatpfi_tools/service_discovery.py']='class Discovery: pass\n'
+        with self.assertRaisesRegex(ValueError, 'MISSING_ENTRY:.*:ReadOnlyWorker'):
+            self.run_check()
 
     def test_current_deny_policy(self):
         self.assertEqual(self.run_check()['denied'],1)
