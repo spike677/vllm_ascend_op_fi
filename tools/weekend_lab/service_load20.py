@@ -44,7 +44,7 @@ def prompts():
 def load_switch(label, action, name, deployment, key):
     # This request belongs entirely to the old state. Only the CLI switches state.
     with ThreadPoolExecutor(1) as pool:
-        active=pool.submit(infer,label+'-request',P[:1],128)
+        active=pool.submit(infer,label+'-request',P[:1],128,sampling=trial.RANDOM_TRIAL)
         seen=False
         while not active.done():
             current=status()
@@ -72,13 +72,14 @@ def micro_cases():
 
 def parallel(size):
     with ThreadPoolExecutor(size) as pool:
-        futures=[pool.submit(infer,f'parallel-{size}-{i}',[P[i] if i%2==0 else PARALLEL_A+P[i]],8)
+        futures=[pool.submit(infer,f'parallel-{size}-{i}',[P[i] if i%2==0 else PARALLEL_A+P[i]],8,
+                             sampling=trial.RANDOM_TRIAL and (size<8 or i%2==0))
                  for i in range(size)]
         return [job.result() for job in futures]
 
 
 def sequence(prefix):
-    return [infer(prefix+str(i),batch) for i,batch in enumerate(prompts())]
+    return [infer(prefix+str(i),batch,sampling=trial.RANDOM_TRIAL) for i,batch in enumerate(prompts())]
 
 
 def run(name,session):
@@ -100,16 +101,19 @@ def run(name,session):
         command('duplicate','inject '+name,4)
         sequence('active-')
         command('one','query '+name)
-        infer('array-2',P[:2])
+        infer('array-2',P[:2],sampling=trial.RANDOM_TRIAL)
         command('pair','query '+name)
-        infer('array-8',P)
+        infer('array-8',P,sampling=trial.RANDOM_TRIAL)
         command('eight','query '+name)
         for size in (1,2,8):
             parallel(size)
             command('batch-'+str(size),'query '+name)
         # A real multi-request workload must continue after all prior requests exit.
-        infer('mixed',[A+P[3],P[5]])
+        infer('mixed',[A+P[3],P[5]],sampling=trial.RANDOM_TRIAL)
         command('last','query '+name)
+        if trial.RANDOM_TRIAL:
+            infer('greedy-only',P[:2])
+            command('greedy-check','query '+name)
     finally:
         state=status()
         check(receipt_id(state)==session and not state['inflight'] and state['active_key']==key and

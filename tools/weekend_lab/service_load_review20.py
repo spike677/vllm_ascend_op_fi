@@ -61,6 +61,12 @@ def check_role_reader(recipe, report, name, micro):
         check((role,recipe['mode'],recipe['gain']) in (
             ('expert_capacity','expert_overflow',1),('expert_routing','router_round',3)),
             'LOAD_EXPERT_ROLE')
+    if role=='sampler':
+        from service_trial21 import sampling_checks
+        checker=sampling_checks()
+        check(checker.recipe_check(recipe)==micro and name==recipe['name'],'LOAD_SAMPLER_ROUTE')
+        checker.report(report,micro)
+        return
     if role=='projection_output':
         from service_trial21 import output_checks
         reviewer=output_checks()
@@ -232,6 +238,22 @@ def review_load(read,hashes,info):
                 prior[x['rank']]=report
             check(len({x['membership'] for x in ranks})==1,'MEMBERSHIP')
             role=view['ranks'][0]['value']['recipe'].get('role') if role_load else None
+            if role=='sampler':
+                from service_trial21 import sampling_checks
+                sampler=sampling_checks()
+                if label.startswith('batch-'):
+                    inputs=[get(f'parallel-{n}-{k}') for k in range(n)]
+                else:
+                    inputs=runs[1] if label=='one' else [get({'pair':'array-2','eight':'array-8','last':'mixed'}[label])]
+                greedy=random=0
+                for k,record in enumerate(inputs):
+                    if label=='batch-8' and k%2:
+                        greedy+=sampler.request(record,greedy=True)
+                    else:
+                        random+=sampler.request(record)
+                step=sampler.wave(prior,before,micro=micro,random=random,greedy=greedy)
+                for x in ranks:
+                    x['sampling']=step
             if role in ('head_reduction','projection_output'):
                 from service_trial21 import reduction_checks, output_checks
                 checker=output_checks() if role=='projection_output' else reduction_checks()
@@ -276,6 +298,22 @@ def review_load(read,hashes,info):
             from alias_review29 import q4_wave
             for r in closed['ranks']:
                 q4_wave(r['final'],prior[r['rank']])
+        if role=='sampler':
+            for row in (*runs[0],*runs[2],get('open-request')):
+                sampler.request(row)
+            greedy=get('greedy-only')
+            neg=command('greedy-check','query '+name)
+            check(neg['active_key']==key and neg['identity']==end['identity']
+                  and members==[x['rank'] for x in neg['ranks']]
+                  and all(x['value']['owner']==key['owner'] for x in neg['ranks']),'SAMPLER_NEGATIVE_OWNER')
+            post={x['rank']:x['value']['report'] for x in neg['ranks']}
+            negative=sampler.wave(post,prior,micro=micro,random=0,greedy=sampler.request(greedy,greedy=True))
+            for k,x in post.items():
+                check(x['attempts']['hits']==prior[k]['attempts']['hits'] and
+                      x['attempts']['skips']>prior[k]['attempts']['skips'] and
+                      not x['attempts']['failed'],'SAMPLER_GREEDY_SKIPPED')
+            final={r['rank']:r['final'] for r in closed['ranks']}
+            terminal=sampler.wave(final,post,micro=micro,random=sampler.request(get('close-request')))
         if role in ('head_reduction','projection_output'):
             final={r['rank']:r['final'] for r in closed['ranks']}
             terminal=checker.wave(final,prior,micro=micro)
@@ -295,6 +333,9 @@ def review_load(read,hashes,info):
                         consumer=all(x['matched'] for v in stats.values() for x in v['ranks']))
         if role in ('expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction','projection_output'):
             conditions['last_computation']=terminal['verified']
+        if role=='sampler':
+            conditions.update(greedy=negative['verified'],last_computation=terminal['verified'],
+                              mixed_random_greedy=stats['batch-8']['ranks'][0]['sampling']['mixed']>0)
         if micro:
             conditions['cache_disabled']=proof['mode']=='disabled_control'
         else:

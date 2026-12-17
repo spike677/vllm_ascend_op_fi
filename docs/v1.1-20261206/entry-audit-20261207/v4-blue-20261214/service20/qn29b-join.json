@@ -1,0 +1,547 @@
+{
+  "artifact": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54",
+  "environment_sha256": "f3f81249b379ad8374cf8c61bbee54c4bb1809e09f95feb8a166f4c19e2183da",
+  "formal": "qn29b",
+  "formal_archive": "7fcf5ca93e5f3004462dce22e934d20749f3dedcce1762134e7e6b62903a931b",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "install": {
+    "sha256": "2a60a56685ebc03c4a3aaa4d1c40eba2802340ffd25f4f1965893baeea2aaa95",
+    "version": "0.5.0.dev2026121618"
+  },
+  "measured": "qne29b",
+  "measured_logits": {
+    "0": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "abdc7ecf3c051455d0c9e17e1c633cbd2eb9700ae001cb3d6ccf6760be2ffd2c",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    },
+    "1": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "abdc7ecf3c051455d0c9e17e1c633cbd2eb9700ae001cb3d6ccf6760be2ffd2c",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    }
+  },
+  "measurement_archive": "7608428455ba0dd09a07f73a09d44bd3997646bbc505e4907bad46b88330acd5",
+  "measurement_environment_sha256": "674d8b4e5b134af1ed245dd870f61d221f3d78b690e02ed647c193b6c4c7faeb",
+  "measurement_only": {
+    "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "projection.nonfinite": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "columns": 1,
+            "consumer": "logits_processor._gather_logits",
+            "feature": 0,
+            "gather": "all_gather",
+            "group": [
+              0,
+              1
+            ],
+            "hidden": 2048,
+            "mode": "STANDARD",
+            "sources": {
+              "vllm.model_executor.layers.logits_processor": "e1fac869aef80f6c398b92d61444186d1921740dab7df41b95a260b08b4c25d2",
+              "vllm.model_executor.layers.utils": "d53561bf97e6582707fd25a8108ad0c8b4106d12a409b732ccedccc5a74e08f7",
+              "vllm.model_executor.layers.vocab_parallel_embedding": "0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53",
+              "vllm_ascend.ops.vocab_parallel_embedding": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+            },
+            "storage_format": 2
+          },
+          "method": "Q4Nonfinite",
+          "operands": {
+            "weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                124160,
+                2048
+              ],
+              "stride": [
+                2048,
+                1
+              ],
+              "version": 0
+            }
+          },
+          "ownership": {
+            "partition": {
+              "local_rank": 0,
+              "members": [
+                0,
+                1
+              ],
+              "org_vocab_size": 248320,
+              "org_vocab_size_padded": 248320,
+              "rank": 0,
+              "shard": {
+                "added_vocab_end_index": 248320,
+                "added_vocab_start_index": 248320,
+                "org_vocab_end_index": 124160,
+                "org_vocab_start_index": 0,
+                "padded_added_vocab_end_index": 248320,
+                "padded_added_vocab_start_index": 248320,
+                "padded_org_vocab_end_index": 124160,
+                "padded_org_vocab_start_index": 0
+              },
+              "tp_size": 2,
+              "vocab_size": 248320,
+              "vocab_size_padded": 248320,
+              "weight_rows": 124160
+            }
+          },
+          "replica": null,
+          "role": "projection_output",
+          "site": "language_model.lm_head"
+        },
+        "1": {
+          "dispatch": {
+            "columns": 1,
+            "consumer": "logits_processor._gather_logits",
+            "feature": 0,
+            "gather": "all_gather",
+            "group": [
+              0,
+              1
+            ],
+            "hidden": 2048,
+            "mode": "STANDARD",
+            "sources": {
+              "vllm.model_executor.layers.logits_processor": "e1fac869aef80f6c398b92d61444186d1921740dab7df41b95a260b08b4c25d2",
+              "vllm.model_executor.layers.utils": "d53561bf97e6582707fd25a8108ad0c8b4106d12a409b732ccedccc5a74e08f7",
+              "vllm.model_executor.layers.vocab_parallel_embedding": "0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53",
+              "vllm_ascend.ops.vocab_parallel_embedding": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+            },
+            "storage_format": 2
+          },
+          "method": "Q4Nonfinite",
+          "operands": {
+            "weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                124160,
+                2048
+              ],
+              "stride": [
+                2048,
+                1
+              ],
+              "version": 0
+            }
+          },
+          "ownership": {
+            "partition": {
+              "local_rank": 1,
+              "members": [
+                0,
+                1
+              ],
+              "org_vocab_size": 248320,
+              "org_vocab_size_padded": 248320,
+              "rank": 1,
+              "shard": {
+                "added_vocab_end_index": 248320,
+                "added_vocab_start_index": 248320,
+                "org_vocab_end_index": 248320,
+                "org_vocab_start_index": 124160,
+                "padded_added_vocab_end_index": 248320,
+                "padded_added_vocab_start_index": 248320,
+                "padded_org_vocab_end_index": 248320,
+                "padded_org_vocab_start_index": 124160
+              },
+              "tp_size": 2,
+              "vocab_size": 248320,
+              "vocab_size_padded": 248320,
+              "weight_rows": 124160
+            }
+          },
+          "replica": null,
+          "role": "projection_output",
+          "site": "language_model.lm_head"
+        }
+      },
+      "inputs": "ba32505e036f32a17e381cecedb40b441812ff2c3caf1a88e4f5d3b5d4f39ff3",
+      "measurement": {
+        "audit": true,
+        "counts": {
+          "0": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          }
+        },
+        "nonfinite": {
+          "by_rank": {
+            "0": {
+              "attempts": 19,
+              "changed": 28,
+              "consumed": 19,
+              "failed": 0,
+              "global_column": 0,
+              "hits": 19,
+              "reader": "logits_processor._gather_logits",
+              "received": 28,
+              "skips": 0,
+              "valid_rows": 28
+            },
+            "1": {
+              "attempts": 19,
+              "changed": 28,
+              "consumed": 19,
+              "failed": 0,
+              "global_column": 124160,
+              "hits": 19,
+              "reader": "logits_processor._gather_logits",
+              "received": 28,
+              "skips": 0,
+              "valid_rows": 28
+            }
+          },
+          "intermediate_overflow_proven": false,
+          "verified": true
+        },
+        "off_change": false,
+        "proof": "84490773dd6408ca2809cdb003e60eaa81b13862d1e2f2fbcb13b54654e1757b",
+        "query": "04e04520906909c11e1c342450f3c3026dab385ae79cb574c5259655011863e0",
+        "recovery": "state_verified",
+        "text_change": true,
+        "token_change": true
+      },
+      "recipe": {
+        "adapter_version": "projection_output.1",
+        "consumer": "logits_processor._gather_logits",
+        "gain": 1,
+        "handler": "output_inf",
+        "invariant": "只替换私有输出，保持其余位、词表权重、输入、填充及未完成的预填充行",
+        "kind": "transient",
+        "legacy_scope": "decoder.final_mlp_output_projection.last_valid_token",
+        "metric": "核有限输入、原值、位差和分片汇聚的实收值。仅代表输出异常，内部溢出未证实",
+        "mode": "output_inf",
+        "name": "b3.row23.nonfinite_projection",
+        "relation": "在每个有效采样行的本地词表投影首列写入正无穷，每个分片改 1 列",
+        "restore": "等待读者完成，释放私有结果、撤销绑定并隔离受影响的派生缓存",
+        "role": "projection_output",
+        "row": 23,
+        "scope": "language_model.lm_head",
+        "semantic_version": "3.0.0",
+        "timing": "投影已经完成、对应读者消费之前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            }
+          },
+          "nonfinite": {
+            "by_rank": {
+              "0": {
+                "attempts": 19,
+                "changed": 28,
+                "consumed": 19,
+                "failed": 0,
+                "global_column": 0,
+                "hits": 19,
+                "reader": "logits_processor._gather_logits",
+                "received": 28,
+                "skips": 0,
+                "valid_rows": 28
+              },
+              "1": {
+                "attempts": 19,
+                "changed": 28,
+                "consumed": 19,
+                "failed": 0,
+                "global_column": 124160,
+                "hits": 19,
+                "reader": "logits_processor._gather_logits",
+                "received": 28,
+                "skips": 0,
+                "valid_rows": 28
+              }
+            },
+            "intermediate_overflow_proven": false,
+            "verified": true
+          },
+          "off_change": true,
+          "proof": "2a95204c126875661ea06f40f8de8e309e14d0b34eb9644c9f111a5826d92a03",
+          "query": "9f9782eddbea144f1603d12f9901230980a41ed3f6d06c535c72cede2908744d",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true
+        },
+        "dcat": {
+          "audit": true,
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            }
+          },
+          "nonfinite": {
+            "by_rank": {
+              "0": {
+                "attempts": 19,
+                "changed": 28,
+                "consumed": 19,
+                "failed": 0,
+                "global_column": 0,
+                "hits": 19,
+                "reader": "logits_processor._gather_logits",
+                "received": 28,
+                "skips": 0,
+                "valid_rows": 28
+              },
+              "1": {
+                "attempts": 19,
+                "changed": 28,
+                "consumed": 19,
+                "failed": 0,
+                "global_column": 124160,
+                "hits": 19,
+                "reader": "logits_processor._gather_logits",
+                "received": 28,
+                "skips": 0,
+                "valid_rows": 28
+              }
+            },
+            "intermediate_overflow_proven": false,
+            "verified": true
+          },
+          "off_change": false,
+          "proof": "7e58516c9ed6857dd05d12860fc16639951fc3ff9871475d881c2a122fc6a5db",
+          "query": "1ff9b56a310588d48ae36e6bb1e45a7e1790dd42c84d3e0292a130c6443703f3",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true
+        }
+      },
+      "samples": {
+        "0": {
+          "1": {
+            "absolute_product_sums": [
+              64.8621712665772
+            ],
+            "after": "e65aceb89baab6ddba7f8ff28bdaf5da68026060445be6ac268c138d9a959b3f",
+            "before": "da7137b00d420efc15e0d34936f71513550a53b2c339845f3501935ee085b992",
+            "changed": 1,
+            "feature": 0,
+            "finite_operands": true,
+            "global_column": 0,
+            "hidden": "0c39e0e1c4b043d2594d80a8759a5adf4b3e340fe89a990b723b547576462bd7",
+            "k": 2048,
+            "nontarget_exact": true,
+            "original": "6336bcebeb458e175d21f564e28e2f9c3a8375e260a02bc0f00ffa59a8182a28",
+            "original_finite": true,
+            "positive_infinity": true,
+            "received": "1edd9ccb53a92e54170198deb4428436e89dc092e114a9e889dfa325b5177cb3",
+            "rows": 1,
+            "sent": "1edd9ccb53a92e54170198deb4428436e89dc092e114a9e889dfa325b5177cb3",
+            "step": 1,
+            "valid": [
+              0
+            ],
+            "valid_rows": 1,
+            "weight_row": "9f9e481c8a50fc0d66923bb0a76983acb5ee8cc015ab25a8b9bc568230d72a84",
+            "width": 124160
+          },
+          "2": {
+            "absolute_product_sums": [
+              63.268171433825046,
+              71.72631308529526
+            ],
+            "after": "097cc04024bd7603d88420e4f46457428945cdcd7d73bc3ece314b28c35a71f5",
+            "before": "6cd2b8074797f23c8813810ff9fb5fa0d0bb87adea1d2003da405e91aa58032c",
+            "changed": 2,
+            "feature": 0,
+            "finite_operands": true,
+            "global_column": 0,
+            "hidden": "fd94c36ebc9dee7b18cfbcc55c0ac0f9960a2be94cc5ee524b44993a92484eb8",
+            "k": 2048,
+            "nontarget_exact": true,
+            "original": "28e32f120c67bf878d3f242d4f8ce46fdefb4bcaf6447d2a3c0e06052524b326",
+            "original_finite": true,
+            "positive_infinity": true,
+            "received": "f3d0cc064e2e7c06b3f36ad9886750242d23e8d6b42403f2c003466778115dfb",
+            "rows": 2,
+            "sent": "f3d0cc064e2e7c06b3f36ad9886750242d23e8d6b42403f2c003466778115dfb",
+            "step": 10,
+            "valid": [
+              0,
+              1
+            ],
+            "valid_rows": 2,
+            "weight_row": "9f9e481c8a50fc0d66923bb0a76983acb5ee8cc015ab25a8b9bc568230d72a84",
+            "width": 124160
+          },
+          "3": {
+            "absolute_product_sums": [
+              60.88607763237087,
+              65.06442477082601,
+              62.40273738082033
+            ],
+            "after": "ee7446cca91ea2c329fc2ac5b631bc45cf50bc1b0377a434e4752cd8bc603052",
+            "before": "dfb638848243850b5645f63b941055a542d296ff412e74f4b9963a4f2bc34726",
+            "changed": 3,
+            "feature": 0,
+            "finite_operands": true,
+            "global_column": 0,
+            "hidden": "0dc0934db1e8eac35ca36bc5727a8a7ddef3112843a43ab5464e6193121ff37d",
+            "k": 2048,
+            "nontarget_exact": true,
+            "original": "87c256d7532ac1e0d9fd0eaab95fa51394af6656a0c925c0635be0410c801e1b",
+            "original_finite": true,
+            "positive_infinity": true,
+            "received": "0ccffa1a74f0f18b24083766f9b3bcfac305e43b0fb2169a7b8fd958c02c87c1",
+            "rows": 3,
+            "sent": "0ccffa1a74f0f18b24083766f9b3bcfac305e43b0fb2169a7b8fd958c02c87c1",
+            "step": 16,
+            "valid": [
+              0,
+              1,
+              2
+            ],
+            "valid_rows": 3,
+            "weight_row": "9f9e481c8a50fc0d66923bb0a76983acb5ee8cc015ab25a8b9bc568230d72a84",
+            "width": 124160
+          }
+        },
+        "1": {
+          "1": {
+            "absolute_product_sums": [
+              49.02892108238302
+            ],
+            "after": "e65aceb89baab6ddba7f8ff28bdaf5da68026060445be6ac268c138d9a959b3f",
+            "before": "074ab17800f4dc2001ca8748a005d1d983fe5732b61bb5ae91ef552c7b897b71",
+            "changed": 1,
+            "feature": 0,
+            "finite_operands": true,
+            "global_column": 124160,
+            "hidden": "0c39e0e1c4b043d2594d80a8759a5adf4b3e340fe89a990b723b547576462bd7",
+            "k": 2048,
+            "nontarget_exact": true,
+            "original": "2dacf0bf7c5f044cd065b671021b52578a6ce73b40a745d20181e5cb5c1daa41",
+            "original_finite": true,
+            "positive_infinity": true,
+            "received": "aa61d7b60cfe19b3c03c2488b9b992cf5f7cea56c138ac799e90101d4cd2f8c3",
+            "rows": 1,
+            "sent": "aa61d7b60cfe19b3c03c2488b9b992cf5f7cea56c138ac799e90101d4cd2f8c3",
+            "step": 1,
+            "valid": [
+              0
+            ],
+            "valid_rows": 1,
+            "weight_row": "0ac8acb4288b9cbb11733e57f72b85ad2e59bc5701c9534529fa123e1c473633",
+            "width": 124160
+          },
+          "2": {
+            "absolute_product_sums": [
+              47.73573243734427,
+              55.17550609726459
+            ],
+            "after": "097cc04024bd7603d88420e4f46457428945cdcd7d73bc3ece314b28c35a71f5",
+            "before": "3ea13439deefcafb36dd2c34a75f10c39dfec412002a5480cb670ebfd914ef74",
+            "changed": 2,
+            "feature": 0,
+            "finite_operands": true,
+            "global_column": 124160,
+            "hidden": "fd94c36ebc9dee7b18cfbcc55c0ac0f9960a2be94cc5ee524b44993a92484eb8",
+            "k": 2048,
+            "nontarget_exact": true,
+            "original": "d9a8cfaa593ca20ac79aa232034ccd23eaad931ad903464261b62e58d76609e0",
+            "original_finite": true,
+            "positive_infinity": true,
+            "received": "77d8068bcb80cfaf6ba3cfee226676917815898fa45b7397a7335acef805461f",
+            "rows": 2,
+            "sent": "77d8068bcb80cfaf6ba3cfee226676917815898fa45b7397a7335acef805461f",
+            "step": 10,
+            "valid": [
+              0,
+              1
+            ],
+            "valid_rows": 2,
+            "weight_row": "0ac8acb4288b9cbb11733e57f72b85ad2e59bc5701c9534529fa123e1c473633",
+            "width": 124160
+          },
+          "3": {
+            "absolute_product_sums": [
+              45.44900053041056,
+              49.64933172278688,
+              48.47308991133468
+            ],
+            "after": "ee7446cca91ea2c329fc2ac5b631bc45cf50bc1b0377a434e4752cd8bc603052",
+            "before": "1f52aaa2770a094ed7a99163afeeafffecdf494b2c4d84dbb1d29fdac59ec639",
+            "changed": 3,
+            "feature": 0,
+            "finite_operands": true,
+            "global_column": 124160,
+            "hidden": "0dc0934db1e8eac35ca36bc5727a8a7ddef3112843a43ab5464e6193121ff37d",
+            "k": 2048,
+            "nontarget_exact": true,
+            "original": "e83d80a861bc73860a8eaee41ac0ac3f65cbd64b0bf93dd401888893b038014f",
+            "original_finite": true,
+            "positive_infinity": true,
+            "received": "dbcc2fe22289e166534a19e44f4af35e5ff2e4054e7dbb93671a66204a88437e",
+            "rows": 3,
+            "sent": "dbcc2fe22289e166534a19e44f4af35e5ff2e4054e7dbb93671a66204a88437e",
+            "step": 16,
+            "valid": [
+              0,
+              1,
+              2
+            ],
+            "valid_rows": 3,
+            "weight_row": "0ac8acb4288b9cbb11733e57f72b85ad2e59bc5701c9534529fa123e1c473633",
+            "width": 124160
+          }
+        }
+      }
+    }
+  }
+}

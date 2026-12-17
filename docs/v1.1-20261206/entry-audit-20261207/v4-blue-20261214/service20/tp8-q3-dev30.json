@@ -1,0 +1,419 @@
+{
+  "actual_field_parameters_verified": false,
+  "archive": "d226531b3b8f7f3e16e86b29c2ca5ff4005a0944a9c777b762832e56341b50c9",
+  "argv": [
+    "serve",
+    "/model",
+    "--tensor-parallel-size",
+    "8",
+    "--enforce-eager",
+    "--quantization",
+    "ascend",
+    "--worker-extension-cls",
+    "fault_injection.b3.service_worker.ServiceExtension",
+    "--middleware",
+    "dcatpfi_tools.service_native.Middleware",
+    "--host",
+    "127.0.0.1",
+    "--served-model-name",
+    "acceptance",
+    "--port",
+    "19729",
+    "--dtype",
+    "bfloat16",
+    "--distributed-executor-backend",
+    "mp",
+    "--enable-prefix-caching",
+    "--async-scheduling",
+    "--enable-prompt-tokens-details",
+    "--max-model-len",
+    "8192",
+    "--max-num-seqs",
+    "8",
+    "--max-num-batched-tokens",
+    "8192",
+    "--seed",
+    "42",
+    "--language-model-only",
+    "--limit-mm-per-prompt",
+    "{\"image\":0,\"video\":0}",
+    "--gpu-memory-utilization",
+    "0.8",
+    "--trust-remote-code"
+  ],
+  "cfe": 26,
+  "devices_used": false,
+  "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+  "loaded_model": false,
+  "measurement": false,
+  "negative_arguments": 3,
+  "operators": {
+    "npu_dynamic_quant": "npu::npu_dynamic_quant(Tensor input, *, Tensor? smooth_scales=None, Tensor? group_index=None, int? dst_type=None, str quant_mode=\"pertoken\", float dst_type_max=0.) -> (Tensor, Tensor)",
+    "npu_quant_matmul": "npu::npu_quant_matmul(Tensor x1, Tensor x2, Tensor scale, *, Tensor? offset=None, Tensor? pertoken_scale=None, Tensor? bias=None, int? output_dtype=None, int? x1_dtype=None, int? x2_dtype=None, int? pertoken_scale_dtype=None, int? scale_dtype=None, int[]? group_sizes=None, Tensor? y_scale=None) -> Tensor"
+  },
+  "parsed": {
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "outer": "qwen4_exp",
+    "parser": "Qwen4ExpConfig",
+    "role": "qkv",
+    "source": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+    "text": "qwen4_exp_text",
+    "text_parser": "Qwen4ExpTextConfig"
+  },
+  "plugin": true,
+  "probe_sha256": "5e01c1387a3cbfec29a318a0fcfa17160f80e89d3bccc5da3db18bbe32143fbe",
+  "profile": "q4-tp8",
+  "qualified": false,
+  "roles": {
+    "bound": false,
+    "files": {
+      "fla_npu.ops.ascendc": {
+        "matched": true,
+        "sha256": "34c118823f64c5d44126863636e1e22b951b81f3c9bcfbc0b591e6db4a89761d"
+      },
+      "fla_npu.ops.ascendc._stable": {
+        "matched": true,
+        "sha256": "b216b22ca2a646e8d7504457005b67d5b471c73b4bd9194c2699d6e25683bd7a"
+      },
+      "libfla_npu_stable.so": {
+        "matched": true,
+        "sha256": "768f1218bdd97207926363eeb0ce2573e789f6aa4f62ddc806d72fb78d3fbf04"
+      },
+      "vllm.model_executor.custom_op": {
+        "matched": true,
+        "sha256": "6a73aaf4cc3252120024ac267e098465ad0a5c7d8c2475d0c0bf5f5cd86c180c"
+      },
+      "vllm.model_executor.layers.fused_moe.router.base_router": {
+        "matched": true,
+        "sha256": "ecc25fd904498d16e8658cd22f642f2d7600d0d5a7be8d07273664e69aef9043"
+      },
+      "vllm.model_executor.layers.logits_processor": {
+        "matched": true,
+        "sha256": "e1fac869aef80f6c398b92d61444186d1921740dab7df41b95a260b08b4c25d2"
+      },
+      "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn": {
+        "matched": true,
+        "sha256": "ab382eb452adb1466f68d0e9e303f70b2b5248f77f3e73f211ea07e94dfd3c92"
+      },
+      "vllm.model_executor.layers.utils": {
+        "matched": true,
+        "sha256": "d53561bf97e6582707fd25a8108ad0c8b4106d12a409b732ccedccc5a74e08f7"
+      },
+      "vllm.model_executor.layers.vocab_parallel_embedding": {
+        "matched": true,
+        "sha256": "0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53"
+      },
+      "vllm.model_executor.models.qwen3_next": {
+        "matched": true,
+        "sha256": "283ab0fae113d8521801ad8920138b6f91bc512d2f7ababfd84362136c139a7b"
+      },
+      "vllm.models.qwen4_exp.amd.model": {
+        "matched": true,
+        "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e"
+      },
+      "vllm.models.qwen4_exp.amd.qsa": {
+        "matched": true,
+        "sha256": "e370279369fdcda929ccd92b0b5bc88d463e1790f52c17b3e2b0437221939389"
+      },
+      "vllm.triton_utils.dispatcher": {
+        "matched": true,
+        "sha256": "b7827576f02fba67c55fc99cd72f69825c2b20ea5136cb5f87c2136f319fa185"
+      },
+      "vllm.v1.worker.gpu.model_runner": {
+        "matched": true,
+        "sha256": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72"
+      },
+      "vllm.v1.worker.gpu.sample.sampler": {
+        "matched": true,
+        "sha256": "984b334c4d996550481d9bae4d9ccd57b3c208ad3fe1579d9c9f794e0be58b40"
+      },
+      "vllm_ascend.attention.gdn": {
+        "matched": true,
+        "sha256": "e9e31f8b5c4a39555571beb8460a3b5b50aeb9fb64cc7ab549cdbf2b8192ab40"
+      },
+      "vllm_ascend.attention.gdn_attn_builder": {
+        "matched": true,
+        "sha256": "6fa5b6590ad4fe78142296756c2bdfe74b169a318aa909b87340e9c9bc9e7f56"
+      },
+      "vllm_ascend.device.device_op": {
+        "matched": true,
+        "sha256": "3cf0a262953fe54beee3f86ab4bec8c7868fcc58731ef4a5d6dac92b0a2086a8"
+      },
+      "vllm_ascend.device.hardware_profile": {
+        "matched": true,
+        "sha256": "9be7cc39920838a438ffc06535462a047ca9fcad2c01fc7de928069210721125"
+      },
+      "vllm_ascend.models.qwen4_exp.attention_dispatch": {
+        "matched": true,
+        "sha256": "ae41a90fb1837993d0393d99c59d0eb2ca44e512b94b767892f92e46de7b39a0"
+      },
+      "vllm_ascend.models.qwen4_exp.capabilities": {
+        "matched": true,
+        "sha256": "6f1130d47747a4db8909a955fdbcf1d4ac586e7b0f5709c426a7b5b35ece434d"
+      },
+      "vllm_ascend.models.qwen4_exp.gbsa": {
+        "matched": true,
+        "sha256": "4e073f6548df93ca4a552121f36f313c20556e423a9cc448009b80fba005dc38"
+      },
+      "vllm_ascend.models.qwen4_exp.hc_fused": {
+        "matched": true,
+        "sha256": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24"
+      },
+      "vllm_ascend.models.qwen4_exp.input_adapter": {
+        "matched": true,
+        "sha256": "bdda88340c7918236214e1d63fed58f90ad5e32cbe32fa671f9394b10c19bc10"
+      },
+      "vllm_ascend.models.qwen4_exp.lightning_indexer": {
+        "matched": true,
+        "sha256": "99ed5ef1b50e3d71ff6a5d2e0167b553729f6d2ca7ee26cec605e4cdc863ca14"
+      },
+      "vllm_ascend.models.qwen4_exp.qsa": {
+        "matched": true,
+        "sha256": "7a442219c595c78d552626403cfa562022c88043d96d4d883a49116d0719476e"
+      },
+      "vllm_ascend.ops.activation": {
+        "matched": true,
+        "sha256": "ade25ace4722c1ae01c684fc914135c2ef6bbd901958afa5e83614d86e30271d"
+      },
+      "vllm_ascend.ops.fused_moe.dataclass.token_dispatcher": {
+        "matched": true,
+        "sha256": "9f0841fcea304267b39a3c2bdfdace3177185ec1497055d083d06e0dd4e28284"
+      },
+      "vllm_ascend.ops.fused_moe.fused_moe": {
+        "matched": true,
+        "sha256": "a8201b73c54908c183b2647f70b0b7dc53bab3d84341f6a3b5a5a80f7e2c4666"
+      },
+      "vllm_ascend.ops.fused_moe.moe_comm_method": {
+        "matched": true,
+        "sha256": "5c10acb1b3a8907e55e5140c3475ca0e6af6de29dd857caaf3143ec0556f7ad0"
+      },
+      "vllm_ascend.ops.fused_moe.prepare_finalize": {
+        "matched": true,
+        "sha256": "9aa06a2d841b8e2cb54fb66c5a760a35ea04870ad78bf02252c7593e8eaf95b1"
+      },
+      "vllm_ascend.ops.fused_moe.routed_experts": {
+        "matched": true,
+        "sha256": "b8e1e8b222eca58de3edaa0a5f7f758b2d5bcee29538c096da7fe693f68a3147"
+      },
+      "vllm_ascend.ops.fused_moe.router.fused_topk_router": {
+        "matched": true,
+        "sha256": "38029a40287ff2c53f6cc57f3805cb613e5bf2090c12e03c7de166a9b3dd7ccd"
+      },
+      "vllm_ascend.ops.fused_moe.router.grouped_topk_router": {
+        "matched": true,
+        "sha256": "c938852d62a3e9488ee9c08b713cf6bc86c5b52b1312f7ed6b14a1a2fcc1db7a"
+      },
+      "vllm_ascend.ops.fused_moe.shared_experts": {
+        "matched": true,
+        "sha256": "d8c966c74375c09a3524e2199a7b37b63197445e6b9dfef8fb2a550ea9f55c60"
+      },
+      "vllm_ascend.ops.fused_moe.token_dispatcher": {
+        "matched": true,
+        "sha256": "56fbb77ac5994cfe92cef6fc843a806dde53f85fccdb4e7525f3242c47f84ff7"
+      },
+      "vllm_ascend.ops.gbsa": {
+        "matched": true,
+        "sha256": "95916bcc0a106b8d5369592c2f4f342ce616262bb58a7a86862f48def34daf74"
+      },
+      "vllm_ascend.ops.layernorm": {
+        "matched": true,
+        "sha256": "b2f3aba8afed740303af5668067d6a58ce5581e6918ff57b6fc3783cba4b6d86"
+      },
+      "vllm_ascend.ops.triton.qwen4_exp.gbsa_input_preparation": {
+        "matched": true,
+        "sha256": "a3d31d0cedb79f36cc948957df1192c7193fd436e197a7d70a8d546c3c1c7c90"
+      },
+      "vllm_ascend.ops.triton.qwen4_exp.qsa": {
+        "matched": true,
+        "sha256": "a8aba52e31834360815826bcdf95d004ffd8e3814d7060b1ec44c6891c2fc057"
+      },
+      "vllm_ascend.ops.triton.sample.categorical_sample": {
+        "matched": true,
+        "sha256": "bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a"
+      },
+      "vllm_ascend.ops.vocab_parallel_embedding": {
+        "matched": true,
+        "sha256": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+      },
+      "vllm_ascend.patch.worker.patch_qwen3_5": {
+        "matched": true,
+        "sha256": "e75c27695bc9c373059e6a3b5e10b334d9ed169fbd663668e97040388d374df0"
+      },
+      "vllm_ascend.quantization.method_adapters": {
+        "matched": true,
+        "sha256": "ef51d0f5a15b59017ab802a0b3c2a77b79cc70490a4ff21ce341960947e74c42"
+      },
+      "vllm_ascend.quantization.methods.w4a8.w4a8": {
+        "matched": true,
+        "sha256": "b838548b62225922576724353b42323a4a4ec4347af9e5945d690f5e6620ee4a"
+      },
+      "vllm_ascend.quantization.methods.w8a8.w8a8_dynamic": {
+        "matched": true,
+        "sha256": "a3dcd027ac0fd2b1919681b59333477a7b3cb808c58db026808316be27532b01"
+      },
+      "vllm_ascend.triton_kernel_overrides": {
+        "matched": true,
+        "sha256": "1c7f4f935a1883dcee9b806c00f3e4bf31a9617e67d4e82b2f06a54cf2d40c3e"
+      },
+      "vllm_ascend.worker.v2.model_runner": {
+        "matched": true,
+        "sha256": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066"
+      }
+    },
+    "public": {
+      "activation.swiglu_precision": "b3.row3.activation_precision",
+      "attention.alias_write_loss": "b3.row15.alias_write_loss",
+      "kv.key_quant.int4.token_post": "b3.row14.key_integer_quant.token_post",
+      "kv.misdirect.in_block": "b3.row40.kv_misdirect.in_block",
+      "kv.tail_corruption": "b3.row41.kv_tail_corruption",
+      "lm_head.accumulation_precision": "b3.row19.accumulation_precision",
+      "lm_head.vocabulary_collapse": "b3.row12.vocabulary_collapse",
+      "mlp.contribution_loss": "b3.row7.mlp_contribution_loss",
+      "moe.expert_overflow": "b3.row7.expert_overflow",
+      "moe.router_round": "b3.row13.router_round",
+      "norm.output_gain": "b3.row18.norm_output",
+      "norm.variance_over": "b3.row30.norm_variance_over",
+      "norm.variance_under": "b3.row30.norm_variance_under",
+      "projection.input_buffer_swap": "b3.row20.input_buffer_swap",
+      "projection.nonfinite": "b3.row23.nonfinite_projection",
+      "quant.activation_requant": "b3.row11.activation_requant",
+      "quant.batch_scale_crowding": "b3.row10.batch_scale_crowding",
+      "quant.rounding_bias": "b3.row37.rounding_bias",
+      "quant.saturation": "b3.row9.quant_saturation",
+      "quant.scale_overestimate": "b3.row10.scale_overestimate",
+      "quant.scale_transfer_corruption": "b3.row31.scale_transfer_corruption",
+      "rope.position_clip": "b3.row6.position_clip",
+      "rope.position_row_swap": "b3.row22.position_row_swap",
+      "sampling.noise_bias": "b3.row24.sampling_noise_bias",
+      "weight.requant_bias": "b3.row2.weight_requant",
+      "weight.scale_corruption": "b3.row21.weight_scale_corruption"
+    },
+    "schema_before_worker_init": {
+      "npu_rms_norm": "npu::npu_rms_norm(Tensor input, Tensor gamma, float epsilon=9.9999999999999995e-07) -> (Tensor, Tensor)",
+      "npu_rotary_mul": "npu::npu_rotary_mul(Tensor input, Tensor r1, Tensor r2, str rotary_mode=\"half\", Tensor? rotate=None) -> Tensor"
+    },
+    "scope": "static source only"
+  },
+  "scope": "reference arguments only",
+  "sites": {
+    "b3.row10.batch_scale_crowding": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row10.scale_overestimate": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row11.activation_requant": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row12.vocabulary_collapse": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row13.router_round": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row14.key_integer_quant.token_post": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row15.alias_write_loss": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row18.norm_output": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row19.accumulation_precision": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row2.weight_requant": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row20.input_buffer_swap": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row21.weight_scale_corruption": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row22.position_row_swap": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row23.nonfinite_projection": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row24.sampling_noise_bias": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row3.activation_precision": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row30.norm_variance_over": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row30.norm_variance_under": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row37.rounding_bias": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row40.kv_misdirect.in_block": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row41.kv_tail_corruption": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row6.position_clip": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row7.expert_overflow": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row7.mlp_contribution_loss": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    },
+    "b3.row9.quant_saturation": {
+      "binding": "model not loaded",
+      "reason": "SERVICE_READ_ONLY"
+    }
+  },
+  "software": {
+    "dcatpfi_tools.service_native": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+    "fault_injection.b3.service_profiles": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+    "fault_injection.b3.service_worker": "2df5d6e905a9f0d603b14fd86737031e1b20133e310712775ccd7804c4ef2e0e"
+  },
+  "trial": false,
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0.post7",
+    "vllm": "0.1.dev1+g65ada0c40.empty",
+    "vllm-ascend": "0.1.dev7495+gcd01a021e"
+  },
+  "wheel": "0135d90a508b646cd3d916dcc1de8bd19d31a7774ad0c7b7f2305fdcc4909d9d"
+}

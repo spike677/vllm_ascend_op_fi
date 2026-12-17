@@ -98,17 +98,20 @@ def request_json(path, body):
 # an effect and request token IDs in all three phases for this Q4-only trial.
 # The independent measurement retains unmodified, pre-softmax logits.
 TOKEN_ONLY_OUTPUT = False
-if ROLES and not V41:
+if ROLES:
     from service_trial21 import OUTPUT_WHEEL
     TOKEN_ONLY_OUTPUT = json.loads(Path('/trial/build.json').read_bytes())['sha256'] == OUTPUT_WHEEL
 
 
-def completion(prompts, n):
+SEPARATE_OFF_SCORES=V41 and OPERATION=='roles-measure' and TOKEN_ONLY_OUTPUT
+
+
+def completion(prompts, n, *, off_scores=False):
     body = dict(model='acceptance', prompt=prompts, temperature=0, seed=42, max_tokens=n,
                 logprobs=5, return_token_ids=True, ignore_eos=True)
     if V41:
         body.update(model='micro41', prompt=prompts[0] if len(prompts)==1 else prompts)
-        if OPERATION=='roles-measure':
+        if OPERATION=='roles-measure' and (not SEPARATE_OFF_SCORES or off_scores):
             # Ask for the sampled token's score even when skip_tokenizer_init is set.
             # Never substitute a top candidate for a missing reference score.
             body.update(logprobs=1, return_tokens_as_token_ids=True)
@@ -119,8 +122,27 @@ def completion(prompts, n):
     return body
 
 
-def infer(label, prompts, n=4, *, control_salt=None):
+RANDOM_TRIAL = False
+if ROLES:
+    from service_trial21 import SAMPLING_WHEEL
+    RANDOM_TRIAL = json.loads(Path('/trial/build.json').read_bytes())['sha256'] == SAMPLING_WHEEL
+
+
+def trial_request(prompts, n, sampling):
     body = completion(prompts, n)
+    if sampling:
+        check(RANDOM_TRIAL,'RANDOM_TRIAL_SCOPE')
+        body['temperature'] = 0.8
+    return body
+
+
+def infer(label, prompts, n=4, *, control_salt=None, sampling=False):
+    if SEPARATE_OFF_SCORES and label in ('score-base','score-restored'):
+        check(not sampling and control_salt is None,'OFF_SCORE_SCOPE')
+        body=completion(prompts,n,off_scores=True)
+    else:
+        body=trial_request(prompts,n,sampling)
+    check(not sampling or control_salt is None,'RANDOM_CACHE_SALT')
     if control_salt is not None:
         check(PLAIN and not V41 and Path('/trial/role-control.json').is_file(),'CONTROL_SALT')
         body['cache_salt']=control_salt
@@ -141,6 +163,8 @@ def infer(label, prompts, n=4, *, control_salt=None):
                   text=[c['text'] for c in ordered], prompts=prompts)
     if control_salt is not None:
         result['cache_salt']=control_salt
+    if RANDOM_TRIAL:
+        result['sampling']={k:body[k] for k in ('temperature','seed','ignore_eos')}
     save(label, result)
     check(all(len(row) == n for row in result['tokens']), label+' TOKENS')
     return result
@@ -377,6 +401,21 @@ def launch():
                     check(request.return_token_ids and request.prompt==(batch[0] if len(batch)==1 else batch)
                           and max(map(len,batch))+tokens<=parsed.max_model_len
                           and sum(map(len,batch))<=parsed.max_num_batched_tokens,'INDEX_PROMPTS')
+        if SEPARATE_OFF_SCORES:
+            check(scope=={scoped.OUTPUT_NAME},'OUTPUT_SCORE_SCOPE')
+            for scores in (False, True):
+                req=CompletionRequest.model_validate(completion(SAMPLE['prompt'][:3],4,off_scores=scores))
+                check(req.temperature==0 and req.seed==42 and req.max_tokens==4 and req.return_token_ids
+                      and req.logprobs==(1 if scores else None),'OUTPUT_SCORE_INPUT')
+        if RANDOM_TRIAL:
+            check(scope=={scoped.SAMPLING_NAME},'SAMPLING_SCOPE')
+            for width,tokens in ((1,4),(2,4),(3,4),(8,4),(1,8),(1,128)):
+                batch=SAMPLE['prompt'][:width]
+                for stochastic in (False,True):
+                    req=CompletionRequest.model_validate(trial_request(batch,tokens,stochastic))
+                    check(req.temperature==(0.8 if stochastic else 0) and req.seed==42 and req.ignore_eos
+                          and req.return_token_ids and req.max_tokens==tokens
+                          and req.prompt==(batch[0] if V41 and width==1 else batch),'SAMPLING_REQUEST')
         if ROLES and scoped.CLIP in scope:
             for batch in scoped.text_waves():
                 request=CompletionRequest.model_validate(completion(batch,4))
@@ -390,7 +429,10 @@ def launch():
                 check(scope=={scoped.OUTPUT_NAME} and parsed_body.logprobs is None
                       and parsed_body.return_token_ids,'NONFINITE_TOKEN_PROTOCOL')
             if V41 and OPERATION=='roles-measure':
-                check(parsed_body.logprobs==1 and parsed_body.return_tokens_as_token_ids,
+                scored=(CompletionRequest.model_validate(completion(sample,4,off_scores=True))
+                        if SEPARATE_OFF_SCORES else parsed_body)
+                check(scored.logprobs==1 and scored.return_tokens_as_token_ids
+                      and scored.prompt==parsed_body.prompt and scored.return_token_ids,
                       'REFERENCE_SCORE_PROTOCOL')
             check(parsed_body.return_token_ids and parsed_body.prompt == (sample[0] if V41 and len(sample)==1 else sample),
                   'REQUEST_PROTOCOL')

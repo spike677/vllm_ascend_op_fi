@@ -9,7 +9,7 @@ from q4_compare19 import pack
 from q4_preflight19 import check, sha, read
 from service_review20 import OUTPUT, read_archive
 from service_audit20 import validate_archive
-from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, reduction_checks, output_checks
+from service_trial21 import ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, sampling_checks, reduction_checks, output_checks
 
 
 def load(tag,measure):
@@ -48,6 +48,16 @@ def load(tag,measure):
                              {0:{},1:{}},micro=scope['profile']['model']=='v41')
             check(result['verified'],'GATE_NO_WRITES')
         remote=recipe.get('role')=='expert_capacity' and scope['profile']['model']=='v41'
+        sampling=recipe.get('role')=='sampler'
+        if sampling:
+            checker=sampling_checks()
+            micro=scope['profile']['model']=='v41'
+            check(scope['artifact']==SAMPLING_WHEEL and row['public']==checker.PUBLIC
+                  and checker.recipe_check(recipe)==micro,'SAMPLER_ARTIFACT')
+            checker.site_check(discovery,micro)
+            reports={v['rank']:v['value']['report'] for v in view['ranks']}
+            randomized=sum(checker.request(get(folder+'work-'+str(i))) for i in range(4))
+            sample_result=checker.wave(reports,{0:{},1:{}},micro=micro,random=randomized)
         proxy=recipe.get('role')=='projection_output'
         if proxy:
             checker=output_checks()
@@ -99,6 +109,8 @@ def load(tag,measure):
             item['routes'][row['mode']]['main_cache']={str(v['rank']):
                 {k:v['value']['report'][k] for k in ('cache','main_writes','gbsa','batches')}
                 for v in view['ranks']}
+        if sampling:
+            item['routes'][row['mode']]['sampling']=sample_result
         if proxy:
             item['routes'][row['mode']]['nonfinite']=conclusion
         if reduction:
@@ -128,6 +140,11 @@ def load(tag,measure):
         if measure:
             item['sample_by_rank']={str(x['rank']):x['metrics'] for x in row['ranks']}
             check(all(item['sample_by_rank'].values()),'MISSING_WITNESS')
+            if sampling:
+                a,b=(item['sample_by_rank'][str(i)] for i in (0,1))
+                check(a.keys()==b.keys() and all(a[k][f]==b[k][f] for k in a
+                      for f in ('step','valid','selected','changed','data','operand','chosen')),
+                      'SAMPLER_RANK_DIVERGENCE')
             if proxy:
                 checker.cross_samples(item['sample_by_rank'],reports,micro)
             if reduction:
@@ -248,7 +265,7 @@ def join(formal,measured):
         observer='fault_injection/b3/service_logits.py'
         wheel=Path('.codex-tmp/dcat-blue-1215-service-'+measured)/'in'
         file=wheel/read(wheel/'build.json')['wheel']
-        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL),'MEASUREMENT_WHEEL')
+        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL),'MEASUREMENT_WHEEL')
         with ZipFile(file) as z:
             check(z.namelist().count(observer)==1,'OBSERVER_COUNT')
             extra={observer:sha(z.read(observer))}

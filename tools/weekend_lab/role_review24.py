@@ -69,8 +69,20 @@ def checked_band(report,*,role='rotary'):
     return facts
 
 
+def matches_contract(recipe,meta,model):
+    # scope is resolved by the current show/discovery receipt. A static model
+    # contract may include its own gain, algorithm, reader and semantic version.
+    role=meta['profiles'][model]
+    if 'contract' in role:
+        contract=role['contract']
+        return (contract.get('scope') is None and contract['name']==meta['source']
+                and contract['consumer']==role['role_reader']
+                and all(recipe[k]==v for k,v in contract.items() if k!='scope'))
+    return all(recipe[k]==v for k,v in role.get('semantic',meta['semantic']).items() if k!='consumer')
+
+
 def role_catalogue(doc):
-    from service_trial21 import ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL
+    from service_trial21 import ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL
     from q4_preflight19 import read
     from service_review20 import OUTPUT
     return read(OUTPUT/{ROLE_WHEEL:'catalogue-dev8.json',SWA_WHEEL:'catalogue-dev9.json',
@@ -78,7 +90,7 @@ def role_catalogue(doc):
                         JOINT_WHEEL:'catalogue-dev13.json',KEY_WHEEL:'catalogue-dev15.json',
                         MLP_WHEEL:'catalogue-dev18.json',MOE_WHEEL:'catalogue-dev21.json',
                         REPLAY_WHEEL:'catalogue-dev24.json', TAIL_WHEEL:'catalogue-dev23.json',
-                        OUTPUT_WHEEL:'catalogue-dev29.json',ORDER_WHEEL:'catalogue-dev28.json',VOCAB_WHEEL:'catalogue-dev27.json',GATE_WHEEL:'catalogue-dev25.json'}[doc['build']['sha256']])
+                        SAMPLING_WHEEL:'catalogue-dev30.json',OUTPUT_WHEEL:'catalogue-dev29.json',ORDER_WHEEL:'catalogue-dev28.json',VOCAB_WHEEL:'catalogue-dev27.json',GATE_WHEEL:'catalogue-dev25.json'}[doc['build']['sha256']])
 
 
 def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,keys):
@@ -118,8 +130,7 @@ def validate_roles(doc,group,grant,expected,parsed,profile,data,hashes,get,*,key
             recipe=rank['value']['recipe']
             role=meta['profiles'][profile['model']]
             check(recipe['scope']==key['site']==listing['sites'][name]['site'] and
-                  role['role_reader']==recipe['consumer'] and all(recipe[k]==v for k,v in
-                  role.get('semantic',meta['semantic']).items() if k!='consumer'),'ROLE_CONTRACT')
+                  role['role_reader']==recipe['consumer'] and matches_contract(recipe,meta,profile['model']),'ROLE_CONTRACT')
         if name==CLIP:
             check([get(prefix+'work-'+str(i))['prompts'] for i in range(4)]==text_waves(),
                   'ROLE_TRIGGER')
@@ -170,7 +181,7 @@ def validate_stress(doc,group,grant,expected,parsed,profile,data,hashes,get,*,ke
             recipe=member['value']['recipe']
             check(recipe['scope']==grant_open['active_key']['site'] and
                   recipe['consumer']==item['profiles'][profile['model']]['role_reader'] and
-                  all(recipe[k]==v for k,v in item['profiles'][profile['model']].get('semantic',item['semantic']).items() if k!='consumer'),'STRESS_ROLE')
+                  matches_contract(recipe,item,profile['model']),'STRESS_ROLE')
     return dict(group=group,artifact=doc['build']['sha256'],profile=profile,parsed=parsed,
                 unavailable={},targets=sorted(expected['targets']),reverted_to_read_only=True,
                 route_count=len(names),measures_enabled=False,real_elf=False,qualification_granted=False,

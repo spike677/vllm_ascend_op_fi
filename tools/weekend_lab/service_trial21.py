@@ -46,7 +46,20 @@ ORDER_WHEEL='6a9342f2ed55ae1e524290e9f9b350e0c758ca67f8988b46230cf466cc0889b6'
 ORDER_NAME='b3.row19.accumulation_precision'
 OUTPUT_WHEEL='2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54'
 OUTPUT_NAME='b3.row23.nonfinite_projection'
-ROLE_BUILDS=(OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+SAMPLING_WHEEL='0135d90a508b646cd3d916dcc1de8bd19d31a7774ad0c7b7f2305fdcc4909d9d'
+SAMPLING_NAME='b3.row24.sampling_noise_bias'
+ROLE_BUILDS=(SAMPLING_WHEEL,OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+
+
+def sampling_checks():
+    import importlib.util
+    directory=Path(__file__).resolve().parent
+    source=(directory.parent/'service_validation' if directory.name=='weekend_lab' else directory)/'sampling.py'
+    spec=importlib.util.spec_from_file_location('sampling_evidence',source)
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    require(module.NAME==SAMPLING_NAME,'SAMPLING_REVIEW_PROVIDER')
+    return module
 
 
 def output_checks():
@@ -73,6 +86,9 @@ def reduction_checks():
 
 
 def load_targets(artifact,model=None):
+    if artifact==SAMPLING_WHEEL:
+        require(model in ('q4','v41'),'SAMPLING_TRIAL_MODEL')
+        return (SAMPLING_NAME,)
     if artifact==OUTPUT_WHEEL:
         require(model in ('q4','v41'),'OUTPUT_TRIAL_MODEL')
         return (OUTPUT_NAME,)
@@ -133,6 +149,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256']==SAMPLING_WHEEL:
+        return catalogue(dict(sha256=OUTPUT_WHEEL))|{SAMPLING_NAME}
     if build['sha256']==OUTPUT_WHEEL:
         return catalogue(dict(sha256=ORDER_WHEEL))|{OUTPUT_NAME}
     if build['sha256']==ORDER_WHEEL:
@@ -200,6 +218,7 @@ def reviewed_scope(build,profile):
         scopes[CACHE_WHEEL,'q4',operation]=frozenset(CACHE_NAMES)
         scopes[JOINT_WHEEL,'v41',operation]=frozenset(JOINT_NAMES)
         for family in ('q4','v41'):
+            scopes[SAMPLING_WHEEL,family,operation]=frozenset({SAMPLING_NAME})
             scopes[OUTPUT_WHEEL,family,operation]=frozenset({OUTPUT_NAME})
             scopes[ORDER_WHEEL,family,operation]=frozenset({ORDER_NAME})
             scopes[VOCAB_WHEEL,family,operation]=frozenset({VOCAB_NAME})
@@ -552,6 +571,9 @@ def moe_check(name,group,v41,*,artifact=None):
 
 
 def text_check(name,group,v41,*,artifact=None):
+    if name==SAMPLING_NAME:
+        require(artifact==SAMPLING_WHEEL,'SAMPLING_UNREVIEWED_WHEEL')
+        return sampling_checks().site_check(group,v41)
     if name==OUTPUT_NAME:
         require(artifact==OUTPUT_WHEEL,'OUTPUT_UNREVIEWED_WHEEL')
         return output_checks().site_check(group,v41)

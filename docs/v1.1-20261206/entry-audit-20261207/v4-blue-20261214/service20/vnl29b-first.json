@@ -1,0 +1,148 @@
+{
+  "active": {
+    "key": [
+      "b896b6c902f226676e837249bebc28cd",
+      "dcat-2ee5040080864d98b9d9ca62b153140b",
+      1,
+      "b3.row23.nonfinite_projection"
+    ],
+    "name": "b3.row23.nonfinite_projection",
+    "owner": "dcat-2ee5040080864d98b9d9ca62b153140b",
+    "site": "language_model.model.layers.3.mlp.shared_experts.down_proj"
+  },
+  "archive": "939315ded37e1ef9dada7657b7eb811384ef1554181afefd9ca50c6fd8c13e8d",
+  "failure": "OUTPUT_REPORT",
+  "idle": true,
+  "idle_key": null,
+  "inflight": 0,
+  "next": "Trace the reduction argument and shape for long prefills. Do not count partial hits as full coverage.",
+  "qualification_granted": false,
+  "rank_reports": [
+    {
+      "active_readers": 0,
+      "attempts": {
+        "attempts": 183,
+        "consumed": 175,
+        "failed": 8,
+        "hits": 175,
+        "skips": 0
+      },
+      "bindings": 0,
+      "bytes_verified": true,
+      "first_failure": "NONFINITE_SHARED_REDUCTION",
+      "generation": 1,
+      "hooks": 0,
+      "idle_audit": true,
+      "leases": 0,
+      "local_cache_isolated": true,
+      "nonfinite": {
+        "changed": 257,
+        "joined": 175,
+        "layout": "TENSOR_PARALLEL",
+        "member": 0,
+        "members": [
+          0,
+          1
+        ],
+        "received_rows": 257,
+        "stage": "projection_output"
+      },
+      "ok": true,
+      "owners": 0,
+      "pending_outputs": 0,
+      "pending_streams": 0,
+      "rank": 0,
+      "rejected": 0,
+      "restored": true,
+      "synchronized": true
+    },
+    {
+      "active_readers": 0,
+      "attempts": {
+        "attempts": 183,
+        "consumed": 175,
+        "failed": 8,
+        "hits": 175,
+        "skips": 0
+      },
+      "bindings": 0,
+      "bytes_verified": true,
+      "first_failure": "NONFINITE_SHARED_REDUCTION",
+      "generation": 1,
+      "hooks": 0,
+      "idle_audit": true,
+      "leases": 0,
+      "local_cache_isolated": true,
+      "nonfinite": {
+        "changed": 257,
+        "joined": 175,
+        "layout": "TENSOR_PARALLEL",
+        "member": 1,
+        "members": [
+          0,
+          1
+        ],
+        "received_rows": 257,
+        "stage": "projection_output"
+      },
+      "ok": true,
+      "owners": 0,
+      "pending_outputs": 0,
+      "pending_streams": 0,
+      "rank": 1,
+      "rejected": 0,
+      "restored": true,
+      "synchronized": true
+    }
+  ],
+  "release": {
+    "elapsed": 219.05472496792208,
+    "exit": 0,
+    "reason": "unsafe_to_resume:ValueError:UNKNOWN_EXECUTOR_OUTCOME",
+    "removed": true
+  },
+  "restored": [
+    {
+      "equal": true,
+      "index": 0,
+      "same_prompt": true,
+      "tokens": [
+        [
+          41018,
+          33326,
+          42164,
+          33326
+        ]
+      ]
+    },
+    {
+      "equal": true,
+      "index": 1,
+      "same_prompt": true,
+      "tokens": [
+        [
+          39215,
+          45453,
+          39215,
+          45453
+        ]
+      ]
+    },
+    {
+      "equal": true,
+      "index": 2,
+      "same_prompt": true,
+      "tokens": [
+        [
+          39215,
+          45453,
+          39215,
+          45453
+        ]
+      ]
+    }
+  ],
+  "stage": "roles-load",
+  "tag": "vnl29b",
+  "trial_passed": false
+}

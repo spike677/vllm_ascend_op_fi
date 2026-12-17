@@ -1,6 +1,6 @@
 # Qwen4 A2 TP2 真实权重固定参考评分
 
-独立测量有 235/244 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
+独立测量有 235/256 个生成位置可比。每个窗口按自身基线取参考答案，跨版本结果分列。这些数值描述样本变化，机理、状态恢复和正式资格分别复核。
 
 三阶段依次为基线、故障和清理后。每个样本按输入 token、choice index、位置和完整前缀对齐，三阶段共用有效位置。NLL 按有效 token 数加权，PPL 为 exp(NLL)。ΔNLL 和 PPL 比值比较故障和基线，清理后的差值与比值见逐项 JSON。回答与 token 列计自由生成变化的样本数。
 
@@ -30,6 +30,7 @@ r5 是 dev1501 的独立测量。qad7 是 dev1507 双入口验收中的 dcat 请
 |20|projection.input_buffer_swap 2.0.0|[r5](r5-scores.json)|1/1|4/4|0.058350 / 0.070794 / 0.078063|1.060086 / 1.073360 / 1.081190|0.012443|1.012521|0 / 0|向量有限|齐|
 |21|weight.scale_corruption 2.0.0|[r5](r5-scores.json)|1/1|1/4|0.333177 / 4.624603 / 0.413463|1.395394 / 101.962241 / 1.512046|4.291426|73.070593|1 / 1|向量有限|PREFIX_DIVERGED×3|
 |22|rope.position_row_swap 2.0.0|[qte8](qte8-scores.json)|3/3|12/12|0.088284 / 0.125906 / 0.099691|1.092299 / 1.134176 / 1.104830|0.037622|1.038339|0 / 0|向量有限|齐|
+|23|projection.nonfinite 3.0.0|[qne29b](qne29b-scores.json)|0/3|0/12|—|—|—|—|3 / 3|异常，详见原件|NONFINITE_LOGITS×3、PREFIX_DIVERGED×9|
 |30|norm.variance_over 2.0.0|[qte8](qte8-scores.json)|3/3|12/12|0.099365 / 0.111860 / 0.090600|1.104469 / 1.118356 / 1.094831|0.012495|1.012573|0 / 0|向量有限|齐|
 |30|norm.variance_under 2.0.0|[qte8](qte8-scores.json)|3/3|12/12|0.083141 / 0.115832 / 0.083047|1.086695 / 1.122807 / 1.086593|0.032691|1.033231|0 / 0|向量有限|齐|
 |31|quant.scale_transfer_corruption 2.0.0|[r5](r5-scores.json)|1/1|4/4|0.180101 / 0.066222 / 0.229410|1.197338 / 1.068464 / 1.257857|-0.113879|0.892366|0 / 0|向量有限|齐|
@@ -59,5 +60,6 @@ r5 是 dev1501 的独立测量。qad7 是 dev1507 双入口验收中的 dcat 请
 - qad7 补独立采集。weight.requant_bias、quant.saturation、quant.batch_scale_crowding、quant.scale_overestimate、quant.activation_requant、projection.input_buffer_swap、weight.scale_corruption、quant.scale_transfer_corruption、quant.rounding_bias。
 - qre21d 仅补缺失的参考位置。moe.router_round。
 - qhe27 仅补缺失的参考位置。lm_head.vocabulary_collapse。
+- qne29b 补参考 token 分数。projection.nonfinite。
 
 [制品、部署、原件摘要与分项结果](q4-effect62.json)

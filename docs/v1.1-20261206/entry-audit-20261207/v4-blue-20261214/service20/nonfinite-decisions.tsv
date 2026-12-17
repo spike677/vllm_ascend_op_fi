@@ -1,0 +1,3 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qn29b	23	projection.nonfinite	3.0.0	1	logits_processor._gather_logits	效果代理	A2 TP2 真实权重。LM-head 乘法已返回有限值，每个有效行的本地词表首列在汇聚前替换为正无穷。只改私有输出，双入口和独立测量各每秩接收 28 行。测量第 32 至 50 步全局列 0 和 124160 出现正无穷，前 31 步和清理后 6 步全有限。	抽样绝对乘积和两秩最高约 71.73 与 55.18。未观察 FP16 baddbmm 内部溢出。带概率请求首次 400 和仅返回 token 的改变都不能证明内部越界。
+v41	vn29	23	projection.nonfinite	3.1.0	1	torch._foreach_add	效果代理	A2 四层量化小样 TP2/EP2。追踪第 3 层共享专家下投影、回放有效行和归约后操作数。两入口及独立测量各每秩 18 步 28 行。仅在加法第一实参的私有副本写入正无穷，第 0 列加法结果为正无穷。独立测量 12 组均保留非目标值和有限原值。	取证摘要在加法读点计算，归约前后的地址别名不能证明中间未发生缩放。加法读到非有限值不能证明 FP16 baddbmm 的中间乘积溢出。无完整 logits，保留带概率请求 HTTP 400 与独立 OFF 对照。

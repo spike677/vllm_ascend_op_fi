@@ -117,6 +117,13 @@ def report(tag):
         parts=[get(k) for k in labels]
         spans=steps(idx,get,waves,legacy,previous) if idx else [[],[],[]]
         needed.update(f+'.raw' for f in fn)
+        pair_paths=['device/'+stem+'score-'+k for k in ('base','restored')]
+        if any(f+'.json' in d for f in pair_paths):
+            from service_trial21 import OUTPUT_WHEEL
+            check(not q4 and info['build']['sha256']==OUTPUT_WHEEL and row['row']==23
+                  and doc['listener']['measure'] and not idx and all(f+'.json' in d for f in pair_paths),
+                  'OFF_SCORE_SCOPE')
+            needed.update(f+'.raw' for f in pair_paths)
         needed.update(paths[0]+f'{i:05d}.bin' for span in spans for i in span)
         cases.append((row,parts,fn,spans))
     selected={}
@@ -146,6 +153,21 @@ def report(tag):
         matched.update(row=row['row'],public=row['public'],semantic=row['semantic'],
             stages=[dict(file=f,request_id_sha256=sha(rid.encode()),record=h[f+'.json'],raw=h[f+'.raw'],steps=stepset)
                     for f,rid,stepset in zip(fn,ids,spans,strict=True)])
+        names=[f.rsplit('/',1)[0]+'/score-'+k for f,k in zip((fn[0],fn[-1]),('base','restored'))]
+        if all(f+'.raw' in selected for f in names):
+            from service_choice33 import choices
+            from tools.service_validation.off_score_pair import pair
+            docs=[json.loads(d[f+'.json']) for f in names]
+            check(docs[0]['ended']<=parts[0]['started']<parts[-1]['ended']<=docs[1]['started']
+                  and all(x['prompts']==parts[0]['prompts'] for x in docs),'OFF_SCORE_REQUEST')
+            records=[selected[f+'.raw'] for f in names]
+            extra_ids=[json.loads(x)['id'] for x in records]
+            check(len(set(extra_ids))==2 and not seen.intersection(extra_ids),'OFF_SCORE_REUSED')
+            seen.update(extra_ids)
+            off=pair(*(choices(raw,data) for raw,data in zip(records,docs,strict=True)))
+            off['files']=[dict(path=f,record=h[f+'.json'],raw=h[f+'.raw']) for f in names]
+            off['same_as_token_protocol']=[v['tokens']==r['tokens'] for v,r in zip(docs,(parts[0],parts[-1]))]
+            matched['separate_off_pair']=off
         result.append(matched)
     check(result and len({x['public'] for x in result})==len(result),'DUPLICATE_RESULT')
     return dict(tag=tag,model='q4' if q4 else 'v41',sample=not q4,

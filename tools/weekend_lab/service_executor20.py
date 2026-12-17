@@ -46,6 +46,11 @@ def run(public, route, selected, deployment, phase):
     from fault_injection.b3.service_catalogue import CONTRACTS, describe
     internal = PUBLIC[public]['internal_name']
     spec = CONTRACTS[internal]
+    random_trial=trial.RANDOM_TRIAL
+    if random_trial:
+        from fault_injection.b3.service_catalogue import model_contract
+        check(spec.role.key=='sampler','RANDOM_SITE')
+        spec=model_contract(spec,'v41' if V41 else 'q4')
     check(selected[internal].get('site'), 'SITE')
     tokens = 1 if V41 and not trial.MULTI else 4
     normal = [list(range(30,94))] if V41 else SAMPLE['prompt'][:1]
@@ -67,7 +72,14 @@ def run(public, route, selected, deployment, phase):
     if trial.INDEX_TRACE:
         from index_run52 import series
         series(trial,internal,'off',deployment)
-    base = infer('base',waves[-1],tokens)
+    if trial.SEPARATE_OFF_SCORES:
+        idle(status(),deployment)
+        infer('score-base',waves[-1],tokens)
+    if random_trial:
+        infer('greedy-control',waves[-1],tokens)
+        for repetition in range(2):
+            infer('random-control-'+str(repetition),waves[-1],tokens,sampling=True)
+    base = infer('base',waves[-1],tokens,sampling=random_trial)
     idle(status(),deployment)
     # Write intent before launching any mutating subprocess. No retry on a lost return.
     step('opening',label)
@@ -78,7 +90,7 @@ def run(public, route, selected, deployment, phase):
     views=[]
     try:
         for i, batch in enumerate(waves):
-            infer(f'work-{i}',batch,tokens)
+            infer(f'work-{i}',batch,tokens,sampling=random_trial)
             view = command(f'query-{i}',route['status'] if cfe else 'query '+public)
             check(view['active_key']==key and receipt_id(view)==deployment,'ACTIVE_IDENTITY')
             views.append(view)
@@ -97,7 +109,10 @@ def run(public, route, selected, deployment, phase):
         closed = command('close',route['disable'] if cfe else 'clean '+public)
     check(closed['recovery_proven'] and closed['evidence']['stamp']['owner']==key['owner']
           and closed['evidence']['stamp']['generation']==key['key'][2],'CLEAN_PROOF')
-    restored = infer('restored',waves[-1],tokens)
+    restored = infer('restored',waves[-1],tokens,sampling=random_trial)
+    if trial.SEPARATE_OFF_SCORES:
+        idle(status(),deployment)
+        infer('score-restored',waves[-1],tokens)
     end = command('idle','query')
     idle(end,deployment)
     check_clean(closed,end,spec.persistent,vocabulary=public=='lm_head.vocabulary_collapse')
@@ -222,7 +237,11 @@ def main():
         if (public=='quant.scale_overestimate' or trial.ROLES and public=='norm.output_gain') and not trial.MEASURE:
             phases.append('reopen')
         for phase in phases:
-            label=CONTRACTS[internal].mode+'-'+phase
+            contract=CONTRACTS[internal]
+            if trial.RANDOM_TRIAL:
+                from fault_injection.b3.service_catalogue import model_contract
+                contract=model_contract(contract,'v41' if V41 else 'q4')
+            label=contract.mode+'-'+phase
             checkpoint=EVIDENCE/('checkpoint-'+label+'.json')
             if checkpoint.exists():
                 proof=json.loads(checkpoint.read_bytes())

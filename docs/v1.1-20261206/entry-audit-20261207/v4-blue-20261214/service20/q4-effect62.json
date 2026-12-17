@@ -220,6 +220,50 @@
       "tag": "qme18",
       "wheel": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2"
     },
+    "qne29b": {
+      "archive": "7608428455ba0dd09a07f73a09d44bd3997646bbc505e4907bad46b88330acd5",
+      "deployment_sha256": "e5bf6b422f9dec55f4d6ace5cff64bdb02c5ec8d85acf3d02c1ddbd6fd6e131f",
+      "environment_sha256": "456e81e8d1105bcf0ded091570fc33d808230a7eb6acbe41d77bbaac2511ea5d",
+      "formal": "qn29b",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121618",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "58cac0b147f15594d6ce73403a4861bada47cbfcb95bb414ac5905e1ebae8ee7",
+      "sha256": "c27122647bb9889269eb8a257b5c24827135eafaa9e5c0e6b3f414258ef8bc77",
+      "source": "qne29b-scores.json",
+      "tag": "qne29b",
+      "wheel": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54"
+    },
     "qoe28": {
       "archive": "a2e3e0400b0f164d2e8664ccabb54d0427903a1bf0f7f9fad9a1d5b38e4f9f78",
       "deployment_sha256": "e91eebf61dd228f4c705f7a37b237ad669e88a743ef410af6ac7639ef45b5b7b",
@@ -2149,6 +2193,54 @@
       ]
     },
     {
+      "effective": 0,
+      "gaps": {
+        "NONFINITE_LOGITS": 3,
+        "PREFIX_DIVERGED": 9
+      },
+      "health": [
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": null,
+          "selected_scores": 0
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 12,
+          "nonfinite_selected": null,
+          "selected_scores": 0
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": null,
+          "selected_scores": 0
+        }
+      ],
+      "methods": {},
+      "public": "projection.nonfinite",
+      "requested": 12,
+      "restored_text_changed": 0,
+      "restored_tokens_changed": 0,
+      "row": 23,
+      "samples": 3,
+      "score": null,
+      "scored_samples": 0,
+      "semantic": "3.0.0",
+      "tag": "qne29b",
+      "text_changed": 3,
+      "tokens_changed": 3,
+      "trace": [
+        "TRACE_UNRESOLVED",
+        "NONFINITE_LOGITS",
+        "TRACE_UNRESOLVED"
+      ]
+    },
+    {
       "effective": 12,
       "gaps": {},
       "health": [
@@ -2717,6 +2809,16 @@
       "tag": "r5"
     },
     {
+      "public": "projection.nonfinite",
+      "reason": {
+        "NONFINITE_LOGITS": 3,
+        "PREFIX_DIVERGED": 9
+      },
+      "row": 23,
+      "semantic": "3.0.0",
+      "tag": "qne29b"
+    },
+    {
       "public": "weight.requant_bias",
       "reason": {
         "no_independent_capture": true
@@ -2800,6 +2902,6 @@
   ],
   "model": "q4",
   "qualification_granted": false,
-  "requested": 244,
+  "requested": 256,
   "scorable": 235
 }

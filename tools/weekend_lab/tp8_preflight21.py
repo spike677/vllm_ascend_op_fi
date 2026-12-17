@@ -70,6 +70,11 @@ def role_sources(v41,worker):
         PUBLIC=service_public_names()
         expected.update({'moe.expert_overflow':'b3.row7.expert_overflow',
                          'moe.router_round':'b3.row13.router_round'})
+    if 'b3.row24.sampling_noise_bias' in worker.RECIPES:
+        from fault_injection.b3 import service_sampling, service_sampling_site
+        check(callable(service_sampling.Q4Sampling) and callable(service_sampling.V41Sampling)
+              and callable(service_sampling_site.inspect_reader),'SAMPLING_IMPORT')
+        expected['sampling.noise_bias']='b3.row24.sampling_noise_bias'
     if 'b3.row23.nonfinite_projection' in worker.RECIPES:
         from fault_injection.b3 import service_nonfinite_head, service_nonfinite_shared, service_nonfinite_group
         from fault_injection.b3.service_nonfinite_call import SharedRead
@@ -97,6 +102,8 @@ def role_sources(v41,worker):
         modules.update({k:h[int(v41)] for k,h in heads.SOURCES.items()})
     if moe:
         modules.update(service_moe.SOURCES['v41' if v41 else 'q4'])
+    if 'b3.row24.sampling_noise_bias' in worker.RECIPES:
+        modules.update(service_sampling_site.SOURCES['v41' if v41 else 'q4'])
     if v41 and 'b3.row23.nonfinite_projection' in worker.RECIPES:
         modules[service_nonfinite_shared.REPLAY]=service_nonfinite_shared.REPLAY_SHA
     if gate:

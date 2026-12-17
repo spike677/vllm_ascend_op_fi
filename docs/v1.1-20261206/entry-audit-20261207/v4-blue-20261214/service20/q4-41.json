@@ -103,14 +103,15 @@
     "current": "active_rule, installed_closures by deployment, contract22 and roles24 evidence, fixed_reference scores",
     "legacy": "criteria and requirement are historical, work records dev1505, mechanism and review21 retain their original review scope",
     "references": {
-      "active-criteria24.tsv": "17da0f4dd242f3c25656d234ec73588a14a5cb8e33601f41fd6270398d2e8df1",
+      "active-criteria24.tsv": "c5b5d0d39a638f14c605971a121296af9bd5d9e92b2f1fb033571264dce6722c",
       "alias-decisions29.tsv": "f277792c59fffff26c4c814886d04575fdb6221477115d80eeae77de2f95a4e0",
       "cache-decisions39.tsv": "8760e1113f053363fd71460018e97bb3238e6e54c23ab25fd302ccd646189316",
       "gate-decisions69.tsv": "136027ebb265b4d1f83c23bffd3ec3ed69d0fbb8d88aba05682137810a4023a6",
       "mlp-decisions56.tsv": "e4dfde77e78d7d76e4f1355af9857a78b1c6cbf8a6b55e3ae94482c11604a669",
       "moe-decisions57.tsv": "a2295c655f3e0da79b0444a98ee5018ee40aa32ce5f14551006e75808ba6483a",
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
-      "q4-effect62.json": "6e5c113837806dee6bb952353c3ba59bb2fb09a1d3c20c107d5bdb87c76fc42e",
+      "nonfinite-decisions.tsv": "15555f19b2bc0b931d830e35969773c0c4c4011138c3b4e887ff6c8f96fab539",
+      "q4-effect62.json": "a6f698cde3950262fe3c6ea721e6162e70df55316c85e8aba0ad03fe2621d499",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
       "qad7-scores.json": "39ecbd4fa9580edc9cce6a2a9a161b1258fc9f6a4482c8781d967a431e1ab829",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
@@ -121,6 +122,8 @@
       "qke15-scores.json": "f3b6c6a88343b2a91086f5773b76837012d3f329aff7688b9dff2829f77edeee",
       "qm18-choices.json": "b76b815c49979c6e5f0b3fad3c5d2b48142db4b0d1304c56ecec1372fe007b6b",
       "qme18-scores.json": "944dc19c1119e61e2296683dc875b3388191e2012832cb5b74b7ac3e5354946a",
+      "qn29b-choices.json": "ec185f9478988417c36f1a86e5220dd2f17f13e05ad68cd7e0b502e896a9b715",
+      "qne29b-scores.json": "c27122647bb9889269eb8a257b5c24827135eafaa9e5c0e6b3f414258ef8bc77",
       "qo28-choices.json": "3d32f8c5126fe17d3d9947fc7659d401526969bf4d2de55956ad1af3cae9b05b",
       "qoe28-scores.json": "afad271506a0dff11bcd86f2cbef3ea8177dd261bcea7b54fcd45813d6db61f1",
       "qr21b-choices.json": "ba4f68f5a2f12e3aa9bb07837b611cb056a0c59897e78b4514454f72aa838a4f",
@@ -152,6 +155,7 @@
       18,
       20,
       21,
+      23,
       30,
       40,
       41
@@ -174,6 +178,7 @@
       20,
       21,
       22,
+      23,
       30,
       31,
       37,
@@ -194,11 +199,12 @@
       18,
       20,
       21,
+      23,
       30,
       40,
       41
     ],
-    "variants": 24
+    "variants": 25
   },
   "roles24": [
     {
@@ -1253,6 +1259,123 @@
       "qualification_granted": false,
       "sha256": "3a40cb9c397a630f4eb1708d2c53662043a8a4223f38f3b9f374ad9a2121d77c",
       "source": "qo28-join.json"
+    },
+    {
+      "archive": "7fcf5ca93e5f3004462dce22e934d20749f3dedcce1762134e7e6b62903a931b",
+      "artifact": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "2a60a56685ebc03c4a3aaa4d1c40eba2802340ffd25f4f1965893baeea2aaa95",
+          "version": "0.5.0.dev2026121618"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "acceptance",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19729",
+          "--tensor-parallel-size",
+          "2",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--quantization",
+          "ascend",
+          "--enforce-eager",
+          "--enable-prefix-caching",
+          "--async-scheduling",
+          "--enable-prompt-tokens-details",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--seed",
+          "42",
+          "--language-model-only",
+          "--limit-mm-per-prompt",
+          "{\"image\":0,\"video\":0}",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "wheel": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54"
+      },
+      "deployment": "e5bf6b422f9dec55f4d6ace5cff64bdb02c5ec8d85acf3d02c1ddbd6fd6e131f",
+      "formal": "qn29b",
+      "measured": "qne29b",
+      "measurement_archive": "7608428455ba0dd09a07f73a09d44bd3997646bbc505e4907bad46b88330acd5",
+      "qualification_granted": false,
+      "sha256": "1bf9834ebd7db6a878696268dc4d1ec2194d81f5c35f0f5982cee228ca0eb391",
+      "source": "qn29b-join.json"
     }
   ],
   "rows": [
@@ -18250,8 +18373,8 @@
     },
     {
       "active_rule": {
-        "condition": "独立标示词表输出 Inf 代理，核查乘加内部溢出入口",
-        "status": "按逐项审查"
+        "condition": "两模型先核有限原值、有效行及非目标保持。Qwen4 在本秩词表汇聚前写入 +Inf，V4.1 在归约后共享支路加法前写入 +Inf，核实际返回。历史 FP16 baddbmm 内部乘加越界须另有有限输入、乘积与转换阶段证据。概率接口异常单列。",
+        "status": "效果代理"
       },
       "admission21": [],
       "change": "词表投影已算出的列写入 Inf",
@@ -18273,9 +18396,68 @@
       "difference": "未发生可证的 baddbmm 乘加中间溢出",
       "effect": "E3",
       "field_validation": null,
-      "fixed_reference": [],
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "NONFINITE_LOGITS": 3,
+            "PREFIX_DIVERGED": 9
+          },
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 12,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "projection.nonfinite",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 23,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "3.0.0",
+          "tag": "qne29b",
+          "text_changed": 3,
+          "tokens_changed": 3,
+          "trace": [
+            "TRACE_UNRESOLVED",
+            "NONFINITE_LOGITS",
+            "TRACE_UNRESOLVED"
+          ]
+        }
+      ],
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "e5bf6b422f9dec55f4d6ace5cff64bdb02c5ec8d85acf3d02c1ddbd6fd6e131f",
+          "mechanism": "效果代理",
+          "public": "projection.nonfinite",
+          "text_available": true,
+          "text_changed": true,
+          "token_changed": true,
+          "window": "qn29b"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "05938434053453d56a7857468245bb865a4ec48d1de7e179c1e4acd7ee59f8a5",
@@ -18335,7 +18517,197 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "projection_output.1",
+          "comparison": null,
+          "counterexample": "抽样绝对乘积和两秩最高约 71.73 与 55.18。未观察 FP16 baddbmm 内部溢出。带概率请求首次 400 和仅返回 token 的改变都不能证明内部越界。",
+          "deployment": "e5bf6b422f9dec55f4d6ace5cff64bdb02c5ec8d85acf3d02c1ddbd6fd6e131f",
+          "field_validated": false,
+          "finding": "A2 TP2 真实权重。LM-head 乘法已返回有限值，每个有效行的本地词表首列在汇聚前替换为正无穷。只改私有输出，双入口和独立测量各每秩接收 28 行。测量第 32 至 50 步全局列 0 和 124160 出现正无穷，前 31 步和清理后 6 步全有限。",
+          "formal": "qn29b",
+          "gain": "1",
+          "grade": "效果代理",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "counts": {
+              "0": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              }
+            },
+            "nonfinite": {
+              "by_rank": {
+                "0": {
+                  "attempts": 19,
+                  "changed": 28,
+                  "consumed": 19,
+                  "failed": 0,
+                  "global_column": 0,
+                  "hits": 19,
+                  "reader": "logits_processor._gather_logits",
+                  "received": 28,
+                  "skips": 0,
+                  "valid_rows": 28
+                },
+                "1": {
+                  "attempts": 19,
+                  "changed": 28,
+                  "consumed": 19,
+                  "failed": 0,
+                  "global_column": 124160,
+                  "hits": 19,
+                  "reader": "logits_processor._gather_logits",
+                  "received": 28,
+                  "skips": 0,
+                  "valid_rows": 28
+                }
+              },
+              "intermediate_overflow_proven": false,
+              "verified": true
+            },
+            "off_change": false,
+            "proof": "84490773dd6408ca2809cdb003e60eaa81b13862d1e2f2fbcb13b54654e1757b",
+            "query": "04e04520906909c11e1c342450f3c3026dab385ae79cb574c5259655011863e0",
+            "recovery": "state_verified",
+            "text_change": true,
+            "token_change": true
+          },
+          "model": "q4",
+          "public": "projection.nonfinite",
+          "qualification_granted": false,
+          "reader": "logits_processor._gather_logits",
+          "role": "projection_output",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "nonfinite": {
+                "by_rank": {
+                  "0": {
+                    "attempts": 19,
+                    "changed": 28,
+                    "consumed": 19,
+                    "failed": 0,
+                    "global_column": 0,
+                    "hits": 19,
+                    "reader": "logits_processor._gather_logits",
+                    "received": 28,
+                    "skips": 0,
+                    "valid_rows": 28
+                  },
+                  "1": {
+                    "attempts": 19,
+                    "changed": 28,
+                    "consumed": 19,
+                    "failed": 0,
+                    "global_column": 124160,
+                    "hits": 19,
+                    "reader": "logits_processor._gather_logits",
+                    "received": 28,
+                    "skips": 0,
+                    "valid_rows": 28
+                  }
+                },
+                "intermediate_overflow_proven": false,
+                "verified": true
+              },
+              "off_change": true,
+              "proof": "2a95204c126875661ea06f40f8de8e309e14d0b34eb9644c9f111a5826d92a03",
+              "query": "9f9782eddbea144f1603d12f9901230980a41ed3f6d06c535c72cede2908744d",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            },
+            "dcat": {
+              "audit": true,
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "nonfinite": {
+                "by_rank": {
+                  "0": {
+                    "attempts": 19,
+                    "changed": 28,
+                    "consumed": 19,
+                    "failed": 0,
+                    "global_column": 0,
+                    "hits": 19,
+                    "reader": "logits_processor._gather_logits",
+                    "received": 28,
+                    "skips": 0,
+                    "valid_rows": 28
+                  },
+                  "1": {
+                    "attempts": 19,
+                    "changed": 28,
+                    "consumed": 19,
+                    "failed": 0,
+                    "global_column": 124160,
+                    "hits": 19,
+                    "reader": "logits_processor._gather_logits",
+                    "received": 28,
+                    "skips": 0,
+                    "valid_rows": 28
+                  }
+                },
+                "intermediate_overflow_proven": false,
+                "verified": true
+              },
+              "off_change": false,
+              "proof": "7e58516c9ed6857dd05d12860fc16639951fc3ff9871475d881c2a122fc6a5db",
+              "query": "1ff9b56a310588d48ae36e6bb1e45a7e1790dd42c84d3e0292a130c6443703f3",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            }
+          },
+          "row": "23",
+          "site": "language_model.lm_head",
+          "source": "qn29b-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 23,
       "timing": "局部输出汇聚前",
       "verification": "A2 真实权重 TP2",
@@ -18354,8 +18726,8 @@
     },
     {
       "active_rule": {
-        "condition": "核实采样内核随机数入口，固定种子和实际非贪心请求",
-        "status": "按逐项审查"
+        "condition": "Qwen4 3.0.0 改分类采样私有计数键，区分原位置零和实际碰撞。V4.1 3.1.0 改有效随机行的指数噪声除数，查重写顺序、除法、argmax 和最终选中行。保持种子、温度、其他行及框架的随机流推进，贪心和丢弃行不算命中。采样前 logits 和回答变化独立报告。",
+        "status": "分变体"
       },
       "admission21": [],
       "change": "无独立改写",
@@ -20652,8 +21024,8 @@
     },
     {
       "active_rule": {
-        "condition": "核对原 shape 和加法融合构建条件，保留 eager",
-        "status": "按逐项审查"
+        "condition": "按指定形状查实际 MatMul+Add 融合、真实加数、构建选项及等价未融合对照。区分先加后转换、先转换后加和窄精度累加。无加数的线性投影和尾数扰动不证明原始融合缺陷。",
+        "status": "待核实"
       },
       "admission21": [],
       "change": "无独立改写",
@@ -22149,8 +22521,8 @@
     },
     {
       "active_rule": {
-        "condition": "截去 K 维仅作代理，补有限输入与超界中间值",
-        "status": "按逐项审查"
+        "condition": "完整 K、有限输入及乘积、相同精确和与排列对照。须分别核真实累加阶段、输出转换、词表或其他真实读者与恢复。截短 K、终值写 Inf、压力预测和 FP32 数学参考均不能直接证明设备累加器溢出。",
+        "status": "待核实"
       },
       "admission21": [],
       "change": "词表投影 K 维从 2048 截成 32",
@@ -23269,6 +23641,50 @@
       "source": "qme18-scores.json",
       "tag": "qme18",
       "wheel": "82df65fb27a57bee55006e27ee7fcf84780203860b5ce1a970d48fd0d28f0ba2"
+    },
+    "qne29b": {
+      "archive": "7608428455ba0dd09a07f73a09d44bd3997646bbc505e4907bad46b88330acd5",
+      "deployment_sha256": "e5bf6b422f9dec55f4d6ace5cff64bdb02c5ec8d85acf3d02c1ddbd6fd6e131f",
+      "environment_sha256": "456e81e8d1105bcf0ded091570fc33d808230a7eb6acbe41d77bbaac2511ea5d",
+      "formal": "qn29b",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121618",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "58cac0b147f15594d6ce73403a4861bada47cbfcb95bb414ac5905e1ebae8ee7",
+      "sha256": "c27122647bb9889269eb8a257b5c24827135eafaa9e5c0e6b3f414258ef8bc77",
+      "source": "qne29b-scores.json",
+      "tag": "qne29b",
+      "wheel": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54"
     },
     "qoe28": {
       "archive": "a2e3e0400b0f164d2e8664ccabb54d0427903a1bf0f7f9fad9a1d5b38e4f9f78",
