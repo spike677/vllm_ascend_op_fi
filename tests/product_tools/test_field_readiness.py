@@ -146,3 +146,58 @@ class HistoricalGates(unittest.TestCase):
                           deployments=[dict(evidence={p.name:'0'*64})])
             with self.assertRaisesRegex(ValueError,'STALE_summary'):
                 history(p.parent,'q4',{},ledger)
+
+class InstalledExpertConfig(unittest.TestCase):
+    def test_property_receipts_are_static_and_bound_to_source(self):
+        from tools.service_validation.field_readiness import check_expert_config
+        receipt = dict(synthetic=True, initialized_group=False, observed_dispatch=False,
+                       framework='1'*64, adapter='2'*64, layouts=[
+            dict(tp_size=1, dp_size=2, pcp_size=1, ep_size=2, sp_size=1, tp_rank=0,
+                 pcp_rank=0, dp_rank=i, ep_rank=i, is_sequence_parallel=False,
+                 all2all_backend='allgather_reducescatter') for i in range(2)])
+        files = {'fault_injection/b3/service_moe.py': '2'*64}
+
+        def review(r):
+            return check_expert_config(r, 1, files, '1'*64)
+
+        self.assertEqual(review(receipt), 2)
+        layouts = receipt['layouts']
+        for bad in (None, {}, dict(receipt, initialized_group=True),
+                    dict(receipt, observed_dispatch=True), dict(receipt, synthetic=1),
+                    dict(receipt, framework='3'*64), dict(receipt, adapter='4'*64),
+                    dict(receipt, layouts=layouts[::-1]), dict(receipt, layouts=layouts[1:]),
+                    dict(receipt, layouts=[dict(layouts[0], ep_rank=False), layouts[1]]),
+                    dict(receipt, layouts=[layouts[0], dict(layouts[1], is_sequence_parallel=True)])):
+            with self.subTest(receipt=bad), self.assertRaises(ValueError):
+                review(bad)
+        for width in (True, 2, 4, 8):
+            with self.assertRaises(ValueError):
+                check_expert_config(receipt, width, files, '1'*64)
+        with self.assertRaises(ValueError):
+            check_expert_config(receipt, 1, {}, '1'*64)
+
+class ProbeLog(unittest.TestCase):
+    def test_report_requires_one_run_with_the_same_inputs_and_result(self):
+        from tools.service_validation.field_readiness import digest, reconcile_image_log
+        raw = (b'static_image.py: OK\ntest_replica_variants.py: OK\ntp8_preflight21.py: OK\n'
+               b'example.whl: OK\ntest_one (<run_path>.LocalVariant.test_one) ... ok\n'
+               b'test_two (<run_path>.LocalVariant.test_two) ... ok\n'
+               b'Ran 2 tests in 0.001s\n\nOK\nLOCAL_VARIANTS_PASS 2\nFramework plugins []\n'
+               b'STATIC41 {"ep_rank": 0, "plugin": false}\n')
+        proof = dict(archive=digest(raw), ep_rank=0, plugin=False, variant_tests=2,
+                     torchcodec_missing=False, test_receipt=dict(passed=['test_one','test_two'], interleaved=False))
+
+        def replay(content, record, v41=False):
+            reconcile_image_log(content, record, 'example.whl', ['test_one','test_two'], v41=v41)
+
+        replay(raw, proof)
+        for record in (dict(proof, archive='wrong'), dict(proof, ep_rank=False),
+                       dict(proof, plugin=True), dict(proof, variant_tests=3),
+                       dict(proof, torchcodec_missing=True)):
+            with self.assertRaises(ValueError):
+                replay(raw, record)
+        for log in (raw + b'STATIC41 {}\n', raw.replace(b'example.whl', b'other.whl')):
+            with self.assertRaises(ValueError):
+                replay(log, dict(proof, archive=digest(log)))
+        with self.assertRaises(ValueError):
+            replay(raw, proof, v41=True)

@@ -71,6 +71,42 @@ def read_only_args(v41, dp2=False, *, development=False):
             '--max-num-batched-tokens','8192','--limit-mm-per-prompt','{"image":1,"video":0}']
 
 
+def probe_expert_config(tp):
+    """Exercise the installed getters on CPU-only configuration objects.
+
+    Every member below is synthetic. No process group, model or communicator
+    is constructed. Static observations cannot establish the selected branch.
+    """
+    import torch
+    from vllm.model_executor.layers.fused_moe import config as framework
+    from fault_injection.b3 import service_moe
+
+    require(not torch.distributed.is_initialized(), 'PROCESS_GROUP')
+    source = Path(service_moe.__file__).resolve()
+    installed = metadata.distribution('demoncatpfi').locate_file('fault_injection/b3/service_moe.py')
+    require(source == Path(installed).resolve(), 'EXPERT_PACKAGE')
+    records = []
+    for sp in sorted({1, tp}):
+        for slot in range(2 * tp):
+            parallel = framework.FusedMoEParallelConfig(
+                tp_size=1, tp_rank=0, pcp_size=1, pcp_rank=0,
+                dp_size=2, dp_rank=slot // tp, ep_size=2 * tp, ep_rank=slot,
+                sp_size=sp, use_ep=True, all2all_backend='allgather_reducescatter',
+                enable_eplb=False)
+            cfg = framework.FusedMoEConfig(
+                num_experts=2 * tp, num_local_experts=1, num_logical_experts=2 * tp,
+                experts_per_token=1, hidden_dim=128, intermediate_size=256,
+                activation=framework.MoEActivation.from_str('silu'), device='cpu',
+                routing_method=framework.RoutingMethodType.Unspecified,
+                in_dtype=torch.bfloat16, moe_parallel_config=parallel)
+            records.append(service_moe._moe_layout(cfg))
+    require(not torch.distributed.is_initialized(), 'PROCESS_GROUP')
+    return dict(synthetic=True, initialized_group=False, observed_dispatch=False,
+                adapter=hashlib.sha256(source.read_bytes()).hexdigest(),
+                framework=hashlib.sha256(Path(framework.__file__).read_bytes()).hexdigest(),
+                layouts=records)
+
+
 def main():
     # The sealed image probe provides this adjacent helper. Offline argument
     # and receipt review must work from the repository without its tool path.
@@ -121,6 +157,7 @@ def main():
         require(config.data_parallel_size_local==2 and config.pipeline_parallel_size==1 and
                 config.prefill_context_parallel_size==config.decode_context_parallel_size==1
                 and not config.enable_dbo, 'GROUP_CONFIG')
+        extra['expert_config'] = probe_expert_config(config.tensor_parallel_size)
         extra['dp2']=dict(tp=config.tensor_parallel_size, dp=config.data_parallel_size,
                  ep_expected=2*config.tensor_parallel_size,ep_observed=None,
                  api_argument=getattr(parsed,'api_server_count',None),lb_proven=False,

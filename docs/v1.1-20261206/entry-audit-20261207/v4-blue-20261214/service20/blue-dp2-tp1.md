@@ -64,4 +64,21 @@
 
 [本地回归](cpu-regression-dev49.json)共 786 项，784 项通过。Linux 套接字和 POSIX 文件权限两项在 Windows 跳过。安装环境另跑 10 项，计数不相加。四栈 CPU 原件 `.codex-tmp/cpu-dp2-dev49/moe-config.json` 的 SHA256 为 `c0a800259da1ffb75ec2f877b85d2f18bbd94022ef4223390f0c76fbbf4053a4`。
 
-离线复核发现，单独读取镜像参数时提前导入了镜像内的 `tp8_preflight21`。已将导入移到镜像检查入口，增加隔离解释器测试。用提交 `54031b8a` 的原探针摘要、原 wheel 和日志重读 dev48，仍匹配 51 份角色源码和 33 项声明。该记录保留 dev48 身份。dev49 尚无目标镜像安装结论。
+离线复核发现，单独读取镜像参数时提前导入了镜像内的 `tp8_preflight21`。已将导入移到镜像检查入口，增加隔离解释器测试。用提交 `54031b8a` 的原探针摘要、原 wheel 和日志重读 dev48，仍匹配 51 份角色源码和 33 项声明。该记录保留 dev48 身份。下表单列 dev49 镜像结果。
+
+## dev49 四镜像无设备核对
+
+[四栈汇总](dp2-stacks-dev49.json)使用同一 wheel，核对[能力目录](catalogue-dev49.json)中 105 份实现文件及[两张 41 行清单](replica-scope-dev49.json)。每个模型现有 29 行、33 个开发名称。相对 dev45，公开名称、计算契约和读者要求均未变化。第 7、13 行的只读识别发生了变化，不能因此沿用已有单引擎的实机结论。
+
+| 镜像 | 原生参数解析 | 角色源码 | 模拟配置读数 | CFE 声明 |
+| --- | --- | ---: | ---: | ---: |
+| [Qwen4 A2](static-q2-dev49-dp2-a.json) | DP2 × TP1，开发参考 | 51 | 2 | 33 |
+| [Qwen4 A3](static-q3-dev49-dp2-a.json) | DP2 × TP2 | 51 | 8 | 33 |
+| [V4.1 A2](static-v2-dev49-dp2-a.json) | DP2 × TP8，1017 参考 | 29 | 32 | 33 |
+| [V4.1 A3](static-v3-dev49-dp2-a.json) | DP2 × TP8，1017 参考 | 29 | 32 | 33 |
+
+[镜像探针](../../../../../tools/service_validation/static_image.py)检查安装路径和模块字节，直接构造镜像中 `FusedMoEParallelConfig` 和 `FusedMoEConfig` 的 CPU 测试对象。每个 EP 序号分别在 SP 宽度 1 和服务 TP 宽度下读取，宽度相同只算一次。74 份是属性读取样例。未建进程组、未启动服务或加载模型。实际 API 数、组成员、SP 和通信路径仍待确认。两套 V4.1 均核 40 层、首个索引源 2，未将 1017 的结果用于 .88 的 1214 权重。
+
+每个断网容器各完成 4 项 CPU 判定，均未启用 `dcatpfi_service`。Qwen4 两镜像保留缺少 torchcodec 的告警，视频未验。原始日志在 `.codex-tmp/review21/{q2,q3,v2,v3}-dev49-static-dp2-a.log`。[复核工具](../../../../../tools/service_validation/field_readiness.py)的 `reconcile_image_log` 逐项核日志、输入名、测试用例和唯一的原始回执，`inspect_static` 将 `expert_config_sha256` 与归档框架文件绑定，同时检查安装的 `service_moe.py` 与 wheel 一致。原生参数、算子签名和角色清单与各自参考一致。[工具回归](cpu-regression-dev49-images.json)共 788 项，786 通过，另 2 项平台限制跳过。
+
+北京时间 21:15:57，124 上本轮四个临时容器均已回收。本任务设备服务容器数为 0，卡 2、5 健康均为 OK，进程表均无计算进程，/home 可用 80.04 GiB。该快照仅证明检查时状态，不能代替开窗前的独占与隔离检查。

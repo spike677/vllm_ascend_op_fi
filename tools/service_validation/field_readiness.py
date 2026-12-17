@@ -50,6 +50,29 @@ def variant_test_receipt(raw, expected):
     return dict(passed=names,interleaved=prefix.endswith(' ... '))
 
 
+def reconcile_image_log(raw, proof, wheel_name, test_names, *, v41):
+    """Bind a DP2 installation report to the sole static probe and its test run."""
+    require(digest(raw) == proof.get('archive'), 'LOG_DIGEST')
+    lines = raw.splitlines()
+    required = ['static_image.py', 'test_replica_variants.py', 'tp8_preflight21.py', wheel_name]
+    if v41:
+        required.append('v41_roles45.py')
+    checks = [line.decode() for line in lines if line.endswith(b': OK')]
+    require(sorted(checks) == sorted(name + ': OK' for name in required), 'LOG_INPUTS')
+    results = [line[9:] for line in lines if line.startswith(b'STATIC41 ')]
+    require(len(results) == 1, 'LOG_PROBES')
+    # Compare the serialized payload so that JSON false/true cannot stand for 0/1.
+    wrapper = {'archive', 'image', 'lookup', 'variant_probe', 'wheel', 'probe_sha256',
+               'variant_tests', 'test_receipt', 'torchcodec_missing'}
+    recorded = {k: v for k, v in proof.items() if k not in wrapper}
+    require(json.dumps(recorded, sort_keys=True, allow_nan=False).encode() == results[0], 'LOG_PAYLOAD')
+    receipt = variant_test_receipt(raw, test_names)
+    require(proof.get('test_receipt') == receipt and
+            proof.get('variant_tests') == len(receipt['passed']), 'LOG_TESTS')
+    require(proof.get('torchcodec_missing') is (b"No module named 'torchcodec'" in raw),
+            'LOG_CODEC')
+
+
 def tracker(log):
     # Count warnings, not objects proven to survive process teardown.
     pattern = rb'UserWarning: resource_tracker: There appear to be (\d+) leaked (\w+) objects'
@@ -64,7 +87,32 @@ def source_check(files, wheel_files):
     require(files and all(wheel_files.get(k) == v for k, v in files.items()), 'IMPLEMENTATION')
 
 
-def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_sources=None, development=False):
+def check_expert_config(record, tp, wheel_files, expected_config):
+    """Bind a synthetic property check to both the framework and the adapter."""
+    require(type(tp) is int and tp in (1, 2, 8) and isinstance(record, dict)
+            and record.get('synthetic') is True and record.get('initialized_group') is False
+            and record.get('observed_dispatch') is False, 'EXPERT_SCOPE')
+    require(isinstance(expected_config, str) and re.fullmatch('[a-f0-9]{64}', expected_config)
+            and record.get('framework') == expected_config, 'EXPERT_FRAMEWORK')
+    adapter = record.get('adapter')
+    require(isinstance(adapter, str) and re.fullmatch('[a-f0-9]{64}', adapter)
+            and wheel_files.get('fault_injection/b3/service_moe.py') == adapter, 'EXPERT_ADAPTER')
+    expected = [
+        dict(tp_size=1, tp_rank=0, pcp_size=1, pcp_rank=0, dp_size=2,
+             dp_rank=slot // tp, ep_size=2 * tp, ep_rank=slot, sp_size=sp,
+             is_sequence_parallel=sp > 1, all2all_backend='allgather_reducescatter')
+        for sp in sorted({1, tp}) for slot in range(2 * tp)
+    ]
+    # Reject boolean rank aliases (False == 0) and missing or extra members.
+    records = record.get('layouts')
+    require(isinstance(records, list) and records == expected and
+            all(type(row[k]) is type(value) for row, want in zip(records, expected)
+                for k, value in want.items()), 'EXPERT_CONFIG')
+    return len(expected)
+
+
+def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_sources=None, development=False,
+                   expert_config_sha256=None):
     require(type(development) is bool and (not development or (not v41 and dp2_sources is not None)),
             'DEVELOPMENT_SCOPE')
     negative(proof, 'plugin', 'control_started', 'trial', 'devices_used', 'loaded_model',
@@ -117,6 +165,10 @@ def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_source
                      first_source=full['first_index_source'], roles_sha256=full['role_sha256'])
     if dp2_sources is not None:
         extra['dp2'] = proof['dp2']
+    if expert_config_sha256 is not None or 'expert_config' in proof:
+        require(dp2_sources is not None, 'EXPERT_SCOPE')
+        extra['synthetic_layouts'] = check_expert_config(
+            proof.get('expert_config'), tp, wheel_files, expert_config_sha256)
     return dict(scope=proof['scope'], image=image, config=cfg['source'], files=len(roles['files']),
                 cfe_sections=len(recipes), loaded=False, runtime_dispatch=False, **extra)
 

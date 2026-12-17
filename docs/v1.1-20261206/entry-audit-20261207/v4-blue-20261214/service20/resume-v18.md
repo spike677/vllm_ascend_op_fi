@@ -156,4 +156,8 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 
 ## 12 月 17 日　dev49 只读配置复核
 
-[专家配置和接续条件](blue-dp2-tp1.md)已核。源提交 `8ab19e4733fc574260f3f1d12808dd20ae1ed434`，wheel SHA256 `fad30c228b144c9019cc98d626ef470b7ff467de3efdac1a87a7ef76cdaa4be4`。保留 dev48 的 124 无设备原件。dev49 只完成离库安装和 CPU 检查。第 7、13 行还需真实分派及消费者，限制和下一合法设备窗口不变。未排自动任务。
+[专家配置和接续条件](blue-dp2-tp1.md)已核。源提交 `8ab19e4733fc574260f3f1d12808dd20ae1ed434`，wheel SHA256 `fad30c228b144c9019cc98d626ef470b7ff467de3efdac1a87a7ef76cdaa4be4`。保留 dev48 的 124 无设备原件。此节点的 dev49 证据仅含离库安装和 CPU 检查。第 7、13 行还需真实分派及消费者，限制和下一合法设备窗口不变。未排自动任务。
+
+## 12 月 17 日　21:15:57 四栈回收检查
+
+[dev49 四镜像记录](dp2-stacks-dev49.json)已完成独立预检和回收。[适用范围与下一步](blue-dp2-tp1.md)见末两节。CPU 读取 74 份模拟配置，未加载模型，未创建通信组。两套 V4.1 用 1017 参考配置。工具回归 786 项通过、2 项平台跳过。原件在 `.codex-tmp/review21/`，回收检查为 `dev49-static-closed.json`。无设备控制器在跑。最近设备窗仍为 vvis43，已复核本地 evidence.tar.gz 摘要、release.json 和 guard_ended。设备与控制的授权条件保持原状。
