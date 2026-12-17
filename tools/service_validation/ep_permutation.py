@@ -166,7 +166,9 @@ def _permutation(files,report,*,strict):
     order=proof['ordered_dp']
     docs=json.loads(files['device/'+proof['run']+'-api-0/discovery-final.json'])
     by_rank={r['rank']:r['ep_observation'] for r in docs['status']}
-    check(all(z.get('schema')==2 for z in by_rank.values()),'EP_SCHEMA')
+    schemas = [z.get('schema') for z in by_rank.values()]
+    check(all(type(v) is int and v in (2,3) for v in schemas) and
+          len(set(schemas))==1,'EP_SCHEMA')
     owners=[report['groups']['experts_by_ep'][str(report['census']['ep'].index(rank))]
             for rank in order]
     records=[by_rank[rank]['rows'] for rank in order]

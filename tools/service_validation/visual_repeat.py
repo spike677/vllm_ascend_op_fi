@@ -3,7 +3,6 @@ from hashlib import sha256
 import json
 import math
 from pathlib import Path
-from dcatpfi_tools.b3_effect import metric
 
 
 def check(flag, name):
@@ -45,7 +44,11 @@ def compare(left, right):
     if not indices:
         return dict(details,unavailable='NO_SHARED_TARGET' if not split else 'NO_FINITE_COMMON_SCORE')
     for label, path in zip(('reference','replay'),paths):
-        details[label] = metric([dict(score=dict(status='FINITE',logprob=path[i]['logprob'])) for i in indices])
+        # This offline reader only accepts the finite, aligned subset above.
+        # Keep it usable with the installed service wheel, without loading the
+        # legacy measurement driver. Test this formula against its reference.
+        nll = -sum(path[i]['logprob'] for i in indices) / len(indices)
+        details[label] = dict(status='FINITE', nll=nll, ppl=math.exp(nll) if nll < 709 else None)
     delta = details['replay']['nll'] - details['reference']['nll']
     return dict(details, scored=len(indices), mask=[i in indices for i in range(n)], delta_nll=delta,
                 ppl_ratio=math.exp(delta) if delta<709 else None)

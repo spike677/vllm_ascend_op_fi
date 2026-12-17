@@ -189,3 +189,9 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 ### 12 月 17 日 23:16:33　qdpc52 已释放
 
 见 [首层实测和未通过项](ep-qdpc52.md)、[离线判据](engine-source52.md)。输入源 a8a57a9396469864fc8150b84de9c5226ccaa21c。守卫结束，卡 2、5 均健康空闲。没有自动接续。既有原件在 `.codex-tmp/dcat-blue-1215-service-qdpc52/evidence.tar.gz`，摘要 `c6c433f6454d1790c0deb28c31c200fdd78174dad77d351f38e59aaba69e8769`，不可覆盖。10 次请求、每侧 42 步、两 Worker 正常退出。第 3 步起的 COLD_EP_PROBS_CHANGE 已归档。第一层 AllGather 的业务权重均有限，仍有 9 个混合步缺逐行对照。按影响范围补业务原位与合并读者的只读证据。控制路径缺同代引擎授权，禁止改门禁、启旧插件或改框架。
+
+### 12 月 17 日 23:38:17　qdpc54 已退出
+
+[本窗结论及原件位置](ep-qdpc54.md)和[安装回放](replay-qdpc54.json)。源提交 `e7f51b0094bc94017f97b2ac20db32663243dcc1`。守卫 PID 3928002 已结束，未停止其他实例。23:44:30 卡 2/5 健康空闲。0 个活动窗口，禁止自动接续。10 题、两侧各 48 步、无注入。严格审查第 3 步首次报 COLD_EP_PROBS_CHANGE，逐行差异只在占位 NaN。业务 2,080 份权重和 1,040 份回传已单列。原件 `.codex-tmp/dcat-blue-1215-service-qdpc54/evidence.tar.gz`，SHA256 `be0075efb4dc27ac6d13c87b904ed2a88415dc258fda487a8fb9da4b85f4c6fc`。
+
+继续 5c。保留 Qwen4 视觉 → V4.1 视觉 → 第 38 行的顺序。DP2 试验先完成有效位置、跨引擎归属及受控恢复接口。正式写入受 [EngineCore 原生接口](engine-source52.md) 限制。先核是否已有可供双方使用的同代准备和释放接口，再做离线负例及新制品核对。不得直接放开 Controller，禁用旧服务插件，未获授权不得改框架。不要重跑本窗或把停服当作 clean。

@@ -32,6 +32,19 @@ class Repeat(unittest.TestCase):
         logs.pop()
         self.assertEqual(compare(one('a'),y)['unavailable'],'INCOMPLETE_API')
 
+    def test_against_reference_driver(self):
+        from dcatpfi_tools.b3_effect import metric
+        for scores in ((-.2, -.5, -.75), (-.0, -9999, -2.), (-709., -856., -1111.)):
+            left, right = one('a'), one('b')
+            for choice, value in zip(right['choices'][0]['logprobs']['content'], scores):
+                choice['logprob'] = value
+            result = compare(left, right)
+            for label, answer in [('reference',left), ('replay',right)]:
+                content = answer['choices'][0]['logprobs']['content']
+                expected = [dict(score=dict(status='FINITE', logprob=r['logprob']))
+                            for r, keep in zip(content, result['mask']) if keep]
+                self.assertEqual(result[label], metric(expected))
+
     def test_protocol_drift(self):
         for field,invalid in [('prompt_token_ids',[4,0]),('id','a'),('usage',{'prompt_tokens':1})]:
             y=one('b')
