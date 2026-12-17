@@ -22,6 +22,8 @@ class BuildGateTests(unittest.TestCase):
             'fault_injection/b3/service_worker.py':'class ServiceExtension: pass\n',
             'dcatpfi_tools/service_socket.py':'class LocalControl: pass\n',
             'dcatpfi_tools/service_discovery.py':'class Discovery: pass\nclass ReadOnlyWorker: pass\n',
+            'dcatpfi_tools/service_ep_observer.py':'class ObserverWorker: pass\n',
+            'dcatpfi_tools/service_replica_checks.py':'class NativeReceipts: pass\n',
         }
 
     def run_check(self):

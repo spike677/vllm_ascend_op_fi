@@ -3601,8 +3601,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qdpc52",
-    "next_action": "dev53 按已授权的专用测试实例模式，先做干净构建、离库安装、只读预检和逐行对照。仅在健康且独占时手动补混合行证据，未启写控制。",
-    "updated_at": "2026-12-17T23:21:51+08:00",
+    "next_action": "dev53 构建拒绝。dev54 复核安装清单、首层混合步权重和回程，限定专用 2/5 只读。无写入。",
+    "updated_at": "2026-12-17T23:23:14+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -5052,11 +5052,11 @@
     }
   },
   "handoff": {
-    "at": "2026-12-17T23:21:51+08:00",
-    "head_at_check": "a8a57a9396469864fc8150b84de9c5226ccaa21c",
+    "at": "2026-12-17T23:23:14+08:00",
+    "head_at_check": "af044744594eea11516195f98068cb56dbcf815f",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "dev53 按已授权的专用测试实例模式，先做干净构建、离库安装、只读预检和逐行对照。仅在健康且独占时手动补混合行证据，未启写控制。",
+    "action": "dev53 构建拒绝。dev54 复核安装清单、首层混合步权重和回程，限定专用 2/5 只读。无写入。",
     "status": "qdpc52 无注入，10 次请求、每侧 42 步。整批 COLD_EP_PROBS_CHANGE 首错保留，混合批业务行待核。Worker 正常退出，23:16:48 两卡健康空闲，守卫、容器和监听已释放。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
@@ -5782,7 +5782,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/visual-readers50.md": "b7d4629c2f0084fc3e44f28f1b94c200260fc3074523d63fc75749be38473be4",
       "fault_injection/b3/service_moe.py": "4f5eef12c2de9aa18ed360b6fb31626bc6710d4b813ccfc832852d34e468e96f",
       "fault_injection/b3/service_visual_cache.py": "30e2efc73643e94d4e36fa3f0fa9e5c56b401fd4b12c73bef6a06b508b5402c0",
-      "pyproject.toml": "115aa794e75c98e38ab611785f53e1faad6c210e81e25a5176e9aa4996103987",
+      "pyproject.toml": "8bd83ec6ef19ee74ab01d738b8d124757ea3e924d6eb1e9061fe9c247e68254d",
       "tests/product_tools/replay_dp2_edges.py": "f4e58c7f967267440bc96a9279bee6b85321612c2c1e544e5f6cf8ce6c7b8fcb",
       "tests/product_tools/replay_moe_config.py": "1213d5b7e77e5254035b3bad2e8c5cce37160f02337c457f511f08a888a9331c",
       "tests/product_tools/replay_replica_gather.py": "689936381140993218c6106dbdaf552c021cf65f557907a3c9f3b104a3497b0e",
@@ -5849,7 +5849,11 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/permutation-qdpc52.json": "89938dcd4ce9c1900865a83e23037443cf23707ec9fb8d9d5b6ca32366e00a61",
       "tests/product_tools/test_ep_permutation.py": "45e7a454d45bc9771f2aec761614174ef16581e942c8d3e7b2aadb3029ff674a",
       "tools/service_validation/ep_permutation.py": "eb0f37095194e75de94ae6da2d0e2637d114a69fa37dc2d8f2463862cb6330a3",
-      "dcatpfi_tools/service_replica_checks.py": "4d91f674d94ebd46b03f803274185752ef92a3ae50fbe3229f9b60c92bfc502b"
+      "dcatpfi_tools/service_replica_checks.py": "4d91f674d94ebd46b03f803274185752ef92a3ae50fbe3229f9b60c92bfc502b",
+      "setup.py": "29bfa0ed3aebc124bc23e08445e5cd417e1ede8496cda4fc6a3c8a5994d33a98",
+      "tools/weekend_lab/service_build_gate.py": "5be5cbe5d6341736687f687185e7ada5ef08c5e4020bfe2b2b85fc31dd4e4e28",
+      "tools/weekend_lab/test_service_build_gate.py": "0be7c13de1855de799f113106823ff0ec67a7ed18051cf3c59677ca0f79ea310",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/rejected-build-dev53.json": "a068ebc56f065b29a9ea96d5cf25436bc61ebe54a891c2b2b198263975ff2755"
     },
     "preflight_only": [
       "qkl12",
@@ -6083,7 +6087,13 @@
       "business_ready_only": true
     },
     "engine_source": "engine-source52.json",
-    "stage": "P2_5c"
+    "stage": "P2_5c",
+    "dev53": {
+      "build": "rejected-build-dev53.json",
+      "status": "blocked_before_install",
+      "reason": "service_replica_checks absent from setup.py HOST",
+      "devices_used": false
+    }
   },
   "device_hold": {
     "state": "RESUMED",
