@@ -185,6 +185,11 @@ def trial_checks(runner, profile, name, target, adapter, identity, selection):
     require(not config['external_kv'], 'SERVICE_CACHE_RECLAMATION_UNPROVEN')
     require(not config['speculative'] and not config['lora'], 'SERVICE_ROW_MAPPING_UNPROVEN')
     require(callable(getattr(runner, 'execute_model', None)), 'SERVICE_RUNNER_PROTOCOL')
+    check_local_variant(runner, profile, name, target, config, selection)
+
+
+def check_local_variant(runner, profile, name, target, config, selection):
+    """Test observable requirements after role selection. Grants no trial permission."""
     spec = RECIPES[name]
     if CONTRACTS[name].role == PATCH and spec.mode in ('patch_truncate_fp16','patch_asymmetric'):
         require(selection['dispatch']['operation']=='conv3d','PATCH_CONV_REQUIRED')
@@ -299,6 +304,9 @@ def resolve_sites(runner, profile, names, identity, boots):
             if 'replica' in identity:
                 # Existence of a local site does not establish the DP dispatch
                 # domain or a safe transition over all engines.
+                # Replica discovery has already matched the current runtime and
+                # group identities. A role can be shared by incompatible variants.
+                check_local_variant(runner, profile, name, target, identity['runtime'], item)
                 item.update(reason='DP2_READ_ONLY', candidate_only=True)
                 sites[name] = item
                 continue
