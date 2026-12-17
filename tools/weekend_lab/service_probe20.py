@@ -94,6 +94,15 @@ def request_json(path, body):
                                   headers={'Content-Type': 'application/json'}, method='POST')
 
 
+# qn29: softmax(+Inf) generates a non-JSON probability. Keep the HTTP 400 as
+# an effect and request token IDs in all three phases for this Q4-only trial.
+# The independent measurement retains unmodified, pre-softmax logits.
+TOKEN_ONLY_OUTPUT = False
+if ROLES and not V41:
+    from service_trial21 import OUTPUT_WHEEL
+    TOKEN_ONLY_OUTPUT = json.loads(Path('/trial/build.json').read_bytes())['sha256'] == OUTPUT_WHEEL
+
+
 def completion(prompts, n):
     body = dict(model='acceptance', prompt=prompts, temperature=0, seed=42, max_tokens=n,
                 logprobs=5, return_token_ids=True, ignore_eos=True)
@@ -105,6 +114,8 @@ def completion(prompts, n):
             body.update(logprobs=1, return_tokens_as_token_ids=True)
         else:
             body.pop('logprobs')
+    elif TOKEN_ONLY_OUTPUT:
+        body.pop('logprobs')
     return body
 
 
@@ -375,6 +386,9 @@ def launch():
         samples = [[list(range(30,94))]] if V41 and not MULTI else [SAMPLE['prompt'][:n] for n in (1,2,3,8)]
         for sample in samples:
             parsed_body = CompletionRequest.model_validate(completion(sample, 1 if V41 else 4))
+            if TOKEN_ONLY_OUTPUT:
+                check(scope=={scoped.OUTPUT_NAME} and parsed_body.logprobs is None
+                      and parsed_body.return_token_ids,'NONFINITE_TOKEN_PROTOCOL')
             if V41 and OPERATION=='roles-measure':
                 check(parsed_body.logprobs==1 and parsed_body.return_tokens_as_token_ids,
                       'REFERENCE_SCORE_PROTOCOL')

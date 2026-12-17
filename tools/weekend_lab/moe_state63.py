@@ -28,9 +28,20 @@ def compare_windows(formal, measured, wheel, *, persistent, vocabulary=False):
     comp=load(formal+'-outputs.json')
     logits=load(formal+'-logits.json')
     joint=load(formal+'-join.json')
+    from service_trial21 import OUTPUT_WHEEL
+    if wheel==OUTPUT_WHEEL:
+        # +Inf is the explicit target in this ON interval only. Re-derive the
+        # signed positions, counts, and both finite OFF segments from raw bytes.
+        from role_logits24 import report
+        check(set(joint['variants'])=={'projection.nonfinite'} and report(formal)==logits
+              and logits['output_proof']['finite_before_and_after'] and
+              logits['output_proof']['rows']>0 and logits['nonfinite_tensors'],
+              'OUTPUT_NONFINITE_INTERVAL')
+    else:
+        check(not logits['nonfinite_tensors'],'UNEXPECTED_NONFINITE')
     get,ref,plain,_,_,_=read_case('plainq4')
     check(comp['short_paced']=='plainq4' and plain['archive']==comp['prior_short_only']['plainq4']
-          and not logits['nonfinite_tensors'] and logits['archive']==joint['measurement_archive']
+          and logits['archive']==joint['measurement_archive']
           and joint['formal_archive']==comp['archive'] and comp['artifact']==joint['artifact']==wheel
           and joint['formal']==formal and joint['measured']==measured and formal!=measured,
           'MOE_CONTROL_SOURCE')

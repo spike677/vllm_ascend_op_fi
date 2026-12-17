@@ -11,7 +11,7 @@ from service_plain_review20 import compare
 from service_recovery20 import check_clean
 from service_review20 import read_archive, OUTPUT
 from service_audit20 import validate_archive
-from service_trial21 import WHEEL, CONTRACT_WHEEL
+from service_trial21 import WHEEL, CONTRACT_WHEEL, OUTPUT_WHEEL
 
 
 def read_case(tag):
@@ -34,6 +34,13 @@ def closed_artifacts(tag):
         raw={x.name[7:-4]:json.load(tar.extractfile(x)) for x in tar if x.isfile()
              and x.name.startswith('device/') and x.name.endswith('.raw') and
              x.name.rsplit('/',1)[-1].startswith(('warm-up.','base.','baseline.','restored.','paired-','array-','sequence-'))}
+    # qn29's probability-bearing reply failed JSON serialization. Only these
+    # sealed Q4 role trials requested tokens without optional probabilities.
+    inputs=d['in/inputs.json']
+    check(sha(inputs)==record['inputs'],'PAIR_INPUTS')
+    token_only=(record['build']['sha256']==OUTPUT_WHEEL and
+                json.loads(inputs)['service_probe20.py']=='3710096a9cf35b4d213dca095343d65b9fe550e129777464f38e5db1fa93a52e'
+                and all(p['profile']=='q4-tp2' for p in reviewed['profiles']) and bool(reviewed['profiles']))
     def sample(k):
         doc=get(k)
         answers=sorted(raw[k]['choices'],key=lambda c:c['index'])
@@ -45,6 +52,13 @@ def closed_artifacts(tag):
         observed=[]
         for c in answers:
             probs=c['logprobs']
+            if token_only:
+                check(probs is None and c['finish_reason']=='length' and len(c['token_ids'])==4
+                      and all(type(t) is int and 0<=t<248320 for t in c['token_ids']),
+                      'INVALID_TOKEN_ONLY')
+                observed.append(dict(text=c['text'],tokens=c['token_ids'],
+                                     first_token=None,first_top5=None))
+                continue
             check(len(c['token_ids'])==len(probs['token_logprobs'])==len(probs['top_logprobs'])==4
                   and c['finish_reason']=='length' and all(math.isfinite(n) for n in probs['token_logprobs'])
                   and all(math.isfinite(n) for p in probs['top_logprobs'] for n in p.values()),

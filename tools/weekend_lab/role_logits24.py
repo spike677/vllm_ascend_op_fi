@@ -42,12 +42,24 @@ def report(formal):
             check(i==x['step'] and x['dtype']=='torch.bfloat16' and x['sha256']==hashes[path],'TENSOR')
             rows[path]=x
     found={}
+    positions={}
+    proxy=set(joined['variants'])=={'projection.nonfinite'}
+    if proxy:
+        import importlib.util
+        from service_trial21 import OUTPUT_WHEEL
+        check(joined['artifact']==OUTPUT_WHEEL,'OUTPUT_TRACE_ARTIFACT')
+        spec=importlib.util.spec_from_file_location('output_trace',Path(__file__).resolve().parents[1]/
+                                                    'service_validation'/'output_trace.py')
+        trace=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(trace)
     with tarfile.open(base/'evidence.tar.gz','r|gz') as tar:
         for entry in tar:
             if entry.name in rows:
                 raw=tar.extractfile(entry).read()
                 check(sha(raw)==hashes[entry.name],'TENSOR_SHA')
                 found[entry.name]=count(raw,rows[entry.name]['shape'])
+                if proxy:
+                    positions[entry.name]=trace.locations(raw,rows[entry.name]['shape'])
     check(rows.keys()==found.keys(),'COVERAGE')
     ranges={}
     for row,case in joined['variants'].items():
@@ -64,7 +76,10 @@ def report(formal):
         ranges[row]=dict(first=a+1,last=b,restored=hashes['device/'+folder+'restored.json'],
                          rows_per_call=[x['shape'][0] for x in indices[group[0]][a:b]],
                          nonfinite={k:v for k,v in found.items() if a<int(Path(k).stem)<=b and any(v.values())})
-    return dict(archive=meta['archive'],traces=joined['measured_logits'],
+    more={}
+    if proxy:
+        more['output_proof']=trace.audit(indices,positions,lambda k:doc(folder+k))
+    return dict(archive=meta['archive'],traces=joined['measured_logits'],**more,
                 same_indices=all(o==indices[group[0]] for o in indices.values()),
                 nonfinite_tensors={k:v for k,v in found.items() if any(v.values())},
                 post_clean=ranges,formal_logits=False,qualification_granted=False,
