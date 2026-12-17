@@ -9,7 +9,7 @@ from q4_compare19 import pack
 from q4_preflight19 import check, sha, read
 from service_review20 import OUTPUT, read_archive
 from service_audit20 import validate_archive
-from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, sampling_checks, reduction_checks, output_checks
+from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, ROLE_WHEEL, ROLE_BUILDS, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, RANGE_WHEEL, RANGE_V41_WHEEL, RANGE_BUILDS, sampling_checks, reduction_checks, output_checks, range_checks
 
 
 def load(tag,measure):
@@ -76,7 +76,16 @@ def load(tag,measure):
             checker.site_check(discovery,micro)
             reports={v['rank']:v['value']['report'] for v in view['ranks']}
             conclusion=checker.wave(reports,{0:{},1:{}},micro=micro)
-        if proxy or reduction:
+        cancellation=recipe.get('role')=='matmul_inputs'
+        if cancellation:
+            micro=scope['profile']['model']=='v41'
+            checker=range_checks(micro)
+            check(scope['artifact']==(RANGE_V41_WHEEL if micro else RANGE_WHEEL) and row['public']==checker.PUBLIC,'RANGE_ARTIFACT')
+            checker.recipe_check(recipe)
+            checker.site_check(discovery,micro)
+            reports={v['rank']:v['value']['report'] for v in view['ranks']}
+            conclusion=checker.wave(reports,{0:{},1:{}},micro=micro)
+        if proxy or reduction or cancellation:
             by_rank=conclusion['by_rank']
             check(set(by_rank)=={0,1} and all(type(r) is int for r in by_rank),'TP2_READER_GROUP')
             conclusion['by_rank']={str(rank):by_rank[rank] for rank in (0,1)}
@@ -113,6 +122,8 @@ def load(tag,measure):
             item['routes'][row['mode']]['sampling']=sample_result
         if proxy:
             item['routes'][row['mode']]['nonfinite']=conclusion
+        if cancellation:
+            item['routes'][row['mode']]['cancellation']=conclusion
         if reduction:
             item['routes'][row['mode']]['reduction']=conclusion
         if vocabulary:
@@ -147,6 +158,8 @@ def load(tag,measure):
                       'SAMPLER_RANK_DIVERGENCE')
             if proxy:
                 checker.cross_samples(item['sample_by_rank'],reports,micro)
+            if cancellation:
+                checker.cross_samples(item['sample_by_rank'],reports)
             if reduction:
                 a,b=(item['sample_by_rank'][str(i)] for i in (0,1))
                 check(a.keys()==b.keys() and all(a[k][f]==b[k][f] for k in a
@@ -265,7 +278,7 @@ def join(formal,measured):
         observer='fault_injection/b3/service_logits.py'
         wheel=Path('.codex-tmp/dcat-blue-1215-service-'+measured)/'in'
         file=wheel/read(wheel/'build.json')['wheel']
-        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL),'MEASUREMENT_WHEEL')
+        check(sha(file.read_bytes())==env['wheel']==menv['wheel'] and env['wheel'] in (ROLE_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL,*RANGE_BUILDS),'MEASUREMENT_WHEEL')
         with ZipFile(file) as z:
             check(z.namelist().count(observer)==1,'OBSERVER_COUNT')
             extra={observer:sha(z.read(observer))}
@@ -292,6 +305,8 @@ def join(formal,measured):
 if __name__=='__main__':
     doc=join(*sys.argv[1:3])
     (OUTPUT/(doc['formal']+'-join.json')).write_bytes(pack(doc))
+    if doc['artifact'] in RANGE_BUILDS:
+        (OUTPUT/(doc['formal']+'-range.json')).write_bytes(pack(range_checks(doc['artifact']==RANGE_V41_WHEEL).report(doc)))
     if doc['artifact']==ORDER_WHEEL:
         checker=reduction_checks()
         comparison=checker.report(doc)

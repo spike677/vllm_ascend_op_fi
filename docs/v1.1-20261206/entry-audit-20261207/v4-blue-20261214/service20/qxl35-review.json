@@ -1,0 +1,827 @@
+{
+  "archive": "3fa79483f30211fb18ebe47a9d3f684b2cef73c9567eec734db7c8befdce96cb",
+  "build": {
+    "archive": "082365f9311020d8d754e7c421640497c3937383f639197c40a4ad13b0be3a67",
+    "clean_builds": 2,
+    "commit": "5d2300600da1d2b9f5610ab9698f24eb5cff6026",
+    "dependencies": {
+      "denied": 798,
+      "edges": 2009,
+      "entrypoints": [
+        "dcatpfi_tools.service_entry:dcat",
+        "dcatpfi_tools.service_entry:host",
+        "dcatpfi_tools.service_entry:registry",
+        "dcatpfi_tools.service_native:register"
+      ],
+      "inventory": 2917,
+      "inventory_sha256": "4ba588490559c20e88eb2d0a99378f24c33aa38ca42fefe0aa0085539ba38d18",
+      "required_classes": [
+        "dcatpfi_tools.service_native:Middleware",
+        "fault_injection.b3.service_worker:ServiceExtension",
+        "dcatpfi_tools.service_socket:LocalControl"
+      ],
+      "scanned": 457
+    },
+    "qualification_granted": false,
+    "sha256": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c",
+    "verified_sources": 457,
+    "wheel": "demoncatpfi-0.5.0.dev2026121706-py3-none-any.whl"
+  },
+  "chat": {
+    "applicable": true,
+    "completion_tokens": 8
+  },
+  "check": {
+    "error": null,
+    "files": 5,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 50.9,
+    "sha256": "e7bfba389b09b24d10996d6d830149ee43b8be30a1a25f501fa046ee736b08db"
+  },
+  "cleanup_warning": true,
+  "closed": {},
+  "device": {
+    "error": null,
+    "files": 131,
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "result": "FINISHED",
+    "seconds": 755.51,
+    "sha256": "7a302a7675a9714286244a52b2125df306b35faf58e44486ec8d168ca2f78467"
+  },
+  "files": 143,
+  "guard_ended": true,
+  "inputs": "efc2120fcf899be59d37478d4d27f09db9d4e167a0c7009264145e7747c0e007",
+  "installed": {
+    "sha256": "71c45455e18bda2b7333a50382bf7074a625f9e5994290f9f64ef709d96bf060",
+    "version": "0.5.0.dev2026121706"
+  },
+  "listener": {
+    "business_status": 404,
+    "measure": false,
+    "socket_only": true
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "native_preflight": {
+    "acl": "/usr/local/Ascend/cann-9.3.0.P253/python/site-packages/acl/__init__.py",
+    "launch": [
+      "vllm",
+      "serve",
+      "/model",
+      "--served-model-name",
+      "acceptance",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "19729",
+      "--tensor-parallel-size",
+      "2",
+      "--distributed-executor-backend",
+      "mp",
+      "--dtype",
+      "bfloat16",
+      "--quantization",
+      "ascend",
+      "--enforce-eager",
+      "--enable-prefix-caching",
+      "--async-scheduling",
+      "--enable-prompt-tokens-details",
+      "--max-model-len",
+      "8192",
+      "--max-num-seqs",
+      "8",
+      "--max-num-batched-tokens",
+      "8192",
+      "--seed",
+      "42",
+      "--language-model-only",
+      "--limit-mm-per-prompt",
+      "{\"image\":0,\"video\":0}",
+      "--gpu-memory-utilization",
+      "0.8",
+      "--trust-remote-code",
+      "--worker-extension-cls",
+      "fault_injection.b3.service_worker.ServiceExtension",
+      "--middleware",
+      "dcatpfi_tools.service_native.Middleware"
+    ],
+    "local_only": true,
+    "measure": false,
+    "middleware": [
+      "Middleware",
+      "ScalingMiddleware",
+      "CORSMiddleware",
+      "PrometheusInstrumentatorMiddleware"
+    ],
+    "plugin": true
+  },
+  "no_process_after": [
+    2,
+    5
+  ],
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "release": {
+    "elapsed": 701.7421704540029,
+    "exit": 0,
+    "reason": "completed",
+    "removed": true
+  },
+  "representatives": [
+    {
+      "audit": true,
+      "cache": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          1152,
+          1152,
+          1152
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "cache_proof": {
+        "active_reset": true,
+        "baseline_checked": true,
+        "cold_baseline": true,
+        "previous_clean": null,
+        "restored_reset": true,
+        "warm_idle_indices": []
+      },
+      "conditions": {
+        "cache": true,
+        "consumer": true,
+        "intervals": true,
+        "last_computation": true,
+        "under_load": true
+      },
+      "duplicate": "SERVICE_ALREADY_ACTIVE",
+      "passed": true,
+      "public": "matmul.accumulation_range",
+      "restored": [
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        },
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        },
+        {
+          "off_text_difference": false,
+          "off_token_difference": false,
+          "recovery_method": "clean",
+          "recovery_result": "state_verified",
+          "reset_result": "not_used"
+        }
+      ],
+      "switches": [
+        {
+          "duration": 30.779994511045516,
+          "inflight": 1,
+          "wait": 30.753967631957494
+        },
+        {
+          "duration": 39.39504161302466,
+          "inflight": 1,
+          "wait": 39.37157147296239
+        }
+      ],
+      "workloads": {
+        "batch-1": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 8,
+              "cancellation": {
+                "attempts": 8,
+                "consumed": 8,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 8,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 993280,
+                "operand_reads": 8,
+                "positive_inf": 993280,
+                "received_elements": 993280,
+                "skips": 0,
+                "valid_rows": 8,
+                "zeros": 0
+              },
+              "consumed": 8,
+              "failed": 0,
+              "histogram": {
+                "1-single": 8
+              },
+              "hits": 8,
+              "matched": true,
+              "membership": "25c0476840aac5d4b4a7060170621fab1b20c2079b564d48aa41c8500b063338",
+              "observed_max": 1,
+              "rank": 0,
+              "requests": 1,
+              "skips": 0
+            },
+            {
+              "attempts": 8,
+              "cancellation": {
+                "attempts": 8,
+                "consumed": 8,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 8,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 993280,
+                "operand_reads": 8,
+                "positive_inf": 993280,
+                "received_elements": 993280,
+                "skips": 0,
+                "valid_rows": 8,
+                "zeros": 0
+              },
+              "consumed": 8,
+              "failed": 0,
+              "histogram": {
+                "1-single": 8
+              },
+              "hits": 8,
+              "matched": true,
+              "membership": "25c0476840aac5d4b4a7060170621fab1b20c2079b564d48aa41c8500b063338",
+              "observed_max": 1,
+              "rank": 1,
+              "requests": 1,
+              "skips": 0
+            }
+          ]
+        },
+        "batch-2": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 10,
+              "cancellation": {
+                "attempts": 10,
+                "consumed": 10,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 10,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 1986560,
+                "operand_reads": 10,
+                "positive_inf": 1986560,
+                "received_elements": 1986560,
+                "skips": 0,
+                "valid_rows": 16,
+                "zeros": 0
+              },
+              "consumed": 10,
+              "failed": 0,
+              "histogram": {
+                "1-single": 4,
+                "2-single": 6
+              },
+              "hits": 10,
+              "matched": true,
+              "membership": "35648d5abb3cf164f541a97ca25ff4d679f52c756cfeaafebf7b682fd8529f7e",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 10,
+              "cancellation": {
+                "attempts": 10,
+                "consumed": 10,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 10,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 1986560,
+                "operand_reads": 10,
+                "positive_inf": 1986560,
+                "received_elements": 1986560,
+                "skips": 0,
+                "valid_rows": 16,
+                "zeros": 0
+              },
+              "consumed": 10,
+              "failed": 0,
+              "histogram": {
+                "1-single": 4,
+                "2-single": 6
+              },
+              "hits": 10,
+              "matched": true,
+              "membership": "35648d5abb3cf164f541a97ca25ff4d679f52c756cfeaafebf7b682fd8529f7e",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 0
+            }
+          ]
+        },
+        "batch-8": {
+          "concurrent": true,
+          "ranks": [
+            {
+              "attempts": 10,
+              "cancellation": {
+                "attempts": 10,
+                "consumed": 10,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 10,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 7946240,
+                "operand_reads": 10,
+                "positive_inf": 7946240,
+                "received_elements": 7946240,
+                "skips": 0,
+                "valid_rows": 64,
+                "zeros": 0
+              },
+              "consumed": 10,
+              "failed": 0,
+              "histogram": {
+                "1-single": 2,
+                "7-single": 2,
+                "8-single": 6
+              },
+              "hits": 10,
+              "matched": true,
+              "membership": "02c7dfe749f81f41166d936788a051e734752e44757f81799ff4c04196a50075",
+              "observed_max": 8,
+              "rank": 0,
+              "requests": 8,
+              "skips": 0
+            },
+            {
+              "attempts": 10,
+              "cancellation": {
+                "attempts": 10,
+                "consumed": 10,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 10,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 7946240,
+                "operand_reads": 10,
+                "positive_inf": 7946240,
+                "received_elements": 7946240,
+                "skips": 0,
+                "valid_rows": 64,
+                "zeros": 0
+              },
+              "consumed": 10,
+              "failed": 0,
+              "histogram": {
+                "1-single": 2,
+                "7-single": 2,
+                "8-single": 6
+              },
+              "hits": 10,
+              "matched": true,
+              "membership": "02c7dfe749f81f41166d936788a051e734752e44757f81799ff4c04196a50075",
+              "observed_max": 8,
+              "rank": 1,
+              "requests": 8,
+              "skips": 0
+            }
+          ]
+        },
+        "eight": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 6,
+              "cancellation": {
+                "attempts": 6,
+                "consumed": 6,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 6,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 3973120,
+                "operand_reads": 6,
+                "positive_inf": 3973120,
+                "received_elements": 3973120,
+                "skips": 0,
+                "valid_rows": 32,
+                "zeros": 0
+              },
+              "consumed": 6,
+              "failed": 0,
+              "histogram": {
+                "1-single": 1,
+                "2-single": 1,
+                "6-single": 1,
+                "7-single": 1,
+                "8-single": 2
+              },
+              "hits": 6,
+              "matched": true,
+              "membership": "d3a84b6f907591ce42c279cb52d0f5e89c962b11438c41367cddbb7ec104a9d5",
+              "observed_max": 8,
+              "rank": 0,
+              "requests": 8,
+              "skips": 0
+            },
+            {
+              "attempts": 6,
+              "cancellation": {
+                "attempts": 6,
+                "consumed": 6,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 6,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 3973120,
+                "operand_reads": 6,
+                "positive_inf": 3973120,
+                "received_elements": 3973120,
+                "skips": 0,
+                "valid_rows": 32,
+                "zeros": 0
+              },
+              "consumed": 6,
+              "failed": 0,
+              "histogram": {
+                "1-single": 1,
+                "2-single": 1,
+                "6-single": 1,
+                "7-single": 1,
+                "8-single": 2
+              },
+              "hits": 6,
+              "matched": true,
+              "membership": "d3a84b6f907591ce42c279cb52d0f5e89c962b11438c41367cddbb7ec104a9d5",
+              "observed_max": 8,
+              "rank": 1,
+              "requests": 8,
+              "skips": 0
+            }
+          ]
+        },
+        "last": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 5,
+              "cancellation": {
+                "attempts": 5,
+                "consumed": 5,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 5,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 993280,
+                "operand_reads": 5,
+                "positive_inf": 993280,
+                "received_elements": 993280,
+                "skips": 0,
+                "valid_rows": 8,
+                "zeros": 0
+              },
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-single": 2,
+                "2-single": 3
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "512774b6873bbd82c0874d0bbaefcbe577185eeb8ee63f9d0435a758a1c9108e",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "cancellation": {
+                "attempts": 5,
+                "consumed": 5,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 5,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 993280,
+                "operand_reads": 5,
+                "positive_inf": 993280,
+                "received_elements": 993280,
+                "skips": 0,
+                "valid_rows": 8,
+                "zeros": 0
+              },
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-single": 2,
+                "2-single": 3
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "512774b6873bbd82c0874d0bbaefcbe577185eeb8ee63f9d0435a758a1c9108e",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 0
+            }
+          ]
+        },
+        "one": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 14,
+              "cancellation": {
+                "attempts": 14,
+                "consumed": 14,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 12,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 1489920,
+                "operand_reads": 12,
+                "positive_inf": 1489920,
+                "received_elements": 1489920,
+                "skips": 2,
+                "valid_rows": 12,
+                "zeros": 0
+              },
+              "consumed": 14,
+              "failed": 0,
+              "histogram": {
+                "0-single": 2,
+                "1-single": 12
+              },
+              "hits": 12,
+              "matched": true,
+              "membership": "309b5cfa4dc5b865fdb4e70e73899ec2ddd622d76e8d2d89a5046fd57613b2b5",
+              "observed_max": 1,
+              "rank": 0,
+              "requests": 1,
+              "skips": 2
+            },
+            {
+              "attempts": 14,
+              "cancellation": {
+                "attempts": 14,
+                "consumed": 14,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 12,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 1489920,
+                "operand_reads": 12,
+                "positive_inf": 1489920,
+                "received_elements": 1489920,
+                "skips": 2,
+                "valid_rows": 12,
+                "zeros": 0
+              },
+              "consumed": 14,
+              "failed": 0,
+              "histogram": {
+                "0-single": 2,
+                "1-single": 12
+              },
+              "hits": 12,
+              "matched": true,
+              "membership": "309b5cfa4dc5b865fdb4e70e73899ec2ddd622d76e8d2d89a5046fd57613b2b5",
+              "observed_max": 1,
+              "rank": 1,
+              "requests": 1,
+              "skips": 2
+            }
+          ]
+        },
+        "pair": {
+          "concurrent": null,
+          "ranks": [
+            {
+              "attempts": 5,
+              "cancellation": {
+                "attempts": 5,
+                "consumed": 5,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 5,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 993280,
+                "operand_reads": 5,
+                "positive_inf": 993280,
+                "received_elements": 993280,
+                "skips": 0,
+                "valid_rows": 8,
+                "zeros": 0
+              },
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-single": 2,
+                "2-single": 3
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "895ee8d1dcb2a67560dabdcf8bdbb3e5d0359d5fb84fb757ef213a59b8e747e9",
+              "observed_max": 2,
+              "rank": 0,
+              "requests": 2,
+              "skips": 0
+            },
+            {
+              "attempts": 5,
+              "cancellation": {
+                "attempts": 5,
+                "consumed": 5,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 5,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 993280,
+                "operand_reads": 5,
+                "positive_inf": 993280,
+                "received_elements": 993280,
+                "skips": 0,
+                "valid_rows": 8,
+                "zeros": 0
+              },
+              "consumed": 5,
+              "failed": 0,
+              "histogram": {
+                "1-single": 2,
+                "2-single": 3
+              },
+              "hits": 5,
+              "matched": true,
+              "membership": "895ee8d1dcb2a67560dabdcf8bdbb3e5d0359d5fb84fb757ef213a59b8e747e9",
+              "observed_max": 2,
+              "rank": 1,
+              "requests": 2,
+              "skips": 0
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "stops": 0,
+  "stream": {
+    "disconnect_after": 1,
+    "done": true,
+    "frames": 8,
+    "inflight": 0
+  },
+  "warmup": {
+    "choices": 8,
+    "duration": 156.036926724948,
+    "sha256": "47aed96021a361674049b77e8d02aa2e47248fb77bc6f29e54ad1d79ecea87a2"
+  },
+  "window": {
+    "finished": 1797490848.8726683,
+    "free": 86965452800,
+    "free_after": 86931484672,
+    "started": 1797490093.367202
+  },
+  "workers": [
+    {
+      "boot_sha256": "a330512f676f2defccc96ad8efdcdf999167a04f517fc90ebe7e415e2c96d38a",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "08a4cfc9b2966079ef1cfb4415ba0fe99885e3cc5b2b4d47935102b583eaba21",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "ad577db011d643a83b81ce046edcc037e4bcee4aeb6a01cba1ea63bee81dbe64",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 0
+    },
+    {
+      "boot_sha256": "2ef145161237de6d0242db7d68c78ab3a19be96fca8b7548e580d6fb7d08e3b4",
+      "loaded": {
+        "dcatpfi_tools/__init__.py": "16b2819e8c260a98f9106c6c7aed7b53ce0fb42f47bbba51b860867ec9655c98",
+        "dcatpfi_tools/service_engine.py": "1ec73ada7a78da3567545877f1b52cccd424b96758087f9e5e877bb50ccc1803",
+        "dcatpfi_tools/service_install.py": "805343d33e5da2b6a04ad24d43ba26bfcbc47cf97f4460af210e3ad2ff442cdf",
+        "dcatpfi_tools/service_native.py": "8b40f7cd249737520df08badf22a359339ba36af3b64436d47966097f79c92a1",
+        "dcatpfi_tools/service_transition_evidence.py": "114fc094591412dca32f41bcb3f23c47b5d75a84d1755b113ad4b91d3638abd8",
+        "fault_injection/__init__.py": "6969e3808fe943be919e2ab5ef2f599b20db0ceac18a9408e11a18b92a85c813",
+        "fault_injection/b3/__init__.py": "d714859aaf5f7d593525044fd8af0d693b123ad249a4886074fe7d4b043ddca1",
+        "fault_injection/b3/catalogue.py": "73346280ce1c36c3b4b180e5a6d1a65eab15db61d6549710d636d37f4cf361cd",
+        "fault_injection/b3/environment.py": "9d01a7c82c0ea7659194e4ad0e5b5acc34bad175b9f89e3da10c52344453e812",
+        "fault_injection/b3/model_profile.py": "f9aef375c15c08b53d9ed60e14d72620858b524cc9f3359286e236dc7d7f874f",
+        "fault_injection/b3/primitives.py": "e7a20c2fbb7a845f7112dac86abae847dfa0ff5eefc3f36f7db55141be337fad",
+        "fault_injection/b3/quant.py": "031d50534aa5886ad35b734c77ea70b1cbc9785a0745619ffec7115fb856e553",
+        "fault_injection/b3/quant_squeeze.py": "4dd3861cf391a180c0a3cbe36ed8de23306f50b5955ec131812e7c7f3b686a00",
+        "fault_injection/b3/quant_squeeze_join.py": "b4f03ceeabc4f755129d583386092371c405ff37778473932b80c4a4850bcd06",
+        "fault_injection/b3/quant_squeeze_v1.py": "ccdf7c12e14770e688306b0ba97a96a4a9b883504e5796add5bb4bca388d8620",
+        "fault_injection/b3/quant_squeeze_v1_rows.py": "38d3ba87d9299cc98da30c98b88980ec494167c6014cdc529ea00f64a212915d",
+        "fault_injection/b3/quant_squeeze_v2.py": "6eb29b299fae2258ea48feb647d7f19d2fa956de7b4f5fa55913392b78d7febf",
+        "fault_injection/b3/readonly_v2_rows.py": "e3a1cda5ee246feb20b822539d6c67d426c8b5728cb7cfd0069a6ed32b2337a2",
+        "fault_injection/b3/service_admission.py": "6017f63af1e0e321f4bbdf66f19391b6d50348bf4da56f3567e8d687902227c5",
+        "fault_injection/b3/service_catalogue.py": "08a4cfc9b2966079ef1cfb4415ba0fe99885e3cc5b2b4d47935102b583eaba21",
+        "fault_injection/b3/service_profiles.py": "1b13acf924e94aad9b0db0d65715823e004bd52462b824a76472b37aef76f214",
+        "fault_injection/b3/service_projection.py": "16718f47e7692832296ed838cbdf65d8a07ac4303ee2a436efa419d7dd1cf15a",
+        "fault_injection/b3/service_qsa_input.py": "135e39dc56f5b2a01b771be3f07bc87b89232dd9fdeb04384a3c5c590b66d419",
+        "fault_injection/b3/service_worker.py": "ad577db011d643a83b81ce046edcc037e4bcee4aeb6a01cba1ea63bee81dbe64",
+        "fault_injection/b3/stack.py": "29100dc02787b552b2728c29073e6cebf9a35f3afa79194f9e2d85996b7734e9",
+        "fault_injection/b3/storage.py": "716ec19d4c022b04ec773f33d1d14fa6bfac300d58e7300c4df92c6cfe3a99e7",
+        "fault_injection/capabilities.py": "7476d1ce6d5deb72132086aff696007cb64663742911f639cc3c9ea809bc04f6",
+        "fault_injection/catalog.py": "9500cc6ad9a43a89b82a44ad47cab376b14d9a94224e3c87bdac5042d8af5210",
+        "fault_injection/core.py": "5f043a7ab653d691a87d75fe61384fe68c6814c4f1d2a0930b6c1d5d44c22737",
+        "fault_injection/coverage.py": "92ae55fa2f69c94083b93d731b21da9ce09ca4d6c742270ebeff394446bb82c4",
+        "fault_injection/delivery_scope.py": "2a1436a2f30faa986441407bf09cfb3c4a42c1ae7ba66733036311a2f941175e",
+        "fault_injection/environment.py": "449d63093647c8859cd3f5ca732f917620e001d972bf686824ef168a5129b076",
+        "fault_injection/lifecycle.py": "725eff4dd9f3de6657823d00b72ed05388f6ca4b033f27b3289aa2c1e87e396d",
+        "fault_injection/providers.py": "da06c0e3a265ba24a52d683a6321024cebe7b7a048fb5017295c841a2a471afb"
+      },
+      "location": "site-packages",
+      "rank": 1
+    }
+  ]
+}

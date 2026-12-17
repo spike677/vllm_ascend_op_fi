@@ -33,6 +33,13 @@ def check_clean(close, end, persistent, *, vocabulary=False):
             check(profile in ('q4-tp2','v41-tp2-ep2') and
                   all(x['profile']==profile for x in end['identity']),'OUTPUT_RECOVERY_SCOPE')
             output_checks().recovery(r['final'],r['rank'],profile=='v41-tp2-ep2')
+        if r['final'].get('role')=='matmul_inputs':
+            from service_trial21 import range_checks
+            profile=end['identity'][0]['profile']
+            check(not persistent and not vocabulary and group=={0,1} and profile in BLUE and
+                  all(x['profile']==profile for x in end['identity']),'RANGE_RECOVERY_SCOPE')
+            micro=profile=='v41-tp2-ep2'
+            range_checks(micro).recovery(r['final'],r['rank'],micro)
         if r['final'].get('role')=='head_reduction':
             from service_trial21 import reduction_checks
             profile=end['identity'][0]['profile']

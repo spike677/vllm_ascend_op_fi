@@ -85,6 +85,14 @@ def catalog(build,folder,*,output='catalogue.json'):
                 profiles['v41']['method']='fault_injection.b3.service_nonfinite_shared.candidate'
                 for key, detail in profiles.items():
                     detail['contract']=describe(source,key)
+            if contract.role.key=='matmul_inputs':
+                profiles['q4'].update(method='fault_injection.b3.service_reduction_site.candidate',
+                                      contract_name=source,contract=describe(source,'q4'))
+                if 'fault_injection/b3/service_matmul_v41.py' in projection:
+                    profiles['v41'].update(method='fault_injection.b3.service_matmul_site.candidate',
+                                           contract_name=source,contract=describe(source,'v41'))
+                else:
+                    profiles['v41'].update(method=None,restriction='RANGE_REDUCE_UNBOUND')
             if contract.role.key=='head_reduction':
                 for detail in profiles.values():
                     detail['method']='fault_injection.b3.service_reduction_site.candidate'

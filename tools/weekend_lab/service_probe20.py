@@ -98,10 +98,13 @@ def request_json(path, body):
 # qn29: softmax(+Inf) generates a non-JSON probability. Keep the HTTP 400 as
 # an effect. Use token IDs for all three phases of the output proxy.
 # Q4 captures logits separately. V4.1 adds distinct scored OFF controls.
-TOKEN_ONLY_OUTPUT = False
+RANGE_CONTROL = Path('/trial/range_plain.py').is_file() and PLAIN
+TOKEN_ONLY_OUTPUT = RANGE_CONTROL
 if ROLES:
-    from service_trial21 import OUTPUT_BUILDS
-    TOKEN_ONLY_OUTPUT = json.loads(Path('/trial/build.json').read_bytes())['sha256'] in OUTPUT_BUILDS
+    from service_trial21 import OUTPUT_BUILDS, RANGE_BUILDS, RANGE_NAME, OUTPUT_NAME
+    trial_wheel = json.loads(Path('/trial/build.json').read_bytes())['sha256']
+    TOKEN_ONLY_OUTPUT = trial_wheel in (*OUTPUT_BUILDS,*RANGE_BUILDS)
+    TOKEN_ONLY_NAME = RANGE_NAME if trial_wheel in RANGE_BUILDS else OUTPUT_NAME
 
 
 SEPARATE_OFF_SCORES=V41 and OPERATION=='roles-measure' and TOKEN_ONLY_OUTPUT
@@ -287,6 +290,10 @@ def launch():
                   and all(util.find_spec(m) is None for m in ('fault_injection','dcatpfi_tools'))
                   and not any(os.environ.get(k) for k in ('DCAT_SERVICE_ENABLED','DCAT_SERVICE_SOCKET',
                                                          'DCAT_SERVICE_MEASURE')),'PLAIN_SERVICE')
+            if RANGE_CONTROL:
+                import range_plain
+                from vllm.entrypoints.openai.completion.protocol import CompletionRequest
+                range_plain.validate(sys.modules[__name__],CompletionRequest,parsed)
             if SEEDED_CONTROL:
                 import sampling_plain
                 from vllm.entrypoints.openai.completion.protocol import CompletionRequest
@@ -420,7 +427,7 @@ def launch():
                           and max(map(len,batch))+tokens<=parsed.max_model_len
                           and sum(map(len,batch))<=parsed.max_num_batched_tokens,'INDEX_PROMPTS')
         if SEPARATE_OFF_SCORES:
-            check(scope=={scoped.OUTPUT_NAME},'OUTPUT_SCORE_SCOPE')
+            check(scope=={TOKEN_ONLY_NAME},'OUTPUT_SCORE_SCOPE')
             for scores in (False, True):
                 req=CompletionRequest.model_validate(completion(SAMPLE['prompt'][:3],4,off_scores=scores))
                 check(req.temperature==0 and req.seed==42 and req.max_tokens==4 and req.return_token_ids
@@ -444,7 +451,7 @@ def launch():
         for sample in samples:
             parsed_body = CompletionRequest.model_validate(completion(sample, 1 if V41 else 4))
             if TOKEN_ONLY_OUTPUT:
-                check(scope=={scoped.OUTPUT_NAME} and parsed_body.logprobs is None
+                check(scope=={TOKEN_ONLY_NAME} and parsed_body.logprobs is None
                       and parsed_body.return_token_ids,'NONFINITE_TOKEN_PROTOCOL')
             if V41 and MEASURE:
                 scored=(CompletionRequest.model_validate(completion(sample,4,off_scores=True))

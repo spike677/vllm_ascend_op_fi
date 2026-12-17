@@ -528,6 +528,50 @@
       "tag": "qte8",
       "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
     },
+    "qxe35": {
+      "archive": "3d3fb332a9e5c2d16be698690fb9a2f31de23f48c8c09e2f1894933cb35f6718",
+      "deployment_sha256": "69290dc8ea04baedc497f69eb482564fb563d4c924728c8bd70bff35d80c6e19",
+      "environment_sha256": "9512809241f973460e5c17d7b0b81c2044303dd2a2c1df3d6bc58b1b8b3a323e",
+      "formal": "qx35",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121706",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "38b0ceaba4c05d08770f4a95408d8b7e713f82edc56e87f52e901f2aa8453fc7",
+      "sha256": "f8e9956e4c3b03adf5ae0664c2840945a9ec5f70382059d75512276ab9f9ee9e",
+      "source": "qxe35-scores.json",
+      "tag": "qxe35",
+      "wheel": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c"
+    },
     "r5": {
       "archive": "95f8f32d291298079bf3353f7d54c02755fc1768440599aa1e7d0bb280065756",
       "deployment_sha256": null,
@@ -2760,6 +2804,54 @@
       ]
     },
     {
+      "effective": 0,
+      "gaps": {
+        "NONFINITE_LOGITS": 3,
+        "PREFIX_DIVERGED": 9
+      },
+      "health": [
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": null,
+          "selected_scores": 0
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 12,
+          "nonfinite_selected": null,
+          "selected_scores": 0
+        },
+        {
+          "candidates": 12,
+          "invalid_or_clamped": 0,
+          "nonfinite_logits": 0,
+          "nonfinite_selected": null,
+          "selected_scores": 0
+        }
+      ],
+      "methods": {},
+      "public": "matmul.accumulation_range",
+      "requested": 12,
+      "restored_text_changed": 0,
+      "restored_tokens_changed": 0,
+      "row": 39,
+      "samples": 3,
+      "score": null,
+      "scored_samples": 0,
+      "semantic": "3.0.0",
+      "tag": "qxe35",
+      "text_changed": 3,
+      "tokens_changed": 3,
+      "trace": [
+        "TRACE_UNRESOLVED",
+        "NONFINITE_LOGITS",
+        "TRACE_UNRESOLVED"
+      ]
+    },
+    {
       "effective": 12,
       "gaps": {},
       "health": [
@@ -2943,6 +3035,16 @@
       "tag": "qse32"
     },
     {
+      "public": "matmul.accumulation_range",
+      "reason": {
+        "NONFINITE_LOGITS": 3,
+        "PREFIX_DIVERGED": 9
+      },
+      "row": 39,
+      "semantic": "3.0.0",
+      "tag": "qxe35"
+    },
+    {
       "public": "weight.requant_bias",
       "reason": {
         "no_independent_capture": true
@@ -3026,6 +3128,6 @@
   ],
   "model": "q4",
   "qualification_granted": false,
-  "requested": 268,
+  "requested": 280,
   "scorable": 239
 }

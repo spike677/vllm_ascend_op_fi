@@ -11,7 +11,7 @@ from service_plain_review20 import compare
 from service_recovery20 import check_clean
 from service_review20 import read_archive, OUTPUT
 from service_audit20 import validate_archive
-from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, WHEEL, CONTRACT_WHEEL, OUTPUT_WHEEL
+from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, WHEEL, CONTRACT_WHEEL, OUTPUT_WHEEL, RANGE_WHEEL
 
 
 def read_case(tag):
@@ -38,8 +38,10 @@ def closed_artifacts(tag):
     # sealed Q4 role trials requested tokens without optional probabilities.
     inputs=d['in/inputs.json']
     check(sha(inputs)==record['inputs'],'PAIR_INPUTS')
-    token_only=(record['build']['sha256'] in OUTPUT_BUILDS and
-                json.loads(inputs)['service_probe20.py']=='3710096a9cf35b4d213dca095343d65b9fe550e129777464f38e5db1fa93a52e'
+    protocols={k:'3710096a9cf35b4d213dca095343d65b9fe550e129777464f38e5db1fa93a52e' for k in OUTPUT_BUILDS}
+    protocols[RANGE_WHEEL]='d05556af1de0500ed37aa570b12c3dca1678509a05098d662f75a305a31ff30d'
+    token_only=(record['build']['sha256'] in protocols and
+                json.loads(inputs)['service_probe20.py']==protocols[record['build']['sha256']]
                 and all(p['profile']=='q4-tp2' for p in reviewed['profiles']) and bool(reviewed['profiles']))
     def sample(k):
         doc=get(k)
@@ -59,6 +61,7 @@ def closed_artifacts(tag):
                 observed.append(dict(text=c['text'],tokens=c['token_ids'],
                                      first_token=None,first_top5=None))
                 continue
+            check(isinstance(probs,dict),'PAIR_SCORE_PROTOCOL')
             check(len(c['token_ids'])==len(probs['token_logprobs'])==len(probs['top_logprobs'])==4
                   and c['finish_reason']=='length' and all(math.isfinite(n) for n in probs['token_logprobs'])
                   and all(math.isfinite(n) for p in probs['top_logprobs'] for n in p.values()),

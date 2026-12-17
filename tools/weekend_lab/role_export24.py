@@ -9,7 +9,7 @@ from service_review20 import OUTPUT
 from service_trial21 import ROLE_BUILDS
 
 HEADER='## 当前判据和各批实测回执'
-DECISIONS=('role-decisions24.tsv','alias-decisions29.tsv','cache-decisions39.tsv','mlp-decisions56.tsv','moe-decisions57.tsv','moe-replay65.tsv','tail-decisions63.tsv','gate-decisions69.tsv','vocabulary-decisions75.tsv','reduction-decisions.tsv','nonfinite-decisions.tsv','sampling-decisions.tsv')
+DECISIONS=('role-decisions24.tsv','alias-decisions29.tsv','cache-decisions39.tsv','mlp-decisions56.tsv','moe-decisions57.tsv','moe-replay65.tsv','tail-decisions63.tsv','gate-decisions69.tsv','vocabulary-decisions75.tsv','reduction-decisions.tsv','nonfinite-decisions.tsv','sampling-decisions.tsv','range-decisions.tsv')
 
 
 def table(name):
@@ -29,6 +29,13 @@ def binding(review,proof):
           review['finding'] and review['counterexample'],'MANUAL_DECISION')
     if recipe['role']=='sampler' and recipe['mode']=='repeat_counter':
         check(review['grade']!='原机理一致','CDF_NOT_EXPONENTIAL_DIVISION')
+    if recipe['role']=='matmul_inputs':
+        check(review['grade']!='原机理一致','UNOBSERVED_ACCUMULATOR')
+        for route in [*proof['routes'].values(),proof['measurement']]:
+            receipt=route['cancellation']
+            check(receipt['verified'] and not receipt['accumulator_proven']
+                  and not receipt['output_replaced'] and all(r['operand_reads']>0
+                  for r in receipt['by_rank'].values()),'RANGE_OPERAND_PROOF')
     if recipe['role']=='projection_output':
         check(review['grade']=='效果代理','OUTPUT_PROXY_CLAIM')
     if recipe['role']=='head_reduction' and review['grade']=='原机理一致':

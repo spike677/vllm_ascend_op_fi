@@ -87,3 +87,9 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 12 月 16 日 19:59。两个模型第 3 行均完成开发制品七项复核，见 [qs25](qs25-gates.json)、[vs25](vs25-gates.json) 和[计算关系、限制与首差](gate-identity74.md)。vsl25 已归档撤销并确认空闲，V4.1 小样在实测中走 TP 切分，缓存设置保持关闭。第 12 行词表映射坍塌用独立新制品，先补逐 rank 持有关系、单次写入及回滚、连续投影和汇聚的工具检查。仅新制品已有实测的部分更新范围。
 
 12 月 16 日 20:29。第 12 行词表碰撞使用 dev1615，制品源码为 `3d3aaa96b`，核对[安装与用户入口](native-dev26.md)。四镜像完成无设备预检。首次 `qh26` 在只读准入时因验证器误识别分片而拒绝，未授权或注入，已核实撤销。[首错与重放](qh26-first75.json)保留。复测仅变更蓝区验证器。同名尾缀 b 的输入以 `queue-state.json` 为准，先看 current_window 与远端 bounded.jsonl，已经在跑的只监看。手动接续顺序为 Qwen4 正式 qh26b、独立测量 qhe26b、带载 qhl26b，再按相同顺序验证 V4.1 小样。任何未通过项先检查归档和恢复。第 19 行离线计算对照独立于 dev1615，未计设备结果。后续按 PLAN §2.3、§4.4。
+
+12 月 17 日 15:13。 `658c1e9a` 已包含 dev35、dev36 两次制品提交。蓝区仍为手动单窗。先读 [当前队列](queue-state.json) 的 current_window、device_hold 和 last_window，再核 124 的 bounded.jsonl、device/state.json、release、控制器、实例与两卡。若本地尚无归档且 guard_ended 已记录，先归档和逐文件核 SHA，收尾后才能手动接下一项。下载只读，保留 124 原件。
+
+- 第 39 行 Qwen4 [正式双入口](qx35-review.json)、[独立测量](qxe35-review.json)及[带载](qxl35-review.json)均已归档。dcat OFF 第二题一次首 token 220 → 561，见[分题差异](qx35-off-contrast.json)。[独立测量的候选行](qxe35-off-candidates.json)缺显式掩码，不能回填正式值。qxplain35 同请求顺序无插件对照，保留 in/range-requests.json 并与 in/inputs.json 交叉校验，按 §5.2 单独判状态。
+- V4.1 依次 vx36、vxe36、vxl36，dev36 四镜像无设备检查完成，加载后按各自身份验 wo_b、TP 归约、回拷与首个 HC 实收。旧 qctrl34、vctrl34 仅为私有对照。脚本状态以队列与各窗真实回执为准。
+- 第 5b 批先核[第 8 行](pcp-review.md)，再接 26、28、33、35。26 的离线反例与新原语尚未装入 dev36。第 28 行已加第三块再重标度、sink 与分子对照。当前 606 项 CPU 测试通过 604 项，跳过 2 项。5c 及统一验收沿用 PLAN v1.8，不发单批。

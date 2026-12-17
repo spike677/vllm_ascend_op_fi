@@ -1,0 +1,16 @@
+{
+  "basis": "PLAN v1.8 §5.2",
+  "candidates_sha256": "f3135ea54243057a9028e92e043060e6ceaeb08e1eb7e241c047f3d93208433a",
+  "contrast_sha256": "db057e0817b6b5d3be9233c4aa716bd33cb695a8872d49b8be4cf44ed1b76a30",
+  "control_archive": "39cc31818f727447449a6099d8cb12dde621c933a33b01ba7c97519abb553983",
+  "control_sha256": "bfad3c8d48463b90817b025d39f6f8b90a20a0997dd3fda0c2d8be23f9be7e2a",
+  "decision": "state_verified",
+  "exact_tokens": false,
+  "finding": "开发部署逐秩卸载和审计通过，缓存失效后新请求均完成。仅 dcat 清理后第二题首 token 220→561，CFE、独立测量和一次带载清理后的三个请求均未复现。无插件 19 轮同序对照在相同时点有一次 220→1946，57 组三题均未在第二题出现 561。说明同题可波动，未解释正式实例差异。独立测量清理后全量有限，正式实例未采掩码和 logits。仅通过状态级恢复，保留逐题不一致和原因未明。",
+  "formal_archive": "eb6a1b89783d79f2c5536a1b44a7ed512aca241d21928b0bed7cca5ec3258c5a",
+  "measurement_archive": "3d3fb332a9e5c2d16be698690fb9a2f31de23f48c8c09e2f1894933cb35f6718",
+  "pressure_archive": "3fa79483f30211fb18ebe47a9d3f684b2cef73c9567eec734db7c8befdce96cb",
+  "proven_cause": false,
+  "qualification_granted": false,
+  "service": "qx35"
+}

@@ -65,10 +65,15 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         if src.suffix == '.py':
             compile(src.read_bytes(), src.name, 'exec')
         (dest/src.name).write_bytes(src.read_bytes())
-    from service_trial21 import ORDER_WHEEL, OUTPUT_WHEEL, REPLAY_OUTPUT_WHEEL, SAMPLING_WHEEL
-    if result['sha256'] in (ORDER_WHEEL,OUTPUT_WHEEL,REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL):
+    from service_trial21 import ORDER_WHEEL, OUTPUT_WHEEL, REPLAY_OUTPUT_WHEEL, SAMPLING_WHEEL, RANGE_WHEEL, RANGE_V41_WHEEL
+    if result['sha256'] in (ORDER_WHEEL,OUTPUT_WHEEL,REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,RANGE_WHEEL,RANGE_V41_WHEEL):
         source=D.parent/'service_validation'/{ORDER_WHEEL:'reduction.py',OUTPUT_WHEEL:'nonfinite.py',REPLAY_OUTPUT_WHEEL:'nonfinite.py',
-                                                SAMPLING_WHEEL:'sampling.py'}[result['sha256']]
+                                                SAMPLING_WHEEL:'sampling.py',RANGE_WHEEL:'range_evidence.py',
+                                                RANGE_V41_WHEEL:'range_evidence.py'}[result['sha256']]
+        compile(source.read_bytes(),source.name,'exec')
+        (dest/source.name).write_bytes(source.read_bytes())
+    if result['sha256']==RANGE_V41_WHEEL:
+        source=D.parent/'service_validation'/'range_v41.py'
         compile(source.read_bytes(),source.name,'exec')
         (dest/source.name).write_bytes(source.read_bytes())
     from service_trial21 import SURVEY_BUILDS
@@ -88,6 +93,17 @@ def inputs(dest, ref, model='q4', operation='sweep', protocol=None):
         source=D/'health_pair65.py'
         compile(source.read_bytes(),source.name,'exec')
         (dest/source.name).write_bytes(source.read_bytes())
+    elif protocol=='range-control':
+        check(operation=='plain' and model=='q4' and result['sha256']==RANGE_WHEEL,
+              'RANGE_CONTROL_SCOPE')
+        source=D.parent/'service_validation'/'range_plain.py'
+        compile(source.read_bytes(),source.name,'exec')
+        (dest/source.name).write_bytes(source.read_bytes())
+        import importlib.util
+        helper=importlib.util.spec_from_file_location('range_plain',source)
+        control=importlib.util.module_from_spec(helper)
+        helper.loader.exec_module(control)
+        control.create(dest)
     elif protocol=='long-control':
         from service_trial21 import ROLE_WHEEL, text_waves
         check(operation=='multi-plain' and model=='v41' and result['sha256']==ROLE_WHEEL,'LONG_CONTROL_SCOPE')

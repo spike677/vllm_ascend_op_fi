@@ -43,6 +43,8 @@ def suites_for(wheel):
                       for name in ('mlp','expert_ops')), 'MLP_ADAPTER_MISSING')
         has_output='fault_injection/b3/service_nonfinite_head.py' in archive.namelist()
         has_survey='fault_injection/b3/service_projection_survey.py' in archive.namelist()
+        has_range='fault_injection/b3/service_matmul_head.py' in archive.namelist()
+        has_reduce='fault_injection/b3/service_matmul_v41.py' in archive.namelist()
         has_restore_index='fault_injection/b3/service_restore_index.py' in archive.namelist()
         has_measure='fault_injection/b3/service_matmul_measure.py' in archive.namelist()
         has_result='fault_injection/b3/service_matmul_result.py' in archive.namelist()
@@ -111,6 +113,12 @@ def suites_for(wheel):
         cache_tests+=('test_service_matmul_result','test_service_matmul_linear')
     if has_restore_index:
         cache_tests+=('test_service_restore_index',)
+    if has_range:
+        check(has_result and has_reduction, 'RANGE_READERS')
+        cache_tests+=('test_service_range_head',)
+    if has_reduce:
+        check(has_range,'RANGE_SHARED_CALL')
+        cache_tests+=('test_service_matmul_reduce',)
     if has_measure:
         check(has_result and has_survey, 'RANGE_MEASURE_DEPENDENCIES')
         cache_tests+=('test_service_matmul_measure',)
@@ -186,7 +194,7 @@ def main(root,report):
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
         fixtures=Path(__file__).resolve().parents[2]/'tests'/'product_tools'
-        for file in [Path(__file__),*((fixtures if m.startswith('test_service_matmul_') or m in ('test_projection_survey','test_service_restore_index','test_service_show','test_service_reduction_ops','test_service_reduction_binding','test_service_nonfinite_ops','test_service_nonfinite_binding',
+        for file in [Path(__file__),*((fixtures if m.startswith('test_service_matmul_') or m in ('test_projection_survey','test_service_restore_index','test_service_range_head','test_service_show','test_service_reduction_ops','test_service_reduction_binding','test_service_nonfinite_ops','test_service_nonfinite_binding',
                                              'test_service_sampling_ops','test_service_sampling_cdf','test_service_sampling_binding','test_service_sampling_worker') else Path(__file__).parent)/(m+'.py')
                                       for m in suites_for(wheel))]:
             shutil.copyfile(file,folder/file.name)

@@ -111,7 +111,7 @@
       "moe-decisions57.tsv": "a2295c655f3e0da79b0444a98ee5018ee40aa32ce5f14551006e75808ba6483a",
       "moe-replay65.tsv": "ca35914711677ad4e6379efeb6d01c84fe5c5b8ac5f7d3367a8ca6280b4f42bc",
       "nonfinite-decisions.tsv": "97ae042dbec6299cc8876fbff48aefefea396d0243a00a7021542f4843ce941a",
-      "q4-effect62.json": "125633294a00f33bdb9b878845f03f183ffb8f3ac3b3dcfc24efd04cce5b0413",
+      "q4-effect62.json": "f9652124c59b093b026339a0ef5fb1fe27cea3c72031829e92bb72f564da2e4b",
       "qad7-choices.json": "b2fe7c24ce324d453010c57cd4178181570d5834e73d735cfb87c1086de7d352",
       "qad7-scores.json": "39ecbd4fa9580edc9cce6a2a9a161b1258fc9f6a4482c8781d967a431e1ab829",
       "qg11b-choices.json": "23cf8aea90e07c116dd2e91e55fbf3a14b0bb5aa1dd10cae5fee54fa4c2279bd",
@@ -136,7 +136,10 @@
       "qt8-choices.json": "152d97d18f9133eb89fcf37da48f3bb595e6e32167db09a999394b0cdb94b2dd",
       "qte41-scores.json": "0e1ec3a8324eb4ec0c6951edb09494e8131c67e308ce50a31ccfa9bd13e4d6b0",
       "qte8-scores.json": "e2344f7f8b8780e1962aba2072aa1059dcc2626d726533d27d82640066720002",
+      "qx35-choices.json": "7d325a047118551593586d9c1b385fd36bfdf752d02863bc9d8f401c55bef16c",
+      "qxe35-scores.json": "f8e9956e4c3b03adf5ae0664c2840945a9ec5f70382059d75512276ab9f9ee9e",
       "r5-scores.json": "3a74e4e3cd80693ff37628c13be1356d97f63a5b5e5389c2edc24d8f3c6e3f96",
+      "range-decisions.tsv": "30291b5a55b17907ad19c91dde38d7721cc2821772887daece7def7c5dbb692b",
       "reduction-decisions.tsv": "9eb483753eb53b03271aeeea059b27bb699d34df963bf3774a59dd0655540632",
       "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
       "sampling-decisions.tsv": "995df6c6ca1e81a67092a53f7f5563d30dd6778ea9b4847be0f9895e62c4daf4",
@@ -161,6 +164,7 @@
       23,
       24,
       30,
+      39,
       40,
       41
     ],
@@ -187,6 +191,7 @@
       30,
       31,
       37,
+      39,
       40,
       41
     ],
@@ -207,10 +212,11 @@
       23,
       24,
       30,
+      39,
       40,
       41
     ],
-    "variants": 26
+    "variants": 27
   },
   "roles24": [
     {
@@ -1499,6 +1505,123 @@
       "qualification_granted": false,
       "sha256": "aadf6ba4873af445fad8ce7ba05e6fd36b2485a0918a871cea353617ef9021a9",
       "source": "qs32-join.json"
+    },
+    {
+      "archive": "eb6a1b89783d79f2c5536a1b44a7ed512aca241d21928b0bed7cca5ec3258c5a",
+      "artifact": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c",
+      "configuration": {
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "installation": {
+          "sha256": "71c45455e18bda2b7333a50382bf7074a625f9e5994290f9f64ef709d96bf060",
+          "version": "0.5.0.dev2026121706"
+        },
+        "launch": [
+          "vllm",
+          "serve",
+          "/model",
+          "--served-model-name",
+          "acceptance",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19729",
+          "--tensor-parallel-size",
+          "2",
+          "--distributed-executor-backend",
+          "mp",
+          "--dtype",
+          "bfloat16",
+          "--quantization",
+          "ascend",
+          "--enforce-eager",
+          "--enable-prefix-caching",
+          "--async-scheduling",
+          "--enable-prompt-tokens-details",
+          "--max-model-len",
+          "8192",
+          "--max-num-seqs",
+          "8",
+          "--max-num-batched-tokens",
+          "8192",
+          "--seed",
+          "42",
+          "--language-model-only",
+          "--limit-mm-per-prompt",
+          "{\"image\":0,\"video\":0}",
+          "--gpu-memory-utilization",
+          "0.8",
+          "--trust-remote-code",
+          "--worker-extension-cls",
+          "fault_injection.b3.service_worker.ServiceExtension",
+          "--middleware",
+          "dcatpfi_tools.service_native.Middleware"
+        ],
+        "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+        "profiles": [
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 0,
+            "tp": [
+              0,
+              1
+            ]
+          },
+          {
+            "async_scheduling": true,
+            "capacity": 8,
+            "eager": true,
+            "ep": null,
+            "hardware": "Ascend910B4",
+            "prefix": true,
+            "profile": "q4-tp2",
+            "rank": 1,
+            "tp": [
+              0,
+              1
+            ]
+          }
+        ],
+        "runtime": {
+          "architectures": [
+            "Qwen4MoeForConditionalGeneration"
+          ],
+          "asynchronous": true,
+          "capacity": 8,
+          "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+          "dbo": false,
+          "dcp": 1,
+          "dp": 1,
+          "eager": true,
+          "ep_enabled": false,
+          "external_kv": false,
+          "lora": false,
+          "max_batched_tokens": 8192,
+          "max_model_len": 8192,
+          "model_role": "qkv",
+          "outer_type": "qwen4_exp",
+          "pcp": 1,
+          "pp": 1,
+          "prefix": true,
+          "runner": "v2",
+          "speculative": false,
+          "text_type": "qwen4_exp_text",
+          "tp_size": 2
+        },
+        "wheel": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c"
+      },
+      "deployment": "69290dc8ea04baedc497f69eb482564fb563d4c924728c8bd70bff35d80c6e19",
+      "formal": "qx35",
+      "measured": "qxe35",
+      "measurement_archive": "3d3fb332a9e5c2d16be698690fb9a2f31de23f48c8c09e2f1894933cb35f6718",
+      "qualification_granted": false,
+      "sha256": "70a930b64ba3b38285fe93a86a8784bfba40f4dec2122576009aafe93d5163bc",
+      "source": "qx35-join.json"
     }
   ],
   "rows": [
@@ -22875,9 +22998,68 @@
       "difference": "少算乘积，未证明累加器范围受限",
       "effect": "E3",
       "field_validation": null,
-      "fixed_reference": [],
+      "fixed_reference": [
+        {
+          "effective": 0,
+          "gaps": {
+            "NONFINITE_LOGITS": 3,
+            "PREFIX_DIVERGED": 9
+          },
+          "health": [
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 12,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            },
+            {
+              "candidates": 12,
+              "invalid_or_clamped": 0,
+              "nonfinite_logits": 0,
+              "nonfinite_selected": null,
+              "selected_scores": 0
+            }
+          ],
+          "methods": {},
+          "public": "matmul.accumulation_range",
+          "requested": 12,
+          "restored_text_changed": 0,
+          "restored_tokens_changed": 0,
+          "row": 39,
+          "samples": 3,
+          "score": null,
+          "scored_samples": 0,
+          "semantic": "3.0.0",
+          "tag": "qxe35",
+          "text_changed": 3,
+          "tokens_changed": 3,
+          "trace": [
+            "TRACE_UNRESOLVED",
+            "NONFINITE_LOGITS",
+            "TRACE_UNRESOLVED"
+          ]
+        }
+      ],
       "historical_reproduction": false,
-      "installed_closures": [],
+      "installed_closures": [
+        {
+          "deployment": "69290dc8ea04baedc497f69eb482564fb563d4c924728c8bd70bff35d80c6e19",
+          "mechanism": "部分机理一致",
+          "public": "matmul.accumulation_range",
+          "text_available": true,
+          "text_changed": true,
+          "token_changed": true,
+          "window": "qx35"
+        }
+      ],
       "legacy_injection": "已验证",
       "legacy_receipt": {
         "archive": "05938434053453d56a7857468245bb865a4ec48d1de7e179c1e4acd7ee59f8a5",
@@ -22937,7 +23119,224 @@
         "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE",
         "source": "review-q4.md"
       },
-      "roles24": [],
+      "roles24": [
+        {
+          "adapter": "matmul_inputs.1",
+          "comparison": null,
+          "counterexample": "qctrl34 同精确和的低幅度和交替顺序结果均为零。高幅度半段抵消产生非有限输出，但未实测内部累加次序、精度或写回前的值。旧截短 K 和直接写入 Inf 的路径不证明本项。",
+          "deployment": "69290dc8ea04baedc497f69eb482564fb563d4c924728c8bd70bff35d80c6e19",
+          "field_validated": false,
+          "finding": "Qwen4 A2 TP2 使用真实权重服务和两个完整 K=2048 的私有 BF16 操作数。前后半段等幅异号，单项乘积有限、精确和为零。实际 aten.linear 输出正无穷，两秩各 19 次共 28 个位置由真实汇聚消费，dcat 和 CFE 分别核对到本地分片逐位一致。独立测量的完整词表仅在开启时出现非有限值。卸载后审计通过。dcat 第二题差异单列，未证明内核首次越界阶段。",
+          "formal": "qx35",
+          "gain": "1",
+          "grade": "部分机理一致",
+          "historical_reproduction": false,
+          "measurement": {
+            "audit": true,
+            "cancellation": {
+              "accumulator_proven": false,
+              "by_rank": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "finite_nonzero": 0,
+                  "hits": 19,
+                  "nan": 0,
+                  "negative_inf": 0,
+                  "nonfinite": 3476480,
+                  "operand_reads": 19,
+                  "positive_inf": 3476480,
+                  "received_elements": 3476480,
+                  "skips": 0,
+                  "valid_rows": 28,
+                  "zeros": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "finite_nonzero": 0,
+                  "hits": 19,
+                  "nan": 0,
+                  "negative_inf": 0,
+                  "nonfinite": 3476480,
+                  "operand_reads": 19,
+                  "positive_inf": 3476480,
+                  "received_elements": 3476480,
+                  "skips": 0,
+                  "valid_rows": 28,
+                  "zeros": 0
+                }
+              },
+              "output_replaced": false,
+              "verified": true
+            },
+            "counts": {
+              "0": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              },
+              "1": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "hits": 19,
+                "skips": 0
+              }
+            },
+            "off_change": false,
+            "proof": "cc761ffbd3e0f7e86f1085db438fd8cf93b1b85303e58a45d6fe89cc9c7c6cf3",
+            "query": "54b9fbd8b8377c0e485b4b0720935ec950a6e050b0cb44645e1519448b274d40",
+            "recovery": "state_verified",
+            "text_change": true,
+            "token_change": true
+          },
+          "model": "q4",
+          "public": "matmul.accumulation_range",
+          "qualification_granted": false,
+          "reader": "logits_processor._gather_logits",
+          "role": "matmul_inputs",
+          "routes": {
+            "cfe": {
+              "audit": true,
+              "cancellation": {
+                "accumulator_proven": false,
+                "by_rank": {
+                  "0": {
+                    "attempts": 19,
+                    "consumed": 19,
+                    "failed": 0,
+                    "finite_nonzero": 0,
+                    "hits": 19,
+                    "nan": 0,
+                    "negative_inf": 0,
+                    "nonfinite": 3476480,
+                    "operand_reads": 19,
+                    "positive_inf": 3476480,
+                    "received_elements": 3476480,
+                    "skips": 0,
+                    "valid_rows": 28,
+                    "zeros": 0
+                  },
+                  "1": {
+                    "attempts": 19,
+                    "consumed": 19,
+                    "failed": 0,
+                    "finite_nonzero": 0,
+                    "hits": 19,
+                    "nan": 0,
+                    "negative_inf": 0,
+                    "nonfinite": 3476480,
+                    "operand_reads": 19,
+                    "positive_inf": 3476480,
+                    "received_elements": 3476480,
+                    "skips": 0,
+                    "valid_rows": 28,
+                    "zeros": 0
+                  }
+                },
+                "output_replaced": false,
+                "verified": true
+              },
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": false,
+              "proof": "4956bcaef99b6809d71c09f886f11fc020154ac17f9b76d5ebfc7c16ef9ab142",
+              "query": "a2d5b8a5e6056aa490f8de3b1f735f4e455b751052df937d996241a9fe8ff9e2",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            },
+            "dcat": {
+              "audit": true,
+              "cancellation": {
+                "accumulator_proven": false,
+                "by_rank": {
+                  "0": {
+                    "attempts": 19,
+                    "consumed": 19,
+                    "failed": 0,
+                    "finite_nonzero": 0,
+                    "hits": 19,
+                    "nan": 0,
+                    "negative_inf": 0,
+                    "nonfinite": 3476480,
+                    "operand_reads": 19,
+                    "positive_inf": 3476480,
+                    "received_elements": 3476480,
+                    "skips": 0,
+                    "valid_rows": 28,
+                    "zeros": 0
+                  },
+                  "1": {
+                    "attempts": 19,
+                    "consumed": 19,
+                    "failed": 0,
+                    "finite_nonzero": 0,
+                    "hits": 19,
+                    "nan": 0,
+                    "negative_inf": 0,
+                    "nonfinite": 3476480,
+                    "operand_reads": 19,
+                    "positive_inf": 3476480,
+                    "received_elements": 3476480,
+                    "skips": 0,
+                    "valid_rows": 28,
+                    "zeros": 0
+                  }
+                },
+                "output_replaced": false,
+                "verified": true
+              },
+              "counts": {
+                "0": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                },
+                "1": {
+                  "attempts": 19,
+                  "consumed": 19,
+                  "failed": 0,
+                  "hits": 19,
+                  "skips": 0
+                }
+              },
+              "off_change": true,
+              "proof": "e230e14f777b89d7e664b8ee646a4bcb56a3201a38591d57cb6a55551ae9eade",
+              "query": "8106db38f1db73197ba739d840f512b40bc81960d84d4dde35db19bb7a4ff334",
+              "recovery": "state_verified",
+              "text_change": true,
+              "token_change": true
+            }
+          },
+          "row": "39",
+          "site": "language_model.lm_head",
+          "source": "qx35-join.json",
+          "version": "3.0.0",
+          "writes_and_consumption": true
+        }
+      ],
       "row": 39,
       "timing": "局部结果聚合前",
       "verification": "A2 真实权重 TP2",
@@ -24280,6 +24679,50 @@
       "source": "qte8-scores.json",
       "tag": "qte8",
       "wheel": "2b4f499dca81c35227c718e7c157a9a00586bbf7e6624d867cad345fd53bef5c"
+    },
+    "qxe35": {
+      "archive": "3d3fb332a9e5c2d16be698690fb9a2f31de23f48c8c09e2f1894933cb35f6718",
+      "deployment_sha256": "69290dc8ea04baedc497f69eb482564fb563d4c924728c8bd70bff35d80c6e19",
+      "environment_sha256": "9512809241f973460e5c17d7b0b81c2044303dd2a2c1df3d6bc58b1b8b3a323e",
+      "formal": "qx35",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "installation": "0.5.0.dev2026121706",
+      "measured": true,
+      "profiles": [
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ],
+      "review_sha256": "38b0ceaba4c05d08770f4a95408d8b7e713f82edc56e87f52e901f2aa8453fc7",
+      "sha256": "f8e9956e4c3b03adf5ae0664c2840945a9ec5f70382059d75512276ab9f9ee9e",
+      "source": "qxe35-scores.json",
+      "tag": "qxe35",
+      "wheel": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c"
     },
     "r5": {
       "archive": "95f8f32d291298079bf3353f7d54c02755fc1768440599aa1e7d0bb280065756",

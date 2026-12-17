@@ -55,7 +55,11 @@ SAMPLING_WHEEL='a93640d6bfdbc7334464452343bf80f2f73be9b3a20c6011ab5ba6fe0984e934
 SAMPLING_NAME='b3.row24.sampling_noise_bias'
 REPLAY_OUTPUT_WHEEL='1a027dd8ad6b91ef1c2ecfd17e4c4e0e74f4c167a18c5d8a08d551b3e1796db2'
 OUTPUT_BUILDS=(OUTPUT_WHEEL,REPLAY_OUTPUT_WHEEL)
-ROLE_BUILDS=(REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
+RANGE_WHEEL='4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c'
+RANGE_V41_WHEEL='f509aefbaf16c54a45bf5169f96601010ffb079a995f9e12a06f7938d501de96'
+RANGE_BUILDS=(RANGE_WHEEL,RANGE_V41_WHEEL)
+RANGE_NAME='b3.row39.accumulation_range'
+ROLE_BUILDS=(*RANGE_BUILDS,REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL,OUTPUT_WHEEL,ORDER_WHEEL,VOCAB_WHEEL,VOCAB_REPLAY_WHEEL,GATE_WHEEL,ROLE_WHEEL,SWA_WHEEL,ALIAS_WHEEL,CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL,MLP_WHEEL,MOE_WHEEL,TAIL_WHEEL,REPLAY_WHEEL)
 
 
 def sampling_checks():
@@ -92,7 +96,21 @@ def reduction_checks():
     return module
 
 
+def range_checks(micro=False):
+    import importlib.util
+    directory=Path(__file__).resolve().parent
+    source=(directory.parent/'service_validation' if directory.name=='weekend_lab' else directory)/('range_v41.py' if micro else 'range_evidence.py')
+    spec=importlib.util.spec_from_file_location('range_evidence',source)
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    require(module.NAME==RANGE_NAME,'RANGE_REVIEW_PROVIDER')
+    return module
+
+
 def load_targets(artifact,model=None):
+    if artifact in RANGE_BUILDS:
+        require(model==('v41' if artifact==RANGE_V41_WHEEL else 'q4'),'RANGE_TRIAL_MODEL')
+        return (RANGE_NAME,)
     if artifact==SAMPLING_WHEEL:
         require(model in ('q4','v41'),'SAMPLING_TRIAL_MODEL')
         return (SAMPLING_NAME,)
@@ -159,6 +177,8 @@ def hex_id(value,size=64):
 
 
 def catalogue(build):
+    if build['sha256'] in RANGE_BUILDS:
+        return catalogue(dict(sha256=SAMPLING_WHEEL))|{RANGE_NAME}
     if build['sha256'] in (*SURVEY_BUILDS,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL):
         return catalogue(dict(sha256=OUTPUT_WHEEL))|{SAMPLING_NAME}
     if build['sha256']==OUTPUT_WHEEL:
@@ -223,6 +243,8 @@ def reviewed_scope(build,profile):
     for operation in ('roles-load','roles-long-load'):
         scopes[SWA_WHEEL,'v41',operation]=frozenset(ROLE_STRESS)
     for operation in ('roles','roles-measure','roles-load'):
+        scopes[RANGE_V41_WHEEL,'v41',operation]=frozenset({RANGE_NAME})
+        scopes[RANGE_WHEEL,'q4',operation]=frozenset({RANGE_NAME})
         scopes[REPLAY_OUTPUT_WHEEL,'v41',operation]=frozenset({OUTPUT_NAME})
         scopes[REPLAY_WHEEL,'v41',operation]=frozenset(MOE_NAMES)
         scopes[ALIAS_WHEEL,'q4',operation]=frozenset({ALIAS_NAME})
@@ -585,6 +607,9 @@ def moe_check(name,group,v41,*,artifact=None):
 
 
 def text_check(name,group,v41,*,artifact=None):
+    if name==RANGE_NAME:
+        require(artifact==(RANGE_V41_WHEEL if v41 else RANGE_WHEEL),'RANGE_UNREVIEWED_WHEEL')
+        return range_checks(v41).site_check(group,v41)
     if name==SAMPLING_NAME:
         require(artifact==SAMPLING_WHEEL,'SAMPLING_UNREVIEWED_WHEEL')
         return sampling_checks().site_check(group,v41)

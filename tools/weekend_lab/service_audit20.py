@@ -114,7 +114,7 @@ def route(data, root, public):
 def reader_metrics(recipe, records, snapshots, *, native_measure, rank=None):
     # The normal product path has no sample collector. Keep its empty result
     # distinct from missing or invalid samples in an isolated measurement.
-    if recipe.get('role') in ('mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction','projection_output','sampler'):
+    if recipe.get('role') in ('mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction','projection_output','sampler','matmul_inputs'):
         if native_measure is False:
             check(records=={},'UNEXPECTED_PRODUCT_SAMPLE')
             return {}
@@ -125,6 +125,9 @@ def reader_metrics(recipe, records, snapshots, *, native_measure, rank=None):
     if recipe.get('role')=='projection_output':
         from service_trial21 import output_checks
         return output_checks().samples(recipe,records,snapshots,rank)
+    if recipe.get('role')=='matmul_inputs':
+        from service_trial21 import range_checks
+        return range_checks(recipe['consumer']=='wo_b.all_reduce').samples(recipe,records,snapshots,rank)
     if recipe.get('role')=='head_reduction':
         from service_trial21 import reduction_checks
         return reduction_checks().samples(recipe,records,snapshots,rank)
@@ -224,6 +227,13 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
         proxy_checker=output_checks()
         check(public==proxy_checker.PUBLIC and proxy_checker.recipe_check(recipe)==
               (identity[0]['profile']=='v41-tp2-ep2'),'OUTPUT_REVIEW_MODEL')
+    cancellation=recipe.get('role')=='matmul_inputs'
+    if cancellation:
+        from service_trial21 import range_checks
+        range_micro=identity[0]['profile']=='v41-tp2-ep2'
+        range_checker=range_checks(range_micro)
+        range_checker.recipe_check(recipe)
+        check(public==range_checker.PUBLIC and identity[0]['profile'] in ('q4-tp2','v41-tp2-ep2'),'RANGE_PUBLIC')
     reduction=recipe.get('role')=='head_reduction'
     if reduction:
         from service_trial21 import reduction_checks
@@ -244,7 +254,7 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             v = members(reply,group)[rank]['value']
             check(v['recipe']==recipe and v['owner']==owner, 'ACTIVE')
             rpt = v['report']
-            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction','projection_output','sampler'):
+            if recipe.get('role') in ('norm','rotary','alias','main_cache','mlp_output','expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction','projection_output','sampler','matmul_inputs'):
                 check(recipe['scope']==key['site'] and rpt['role']==recipe['role'] and
                       rpt['reader']==recipe['consumer'] and not rpt.get('fused_steps'),'ROLE_READER')
             check(rpt['persistent_writes']==int(local_persistent), 'PHYSICAL_WRITES')
@@ -311,6 +321,12 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             for r in ranks:
                 r['waves'][index]['nonfinite']=proof['by_rank'][r['rank']]
             earlier=current
+        elif cancellation:
+            current={i:v['value']['report'] for i,v in members(views[index],group).items()}
+            proof=range_checker.wave(current,earlier,micro=range_micro)
+            for r in ranks:
+                r['waves'][index]['cancellation']=proof['by_rank'][r['rank']]
+            earlier=current
         elif reduction:
             current={i:v['value']['report'] for i,v in members(views[index],group).items()}
             proof=order_checker.wave(current,earlier,micro=identity[0]['profile']=='v41-tp2-ep2')
@@ -349,6 +365,8 @@ def audit(public, item, read, data, hashes, installed, prefix, modern, *, rechec
             check(closed[rank]['final']['sampling']==rpt['sampling'],'SAMPLING_DETACH_PROOF')
         elif output_proxy:
             check(closed[rank]['final']['nonfinite']==rpt['nonfinite'],'OUTPUT_DETACH_PROOF')
+        elif cancellation:
+            check(closed[rank]['final']['cancellation']==rpt['cancellation'],'RANGE_DETACH_PROOF')
         elif reduction:
             check(closed[rank]['final']['reduction']==rpt['reduction'],'ORDER_DETACH_PROOF')
         elif vocabulary:

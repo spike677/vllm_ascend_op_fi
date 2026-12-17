@@ -79,6 +79,10 @@ def report(formal):
     more={}
     if proxy:
         more['output_proof']=trace.audit(indices,positions,lambda k:doc(folder+k))
+    if set(joined['variants'])=={'matmul.accumulation_range'}:
+        from service_trial21 import RANGE_WHEEL, range_checks
+        check(joined['artifact']==RANGE_WHEEL,'RANGE_TRACE_ARTIFACT')
+        more['range_proof']=range_checks().logits(indices,found,lambda k:doc(folder+k))
     return dict(archive=meta['archive'],traces=joined['measured_logits'],**more,
                 same_indices=all(o==indices[group[0]] for o in indices.values()),
                 nonfinite_tensors={k:v for k,v in found.items() if any(v.values())},

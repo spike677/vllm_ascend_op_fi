@@ -159,7 +159,7 @@ def run(public, route, selected, deployment, phase):
         check(len({r['waves'][i]['membership'] for r in facts})==1,'GROUP_JOIN')
     # A single sequence must skip the shared-scale fault. Two HTTP requests
     # are not proof that a device actually co-scheduled them.
-    grouped=expected.get('role') in ('expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction','projection_output')
+    grouped=expected.get('role') in ('expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction','projection_output','matmul_inputs')
     ok = all((grouped or (w['hits']==0 if w['requests']==1 and public==B8 else w['hits']>0))
              and (w['requests']==1 or w['actual_multiple']) for r in facts for w in r['waves'])
     if grouped:
@@ -167,7 +167,12 @@ def run(public, route, selected, deployment, phase):
         previous={r:{} for r in ranks}
         for i,view in enumerate(views):
             reports={x['rank']:x['value']['report'] for x in view['ranks']}
-            if expected['role']=='projection_output':
+            if expected['role']=='matmul_inputs':
+                from service_trial21 import range_checks
+                reviewer=range_checks(V41)
+                reviewer.recipe_check(expected)
+                joined=reviewer.wave(reports,previous,micro=V41)
+            elif expected['role']=='projection_output':
                 from service_trial21 import output_checks
                 reviewer=output_checks()
                 if reviewer.recipe_check(expected)!=V41:

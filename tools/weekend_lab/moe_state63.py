@@ -28,8 +28,13 @@ def compare_windows(formal, measured, wheel, *, persistent, vocabulary=False):
     comp=load(formal+'-outputs.json')
     logits=load(formal+'-logits.json')
     joint=load(formal+'-join.json')
-    from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, OUTPUT_WHEEL
-    if wheel in OUTPUT_BUILDS:
+    from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, OUTPUT_WHEEL, RANGE_WHEEL
+    if wheel==RANGE_WHEEL:
+        from role_logits24 import report
+        check(set(joint['variants'])=={'matmul.accumulation_range'} and report(formal)==logits
+              and logits['range_proof']['finite_before_and_after'] and logits['range_proof']['rows']>0,
+              'RANGE_INTERVAL')
+    elif wheel in OUTPUT_BUILDS:
         # +Inf is the explicit target in this ON interval only. Re-derive the
         # signed positions, counts, and both finite OFF segments from raw bytes.
         from role_logits24 import report

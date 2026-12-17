@@ -1,0 +1,686 @@
+{
+  "artifact": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c",
+  "environment_sha256": "53b07d2e294efd1d158aa7addf0509acb67136eda9c4f9ebaf27fb4b37b94fa4",
+  "formal": "qx35",
+  "formal_archive": "eb6a1b89783d79f2c5536a1b44a7ed512aca241d21928b0bed7cca5ec3258c5a",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "install": {
+    "sha256": "71c45455e18bda2b7333a50382bf7074a625f9e5994290f9f64ef709d96bf060",
+    "version": "0.5.0.dev2026121706"
+  },
+  "measured": "qxe35",
+  "measured_logits": {
+    "0": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "2dee997d1686ecedf8c6d15a5a7a47f175ba15c97e4d958920b8d6708276e932",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    },
+    "1": {
+      "calls": 56,
+      "dtypes": [
+        "torch.bfloat16"
+      ],
+      "index": "2dee997d1686ecedf8c6d15a5a7a47f175ba15c97e4d958920b8d6708276e932",
+      "total_rows": 103,
+      "widths": [
+        248320
+      ]
+    }
+  },
+  "measurement_archive": "3d3fb332a9e5c2d16be698690fb9a2f31de23f48c8c09e2f1894933cb35f6718",
+  "measurement_environment_sha256": "f3df0a3fbe1edf6163f659836f5ff618dc7f62f559e269d51f449667a6722e38",
+  "measurement_only": {
+    "fault_injection/b3/service_logits.py": "aa91d3c52c6a65771af28d15f1aef0158b3c8e8c4c2844718a8d6d4aa9ff45d8"
+  },
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "qualification_granted": false,
+  "real_elf": false,
+  "variants": {
+    "matmul.accumulation_range": {
+      "dispatch": {
+        "0": {
+          "dispatch": {
+            "consumer": "logits_processor._gather_logits",
+            "exponent": 59,
+            "gather": "all_gather",
+            "group": [
+              0,
+              1
+            ],
+            "hidden": 2048,
+            "mode": "STANDARD",
+            "operator": "aten.linear.default",
+            "pattern": "half",
+            "sources": {
+              "vllm.model_executor.layers.logits_processor": "e1fac869aef80f6c398b92d61444186d1921740dab7df41b95a260b08b4c25d2",
+              "vllm.model_executor.layers.utils": "d53561bf97e6582707fd25a8108ad0c8b4106d12a409b732ccedccc5a74e08f7",
+              "vllm.model_executor.layers.vocab_parallel_embedding": "0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53",
+              "vllm_ascend.ops.vocab_parallel_embedding": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+            },
+            "storage_format": 2,
+            "weight_backing": 508559360
+          },
+          "method": "Q4Range",
+          "operands": {
+            "weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                124160,
+                2048
+              ],
+              "stride": [
+                2048,
+                1
+              ],
+              "version": 0
+            }
+          },
+          "ownership": {
+            "partition": {
+              "local_rank": 0,
+              "members": [
+                0,
+                1
+              ],
+              "org_vocab_size": 248320,
+              "org_vocab_size_padded": 248320,
+              "rank": 0,
+              "shard": {
+                "added_vocab_end_index": 248320,
+                "added_vocab_start_index": 248320,
+                "org_vocab_end_index": 124160,
+                "org_vocab_start_index": 0,
+                "padded_added_vocab_end_index": 248320,
+                "padded_added_vocab_start_index": 248320,
+                "padded_org_vocab_end_index": 124160,
+                "padded_org_vocab_start_index": 0
+              },
+              "tp_size": 2,
+              "vocab_size": 248320,
+              "vocab_size_padded": 248320,
+              "weight_rows": 124160
+            }
+          },
+          "replica": null,
+          "role": "matmul_inputs",
+          "site": "language_model.lm_head"
+        },
+        "1": {
+          "dispatch": {
+            "consumer": "logits_processor._gather_logits",
+            "exponent": 59,
+            "gather": "all_gather",
+            "group": [
+              0,
+              1
+            ],
+            "hidden": 2048,
+            "mode": "STANDARD",
+            "operator": "aten.linear.default",
+            "pattern": "half",
+            "sources": {
+              "vllm.model_executor.layers.logits_processor": "e1fac869aef80f6c398b92d61444186d1921740dab7df41b95a260b08b4c25d2",
+              "vllm.model_executor.layers.utils": "d53561bf97e6582707fd25a8108ad0c8b4106d12a409b732ccedccc5a74e08f7",
+              "vllm.model_executor.layers.vocab_parallel_embedding": "0d781e812fbaa4d37373d48dffdc1afaa5a4fe2585791f51dda83017ba4edc53",
+              "vllm_ascend.ops.vocab_parallel_embedding": "b265351f5c8ddaaf6c036565f61bb6b8d2f66d3c91926ea19e68f9eccf1979d6"
+            },
+            "storage_format": 2,
+            "weight_backing": 508559360
+          },
+          "method": "Q4Range",
+          "operands": {
+            "weight": {
+              "dtype": "torch.bfloat16",
+              "shape": [
+                124160,
+                2048
+              ],
+              "stride": [
+                2048,
+                1
+              ],
+              "version": 0
+            }
+          },
+          "ownership": {
+            "partition": {
+              "local_rank": 1,
+              "members": [
+                0,
+                1
+              ],
+              "org_vocab_size": 248320,
+              "org_vocab_size_padded": 248320,
+              "rank": 1,
+              "shard": {
+                "added_vocab_end_index": 248320,
+                "added_vocab_start_index": 248320,
+                "org_vocab_end_index": 248320,
+                "org_vocab_start_index": 124160,
+                "padded_added_vocab_end_index": 248320,
+                "padded_added_vocab_start_index": 248320,
+                "padded_org_vocab_end_index": 248320,
+                "padded_org_vocab_start_index": 124160
+              },
+              "tp_size": 2,
+              "vocab_size": 248320,
+              "vocab_size_padded": 248320,
+              "weight_rows": 124160
+            }
+          },
+          "replica": null,
+          "role": "matmul_inputs",
+          "site": "language_model.lm_head"
+        }
+      },
+      "inputs": "ba32505e036f32a17e381cecedb40b441812ff2c3caf1a88e4f5d3b5d4f39ff3",
+      "measurement": {
+        "audit": true,
+        "cancellation": {
+          "accumulator_proven": false,
+          "by_rank": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "finite_nonzero": 0,
+              "hits": 19,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 3476480,
+              "operand_reads": 19,
+              "positive_inf": 3476480,
+              "received_elements": 3476480,
+              "skips": 0,
+              "valid_rows": 28,
+              "zeros": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "finite_nonzero": 0,
+              "hits": 19,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 3476480,
+              "operand_reads": 19,
+              "positive_inf": 3476480,
+              "received_elements": 3476480,
+              "skips": 0,
+              "valid_rows": 28,
+              "zeros": 0
+            }
+          },
+          "output_replaced": false,
+          "verified": true
+        },
+        "counts": {
+          "0": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          },
+          "1": {
+            "attempts": 19,
+            "consumed": 19,
+            "failed": 0,
+            "hits": 19,
+            "skips": 0
+          }
+        },
+        "off_change": false,
+        "proof": "cc761ffbd3e0f7e86f1085db438fd8cf93b1b85303e58a45d6fe89cc9c7c6cf3",
+        "query": "54b9fbd8b8377c0e485b4b0720935ec950a6e050b0cb44645e1519448b274d40",
+        "recovery": "state_verified",
+        "text_change": true,
+        "token_change": true
+      },
+      "recipe": {
+        "adapter_version": "matmul_inputs.1",
+        "consumer": "logits_processor._gather_logits",
+        "gain": 1,
+        "handler": "full_k_cancellation",
+        "invariant": "保持原输入、权重与全部 K 项，单项有限，精确和为零。使用算子真实输出，不修改返回值",
+        "kind": "quant",
+        "legacy_scope": "decoder.local_column_projection",
+        "metric": "核私有操作数、局部非有限值及读者实收。未证明内核累加器类型和首次越界位置",
+        "mode": "full_k_cancellation",
+        "name": "b3.row39.accumulation_range",
+        "relation": "私有 BF16 操作数全 K 抵消，前半乘积正、后半负。幅度为按 K 计算的最小越界参考幅度的 1 倍",
+        "restore": "排空真实读者，释放私有操作数，撤销绑定并隔离派生缓存",
+        "role": "matmul_inputs",
+        "row": 39,
+        "scope": "language_model.lm_head",
+        "semantic_version": "3.0.0",
+        "timing": "全部行均有效时，在本次 BF16 矩阵乘实际取参前"
+      },
+      "routes": {
+        "cfe": {
+          "audit": true,
+          "cancellation": {
+            "accumulator_proven": false,
+            "by_rank": {
+              "0": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 19,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 3476480,
+                "operand_reads": 19,
+                "positive_inf": 3476480,
+                "received_elements": 3476480,
+                "skips": 0,
+                "valid_rows": 28,
+                "zeros": 0
+              },
+              "1": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 19,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 3476480,
+                "operand_reads": 19,
+                "positive_inf": 3476480,
+                "received_elements": 3476480,
+                "skips": 0,
+                "valid_rows": 28,
+                "zeros": 0
+              }
+            },
+            "output_replaced": false,
+            "verified": true
+          },
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            }
+          },
+          "off_change": false,
+          "proof": "4956bcaef99b6809d71c09f886f11fc020154ac17f9b76d5ebfc7c16ef9ab142",
+          "query": "a2d5b8a5e6056aa490f8de3b1f735f4e455b751052df937d996241a9fe8ff9e2",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true
+        },
+        "dcat": {
+          "audit": true,
+          "cancellation": {
+            "accumulator_proven": false,
+            "by_rank": {
+              "0": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 19,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 3476480,
+                "operand_reads": 19,
+                "positive_inf": 3476480,
+                "received_elements": 3476480,
+                "skips": 0,
+                "valid_rows": 28,
+                "zeros": 0
+              },
+              "1": {
+                "attempts": 19,
+                "consumed": 19,
+                "failed": 0,
+                "finite_nonzero": 0,
+                "hits": 19,
+                "nan": 0,
+                "negative_inf": 0,
+                "nonfinite": 3476480,
+                "operand_reads": 19,
+                "positive_inf": 3476480,
+                "received_elements": 3476480,
+                "skips": 0,
+                "valid_rows": 28,
+                "zeros": 0
+              }
+            },
+            "output_replaced": false,
+            "verified": true
+          },
+          "counts": {
+            "0": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            },
+            "1": {
+              "attempts": 19,
+              "consumed": 19,
+              "failed": 0,
+              "hits": 19,
+              "skips": 0
+            }
+          },
+          "off_change": true,
+          "proof": "e230e14f777b89d7e664b8ee646a4bcb56a3201a38591d57cb6a55551ae9eade",
+          "query": "8106db38f1db73197ba739d840f512b40bc81960d84d4dde35db19bb7a4ff334",
+          "recovery": "state_verified",
+          "text_change": true,
+          "token_change": true
+        }
+      },
+      "samples": {
+        "0": {
+          "1": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 124160,
+            "dispatch": "aten.linear.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "input_backing": 4096,
+            "k": 2048,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 124160,
+              "positive_inf": 124160,
+              "shape": [
+                1,
+                124160
+              ],
+              "zeros": 0
+            },
+            "local_sha256": "8b123a290d14d913ca82032bae22e9571808dc47528903e96afc163fa4602111",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 124160,
+              "positive_inf": 124160,
+              "shape": [
+                1,
+                124160
+              ],
+              "zeros": 0
+            },
+            "received_sha256": "8b123a290d14d913ca82032bae22e9571808dc47528903e96afc163fa4602111",
+            "reference_prefix_exceeds_fp32": true,
+            "start": 0,
+            "step": 1,
+            "valid_rows": 1,
+            "weight_backing": 508559360
+          },
+          "2": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 124160,
+            "dispatch": "aten.linear.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "input_backing": 8192,
+            "k": 2048,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 248320,
+              "positive_inf": 248320,
+              "shape": [
+                2,
+                124160
+              ],
+              "zeros": 0
+            },
+            "local_sha256": "08f5764dcec103ac97b3b77088ac23a7564e7a1173e3ba40ecfcc38332f8f26b",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 248320,
+              "positive_inf": 248320,
+              "shape": [
+                2,
+                124160
+              ],
+              "zeros": 0
+            },
+            "received_sha256": "08f5764dcec103ac97b3b77088ac23a7564e7a1173e3ba40ecfcc38332f8f26b",
+            "reference_prefix_exceeds_fp32": true,
+            "start": 0,
+            "step": 10,
+            "valid_rows": 2,
+            "weight_backing": 508559360
+          },
+          "3": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 124160,
+            "dispatch": "aten.linear.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "input_backing": 12288,
+            "k": 2048,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 372480,
+              "positive_inf": 372480,
+              "shape": [
+                3,
+                124160
+              ],
+              "zeros": 0
+            },
+            "local_sha256": "3a1075d96c5cc8ccc11ea54bb0ffaa862f3755921708c9b2ef4c368cab327478",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 372480,
+              "positive_inf": 372480,
+              "shape": [
+                3,
+                124160
+              ],
+              "zeros": 0
+            },
+            "received_sha256": "3a1075d96c5cc8ccc11ea54bb0ffaa862f3755921708c9b2ef4c368cab327478",
+            "reference_prefix_exceeds_fp32": true,
+            "start": 0,
+            "step": 16,
+            "valid_rows": 3,
+            "weight_backing": 508559360
+          }
+        },
+        "1": {
+          "1": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 124160,
+            "dispatch": "aten.linear.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "input_backing": 4096,
+            "k": 2048,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 124160,
+              "positive_inf": 124160,
+              "shape": [
+                1,
+                124160
+              ],
+              "zeros": 0
+            },
+            "local_sha256": "8b123a290d14d913ca82032bae22e9571808dc47528903e96afc163fa4602111",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 124160,
+              "positive_inf": 124160,
+              "shape": [
+                1,
+                124160
+              ],
+              "zeros": 0
+            },
+            "received_sha256": "8b123a290d14d913ca82032bae22e9571808dc47528903e96afc163fa4602111",
+            "reference_prefix_exceeds_fp32": true,
+            "start": 124160,
+            "step": 1,
+            "valid_rows": 1,
+            "weight_backing": 508559360
+          },
+          "2": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 124160,
+            "dispatch": "aten.linear.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "input_backing": 8192,
+            "k": 2048,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 248320,
+              "positive_inf": 248320,
+              "shape": [
+                2,
+                124160
+              ],
+              "zeros": 0
+            },
+            "local_sha256": "08f5764dcec103ac97b3b77088ac23a7564e7a1173e3ba40ecfcc38332f8f26b",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 248320,
+              "positive_inf": 248320,
+              "shape": [
+                2,
+                124160
+              ],
+              "zeros": 0
+            },
+            "received_sha256": "08f5764dcec103ac97b3b77088ac23a7564e7a1173e3ba40ecfcc38332f8f26b",
+            "reference_prefix_exceeds_fp32": true,
+            "start": 124160,
+            "step": 10,
+            "valid_rows": 2,
+            "weight_backing": 508559360
+          },
+          "3": {
+            "accumulator_proven": false,
+            "bits_verified": true,
+            "columns": 124160,
+            "dispatch": "aten.linear.default",
+            "exact_dot": 0,
+            "exponent": 59,
+            "input_backing": 12288,
+            "k": 2048,
+            "local": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 372480,
+              "positive_inf": 372480,
+              "shape": [
+                3,
+                124160
+              ],
+              "zeros": 0
+            },
+            "local_sha256": "3a1075d96c5cc8ccc11ea54bb0ffaa862f3755921708c9b2ef4c368cab327478",
+            "operands_verified": true,
+            "output_replaced": false,
+            "pattern": "half",
+            "product_exponent": 118,
+            "received": {
+              "dtype": "torch.bfloat16",
+              "finite_nonzero": 0,
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 372480,
+              "positive_inf": 372480,
+              "shape": [
+                3,
+                124160
+              ],
+              "zeros": 0
+            },
+            "received_sha256": "3a1075d96c5cc8ccc11ea54bb0ffaa862f3755921708c9b2ef4c368cab327478",
+            "reference_prefix_exceeds_fp32": true,
+            "start": 124160,
+            "step": 16,
+            "valid_rows": 3,
+            "weight_backing": 508559360
+          }
+        }
+      }
+    }
+  }
+}

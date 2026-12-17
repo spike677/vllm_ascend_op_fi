@@ -23,7 +23,8 @@ def driver(operation, digest='finite'):
             patch.object(Path, 'read_bytes', lambda p: json.dumps(data[p.name]).encode()), \
             patch.object(Path, 'is_file', return_value=False), \
             patch.dict(sys.modules, service_trial21=SimpleNamespace(
-                OUTPUT_BUILDS=('inf',), SAMPLING_WHEEL='random')):
+                OUTPUT_BUILDS=('inf',), OUTPUT_NAME='nonfinite', SAMPLING_WHEEL='random',
+                RANGE_BUILDS=('cancel','row_parallel'), RANGE_NAME='range')):
         spec.loader.exec_module(m)
     return m
 
@@ -59,6 +60,11 @@ class ScoreInputs(unittest.TestCase):
     def test_no_score_leakage(self):
         for op in ('multi','roles','roles-long','multi-load','roles-load','roles-long-load'):
             self.assertNotIn('logprobs',driver(op).completion([[1]],4))
+        self.assertNotIn('logprobs',driver('roles-measure','cancel').trial_request([[1]],4,False))
+        v = driver('roles-measure','row_parallel')
+        self.assertEqual(v.TOKEN_ONLY_NAME,'range')
+        self.assertNotIn('logprobs',v.trial_request([[1]],4,False))
+        self.assertEqual(v.completion([[1]],4,off_scores=True)['logprobs'],1)
         m = driver('roles-measure','inf')
         self.assertNotIn('logprobs',m.trial_request([[1]],4,False))
         self.assertEqual(m.completion([[1]],4,off_scores=True)['logprobs'],1)

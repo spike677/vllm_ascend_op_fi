@@ -114,7 +114,10 @@ def launch():
             single=trial.V41 and not trial.MULTI
             trial.infer('baseline',[list(range(30,94))] if single else trial.SAMPLE['prompt'][:3],
                         1 if single else 4)
-            if trial.SEEDED_CONTROL:
+            if trial.RANGE_CONTROL:
+                from range_plain import exercise as range_control
+                range_control(trial,control_absent)
+            elif trial.SEEDED_CONTROL:
                 from sampling_plain import exercise as seeded
                 seeded(trial, control_absent)
             elif not trial.V41 and not sequence:

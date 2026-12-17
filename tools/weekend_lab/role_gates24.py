@@ -10,7 +10,7 @@ from role_export24 import reviewed_groups
 from role_join24 import join
 from service_accept20 import ROOT, GATES, ROWS, deployed, documented_command, linux_checks, receipt
 from service_plain_review20 import compare
-from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, load_targets
+from service_trial21 import REPLAY_OUTPUT_WHEEL, OUTPUT_BUILDS, ROLE_WHEEL, SWA_WHEEL, ALIAS_WHEEL, CACHE_WHEEL, JOINT_WHEEL, KEY_WHEEL, MLP_WHEEL, MOE_WHEEL, TAIL_WHEEL, REPLAY_WHEEL, GATE_WHEEL, VOCAB_WHEEL, ORDER_WHEEL, OUTPUT_WHEEL, SAMPLING_WHEEL, RANGE_WHEEL, RANGE_V41_WHEEL, RANGE_BUILDS, load_targets
 
 
 def verify_install(wheel=ROLE_WHEEL,*,pending=None):
@@ -21,6 +21,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
                     MLP_WHEEL:('dev18','wheel46-a'),MOE_WHEEL:('dev21','wheel50-a'),
                     TAIL_WHEEL:('dev23','wheel63-a'), REPLAY_WHEEL:('dev24','wheel65-a'),
                     REPLAY_OUTPUT_WHEEL:('dev31','artifact-dev31'), SAMPLING_WHEEL:('dev32','artifact-dev32'),
+                    RANGE_WHEEL:('dev35','artifact-dev35'), RANGE_V41_WHEEL:('dev36','artifact-dev36'),
                     OUTPUT_WHEEL:('dev29','artifact-dev29'),
                     ORDER_WHEEL:('dev28','artifact-dev28'),
                     VOCAB_WHEEL:('dev27','artifact-dev27'),
@@ -32,7 +33,7 @@ def verify_install(wheel=ROLE_WHEEL,*,pending=None):
         pending.append(f'tp8-v3-{version}.json')
         images=images[:-1]
     names,usage=installed_evidence(wheel,version,Path('.codex-tmp')/folder,
-                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13,41,3,12,19,23,24] if wheel in (REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL) else [15,14,40,7,7,13,41,3,12,19,23] if wheel in OUTPUT_BUILDS else [15,14,40,7,7,13,41,3,12,19] if wheel==ORDER_WHEEL else [15,14,40,7,7,13,41,3,12] if wheel==VOCAB_WHEEL else [15,14,40,7,7,13,41,3] if wheel==GATE_WHEEL else [15,14,40,7,7,13,41] if wheel in (TAIL_WHEEL,REPLAY_WHEEL) else [15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
+                                   ROWS+Counter([6,18,22,30,30]+([15,14,40,7,7,13,41,3,12,19,23,24,39] if wheel in RANGE_BUILDS else [15,14,40,7,7,13,41,3,12,19,23,24] if wheel in (REPLAY_OUTPUT_WHEEL,SAMPLING_WHEEL) else [15,14,40,7,7,13,41,3,12,19,23] if wheel in OUTPUT_BUILDS else [15,14,40,7,7,13,41,3,12,19] if wheel==ORDER_WHEEL else [15,14,40,7,7,13,41,3,12] if wheel==VOCAB_WHEEL else [15,14,40,7,7,13,41,3] if wheel==GATE_WHEEL else [15,14,40,7,7,13,41] if wheel in (TAIL_WHEEL,REPLAY_WHEEL) else [15,14,40,7,7,13] if wheel==MOE_WHEEL else [15,14,40,7] if wheel==MLP_WHEEL else [15] if wheel==ALIAS_WHEEL else [15,14,40] if wheel in (CACHE_WHEEL,JOINT_WHEEL,KEY_WHEEL) else [])),images)
     for target in images:
         roles=read(ROOT/f'tp8-{target}-{version}.json')['roles']
         check(roles['public']=={k:v['source'] for k,v in names.items()} and not roles['bound']
@@ -145,11 +146,12 @@ def baseline(tag,plain,model):
         moe=outputs['artifact'] in (MOE_WHEEL,REPLAY_WHEEL)
         tail=outputs['artifact']==TAIL_WHEEL
         proxy=outputs['artifact'] in OUTPUT_BUILDS
+        cancellation=outputs['artifact']==RANGE_WHEEL
         order=outputs['artifact']==ORDER_WHEEL
         vocab=outputs['artifact']==VOCAB_WHEEL
         gate=outputs['artifact']==GATE_WHEEL
-        cohorts=('short',) if proxy or order or vocab or gate or tail or alias or cache or mlp or moe else ('short','mixed')
-        entry='output_inf' if proxy else 'reverse_bf16' if order else 'vocabulary_int8' if vocab else 'gate_precision' if gate else 'tail_column' if tail else 'expert_overflow' if moe else 'mlp_rows' if mlp else 'alias_lost_update' if alias else 'key_post_int4' if cache else 'norm_output'
+        cohorts=('short',) if cancellation or proxy or order or vocab or gate or tail or alias or cache or mlp or moe else ('short','mixed')
+        entry='full_k_cancellation' if cancellation else 'output_inf' if proxy else 'reverse_bf16' if order else 'vocabulary_int8' if vocab else 'gate_precision' if gate else 'tail_column' if tail else 'expert_overflow' if moe else 'mlp_rows' if mlp else 'alias_lost_update' if alias else 'key_post_int4' if cache else 'norm_output'
         first,=[r['base'] for r in outputs['short']['queries']
                 if r['base']['name'].endswith('/'+entry+'-dcat/base')]
         base['idle_within_control']=not first['outside']
@@ -196,9 +198,57 @@ def reviewed_recovery(controls,pressure,joined):
     return review['basis']
 
 
+def range_recovery(controls, window, measurement, joined, pressure, refs):
+    """Scope a human state review to this one original, including isolated drift."""
+    from service_trial21 import RANGE_WHEEL
+    if not any(x['off_token_difference'] for run in (window,measurement)
+               for x in run['validated']):
+        return
+    # A matching idle baseline alone says nothing about the post-clean result.
+    controls['verified']=False
+    controls['post_clean']='pending_review'
+    tag=joined['formal']
+    if not pressure or not (ROOT/(tag+'-state-review.json')).exists():
+        return
+    from moe_state63 import compare_windows
+    import importlib.util
+    src=Path(__file__).resolve().parents[1]/'service_validation'/'range_off.py'
+    spec=importlib.util.spec_from_file_location('range_off',src)
+    tool=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    check(joined['artifact']==RANGE_WHEEL and tag=='qx35' and joined['measured']=='qxe35',
+          'RANGE_OFF_SCOPE')
+    original=compare_windows(tag,'qxe35',RANGE_WHEEL,persistent=False)
+    review=read(ROOT/'qx35-state-review.json')
+    plain=tool.compare_control()
+    logits=tool.probe()
+    check(read(ROOT/'qx35-off-contrast.json')==original
+          and read(ROOT/'qx35-off-plain.json')==plain
+          and read(ROOT/'qxe35-off-candidates.json')==logits
+          and review['formal_archive']==joined['formal_archive']
+          and review['measurement_archive']==joined['measurement_archive']
+          and review['pressure_archive']==pressure['archive']
+          and review['control_archive']==plain['archive']
+          and review['control_sha256']==sha(pack(plain))
+          and review['contrast_sha256']==sha(pack(original))
+          and review['candidates_sha256']==sha(pack(logits))
+          and review['basis']=='PLAN v1.8 §5.2' and review['finding']
+          and review['decision']=='state_verified' and review['qualification_granted'] is False
+          and review['exact_tokens'] is original['exact'] is False
+          and review['proven_cause'] is False and controls['idle_within_control']
+          and not any(controls['repeat_after_clean'].values()) and all(controls['exact'].values())
+          and not any(x['off_token_drift'] for x in pressure['evidence'])
+          and [(x['tag'],x['mode'],x['changed']) for x in original['cases']]
+          ==[('qx35','dcat',[1]),('qx35','cfe',[]),('qxe35','dcat',[])],
+          'RANGE_OFF_APPLICABILITY')
+    controls.update(post_clean='state_verified',exact_recovery=False,state_review=review['finding'])
+    refs.extend(['qx35-state-review.json','qx35-off-contrast.json','qx35-off-plain.json',
+                 'qxe35-off-candidates.json','qxplain35-review.json'])
+
+
 def summarize(model,tag,measure,plain,stress=None,long_run=False):
     wheel=read(ROOT/(tag+'-scope.json'))['artifact']
-    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev27',ORDER_WHEEL:'dev28',OUTPUT_WHEEL:'dev29',SAMPLING_WHEEL:'dev32',REPLAY_OUTPUT_WHEEL:'dev31'}[wheel]
+    version={ROLE_WHEEL:'dev8',SWA_WHEEL:'dev9',ALIAS_WHEEL:'dev11',CACHE_WHEEL:'dev12',JOINT_WHEEL:'dev13',KEY_WHEEL:'dev15',MLP_WHEEL:'dev18',MOE_WHEEL:'dev21',TAIL_WHEEL:'dev23',REPLAY_WHEEL:'dev24',GATE_WHEEL:'dev25',VOCAB_WHEEL:'dev27',ORDER_WHEEL:'dev28',OUTPUT_WHEEL:'dev29',SAMPLING_WHEEL:'dev32',REPLAY_OUTPUT_WHEEL:'dev31',RANGE_WHEEL:'dev35',RANGE_V41_WHEEL:'dev36'}[wheel]
     pending=[]
     names,usage=verify_install(wheel,pending=pending)
     window,scope=match_scope(tag,model,'roles-long' if long_run else 'roles',names,usage,wheel=wheel)
@@ -227,6 +277,9 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     if wheel in OUTPUT_BUILDS:
         check(not long_run and set(variants)=={'projection.nonfinite'},'OUTPUT_SCOPE')
         expected=Counter([23])
+    if wheel in RANGE_BUILDS:
+        check(model==('v41' if wheel==RANGE_V41_WHEEL else 'q4') and not long_run and set(variants)=={'matmul.accumulation_range'},'RANGE_SCOPE')
+        expected=Counter([39])
     if wheel==ORDER_WHEEL:
         check(not long_run and set(variants)=={'lm_head.accumulation_precision'},'ORDER_SCOPE')
         expected=Counter([19])
@@ -274,7 +327,7 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
         check(all(f in refs for f in pending),'INSTALLATION_PENDING')
         refs=[f for f in refs if f not in pending]
         controls['pending_installation']=pending
-    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL):
+    if wheel in (MLP_WHEEL,MOE_WHEEL,REPLAY_WHEEL,GATE_WHEEL,VOCAB_WHEEL,ORDER_WHEEL,OUTPUT_WHEEL,SAMPLING_WHEEL,REPLAY_OUTPUT_WHEEL,*RANGE_BUILDS):
         if wheel==REPLAY_WHEEL:
             refs.extend(['moe-replay64.json','moe-replay65.tsv','health-check65.json'])
         if wheel==SAMPLING_WHEEL:
@@ -316,6 +369,10 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
                     report = replay.verify(archive,receipt(run),mode)
                     check(report['wheel']==wheel and report==read(ROOT/source),'OUTPUT_REPLAY_CHAIN')
                     refs.append(source)
+        elif wheel in RANGE_BUILDS:
+            from service_trial21 import range_checks
+            check(range_checks(wheel==RANGE_V41_WHEEL).report(joined)==read(ROOT/(tag+'-range.json')),'RANGE_REPLAY')
+            refs.extend(['range-decisions.tsv',tag+'-range.json'])
         elif wheel==ORDER_WHEEL:
             from service_trial21 import reduction_checks
             checker=reduction_checks()
@@ -466,6 +523,8 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     if tag=='qt8' and pressure:
         controls['state_review']=reviewed_recovery(controls,pressure,joined)
         refs.append(tag+'-state-review.json')
+    if wheel in RANGE_BUILDS:
+        range_recovery(controls,window,receipt(measure),joined,pressure,refs)
     if (controls['verified'] or controls.get('state_review')) and pressure and not any(
             r['off_token_drift'] for r in pressure['evidence']):
         status[GATES[-1]]='verified'
@@ -480,6 +539,8 @@ def summarize(model,tag,measure,plain,stress=None,long_run=False):
     CACHE_WHEEL:'blue_dev1601_qsa_cache_tp2',JOINT_WHEEL:'blue_dev1602_swa_cache_tp2_ep2',
     TAIL_WHEEL:('blue_dev1612_q4_tail_tp2' if model=='q4' else 'blue_dev1612_v41_joint_tail_tp2_ep2'),
     SAMPLING_WHEEL:('blue_dev1703_q4_counter_tp2' if model=='q4' else 'blue_dev1703_v41_noise_tp2_ep2'),
+    RANGE_WHEEL:'blue_dev1706_q4_range_tp2',
+    RANGE_V41_WHEEL:'blue_dev1707_v41_range_tp2_ep2',
     REPLAY_OUTPUT_WHEEL:'blue_dev1702_v41_output_tp2_ep2',
     OUTPUT_WHEEL:('blue_dev1618_q4_output_tp2' if model=='q4' else 'blue_dev1618_v41_output_tp2_ep2'),
     ORDER_WHEEL:('blue_dev1617_q4_order_tp2' if model=='q4' else 'blue_dev1617_v41_order_tp2_ep2'),
@@ -520,7 +581,9 @@ def reports():
             ('v41','vn29','vne29c','plainvm7','vnl29b',False),
             ('v41','vn31','vne31','plainvm7','vnl31',False),
             ('q4','qs32','qse32','qtplain8','qsl32',False),
-            ('v41','vs32','vse32','plainvm7','vsl32',False)]:
+            ('v41','vs32','vse32','plainvm7','vsl32',False),
+            ('q4','qx35','qxe35','qtplain8','qxl35',False),
+            ('v41','vx36','vxe36','plainvm7','vxl36',False)]:
         if not (ROOT/(formal+'-join.json')).exists():
             continue
         controlled=(ROOT/(pressure+'-scope.json')).exists()

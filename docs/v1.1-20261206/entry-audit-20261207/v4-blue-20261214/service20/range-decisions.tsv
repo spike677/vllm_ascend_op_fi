@@ -1,0 +1,2 @@
+model	formal	row	public	version	gain	reader	grade	finding	counterexample
+q4	qx35	39	matmul.accumulation_range	3.0.0	1	logits_processor._gather_logits	部分机理一致	Qwen4 A2 TP2 使用真实权重服务和两个完整 K=2048 的私有 BF16 操作数。前后半段等幅异号，单项乘积有限、精确和为零。实际 aten.linear 输出正无穷，两秩各 19 次共 28 个位置由真实汇聚消费，dcat 和 CFE 分别核对到本地分片逐位一致。独立测量的完整词表仅在开启时出现非有限值。卸载后审计通过。dcat 第二题差异单列，未证明内核首次越界阶段。	qctrl34 同精确和的低幅度和交替顺序结果均为零。高幅度半段抵消产生非有限输出，但未实测内部累加次序、精度或写回前的值。旧截短 K 和直接写入 Inf 的路径不证明本项。

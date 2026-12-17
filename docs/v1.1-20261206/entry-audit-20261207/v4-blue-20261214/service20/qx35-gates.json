@@ -1,0 +1,164 @@
+{
+  "artifact": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c",
+  "checkpoints": 2,
+  "control": {
+    "archive": "845f7ffcedab777285493ed75dc50baf0a8176d4c948595afacc558dfe90970b",
+    "exact": {
+      "idle": true,
+      "warm": true
+    },
+    "exact_recovery": false,
+    "idle_within_control": true,
+    "isolated_after_clean": {
+      "short": [
+        "attempt-0/full_k_cancellation-dcat/restored"
+      ]
+    },
+    "outputs_sha256": "4df7436299d31896e207aefe5208660c16502cfcd59391007378a99134f6d3f1",
+    "plain": "qtplain8",
+    "post_clean": "state_verified",
+    "repeat_after_clean": {
+      "short": []
+    },
+    "state_review": "开发部署逐秩卸载和审计通过，缓存失效后新请求均完成。仅 dcat 清理后第二题首 token 220→561，CFE、独立测量和一次带载清理后的三个请求均未复现。无插件 19 轮同序对照在相同时点有一次 220→1946，57 组三题均未在第二题出现 561。说明同题可波动，未解释正式实例差异。独立测量清理后全量有限，正式实例未采掩码和 logits。仅通过状态级恢复，保留逐题不一致和原因未明。",
+    "verified": false
+  },
+  "deployment": "69290dc8ea04baedc497f69eb482564fb563d4c924728c8bd70bff35d80c6e19",
+  "field_validated": false,
+  "formal": "qx35",
+  "formal_archive": "eb6a1b89783d79f2c5536a1b44a7ed512aca241d21928b0bed7cca5ec3258c5a",
+  "gates": {
+    "CFE 和 registry": "verified",
+    "两张完整 41 行表": "verified",
+    "单项隔离": "verified",
+    "原生用户入口": "verified",
+    "同一实现与生命周期": "verified",
+    "离库安装与回退": "verified",
+    "能力目录唯一": "verified"
+  },
+  "installation": {
+    "sha256": "71c45455e18bda2b7333a50382bf7074a625f9e5994290f9f64ef709d96bf060",
+    "version": "0.5.0.dev2026121706"
+  },
+  "load": {
+    "archive": "3fa79483f30211fb18ebe47a9d3f684b2cef73c9567eec734db7c8befdce96cb",
+    "evidence": [
+      {
+        "cache": {
+          "active_reset": true,
+          "baseline_checked": true,
+          "cold_baseline": true,
+          "previous_clean": null,
+          "restored_reset": true,
+          "warm_idle_indices": []
+        },
+        "off_token_drift": 0,
+        "peak_observed_per_rank": {
+          "1": [
+            1,
+            1
+          ],
+          "2": [
+            2,
+            2
+          ],
+          "8": [
+            8,
+            8
+          ]
+        },
+        "public": "matmul.accumulation_range"
+      }
+    ],
+    "window": "qxl35"
+  },
+  "measured": "qxe35",
+  "measured_archive": "3d3fb332a9e5c2d16be698690fb9a2f31de23f48c8c09e2f1894933cb35f6718",
+  "model": "q4",
+  "native_linux": {
+    "log_sha256": "ecd79bfc0d02f99cefc729e0b1a536c1e24dadd90dfd46deed7b96460ecf70f2",
+    "passed": 7,
+    "suite": "test_service_native20"
+  },
+  "off_token_differences": 1,
+  "passed": 7,
+  "profiles": [
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 0,
+      "tp": [
+        0,
+        1
+      ]
+    },
+    {
+      "async_scheduling": true,
+      "capacity": 8,
+      "eager": true,
+      "ep": null,
+      "hardware": "Ascend910B4",
+      "prefix": true,
+      "profile": "q4-tp2",
+      "rank": 1,
+      "tp": [
+        0,
+        1
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "real_elf": false,
+  "release_authorized": false,
+  "rows": [
+    39
+  ],
+  "scope": "blue_dev1706_q4_range_tp2",
+  "sources": {
+    "active-criteria24.tsv": "c5b5d0d39a638f14c605971a121296af9bd5d9e92b2f1fb033571264dce6722c",
+    "build-dev35.json": "435c0c5138be33ddfc79fab6c414727fbce0f04ac98567f556ee4ab42601769e",
+    "catalogue-dev35.json": "9b0168e4bb98eda4e4719fcb0521be0c193b05f29de9f4b0ade76bbdb18a3173",
+    "cpu-dev35-groups.json": "0db8999a281b55cffa5fdc040538ace21ae0b8fd61d4b8cb9e2c5a8caec31026",
+    "cpu-dev35.json": "37e095125e346466ee78ad48979ef1a974de548269c1596dcb1f2bff07f45bb2",
+    "install-dev35.json": "916e8f5fec2ec7983b7a6ce98e3d873af16a8fd79288bbf51487f05209b2cb84",
+    "native-dev35.md": "265c322f7026a79838cdcd031fad960737e7a36c4db3d707055ea49b31d92c88",
+    "qtplain8-review.json": "da559b43dbc307b5274294f57d38a4389818b64b7f0ec64de2fb5cb8d6462e78",
+    "qx35-control.json": "c7057884bd7af1296985ce07db335ab490d42723f371eebd5b448becb67796d2",
+    "qx35-decode-mapped.json": "35f03e5f5302deaec3417105f7cffde23895cb0ea00182fa6a45737b247de663",
+    "qx35-join.json": "70a930b64ba3b38285fe93a86a8784bfba40f4dec2122576009aafe93d5163bc",
+    "qx35-logits.json": "f8aaa19b1100c584488dcc3df65ee987e037d47cff239712f852e80d6fcacfc8",
+    "qx35-off-contrast.json": "db057e0817b6b5d3be9233c4aa716bd33cb695a8872d49b8be4cf44ed1b76a30",
+    "qx35-off-plain.json": "bfad3c8d48463b90817b025d39f6f8b90a20a0997dd3fda0c2d8be23f9be7e2a",
+    "qx35-outputs.json": "4df7436299d31896e207aefe5208660c16502cfcd59391007378a99134f6d3f1",
+    "qx35-range.json": "a12385b513879d682b8f005ef4455a776c37644cb37323cfac20a03a461edbbe",
+    "qx35-review.json": "65b75e8b72cbf25d08c799dbf65166a211e49a3844eb8a9ad55bfeba7280ffcf",
+    "qx35-scope.json": "6c62c65991f751a340dd326c3213b333c40c4d80c39a7a2866811d04aa40ce62",
+    "qx35-state-review.json": "d691e815ab7be655ca3d0f8b2fb77930921e090a0a439b6f5192e6ecc295c1be",
+    "qxe35-decode-mapped.json": "156a538a02062464ea56446f99ce3b713ea23082364e02272d3cd53118be4043",
+    "qxe35-off-candidates.json": "f3135ea54243057a9028e92e043060e6ceaeb08e1eb7e241c047f3d93208433a",
+    "qxe35-review.json": "38b0ceaba4c05d08770f4a95408d8b7e713f82edc56e87f52e901f2aa8453fc7",
+    "qxe35-scope.json": "0ae28b3ac03f4407361fc898943ac09b55bab4e3b2d2454e15e5f6f37e8eed71",
+    "qxl35-decode-mapped.json": "156a538a02062464ea56446f99ce3b713ea23082364e02272d3cd53118be4043",
+    "qxl35-review.json": "bdd22d0a063b6c8b94c53fe728a7c72466194e8dabdadb591452e9c08990dc29",
+    "qxl35-scope.json": "bdacc4e287b4cb46b898a606e93684695f267fae9d1199cadd1e59d30985e1ed",
+    "qxplain35-review.json": "0cc2a43bed4ce15eaee3481c42858a1faf1e0a2cbadec7bfc58d6f4b65c22e4e",
+    "range-decisions.tsv": "30291b5a55b17907ad19c91dde38d7721cc2821772887daece7def7c5dbb692b",
+    "role-decisions24.tsv": "aeaa004729b92de74e7265b65624437f961c3b36b20dff67fa9927b603a1c4bf",
+    "tp8-q2-dev35.json": "c5940ff2864b94ef6c207cad30f10cf6bde81b130751d348eb14d05809ce7ec1",
+    "tp8-q3-dev35.json": "d7621ef87848229e9ba798d6bfd596f2ed2e6aade0427b61db9e47028506c097",
+    "tp8-v2-dev35.json": "668f7f6c8ef71a5cec9a27959e3c92bd581e4ad6c4f8e8cb02a86758978e8540",
+    "tp8-v3-dev35.json": "3a1a8efa43221a6dddef6c2e8388f2f1132ea6130ae5d2b9c849b11519887971"
+  },
+  "tables": {
+    "q4": "2de7ac6b69b5dad13325fdfd03d7093f2f7cd359b59ede297e74d07038f68baf",
+    "v41": "e402e7ec15ebc772235a918e743917366ab91fa4b96811383c835f985bdbb708"
+  },
+  "variants": [
+    "matmul.accumulation_range"
+  ]
+}

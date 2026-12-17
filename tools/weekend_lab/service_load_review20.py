@@ -72,6 +72,11 @@ def check_role_reader(recipe, report, name, micro):
         reviewer=output_checks()
         check(reviewer.recipe_check(recipe)==micro,'OUTPUT_MODEL')
         expected[role]=reviewer.SHARED if micro else reviewer.HEAD
+    if role=='matmul_inputs':
+        from service_trial21 import range_checks
+        reviewer=range_checks(micro)
+        reviewer.recipe_check(recipe)
+        expected[role]=reviewer.READER
     if role=='head_reduction':
         from service_trial21 import reduction_checks
         reviewer=reduction_checks()
@@ -96,7 +101,7 @@ def check_role_reader(recipe, report, name, micro):
           and recipe['consumer']==report['reader']==expected[role]
           and report['readers']==sum(int(k.split('-')[0])*n for k,n in report['batches'].items())>0,
           'LOAD_ROLE_READER')
-    if micro or role in ('projection_output','head_reduction','vocabulary','mlp_output','expert_capacity','expert_routing'):
+    if micro or role in ('projection_output','head_reduction','matmul_inputs','vocabulary','mlp_output','expert_capacity','expert_routing'):
         check('fused_steps' not in report, 'LOAD_UNEXPECTED_FUSION_FIELD')
     else:
         check(type(report.get('fused_steps')) is int and report['fused_steps']==0, 'LOAD_QSA_DISPATCH')
@@ -255,6 +260,12 @@ def review_load(read,hashes,info,*,completed_case=None):
                 step=sampler.wave(prior,before,micro=micro,random=random,greedy=greedy)
                 for x in ranks:
                     x['sampling']=step
+            if role=='matmul_inputs':
+                from service_trial21 import range_checks
+                checker=range_checks(micro)
+                reader_proof=checker.wave(prior,before,micro=micro)
+                for x in ranks:
+                    x['cancellation']=reader_proof['by_rank'][x['rank']]
             if role in ('head_reduction','projection_output'):
                 from service_trial21 import reduction_checks, output_checks
                 checker=output_checks() if role=='projection_output' else reduction_checks()
@@ -315,7 +326,7 @@ def review_load(read,hashes,info,*,completed_case=None):
                       not x['attempts']['failed'],'SAMPLER_GREEDY_SKIPPED')
             final={r['rank']:r['final'] for r in closed['ranks']}
             terminal=sampler.wave(final,post,micro=micro,random=sampler.request(get('close-request')))
-        if role in ('head_reduction','projection_output'):
+        if role in ('head_reduction','projection_output','matmul_inputs'):
             final={r['rank']:r['final'] for r in closed['ranks']}
             terminal=checker.wave(final,prior,micro=micro)
         if vocab:
@@ -332,7 +343,7 @@ def review_load(read,hashes,info,*,completed_case=None):
         conditions=dict(under_load=all(i['inflight'] and i['wait']>0 for i in switches),
                         intervals=all(v['concurrent'] is not False for v in stats.values()),
                         consumer=all(x['matched'] for v in stats.values() for x in v['ranks']))
-        if role in ('expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction','projection_output'):
+        if role in ('expert_capacity','expert_routing','shared_gate','vocabulary','head_reduction','projection_output','matmul_inputs'):
             conditions['last_computation']=terminal['verified']
         if role=='sampler':
             conditions.update(greedy=negative['verified'],last_computation=terminal['verified'],
