@@ -270,7 +270,8 @@ def merge_views(records, *, startup=None):
     require({str(k):v for k,v in first['tp_groups'].items()} == {str(k):v for k,v in groups.items()}
             and members == groups[0]+groups[1], 'TP_ORDER')
     return dict(run=front['run'], port=front['port'], apis=sorted(indexes), tp=groups,
-                api_roster=roster, phase=phase, operation=operation,
+                api_roster=roster, phase=phase, operation=operation, api_count=count,
+                profile=front['profile'], width=front['width'], lb=front['lb'],
                 ep=first['identity'][0]['ep'], boots={x['rank']:x['boot'] for x in first['identity']},
                 async_scheduling=first['identity'][0]['async_scheduling'], prefix=first['identity'][0]['prefix'],
                 qualification_granted=False, control_enabled=False)

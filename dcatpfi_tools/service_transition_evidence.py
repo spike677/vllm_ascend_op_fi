@@ -94,16 +94,113 @@ def complete(ctx,engine,ranks,*,stage):
                 resume_allowed=stage!='drained', state_unchanged=stage=='no_write',
                 prefix_reset_verified=ctx.invalidate and stage in ('applied','rolled_back'))
 
-def review_replicas(ctx, census, engine_boots, receipts, *, stage):
+
+def _natural(value):
+    return type(value) is int and value >= 0
+
+
+def _same_operation(ctx, item, ingress):
+    _stamp(ctx, item)
+    _check(all(type(item.get(k)) is type(ingress[k]) and item[k] == ingress[k]
+               for k in ('port', 'operation', 'coordinator', 'launch')),
+           'FOREIGN_COORDINATOR')
+
+
+def review_ingress(ctx, census, ingress):
+    """Check the closed-entrance barrier, without acquiring a pause or opening a gate."""
+    from .service_replicas import capture_id
+    apis = census.get('apis')
+    roster = census.get('api_roster')
+    _check(apis in ([0], [0, 1]) and all(_natural(i) for i in apis) and
+           type(census.get('api_count', len(apis))) is int and
+           census.get('api_count', len(apis)) == len(apis), 'API_COUNT')
+    if roster is not None:
+        _check(type(roster) is dict and all(_natural(i) for i in roster) and
+               set(roster) == set(apis), 'API_ROSTER')
+    if apis == [0]:
+        # Historical single-entrance evidence retains its original scope.
+        _check(ingress is None, 'UNEXPECTED_MULTI_API')
+        return
+    _check(type(ingress) is dict and roster is not None, 'MULTI_API_COORDINATOR_REQUIRED')
+    _stamp(ctx, ingress)
+    _check(census['run'] == ctx.service and census.get('phase') == 'startup' and
+           census.get('api_count') == 2 and census.get('lb') == 'internal' and
+           (census.get('profile'), census.get('width')) in (('q4', 2), ('v41', 8)) and
+           len(ctx.ranks) == 2 * census['width'] and _natural(census.get('port')) and
+           0 < census['port'] <= 65535 and census['port'] == ingress.get('port') and
+           census.get('operation') == ingress.get('launch') == capture_id(census, 'startup'),
+           'FOREIGN_DISCOVERY')
+    _check(all(type(ingress.get(k)) is str and ingress[k] for k in ('operation', 'coordinator'))
+           and ingress['operation'] != ingress['launch'] and ingress.get('exclusive') is True
+           and ingress.get('closed') is True and ingress.get('roster_locked') is True and
+           _natural(ingress.get('sequence')), 'COORDINATOR_REQUIRED')
+    rows = ingress.get('receipts')
+    _check(type(rows) is list and len(rows) == len(apis), 'API_COUNT')
+    seen, boots, pids, tickets, acks = set(), set(), set(), set(), set()
+    for row in rows:
+        _same_operation(ctx, row, ingress)
+        i, boot, pid = row.get('api'), row.get('boot'), row.get('pid')
+        _check(_natural(i) and i in roster and i not in seen and
+               type(boot) is str and len(boot) == 32 and boot not in boots and
+               _natural(pid) and pid > 0 and pid not in pids and
+               roster[i] == dict(pid=pid, boot=boot), 'API_PROCESS')
+        ticket, ack = row.get('ticket'), row.get('ack')
+        _check(type(ticket) is str and ticket and ticket not in tickets and
+               _natural(ack) and ack not in acks and ack < ingress['sequence'] and
+               row.get('stage') == 'closed' and row.get('held') is True and
+               row.get('ready') is True and row.get('ok') is True and
+               _all_zero(row, ('accepted', 'streams', 'submissions', 'pending_outputs',
+                               'cancellations', 'pending_admissions')), 'INGRESS_DRAIN')
+        seen.add(i)
+        boots.add(boot)
+        pids.add(pid)
+        tickets.add(ticket)
+        acks.add(ack)
+
+
+def review_dispatch(ctx, item, ingress):
+    """Each engine sees one invocation per stage from the same coordinator."""
+    _same_operation(ctx, item, ingress)
+    _check(type(item.get('dispatches')) is int and item['dispatches'] == 1 and
+           item.get('roster_locked') is True and item.get('admission_closed') is True,
+           'ENGINE_DISPATCH')
+
+
+def review_reopen(ctx, census, ingress, final, verified_at):
+    """Offline audit of a decision issued after both engine confirmations."""
+    review_ingress(ctx, census, ingress)
+    _same_operation(ctx, final, ingress)
+    _check(_natural(verified_at) and _natural(final.get('sequence')) and
+           ingress['sequence'] < verified_at < final['sequence'] and
+           final.get('verified_both') is True and final.get('roster_locked') is True and
+           type(final.get('decision')) is str and final['decision'], 'EARLY_REOPEN')
+    rows = final.get('receipts')
+    _check(type(rows) is list and len(rows) == 2, 'REOPEN_COUNT')
+    held = {x['api']: x for x in ingress['receipts']}
+    acks = set()
+    for item in rows:
+        _same_operation(ctx, item, ingress)
+        i, ack = item.get('api'), item.get('ack')
+        _check(_natural(i) and i in held and _natural(ack) and ack > final['sequence']
+               and ack not in acks and item.get('ok') is True and item.get('stage') == 'reopened'
+               and item.get('continuous_hold') is True and item.get('decision') == final['decision']
+               and all(type(item.get(k)) is type(held[i][k]) and item[k] == held[i][k]
+                       for k in ('pid', 'boot', 'ticket')), 'REOPEN_RECEIPT')
+        del held[i]
+        acks.add(ack)
+
+
+def review_replicas(ctx, census, engine_boots, receipts, *, stage, ingress=None):
     """Offline check of two owner-held boundaries. Never opens or resumes a service."""
     from dataclasses import replace
+    review_ingress(ctx, census, ingress)
     groups = census['tp']
     _check(set(groups) == set(engine_boots) == {0, 1} and
            all(type(k) is int for k in (*groups, *engine_boots)) and
            all(type(v) is str and v for v in engine_boots.values()) and
            len(set(engine_boots.values())) == 2, 'ENGINE_IDENTITY')
     _check(census['run'] == ctx.service and census['prefix'] is ctx.prefix and
-           census['apis'] == [0] and tuple(groups[0]+groups[1]) == ctx.ranks and
+           tuple(groups[0]+groups[1]) == ctx.ranks and
            len(groups[0]) == len(groups[1]) in (2, 8) and set(census['boots']) == set(ctx.ranks)
            and len(set(census['boots'].values())) == len(ctx.ranks), 'CONTROL_SCOPE')
     _check(isinstance(receipts, (list, tuple)) and len(receipts) == 2, 'INCOMPLETE_ENGINES')
@@ -120,6 +217,10 @@ def review_replicas(ctx, census, engine_boots, receipts, *, stage):
             and x.get('boot') == census['boots'][x['rank']]
             and x.get('async_scheduling') is census['async_scheduling'] for x in workers),
             'WORKER_IDENTITY')
+        if ingress is not None:
+            review_dispatch(ctx, item, ingress)
+            _check(all(w.get('operation') == ingress['operation'] for w in workers),
+                   'STALE_WORKER_OPERATION')
         _check(_all_zero(item, ('requests',)), 'ENGINE_NOT_DRAINED')
         result = complete(replace(ctx, ranks=tuple(groups[i])), item, workers, stage=stage)
         checked[i] = result['ranks']
