@@ -2,7 +2,7 @@
 from .quant_squeeze_v2 import require
 from .service_admission import identify, location_identity, runner_api
 from .service_profiles import Q4,V41
-from .service_catalogue import CONTRACTS, ORDER_NAME, NONFINITE_NAME, NONFINITE, ORDER
+from .service_catalogue import CONTRACTS, ORDER_NAME, NONFINITE_NAME, NONFINITE, ORDER, RANGE_NAME, RANGE
 from .service_vocabulary_site import check_path,SITE
 from .vocabulary_contract import describe,review
 
@@ -27,7 +27,7 @@ def validate_group(sites,members,spec):
     """Every original column is read once. No designated writer rank."""
     require(len(sites)==len(members)>0,'ORDER_GROUP_SIZE')
     output=spec.role==NONFINITE
-    require(output or spec.role==ORDER,'HEAD_ROLE')
+    require(output or spec.role in (ORDER,RANGE),'HEAD_ROLE')
     parts=[s['ownership']['partition'] for s in sites]
     # One contiguous sentinel per shard, in addition to exact shard boundaries.
     sentinels=tuple(p['shard']['org_vocab_start_index'] for p in parts)
@@ -41,9 +41,17 @@ def validate_group(sites,members,spec):
                 and w['shape']==[p['weight_rows'],d['hidden']]
                 and w['dtype']=='torch.bfloat16' and w['stride']==[d['hidden'],1]
                 and d['storage_format']==2 and d['mode']=='STANDARD'
-                and d['consumer']==spec.role.reader('q4' if output else None)
+                and d['consumer']==spec.role.reader('q4' if output or spec.role==RANGE else None)
                 and d['hidden']>0 and d['gather']=='all_gather','ORDER_SITE_GROUP')
-        if output:
+        if spec.role==RANGE:
+            from .service_matmul_call import reference
+            plan=reference(d['hidden'],spec.gain)
+            require(s['site']==SITE and s['method']=='Q4Range'
+                    and d['pattern']==plan.pattern and d['exponent']==plan.exponent
+                    and d['operator']=='aten.linear.default'
+                    and d['weight_backing']==p['weight_rows']*d['hidden']*2<=512<<20,
+                    'RANGE_HEAD_SITE')
+        elif output:
             require(d['feature']==0 and d['columns']==spec.gain==1 and
                     s['site']==SITE and s['method']=='Q4Nonfinite','NONFINITE_HEAD_SITE')
         else:
@@ -57,13 +65,17 @@ def candidate(runner,identity,*,name=ORDER_NAME):
     import torch
     from .service_reduction import Q4Reduction,V41Reduction
 
-    require(name in (ORDER_NAME,NONFINITE_NAME),'HEAD_CONTRACT')
+    require(name in (ORDER_NAME,NONFINITE_NAME,RANGE_NAME),'HEAD_CONTRACT')
     spec=CONTRACTS[name]
     model=identify(runner)
     q4=model is Q4
     require((q4 and runner_api(runner)=='v2' and runner.batch_sharder is None)
             or (model is V41 and runner_api(runner)=='v1'),'ORDER_RUNNER')
-    if name==NONFINITE_NAME:
+    if name==RANGE_NAME:
+        from .service_matmul_head import Q4Range
+        require(q4,'RANGE_HEAD_MODEL')
+        adapter=Q4Range
+    elif name==NONFINITE_NAME:
         from .service_nonfinite_head import Q4Nonfinite
         require(q4,'NONFINITE_HEAD_MODEL')
         adapter=Q4Nonfinite
@@ -88,7 +100,15 @@ def candidate(runner,identity,*,name=ORDER_NAME):
     scope=dict(partition=p)
     facts=dict(sources=sources,group=list(members),hidden=width,storage_format=2,
                mode='STANDARD',gather='all_gather',consumer=spec.role.reader(adapter.model))
-    facts.update(dict(feature=0,columns=spec.gain) if name==NONFINITE_NAME else dict(groups=spec.gain))
+    if name==RANGE_NAME:
+        from .service_matmul_call import reference
+        from .service_matmul_layout import backing
+        plan=reference(width,spec.gain)
+        require(w.storage_offset()==0 and backing(w)==w.numel()*w.element_size(),'RANGE_HEAD_BACKING')
+        facts.update(pattern=plan.pattern,exponent=plan.exponent,operator='aten.linear.default',
+                     weight_backing=backing(w))
+    else:
+        facts.update(dict(feature=0,columns=spec.gain) if name==NONFINITE_NAME else dict(groups=spec.gain))
     witness=location_identity(identity,SITE,adapter.__name__,scope,
                               dict(operands=proof,role=spec.role.version,dispatch=facts))
     return dict(site=SITE,method=adapter.__name__,role=spec.role.key,dispatch=facts,

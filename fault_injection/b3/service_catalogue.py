@@ -39,6 +39,9 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
 SAMPLING = Role('sampler','sampler.1','有效随机请求选词前',
                 '撤销采样包装，释放私有操作数，不回卷业务随机数流',
                 'categorical_sample','probs.div_.argmax')
+RANGE = Role('matmul_inputs','matmul_inputs.1','全部行均有效时，在本次 BF16 矩阵乘实际取参前',
+             '排空真实读者，释放私有操作数，撤销绑定并隔离派生缓存',
+             'logits_processor._gather_logits','wo_b.all_reduce')
 NONFINITE = Role('projection_output','projection_output.1','投影已经完成、对应读者消费之前',
                  '等待读者完成，释放私有结果、撤销绑定并隔离受影响的派生缓存',
                  'logits_processor._gather_logits','torch._foreach_add')
@@ -87,6 +90,8 @@ class Contract:
                 (self.mode=='repeat_counter' and self.gain==1) or
                 (self.mode=='exponential_noise' and 1<self.gain<=65536))):
             raise ValueError('SERVICE_SAMPLING_PARAMETER')
+        if self.role==RANGE and (self.mode!='full_k_cancellation' or type(self.gain) is not int or self.gain!=1):
+            raise ValueError('SERVICE_RANGE_PARAMETER')
         if self.role==NONFINITE and (self.mode!='output_inf' or type(self.gain) is not int or self.gain!=1):
             raise ValueError('SERVICE_OUTPUT_FEATURES')
         if self.role==ORDER and (self.mode!='reverse_bf16' or type(self.gain) is not int
@@ -225,6 +230,14 @@ CONTRACTS[SAMPLING_NAME] = Contract('repeat_counter',1,'3.0.0',
     '只改随机采样的私有计数器，保留种子、温度、原序列位置、贪心行与未完成预填充行',
     '核实际分类采样入口、计数器差异与最终有效选词。与指数噪声除法分列',SAMPLING)
 
+RANGE_NAME = 'b3.row39.accumulation_range'
+if RANGE_NAME not in LIBRARY or RANGE_NAME in CONTRACTS:
+    raise ValueError('SERVICE_RANGE_NAME')
+CONTRACTS[RANGE_NAME] = Contract('full_k_cancellation',1,'3.0.0',
+    '私有 BF16 操作数全 K 抵消，前半乘积正、后半负。幅度为按 K 计算的最小越界参考幅度的 {gain} 倍',
+    '保持原输入、权重与全部 K 项，单项有限，精确和为零。使用算子真实输出，不修改返回值',
+    '核私有操作数、局部非有限值及读者实收。未证明内核累加器类型和首次越界位置',RANGE)
+
 NONFINITE_NAME = 'b3.row23.nonfinite_projection'
 if NONFINITE_NAME not in LIBRARY or NONFINITE_NAME in CONTRACTS:
     raise ValueError('SERVICE_NONFINITE_NAME')
@@ -315,7 +328,7 @@ def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
-    if c.role in (ORDER,NONFINITE,SAMPLING):
+    if c.role in (ORDER,NONFINITE,SAMPLING,RANGE):
         result['handler']=c.mode
     if c.role==VOCAB:
         result.update(handler=c.mode, token_ids=list(c.token_ids), snapshot_cap_bytes=c.snapshot_cap_bytes)
