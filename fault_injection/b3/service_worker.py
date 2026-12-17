@@ -14,7 +14,7 @@ from .service_admission import identify, deployment, ownership, runner_api, loca
 from .service_profiles import Q4, V41, PROFILES, group_members
 
 SITE = Q4.path.format(layer=Q4.layer)
-from .service_catalogue import CONTRACTS, PROJECTION, ALIAS, MAIN_CACHE, MLP, ROUTING, OVERFLOW, GATE, VOCAB, ORDER, NONFINITE, SAMPLING, RANGE, DESTINATION
+from .service_catalogue import CONTRACTS, PROJECTION, ALIAS, MAIN_CACHE, MLP, ROUTING, OVERFLOW, GATE, VOCAB, ORDER, NONFINITE, SAMPLING, RANGE, DESTINATION, KEY_MASS
 
 RECIPES = {n: (c if c.role != PROJECTION else
                PROJECTIONS[n] if n in PROJECTIONS else Squeeze(c.mode, c.gain))
@@ -217,6 +217,10 @@ def candidate(runner, identity, role=PROJECTION):
             return head_candidate(runner,identity,name=NONFINITE_NAME)
         from .service_nonfinite_shared import candidate as shared_candidate
         return shared_candidate(runner,identity)
+    if role == KEY_MASS:
+        from .service_replay_site import candidate as replay_candidate
+        from .service_catalogue import MASS_NAME
+        return replay_candidate(runner,identity,CONTRACTS[MASS_NAME])
     if role == DESTINATION:
         from .service_destination_site import candidate as residual_candidate
         from .service_catalogue import DESTINATION_NAME

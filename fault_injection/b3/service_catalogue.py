@@ -39,6 +39,10 @@ OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计�
 SAMPLING = Role('sampler','sampler.1','有效随机请求选词前',
                 '撤销采样包装，释放私有操作数，不回卷业务随机数流',
                 'categorical_sample','probs.div_.argmax')
+KEY_MASS = Role('attention_key_mass','attention_key_mass.1',
+                '每个有效请求在本步首个可分组的因果行，注意力发布后、门控或逆旋转前',
+                '排空后撤销包装，释放临时操作数并失效派生缓存',
+                'qsa.gate.o_proj','mla.inverse_rotary.project')
 DESTINATION = Role('residual_destination','residual_destination.1',
                    '本层原始注意力输出完成后、首个残差合并读取前',
                    '释放私有残差、撤销绑定并隔离派生缓存',
@@ -94,6 +98,8 @@ class Contract:
                 (self.mode=='repeat_counter' and self.gain==1) or
                 (self.mode=='exponential_noise' and 1<self.gain<=65536))):
             raise ValueError('SERVICE_SAMPLING_PARAMETER')
+        if self.role==KEY_MASS and (self.mode!='first_key_mass' or type(self.gain) is not int):
+            raise ValueError('SERVICE_KEY_MASS_GROUP')
         if self.role==DESTINATION and (self.mode!='attention_residual' or type(self.gain) is not int or self.gain!=1):
             raise ValueError('SERVICE_DESTINATION_CHANNEL')
         if self.role==RANGE and (self.mode!='full_k_cancellation' or type(self.gain) is not int or self.gain!=1):
@@ -236,6 +242,14 @@ CONTRACTS[SAMPLING_NAME] = Contract('repeat_counter',1,'3.0.0',
     '只改随机采样的私有计数器，保留种子、温度、原序列位置、贪心行与未完成预填充行',
     '核实际分类采样入口、计数器差异与最终有效选词。与指数噪声除法分列',SAMPLING)
 
+MASS_NAME = 'b3.row28.attention_denominator_proxy'
+if MASS_NAME not in LIBRARY or MASS_NAME in CONTRACTS:
+    raise ValueError('SERVICE_KEY_MASS_NAME')
+CONTRACTS[MASS_NAME] = Contract('first_key_mass',4,'3.0.0',
+    '按真实可见键顺序，每 {gain} 个键一组，分母重复计入首组键的贡献',
+    '保持分子、缓存、位置和其他行。前后采用同一指数基准，sink 仅参与一次',
+    '核正常重算与原算子差异、重复项、实际读者。只在输出处替换私有操作数，未修改内核',KEY_MASS)
+
 DESTINATION_NAME = 'b3.row26.attention_destination'
 if DESTINATION_NAME not in LIBRARY or DESTINATION_NAME in CONTRACTS:
     raise ValueError('SERVICE_DESTINATION_NAME')
@@ -342,7 +356,7 @@ def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
-    if c.role==DESTINATION:
+    if c.role in (DESTINATION, KEY_MASS):
         result.update(handler=c.mode,kind='transient')
     if c.role in (ORDER,NONFINITE,SAMPLING,RANGE):
         result['handler']=c.mode

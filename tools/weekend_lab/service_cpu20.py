@@ -45,6 +45,11 @@ def suites_for(wheel):
         has_survey='fault_injection/b3/service_projection_survey.py' in archive.namelist()
         has_range='fault_injection/b3/service_matmul_head.py' in archive.namelist()
         has_reduce='fault_injection/b3/service_matmul_v41.py' in archive.namelist()
+        has_mass='fault_injection/b3/service_replay.py' in archive.namelist()
+        if has_mass or 'dev2026121709' in wheel.name:
+            check(has_mass and 'fault_injection/engines/attention.py' in archive.namelist() and
+                  all('fault_injection/b3/service_replay_'+p+'.py' in archive.namelist()
+                      for p in ('ops','pages','step','site')), 'MASS_COMPONENT')
         has_destination='fault_injection/b3/service_destination.py' in archive.namelist()
         if has_destination or 'dev2026121708' in wheel.name:
             check(has_destination and all('fault_injection/b3/service_destination_'+p+'.py' in archive.namelist()
@@ -120,6 +125,9 @@ def suites_for(wheel):
     if has_range:
         check(has_result and has_reduction, 'RANGE_READERS')
         cache_tests+=('test_service_range_head',)
+    if has_mass:
+        cache_tests+=('test_service_attention_mass','test_service_replay_ops','test_service_replay_pages',
+                      'test_service_replay_read')
     if has_destination:
         cache_tests+=('test_service_destination_ops','test_service_destination_read')
     if has_reduce:
