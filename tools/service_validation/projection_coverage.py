@@ -51,7 +51,8 @@ def compare(first, on, restored):
 
 def check_pair(cycles, contract):
     require(len(cycles) == 2 and {c['program'] for c in cycles} == set(PROGRAMS), 'ENTRIES')
-    require(len({c['scope'] for c in cycles}) == 1, 'SCOPE')
+    require(len({c['scope'] for c in cycles}) == 1
+            and cycles[0].get('target_filter')==cycles[1].get('target_filter'), 'SCOPE')
     for c in cycles:
         require(c['variant'] == contract['name'] and c['public'] == contract['public']
                 and c['version'] == contract['version'] and not c['qualification_granted'], 'VARIANT')
@@ -120,6 +121,89 @@ def traffic_summary(cycle, workers, topk, experts):
                 experts_total=experts, by_destination=[r['from_engine'] for r in rows])
 
 
+def layer_traffic(cycle, workers, dispatch, response):
+    """Count each logical token once and its distinct expert routes per layer."""
+    k, experts = dispatch['k'], dispatch['experts']
+    paths, layers = dispatch['paths'], dispatch['layers']
+    slots = dispatch['placement']['slots']
+    members = dispatch['placement']['ep']
+    require(dispatch['layer_axis']=='ep_stack.1' and len(paths)==len(layers)>1
+            and layers==list(range(len(paths))) and paths==cycle['paths']
+            and len(set(paths))==len(paths) and len(set(members))==len(members)==len(slots)
+            and {w['rank'] for w in workers}==set(members), 'LAYER_AXIS')
+    by_layer = []
+    origins = cycle['source_tokens']
+    rows = cycle['distribution']
+    require(all(x['rank']==w['rank']==z['rank'] and z['value']['report']['paths']==paths
+               and set(x['by_path'])==set(z['value']['report']['by_path'])==set(paths)
+               for x,w,z in zip(rows,workers,response['ranks'],strict=True)), 'LAYER_MEMBER')
+    for layer,path in zip(layers,paths,strict=True):
+        derived = []
+        for rank, item in zip(rows,response['ranks'],strict=True):
+            who = rank['rank']
+            piece = rank['by_path'][path]
+            report = item['value']['report']['by_path'][path]
+            incoming = piece['incoming']
+            unseen = piece['unseen']
+            require(report['orders_sha256']==piece['orders_sha256']
+                    and report['remote_to_idle']==piece['remote_to_idle']
+                    and report['changed']==piece['changed'] and report['active_pairs']==sum(incoming)
+                    and sorted(unseen+report['experts_seen'])==sorted(slots[members.index(who)])
+                    and incoming==[report['per_engine'].get(str(i),0) for i in range(len(rows))],
+                    'LAYER_READER')
+            derived.append(dict(rank=who, experts_seen=report['experts_seen'], experts_unseen=unseen,
+                                active_pairs=sum(incoming), from_engine=incoming,
+                                remote_to_idle=piece['remote_to_idle']))
+        middle=dict(distribution=derived,source_tokens=origins,
+                    all_experts_observed=all(not r['experts_unseen'] for r in derived),
+                    cross_engine=sum(r['active_pairs']-r['from_engine'][i] for i,r in enumerate(derived)),
+                    remote_to_idle=sum(r['remote_to_idle']for r in derived))
+        by_layer.append(dict(layer=layer,path=path,**traffic_summary(middle,workers,k,experts)))
+    require(sum(v['from_other_engine'] for v in by_layer)==cycle['stack_cross_engine']
+            and sum(v['to_idle_engine'] for v in by_layer)==cycle['remote_to_idle']
+            and cycle['all_experts_observed'] is all(v['experts_seen']==experts for v in by_layer),
+            'LAYER_TOTAL')
+    return dict(source_tokens=origins, layer_count=len(layers),
+                active_pairs=sum(v['active_pairs'] for v in by_layer),
+                from_other_engine=cycle['stack_cross_engine'], to_idle_engine=cycle['remote_to_idle'],
+                by_layer=by_layer)
+
+
+def replica_readers(cycle, workers, dispatch, response):
+    """Keep local schedules disjoint, including idle peers and persistent writes."""
+    from tools.service_validation.replica_projection_review import check_axis
+    paths={p[k]:(p['layer'],k) for p in dispatch['readers'] for k in ('qkv','index')}
+    require(len(paths)==cycle['binding_coverage']==2*len(dispatch['geometry']['layers']),
+            'REPLICA_PATHS')
+    resident=cycle.get('change_domain')=='persistent_operand'
+    queries=set()
+    rows=[]
+    for w,reply,checked in zip(workers,response['ranks'],cycle['distribution'],strict=True):
+        engine=w['replica']['engine']
+        report=reply['value']['report']
+        keys,axis=check_axis(report,engine,set(paths),cycle['producer_mode']=='shared_int8',{})
+        require(reply['rank']==w['rank'] and keys.isdisjoint(queries)
+                and checked['replica_axis']==axis, 'REPLICA_DOMAIN')
+        queries.update(keys)
+        reads=report['physical_reads']
+        if resident:
+            require(checked.get('reads_by_modified_path',{})==reads, 'PERSISTENT_READER')
+        require(checked.get('path_changes',{})==report['changed_rows']
+                and set(reads).issubset(paths), 'REPLICA_CHANGES')
+        details=[]
+        for path,(layer,role) in sorted(paths.items()):
+            changed=report['changed_rows'].get(path,0)
+            calls=reads.get(path,0)
+            require(calls==axis['steps'] and (not resident or changed==0), 'REPLICA_STEPS')
+            details.append(dict(path=path,layer=layer,role=role,calls=calls,
+                                valid=report['valid_rows'].get(path,0),changed_input_rows=changed,
+                                reads_of_modified_storage=calls if resident else 0))
+        rows.append(dict(rank=w['rank'],engine=engine,steps=axis['steps'],
+                         dummy=axis['dummy'],no_forward=axis['no_forward'],
+                         valid=axis['valid'],batch_counts=axis['batch_counts'],physical=details))
+    return rows
+
+
 def entry(doc, r, c, workers):
     prefix = ('dcat-' if c['program'] == 'dcat' else 'cfe-') + c['public'].split('.')[-1] + '-'
     def read(name):
@@ -131,7 +215,8 @@ def entry(doc, r, c, workers):
             and cleaned['recovery_proven'] and cleaned['active_key'] is None, 'RESULT')
     require([x['evidence']['operation'] for x in (opened, cleaned)] == c['operation']
             and result['audit'] and result['entry'] == c['program'] and result['name'] == c['variant']
-            and result['selection'] == r['scope'] and not result['qualification_granted'], 'CHAIN')
+            and result['selection'] == c.get('target_filter',r['scope'])
+            and not result['qualification_granted'], 'CHAIN')
     require(result['owner'] == opened['active_key'], 'OWNER')
     key = [r['run'],result['owner']['owner'],c['generation'],c['variant']]
     require(opened['active_key']['key'] == key, 'LEASE')
@@ -170,10 +255,34 @@ def entry(doc, r, c, workers):
     require(c['changed'] == [x['on_token_changed'] for x in effects] and
             c['restored_equal'] == [not x['off_token_changed'] for x in effects], 'EFFECT')
     # Per-reader data is cumulative. The last query spans all preceding waves.
-    details = observe(r['protocol'], c['public'], response)
+    primary = sites[str(workers[0]['rank'])]['dispatch']
+    details = observe(r['protocol'], c['public'], response, dispatch=primary)
     if details:
         details['cumulative_query'] = 'device/' + prefix + 'query-' + str(index) + '.json'
-    if 'cross_engine' in c:
+    if r['protocol'] in ('q4-dp-queries','q4-dp-scales','q4-dp-persistent'):
+        details['replica_readers']=replica_readers(c,workers,primary,response)
+    if r['protocol']=='q4-dp-persistent':
+        from fault_injection.b3.service_qsa_replicas import weight_subset,weight_filter,weight_paths
+        layers=weight_subset(doc('in/profile')['weight_layers'])
+        criteria=r['scope']
+        copies=c['copied_before']
+        if c['producer_mode']=='weight':
+            criteria=weight_filter(layers)
+            bound=weight_paths(primary,layers)
+            require(len(bound)==c['binding_coverage'] and
+                    set(bound).isdisjoint(copies['protected']['untouched']) and
+                    c['copied_after']['protected']==copies['protected'], 'WEIGHT_CLOSURE')
+        else:
+            require(c['producer_mode']=='weight_scale' and 'protected' not in copies, 'SCALE_CLOSURE')
+        require(c['target_filter']==primary['filter']==criteria
+                and all(x['dispatch']==primary for x in sites.values()),'PERSISTENT_FILTER')
+        details.update(target_filter=criteria,paths=c['binding_coverage'],snapshots=c['snapshots'],
+                       copied_before=copies,copied_after=c['copied_after'])
+    if r['protocol']=='q4-ep-stack':
+        require('cross_engine' not in c and all(x['dispatch']==primary for x in sites.values()),
+                'STACK_DISPATCH')
+        details['traffic']=layer_traffic(c,workers,primary,response)
+    elif 'cross_engine' in c:
         targets = [item['dispatch'] for item in sites.values()]
         first = targets[0]
         require(all(x == first for x in targets), 'ROUTE_DISPATCH')

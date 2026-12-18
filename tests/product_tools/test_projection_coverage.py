@@ -83,6 +83,51 @@ class Coverage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'ROUTE'):
             traffic_summary(cycle,workers[::-1],2,4)
 
+    def test_large_review_reverse_seek_uses_identical_bytes(self):
+        import io
+        import tarfile
+        from tools.service_validation.qsa_producer_review import _archive
+        with io.BytesIO() as raw:
+            with tarfile.open(fileobj=raw,mode='w:gz') as tg:
+                for key,body in [('a',b'x'*(3<<20)),('b',b'tail')]:
+                    item=tarfile.TarInfo(key)
+                    item.size=len(body)
+                    tg.addfile(item,io.BytesIO(body))
+            for limit in (128,4<<20):
+                with _archive(raw.getvalue(),limit) as archive:
+                    self.assertEqual(archive.extractfile('b').read(),b'tail')
+                    self.assertEqual(archive.extractfile('a').read(),b'x'*(3<<20))
+            with self.assertRaises(ValueError):
+                _archive(raw.getvalue(),-1)
+
+    def test_dual_engine_reads_exclude_dummy_and_preserve_weight_evidence(self):
+        from tools.service_validation.projection_coverage import replica_readers
+        from tools.service_validation.replica_projection_review import check_axis
+        workers=[dict(rank=i,replica=dict(engine=i)) for i in (0,1)]
+        sites=dict(readers=[dict(qkv='a',index='b',layer=3)],geometry=dict(layers=[3]))
+        cycle=dict(binding_coverage=2,producer_mode='weight',change_domain='persistent_operand',distribution=[])
+        response=dict(ranks=[])
+        for i in (0,1):
+            axis=dict(engine=i,dummy=3,no_forward=1,omitted=0,steps=[
+                 dict(counts=[i+1],requests=[str(i)*64],slots=[0])])
+            report=dict(replica_axis=axis,events=dict(steps=1),steps=1,open_step=False,
+                        recovery_required=False,producer_members={'1':1},multi_reads={},
+                        valid_rows={'a':i+1,'b':i+1},physical_reads={'a':1,'b':1},changed_rows={'a':0,'b':0})
+            _,sample=check_axis(report,i,{'a','b'},False,{})
+            cycle['distribution'].append(dict(replica_axis=sample,path_changes={'a':0,'b':0},
+                                              reads_by_modified_path={'a':1,'b':1}))
+            response['ranks'].append(dict(rank=i,value=dict(report=report)))
+        rows=replica_readers(cycle,workers,sites,response)
+        self.assertEqual([r['valid'] for r in rows],[1,2])
+        self.assertEqual(sum(p['reads_of_modified_storage'] for r in rows for p in r['physical']),4)
+        report['replica_axis']['steps'][0]['requests']=['0'*64]
+        with self.assertRaisesRegex(ValueError,'REPLICA_DOMAIN'):
+            replica_readers(cycle,workers,sites,response)
+        report['replica_axis']['steps'][0]['requests']=['1'*64]
+        cycle['distribution'][1]['reads_by_modified_path']['a']=2
+        with self.assertRaisesRegex(ValueError,'PERSISTENT_READER'):
+            replica_readers(cycle,workers,sites,response)
+
     def test_window_reuse_does_not_double_count(self):
         x = dict(run='run-0',archive_sha='sealed')
         for y in (x,dict(x,run='other'),dict(x,archive_sha='other')):

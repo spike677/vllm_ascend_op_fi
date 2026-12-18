@@ -80,3 +80,73 @@ class ExpertReads(unittest.TestCase):
         s = summary['stats']['test']
         self.assertEqual((s['distinct_rows_tested'], s['distinct_variants_tested'],
                           s['scoped_pairs'], s['selected_paths_pairs']), (1, 2, 3, 0))
+
+
+class StackObservations(unittest.TestCase):
+    def test_count_masked_rows_and_fused_source_separately(self):
+        import json
+        from fault_injection.b3.service_expert_layers import encode_layers
+        ranks = [dict(rank=i) for i in (5,3)]
+        paths = ['layer.a','layer.b']
+        dispatch = dict(paths=paths,layers=[0,1],mode='shared_int8',unit='producer')
+        def rank_report(rank):
+            records = []
+            table = {}
+            for i,path in enumerate(paths):
+                w13 = dict(role='w13',valid=4,changed=i,consumer_reads=1,source_intact=True,
+                           domains=[dict(members=1,local=3),dict(members=2,local=1)])
+                w2 = dict(role='w2',valid=4,changed=0,consumer_reads=1,source_intact=True,
+                          reason='FUSED_SOURCE_UNEXPOSED')
+                records.append([dict(step=1,frame={},extent=4,frame_hash='a'*64,returned=4,reads=[w13,w2])])
+                table[path] = dict(changed=dict(w13=i,w2=0),active_pairs=4)
+            return dict(rank=rank,value=dict(report=dict(epoch='key',paths=paths,by_path=table,
+                       steps=1,completed_steps=1,**encode_layers('key',rank,paths,records))))
+        reply = dict(identity=ranks,ranks=[rank_report(w['rank']) for w in ranks])
+        def result(response):
+            return observe('q4-ep-stack','b3.batch_scale_crowding',response,
+                           dispatch=dispatch)['expert_observations']
+        obj = result(reply)
+        self.assertEqual(len(obj),2)
+        self.assertEqual([x['observation'] for x in obj[0]['reads']],
+                         ['eligible_unchanged','fused_source_unexposed','changed','fused_source_unexposed'])
+        self.assertEqual([x['eligible'] for x in obj[0]['reads']], [1,0,1,0])
+        for field in ('changed','active_pairs','paths'):
+            altered = json.loads(json.dumps(reply))
+            report = altered['ranks'][1]['value']['report']
+            if field=='paths':
+                report['paths'].reverse()
+            else:
+                report['by_path'][paths[1]][field] = {'w13':0, 'w2':0} if field=='changed' else 5
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                result(altered)
+
+    def test_traffic_counts_logical_tokens_once(self):
+        from tools.service_validation.projection_coverage import layer_traffic
+        paths = ['first','second']
+        dp = [5,3]
+        workers = [dict(rank=r,tp=[r],replica=dict(engine=i,dp=dp)) for i,r in enumerate(dp)]
+        dispatch = dict(k=2,experts=4,paths=paths,layers=[0,1],layer_axis='ep_stack.1',
+                        placement=dict(ep=[3,5],slots=[[2,3],[0,1]]))
+        cycle = dict(source_tokens=[2,1],stack_cross_engine=6,remote_to_idle=2,
+                     all_experts_observed=True,paths=paths,distribution=[])
+        response = dict(ranks=[])
+        for i,r in enumerate(dp):
+            piece = dict(incoming=[2,1], remote_to_idle=i, unseen=[], changed={'w13':1},
+                         orders_sha256='b'*64)
+            rep = dict(remote_to_idle=i,experts_seen=[2*i,2*i+1],changed={'w13':1},
+                       orders_sha256='b'*64,per_engine={'0':2,'1':1},active_pairs=3)
+            cycle['distribution'].append(dict(rank=r,by_path={p:dict(piece) for p in paths}))
+            response['ranks'].append(dict(rank=r,value=dict(
+                report=dict(paths=paths,by_path={p:dict(rep) for p in paths}))))
+        result = layer_traffic(cycle, workers, dispatch, response)
+        self.assertEqual(result['source_tokens'],[2,1])
+        self.assertEqual((result['active_pairs'],result['from_other_engine'],result['to_idle_engine']),
+                         (12,6,2))
+        for missing in [dict(stack_cross_engine=3),dict(remote_to_idle=1),dict(source_tokens=[4,2])]:
+            with self.assertRaises(ValueError):
+                layer_traffic(dict(cycle,**missing), workers, dispatch, response)
+        with self.assertRaises(ValueError):
+            layer_traffic(cycle,workers,dict(dispatch,placement=dict(ep=dp,slots=[[2,3],[0,1]])),response)
+        cycle['distribution'][1]['by_path']['second']['incoming']=[1,2]
+        with self.assertRaisesRegex(ValueError, 'LAYER_READER'):
+            layer_traffic(cycle,workers,dispatch,response)

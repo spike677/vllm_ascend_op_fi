@@ -66,12 +66,49 @@ def _routed(bins, report, previous, ep):
             _check(sum(n['restored'] for n in bins.values()) == ev['restored'], 'RESTORE_TOTAL')
 
 
-def observe(protocol, public, response):
+def _stack(bins, report, rank, dispatch):
+    from fault_injection.b3.service_expert_layers import decode_layers
+    paths, layers = dispatch['paths'], dispatch['layers']
+    _check(paths == report['paths'] and len(paths) == len(layers) > 1
+           and layers == list(range(len(paths))) and set(paths) == set(report['by_path']),
+           'LAYER_PATHS')
+    visits = decode_layers(report, rank, paths)
+    mode = dispatch['mode']
+    for layer, path, steps in zip(layers, paths, visits, strict=True):
+        proof = report['by_path'][path]
+        for row in steps:
+            _check([r['role'] for r in row['reads']] == ['w13','w2'], 'LAYER_ROLES')
+            for read in row['reads']:
+                _check(read['consumer_reads'] == 1 and read['source_intact'] is True, 'LAYER_READ')
+                key = (layer, layer, 'bound', read['role'])
+                valid = read['valid']
+                eligible = valid
+                restored = None
+                if mode == 'previous':
+                    eligible = read['eligible']
+                    restored = read['restored']
+                    _check(eligible == row['adjacent'] and type(restored) is int
+                           and restored == read['changed'], 'LAYER_RESTORE')
+                elif read['role'] == 'w2' and dispatch['unit'] == 'producer':
+                    _check(read['reason'] == 'FUSED_SOURCE_UNEXPOSED', 'LAYER_FUSED')
+                    eligible = 0
+                    bins[key]['opaque_steps'] += 1
+                elif mode == 'shared_int8':
+                    _check(sum(d['local'] for d in read['domains']) == valid, 'LAYER_MEMBERS')
+                    eligible = sum(d['local'] for d in read['domains'] if d['members'] >= 2)
+                _put(bins, key, valid=valid, eligible=eligible, changed=read['changed'], restored=restored)
+        for role in ('w13','w2'):
+            n = bins[layer, layer, 'bound', role]
+            _check(n['changed'] == proof['changed'][role] and n['valid'] == proof['active_pairs']
+                   and n['records'] == len(steps), 'LAYER_COUNTS')
+
+
+def observe(protocol, public, response, *, dispatch=None):
     """Return evidence only. A zero without any eligible position is a skip."""
-    if protocol not in ('q4-ep-all', 'q4-ep-previous', 'v41-batched-routed', 'v41-batched-shared'):
+    if protocol not in ('q4-ep-stack', 'q4-ep-all', 'q4-ep-previous', 'v41-batched-routed', 'v41-batched-shared'):
         return {}
     name = public.split('.')[-1]
-    if name not in ('input_buffer_swap', 'scale_transfer_corruption'):
+    if protocol != 'q4-ep-stack' and name not in ('input_buffer_swap', 'scale_transfer_corruption'):
         return {}
     previous = name == 'input_buffer_swap'
     ranks = [w['rank'] for w in response['identity']]
@@ -81,14 +118,18 @@ def observe(protocol, public, response):
     for item in response['ranks']:
         rep = item['value']['report']
         bins = defaultdict(Counter)
-        if protocol == 'v41-batched-shared':
+        if protocol == 'q4-ep-stack':
+            _check(dispatch is not None, 'LAYER_DISPATCH')
+            _stack(bins, rep, item['rank'], dispatch)
+        elif protocol == 'v41-batched-shared':
             _shared(bins, rep, previous)
         else:
             _routed(bins, rep, previous, protocol.startswith('q4-'))
         _check(bins and all(b['records'] for b in bins.values()), 'EMPTY')
         rows = []
         for (logical, physical, mapping, role), counts in sorted(bins.items()):
-            status = ('changed' if counts['changed'] else 'eligible_unchanged'
+            status = ('fused_source_unexposed' if counts.get('opaque_steps') else
+                      'changed' if counts['changed'] else 'eligible_unchanged'
                       if counts['eligible'] else 'no_eligible_rows')
             rows.append(dict(logical=logical, physical=physical, mapping=mapping,
                              reader=role, observation=status, **counts))

@@ -963,13 +963,20 @@ def reference_summary(doc, api, group, archive, model, wheel, software, *, share
                 reviewer=sha(Path(__file__).read_bytes()))
 
 
-def _archive(raw,limit=256*1024*1024):
-    """One inflation for ordinary logs. Fall back to streaming seeks for a large run."""
+def _archive(raw,limit=512*1024*1024):
+    """Inflate in bounded chunks. Seek-heavy layer replay reads the archive once."""
     import gzip
+    if type(limit) is not int or limit<0:
+        raise ValueError('ARCHIVE_LIMIT')
+    target=io.BytesIO()
     with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
-        inflated=stream.read(limit+1)
-    if len(inflated)<=limit:
-        return tarfile.open(fileobj=io.BytesIO(inflated),mode='r:')
+        while target.tell()<=limit:
+            chunk=stream.read(min(2<<20,limit+1-target.tell()))
+            if not chunk:
+                target.seek(0)
+                return tarfile.open(fileobj=target,mode='r:')
+            target.write(chunk)
+    target.close()
     return tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')
 
 
