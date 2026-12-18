@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 import torch
 
-from dcatpfi_tools import measurement_tp as probe
+from dcatpfi_tools import service_tp_measurement as probe
 from fault_injection.b3.service_tp_receipt import SumReceipt
 from tools.service_validation.build_dedicated import stage
 

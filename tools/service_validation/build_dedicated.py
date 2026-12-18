@@ -30,7 +30,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
             for module in ('service_tp_operand','service_tp_receipt','service_tp_site','service_tp_sum','service_tp_trace'):
                 if 'fault_injection/b3/'+module+'.py' not in z.namelist():
                     raise ValueError('DEDICATED_TP_MODULE')
-        if tp_profile and 'dcatpfi_tools/measurement_tp.py' not in z.namelist():
+        if tp_profile and 'dcatpfi_tools/service_tp_measurement.py' not in z.namelist():
             raise ValueError('TP_PROFILE_MODULE')
         if model=='v41' or tp_sum:
             module='service_dedicated_single'

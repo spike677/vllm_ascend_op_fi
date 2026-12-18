@@ -132,7 +132,7 @@ def review(folder, mapped, abi, *, tp_profile=False):
         modules=[module,'dcatpfi_tools/service_dedicated.py','fault_injection/b3/service_worker.py',
                  'fault_injection/engines/collective_quant_error.py']
         if tp_profile:
-            modules.append('dcatpfi_tools/measurement_tp.py')
+            modules.append('dcatpfi_tools/service_tp_measurement.py')
         modules.extend('fault_injection/b3/service_tp_'+n+'.py' for n in ('sum','site','operand','receipt','trace'))
         result.update(image=abi['image'], libraries=libraries, application_sources={k:files[k] for k in modules},
                       software=software, runtime=workers[0]['runtime'], members=workers[0]['tp'],

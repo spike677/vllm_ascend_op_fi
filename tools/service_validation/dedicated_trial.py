@@ -113,10 +113,10 @@ def check():
     sp.run(['dcatpfi-registry','export-cfe','--output',str(export)],check=True,timeout=90)
     require(all('mechanism = '+n+'\n' in export.read_text() for n in PUBLIC.values()),'CFE')
     if TRACE:
-        from dcatpfi_tools import measurement_tp
+        from dcatpfi_tools import service_tp_measurement
         import inspect
         from torch_npu import profiler
-        require(callable(measurement_tp.create),'PROFILE_INSTALL')
+        require(callable(service_tp_measurement.create),'PROFILE_INSTALL')
         inspect.signature(profiler.tensorboard_trace_handler).bind(
             '/evidence/tp-check',worker_name='tp-check',analyse_flag=False)
         inspect.signature(profiler._ExperimentalConfig).bind(profiler_level=profiler.ProfilerLevel.Level1)

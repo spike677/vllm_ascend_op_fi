@@ -166,7 +166,7 @@ class DedicatedWorker:
                         if stage=='applied' and enabling and os.environ.get('DCAT_TP_PROFILE'):
                             require(name==TP_NAME and os.environ['DCAT_TP_PROFILE']=='isolated',
                                     'TP_PROFILE_SCOPE')
-                            from .measurement_tp import create
+                            from .service_tp_measurement import create
                             obj.live.watch.probe=create(x, obj.generation, obj.live.operation)
                             row['measurement_only']=True
                     except Exception as exc:

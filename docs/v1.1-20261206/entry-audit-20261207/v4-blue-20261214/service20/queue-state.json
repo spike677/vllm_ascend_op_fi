@@ -3644,8 +3644,8 @@
     "scheduled": false,
     "active": null,
     "latest": "vtp64",
-    "next_action": "从干净归档重复构建 dev65，核对测量与普通入口隔离及两张 A2 镜像无设备预检。",
-    "updated_at": "2026-12-18T13:38:05+08:00",
+    "next_action": "复核 dev66 构建，确认删掉延迟模块会使构建失败，重新封装独立测量。",
+    "updated_at": "2026-12-18T13:39:38+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -5107,12 +5107,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T13:38:05+08:00",
+    "at": "2026-12-18T13:39:38+08:00",
     "head_at_check": "c3b868627d695877b242cdfc1a79037bfa2e1584",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "从干净归档重复构建 dev65，核对测量与普通入口隔离及两张 A2 镜像无设备预检。",
-    "status": "V4.1 A2 四层 TP2/EP2 两入口各秩 12/12，源字 3072/3072 复算一致，双秩同值。清理审计、容器退出和释放完成，保留关闭告警。",
+    "action": "复核 dev66 构建，确认删掉延迟模块会使构建失败，重新封装独立测量。",
+    "status": "dev65 封装发现测量模块漏装。保留构建首次失败，dev66 改用 service_ 延迟依赖检查并纳入安装清单。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -6059,7 +6059,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtp64-tp-entry.json": "a82d370c6db755a44b99ff3a2546875296bd2a346483eee708fb9f74a7311194",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtp64-effects.json": "8675c0f2cdc645e39c82c92510cd665694eb1624365af4d872747c5f58e022dc",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtp64-source-check.json": "ad3b3be86e30fd8e580e6996de3d6ba86bf012aa0202f8fcec9792da6d7b5e18",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev65-final.json": "4078dc50554ecfae2c33d2bee2363aea1cd444def0fb3b15bdcddc5890c693f2"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev65-final.json": "4078dc50554ecfae2c33d2bee2363aea1cd444def0fb3b15bdcddc5890c693f2",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev65.json": "331d9c29de89af13ff59f537098d1e104a6f6436429242f143761eb2068d9b57"
     },
     "preflight_only": [
       "qkl12",
@@ -6871,10 +6872,13 @@
       "qualification_granted": false
     },
     "dev65": {
-      "stage": "CPU",
+      "stage": "PREPARATION_FAILED",
       "coverage": "第38行专用独立测量。本秩峰值和源字来自准备阶段 CPU 副本，采集首个业务求和及原通信组。",
       "cpu": "4078dc50554ecfae2c33d2bee2363aea1cd444def0fb3b15bdcddc5890c693f2",
-      "qualification_granted": false
+      "qualification_granted": false,
+      "error": "TP_PROFILE_MODULE",
+      "wheel": "ded973f00dcac41dcea83d161d153204ba57094af5593143db9ffa55a484f059",
+      "reason": "setup.py 显式清单漏测量模块，旧命名未触发 service_ 延迟依赖门禁。未上卡，未创建测量窗口。"
     }
   },
   "device_hold": {
