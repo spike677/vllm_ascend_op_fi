@@ -594,11 +594,64 @@ def reference_rank(proof, boot, rank, group):
                 physical_rows=rows,width=width,layers=len(paths),differences=changes,**total)
 
 
-def reference_summary(doc, api, group, archive, model, wheel, software):
+def shared_reference_rank(report,boot,rank,group):
+    """V1 four-layer development observation. No grant, per-step read edges only."""
+    require(report['rank']==rank and report['boot']==boot and report['complete'] is True
+            and report['injections']==report['pins']==0 and report['qualification_granted'] is False
+            and report['failure'] is None,'SHARED_REFERENCE')
+    n=report['scheduled']
+    plan=group['replay']
+    layers=group['geometry']['layers']
+    sequence=report['reads']
+    require(type(n) is int and n>0 and [r['logical'] for r in sequence]==layers
+            and len(layers)==len(set(layers))>0,'SHARED_LAYER_SET')
+    full=0
+    trimmed=0
+    for edge in sequence:
+        logical=edge['logical']
+        replay=plan is not None and logical>=plan['start'] and report['rows']['sample'] is not None
+        rows=min(n,plan['window']) if replay else n
+        if replay:
+            trimmed+=1
+        else:
+            full+=1
+        if edge['mapping']=='direct':
+            require(edge['physical']==logical,'SHARED_DIRECT_OWNER')
+        else:
+            require(edge['mapping']=='replay_cursor' and replay
+                    and edge['physical']==logical-plan['start'],'SHARED_REPLAY_OWNER')
+        require(edge['members']==[0,1] and edge['member']==rank and edge['rows']==rows
+                and edge['gate_scale']=='bf16_qmm' and edge['dequant_scale']=='fp32_swiglu'
+                and edge['down_scale']=='bf16_qmm' and edge['join']=='torch._foreach_add[0][0]'
+                and edge['path']=='A8_INT_FUSED' and edge['injections']==0,'SHARED_EDGE')
+        local=edge['mode']=='SHARED_EXPERT_DATA_PARALLEL_ONLY'
+        require(local or edge['mode']=='TENSOR_PARALLEL','SHARED_MODE')
+        width=(rows+1)//2 if local else rows
+        start=rank*width if local else 0
+        valid=max(0,min(rows-start,width))
+        require(edge['executed']==width and edge['start']==start and edge['valid']==valid
+                and edge['consumed'] is (valid>0),'SHARED_COUNT')
+    counts=report['rows']['counts']
+    require(counts.get('full_reads',0)==full and counts.get('full_rows',0)==n*full
+            and counts.get('compacted_reads',0)==trimmed,'SHARED_FULL_ROWS')
+    if trimmed:
+        tail=min(n,plan['window'])
+        require(counts.get('compacted_steps')==1 and counts['compacted_rows']==tail*trimmed
+                and counts.get('excluded_rows',0)==(n-tail)*trimmed
+                and report['rows']['sample']==dict(layer=plan['start'],scheduled=n,retained=tail,
+                                                   suffixes=[[n,0,tail]]),'SHARED_TAIL')
+    else:
+        require(report['rows']['sample'] is None and counts.get('compacted_steps',0)==0,
+                'SHARED_NO_TAIL')
+    return report
+
+
+def reference_summary(doc, api, group, archive, model, wheel, software, *, shared=False):
     run=api['frontend']['run']
     boots=[r['boot'] for r in api['identity']]
     require(len(set(boots))==len(boots)==2 and run==doc('starting')['run'], 'REFERENCE_BOOTS')
-    reports=[reference_rank(doc('readback-'+str(i)),boot,i,group) for i,boot in enumerate(boots)]
+    inspect=shared_reference_rank if shared else reference_rank
+    reports=[inspect(doc('readback-'+str(i)),boot,i,group) for i,boot in enumerate(boots)]
     require(reports[0]['scheduled']==reports[1]['scheduled'],'REFERENCE_SCHEDULE')
     audit=('initial','pre-observation','post-observation','ending')
     for phase in audit:
@@ -620,12 +673,19 @@ def reference_summary(doc, api, group, archive, model, wheel, software):
         and len(x['tokens'])==4 for x in (first,repeat)), 'REFERENCE_RESPONSES')
     same=first['tokens']==repeat['tokens']
     release=doc('release')
+    if shared:
+        require(all(x['response']['usage']['prompt_tokens']==reports[0]['scheduled'] for x in (first,repeat))
+                and reports[0]['rows']==reports[1]['rows']
+                and all(all(a[k]==b[k] for k in ('logical','physical','mapping','mode','rows','executed'))
+                        for a,b in zip(reports[0]['reads'],reports[1]['reads'],strict=True)),
+                'SHARED_REFERENCE_RANKS')
     result=dict(run=run,injections=0,same_tokens=same,qualification_granted=False)
     require(doc('completed')==dict(run=run,results=[result],plugin=False,qualification_granted=False)
             and release['completed']==1 and release['removed'] and not release['exit'],
             'REFERENCE_RELEASE')
     return dict(result, archive=archive,model=model,wheel=wheel,software=software,
-                reader='torch_npu.npu_grouped_matmul',original_operands=True,
+                reader='gate_qmm.dequant_swiglu.down_qmm._foreach_add' if shared else 'torch_npu.npu_grouped_matmul',
+                original_operands=True,
                 input_sha256=first['input_sha256'],tokens=[first['tokens'],repeat['tokens']],
                 ranks=reports,audits=list(audit),release=release,
                 reviewer=sha(Path(__file__).read_bytes()))
@@ -666,8 +726,9 @@ def review(folder):
         wheel=read('in/'+build['wheel'])
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
-                         'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots'),'TASK')
-        v41=task in ('v41-queries','v41-snapshots')
+                         'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference'),'TASK')
+        shared=task=='v41-shared-reference'
+        v41=shared or task in ('v41-queries','v41-snapshots')
         snapshots=task in ('qsa-snapshots','v41-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
@@ -731,7 +792,7 @@ def review(folder):
                     and all(actual['model'][k]==h for k,h in
                             defs['development']['v41_dummy']['metadata'].items()),'V41_DEVELOPMENT')
         run=api['frontend']['run']
-        if reference:
+        if reference or shared:
             ack=doc('exit-ack-0')
             require(doc('exit-open')==dict(run=run,generation=0)
                     and ack['query']['operation']=='startup' and ack['query']['run']==ack['run']==run
@@ -759,15 +820,16 @@ def review(folder):
                     x['eager'] and not x['plugin'] and not x['measure'] and x['capacity']==(1 if v41 else 8) and
                     software['sha256']==expected and 'dcatpfi_tools/service_dedicated_worker.py' in software['loaded']
                     and all(files[k]==v for k,v in software['loaded'].items()),'WORKER')
-        if reference:
-            name,=NAMES
+        if reference or shared:
+            name=NAMES[0]
+            require(len(NAMES)==1 or shared,'REFERENCE_SCOPE')
             sites=[side['sites'][name] for side in api['sites']]
             verify_group(sites,[0,1])
             require(all(site['dispatch']['manifest']==sha(plan) and
                         site['reason']=='ValueError SERVICE_READ_ONLY' for site in sites),
                     'REFERENCE_SELECTION')
             return reference_summary(doc,api,sites[0]['dispatch'],evidence['local_archive_sha256'],
-                                     actual['model'],build['sha256'],expected)
+                                     actual['model'],build['sha256'],expected, shared=shared)
         require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0) and
                 doc('catalogue')['service']==run,'CATALOGUE')
         controls=[]

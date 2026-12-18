@@ -29,11 +29,12 @@ ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
 GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 GROUPED=GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
 SNAPSHOTS=PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
-V41_QUERIES=PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
+SHARED_REFERENCE=PROFILE.get('protocol')=='v41-shared-reference'
+V41_QUERIES=SHARED_REFERENCE or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
 PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or PRODUCERS
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')),'PRODUCER_ENV')
 if PRODUCERS:
     if V41_QUERIES:
         from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
@@ -140,6 +141,9 @@ def check():
         units=(*ReaderStep.units,'producer') if BOUNDARY or V41_QUERIES else ReaderStep.units if READ_EDGES else ('producer',)
         if GROUPED:
             units=('producer','borrowed_input') if ACTIVATION else ('consumer_scale',)
+        if SHARED_REFERENCE:
+            from fault_injection.b3.service_shared_reference import SharedReference
+            require(callable(SharedReference.activation),'MISSING_SHARED_CONTROL')
         if GROUP_REFERENCE:
             from fault_injection.b3.service_group_reference import GroupReference
             require(callable(GroupReference.read),'MISSING_READ_CONTROL')
@@ -466,7 +470,7 @@ def run():
         else:
             raise TimeoutError('STARTUP')
         idle('initial')
-        if GROUP_REFERENCE:
+        if GROUP_REFERENCE or SHARED_REFERENCE:
             snapshots=startup_views()
             save('startup',snapshots)
             require(len(snapshots)==1 and snapshots[0]['members']==[0,1]
@@ -479,8 +483,10 @@ def run():
             (ROOT/'observe-next').touch(exist_ok=False)
             first,=infer('observe',[0])
             for rank in (0,1):
-                proof=json.loads((ROOT/('gmm-read-'+str(rank))).read_bytes())
+                proof=json.loads((ROOT/(('shared-read-' if SHARED_REFERENCE else 'gmm-read-')+str(rank))).read_bytes())
                 save('readback-'+str(rank),proof)
+                if SHARED_REFERENCE:
+                    require(proof['complete'] and not proof['failure'],'SHARED_READ_INCOMPLETE')
                 require(proof['rank']==rank and proof['boot']==snapshots[0]['identity'][rank]['boot']
                         and proof['pins']==proof['injections']==0 and proof['reads']
                         and not (ROOT/'permit.json').exists(),'REFERENCE_PROOF')

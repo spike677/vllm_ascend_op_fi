@@ -25,7 +25,7 @@ def grouped():
 
 
 def v41_queries():
-    return os.environ.get('DCAT_DEDICATED_TASK') in ('v41-queries','v41-snapshots')
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('v41-queries','v41-snapshots','v41-shared-reference')
 
 
 def projection_adapter():
@@ -151,6 +151,10 @@ class DedicatedWorker:
                                 from fault_injection.b3.service_group_reference import GroupReference
                                 self._dcat_group_obs=GroupReference(self._dcat_producers,environment())
                                 self._dcat_group_obs.attach()
+                            elif os.environ.get('DCAT_DEDICATED_TASK')=='v41-shared-reference':
+                                from fault_injection.b3.service_shared_reference import SharedReference
+                                self._dcat_shared_obs=SharedReference(self._dcat_producers,environment())
+                                self._dcat_shared_obs.attach()
                     if stage=='resolve':
                         if producers():
                             row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
@@ -189,7 +193,7 @@ class DedicatedWorker:
 
     def dcat_visual_step(self, stage, data):
         require(not rehearsal(),'RELOAD_FORBIDS_BINDING')
-        require(os.environ.get('DCAT_DEDICATED_TASK')!='q4-grouped-reference','REFERENCE_ONLY')
+        require(os.environ.get('DCAT_DEDICATED_TASK') not in ('q4-grouped-reference','v41-shared-reference'),'REFERENCE_ONLY')
         import torch
         import torch_npu
         from vllm.distributed.parallel_state import get_world_group, get_tp_group, get_dp_group, get_ep_group

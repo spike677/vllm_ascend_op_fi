@@ -69,7 +69,7 @@ class PairedControl:
         require(self.rehearsal==rehearsal(),'DEDICATED_TASK_DRIFT')
         require(getattr(self,'producers',False)==producers(),'DEDICATED_TASK_DRIFT')
         require(getattr(self,'grouped',False)==grouped(),'DEDICATED_GROUP_DRIFT')
-        if grouped() and os.environ.get('DCAT_DEDICATED_TASK')=='q4-grouped-reference' and action!='status':
+        if os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-reference','v41-shared-reference') and action!='status':
             from .service_control import reject
             return reject('REFERENCE_ONLY')
         if producers():
