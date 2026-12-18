@@ -1,0 +1,396 @@
+"""Link installed receipts to the two existing 41-row ledgers.
+
+Offline audit only. This is deliberately separate from activation. A historical
+grade belongs to the recorded version and cannot grant a later one permission.
+"""
+from collections import defaultdict
+from hashlib import sha256
+import json
+from pathlib import Path
+
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def unique(items, key, label):
+    result={}
+    for value in items:
+        k=key(value)
+        need(k not in result, 'DUPLICATE_'+label+':'+str(k))
+        result[k]=value
+    return result
+
+
+def exact_rows(items, label):
+    records=unique(items, lambda c:int(c['row']), label)
+    need(set(records)==set(range(1,42)), 'INCOMPLETE_'+label)
+    return records
+
+
+def old_join(detail, index, report, row):
+    """Use the version recorded by the loaded artifact, never today's display name."""
+    name=detail['public']
+    need(detail['source']==index['source'] and detail['formal']==index['formal']==report['formal']
+         and index['artifact']==report['artifact'] and index['archive']==report['formal_archive']
+         and detail['writes_and_consumption'] is True and report['qualification_granted'] is False,
+         'HISTORICAL_RUN')
+    item=report['variants'][name]
+    recipe=item['recipe']
+    need(int(detail['row'])==row==recipe['row'] and detail['version']==recipe['semantic_version']
+         and detail['reader']==recipe['consumer'] and detail['role']==recipe['role'], 'HISTORICAL_CONTRACT')
+    calls=detail['routes']
+    need({'dcat','cfe'}<=calls.keys() and all(v['audit'] is True and
+         v['recovery']=='state_verified' for v in calls.values()), 'HISTORICAL_CLEAN')
+    return dict(version=detail['version'],adapter=detail['adapter'],site=detail['site'],
+                mode=recipe['mode'],reader=detail['reader'],recorded_grade=detail['grade'],
+                mechanism_basis=detail['finding'],counterexample=detail['counterexample'],
+                artifact=report['artifact'],archive=report['formal_archive'],
+                routes=sorted(calls),state_restored=True)
+
+
+def old_projection(detail, report, row):
+    matches=[r for r in report['records'] if r['public']==detail['public']
+             and r['window']==detail['window'] and int(r['row'])==row]
+    need(len(matches)==1 and report['window']==detail['window'], 'PROJECTION_IDENTITY')
+    item,=matches
+    if detail['limited']:
+        need(item['limit'] and item['routes']==detail['routes']==[] and
+             detail['recovered'] is False and not item['observations'],'HIDDEN_TRIAL')
+        return None
+    need(item['mechanism_reference']==detail['reference'] and item['mechanism']==detail['mechanism']
+         and detail['recovered'] is True and {'cfe','dcat'}<=set(item['routes'])
+         and item['qualification_granted'] is False,'PROJECTION_GRADE')
+    for op in ('dcat','cfe'):
+        need(any(e['route']==op and e['accepted'] and e['audit'] and e['recovered']
+                 for e in item['observations']), 'PROJECTION_EVIDENCE')
+    return dict(version=None,site=detail['site'],reader=detail['consumer'],
+                recorded_grade=detail['mechanism'],mechanism_basis=detail['reference'],
+                artifact=report['build'],archive=report['archive'],routes=item['routes'],
+                state_restored=True)
+
+
+def historical(ledger, read):
+    links=unique(ledger['roles24'],lambda r:r['source'],'JOIN')
+    for index in links.values():
+        read(index['source'], index['sha256'])
+    records={}
+    for number,row in exact_rows(ledger['rows'],'LEDGER').items():
+        actual={}
+        for field in ('contract22','roles24'):
+            for detail in row[field]:
+                source=detail['source']
+                data=read(source)
+                if field=='roles24':
+                    event=old_join(detail,links[source],data,number)
+                    window=detail['formal']
+                else:
+                    event=old_projection(detail,data,number)
+                    if event is None:
+                        continue
+                    window=detail['window']
+                k=window,detail['public']
+                need(k not in actual,'DUPLICATE_EVENT')
+                actual[k]=dict(**event,window=window,public=k[1],source=source)
+        closures=unique(row['installed_closures'],lambda c:(c['window'],c['public']),'CLOSURE')
+        need(closures.keys()==actual.keys(),'MISSING_CLOSURE')
+        for k,e in actual.items():
+            need(e['recorded_grade']==closures[k]['mechanism'],'ALTERED_GRADE')
+            e['effect']={name:closures[k][name] for name in
+                         ('text_available','text_changed','token_changed')}
+        records[number]=list(actual.values())
+    return records
+
+
+def address_evidence(event, descriptor):
+    addr=event.get('address')
+    need(addr and descriptor['mode']=='misdirect_kv'
+         and addr['version']==descriptor['semantic_version']
+         and addr['reader']==descriptor['consumer'] and addr['sites']
+         and addr['kv_bytes_restored'] is False and addr['waves']
+         and addr['recovery'] in ('drain_prefix_invalidate','drain_no_prefix'),
+         'ADDRESS_CONTRACT')
+    ranks=None
+    totals=defaultdict(int)
+    for wave in addr['waves']:
+        current=tuple(r['rank'] for r in wave)
+        need(len(current)==len(set(current))==len(event['hits']) and
+             (ranks is None or current==ranks), 'ADDRESS_RANKS')
+        ranks=current
+        for r in wave:
+            need(type(r['changed']) is int and type(r['later_reads']) is int
+                 and r['changed']==r['later_reads']>0,'ADDRESS_UNREAD')
+            totals[r['rank']]+=r['changed']
+    return dict(reader=addr['reader'],site=addr['sites'],version=addr['version'],
+                recovery=addr['recovery'],kv_bytes_restored=False,
+                per_rank=[dict(rank=k,changed_and_read=n) for k,n in totals.items()])
+
+
+def independent(report, versions, filename):
+    """Pairs outside role_export24: retain exact program, wheel, archive and restore boundary."""
+    need(report['qualification_granted'] is False and not report.get('yellow_elf')
+         and report['both_and_persistent']==len(report['cycles'])>0,'PARTIAL_CYCLE')
+    events=defaultdict(list)
+    for event in report['cycles']:
+        need(event['both'] and event['persistent'] and event['states_restored']
+             and event['qualification_granted'] is False and len(event['operation'])==2
+             and len(event['hits'])==2 and min(event['hits'])>0, 'UNVERIFIED_CYCLE')
+        events[event['public']].append(event)
+    for name,items in events.items():
+        pair=unique(items,lambda t:t['program'],'ENTRY')
+        need(set(pair)=={'dcat','dcatpfi-registry'} and len({i['variant'] for i in items})==1
+             and len({e for c in items for e in c['operation']})==4,'ENTRY_PAIR')
+        variant=items[0]['variant']
+        need(variant in versions and versions[variant]['public']==name,'BINDING_NAME')
+        tags={c.get('address',{}).get('version') for c in items}
+        need(len(tags)==1 and (None not in tags or all('address' not in c for c in items)),
+             'SEMANTIC_VERSION_DRIFT')
+        summary=[]
+        for c in items:
+            summary.append({k:c[k] for k in ('program','generation','operation','hits','changed',
+                          'text_changed','restored_equal','states_restored')})
+            if 'address' in c or versions[variant].get('mode')=='misdirect_kv':
+                summary[-1]['address']=address_evidence(c,versions[variant])
+        if 'address' in summary[0]:
+            first,second=(s['address'] for s in summary)
+            need(all(first[k]==second[k] for k in ('site','version','reader','recovery'))
+                 and [r['rank'] for r in first['per_rank']]==[r['rank'] for r in second['per_rank']],
+                 'ADDRESS_PAIR')
+        # Do not infer the historical version or mechanism grade from the latest descriptor.
+        yield versions[variant]['row'],dict(public=name,internal=variant,source=filename,
+             archive=report['archive'],artifact=report['wheel'],recorded_grade=None,
+             scope=report.get('scope'),reviewer=report.get('reviewer'),inputs=report.get('inputs'),
+             version=items[0]['address']['version'] if 'address' in items[0] else None,
+             cycles=summary,state_restored=True)
+
+
+def definitions(path, side):
+    """Normalize reviewed data once. Never load a side script or introduce a runtime dependency."""
+    source=json.loads(path.read_bytes())
+    rows=exact_rows(source['contracts'],'LIBRARY')
+    need(digest(side)=='e0ed298e656fc6d42695fc28598324a742b5d1d28f8ec586e51d83e847af8b75',
+         'UNREVIEWED_SYNTHESIS')
+    prior=json.loads(side.read_bytes())
+    reasoning=exact_rows(prior['rows'],'REVIEW')
+    binding=unique(prior['bindings'],lambda x:(x['model'],int(x['row'])),'BINDINGS')
+    need(binding.keys()=={(m,n) for m in ('q4','v41') for n in rows},'DEPLOYMENT_ROWS')
+    refs=[]
+    for n,item in rows.items():
+        p=reasoning[n]
+        refs.append(dict(row=n,source={k:item[k] for k in ('reference_fault','reference_status',
+             'reference_excerpt','historical_related_rows')},
+             principle={k:p[k] for k in ('trigger','prior_normal','prior_rule','fault_edge',
+                  'prior_invariants','named_parameters_and_limits','prior_limit')},
+             semantic_site={k:p[k] for k in ('producer','first_and_later_consumers','natural_scope',
+                  'admission_and_checks','historical_difference')},
+             prior_bindings={m:{k:binding[m,n][k] for k in ('source','binding_prior','limits','stack_refs')}
+                             for m in ('q4','v41')}))
+    return dict(schema=1,source_sha256=digest(path),prior_sha256=digest(side),
+                status='historical_inputs_and_review_not_grants',rows=refs)
+
+
+def product():
+    from fault_injection.b3.service_catalogue import CONTRACTS, describe
+    from dcatpfi_tools.b3_public_names import service_public_names
+    names=unique([dict(public=k,internal=v['internal_name']) for k,v in service_public_names().items()
+                  if v['internal_name'] in CONTRACTS],lambda r:r['internal'],'SERVICE_NAME')
+    need(names.keys()==CONTRACTS.keys(),'MISSING_SERVICE_NAME')
+    return {m:{k:dict(describe(k,m),public=names[k]['public'],consumer_role=c.role.consumer)
+               for k,c in CONTRACTS.items()}for m in ('q4','v41')}
+
+
+def projection_windows(coverage, model, read):
+    need(coverage['scope']=='historical_selected_paths_by_run' and
+         coverage['qualification_granted'] is False and coverage['yellow_elf'] is False,'SCOPE')
+    unique(coverage['windows'], lambda r:r['run'],'RUN')
+    table=defaultdict(list)
+    for w in coverage['windows']:
+        if w['model']!=model:
+            continue
+        r=read(w['source'],w['review_sha'])
+        need(r['run']==w['run'] and r['archive']==w['archive_sha'] and r['wheel']==w['wheel']
+             and r['implementation']==w['software'] and r['qualification_granted'] is False
+             and len(r['cycles'])==2*len(w['pairs']), 'PROJECTION_CHAIN')
+        for pair in w['pairs']:
+            c=pair['contract']
+            entries=unique(pair['entries'],lambda e:e['program'],'PROJECTION_PROGRAM')
+            need(set(entries)=={'dcat','dcatpfi-registry'} and all(
+                 e['state_restored'] is True for e in entries.values()),'PROJECTION_RESTORE')
+            table[c['row']].append(dict(public=c['public'],version=c['version'],source=w['source'],
+                artifact=w['wheel'],archive=w['archive_sha'],protocol=w['protocol'],
+                review_sha=w['review_sha'],reviewed_selection=pair['reviewed_selected_paths'],
+                recorded_grade=None,state_restored=True))
+    return table
+
+
+def assemble(folder, *, prior, coverage, extra, review):
+    """Join by model, site, identity and named variant. Never rank grades or fill missing ones."""
+    files={}
+    cache={}
+    def read(name,expected=None):
+        need(Path(name).name==name,'NON_LOCAL_REPORT')
+        if name not in cache:
+            raw=(folder/name).read_bytes()
+            files[name]=sha256(raw).hexdigest()
+            cache[name]=json.loads(raw)
+        need(not expected or files[name]==expected,'STALE_SOURCE:'+name)
+        return cache[name]
+    models={}
+    descriptors=product()
+    context=read(prior)
+    need(context['source_sha256']==digest(folder.parent.parent/'fault-contracts-41.source.json'),
+         'STALE_REFERENCE')
+    terms=exact_rows(context['rows'],'ORIGINAL')
+    decisions=read(review)
+    for model,versions in descriptors.items():
+        ledger=read(model+'-41.json')
+        old=historical(ledger,read)
+        latest=projection_windows(read(coverage),model,read)
+        supplements=defaultdict(list)
+        seen=set()
+        for path in extra[model]:
+            data=read(path)
+            need(path[0]==model[0] and not data.get('measurement_only'),'MODEL_OR_MEASUREMENT')
+            need(data['archive'] not in seen,'DUPLICATE_EXTRA')
+            seen.add(data['archive'])
+            for row,cycle in independent(data,versions,path):
+                decision=decisions.get('receipt_reviews',{}).get(path)
+                if decision:
+                    need(decision['model']==model and decision['wheel']==cycle['artifact']
+                         and decision['report_sha256']==files[path] and decision['archive']==cycle['archive']
+                         and decision['public']==cycle['public'] and decision['version']==cycle['version']
+                         and all(x['address']['reader']==decision['reader'] for x in cycle['cycles'])
+                         and decision['automatic_grant'] is False,'STALE_RECEIPT_DECISION')
+                    cycle['receipt_review']=decision
+                supplements[row].append(cycle)
+        result=[]
+        scope=decisions['scope']
+        excluded={int(k) for k in scope['non_independent']}
+        covered=set()
+        variants=set()
+        changes=[]
+        for n,r in exact_rows(ledger['rows'],'LEDGER').items():
+            installed=old[n]
+            grades={x['recorded_grade'] for x in installed}
+            mismatch=bool(grades) and r['mechanism'] not in grades
+            if mismatch:
+                changes.append(n)
+                need(str(n) in decisions['grade_review'][model], 'GRADE_REVIEW_REQUIRED')
+            names={x['public'] for x in installed+latest[n]+supplements[n]}
+            if names:
+                need(n not in excluded,'REVIEW_EXCLUSION')
+                covered.add(n)
+                variants.update(names)
+            declarations={v['public']:v for v in versions.values() if v['row']==n}
+            need(names<=declarations.keys(),'UNMAPPED_HISTORICAL_NAME')
+            note=decisions['grade_review'][model].get(str(n))
+            result.append(dict(row=n,requirement=r['requirement'],original_ref=prior+'#row='+str(n),
+                    reference_status=terms[n]['source']['reference_status'],
+                    legacy_grade=r['mechanism'],all_installed_grades_differ=mismatch,
+                    grade_review=note,legacy_installed=installed,
+                    prior_limits=[v for v in r['contract22'] if v['limited']],
+                    selection_reviews=latest[n],dedicated=supplements[n],installed_names=sorted(names),
+                    current_descriptors=declarations,
+                    actual_use_is_version_scoped=True,ownership=r['work'].get('owner'),
+                    scope_note=scope['non_independent'].get(str(n)) or
+                        decisions['gaps'][model].get(str(n)) or decisions['gaps']['common'].get(str(n)),
+                    previous_next=r['work']['next'],field_validation='unverified',
+                    current_qualification=False))
+        need(set(changes)==set(map(int,decisions['grade_review'][model])), 'STALE_GRADE_REVIEW')
+        need(all(v['scope_note'] for v in result if not v['installed_names']), 'GAP_WITHOUT_REASON')
+        models[model]=dict(rows=result,summary=dict(library=len(result),legacy_label_differences=changes,
+             independent_review_pool=len(result)-len(excluded),historical_names=len(variants),
+             historical_rows=sorted(covered),missing_historical_rows=sorted(set(terms)-excluded-covered),
+             representative_passed=None,field_receipts_in_scope=0,formal_qualified_in_scope=0))
+    return dict(schema=1,method='version_linkage_only',qualification_granted=False,
+                candidate_frozen=False,scope_by_model=models,files=files)
+
+
+def render(bundle,model):
+    m=bundle['scope_by_model'][model]
+    s=m['summary']
+    rows=['## 第 4.4 节 · 按版本追溯的 41 行检查',
+          '本表只追溯蓝区同模型开发证据。早期快照、当前目录、正式候选资格各自保留。',
+          f"全库 {s['library']} 行，{s['independent_review_pool']} 行进入独立复核池。"
+          f"历史双入口至少一个变体覆盖 {len(s['historical_rows'])} 行、{s['historical_names']} 个不同公开名。"
+          '统一候选尚未签核。现场实测和正式资格均未新增。',
+          '按[原始契约及语义位置](causal-inputs.json)、[已复核差异](variant-decisions.json)和'
+          '[逐项制品及证据索引](variant-trace.json)查阅。行号相同、名称相同均不表示语义版本相同。'
+          '任一变体的单点命中不能推出全部位置通过。第一列后面的名称数按公开名去重。',
+          '| 库行 | 历史双入口名称 | 旧行级判定 | 当时已安装变体判定 | 复核结论或证据边界 |',
+          '|---:|---:|---|---|---|']
+    if 'implementation' in bundle:
+        names=bundle['implementation']['by_model'][model]
+        rows[3]+=f" 本次核对 {len(names)} 个目录名及其源文件位置。"
+    for v in m['rows']:
+        grades='、'.join(sorted({z['recorded_grade'] for z in v['legacy_installed']}))
+        note=' '.join(dict.fromkeys(x for x in (v['grade_review'],v['scope_note']) if x)) or '逐变体及部署查索引'
+        for item in v['dedicated']:
+            if 'address' in item['cycles'][0]:
+                addr=item['cycles'][0]['address']
+                scope='K、V 共用写址' if model=='q4' else '联合 KV 写址'
+                grade=item.get('receipt_review',{}).get('grade','待复核')
+                note+=f" [第 {item['version']} 版]({item['source']}) 的{scope}判为{grade}，实际读者为 `{addr['reader']}`，限单层。"
+        history='、'.join(f"`{n}`" for n in v['installed_names'])
+        names=str(len(v['installed_names']))+(' · '+history if history else '')
+        rows.append(f"|{v['row']}|{names}|{v['legacy_grade']}|{grades or '—'}|{note}|")
+    return '\n\n'.join(rows[:4])+'\n\n'+'\n'.join(rows[4:])+'\n'
+
+
+def audit(folder, additional=(), *, coverage='projection-coverage116.json'):
+    """Replay the historical floor and only explicitly supplied independent windows."""
+    extra={'q4':['qapi59b-cycles.json','qtp64c-tp-entry.json'],
+           'v41':['vdpi58b-cycles.json','vtp64-tp-entry.json']}
+    for model,receipt in additional:
+        need(model in extra and receipt,'BINDING_MODEL')
+        extra[model].append(receipt)
+    return assemble(folder,prior='causal-inputs.json',coverage=coverage,extra=extra,
+                    review='variant-decisions.json')
+
+
+def with_artifact(folder, additional, wheel, build_name, install_name):
+    """Join an explicitly selected installation. Leave older reports immutable."""
+    from .implementation_map import source_map
+    result=audit(folder, additional)
+    docs=[]
+    for name in (build_name,install_name):
+        need(name and Path(name).name==name, 'INSTALL_REPORT')
+        result['files'][name]=digest(folder/name)
+        docs.append(json.loads((folder/name).read_bytes()))
+    root=Path(__file__).resolve().parents[2]
+    result['implementation']=source_map(root,wheel,*docs,result)
+    result['review_tools']={name:digest(Path(__file__).with_name(name)) for name in
+                            ('contract_trace.py','implementation_map.py')}
+    return result
+
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder',type=Path)
+    parser.add_argument('--receipt',nargs=2,metavar=('MODEL','JSON'),action='append',default=[])
+    parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--wheel',type=Path)
+    parser.add_argument('--build')
+    parser.add_argument('--installed')
+    args=parser.parse_args()
+    identity=args.wheel,args.build,args.installed
+    if any(identity) and not all(identity):
+        parser.error('use --wheel, --build and --installed together')
+    bundle=with_artifact(args.folder,args.receipt,*identity) if args.wheel else audit(args.folder,args.receipt)
+    # Emit a fresh snapshot. Do not silently invalidate existing ledger hashes.
+    args.output.mkdir(parents=True,exist_ok=False)
+    (args.output/'variant-trace.json').write_text(
+        json.dumps(bundle,ensure_ascii=False,sort_keys=True,indent=2)+'\n',encoding='utf-8')
+    for m,data in bundle['scope_by_model'].items():
+        (args.output/(m+'-trace.md')).write_text(render(bundle,m),encoding='utf-8')
+        print(m,data['summary'])
+
+
+if __name__=='__main__':
+    main()

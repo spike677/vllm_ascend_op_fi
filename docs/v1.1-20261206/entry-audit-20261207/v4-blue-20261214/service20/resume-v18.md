@@ -379,3 +379,10 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 
 守卫 2807404 于 04:49:45 正常结束，未停止 ATK。双入口实测完成 2 项，实例已撤，退出 0。复查 124 卡 2、5 均 OK 且空闲，/home 余 72 GiB。原件 .codex-tmp/dcat-blue-1215-service-qprod116/evidence.tar.gz，SHA256 70e4ebea01d6ac32d86b33a8e78f27f1291c645d8cda5453de23cba4051dbf27。[逐帧核验](qprod116-review.json)和[范围汇总](projection-coverage116.json)已落盘。
 下一项依次为 qprod117 完整 K/V 写址与 V4.1 联合 KV 对照。以 [queue-state.json](queue-state.json) 的活动窗、检查点和卡位为准，禁止自动接续或沿用旧单 K 结果。
+
+## 12-19 05:22 · 第 40 行开发实测已归档
+
+- qprod117 守卫 2954795 于 05:05:20 结束。归档 `.codex-tmp/dcat-blue-1215-service-qprod117/evidence.tar.gz`，SHA256 `89fad733a12baf595fdbbc563885ad25d2697fbc129572c4537999b47d7880bc`。两入口均恢复状态，同题清理后第 7、第 5 个 token 各自首次分叉。
+- vprod117 守卫 3068574 于 05:12:03 结束。归档 `.codex-tmp/dcat-blue-1215-service-vprod117/evidence.tar.gz`，SHA256 `c4e0eb1b22d052280ee7bac150da386d82785be182fae9d91ec6975c852448c4`。退出时 Python 资源跟踪器报告 4 个共享内存对象待清理。容器使用 --rm、独立 8 GiB shm 设置，未配置宿主 IPC。未见逐对象回收证明。复查容器已撤。
+- 两窗各完成 2 项，退出 0，守卫没有停止 ATK，释放后 2、5 卡均 OK 无计算进程，/home 均余 72 GiB。见 [双入口和因果判读](decisions.md)。
+- qprod117c 于 05:14:28 开始，守卫 3109716，硬上限 3600 秒。只用原生服务，无扩展和注入。按 [queue-state.json](queue-state.json) 的实时记录监看，核 14 组同题同顺序的 8 token 对照。后续按 §4.4 继续检查模块归属与依赖。

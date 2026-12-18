@@ -1,0 +1,2679 @@
+{
+  "prior_sha256": "e0ed298e656fc6d42695fc28598324a742b5d1d28f8ec586e51d83e847af8b75",
+  "rows": [
+    {
+      "principle": {
+        "fault_edge": "生成表时换用另一缩放规则",
+        "named_parameters_and_limits": "缩放规则和频率参数随对照指定",
+        "prior_invariants": "保持输入位置一致，分清共享表与逐层私有表。",
+        "prior_limit": "频率或基数配置影响整张相位表，不等于单个位置错读",
+        "prior_normal": "同一 RoPE 配置生成各位置相位",
+        "prior_rule": "按另一缩放规则生成整表，先比较同位置相位",
+        "trigger": "由旋转配置构造频率或重建相位表"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "先核 QSA 的旋转表和各分支复用。频率改动会随 Q 与 K 进入稀疏打分。",
+          "limits": "模型外或配置",
+          "source": "Q-mS  qsa.py  L307-351",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L307–351",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "Q2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "Q-mS L307–351",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "核对 SWA 与压缩索引的 cos/sin 来源。各自生成的表须分别核实。",
+          "limits": "模型外或配置",
+          "source": "V-mR  rope_dsv4.py  L164-172\nV-mS  dsa_v41.py  L372-394",
+          "stack_refs": [
+            {
+              "framework": "V-mR L164–172 · V-mS L372–394",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "V2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "V-mR L164–172 · V-mS L372–394",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 1,
+      "semantic_site": {
+        "admission_and_checks": "未给出历史误值。改一个位置不能证明配置异常，分开比较两次构造。",
+        "first_and_later_consumers": "各旋转子空间的查询、键和后续打分",
+        "historical_difference": "配置项，未给出出错配置实值。与 6、22 分开。",
+        "natural_scope": "共用此表的层、位置及派生缓存",
+        "producer": "配置解析与频率生成"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `rope_scaling` 配置问题。场景为 Qwen3.8 A3 TP2 推理，错误类别属于配置项。现象、根因链、触发 shape、定位过程原文缺失。现有结论是它属于配置说明，不需要故障注入。\n- 当前处理决定：只写配置说明。\n- 覆盖机制：无。\n- 已知边界和风险：`rope_scaling` 会影响位置编码语义，但它不是运行时注入点。配置错误应由部署校验拦截。",
+        "reference_fault": "rope_scaling 配置错误",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "错误参数重编码后发布到持久区",
+        "named_parameters_and_limits": "码宽、打包方式属制品。加 96 并饱和是命名近似",
+        "prior_invariants": "区分重算尺度、改变编码、单纯整数扰动，禁改无关分片。",
+        "prior_limit": "加偏、截幅证明持久整数污染，尚不足以证明由错误重标定产生的相同码",
+        "prior_normal": "以真实权重和校准参数计算整数码并持久化",
+        "prior_rule": "用错误参数重编码，记录首个不同码和原值。直接整数加偏作为独立近似",
+        "trigger": "权重以可读的量化码持久保存"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 3 层 QKV 两个 NZ 分片实做整数加 96 并截幅。QMM 输出拆成多路，融合投影需按实际列复核。",
+          "limits": "A2 局部记录",
+          "source": "Q-W  w8a8_dynamic.py  L114-152\nQ-mS  qsa.py  A2 L1697-1725 / A3 L1694-1719",
+          "stack_refs": [
+            {
+              "framework": "Q-W L114–152 · Q-mS L1697–1725",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-W L114–152 · Q-mS L1694–1719",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "比例 2 的索引 wq_b 是复制权重。QMM 结果旋转后参与候选打分。完整模型还要覆盖其余独立源和复用层。",
+          "limits": "A2 局部记录",
+          "source": "V-W  w8a8_dynamic.py  L104-142\nV-mI  indexer.py  L154-181\nV-mI  indexer.py  L280-290\nV-mV  model.py  L506-548",
+          "stack_refs": [
+            {
+              "framework": "V-W L104–142 · V-mI L154–181 · V-mI L280–290 · V-mV L506–548",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-W L104–142 · V-mI L154–181 · V-mI L280–290 · V-mV L506–548",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 2,
+      "semantic_site": {
+        "admission_and_checks": "不能把已有错误和已消费写成触发条件。错误重编码、整数加偏、翻位分别记。重载和回读是恢复判据。",
+        "first_and_later_consumers": "投影首读及复用同一权重的其他读者",
+        "historical_difference": "旧 weight 与 param_perturb 并列，B.3 有加偏置和翻位。二者都不能证明量化参数算错。",
+        "natural_scope": "被改权重块、物化副本、相关输出及后继请求",
+        "producer": "权重编码及装载"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `weight/faulty_requant`、`weight/param_perturb` 的 v2 版本。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.quant`。现象是持久权重或 scale 被重量化、扰动后，派生副本和全部读取者都受影响。根因链是持久参数区域被修改后未同步恢复。具体触发 shape、定位过程和修复步骤原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row2_weight`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：必须覆盖持久权重及其派生副本，不能只恢复当前调用看到的局部张量。",
+        "reference_fault": "持久权重重量化或参数扰动",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "在声明的门控输入、乘积或输出舍入点降低精度",
+        "named_parameters_and_limits": "位数、阶段、量化域随变体",
+        "prior_invariants": "只做 Gate 时 Up 不变。若原因是整包格式错误，需另列双半区。",
+        "prior_limit": "普通 BF16 与融合 INT32 的干预边界不同，应以真正读到的 Gate 分量为准",
+        "prior_normal": "SiLU(gate) 与 up 相乘",
+        "prior_rule": "在原始声明的门控或乘后位置收窄表示，分别复算中间差值",
+        "trigger": "存在门控激活及逐元素乘积"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "共享专家第 3 层的 BF16 Gate 截为一位有效数，npu_swiglu 消费，后接下投影。",
+          "limits": "A2 局部记录",
+          "source": "Q-E  moe_mlp.py  L112-128\nQ-mQ  model.py  L328-337",
+          "stack_refs": [
+            {
+              "framework": "Q-E L112–128 · Q-mQ L328–337",
+              "reader_or_gap": "npu_swiglu",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-E L112–128 · Q-mQ L328–337",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "样板第 2 层在反量化前改 INT32 Gate。融合 SwiGLU 还产生码和尺度，下投影必须收到两者。",
+          "limits": "A2 局部记录",
+          "source": "V-W  w8a8_dynamic.py  L476-500\nV-mV  model.py  L145-151",
+          "stack_refs": [
+            {
+              "framework": "V-W L476–500 · V-mV L145–151",
+              "reader_or_gap": "npu_dequant_swiglu_quant",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-W L476–500 · V-mV L145–151",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 3,
+      "semantic_site": {
+        "admission_and_checks": "门控量化前、激活前和乘后不是同一处。保持配对支路，对齐第一次损失和下游输入。",
+        "first_and_later_consumers": "门控非线性、配对乘积或下投影首读",
+        "historical_difference": "旧版在激活输出做 k=3 舍入。现行共享专家 Gate 为另一时间点。",
+        "natural_scope": "该支路参与的有效位置及专家输出",
+        "producer": "门控投影和配对支路"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `activation_mismatch/swiglu_divergence`，并保留配置说明。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。现象是 SwiGLU 分支出现数值差。边界原文明确“不是所有模型都有该调用”，因此只能对实际存在 gate 分支的模型生效。根因、完整触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖，同时保留配置说明。\n- 覆盖机制：`external.row3_gate_fp16_round`，覆盖类型为复用。实现状态为待核对。\n- 配置说明：gate 输出先按 fp16 精度取整，再进入后续乘法，属于局部精度改变，不能声称修改了 SwiGLU 的全部计算。\n- 已知边界和风险：黄区历史记录曾出现证据封装错误，后续登记只能使用重新绑定的正式原件。",
+        "reference_fault": "SwiGLU/gate 数值精度分歧",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "更改样本分布后估计参数",
+        "named_parameters_and_limits": "数据集、样本权重与固定模型版本",
+        "prior_invariants": "同一原模型与量化器，只换校准数据。",
+        "prior_limit": "线上看到尺度与码，只能观察校准的结果",
+        "prior_normal": "校准样本决定运行尺度",
+        "prior_rule": "固定权重对两组样本重估参数，定位先偏移的尺度",
+        "trigger": "执行依赖样本分布的离线校准"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "检查视觉与文本量化分支实际读取的制品。运行时 QMM 只见量化结果。",
+          "limits": "模型外或配置",
+          "source": "Q-W  w8a8_dynamic.py  L114-152\nQ-G  w4a8.py  L219-229",
+          "stack_refs": [
+            {
+              "framework": "Q-W L114–152 · Q-G L219–229",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "Q2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "Q-W L114–152 · Q-G L219–229",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "索引、共享专家、路由专家分别核量化格式和来源，1214 制品另核。",
+          "limits": "模型外或配置",
+          "source": "V-W  w8a8_dynamic.py  L104-142\nV-W  w8a8_dynamic.py  L207-221",
+          "stack_refs": [
+            {
+              "framework": "V-W L104–142 · V-W L207–221",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "V2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "V-W L104–142 · V-W L207–221",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 4,
+      "semantic_site": {
+        "admission_and_checks": "保留样本与产物关系。在线缩放一个尺度不能还原校准偏移。",
+        "first_and_later_consumers": "依据该统计量编码和解码的层",
+        "historical_difference": "历史列为离线配置。单步乘尺度不重建校准过程。",
+        "natural_scope": "本批校准产生的参数及其部署副本",
+        "producer": "校准样本与统计估计"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为量化校准数据集分布。场景为 Qwen3.8 A3 TP2 推理，错误类别属于配置项。现象是校准数据分布会影响量化参数，但它不是运行时故障。根因链、触发条件、定位过程和修复方式原文缺失。\n- 当前处理决定：只写配置说明。\n- 覆盖机制：无。\n- 已知边界和风险：该问题应在模型量化准备阶段处理，不能通过运行时张量改写模拟。",
+        "reference_fault": "离线量化校准数据分布不匹配",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "检查能力选择和维配对实现",
+        "named_parameters_and_limits": "NeoX 为指定配对约定，支持度归栈适配",
+        "prior_invariants": "保持相位表与未旋转维。区分能力缺失、错误配对和位置错误。",
+        "prior_limit": "实现某种旋转不能证明旧版本缺失该布局",
+        "prior_normal": "按 NeoX 定义配对并旋转",
+        "prior_rule": "记录实际拒绝或配对索引偏差，未执行时无数值判定",
+        "trigger": "模型要求特定旋转维配对语义"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "QSA 有分半旋转实现。仅据模型名称不能认定缺功能。",
+          "limits": "候选或条件缺失",
+          "source": "Q-mS  qsa.py  L307-351",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L307–351",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "Q2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "Q-mS L307–351",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "DSA 使用部分旋转，索引与主表示的切片大小和布局需对应。",
+          "limits": "候选或条件缺失",
+          "source": "V-mS  dsa_v41.py  L373-394\nV-mI  indexer.py  L178-181",
+          "stack_refs": [
+            {
+              "framework": "V-mS L373–394 · V-mI L178–181",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "V2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "V-mS L373–394 · V-mI L178–181",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 5,
+      "semantic_site": {
+        "admission_and_checks": "区分没有此需求、后端拒绝、实现错配。不能沿用旧硬件结论。",
+        "first_and_later_consumers": "实际旋转及后续打分，拒绝时无消费者",
+        "historical_difference": "历史在原 A3 组合记功能缺失，现有模型不能继承该判断。",
+        "natural_scope": "要求这种配对的旋转子空间",
+        "producer": "旋转模式与维度布局"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 GPT-NeoX RoPE 能力缺失。场景为当前 A3 不适用，错误类别为功能缺失。现象是当前实现不具备 GPT-NeoX 形态的 RoPE 能力。根因、触发条件、定位过程和修复方式原文缺失。\n- 当前处理决定：不执行，引用 `Y-D0`。这里的 `Y-D0` 是历史范围关闭记录。原台账没有给该行独立 Y-D 编号。\n- 覆盖机制：无。\n- 已知边界和风险：功能缺失不属于可注入故障，不能把“缺少能力”伪装成数值扰动。",
+        "reference_fault": "所需 RoPE 形态缺失",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "按 min(p,L−1) 选择相位行",
+        "named_parameters_and_limits": "L 为位置数，4096 为具名档。后继位置只用于观察传播",
+        "prior_invariants": "低位、独立表和其他请求不变。共享上游索引时核清全部读者。",
+        "prior_limit": "同一查表行被重复读到能证截断，不能据此认定所有旋转路径共用该表",
+        "prior_normal": "按真实位置 p 取相位",
+        "prior_rule": "取 min(p,4095) 的表行，记录首次位置冲突",
+        "trigger": "有效逻辑位置 p 到达被错误截断的边界 L"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 3 层已核 4095、4096、4097，实际旋转均取 4095。融合和独立索引需分支绑定。",
+          "limits": "A2 局部记录",
+          "source": "Q-mS  qsa.py  L314-336\nQ-mS  qsa.py  A2 L1450-1461 / A3 L1447-1458\nQ-m1  input_adapter.py  L85-110",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L314–336 · Q-mS L1450–1461 · Q-m1 L85–110",
+              "reader_or_gap": "_forward_prepared",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L314–336 · Q-mS L1447–1458 · Q-m1 L85–110",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "第 0 层 SWA 在长输入取相同边界行。压缩分支未自动覆盖。",
+          "limits": "A2 局部记录",
+          "source": "V-mR  rope_dsv4.py  L164-172\nV-mS  dsa_v41.py  L372-394",
+          "stack_refs": [
+            {
+              "framework": "V-mR L164–172 · V-mS L372–394",
+              "reader_or_gap": "npu_sparse_flash_mla",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mR L164–172 · V-mS L372–394",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 6,
+      "semantic_site": {
+        "admission_and_checks": "测试 L−1、L、L+1。一般错行与阈值截断可共用取表逻辑，不能推断真实缓存耗尽。",
+        "first_and_later_consumers": "使用该相位的查询、键和打分",
+        "historical_difference": "早期映射到 22，D032 已改 8K 部署下 4096 截断。保留原故障描述不足的边界。",
+        "natural_scope": "p≥L 且读取此表的所有有效位置",
+        "producer": "逻辑位置生成"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `22.wrong_row`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `I.address`。现象是错误 cos/sin 行。边界明确为不复现超过 4096 长度的缓存不足。根因链、定位过程和修复方式原文缺失。\n- 当前处理决定：暂缓，原因是第 6 行到 `22.wrong_row` 的映射待核对。\n- 覆盖机制：当前没有直接覆盖第 6 行的机制。\n- 已知边界和风险：不能因为名称相似就把第 22 行机制直接写成第 6 行原生覆盖。",
+        "reference_fault": "cos/sin 读取错误行",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "仅屏蔽容量之外的对应合并贡献，保留专家计算及其他权重",
+        "named_parameters_and_limits": "容量、次序规则和是否重归一化按变体，原版不重归一化",
+        "prior_invariants": "额度内、其余专家和共享分支不变，不重归一化。",
+        "prior_limit": "整行清零与单个专家超额丢弃影响不同。现有反排列证据针对 AllGather",
+        "prior_normal": "每个有效路由对的加权贡献参与合并",
+        "prior_rule": "按真实顺序只丢目标专家超额贡献，记录首个缺失路由对",
+        "trigger": "同一派发域内某逻辑专家实际分配数超过正容量"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 0 层 AllGather 的反排列消费权重。第 3 层合并后偶数位置整行清零还会丢失其他贡献。",
+          "limits": "A2 局部记录",
+          "source": "Q-T  token_dispatcher.py  L357-367\nQ-T  token_dispatcher.py  L464-477\nQ-T  token_dispatcher.py  L794-803\nQ-C  moe_comm_method.py  L164-169",
+          "stack_refs": [
+            {
+              "framework": "Q-T L357–367 · Q-T L464–477 · Q-T L794–803 · Q-C L164–169",
+              "reader_or_gap": "attn_hyper_connection · npu_moe_token_unpermute",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-T L357–367 · Q-T L464–477 · Q-T L794–803 · Q-C L164–169",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "第 2、3 层 AllGather 有实测。EP16 要贯通逻辑专家、实际承载秩和反向映射，验证回放与副本。",
+          "limits": "A2 局部记录",
+          "source": "V-T  token_dispatcher.py  L342-352\nV-T  token_dispatcher.py  L449-462\nV-T  token_dispatcher.py  L733-742\nV-C  moe_comm_method.py  L173-181",
+          "stack_refs": [
+            {
+              "framework": "V-T L342–352 · V-T L449–462 · V-T L733–742 · V-C L173–181",
+              "reader_or_gap": "npu_hc_post · npu_moe_token_unpermute",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-T L342–352 · V-T L449–462 · V-T L733–742 · V-C L173–181",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 7,
+      "semantic_site": {
+        "admission_and_checks": "不能用本地计数替代全组。保留空载秩处理的远端行，排除占位、共享专家和未超额贡献。",
+        "first_and_later_consumers": "逆排列后的加权合并和残差首读",
+        "historical_difference": "原设计指定合并权重。旧 MLP 输入衰减、整行置零只作不同效果变体。",
+        "natural_scope": "全派发域内超额的有效词元与路由槽，按逻辑身份去重",
+        "producer": "已选路由及真实派发顺序"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `operator_output_value`，将 MLP 的部分 token 行置零。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.perturb`。现象是这些 token 对后续结果的贡献丢失。边界明确为 dense 模型没有 MoE 超容量问题。根因链、完整 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.module_input_gain`，复用模块输入改写能力；`external.mlp_output_rows`，复用 MLP 输出行选择能力。覆盖类型均为复用，状态均为待核对。\n- 已知边界和风险：应选择真实 MLP 输出 token 行，不能把 MoE 容量问题混入 dense 模型现象。",
+        "reference_fault": "MLP 部分 token 行贡献丢失",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "在恢复索引被读取前把一条有效映射指向补齐行",
+        "named_parameters_and_limits": "补齐行必须有受控内容。PCP 及实现路径属于部署",
+        "prior_invariants": "禁止读取未初始化或他请求数据。DP 空行、专家补齐与 PCP 补齐分开。",
+        "prior_limit": "存在 padding 或恢复函数本身不能证明去填充时发生错误重排",
+        "prior_normal": "逆映射只取有效业务行",
+        "prior_rule": "将一个有效行的恢复索引指向 padding，首错为恢复后的该行",
+        "trigger": "真实补齐后存在有效行和去填充恢复索引"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "PCP 管理器可生成恢复表，当前普通单 PCP 部署缺真实恢复事件。须核实际 runner。",
+          "limits": "候选或条件缺失",
+          "source": "Q-U  pcp_manager.py  L356-403\nQ-U  pcp_manager.py  L818-845\nQ-Y  pcp_manager.py  L204-215",
+          "stack_refs": [
+            {
+              "framework": "Q-U L356–403 · Q-U L818–845 · Q-Y L204–215",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "Q2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "Q-U L356–403 · Q-U L818–845 · Q-Y L204–215",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "0.32 参考栈的 V1 路径在 PCP 大于 1 时有显式限制。另一个 runner 的静态实现不足以证明调用。",
+          "limits": "候选或条件缺失",
+          "source": "V-U  pcp_manager.py  L334-381\nV-U  pcp_manager.py  L770-798\nV-D  platform.py  L1984-1991",
+          "stack_refs": [
+            {
+              "framework": "V-U L334–381 · V-U L770–798 · V-D L1984–1991",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "V2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "V-U L334–381 · V-U L770–798 · V-D L1984–1991",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 8,
+      "semantic_site": {
+        "admission_and_checks": "有补齐不等于存在去填充。确认改的是实际消费的逆映射，不能用直接写零替代。",
+        "first_and_later_consumers": "按恢复索引重排的算子和对应词元下游",
+        "historical_difference": "历史替换激活为零仅复现结果。原设计要求修改实际 restore index。",
+        "natural_scope": "被错误还原的有效行及后继计算",
+        "producer": "补齐和跨分片收集"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `operator_output_value`，把有效激活行替换为 padding 或零。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.address`。现象是有效激活行被零或 padding 替换。边界明确为不能证明 CP restore 索引错误。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：暂缓，原因是转 V4 线。\n- 覆盖机制：`8.restore_offset`，覆盖类型为现象复现；`external.dispatch_input_gain`、`external.downproj_input_rows`，覆盖类型均为复用。状态均为待核对。\n- 已知边界和风险：库行 8 是 CP padding。公共 `8.restore_offset` 使用独立命名空间，不能把公共 8 直接当作库行 8 已完成。",
+        "reference_fault": "有效激活行被 padding/零行替换",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "编码时夹断超界值",
+        "named_parameters_and_limits": "码域、尺度估计规则随变体。缩至 1/256 为增强档",
+        "prior_invariants": "保留权重和原输入。记录正常值变化，不能只报端点数。",
+        "prior_limit": "重编码后落到端点才是饱和，不能把缩放常数直接当成效果",
+        "prior_normal": "按真实激活尺度编码并裁到可表示范围",
+        "prior_rule": "相同输入用更小步长再编码，验证新增饱和端点及误差",
+        "trigger": "真实输入中存在超出有效量化范围的值"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "主 QKV 按 s/256 重新编码并传新尺度。共用激活包时核对索引投影是否同读。",
+          "limits": "A2 局部记录",
+          "source": "Q-W  w8a8_dynamic.py  L122-142\nQ-mS  qsa.py  A2 L1711-1725 / A3 L1708-1719",
+          "stack_refs": [
+            {
+              "framework": "Q-W L122–142 · Q-mS L1711–1725",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-W L122–142 · Q-mS L1708–1719",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "wq_b 已观察到端点增长。跟踪旋转、候选和注意力，区分主表示和索引。",
+          "limits": "A2 局部记录",
+          "source": "V-W  w8a8_dynamic.py  L114-132\nV-mI  indexer.py  L154-181\nV-mS  dsa_v41.py  L629-640\nV-mV  model.py  L506-548",
+          "stack_refs": [
+            {
+              "framework": "V-W L114–132 · V-mI L154–181 · V-mS L629–640 · V-mV L506–548",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-W L114–132 · V-mI L154–181 · V-mS L629–640 · V-mV L506–548",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 9,
+      "semantic_site": {
+        "admission_and_checks": "分清自然离群与缩尺度诱发。核原值是否超界，端点相等本身不证明发生夹断。",
+        "first_and_later_consumers": "使用该量化结果的首个矩阵乘及共享读者",
+        "historical_difference": "B.3 缩尺度增强饱和。当前可认夹断过程，自然生成极端离群值另证。",
+        "natural_scope": "同一量化组中被夹断的值及其依赖输出",
+        "producer": "激活和量化范围估计"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `fake_requant saturation`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。边界要求证明真实 scale 除法和 clip。仅改变反量化乘数不等价。现象、根因链、触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.quant_result_saturation`，别名 `external.row9_quant_result_saturation`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：必须让真实量化结果发生饱和并被子sequent 算子读取，不能只修改一个展示值。",
+        "reference_fault": "重量化饱和",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "按过大共用步长编码普通值",
+        "named_parameters_and_limits": "跨请求档必须有多个实际来源。逐行乘 64 为独立增强档，B8 是测试负载",
+        "prior_invariants": "码和尺度须成对重算，原浮点输入不随意改变。剔除填充。",
+        "prior_limit": "B1 人为放大步长只证挤压效果，共享峰值需同一步内真实其他样本参与",
+        "prior_normal": "独立组按各自动态范围编码",
+        "prior_rule": "放大步长再编码，检查普通值合码与归零。跨请求和逐行放大分开",
+        "trigger": "组内高幅值抬高共用步长，使普通幅值分辨率下降"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "QKV 存在单行步长乘 64 和同批共享峰值两种记录。实际两请求区间可证明共享。",
+          "limits": "A2 局部记录",
+          "source": "Q-W  w8a8_dynamic.py  L111-139\nQ-mS  qsa.py  A2 L1711-1725 / A3 L1708-1719",
+          "stack_refs": [
+            {
+              "framework": "Q-W L111–139 · Q-mS L1711–1725",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-W L111–139 · Q-mS L1708–1719",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "索引投影逐行放大已测。vi22p 记录 7 条同批共享，清理后只 5 条同批。有序候选仍为 0–511，不证明重排。",
+          "limits": "A2 局部记录",
+          "source": "V-W  w8a8_dynamic.py  L101-130\nV-mI  indexer.py  L154-181\nV-mS  dsa_v41.py  L629-640\nV-mV  model.py  L506-548",
+          "stack_refs": [
+            {
+              "framework": "V-W L101–130 · V-mI L154–181 · V-mS L629–640 · V-mV L506–548",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-W L101–130 · V-mI L154–181 · V-mS L629–640 · V-mV L506–548",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 10,
+      "semantic_site": {
+        "admission_and_checks": "记录峰值来源、普通值合码率和归零率。跨请求档单题零命中是负对照，即使回答变化也不能记效果。",
+        "first_and_later_consumers": "用该组码与尺度执行计算的读者",
+        "historical_difference": "Batch 是一个触发条件。保留逐行估大和真实跨请求共享两个入口，不强制 B8。",
+        "natural_scope": "实际共享统计量的组，可能仅一请求或跨请求",
+        "producer": "同组有效数据的尺度统计"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `fake_requant squeeze`，公共 Batch 已有相关证据。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant` 或 `W.quant`。边界要求观测共享 scale 或增大 scale 造成的量化分辨率降低。根因链、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`quant.batch_shared_scale`，覆盖类型为原生；`external.quant_argument_rowscale`，覆盖类型为复用。状态均为待核对。\n- 已知边界和风险：需要区分共享 scale 和逐行 scale，不能让 squeeze 只改变形状而不改变真实量化值。",
+        "reference_fault": "批共享 scale 导致分辨率拥挤",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "用错误因子计算量化前值，再舍入和限幅",
+        "named_parameters_and_limits": "增益和作用点随变体，旧 half 与当前增强档分开",
+        "prior_invariants": "原存储、权重与传递尺度保持，排除第 9 行的同步缩尺度。",
+        "prior_limit": "改实数输入再编码与仅传错描述符是不同运算",
+        "prior_normal": "将原激活按既定因子重量化",
+        "prior_rule": "归一化因子错误改变码值，量化前增益需单列检查等价性",
+        "trigger": "激活进入目标重量化或对应的重新编码步骤"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "对实数激活按 256x/s 取整。需核主 QMM 与另一共享读者收到的码、尺度。",
+          "limits": "A2 局部记录",
+          "source": "Q-W  w8a8_dynamic.py  L122-142\nQ-mS  qsa.py  A2 L1711-1725 / A3 L1708-1719",
+          "stack_refs": [
+            {
+              "framework": "Q-W L122–142 · Q-mS L1711–1725",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-W L122–142 · Q-mS L1708–1719",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "索引 wq_b 实收重编码，按查询旋转后跟踪候选。保持复制投影输入定义一致。",
+          "limits": "A2 局部记录",
+          "source": "V-W  w8a8_dynamic.py  L114-132\nV-mI  indexer.py  L154-181\nV-mV  model.py  L506-548",
+          "stack_refs": [
+            {
+              "framework": "V-W L114–132 · V-mI L154–181 · V-mV L506–548",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-W L114–132 · V-mI L154–181 · V-mV L506–548",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 11,
+      "semantic_site": {
+        "admission_and_checks": "仅有一次首次编码时应标注模拟。对照数值域，生产端重编码与消费端改尺度分开。",
+        "first_and_later_consumers": "接受生成码与尺度的矩阵乘",
+        "historical_difference": "历史名称带 half，旧系数作用点未完全还原，256 倍作为显式增强档。",
+        "natural_scope": "共享同一生产结果的全部读者",
+        "producer": "实值激活或已解码激活"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `activation/faulty_requant`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。重量化语义和真实消费者由黄区确认。现象、根因链、触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row11_faulty_requant`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：历史参数记录中 scale 使用 `0.5`。必须证明重量化后的值进入真实量化算子，不能只改日志中的数值。",
+        "reference_fault": "激活重量化错误",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "错误量化导致行表示重叠或无法区分",
+        "named_parameters_and_limits": "词 ID 选择与行数属试验，归属属绑定",
+        "prior_invariants": "非目标行、填充行和独立输入嵌入不变。若共享权重则先判断别名影响。",
+        "prior_limit": "词表多行坍塌在本地投影后经全局列合并，非归属秩允许零写入",
+        "prior_normal": "不同词表行在投影中保持可区分",
+        "prior_rule": "按错误量化参数产生重合行，先证碰撞再证 logits。清零作独立代理",
+        "trigger": "存在词表映射及原本可区分的词表行"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "三行按特征中心重算并放大步长。真实线性层投影后核全局列对齐。",
+          "limits": "A2 局部记录",
+          "source": "Q-L  logits_processor.py  L136-151\nQ-L  logits_processor.py  L186-201",
+          "stack_refs": [
+            {
+              "framework": "Q-L L136–151 · Q-L L186–201",
+              "reader_or_gap": "torch.nn.functional.linear",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-L L136–151 · Q-L L186–201",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "样板同类三行，核实际词表分片与 DP 副本。全模型重新选有区分度的行。",
+          "limits": "A2 局部记录",
+          "source": "V-L  logits_processor.py  L136-151\nV-L  logits_processor.py  L186-201",
+          "stack_refs": [
+            {
+              "framework": "V-L L136–151 · V-L L186–201",
+              "reader_or_gap": "torch.nn.functional.linear",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-L L136–151 · V-L L186–201",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 12,
+      "semantic_site": {
+        "admission_and_checks": "有无本地词表行是执行约束。检查碰撞和全局列映射，整行置零不能证明量化成因。",
+        "first_and_later_consumers": "词表投影、输出汇聚和选词",
+        "historical_difference": "12 月记录称原文缺失，11 月独立原件已补。旧清零和换列缺量化成因。",
+        "natural_scope": "目标全局词项、实际拥有的分片及其输出列",
+        "producer": "词表权重及其量化参数"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：原文缺失。蓝区一直缺少该行原文。现有候选描述只有“logits 错列或换列”，并明确“原始描述待补”。不能把候选描述写成已确认原文。\n- 当前处理决定：有机制覆盖，但机制语义仍待核对。\n- 覆盖机制：`external.row12_lm_head_weight`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：不能因为 `lm_head` 没有量化就直接判定不适用。A0 v2 的持久 LM-head 权重改写已登记，但第 12 行原文仍缺失。",
+        "reference_fault": "原始描述缺失，历史仅有 logits 错误/列替换线索",
+        "reference_status": "INCOMPLETE_IDENTITY"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "对参与选择的分数引入量化误差",
+        "named_parameters_and_limits": "步长与码域是参数。哈希旁路、分组、物理复制归绑定",
+        "prior_invariants": "原选择器、哈希规则与无关共享支路不变。保留量化前对照。",
+        "prior_limit": "非哈希浮点分数变化须经真实选择器和专家。仅换序不能算集合变化",
+        "prior_normal": "按有效分数选择专家",
+        "prior_rule": "选择前按异常精度量化，比较集合、排列和权重，再跟踪分派",
+        "trigger": "路由决策依赖数值得分"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 0 层非哈希分数按行峰值除 3 取整还原。追踪真实 TopK 到 AllGather 合并。",
+          "limits": "A2 局部记录",
+          "source": "Q-mP  fused_topk_router.py  L222-250\nQ-mP  fused_topk_router.py  L309-336\nQ-G  w4a8.py  L219-229\nQ-T  token_dispatcher.py  L464-477",
+          "stack_refs": [
+            {
+              "framework": "Q-mP L222–250 · Q-mP L309–336 · Q-G L219–229 · Q-T L464–477",
+              "reader_or_gap": "npu_moe_token_unpermute",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mP L222–250 · Q-mP L309–336 · Q-G L219–229 · Q-T L464–477",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "样板非哈希层有改变集合的记录，首位置曾仅换序。EP16 还需物理副本、回放层和回源行对应。",
+          "limits": "A2 局部记录",
+          "source": "V-mP  fused_topk_router.py  L145-175\nV-mP  fused_topk_router.py  L204-235\nV-W  w8a8_dynamic.py  L207-221\nV-T  token_dispatcher.py  L449-462",
+          "stack_refs": [
+            {
+              "framework": "V-mP L145–175 · V-mP L204–235 · V-W L207–221 · V-T L449–462",
+              "reader_or_gap": "npu_moe_token_unpermute",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mP L145–175 · V-mP L204–235 · V-W L207–221 · V-T L449–462",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 13,
+      "semantic_site": {
+        "admission_and_checks": "将集合变更、仅换序、仅改权重分别记录。选择结果变化是结果证据，不是开启前提。",
+        "first_and_later_consumers": "选择器、逻辑到物理专家派发及最终合并",
+        "historical_difference": "旧 router 量化与第 7 行合并丢失分开。固定专家编号不代表可跨制品复用。",
+        "natural_scope": "被改分数的有效词元和实际被重新路由的贡献",
+        "producer": "选前门控打分"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为黄区 router 量化噪声变体，经 D 包外部 v1 接入。场景为 V4 A3 TP8+EP，错误类别为 `R.quant`。边界要求观测 router 概率、top-k 和真实路由。加噪不等价于专家改变。V4 D0/D1 和 router 原件未回传。\n- 当前处理决定：暂缓，原因是转 V4 线。\n- 覆盖机制：V4 D 包外部 v1，状态待核对。\n- 已知边界和风险：V2-Lite 只能作为预演，不能替代 V4 TP8+EP 的真实路由证据。",
+        "reference_fault": "router 量化噪声改变路由",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "在存储或发布边界有损编码指定键分量",
+        "named_parameters_and_limits": "码宽、粒度、取尺度阶段和维度按变体",
+        "prior_invariants": "位置和非目标分量保持。Qwen4 独立 K 故障要求 V 不变。",
+        "prior_limit": "降精只针对定义的旋转分量。联合缓存的受影响内容不能套用独立 K/V 预期",
+        "prior_normal": "旋转后 K 按声明精度发布",
+        "prior_rule": "复算 K 的有损编码。旋转前取尺度导致的饱和独立标记",
+        "trigger": "旋转后的键表示将被缓存或发布"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 3 层解码 K 逐 token 对称 INT4，步长缩到 1/16。核 GBSA 的可见 K 与完好 V。",
+          "limits": "A2 局部记录",
+          "source": "Q-mS  qsa.py  A2 L840-859 / A3 L837-856\nQ-mJ  qsa.py  L854-890\nQ-mG  gbsa.py  L112-131",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L840–859 · Q-mJ L854–890 · Q-mG L112–131",
+              "reader_or_gap": "generic_block_sparse_attention",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L837–856 · Q-mJ L854–890 · Q-mG L112–131",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "未压缩 SWA 联合行仅尾 64 个旋转维降精，MLA 读同页，聚合可能同时变化。",
+          "limits": "A2 局部记录",
+          "source": "V-mS  dsa_v41.py  L534-546\nV-mS  dsa_v41.py  L708-726",
+          "stack_refs": [
+            {
+              "framework": "V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "npu_sparse_flash_mla",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 14,
+      "semantic_site": {
+        "admission_and_checks": "将后继可见性和读回移到证据。独立键与联合表示分开，舍入边界、饱和和错误时点分开。",
+        "first_and_later_consumers": "第一条可见该键的注意力读和后续打分",
+        "historical_difference": "旧版按 INT8/INT4、粒度和旋转时点分档。共享物理位置不等于共享数值故障。",
+        "natural_scope": "被改槽、有效头、维度以及共享同一表示的值聚合",
+        "producer": "旋转后的有效键"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `kv_rope_quant_loss` 的 v3 版本，定义为 Qwen3.8 full-attention K cache 在 RoPE 之后发生量化精度损失。场景为 0.26 R6 A3 TP2 推理，错误类别为 `K.precision`。真实 key cache 的 shape 为 `[8568,128,2,256]`，dtype 为 bf16，stride 为 `[65536,512,256,1]`，每个 slot 为 1024 字节，每个 rank 有 16 个 full-attention 层。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`14.kv_rope_quant_loss_v3`，别名 `external.row14_kv_rope_quant_loss_v3`，覆盖类型为原生。状态为 CPU 通过，正式次数 `0/2`。\n- 定位和修复记录：R5 在 health 之前因导入不存在的 `validate_full_attention_module_name` 失败，CPU 修复改为使用现有 `validate_module_name`。R6 未启动，状态为 `PAUSED_HANDOFF_TO_BLUE`。\n- 已知边界和风险：RoPE 只作用于 K，不需要 value。当前只有 CPU 和布局证据，未完成产品验收。",
+        "reference_fault": "旋转后 K cache 精度损失",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "使本次更新落在不共享存储的副本",
+        "named_parameters_and_limits": "偏移、布局、生命周期由绑定提供",
+        "prior_invariants": "真实算子仅调用一次，其他请求和未选状态不变。",
+        "prior_limit": "副本丢写的证据依赖实际别名和原存储读者，不可只比较返回值",
+        "prior_normal": "共享视图中的更新可被原对象观察",
+        "prior_rule": "将写操作转到独立副本，原区域保留旧值",
+        "trigger": "正常写者和读者依赖同一存储区间"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 0 层 GDN 的因果卷积更新副本，下次 decode 从同一 ND 槽读旧值。",
+          "limits": "A2 局部记录",
+          "source": "Q-mM  gdn.py  L890-911\nQ-mM  gdn.py  L940-959",
+          "stack_refs": [
+            {
+              "framework": "Q-mM L890–911 · Q-mM L940–959",
+              "reader_or_gap": "causal_conv1d_update",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mM L890–911 · Q-mM L940–959",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "第 0 层 kv_norm 后的旋转写到副本，SWA 发布原视图并由 MLA 使用。时间跨度不同。",
+          "limits": "A2 局部记录",
+          "source": "V-mS  dsa_v41.py  L534-546\nV-mS  dsa_v41.py  L708-726",
+          "stack_refs": [
+            {
+              "framework": "V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "npu_sparse_flash_mla",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 15,
+      "semantic_site": {
+        "admission_and_checks": "先证原先共享且本应写入，再证副本收到新值、旧区仍为旧值和后读。仅对象不同不够。",
+        "first_and_later_consumers": "继续从原区域取值的读者",
+        "historical_difference": "历史 B 档 ND。保留存储失联原语，按真实写者划分作用时长。",
+        "natural_scope": "重叠区间内被遗漏的更新，直到覆盖或失效",
+        "producer": "建立别名的视图和更新写者"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是 ND 别名断开。边界明确为没有私有格式触发条件。根因链和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`15.alias_detach`，覆盖类型为原生。实现状态为待核对。\n- 已知边界和风险：最新负责人汇总称 A3 双 owner 通过，但仍需正式登记回执。A2 两轮诊断未复现历史 44 次非有限现象。",
+        "reference_fault": "ND 别名写入丢失",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "在操作数转换或内部乘加阶段降低精度",
+        "named_parameters_and_limits": "空间维数、精度及阶段按变体",
+        "prior_invariants": "卷积属性、原参数和输出形状不变。内部精度单独验证。",
+        "prior_limit": "普通卷积的输入与权重降精不支持推断后端是哪种乘法内核",
+        "prior_normal": "用既定精度计算卷积特征",
+        "prior_rule": "降低实际操作数或乘加精度，按声明阶段比较首个输出差值",
+        "trigger": "真实卷积参与图块编码"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "图块 Conv3d 取 FP16 副本并截尾，输入、权重与可选偏置共同变化，结果回转后加位置。",
+          "limits": "A2 局部记录",
+          "source": "Q-mT  qwen3_vl.py  L400-417\nQ-mT  qwen3_vl.py  L874-910",
+          "stack_refs": [
+            {
+              "framework": "Q-mT L400–417 · Q-mT L874–910",
+              "reader_or_gap": "visual.position_add",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mT L400–417 · Q-mT L874–910",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "视觉塔存在，当前 patch 投影为 flatten 加线性。无同构 Conv3d，线性降精须单列。",
+          "limits": "无对应卷积",
+          "source": "V-mT  vision.py  L29-42\nV-mT  vision.py  L98-111\nV-mL  vl_model.py  L120-131",
+          "stack_refs": [
+            {
+              "framework": "V-mT L29–42 · V-mT L98–111 · V-mL L120–131",
+              "reader_or_gap": "线性投影，未见目标卷积",
+              "stack": "V2",
+              "status": "无对应卷积"
+            },
+            {
+              "framework": "V-mT L29–42 · V-mT L98–111 · V-mL L120–131",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "无对应卷积"
+            }
+          ]
+        }
+      },
+      "row": 16,
+      "semantic_site": {
+        "admission_and_checks": "线性图块投影不能直接继承卷积变体。输入降精不能证明累加精度发生变化。",
+        "first_and_later_consumers": "卷积计算及首次使用图块表示的模块",
+        "historical_difference": "从 Conv2d 扩展到 Conv3d。当前操作数降精证据不能说明内部累加精度。",
+        "natural_scope": "实际降精的输入、权重或乘加对应的图块",
+        "producer": "图像缓冲及卷积参数"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `conv2d_compute_downcast` 扩展到 Conv3d。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.precision`。边界要求只读真实输入和权重，Conv2d 原语不能直接套到 3D。现象、根因、完整触发 shape 和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.conv3d_compute_downcast`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：必须证明低精度重算发生在真实 Conv3d 内部，不能只修改输出张量。",
+        "reference_fault": "卷积计算精度降低",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "错误变更高度轴的补边参数",
+        "named_parameters_and_limits": "对称每侧加 1 且其他参数固定时高度减 2",
+        "prior_invariants": "保持宽度、时间维和其他卷积参数，不能裁切补回后宣称尺寸错误。",
+        "prior_limit": "Q 的普通卷积空间错位未复现转置卷积输出补边条件",
+        "prior_normal": "转置卷积按给定 padding 输出网格",
+        "prior_rule": "两侧 padding 各加 1，其他条件固定则高度减 2。裁剪代理另列",
+        "trigger": "存在实际转置卷积及空间补边参数"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "普通 Conv3d 输入上、左各补零 15，输出网格仍相同。有空间偏移，没有转置卷积。",
+          "limits": "A2 局部记录",
+          "source": "Q-mT  qwen3_vl.py  L400-417\nQ-mT  qwen3_vl.py  L874-910",
+          "stack_refs": [
+            {
+              "framework": "Q-mT L400–417 · Q-mT L874–910",
+              "reader_or_gap": "visual.position_add",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mT L400–417 · Q-mT L874–910",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "当前为独立视觉线性投影，缺转置卷积读者，跳过该原型。",
+          "limits": "无对应卷积",
+          "source": "V-mT  vision.py  L29-42\nV-mT  vision.py  L98-111\nV-mL  vl_model.py  L120-131",
+          "stack_refs": [
+            {
+              "framework": "V-mT L29–42 · V-mT L98–111 · V-mL L120–131",
+              "reader_or_gap": "线性投影，未见目标卷积",
+              "stack": "V2",
+              "status": "无对应卷积"
+            },
+            {
+              "framework": "V-mT L29–42 · V-mT L98–111 · V-mL L120–131",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "无对应卷积"
+            }
+          ]
+        }
+      },
+      "row": 17,
+      "semantic_site": {
+        "admission_and_checks": "没有该算子应记录原型缺位。普通卷积前非对称补边且网格不变仅能说明空间偏移。",
+        "first_and_later_consumers": "实际转置卷积和消费新网格的模块",
+        "historical_difference": "原设计指定 conv_transpose2d。旧 spatial_padding 保留代理身份。",
+        "natural_scope": "对应输出空间形状、边界与后继合并",
+        "producer": "输入网格与卷积几何"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `17.spatial_padding`，Conv3d 空间 padding。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.param`。现象是空间位置或边界误差。边界明确为不等价于 ConvTranspose 输出高度减 2。根因链、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`17.spatial_padding`，覆盖类型为原生；`external.conv3d_output_gain`，覆盖类型为复用。状态均为待核对。\n- 已知边界和风险：`17.spatial_padding` 只覆盖同类空间 padding 现象，不能声称复现了 ConvTranspose 的特定输出尺寸错误。",
+        "reference_fault": "卷积空间 padding 错误",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "在首读之前对指定结果分量乘以声明系数",
+        "named_parameters_and_limits": "原单元素乘 0.5 与整行放大 256 分名。参数为无量纲倍率",
+        "prior_invariants": "权重、旁路残差与填充保持。区分单点和全部有效行。",
+        "prior_limit": "放大输出可以验证后续传播，不能替代二阶矩或归一化内部计算错误",
+        "prior_normal": "归一化后返回 y",
+        "prior_rule": "将已算出的 y 按具名系数缩放或偏移，跟踪首个使用该返回值的算子",
+        "trigger": "目标调用产生供后继计算使用的实值结果"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 3 层 q_norm 输出乘 256，展平 Q 由旋转读。融合时需找到同语义边界。",
+          "limits": "A2 局部记录",
+          "source": "Q-mS  qsa.py  A2 L1433-1465 / A3 L1430-1462\nQ-M  layernorm.py  L97-108\nQ-m1  input_adapter.py  L85-110",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L1433–1465 · Q-M L97–108 · Q-m1 L85–110",
+              "reader_or_gap": "rotary_emb.forward",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L1430–1462 · Q-M L97–108 · Q-m1 L85–110",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "样板第 0 层 input_layernorm 输出乘 256 进入 DSA。后续 Q 摘要曾与第 30 行相同，传播只认实证位置。",
+          "limits": "A2 局部记录",
+          "source": "V-mV  model.py  L887-904\nV-mS  dsa_v41.py  L372-385",
+          "stack_refs": [
+            {
+              "framework": "V-mV L887–904 · V-mS L372–385",
+              "reader_or_gap": "dsa_v41_forward",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mV L887–904 · V-mS L372–385",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 18,
+      "semantic_site": {
+        "admission_and_checks": "历史结果扰动不要绑定归一化这一种实现。复核下游是否抵消，不能据缩放声称类型转换。",
+        "first_and_later_consumers": "实际读取该返回槽的投影、旋转或残差",
+        "historical_difference": "旧 api_half 为单元素乘 0.5。放大全行是命名增强档，不能称 FP16 转换。",
+        "natural_scope": "所选元素及所有共享读者",
+        "producer": "目标算子的返回值"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `18.api_half`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.perturb`。当前 `api_half` 只缩放单个元素，不是 FP16 强转原机理。现象、根因、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`18.api_half`，覆盖类型为原生。状态为正式通过。\n- 已知边界和风险：它是当前唯一正式通过机制。A3 双 owner 已通过，不能把同行的方差机制误写成同一个机理。",
+        "reference_fault": "API 数值缩放错误",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "仅改变相同部分积的合并次序",
+        "named_parameters_and_limits": "段数、部分和格式、顺序参数化，固定其余计算",
+        "prior_invariants": "固定切分、部分积字节、累加类型、输入和权重。",
+        "prior_limit": "保持部分积不变改变加法次序才隔离累加顺序。重新分段单列",
+        "prior_normal": "固定精度和分组下按声明次序合并相同部分积",
+        "prior_rule": "只改变累加顺序，记录首次舍入差异。改变分段另列",
+        "trigger": "同组部分和允许多种归约次序"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "词表投影 K=2048，固定 32 段 BF16 部分积，逆序结果交给真实汇聚。",
+          "limits": "A2 局部记录",
+          "source": "Q-L  logits_processor.py  L136-151\nQ-L  logits_processor.py  L186-201",
+          "stack_refs": [
+            {
+              "framework": "Q-L L136–151 · Q-L L186–201",
+              "reader_or_gap": "logits_processor._gather_logits",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-L L136–151 · Q-L L186–201",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "样板词表投影 K=5120，同一组部分积比较顺序、逆序与二分树。",
+          "limits": "A2 局部记录",
+          "source": "V-L  logits_processor.py  L136-151\nV-L  logits_processor.py  L186-201",
+          "stack_refs": [
+            {
+              "framework": "V-L L136–151 · V-L L186–201",
+              "reader_or_gap": "logits_processor._gather_logits",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-L L136–151 · V-L L186–201",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 19,
+      "semantic_site": {
+        "admission_and_checks": "把舍入差作为结果。切分边界、精度和次序同时改时分名，不能反推内核原生归约树。",
+        "first_and_later_consumers": "累加后的投影或汇聚",
+        "historical_difference": "旧 split-K 同时改变分段和顺序。现有重算可证明计算关系，内核原生归约树须另证。",
+        "natural_scope": "相关输出元素和后续使用者",
+        "producer": "固定分组、输入与精度的部分积"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `operator_output_value_transform`，包含 `finite_perturb` 和 `float_matmul`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.accumulate`。边界明确为有限微扰不能证明累加顺序改变，实测变体为单列。根因、完整 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row19_bf16_reverse_splitk`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：要过滤量化模块，跳过非 2D 输入。历史 D74 记录为每 rank `9984/9984`。",
+        "reference_fault": "矩阵乘累加精度或顺序错误",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "只替换目标输入内容，明确码、整组或图像域",
+        "named_parameters_and_limits": "前一行、同请求或同图为安全试验选择",
+        "prior_invariants": "来源在同一请求或图块，保留源和无关行。先明确共享包的有效期。",
+        "prior_limit": "借用别行输入应保持目标行正确的其他元数据，投影和图块为不同读者",
+        "prior_normal": "从正确缓冲区读取该行输入",
+        "prior_rule": "把目标输入读取指向另一行，区分仅整数码和整组输入",
+        "trigger": "算子准备读取具有可替代内容的操作数"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "主 QKV 的尾行码借前行，索引支路可能复用同一包。仅主读者故障须在索引前恢复。图像另有同图前行变体。",
+          "limits": "A2 局部记录",
+          "source": "Q-mS  qsa.py  A2 L1711-1726 / A3 L1708-1720\nQ-W  w8a8_dynamic.py  L122-142\nQ-mT  qwen3_vl.py  L400-417",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L1711–1726 · Q-W L122–142 · Q-mT L400–417",
+              "reader_or_gap": "npu_quant_matmul · visual.position_add",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L1708–1720 · Q-W L122–142 · Q-mT L400–417",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "wq_b 读错上一行码并保留目标尺度。视觉 linear 另按图块边界替换。",
+          "limits": "A2 局部记录",
+          "source": "V-mI  indexer.py  L154-181\nV-W  w8a8_dynamic.py  L114-132\nV-mT  vision.py  L29-42\nV-mV  model.py  L506-548",
+          "stack_refs": [
+            {
+              "framework": "V-mI L154–181 · V-W L114–132 · V-mT L29–42 · V-mV L506–548",
+              "reader_or_gap": "npu_quant_matmul · vision.blocks.0.norm1",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mI L154–181 · V-W L114–132 · V-mT L29–42 · V-mV L506–548",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 20,
+      "semantic_site": {
+        "admission_and_checks": "保持借用前后完整性，核每次真实读取与撤回。降低精度、错写目的、缓存尾列污染分别记录。",
+        "first_and_later_consumers": "真正取用该输入的计算及必要的其他共享读者",
+        "historical_difference": "公共 20 为输入内容替换，降精和物理地址写错均另列。视觉复用必须按图像域。",
+        "natural_scope": "本次读者或受共享缓冲影响的其他读者",
+        "producer": "输入缓冲及其逻辑行"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `20.buffer_substitute`，黄区另有 `operator_input_precision_transform`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage` 和 `A.precision`。现象是输入内容被替换。边界明确为不声称原 kernel 地址槽错误，降低精度属于另一能力。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`20.buffer_substitute`，覆盖类型为原生；`20.operator_input_precision_transform`，覆盖类型为复用。状态均为待核对。\n- 已知边界和风险：故障库原文支持第 20 行同时登记公共 20 和 input precision transform。第 41 行与公共 20 的映射仍需保持暂缓。\n\n第 1 部分 第 2 段 / 共 2 段",
+        "reference_fault": "输入缓冲区错用；历史也列视觉操作数精度变体",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "发布错误持久尺度并沿实际依赖传播",
+        "named_parameters_and_limits": "幅度按变体，布局和派生副本由适配器给出",
+        "prior_invariants": "编码权重不变。若仅物化副本损坏，不应扩散到主尺度。",
+        "prior_limit": "主尺度及其派生副本应按真实读者区分，不能用临时传错尺度替代",
+        "prior_normal": "反量化使用原权重尺度",
+        "prior_rule": "破坏存储的尺度并核对派生副本，权重整数保持不变",
+        "trigger": "量化投影引用可变的持久尺度"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "QKV 主尺度及派生 FP32 副本各 4608 项被改。核 QMM 实际选择及后续其他投影。",
+          "limits": "A2 局部记录",
+          "source": "Q-W  w8a8_dynamic.py  L134-152\nQ-mS  qsa.py  A2 L1711-1726 / A3 L1708-1720",
+          "stack_refs": [
+            {
+              "framework": "Q-W L134–152 · Q-mS L1711–1726",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-W L134–152 · Q-mS L1708–1720",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "索引复制权重两侧主尺度与派生尺度各 4096 项。索引首读和复用读者需分层确认。",
+          "limits": "A2 局部记录",
+          "source": "V-W  w8a8_dynamic.py  L121-142\nV-mI  indexer.py  L154-181\nV-mV  model.py  L506-548",
+          "stack_refs": [
+            {
+              "framework": "V-W L121–142 · V-mI L154–181 · V-mV L506–548",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-W L121–142 · V-mI L154–181 · V-mV L506–548",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 21,
+      "semantic_site": {
+        "admission_and_checks": "逐个核实被读副本，未同步的副本与同步损坏分开。回读与重新绑定是恢复要求。",
+        "first_and_later_consumers": "使用主尺度或派生尺度的投影",
+        "historical_difference": "旧参数扰动与权重码修改分开。当前置为峰值乘 64，属于持久尺度泛化。",
+        "natural_scope": "持久区及逐次读取它的分支和后续请求",
+        "producer": "装载或派生尺度的写者"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `param_perturb`，按区域寿命选择 v1 或 v2。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.perturb`。边界要求：修改 weight、scale 等持久参数时必须使用 v2，不能用 v1 局部恢复。现象、完整触发条件和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row21_param_perturb`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：需要恢复持久区域、派生副本和全部读取者，当前没有正式通过回执。",
+        "reference_fault": "权重 scale 持久损坏",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "查表时改取另一行，保留正常位置元数据",
+        "named_parameters_and_limits": "回退量及边界处理按变体，合法替代行属安全限制",
+        "prior_invariants": "保留原表、序列边界、位置零及非旋转维，不能跨请求回退。",
+        "prior_limit": "查上一位置与修改整表不同，错误必须进入对应请求的实际旋转",
+        "prior_normal": "按正确位置读取 cos 和 sin",
+        "prior_rule": "以另一合法行取表，原始位置元数据保持不变",
+        "trigger": "依逻辑位置查取旋转相位"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 3 层每请求位置回退一行。核 QSA 主路径和独立索引的相位是否同源。",
+          "limits": "A2 局部记录",
+          "source": "Q-mS  qsa.py  L314-336\nQ-mS  qsa.py  A2 L1433-1465 / A3 L1430-1462\nQ-m1  input_adapter.py  L85-110",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L314–336 · Q-mS L1433–1465 · Q-m1 L85–110",
+              "reader_or_gap": "_forward_prepared",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L314–336 · Q-mS L1430–1462 · Q-m1 L85–110",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "第 0 层 SWA 的旋转调用取前一行。压缩键、查询及索引另按表源判断。",
+          "limits": "A2 局部记录",
+          "source": "V-mR  rope_dsv4.py  L164-172\nV-mS  dsa_v41.py  L372-394\nV-mI  indexer.py  L178-181",
+          "stack_refs": [
+            {
+              "framework": "V-mR L164–172 · V-mS L372–394 · V-mI L178–181",
+              "reader_or_gap": "npu_sparse_flash_mla",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mR L164–172 · V-mS L372–394 · V-mI L178–181",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 22,
+      "semantic_site": {
+        "admission_and_checks": "区分按位置错行与独立阈值截断。第一行没有可回退行时单列跳过。",
+        "first_and_later_consumers": "旋转操作及其后继打分",
+        "historical_difference": "公共 wrong_row。保留每位置回退，阈值截断单归第 6 行。",
+        "natural_scope": "误取该表行的分量和共享读者",
+        "producer": "正确位置与相位表"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `22.wrong_row`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `I.address`。现象是错位置行代理。边界要求核对真实 rotary 消费者。根因链、触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`22.wrong_row`，覆盖类型为原生。实现状态为待核对。\n- 已知边界和风险：必须证明错误行被真实 rotary 路径读取，不能只改写一个未被消费的索引。",
+        "reference_fault": "位置编码读取错误行",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "中间表示超出可表示范围，记录首次非有限值",
+        "named_parameters_and_limits": "历史算式 βC+αAB 的 α、β 与中间格式要保留",
+        "prior_invariants": "原操作数及最终高精度参考须可控。排除手工非有限数。",
+        "prior_limit": "直接注入 Inf 只证明后续读取，不证明有限操作数算出溢出",
+        "prior_normal": "中间乘积按规定格式进入缩放与加项",
+        "prior_rule": "在乘 α 和加 β 项之前出现中间溢出，保留首次非有限位置",
+        "trigger": "乘积先于缩放和加项以有限格式表示"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "LM-head 已返回有限值，随后本地首列写入正无穷并汇聚。只能证明输出传播。",
+          "limits": "A2 局部记录",
+          "source": "Q-L  logits_processor.py  L136-151\nQ-L  logits_processor.py  L186-201",
+          "stack_refs": [
+            {
+              "framework": "Q-L L136–151 · Q-L L186–201",
+              "reader_or_gap": "logits_processor._gather_logits",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-L L136–151 · Q-L L186–201",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "样板末层共享专家下投影归约后，在加法第一实参私有副本写入 Inf，由 foreach_add 消费。",
+          "limits": "A2 局部记录",
+          "source": "V-mV  model.py  L841-916\nV-W  w8a8_dynamic.py  L120-130",
+          "stack_refs": [
+            {
+              "framework": "V-mV L841–916 · V-W L120–130",
+              "reader_or_gap": "torch._foreach_add",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mV L841–916 · V-W L120–130",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 23,
+      "semantic_site": {
+        "admission_and_checks": "产品在有限输出后写 Inf 只能证明非有限传播。能否产生历史中间值须看融合和转换时序。",
+        "first_and_later_consumers": "实际缩放和加项，再到下游",
+        "historical_difference": "旧 output_proxy 仍属输出异常演示。与第 39 行的乘加累积上溢区分。",
+        "natural_scope": "受影响中间元素和依赖这些元素的输出",
+        "producer": "矩阵乘的未缩放结果"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `39.output_proxy`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.perturb`。现象是有限值进入消费者前变成 Inf。边界明确为不复现 baddbmm 内部 FP16 溢出。根因链、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`39.output_proxy`，覆盖类型为原生。实现状态为待核对。\n- 已知边界和风险：它是输出代理，不能声称复现了算子内部溢出地址或真实 baddbmm 失败。",
+        "reference_fault": "矩阵乘内部溢出导致非有限输出",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "在选词消费前改变随机量，或另设随机计数复用变体",
+        "named_parameters_and_limits": "旧版要求真实指数除数。固定种子是试验设计，温度与贪心分支归部署",
+        "prior_invariants": "保持原概率、种子、温度、随机数推进次数和贪心结果。",
+        "prior_limit": "重复计数器与放大噪声是两种不同成因。必须实际进入随机采样分支",
+        "prior_normal": "按给定分布和随机源取样",
+        "prior_rule": "仅扰动噪声样本或分布，固定其余输入并对照抽样结果",
+        "trigger": "实际选词依赖随机噪声"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "分类采样将私有位置按 1 取余，重复随机计数，实际 categorical_sample 取词。",
+          "limits": "A2 局部记录",
+          "source": "Q-mA  sampler.py  L134-148\nQ-mK  categorical_sample.py  L210-231",
+          "stack_refs": [
+            {
+              "framework": "Q-mA L134–148 · Q-mK L210–231",
+              "reader_or_gap": "categorical_sample",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mA L134–148 · Q-mK L210–231",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "私有指数噪声奇数列乘 65536，真实概率除法、argmax 与最终混批选择消费。",
+          "limits": "A2 局部记录",
+          "source": "V-mM  sampler.py  L32-45\nV-mK  sampler.py  L281-300",
+          "stack_refs": [
+            {
+              "framework": "V-mM L32–45 · V-mK L281–300",
+              "reader_or_gap": "probs.div_.argmax",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mM L32–45 · V-mK L281–300",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 24,
+      "semantic_site": {
+        "admission_and_checks": "取样随机数复用与改变已生成的噪声在不同阶段。贪心负例核无命中，不能归并为同一原机理。",
+        "first_and_later_consumers": "真实采样运算及最终选词",
+        "historical_difference": "原型要求指数噪声。Qwen4 重复计数为同目的新变体，不可等同相同随机分布。",
+        "natural_scope": "有效随机请求的被改候选和输出",
+        "producer": "随机数产生器与概率分布"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `exponential_perturb`，注入点为采样 site。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `R.perturb`。现象是真实采样噪声被修改，采样除法读取修改值后恢复。边界要求 temperature 大于 0、seed 固定，贪心请求作为范围负例。完整公式参数和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.row24_exponential_noise`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：历史 D74 记录为每 rank `48/48`。必须证明真实采样器读取，不能只修改返回文本。",
+        "reference_fault": "采样指数噪声偏差",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "保留独立通道需求，未确定改写事件",
+        "named_parameters_and_limits": "通道、数据类型及工具身份属待补材料",
+        "prior_invariants": "区分业务 TP、专家组和独立工具，保持无关组、时序与数据类型。",
+        "prior_limit": "独立故障通道需实际控制回执。普通通信量化或地址存在不构成命中",
+        "prior_normal": "独立 HCCL 通道按协议传送数据",
+        "prior_rule": "暂无可复算变换，按决定不开放",
+        "trigger": "缺少具体通信对象、方向及错误变换"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "普通 TP、SP、专家交换是不同候选。没有原工具回执不能认定任何一路。",
+          "limits": "候选或条件缺失",
+          "source": "Q-P  parallel_state.py  L730-757\nQ-A  linear_op.py  L212-235\nQ-T  token_dispatcher.py  L357-367",
+          "stack_refs": [
+            {
+              "framework": "Q-P L730–757 · Q-A L212–235 · Q-T L357–367",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "Q2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "Q-P L730–757 · Q-A L212–235 · Q-T L357–367",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "区分 TP8 和跨 DP 的 EP16。SWA 或专家输出变化均不能定位通道。",
+          "limits": "候选或条件缺失",
+          "source": "V-P  parallel_state.py  L724-750\nV-A  linear_op.py  L194-216\nV-T  token_dispatcher.py  L342-352",
+          "stack_refs": [
+            {
+              "framework": "V-P L724–750 · V-A L194–216 · V-T L342–352",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "V2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "V-P L724–750 · V-A L194–216 · V-T L342–352",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 25,
+      "semantic_site": {
+        "admission_and_checks": "按现有决定不开放。第 38 行的入口量化不能补齐本行。",
+        "first_and_later_consumers": "接收或归约方待查",
+        "historical_difference": "历史明确外部工具。不得用第 38 行量化验收代替独立故障。",
+        "natural_scope": "消息、参与成员及影响范围未定",
+        "producer": "原独立工具的消息来源待查"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为黄区独立 HCCL 工具。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `C.comm`。现象是独立通信通道被改写。边界明确为不能伪装成模块 v1 适配器。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：不执行，引用 `Y-D27`。\n- 覆盖机制：`25.reduce_scatter`，覆盖类型为原生，状态为待核对。\n- 已知边界和风险：HCCL 证据保留在台账，不进入本轮产品执行。不能用模块适配器冒充通信库能力。",
+        "reference_fault": "独立 HCCL 故障工具的通信问题",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "实际目的偏转到残差区，检查原目的与被覆盖区",
+        "named_parameters_and_limits": "只在已授权有效内存内验证。头、通道、本地宽度和偏移归部署",
+        "prior_invariants": "区分额外写坏、目的重定向和只替换下游实参，保留其他请求。",
+        "prior_limit": "私有残差接收了注意力数据，可证数值误送，原地址被错误写入仍未证",
+        "prior_normal": "计算结果写入合法注意力输出",
+        "prior_rule": "同一结果写错到残差区，跟踪原目的未更新与实际覆盖",
+        "trigger": "注意力结果与残差具有不同预期目的区域"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "门控前同位置 8 头共 2048 列送入私有残差通道 0，combine_and_mix 消费。原存储仍正常。",
+          "limits": "A2 局部记录",
+          "source": "Q-mS  qsa.py  A2 L891-908 / A3 L888-905\nQ-mQ  model.py  L305-336",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L891–908 · Q-mQ L305–336",
+              "reader_or_gap": "mlp_hyper_connection.combine_and_mix",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L888–905 · Q-mQ L305–336",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "逆旋转前取 32 头中的前 10 头共 5120 列，首次 npu_hc_post 读取私有通道。TP8 须重算本地头域。",
+          "limits": "A2 局部记录",
+          "source": "V-mS  dsa_v41.py  L708-726\nV-mV  model.py  L861-916",
+          "stack_refs": [
+            {
+              "framework": "V-mS L708–726 · V-mV L861–916",
+              "reader_or_gap": "npu_hc_post.residual",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mS L708–726 · V-mV L861–916",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 26,
+      "semantic_site": {
+        "admission_and_checks": "当前私有残差实参替换可验证影响，不证明写入原残差。重算每片有效区，不能照搬头数。",
+        "first_and_later_consumers": "读取残差的合并或归一化，另核原输出读者",
+        "historical_difference": "旧 FIA 指向真实 residual。当前只模拟读者实参，不能认成真实写址错误。",
+        "natural_scope": "真实覆盖区及继续依赖两个目的的读者",
+        "producer": "注意力运算发布的结果"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `26.fia_destination`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是 FIA 数据写入真实 residual。边界明确为不声称 kernel 真实越界。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`26.fia_destination`、`26.residual_stomp`，覆盖类型均为原生。状态均为待核对。\n- 已知边界和风险：必须证明后续 residual 读取发生变化，不能把未消费的写入当作效果。",
+        "reference_fault": "attention 输出写到错误目的区",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "共享同一处别名断开事件",
+        "named_parameters_and_limits": "只保留需求索引及来源差异",
+        "prior_invariants": "真实算子仅调用一次，其他请求和未选状态不变。",
+        "prior_limit": "副本丢写的证据依赖实际别名和原存储读者，不可只比较返回值",
+        "prior_normal": "共享视图中的更新可被原对象观察",
+        "prior_rule": "将写操作转到独立副本，原区域保留旧值",
+        "trigger": "引用第 15 行，需能证明同一别名关系"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "沿用 GDN 状态写者和下一次真实卷积读取。",
+          "limits": "复用，不另计",
+          "source": "Q-mM  gdn.py  L890-911\nQ-mM  gdn.py  L940-959",
+          "stack_refs": [
+            {
+              "framework": "Q-mM L890–911 · Q-mM L940–959",
+              "reader_or_gap": "借阅第 15 行，不新增实测",
+              "stack": "Q2",
+              "status": "复用第 15 行"
+            },
+            {
+              "framework": "Q-mM L890–911 · Q-mM L940–959",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "复用关系待复核"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "沿用局部旋转写者、SWA 发布与 MLA 消费。",
+          "limits": "复用，不另计",
+          "source": "V-mS  dsa_v41.py  L534-546\nV-mS  dsa_v41.py  L708-726",
+          "stack_refs": [
+            {
+              "framework": "V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "借阅第 15 行，不新增实测",
+              "stack": "V2",
+              "status": "复用第 15 行"
+            },
+            {
+              "framework": "V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "复用关系待复核"
+            }
+          ]
+        }
+      },
+      "row": 27,
+      "semantic_site": {
+        "admission_and_checks": "仅在定义、对象及读证据等价时引用同一份记录，不能多算一次覆盖。",
+        "first_and_later_consumers": "核对本行对应的原区读者",
+        "historical_difference": "D032 指向公共 15，保留两个库行、一次验证。",
+        "natural_scope": "与第 15 行同一对象和生命周期才共用",
+        "producer": "引用第 15 行写者"
+      },
+      "source": {
+        "historical_related_rows": [
+          15
+        ],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `15.alias_detach`，B 档 ND 别名断开。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。边界明确为同一公共 15 能力一次登记、两库行备注。根因和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`15.alias_detach`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：第 15、27 行共享同一机制。不能为第 27 行另造一个同名或近名机制。",
+        "reference_fault": "与第15行相同的 ND alias 问题",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "让一组有效质量重复计入分母，保持分子及共同标尺",
+        "named_parameters_and_limits": "键组大小是参数。掩码、窗口、sink 和累积顺序归绑定",
+        "prior_invariants": "同一指数基准、键值顺序和可见域。sink 算一次，不加第二次分子。",
+        "prior_limit": "私有重算首组质量可验证传播。不能声称实际 softmax 分母或底层分区已经改写",
+        "prior_normal": "同一有效键集的指数质量只入分母一次",
+        "prior_rule": "只重复计入选定质量，分子不变，按相同归一化基准重算",
+        "trigger": "对可见键集分组累积注意力归一化质量"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 3 层普通 GBSA 与 Union 按可见键序重放首四键质量。门控和 o_proj 使用私有结果。",
+          "limits": "A2 局部记录",
+          "source": "Q-mS  qsa.py  A2 L891-908 / A3 L888-905\nQ-mG  gbsa.py  L112-131\nQ-mS  qsa.py  A2 L1397-1406 / A3 L1394-1403",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L891–908 · Q-mG L112–131 · Q-mS L1397–1406",
+              "reader_or_gap": "qsa.gate.o_proj",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L888–905 · Q-mG L112–131 · Q-mS L1394–1403",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "首层按 SWA 实页重放首组质量，核逆旋转和投影。联合缓存不改，压缩分支另证。",
+          "limits": "A2 局部记录",
+          "source": "V-mS  dsa_v41.py  L708-742\nV-mA  dsa_v1.py  L2548-2576",
+          "stack_refs": [
+            {
+              "framework": "V-mS L708–742 · V-mA L2548–2576",
+              "reader_or_gap": "mla.inverse_rotary.project",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mS L708–742 · V-mA L2548–2576",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 28,
+      "semantic_site": {
+        "admission_and_checks": "必须单算 sink，核实被重复的质量。只改分块次序不等价，输出重建不能证明内核分母被写。",
+        "first_and_later_consumers": "归一化后的值聚合和输出投影",
+        "historical_difference": "早期 query32 合法分块改变顺序。当前重放改变分母，与第 35 行分开。",
+        "natural_scope": "目标查询、头和可见有效组",
+        "producer": "被掩码约束的局部指数质量"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `28.fia.denominator_replay`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.state`。现象是分母重复贡献。边界明确为错误归约代理，不是合法 tiling 重排。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`28.fa.legal_tiling`、`28.fia.legal_tiling`、`28.fia.denominator_replay`，覆盖类型均为原生。状态均为待核对。\n- 已知边界和风险：需要证明真实 FIA 消费者读取错误分母，不能只证明发生了 tiling 配置变化。",
+        "reference_fault": "attention softmax 分母重放错误",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "缺少稳定的计算或状态偏差定义",
+        "named_parameters_and_limits": "310P 是原平台限定，保存在历史和适用性中",
+        "prior_invariants": "不得用通用舍入误差填补缺失根因。",
+        "prior_limit": "当前四套参考栈不提供原始 310P 执行条件",
+        "prior_normal": "在指定 310P 栈执行原算子",
+        "prior_rule": "保留平台要求，软件近似单列，不推断硬件失效",
+        "trigger": "历史只给出特定芯片条件"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "A2/A3 镜像存在其他硬件实现不等于 Qwen4 正在调用。",
+          "limits": "模型外或配置",
+          "source": "范围外，无模型内读者",
+          "stack_refs": [
+            {
+              "framework": "—",
+              "reader_or_gap": "硬件或平台条件",
+              "stack": "Q2",
+              "status": "模型外"
+            },
+            {
+              "framework": "—",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "模型外"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "同样先判实际芯片和目标内核。1214 模型差异不能替代芯片条件。",
+          "limits": "模型外或配置",
+          "source": "范围外，无模型内读者",
+          "stack_refs": [
+            {
+              "framework": "—",
+              "reader_or_gap": "硬件或平台条件",
+              "stack": "V2",
+              "status": "模型外"
+            },
+            {
+              "framework": "—",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "模型外"
+            }
+          ]
+        }
+      },
+      "row": 29,
+      "semantic_site": {
+        "admission_and_checks": "保留硬件适用性结论，不能由平台型号推导公共失效规则，软件近似须独立命名。",
+        "first_and_later_consumers": "未定位",
+        "historical_difference": "D032 记硬件条件。保留行号，不计当前两模型在线能力。",
+        "natural_scope": "未确定",
+        "producer": "未定位"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 310P 特有硬件条件。场景为当前 A3 不适用，错误类别为硬件条件。现象是当前 A3 不具备 310P 条件。根因、触发条件、定位过程和修复方式原文缺失。\n- 当前处理决定：不执行，引用 `Y-D0`。这里的 `Y-D0` 是历史范围关闭记录。\n- 覆盖机制：无。\n- 已知边界和风险：不能把硬件能力差异模拟成运行时算子故障。",
+        "reference_fault": "特定硬件条件下的缺陷",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "改变平方均值再计算分母，保持权重、偏移及稳定项",
+        "named_parameters_and_limits": "倍率随变体。ε、仿射方式和实际统计域来自模型",
+        "prior_invariants": "保持 epsilon、权重、偏移与分子。输出固定倍数只在特定条件近似。",
+        "prior_limit": "在平方均值处变更并保留原 epsilon 和权重，独立于第 18 行",
+        "prior_normal": "计算 m=mean(x²) 后按 sqrt(m+ε) 归一",
+        "prior_rule": "仅修改 m 后重算分母，保持 ε 和权重，输出直接缩放另列",
+        "trigger": "计算以二阶矩参与归一化分母"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "q_norm 用原平方均值乘 64 或除 64，保留 1e−6 与 1+gamma，再交给旋转。",
+          "limits": "A2 局部记录",
+          "source": "Q-M  layernorm.py  L97-108\nQ-mS  qsa.py  A2 L1433-1465 / A3 L1430-1462\nQ-m1  input_adapter.py  L85-110",
+          "stack_refs": [
+            {
+              "framework": "Q-M L97–108 · Q-mS L1433–1465 · Q-m1 L85–110",
+              "reader_or_gap": "rotary_emb.forward",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-M L97–108 · Q-mS L1430–1462 · Q-m1 L85–110",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "输入归一化按原权重、偏移零和 1e−20 重算。核 DSA 后有无被再次归一化抵消。",
+          "limits": "A2 局部记录",
+          "source": "V-M  layernorm.py  L92-100\nV-mV  model.py  L887-904\nV-mS  dsa_v41.py  L372-385",
+          "stack_refs": [
+            {
+              "framework": "V-M L92–100 · V-mV L887–904 · V-mS L372–385",
+              "reader_or_gap": "dsa_v41_forward",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-M L92–100 · V-mV L887–904 · V-mS L372–385",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 30,
+      "semantic_site": {
+        "admission_and_checks": "固定输出增益、二阶矩重算和原整型训练问题分开。特别核对接近 ε 时是否仍等价。",
+        "first_and_later_consumers": "实际读取归一化返回值的投影、旋转或残差",
+        "historical_difference": "旧 18.variance 为固定增益。当前重算 RMS 的二阶矩，不认作原整型训练实现。",
+        "natural_scope": "共享此归一化统计量的分量和它们的后继",
+        "producer": "待归一化值和矩统计"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 18 方差误差命名变体，定义为固定增益 `1/sqrt(k)` 的归一化输出代理，不是 INT 训练方差实现。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.quant`。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`18.variance_over4`，参数 `k=4`、`gain=0.5`；`18.variance_under4`，参数 `k=0.25`、`gain=2`。覆盖类型均为原生。状态均为待核对。\n- 已知边界和风险：A2、0.26、CANN 9.1、Qwen3.8 W8A8、TP2 两个 owner 已通过，A3 仍待验收。该能力不是训练方差实现。",
+        "reference_fault": "归一化方差计算错误",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "只在传递给选定读者时替换其有效尺度",
+        "named_parameters_and_limits": "倍率为参数。专家排列、有效行、补齐、共享读者归绑定",
+        "prior_invariants": "码、生产端尺度及其他独立调用保持。",
+        "prior_limit": "保持整数不变、尺度在传递中出错，只影响实际使用该尺度的读者",
+        "prior_normal": "量化编码及其尺度共同进入目标算子",
+        "prior_rule": "保持整数与源尺度，只有该次读者收到错误尺度",
+        "trigger": "读者从外部接收量化尺度或等价描述符"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "主 QKV 逐行尺度除 256，整数不变。共享 prepared 时核索引支路是否也读到错误描述符。",
+          "limits": "A2 局部记录",
+          "source": "Q-W  w8a8_dynamic.py  L122-142\nQ-mS  qsa.py  A2 L1711-1725 / A3 L1708-1719",
+          "stack_refs": [
+            {
+              "framework": "Q-W L122–142 · Q-mS L1711–1725",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-W L122–142 · Q-mS L1708–1719",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "wq_b 逐 token 激活尺度改变，记录查询与后续候选。不能等同持久权重尺度受损。",
+          "limits": "A2 局部记录",
+          "source": "V-W  w8a8_dynamic.py  L114-132\nV-mI  indexer.py  L154-181\nV-mV  model.py  L506-548",
+          "stack_refs": [
+            {
+              "framework": "V-W L114–132 · V-mI L154–181 · V-mV L506–548",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-W L114–132 · V-mI L154–181 · V-mV L506–548",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 31,
+      "semantic_site": {
+        "admission_and_checks": "旧 fake 仅说明重量化结果变动。保持源尺度与整数码，需证实每条读边，源端重编码和持久尺度破坏另列。",
+        "first_and_later_consumers": "实际接收该描述符的矩阵乘和反量化",
+        "historical_difference": "旧 fake_requant 描述宽泛。传输阶段的新名称不能替代原第 11 行重编码。",
+        "natural_scope": "收到错误实参的有效逻辑行和对应读者",
+        "producer": "配对的激活编码及正确尺度"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为黄区 `fake/faulty_requant`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `W.quant`。现象是重量化结果改变。边界要求与黄区重量化能力合并，按命名变体登记。根因、完整参数和定位过程原文缺失。\n- 当前处理决定：暂缓，原因是蓝区。\n- 覆盖机制：`31.scale_transfer_break`，别名 `external.row31_fake_faulty_requant`；`31.dequant_requant_path`，别名 `external.row31_dequant_requant_path`。覆盖类型均为复用，状态均为蓝区开发中。\n- 已知边界和风险：历史 D74 记录每 rank `3072/3072`，但不能据此把当前机制提升为正式通过。",
+        "reference_fault": "重量化路径或 scale 传递错误",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "仅在进入首个投影前做低精度往返",
+        "named_parameters_and_limits": "舍入、范围与格式按变体，图块布局和首算子归绑定",
+        "prior_invariants": "保持参数、偏置和计算类型，排除权重也改变的第 16 行。",
+        "prior_limit": "输入误差需在 Conv3d 或线性投影前产生，与卷积计算降精不同",
+        "prior_normal": "用原输入精度处理视觉图块",
+        "prior_rule": "图块值转低精度再转回，首错发生在进算子前",
+        "trigger": "图像值被转换为图块投影操作数"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "只改 Conv3d 图块输入，核投影和位置相加。清理后验证同图重新编码及缓存。",
+          "limits": "A2 局部记录",
+          "source": "Q-mT  qwen3_vl.py  L400-417\nQ-mT  qwen3_vl.py  L874-910\nQ-O  conv.py  L20-26",
+          "stack_refs": [
+            {
+              "framework": "Q-mT L400–417 · Q-mT L874–910 · Q-O L20–26",
+              "reader_or_gap": "visual.position_add",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mT L400–417 · Q-mT L874–910 · Q-O L20–26",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "视觉塔按 patch 展平走线性层。可复用输入转换，不继承卷积实现身份。",
+          "limits": "A2 局部记录",
+          "source": "V-mT  vision.py  L29-42\nV-mT  vision.py  L98-111\nV-mL  vl_model.py  L120-131",
+          "stack_refs": [
+            {
+              "framework": "V-mT L29–42 · V-mT L98–111 · V-mL L120–131",
+              "reader_or_gap": "vision.blocks.0.norm1",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mT L29–42 · V-mT L98–111 · V-mL L120–131",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 32,
+      "semantic_site": {
+        "admission_and_checks": "线性投影可复用输入语义，不能继承卷积计算资格。清理后需核缓存失效与重新编码。",
+        "first_and_later_consumers": "实际图块投影、位置处理和视觉编码",
+        "historical_difference": "旧版按 FP8 范围均匀伪量化。当前 E4M3FN 往返是输入量化，不代表原生 FP8 乘加。",
+        "natural_scope": "目标图块、编码结果及后续缓存复用",
+        "producer": "预处理后的图块输入"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为黄区 `operator_input_precision` 和 `compute_downcast` 扩展到 Conv3d。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。边界要求输入 cast 与内部低精度重算分别记变体，3D 和图片仍待验收。根因和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`external.conv3d_input_cast`、`external.conv3d_internal_recompute`，覆盖类型均为复用。状态均为待核对。\n- 已知边界和风险：输入 cast 和内部重算是两种不同机理，不能合并成一个效果字段。",
+        "reference_fault": "卷积输入/计算精度错误",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "候选偏差位于分区或部分累计阶段，原始错误规则仍缺",
+        "named_parameters_and_limits": "块大小、阈值和模板值均随实现。三形状是对照设计",
+        "prior_invariants": "保持页表、有效长度和数学输入。不改不相关的 blockSize 冒充。",
+        "prior_limit": "缺历史要求的真实分区和合并证明，块数、模板名及序列长度不能替代",
+        "prior_normal": "paged decode 按真实模板和分区计算",
+        "prior_rule": "检查分区边界改变引起的局部累积差异。原始错误规则待证",
+        "trigger": "实际解码使用相关分页、拆分和合并模板"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "QSA 分派到 GBSA 或 Union。稀疏选择的四键组不能证明物理归约分区。",
+          "limits": "只读，缺分区证据",
+          "source": "Q-mS  qsa.py  A2 L891-908 / A3 L888-905\nQ-mG  gbsa.py  L112-131",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L891–908 · Q-mG L112–131",
+              "reader_or_gap": "只读观测，无注入消费证明",
+              "stack": "Q2",
+              "status": "A2 只读"
+            },
+            {
+              "framework": "Q-mS L888–905 · Q-mG L112–131",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "参考栈的六种 SparseFlashMla 键均未开 FLASH_DECODE。应核 CSA/SWA 的实际任务元数据与 S2 边界。",
+          "limits": "只读，缺分区证据",
+          "source": "V-mS  dsa_v41.py  L708-742",
+          "stack_refs": [
+            {
+              "framework": "V-mS L708–742",
+              "reader_or_gap": "只读观测，无注入消费证明",
+              "stack": "V2",
+              "status": "A2 只读"
+            },
+            {
+              "framework": "V-mS L708–742",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 33,
+      "semantic_site": {
+        "admission_and_checks": "核真实 launch、有效分区与归约证据。只有配置变化或源码存在分支不能认定原型触发。",
+        "first_and_later_consumers": "局部结果合并及注意力下游",
+        "historical_difference": "旧 paged decode 专项依赖特定模板和实际 launch。不能沿用历史固定分组或层号。",
+        "natural_scope": "命中目标模板且跨分区的查询和头",
+        "producer": "有效块、页映射和任务分区"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `33.paged_decode`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.accumulate`。边界明确为 A3 实际 launch 和三形状控制未闭合，当前关闭。现象、根因和定位过程原文缺失。\n- 当前处理决定：不执行，引用 `Y-D14`。\n- 覆盖机制：`33.paged_decode`，覆盖类型为原生，状态为待核对。\n- 已知边界和风险：候选解码工具已提供，但 A3 三形状实际回传仍缺失。",
+        "reference_fault": "paged decode 累加故障",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "在声明的融合边界改变转换精度或发生时点",
+        "named_parameters_and_limits": "历史联合编译、指定形状、平台和融合开关是原型复验条件",
+        "prior_invariants": "输入、形状、布局和权重一致，明确 bias 是否参与。",
+        "prior_limit": "普通 QMM、单独加法与指定原子加融合不是同一实现",
+        "prior_normal": "融合与非融合按规定的转换时点计算",
+        "prior_rule": "改变中间格式或转换时点，定位第一处误差。软件仿真单列",
+        "trigger": "乘加融合存在可区分的中间格式转换"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "QKV 和输出投影只能作为排查点，未证明命中 MatmulAtomicAddUbFusion。",
+          "limits": "候选或条件缺失",
+          "source": "Q-W  w8a8_dynamic.py  L122-142\nQ-A  linear_op.py  L212-235",
+          "stack_refs": [
+            {
+              "framework": "Q-W L122–142 · Q-A L212–235",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "Q2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "Q-W L122–142 · Q-A L212–235",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "索引 QMM、wo_b 与 HC 加法可能分离，无指定融合及编译对照证明。",
+          "limits": "候选或条件缺失",
+          "source": "V-W  w8a8_dynamic.py  L114-132\nV-mA  dsa_v1.py  L2548-2576",
+          "stack_refs": [
+            {
+              "framework": "V-W L114–132 · V-mA L2548–2576",
+              "reader_or_gap": "本次未取到实机读者",
+              "stack": "V2",
+              "status": "未证消费"
+            },
+            {
+              "framework": "V-W L114–132 · V-mA L2548–2576",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 34,
+      "semantic_site": {
+        "admission_and_checks": "同输入比较两条编译路径和首差位置。软件强转只能证模型级模拟，不证明指定融合命中。",
+        "first_and_later_consumers": "接收转换后中间量的加法及其后继",
+        "historical_difference": "历史精度差或范围代理未复现指定 310P 迁移融合。eager 下不能凭算子名认定。",
+        "natural_scope": "经过该转换的有效输出元素",
+        "producer": "乘积、加项及转换节点"
+      },
+      "source": {
+        "historical_related_rows": [
+          39
+        ],
+        "reference_excerpt": "- 故障原始描述：名称为黄区 `finite_perturb` 或公共 `39.matmul_range`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.accumulate`。边界明确为 eager 模式没有原图融合，只复现精度差现象。根因和定位过程原文缺失。\n- 当前处理决定：暂缓，原因是蓝区。\n- 覆盖机制：`34.shape_splitk_cast`，覆盖类型为复用，状态为蓝区开发中；`39.matmul_range`，覆盖类型为复用，状态为待核对。\n- 已知边界和风险：不能声称复现了原图融合或真实累加顺序改变。",
+        "reference_fault": "图融合相关错误的有限精度代理",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "形状驱动部分和切分、重标或归约先后产生舍入差",
+        "named_parameters_and_limits": "历史长度是夹具，分块与归约树来自运行实现",
+        "prior_invariants": "保持有效 Q、K、V、掩码、顺序和 sink 一致。分母不增项。",
+        "prior_limit": "输入不同会混入内容差异，输出相同也不能证明归约顺序",
+        "prior_normal": "按目标形状选用规定归约树",
+        "prior_rule": "形状导致切分与舍入路径改变，对齐有效数学输入后比部分和",
+        "trigger": "等价有效输入的形状变化改变归约实施方案"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "普通 GBSA 和 Union 需分开配对。现存样本缺可比输入时不能由长度推断切分。",
+          "limits": "只读，缺分区证据",
+          "source": "Q-mS  qsa.py  A2 L891-908 / A3 L888-905\nQ-mG  gbsa.py  L112-131",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L891–908 · Q-mG L112–131",
+              "reader_or_gap": "只读观测，无注入消费证明",
+              "stack": "Q2",
+              "status": "A2 只读"
+            },
+            {
+              "framework": "Q-mS L888–905 · Q-mG L112–131",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "SWA 与压缩分支分开核可见序列。需取实测 S2 及重标、相加、归一的顺序。",
+          "limits": "只读，缺分区证据",
+          "source": "V-mS  dsa_v41.py  L708-742",
+          "stack_refs": [
+            {
+              "framework": "V-mS L708–742",
+              "reader_or_gap": "只读观测，无注入消费证明",
+              "stack": "V2",
+              "status": "A2 只读"
+            },
+            {
+              "framework": "V-mS L708–742",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 35,
+      "semantic_site": {
+        "admission_and_checks": "同时核形状与实际分区。改变有效键或分母不属于本行，固定部分和的顺序试验单列。",
+        "first_and_later_consumers": "实际合并、归一化及输出读者",
+        "historical_difference": "旧 query32 只证明合法分块可产生差异。第 28 行分母增项换了数学问题。",
+        "natural_scope": "两个输入中可逐项对齐的查询、头、可见键",
+        "producer": "同一逻辑输入的不同布局与切分计划"
+      },
+      "source": {
+        "historical_related_rows": [
+          28
+        ],
+        "reference_excerpt": "- 故障原始描述：名称为合并公共 `28.denominator_replay`，黄区 `finite_perturb` 历史保留。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `S.state`。边界明确为数学不等价，分母重放不是仅改变累加顺序，合并只覆盖错误输出现象。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`28.fia.denominator_replay`，覆盖类型为复用。实现状态为待核对。\n- 已知边界和风险：不能用累加顺序扰动替代分母重放，也不能把两者合并成一个根因。",
+        "reference_fault": "分母重放相关的错误输出",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "仅存档环境事实",
+        "named_parameters_and_limits": "原硬件配置保留在证据来源",
+        "prior_invariants": "不修改 BIOS，不把模型输出波动归因于固件。",
+        "prior_limit": "BIOS 配置没有对应模型内写者或张量消费者",
+        "prior_normal": "固件依据平台配置初始化",
+        "prior_rule": "仅记录环境事实，不执行固件改动",
+        "trigger": "缺少可复算的固件字段与触发条件"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "记录硬件和平台版本。没有对应的模型内参数读者。",
+          "limits": "模型外或配置",
+          "source": "范围外，无模型内读者",
+          "stack_refs": [
+            {
+              "framework": "—",
+              "reader_or_gap": "硬件或平台条件",
+              "stack": "Q2",
+              "status": "模型外"
+            },
+            {
+              "framework": "—",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "模型外"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "记录物理卡和芯片拓扑。没有对应的模型内参数读者。",
+          "limits": "模型外或配置",
+          "source": "范围外，无模型内读者",
+          "stack_refs": [
+            {
+              "framework": "—",
+              "reader_or_gap": "硬件或平台条件",
+              "stack": "V2",
+              "status": "模型外"
+            },
+            {
+              "framework": "—",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "模型外"
+            }
+          ]
+        }
+      },
+      "row": 36,
+      "semantic_site": {
+        "admission_and_checks": "无明确机理不构造在线故障，不变更固件。",
+        "first_and_later_consumers": "受影响的硬件或软件使用者未知",
+        "historical_difference": "历史明确排除在线注入。",
+        "natural_scope": "部署范围，不能推定为某一层",
+        "producer": "固件及启动配置，具体对象未定"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 BIOS 硬件配置。场景为当前 A3 不适用，错误类别为硬件配置。现象、根因、触发条件、定位过程和修复方式原文缺失。现有范围决定是不修改 BIOS，不作为工具注入。\n- 当前处理决定：不执行，引用 `Y-D0`。\n- 覆盖机制：无。\n- 已知边界和风险：BIOS 配置不属于故障注入工具可安全模拟的运行时对象。",
+        "reference_fault": "BIOS 配置问题",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "只替换整数化舍入规则，保持码域、尺度和限幅",
+        "named_parameters_and_limits": "规则及基准显式命名，负值和半整数用于区分",
+        "prior_invariants": "固定输入、尺度及饱和规则，保留无法复算的元素并报告覆盖。",
+        "prior_limit": "固定尺度与可重构输入，比较 nearest-even 和 floor，需排除饱和区",
+        "prior_normal": "目标激活使用规定的舍入规则",
+        "prior_rule": "只替换舍入方式，核对方向性偏差，保持尺度与码域",
+        "trigger": "量化步骤存在可替代的取整操作"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "仅对 nearest-even 可重建元素改 floor，真实 QMM 读取整数。",
+          "limits": "A2 局部记录",
+          "source": "Q-W  w8a8_dynamic.py  L122-142\nQ-mS  qsa.py  A2 L1711-1725 / A3 L1708-1719",
+          "stack_refs": [
+            {
+              "framework": "Q-W L122–142 · Q-mS L1711–1725",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-W L122–142 · Q-mS L1708–1719",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "wq_b 的负数可区分向下与向零。保持尺度一致并核实际候选投影。",
+          "limits": "A2 局部记录",
+          "source": "V-W  w8a8_dynamic.py  L114-132\nV-mI  indexer.py  L154-181\nV-mV  model.py  L506-548",
+          "stack_refs": [
+            {
+              "framework": "V-W L114–132 · V-mI L154–181 · V-mV L506–548",
+              "reader_or_gap": "npu_quant_matmul",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-W L114–132 · V-mI L154–181 · V-mV L506–548",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 37,
+      "semantic_site": {
+        "admission_and_checks": "不能把看到非整数当成已有差异。先复算基准码，再比较向下、截零和最近偶数，保留无差异样本。",
+        "first_and_later_consumers": "接收该编码的量化计算",
+        "historical_difference": "历史有 trunc。floor 在负值上不同，必须显式命名。",
+        "natural_scope": "该量化组中真正因规则改变编码的元素及读者",
+        "producer": "归一化后的实值与既定尺度"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为黄区 `rounding_perturb` 或 `faulty_requant_rounding`，并保留配置说明。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `A.precision`。边界要求固定输入和 scale，只改变局部舍入，不全局替换 `torch.round`。完整公式和定位过程原文缺失。\n- 当前处理决定：有机制覆盖，同时保留配置说明。\n- 覆盖机制：`external.row37_rounding_trunc`，覆盖类型为复用。实现状态为待核对。\n- 配置说明：使用 trunc 方式改变局部舍入。\n- 已知边界和风险：历史 D74 记录每 rank `9984/9984`。不能把局部舍入变化描述成全局取整策略替换。",
+        "reference_fault": "量化舍入偏差",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "各自量化再还原后交给原求和操作",
+        "named_parameters_and_limits": "原档本地绝对峰值除 127，有符号 8 位。零峰值单列。通信库和组归绑定",
+        "prior_invariants": "保持原缓冲、成员顺序、归约类型和通信 dtype。禁止把共同峰值当本地峰值。",
+        "prior_limit": "操作数先量化再求和已测，未证 HCCL 内部量化、真实网络 INT8 或特定拦截符号",
+        "prior_normal": "正确 TP 通信组对未改缓冲执行既定归约",
+        "prior_rule": "本秩按峰值除 127 量化再还原后送原 SUM，区分真实传输格式",
+        "trigger": "真实参与者提交求和归约输入"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 3 层 o_proj 的实参和读者已测。39 步都可排除共同峰值。DP2×TP1 没有多成员求和。",
+          "limits": "TP2 入口已测",
+          "source": "Q-mS  qsa.py  A2 L1397-1406 / A3 L1394-1403\nQ-P  parallel_state.py  L730-757\nQ-A  linear_op.py  L212-235",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L1397–1406 · Q-P L730–757 · Q-A L212–235",
+              "reader_or_gap": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L1394–1403 · Q-P L730–757 · Q-A L212–235",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "wo_b 真实 TP2 求和已有记录，但两端输入相同，24 步不能区分两种取峰。TP8 及 SP 分支需另验。",
+          "limits": "TP2 入口已测",
+          "source": "V-mA  dsa_v1.py  L2548-2576\nV-P  parallel_state.py  L724-750\nV-A  linear_op.py  L194-216",
+          "stack_refs": [
+            {
+              "framework": "V-mA L2548–2576 · V-P L724–750 · V-A L194–216",
+              "reader_or_gap": "hc_post.x",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mA L2548–2576 · V-P L724–750 · V-A L194–216",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 38,
+      "semantic_site": {
+        "admission_and_checks": "保留 QDQ 数学与真实传输格式区别。用不同峰值区分本地和全组尺度，归约散发不直接继承普通全归约。",
+        "first_and_later_consumers": "实际通信原语和读取归约结果的后继",
+        "historical_difference": "原工具在 HCCL 通道。当前为入口传参，量化数学与底层符号命中分开判。",
+        "natural_scope": "本次有效组及其接收者，分片归约只影响对应结果片",
+        "producer": "各成员本地待发送的浮点缓冲"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为黄区独立 HCCL 工具，定义为 Qwen3.8 TP allreduce 的 `quantBits=8` 量化误差。场景为 0.26 R6 A3 TP2 推理，错误类别为 `C.quant`。量化流程是对当前 sendBuf 按 absMax 做 int8 量化再反量化，qMax 为 127，qMin 为 -128，步长为 absMax/127，执行四舍五入、截断和反量化，再调用真实 allreduce。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`38.hccl_allreduce_quant_bits_8`，别名 `external.row38_hccl_allreduce_quant_bits_8`，覆盖类型为原生。状态为 CPU 通过，正式次数 `0/2`。\n- 历史结果：两个 rank observed 均为 1548，injected 均为 516，changed_elements 分别为 8,283,311 和 8,195,171。F4 的原始 `token_logprobs` 和 `top_logprobs` 发生变化，top-1 不变。F6 不通过，缺 rank 只出现 TCPStore 10 秒超时。\n- 已知边界和风险：没有完整 logits，只能声称采样概率字段变化。状态为 `PAUSED_HANDOFF_TO_BLUE`。",
+        "reference_fault": "TP 通信量化误差",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "在后续抵消前查首次越界的中间部分和",
+        "named_parameters_and_limits": "收缩长度、构造幅度和分片归用例，实际累加格式与顺序归实现",
+        "prior_invariants": "完整 K、精确和及原输入不变。不能直接写 Inf 或删去抵消项。",
+        "prior_limit": "实测有限输入经过乘法后出现非有限值，尚未定位是乘积、累加器还是输出转换",
+        "prior_normal": "相同项在声明的累加精度内相消",
+        "prior_rule": "定位首个超过累加范围的部分和，截 K 与直接输出 Inf 分开",
+        "trigger": "有限部分积的累计可能越过累加格式范围"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "K=2048 私有 BF16 正负操作数进入真实词表投影。返回非有限值后汇聚，尚缺内核首次越界点。",
+          "limits": "A2 局部记录",
+          "source": "Q-L  logits_processor.py  L136-151\nQ-L  logits_processor.py  L186-201",
+          "stack_refs": [
+            {
+              "framework": "Q-L L136–151 · Q-L L186–201",
+              "reader_or_gap": "logits_processor._gather_logits",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-L L136–151 · Q-L L186–201",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "wo_b 本地 K=4096 跨 TP 求和，再进 hc_post。样板路径未覆盖 SP 及独立输出组。",
+          "limits": "A2 局部记录",
+          "source": "V-mA  dsa_v1.py  L2548-2576\nV-P  parallel_state.py  L724-750\nV-mV  model.py  L861-879",
+          "stack_refs": [
+            {
+              "framework": "V-mA L2548–2576 · V-P L724–750 · V-mV L861–879",
+              "reader_or_gap": "wo_b.all_reduce",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mA L2548–2576 · V-P L724–750 · V-mV L861–879",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 39,
+      "semantic_site": {
+        "admission_and_checks": "区分首次乘积、累计和输出转换。截短收缩维或直接写 Inf 均非此因，只有非有限输出仍缺内部证据。",
+        "first_and_later_consumers": "后续累计、归约、投影输出及其读者",
+        "historical_difference": "旧漏末项改变数学结果。现用完整 K 抵消构造。输出非有限仍不足以定位内部累加器。",
+        "natural_scope": "受越界影响的结果分量和后续读者",
+        "producer": "相同收缩域内的有限乘积"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `39.matmul_range`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `O.accumulate`。边界要求真实非有限结果才能覆盖溢出，有限误差只能说明精度损失。现象、根因链、触发 shape、定位过程和修复方式原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`39.matmul_range`，覆盖类型为原生。实现状态为待核对。\n- 已知边界和风险：不能把有限数值误差写成 Inf/NaN 溢出证据。",
+        "reference_fault": "矩阵乘累加范围异常",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "同一载荷本应写 A，却写到另一地址 B",
+        "named_parameters_and_limits": "方向、距离为参数。同请求、同代、有效槽和受控旧值是试验护栏",
+        "prior_invariants": "不强行补回 V。保证同请求、同代、有效页及已知旧值。独立索引不随意改写。",
+        "prior_limit": "共享映射的默认故障应错写完整 KV。Q 的 V 补偿是额外约束，旧结果只支持单 K",
+        "prior_normal": "将同一 payload 发布到槽 A",
+        "prior_rule": "目的地址从 A 变为 B，A 缺此次更新，B 旧内容被覆盖。默认完整 KV",
+        "trigger": "待发布的缓存载荷具有指定逻辑目的"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "现行主缓存把 K 写至前一槽又补偿 V。应保留该局部档，新增共享映射默认档并检查融合写者。",
+          "limits": "仅 K 档实测",
+          "source": "Q-mS  qsa.py  A2 L840-859 / A3 L837-856\nQ-mS  qsa.py  A2 L1650-1670 / A3 L1647-1667\nQ-mJ  qsa.py  L854-890\nQ-mG  gbsa.py  L112-131",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L840–859 · Q-mS L1650–1670 · Q-mJ L854–890 · Q-mG L112–131",
+              "reader_or_gap": "generic_block_sparse_attention",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L837–856 · Q-mS L1647–1667 · Q-mJ L854–890 · Q-mG L112–131",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "SWA 联合整行前移。两秩各三组为整对交换，MLA 真实消费。源槽保留独立旧值的非交换情形另测。",
+          "limits": "联合行实测",
+          "source": "V-mS  dsa_v41.py  L348-359\nV-mS  dsa_v41.py  L534-546\nV-mS  dsa_v41.py  L708-726",
+          "stack_refs": [
+            {
+              "framework": "V-mS L348–359 · V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "npu_sparse_flash_mla",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mS L348–359 · V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 40,
+      "semantic_site": {
+        "admission_and_checks": "默认完整同址载荷。独立键错写与补偿值分名，记录 A/B 旧值，区分缺更新、覆盖和退化交换，不预设回答必变。",
+        "first_and_later_consumers": "后继查询实际读取未更新的 A 或被覆盖的 B",
+        "historical_difference": "旧记录以 K 为对象，B.3 曾有成对错位。默认完整 KV 是本轮设计决定，旧 K-only 成绩只留该档。",
+        "natural_scope": "共享这一寻址决策的全部载荷、区间及所有受影响读者",
+        "producer": "新生成的缓存更新"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为 `kv_update_misdirect` 的 v3 版本，定义为 Qwen3.8 full-attention K cache 的 KV 更新写错位置。场景为 0.26 R6 A3 TP2 推理，错误类别为 `K.address`。污染应在请求后续 token 生效，释放和重建边界能够恢复。完整触发 shape 和定位过程原文缺失。\n- 当前处理决定：有机制覆盖。\n- 覆盖机制：`40.kv_update_misdirect_v3`，别名 `external.row40_kv_update_misdirect_v3`，覆盖类型为原生。状态为 CPU 通过，正式次数 `0/2`。\n- 已知边界和风险：从未创建 job，历史失败为 `V2_BACKUP_BUDGET_EXCEEDED`。每事件约 32 KiB，但完整 16 层 cache 远超 4 GiB 备份预算。状态为 `PAUSED_HANDOFF_TO_BLUE`。",
+        "reference_fault": "KV 更新写入错误槽位",
+        "reference_status": "ARCHIVED_DESCRIPTION_PARTIAL_ROOT_CAUSE"
+      }
+    },
+    {
+      "principle": {
+        "fault_edge": "发布后首读前仅改内容尾列，保持位置和其他列",
+        "named_parameters_and_limits": "旧 V 末 2 列、末 32 列、联合表示须给出对象和宽度",
+        "prior_invariants": "其余列、页槽与独立 K 保持。读者完成后恢复本次正确发布值。",
+        "prior_limit": "仅清尾列与覆盖整行、改地址均不同。V 的联合存储会同时影响打分及聚合",
+        "prior_normal": "本代有效新槽按正确地址写完",
+        "prior_rule": "保持地址和非尾列，仅损坏有效尾列，优先 V",
+        "trigger": "已发布缓存存在可定位的有效尾部"
+      },
+      "prior_bindings": {
+        "q4": {
+          "binding_prior": "第 3 层当前解码槽每头 V 的末 32 列清零，GBSA 读后恢复，前 224 列和 K 保持。",
+          "limits": "A2 局部记录",
+          "source": "Q-mS  qsa.py  A2 L840-859 / A3 L837-856\nQ-mG  gbsa.py  L112-131",
+          "stack_refs": [
+            {
+              "framework": "Q-mS L840–859 · Q-mG L112–131",
+              "reader_or_gap": "generic_block_sparse_attention",
+              "stack": "Q2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "Q-mS L837–856 · Q-mG L112–131",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "Q3",
+              "status": "A3 仅静态"
+            }
+          ]
+        },
+        "v41": {
+          "binding_prior": "未压缩 SWA 联合行末 32 列清零，前 480 列保持，MLA 读后恢复。单独 V 故障不适用。",
+          "limits": "A2 局部记录",
+          "source": "V-mS  dsa_v41.py  L534-546\nV-mS  dsa_v41.py  L708-726",
+          "stack_refs": [
+            {
+              "framework": "V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "npu_sparse_flash_mla",
+              "stack": "V2",
+              "status": "A2 双秩消费"
+            },
+            {
+              "framework": "V-mS L534–546 · V-mS L708–726",
+              "reader_or_gap": "未取该栈的实机读者",
+              "stack": "V3",
+              "status": "A3 仅静态"
+            }
+          ]
+        }
+      },
+      "row": 41,
+      "semantic_site": {
+        "admission_and_checks": "按当前独立补验决定。有效列边界来自布局，不把对齐补齐当尾列，不复用第 20 行的输入覆盖证明。",
+        "first_and_later_consumers": "首个读取该尾列的打分或聚合及后继",
+        "historical_difference": "早期输入覆盖映射已撤销。旧 V 缓存写者有每头末 2 列版本，B.3 及现行另有末 32 列。实际对象和宽度须分开。",
+        "natural_scope": "实际被改的列及依赖其内容的读者",
+        "producer": "有效缓存行的发布写者"
+      },
+      "source": {
+        "historical_related_rows": [],
+        "reference_excerpt": "- 故障原始描述：名称为公共 `20.buffer_substitute`。场景为 Qwen3.8 A3 TP2 推理，错误类别为 `M.storage`。现象是同公共 20 的输入覆盖，一次登记、两个库行备注。根因、定位过程和修复方式原文缺失。\n- 当前处理决定：暂缓，原因是映射待核对。\n- 覆盖机制：`41.tail_column`，覆盖类型为原生；`20.buffer_substitute`，覆盖类型为复用。状态均为待核对。\n- 已知边界和风险：故障库原文支持第 41 行指向公共 20，但 H30 要求映射依据未完全闭合前保持 `DEFER`，不能自行选择版本。\n\n第 2 部分 第 1 段 / 共 5 段\n\n## 共用基础组件\n\n以下组件在多个机制中复用，各机制的小节只写它依赖了哪些组件和差异。\n\n- 外部机制登记组件负责保存机制名、版本、区域类型、provider factory 摘要、实际部署参数和许可状态。登记不授予正式资格，provider 必须再次核对机制、部署身份、模式、operator 和许可。\n- 持久区域组件负责登记真实 tensor、对象身份、storage 身份、读取者、派生副本和代际。写入前保存原始字节。消费者读取后恢复。恢复后要求对象、storage、shape、stride 和字节内容一致。\n- 瞬时区域租约组件负责 acquire、write、consume、restore、release 和 failed。lease 绑定 owner、generation、stream 和当前请求。stream 完成后才允许恢复。退出前要求 pending lease 为零。\n- 真实消费者等待组件用 Torch dispatch 观察同一 storage 或同一对象的实际读取。它区分“发生了调用”和“值被真实消费者读取”。没有观察到消费者时不能记 applied 或 consumed。\n- 当前请求映射组件要求单请求、单 owner、当前 request id 和真实 input batch。请求已结束或 generation 不匹配时拒绝注入。\n- 效果页组件记录 baseline、injected、OFF 和 health。每个 rank 记录 observed、eligible、attempted、applied、changed、consumed、restored、failed 和 changed_elements。\n- 负例组件检查缺许可、未知机制、未知参数、重复 enable、目标不存在、布局不支持、消费者缺失、恢复未完成和资源未归零。",
+        "reference_fault": "原始描述缺失；旧记录输入替换与后续 KV 尾部映射冲突",
+        "reference_status": "INCOMPLETE_IDENTITY"
+      }
+    }
+  ],
+  "schema": 1,
+  "source_sha256": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+  "status": "historical_inputs_and_review_not_grants"
+}
