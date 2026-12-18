@@ -807,3 +807,7 @@ qprod86 使用 [dev86](build-dev86.json) 和新启动的 Qwen4 实权重 TP2 实
 ### 12 月 18 日 · 持久快照容量和整组分配时序
 
 dev87 两次干净构建与离库安装通过，见 [build](build-dev87.json) 和 [安装测试](cpu-dev87-installed.json)。[qprod87](qprod87-review.json) 的 20 处实测确认写前容量和回读。各秩仍可能在全组预算汇合前分配，尚无现场 OOM 证据。隔夜审查包 side-coverage-undo-dp2-20261218 的 32 项 SHA 已核，索引和队列见 queue-state.json 的 handoff.overnight_4_4。继续同范围 vprod87，随后前移全组判定，再扩大持久目标。保留 qreload85 首错，不追加原生重载诊断。
+
+### vprod87 · 清理、恢复和退出故障分列
+
+[两入口回读](vprod87-review.json)与[退出时序](vprod87-shutdown.json)分别保存。第 2、21 行注意力六处共四次闭环，空闲审计、业务恢复和退出确认均先于首条 ERROR。API 在 abort、timeout=0s 下终止 EngineCore，manager 停止后输出处理器报 EngineDeadError，resource_tracker 提示退出时要清理四个共享内存对象。保留退出告警，未证明引擎优雅退出。容器已移除，守卫释放后卡 2/5 无句柄、无计算进程。无注入业务期异常证据。

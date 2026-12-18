@@ -307,3 +307,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - vprod86 已于 20 时 19 分正常退出。归档 `61b76c13af2a73a887d4654f41c6348ec7368356463eeeb6c2fc26df7e2c5b37`，守卫结束且 2/5 正常空闲，无 ATK 停止。第 2、21 行六投影 4/4 的[证据](vprod86-review.json)限 0.32 四层小样。下一步是 §4.4 写前容量与全组证明，按真实分支处理专家差异。
 
 - qprod87 正常结束，守卫 2721547 已退出，实例已移除，2/5 健康且无占用，/home 余 76 GiB，无 ATK 停止。原件 .codex-tmp/dcat-blue-1215-service-qprod87/evidence.tar.gz，SHA256 5542093ae395f09c8ed046830ea7df341c411ab13d0c163113a426735aa3825e。[逐区](qprod87-review.json)与[输出](qprod87-off.json)分列。vprod87 已封装，实际进度以队列为准。
+
+- vprod87 守卫 2847043 已结束，归档 SHA256 d0e26155db9d62100cae0b095934eba6e4bb7bbd3351413995dbe1f8163983aa。两卡 OK 且空闲，/home 余 76 GiB，无 ATK 停止。卡 5 上其他任务自行退出后才开窗。[退出告警](vprod87-shutdown.json)在业务验收及退出确认后单列。保持下个共享专家观察为无试验许可，所有后续持久扩围须先核全组分配顺序。
