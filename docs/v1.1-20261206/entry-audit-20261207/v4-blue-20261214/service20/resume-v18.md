@@ -281,3 +281,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 18 时 47 分 · qprod79 释放
 
 守卫 1886791，18 时 29 分 44 秒至 18 时 47 分 43 秒。12 次完成，退出 0，实例已移除，未停 ATK。卡 2、5 健康且无计算进程或句柄，/home 余 76 GiB。原件 `.codex-tmp/dcat-blue-1215-service-qprod79/evidence.tar.gz`，SHA256 481a1d888e151e01f8908b3895c7dcb16913e94f314e8a3b4a5499599ad17df5。[分项回放](qprod79-review.json)与 dev80/81 [V4.1 投影进度](projection-inventory.md)分开。下一项为 qprod80p 同题对照。按 [queue-state.json](queue-state.json) 查当前活动窗口，禁止重复开窗。原生重载验证及 V1 实例适配仍待做。
+
+### 12 月 18 日 19 时 07 分 · 无扩展对照已释放
+
+qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 14 组，退出 0，实例已移除，未停 ATK。双卡健康，无句柄和计算进程，/home 余 76 GiB。原件 `.codex-tmp/dcat-blue-1215-service-qprod80b/evidence.tar.gz` SHA256 a0ece778b0b601cc74bc1b9b8828e2ac6ca4dd935051d07887dd94573e20fa8a。前次 qprod80p 资源拒绝单列。第三位差异在无扩展时双向可见，第 20 行首位变体未再见。[对照回放](qprod80b-review.json)。[当前状态](queue-state.json)查 qreload82 重载诊断，先核控制器和实例归属，不重发或叠加。V4.1 查询与索引投影独立接线。
