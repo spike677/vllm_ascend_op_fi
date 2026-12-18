@@ -35,13 +35,17 @@ def check(ok,why):
 
 
 def reviewed():
-    from importlib import import_module
-    modules={}
     check(hasattr(sys,'monitoring') and sys.monitoring.get_tool(SLOT) is None,'TOOL_IN_USE')
+    from vllm.model_executor import utils
+    from vllm.model_executor.layers import linear
+    from vllm.model_executor.model_loader import weight_utils
+    from vllm.model_executor.model_loader.reload import layerwise, meta
+    modules={'model_loader.reload.layerwise':layerwise, 'model_loader.reload.meta':meta,
+             'model_loader.weight_utils':weight_utils, 'layers.linear':linear, 'utils':utils}
+    check(SOURCES.keys()==modules.keys(),'REVIEWED_MODULES')
     for key,digest in SOURCES.items():
-        obj=import_module('vllm.model_executor.'+key)
+        obj=modules[key]
         check(sha256(Path(obj.__file__).read_bytes()).hexdigest()==digest,'SOURCE_'+key)
-        modules[key]=obj
     layers=modules['model_loader.reload.layerwise']
     merged=modules['layers.linear'].MergedColumnParallelLinear
     helper=modules['utils'].copy_weight_
