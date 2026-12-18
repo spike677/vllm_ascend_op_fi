@@ -1,0 +1,73 @@
+{
+  "command": "dcat",
+  "devices_used": false,
+  "evidence": [
+    {
+      "archive": "8c9fbb5c0bfded3a4ca1a959a766898ba29251bd4c1b4dcab7b9b546270f9d6e",
+      "captured": "a085dcb751b063b646550ed10e0d4e544c260c280190d853ea00f0dca490d876",
+      "checks": [
+        {
+          "name": "weight.requant_bias",
+          "paths": [
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        },
+        {
+          "name": "weight.scale_corruption",
+          "paths": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        }
+      ],
+      "found": {
+        "weight.requant_bias": {
+          "positions": 10,
+          "stage": "local"
+        },
+        "weight.scale_corruption": {
+          "positions": 20,
+          "stage": "local"
+        }
+      },
+      "id": "qprod122",
+      "input": "b25024e2b47fc34dea6ec7ce57ff2c47d5788439613e33d7f067a28808ac5148",
+      "same_implementation": true
+    }
+  ],
+  "installed": "a085dcb751b063b646550ed10e0d4e544c260c280190d853ea00f0dca490d876",
+  "missing_rank": [
+    "无法核实普查记录，请检查同一服务单 API 的完整启动回执",
+    "DP2_API_WORKERS"
+  ],
+  "mode": "archive CLI verification, no server",
+  "qualification_granted": false,
+  "wheel": "8a4213f63b03311455bf9377274beba2add75d6cdc204fb1d3131c3b052340e0"
+}

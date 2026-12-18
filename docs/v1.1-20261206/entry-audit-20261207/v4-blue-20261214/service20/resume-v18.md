@@ -418,3 +418,9 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 - `codex/blue-v11-contracts-20261207` 上 `192ed40bb688de0d825b0ccc8d9f10d48bf9fbc5` 构建 [.codex-tmp/artifact-dev122](build-dev122.json)，wheel `8a4213f63b03311455bf9377274beba2add75d6cdc204fb1d3131c3b052340e0`。124 目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod122`，封存 15 个输入，清单 `20b1ad4add83b1e1fbf2674919e57e9a815a1ed9f32004699c6861e9257746a4`。卡 2/5 开始时健康空闲，/home 余 72 GiB。手工单窗守卫 3639971，北京时间 06:40:54 至最迟 07:40:54。
 - 重连先核 `bounded.jsonl`、`device/state.json`、`device/trial.log`、进程起点、原件和容器归属，仅监看本窗。等原守卫收尾后核 `device/release.json`、端口、卡位、撤销及主机空间，归档比对 SHA。状态不明保留隔离，禁止再开、重发写操作或操作他人绑定。
 - Qwen4 真权重 DP2×TP1 EP2 单 API，保留 eager、异步与前缀缓存。第 2 行本次显式 7/15/23/31/35，与 qprod119 分列，第 21 行覆盖 10 层分离投影。核对逐入口成员、实际读者、新增 API 计数、快照恢复及空闲审计。
+
+## 12-19 06:54 · qprod122 已释放
+
+- `192ed40b` 安装制品，归档 `.codex-tmp/dcat-blue-1215-service-qprod122/evidence.tar.gz`，SHA256 `8c9fbb5c0bfded3a4ca1a959a766898ba29251bd4c1b4dcab7b9b546270f9d6e`。四个周期均成功，06:53:22 守卫 3639971 结束，容器移除。撤窗后两卡 OK、无进程或设备占用，未停 ATK，/home 余 72 GiB。无自动开窗。
+- 先查[回执](qprod122-review.json)、[实际 CLI](discovery-live122.json)、[量化 24 窗](projection-coverage122.json)及[两表索引](variant-trace-dev122.json)。恢复和回答比较分列。两次权重选择相互独立，不可据此开全量。保留 qreload85 的首错，不再重跑 SDMA。
+- 本地代码 `f21f806f`。离库四镜像核验在 `/home/dcat-q38-full-20261201/dcat-dev122a-check`，输入清单 `57a7638fb5502b2a190599ec36c588dc3dae02d89ad597a30db0954cce35163c`。重连先查各自离线日志与容器状态。下一项按 §4.4 复核其余量化变体的实际生产和消费范围、差异和未覆盖项。
