@@ -1,15 +1,29 @@
-"""Installed image binding for a single-host dedicated service."""
+"""Installed dedicated binding for a single-host dedicated service."""
 import os
 from pathlib import Path
 
 from fault_injection.b3 import service_worker as sw
 from fault_injection.b3.service_visual_cache import local_only, worker
-from fault_injection.b3.service_catalogue import PATCH_NAMES, PATCH
+from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME, CONTRACTS
 from .service_replicas import launch, observe, observed_groups, require
 
 
 def single_engine():
+    return os.environ.get('DCAT_DEDICATED_DP') in ('isolated-v41-1x2','isolated-q4-1x2')
+
+
+def v41():
     return os.environ.get('DCAT_DEDICATED_DP') == 'isolated-v41-1x2'
+
+
+def scope():
+    task = os.environ.get('DCAT_DEDICATED_TASK','visual')
+    if task == 'tp-sum':
+        require(single_engine(), 'TP_SUM_REQUIRES_TP2')
+        return (TP_NAME,)
+    require(task=='visual' and os.environ.get('DCAT_DEDICATED_DP')!='isolated-q4-1x2',
+            'DEDICATED_TASK')
+    return PATCH_NAMES
 
 
 def environment():
@@ -18,7 +32,7 @@ def environment():
     path = address().parent
     plugins = os.environ.get('VLLM_PLUGINS', '').split(',')
     pair=(os.environ.get('DCAT_DEDICATED_DP'),os.environ.get('DCAT_SERVICE_PROFILE'))
-    require(pair in {('isolated-q4-2x1','q4'),('isolated-v41-1x2','v41-tp2-ep2')} and path.name == run
+    require(scope() and pair in {('isolated-q4-1x2','q4-tp2'),('isolated-q4-2x1','q4'),('isolated-v41-1x2','v41-tp2-ep2')} and path.name == run
             and path.parent == Path('/tmp') and len(os.environ.get('DCAT_TESTER_KEY','')) == 64
             and os.environ.get('DCAT_SERVICE_TRIAL_FILE') == str(path/'permit.json')
             and all(plugins) and 'dcatpfi_service' not in [s.strip() for s in plugins]
@@ -38,18 +52,18 @@ def ready(binding, runner):
     else:
         obj = binding.live
         require(binding.matches() and obj.pending is None and obj.frame is None
-                and obj.thread is None, 'VISUAL_READER')
+                and obj.thread is None, 'DEDICATED_READER')
     return binding.snapshot()
 
 
 def trial(runner, identity, name, data, members):
     """Read the participant grant for the whole service, never for just one TP group."""
-    facts, module, adapter = sw.candidate(runner, identity, PATCH)
+    facts, module, adapter = sw.candidate(runner, identity, CONTRACTS[name].role)
     rank = identity['rank']
     require(facts['witness'] == data['witnesses'][str(rank)] and facts['site'] == data['site']
-            and adapter is not None, 'VISUAL_SELECTION_CHANGED')
+            and adapter is not None, 'SELECTION_CHANGED')
     if single_engine():
-        sw.trial_checks(runner, sw.PROFILES['v41-tp2-ep2'], name, module, adapter, identity, facts)
+        sw.trial_checks(runner, sw.PROFILES[identity['profile']], name, module, adapter, identity, facts)
     else:
         sw.check_local_variant(runner, sw.PROFILES['q4'], name, module, identity['runtime'], facts)
     require(sw.permit(name, facts['witness'], rank, members, data['boots']) == data['permit'],
@@ -58,7 +72,7 @@ def trial(runner, identity, name, data, members):
 
 
 class DedicatedWorker:
-    """Single visual binding. No new lifecycle, scheduler or general RPC executor."""
+    """Single binding. No new lifecycle, scheduler or general RPC executor."""
     def dcat_service(self, stage, data):
         import torch
         from .service_discovery import ALLOWED
@@ -76,7 +90,7 @@ class DedicatedWorker:
             if stage == 'status':
                 torch.npu.synchronize()
                 row.update(binding=obj.key if obj else None, report=ready(obj,self.model_runner),
-                           encoder=worker(self.model_runner,'v41' if single_engine() else 'q4'), synchronized=True)
+                           encoder=worker(self.model_runner,'v41' if v41() else 'q4'), synchronized=True)
             return row
 
     def dcat_visual_step(self, stage, data):
@@ -90,7 +104,8 @@ class DedicatedWorker:
         pc = runner.vllm_config.parallel_config
         if single_engine():
             from .service_dedicated_single import worker_group
-            group = worker_group(self,x,pc,get_world_group(),get_tp_group(),get_dp_group(),get_ep_group())
+            group = worker_group(self,x,pc,get_world_group(),get_tp_group(),get_dp_group(),
+                                 get_ep_group() if pc.enable_expert_parallel else None)
         else:
             group = observed_groups(self.rank,pc,get_world_group(),get_tp_group(),get_dp_group(),get_ep_group())
             require(group == x['replica'], 'REPLICA_CHANGED')
@@ -101,7 +116,7 @@ class DedicatedWorker:
         require(len(members)==2 and rank == x['rank']
                 and data['boots'][str(rank)] == x['boot'] and set(data['boots']) == set(map(str,members))
                 and x['runtime'] == sw.deployment(runner) and not x['plugin'] and not x['measure']
-                and name in PATCH_NAMES and stamp['service']==group['run']==hold['service']
+                and name in scope() and stamp['service']==group['run']==hold['service']
                 and stamp['action'] in ('enable','disable') and data['operation']==hold['operation']
                 and hold['key']==list(key) and hold['action']==stamp['action'] and hold['stage']==stage
                 and not (directory/'open').exists(), 'HOLD_OR_IDENTITY')
@@ -135,7 +150,7 @@ class DedicatedWorker:
                             if obj is not None:
                                 obj.audit()
                             if obj is None or obj.target is not module or obj.adapter is not adapter:
-                                obj = sw.Binding(runner,module,adapter,torch_npu,role=PATCH)
+                                obj = sw.Binding(runner,module,adapter,torch_npu,role=CONTRACTS[name].role)
                                 obj.site = facts['site']
                                 self._dcat_binding=obj
                         require(obj is not None and obj.target is module and obj.adapter is adapter,
@@ -170,4 +185,4 @@ class DedicatedWorker:
                     require(data['outcome']=='no_write', 'MISSING_BINDING')
             torch.npu.synchronize()
             return dict(row, binding=list(obj.key) if obj is not None and obj.key is not None else None,
-                        synchronized=True, encoder=worker(runner,'v41' if single_engine() else 'q4'))
+                        synchronized=True, encoder=worker(runner,'v41' if v41() else 'q4'))

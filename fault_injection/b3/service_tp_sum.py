@@ -1,0 +1,225 @@
+"""Dedicated ordinary TP SUM at a reviewed output projection.
+
+The group decides on every business step. No replay on a missing ballot,
+an uncertain transport return, or a missing consumer. A successful torch
+receipt is evidence at the framework boundary only.
+"""
+from hashlib import sha256
+import inspect
+import json
+import threading
+
+import torch.distributed as dist
+
+from .quant_squeeze_join import local_spans
+from .quant_squeeze_v1 import SqueezeV1
+from .quant_squeeze_v2 import SqueezeV2, require, _hash
+from .service_tp_operand import decide
+from .service_tp_receipt import SumReceipt, verify
+from .service_tp_site import local_objects
+
+
+def active_map(frame, rows):
+    spans = local_spans(*frame, rows)
+    require(sum(s.stop-s.start for s in spans)==rows, 'TP_PADDED')
+    payload = [(s.sequence,s.start,s.stop) for s in spans]
+    return sha256(json.dumps(payload,separators=(',',':')).encode()).hexdigest(), len(spans)
+
+
+class TPSum:
+    def __init__(self, runner, module, ops, spec, *, measure=False):
+        from vllm.distributed.parallel_state import get_tp_group
+        require(not measure and spec.mode=='local_int8_sum' and spec.gain==8, 'TP_PROTOCOL')
+        self._init_schedule(runner, module, ops, spec, measure)
+        self.q4 = self.model == 'q4'
+        self.objects = local_objects(runner, self.q4)
+        _, self.layer, self.projector, linear, self.reader = self.objects
+        self.tp = get_tp_group()
+        self.comm = self.tp.device_communicator
+        self.ident = (tuple(self.tp.ranks), self.tp.rank_in_group, self.tp.unique_name)
+        self.cpu, self.device = self.tp.cpu_group, self.tp.device_group
+        self.dist = dist.all_reduce
+        self.watch = SumReceipt(self.dist)
+        self.original = self.operands(module)
+        self.operation = None
+        self.projecting = self.linear = False
+        self.seen = self.failed_step = False
+        self.sums = self.intact = self.changed_elements = self.refusals = 0
+        self.trace_sum = sha256()
+        self.receipts = []
+        require(module is linear and self.same_binding(), 'TP_OWNER')
+
+    @classmethod
+    def operands(cls, module):
+        return dict(input_width=module.input_size_per_partition, output_width=module.output_size,
+                    linear=type(module).__qualname__, quantization=type(module.quant_method).__qualname__,
+                    gather=False, reduce=module.reduce_results, parallel=module.input_is_parallel)
+
+    def same_binding(self):
+        from vllm.distributed.parallel_state import get_tp_group
+        objs = local_objects(self.runner,self.q4)
+        return (objs[0]==self.objects[0] and all(a is b for a,b in zip(objs[1:],self.objects[1:]))
+                and get_tp_group() is self.tp and self.tp.device_communicator is self.comm
+                and self.ident==(tuple(self.tp.ranks),self.tp.rank_in_group,self.tp.unique_name)
+                and self.cpu is self.tp.cpu_group and self.device is self.tp.device_group
+                and self.device is self.comm.device_group and self.dist is dist.all_reduce
+                and getattr(self.comm,'quantized_ar',None) is None
+                and self.module.custom_op is None and self.module.bias is None
+                and self.original==self.operands(self.module))
+
+    def bound(self):
+        return self.same_binding() and self.watch.bound() and bool(self.operation)
+
+    def attach(self):
+        require(not self.pins and not self.steps and self.operation and self.same_binding(), 'TP_ATTACH')
+        try:
+            self.watch.start()
+            self._bind(self.runner,'execute_model',self.execute)
+            self._bind(self.runner,'prepare_inputs' if self.q4 else '_prepare_inputs',self.prepare)
+            self._bind(self.projector,'forward' if self.q4 else '_forward_o_proj',self.projection)
+            self._bind(self.module,'forward',self.line)
+            self._bind(self.comm,'all_reduce',self.collective)
+            self._bind(self.reader,'combine_and_mix' if self.q4 else 'hc_post',self.read)
+        except BaseException:
+            self.detach()
+            raise
+
+    def detach(self):
+        require(not self.projecting and not self.linear and self.watch.active is None, 'TP_LIVE')
+        super().detach()
+        self.watch.stop()
+
+    def execute(self,base,scheduler_output,*args,**kwargs):
+        def run(*a,**kw):
+            self.seen = self.failed_step = False
+            out = base(*a,**kw)
+            if self.pending is not None:
+                self.reject('TP_MISSING_READER')
+            return out
+        return super().execute(run,scheduler_output,*args,**kwargs)
+
+    def reject(self, error):
+        self.pending = None
+        self.first_failure = self.first_failure or str(error)[:160]
+        if not self.failed_step:
+            self.stats.record('FAILED',error=self.first_failure)
+            self.failed_step = True
+
+    def projection(self,base,*args,**kwargs):
+        if self.thread!=threading.get_ident() or self.projecting:
+            return base(*args,**kwargs)
+        self.projecting=True
+        try:
+            out=base(*args,**kwargs)
+        finally:
+            self.projecting=False
+        if self.pending is not None:
+            try:
+                row=self.pending
+                require('linear' in row and _hash(out)==row['received']['sha256']
+                        and (out.data_ptr()==row['linear']) is self.q4,'TP_PUBLISH')
+                row['published']=out.data_ptr()
+            except Exception as exc:
+                self.reject(exc)
+        return out
+
+    def line(self,base,*args,**kwargs):
+        if not self.projecting or self.thread!=threading.get_ident() or self.linear:
+            return base(*args,**kwargs)
+        self.linear=True
+        try:
+            out=base(*args,**kwargs)
+        finally:
+            self.linear=False
+        if self.pending is not None:
+            try:
+                value=out[0] if isinstance(out, tuple) else out
+                result=self.pending['received']
+                require(result['ptr']==value.data_ptr() and _hash(value)==result['sha256'],
+                        'TP_LINEAR_RETURN')
+                self.pending['linear']=value.data_ptr()
+            except Exception as exc:
+                self.reject(exc)
+        return out
+
+    def collective(self,base,input_,*args,**kwargs):
+        if self.thread!=threading.get_ident() or not self.linear or not self.projecting:
+            return base(input_,*args,**kwargs)
+        rows = input_.shape[0] if input_.ndim==2 else 0
+        width = self.original['output_width']
+        eligible = False
+        request = 'unproven'
+        count = 0
+        try:
+            request,count = active_map(self.frame,rows)
+            eligible = (not args and not kwargs and not self.seen and not self.first_failure
+                        and self.bound())
+        except Exception as exc:
+            self.reject(exc)
+        self.seen = True
+        # A lost or conflicting generation is indeterminate. Never replace its
+        # missing peer with an unchanged local call or reissue the original SUM.
+        item,reason = decide(input_,self.tp,self.operation+request,max(self.steps,1),rows,width,eligible)
+        if item is None:
+            self.refusals += 1
+            self.reject(reason)
+            return base(input_,*args,**kwargs)
+        out,state = self.watch.invoke(base,item.tensor,self.device,*args,**kwargs)
+        try:
+            send,received=verify(state,item,out)
+            require(_hash(out)==received['sha256'], 'TP_SUM_RETURN')
+            self.sums += 1
+            item.verify_source(input_)
+            self.intact += 1
+            self.pending=dict(step=self.steps,request=request,members=count,source=item.original_sha256,
+                              rows=rows,scale_bits=item.step_fp32,changed=item.changed,
+                              send=send,received=received,source_unchanged=True)
+        except Exception as exc:
+            self.reject(exc)
+        return out
+
+    def read(self,base,*args,**kwargs):
+        if self.thread!=threading.get_ident() or self.pending is None or 'published' not in self.pending:
+            return base(*args,**kwargs)
+        row,self.pending=self.pending,None
+        try:
+            values=inspect.signature(base).bind(*args,**kwargs).arguments
+            value=values['prev_block_output' if self.q4 else 'x']
+            require(value.data_ptr()==row['published'] and _hash(value)==row['received']['sha256']
+                    and list(value.shape)==row['received']['shape'], 'TP_READER_INPUT')
+            row['reader']=value.data_ptr()
+        except Exception as exc:
+            self.reject(exc)
+        out=base(*args,**kwargs)
+        if not self.failed_step:
+            if out is None:
+                self.reject('TP_READER_RETURN')
+                return out
+            self.completed+=1
+            self.batches[row['members']]+=1
+            self.changed_elements+=row['changed']
+            self.stats.record('CHANGED' if row['changed'] else 'UNCHANGED',step=self.steps)
+            self.trace.update(row['request'].encode())
+            self.trace_sum.update(row['received']['sha256'].encode())
+            if len(self.receipts)<32:
+                self.receipts.append(row)
+        return out
+
+    def report(self):
+        report=super().report()
+        report.update(role=self.spec.role.key,reader=self.spec.role.reader(self.model),
+                      group=list(self.ident[0]),group_name=self.ident[2],rank_index=self.ident[1],
+                      sums=self.sums,unchanged_sources=self.intact,changed_elements=self.changed_elements,
+                      refusals=self.refusals,receipts=list(self.receipts),digest=self.trace_sum.hexdigest(),
+                      native_proven=False,monitor_active=self.watch.slot is not None)
+        report['idle'] &= (self.watch.slot is None and self.watch.active is None
+                           and not self.projecting and not self.linear)
+        return report
+
+
+class Q4Sum(TPSum,SqueezeV2):
+    model='q4'
+
+
+class V41Sum(TPSum,SqueezeV1):
+    model='v41'

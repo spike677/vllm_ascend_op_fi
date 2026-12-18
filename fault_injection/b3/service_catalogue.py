@@ -43,6 +43,10 @@ PATCH = Role('image_patches','image_patches.1',
              '图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效',
              '排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存',
              'visual.position_add','vision.blocks.0.norm1')
+TP_SUM = Role('tp_local_quant_sum','tp_local_quant_sum.1',
+              '行并行输出投影的本秩 BF16 实参进入普通 TP SUM 前',
+              '保留原输入，释放私有缓冲并核实读者、绑定和派生缓存',
+              'mlp_hyper_connection.combine_and_mix.prev_block_output','hc_post.x')
 KEY_MASS = Role('attention_key_mass','attention_key_mass.1',
                 '每个有效请求在本步首个可分组的因果行，注意力发布后、门控或逆旋转前',
                 '排空后撤销包装，释放临时操作数并失效派生缓存',
@@ -102,6 +106,8 @@ class Contract:
                 (self.mode=='repeat_counter' and self.gain==1) or
                 (self.mode=='exponential_noise' and 1<self.gain<=65536))):
             raise ValueError('SERVICE_SAMPLING_PARAMETER')
+        if self.role==TP_SUM and (self.mode!='local_int8_sum' or type(self.gain) is not int or self.gain!=8):
+            raise ValueError('SERVICE_TP_SUM_BITS')
         if self.role==PATCH:
             levels = {'patch_truncate_fp16':range(1,11),'patch_asymmetric':(15,),
                       'patch_input_e4m3fn':(3,),'image_previous':(1,)}
@@ -251,6 +257,13 @@ CONTRACTS[SAMPLING_NAME] = Contract('repeat_counter',1,'3.0.0',
     '只改随机采样的私有计数器，保留种子、温度、原序列位置、贪心行与未完成预填充行',
     '核实际分类采样入口、计数器差异与最终有效选词。与指数噪声除法分列',SAMPLING)
 
+TP_NAME = 'b3.row38.communication_quant.entry'
+if TP_NAME not in LIBRARY or TP_NAME in CONTRACTS:
+    raise ValueError('SERVICE_TP_NAME')
+CONTRACTS[TP_NAME] = Contract('local_int8_sum',8,'3.0.0',
+    '本秩按绝对峰值除以 127 做 INT{gain} 最近偶数舍入，反量化为 BF16 后执行原 TP 求和',
+    '只替换私有发送实参。保持源张量、组、顺序、归约类型及通信数据类型',
+    '核实各秩步长、实收字节、同步求和及首读者。Native 符号与流完成另验',TP_SUM)
 MASS_NAME = 'b3.row28.attention_denominator_proxy'
 if MASS_NAME not in LIBRARY or MASS_NAME in CONTRACTS:
     raise ValueError('SERVICE_KEY_MASS_NAME')
@@ -391,7 +404,7 @@ def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
     result = description(name, c, model, unresolved=model is None and c.role!=PROJECTION)
-    if c.role in (DESTINATION, KEY_MASS, PATCH):
+    if c.role in (DESTINATION, KEY_MASS, PATCH, TP_SUM):
         result.update(handler=c.mode,kind='transient')
     if c.role in (ORDER,NONFINITE,SAMPLING,RANGE):
         result['handler']=c.mode

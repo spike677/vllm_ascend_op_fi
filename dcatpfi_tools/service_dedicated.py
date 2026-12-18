@@ -13,13 +13,13 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine
+from .service_dedicated_worker import environment, single_engine, scope
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
 from .service_socket import LocalControl
 from fault_injection.b3.service_admission import permit
-from fault_injection.b3.service_catalogue import PATCH_NAMES
+from fault_injection.b3.service_catalogue import TP_NAME
 
 
 def verified_stack():
@@ -29,14 +29,18 @@ def verified_stack():
     root=Path(vllm.__file__).resolve().parent
     require(service_native._registered is None and not hasattr(EngineCoreProc,'dcat_service_boundary'),
             'ENGINE_PATCH')
-    expected=single.STACK if single_engine() else STACK
+    expected=single.STACK if single_engine() and not single.q4_tp() else STACK
     for name,digest in expected.items():
         require(hashlib.sha256((root/name).read_bytes()).hexdigest()==digest,'SOURCE_DRIFT_'+name)
     return expected
 
 
 def validate(args):
-    if single_engine():
+    if single.q4_tp():
+        require(args.port==19729 and args.tensor_parallel_size==2 and args.data_parallel_size==1
+                and args.load_format!='dummy' and args.api_server_count==1
+                and scope()==(TP_NAME,), 'Q4_TP_LAYOUT')
+    elif single_engine():
         require(args.port==19731 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format=='dummy' and getattr(args,"api_server_count",None) in (None,1),'SINGLE_LAYOUT')
     else:
@@ -45,7 +49,7 @@ def validate(args):
     require(args.host=='127.0.0.1' and args.enforce_eager and
             args.worker_extension_cls=='dcatpfi_tools.service_dedicated_worker.DedicatedWorker'
             and list(args.middleware)==[__name__+'.Middleware']
-            and args.enable_expert_parallel
+            and args.enable_expert_parallel is (not single.q4_tp())
             and not any(getattr(args,n,False) for n in (
                 'enable_sleep_mode','enable_elastic_ep','enable_fault_tolerance','enable_dbo',
                 'data_parallel_external_lb','data_parallel_hybrid_lb','uds','enable_lora')),
@@ -75,13 +79,15 @@ class PairedControl:
         self.completed=self.generation=0
         registered_apis(self.d.front,census)
         self.single=isinstance(self.d,single.SingleDiscovery)
+        self.v41=self.single and census['profile']=='v41'
         if self.single:
+            q4=single.q4_tp()
             require(gate.index==0 and census['apis']==[0] and census['api_count']==1
-                    and census['tp']=={0:[0,1]} and self.members==(0,1) and census['ep']==[0,1]
-                    and census['profile']=='v41' and census['width']==2
-                    and census['development_only'] is True and self.prefix is False
-                    and census['async_scheduling'] is False and self.d.front['engines']==(0,)
-                    and all(x['runtime']['dp']==1 and x['capacity']==1 for x in self.identity),
+                    and census['tp']=={0:[0,1]} and self.members==(0,1) and census['ep']==(None if q4 else [0,1])
+                    and census['profile']==('q4' if q4 else 'v41') and census['width']==2
+                    and census['development_only'] is True and self.prefix is q4
+                    and census['async_scheduling'] is q4 and self.d.front['engines']==(0,)
+                    and all(x['runtime']['dp']==1 and x['capacity']==(8 if q4 else 1) for x in self.identity),
                     'UNSUPPORTED_SINGLE_TOPOLOGY')
             self.groups=((0,1),)
             return
@@ -97,8 +103,8 @@ class PairedControl:
         return await self.d.rpc(stage,**payload)
 
     async def resolve(self,names):
-        sites={name:dict(reason='DEDICATED_VISUAL_ONLY') for name in names}
-        active=[n for n in names if n in PATCH_NAMES]
+        sites={name:dict(reason='DEDICATED_TASK_ONLY') for name in names}
+        active=[n for n in names if n in scope()]
         if not active or self.current:
             return sites
         if self.single:
@@ -121,7 +127,7 @@ class PairedControl:
 
     def cache_ready(self,row,*,empty=False):
         encoder=row['encoder']
-        if self.single:
+        if self.v41:
             names={'encoder_cache','tmp_encoder_cache','cpu_encoder_cache',
                    'cached','_pending_encoder_cache_copies'}
             caches=encoder['caches']
@@ -157,9 +163,9 @@ class PairedControl:
         key=[ctx.service,ctx.owner,ctx.generation,name]
         op=secrets.token_hex(16)
         enable=ctx.action=='enable'
-        require(name in PATCH_NAMES and self.service==ctx.service and ctx.ranks==self.members,
+        require(name in scope() and self.service==ctx.service and ctx.ranks==self.members,
                 'CONTROL_SCOPE')
-        ev.update(operation=op,profile='exclusive-v41' if self.single else 'exclusive-q4',
+        ev.update(operation=op,profile='exclusive-v41' if self.v41 else 'exclusive-q4',
                   calls=[],engines=list(self.d.front['engines']))
         current_front=single.frontend if self.single else frontend
         hold=dict(operation=op,service=ctx.service,action=ctx.action,key=key)
@@ -236,7 +242,7 @@ class PairedControl:
         ev['prepared_workers']=await self.rpc('status')
         require(all(r['binding']==(None if enable else key) and r['synchronized'] is True
                     and self.cache_ready(r) for r in ev['prepared_workers']),'STALE_BINDING')
-        pause='pause_scheduler' if self.single else 'pause_generation'
+        pause='pause_scheduler' if self.v41 else 'pause_generation'
         require(all(v is None for v in await call(pause,'wait',False)),'WAIT_UNPROVEN')
         await state(True)
         ev['drained_apis']=await g.confirm(self.census,op)
@@ -314,7 +320,7 @@ async def start(app):
     await discovery.start()
     gate=PairGate(directory,discovery)
     try:
-        view=await snapshot(discovery,sorted(PATCH_NAMES),phase='startup')
+        view=await snapshot(discovery,sorted(scope()),phase='startup')
         view['scheduler_sources']=sources
         view['dedicated']=True
         count=discovery.front['api_count']

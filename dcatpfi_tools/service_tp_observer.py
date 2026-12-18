@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import sys
 
+from fault_injection.b3.service_tp_trace import CallMonitor, sample
+from fault_injection.b3.service_tp_site import projection_objects
 from .service_discovery import ReadOnlyWorker, check, final_request
 
 MODE = 'tp2-attention-sum'
@@ -32,26 +34,7 @@ def schedule(frame, runner):
     return None
 
 
-def sample(tensor):
-    """A blocking read of the tensor, plus a bounded BF16 sample for a paired CPU sum."""
-    import torch
-    check(tensor.ndim in (1, 2) and 0 < tensor.numel() <= 8 * 1024 * 1024, 'TP_SIZE')
-    stream = None
-    if tensor.device.type == 'npu':
-        stream = int(torch.npu.current_stream(tensor.device).npu_stream)
-    host = tensor.detach().to(device='cpu', copy=True).contiguous()
-    bits = host.view(torch.uint8).numpy().tobytes()
-    pick = []
-    if tensor.dtype == torch.bfloat16:
-        values = host.view(torch.int16).flatten()
-        count = min(64, len(values))
-        pick = [int(values[i * (len(values) - 1) // max(count - 1, 1)]) for i in range(count)]
-    return dict(shape=list(tensor.shape), stride=list(tensor.stride()), dtype=str(tensor.dtype),
-                device=str(tensor.device), ptr=tensor.data_ptr(), stream=stream, words=pick,
-                sha256=sha256(bits).hexdigest())
-
-
-class Calls:
+class Calls(CallMonitor):
     """Watch only the selected output projection, then its first residual reader."""
     def __init__(self, runner, q4, group, projection, linear, reader):
         self.runner, self.q4, self.group = runner, q4, group
@@ -84,38 +67,8 @@ class Calls:
             path = Path(module.__file__).resolve(strict=True)
             self.sources[name] = dict(path=str(path), sha256=sha256(path.read_bytes()).hexdigest())
 
-    def start(self):
-        m = getattr(sys, 'monitoring', None)
-        check(m is not None and self.slot is None and self.codes, 'TP_MONITOR')
-        slot = next((s for s in (3, 4) if m.get_tool(s) is None), None)
-        check(slot is not None, 'TP_SLOT')
-        m.use_tool_id(slot, 'demoncat-tp-survey')
-        self.slot = slot
-        try:
-            m.register_callback(slot, m.events.PY_START, self.enter)
-            m.register_callback(slot, m.events.PY_RETURN, self.leave)
-            for code in self.codes:
-                m.set_local_events(slot, code, m.events.PY_START | m.events.PY_RETURN)
-        except BaseException:
-            self.stop()
-            raise
-
     def stop(self):
-        if self.slot is None:
-            return
-        m, slot = sys.monitoring, self.slot
-        check(m.get_tool(slot) == 'demoncat-tp-survey', 'TP_LOST_SLOT')
-        for code in self.codes:
-            m.set_local_events(slot, code, 0)
-        for event, own in ((m.events.PY_START, self.enter), (m.events.PY_RETURN, self.leave)):
-            old = m.register_callback(slot, event, None)
-            if old is not own and old is not None:
-                m.register_callback(slot, event, old)
-                raise ValueError('TP_CALLBACK_CHANGED')
-        check(m.get_events(slot) == 0 and not any(m.get_local_events(slot, c) for c in self.codes),
-              'TP_MONITOR_ACTIVE')
-        m.free_tool_id(slot)
-        self.slot = None
+        super().stop()
         self.reader = self.projection = self.linear = self.group = self.runner = None
 
     def starting(self, code, offset):
@@ -213,19 +166,6 @@ class Calls:
                     pending=self.live is not None, errors=self.errors, sources=self.sources,
                     finished=self.slot is None, rows=self.rows if self.slot is None else [],
                     native_proven=False, qualification_granted=False)
-
-
-def projection_objects(layer, impl, q4):
-    # AscendQSAImpl computes attention. Its owning module runs the gate and
-    # then calls o_proj, including on the upstream forward fallback.
-    attention = layer.self_attn
-    if q4:
-        check(attention.impl is impl and attention is not impl, 'TP_QSA_OWNER')
-        return attention, attention.o_proj
-    check(attention.v41_impl is impl, 'TP_DSA_OWNER')
-    projector = attention.dsa_attn.dsa_attn.impl
-    check(projector.wo_b is attention.wo_b, 'TP_WOB')
-    return projector, attention.wo_b
 
 
 def select(runner, identity):

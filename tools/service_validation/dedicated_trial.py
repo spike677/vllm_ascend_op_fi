@@ -17,17 +17,20 @@ from replica_resources import attest
 from dcatpfi_tools.service_socket import call
 from dcatpfi_tools.b3_public_names import service_public_names
 from dcatpfi_tools.records import section
-from fault_injection.b3.service_catalogue import PATCH_NAMES
+from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME
 
 require=cases.require
-API_COUNT=json.loads(Path('/trial/profile.json').read_bytes()).get('api_count')
+PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
+TP_SUM=PROFILE.get('protocol')=='tp-sum'
+require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
+API_COUNT=PROFILE.get('api_count')
 require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT in (1,2)),
         'SEALED_API_COUNT')
 API_ARGS=[] if API_COUNT is None else ['--api-server-count',str(API_COUNT)]
-COMMAND=(SINGLE if V41 else cold.COMMAND)[:-4]+API_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
+COMMAND=(SINGLE if V41 or TP_SUM else cold.COMMAND)[:-4]+API_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
-PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in PATCH_NAMES}
-ORDER=[PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
+PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME)}
+ORDER=[TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
 PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
 RUN=secrets.token_hex(16)
 ROOT=Path('/tmp')/RUN
@@ -36,6 +39,12 @@ SOCKET=ROOT/'control.sock'
 
 def paired_control():
     profile=json.loads(Path('/trial/profile.json').read_bytes())
+    if TP_SUM:
+        expected=dict(model='v41' if V41 else 'q4',operation='dedicated-visual',protocol='tp-sum')
+        if not V41:
+            expected['api_count']=1
+        require(profile==expected,'TP_PROFILE')
+        return False
     require(profile.get('protocol') in (None,'paired-control'),'PROTOCOL')
     if 'protocol' not in profile:
         return False
@@ -54,7 +63,7 @@ def initialize():
         save('shared-memory',attest(os.statvfs('/dev/shm')))
     require(not os.environ.get('PYTHONHOME') and not os.environ.get('DCAT_SERVICE_ENABLED')
             and not os.environ.get('DCAT_SERVICE_MEASURE') and not os.environ.get('LD_PRELOAD')
-            and len(PUBLIC)==len(ORDER)==(2 if V41 else 4),'RUNTIME')
+            and len(PUBLIC)==len(ORDER)==(1 if TP_SUM else 2 if V41 else 4),'RUNTIME')
 
 
 def check():
@@ -77,8 +86,8 @@ def check():
     cfg=AsyncEngineArgs.from_cli_args(args)
     require(dp.environment()==ROOT and not SOCKET.exists(),'ISOLATION')
     require(cfg.async_scheduling is (not V41) and cfg.enable_prefix_caching is (not V41)
-            and cfg.max_num_seqs==(1 if V41 else 8) and cfg.enable_expert_parallel
-            and cfg.tensor_parallel_size==(2 if V41 else 1) and cfg.enforce_eager
+            and cfg.max_num_seqs==(1 if V41 else 8) and cfg.enable_expert_parallel is (V41 or not TP_SUM)
+            and cfg.tensor_parallel_size==(2 if V41 or TP_SUM else 1) and cfg.enforce_eager
             and not cfg.skip_tokenizer_init and not cfg.language_model_only,'CONFIG')
     sources=dp.validate(args)
     cases.verify(ChatCompletionRequest)
@@ -150,11 +159,13 @@ def authorize():
     from dcatpfi_tools.service_replicas import merge_views
     snapshots=startup_views()
     save('startup',snapshots)
-    if V41:
+    if V41 or TP_SUM:
+        require(len(snapshots)==1,'API_COUNT')
         x=snapshots[0]
         require(x['frontend']['run']==RUN and x['members']==[0,1] and x['tp_groups']=={'0':[0,1]}
-                and all(v['tp']==v['ep']==[0,1] and v['runtime']['dp']==1
-                        and v['profile']=='v41-tp2-ep2' for v in x['identity']),'V41_TOPOLOGY')
+                and [v['rank'] for v in x['identity']]==[0,1]
+                and all(v['tp']==[0,1] and v['ep']==([0,1] if V41 else None) and v['runtime']['dp']==1
+                        and v['profile']==('v41-tp2-ep2' if V41 else 'q4-tp2') for v in x['identity']),'TP_TOPOLOGY')
         census=dict(boots={v['rank']:v['boot'] for v in x['identity']})
     else:
         census=merge_views(snapshots)
@@ -163,7 +174,14 @@ def authorize():
     for n in ORDER:
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
-        if V41:
+        if TP_SUM:
+            from fault_injection.b3.service_tp_site import validate_group
+            from fault_injection.b3.service_catalogue import CONTRACTS
+            require(all(x.get('reason')=='ValueError SERVICE_READ_ONLY' and x.get('witness')
+                        and x['method']==('V41Sum' if V41 else 'Q4Sum') for x in records.values()),
+                    'TP_NO_TARGET '+repr([x.get('reason') for x in records.values()]))
+            validate_group([records['0'],records['1']],[0,1],CONTRACTS[n])
+        elif V41:
             require(all(x['reason']=='ValueError SERVICE_READ_ONLY' and x['method']=='V41Visual'
                         and x['dispatch']['operation']=='linear' for x in records.values()),'NO_LINEAR_TARGET')
         else:
@@ -187,7 +205,7 @@ def exercise(n,registry):
     selector=section(name) if registry else name
     switch,query,off=('enable','status','disable') if registry else ('inject','query','clean')
     command(label+'-show',[prog,'show',selector])
-    samples=cases.cases(True) if V41 else [[0,1],[2,3],[4,5,6]]
+    samples=cases.cases(V41) if TP_SUM or V41 else [[0,1],[2,3],[4,5,6]]
     base=infer(label+'-base',samples[0])
     opened=command(label+'-open',[prog,switch,selector])
     try:
@@ -219,6 +237,13 @@ def exercise(n,registry):
                 continued=multiple,baseline=[x['tokens'] for x in base],
                 restored=[x['tokens'] for x in restored],audit=True,qualification_granted=False)
     save(label+'-result',result)
+    if TP_SUM:
+        require(result['both'] and result['continued'] and all(
+                r['steps']==r['sums']==r['unchanged_sources']==r['readers']==len(r['receipts'])
+                and r['missing']==r['refusals']==r['attempts']['failed']==0 and r['monitor_active']
+                and r['native_proven'] is False for r in reports) and
+                all(reports[0][k]==reports[1][k] for k in ('digest','membership_sha256','steps')),
+                'TP_SUM_EVIDENCE')
     require(not any(x for w in waves for x in w['failures']),'BUSINESS_CALL')
     return result
 

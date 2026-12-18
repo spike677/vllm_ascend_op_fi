@@ -1,4 +1,4 @@
-"""V4.1 single-engine TP2 image instance. Uses the same installed transition and Worker."""
+"""Dedicated single-engine TP2 cases. The client and all Workers must agree."""
 import os
 import secrets
 
@@ -6,19 +6,24 @@ from .service_control import Controller
 from .service_replicas import require, launch
 
 
+def q4_tp():
+    return os.environ.get('DCAT_DEDICATED_DP') == 'isolated-q4-1x2'
+
+
 def frontend(engine, args):
+    q4 = q4_tp()
     pc = engine.vllm_config.parallel_config
     client = engine.engine_core
     require(pc.data_parallel_size == pc.pipeline_parallel_size == 1
-            and pc.tensor_parallel_size == 2 and pc.enable_expert_parallel
+            and pc.tensor_parallel_size == 2 and pc.enable_expert_parallel is (not q4)
             and not pc.data_parallel_external_lb and not pc.data_parallel_hybrid_lb
             and client.client_count == 1 and client.client_index == 0
             and tuple(client.engine_ranks_managed) == (0,)
             and tuple(client.core_engines) == (b'\x00\x00',)
             and callable(getattr(client,'call_utility_all_async',None))
-            and getattr(args,'api_server_count',None) in (None,1) and args.port == 19731,
-            'V41_SINGLE_ENGINE')
-    return dict(profile='v41',run=launch(),port=args.port,engines=(0,),api_count=1,
+            and getattr(args,'api_server_count',None) in ((1,) if q4 else (None,1))
+            and args.port == (19729 if q4 else 19731), 'SINGLE_ENGINE')
+    return dict(profile='q4' if q4 else 'v41',run=launch(),port=args.port,engines=(0,),api_count=1,
                 api_index=0,width=2,client=type(client).__name__)
 
 
@@ -33,32 +38,36 @@ class SingleDiscovery(Controller):
     async def start(self):
         await super().start()
         self.groups = {0:list(self.members)}
+        q4 = q4_tp()
         require(self.members==(0,1) and self.front == frontend(self.engine,self.args)
-                and all(x['profile']=='v41-tp2-ep2' and x['capacity']==1 and not x['prefix']
-                        and not x['async_scheduling'] and x['ep']==[0,1]
-                        and x['runtime']['runner']=='v1' and x['runtime']['dp']==1
+                and all(x['profile']==('q4-tp2' if q4 else 'v41-tp2-ep2')
+                        and x['capacity']==(8 if q4 else 1) and x['prefix'] is q4
+                        and x['async_scheduling'] is q4 and x['ep']==(None if q4 else [0,1])
+                        and x['runtime']['runner']==('v2' if q4 else 'v1') and x['runtime']['dp']==1
                         and x['plugin'] is x['measure'] is False for x in self.identity),
-                'V41_SMALL_LAYOUT')
+                'SINGLE_LAYOUT_DRIFT')
 
     def census(self,view):
         require(view['identity']==self.identity and view['api_boot']==self.api_boot
                 and view['api_pid']==self.api_pid and view['phase']=='startup'
                 and view['members']==[0,1] and view['tp_groups']=={'0':[0,1]}
-                and view['frontend']['run']==self.service,'V41_CENSUS')
-        return dict(run=self.service,profile='v41',width=2,apis=[0],api_count=1,
+                and view['frontend']['run']==self.service,'SINGLE_CENSUS')
+        return dict(run=self.service,profile=self.front['profile'],width=2,apis=[0],api_count=1,
                     api_roster={0:dict(boot=self.api_boot,pid=self.api_pid)},
-                    tp=self.groups,ep=self.identity[0]['ep'],prefix=False,
-                    async_scheduling=False,development_only=True,qualification_granted=False)
+                    tp=self.groups,ep=self.identity[0]['ep'],prefix=self.prefix,
+                    async_scheduling=self.identity[0]['async_scheduling'],development_only=True,qualification_granted=False)
 
 
 def worker_group(worker, identity, pc, world, tp, dp, ep):
     from fault_injection.b3.service_profiles import group_members
     rank=int(worker.rank)
     members=group_members(tp,rank,2)
-    require(pc.data_parallel_size==1 and pc.tensor_parallel_size==2 and pc.enable_expert_parallel
+    q4=q4_tp()
+    require(pc.data_parallel_size==1 and pc.tensor_parallel_size==2 and pc.enable_expert_parallel is (not q4)
             and members==identity['tp']==group_members(world,rank,2)==[0,1]
-            and group_members(ep,rank,2)==identity['ep']==members
-            and group_members(dp,rank,1)==[rank], 'V41_GROUP_DRIFT')
+            and ((ep is None and identity['ep'] is None) if q4 else
+                 group_members(ep,rank,2)==identity['ep']==members)
+            and group_members(dp,rank,1)==[rank], 'SINGLE_GROUP_DRIFT')
     return dict(rank=rank,world=members,run=launch(),engine=0)
 
 

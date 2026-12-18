@@ -14,7 +14,7 @@ from .service_admission import identify, deployment, ownership, runner_api, loca
 from .service_profiles import Q4, V41, PROFILES, group_members
 
 SITE = Q4.path.format(layer=Q4.layer)
-from .service_catalogue import CONTRACTS, PROJECTION, ALIAS, MAIN_CACHE, MLP, ROUTING, OVERFLOW, GATE, VOCAB, ORDER, NONFINITE, SAMPLING, RANGE, DESTINATION, KEY_MASS, PATCH
+from .service_catalogue import CONTRACTS, PROJECTION, ALIAS, MAIN_CACHE, MLP, ROUTING, OVERFLOW, GATE, VOCAB, ORDER, NONFINITE, SAMPLING, RANGE, DESTINATION, KEY_MASS, PATCH, TP_SUM
 
 RECIPES = {n: (c if c.role != PROJECTION else
                PROJECTIONS[n] if n in PROJECTIONS else Squeeze(c.mode, c.gain))
@@ -150,6 +150,8 @@ class Binding:
             if factory is SqueezeV2 and RECIPES[name].mode == 'previous':
                 factory = service_qsa_input.QsaInputSwap
             self.live = factory(self.runner, self.target, self.ops, RECIPES[name], measure=self.measure)
+            if self.role == TP_SUM:
+                self.live.operation = hashlib.sha256(repr((key,self.site)).encode()).hexdigest()
             if self.live.spec.mode in ('weight','weight_scale'):
                 # Register undo before the first write. Rollback uses this same path.
                 self.live.persistent = PersistentOperands(self.target, self.live.spec)
@@ -242,6 +244,10 @@ def candidate(runner, identity, role=PROJECTION):
     if role == PATCH:
         from .service_visual_site import candidate as patch_candidate
         return patch_candidate(runner,identity,role)
+    if role == TP_SUM:
+        from .service_tp_site import candidate as tp_candidate
+        from .service_catalogue import TP_NAME
+        return tp_candidate(runner,identity,CONTRACTS[TP_NAME])
     if role == KEY_MASS:
         from .service_replay_site import candidate as replay_candidate
         from .service_catalogue import MASS_NAME

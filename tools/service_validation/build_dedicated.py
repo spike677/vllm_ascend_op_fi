@@ -5,9 +5,11 @@ import json
 from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, tokenizer
 
 
-def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None):
+def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
+    if type(tp_sum) is not bool or tp_sum and (paired_control or (model=='q4' and api_count!=1)):
+        raise ValueError('TP_TRIAL_SCOPE')
     if paired_control and model!='q4':
         raise ValueError('CONTROL_SCOPE')
     if api_count is not None and (type(api_count) is not int or api_count not in (1,2)
@@ -22,7 +24,11 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         for module in ('service_dedicated','service_dedicated_worker','service_dedicated_gate'):
             if 'dcatpfi_tools/'+module+'.py' not in z.namelist():
                 raise ValueError('DEDICATED_MODULE')
-        if model=='v41':
+        if tp_sum:
+            for module in ('service_tp_operand','service_tp_receipt','service_tp_site','service_tp_sum','service_tp_trace'):
+                if 'fault_injection/b3/'+module+'.py' not in z.namelist():
+                    raise ValueError('DEDICATED_TP_MODULE')
+        if model=='v41' or tp_sum:
             module='service_dedicated_single'
             if 'dcatpfi_tools/'+module+'.py' not in z.namelist():
                 raise ValueError('DEDICATED_MODULE')
@@ -43,6 +49,8 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     profile=dict(model=model,operation='dedicated-visual')
     if api_count is not None:
         profile['api_count']=api_count
+    if tp_sum:
+        profile['protocol']='tp-sum'
     if paired_control:
         profile['protocol']='paired-control'
     write(dest/'profile.json',pack(profile))

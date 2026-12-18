@@ -8,7 +8,7 @@ case "$1" in
   --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5 ;;
   *) exit 2 ;;
 esac
-unset DCAT_DISCOVERY_EP LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
+unset DCAT_DEDICATED_TASK DCAT_DISCOVERY_TP DCAT_DISCOVERY_EP LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
 unset DCAT_SERVICE_ENABLED DCAT_SERVICE_TRIAL_FILE DCAT_SERVICE_SOCKET DCAT_B3_URL DCAT_CAPABILITY_DEPLOYMENT
 unset DCAT_SERVICE_MEASURE DCAT_SERVICE_INDEX_TRACE DCAT_SERVICE_PROJECTION_SURVEY
 export VLLM_PLUGINS=ascend,ascend_kv_connector,ascend_model,ascend_model_loader,ascend_service_profiling,lora_filesystem_resolver,lora_hf_hub_resolver
@@ -23,6 +23,9 @@ IFS=: read -ra paths <<< "$PYTHONPATH"
 for path in "${paths[@]}"; do
   [[ "$path" == /usr/local/Ascend/* && "$path" != *..* ]] || exit 3
 done
+if [[ "$(python -I -c "import json;print(json.load(open('/trial/profile.json')).get('protocol','visual'))")" == tp-sum ]]; then
+  export DCAT_DEDICATED_TASK=tp-sum DCAT_SERVICE_PROFILE=q4-tp2 DCAT_DEDICATED_DP=isolated-q4-1x2
+fi
 if [[ "$2" == v41 ]]; then
   export DCAT_SERVICE_PROFILE=v41-tp2-ep2 VLLM_USE_V2_MODEL_RUNNER=0 DCAT_DEDICATED_DP=isolated-v41-1x2
 fi
