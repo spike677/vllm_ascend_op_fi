@@ -1,0 +1,424 @@
+{
+  "active_engine_checked": false,
+  "grants_control": false,
+  "qualification_granted": false,
+  "scope": "Archived source and method signatures only",
+  "stacks": {
+    "q2": {
+      "archive": "2fc34f4aaa73275883349ccf3f5c768e63884bc882e40f8fe96897dc6b254cbf",
+      "functions": {
+        "AsyncMPClient.call_utility_all_async": {
+          "file": "vllm/v1/engine/core_client.py",
+          "lines": [
+            1340,
+            1347
+          ],
+          "signature": "self, method: str, *args"
+        },
+        "DPEngineCoreProc._has_global_unfinished_reqs": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2855,
+            2876
+          ],
+          "signature": "self, local_unfinished: bool"
+        },
+        "DPEngineCoreProc.resume_scheduler": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2683,
+            2711
+          ],
+          "signature": "self"
+        },
+        "EngineCore.reset_prefix_cache": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            932,
+            937
+          ],
+          "signature": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        },
+        "EngineCoreProc.pause_generation": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2478,
+            2486
+          ],
+          "signature": "self, mode: PauseMode='abort', clear_cache: bool=True"
+        },
+        "Executor.__init__": {
+          "file": "vllm/v1/executor/abstract.py",
+          "lines": [
+            108,
+            125
+          ],
+          "signature": "self, vllm_config: VllmConfig"
+        },
+        "MultiprocExecutor.collective_rpc": {
+          "file": "vllm/v1/executor/multiproc_executor.py",
+          "lines": [
+            472,
+            591
+          ],
+          "signature": "self, method: str | Callable, timeout: float | None=None, args: tuple=(), kwargs: dict | None=None, non_block: bool=False, unique_reply_rank: int | None=None, kv_output_aggregator: KVOutputAggregator | None=None, ec_output_aggregator: ECOutputAggregator | None=None"
+        },
+        "Scheduler.__init__": {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            97,
+            501
+          ],
+          "signature": "self, vllm_config: VllmConfig, kv_cache_config: KVCacheConfig, structured_output_manager: StructuredOutputManager, block_size: int, hash_block_size: int | None=None, mm_registry: MultiModalRegistry=MULTIMODAL_REGISTRY, include_finished_set: bool=False, collect_stats: bool=False"
+        },
+        "Scheduler.set_pause_state": {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            3263,
+            3265
+          ],
+          "signature": "self, pause_state: PauseState"
+        }
+      },
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "locations": {
+        "vllm/engine/arg_utils.py": {
+          "\"--distributed-executor-backend\"": 1163,
+          "\"--scheduler-cls\"": 1793
+        },
+        "vllm/v1/engine/core.py": {
+          "ParallelConfig.has_unfinished_dp(": 2702,
+          "engine_core = DPEngineCoreProc(": 1729,
+          "self.batch_queue: (": 233,
+          "self.model_executor = executor_class(": 166,
+          "self.scheduler: SchedulerInterface = Scheduler(": 204,
+          "super().resume_scheduler()": 2695
+        },
+        "vllm/v1/engine/utils.py": {
+          "target=EngineCoreProc.run_engine_core": 305
+        }
+      },
+      "sources": {
+        "vllm/engine/arg_utils.py": "ea78fcda53242c0f32813b5fd43d24b9b0d87fe6d47a5f040d67384edbb7d9bc",
+        "vllm/v1/core/sched/scheduler.py": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+        "vllm/v1/engine/core.py": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+        "vllm/v1/engine/core_client.py": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc",
+        "vllm/v1/engine/utils.py": "f653951f2ad7f84b43147ae886aebcdc274bc10dbe4c18374faf6a42c5f2313f",
+        "vllm/v1/executor/abstract.py": "e6c50229d6ea3969dc13bacf274e5968891a2ed9c684100ea7718aa1ab34533f",
+        "vllm/v1/executor/multiproc_executor.py": "f6aa38685fc42b263df5d8c6e0a617e46c7f4841bd97881a1b75fe3925776d7e"
+      }
+    },
+    "q3": {
+      "archive": "5d6afc270f95185bd69368a705bfce1e2b88ec76cefb2c225a9b9c0759a3214f",
+      "functions": {
+        "AsyncMPClient.call_utility_all_async": {
+          "file": "vllm/v1/engine/core_client.py",
+          "lines": [
+            1340,
+            1347
+          ],
+          "signature": "self, method: str, *args"
+        },
+        "DPEngineCoreProc._has_global_unfinished_reqs": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2855,
+            2876
+          ],
+          "signature": "self, local_unfinished: bool"
+        },
+        "DPEngineCoreProc.resume_scheduler": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2683,
+            2711
+          ],
+          "signature": "self"
+        },
+        "EngineCore.reset_prefix_cache": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            932,
+            937
+          ],
+          "signature": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        },
+        "EngineCoreProc.pause_generation": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2478,
+            2486
+          ],
+          "signature": "self, mode: PauseMode='abort', clear_cache: bool=True"
+        },
+        "Executor.__init__": {
+          "file": "vllm/v1/executor/abstract.py",
+          "lines": [
+            108,
+            125
+          ],
+          "signature": "self, vllm_config: VllmConfig"
+        },
+        "MultiprocExecutor.collective_rpc": {
+          "file": "vllm/v1/executor/multiproc_executor.py",
+          "lines": [
+            472,
+            591
+          ],
+          "signature": "self, method: str | Callable, timeout: float | None=None, args: tuple=(), kwargs: dict | None=None, non_block: bool=False, unique_reply_rank: int | None=None, kv_output_aggregator: KVOutputAggregator | None=None, ec_output_aggregator: ECOutputAggregator | None=None"
+        },
+        "Scheduler.__init__": {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            97,
+            501
+          ],
+          "signature": "self, vllm_config: VllmConfig, kv_cache_config: KVCacheConfig, structured_output_manager: StructuredOutputManager, block_size: int, hash_block_size: int | None=None, mm_registry: MultiModalRegistry=MULTIMODAL_REGISTRY, include_finished_set: bool=False, collect_stats: bool=False"
+        },
+        "Scheduler.set_pause_state": {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            3263,
+            3265
+          ],
+          "signature": "self, pause_state: PauseState"
+        }
+      },
+      "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+      "locations": {
+        "vllm/engine/arg_utils.py": {
+          "\"--distributed-executor-backend\"": 1163,
+          "\"--scheduler-cls\"": 1793
+        },
+        "vllm/v1/engine/core.py": {
+          "ParallelConfig.has_unfinished_dp(": 2702,
+          "engine_core = DPEngineCoreProc(": 1729,
+          "self.batch_queue: (": 233,
+          "self.model_executor = executor_class(": 166,
+          "self.scheduler: SchedulerInterface = Scheduler(": 204,
+          "super().resume_scheduler()": 2695
+        },
+        "vllm/v1/engine/utils.py": {
+          "target=EngineCoreProc.run_engine_core": 305
+        }
+      },
+      "sources": {
+        "vllm/engine/arg_utils.py": "ea78fcda53242c0f32813b5fd43d24b9b0d87fe6d47a5f040d67384edbb7d9bc",
+        "vllm/v1/core/sched/scheduler.py": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+        "vllm/v1/engine/core.py": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+        "vllm/v1/engine/core_client.py": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc",
+        "vllm/v1/engine/utils.py": "f653951f2ad7f84b43147ae886aebcdc274bc10dbe4c18374faf6a42c5f2313f",
+        "vllm/v1/executor/abstract.py": "e6c50229d6ea3969dc13bacf274e5968891a2ed9c684100ea7718aa1ab34533f",
+        "vllm/v1/executor/multiproc_executor.py": "f6aa38685fc42b263df5d8c6e0a617e46c7f4841bd97881a1b75fe3925776d7e"
+      }
+    },
+    "v2": {
+      "archive": "3f9402c8734a6d3916dba435702b0df17cbc5eacf0b0586d0a1de89b6de34c53",
+      "functions": {
+        "AsyncMPClient.call_utility_all_async": {
+          "file": "vllm/v1/engine/core_client.py",
+          "lines": [
+            1262,
+            1269
+          ],
+          "signature": "self, method: str, *args"
+        },
+        "DPEngineCoreProc._has_global_unfinished_reqs": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2410,
+            2427
+          ],
+          "signature": "self, local_unfinished: bool"
+        },
+        "DPEngineCoreProc.resume_scheduler": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2250,
+            2273
+          ],
+          "signature": "self"
+        },
+        "EngineCore.reset_prefix_cache": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            871,
+            876
+          ],
+          "signature": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        },
+        "EngineCoreProc.pause_scheduler": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2061,
+            2103
+          ],
+          "signature": "self, mode: PauseMode='abort', clear_cache: bool=True"
+        },
+        "Executor.__init__": {
+          "file": "vllm/v1/executor/abstract.py",
+          "lines": [
+            112,
+            129
+          ],
+          "signature": "self, vllm_config: VllmConfig"
+        },
+        "MultiprocExecutor.collective_rpc": {
+          "file": "vllm/v1/executor/multiproc_executor.py",
+          "lines": [
+            382,
+            455
+          ],
+          "signature": "self, method: str | Callable, timeout: float | None=None, args: tuple=(), kwargs: dict | None=None, non_block: bool=False, unique_reply_rank: int | None=None, kv_output_aggregator: KVOutputAggregator | None=None, ec_output_aggregator: ECOutputAggregator | None=None"
+        },
+        "Scheduler.__init__": {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            85,
+            441
+          ],
+          "signature": "self, vllm_config: VllmConfig, kv_cache_config: KVCacheConfig, structured_output_manager: StructuredOutputManager, block_size: int, hash_block_size: int | None=None, mm_registry: MultiModalRegistry=MULTIMODAL_REGISTRY, include_finished_set: bool=False, log_stats: bool=False"
+        },
+        "Scheduler.set_pause_state": {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            2755,
+            2757
+          ],
+          "signature": "self, pause_state: PauseState"
+        }
+      },
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "locations": {
+        "vllm/engine/arg_utils.py": {
+          "\"--distributed-executor-backend\"": 1135,
+          "\"--scheduler-cls\"": 1758
+        },
+        "vllm/v1/engine/core.py": {
+          "ParallelConfig.has_unfinished_dp(": 2268,
+          "engine_core = DPEngineCoreProc(": 1476,
+          "self.batch_queue: (": 221,
+          "self.model_executor = executor_class(": 144,
+          "self.scheduler: SchedulerInterface = Scheduler(": 174,
+          "super().resume_scheduler()": 2261
+        },
+        "vllm/v1/engine/utils.py": {
+          "target=EngineCoreProc.run_engine_core": 283
+        }
+      },
+      "sources": {
+        "vllm/engine/arg_utils.py": "c10281277fd9a90dc8b22670db4f1af53708c5caa2aefee7aa861fa579329219",
+        "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+        "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+        "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a",
+        "vllm/v1/engine/utils.py": "8740c9af331597573d59941d3d65a58dbfd93c92f0144fd187b44bb25a6e4a2e",
+        "vllm/v1/executor/abstract.py": "dd5d531e592e675d17d10c7fa43ec3fbc7078fc494a762471bbb66825c55656f",
+        "vllm/v1/executor/multiproc_executor.py": "948c15e09617b02e2d0746d9ee20b43168b083da71313d05f06b29a753f8570b"
+      }
+    },
+    "v3": {
+      "archive": "9f600201e1067d915ae483fbe83711d706d1b61c4772218f7d281fc01060ffa9",
+      "functions": {
+        "AsyncMPClient.call_utility_all_async": {
+          "file": "vllm/v1/engine/core_client.py",
+          "lines": [
+            1262,
+            1269
+          ],
+          "signature": "self, method: str, *args"
+        },
+        "DPEngineCoreProc._has_global_unfinished_reqs": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2410,
+            2427
+          ],
+          "signature": "self, local_unfinished: bool"
+        },
+        "DPEngineCoreProc.resume_scheduler": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2250,
+            2273
+          ],
+          "signature": "self"
+        },
+        "EngineCore.reset_prefix_cache": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            871,
+            876
+          ],
+          "signature": "self, reset_running_requests: bool=False, reset_connector: bool=False"
+        },
+        "EngineCoreProc.pause_scheduler": {
+          "file": "vllm/v1/engine/core.py",
+          "lines": [
+            2061,
+            2103
+          ],
+          "signature": "self, mode: PauseMode='abort', clear_cache: bool=True"
+        },
+        "Executor.__init__": {
+          "file": "vllm/v1/executor/abstract.py",
+          "lines": [
+            112,
+            129
+          ],
+          "signature": "self, vllm_config: VllmConfig"
+        },
+        "MultiprocExecutor.collective_rpc": {
+          "file": "vllm/v1/executor/multiproc_executor.py",
+          "lines": [
+            382,
+            455
+          ],
+          "signature": "self, method: str | Callable, timeout: float | None=None, args: tuple=(), kwargs: dict | None=None, non_block: bool=False, unique_reply_rank: int | None=None, kv_output_aggregator: KVOutputAggregator | None=None, ec_output_aggregator: ECOutputAggregator | None=None"
+        },
+        "Scheduler.__init__": {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            85,
+            441
+          ],
+          "signature": "self, vllm_config: VllmConfig, kv_cache_config: KVCacheConfig, structured_output_manager: StructuredOutputManager, block_size: int, hash_block_size: int | None=None, mm_registry: MultiModalRegistry=MULTIMODAL_REGISTRY, include_finished_set: bool=False, log_stats: bool=False"
+        },
+        "Scheduler.set_pause_state": {
+          "file": "vllm/v1/core/sched/scheduler.py",
+          "lines": [
+            2755,
+            2757
+          ],
+          "signature": "self, pause_state: PauseState"
+        }
+      },
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "locations": {
+        "vllm/engine/arg_utils.py": {
+          "\"--distributed-executor-backend\"": 1135,
+          "\"--scheduler-cls\"": 1758
+        },
+        "vllm/v1/engine/core.py": {
+          "ParallelConfig.has_unfinished_dp(": 2268,
+          "engine_core = DPEngineCoreProc(": 1476,
+          "self.batch_queue: (": 221,
+          "self.model_executor = executor_class(": 144,
+          "self.scheduler: SchedulerInterface = Scheduler(": 174,
+          "super().resume_scheduler()": 2261
+        },
+        "vllm/v1/engine/utils.py": {
+          "target=EngineCoreProc.run_engine_core": 283
+        }
+      },
+      "sources": {
+        "vllm/engine/arg_utils.py": "c10281277fd9a90dc8b22670db4f1af53708c5caa2aefee7aa861fa579329219",
+        "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+        "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+        "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a",
+        "vllm/v1/engine/utils.py": "8740c9af331597573d59941d3d65a58dbfd93c92f0144fd187b44bb25a6e4a2e",
+        "vllm/v1/executor/abstract.py": "dd5d531e592e675d17d10c7fa43ec3fbc7078fc494a762471bbb66825c55656f",
+        "vllm/v1/executor/multiproc_executor.py": "948c15e09617b02e2d0746d9ee20b43168b083da71313d05f06b29a753f8570b"
+      }
+    }
+  }
+}

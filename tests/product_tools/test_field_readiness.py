@@ -183,6 +183,31 @@ class InstalledExpertConfig(unittest.TestCase):
             check_expert_config(receipt, 1, {}, '1'*64)
 
 class ProbeLog(unittest.TestCase):
+    def test_paired_and_historical_log_grammars_are_distinct(self):
+        from tools.service_validation.field_readiness import paired_test_receipt, variant_test_receipt
+        name = 'test_replica_switch.SwitchTests.test_example'
+        software = '8'*64
+        pair = dict(cases=[name], software=software)
+        old = ('test_a (<run_path>.LocalVariant.test_a) ... ok\n'
+               'Ran 1 tests in 0.011s\n\nOK\nLOCAL_VARIANTS_PASS 1\n')
+        line = f'test_example ({name}) ... '
+        timing = "Executing <Task pending name='Task-1'> took 0.121 seconds\n"
+        end = f'Ran 1 tests in 0.283s\n\nOK\nPAIR_CPU_PASS 1 {software}\n'
+        def raw(events):
+            return (old+events+'Framework plugins []\n').encode()
+        report = line+timing+'ok\n'+end
+        self.assertEqual(paired_test_receipt(raw(report), [name], software)['slow_callbacks'], 1)
+        self.assertEqual(variant_test_receipt(raw(report), ['test_a'], pair=pair)['passed'], ['test_a'])
+        with self.assertRaisesRegex(ValueError,'TEST_SUMMARY'):
+            variant_test_receipt(raw(report), ['test_a'])
+        for event in ('', report*2, report.replace(' ... ', ' ... FAIL\n'),
+                      report.replace('ok\n','skipped\n'), report.replace(software,'9'*64),
+                      report.replace('test_example','test_other'), report+end,
+                      report.replace('Ran 1','Ran 2'), report.replace('\nOK\n','\nOK (skipped=1)\n'),
+                      line+'ok\n'+line+'ok\n'+end, line+timing+end):
+            with self.subTest(event=event), self.assertRaises(ValueError):
+                variant_test_receipt(raw(event), ['test_a'], pair=pair)
+
     def test_report_requires_one_run_with_the_same_inputs_and_result(self):
         from tools.service_validation.field_readiness import digest, reconcile_image_log
         raw = (b'static_image.py: OK\ntest_replica_variants.py: OK\ntp8_preflight21.py: OK\n'

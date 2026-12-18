@@ -26,7 +26,32 @@ def negative(data, *flags):
         require(data.get(key) is False, 'UNPROVEN_OFF_' + key)
 
 
-def variant_test_receipt(raw, expected):
+def paired_test_receipt(raw, cases, software):
+    """Check the separate DP2 and POSIX run against the ordered test manifest."""
+    require(cases and len(set(cases)) == len(cases) and
+            all(re.fullmatch(r'test_\w+\.\w+\.test_\w+', n) for n in cases), 'PAIR_NAMES')
+    text, separator, _ = raw.decode('utf-8').partition('Framework plugins ')
+    require(separator and re.fullmatch('[0-9a-f]{64}', software), 'PAIR_INSTALL')
+    marker = f'PAIR_CPU_PASS {len(cases)} {software}\n'
+    require(text.count('PAIR_CPU_PASS') == 1 and text.count(marker) == 1, 'PAIR_MARKER')
+    lines = text.replace(marker, '').splitlines()
+    summaries = [i for i,line in enumerate(lines) if line.startswith('Ran ')]
+    require(len(summaries) == 2 and not any(line.startswith(('FAILED','ERROR:','FAIL:')) for line in lines),
+            'PAIR_SUMMARY')
+    a,b = summaries
+    require(re.fullmatch(rf'Ran {len(cases)} tests in [0-9]+[.][0-9]+s', lines[b])
+            and lines[b+1:b+3] == ['', 'OK'], 'PAIR_SUMMARY')
+    # IsolatedAsyncioTestCase may log slow callbacks between the case and "ok".
+    # Keep the raw stream and accept only that exact diagnostic at this point.
+    records = '\n'.join(lines[a+3:b])
+    diagnostic = r'(?m)(?:^|(?<= \.\.\. ))Executing <(?:Task|Handle) [^\n]+> took [0-9]+[.][0-9]+ seconds\n'
+    clean, warnings = re.subn(diagnostic, '', records)
+    named = [line for line in clean.splitlines() if line.startswith('test_') and ' (' in line]
+    require(named == [f'{name.split(".")[-1]} ({name}) ... ok' for name in cases], 'PAIR_RESULTS')
+    return dict(passed=cases, slow_callbacks=warnings, installed_content=software)
+
+
+def variant_test_receipt(raw, expected, *, pair=None):
     """Match the named unittest results across the two container output streams."""
     names=sorted(expected)
     require(names and len(set(names))==len(names)
@@ -44,19 +69,24 @@ def variant_test_receipt(raw, expected):
     results=[line for line in lines if '.LocalVariant.' in line]
     require(results==[f'{n} (<run_path>.LocalVariant.{n}) ... ok' for n in names], 'TEST_CASES')
     summaries=[i for i,line in enumerate(lines) if line.startswith('Ran ')]
-    require(len(summaries)==1 and re.fullmatch(rf'Ran {len(names)} tests in [0-9]+[.][0-9]+s',
+    if pair is not None:
+        paired_test_receipt(raw, pair['cases'], pair['software'])
+    require(len(summaries)==(2 if pair else 1) and re.fullmatch(rf'Ran {len(names)} tests in [0-9]+[.][0-9]+s',
             lines[summaries[0]]) and lines[summaries[0]+1:summaries[0]+3]==['','OK'] and
             not any(line.startswith(('FAILED','ERROR:','FAIL:')) for line in lines), 'TEST_SUMMARY')
     return dict(passed=names,interleaved=prefix.endswith(' ... '))
 
 
-def reconcile_image_log(raw, proof, wheel_name, test_names, *, v41):
+def reconcile_image_log(raw, proof, wheel_name, test_names, *, v41, pair=None):
     """Bind a DP2 installation report to the sole static probe and its test run."""
     require(digest(raw) == proof.get('archive'), 'LOG_DIGEST')
     lines = raw.splitlines()
     required = ['static_image.py', 'test_replica_variants.py', 'tp8_preflight21.py', wheel_name]
     if v41:
         required.append('v41_roles45.py')
+    if pair is not None:
+        require(pair['files'] and proof.get('test_files') == pair['files'], 'PAIR_FILES')
+        required.extend(pair['files'])
     checks = [line.decode() for line in lines if line.endswith(b': OK')]
     require(sorted(checks) == sorted(name + ': OK' for name in required), 'LOG_INPUTS')
     results = [line[9:] for line in lines if line.startswith(b'STATIC41 ')]
@@ -64,9 +94,13 @@ def reconcile_image_log(raw, proof, wheel_name, test_names, *, v41):
     # Compare the serialized payload so that JSON false/true cannot stand for 0/1.
     wrapper = {'archive', 'image', 'lookup', 'variant_probe', 'wheel', 'probe_sha256',
                'variant_tests', 'test_receipt', 'torchcodec_missing'}
+    if pair is not None:
+        wrapper.update(('paired_receipt','test_files'))
+        require(paired_test_receipt(raw, pair['cases'], pair['software']) == proof.get('paired_receipt'),
+                'PAIR_LOG')
     recorded = {k: v for k, v in proof.items() if k not in wrapper}
     require(json.dumps(recorded, sort_keys=True, allow_nan=False).encode() == results[0], 'LOG_PAYLOAD')
-    receipt = variant_test_receipt(raw, test_names)
+    receipt = variant_test_receipt(raw, test_names, pair=pair)
     require(proof.get('test_receipt') == receipt and
             proof.get('variant_tests') == len(receipt['passed']), 'LOG_TESTS')
     require(proof.get('torchcodec_missing') is (b"No module named 'torchcodec'" in raw),
