@@ -4,7 +4,7 @@ import math
 
 import torch
 
-from .primitives import activation_quant, weight_requant
+from .primitives import activation_quant, weight_requant, transfer_scale
 from .quant_squeeze import _layout, validate_spans
 from .storage import DenseRegionSnapshot, Snapshot
 
@@ -64,7 +64,7 @@ def transform_projection(x, q, scale, spans, spec):
                 continue
             nq[run.stop-1].copy_(q[run.stop-2])
         elif mode == 'transfer':
-            ns[part] = scale[part] * spec.gain
+            ns[part] = transfer_scale(scale[part], gain=spec.gain)
         elif mode == 'floor_fixed':
             s = scale[part].float().reshape(-1, 1)
             require(torch.all(torch.isfinite(s) & (s > 0)).item(), 'QMM_SCALE')

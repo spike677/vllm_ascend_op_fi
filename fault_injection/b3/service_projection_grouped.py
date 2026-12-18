@@ -1,0 +1,135 @@
+"""Join the real grouped-matmul inputs to their dispatched token rows.
+
+The inverse map is local to exactly one AllGather call. Never infer row
+ownership from shape, expert histogram or the order of request arrival.
+No permission, engine hooks or persistent tensor changes in this module.
+"""
+from dataclasses import dataclass
+
+import torch
+
+from .primitives import transfer_scale
+from .quant import same
+from .service_dispatch_ops import checked_dispatch
+from .service_projection_events import require, storage
+
+
+@dataclass(frozen=True)
+class RoutedRows:
+    counts: torch.Tensor
+    reference: torch.Tensor
+    indices: tuple
+    owners: tuple
+    source_rows: int
+    total: int
+
+    @classmethod
+    def from_dispatch(cls, logical, physical, expanded, counts, spans, *, experts,
+                      local_start, shared=0, log2phy=None):
+        plan = checked_dispatch(logical, physical, expanded, counts, spans,
+                                experts=experts, local_start=local_start,
+                                shared=shared, log2phy=log2phy)
+        valid = set(plan.valid)
+        slots, owners = [], []
+        for slot, (row, choice) in enumerate(plan.local_order):
+            if row in valid and choice < len(plan.logical[row]):
+                slots.append(slot)
+                owners.append((row, choice, plan.logical[row][choice]))
+        return cls(counts, counts.clone(), tuple(slots), tuple(owners),
+                   len(valid), len(plan.local_order))
+
+    def check(self, counts):
+        require(same(counts, self.counts) and torch.equal(counts, self.reference),
+                'GROUP_COUNTS_CHANGED')
+
+
+def _one(items):
+    require(isinstance(items, (list, tuple)) and len(items) == 1, 'GROUP_LIST')
+    return items[0]
+
+
+def _same_words(a, b):
+    return torch.equal(a.view(torch.int32), b.view(torch.int32))
+
+
+class ScaleRead:
+    """A single W4A8 read, after dispatch or activation quantization.
+
+    Only replace the per-token multiplier at the real consumer. Validate
+    native operand identity and ensure that its result and the source
+    packet are checked before the caller is allowed to discard the input.
+    """
+    def __init__(self, rows, spec, module, role, packet, stream):
+        require(spec.mode == 'transfer' and role in ('w13', 'w2'), 'GROUP_MODE')
+        self.rows, self.spec, self.role, self.stream = rows, spec, role, stream
+        self.weight = getattr(module, role+'_weight')
+        self.scale = getattr(module, role+'_weight_scale')
+        self.bias = getattr(module, role+'_scale_bias')
+        q, s = packet
+        require(q.ndim == 2 and q.dtype == torch.int8 and s.dtype == torch.float32
+                and len(q) == rows.total and s.shape in ((len(q),), (len(q), 1))
+                and q.is_contiguous() and s.is_contiguous() and not s.requires_grad,
+                'GROUP_PACKET')
+        parts = (q, s, self.weight, self.scale, self.bias, rows.counts)
+        require(all(t.device == q.device for t in parts) and
+                len({storage(t) for t in parts}) == len(parts), 'GROUP_STORAGE')
+        require(self.weight.dtype == torch.int32 and self.weight.ndim == 3 and
+                self.weight.shape[:2] == (len(rows.counts), q.shape[1]) and
+                self.scale.dtype == torch.int64 and self.bias.dtype == torch.float32,
+                'GROUP_W4')
+        self.q, self.s = q, s
+        self.started = self.completed = False
+
+    def invoke(self, op, args, kwargs, *, fused, current_stream):
+        require(not self.started and not args and current_stream() == self.stream,
+                'GROUP_CALL')
+        self.started = True
+        a = kwargs
+        self.rows.check(a['group_list'])
+        require(a['group_list_type'] == 1 and same(_one(a['weight']), self.weight),
+                'GROUP_WEIGHT')
+        key = 'x_scale' if fused else 'per_token_scale'
+        if fused:
+            require(self.role == 'w13' and a['dequant_mode'] == 0
+                    and same(_one(a['weight_assist_matrix']), self.bias)
+                    and same(_one(a['weight_scale']), self.scale), 'GROUP_FUSION')
+            q, s = a['x'], a[key]
+        else:
+            expected = self.scale.unsqueeze(-2) if self.role == 'w13' else self.scale
+            require(a['split_item'] == 2 and a['group_type'] == 0
+                    and a['output_dtype'] == torch.bfloat16 and same(_one(a['bias']), self.bias)
+                    and same(_one(a['scale']), expected), 'GROUP_FORMAT')
+            q, s = _one(a['x']), _one(a[key])
+        require(same(q, self.q) and same(s, self.s), 'GROUP_PRODUCER_DRIFT')
+        initial_q, initial_s = q.clone(), s.clone()
+        rows = self.rows.indices
+        passed = s
+        if rows:
+            index = torch.tensor(rows, device=s.device, dtype=torch.int64)
+            original = s.index_select(0, index)
+            require(torch.isfinite(original).all().item() and (original >= 0).all().item(),
+                    'GROUP_SCALE_VALUE')
+            new = transfer_scale(original, gain=self.spec.gain)
+            require(torch.equal(new > 0, original > 0), 'GROUP_UNDERFLOW')
+            passed = s.clone()
+            passed.index_copy_(0, index, new)
+            # Compare the entire argument, including any non-finite padding, by bits.
+            ref = initial_s.clone()
+            ref.index_copy_(0, index, original * self.spec.gain)
+            require(storage(passed) != storage(s) and _same_words(passed, ref), 'GROUP_SCALE')
+            changed = int((new != original).sum().item())
+        else:
+            changed = 0
+        actual = dict(a)
+        actual[key] = passed if fused else [passed]
+        try:
+            result = op(**actual)
+        finally:
+            require(current_stream() == self.stream and torch.equal(initial_q, q)
+                    and _same_words(initial_s, s), 'GROUP_INPUT_CHANGED')
+            self.rows.check(a['group_list'])
+        if rows:
+            require(_same_words(passed, ref), 'GROUP_OPERAND_CHANGED')
+        self.completed = True
+        return result, dict(valid=len(rows), skipped=self.rows.total-len(rows), changed=changed,
+                            role=self.role, fused=fused, consumer_reads=1, source_intact=True)

@@ -195,6 +195,95 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False):
     return result
 
 
+def grouped_report(rep,dispatch,prior):
+    edges={p+'.'+role for p in dispatch['paths'] for role in ('w13','w2')}
+    ev=rep['events']
+    a=rep['attempts']
+    steps=rep['steps']
+    require(edges and len(edges)==2*len(dispatch['paths']) and amount(steps)
+            and steps>prior.get('steps',0) and all(amount(n) for n in a.values())
+            and amount(rep['completed_steps']) and amount(rep['readers']),'GROUP_STEP')
+    total=len(edges)*steps
+    require(not rep['open_step'] and rep['completed_steps']==steps>0
+            and not rep['recovery_required'] and not rep['unobserved']
+            and rep['first_failure'] is None and not rep['rejected']
+            and a['attempts']==a['consumed']==rep['readers']==total
+            and ev['intact_pairs']==total==ev['combined']*2==2*ev['w2']
+            and ev.get('fused',0)==sum(dispatch['fused'])*steps
+            and ev.get('w13',0)+ev.get('fused',0)==ev['w2']
+            and a['hits']==ev['hits'] and a['skips']==total-a['hits'] and not a['failed']
+            and set(rep['physical_reads'])==set(rep['changed_rows'])==edges
+            and all(n==steps for n in rep['physical_reads'].values()), 'GROUP_READS')
+    for k in ('events','members','physical_reads','changed_rows','multi_changed_rows'):
+        nums=rep[k]
+        require(all(amount(n) for n in nums.values()) and
+                all(nums.get(p,-1)>=n for p,n in prior.get(k,{}).items()),'GROUP_REGRESSION')
+    require(sum(rep['members'].values())==total and
+            all(str(int(k))==k and 1<=int(k)<=8 and v%len(edges)==0 for k,v in rep['members'].items())
+            and set(rep['multi_changed_rows'])<=edges
+            and all(v<=rep['changed_rows'][p] for p,v in rep['multi_changed_rows'].items())
+            and sum(rep['changed_rows'].values())==ev['changed']<=ev['valid']
+            and ev['valid']>=total*dispatch['k'] and ev['valid']%(len(edges)*dispatch['k'])==0,
+            'GROUP_ROWS')
+    for key in ('events','members','physical_reads','changed_rows','multi_changed_rows'):
+        prior[key]=rep[key].copy()
+    prior['steps']=steps
+    return dict(hits=a['hits'],reads=total,steps=steps,changed_rows=ev['changed'],
+                valid_rows=ev['valid'],skipped_slots=ev['skipped_slots'],members=rep['members'],
+                combined=ev['combined'],without_change=sorted(k for k,v in rep['changed_rows'].items() if not v),
+                without_multi=sorted(k for k in edges if not rep['multi_changed_rows'].get(k,0)))
+
+
+def grouped_cycle(doc,apis,permit,contract,cfe):
+    from dcatpfi_tools.records import section
+    from fault_injection.b3.service_expert_binding import FILTER,verify_group,prepared_shards
+    name,public=contract['name'],contract['public']
+    label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
+    prog,selector=('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
+    cmd=[prog,'enable' if cfe else 'inject',selector,'--module-glob',FILTER['module_glob']]
+    require(doc(label+'-open-command')['argv']==cmd and contract['mode']=='transfer','GROUP_SELECTOR')
+    result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True)
+    opened,clean=[doc(label+'-'+tag)['evidence']for tag in ('open','clean')]
+    sites=[opened['discovery'][str(i)]for i in (0,1)]
+    verify_group(sites,[0,1])
+    dispatch=sites[0]['dispatch']
+    initial=apis[0]['sites']
+    require(contracts_match(sites,initial,name) and dispatch['variant']==contract['version']
+            and all(r['witness']==permit['targets'][name][str(r['rank'])] and
+                    r['site']==opened['site']==clean['site'] for r in sites)
+            and prepared_shards(opened['drained'],opened['discovery'],[0,1]),'GROUP_PREPARED')
+    proofs=[r['unmodified']for r in opened['drained']]
+    for stage in ('applied','verify'):
+        require([r['operands']for r in clean[stage]]==proofs and
+                [r['scope']for r in clean[stage]]==[s['ticket']for s in sites],'GROUP_READBACK')
+    prior=[{},{}]
+    for i,wave in enumerate(result['waves']):
+        observed=[]
+        for r,x in enumerate(doc(label+'-query-'+str(i))['ranks']):
+            rep=x['value']['report']
+            require(rep['ticket']==sites[r]['ticket'],'GROUP_TICKET')
+            observed.append(grouped_report(rep,dispatch,prior[r]))
+        require(all(observed[0][k]==observed[1][k] for k in
+                    ('members','valid_rows','skipped_slots','reads','steps','combined')), 'GROUP_SCHEDULE')
+        if i<2:
+            require(set(observed[0]['members'])=={'1'}, 'GROUP_SINGLE')
+        wave['readers']=wave.pop('images')
+    result['readers']=result.pop('images')
+    result.update(scope=dispatch['selection'],version=contract['version'],operands=proofs,
+                  binding_coverage=len(dispatch['paths'])*2,distribution=observed,
+                  persistent=all(min(w['hits'])>0 for w in result['waves']),
+                  change_on_all_paths=not any(x['without_change'] or x['without_multi']for x in observed),
+                  mechanism='W4A8 consumer scale only',opening=doc(label+'-open')['elapsed_seconds'],
+                  cleanup=doc(label+'-clean')['elapsed_seconds'])
+    return result
+
+
+def contracts_match(now,initial,name):
+    return len(now)==len(initial)==2 and all(
+        all(site[k]==past['sites'][name][k] for k in ('ticket','dispatch','witness','ownership'))
+        for site,past in zip(now,initial,strict=True))
+
+
 def review(folder):
     """Verify the exact wheel, group and generation. Never enroll the test runtime."""
     from dcatpfi_tools.service_install import ROOTS, WITNESS
@@ -229,11 +318,15 @@ def review(folder):
         build=json.loads(read('in/build.json'))
         wheel=read('in/'+build['wheel'])
         task=json.loads(read('in/profile.json'))['protocol']
-        require(task in ('qsa-production','qsa-readers','qsa-boundary'),'TASK')
+        require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale'),'TASK')
+        grouped=task=='q4-grouped-scale'
         is_reader=task=='qsa-readers'
         boundary=task=='qsa-boundary'
         units=(*ReaderStep.units,'producer') if boundary else ReaderStep.units if is_reader else ('producer',)
         NAMES=PRODUCER_NAMES+READERS if boundary else READERS if is_reader else PRODUCER_NAMES
+        if grouped:
+            from fault_injection.b3.service_expert_binding import NAMES,FILTER,verify_group
+            units=('consumer_scale',)
         require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
                 build['clean_builds']==2 and json.loads(read('in/profile.json'))==
                 dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task),
@@ -303,7 +396,10 @@ def review(folder):
                         and site['witness']==permit['targets'][name][str(site['rank'])] for site in sites),
                     'BOOT_SELECTION')
             for cfe in (False,True):
-                cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary))
+                if grouped:
+                    cycles.append(grouped_cycle(doc,apis,permit,contract,cfe))
+                else:
+                    cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary))
         cycles.sort(key=lambda c:c['generation'])
         release=doc('release')
         require(len(doc('completed')['results'])==release['completed']==len(cycles)==2*len(NAMES) and

@@ -6,11 +6,11 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
-    protocols = dict(zip(('qsa-production','qsa-readers','qsa-boundary','qsa-plain'),
-                         (qsa_production,qsa_readers,qsa_boundary,qsa_plain)))
+    protocols = dict(zip(('qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale'),
+                         (qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale)))
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
@@ -50,6 +50,12 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                          'dcatpfi_tools/service_reload_control.py'):
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('RELOAD_DRIFT_'+path)
+        if grouped_scale:
+            for filename in ('service_expert_binding.py','service_expert_reads.py',
+                             'service_projection_grouped.py','service_projection.py','primitives.py'):
+                path='fault_injection/b3/'+filename
+                if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
+                    raise ValueError('GROUPED_SCALE_DRIFT_'+path)
         if projection:
             for filename in ('projection_targets.json','service_qsa_prebound.py','service_qsa_production.py',
                              'service_projection_dispatch.py','service_projection_events.py','service_projection_readers.py'):

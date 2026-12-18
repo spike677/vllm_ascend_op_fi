@@ -124,6 +124,14 @@ def key_quant(value, *, granularity, format, pre_rope=None, gain=16, witness=Non
     return torch.where(valid, changed, value), valid
 
 
+def transfer_scale(scale, *, gain):
+    """D032 consumer-side multiplier, for an already validated set of rows."""
+    _tensor(scale, torch.float32)
+    if type(gain) not in (float, int) or not 0 < gain < 1:
+        raise ValueError('B3_TRANSFER_GAIN')
+    return scale * gain
+
+
 def activation_quant(value, scale, mode, *, gain=None):
     """Private QMM operand/scale replacement from a real dynamic quant pair."""
     if value.ndim != 2 or scale.numel() != value.shape[0]:

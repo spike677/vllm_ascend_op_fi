@@ -113,3 +113,33 @@ class ConsumerEvidence(unittest.TestCase):
                 self.assertEqual(x['reads'],40)
             finally:
                 session.detach()
+
+class GroupedAudit(unittest.TestCase):
+    def test_observed_shards_and_counter_regressions(self):
+        from tools.service_validation.qsa_producer_review import grouped_report
+        plan=dict(paths=['layer'],k=2,fused=[True])
+        edges={'layer.w2':1,'layer.w13':1}
+        row=dict(steps=1,completed_steps=1,open_step=False,first_failure=None,
+                 unobserved=[],rejected=0,recovery_required=False,readers=2,
+                 attempts=dict(attempts=2,consumed=2,hits=2,skips=0,failed=0),
+                 members={'2':2},physical_reads=edges,changed_rows={k:4 for k in edges},
+                 multi_changed_rows={k:4 for k in edges},
+                 events=dict(intact_pairs=2,combined=1,w2=1,fused=1,hits=2,changed=8,
+                             valid=8,skipped_slots=4))
+        prior={}
+        out=grouped_report(row,plan,prior)
+        self.assertEqual((out['reads'],out['without_multi'],out['valid_rows']),(2,[],8))
+        for key,field,value in [('events','combined',2),('events','skipped_slots',-1),
+                                ('events','fused',0),('attempts','failed',1),
+                                ('changed_rows','layer.w2',5),('physical_reads','layer.w13',True),
+                                ('multi_changed_rows','other',1),('members','2',1)]:
+            bad=copy.deepcopy(row)
+            bad[key][field]=value
+            with self.subTest(key=key,field=field),self.assertRaises(ValueError):
+                grouped_report(bad,plan,{})
+        with self.assertRaises(ValueError):
+            grouped_report(row,plan,prior)
+        bad=copy.deepcopy(row)
+        bad['events']['skipped_slots']=0
+        with self.assertRaises(ValueError):
+            grouped_report(bad,plan,{'events':row['events']})

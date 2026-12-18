@@ -25,13 +25,18 @@ TP_SUM=PROFILE.get('protocol')=='tp-sum'
 RELOAD=PROFILE.get('protocol')=='projection-reload'
 READ_EDGES=PROFILE.get('protocol')=='qsa-readers'
 BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
-PRODUCERS=BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
+GROUPED=PROFILE.get('protocol')=='q4-grouped-scale'
+PRODUCERS=GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or PRODUCERS
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale')),'PRODUCER_ENV')
 if PRODUCERS:
-    from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
-    PRODUCTION_NAMES=NAMES+READERS if BOUNDARY else READERS if READ_EDGES else NAMES
+    if GROUPED:
+        from fault_injection.b3.service_expert_binding import NAMES,FILTER,verify_group
+        PRODUCTION_NAMES=NAMES
+    else:
+        from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
+        PRODUCTION_NAMES=NAMES+READERS if BOUNDARY else READERS if READ_EDGES else NAMES
     require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
              protocol=os.environ['DCAT_DEDICATED_TASK'],api_count=1),'PRODUCER_PROFILE')
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
@@ -120,9 +125,12 @@ def check():
         digest,plan=installed()
         from fault_injection.b3.service_projection_readers import ReaderStep
         units=(*ReaderStep.units,'producer') if BOUNDARY else ReaderStep.units if READ_EDGES else ('producer',)
+        if GROUPED:
+            units=('consumer_scale',)
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
-                and FILTER==dict(module_glob='*.self_attn.*') and not plan['executable'],
+                and FILTER==dict(module_glob='*.mlp.experts.routed_experts' if GROUPED else '*.self_attn.*')
+                and not plan['executable'],
                 'PRODUCER_MANIFEST')
         save('producer-scope',dict(manifest=digest,contracts=reviewed,filter=FILTER,
                                    qualification_granted=False,devices_used=False))
@@ -360,7 +368,12 @@ def exercise(n,registry):
     if PRODUCERS:
         result.update(changed_read_deltas=triggers,selection=FILTER,partial_scope=True)
     save(label+'-result',result)
-    if PRODUCERS:
+    if GROUPED:
+        require(all(r['attempts']['failed']==0 and not r['open_step'] and not r['unobserved']
+                    and r['completed_steps']==r['steps']>0 and not r['recovery_required']
+                    and r['events']['combined']*2==r['events']['intact_pairs']==r['readers']>0
+                    for r in reports),'EXPERT_READS')
+    elif PRODUCERS:
         # Actual co-scheduling, numerical changes and recovered bytes are
         # reviewed separately. A single-request wave can legitimately skip.
         require(all(r['attempts']['failed']==0 and not r['open_step'] and not r['unobserved'] and

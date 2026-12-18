@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -68,11 +68,13 @@ class PairedControl:
     async def command(self,action,payload):
         require(self.rehearsal==rehearsal(),'DEDICATED_TASK_DRIFT')
         require(getattr(self,'producers',False)==producers(),'DEDICATED_TASK_DRIFT')
+        require(getattr(self,'grouped',False)==grouped(),'DEDICATED_GROUP_DRIFT')
         if producers() and action=='enable':
-            from fault_injection.b3.service_qsa_prebound import FILTER
+            FILTER=projection_adapter().FILTER
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
-                return reject('EXPLICIT_QSA_SCOPE_REQUIRED',required_filter=FILTER)
+                return reject('EXPLICIT_EXPERT_SCOPE_REQUIRED' if grouped() else 'EXPLICIT_QSA_SCOPE_REQUIRED',
+                              required_filter=FILTER)
         if self.rehearsal:
             from .service_reload_control import command as reference
             return await reference(self,action,payload)
@@ -85,6 +87,7 @@ class PairedControl:
     def __init__(self,gate,census):
         self.rehearsal=rehearsal()
         self.producers=producers()
+        self.grouped=grouped()
         self.gate, self.census, self.d = gate,census,gate.local
         self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
         self.service,self.prefix=census['run'],census['prefix']
@@ -124,7 +127,7 @@ class PairedControl:
         if self.single:
             sites.update(await self.d.resolve(active))
             if producers():
-                from fault_injection.b3.service_qsa_prebound import verify_group
+                verify_group=projection_adapter().verify_group
                 for name in active:
                     item=sites[name]
                     if 'site' in item:
@@ -270,7 +273,12 @@ class PairedControl:
         require(all(self.cache_ready(r) and r['binding']==(None if enable else key)
                 and (not r['ok'] or r['ready'] is True) for r in prepared),'READER_OR_BINDING')
         admitted=all(r['ok'] for r in prepared)
-        if admitted and enable and getattr(self,'producers',False):
+        if admitted and enable and getattr(self,'grouped',False):
+            from fault_injection.b3.service_expert_binding import prepared_shards
+            if not prepared_shards(prepared,ev['discovery'],self.members):
+                admitted=False
+                ev['first_refusal']=dict(error='EXPERT_SHARD_DRIFT')
+        elif admitted and enable and getattr(self,'producers',False):
             index=[r['unmodified']['index_sha256'] for r in prepared]
             if not index[0] or len(set(index))!=1:
                 admitted=False

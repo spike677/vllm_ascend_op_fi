@@ -1,0 +1,230 @@
+"""Explicit grouped-read scope for an isolated Qwen4 TP2 instance.
+
+Reuses the installed projection table and transaction owner. Each rank
+holds every routed expert but only a shard of its intermediate features.
+The two physical weight digests must NOT be treated as replicas.
+"""
+from dataclasses import dataclass
+import sys
+
+import torch
+
+from .environment import fingerprint
+from .service_admission import deployment, location_identity
+from .service_catalogue import CONTRACTS
+from .service_expert_reads import GroupedSession
+from .service_mlp import unsharded
+from .service_moe import PREFIX, gather_for, inspect_path, shape, sources
+from .service_projection_events import require
+from .service_qsa_input import _digest
+from .service_qsa_prebound import Inventory as LinearInventory, Target, ProducerBinding
+
+
+FILTER={'module_glob':'*.mlp.experts.routed_experts'}
+NAMES=('b3.row31.scale_transfer_corruption',)
+METHOD='W4GroupedScaleRead'
+SOURCES={
+    PREFIX+'moe_mlp':'b47a886e5c22fc6dcf9db539056a9874b68735a215dbb91a04fc8b690b0f10ca',
+    PREFIX+'moe_utils':'9bc2ff1b61a4f24437841fc266de1191e7a3e7c3c2f4d0e30ecebc7fcff802ac',
+    PREFIX+'dataclass.moe_mlp':'310a835bbcf3dd84707525407c0eaef7d4a4524b0b83b55fbf8aaa303841f841',
+    PREFIX+'dataclass.fused_experts':'f329327b0223f788f69c40f53acc381aadf5c694b48740e907ee095b24fac9e8',
+    'vllm_ascend.quantization.methods.base':'c1ca82a183e9279c5d900e4259a8dd9469d4256da32f8d0bddcb2227fc306e78',
+}
+
+
+@dataclass(frozen=True)
+class GroupScope:
+    name: str
+    ticket: str
+
+
+@dataclass(frozen=True)
+class Site:
+    layer: int
+    path: str
+    module: object
+    scheme: object
+    comm: object
+    k: int
+    experts: int
+    hidden: int
+    local: int
+    fused: bool
+
+
+def shard(module, rank, width):
+    cfg=module.moe_config
+    require(cfg.tp_size==width and cfg.tp_rank==rank and cfg.dp_size==cfg.ep_size==1
+            and not cfg.is_sequence_parallel and module.ascend_expert_map is None and
+            not module.global_redundant_expert_num and not module.apply_router_weight_on_input,
+            'GROUP_PARALLEL')
+    return cfg
+
+
+def dimensions(pin,experts,hidden,local,fmt):
+    require(local>0 and local%4==0 and hidden%8==0,'GROUP_GEOMETRY')
+    expected={
+        'w13_weight':((experts,hidden,local//4),torch.int32,29),
+        'w13_weight_scale':((experts,2*local),torch.int64,2),
+        'w13_scale_bias':((experts,2*local),torch.float32,2),
+        'w2_weight':((experts,local,hidden//8),torch.int32,29),
+        'w2_weight_scale':((experts,1,hidden),torch.int64,2),
+        'w2_scale_bias':((experts,hidden),torch.float32,2),
+    }
+    require({k for k,_,_ in pin.pointers}==expected.keys(),'GROUP_FIELDS')
+    for key,t,_ in pin.pointers:
+        require((tuple(t.shape),t.dtype,int(fmt(t)))==expected[key] and
+                t.is_contiguous() and not t.requires_grad and not t.storage_offset() and
+                t.numel()*t.element_size()==t.untyped_storage().nbytes(),'GROUP_LAYOUT_'+key)
+
+
+class Inventory(LinearInventory):
+    """Local reference generation. Revalidate on use without looking for new targets."""
+    def __init__(self,runner,identity,cache,ops,*,names):
+        self.runner,self.identity,self.ops,self.cache=runner,identity,ops,cache
+        self.epoch=identity['boot']
+        self.adapter=GroupedSession
+        require(names==NAMES and cache.profile=='q4' and identity['profile']=='q4-tp2'
+                and identity['tp']==[0,1] and identity['ep'] is None and not identity['plugin']
+                and not identity['measure'] and runner.batch_sharder is None and
+                identity['runtime']==deployment(runner) and identity['runtime']['runner']=='v2',
+                'GROUP_PROFILE')
+        self.site=cache.prefix+'.'+FILTER['module_glob']
+        plan=cache.view(runner,identity,self.epoch,**FILTER)
+        cfg=runner.vllm_config.model_config.hf_text_config
+        n=cfg.num_hidden_layers
+        k=cfg.num_experts_per_tok
+        hidden=cfg.hidden_size
+        experts=cfg.num_experts
+        width=len(identity['tp'])
+        rank=identity['rank']
+        local,rem=divmod(cfg.moe_intermediate_size,width)
+        require(not rem and rank in identity['tp'] and
+                plan['referenced']==plan['selected']==plan['modules']==n and
+                {(x['role'],x['layer']) for x in plan['records']}=={('experts',i) for i in range(n)},
+                'GROUP_SCOPE')
+        layers=[]
+        source=None
+        types=None
+        stores=set()
+        for i in range(n):
+            pin=cache.pins['experts',i]
+            module=pin.methods[0]
+            decoder=cache.model.get_submodule(cache.prefix+'.'+str(i))
+            mlp=decoder.mlp
+            require(decoder.layer_idx==i and module is mlp.experts.routed_experts
+                    and unsharded(decoder,True) and shape(mlp)==(experts,0,hidden),
+                    'GROUP_BLOCK')
+            shard(module,rank,width)
+            dimensions(pin,experts,hidden,local,ops.get_npu_format)
+            for key,_,info in pin.pointers:
+                require(info[:2] not in stores,'GROUP_ALIAS')
+                stores.add(info[:2])
+            scheme=module.quant_method.quant_method
+            current=tuple(type(x) for x in (module.router,module.quant_method,scheme))
+            if source is None:
+                types=current
+                source=sources(mlp,'q4')
+                require(all(_digest(sys.modules.get(k))==v for k,v in SOURCES.items()),
+                        'GROUP_SOURCE')
+                source.update(SOURCES)
+            require(current==types and type(scheme).__name__=='AscendW4A8DynamicFusedMoEMethod'
+                    and not scheme.use_expert_weight_list and scheme.is_per_channel_weight
+                    and getattr(module.activation,'value',module.activation)=='silu',
+                    'GROUP_METHOD')
+            comm=inspect_path(mlp,'q4')
+            require(comm.token_dispatcher.top_k==k and comm.token_dispatcher.num_experts_local==experts,
+                    'GROUP_TOPOLOGY')
+            fused=bool(scheme.supports_fused_activation(module.activation))
+            layers.append(Site(i,pin.path,module,scheme,comm,k,experts,hidden,local,fused))
+        self.layers=tuple(layers)
+        self.objects={id(x.module):x for x in layers}
+        self.paths={x.path for x in layers}
+        require(len(self.objects)==len(self.paths)==n,'GROUP_DUPLICATE')
+        self.edges={p+'.'+s for p in self.paths for s in ('w13','w2')}
+        name,=NAMES
+        spec=CONTRACTS[name]
+        require(spec.mode=='transfer' and not spec.persistent, 'GROUP_RECIPE')
+        self.methods=tuple((x.scheme.apply_gmm1_act_quant if x.fused else x.scheme.apply_gmm1,
+                            x.scheme.apply_gmm2) for x in layers)
+        dispatch=dict(manifest=plan['manifest'],selection=plan['selection'],variant=spec.version,
+                      sources=source,filter=FILTER,partial_scope=True,paths=[x.path for x in layers],
+                      fused=[x.fused for x in layers],experts=experts,k=k,
+                      intermediate=cfg.moe_intermediate_size,hidden=hidden,
+                      required='AllGather/count',adapter='w4a8_grouped.1')
+        owner=dict(layout='intermediate_shard',first=rank*local,stop=(rank+1)*local,
+                   experts=[0,experts])
+        ticket=fingerprint(dict(binding=plan['binding'],name=name,dispatch=dispatch,owner=owner))
+        witness=location_identity(identity,self.site,METHOD,owner,dict(ticket=ticket,dispatch=dispatch))
+        facts=dict(site=self.site,role='projection',method=METHOD,dispatch=dispatch,
+                   tp=identity['tp'],rank=rank,ownership=owner,witness=witness,ticket=ticket)
+        self.targets={name:Target(self,GroupScope(name,ticket),facts)}
+
+    def current(self,scope):
+        require(self.targets[scope.name].scope is scope,'GROUP_TICKET')
+        self.cache.check_generation(self.runner,self.identity,self.epoch)
+        for site,methods in zip(self.layers,self.methods,strict=True):
+            pin=self.cache.pins['experts',site.layer]
+            pin.check_live(self.cache.model,self.cache.prefix)
+            scheme=site.scheme
+            shard(site.module,self.identity['rank'],len(self.identity['tp']))
+            require(gather_for(site.module) is site.comm and
+                    methods==(scheme.apply_gmm1_act_quant if site.fused else scheme.apply_gmm1,
+                              scheme.apply_gmm2),'GROUP_REBOUND')
+
+
+def verify_group(records,members):
+    require(tuple(members)==(0,1) and len(records)==len(members)
+            and all(r['method']==METHOD and r['dispatch']==records[0]['dispatch']
+                    and r['site']==records[0]['site'] for r in records)
+            and all(len({r[k]for r in records})==len(records) for k in ('ticket','witness')),
+            'GROUP_PARTIES')
+    info=records[0]['dispatch']
+    width,extra=divmod(info['intermediate'],len(records))
+    require(width>0 and not extra and info['filter']==FILTER and info['partial_scope'] is True
+            and info['required']=='AllGather/count' and
+            len(set(info['paths']))==len(info['paths'])==len(info['fused'])>0,'GROUP_PLAN')
+    for index,r in enumerate(records):
+        require(r['rank']==members[index] and r['tp']==list(members) and
+                r['ownership']==dict(layout='intermediate_shard',first=index*width,stop=(index+1)*width,
+                                     experts=[0,info['experts']]),'GROUP_OWNERSHIP')
+
+
+class GroupedBinding(ProducerBinding):
+    def __init__(self,runner,target,ops):
+        super().__init__(runner,target,ops)
+        self.adapter=GroupedSession
+
+    def matches(self):
+        live=self.live
+        return (live is not None and live.module is self.target and bool(live.pins)
+                and live.call is None and not live.active and not live.recovery_required
+                and all(getattr(o,n) is h for o,n,h,_,_ in live.pins))
+
+    def _weights(self):
+        from .service_reload_evidence import bytes_of
+        fields={}
+        inv=self.target.inventory
+        for site in inv.layers:
+            for key,value,_ in inv.cache.pins['experts',site.layer].pointers:
+                proof=bytes_of(value,expert_weight=key in ('w13_weight','w2_weight'))
+                require(proof['nbytes']==value.untyped_storage().nbytes(),'GROUP_BACKING')
+                fields[site.path+'.'+key]=proof
+        require(len(fields)==6*len(inv.layers),'GROUP_FIELD_COUNT')
+        return dict(sha256=fingerprint(fields),count=len(fields),
+                    bytes=sum(x['nbytes']for x in fields.values()),rank=inv.identity['rank'],
+                    ticket=self.target.scope.ticket)
+
+def prepared_shards(rows,discovery,members):
+    """Shards are distinct. Match each to its own drained rank and site ticket."""
+    if len(rows)!=len(members) or tuple(members)!=(0,1):
+        return False
+    for row,rank in zip(rows,members):
+        proof=row.get('unmodified') or {}
+        site=discovery[str(rank)]
+        if (proof.get('rank')!=rank or proof.get('ticket')!=site['ticket'] or
+                proof.get('count')!=6*len(site['dispatch']['paths']) or
+                not isinstance(proof.get('bytes'),int) or proof['bytes']<=0 or
+                type(proof.get('sha256')) is not str or len(proof['sha256'])!=64):
+            return False
+    return True

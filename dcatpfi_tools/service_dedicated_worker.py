@@ -20,14 +20,28 @@ def rehearsal():
     return os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'
 
 
+def grouped():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-grouped-scale'
+
+
+def projection_adapter():
+    if grouped():
+        from fault_injection.b3 import service_expert_binding as impl
+    else:
+        from fault_injection.b3 import service_qsa_prebound as impl
+    return impl
+
+
 def producers():
-    return os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary')
+    return grouped() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary')
 
 
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     if producers():
         require(single_engine() and not v41(),'PRODUCER_SCOPE')
+        if grouped():
+            return projection_adapter().NAMES
         from fault_injection.b3.service_qsa_prebound import NAMES, READERS
         if task=='qsa-boundary':
             return NAMES+READERS
@@ -113,7 +127,7 @@ class DedicatedWorker:
                         projection_start(self,row['identity'])
                         if producers() and not hasattr(self,'_dcat_producers'):
                             import torch_npu
-                            from fault_injection.b3.service_qsa_prebound import Inventory
+                            Inventory=projection_adapter().Inventory
                             cache,error=self._dcat_projection_cache
                             require(cache is not None and not error,'QSA_INVENTORY '+str(error)[:90])
                             self._dcat_producers=Inventory(self.model_runner,row['identity'],cache,torch_npu,
@@ -197,7 +211,9 @@ class DedicatedWorker:
                     # and identity loss propagate without a second dispatch.
                     try:
                         if producers():
-                            from fault_injection.b3.service_qsa_prebound import ProducerBinding
+                            ProducerBinding=projection_adapter().ProducerBinding
+                            if grouped():
+                                ProducerBinding=projection_adapter().GroupedBinding
                             facts,module,adapter=self._dcat_producers.resolve(name,data['boots'])
                             require(facts['site']==data['site'] and facts['permit']==data['permit']
                                     and facts['witness']==data['witnesses'][str(rank)],

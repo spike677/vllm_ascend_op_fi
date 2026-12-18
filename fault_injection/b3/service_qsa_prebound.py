@@ -134,9 +134,10 @@ class Inventory:
         self.current(target.scope)
         facts=dict(target.facts)
         ident=self.identity
-        trial_checks(self.runner,PROFILES[ident['profile']],name,target,Session,ident,facts)
+        adapter=getattr(self,'adapter',Session)
+        trial_checks(self.runner,PROFILES[ident['profile']],name,target,adapter,ident,facts)
         facts['permit']=permit(name,facts['witness'],ident['rank'],ident['tp'],boots)
-        return facts,target,Session
+        return facts,target,adapter
 
     def discovery(self,names,boots):
         out={}
