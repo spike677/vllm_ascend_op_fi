@@ -9,7 +9,7 @@ HOST = frozenset("""
     consistency_gate deployment_metadata effect_consistency effect_modalities
     effect_recovery equivalence frozen_identity hidden_rows measured_registration
     records release_chain service_baseline service_api service_control service_engine service_encoder
-    service_transition_evidence service_entry service_install service_native service_socket service_discovery service_replicas service_ep_observer service_ep_scale service_ep_frames service_ep_temporary service_ep_reference service_ep_inputs service_tp_observer service_tp_measurement
+    service_transition_evidence service_entry service_install service_native service_socket service_discovery service_replicas service_v41_replay service_ep_observer service_ep_scale service_ep_frames service_ep_temporary service_ep_reference service_ep_inputs service_tp_observer service_tp_measurement
     service_replica_checks service_replica_cache service_replica_switch service_replica_target
     service_dedicated service_dedicated_worker service_dedicated_gate service_dedicated_single service_reload_control service_reload_probe
 """.split())
@@ -22,6 +22,12 @@ class ProductSources(build_py):
         staged = Path(self.build_lib) / resource
         if not self.dry_run and (not staged.is_file() or staged.read_bytes() != resource.read_bytes()):
             raise RuntimeError('MISSING_OR_MODIFIED_PROJECTION_PLAN')
+        # Both endpoints are required even when no V2 model is loaded during a build.
+        for endpoint in ('fault_injection/b3/service_v41_v2_rows.py',
+                         'dcatpfi_tools/service_v41_replay.py'):
+            target = Path(self.build_lib) / endpoint
+            if not self.dry_run and (not target.is_file() or target.read_bytes() != Path(endpoint).read_bytes()):
+                raise RuntimeError('MISSING_OR_MODIFIED_REPLAY_ENDPOINT: ' + endpoint)
 
     def find_package_modules(self, package, package_dir):
         modules = super().find_package_modules(package, package_dir)
