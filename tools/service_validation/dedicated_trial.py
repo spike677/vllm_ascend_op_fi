@@ -18,11 +18,13 @@ from replica_resources import attest
 from dcatpfi_tools.service_socket import call
 from dcatpfi_tools.b3_public_names import service_public_names
 from dcatpfi_tools.records import section
-from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME
+from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME, ADDRESS_NAME
 
 require=cases.require
 PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
+ADDRESS=PROFILE.get('protocol')=='kv-address'
+require(ADDRESS==(os.environ.get('DCAT_DEDICATED_TASK')=='kv-address'),'ADDRESS_TASK')
 RELOAD=PROFILE.get('protocol')=='projection-reload'
 READ_EDGES=PROFILE.get('protocol')=='qsa-readers'
 BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
@@ -49,7 +51,7 @@ EP_INPUTS=ROUTED_BATCH or PROFILE.get('protocol')=='v41-ep-inputs'
 V41_BATCH=ROUTED_BATCH or PROFILE.get('protocol') in ('v41-batched-queries','v41-batched-shared')
 V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
 PRODUCERS=DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
-TP2=TP_SUM or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
+TP2=TP_SUM or ADDRESS or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
 PRODUCTION_NAMES=()
 require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent')),'PRODUCER_ENV')
 if PRODUCERS:
@@ -114,8 +116,8 @@ require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT i
 API_ARGS=[] if API_COUNT is None else ['--api-server-count',str(API_COUNT)]
 COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
-PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,*PRODUCTION_NAMES)}
-ORDER=list(PRODUCTION_NAMES) if PRODUCERS else [] if RELOAD else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
+PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,ADDRESS_NAME,*PRODUCTION_NAMES)}
+ORDER=list(PRODUCTION_NAMES) if PRODUCERS else [] if RELOAD else [ADDRESS_NAME] if ADDRESS else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
 PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
 # The focused EP run changes the permission set, not the Qwen request sequence.
 DIRECT='exercise' in PROFILE and not EP_STACK
@@ -129,6 +131,12 @@ def paired_control():
     if RELOAD or PRODUCERS:
         return False
     profile=json.loads(Path('/trial/profile.json').read_bytes())
+    if ADDRESS:
+        expected=dict(model='v41' if V41 else 'q4',operation='dedicated-visual',protocol='kv-address')
+        if not V41:
+            expected['api_count']=1
+        require(profile==expected,'ADDRESS_PROFILE')
+        return False
     if TP_SUM:
         expected=dict(model='v41' if V41 else 'q4',operation='dedicated-visual',protocol='tp-sum')
         if not V41:
@@ -158,7 +166,7 @@ def initialize():
         save('shared-memory',attest(os.statvfs('/dev/shm')))
     require(not os.environ.get('PYTHONHOME') and not os.environ.get('DCAT_SERVICE_ENABLED')
             and not os.environ.get('DCAT_SERVICE_MEASURE') and not os.environ.get('LD_PRELOAD')
-            and len(PUBLIC)==len(ORDER)==(len(PRODUCTION_NAMES) if PRODUCERS else 0 if RELOAD else 1 if TP_SUM else 2 if V41 else 4),'RUNTIME')
+            and len(PUBLIC)==len(ORDER)==(len(PRODUCTION_NAMES) if PRODUCERS else 0 if RELOAD else 1 if TP_SUM or ADDRESS else 2 if V41 else 4),'RUNTIME')
 
 
 def check():
@@ -298,6 +306,17 @@ def check():
         serving_args.api_server_count=None
         require(dp.validate(serving_args)==sources,'SINGLE_SERVE_DISPATCH')
     cases.verify(ChatCompletionRequest)
+    if ADDRESS:
+        from fault_injection.b3.service_catalogue import describe
+        from fault_injection.b3.service_kv_address import adjacent_write
+        from fault_injection.b3.service_v41_cache import V41Cache
+        from fault_injection.b3.service_qsa_cache import QsaCache
+        require(describe(ADDRESS_NAME,'v41' if V41 else 'q4')['mode']=='misdirect_kv'
+                and callable(adjacent_write) and dp.scope()==(ADDRESS_NAME,), 'ADDRESS_INSTALL')
+        for image in cases.images():
+            req=ChatCompletionRequest.model_validate(cases.request(image,8))
+            require(req.return_token_ids and req.max_tokens==8 and req.ignore_eos and req.temperature==0,
+                    'ADDRESS_REQUEST')
     if DIRECT:
         from vllm.tokenizers.deepseek_v41 import DeepseekV41Tokenizer
         for index in range(7):
@@ -362,11 +381,13 @@ def infer(label,indices,*,previous=False):
     # The first image compiles the QSA kernels before any binding is armed.
     # Reuse the cold image protocol only here. Never retry a timed out call.
     timeout=300 if TP2 and not V41 and label=='warmup' else 140
+    # Two distinct decode predecessors, a redirected store and a later reader.
+    length=8 if ADDRESS else 4
     def one(index):
         payload=(cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
                  else cases.previous_request(images[index],index) if previous and label!='warmup'
-                 else cases.request(images[index],4))
+                 else cases.request(images[index],length))
         raw=json.dumps(payload,sort_keys=True).encode()
         req=urllib.request.Request(BASE+cases.ENDPOINT,data=raw,
                 headers={'Content-Type':'application/json','X-Dcat-Test':os.environ['DCAT_TESTER_KEY']})
@@ -388,7 +409,7 @@ def infer(label,indices,*,previous=False):
                  input_sha256=hashlib.sha256(raw).hexdigest(),
                  response_prefix_sha256=hashlib.sha256(detail).hexdigest()))
             raise
-        ids,text,reason=cases.choice(data,4)
+        ids,text,reason=cases.choice(data,length)
         return dict(input_sha256=hashlib.sha256(raw).hexdigest(),index=index,tokens=ids,text=text,
                     reasoning=reason,response=data)
     with ThreadPoolExecutor(max_workers=len(indices)) as pool:
@@ -414,7 +435,7 @@ def authorize():
     from dcatpfi_tools.service_replicas import merge_views
     snapshots=startup_views()
     save('startup',snapshots)
-    if V41 or TP_SUM or (PRODUCERS and not (DP_EXPERT or DP_QUERIES)):
+    if V41 or TP_SUM or ADDRESS or (PRODUCERS and not (DP_EXPERT or DP_QUERIES)):
         require(len(snapshots)==1,'API_COUNT')
         x=snapshots[0]
         require(x['frontend']['run']==RUN and x['members']==[0,1] and x['tp_groups']=={'0':[0,1]}
@@ -461,6 +482,12 @@ def authorize():
                 verify_group([records['0'],records['1']],[0,1])
                 if SHARED_INPUTS or EP_INPUTS:
                     require(all(r['dispatch']['temporary']==n for r in records.values()),'SHARED_NAME')
+        elif ADDRESS:
+            require(n==ADDRESS_NAME and all(item.get('reason')=='ValueError SERVICE_READ_ONLY'
+                    and 'permit' not in item and item.get('witness')
+                    and item['method']==('V41Cache' if V41 else 'QsaCache')
+                    and item['role']=='main_cache' for item in records.values()),
+                    'ADDRESS_NO_TARGET '+str([r.get('reason') for r in records.values()]))
         elif TP_SUM:
             from fault_injection.b3.service_tp_site import validate_group
             from fault_injection.b3.service_catalogue import CONTRACTS
@@ -492,7 +519,7 @@ def exercise(n,registry):
     selector=section(name) if registry else name
     switch,query,off=('enable','status','disable') if registry else ('inject','query','clean')
     command(label+'-show',[prog,'show',selector])
-    samples=cases.cases(V41) if TP_SUM or V41 or PRODUCERS else [[0,1],[2,3],[4,5,6]]
+    samples=cases.cases(V41) if TP_SUM or V41 or ADDRESS or PRODUCERS else [[0,1],[2,3],[4,5,6]]
     if ROUTED_BATCH:
         samples=cases.routed_samples()
     elif DP_QUERIES or V41_BATCH or (EP_PACKETS and n in SHARED_NAMES):
@@ -612,6 +639,13 @@ def exercise(n,registry):
                     and r['snapshot']['active'] and r['snapshot']['writes']>=len(r['physical_reads'])
                     and r['events']['persistent_rows']==r['events']['valid_rows_read']>0
                     and not any(r['changed_rows'].values()) for r in reports),'PERSISTENT_READS')
+    if ADDRESS:
+        require(result['both'] and multiple and all(
+                r['mode']=='misdirect_kv' and r['role']=='main_cache' and not r['missing']
+                and not r['attempts']['failed'] and not r['rejected']
+                and r['reader']==('npu_sparse_flash_mla' if V41 else 'generic_block_sparse_attention')
+                and t['address_pairs']==t['changed']>=t['read_address_pairs']==t['read_misdirected']>0
+                for r in reports for t in [r['joint_cache' if V41 else 'cache']]),'ADDRESS_READERS')
     if TP_SUM:
         require(result['both'] and result['continued'] and all(
                 r['steps']==r['sums']==r['unchanged_sources']==r['readers']==len(r['receipts'])

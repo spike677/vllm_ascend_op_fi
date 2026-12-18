@@ -19,7 +19,7 @@ from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
 from .service_socket import LocalControl
 from fault_injection.b3.service_admission import permit
-from fault_injection.b3.service_catalogue import TP_NAME
+from fault_injection.b3.service_catalogue import TP_NAME, ADDRESS_NAME
 
 
 def verified_stack():
@@ -39,7 +39,7 @@ def validate(args):
     if single.q4_tp():
         require(args.port==19729 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format!='dummy' and single.single_api_arg(args)
-                and (scope()==(TP_NAME,) or rehearsal() or producers()), 'Q4_TP_LAYOUT')
+                and (scope() in ((TP_NAME,),(ADDRESS_NAME,)) or rehearsal() or producers()), 'Q4_TP_LAYOUT')
     elif single_engine():
         require(args.port==19731 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format=='dummy' and single.single_api_arg(args),'SINGLE_LAYOUT')

@@ -40,8 +40,8 @@ if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$pro
   [[ "$2" == q4 ]]
   export DCAT_DEDICATED_TASK="$protocol"
 fi
-if [[ "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" == qsa-snapshots || "$protocol" == qsa-production || "$protocol" == qsa-readers || "$protocol" == qsa-boundary || "$protocol" == q4-w13-snapshots || "$protocol" == q4-grouped-scale || "$protocol" == q4-grouped-activation || "$protocol" == q4-grouped-reference ]]; then
-  [[ "$protocol" == tp-sum || "$2" == q4 ]]
+if [[ "$protocol" == kv-address || "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" == qsa-snapshots || "$protocol" == qsa-production || "$protocol" == qsa-readers || "$protocol" == qsa-boundary || "$protocol" == q4-w13-snapshots || "$protocol" == q4-grouped-scale || "$protocol" == q4-grouped-activation || "$protocol" == q4-grouped-reference ]]; then
+  [[ "$protocol" == kv-address || "$protocol" == tp-sum || "$2" == q4 ]]
   export DCAT_DEDICATED_TASK="$protocol" DCAT_SERVICE_PROFILE=q4-tp2 DCAT_DEDICATED_DP=isolated-q4-1x2
 fi
 if [[ "$protocol" == v41-queries || "$protocol" == v41-batched-queries || "$protocol" == v41-batched-shared || "$protocol" == v41-snapshots || "$protocol" == v41-shared-reference || "$protocol" == v41-shared-snapshots || "$protocol" == v41-shared-inputs || "$protocol" == v41-ep-inputs || "$protocol" == v41-batched-routed ]]; then

@@ -1,4 +1,4 @@
-"""Maintain at most one preceding QSA decode record per active sequence."""
+"""Bounded decode history. Address controls retain two clean rows per active sequence."""
 from dataclasses import dataclass
 from collections import Counter
 
@@ -20,6 +20,8 @@ class Stored:
     operand: torch.Tensor
     displaced: object = None
     lattice: object = None
+    anchor: object = None
+    value_operand: object = None
 
     def precedes(self, current, fresh):
         old,new=self.row.owner,current.owner
@@ -33,10 +35,15 @@ class Stored:
             require(equal_bits(ref,live),'QSA_STORED_ROW_CHANGED')
 
     def edge(self, following):
-        return dict(request_slot=self.row.owner.request_slot,position=self.row.owner.position,
+        result=dict(request_slot=self.row.owner.request_slot,position=self.row.owner.position,
                     page=self.row.page(),slot=self.row.slot(),next_position=following.owner.position,
                     next_slot=following.slot(),source=_hash(self.operand),key=_hash(self.key),
                     value=_hash(self.value))
+        if self.value_operand is not None:
+            result['value_source']=_hash(self.value_operand)
+        if self.displaced and self.anchor:
+            result['seed']=self.anchor.edge(following)
+        return result
 
 
 class MainWrite:
@@ -58,10 +65,16 @@ class MainWrite:
                 {t.untyped_storage().data_ptr() for t in caches},'QSA_OPERAND_ALIAS')
         require(mapping.dtype in (torch.int32,torch.int64) and
                 (mapping.numel()==n or bool((mapping[n:]<0).all())),'QSA_PADDING_WRITER')
+        if spec.mode=='misdirect_kv':
+            require(len({r.slot() for r in rows})==n and
+                    all(int(mapping[r.query].item())==r.slot() for r in rows),'QSA_ADDRESS_MAPPING')
         self.quant=spec.mode=='key_post_int4'
         self.gain=spec.gain
         self.tail=spec.mode=='tail_column'
-        require(self.quant or self.tail or (spec.mode=='misdirect_k' and spec.gain==1),'QSA_WRITE_SPEC')
+        self.joint_address=spec.mode=='misdirect_kv'
+        require(self.quant or self.tail or
+                ((spec.mode=='misdirect_k' or self.joint_address) and type(spec.gain) is int
+                 and spec.gain==1),'QSA_WRITE_SPEC')
         self.writes={}
         self.following={}
         self.key=key.clone() if self.quant else key
@@ -101,6 +114,9 @@ class MainWrite:
                 self.writes[seq]=Stored(row,result[0],v,k,lattice=lattice)
                 self.counters['changed']+=int(not equal_bits(k,result[0]))
                 continue
+            if self.joint_address:
+                self.route_pair(row,prev,k,v,targets,fresh)
+                continue
             # A fresh suffix has no trustworthy old contents. Seed it from this
             # sequence's previous decode only. Never expose uninitialised or recycled bytes.
             # Require another clean decode before choosing a new destination.
@@ -123,6 +139,39 @@ class MainWrite:
             self.writes[seq]=seeded
             self.counters['changed']+=1
 
+    def route_pair(self,row,prev,k,v,targets,fresh):
+        from .service_kv_address import adjacent_write
+        seq=row.owner.sequence
+        # Retain at most one clean predecessor, without linking the full history.
+        older=None
+        if prev is not None and not prev.displaced:
+            older=Stored(prev.row,prev.key,prev.value,prev.operand)
+        self.writes[seq]=Stored(row,k,v,k,anchor=older)
+        if older is None or prev.anchor is None or row.slot()%PAGE==PAGE-1:
+            return
+        original=prev.anchor
+        require(original.precedes(prev.row,fresh) and original.displaced is None
+                and original.row.slot() not in targets and prev.row.slot() not in targets,
+                'QSA_ADDRESS_HISTORY')
+        original.prove(self.caches)
+        wrong=adjacent_write((original.key,original.value),(prev.key,prev.value),(k,v),
+                             source=row.slot(),destination=prev.row.slot(),
+                             seed=original.row.slot(),page_size=PAGE)
+        if wrong is None:
+            self.counters['indistinct_address_control']+=1
+            return
+        targets.update((wrong,original.row.slot()))
+        if not self.seeds:
+            self.mapping=self.mapping.clone()
+        self.mapping[row.query]=wrong
+        # Pass unmodified K and V to the same native store. No V repair.
+        moved=Stored(prev.row,k,v,prev.key,value_operand=prev.value)
+        record=Stored(row,original.key,original.value,k,moved,anchor=original,value_operand=v)
+        self.seeds.append(record)
+        self.writes[seq]=record
+        self.counters['changed']+=1
+        self.counters['address_pairs']+=1
+
     def seed(self):
         for record in self.seeds:
             pos=record.row.slot()%PAGE
@@ -137,11 +186,15 @@ class MainWrite:
             actual.prove(self.caches)
             if actual.displaced:
                 actual.displaced.prove(self.caches)
+                if self.joint_address:
+                    actual.anchor.prove(self.caches)
             prev=self.following.get(row.owner.sequence)
             if prev and not actual.displaced:
                 prev.prove(self.caches)
                 if prev.displaced:
                     prev.displaced.prove(self.caches)
+                    if self.joint_address:
+                        prev.anchor.prove(self.caches)
 
     def tail_lease(self,rows,visible,sample):
         from .service_tail import TailLease, Target
@@ -164,7 +217,7 @@ class MainWrite:
                 continue
             prev=self.following.get(row.owner.sequence)
             if (not prev or prev.row.owner.position not in position_set or
-                    equal_bits(prev.key,prev.operand)):
+                    (not self.joint_address and equal_bits(prev.key,prev.operand))):
                 continue
             if self.quant:
                 self.counters['read_quantized']+=1
@@ -172,6 +225,8 @@ class MainWrite:
                 if not prev.displaced or prev.displaced.row.owner.position not in position_set:
                     continue
                 self.counters['read_misdirected']+=1
+                if self.joint_address:
+                    self.counters['read_address_pairs']+=1
             if sample and len(self.examples)<8:
                 result=prev.edge(row)
                 if prev.displaced:

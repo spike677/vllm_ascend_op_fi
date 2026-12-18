@@ -19,6 +19,8 @@ class JointRow:
     written: torch.Tensor
     moved: object = None
     lattice: object = None
+    anchor: object = None
+    sequence: object = None
 
     def previous(self,pos,page,offset):
         return self.position+1==pos and page==self.page and self.offset+1==offset
@@ -27,6 +29,8 @@ class JointRow:
         require(equal_bits(pool[self.page,self.offset,0],self.written),'TEXT_JOINT_CHANGED')
         if self.moved is not None:
             self.moved.verify(pool)
+            if self.anchor is not None:
+                self.anchor.verify(pool)
 
     def evidence(self):
         return dict(position=self.position,page=self.page,offset=self.offset,
@@ -38,7 +42,10 @@ class JointWrite:
     def __init__(self, spec, cache, indices, normal, state, prompt_lengths, prior, fresh, *, measure=False):
         self.quant=spec.mode=='key_post_int4'
         self.tail=spec.mode=='tail_column'
-        require(self.tail or self.quant or (spec.mode=='misdirect_k' and spec.gain==1),'TEXT_JOINT_RULE')
+        self.full_address=spec.mode=='misdirect_kv'
+        require(self.tail or self.quant or
+                ((self.full_address or spec.mode=='misdirect_k') and type(spec.gain) is int
+                 and spec.gain==1),'TEXT_JOINT_RULE')
         spans=state['info'][0]
         n=state['shape']
         proof=state['proof']
@@ -79,6 +86,8 @@ class JointWrite:
             if prev is None or seq in fresh or not prev.previous(pos,page,offset):
                 prev=None
             if prev is not None:
+                if self.full_address:
+                    require(prev.sequence==seq,'TEXT_JOINT_SEQUENCE')
                 prev.verify(cache)
                 if not equal_bits(prev.normal,prev.written) and (self.quant or prev.moved is not None):
                     self.eligible.append((q,prev))
@@ -99,6 +108,8 @@ class JointWrite:
                 require(equal_bits(src[:448],dst[:448]),'TEXT_JOINT_PREFIX')
                 self.records[seq]=JointRow(pos,page,offset,src,dst,lattice=lattice)
                 self.counts['changed']+=int(not equal_bits(src,dst))
+            elif self.full_address:
+                self.route_joint(seq,q,pos,page,offset,prev,src,touched,indices,normal)
             elif prev is not None and prev.moved is None and offset!=127 and not equal_bits(prev.written,src):
                 target=(page,prev.offset)
                 require(target not in touched,'TEXT_JOINT_COLLISION')
@@ -116,6 +127,37 @@ class JointWrite:
             else:
                 self.records[seq]=JointRow(pos,page,offset,src,src)
 
+    def route_joint(self,seq,q,pos,page,offset,prev,src,touched,indices,normal):
+        from .service_kv_address import adjacent_write
+        older=None
+        if prev is not None and prev.moved is None:
+            require(prev.sequence==seq,'TEXT_JOINT_SEQUENCE')
+            older=JointRow(prev.position,page,prev.offset,prev.normal,prev.written,sequence=seq)
+        self.records[seq]=JointRow(pos,page,offset,src,src,anchor=older,sequence=seq)
+        if older is None or prev.anchor is None or offset==127:
+            return
+        original=prev.anchor
+        require(original.sequence==seq and original.previous(prev.position,page,prev.offset) and original.moved is None
+                and (page,original.offset) not in touched and (page,prev.offset) not in touched,
+                'TEXT_JOINT_HISTORY')
+        original.verify(self.pool)
+        wrong=adjacent_write((original.written,),(prev.written,),(src,),
+                             source=offset,destination=prev.offset,seed=original.offset,page_size=128)
+        if wrong is None:
+            self.counts['indistinct_address_control']+=1
+            return
+        touched.update(((page,wrong),(page,original.offset)))
+        if self.indices is indices:
+            self.indices=indices.clone()
+            self.expected=normal.clone()
+        self.indices[q,1]=wrong
+        self.expected[q].copy_(original.written)
+        moved=JointRow(prev.position,page,prev.offset,prev.written,src)
+        current=JointRow(pos,page,offset,src,original.written,moved,anchor=original,sequence=seq)
+        self.records[seq]=current
+        self.seeds.append(current)
+        self.counts.update(changed=1,address_pairs=1)
+
     def seed(self):
         for record in self.seeds:
             # Only the newly assigned slot, never its uninitialised previous contents.
@@ -131,6 +173,8 @@ class JointWrite:
         for query,prev in self.eligible:
             prev.verify(self.pool)
             self.counts['read_quantized' if self.quant else 'read_misdirected']+=1
+            if self.full_address:
+                self.counts['read_address_pairs']+=1
             if sample and len(reads)<8:
                 row=prev.evidence()
                 row.update(query=query,next_position=prev.position+1,next_offset=prev.offset+1)
@@ -141,5 +185,7 @@ class JointWrite:
                                changed=ref['changed'])
                 else:
                     row['destination']=prev.moved.evidence()
+                    if self.full_address:
+                        row['seed']=prev.anchor.evidence()
                 reads.append(row)
         return reads

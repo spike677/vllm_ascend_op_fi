@@ -149,6 +149,40 @@ def switch(record, key, apis, action, permit):
     return totals
 
 
+def address_reads(doc, label, samples, q4):
+    """The existing producer, two displaced slots, then a later real KV reader."""
+    counters='cache' if q4 else 'joint_cache'
+    reader='generic_block_sparse_attention' if q4 else 'npu_sparse_flash_mla'
+    last=[(0,0),(0,0)]
+    steps=[]
+    for i in range(len(samples)):
+        reports=[r['value']['report'] for r in doc(label+'-query-'+str(i))['ranks']]
+        current=[]
+        for rank,r in enumerate(reports):
+            c=r[counters]
+            require(r['mode']=='misdirect_kv' and r['role']=='main_cache' and r['reader']==reader
+                    and r['missing']==0 and r['persistent_writes']==0 and r['steps']>0
+                    and c['writers']>=c['address_pairs']==c['changed']>=
+                    c['read_address_pairs']==c['read_misdirected']>0,'KV_ADDRESS_READ')
+            n,m=c['address_pairs'],c['read_address_pairs']
+            require(n>last[rank][0] and m>last[rank][1], 'KV_ADDRESS_STALLED')
+            if q4:
+                require(sum(r['main_writes'].values())>0 and sum(r['gbsa'].values())>0
+                        and set(r['main_writes'])<={'independent','lightning_v2'}
+                        and set(r['gbsa'])<={'out','copy'},'KV_ADDRESS_GBSA')
+            else:
+                require(r['swa_band']['checked']>0,'KV_ADDRESS_SWA')
+            current.append(dict(rank=rank,changed=n-last[rank][0],later_reads=m-last[rank][1]))
+            last[rank]=n,m
+        require(last[0]==last[1] and reports[0]['membership_sha256']==reports[1]['membership_sha256'],
+                'KV_ADDRESS_RANK_DRIFT')
+        steps.append(current)
+    return dict(reader=reader,version='3.0.0' if q4 else '3.1.0',waves=steps,
+                sites=doc(label+'-open')['evidence']['site'],
+                recovery='drain_prefix_invalidate' if q4 else 'drain_no_prefix',
+                kv_bytes_restored=False)
+
+
 def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False):
     boots=[x['boot'] for x in apis[0]['identity']]
     run=apis[0]['frontend']['run']
@@ -157,12 +191,13 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         cmd=doc(label+'-'+phase+'-command')
         require(cmd['argv'][:2]==[program,action] and cmd['exit']==record['exit_code']==0,'CLI')
         return record
+    address=name=='b3.row40.kv_misdirect.in_block'
     def response(phase, indices):
         rows=doc(label+'-'+phase)
         require([x['index'] for x in rows]==indices,'REQUEST_SET')
         for row in rows:
             choice,=row['response']['choices']
-            require(choice['index']==0 and choice['token_ids']==row['tokens'] and len(row['tokens'])==4,
+            require(choice['index']==0 and choice['token_ids']==row['tokens'] and len(row['tokens'])==(8 if address else 4),
                     'RESPONSE')
         return rows
     cfe=program=='dcatpfi-registry'
@@ -177,7 +212,7 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     if ep_layout is not None:
         require(producers and apis[0]['identity'][0]['profile']=='q4'
                 and apis[0]['frontend']['engines']==[0,1],'EP_READ_DEPLOYMENT')
-    if ((tp or producers) and apis[0]['identity'][0]['profile']=='q4-tp2') or ep_layout is not None:
+    if ((tp or address or producers) and apis[0]['identity'][0]['profile']=='q4-tp2') or ep_layout is not None:
         samples=[[0],[1],[2,3],[4,5,6]]
     if producers and opened['evidence']['discovery']['0']['dispatch'].get('batch_axis') in (
             'v1_request_suffix.1','v1_shared_suffix.1','v1_routed_suffix.1'):
@@ -284,13 +319,16 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                 counts_before=before,counts_after=end,states_restored=True,qualification_granted=False)
     if ep_layout is not None or replicated:
         result['tail_dummy_steps']=extra
-    if tp:
-        from tools.service_validation.tp_entry_review import review_steps
-        result['sum']=review_steps(apis,opened,clean,doc,label,samples)
+    if address:
+        result['address']=address_reads(doc,label,samples,apis[0]['identity'][0]['profile']=='q4-tp2')
+    if tp or address:
         result['readers']=result.pop('images')
         for w in waves:
             w['readers']=w.pop('images')
-            require(min(w['hits'])>0 and min(w['readers'])>0, 'NO_CONTINUOUS_SUM')
+            require(min(w['hits'])>0 and min(w['readers'])>0, 'NO_CONTINUOUS_ADDRESS' if address else 'NO_CONTINUOUS_SUM')
+    if tp:
+        from tools.service_validation.tp_entry_review import review_steps
+        result['sum']=review_steps(apis,opened,clean,doc,label,samples)
     return result
 
 
@@ -332,7 +370,9 @@ def review(archive, *, tp_profile=False):
                 (profile.get('measurement')=='tp-profiler' and tp if tp_profile
                  else 'measurement' not in profile), 'MEASUREMENT_SCOPE')
         port=argv[argv.index('--port')+1]
-        q4_tp=tp and port=='19729'
+        address=profile.get('protocol')=='kv-address'
+        require(not address or single,'ADDRESS_REQUIRES_SINGLE')
+        q4_tp=(tp or address) and port=='19729'
         require(not tp or single, 'TP_REQUIRES_TWO_MEMBERS')
         if q4_tp:
             view,=apis
@@ -362,6 +402,9 @@ def review(archive, *, tp_profile=False):
                 and all(x['dedicated'] and x['scheduler_sources']==pre['sources'] for x in apis),'START')
         require(pre.get('tp_profile',False) is tp_profile
                 and doc('starting').get('tp_profile',False) is tp_profile, 'MEASUREMENT_START')
+        if address:
+            require(pre['variants']=={'b3.row40.kv_misdirect.in_block':'kv.misdirect.in_block'}
+                    and set(permit['targets'])==set(pre['variants']),'ADDRESS_SCOPE')
         if tp:
             require(pre['variants']=={'b3.row38.communication_quant.entry':'comm.allreduce_quant.entry'},
                     'TP_SCOPE')
@@ -377,7 +420,7 @@ def review(archive, *, tp_profile=False):
                                 'MEASUREMENT_REPORT')
                 results.append(cycle)
         results.sort(key=lambda x:x['generation'])
-        require(len(results)==len(doc('completed')['results'])==doc('release')['completed']==(2 if tp else 4 if single else 8) and
+        require(len(results)==len(doc('completed')['results'])==doc('release')['completed']==(2 if tp or address else 4 if single else 8) and
                 len(set(x for r in results for x in r['operation']))==2*len(results) and
                 [r['generation'] for r in results]==list(range(1,len(results)+1)),'GENERATIONS')
         require(doc('ending')['active_key'] is None and doc('release')['removed'] is True,'RELEASE')

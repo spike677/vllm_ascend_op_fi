@@ -110,7 +110,7 @@ class Contract:
         if self.role==MLP and (self.mode!='mlp_rows' or type(self.gain) is not int or self.gain<2):
             raise ValueError('SERVICE_MLP_STRIDE')
         if self.role==MAIN_CACHE and not ((self.mode=='key_post_int4' and self.gain>=1) or
-                                          (self.mode=='misdirect_k' and self.gain==1) or
+                                          (self.mode in ('misdirect_k','misdirect_kv') and type(self.gain) is int and self.gain==1) or
                                           (self.mode=='tail_column' and type(self.gain) is int and self.gain in (2,32))):
             raise ValueError('SERVICE_MAIN_CACHE_PARAMETER')
         if self.role==ALIAS and (self.mode!='alias_lost_update' or self.gain!=1):
@@ -183,6 +183,9 @@ CONTRACTS[ALIAS_NAME] = Contract('alias_lost_update',1,'2.0.0',
     '真实写者只执行一次，不串写其他请求或状态','副本变化、原槽字节不变及真实读回',ALIAS)
 
 
+ADDRESS_NAME = 'b3.row40.kv_misdirect.in_block'
+PREVIOUS_SEED = 'b3.row40.kv_misdirect.previous_seed'
+# The historical cache exercises still address the same computations explicitly.
 CACHE_CONTRACTS = {
     'b3.row41.kv_tail_corruption': Contract('tail_column',32,'3.0.0',
         '当前解码槽完成写入后，将每个本地 V 头末 {gain} 列清零，供本步真实注意力读取',
@@ -191,14 +194,18 @@ CACHE_CONTRACTS = {
     'b3.row14.key_integer_quant.token_post': Contract('key_post_int4',16,'2.0.0',
         '解码时逐 token 将旋转后 K 的对称 4 位量化步长缩至原步长的 1/{gain}，再写回 BF16',
         'K 逻辑位置及 V 保持，压缩索引不改','比较同一次写入的源 K、缓存值和后继有效读取',MAIN_CACHE),
-    'b3.row40.kv_misdirect.in_block': Contract('misdirect_k',1,'2.0.0',
+    PREVIOUS_SEED: Contract('misdirect_k',1,'2.0.0',
         '同页解码中先用本请求前一 K 初始化新槽，再把真实 K 的目的错移到前 {gain} 个槽位',
         '同一代际、同一页，逻辑 V 保持，下一步观察两槽后再选点',
         '正常位置、实际写址、源槽旧值、目的变化及后继稀疏读取',MAIN_CACHE),
 }
-if not CACHE_CONTRACTS.keys()<=LIBRARY.keys() or not CONTRACTS.keys().isdisjoint(CACHE_CONTRACTS):
+if not ((CACHE_CONTRACTS.keys()-{PREVIOUS_SEED})|{ADDRESS_NAME})<=LIBRARY.keys() or not CONTRACTS.keys().isdisjoint(CACHE_CONTRACTS):
     raise ValueError('SERVICE_MAIN_CACHE_NAME')
-CONTRACTS.update(CACHE_CONTRACTS)
+CONTRACTS.update({n:c for n,c in CACHE_CONTRACTS.items() if n!=PREVIOUS_SEED})
+CONTRACTS[ADDRESS_NAME] = Contract('misdirect_kv',1,'3.0.0',
+    '同页连续解码用本序列前两步已核实的 K/V 初始化新槽，当前原始 K/V 的共同写址前移 {gain} 槽',
+    '原始 K/V 与索引输入不变。预置值必须区别于目的槽旧值和本次新值，不对 V 补偿',
+    '核预置来源、错误写址和两槽逐位读回，另核后继 GBSA 实际可见两槽',MAIN_CACHE)
 
 VOCAB_NAME = 'b3.row12.vocabulary_collapse'
 if VOCAB_NAME not in LIBRARY or VOCAB_NAME in CONTRACTS:
@@ -326,6 +333,8 @@ CONTRACTS[PATCH_CAST] = Contract('patch_input_e4m3fn',3,'3.0.0',
 ROUTING_NAME = 'b3.row13.router_round'
 OVERFLOW_NAME = 'b3.row7.expert_overflow'
 SERVICE_ONLY = {
+    PREVIOUS_SEED: dict(public='kv.misdirect.previous_seed', row=40, handler='misdirect',
+                        scope='attention.decode.previous_seed', kind='transient', group='KV'),
     PATCH_PREVIOUS: dict(public='vision.image_previous', row=20, handler='image_previous',
                          scope='vision.patch_embed.proj', kind='transient', group='视觉'),
     OVERFLOW_NAME: dict(public='moe.expert_overflow', row=7, handler='expert_overflow',
@@ -335,6 +344,7 @@ SERVICE_ONLY = {
 }
 if SERVICE_ONLY.keys() & (LIBRARY.keys() | CONTRACTS.keys()):
     raise ValueError('SERVICE_SHADOWED_NAME')
+CONTRACTS[PREVIOUS_SEED] = CACHE_CONTRACTS[PREVIOUS_SEED]
 CONTRACTS[PATCH_PREVIOUS] = Contract('image_previous',1,'1.0.0',
     '每幅完整图或独立图块的末个补丁使用本组前 {gain} 行的输入',
     '不跨图、不跨图块、不修改原输入或其他行，单行跳过',
@@ -373,6 +383,11 @@ def model_contract(c, model):
             relation_template='解码时仅量化 SWA 联合 KV 旋转后的末 64 维，对称 INT4 步长缩至 1/{gain}',
             invariant='非旋转区和逻辑地址不变。K、V 共用行，值聚合也可能受影响',
             metric='对照实际发布行、下一步窗口、页表与 MLA 读取')
+    if c.mode=='misdirect_kv':
+        return replace(c,version='3.1.0',
+            relation_template='用本序列同页前两步的已验证联合 KV 初始化新槽，当前联合 KV 写址前移 {gain} 槽',
+            invariant='联合向量原值不变。预置值必须区别于目的槽旧值和本次新值，保持页内其他位置',
+            metric='核地址、原位两槽、SWA 跨流汇合及后继 MLA 有效窗口。不能拆作独立 V 或独立 K')
     if c.mode=='misdirect_k':
         return replace(c,version='2.1.0',
             relation_template='同页解码，前一联合 KV 行初始化新槽，真实联合 KV 写址前移 {gain} 槽',
@@ -389,6 +404,12 @@ def describe(name, model=None, site=None):
         result.update(handler=c.mode,kind='transient')
     if c.role in (ORDER,NONFINITE,SAMPLING,RANGE):
         result['handler']=c.mode
+    if name in (ADDRESS_NAME,PREVIOUS_SEED):
+        result['address_variant']=({
+            'q4':'key_only_compensated_value','v41':'joint_pair_swap'
+        } if name==PREVIOUS_SEED else {
+            'q4':'shared_kv_address','v41':'joint_kv_address'
+        }).get(model)
     if c.role==VOCAB:
         result.update(handler=c.mode, token_ids=list(c.token_ids), snapshot_cap_bytes=c.snapshot_cap_bytes)
     if site is not None or c.role!=PROJECTION:

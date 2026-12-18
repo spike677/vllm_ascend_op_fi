@@ -129,6 +129,10 @@ def scope():
         from fault_injection.b3.service_catalogue import PROJECTION
         require(single_engine() and not v41(), 'RELOAD_TP2_Q4_ONLY')
         return tuple(n for n,c in CONTRACTS.items() if c.role==PROJECTION)
+    if task == 'kv-address':
+        from fault_injection.b3.service_catalogue import ADDRESS_NAME
+        require(single_engine(), 'KV_ADDRESS_TP2_ONLY')
+        return (ADDRESS_NAME,)
     if task == 'tp-sum':
         require(single_engine(), 'TP_SUM_REQUIRES_TP2')
         return (TP_NAME,)
@@ -164,6 +168,10 @@ def ready(binding, runner):
         obj = binding.live
         require(binding.matches() and obj.pending is None and obj.frame is None
                 and obj.thread is None, 'DEDICATED_READER')
+        if os.environ.get('DCAT_DEDICATED_TASK')=='kv-address':
+            require(obj.spec.mode=='misdirect_kv' and obj.tail_lease is None and not obj.fresh, 'KV_ADDRESS_READER')
+            if not v41():
+                require(obj.active is None and not obj.inside, 'QSA_ADDRESS_READER')
     return binding.snapshot()
 
 
