@@ -23,12 +23,12 @@
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
   "current_window": {
-    "name": "qprod108",
+    "name": "qprod108b",
     "manual": true,
     "scope": "第 4.4 节 Qwen4 全权重 DP2×TP1 EP2 单 API。仅第0层路由专家 W4A8 的第20行同请求同专家有效前驱，三轮混合请求，核双入口实际读取和恢复。",
     "wheel": "ad81f1c79a8a06760c73ed1d7d8b4e7bb7bf4fee9380caf861c68de1ee48766b",
-    "inputs": "b244ae5aec419e47782ce4068b20e14d8d7535afc05887cf588e9ba628788eff",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod108",
+    "inputs": "c9b29a862879c643833107cd08314c6d6aa0d7b2d46dfb95489f98caa2cde7df",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod108b",
     "cards": [
       2,
       5
@@ -38,18 +38,18 @@
     "qualification_granted": false,
     "status": "GUARDED",
     "check": "5aa5fbb3946179d3b902ab271256a3d1c5b819acac207907d26f0d624c78b439",
-    "controller": 1855278,
-    "guard": 1797617719.4693923,
-    "deadline": 1797621319.4693923,
-    "checkpoint": "QPROD108_WEIGHTS_LOADED"
+    "controller": 2011841,
+    "guard": 1797619028.3794358,
+    "deadline": 1797622628.3794358,
+    "checkpoint": "QPROD108B_NATIVE_RENDERER_BOOT"
   },
   "last_window": {
-    "name": "vprod107",
+    "name": "vprod109",
     "manual": true,
-    "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，显式局部 *.mlp.shared_experts.*，四层共享专家门控和下投影。7 个临时变体，逐请求压缩和同批尺度需独立实证，第20行需原址恢复。",
-    "wheel": "1754e10e10c3d2997d0be391185491009456beeaef085bdf97bf7bc0c158f2dc",
-    "inputs": "8c6ab681e47e16681cb40edc3e1616b48e1ab6b8a0a80acea75e0b27d0331f50",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod107",
+    "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，显式局部 *.mlp.experts.routed_experts，四层路由专家。7 个临时变体，逐请求压缩和同批尺度需独立实证，第20行需原址恢复。",
+    "wheel": "890c185d2ad1e0601b2b6ebbbe5b9401644961c0499017861db7bdc6adc3a412",
+    "inputs": "2250ec12be6053bab9251e57896ba2ecdd197560bf3cf974ec735d9ed51551e8",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod109",
     "cards": [
       2,
       5
@@ -57,31 +57,31 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "REVIEWED_PARTIAL_V1_SHARED",
-    "check": "6028b2cef9938022160414c4b61756d0575f80292223b9df85b1261da017bcb7",
-    "controller": 1811551,
-    "guard": 1797617391.024557,
-    "deadline": 1797620991.024557,
+    "status": "REVIEWED_PARTIAL_V1_ROUTED",
+    "check": "683f73609709bc2fbdda8384fc71c822076c368780798b6f59dcd06856f88dc8",
+    "controller": 1950133,
+    "guard": 1797618488.9632509,
+    "deadline": 1797622088.9632509,
     "checkpoint": "RELEASED",
-    "development_layers": 4,
     "guard_ended": true,
-    "ended": 1797617674.8999717,
-    "archive": "bb46ad4af15bcfbc12a610ae35b169af068fefd520c78d09bc78925dd18e9e5c",
-    "release": {
-      "completed": 14,
-      "elapsed": 267.6891556030605,
-      "exit": 0,
-      "removed": true
-    },
-    "guard_stops": 0,
-    "summary": "V1 四层共享专家 7 对中 5 对实改全部所选目标，20 和 31 部分。14 次两秩恢复和审计。第 11 行两次首波 token 改变，清理后全部同基线。",
-    "no_process_after": true,
+    "archive": "fb38dc274bd9bd2cdda1f4c1e0c4f9c8bab67370ca1b37756197a8178ed81ae6",
+    "ended": 1797618772.5380464,
     "health_after": [
       "OK",
       "OK"
     ],
-    "report": "vprod107-review.json",
-    "after_home_gib": 73
+    "after_home_gib": 73,
+    "no_process_after": true,
+    "development_layers": 4,
+    "release": {
+      "completed": 14,
+      "elapsed": 268.9983057900099,
+      "exit": 0,
+      "removed": true
+    },
+    "guard_stops": 0,
+    "summary": "V4.1 路由 W4A8，每个入口 7 项，6 项达到所选目标。14 次恢复和审计通过。同批两入口各 6 步。第20行每入口秩0、1的 W13 各改60、40行，W2 均无实改，物理3无相邻行。",
+    "report": "vprod109-review.json"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -5673,6 +5673,85 @@
       ],
       "report": "vprod106c-review.json",
       "after_home_gib": 74
+    },
+    {
+      "name": "vprod107",
+      "manual": true,
+      "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，显式局部 *.mlp.shared_experts.*，四层共享专家门控和下投影。7 个临时变体，逐请求压缩和同批尺度需独立实证，第20行需原址恢复。",
+      "wheel": "1754e10e10c3d2997d0be391185491009456beeaef085bdf97bf7bc0c158f2dc",
+      "inputs": "8c6ab681e47e16681cb40edc3e1616b48e1ab6b8a0a80acea75e0b27d0331f50",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod107",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "REVIEWED_PARTIAL_V1_SHARED",
+      "check": "6028b2cef9938022160414c4b61756d0575f80292223b9df85b1261da017bcb7",
+      "controller": 1811551,
+      "guard": 1797617391.024557,
+      "deadline": 1797620991.024557,
+      "checkpoint": "RELEASED",
+      "development_layers": 4,
+      "guard_ended": true,
+      "ended": 1797617674.8999717,
+      "archive": "bb46ad4af15bcfbc12a610ae35b169af068fefd520c78d09bc78925dd18e9e5c",
+      "release": {
+        "completed": 14,
+        "elapsed": 267.6891556030605,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "V1 四层共享专家 7 对中 5 对实改全部所选目标，20 和 31 部分。14 次两秩恢复和审计。第 11 行两次首波 token 改变，清理后全部同基线。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "report": "vprod107-review.json",
+      "after_home_gib": 73
+    },
+    {
+      "name": "qprod108",
+      "manual": true,
+      "scope": "第 4.4 节 Qwen4 全权重 DP2×TP1 EP2 单 API。仅第0层路由专家 W4A8 的第20行同请求同专家有效前驱，三轮混合请求，核双入口实际读取和恢复。",
+      "wheel": "ad81f1c79a8a06760c73ed1d7d8b4e7bb7bf4fee9380caf861c68de1ee48766b",
+      "inputs": "b244ae5aec419e47782ce4068b20e14d8d7535afc05887cf588e9ba628788eff",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod108",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "FAILED_PRE_INJECT_HTTP400_RELEASED",
+      "check": "5aa5fbb3946179d3b902ab271256a3d1c5b819acac207907d26f0d624c78b439",
+      "controller": 1855278,
+      "guard": 1797617719.4693923,
+      "deadline": 1797621319.4693923,
+      "checkpoint": "RELEASED",
+      "guard_ended": true,
+      "ended": 1797618395.38966,
+      "archive": "a5279805b2fb330a446b448e254c70b3a0d02609241843864ab7cd8a994c674f",
+      "release": {
+        "completed": 0,
+        "elapsed": 607.9857191930059,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "首轮双请求基线 HTTP 400，DP2_DELIVERY 触发隔离。仅 list/show，双秩空闲、启动代际 0，未发注入。响应体未留存。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "after_home_gib": 73,
+      "report": "qprod108-first-error.json"
     }
   ],
   "preflight_refusals": [
@@ -5737,10 +5816,10 @@
     ],
     "stage": "P2_4_4_Q_EP_PREVIOUS",
     "scheduled": false,
-    "active": "qprod108",
-    "latest": "vprod107",
-    "next_action": "qprod108 守卫 1855278，已完成模型加载，接续只读检查第 20 行前驱和双入口恢复。",
-    "updated_at": "2026-12-19T02:20:38+08:00",
+    "active": "qprod108b",
+    "latest": "vprod109",
+    "next_action": "qprod108b 原生渲染器启动中。按窗监看。vprod107d 只预检，路由第20行短题测试工具已入库。",
+    "updated_at": "2026-12-19T02:39:52+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -5819,8 +5898,12 @@
         }
       },
       "current_rows": [
-        2,
-        21
+        9,
+        10,
+        11,
+        20,
+        31,
+        37
       ],
       "strategy": "snapshot_with_readback",
       "reload": "qreload85-closed-compatibility-limit",
@@ -5828,6 +5911,13 @@
       "partial_evidence": [
         "qprod86-review.json",
         "vprod86-review.json"
+      ],
+      "transition": "第 2/21 行已保留独立局部证据及剩余预算和格式缺口。临时操作数专项，后续仍核完整范围。",
+      "current_evidence": [
+        "qprod105b-review.json",
+        "vprod106c-review.json",
+        "vprod107-review.json",
+        "vprod109-review.json"
       ]
     },
     "post_delivery_tools": {
@@ -7224,12 +7314,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T02:20:38+08:00",
+    "at": "2026-12-19T02:39:52+08:00",
     "head_at_check": "72b51298ad5765a0fb5f85eae66352295c617470",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "qprod108 守卫 1855278，已完成模型加载，接续只读检查第 20 行前驱和双入口恢复。",
-    "status": "QPROD108_WEIGHTS_LOADED",
+    "action": "qprod108b 原生渲染器启动中。按窗监看。vprod107d 只预检，路由第20行短题测试工具已入库。",
+    "status": "QPROD108B_NATIVE_RENDERER_BOOT",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -7944,7 +8034,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "4b2ddd47e64544d5066f9ed37bafef92e30212b121fefb2e34e828fc0a742e75",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "8d52a41ee7cd959f5677e17a4af5b7db00cca12d5331e993269ae132b0f28759",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -7952,7 +8042,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "f885828bf77b937c43a39ffde200f51113a886ceaf3e75505e8dc30133cfa47c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "2983ebf7d96f84dce63da29b5cd6df83a4287005b60db595377b033bb5ab7378",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -8222,7 +8312,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev68.json": "27f6a3cbf8120e26eb818e4b5e9cd53eea3db8b16ed38bdd1480405c7667a7b7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "d41557fbe7c047511114fb3f1731e310a9927e72bf74ef3886d16284170bac27",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "58a94790fa89e3a39e80923e95731de8b04b4487590f1ee807c922f29b221792",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev69.json": "20946f71b1ae942a2d417ae15519dbe2f56737fd1944a196191d6863a8572ddb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-installed.json": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe",
       "fault_injection/b3/service_reload_evidence.py": "6ee509ca1a3b5c30d2d58cc0fb169ee00f14b53ea032cc165f46c000f3f60aca",
@@ -8457,7 +8547,9 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev110.json": "d5781f89c0b5e7b2ac662080ae124d98db40cf918d9da2b9a698ca570e032475",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev111.json": "fda4a60e852265052ae046b94e09d5c8289ea1e458775effb460ecf907d236ca",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev111-installed.json": "546ef731d197941d4b479ffbf03f5c7ea8ee7c72e2015b235a028acaa008e79d",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev111-packaging.json": "de4d68887ce028b8771ffc9ebecc9ba20284703c22965ceac8fac599d605561e"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev111-packaging.json": "de4d68887ce028b8771ffc9ebecc9ba20284703c22965ceac8fac599d605561e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod109-review.json": "43c47e66e17dc2344396d035e7582ea557e31aa427a02052172a50affa7991f2",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod109-previous.json": "f62e4961294e84e7f673586247202230a127f36f72f99d91062dfa4533b5a6eb"
     },
     "preflight_only": [
       "qkl12",
@@ -12507,7 +12599,7 @@
     "dev108": {
       "scope": "第 20 行 DP2×TP1 EP2 第 0 层实际路由和相邻前驱。仅临时借用，保留同请求、同专家和真实物理读者。",
       "job": "qprod108",
-      "stage": "GUARDED",
+      "stage": "FAILED_PRE_INJECT_HTTP400_RELEASED",
       "wheel": "ad81f1c79a8a06760c73ed1d7d8b4e7bb7bf4fee9380caf861c68de1ee48766b",
       "installed": "ed2a5f921b0c0c04406fd805cee850c9055349f9c8cc72fbed14288aad23779c",
       "commit": "b307a9f7f1a7a01fd6a0a0d6737a6f1467a484db",
@@ -12518,10 +12610,50 @@
       "verified_preflight": true,
       "check_state": "bc4e710692681a0b0d02997a95b971fc0839bb982b578fa761599614a0586a61",
       "precheck": "5aa5fbb3946179d3b902ab271256a3d1c5b819acac207907d26f0d624c78b439",
-      "devices_used": false
+      "devices_used": false,
+      "window": {
+        "name": "qprod108",
+        "manual": true,
+        "scope": "第 4.4 节 Qwen4 全权重 DP2×TP1 EP2 单 API。仅第0层路由专家 W4A8 的第20行同请求同专家有效前驱，三轮混合请求，核双入口实际读取和恢复。",
+        "wheel": "ad81f1c79a8a06760c73ed1d7d8b4e7bb7bf4fee9380caf861c68de1ee48766b",
+        "inputs": "b244ae5aec419e47782ce4068b20e14d8d7535afc05887cf588e9ba628788eff",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod108",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "FAILED_PRE_INJECT_HTTP400_RELEASED",
+        "check": "5aa5fbb3946179d3b902ab271256a3d1c5b819acac207907d26f0d624c78b439",
+        "controller": 1855278,
+        "guard": 1797617719.4693923,
+        "deadline": 1797621319.4693923,
+        "checkpoint": "RELEASED",
+        "guard_ended": true,
+        "ended": 1797618395.38966,
+        "archive": "a5279805b2fb330a446b448e254c70b3a0d02609241843864ab7cd8a994c674f",
+        "release": {
+          "completed": 0,
+          "elapsed": 607.9857191930059,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "首轮双请求基线 HTTP 400，DP2_DELIVERY 触发隔离。仅 list/show，双秩空闲、启动代际 0，未发注入。响应体未留存。",
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "after_home_gib": 73,
+        "report": "qprod108-first-error.json"
+      },
+      "error_sha": "964c26d2f28a18b848d51f0adfc1811e4512b4ab6a67aea92fab29b2659ec16f"
     },
     "dev109": {
-      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "stage": "REVIEWED_PARTIAL_V1_ROUTED",
       "job": "vprod109",
       "inputs": "2250ec12be6053bab9251e57896ba2ecdd197560bf3cf974ec735d9ed51551e8",
       "wheel": "890c185d2ad1e0601b2b6ebbbe5b9401644961c0499017861db7bdc6adc3a412",
@@ -12532,7 +12664,48 @@
       "verified_preflight": true,
       "devices_used": false,
       "check_state": "609b271c1d211b993ac5b80c9b13a28c6020aa433d0b38d6c88afb889f85e09b",
-      "precheck": "683f73609709bc2fbdda8384fc71c822076c368780798b6f59dcd06856f88dc8"
+      "precheck": "683f73609709bc2fbdda8384fc71c822076c368780798b6f59dcd06856f88dc8",
+      "window": {
+        "name": "vprod109",
+        "manual": true,
+        "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，显式局部 *.mlp.experts.routed_experts，四层路由专家。7 个临时变体，逐请求压缩和同批尺度需独立实证，第20行需原址恢复。",
+        "wheel": "890c185d2ad1e0601b2b6ebbbe5b9401644961c0499017861db7bdc6adc3a412",
+        "inputs": "2250ec12be6053bab9251e57896ba2ecdd197560bf3cf974ec735d9ed51551e8",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod109",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "REVIEWED_PARTIAL_V1_ROUTED",
+        "check": "683f73609709bc2fbdda8384fc71c822076c368780798b6f59dcd06856f88dc8",
+        "controller": 1950133,
+        "guard": 1797618488.9632509,
+        "deadline": 1797622088.9632509,
+        "checkpoint": "RELEASED",
+        "guard_ended": true,
+        "archive": "fb38dc274bd9bd2cdda1f4c1e0c4f9c8bab67370ca1b37756197a8178ed81ae6",
+        "ended": 1797618772.5380464,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "after_home_gib": 73,
+        "no_process_after": true,
+        "development_layers": 4,
+        "release": {
+          "completed": 14,
+          "elapsed": 268.9983057900099,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "V4.1 路由 W4A8，每个入口 7 项，6 项达到所选目标。14 次恢复和审计通过。同批两入口各 6 步。第20行每入口秩0、1的 W13 各改60、40行，W2 均无实改，物理3无相邻行。",
+        "report": "vprod109-review.json"
+      },
+      "previous_readers": "f62e4961294e84e7f673586247202230a127f36f72f99d91062dfa4533b5a6eb"
     },
     "dev110_first_error": {
       "commit": "ebd0a569",
@@ -12547,6 +12720,58 @@
       "cpu": "546ef731d197941d4b479ffbf03f5c7ea8ee7c72e2015b235a028acaa008e79d",
       "negative": "de4d68887ce028b8771ffc9ebecc9ba20284703c22965ceac8fac599d605561e",
       "scope": "V2 只读回放，未上卡"
+    },
+    "dev108b": {
+      "stage": "GUARDED",
+      "job": "qprod108b",
+      "inputs": "c9b29a862879c643833107cd08314c6d6aa0d7b2d46dfb95489f98caa2cde7df",
+      "wheel": "ad81f1c79a8a06760c73ed1d7d8b4e7bb7bf4fee9380caf861c68de1ee48766b",
+      "commit": "b307a9f7f1a7a01fd6a0a0d6737a6f1467a484db",
+      "installed": "ed2a5f921b0c0c04406fd805cee850c9055349f9c8cc72fbed14288aad23779c",
+      "scope": "Qwen4 DP2 TP1 EP2 第20行。原生右截短 93，实收完整图与同前缀。保留 qprod108 首错。",
+      "qualification_granted": false,
+      "driver": "da67ed3f",
+      "prior": "a5279805b2fb330a446b448e254c70b3a0d02609241843864ab7cd8a994c674f",
+      "cpu": "40f819d53f4b558e4427aadd0640e0bca141edec2a15ec8be4b089fe6680e255",
+      "verified_preflight": {
+        "state": "3e262e01261cefc6295c9f5ab1667fddd3d98fbc531a6c8c0ca3b7db9505288e",
+        "check": "5aa5fbb3946179d3b902ab271256a3d1c5b819acac207907d26f0d624c78b439",
+        "lengths": [
+          101,
+          93,
+          101,
+          93,
+          101,
+          93,
+          101
+        ],
+        "devices_used": false
+      },
+      "check_state": "3e262e01261cefc6295c9f5ab1667fddd3d98fbc531a6c8c0ca3b7db9505288e",
+      "precheck": "5aa5fbb3946179d3b902ab271256a3d1c5b819acac207907d26f0d624c78b439"
+    },
+    "dev107d": {
+      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "job": "vprod107d",
+      "inputs": "1e8f73ac70f560c9f4ecd559f94041d2fe1969d12085859b33fda8a25a18c54f",
+      "wheel": "1754e10e10c3d2997d0be391185491009456beeaef085bdf97bf7bc0c158f2dc",
+      "commit": "07cbd1e6771d85d02e9c49d8fbcfecab1f1f5972",
+      "installed": "9814e396d9979f90f78184e5b3b3900019419cd9a51539d25340ceb438e997bb",
+      "scope": "V4.1 共享专家第20、31行。短题直接前向，开发制品与 vprod107 相同。",
+      "qualification_granted": false,
+      "driver": "da67ed3f",
+      "prior": "bb46ad4af15bcfbc12a610ae35b169af068fefd520c78d09bc78925dd18e9e5c",
+      "cpu": "2a8bde7e73102579034534dc6a519220b06cabb559e85fa251e4686b6b9a4861",
+      "verified_preflight": {
+        "state": "e8b597bb8d7afde9613d44bfa935d67d6d829f37406868776365b05780a6c8eb",
+        "check": "6028b2cef9938022160414c4b61756d0575f80292223b9df85b1261da017bcb7",
+        "devices_used": false
+      }
+    },
+    "dev109d_driver": {
+      "commit": "5ce0b95a",
+      "cpu": "ccc93f1b3b3a11d9ac9a93861303f21edcbdad18581696c38fda847906a40b85",
+      "scope": "第20行 V1 路由仅短题。需独立封存并核实际命中。"
     }
   },
   "device_hold": {

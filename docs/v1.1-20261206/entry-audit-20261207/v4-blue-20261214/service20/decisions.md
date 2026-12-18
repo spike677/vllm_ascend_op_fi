@@ -927,3 +927,8 @@ vprod106c 使用相同制品、输入与预检摘要，两秩完成注册和推�
 
 - [vprod107](projection-inventory.md) 的 14 次恢复与五个覆盖所选目标的变体分列。按逻辑层与物理读者核算，第 20、31 行只补缺口。
 - dev110 的 Worker 端进入 wheel，宿主端因 setup.py 的 HOST 漏项未进入，离库 241 例中 1 错。保留原 SHA。dev111 修复并在构建时核对两端源码。[两端分别缺失的负例](dev111-packaging.json)均拒绝构建。[离库](cpu-dev111-installed.json) 11 + 241 通过。V2 行观察和跨引擎关联限只读，未给 .88 现场写入资格。
+
+### 12 月 19 日 · 请求模板与分片证据
+
+- qprod108 [首错](qprod108-first-error.json)发生在基线，HTTP 400 后 DP2_DELIVERY 隔离，实际操作只有 list/show，代际为 0。请求架构解析曾通过，但 Qwen4Renderer._apply_chat_template 明确拒绝继续末条消息。原响应体缺失，保留[归档分支复算](qprod108-render-control.json)。qprod108b 仍用同一 dev108，原生右截短为 93，验证图像占位完整、同前缀及每秩真实消费。失败不可重发。
+- [vprod109](vprod109-review.json) 双入口均有 20 次第 20 行命中，但 W13 两秩实际改变 60 与 40 行。保留不同分片的真实值，撤回将秩 0 行数代入秩 1 的进度数字。保持短题与 201 位置图文条件分列。vprod107d 限共享专家第 20、31 行，路由短题只补第 20 行。许可与统计均按封存的补测清单核对，不能把未执行项计通过。
