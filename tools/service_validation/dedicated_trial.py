@@ -8,6 +8,7 @@ import subprocess as sp
 import sys
 import time
 import urllib.request
+import urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 import replica_cold as cold
@@ -276,10 +277,8 @@ def check():
         tokenizer=DeepseekV41Tokenizer.from_pretrained('/model',local_files_only=True)
         save('direct-inputs',cases.direct_inputs(tokenizer))
     if EP_PREVIOUS:
-        for i,image in enumerate(cases.images()):
-            req=ChatCompletionRequest.model_validate(cases.previous_request(image,i))
-            require(req.continue_final_message==bool(i%2) and req.add_generation_prompt!=bool(i%2)
-                    and req.return_token_ids and req.max_tokens==4,'PREVIOUS_REQUEST')
+        from vllm.renderers.base import BaseRenderer
+        save('previous-render',cases.previous_render(ChatCompletionRequest,BaseRenderer))
     if BOUNDARY:
         for i,image in enumerate(cases.images()):
             req=ChatCompletionRequest.model_validate(cases.boundary_request(image,i))
@@ -342,8 +341,24 @@ def infer(label,indices):
         raw=json.dumps(payload,sort_keys=True).encode()
         req=urllib.request.Request(BASE+cases.ENDPOINT,data=raw,
                 headers={'Content-Type':'application/json','X-Dcat-Test':os.environ['DCAT_TESTER_KEY']})
-        with urllib.request.urlopen(req,timeout=timeout) as res:
-            data=json.load(res)
+        try:
+            with urllib.request.urlopen(req,timeout=timeout) as res:
+                data=json.load(res)
+        except urllib.error.HTTPError as exc:
+            # Keep only bounded diagnostic categories, never headers or input data.
+            with exc:
+                detail=exc.read(16384)
+            try:
+                info=json.loads(detail)
+            except (ValueError,UnicodeError):
+                info=None
+            error=info.get('error',info) if isinstance(info,dict) else {}
+            key=error.get('param') if isinstance(error,dict) else None
+            save(label+'-error-'+str(index),dict(status=exc.code,index=index,
+                 param=key if type(key) is str and key in payload else None,
+                 input_sha256=hashlib.sha256(raw).hexdigest(),
+                 response_prefix_sha256=hashlib.sha256(detail).hexdigest()))
+            raise
         ids,text,reason=cases.choice(data,4)
         return dict(input_sha256=hashlib.sha256(raw).hexdigest(),index=index,tokens=ids,text=text,
                     reasoning=reason,response=data)

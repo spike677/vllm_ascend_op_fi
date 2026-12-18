@@ -1031,6 +1031,9 @@ def review(folder):
         if previous_packets:
             contracts=[v for v in contracts if v['mode']=='previous']
             require(len(contracts)==1 and contracts[0]['unit']=='borrowed_input','PREVIOUS_CONTRACT')
+            require(json.loads(read('check/previous-render.json'))==dict(
+                geometry_only=True,offset=17,image_tokens=64,lengths=[101,93,101,93,101,93,101]),
+                'PREVIOUS_RENDER')
         elif packets and not combined_packets:
             contracts=[v for v in contracts if (v['mode']=='shared_int8')==shared_packets]
         if v41 and not snapshots and not batched:

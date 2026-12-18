@@ -57,7 +57,7 @@ def boundary_request(image,index):
 
 
 def previous_samples():
-    # Each wave has an original prompt and a continuation. The pair for
+    # Each wave has a full prompt and a right-truncated prefix. The pair for
     # wave 0 also runs before enable and after clean on the same images.
     return [[0,1],[2,3],[4,5]]
 
@@ -67,10 +67,9 @@ def previous_request(image,index):
     require(type(index) is int and 0<=index<7,'PREVIOUS_INDEX')
     item=request(image,4)
     if index%2:
-        text=item['messages'][0]['content'][-1]
-        require(text['text'].endswith('color names.'),'PREVIOUS_SUFFIX')
-        text['text']=text['text'][:-1]
-        item.update(add_generation_prompt=False,continue_final_message=True)
+        # The native Qwen4 renderer rejects continue_final_message. The
+        # requested suffix must instead be an intact post-expansion prefix.
+        item.update(truncate_prompt_tokens=93,truncation_side='right')
     return item
 
 
@@ -178,3 +177,23 @@ def direct_inputs(tokenizer):
                             ids=ids))
     require(len({tuple(x['ids']) for x in records}) == len(records), 'DIRECT_PROMPTS')
     return records
+
+def previous_render(protocol, renderer):
+    """Replay the installed post-expansion branch on the measured fixture geometry."""
+    from types import SimpleNamespace
+    result=[]
+    # qprod105b's 101 positions include an image at [17,81).
+    for index,image in enumerate(images()):
+        req=protocol.model_validate(previous_request(image,index))
+        require(req.add_generation_prompt and not req.continue_final_message and
+                req.return_token_ids and req.max_tokens==4,'PREVIOUS_REQUEST')
+        params=req.build_tok_params(SimpleNamespace(max_model_len=8192))
+        span=SimpleNamespace(offset=17,length=64)
+        inp=dict(type='multimodal',prompt_token_ids=list(range(101)),mm_placeholders={'image':[span]})
+        renderer._truncate_expanded_prompt(SimpleNamespace(tokenizer=None),inp,params)
+        length=93 if index%2 else 101
+        require(inp['prompt_token_ids']==list(range(length)) and
+                inp['mm_placeholders']['image']==[span] and length>=span.offset+span.length,
+                'PREVIOUS_TRUNCATION')
+        result.append(length)
+    return dict(geometry_only=True,lengths=result,offset=17,image_tokens=64)

@@ -23,9 +23,9 @@ class PreviousRequest(unittest.TestCase):
         for a,b in previous_samples():
             self.assertEqual(previous_request(self.images[a],a),request(self.images[a],4))
             row=previous_request(self.images[b],b)
-            self.assertFalse(row['add_generation_prompt'])
-            self.assertTrue(row['continue_final_message'])
-            self.assertTrue(row['messages'][0]['content'][-1]['text'].endswith('color names'))
+            self.assertEqual(row,dict(request(self.images[b],4),
+                                      truncate_prompt_tokens=93,truncation_side='right'))
+            self.assertNotIn('continue_final_message',row)
         self.assertEqual(inputs(self.images,self.results,self.first)[2]['tail'],[9,8])
 
     def test_not_a_prefix(self):

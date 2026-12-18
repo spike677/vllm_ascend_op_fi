@@ -73,8 +73,14 @@ def check(doc,label,images,layout,group):
     seen=set()
     evidence=[]
     for i,indices in enumerate(batches):
-        prompt=inputs(images,doc(label+'-wave-'+str(i)),indices)
+        wave=doc(label+'-wave-'+str(i))
+        prompt=inputs(images,wave,indices)
+        for record in wave:
+            ids=record['response']['prompt_token_ids']
+            require(ids[16:82]==[248053]+[248056]*64+[248054],'TERMINAL_IMAGE')
         require(i or prompt==before,'ON_INPUT')
+        require(set(prompt)=={101,93} and prompt[93]['tail']==[1829,4874]
+                and prompt[101]['tail']==[248068,248069],'TERMINAL_SUFFIX')
         ranks=doc(label+'-query-'+str(i))['ranks']
         records=[r['value']['report']['records'] for r in ranks]
         rows=[]
