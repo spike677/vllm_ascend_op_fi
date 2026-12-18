@@ -106,11 +106,15 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
                 and inv.placement and inv.targets[target.scope.name] is target,'EP_SCALE_SCOPE')
         self.setup(runner,target,ops,spec,measure)
 
+    def first_site(self,inv):
+        site,=inv.layers
+        return site
+
     def setup(self,runner,target,ops,spec,measure):
         inv=target.inventory
         self._init_schedule(runner,target,ops,spec,measure)
         self.inv=inv
-        self.site,=inv.layers
+        self.site=self.first_site(inv)
         self.group=inv.identity['replica']
         self.dp=self.site.module.moe_config.dp_group
         self.local=inv.placement.slots[inv.placement.members.index(inv.identity['rank'])]
@@ -118,6 +122,11 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         self.active=self.recovery_required=False
         self.failures=self.total=0
         self.records=[]
+
+    def bind_layers(self):
+        layer=self.inv.cache.model.get_submodule(self.inv.cache.prefix+'.'+str(self.site.layer))
+        self._bind(layer.mlp,'forward',self.run)
+        self._bind(self.site.module,'_select_experts',partial(self.observe,self.selection))
 
     def attach(self):
         from fault_injection.b3.service_qsa_input import _digest
@@ -128,15 +137,12 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
                 'EP_READER_STACK')
         self.inv.current(self.module.scope)
         self.check_pair()
-        expert=self.site.module
-        layer=self.inv.cache.model.get_submodule(self.inv.cache.prefix+'.'+str(self.site.layer))
         d=self.site.comm.token_dispatcher
         self.extra=sys.modules[PREFIX+'moe_comm_method']._EXTRA_CTX
         try:
-            self._bind(layer.mlp,'forward',self.run)
+            self.bind_layers()
             for obj,name,fn in (
                     (self.dp,'all_gather',self.gather),
-                    (expert,'_select_experts',self.selection),
                     (d,'token_dispatch',self.dispatch),
                     (torch.ops._C_ascend,GMM_GATE,partial(self.gmm,True)),
                     (self.ops,GMM,partial(self.gmm,False)),

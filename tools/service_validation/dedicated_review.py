@@ -252,6 +252,9 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
             from fault_injection.b3.environment import fingerprint
             packet=dict(epoch=fingerprint([key,opened['evidence']['operation'],ep_layout.identity]),
                         mode=dispatch['mode'])
+            if dispatch.get('layer_axis')=='ep_stack.1':
+                from tools.service_validation.ep_layer_review import last_read
+                packet['paths']=dispatch['paths']
         extra=last_read(previous,final,tuple(apis[0]['members']),ep_layout,dispatch['k'],packet=packet)
     for phase in ('idle','final'):
         audit=doc(label+'-'+phase)

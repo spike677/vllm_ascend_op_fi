@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries, ep_layers
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -74,13 +74,14 @@ class PairedControl:
             from .service_control import reject
             return reject('REFERENCE_ONLY')
         require(getattr(self,'replicated_queries',False)==dp_queries(),'DP_QUERY_TASK_DRIFT')
+        require(getattr(self,'ep_layers',False)==ep_layers(),'DEDICATED_LAYER_DRIFT')
         require(getattr(self,'ep_temporary',False)==ep_packets(),'EP_INPUT_DRIFT')
         require(getattr(self,'ep_snapshots',False)==ep_w13(),'DEDICATED_EP_DRIFT')
         if producers():
             require(v41_queries() is getattr(self,'v41',False),'QUERY_PROFILE_DRIFT')
         if producers() and action=='enable':
             impl=projection_adapter()
-            FILTER=impl.W13_FILTER if w13_trial() else impl.EP_FILTER if ep_packets() else impl.FILTER
+            FILTER=impl.W13_FILTER if w13_trial() else impl.EP_FILTER if ep_packets() and not ep_layers() else impl.FILTER
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
                 return reject('EXPLICIT_SHARED_SCOPE_REQUIRED' if v41_queries() and
@@ -154,6 +155,7 @@ class PairedControl:
         self.routed_inputs=ep_inputs()
         self.ep_snapshots=ep_w13()
         self.ep_temporary=ep_packets()
+        self.ep_layers=ep_layers()
         self.replicated_queries=dp_queries()
         self.held=None
         self.gate, self.census, self.d = gate,census,gate.local
@@ -202,8 +204,12 @@ class PairedControl:
                 from fault_injection.b3.service_expert_join import packets
                 from fault_injection.b3.environment import fingerprint
                 epoch=fingerprint([self.current['key'],self.held[0]['operation'],self.layout.identity])
+                opts = {}
+                if getattr(self,'ep_layers',False):
+                    from fault_injection.b3.service_expert_layers import layer_packets as packets
+                    opts['paths']=self.layer_paths
                 joined=packets(reports,self.layout,self.members,k=self.topk,epoch=epoch,
-                               mode=CONTRACTS[self.current['name']].mode)
+                               mode=CONTRACTS[self.current['name']].mode,**opts)
             else:
                 require(all(report['ticket']==held['undo']['scope']
                             for report,held in zip(reports,self.held,strict=True)), 'EP_UNDO_SCOPE')
@@ -261,7 +267,7 @@ class PairedControl:
                 if getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False):
                     from fault_injection.b3.service_expert_replica import verify, verify_inputs
                     ordered=[records[r] for r in self.members]
-                    layout=verify_inputs(ordered,self.owners,name) if ep_packets() else verify(ordered,self.owners)
+                    layout=verify_inputs(ordered,self.owners,name,layered=ep_layers()) if ep_packets() else verify(ordered,self.owners)
                     grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
                     require(len(grants)==1 and all(x['permit'] in grants for x in ordered),'EP_TRIAL_DRIFT')
                     sites[name]=dict(site=ordered[0]['site'],permit=grants.pop(),
@@ -431,7 +437,7 @@ class PairedControl:
         if transient and enable:
             from fault_injection.b3.service_expert_replica import verify_inputs
             sites=[ev['discovery'][str(rank)] for rank in self.members]
-            placement=verify_inputs(sites,self.owners,name)
+            placement=verify_inputs(sites,self.owners,name,layered=ep_layers())
             ev['placement']=placement.identity
         async def barrier(phase,label,*,prepared=None):
             start=time.monotonic_ns()
@@ -570,6 +576,8 @@ class PairedControl:
             self.held=prepared if armed else None
             self.layout=placement if armed else None
             self.topk=sites[0]['dispatch']['k'] if armed else None
+            if getattr(self,'ep_layers',False):
+                self.layer_paths=tuple(sites[0]['dispatch']['paths']) if armed else None
         self.pinned=pinned if armed else None
         self.current=dict(name=name,owner=ctx.owner,key=key,site=site) if armed else None
         self.completed=0

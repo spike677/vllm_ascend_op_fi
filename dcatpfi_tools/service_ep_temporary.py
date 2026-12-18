@@ -17,6 +17,8 @@ from .service_ep_scale import ExpertScaleSession,MAX_STEPS
 
 
 class PacketSession(ExpertScaleSession):
+    page_class = FrameLog
+
     def __init__(self,runner,target,ops,spec,*,measure):
         inv=target.inventory
         require(inv.runner is runner and inv.ops is ops and not measure and inv.placement
@@ -36,7 +38,7 @@ class PacketSession(ExpertScaleSession):
                 and hold['key'][-1]==name and hold['stage']=='applied' and hold['action']=='enable'
                 and hold['operation'],'EP_INPUT_HOLD')
         self.epoch=fingerprint([hold['key'],hold['operation'],self.inv.placement.identity])
-        self.pages=FrameLog(Path('/dev/shm'),self.epoch,self.group['dp'],self.inv.identity['rank'],MAX_STEPS)
+        self.pages=self.page_class(Path('/dev/shm'),self.epoch,self.group['dp'],self.inv.identity['rank'],MAX_STEPS)
         try:
             super().attach()
         except BaseException:
@@ -138,3 +140,91 @@ class PacketSession(ExpertScaleSession):
     def report(self):
         data=super().report()
         return dict(data,epoch=self.epoch,idle=data['idle'] and self.pages is None)
+
+
+class StepPages(FrameLog):
+    """Share only the scheduled frame, never expert choices or dispatches.
+
+    Every layer still calls the real gather, and checks the local part before
+    any changes. The first gather establishes both sources for this step.
+    """
+    def publish(self, step, frame):
+        if step == self.sent + 1:
+            super().publish(step, frame)
+            self.current = None
+            self.frame = frame
+        else:
+            require(step == self.seen == self.sent and self.current is not None
+                    and frame == self.frame, 'EP_LAYER_SOURCE')
+
+    def consume(self, step, local, extent):
+        if self.current is None:
+            self.current = super().consume(step, local, extent)
+            self.extent = extent
+        require(step == self.sent == self.seen and self.frame == local and self.extent == extent,
+                'EP_LAYER_EXTENT')
+        return self.current
+
+
+class LayerSession(PacketSession):
+    """A single dispatcher hook for all declared sites sharing that object."""
+    page_class = StepPages
+    layer_scope = True
+
+    def __init__(self, runner, target, ops, spec, *, measure):
+        super().__init__(runner, target, ops, spec, measure=measure)
+        self.sites = self.inv.layers
+        self.paths = [s.path for s in self.sites]
+        dispatch = target.facts['dispatch']
+        require(len(self.sites) > 1 and self.paths == dispatch['paths']
+                and dispatch['layer_axis'] == 'ep_stack.1'
+                and all(s.fused and s.comm is self.site.comm
+                        and s.module.moe_config.dp_group is self.dp for s in self.sites),
+                'EP_LAYER_DISPATCH')
+        self.cursor = 0
+        self.tracks = [[] for _ in self.sites]
+        self.totals = [0 for _ in self.sites]
+
+    def first_site(self, inv):
+        return inv.layers[0]
+
+    def bind_layers(self):
+        from functools import partial
+        for index, site in enumerate(self.sites):
+            layer = self.inv.cache.model.get_submodule(self.inv.cache.prefix+'.'+str(site.layer))
+            self._bind(layer.mlp, 'forward', partial(self.visit, index))
+            self._bind(site.module, '_select_experts', partial(self.observe, partial(self.select, site)))
+
+    def select(self, site, args, kw, out):
+        require(self.site is site, 'EP_LAYER_SELECTOR')
+        self.selection(args, kw, out)
+
+    def visit(self, index, base, *args, **kw):
+        if self.first_failure or self.active or self.cursor != index:
+            if not self.first_failure:
+                self.fail(ValueError('EP_LAYER_ORDER'))
+            return base(*args, **kw)
+        self.site = self.sites[index]
+        self.records = self.tracks[index]
+        self.total = self.totals[index]
+        self.steps = self.completed = len(self.records)
+        result = super().run(base, *args, **kw)
+        self.totals[index] = self.total
+        if not self.first_failure:
+            self.cursor = (index + 1) % len(self.sites)
+        return result
+
+    def report(self):
+        from fault_injection.b3.service_expert_layers import encode_layers
+        # Reporting never blocks clean. A partial forward has no usable proof.
+        row = super().report()
+        row.update(paths=self.paths, records=[], frames=[])
+        if not self.first_failure:
+            try:
+                require(not self.active and self.cursor == 0, 'EP_LAYER_SHORT_STEP')
+                row.update(encode_layers(self.epoch, self.inv.identity['rank'], self.paths, self.tracks))
+            except (ValueError, KeyError, TypeError, IndexError) as exc:
+                self.fail(exc)
+                row['first_failure'] = self.first_failure
+                row['attempts'].update(attempts=1, failed=1)
+        return row

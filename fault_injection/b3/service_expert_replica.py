@@ -79,8 +79,8 @@ def verify(records,owners):
     return table
 
 
-def verify_inputs(records,owners,name):
-    from .service_expert_binding import ADAPTER,EP_FILTER,EP_INPUTS,EP_SHARED,W13_MODULE,ACT_METHOD,METHOD,W13_LAYER
+def verify_inputs(records,owners,name,*,layered=False):
+    from .service_expert_binding import ADAPTER,EP_FILTER,EP_INPUTS,EP_SHARED,W13_MODULE,ACT_METHOD,METHOD,W13_LAYER,FILTER
     from .service_expert_storage import OFFSETS
     from .service_catalogue import CONTRACTS
     from .service_projection_plan import UNITS
@@ -92,16 +92,26 @@ def verify_inputs(records,owners,name):
     unit=UNITS[spec.mode]
     method=METHOD if unit=='consumer_scale' else ACT_METHOD
     site=records[0]['site']
+    layers=[W13_LAYER]
+    if layered:
+        layers=info['layers']
+        require(len(layers)>1 and layers==list(range(len(layers)))
+                and all(type(i) is int for i in layers)
+                and info.get('layer_axis')=='ep_stack.1' and site.endswith('.'+FILTER['module_glob'])
+                and info['paths']==[site.replace('*.',str(i)+'.') for i in layers],
+                'EP_STACK_TARGETS')
+    else:
+        require('layer_axis' not in info and len(info['paths'])==1 and site.endswith('.'+W13_MODULE)
+                and site.replace('*.', '')==info['paths'][0], 'EP_LOCAL_TARGET')
     require(info['adapter']==ADAPTER and info['required']=='AllGather/count'
             and info['domain']=='allgather_source_to_local_slot.1'
-            and info['filter']==EP_FILTER and info['partial_scope'] is True
+            and info['filter']==(FILTER if layered else EP_FILTER) and info['partial_scope'] is True
             and info['recovery']=='temporary_packet' and not spec.persistent
             and info.get('scale_domain')==('source_engine_valid_batch.1' if name in EP_SHARED else None)
             and info['unit']==unit and info['mode']==spec.mode and info['variant']==spec.version
-            and info['fused']==[True] and len(info['paths'])==1 and site.endswith('.'+W13_MODULE)
-            and site.replace('*.', '')==info['paths'][0] and info['map_element_bytes'] in (4,8)
+            and info['fused']==[True]*len(layers) and info['map_element_bytes'] in (4,8)
             and info['readers']==grouped_readers(info['fused']) and info['protected_offsets']==list(OFFSETS)
-            and info['opaque_activation_layers']==([W13_LAYER] if unit=='producer' else [])
+            and info['opaque_activation_layers']==(layers if unit=='producer' else [])
             and all(x['method']==method and x['dispatch']==info and x['site']==site for x in records)
             and all(len({r[k] for r in records})==len(records) for k in ('ticket','witness')),
             'GROUP_EP_INPUT_SELECTION')

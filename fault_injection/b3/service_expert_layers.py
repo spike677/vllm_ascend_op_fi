@@ -1,0 +1,135 @@
+"""Bounded lossless receipts for a stack of AllGather readers.
+
+The step number belongs to the scheduler. A step can visit multiple
+independent expert modules. Retain the signed inverse map for each visit.
+Only metadata is serialized. No tensors, token IDs or weight data.
+"""
+import base64
+import hashlib
+import json
+import zlib
+
+from .service_projection import require
+
+
+# A clean includes both the pre-clean and final report for each of two
+# Workers. Leave 4 MiB of the 16 MiB control channel for the other fields.
+WIRE_PER_WORKER = 3 * 1024 * 1024
+RAW_PER_LAYER = 2 * 1024 * 1024
+RAW_PER_WORKER = 48 * 1024 * 1024
+STEP_LIMIT = 96
+
+
+def _natural(value):
+    return type(value) is int and value >= 0
+
+
+def _payload(epoch, rank, paths, rows):
+    return json.dumps([epoch, rank, paths, rows], sort_keys=True,
+                      allow_nan=False, separators=(',', ':')).encode()
+
+
+def _check_step(paths, rows, step):
+    require(0 < step <= STEP_LIMIT and len(paths) == len(set(paths)) == len(rows)
+            and paths and all(type(k) is str and k for k in paths), 'EP_LAYER_SET')
+    first = rows[0]
+    require(all(rec['step'] == step and rec['frame'] == first['frame']
+                and rec['extent'] == first['extent'] and rec['frame_hash'] == first['frame_hash']
+                and rec['returned'] == first['returned'] for rec in rows), 'EP_LAYER_BATCH')
+
+
+def step_digest(epoch, rank, paths, rows, step):
+    _check_step(paths, rows, step)
+    return hashlib.sha256(_payload(epoch, rank, paths, rows)).hexdigest()
+
+
+def encode_layers(epoch, rank, paths, layers):
+    """Use one compression stream per module. A late dummy only extends step hashes."""
+    require(0 < len(paths) == len(layers) and len(layers[0]) <= STEP_LIMIT, 'EP_LAYER_COUNT')
+    records = [step_digest(epoch, rank, paths, rows, i)
+               for i, rows in enumerate(zip(*layers, strict=True), 1)]
+    frames = []
+    for path, visits in zip(paths, layers, strict=True):
+        raw = _payload(epoch, rank, path, visits)
+        require(len(raw) <= RAW_PER_LAYER, 'EP_LAYER_RAW')
+        packed = base64.b64encode(zlib.compress(raw, 6)).decode('ascii')
+        frames.append(dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest(), data=packed))
+    bounds(frames)
+    return dict(records=records, frames=frames)
+
+
+def bounds(frames):
+    require(all(type(r['data']) is str and _natural(r['size']) and
+            0 < r['size'] <= RAW_PER_LAYER for r in frames)
+            and sum(len(r['data']) for r in frames) <= WIRE_PER_WORKER
+            and sum(r['size'] for r in frames) <= RAW_PER_WORKER, 'EP_LAYER_BUDGET')
+
+
+def decode_layers(report, rank, paths):
+    frames = report['frames']
+    bounds(frames)
+    require(len(frames) == len(paths) > 0 and
+            len(report['records']) == report['steps'] == report['completed_steps'] <= STEP_LIMIT,
+            'EP_LAYER_COMPLETION')
+    out = []
+    for path, receipt in zip(paths, frames, strict=True):
+        try:
+            src = base64.b64decode(receipt['data'], validate=True)
+            decoder = zlib.decompressobj()
+            raw = decoder.decompress(src, receipt['size'] + 1)
+        except (ValueError, zlib.error) as exc:
+            raise ValueError('EP_LAYER_COMPRESSION') from exc
+        require(decoder.eof and not decoder.unconsumed_tail and not decoder.unused_data
+                and len(raw) == receipt['size'] and hashlib.sha256(raw).hexdigest() == receipt['sha256'],
+                'EP_LAYER_BYTES')
+        epoch, contributor, target, visits = json.loads(raw)
+        require(epoch == report['epoch'] and contributor == rank and target == path and
+                len(visits) == report['steps'], 'EP_LAYER_BINDING')
+        out.append(visits)
+    for i, rows in enumerate(zip(*out, strict=True), 1):
+        require(step_digest(report['epoch'], rank, paths, rows, i) == report['records'][i-1],
+                'EP_LAYER_SEQUENCE')
+    return out
+
+
+def layer_packets(reports, placement, group, *, k, epoch, mode, paths):
+    """Apply the same two-rank dispatch checks to every bound expert layer."""
+    from collections import Counter
+    from .environment import fingerprint
+    from .service_expert_join import packets
+
+    require(len(reports) == len(group) == 2 and len(paths) == len(set(paths)) > 1,
+            'EP_STACK_MEMBERS')
+    require(all(r['pending_join'] is True and r['epoch'] == epoch and not r['first_failure']
+                and not r['open_step'] and not r['recovery_required'] and r['paths'] == list(paths)
+                and r['steps'] == reports[0]['steps'] for r in reports), 'EP_STACK_SEQUENCE')
+    decoded = [decode_layers(r, rank, paths) for r, rank in zip(reports, group, strict=True)]
+    summaries = [{} for _ in reports]
+    for path, sides in zip(paths, zip(*decoded, strict=True), strict=True):
+        selected = [dict(report, records=visits) for report, visits in zip(reports, sides, strict=True)]
+        observed = packets(selected, placement, group, k=k, epoch=epoch, mode=mode)
+        for dst, proof in zip(summaries, observed, strict=True):
+            dst[path] = {key:proof[key] for key in (
+                'attempts','readers','active_pairs','per_engine','from_peer','remote_to_idle',
+                'nonbusiness_exceptions','active_steps','experts_seen','orders_sha256',
+                'changed','adjacent','dispatch_steps')}
+    result = []
+    for report, by_path in zip(reports, summaries, strict=True):
+        def total(key):
+            return sum(item[key] for item in by_path.values())
+
+        def counts(key):
+            combined = Counter()
+            for item in by_path.values():
+                combined.update(item[key])
+            return dict(combined)
+
+        seen = sorted({expert for item in by_path.values() for expert in item['experts_seen']})
+        result.append(dict(report, pending_join=False, by_path=by_path,
+            attempts=counts('attempts'), readers=total('readers'), active_pairs=total('active_pairs'),
+            per_engine=counts('per_engine'), from_peer=total('from_peer'),
+            remote_to_idle=total('remote_to_idle'), experts_seen=seen,
+            nonbusiness_exceptions=counts('nonbusiness_exceptions'),
+            orders_sha256=fingerprint([v['orders_sha256'] for v in by_path.values()]),
+            changed=counts('changed'), adjacent=total('adjacent'), dispatch_steps=total('dispatch_steps')))
+    return result

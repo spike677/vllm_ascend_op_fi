@@ -664,12 +664,12 @@ def activation_report(rep,dispatch,stats,prior):
                  omitted=rep['omitted'],altered_codes=sum(codes.values()),altered_scales=sum(scales.values()))
 
 
-def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=None):
+def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=None,layered=False):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_expert_binding import FILTER,verify_record as verify_group,prepared_shards
     w13=contract['unit']=='persistent_scale'
     packets=owners is not None and not w13
-    if packets:
+    if packets and not layered:
         from fault_injection.b3.service_expert_binding import EP_FILTER as FILTER
     if w13:
         from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER
@@ -687,7 +687,7 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
         verify_group(sites,[0,1])
     elif packets:
         from fault_injection.b3.service_expert_replica import verify_inputs
-        layout=verify_inputs(sites,owners,name)
+        layout=verify_inputs(sites,owners,name,layered=layered)
         require(opened['placement']==layout.identity and 'allocation_budget' not in opened,'EP_PACKET_SCOPE')
     else:
         from fault_injection.b3.service_expert_replica import verify
@@ -697,7 +697,7 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
         owners.clean(opened['drained'],clean['applied'])
         check_agreement(opened['operation'],opened['drained'],opened['reserved'],owners.members,placement=layout)
     result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True,ep_layout=layout,
-                        previous=previous_images is not None)
+                        previous=previous_images is not None or layered and contract['mode']=='previous')
     dispatch=sites[0]['dispatch']
     if activating:
         require(dispatch['mode']==contract['mode'] and dispatch['unit']==contract['unit']
@@ -723,7 +723,10 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
         require([r['operands']for r in clean[stage]]==proofs and
                 [r['scope']for r in clean[stage]]==[s['ticket']for s in sites],'GROUP_READBACK')
     if packets:
-        from tools.service_validation.ep_packet_review import consumption
+        if layered:
+            from tools.service_validation.ep_layer_review import consumption
+        else:
+            from tools.service_validation.ep_packet_review import consumption
         result=consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout)
         if previous_images is not None:
             from tools.service_validation.ep_terminal_review import check
@@ -984,7 +987,7 @@ def review(folder):
         focus='exercise' in profile
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task in ('v41-shared-inputs','v41-batched-shared')
         shared_ffn=inputs or task=='v41-shared-snapshots'
@@ -995,7 +998,8 @@ def review(folder):
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
         shared_packets=task=='q4-ep-shared'
-        combined_packets=task=='q4-ep-all'
+        layered=task=='q4-ep-stack'
+        combined_packets=layered or task=='q4-ep-all'
         previous_packets=task=='q4-ep-previous'
         packets=previous_packets or combined_packets or shared_packets or task=='q4-ep-inputs'
         replicated=task=='q4-dp-queries'
@@ -1014,6 +1018,8 @@ def review(folder):
                     from fault_injection.b3.service_expert_binding import EP_PREVIOUS as NAMES
                 elif combined_packets:
                     from fault_injection.b3.service_expert_binding import EP_ALL as NAMES
+                    if layered:
+                        from fault_injection.b3.service_expert_binding import FILTER
                 elif shared_packets:
                     from fault_injection.b3.service_expert_binding import EP_SHARED as NAMES
                 units=(*ReaderStep.units,'producer')
@@ -1063,6 +1069,7 @@ def review(folder):
         if previous_packets:
             contracts=[v for v in contracts if v['mode']=='previous']
             require(len(contracts)==1 and contracts[0]['unit']=='borrowed_input','PREVIOUS_CONTRACT')
+        if previous_packets or layered:
             require(json.loads(read('check/previous-render.json'))==dict(
                 geometry_only=True,offset=17,image_tokens=64,lengths=[101,93,101,93,101,93,101]),
                 'PREVIOUS_RENDER')
@@ -1180,7 +1187,7 @@ def review(folder):
                 verify_sites(sites,owners,api['identity'],name)
             elif packets:
                 from fault_injection.b3.service_expert_replica import verify_inputs
-                verify_inputs(sites,owners,name)
+                verify_inputs(sites,owners,name,layered=layered)
             elif ep:
                 from fault_injection.b3.service_expert_replica import verify
                 verify(sites,owners)
@@ -1193,7 +1200,7 @@ def review(folder):
                 if routed:
                     cycles.append(ep_input_review.cycle(doc,apis,permit,contract,cfe,batched=batched))
                 elif grouped:
-                    cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners,
+                    cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners,layered=layered,
                                           previous_images=json.loads(read('in/images.json')) if previous_packets else None))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
@@ -1231,4 +1238,7 @@ def review(folder):
                                *((Path(__file__).with_name('v41_batch_review.py'),) if batched else ()),
                                *((Path(__file__).with_name('ep_terminal_review.py'),
                                   Path(__file__).with_name('visual_cases.py')) if previous_packets else ()),
-                               *((Path(__file__).with_name('ep_packet_review.py'),) if packets else ()))})
+                               *((Path(__file__).with_name('visual_cases.py'),
+                                   Path(__file__).with_name('ep_layer_review.py'),
+                                   Path(__file__).with_name('ep_scale_review.py')) if layered else ()),
+                                *((Path(__file__).with_name('ep_packet_review.py'),) if packets else ()))})

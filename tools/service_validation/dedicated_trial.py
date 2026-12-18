@@ -30,7 +30,8 @@ ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
 GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
 EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
-EP_ALL=PROFILE.get('protocol')=='q4-ep-all'
+EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
+EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
 EP_PACKETS=EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
 DP_EXPERT=EP_PACKETS or EP_W13
@@ -48,7 +49,7 @@ V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARE
 PRODUCERS=DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack')),'PRODUCER_ENV')
 if PRODUCERS:
     if EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
@@ -57,6 +58,8 @@ if PRODUCERS:
             from fault_injection.b3.service_expert_binding import EP_PREVIOUS as PRODUCTION_NAMES
         elif EP_ALL:
             from fault_injection.b3.service_expert_binding import EP_ALL as PRODUCTION_NAMES
+            if EP_STACK:
+                from fault_injection.b3.service_expert_binding import FILTER
         elif EP_SHARED:
             PRODUCTION_NAMES=SHARED_NAMES
     elif W13:
@@ -176,6 +179,10 @@ def check():
     if EP_PACKETS:
         from dcatpfi_tools.service_ep_temporary import PacketSession
         from fault_injection.b3.service_expert_join import packets
+        if EP_STACK:
+            from fault_injection.b3.service_expert_layers import layer_packets
+            from dcatpfi_tools.service_ep_temporary import LayerSession
+            require(dp.ep_layers() and callable(layer_packets) and LayerSession.layer_scope,'EP_STACK_PREFLIGHT')
         require(callable(PacketSession.attach) and callable(packets),'EP_PACKET_PREFLIGHT')
     if DP_QUERIES:
         from fault_injection.b3.service_qsa_replicas import RUNNERS, verify_sites
@@ -232,7 +239,7 @@ def check():
                                     devices_used=False,qualification_granted=False))
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
-                                           '*.0.mlp.experts.routed_experts' if EP_PACKETS else
+                                           '*.0.mlp.experts.routed_experts' if EP_PACKETS and not EP_STACK else
                                            '*.mlp.experts.routed_experts' if GROUPED or EP_INPUTS else
                                            '*.mlp.shared_experts.*' if SHARED_SNAPSHOTS or SHARED_INPUTS else '*.self_attn.*')
                 and not plan['executable'],
@@ -287,7 +294,7 @@ def check():
             require(req.return_token_ids and req.max_tokens==4 and req.temperature==0,'DIRECT_REQUEST')
         tokenizer=DeepseekV41Tokenizer.from_pretrained('/model',local_files_only=True)
         save('direct-inputs',cases.direct_inputs(tokenizer))
-    if EP_PREVIOUS:
+    if EP_PREVIOUS or EP_STACK:
         from vllm.renderers.base import BaseRenderer
         save('previous-render',cases.previous_render(ChatCompletionRequest,BaseRenderer))
     if BOUNDARY:
@@ -339,7 +346,7 @@ def idle(label):
             for v in r['ranks']), 'AUDIT')
 
 
-def infer(label,indices):
+def infer(label,indices,*,previous=False):
     images=cases.images()
     # The first image compiles the QSA kernels before any binding is armed.
     # Reuse the cold image protocol only here. Never retry a timed out call.
@@ -347,7 +354,7 @@ def infer(label,indices):
     def one(index):
         payload=(cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
-                 else cases.previous_request(images[index],index) if EP_PREVIOUS and label!='warmup'
+                 else cases.previous_request(images[index],index) if previous and label!='warmup'
                  else cases.request(images[index],4))
         raw=json.dumps(payload,sort_keys=True).encode()
         req=urllib.request.Request(BASE+cases.ENDPOINT,data=raw,
@@ -435,7 +442,7 @@ def authorize():
                 roster=Owners.bind(census,snapshots[0]['identity'])
                 sites=[records[str(r)] for r in roster.members]
                 if EP_PACKETS:
-                    verify_inputs(sites,roster,n)
+                    verify_inputs(sites,roster,n,layered=EP_STACK)
                 else:
                     verify(sites,roster)
             else:
@@ -480,15 +487,19 @@ def exercise(n,registry):
         samples=cases.ep_shared_samples()
     if BOUNDARY:
         samples=cases.boundary_samples()
-    if EP_PREVIOUS:
+    paired=EP_PREVIOUS
+    if EP_STACK:
+        from fault_injection.b3.service_catalogue import CONTRACTS
+        paired=CONTRACTS[n].mode=='previous'
+    if paired:
         samples=cases.previous_samples()
-    base=infer(label+'-base',samples[0])
+    base=infer(label+'-base',samples[0],previous=paired)
     options=['--module-glob',FILTER['module_glob']] if PRODUCERS else []
     opened=command(label+'-open',[prog,switch,selector,*options])
     try:
         waves=[]
         for i,inputs in enumerate(samples):
-            responses=infer(label+'-wave-'+str(i),inputs)
+            responses=infer(label+'-wave-'+str(i),inputs,previous=paired)
             q=command(label+'-query-'+str(i),[prog,query,selector])
             require(q['active_key']==opened['active_key'] and len(q['ranks'])==2,'ACTIVE')
             if PRODUCERS:
@@ -509,7 +520,7 @@ def exercise(n,registry):
         if not (ROOT/'isolated').exists():
             after=command(label+'-clean',[prog,off,selector])
     idle(label+'-idle')
-    restored=infer(label+'-restored',samples[0])
+    restored=infer(label+'-restored',samples[0],previous=paired)
     idle(label+'-final')
     require(after['recovery_proven'] and all(r['idle_audit'] and r['bytes_verified']
             for r in after['ranks']) and len(after['ranks'])==2,'RECOVERY')
@@ -568,6 +579,11 @@ def exercise(n,registry):
                 'PRODUCER_READS')
     if DP_EXPERT:
         require(sum(r['from_peer'] for r in reports)>0,'EP_NO_PEER')
+        if EP_STACK:
+            require(all(r['paths'] and set(r['by_path'])==set(r['paths'])
+                        and len(r['paths'])==len(r['frames'])
+                        and r['attempts']['attempts']==len(r['paths'])*r['steps']
+                        for r in reports),'EP_LAYER_RESULTS')
     elif W13:
         require(result['both'] and result['continued'] and all(
             r['events']['combined']==r['attempts']['hits']>0

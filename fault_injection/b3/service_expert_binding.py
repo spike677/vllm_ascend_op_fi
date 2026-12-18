@@ -113,7 +113,7 @@ def dimensions(pin,experts,hidden,local,fmt,*,mapping=None):
 
 class Inventory(LinearInventory):
     """Local reference generation. Revalidate on use without looking for new targets."""
-    def __init__(self,runner,identity,cache,ops,*,names,ep_reader=None):
+    def __init__(self,runner,identity,cache,ops,*,names,ep_reader=None,ep_layers=False):
         self.runner,self.identity,self.ops,self.cache=runner,identity,ops,cache
         self.epoch=identity['boot']
         persistent=names==PERSISTENT
@@ -130,11 +130,14 @@ class Inventory(LinearInventory):
                 identity['runtime']==deployment(runner) and identity['runtime']['runner']=='v2',
                 'GROUP_PROFILE')
         ep_input=ep_reader is not None and not persistent
-        selected=W13_FILTER if persistent else EP_FILTER if ep_input else FILTER
+        require(type(ep_layers) is bool and ep_layers is bool(getattr(ep_reader,'layer_scope',False))
+                and (not ep_layers or ep_input and names==EP_ALL),'GROUP_LAYER_SCOPE')
+        local=persistent or (ep_input and not ep_layers)
+        selected=W13_FILTER if persistent else EP_FILTER if local else FILTER
         self.site=cache.prefix+'.'+selected['module_glob']
-        plan=cache.view(runner,identity,self.epoch,module_glob=W13_MODULE if persistent or ep_input else FILTER['module_glob'])
+        plan=cache.view(runner,identity,self.epoch,module_glob=W13_MODULE if local else FILTER['module_glob'])
         cfg=runner.vllm_config.model_config.hf_text_config
-        ids=(W13_LAYER,) if persistent or ep_input else range(cfg.num_hidden_layers)
+        ids=(W13_LAYER,) if local else range(cfg.num_hidden_layers)
         n=len(ids)
         k=cfg.num_experts_per_tok
         hidden=cfg.hidden_size
@@ -150,6 +153,7 @@ class Inventory(LinearInventory):
         source=None
         types=None
         stores=set()
+        first_placement=None
         for i in ids:
             pin=cache.pins['experts',i]
             module=pin.methods[0]
@@ -164,6 +168,10 @@ class Inventory(LinearInventory):
                 mapping=None
             else:
                 self.placement,layout,observed=describe(runner,identity,module,experts)
+                placement=(self.placement,layout,observed)
+                if first_placement is None:
+                    first_placement=placement
+                require(placement==first_placement,'GROUP_EP_LAYER_PLACEMENT')
                 owned=observed['slots']
                 mapping=module.ascend_expert_map
             dimensions(pin,owned,hidden,local,ops.get_npu_format,mapping=mapping)
@@ -212,7 +220,11 @@ class Inventory(LinearInventory):
             common.update(domain=WHOLE,placement=layout,map_element_bytes=mapping.element_size())
             owner=observed
             if ep_input:
-                require(common['fused']==[True],'GROUP_EP_FUSION')
+                require(common['fused']==[True]*n,'GROUP_EP_FUSION')
+                if ep_layers:
+                    require(n>1 and all(x.comm is layers[0].comm for x in layers),
+                            'GROUP_EP_LAYER_TRANSPORT')
+                    common.update(layer_axis='ep_stack.1',layers=list(ids))
                 common.update(domain='allgather_source_to_local_slot.1',recovery='temporary_packet')
         self.targets={}
         for name in names:

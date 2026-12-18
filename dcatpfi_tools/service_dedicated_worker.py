@@ -24,8 +24,12 @@ def ep_w13():
     return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-w13-snapshots'
 
 
+def ep_layers():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-stack'
+
+
 def ep_packets():
-    return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous')
+    return ep_layers() or os.environ.get('DCAT_DEDICATED_TASK') in ('q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous')
 
 
 def w13_trial():
@@ -88,7 +92,7 @@ def scope():
         if ep_packets():
             if task=='q4-ep-previous':
                 return projection_adapter().EP_PREVIOUS
-            if task=='q4-ep-all':
+            if ep_layers() or task=='q4-ep-all':
                 return projection_adapter().EP_ALL
             return projection_adapter().EP_SHARED if task=='q4-ep-shared' else projection_adapter().EP_INPUTS
         if snapshot_task():
@@ -230,12 +234,14 @@ class DedicatedWorker:
                     import torch_npu
                     from .service_discovery import projection_start
                     from .service_ep_scale import ExpertScaleSession
-                    from .service_ep_temporary import PacketSession
+                    from .service_ep_temporary import LayerSession, PacketSession
                     projection_start(self,row['identity'])
                     cache,error=self._dcat_projection_cache
                     require(cache is not None and not error,'EP_INVENTORY '+str(error)[:120])
                     options = {} if dp_queries() else dict(
                         ep_reader=PacketSession if ep_packets() else ExpertScaleSession)
+                    if ep_layers():
+                        options.update(ep_reader=LayerSession,ep_layers=True)
                     self._dcat_producers=projection_adapter().Inventory(
                         self.model_runner,row['identity'],cache,torch_npu,names=scope(),**options)
                 if stage=='resolve':
