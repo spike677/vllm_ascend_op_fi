@@ -8,7 +8,7 @@ HOST = frozenset("""
     __init__ b3_cli b3_control b3_display b3_host_entry b3_public_names b3_registry
     consistency_gate deployment_metadata effect_consistency effect_modalities
     effect_recovery equivalence frozen_identity hidden_rows measured_registration
-    position_adapter position_groups position_matcher position_view
+    position_adapter position_diagnostics position_groups position_matcher position_view
     records release_chain service_baseline service_api service_control service_engine service_encoder
     service_transition_evidence service_entry service_install service_native service_socket service_discovery service_replicas service_v41_replay service_ep_observer service_ep_scale service_ep_frames service_ep_temporary service_ep_reference service_ep_inputs service_tp_observer service_tp_measurement
     service_replica_checks service_replica_cache service_replica_switch service_replica_target
