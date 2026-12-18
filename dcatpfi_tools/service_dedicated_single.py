@@ -10,6 +10,14 @@ def q4_tp():
     return os.environ.get('DCAT_DEDICATED_DP') == 'isolated-q4-1x2'
 
 
+def single_api_arg(args):
+    # ServeSubcommand.cmd resets a single API count to None before run_server.
+    # This only checks consistency. The count comes from the live client and
+    # registrations; neither TP nor the number of engines gives an API count.
+    declared = getattr(args,'api_server_count',None)
+    return declared is None or (type(declared) is int and declared == 1)
+
+
 def frontend(engine, args):
     q4 = q4_tp()
     pc = engine.vllm_config.parallel_config
@@ -17,14 +25,15 @@ def frontend(engine, args):
     require(pc.data_parallel_size == pc.pipeline_parallel_size == 1
             and pc.tensor_parallel_size == 2 and pc.enable_expert_parallel is (not q4)
             and not pc.data_parallel_external_lb and not pc.data_parallel_hybrid_lb
-            and client.client_count == 1 and client.client_index == 0
+            and type(client.client_count) is int and client.client_count == 1
+            and type(client.client_index) is int and client.client_index == 0
             and tuple(client.engine_ranks_managed) == (0,)
             and tuple(client.core_engines) == (b'\x00\x00',)
             and callable(getattr(client,'call_utility_all_async',None))
-            and getattr(args,'api_server_count',None) in ((1,) if q4 else (None,1))
+            and single_api_arg(args)
             and args.port == (19729 if q4 else 19731), 'SINGLE_ENGINE')
-    return dict(profile='q4' if q4 else 'v41',run=launch(),port=args.port,engines=(0,),api_count=1,
-                api_index=0,width=2,client=type(client).__name__)
+    return dict(profile='q4' if q4 else 'v41',run=launch(),port=args.port,engines=(0,),api_count=client.client_count,
+                api_index=client.client_index,width=2,client=type(client).__name__)
 
 
 class SingleDiscovery(Controller):

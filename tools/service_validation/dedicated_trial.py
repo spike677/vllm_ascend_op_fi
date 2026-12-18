@@ -90,6 +90,13 @@ def check():
             and cfg.tensor_parallel_size==(2 if V41 or TP_SUM else 1) and cfg.enforce_eager
             and not cfg.skip_tokenizer_init and not cfg.language_model_only,'CONFIG')
     sources=dp.validate(args)
+    if TP_SUM:
+        # Validate both the user CLI and what the one-process serve dispatch
+        # passes to the application. The device run still checks the live client.
+        from copy import copy
+        serving_args=copy(args)
+        serving_args.api_server_count=None
+        require(dp.validate(serving_args)==sources,'SINGLE_SERVE_DISPATCH')
     cases.verify(ChatCompletionRequest)
     with lease(ROOT,True) as held:
         with lease(ROOT,False) as admitted:

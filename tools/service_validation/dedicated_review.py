@@ -1,4 +1,4 @@
-"""Independent replay of an isolated 2 x TP1 visual trial. Never sends an RPC."""
+"""Independent replay of the dedicated single-host workloads. Never sends an RPC."""
 import hashlib
 import json
 import tarfile
@@ -18,14 +18,15 @@ def check_pair(rows, boots):
             require(row['boot']==boots[rank],'BOOT')
 
 
-def review_calls(calls, *, single=False):
+def review_calls(calls, *, single=False, q4_tp=False):
     """The order below belongs to the pinned implementation, not an engine ABI."""
     state = [('is_scheduler_paused',False),('is_running',True),('has_work',False)]
     paused = [('is_scheduler_paused',True),*state[1:]]
     step = [('collective_rpc',None)]
     engines = 1 if single else 2
-    prefix = [] if single else [('reset_prefix_cache',True)]
-    pause = 'pause_scheduler' if single else 'pause_generation'
+    require(not q4_tp or single,'TP_PROFILE')
+    prefix = [] if single and not q4_tp else [('reset_prefix_cache',True)]
+    pause = 'pause_scheduler' if single and not q4_tp else 'pause_generation'
     plan = [*state,(pause,None),*paused,*step,*step,*prefix,
             ('reset_encoder_cache',None),*step,*paused,('resume_scheduler',None),*state]
     extra = len(calls)-len(plan)
@@ -82,9 +83,11 @@ def switch(record, key, apis, action, permit):
             record['qualification_granted'] is False and record['recovery_proven'] is (not enabled)
             and ev['name']==name and ev['stamp']==stamp and ev['started_inflight']==0,'SWITCH')
     single=apis[0]['frontend']['engines']==[0]
-    require(ev['profile']==('exclusive-v41' if single else 'exclusive-q4') and
-            ev.get('prefix_disabled',False) is single, 'PROFILE')
-    review_calls(ev['calls'],single=single)
+    q4_tp=single and apis[0]['identity'][0]['profile']=='q4-tp2'
+    v41=single and not q4_tp
+    require(ev['profile']==('exclusive-v41' if v41 else 'exclusive-q4') and
+            ev.get('prefix_disabled',False) is v41, 'PROFILE')
+    review_calls(ev['calls'],single=single,q4_tp=q4_tp)
     check_pair(ev['prepared_workers'],boots)
     for i,row in enumerate(ev['prepared_workers']):
         require(row['boot']==boots[i] and row['synchronized'] is True
@@ -97,7 +100,7 @@ def switch(record, key, apis, action, permit):
                     all(row[k]==v for k,v in stamp.items()) and row['site']==ev['site']
                     and row['name']==name and row['engine']==(0 if single else i) and row['boot']==boots[i]
                     and row['synchronized'] is True and
-                    (row['encoder']['caches']['_pending_encoder_cache_copies']==0 if single else
+                    (row['encoder']['caches']['_pending_encoder_cache_copies']==0 if v41 else
                      row['encoder']['request_inputs']==0),'WORKER_STEP')
             armed=enabled != (stage=='drained')
             require(row['binding']==(key if armed else None),'BINDING')
@@ -106,7 +109,7 @@ def switch(record, key, apis, action, permit):
                         row['witness']==permit['targets'][name][str(i)],'TRIAL_IDENTITY')
             if stage=='verify':
                 cleared=(dict(encoder_cache=0,tmp_encoder_cache=0,cpu_encoder_cache=0,cached=0,
-                              _pending_encoder_cache_copies=0) if single else dict(encoder_outputs=0))
+                              _pending_encoder_cache_copies=0) if v41 else dict(encoder_outputs=0))
                 require(row['encoder']['caches']==cleared,'ENCODER_CACHE')
             if stage=='drained':
                 require(row['ready'] is True,'DRAIN')
@@ -144,6 +147,9 @@ def review_cycle(doc, label, apis, permit, name, public, program):
     key=active['key']
     require(key[0]==run and key[3]==name==active['name'] and active['owner']==key[1],'OWNER')
     samples=[[0],[1],[2]] if apis[0]['frontend']['engines']==[0] else [[0,1],[2,3],[4,5,6]]
+    tp=name=='b3.row38.communication_quant.entry'
+    if tp and apis[0]['identity'][0]['profile']=='q4-tp2':
+        samples=[[0],[1],[2,3],[4,5,6]]
     base=response('base',samples[0])
     before=switch(opened,key,apis,'enable',permit)
     hits, readers, consumed = [0,0],[0,0],[0,0]
@@ -186,7 +192,7 @@ def review_cycle(doc, label, apis, permit, name, public, program):
     restored=response('restored',samples[0])
     require(all(a['input_sha256']==b['input_sha256']==c['input_sha256']
                 for a,b,c in zip(base,injected,restored)),'INPUT_DRIFT')
-    return dict(variant=name,public=public,program=program,generation=key[2],
+    result=dict(variant=name,public=public,program=program,generation=key[2],
                 operation=[r['evidence']['operation'] for r in (opened,clean)],
                 hits=hits,images=readers,calls=consumed,waves=waves,
                 persistent=all(sum(w['hits'])>0 for w in waves),both=all(hits),
@@ -194,6 +200,14 @@ def review_cycle(doc, label, apis, permit, name, public, program):
                 text_changed=[a['text']!=b['text'] for a,b in zip(base,injected)],
                 restored_equal=[a['tokens']==b['tokens'] for a,b in zip(base,restored)],
                 counts_before=before,counts_after=end,states_restored=True,qualification_granted=False)
+    if tp:
+        from tools.service_validation.tp_entry_review import review_steps
+        result['sum']=review_steps(apis,opened,clean,doc,label,samples)
+        result['readers']=result.pop('images')
+        for w in waves:
+            w['readers']=w.pop('images')
+            require(min(w['hits'])>0 and min(w['readers'])>0, 'NO_CONTINUOUS_SUM')
+    return result
 
 
 def review(archive):
@@ -228,8 +242,20 @@ def review(archive):
         if '--api-server-count' in argv:
             require(argv[argv.index('--api-server-count')+1]==str(len(apis)),'COUNT_DRIFT')
         single=apis[0]['frontend']['engines']==[0]
-        require((argv[argv.index('--port')+1],single) in (('19731',True),('19729',False)), 'TOPOLOGY')
-        if single:
+        tp=json.loads(read('in/profile.json')).get('protocol')=='tp-sum'
+        port=argv[argv.index('--port')+1]
+        q4_tp=tp and port=='19729'
+        require(not tp or single, 'TP_REQUIRES_TWO_MEMBERS')
+        if q4_tp:
+            view,=apis
+            require(view['frontend']['api_count']==1 and view['tp_groups']=={'0':[0,1]}
+                    and view['members']==[0,1] and '--enable-expert-parallel' not in argv
+                    and all(x['profile']=='q4-tp2' and x['tp']==[0,1] and x['ep'] is None
+                            and x['capacity']==8 and x['runtime']['runner']=='v2'
+                            and x['prefix'] is x['async_scheduling'] is True for x in view['identity']),
+                    'Q4_TP2_TOPOLOGY')
+        elif single:
+            require(port=='19731','MODEL_PORT')
             view,=apis
             require(view['frontend']['engines']==[0] and view['frontend']['api_count']==1
                     and view['tp_groups']=={'0':[0,1]} and view['members']==[0,1]
@@ -238,6 +264,7 @@ def review(archive):
                             and x['prefix'] is x['async_scheduling'] is False for x in view['identity']),
                     'V41_TOPOLOGY')
         else:
+            require(port=='19729','MODEL_PORT')
             census=merge_views(apis)
             require(census['tp']=={0:[0],1:[1]} and census['ep']==[0,1] and
                     census['async_scheduling'] is census['prefix'] is True,'Q4_TOPOLOGY')
@@ -245,13 +272,16 @@ def review(archive):
         pre=json.loads(read('check/precheck.json'))
         require(pre['argv']==doc('starting')['argv'] and pre['devices_used'] is False
                 and all(x['dedicated'] and x['scheduler_sources']==pre['sources'] for x in apis),'START')
+        if tp:
+            require(pre['variants']=={'b3.row38.communication_quant.entry':'comm.allreduce_quant.entry'},
+                    'TP_SCOPE')
         results=[]
         for name,public in pre['variants'].items():
             for program,prefix in [('dcat','dcat-'),('dcatpfi-registry','cfe-')]:
                 label=prefix+public.split('.')[-1]
                 results.append(review_cycle(doc,label,apis,permit,name,public,program))
         results.sort(key=lambda x:x['generation'])
-        require(len(results)==len(doc('completed')['results'])==doc('release')['completed']==(4 if single else 8) and
+        require(len(results)==len(doc('completed')['results'])==doc('release')['completed']==(2 if tp else 4 if single else 8) and
                 len(set(x for r in results for x in r['operation']))==2*len(results) and
                 [r['generation'] for r in results]==list(range(1,len(results)+1)),'GENERATIONS')
         require(doc('ending')['active_key'] is None and doc('release')['removed'] is True,'RELEASE')

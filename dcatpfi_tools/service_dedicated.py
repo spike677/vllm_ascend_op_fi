@@ -38,11 +38,11 @@ def verified_stack():
 def validate(args):
     if single.q4_tp():
         require(args.port==19729 and args.tensor_parallel_size==2 and args.data_parallel_size==1
-                and args.load_format!='dummy' and args.api_server_count==1
+                and args.load_format!='dummy' and single.single_api_arg(args)
                 and scope()==(TP_NAME,), 'Q4_TP_LAYOUT')
     elif single_engine():
         require(args.port==19731 and args.tensor_parallel_size==2 and args.data_parallel_size==1
-                and args.load_format=='dummy' and getattr(args,"api_server_count",None) in (None,1),'SINGLE_LAYOUT')
+                and args.load_format=='dummy' and single.single_api_arg(args),'SINGLE_LAYOUT')
     else:
         require(args.port==19729 and args.tensor_parallel_size==1
                 and args.data_parallel_size==args.data_parallel_size_local==2,'PAIR_LAYOUT')
