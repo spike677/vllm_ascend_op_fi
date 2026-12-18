@@ -61,6 +61,27 @@ def compare(before,after,expected):
                 quantities=dict(Counter(k.split('.',2)[-1].split('.')[0] for k in before['entries'])))
 
 
+def verified_configuration(probe, declaration):
+    """Reconstruct the checkpoint→runtime comparison independently from the adapter."""
+    original=declaration['geometry']
+    expected=dict(original)
+    expected['layer_types']=[
+        'indexed_attention' if label=='full_attention' else label for label in original['layer_types']]
+    check(probe['text_type']=='qwen4_exp_text' and probe['config']==declaration['metadata']['config.json']
+          and canonical(probe['geometry'])==canonical(expected), 'CONFIGURATION')
+    return [n for n,label in enumerate(expected['layer_types']) if label=='indexed_attention']
+
+
+def source_attestation(symbols, files):
+    bindings={}
+    for role in ('worker','runner','loader_method','model'):
+        entry=symbols[role]
+        filename=entry['module'].replace('.','/')+'.py'
+        check(filename in files and entry['sha256']==files[filename]['sha256'],'SOURCE_'+role)
+        bindings[role]=filename
+    return bindings
+
+
 def verify_flow(calls):
     expected=['pause_generation','collective_rpc','collective_rpc','reset_prefix_cache',
               'reset_encoder_cache','collective_rpc','resume_scheduler']
@@ -98,6 +119,7 @@ def report(read,plan_bytes,expected_software):
     check(not plan['executable'] and control['manifest']==manifest and control['devices_used'] is False
           and state['phase']=='FINISHED' and state['devices_used'] is True and not state['qualification_granted'],
           'STATE')
+    layers=verified_configuration(control,plan['models']['q4'])
     p=doc('check/precheck')
     (start,)=doc('device/startup')
     front=start['frontend']
@@ -162,7 +184,7 @@ def report(read,plan_bytes,expected_software):
           and len(first['tokens'])==len(second['tokens'])==4, 'SAMPLE')
     release=doc('device/release')
     check(release['exit']==0 and release['removed'] and release['completed']==1,'RELEASE')
-    return dict(service=run,software=expected_software,manifest=manifest,model=state['model'],image=state['image'],
+    return dict(indexed_layers=layers,service=run,software=expected_software,manifest=manifest,model=state['model'],image=state['image'],
                 ranks=parts,source=ev['before'][0]['source'],observation_s=[timing[0],timing[2]],reload_s=timing[1],
                 same_tokens=first['tokens']==second['tokens'],same_text=first['text']==second['text'],
                 no_fault=True,raw=raw,qualification_granted=False,damaged_weight_recovery_proven=False)

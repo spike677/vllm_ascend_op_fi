@@ -59,3 +59,28 @@ class IndependentReview(unittest.TestCase):
             if issue=='order': e[2]['start']=0.
             with self.assertRaises(ValueError,msg=issue):
                 verify_flow(e)
+
+    def test_loaded_config_and_symbols(self):
+        from tools.service_validation.reload_review import verified_configuration,source_attestation
+        plan=dict(geometry=dict(layer_types=['linear_attention','full_attention'],width=256),
+                  metadata={'config.json':'pinned'})
+        record=dict(text_type='qwen4_exp_text',config='pinned',
+                    geometry=dict(layer_types=['linear_attention','indexed_attention'],width=256))
+        self.assertEqual(verified_configuration(record,plan),[1])
+        for issue in ('layer_types','width','config'):
+            other=deepcopy(record)
+            if issue=='layer_types':
+                other['geometry']['layer_types'].reverse()
+            if issue=='width':
+                other['geometry']['width']=256.
+            if issue=='config':
+                other['config']='wrong'
+            with self.assertRaisesRegex(ValueError,'CONFIGURATION'):
+                verified_configuration(other,plan)
+        files={'s/'+k+'.py':dict(sha256=k) for k in ('a','b','c','d')}
+        symbols={key:dict(module='s.'+k,sha256=k)
+                 for k,key in zip('abcd',('worker','runner','loader_method','model'))}
+        self.assertEqual(source_attestation(symbols,files)['loader_method'],'s/c.py')
+        symbols['loader_method']['module']='s.d'
+        with self.assertRaisesRegex(ValueError,'SOURCE_loader_method'):
+            source_attestation(symbols,files)

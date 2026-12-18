@@ -241,3 +241,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ## 12 月 18 日 · 原生重载对照
 
 [首错与判据](decisions.md)已记录。qreload70 两秩的选点在重载前拒绝，原件 `f447d60c0476c48fdb528bff41f149acba9a440d00189a8684044ef889480fc9` 已核，两卡和本窗守卫已释放。dev71 先验目标镜像的模型配置转换，再单独验证 TP2 无注入重载。按队列 current_window 确认实际设备状态，不重开 qreload70。未通过原生恢复的 2、21 不开放全位置持久写入。第 40 行默认完整 KV，旧单 K 结果只供独立变体使用。
+
+### 12 月 18 日 15 时 39 分 · qreload71b
+
+本次原生重载对照[首错](qreload71b-first-error.json)及[决策](decisions.md)已存。原件在本工作树 .codex-tmp/dcat-blue-1215-service-qreload71b/evidence.tar.gz，SHA256 为 c1e25a5a78ed97c77530f25a7c8d26a1ee2020c59ffc04b92c603b8ae882606c。守卫结束，控制器与专用容器退出，两卡无进程。下次按 queue-state.json 核实活动窗口。dev72 定点核有效配置、W4 实际存储范围、无故障重载、再绑定与恢复。旧实例不重发。生产端多读者适配在隔离的开发代码中验证，未给普通用户开放。

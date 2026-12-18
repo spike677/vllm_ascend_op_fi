@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qreload70",
+    "name": "qreload71b",
     "manual": true,
     "scope": "Qwen4 真实 W4A8 双秩 TP2 专用单 API 原生无故障重载对照。保持 eager、前缀及异步。不试注入，不注册。",
-    "wheel": "980ad82dd36ea4cd3e4bf4febc12c47d4712d57f7883761e898dd0b88e45e82b",
-    "inputs": "fa648d3bca7ed6da5ba817e8a16a9bc9cb772287654f85c760c389a340990ed2",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qreload70",
+    "wheel": "4b1cc6522ffb32f88749716921abd6f481d2ba6a2272240e598a4b74a5358d2b",
+    "inputs": "c19bd1c46829b651685e7f0fe25948ae233724d8353531f487f8cd0fd5cb99d4",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qreload71b",
     "cards": [
       2,
       5
@@ -37,49 +37,64 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "REJECTED_BEFORE_NATIVE_RELEASED",
-    "check": "5bf6dd8b10256506b37dfa3f3aa6ad21f1b51919263ef112e43729ded8686bc4",
-    "controller": 4079377,
-    "guard": 1797576790.1141253,
-    "deadline": 1797580390.1141253,
-    "guard_stops": 1,
+    "status": "NATIVE_RELOAD_CONFIG_CONTEXT_FAILED",
+    "check": "75d5da9df520caa40c103e46adce3472f5cf7f08078b14ab083781b422dc589f",
+    "controller": 327508,
+    "guard": 1797578681.5580835,
+    "deadline": 1797582281.5580835,
     "mapping": [
       2,
       5
     ],
     "container_verified": true,
     "ipc": "shareable",
-    "startup": "14:55 实例和 owner 已核实，模型 cac49aa8，映射一次 0.401s，V2，启用异步和前缀。",
-    "startup_architecture": "Qwen4MoeForConditionalGeneration",
+    "startup": "两卡由任务唯一映射，实装镜像、输入 c19bd1c4、模型 cac49aa8 及 owner 已核。单次卡位复查 0.422s，3 容器含 1 被动 shell。",
     "worker_pids": [
-      4120927,
-      4120928
+      345098,
+      345099
     ],
+    "startup_architecture": "Qwen4MoeForConditionalGeneration",
     "checkpoint_shards": 14,
     "cold_loading": {
-      "tp0_s": 183.465146,
-      "tp1_s": 183.486102,
+      "tp0_s": 179.160368,
+      "tp1_s": 179.487333,
       "each_gib": 13.27,
-      "cache_groups": 6
+      "encoder_capacity": 16384
     },
-    "result": "PROJECTION_PLAN_CONFIG_MISMATCH",
-    "ended": 1797577559.506978,
-    "archive": "f447d60c0476c48fdb528bff41f149acba9a440d00189a8684044ef889480fc9",
+    "startup_inventory": {
+      "declared_per_rank": 60,
+      "referenced": [
+        60,
+        60
+      ],
+      "modules": [
+        60,
+        60
+      ],
+      "binding_ns": [
+        7343633,
+        7720200
+      ]
+    },
+    "observed_initial": true,
+    "guard_ended": true,
+    "ended": 1797579436.6359916,
+    "archive": "c1e25a5a78ed97c77530f25a7c8d26a1ee2020c59ffc04b92c603b8ae882606c",
     "release": {
       "completed": 0,
-      "elapsed": 670.449450155953,
+      "elapsed": 706.6151755299652,
       "exit": 0,
       "removed": true
     },
-    "guard_ended": true,
-    "guard_manual_stops": 0,
-    "summary": "两秩各九变体在选点时均拒绝。基线可用，排空前后各一次全组空闲，第一份快照未生成，原生重载调用 0、故障写入 0。保持隔离至本任务实例退出。",
+    "guard_stops": 0,
+    "summary": "双秩绑定各60项，3轮空闲。原生重载时两秩 W4A8 缺上下文，未放行、未恢复。容器已自动退出。旧专家尺寸证据不复用。",
     "no_process_after": true,
-    "after_check": "15:06:39 检查无本任务设备容器及守卫，旧 PID 均不在。两卡 OK，另见 python3 121564，不干预。/home 可用 76 GiB。",
-    "reports": {
-      "qreload70-first-error.json": "df211451a07b6fa064a09067b158bcf38edaf4d8b8af091e20387fabd4ba33ef"
-    },
-    "next_action": "核对 qwen4_exp 在 __post_init__ 将 full_attention 转为 indexed_attention 的生效条件，补真实配置离线与目标镜像预检，修复后仅补无注入重载对照。"
+    "health_after": [
+      "OK",
+      "OK"
+    ],
+    "disk_after_gib": 76,
+    "postscan_at": 1797579447
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -3639,6 +3654,126 @@
       },
       "exit_warning": "退出报告 4 个共享内存对象待清，与 vtp64 数量一致。IPC shareable，容器已移除，无本任务占用。",
       "profiler": "两代各两秩，4 份 RECORD 停止警告。原件含 HCCL 两类二进制记录。"
+    },
+    {
+      "name": "qreload70",
+      "manual": true,
+      "scope": "Qwen4 真实 W4A8 双秩 TP2 专用单 API 原生无故障重载对照。保持 eager、前缀及异步。不试注入，不注册。",
+      "wheel": "980ad82dd36ea4cd3e4bf4febc12c47d4712d57f7883761e898dd0b88e45e82b",
+      "inputs": "fa648d3bca7ed6da5ba817e8a16a9bc9cb772287654f85c760c389a340990ed2",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qreload70",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "REJECTED_BEFORE_NATIVE_RELEASED",
+      "check": "5bf6dd8b10256506b37dfa3f3aa6ad21f1b51919263ef112e43729ded8686bc4",
+      "controller": 4079377,
+      "guard": 1797576790.1141253,
+      "deadline": 1797580390.1141253,
+      "guard_stops": 1,
+      "mapping": [
+        2,
+        5
+      ],
+      "container_verified": true,
+      "ipc": "shareable",
+      "startup": "14:55 实例和 owner 已核实，模型 cac49aa8，映射一次 0.401s，V2，启用异步和前缀。",
+      "startup_architecture": "Qwen4MoeForConditionalGeneration",
+      "worker_pids": [
+        4120927,
+        4120928
+      ],
+      "checkpoint_shards": 14,
+      "cold_loading": {
+        "tp0_s": 183.465146,
+        "tp1_s": 183.486102,
+        "each_gib": 13.27,
+        "cache_groups": 6
+      },
+      "result": "PROJECTION_PLAN_CONFIG_MISMATCH",
+      "ended": 1797577559.506978,
+      "archive": "f447d60c0476c48fdb528bff41f149acba9a440d00189a8684044ef889480fc9",
+      "release": {
+        "completed": 0,
+        "elapsed": 670.449450155953,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_ended": true,
+      "guard_manual_stops": 0,
+      "summary": "两秩各九变体在选点时均拒绝。基线可用，排空前后各一次全组空闲，第一份快照未生成，原生重载调用 0、故障写入 0。保持隔离至本任务实例退出。",
+      "no_process_after": true,
+      "after_check": "15:06:39 检查无本任务设备容器及守卫，旧 PID 均不在。两卡 OK，另见 python3 121564，不干预。/home 可用 76 GiB。",
+      "reports": {
+        "qreload70-first-error.json": "df211451a07b6fa064a09067b158bcf38edaf4d8b8af091e20387fabd4ba33ef"
+      },
+      "next_action": "核对 qwen4_exp 在 __post_init__ 将 full_attention 转为 indexed_attention 的生效条件，补真实配置离线与目标镜像预检，修复后仅补无注入重载对照。"
+    },
+    {
+      "name": "qreload71",
+      "manual": true,
+      "scope": "Qwen4 真实 W4A8 双秩 TP2 专用单 API 原生无故障重载对照。保持 eager、前缀及异步。不试注入，不注册。",
+      "wheel": "4b1cc6522ffb32f88749716921abd6f481d2ba6a2272240e598a4b74a5358d2b",
+      "inputs": "c19bd1c46829b651685e7f0fe25948ae233724d8353531f487f8cd0fd5cb99d4",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qreload71",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "RESOURCE_CONFLICT_BEFORE_SERVICE",
+      "check": "75d5da9df520caa40c103e46adce3472f5cf7f08078b14ab083781b422dc589f",
+      "controller": 236887,
+      "guard": 1797578051.9899104,
+      "deadline": 1797581651.9899104,
+      "observed": {
+        "time": 1797578162,
+        "container": "7cfb489d23f8",
+        "name": "q32qa18b-vengine_d0682a-42825d",
+        "worker_pids": [
+          240257,
+          240258
+        ],
+        "owned_by_us": false,
+        "action": "none"
+      },
+      "control_child": 270016,
+      "check_observed": 1797578299,
+      "result": "MAPPING_WAIT_TIMEOUT",
+      "ended": 1797578389.2025373,
+      "archive": "12de05746caa5546ec2564dc0f4a007b73c0dce8ba076e466e80d29695c2f641",
+      "release": null,
+      "guard_ended": true,
+      "guard_stops": 0,
+      "no_process_after": true,
+      "summary": "核完模型后 60 秒内复查 24 次，映射持续占用。没有 begin 或 trial.log，服务未启动，无绑定、无故障写入和重载，原守卫撤销。",
+      "after_check": {
+        "time": 1797578424,
+        "conflict": "d518bd08a648 q32qa18b-vmatch_62f421-7df521",
+        "started": "15:18:43",
+        "mapped": [
+          2,
+          5
+        ],
+        "role": "vllm",
+        "action": "none",
+        "fuser": [
+          1,
+          1
+        ],
+        "healthy": true,
+        "free_GiB": 76
+      },
+      "reports": {
+        "qreload71-resource.json": "fc0102007de6d809684bf96f5dd78cadf5f98e16833b8071cf526b5962b6b9a8"
+      },
+      "next_action": "独立推进量化生产与多读者核对。仅当映射消失、完整复查通过后手工复用 dev71 同一封存输入。禁止自动重试。"
     }
   ],
   "preflight_refusals": [
@@ -3692,7 +3827,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "980ad82dd36ea4cd3e4bf4febc12c47d4712d57f7883761e898dd0b88e45e82b",
+    "wheel": "4b1cc6522ffb32f88749716921abd6f481d2ba6a2272240e598a4b74a5358d2b",
     "rows": [
       16,
       17,
@@ -3704,9 +3839,9 @@
     "stage": "P2_4_4_QUANT_RELOAD_CONTROL",
     "scheduled": false,
     "active": null,
-    "latest": "qreload70",
-    "next_action": "dev71 从干净提交构建，离库安装后核实际镜像配置转换与元数据，只补无注入 TP2 重载对照。",
-    "updated_at": "2026-12-18T15:11:06+08:00",
+    "latest": "qreload71b",
+    "next_action": "dev72 在 Worker Extension 中对原生重载补本实例有效配置与撤销证明，先验证 packed NZ 大小与真实存储相符。CPU 和离库安装、无设备检查后再人工复测一次。",
+    "updated_at": "2026-12-18T15:40:00+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -5179,12 +5314,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T15:11:06+08:00",
-    "head_at_check": "14a9ece109563afa584adc7ee943ea54c3dabe97",
+    "at": "2026-12-18T15:40:00+08:00",
+    "head_at_check": "f4310874265da9ded73a67d29d7a99c45d53cea7",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "dev71 从干净提交构建，离库安装后核实际镜像配置转换与元数据，只补无注入 TP2 重载对照。",
-    "status": "dev70 在重载前拒绝，原件锁定。已修复配置映射，CPU 978 项通过、2 项按环境跳过。无在途窗。",
+    "action": "dev72 在 Worker Extension 中对原生重载补本实例有效配置与撤销证明，先验证 packed NZ 大小与真实存储相符。CPU 和离库安装、无设备检查后再人工复测一次。",
+    "status": "qreload71b 归档 c1e25a5a，原生重载第一次进入 W4A8 时失败。双秩已隔离退出，守卫释放，卡位及端口复核无残留。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -5899,7 +6034,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "207fee3feb8b3e55a13225e4e7e3bc68a1c9422fe88420876e66ad3cef517bec",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "179f2eb4836ee659537e81005fc68ebff22a146e480406018ce0136f51b5dd0f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -5907,7 +6042,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "2a5b6fe9dc403b014b8139c798448a477a47d5649a91730765a493c7469bb778",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "cda9336c910fb4f95d362512ca700dd2ba269c9e261e4187eef6557a880cb68e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -6177,7 +6312,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev68.json": "27f6a3cbf8120e26eb818e4b5e9cd53eea3db8b16ed38bdd1480405c7667a7b7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "fcb43a21dc89bf886861553e8033c0194fde5f4d0d30c4b896adcb6a6b4b12d1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "6a652b47ebfe2356acfc2e44f79ab9b212b716f2f6fcd8ce7ef154a022305e08",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev69.json": "20946f71b1ae942a2d417ae15519dbe2f56737fd1944a196191d6863a8572ddb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-installed.json": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe",
       "fault_injection/b3/service_reload_evidence.py": "cd8e45767a0e8dd41745439451955cf295eb68fcc7c00c377914f1eddc503349",
@@ -6187,11 +6322,21 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev70-installed.json": "374edd1fac41b3df0e61eb308a8efc250bdce894ce973648f760a4c7a7733c4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev70.json": "f7f8a86cdf7dcff479bdda67c40e3aab88e4da9db39ab53b73e2aa9028e00fab",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-reload-sources.json": "75d9406d3fee2c4f710e647bd7f415502e2087b47d2c016a65eec958642fc7cd",
-      "tests/product_tools/test_projection_reload_review.py": "75a4688cd1aed9f6967fed92cdaf356cbcf9bf2f4c20ae4a15141530671e7cde",
-      "tools/service_validation/reload_review.py": "a9e2acbf1b87298149ea53ccd8b5829dadb89046827ed635ca0e3cf2055c42df",
+      "tests/product_tools/test_projection_reload_review.py": "2906acb642d26aa80e3443e23a346ca3491cc14c04e1915836a0fda2fb825a8b",
+      "tools/service_validation/reload_review.py": "2ae25f6e52636aa110f178ccfda545f2c6a360ca673af31dcb4a623821afeec9",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/row40-causality.json": "5c457bfcc44e3a4c18dbecee848c4f0423ffbfc45c0b9b2a351d765607519d2a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qreload70-first-error.json": "df211451a07b6fa064a09067b158bcf38edaf4d8b8af091e20387fabd4ba33ef",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev71-final.json": "cf00f9771ea490114f94b35e90c3fca0585291aa7bfb829cfe19af4d1c8a7433"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev71-final.json": "cf00f9771ea490114f94b35e90c3fca0585291aa7bfb829cfe19af4d1c8a7433",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev71-installed.json": "b7e0daa0e2af3793a7a221902d8e74fe60d42d2b1287e199fbed7b81d8b95d79",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev71.json": "7126d8ae8d53bb3cf0ce7906d1b4fcc33b0eb2c767d218134004b205b446dda7",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qreload71-resource.json": "fc0102007de6d809684bf96f5dd78cadf5f98e16833b8071cf526b5962b6b9a8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qsa-production-sources.json": "8d48bb864dcd0e39b7877c381051773a0a0b8ba9f81a6f5bb7bb0267478c95f2",
+      "fault_injection/b3/service_projection_dispatch.py": "e6fd081862a12f675d8a9253d75a70963ec571263ed822bfe3ad058c96705617",
+      "fault_injection/b3/service_projection_events.py": "2bb3841056208f2d5fff7579bdf7c74a3877e67248c294e2599a5bfde6fc35c3",
+      "fault_injection/b3/service_qsa_production.py": "85c2293c43a6874672f050bc462ad8e10fab38b970c4a805565cef80e9bfa1e6",
+      "tests/product_tools/test_projection_events.py": "09da4e07d006a4c57088a3e9c3bf25eaf730665443c237eadefbb034dddd68b7",
+      "tests/product_tools/test_projection_producer_session.py": "bdcb037c6c45ea5238f308651c01653f877ed44a25d1c3b816e8ecb1a419d2b9",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qreload71b-first-error.json": "4479cd77596453c4664e342355fa08eff73896a1dd3aa4f6c9daf1bd6f2202db"
     },
     "preflight_only": [
       "qkl12",
@@ -7259,7 +7404,7 @@
       }
     },
     "dev71": {
-      "stage": "CPU_REVIEWED",
+      "stage": "RESOURCE_CONFLICT",
       "version": "0.5.0.dev2026121817",
       "target": "Qwen4 A2 TP2 real W4A8",
       "variant": "projection-reload",
@@ -7267,7 +7412,76 @@
       "passed": 978,
       "skipped": 2,
       "activation": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "wheel": "4b1cc6522ffb32f88749716921abd6f481d2ba6a2272240e598a4b74a5358d2b",
+      "installed": "b7e0daa0e2af3793a7a221902d8e74fe60d42d2b1287e199fbed7b81d8b95d79",
+      "commit": "f4310874265da9ded73a67d29d7a99c45d53cea7",
+      "inputs": "c19bd1c46829b651685e7f0fe25948ae233724d8353531f487f8cd0fd5cb99d4",
+      "job": "qreload71",
+      "check_state": "bf47b92efb08489e6e9aa3ef3f073cd131f6ee29799ed16d08cf60f4ea978943",
+      "precheck": "75d5da9df520caa40c103e46adce3472f5cf7f08078b14ab083781b422dc589f",
+      "window": {
+        "name": "qreload71",
+        "manual": true,
+        "scope": "Qwen4 真实 W4A8 双秩 TP2 专用单 API 原生无故障重载对照。保持 eager、前缀及异步。不试注入，不注册。",
+        "wheel": "4b1cc6522ffb32f88749716921abd6f481d2ba6a2272240e598a4b74a5358d2b",
+        "inputs": "c19bd1c46829b651685e7f0fe25948ae233724d8353531f487f8cd0fd5cb99d4",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qreload71",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "RESOURCE_CONFLICT_BEFORE_SERVICE",
+        "check": "75d5da9df520caa40c103e46adce3472f5cf7f08078b14ab083781b422dc589f",
+        "controller": 236887,
+        "guard": 1797578051.9899104,
+        "deadline": 1797581651.9899104,
+        "observed": {
+          "time": 1797578162,
+          "container": "7cfb489d23f8",
+          "name": "q32qa18b-vengine_d0682a-42825d",
+          "worker_pids": [
+            240257,
+            240258
+          ],
+          "owned_by_us": false,
+          "action": "none"
+        },
+        "control_child": 270016,
+        "check_observed": 1797578299,
+        "result": "MAPPING_WAIT_TIMEOUT",
+        "ended": 1797578389.2025373,
+        "archive": "12de05746caa5546ec2564dc0f4a007b73c0dce8ba076e466e80d29695c2f641",
+        "release": null,
+        "guard_ended": true,
+        "guard_stops": 0,
+        "no_process_after": true,
+        "summary": "核完模型后 60 秒内复查 24 次，映射持续占用。没有 begin 或 trial.log，服务未启动，无绑定、无故障写入和重载，原守卫撤销。",
+        "after_check": {
+          "time": 1797578424,
+          "conflict": "d518bd08a648 q32qa18b-vmatch_62f421-7df521",
+          "started": "15:18:43",
+          "mapped": [
+            2,
+            5
+          ],
+          "role": "vllm",
+          "action": "none",
+          "fuser": [
+            1,
+            1
+          ],
+          "healthy": true,
+          "free_GiB": 76
+        },
+        "reports": {
+          "qreload71-resource.json": "fc0102007de6d809684bf96f5dd78cadf5f98e16833b8071cf526b5962b6b9a8"
+        },
+        "next_action": "独立推进量化生产与多读者核对。仅当映射消失、完整复查通过后手工复用 dev71 同一封存输入。禁止自动重试。"
+      }
     },
     "causality40": {
       "scope": "default_complete_kv",
@@ -7275,6 +7489,101 @@
       "v41": "joint_KV_pair_swap",
       "review": "5c457bfcc44e3a4c18dbecee848c4f0423ffbfc45c0b9b2a351d765607519d2a",
       "qualification_granted": false
+    },
+    "dev71b": {
+      "stage": "NATIVE_RELOAD_CONFIG_CONTEXT_FAILED",
+      "version": "0.5.0.dev2026121817",
+      "target": "Qwen4 A2 TP2 real W4A8",
+      "variant": "projection-reload",
+      "cpu": "cf00f9771ea490114f94b35e90c3fca0585291aa7bfb829cfe19af4d1c8a7433",
+      "passed": 978,
+      "skipped": 2,
+      "activation": false,
+      "qualification_granted": false,
+      "wheel": "4b1cc6522ffb32f88749716921abd6f481d2ba6a2272240e598a4b74a5358d2b",
+      "installed": "b7e0daa0e2af3793a7a221902d8e74fe60d42d2b1287e199fbed7b81d8b95d79",
+      "commit": "f4310874265da9ded73a67d29d7a99c45d53cea7",
+      "inputs": "c19bd1c46829b651685e7f0fe25948ae233724d8353531f487f8cd0fd5cb99d4",
+      "job": "qreload71b",
+      "check_state": "bf47b92efb08489e6e9aa3ef3f073cd131f6ee29799ed16d08cf60f4ea978943",
+      "precheck": "75d5da9df520caa40c103e46adce3472f5cf7f08078b14ab083781b422dc589f",
+      "from_archive": "12de05746caa5546ec2564dc0f4a007b73c0dce8ba076e466e80d29695c2f641",
+      "reuse": "相同 dev71 wheel、输入及真实镜像。显式复用原 check 回执，重新核原件 SHA、实际镜像、模型、设备及所有准入条件。",
+      "window": {
+        "name": "qreload71b",
+        "manual": true,
+        "scope": "Qwen4 真实 W4A8 双秩 TP2 专用单 API 原生无故障重载对照。保持 eager、前缀及异步。不试注入，不注册。",
+        "wheel": "4b1cc6522ffb32f88749716921abd6f481d2ba6a2272240e598a4b74a5358d2b",
+        "inputs": "c19bd1c46829b651685e7f0fe25948ae233724d8353531f487f8cd0fd5cb99d4",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qreload71b",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "NATIVE_RELOAD_CONFIG_CONTEXT_FAILED",
+        "check": "75d5da9df520caa40c103e46adce3472f5cf7f08078b14ab083781b422dc589f",
+        "controller": 327508,
+        "guard": 1797578681.5580835,
+        "deadline": 1797582281.5580835,
+        "mapping": [
+          2,
+          5
+        ],
+        "container_verified": true,
+        "ipc": "shareable",
+        "startup": "两卡由任务唯一映射，实装镜像、输入 c19bd1c4、模型 cac49aa8 及 owner 已核。单次卡位复查 0.422s，3 容器含 1 被动 shell。",
+        "worker_pids": [
+          345098,
+          345099
+        ],
+        "startup_architecture": "Qwen4MoeForConditionalGeneration",
+        "checkpoint_shards": 14,
+        "cold_loading": {
+          "tp0_s": 179.160368,
+          "tp1_s": 179.487333,
+          "each_gib": 13.27,
+          "encoder_capacity": 16384
+        },
+        "startup_inventory": {
+          "declared_per_rank": 60,
+          "referenced": [
+            60,
+            60
+          ],
+          "modules": [
+            60,
+            60
+          ],
+          "binding_ns": [
+            7343633,
+            7720200
+          ]
+        },
+        "observed_initial": true,
+        "guard_ended": true,
+        "ended": 1797579436.6359916,
+        "archive": "c1e25a5a78ed97c77530f25a7c8d26a1ee2020c59ffc04b92c603b8ae882606c",
+        "release": {
+          "completed": 0,
+          "elapsed": 706.6151755299652,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "双秩绑定各60项，3轮空闲。原生重载时两秩 W4A8 缺上下文，未放行、未恢复。容器已自动退出。旧专家尺寸证据不复用。",
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "disk_after_gib": 76,
+        "postscan_at": 1797579447
+      },
+      "evidence": "qreload71b-first-error.json",
+      "pending": "重载作用域、打包 INT32 的物理字节边界和双侧恢复核验"
     }
   },
   "device_hold": {

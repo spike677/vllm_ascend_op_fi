@@ -696,3 +696,10 @@ qapi59b 完成[8 组检查](dp2-dedicated56.md)。单 API 与两个引擎均按�
 [dev70](build-dev70.json)的[安装检查](cpu-dev70-installed.json)和[四栈源码记录](projection-reload-sources.json)均不证明现场已恢复。[qreload70 首错](qreload70-first-error.json)发生在重载前。Qwen4 真实权重 TP2 基线完成，两秩各九项拒绝，空闲审计两轮，原生 reload 调用 0。保留外部门控到实例退出，已释放。无新资格。
 
 两镜像的 transformers/models/qwen4_exp/configuration_qwen4_exp.py 同为 `066ad3f5fccb26a8a263a5073f00bef4a2a116be45b872c093d05148ecc7014c`，第 179–183 行将 full_attention 转成 indexed_attention。vllm_ascend/patch/platform/patch_qwen4_config.py 的 from_dict 切到 qwen4_exp_text，实际回执也是该类型。清单仍保留原始配置与 SHA。dev71 只在对应转换后类型推导期望层序，保持所有其他字段逐值、逐类型校验。先在无设备镜像解析同份配置并核元数据，再于专用实例暂停前核对全组候选绑定。
+
+### 12 月 18 日 · §4.4 的原生重载首败与读数边界
+
+- [qreload71](qreload71-resource.json) 完成目标镜像模型解析和预检。核完模型时另一服务占有卡映射，60 秒等待后未启动。未处理其他服务。其自行退出后重新核实，人工开 qreload71b，复用已校验的同一输入和无设备预检。
+- [qreload71b](qreload71b-first-error.json) 两秩各绑定 60 项，预热、基线和重载前三轮全组空闲检查通过。原生零参 reload_weights 在两秩的 W4A8 专家权重后处理读取运行配置时报错。已有部分层可能重载，不能证明恢复。入口隔离至退出，未恢复调度，未重复提交。原件中保留完整调用栈和原始响应，守卫已结束，未处理 ATK，卡 2/5 健康、无句柄或服务残留。
+- 真实加载类为 DefaultModelLoader，经 BaseModelLoader.reload_model 的逐层路径。NPUWorker.load_model 在 1057 行设置配置，reload_weights 在 1499 行直接调用 runner。下一候选限在本专用实例排空后，使用框架现有配置上下文调用一次原生方法，再核上下文恢复。保留用户进程的配置对象，禁止替换框架、传入新模型或改加载器。
+- 首次审查还发现旧见证在每秩 80 个 W4 专家视图上计算的范围相对视图字节长大四倍。旧摘要不作恢复证明。先按真实底层存储、格式和打包前后的元素单位核对，遇不确定边界禁止读回，拒绝进入重载。第 2、21 行未获持久写资格。

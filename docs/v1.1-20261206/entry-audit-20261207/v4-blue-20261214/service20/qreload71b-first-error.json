@@ -1,0 +1,109 @@
+{
+  "accepted": 2,
+  "actual": {
+    "bound": true,
+    "direct": false,
+    "load_format": "auto",
+    "loader": "vllm.model_executor.model_loader.default_loader.DefaultModelLoader",
+    "loader_method": {
+      "module": "vllm.model_executor.model_loader.base_loader",
+      "name": "BaseModelLoader.reload_model",
+      "sha256": "3139ad5e6e5b0acdc0e0e789fe9a6198af7832d6f165cba6a160fc62f630e394"
+    },
+    "model": {
+      "module": "vllm.models.qwen4_exp.amd.model",
+      "name": "Qwen4ExpForConditionalGeneration.load_weights",
+      "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e"
+    },
+    "override": false,
+    "reuse_bound": false,
+    "runner": {
+      "module": "vllm.v1.worker.gpu.model_runner",
+      "name": "GPUModelRunner.reload_weights",
+      "sha256": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72"
+    },
+    "worker": {
+      "module": "vllm_ascend.worker.worker",
+      "name": "NPUWorker.reload_weights",
+      "sha256": "2423d20b51821b99096fb814f13cf7d300a6fc81136de316601636b370feda03"
+    }
+  },
+  "affected": "80 packed expert views per rank report a 4x byte discrepancy. No extent or persistence proof. Do not reuse these hashes.",
+  "after_audits": 0,
+  "archive": "c1e25a5a78ed97c77530f25a7c8d26a1ee2020c59ffc04b92c603b8ae882606c",
+  "before_audits": 3,
+  "complete": 2,
+  "control": "f642f3b7a040322ea5ae1eacf67ef29b",
+  "device_manifest": "d18a2791193a2c922b8d40c35adc79f25f30278cfe9b11a75292bd971384d08f",
+  "error": "Exception:Call to collective_rpc method failed: Worker failed with error 'Current vLLM config is not set. This typically means get_current_vllm_config() was called outside of a set_current_vllm_config() context",
+  "fault_injected": false,
+  "guard_ended": 1797579436.6359916,
+  "guard_stops": 0,
+  "indexed_layers": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23,
+    27,
+    31,
+    35,
+    39
+  ],
+  "input_sha256": "c19bd1c46829b651685e7f0fe25948ae233724d8353531f487f8cd0fd5cb99d4",
+  "on_failure": "held at native, isolated until container removed, no resume or repeat",
+  "precheck": "75d5da9df520caa40c103e46adce3472f5cf7f08078b14ab083781b422dc589f",
+  "qualification_granted": false,
+  "ranks": [
+    {
+      "binding_ns": 7343633,
+      "boot": "821749ea1f1e8792ee120f577b8bc8a2",
+      "declared": 60,
+      "disputed_packed_extents": 80,
+      "fields": 320,
+      "matched": 60,
+      "modules": 60,
+      "rank": 0,
+      "readback_accepted": false
+    },
+    {
+      "binding_ns": 7720200,
+      "boot": "6d7302630a46fb2298f170197dcf8763",
+      "declared": 60,
+      "disputed_packed_extents": 80,
+      "fields": 320,
+      "matched": 60,
+      "modules": 60,
+      "rank": 1,
+      "readback_accepted": false
+    }
+  ],
+  "raw": {
+    "before-reference.json": "bacd0c7d23e9bab850c5afab556e6142605e8f453090fc82d42477b272a3456a",
+    "exit-ack-0.json": "2f0a9f55a8362004b7f1fcb0c338d0f4a50f4dd208d5b0001533c5739d41bbd7",
+    "exit-hold.json": "61e8270d7c23abcfca27e64fe80a67727c7e2ee3304727a0759c02005dabe328",
+    "exit-isolated.json": "b74c488e5ed25062d51b5bb5a4b75f2b4736299fbd537ca581e896903d66d7c1",
+    "initial.json": "5a294f8895d91dea99f3ff04f27ec2f2f250e1b03ba5641079c344d7a3bafba3",
+    "release.json": "7cbe800e186843081e41b9d4d730e2616288292183bf7e7a0b5e5473f003a404",
+    "reload.json": "ee7b4170b680470bfce3ab1583f2f3c1827f32485d7fbc5234e712c03ceda2b1",
+    "startup.json": "b21b9d0dc16e339a090b90944cea4edb0bb1e6b50f0d774beb5157f6d6b35257",
+    "state.json": "583bf85bfb5891488819a24001b441b039916e4e8db2356cb4e548907e98ed5b",
+    "trial.log": "d5c1a5999f6e634c61370ecdf0560f841321886bc2bd292a98c74700e64c1faf"
+  },
+  "recovery_proven": false,
+  "release": {
+    "completed": 0,
+    "elapsed": 706.6151755299652,
+    "exit": 0,
+    "removed": true
+  },
+  "trace": "NPUWorker.reload_weights:1499 → GPUModelRunner.reload_weights:660 → BaseModelLoader.reload_model:97 → _process_loaded_layer:446 → W4A8 process_weights_after_loading:332 → get_current_vllm_config:3991",
+  "verified": {
+    "loader_method": "vllm/model_executor/model_loader/base_loader.py",
+    "model": "vllm/models/qwen4_exp/amd/model.py",
+    "runner": "vllm/v1/worker/gpu/model_runner.py",
+    "worker": "vllm_ascend/worker/worker.py"
+  },
+  "wheel": "4b1cc6522ffb32f88749716921abd6f481d2ba6a2272240e598a4b74a5358d2b"
+}
