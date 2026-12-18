@@ -39,12 +39,25 @@ def projection_start(worker, identity):
     if hasattr(worker, '_dcat_projection_cache'):
         return
     try:
-        cache = bind(worker.model_runner,identity,identity['boot'])
+        load_config=getattr(worker.model_runner.vllm_config,'load_config',None)
+        if getattr(load_config,'load_format',None)=='dummy':
+            cache = bind(worker.model_runner,identity,identity['boot'],development_dummy=True)
+        else:
+            cache = bind(worker.model_runner,identity,identity['boot'])
         failure = None
     except (ValueError,RuntimeError,KeyError,TypeError,AttributeError,OSError) as exc:
         cache = None
         failure = type(exc).__name__+' '+str(exc)[:160]
     worker._dcat_projection_cache = (cache,failure)
+    if cache is not None and cache.profile=='v41':
+        from fault_injection.b3.service_v41_links import AttentionLinks
+        try:
+            links = AttentionLinks(cache,worker.model_runner,identity)
+            reason = None
+        except (ValueError,RuntimeError,KeyError,TypeError,AttributeError,IndexError) as exc:
+            links = None
+            reason = str(exc)[:150]
+        worker._dcat_projection_attention = (links,reason)
 
 
 def projection_sites(worker, names, row):
@@ -55,8 +68,21 @@ def projection_sites(worker, names, row):
             report = cache.view(worker.model_runner,identity,identity['boot'])
         except (ValueError,RuntimeError,KeyError,TypeError,AttributeError,OSError) as exc:
             failure = type(exc).__name__+' '+str(exc)[:160]
+            if cache.profile=='v41':
+                worker._dcat_projection_attention = (None,failure)
         else:
             row['projection_inventory'] = report
+            if cache.profile=='v41':
+                links,reason = worker._dcat_projection_attention
+                if links is not None:
+                    try:
+                        report['attention'] = links.view(worker.model_runner,identity)
+                    except (ValueError,RuntimeError,KeyError,TypeError,AttributeError,IndexError) as exc:
+                        reason = str(exc)[:150]
+                        worker._dcat_projection_attention = (None,reason)
+                if reason is not None:
+                    report['attention'] = dict(reason=reason, routing_observed=False,
+                                               consumption_proven=False, qualification_granted=False)
     for name in names:
         site = dict(candidate_only=False, reason=failure or 'READ_ONLY_PROJECTION_INVENTORY')
         if not failure:

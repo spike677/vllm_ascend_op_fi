@@ -56,9 +56,9 @@ class Root(nn.Module):
         raise AssertionError("test prompt sent")
 
 
-def model_fixture(name, fused=False):
+def model_fixture(name, fused=False, *, dummy=False):
     digest,doc=release()
-    spec=doc["models"][name]
+    spec=doc["development"]["v41_dummy"] if dummy else doc["models"][name]
     config=NS(**deepcopy(spec["geometry"]))
     root=Root()
     root.language_model=nn.Module()

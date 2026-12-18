@@ -188,12 +188,14 @@ class BoundInventory:
         self.model=runner.model
         self.digest=manifest
         self.profile=plan['model']
+        self.scope=plan['scope']
         self.epoch=epoch
         self.identity=stamp(identity)
         self.geometry=plan['geometry']
         self.text_type=getattr(runner.vllm_config.model_config.hf_text_config,'model_type',None)
         self.config_digest=fingerprint(effective_geometry(self.profile,self.geometry,self.text_type))
         self.model_source=str(getattr(runner.vllm_config.model_config,'model',''))
+        self.load_format=_load_format(runner)
         self.prefix=layer_root(self.model,self.geometry['num_hidden_layers'])
         self.pins={}
         self.rejected={}
@@ -230,7 +232,8 @@ class BoundInventory:
 
     def check_generation(self,runner,identity,epoch):
         check(not self.revoked,'REVOKED')
-        check(runner.model is self.model and self.identity==stamp(identity) and type(self.epoch) is type(epoch)
+        check(runner.model is self.model and self.identity==stamp(identity)
+              and self.load_format==_load_format(runner) and type(self.epoch) is type(epoch)
               and self.epoch==epoch
               and self.model_source==str(getattr(runner.vllm_config.model_config,'model',''))
               and getattr(runner.vllm_config.model_config.hf_text_config,'model_type',None)==self.text_type
@@ -278,9 +281,10 @@ class BoundInventory:
             records.append(row)
         # Logical selection is comparable between ranks. Physical references
         # and process identity stay in the per-Worker witness.
-        selection=fingerprint(dict(plan=self.digest,profile=self.profile,roles=sorted(selected)))
+        selection=fingerprint(dict(plan=self.digest,profile=self.profile,scope=self.scope,roles=sorted(selected)))
         closure=fingerprint(dict(epoch=self.epoch,identity=self.identity,selection=selection,records=records))
         return dict(manifest=self.digest, selection=selection, binding=closure, profile=self.profile,
+                    artifact_scope=self.scope,
                     binding_ns=self.binding_ns,
                     declared=len(self.logical), selected=len(records),
                     referenced=sum(k in self.pins for k in selected),
@@ -289,12 +293,22 @@ class BoundInventory:
                     executable=False, qualification_granted=False)
 
 
-def bind(runner,identity,epoch):
+def _load_format(runner):
+    return getattr(getattr(runner.vllm_config,'load_config',None),'load_format',None)
+
+
+def bind(runner,identity,epoch,*,development_dummy=False):
     digest, doc = installed()
     role=identify(runner)
     check(role in (Q4,V41),'UNKNOWN_MODEL')
     model='q4' if role is Q4 else 'v41'
-    plan=doc['models'][model]
+    if development_dummy:
+        check(model=='v41' and _load_format(runner)=='dummy'
+              and 'v41_dummy' in doc.get('development',{}), 'DUMMY_ONLY')
+        plan=doc['development']['v41_dummy']
+    else:
+        check(_load_format(runner)!='dummy','DUMMY_EXPLICIT_ONLY')
+        plan=doc['models'][model]
     model_config=runner.vllm_config.model_config
     check(plan['model']==model,'MODEL_ROLE')
     verify_geometry(model,plan['geometry'],model_config.hf_text_config)

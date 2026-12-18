@@ -65,6 +65,13 @@ def contract_rows():
 def validate(doc):
     check(type(doc['version']) is int and doc['version']==1 and doc['purpose']=='binding_inventory'
           and doc['executable'] is False and set(doc['models'])=={'q4','v41'}, 'SCHEMA')
+    if 'development' in doc:
+        check(set(doc['development'])=={'v41_dummy'},'DEVELOPMENT')
+        dev=doc['development']['v41_dummy']
+        check(dev['model']=='v41' and dev['scope']=='development_dummy' and dev['weight_map'] is None
+              and dev['indexed_dynamic']==0 and set(dev['metadata'])=={'config.json','quant_model_description.json'}
+              and all(x['indexed_keys']==0 and x['key_to_shard_sha256'] is None for x in dev['families']),
+              'DEVELOPMENT_IDENTITY')
     names = set()
     for actual, expected in zip(doc['contracts'],contract_rows(),strict=True):
         key = actual['public']

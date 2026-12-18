@@ -48,14 +48,25 @@ def sharing(cfg):
                 topk=cfg['index_topk'])
 
 
-def compile_model(model, folder):
+MICRO_METADATA = {
+    'config.json':'5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da',
+    'quant_model_description.json':'09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa',
+}
+
+
+def compile_model(model, folder, *, development_dummy=False):
     report, metadata, _ = inventory(folder)
     cfg, q, idx = metadata['text'], metadata['quant'], metadata['weight_map']
     shape = geometry(model, cfg)
     n = shape['num_hidden_layers']
-    check(idx and not report['index_audit']['unrecognized'], 'MISSING_OR_UNKNOWN_INDEX')
+    if development_dummy:
+        check(model=='v41' and report['raw_sha256']==MICRO_METADATA and not idx
+              and report['weight_index'] is None and report['index_audit']['status']=='no_index'
+              and not report['index_audit']['unrecognized'], 'UNVERIFIED_DUMMY')
+    else:
+        check(idx and not report['index_audit']['unrecognized'], 'MISSING_OR_UNKNOWN_INDEX')
     weights = {k:v for k,v in q.items() if k.endswith('.weight')}
-    check(set(weights)<=set(idx) and set(weights.values()) <= {'FLOAT','W4A8_DYNAMIC','W8A8_DYNAMIC'},
+    check((development_dummy or set(weights)<=set(idx)) and set(weights.values()) <= {'FLOAT','W4A8_DYNAMIC','W8A8_DYNAMIC'},
           'UNKNOWN_WEIGHT')
     dynamic = {k:v for k,v in weights.items() if v!='FLOAT'}
     used, auxiliary, ports = set(), set(), []
@@ -76,14 +87,15 @@ def compile_model(model, folder):
                         parts.append('scale_bias')
                     for part in parts:
                         item = name+'.'+part
-                        check(q.get(item)==fmt and item in idx and item not in auxiliary,
+                        check(q.get(item)==fmt and (development_dummy or item in idx) and item not in auxiliary,
                               'COMPANION '+item)
                         auxiliary.add(item)
-                        keys.append((item,idx[item]))
+                        if not development_dummy:
+                            keys.append((item,idx[item]))
         ports.append(dict(role=role,layers=which,format=fmt,partition=partition,readers=readers,
                           checkpoint_prefix=template,components=suffixes,experts=count,
                           weights=len(which)*count*len(suffixes),indexed_keys=len(keys),
-                          key_to_shard_sha256=signature(keys)))
+                          key_to_shard_sha256=signature(keys) if keys else None))
 
     if model == 'q4':
         types = cfg['layer_types']
@@ -102,20 +114,28 @@ def compile_model(model, folder):
         graph = sharing(cfg)
         root = 'layers.{layer}.'
         add('query',layers,root+'attn.', ['wq_b'], 'W8A8_DYNAMIC',
-            'column_parallel',['q_norm','dsa'])
+            'column_parallel',['query_rope','mla'])
         add('index_query',cfg['index_source_layer_ids'],root+'attn.indexer.', ['wq_b'],
-            'W8A8_DYNAMIC','replica',['qli','prepare_indexer_indices','mla'])
+            'W8A8_DYNAMIC','replica',['index_query_rope','quantize_query','qli','prepare_indexer_indices','mla'])
         add('shared_gate_up',layers,root+'ffn.shared_experts.', ['w1','w3'], 'W8A8_DYNAMIC',
             'shared_or_merged',['activation','shared_down'])
         add('shared_down',layers,root+'ffn.shared_experts.', ['w2'], 'W8A8_DYNAMIC',
             'shared_or_merged',['shared_add'])
-        add('experts',layers,root+'ffn.experts.{expert}.', ['w1','w3','w2'], 'W8A8_DYNAMIC',
-            'ep_owner',['gate_up','activation','down','combine'],count=cfg['n_routed_experts'])
+        add('experts',layers,root+'ffn.experts.{expert}.', ['w1','w3','w2'],
+            'W4A8_DYNAMIC' if development_dummy else 'W8A8_DYNAMIC',
+            'ep_owner_packed_int4' if development_dummy else 'ep_owner',
+            ['gate_up','activation','down','combine'],count=cfg['n_routed_experts'])
     deferred = {k for k in dynamic if model=='v41' and k.startswith('mtp.')}
     check(used | deferred == set(dynamic) and not (used & deferred), 'UNCOVERED_WEIGHT')
     expected = {k for k,v in q.items() if type(v) is str and v in ('W4A8_DYNAMIC','W8A8_DYNAMIC')
                 and '.' in k and not (model=='v41' and k.startswith('mtp.'))}
     check(auxiliary==expected,'ORPHAN_QUANT_KEY')
+    if development_dummy:
+        return dict(model=model,scope='development_dummy',metadata=report['raw_sha256'],
+                    weight_map=None,geometry=shape,sharing=graph,families=ports,
+                    dynamic_weights=len(used),formats=dict(Counter(dynamic[k] for k in sorted(used))),
+                    indexed_dynamic=0,declared_operands=len(auxiliary),mtp_deferred=len(deferred),
+                    floating_weights=len(weights)-len(dynamic))
     outside = set(idx)-set(q)
     check(all(k.endswith(('.weight','.scale')) and q.get(k.rsplit('.',1)[0]+'.quant_type')=='INT8_SYM'
               and ('.ple.ple_embedding.ngram_embedding.' in k if model=='q4' else '.engram.embed.' in k)
@@ -128,22 +148,26 @@ def compile_model(model, folder):
                 other_embedding_sha256=signature(sorted(outside)), floating_weights=len(weights)-len(dynamic))
 
 
-def generate(q4, v41):
+def generate(q4, v41, *, development_dummy=None):
     names = service_public_names()
     public = {v['internal_name']:k for k,v in names.items()}
     rows = contract_rows()
     check(all(names[public[r['name']]]['source_rows']==[r['row']] for r in rows), 'PUBLIC_MAP')
-    return dict(version=1, purpose='binding_inventory', executable=False,
+    result=dict(version=1, purpose='binding_inventory', executable=False,
                 contracts=[dict(r,public=public[r['name']]) for r in rows],
                 models={m:compile_model(m,root) for m,root in (('q4',q4),('v41',v41))})
+    if development_dummy is not None:
+        result['development']={'v41_dummy':compile_model('v41',development_dummy,development_dummy=True)}
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser()
     for key in ('q4','v41','output'):
         parser.add_argument('--'+key, type=Path, required=True)
+    parser.add_argument('--development-dummy', type=Path)
     args = parser.parse_args()
-    plan = generate(args.q4,args.v41)
+    plan = generate(args.q4,args.v41,development_dummy=args.development_dummy)
     payload = (json.dumps(plan,sort_keys=True,indent=2,ensure_ascii=False)+'\n').encode()
     if args.output.exists():
         check(args.output.read_bytes()==payload, 'MANIFEST_DRIFT')

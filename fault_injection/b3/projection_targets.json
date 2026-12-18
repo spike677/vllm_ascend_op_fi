@@ -118,6 +118,228 @@
       "version": "2.0.0"
     }
   ],
+  "development": {
+    "v41_dummy": {
+      "declared_operands": 18486,
+      "dynamic_weights": 4626,
+      "families": [
+        {
+          "checkpoint_prefix": "layers.{layer}.attn.",
+          "components": [
+            "wq_b"
+          ],
+          "experts": 1,
+          "format": "W8A8_DYNAMIC",
+          "indexed_keys": 0,
+          "key_to_shard_sha256": null,
+          "layers": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "partition": "column_parallel",
+          "readers": [
+            "query_rope",
+            "mla"
+          ],
+          "role": "query",
+          "weights": 4
+        },
+        {
+          "checkpoint_prefix": "layers.{layer}.attn.indexer.",
+          "components": [
+            "wq_b"
+          ],
+          "experts": 1,
+          "format": "W8A8_DYNAMIC",
+          "indexed_keys": 0,
+          "key_to_shard_sha256": null,
+          "layers": [
+            1,
+            2
+          ],
+          "partition": "replica",
+          "readers": [
+            "index_query_rope",
+            "quantize_query",
+            "qli",
+            "prepare_indexer_indices",
+            "mla"
+          ],
+          "role": "index_query",
+          "weights": 2
+        },
+        {
+          "checkpoint_prefix": "layers.{layer}.ffn.shared_experts.",
+          "components": [
+            "w1",
+            "w3"
+          ],
+          "experts": 1,
+          "format": "W8A8_DYNAMIC",
+          "indexed_keys": 0,
+          "key_to_shard_sha256": null,
+          "layers": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "partition": "shared_or_merged",
+          "readers": [
+            "activation",
+            "shared_down"
+          ],
+          "role": "shared_gate_up",
+          "weights": 8
+        },
+        {
+          "checkpoint_prefix": "layers.{layer}.ffn.shared_experts.",
+          "components": [
+            "w2"
+          ],
+          "experts": 1,
+          "format": "W8A8_DYNAMIC",
+          "indexed_keys": 0,
+          "key_to_shard_sha256": null,
+          "layers": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "partition": "shared_or_merged",
+          "readers": [
+            "shared_add"
+          ],
+          "role": "shared_down",
+          "weights": 4
+        },
+        {
+          "checkpoint_prefix": "layers.{layer}.ffn.experts.{expert}.",
+          "components": [
+            "w1",
+            "w3",
+            "w2"
+          ],
+          "experts": 384,
+          "format": "W4A8_DYNAMIC",
+          "indexed_keys": 0,
+          "key_to_shard_sha256": null,
+          "layers": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "partition": "ep_owner_packed_int4",
+          "readers": [
+            "gate_up",
+            "activation",
+            "down",
+            "combine"
+          ],
+          "role": "experts",
+          "weights": 4608
+        }
+      ],
+      "floating_weights": 246,
+      "formats": {
+        "W4A8_DYNAMIC": 4608,
+        "W8A8_DYNAMIC": 18
+      },
+      "geometry": {
+        "candidate_block_size": 8,
+        "candidate_source_layer_id": 2,
+        "candidate_topk_blocks": 2048,
+        "compress_ratios": [
+          0,
+          2,
+          1,
+          1
+        ],
+        "engram_layer_ids": [],
+        "head_dim": 512,
+        "hidden_size": 5120,
+        "index_head_dim": 128,
+        "index_n_heads": 32,
+        "index_source_layer_ids": [
+          1,
+          2
+        ],
+        "index_topk": 512,
+        "kv_source_layer_ids": [
+          1,
+          2
+        ],
+        "n_routed_experts": 384,
+        "n_shared_experts": 1,
+        "num_attention_heads": 64,
+        "num_experts_per_tok": 6,
+        "num_hidden_layers": 4,
+        "num_key_value_heads": 1,
+        "q_lora_rank": 1280,
+        "sliding_window": 128
+      },
+      "indexed_dynamic": 0,
+      "metadata": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa"
+      },
+      "model": "v41",
+      "mtp_deferred": 0,
+      "scope": "development_dummy",
+      "sharing": {
+        "candidates": {
+          "block_size": 8,
+          "readers": [],
+          "source": 2,
+          "topk_blocks": 2048
+        },
+        "indices": [
+          {
+            "candidate_source": null,
+            "kv_source": 1,
+            "produces_candidates": false,
+            "ratio": 2,
+            "source": 1,
+            "topk_readers": [
+              1
+            ]
+          },
+          {
+            "candidate_source": null,
+            "kv_source": 2,
+            "produces_candidates": true,
+            "ratio": 1,
+            "source": 2,
+            "topk_readers": [
+              2,
+              3
+            ]
+          }
+        ],
+        "kv": [
+          {
+            "readers": [
+              1
+            ],
+            "source": 1
+          },
+          {
+            "readers": [
+              2,
+              3
+            ],
+            "source": 2
+          }
+        ],
+        "topk": 512
+      },
+      "weight_map": null
+    }
+  },
   "executable": false,
   "models": {
     "q4": {
@@ -380,8 +602,8 @@
           ],
           "partition": "column_parallel",
           "readers": [
-            "q_norm",
-            "dsa"
+            "query_rope",
+            "mla"
           ],
           "role": "query",
           "weights": 40
@@ -407,6 +629,8 @@
           ],
           "partition": "replica",
           "readers": [
+            "index_query_rope",
+            "quantize_query",
             "qli",
             "prepare_indexer_indices",
             "mla"

@@ -15,7 +15,7 @@ from unittest import defaultTestLoader, TextTestRunner
 from unittest.mock import patch
 
 
-def review(dependencies, q4, v41):
+def review(dependencies, q4, v41, dummy_folder=None):
     site = Path('installed').resolve(strict=True)
     assert __debug__ and sys.flags.isolated and 'PYTHONPATH' not in os.environ
     sys.path[:0] = [str(site), dependencies]
@@ -39,9 +39,19 @@ def review(dependencies, q4, v41):
         raise AssertionError('attempt to rediscover or transfer a weight')
 
     examples = []
-    for family, folder, fused, count in [('q4', q4, False, 60), ('q4', q4, True, 50),
-                                         ('v41', v41, False, 168)]:
-        runner, identity, _, _ = fixture.model_fixture(family, fused)
+    combos = [('q4', q4, False, 60, False), ('q4', q4, True, 50, False),
+              ('v41', v41, False, 168, False)]
+    if dummy_folder is not None:
+        combos.append(('v41', dummy_folder, False, 18, True))
+    for family, folder, fused, count, dummy in combos:
+        if family=='v41' and dummy_folder is not None:
+            from test_v41_links import fixture as attention
+            runner, identity, _, _ = attention(dummy=dummy)
+        else:
+            runner, identity, _, _ = fixture.model_fixture(family, fused)
+        if dummy:
+            runner.vllm_config.load_config=NS(load_format='dummy')
+            identity.pop('replica',None)
         cfg = runner.vllm_config.model_config
         model_type, arch = (('qwen4_moe', 'Qwen4MoeForConditionalGeneration') if family=='q4'
                             else ('deepseek_v41', 'DeepseekV41ForCausalLM'))
@@ -52,7 +62,7 @@ def review(dependencies, q4, v41):
         cfg.model = folder
         cfg.hf_config = NS(model_type=model_type, architectures=[arch])
         cfg.hf_text_config.model_type = model_type+'_text'
-        runner.vllm_config.parallel_config = NS(data_parallel_size=2)
+        runner.vllm_config.parallel_config = NS(data_parallel_size=1 if dummy else 2)
         unit = api.ReadOnlyWorker()
         unit.model_runner = runner
 
@@ -66,6 +76,7 @@ def review(dependencies, q4, v41):
         # Only the environment and distributed transport are stand-ins.
         # Do not intercept the resource, identity match or the binding code.
         with patch('dcatpfi_tools.service_replicas.observe', receiver), patch.object(api,'unarmed'), \
+             patch.object(worker.ServiceExtension,'dcat_service',receiver), \
              patch.dict(os.environ, DCAT_DISCOVERY_SCOPE='catalogue'), \
              patch.object(bindings,'artifacts',wraps=bindings.artifacts) as hash_metadata, \
              patch.object(torch.Tensor,'cpu',forbidden), patch.object(torch.Tensor,'to',forbidden), \
@@ -77,20 +88,27 @@ def review(dependencies, q4, v41):
             previous = None
             for _ in range(3):
                 start = perf_counter_ns()
-                reply = unit.dcat_service('resolve',dict(boots={'1':identity['boot']},names=names))
+                reply = unit.dcat_service('resolve',dict(boots={str(identity['rank']):identity['boot']},names=names))
                 timings.append(perf_counter_ns()-start)
                 inventory = reply['projection_inventory']
                 assert not inventory['executable'] and inventory['manifest'] == proof
                 assert inventory['referenced'] == inventory['declared'] and inventory['modules'] == count
                 assert set(reply['sites']) == set(names) and all('permit' not in p for p in reply['sites'].values())
+                if family=='v41' and dummy_folder is not None:
+                    graph=inventory['attention']
+                    assert len(graph['layers'])==(4 if dummy else 40)
+                    assert not graph['unresolved'] and not graph['upstream_unresolved']
+                    assert not (graph['routing_observed'] or graph['consumption_proven'])
+                    assert inventory['artifact_scope']==('development_dummy' if dummy else 'public_candidate_not_field')
                 assert previous is None or previous == reply
                 previous = reply
             assert hash_metadata.call_count==1
             examples.append(dict(model=family,fused=fused,declared=inventory['declared'],modules=count,
+                                 artifact_scope=inventory['artifact_scope'],
                                  startup_ns=startup,view_ns=timings,logical_sha256=inventory['selection'],
                                  metadata_checks=hash_metadata.call_count,weight_transfers=0,model_traversals=0))
             identity['boot']='new'
-            stale=unit.dcat_service('resolve',dict(boots={'1':'new'},names=names))
+            stale=unit.dcat_service('resolve',dict(boots={str(identity['rank']):'new'},names=names))
             assert 'projection_inventory' not in stale
             assert all('GENERATION_DRIFT' in p['reason'] for p in stale['sites'].values())
     assert plan.installed.cache_info().misses == 1
