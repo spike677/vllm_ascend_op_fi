@@ -1,0 +1,2023 @@
+{
+  "archive": "240eb4dce131c016c0d31e18396cbc0cac5bd1f03d882ed7ef3f630f97555137",
+  "boundary_pass": [],
+  "cycles": [
+    {
+      "binding_coverage": 6,
+      "both": true,
+      "calls": [
+        174,
+        174
+      ],
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "cleanup": 0.3227635030634701,
+      "counts_after": [
+        17
+      ],
+      "counts_before": [
+        2
+      ],
+      "distribution": [
+        {
+          "changed_rows": 17265,
+          "hits": 174,
+          "members": {
+            "1": 96,
+            "2": 18,
+            "3": 42,
+            "5": 6,
+            "6": 12
+          },
+          "multi_changed_rows": 10407,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 3060,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 3060,
+            "language_model.model.layers.1.self_attn.wq_b": 3060,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 3060,
+            "language_model.model.layers.2.self_attn.wq_b": 3060,
+            "language_model.model.layers.3.self_attn.wq_b": 1965
+          },
+          "physical_rows": 17265,
+          "producers": 174,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 11,
+              "compacted_rows": 1928,
+              "compacted_steps": 11,
+              "excluded_rows": 1095,
+              "full_reads": 163,
+              "full_rows": 15337
+            },
+            "members": {
+              "1": 16,
+              "2": 3,
+              "3": 7,
+              "5": 1,
+              "6": 2
+            },
+            "requests": 15,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "60c572a1b2f99aa7ace65c544fb912e24e1498a9c1def537b396b1a671b13ac3"
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 29,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 29
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 29,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 29
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 29,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 29,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 11,
+            "excluded": 1095,
+            "forwards": 29,
+            "rows": 3060,
+            "runner_calls": 34,
+            "runner_excess": 5
+          },
+          "reads": 174,
+          "routes": {
+            "local": 174
+          },
+          "sizes": {
+            "local/1": 60,
+            "local/2-254": 96,
+            "local/257": 2,
+            "local/258+": 16
+          },
+          "skipped_single": 0,
+          "valid_rows": 17265,
+          "without_change": []
+        },
+        {
+          "changed_rows": 17265,
+          "hits": 174,
+          "members": {
+            "1": 96,
+            "2": 18,
+            "3": 42,
+            "5": 6,
+            "6": 12
+          },
+          "multi_changed_rows": 10407,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 3060,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 3060,
+            "language_model.model.layers.1.self_attn.wq_b": 3060,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 3060,
+            "language_model.model.layers.2.self_attn.wq_b": 3060,
+            "language_model.model.layers.3.self_attn.wq_b": 1965
+          },
+          "physical_rows": 17265,
+          "producers": 174,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 11,
+              "compacted_rows": 1928,
+              "compacted_steps": 11,
+              "excluded_rows": 1095,
+              "full_reads": 163,
+              "full_rows": 15337
+            },
+            "members": {
+              "1": 16,
+              "2": 3,
+              "3": 7,
+              "5": 1,
+              "6": 2
+            },
+            "requests": 15,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "60c572a1b2f99aa7ace65c544fb912e24e1498a9c1def537b396b1a671b13ac3"
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 29,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 29
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 29,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 29
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 29,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 29,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 11,
+            "excluded": 1095,
+            "forwards": 29,
+            "rows": 3060,
+            "runner_calls": 34,
+            "runner_excess": 5
+          },
+          "reads": 174,
+          "routes": {
+            "local": 174
+          },
+          "sizes": {
+            "local/1": 60,
+            "local/2-254": 96,
+            "local/257": 2,
+            "local/258+": 16
+          },
+          "skipped_single": 0,
+          "valid_rows": 17265,
+          "without_change": []
+        }
+      ],
+      "generation": 1,
+      "hits": [
+        174,
+        174
+      ],
+      "numeric": [
+        {
+          "rank": 0,
+          "samples": [
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.0.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.74033140562824e-06,
+              "mae_used": 0.0003962923656217754,
+              "members": 1,
+              "merged_pairs": 366079,
+              "new_clipped": 1224,
+              "new_endpoint": 1225,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.873233592661563e-06,
+              "mae_used": 0.00039532099617645144,
+              "members": 1,
+              "merged_pairs": 363544,
+              "new_clipped": 1222,
+              "new_endpoint": 1222,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.873233592661563e-06,
+              "mae_used": 0.00039532099617645144,
+              "members": 1,
+              "merged_pairs": 363544,
+              "new_clipped": 1222,
+              "new_endpoint": 1222,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.03080173075432e-06,
+              "mae_used": 0.0003975146100856364,
+              "members": 1,
+              "merged_pairs": 357571,
+              "new_clipped": 1212,
+              "new_endpoint": 1212,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.03080173075432e-06,
+              "mae_used": 0.0003975146100856364,
+              "members": 1,
+              "merged_pairs": 357571,
+              "new_clipped": 1212,
+              "new_endpoint": 1212,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1270,
+              "consumers": [
+                "language_model.model.layers.3.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.0191024456580635e-06,
+              "mae_used": 0.0003974524443037808,
+              "members": 1,
+              "merged_pairs": 360166,
+              "new_clipped": 1216,
+              "new_endpoint": 1217,
+              "new_zero": 0,
+              "rows": [
+                128
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            }
+          ],
+          "unobserved": []
+        },
+        {
+          "rank": 1,
+          "samples": [
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.0.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.74033140562824e-06,
+              "mae_used": 0.0003962923656217754,
+              "members": 1,
+              "merged_pairs": 366079,
+              "new_clipped": 1224,
+              "new_endpoint": 1225,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.873233592661563e-06,
+              "mae_used": 0.00039532099617645144,
+              "members": 1,
+              "merged_pairs": 363544,
+              "new_clipped": 1222,
+              "new_endpoint": 1222,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.873233592661563e-06,
+              "mae_used": 0.00039532099617645144,
+              "members": 1,
+              "merged_pairs": 363544,
+              "new_clipped": 1222,
+              "new_endpoint": 1222,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.03080173075432e-06,
+              "mae_used": 0.0003975146100856364,
+              "members": 1,
+              "merged_pairs": 357571,
+              "new_clipped": 1212,
+              "new_endpoint": 1212,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1271,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.03080173075432e-06,
+              "mae_used": 0.0003975146100856364,
+              "members": 1,
+              "merged_pairs": 357571,
+              "new_clipped": 1212,
+              "new_endpoint": 1212,
+              "new_zero": 0,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1270,
+              "consumers": [
+                "language_model.model.layers.3.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.0191024456580635e-06,
+              "mae_used": 0.0003974524443037808,
+              "members": 1,
+              "merged_pairs": 360166,
+              "new_clipped": 1216,
+              "new_endpoint": 1217,
+              "new_zero": 0,
+              "rows": [
+                128
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            }
+          ],
+          "unobserved": []
+        }
+      ],
+      "opening": 0.34302993898745626,
+      "operands": [
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        },
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        }
+      ],
+      "operation": [
+        "8467c04e032d29416e68d8a94a98c844",
+        "c4d5b2f15859083cb399ffb9b1fdaa95"
+      ],
+      "persistent": true,
+      "producer_mode": "saturation",
+      "program": "dcat",
+      "public": "quant.saturation",
+      "qualification_granted": false,
+      "readers": [
+        174,
+        174
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "variant": "b3.row9.quant_saturation",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            60,
+            60
+          ],
+          "hits": [
+            60,
+            60
+          ],
+          "readers": [
+            60,
+            60
+          ]
+        },
+        {
+          "calls": [
+            36,
+            36
+          ],
+          "hits": [
+            36,
+            36
+          ],
+          "readers": [
+            36,
+            36
+          ]
+        },
+        {
+          "calls": [
+            30,
+            30
+          ],
+          "hits": [
+            30,
+            30
+          ],
+          "readers": [
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "binding_coverage": 6,
+      "both": true,
+      "calls": [
+        156,
+        156
+      ],
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "cleanup": 0.27806129993405193,
+      "counts_after": [
+        34
+      ],
+      "counts_before": [
+        19
+      ],
+      "distribution": [
+        {
+          "changed_rows": 11389,
+          "hits": 66,
+          "members": {
+            "1": 72,
+            "2": 18,
+            "3": 36,
+            "4": 12,
+            "5": 12,
+            "6": 6
+          },
+          "multi_changed_rows": 11389,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 2019,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 2019,
+            "language_model.model.layers.1.self_attn.wq_b": 2019,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 2019,
+            "language_model.model.layers.2.self_attn.wq_b": 2019,
+            "language_model.model.layers.3.self_attn.wq_b": 1294
+          },
+          "physical_rows": 17265,
+          "producers": 156,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 10,
+              "compacted_rows": 1928,
+              "compacted_steps": 10,
+              "excluded_rows": 1095,
+              "full_reads": 146,
+              "full_rows": 15337
+            },
+            "members": {
+              "1": 12,
+              "2": 3,
+              "3": 6,
+              "4": 2,
+              "5": 2,
+              "6": 1
+            },
+            "requests": 15,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "8ff6f84b4dbf28201976cf3a9504de281f1c58dfab0e54b12e666f1439a79cdf"
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 26,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 26
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 26,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 26
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 26,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 26,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 10,
+            "excluded": 1095,
+            "forwards": 26,
+            "rows": 3060,
+            "runner_calls": 31,
+            "runner_excess": 5
+          },
+          "reads": 156,
+          "routes": {
+            "local": 156
+          },
+          "sizes": {
+            "local/1": 42,
+            "local/2-254": 90,
+            "local/257": 2,
+            "local/258+": 22
+          },
+          "skipped_single": 72,
+          "valid_rows": 17265,
+          "without_change": []
+        },
+        {
+          "changed_rows": 11389,
+          "hits": 66,
+          "members": {
+            "1": 72,
+            "2": 18,
+            "3": 36,
+            "4": 12,
+            "5": 12,
+            "6": 6
+          },
+          "multi_changed_rows": 11389,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 2019,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 2019,
+            "language_model.model.layers.1.self_attn.wq_b": 2019,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 2019,
+            "language_model.model.layers.2.self_attn.wq_b": 2019,
+            "language_model.model.layers.3.self_attn.wq_b": 1294
+          },
+          "physical_rows": 17265,
+          "producers": 156,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 10,
+              "compacted_rows": 1928,
+              "compacted_steps": 10,
+              "excluded_rows": 1095,
+              "full_reads": 146,
+              "full_rows": 15337
+            },
+            "members": {
+              "1": 12,
+              "2": 3,
+              "3": 6,
+              "4": 2,
+              "5": 2,
+              "6": 1
+            },
+            "requests": 15,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "8ff6f84b4dbf28201976cf3a9504de281f1c58dfab0e54b12e666f1439a79cdf"
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 26,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 26
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 26,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 26
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 26,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 26,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 10,
+            "excluded": 1095,
+            "forwards": 26,
+            "rows": 3060,
+            "runner_calls": 31,
+            "runner_excess": 5
+          },
+          "reads": 156,
+          "routes": {
+            "local": 156
+          },
+          "sizes": {
+            "local/1": 42,
+            "local/2-254": 90,
+            "local/257": 2,
+            "local/258+": 22
+          },
+          "skipped_single": 72,
+          "valid_rows": 17265,
+          "without_change": []
+        }
+      ],
+      "generation": 2,
+      "hits": [
+        66,
+        66
+      ],
+      "numeric": [
+        {
+          "rank": 0,
+          "samples": [
+            {
+              "code_changes": 2139,
+              "consumers": [
+                "language_model.model.layers.0.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 2,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.03873297930113e-06,
+              "mae_used": 6.2345325204660185e-06,
+              "members": 2,
+              "merged_pairs": 10993,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 28,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2124,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.129518285684753e-06,
+              "mae_used": 6.173685505928006e-06,
+              "members": 2,
+              "merged_pairs": 10370,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 18,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2124,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.129518285684753e-06,
+              "mae_used": 6.173685505928006e-06,
+              "members": 2,
+              "merged_pairs": 10370,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 18,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2111,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.170905296836281e-06,
+              "mae_used": 6.270747689995915e-06,
+              "members": 2,
+              "merged_pairs": 10344,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 17,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2111,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.170905296836281e-06,
+              "mae_used": 6.270747689995915e-06,
+              "members": 2,
+              "merged_pairs": 10344,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 17,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2060,
+              "consumers": [
+                "language_model.model.layers.3.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.23723429068923e-06,
+              "mae_used": 6.247038072615396e-06,
+              "members": 2,
+              "merged_pairs": 10235,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 19,
+              "requests_below_peak": 1,
+              "rows": [
+                129
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            }
+          ],
+          "unobserved": []
+        },
+        {
+          "rank": 1,
+          "samples": [
+            {
+              "code_changes": 2139,
+              "consumers": [
+                "language_model.model.layers.0.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 2,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.03873297930113e-06,
+              "mae_used": 6.2345325204660185e-06,
+              "members": 2,
+              "merged_pairs": 10993,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 28,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2124,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.129518285684753e-06,
+              "mae_used": 6.173685505928006e-06,
+              "members": 2,
+              "merged_pairs": 10370,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 18,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2124,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.129518285684753e-06,
+              "mae_used": 6.173685505928006e-06,
+              "members": 2,
+              "merged_pairs": 10370,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 18,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2111,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.170905296836281e-06,
+              "mae_used": 6.270747689995915e-06,
+              "members": 2,
+              "merged_pairs": 10344,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 17,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2111,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.170905296836281e-06,
+              "mae_used": 6.270747689995915e-06,
+              "members": 2,
+              "merged_pairs": 10344,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 17,
+              "requests_below_peak": 1,
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            },
+            {
+              "code_changes": 2060,
+              "consumers": [
+                "language_model.model.layers.3.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 1,
+              "device_scale_equal": true,
+              "elements": 2560,
+              "mae_before": 5.23723429068923e-06,
+              "mae_used": 6.247038072615396e-06,
+              "members": 2,
+              "merged_pairs": 10235,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 19,
+              "requests_below_peak": 1,
+              "rows": [
+                129
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 12
+            }
+          ],
+          "unobserved": []
+        }
+      ],
+      "opening": 0.3843855169834569,
+      "operands": [
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        },
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        }
+      ],
+      "operation": [
+        "855fab2ef029a855ca69f80df734c887",
+        "24c88c4d403b99955a9e2c58c58be17c"
+      ],
+      "persistent": true,
+      "producer_mode": "shared_int8",
+      "program": "dcat",
+      "public": "quant.batch_scale_crowding",
+      "qualification_granted": false,
+      "readers": [
+        156,
+        156
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "variant": "b3.row10.batch_scale_crowding",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            0,
+            0
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            0,
+            0
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            36,
+            36
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            36,
+            36
+          ]
+        },
+        {
+          "calls": [
+            42,
+            42
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            42,
+            42
+          ]
+        },
+        {
+          "calls": [
+            30,
+            30
+          ],
+          "hits": [
+            18,
+            18
+          ],
+          "readers": [
+            30,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "binding_coverage": 6,
+      "both": true,
+      "calls": [
+        150,
+        150
+      ],
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "cleanup": 0.31962066201958805,
+      "counts_after": [
+        51
+      ],
+      "counts_before": [
+        36
+      ],
+      "distribution": [
+        {
+          "changed_rows": 17265,
+          "hits": 150,
+          "members": {
+            "1": 72,
+            "2": 12,
+            "3": 30,
+            "4": 18,
+            "5": 6,
+            "6": 12
+          },
+          "multi_changed_rows": 11558,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 3060,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 3060,
+            "language_model.model.layers.1.self_attn.wq_b": 3060,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 3060,
+            "language_model.model.layers.2.self_attn.wq_b": 3060,
+            "language_model.model.layers.3.self_attn.wq_b": 1965
+          },
+          "physical_rows": 17265,
+          "producers": 150,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 10,
+              "compacted_rows": 1928,
+              "compacted_steps": 10,
+              "excluded_rows": 1095,
+              "full_reads": 140,
+              "full_rows": 15337
+            },
+            "members": {
+              "1": 12,
+              "2": 2,
+              "3": 5,
+              "4": 3,
+              "5": 1,
+              "6": 2
+            },
+            "requests": 15,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "cb332a2f575d0a47528d927c9ee6af6a75f673aa1507db3a4b08fc158ede5136"
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 25,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 25
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 25,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 25
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 25,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 25,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 10,
+            "excluded": 1095,
+            "forwards": 25,
+            "rows": 3060,
+            "runner_calls": 30,
+            "runner_excess": 5
+          },
+          "reads": 150,
+          "routes": {
+            "local": 150
+          },
+          "sizes": {
+            "local/1": 42,
+            "local/2-254": 90,
+            "local/257": 2,
+            "local/258+": 16
+          },
+          "skipped_single": 0,
+          "valid_rows": 17265,
+          "without_change": []
+        },
+        {
+          "changed_rows": 17265,
+          "hits": 150,
+          "members": {
+            "1": 72,
+            "2": 12,
+            "3": 30,
+            "4": 18,
+            "5": 6,
+            "6": 12
+          },
+          "multi_changed_rows": 11558,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 3060,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 3060,
+            "language_model.model.layers.1.self_attn.wq_b": 3060,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 3060,
+            "language_model.model.layers.2.self_attn.wq_b": 3060,
+            "language_model.model.layers.3.self_attn.wq_b": 1965
+          },
+          "physical_rows": 17265,
+          "producers": 150,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 10,
+              "compacted_rows": 1928,
+              "compacted_steps": 10,
+              "excluded_rows": 1095,
+              "full_reads": 140,
+              "full_rows": 15337
+            },
+            "members": {
+              "1": 12,
+              "2": 2,
+              "3": 5,
+              "4": 3,
+              "5": 1,
+              "6": 2
+            },
+            "requests": 15,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "cb332a2f575d0a47528d927c9ee6af6a75f673aa1507db3a4b08fc158ede5136"
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 25,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 25
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 25,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 25
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 25,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 25,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 10,
+            "excluded": 1095,
+            "forwards": 25,
+            "rows": 3060,
+            "runner_calls": 30,
+            "runner_excess": 5
+          },
+          "reads": 150,
+          "routes": {
+            "local": 150
+          },
+          "sizes": {
+            "local/1": 42,
+            "local/2-254": 90,
+            "local/257": 2,
+            "local/258+": 16
+          },
+          "skipped_single": 0,
+          "valid_rows": 17265,
+          "without_change": []
+        }
+      ],
+      "generation": 3,
+      "hits": [
+        150,
+        150
+      ],
+      "numeric": [
+        {
+          "rank": 0,
+          "samples": [
+            {
+              "code_changes": 1223,
+              "consumers": [
+                "language_model.model.layers.0.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.74033140562824e-06,
+              "mae_used": 0.0002357432385906577,
+              "members": 1,
+              "merged_pairs": 480788,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 913,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1223,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.873233592661563e-06,
+              "mae_used": 0.0002446166763547808,
+              "members": 1,
+              "merged_pairs": 513576,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 951,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1223,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.873233592661563e-06,
+              "mae_used": 0.0002446166763547808,
+              "members": 1,
+              "merged_pairs": 513576,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 951,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1213,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.03080173075432e-06,
+              "mae_used": 0.00024400264373980463,
+              "members": 1,
+              "merged_pairs": 508821,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 936,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1213,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.03080173075432e-06,
+              "mae_used": 0.00024400264373980463,
+              "members": 1,
+              "merged_pairs": 508821,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 936,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1218,
+              "consumers": [
+                "language_model.model.layers.3.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.018900083086919e-06,
+              "mae_used": 0.00024993051192723215,
+              "members": 1,
+              "merged_pairs": 509367,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 942,
+              "rows": [
+                128
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            }
+          ],
+          "unobserved": []
+        },
+        {
+          "rank": 1,
+          "samples": [
+            {
+              "code_changes": 1223,
+              "consumers": [
+                "language_model.model.layers.0.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.74033140562824e-06,
+              "mae_used": 0.0002357432385906577,
+              "members": 1,
+              "merged_pairs": 480788,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 913,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1223,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.873233592661563e-06,
+              "mae_used": 0.0002446166763547808,
+              "members": 1,
+              "merged_pairs": 513576,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 951,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1223,
+              "consumers": [
+                "language_model.model.layers.1.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 4.873233592661563e-06,
+              "mae_used": 0.0002446166763547808,
+              "members": 1,
+              "merged_pairs": 513576,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 951,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1213,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.03080173075432e-06,
+              "mae_used": 0.00024400264373980463,
+              "members": 1,
+              "merged_pairs": 508821,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 936,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1213,
+              "consumers": [
+                "language_model.model.layers.2.self_attn.indexer.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.03080173075432e-06,
+              "mae_used": 0.00024400264373980463,
+              "members": 1,
+              "merged_pairs": 508821,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 936,
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 1218,
+              "consumers": [
+                "language_model.model.layers.3.self_attn.wq_b"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 1280,
+              "mae_before": 5.018900083086919e-06,
+              "mae_used": 0.00024993051192723215,
+              "members": 1,
+              "merged_pairs": 509367,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 942,
+              "rows": [
+                128
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            }
+          ],
+          "unobserved": []
+        }
+      ],
+      "opening": 0.31934345792979,
+      "operands": [
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        },
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        }
+      ],
+      "operation": [
+        "03a067696d1a3d2638db96285ed29e94",
+        "57142fdd4ba2662b741a4ee18a9dbc77"
+      ],
+      "persistent": true,
+      "producer_mode": "requant_scale",
+      "program": "dcat",
+      "public": "quant.scale_overestimate",
+      "qualification_granted": false,
+      "readers": [
+        150,
+        150
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "variant": "b3.row10.scale_overestimate",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            36,
+            36
+          ],
+          "hits": [
+            36,
+            36
+          ],
+          "readers": [
+            36,
+            36
+          ]
+        },
+        {
+          "calls": [
+            36,
+            36
+          ],
+          "hits": [
+            36,
+            36
+          ],
+          "readers": [
+            36,
+            36
+          ]
+        },
+        {
+          "calls": [
+            30,
+            30
+          ],
+          "hits": [
+            30,
+            30
+          ],
+          "readers": [
+            30,
+            30
+          ]
+        }
+      ]
+    }
+  ],
+  "dedicated": true,
+  "dual_pass": [],
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "implementation": "981e5c53d35b8a0b41ac4d9f3d1d86bf5cf21bcc6ffe8f087b912ec1d5fc6057",
+  "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+  "measurement_only": true,
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+    "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+    "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+  },
+  "partial_scope": true,
+  "pre_grant": [],
+  "protocol": "v41-batched-queries",
+  "qualification_granted": false,
+  "release": {
+    "completed": 3,
+    "elapsed": 211.8474732200848,
+    "exit": 0,
+    "removed": true
+  },
+  "reviewer": {
+    "dedicated_review.py": "30c16edee02438afb5033a1716105c6928d6f496349d0fbeff7fba5f25f877da",
+    "projection_numeric.py": "15d27572a0b6d5ae5f4bfecbb8c4402bbfa34d69c3f743971e29b7962b9fb4a7",
+    "qsa_producer_review.py": "ae47028d76fa0b6baf9651247ca485906d6d651e239e736445865e53e3b762ed",
+    "v41_batch_review.py": "d29b82898955aaab43c478991a5db5f5c6420a7328edca91cdba8cc7651611b2"
+  },
+  "run": "480f74718ba7382ecd7d8430b6d26626",
+  "schema": 1,
+  "scope": {
+    "module_glob": "*.self_attn.*"
+  },
+  "wheel": "9cdd8ef9d41182e9fef180f4b752ad2cf6a5c704e29fbae2c204ec6deae0ce9b",
+  "yellow_elf": false
+}

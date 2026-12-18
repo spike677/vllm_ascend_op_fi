@@ -1,0 +1,639 @@
+{
+  "changes": [
+    {
+      "added": [
+        "dcatpfi_tools/position_adapter.py",
+        "dcatpfi_tools/position_diagnostics.py",
+        "dcatpfi_tools/position_groups.py",
+        "dcatpfi_tools/position_matcher.py",
+        "dcatpfi_tools/position_view.py",
+        "dcatpfi_tools/service_discovery_report.py",
+        "dcatpfi_tools/service_projection_measurement.py",
+        "demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_sources.py",
+        "fault_injection/b3/service_expert_layers.py",
+        "fault_injection/b3/service_kv_address.py"
+      ],
+      "archives": [
+        "8cbf2d8fb79e54df627639f508b75b4da512e9dbafb174dbe1df3c6f23132a31",
+        "68388f42ff67cfcae604da128f66f6443ea5f4681c64a7f50076552d715c3e77"
+      ],
+      "deltas": {
+        "dcatpfi_tools/b3_cli.py": {
+          "after": "3fd81aa373d43e33a3ae7c8ac907f48b6d581a8f46cba1f35623d5136ebcb7dd",
+          "before": "b2d4fad5c318faeb46bae45ac58ce11da77dd40cd45a70146162c5f11b35bac5",
+          "function_changes": [
+            "_render",
+            "main",
+            "parse"
+          ]
+        },
+        "dcatpfi_tools/b3_display.py": {
+          "after": "c70a047c8d5c720f968042a9bf1915901d08e6725346731db9f633a288375448",
+          "before": "4a0ae485f75b93bd90560be053a1cf6339260d4a9d181895d606f564d6e764b4",
+          "function_changes": [
+            "bound_locations",
+            "location",
+            "service_query"
+          ]
+        },
+        "dcatpfi_tools/service_control.py": {
+          "after": "6ff137a260479b82d7da5aef9054f2538cae1d956d5df175172612000bbe06b5",
+          "before": "7a0102de79b8f842bc846e8379f3284e8d062c208f06c5f0533c245e2115ad47",
+          "function_changes": [
+            "Controller.command",
+            "Controller.metadata"
+          ]
+        },
+        "dcatpfi_tools/service_dedicated.py": {
+          "after": "16e60167c9cf6b72c5370333d69ae4c2526a0ad08948f563c4634e573e4a1203",
+          "before": "67fa32d2ff4157b9f7f642cac6e4e282acae6f145736457ae6006f74e0c1876a",
+          "function_changes": [
+            "PairedControl.__init__",
+            "PairedControl._transition",
+            "PairedControl.command",
+            "PairedControl.inspect",
+            "PairedControl.join_ep",
+            "PairedControl.resolve",
+            "stack_clean_response",
+            "validate",
+            "worker_rows"
+          ]
+        },
+        "dcatpfi_tools/service_dedicated_worker.py": {
+          "after": "031ffea978ecdc6a4fbca7bc8053f591e09424f0de65515dae56e5778b7d386b",
+          "before": "8277cecba149eea92bff4ba69f5fbc86579d9f22e65dbb764b0a31e234bb3759",
+          "function_changes": [
+            "DedicatedWorker.dcat_service",
+            "DedicatedWorker.dcat_visual_step",
+            "dp_layers",
+            "dp_persistent",
+            "dp_queries",
+            "dp_scales",
+            "ep_layers",
+            "ep_packets",
+            "ready",
+            "scope",
+            "snapshot_task"
+          ]
+        },
+        "dcatpfi_tools/service_ep_scale.py": {
+          "after": "1977126894b5bb8130ed2a6ab8c4c6ffeeff9f778f41ee5e4b1850058d8e78bf",
+          "before": "483533b8b4f2b32b72302b5c764e3a839bed0e0f08bce3f001999e183bdb83cc",
+          "function_changes": [
+            "ExpertScaleSession.attach",
+            "ExpertScaleSession.bind_layers",
+            "ExpertScaleSession.first_site",
+            "ExpertScaleSession.setup"
+          ]
+        },
+        "dcatpfi_tools/service_ep_temporary.py": {
+          "after": "f669f456f8cfeeb6e866c04316b5e0f70f5c45457869d3085724a4daa8032ffa",
+          "before": "61a1d44a1273a2f162c161db02708a170c1a19552a9654b4e6e0e901e1f1522f",
+          "function_changes": [
+            "LayerSession.__init__",
+            "LayerSession.bind_layers",
+            "LayerSession.first_site",
+            "LayerSession.report",
+            "LayerSession.select",
+            "LayerSession.visit",
+            "PacketSession.attach",
+            "StepPages.consume",
+            "StepPages.publish"
+          ]
+        },
+        "dcatpfi_tools/service_replicas.py": {
+          "after": "90ca149ad450c994f550e58883083287eaa5f68da91f920a1cf0099568bffadc",
+          "before": "d9ca920b3c83965b569cae9b4c76a384564efc5be630ad8e339c9dae6685a7f9",
+          "function_changes": [
+            "ReplicaDiscovery.rpc",
+            "frontend",
+            "merge_views",
+            "ordered_workers",
+            "verify_identity"
+          ]
+        },
+        "fault_injection/b3/runtime.py": {
+          "after": "241c8832a0d048f882529a716c0ce93a4d8c72fcf1f32ba065529824aaa03ab7",
+          "before": "54bd1a4bb0cd52990cc31ccf7939f96433701a616da41db31cef7fe720e7b3ac",
+          "function_changes": [
+            "Runtime.__init__"
+          ]
+        },
+        "fault_injection/b3/service_catalogue.py": {
+          "after": "a0cb2b924d75ba629c28317bc3cfdbf77f64f7ab0617c3295e06ec78d50b9549",
+          "before": "ce6eec3fc71038f186faa5c491b60f96cf621796622fe729d5cedb6b9d73aafb",
+          "function_changes": [
+            "Contract.__post_init__",
+            "describe",
+            "model_contract"
+          ]
+        },
+        "fault_injection/b3/service_expert_binding.py": {
+          "after": "868ad4dc6ae44c512511ec38bf95b4334f42c3ca616bf23d73f2818f7aea69c0",
+          "before": "5b8932b58ddedef206f69e357fd1bc72b6e063d3302c6cad0bd5121fdcfca4ef",
+          "function_changes": [
+            "Inventory.__init__"
+          ]
+        },
+        "fault_injection/b3/service_expert_replica.py": {
+          "after": "2cb8cc90487ec26ca7416ad479d8d91782e038be526cd364f303c4fbf7ccb038",
+          "before": "27034ccdcaf44b9fcc19270115cfa9659b65e7d1293a135daf1abf6ed7d4ae80",
+          "function_changes": [
+            "verify_inputs"
+          ]
+        },
+        "fault_injection/b3/service_projection_dispatch.py": {
+          "after": "6bd41e04840d01ea8fbbaa52c5e0078204d6b624c383fdbbe33cdde0849e75d6",
+          "before": "c0b12d00d1cde6dbc969693412c20f35df343da9b14504a38934be770ef0b3c0",
+          "function_changes": [
+            "BoundDispatch.__init__",
+            "BoundDispatch.begin",
+            "BoundDispatch.check_targets",
+            "BoundDispatch.end",
+            "BoundDispatch.produce",
+            "BoundDispatch.report"
+          ]
+        },
+        "fault_injection/b3/service_qsa_prebound.py": {
+          "after": "481f1da926af9c3538f7c95de6699c32b59e6b143f3cd978988490c7a06171f5",
+          "before": "296cc1369fa41d8a3c7693c34f5fa651ef68a963708433bc06747b1c95e83ae4",
+          "function_changes": [
+            "Inventory.__init__",
+            "verify_partition"
+          ]
+        },
+        "fault_injection/b3/service_qsa_replicas.py": {
+          "after": "8fab339d9c41de5b4c8405a3e53ebcd3f15768b5fcc850d5fd8f6d6b7d828635",
+          "before": "f076050843ff2c868464e4c9d722a8e2ff51dd09fd48716abca843ab4e540511",
+          "function_changes": [
+            "Inventory.__init__",
+            "Inventory.resolve",
+            "ProducerBinding._weights",
+            "ProducerBinding.protected",
+            "ProducerBinding.step",
+            "snapshot_copies",
+            "verify_sites",
+            "weight_filter",
+            "weight_paths",
+            "weight_subset"
+          ]
+        },
+        "fault_injection/b3/service_qsa_state.py": {
+          "after": "ee34b815c337796270586de1026d79433d7dffc836a81ba25ac3345c59ac0f6c",
+          "before": "37a5299bb1d6941eb649e110261b8faac4f5714bba1bdc99c0a00379a7daf023",
+          "function_changes": [
+            "MainWrite.__init__",
+            "MainWrite.before_read",
+            "MainWrite.consumed",
+            "MainWrite.route_pair",
+            "Stored.edge"
+          ]
+        },
+        "fault_injection/b3/service_swa_write.py": {
+          "after": "7ae62950bf341f9d8d14df50e02dadbed0a11041804947d37cdbc2681c8e7cdf",
+          "before": "e1db8ffc202809d7f8c3d710301861f06c9eef454781fd3108fc6ae2dea4bfb2",
+          "function_changes": [
+            "JointRow.verify",
+            "JointWrite.__init__",
+            "JointWrite.joined",
+            "JointWrite.route_joint"
+          ]
+        }
+      },
+      "first": "qprod112",
+      "identical_sources": {
+        "fault_injection/b3/quant_squeeze.py": "8e81c7ec5c51d5d3274b8f86d1abf354b5656915b349ffdae5bdc71ea5d14e9b",
+        "fault_injection/b3/quant_squeeze_evidence.py": "37ce12371205202f235da0f5988d78d43a512d0eda5e3bd4c13078f097fa1050",
+        "fault_injection/b3/service_projection.py": "f3ad11940eba158beac4bf6e49fe33d00fb815994cc43547d01487005d1fa93a",
+        "fault_injection/b3/service_projection_binding.py": "4df50d7d0179bd0f510a0570f2b61ab560e9b9ff16eb460156f297d8641e1f0e",
+        "fault_injection/b3/service_projection_events.py": "1ce003bb3157a311a4f639b58ae1bccfe60023d504fe97a8fe68a698f5467c4f",
+        "fault_injection/b3/service_projection_readers.py": "eaf5ce6ee44e4b6961f59e745fcdf1e63d16856e8461eb3cc8515f1a3a7b30ca",
+        "fault_injection/b3/service_qsa_input.py": "bab084309fe9f2dfb0975f6c0e3cb1eb9f0a4dd10347fafe8f9e9c4f13130102"
+      },
+      "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "numeric_review_sha": "69548ea1a8a9fc3f67ab526a1ae8544787f63c3158335052b8ad23772329fa72",
+      "paired_review_sha": "5840b7326efcba52ff0f1f0164b468bb9d5c4c24c7e74577f934276a1d1f967c",
+      "protocol": "q4-dp-queries",
+      "qualification_granted": false,
+      "reference_may_fill_dual": false,
+      "removed": [
+        "fault_injection/native_adapters/attention28/fa/binary_registration.py",
+        "fault_injection/native_adapters/attention28/fa/build_fresh.py",
+        "fault_injection/native_adapters/attention28/fa/launch.py",
+        "fault_injection/native_adapters/attention28/fia/apply_policy.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd28_denominator.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd28_prefill_normal.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_all_normal.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_bridge.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_group_s2.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_s2.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_fai_fd_policy.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_fai_policy.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_policy.py",
+        "fault_injection/native_adapters/attention28/fia/arch22_s2_build_evidence.py",
+        "fault_injection/native_adapters/attention28/fia/arch22_s2_geometry.py",
+        "fault_injection/native_adapters/attention28/fia/base_policy.py",
+        "fault_injection/native_adapters/attention28/fia/binary_registration.py",
+        "fault_injection/native_adapters/attention28/fia/build_fresh.py",
+        "fault_injection/native_adapters/attention28/fia/compile_arch22_s2_matrix.py",
+        "fault_injection/native_adapters/attention28/fia/compile_public_schema.py",
+        "fault_injection/native_adapters/attention28/fia/compile_tnd28_denominator_matrix.py",
+        "fault_injection/native_adapters/attention28/fia/compile_tnd33_fai_fd_schema.py",
+        "fault_injection/native_adapters/attention28/fia/compile_tnd33_fai_schema.py",
+        "fault_injection/native_adapters/attention28/fia/derive_registered_vendor.py",
+        "fault_injection/native_adapters/attention28/fia/fai_fd_geometry.py",
+        "fault_injection/native_adapters/attention28/fia/opdef_compat.py",
+        "fault_injection/native_adapters/attention28/fia/test_recurrence.py",
+        "fault_injection/native_adapters/attention28/fia/tnd28_denominator_build.py",
+        "fault_injection/native_adapters/attention28/fia/tnd28_denominator_geometry.py",
+        "fault_injection/native_adapters/attention28/fia/tnd28_input_compile.py",
+        "fault_injection/native_adapters/attention28/fia/tnd28_prefill_geometry.py",
+        "fault_injection/native_adapters/attention28/group_resource_budget.py",
+        "fault_injection/native_adapters/attention28/launch.py",
+        "fault_injection/native_adapters/attention28/runtime_log_index.py",
+        "fault_injection/native_build/__init__.py",
+        "fault_injection/native_build/__main__.py",
+        "fault_injection/native_build/manager.py",
+        "fault_injection/native_build/metadata26.py",
+        "fault_injection/native_build/recipes.py",
+        "fault_injection/strategy.py"
+      ],
+      "reviewed_same_scope": [
+        {
+          "binding_coverage": 20,
+          "producer_mode": "saturation",
+          "public": "quant.saturation",
+          "selection_match": true,
+          "variant": "b3.row9.quant_saturation",
+          "version": "2.0.0"
+        },
+        {
+          "binding_coverage": 20,
+          "producer_mode": "shared_int8",
+          "public": "quant.batch_scale_crowding",
+          "selection_match": true,
+          "variant": "b3.row10.batch_scale_crowding",
+          "version": "2.0.0"
+        },
+        {
+          "binding_coverage": 20,
+          "producer_mode": "requant_scale",
+          "public": "quant.scale_overestimate",
+          "selection_match": true,
+          "variant": "b3.row10.scale_overestimate",
+          "version": "2.0.0"
+        }
+      ],
+      "sample_report": "7e452b400be62a61cc937468ef6f3eda1b0699d88efd456197c1f2ab87a953df",
+      "second": "qprod123",
+      "unmodified": 486,
+      "wheel": [
+        "4db022a268dccc4bd40f99f09ef60519036f70f70c30df7316fd6a5dd3811b81",
+        "9cdd8ef9d41182e9fef180f4b752ad2cf6a5c704e29fbae2c204ec6deae0ce9b"
+      ]
+    },
+    {
+      "added": [
+        "dcatpfi_tools/position_adapter.py",
+        "dcatpfi_tools/position_diagnostics.py",
+        "dcatpfi_tools/position_groups.py",
+        "dcatpfi_tools/position_matcher.py",
+        "dcatpfi_tools/position_view.py",
+        "dcatpfi_tools/service_discovery_report.py",
+        "dcatpfi_tools/service_projection_measurement.py",
+        "dcatpfi_tools/service_v41_replay.py",
+        "demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_sources.py",
+        "fault_injection/b3/service_expert_layers.py",
+        "fault_injection/b3/service_kv_address.py",
+        "fault_injection/b3/service_qsa_replicas.py",
+        "fault_injection/b3/service_v41_v2_rows.py"
+      ],
+      "archives": [
+        "a28f7eaec5a66220f0090455219fe788de2d9092b1d64128e6b7643a52d143c8",
+        "240eb4dce131c016c0d31e18396cbc0cac5bd1f03d882ed7ef3f630f97555137"
+      ],
+      "deltas": {
+        "dcatpfi_tools/b3_cli.py": {
+          "after": "3fd81aa373d43e33a3ae7c8ac907f48b6d581a8f46cba1f35623d5136ebcb7dd",
+          "before": "b2d4fad5c318faeb46bae45ac58ce11da77dd40cd45a70146162c5f11b35bac5",
+          "function_changes": [
+            "_render",
+            "main",
+            "parse"
+          ]
+        },
+        "dcatpfi_tools/b3_display.py": {
+          "after": "c70a047c8d5c720f968042a9bf1915901d08e6725346731db9f633a288375448",
+          "before": "4a0ae485f75b93bd90560be053a1cf6339260d4a9d181895d606f564d6e764b4",
+          "function_changes": [
+            "bound_locations",
+            "location",
+            "service_query"
+          ]
+        },
+        "dcatpfi_tools/service_control.py": {
+          "after": "6ff137a260479b82d7da5aef9054f2538cae1d956d5df175172612000bbe06b5",
+          "before": "7a0102de79b8f842bc846e8379f3284e8d062c208f06c5f0533c245e2115ad47",
+          "function_changes": [
+            "Controller.command",
+            "Controller.metadata"
+          ]
+        },
+        "dcatpfi_tools/service_dedicated.py": {
+          "after": "16e60167c9cf6b72c5370333d69ae4c2526a0ad08948f563c4634e573e4a1203",
+          "before": "ca10b1084ec22251acee16613b9a30ad94a36ac929e24554c99c17cfc7cd378b",
+          "function_changes": [
+            "PairedControl.__init__",
+            "PairedControl._transition",
+            "PairedControl.command",
+            "PairedControl.inspect",
+            "PairedControl.join_ep",
+            "PairedControl.resolve",
+            "stack_clean_response",
+            "validate",
+            "worker_rows"
+          ]
+        },
+        "dcatpfi_tools/service_dedicated_single.py": {
+          "after": "3bc201776aaf5bf07fa175769dcc6f5b69357765a55a590348d8488f1b4f508a",
+          "before": "6065a4759146faa83bd3029c702dd2c4c6d4a4174bebc7ca4622555d7016fe6f",
+          "function_changes": [
+            "trial_capacity"
+          ]
+        },
+        "dcatpfi_tools/service_dedicated_worker.py": {
+          "after": "031ffea978ecdc6a4fbca7bc8053f591e09424f0de65515dae56e5778b7d386b",
+          "before": "925c4035cfcd5c674975d5284a837ca75d077f2afa78f4ab8b090a7fa9e92ec5",
+          "function_changes": [
+            "DedicatedWorker.dcat_service",
+            "DedicatedWorker.dcat_visual_step",
+            "dp_layers",
+            "dp_persistent",
+            "dp_queries",
+            "dp_scales",
+            "ep_inputs",
+            "ep_layers",
+            "ep_packets",
+            "producers",
+            "projection_adapter",
+            "ready",
+            "scope",
+            "snapshot_task",
+            "v41_queries"
+          ]
+        },
+        "dcatpfi_tools/service_ep_inputs.py": {
+          "after": "f8c55a340160199cc9caa47ca7579d0049590c7fd78199e202ae23ea611ca0c4",
+          "before": "069618351d8a7b27852b2f1415a9d54cc0bf29fedfe64afe47dce72e1f5b8a6a",
+          "function_changes": [
+            "InputTrace.change",
+            "InputTrace.joined",
+            "Inventory.__init__",
+            "ProducerBinding._weights",
+            "Session.__init__",
+            "Session.attach",
+            "Session.commit_step",
+            "Session.report",
+            "contract",
+            "verify_group"
+          ]
+        },
+        "dcatpfi_tools/service_ep_scale.py": {
+          "after": "1977126894b5bb8130ed2a6ab8c4c6ffeeff9f778f41ee5e4b1850058d8e78bf",
+          "before": "483533b8b4f2b32b72302b5c764e3a839bed0e0f08bce3f001999e183bdb83cc",
+          "function_changes": [
+            "ExpertScaleSession.attach",
+            "ExpertScaleSession.bind_layers",
+            "ExpertScaleSession.first_site",
+            "ExpertScaleSession.setup"
+          ]
+        },
+        "dcatpfi_tools/service_ep_temporary.py": {
+          "after": "f669f456f8cfeeb6e866c04316b5e0f70f5c45457869d3085724a4daa8032ffa",
+          "before": "61a1d44a1273a2f162c161db02708a170c1a19552a9654b4e6e0e901e1f1522f",
+          "function_changes": [
+            "LayerSession.__init__",
+            "LayerSession.bind_layers",
+            "LayerSession.first_site",
+            "LayerSession.report",
+            "LayerSession.select",
+            "LayerSession.visit",
+            "PacketSession.attach",
+            "StepPages.consume",
+            "StepPages.publish"
+          ]
+        },
+        "dcatpfi_tools/service_replicas.py": {
+          "after": "90ca149ad450c994f550e58883083287eaa5f68da91f920a1cf0099568bffadc",
+          "before": "d9ca920b3c83965b569cae9b4c76a384564efc5be630ad8e339c9dae6685a7f9",
+          "function_changes": [
+            "ReplicaDiscovery.rpc",
+            "frontend",
+            "merge_views",
+            "ordered_workers",
+            "verify_identity"
+          ]
+        },
+        "fault_injection/b3/runtime.py": {
+          "after": "241c8832a0d048f882529a716c0ce93a4d8c72fcf1f32ba065529824aaa03ab7",
+          "before": "54bd1a4bb0cd52990cc31ccf7939f96433701a616da41db31cef7fe720e7b3ac",
+          "function_changes": [
+            "Runtime.__init__"
+          ]
+        },
+        "fault_injection/b3/service_catalogue.py": {
+          "after": "a0cb2b924d75ba629c28317bc3cfdbf77f64f7ab0617c3295e06ec78d50b9549",
+          "before": "ce6eec3fc71038f186faa5c491b60f96cf621796622fe729d5cedb6b9d73aafb",
+          "function_changes": [
+            "Contract.__post_init__",
+            "describe",
+            "model_contract"
+          ]
+        },
+        "fault_injection/b3/service_expert_binding.py": {
+          "after": "868ad4dc6ae44c512511ec38bf95b4334f42c3ca616bf23d73f2818f7aea69c0",
+          "before": "5567b5abd241691d4676aa9caff165307c5b94ae001bfddc9acc2462b671c0b4",
+          "function_changes": [
+            "Inventory.__init__"
+          ]
+        },
+        "fault_injection/b3/service_expert_replica.py": {
+          "after": "2cb8cc90487ec26ca7416ad479d8d91782e038be526cd364f303c4fbf7ccb038",
+          "before": "27034ccdcaf44b9fcc19270115cfa9659b65e7d1293a135daf1abf6ed7d4ae80",
+          "function_changes": [
+            "verify_inputs"
+          ]
+        },
+        "fault_injection/b3/service_projection_dispatch.py": {
+          "after": "6bd41e04840d01ea8fbbaa52c5e0078204d6b624c383fdbbe33cdde0849e75d6",
+          "before": "c0b12d00d1cde6dbc969693412c20f35df343da9b14504a38934be770ef0b3c0",
+          "function_changes": [
+            "BoundDispatch.__init__",
+            "BoundDispatch.begin",
+            "BoundDispatch.check_targets",
+            "BoundDispatch.end",
+            "BoundDispatch.produce",
+            "BoundDispatch.report"
+          ]
+        },
+        "fault_injection/b3/service_qsa_prebound.py": {
+          "after": "481f1da926af9c3538f7c95de6699c32b59e6b143f3cd978988490c7a06171f5",
+          "before": "6f07f5c3d34e60b1619b1a95dc4b646595d4fc38deafdec5f630c3203d4316aa",
+          "function_changes": [
+            "Inventory.__init__",
+            "Session.__init__",
+            "reviewed_layers",
+            "separate_layers",
+            "verify_group",
+            "verify_partition"
+          ]
+        },
+        "fault_injection/b3/service_qsa_state.py": {
+          "after": "ee34b815c337796270586de1026d79433d7dffc836a81ba25ac3345c59ac0f6c",
+          "before": "37a5299bb1d6941eb649e110261b8faac4f5714bba1bdc99c0a00379a7daf023",
+          "function_changes": [
+            "MainWrite.__init__",
+            "MainWrite.before_read",
+            "MainWrite.consumed",
+            "MainWrite.route_pair",
+            "Stored.edge"
+          ]
+        },
+        "fault_injection/b3/service_shared_inputs.py": {
+          "after": "ae1cc0154ab073647c51de9f55c66081a1da4d3d2cefc5b053415b33de6a5269",
+          "before": "17f5116e10cc1d8b9227c54e5235cbba0f2e62f383859274a58ed3d9f22cf45d",
+          "function_changes": [
+            "Inventory.__init__",
+            "Session.__init__",
+            "Session.attach",
+            "Session.commit_step",
+            "Session.join",
+            "Session.prepared",
+            "Session.report"
+          ]
+        },
+        "fault_injection/b3/service_shared_prebound.py": {
+          "after": "9bb0249b73118311f43a3500fc6f2bd650e8cfe243ccb411a267a77d4e543dbc",
+          "before": "7cd99e19f886ed702d8cb121dc8986683b0f0a51c34be56f283cb30b12de92aa",
+          "function_changes": [
+            "Inventory.__init__",
+            "input_contract",
+            "verify_group"
+          ]
+        },
+        "fault_injection/b3/service_swa_write.py": {
+          "after": "7ae62950bf341f9d8d14df50e02dadbed0a11041804947d37cdbc2681c8e7cdf",
+          "before": "e1db8ffc202809d7f8c3d710301861f06c9eef454781fd3108fc6ae2dea4bfb2",
+          "function_changes": [
+            "JointRow.verify",
+            "JointWrite.__init__",
+            "JointWrite.joined",
+            "JointWrite.route_joint"
+          ]
+        },
+        "fault_injection/b3/service_v41_rows.py": {
+          "after": "23e0668bd5b2fd4ff17adb8b953cfab7bc2eda12b0b06c3cab2b13491e3a64c4",
+          "before": "827d6aa3bf595e7d5983f6d341f727c4ad2962ec74c0e872c0b9a7020cca49d0",
+          "function_changes": [
+            "BatchAxis.capture",
+            "BatchAxis.record"
+          ]
+        }
+      },
+      "first": "vprod106c",
+      "identical_sources": {
+        "fault_injection/b3/quant_squeeze.py": "8e81c7ec5c51d5d3274b8f86d1abf354b5656915b349ffdae5bdc71ea5d14e9b",
+        "fault_injection/b3/quant_squeeze_evidence.py": "37ce12371205202f235da0f5988d78d43a512d0eda5e3bd4c13078f097fa1050",
+        "fault_injection/b3/service_projection.py": "f3ad11940eba158beac4bf6e49fe33d00fb815994cc43547d01487005d1fa93a",
+        "fault_injection/b3/service_projection_binding.py": "4df50d7d0179bd0f510a0570f2b61ab560e9b9ff16eb460156f297d8641e1f0e",
+        "fault_injection/b3/service_projection_events.py": "1ce003bb3157a311a4f639b58ae1bccfe60023d504fe97a8fe68a698f5467c4f",
+        "fault_injection/b3/service_projection_readers.py": "eaf5ce6ee44e4b6961f59e745fcdf1e63d16856e8461eb3cc8515f1a3a7b30ca",
+        "fault_injection/b3/service_v41_prebound.py": "fa57333516ace6f463e611944d5ebe298f6a09f1a739755ecc2fa6f6525d3cad",
+        "fault_injection/b3/service_v41_production.py": "004f2f25012505bda581e048d21091f7773c2598fae9618f7806f0af600c43bc"
+      },
+      "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "numeric_review_sha": "e900b3c8d1f63567b72cf328a766bfe431f4d8997b59cc5771557b38915b0800",
+      "paired_review_sha": "241f804fbce896027f2e98274aac335ed6da586c0b9095e10703b89929049e75",
+      "protocol": "v41-batched-queries",
+      "qualification_granted": false,
+      "reference_may_fill_dual": false,
+      "removed": [
+        "fault_injection/native_adapters/attention28/fa/binary_registration.py",
+        "fault_injection/native_adapters/attention28/fa/build_fresh.py",
+        "fault_injection/native_adapters/attention28/fa/launch.py",
+        "fault_injection/native_adapters/attention28/fia/apply_policy.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd28_denominator.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd28_prefill_normal.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_all_normal.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_bridge.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_group_s2.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_s2.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_fai_fd_policy.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_fai_policy.py",
+        "fault_injection/native_adapters/attention28/fia/apply_tnd33_policy.py",
+        "fault_injection/native_adapters/attention28/fia/arch22_s2_build_evidence.py",
+        "fault_injection/native_adapters/attention28/fia/arch22_s2_geometry.py",
+        "fault_injection/native_adapters/attention28/fia/base_policy.py",
+        "fault_injection/native_adapters/attention28/fia/binary_registration.py",
+        "fault_injection/native_adapters/attention28/fia/build_fresh.py",
+        "fault_injection/native_adapters/attention28/fia/compile_arch22_s2_matrix.py",
+        "fault_injection/native_adapters/attention28/fia/compile_public_schema.py",
+        "fault_injection/native_adapters/attention28/fia/compile_tnd28_denominator_matrix.py",
+        "fault_injection/native_adapters/attention28/fia/compile_tnd33_fai_fd_schema.py",
+        "fault_injection/native_adapters/attention28/fia/compile_tnd33_fai_schema.py",
+        "fault_injection/native_adapters/attention28/fia/derive_registered_vendor.py",
+        "fault_injection/native_adapters/attention28/fia/fai_fd_geometry.py",
+        "fault_injection/native_adapters/attention28/fia/opdef_compat.py",
+        "fault_injection/native_adapters/attention28/fia/test_recurrence.py",
+        "fault_injection/native_adapters/attention28/fia/tnd28_denominator_build.py",
+        "fault_injection/native_adapters/attention28/fia/tnd28_denominator_geometry.py",
+        "fault_injection/native_adapters/attention28/fia/tnd28_input_compile.py",
+        "fault_injection/native_adapters/attention28/fia/tnd28_prefill_geometry.py",
+        "fault_injection/native_adapters/attention28/group_resource_budget.py",
+        "fault_injection/native_adapters/attention28/launch.py",
+        "fault_injection/native_adapters/attention28/runtime_log_index.py",
+        "fault_injection/native_build/__init__.py",
+        "fault_injection/native_build/__main__.py",
+        "fault_injection/native_build/manager.py",
+        "fault_injection/native_build/metadata26.py",
+        "fault_injection/native_build/recipes.py",
+        "fault_injection/strategy.py"
+      ],
+      "reviewed_same_scope": [
+        {
+          "binding_coverage": 6,
+          "producer_mode": "saturation",
+          "public": "quant.saturation",
+          "selection_match": true,
+          "variant": "b3.row9.quant_saturation",
+          "version": "2.0.0"
+        },
+        {
+          "binding_coverage": 6,
+          "producer_mode": "shared_int8",
+          "public": "quant.batch_scale_crowding",
+          "selection_match": true,
+          "variant": "b3.row10.batch_scale_crowding",
+          "version": "2.0.0"
+        },
+        {
+          "binding_coverage": 6,
+          "producer_mode": "requant_scale",
+          "public": "quant.scale_overestimate",
+          "selection_match": true,
+          "variant": "b3.row10.scale_overestimate",
+          "version": "2.0.0"
+        }
+      ],
+      "sample_report": "e440749022437799fb976f93e39b9bae2ead5014b89f9a4ee4050f2e9b02ed74",
+      "second": "vprod123",
+      "unmodified": 479,
+      "wheel": [
+        "809844a010f94e340e8dc2c296bacd5e1cb2bbe16d364826369ab289f54cd56a",
+        "9cdd8ef9d41182e9fef180f4b752ad2cf6a5c704e29fbae2c204ec6deae0ce9b"
+      ]
+    }
+  ],
+  "qualification_granted": false,
+  "scope": "Worker files and per-function AST leads for review only. A matching function does not imply equivalent execution or recovery."
+}

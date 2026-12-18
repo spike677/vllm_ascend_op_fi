@@ -447,3 +447,13 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 ## 12-19 07:37 · qprod123 已释放
 
 原守卫于 07:36:35 结束，0 次处理 ATK。设备脚本 3/3，exit 0，容器移除。再查卡 2、5 均 OK 且无计算进程，任务端口和控制器均空，/home 72 GiB。取回 `.codex-tmp/dcat-blue-1215-service-qprod123/evidence.tar.gz`，SHA256 `68388f42ff67cfcae604da128f66f6443ea5f4681c64a7f50076552d715c3e77`。设备与本地封存输入、check 及 device 清单逐项相符。[逐项回放](qprod123-review.json) 和 [按生产者抽样](qprod123-numeric.json) 复核通过。vprod123 已单独封存，见队列的 dev123 条目。无自动接续。
+
+## 12-19 07:38 · vprod123
+
+qprod123 证据已提交 `772e1286`。V4.1 同一 dev123 wheel，输入清单 `db48202fe33cd21fd1c7f5584de9b42f26ee9c7ec5b18090b20ce622f8b7410d`，预检 `c61398cd819f360903dca98a000376955eefdc18738826e3fa7efe3915b8d585`。124 的 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod123`，守卫 4009991，卡 2、5，07:38:48 至最迟 08:38:48。启动前无本方旧守卫、端口及设备占用，72 GiB 可用。仅监看原窗 `bounded.jsonl`、`device/trial.log` 和回执，退出后看 release、设备、隔离及全清单校验。
+
+0.32 A2 复用 vprod106c 的四层样板和容量 8 配置，TP2、EP2、前缀与异步均关闭。核六个主查询与索引读者，独立 dcat 测量不并入用户正式双入口或 .88 的 1214 现场结论。异常不重发。
+
+## 12-19 07:43 · vprod123 已释放，待定点复核
+
+07:42:34 守卫结束，未处理 ATK。脚本 3/3、退出 0、容器移除、无控制器和监听，卡 2、5 均 OK 无任务，/home 72 GiB。[两秩回放](vprod123-review.json)核对 960 次 QMM 读取及三次状态恢复。原件 `.codex-tmp/dcat-blue-1215-service-vprod123/evidence.tar.gz`，SHA256 `240eb4dce131c016c0d31e18396cbc0cac5bd1f03d882ed7ef3f630f97555137`。下一项仅定位 V4.1 样板第 10 行共享尺度的 7+7 个编码差异及停服预算。保留首次原件，不补跑无关项。确认新工具、新制品及资源后手工决定是否开窗，无自动队列。
