@@ -159,6 +159,17 @@ class DedicatedWorker:
         require(read_record(directory/'hold')==dict(service=run,operation=data['operation'],
                 action='reference-reload',stage=stage) and
                 not any((directory/k).exists() for k in ('open','isolated','permit.json')), 'RELOAD_HOLD')
+        if stage=='native':
+            # Only the sealed rehearsal chooses this diagnostic. No RPC flag,
+            # client-provided path or observer is accepted.
+            import json
+            profile=json.loads(Path('/trial/profile.json').read_bytes())
+            if 'diagnostic' in profile:
+                from .service_reload_probe import MODE,trace
+                require(profile==dict(model='q4',api_count=1,operation='dedicated-visual',
+                                      protocol='projection-reload',diagnostic=MODE),'RELOAD_DIAGNOSTIC')
+                with trace(self,data['operation'],run):
+                    return inspect_reload(self,stage,data,run)
         return inspect_reload(self,stage,data,run)
 
     def dcat_visual_step(self, stage, data):

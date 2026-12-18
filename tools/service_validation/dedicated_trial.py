@@ -43,8 +43,8 @@ if PRODUCERS:
              protocol=os.environ['DCAT_DEDICATED_TASK'],api_count=1),'PRODUCER_PROFILE')
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
 if RELOAD:
-    require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
-                                     protocol='projection-reload',api_count=1),'RELOAD_PROFILE')
+    expected=dict(model='q4',operation='dedicated-visual',protocol='projection-reload',api_count=1)
+    require(not V41 and PROFILE in (expected,dict(expected,diagnostic='copy-phases-v1')),'RELOAD_PROFILE')
 TRACE=PROFILE.get('measurement')=='tp-profiler'
 require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
@@ -146,6 +146,12 @@ def check():
         from vllm.model_executor.model_loader import get_model_loader_cls
         from vllm.model_executor.model_loader.base_loader import get_bound_model_loader
         from vllm.model_executor.model_loader.reload.direct import reloads_directly
+        if 'diagnostic' in PROFILE:
+            from dcatpfi_tools import service_reload_probe as probe
+            codes,_=probe.reviewed()
+            require(probe.MODE==PROFILE['diagnostic'],'RELOAD_DIAGNOSTIC')
+            save('rehearsal-trace',dict(mode=probe.MODE,events=sorted(codes),sources=probe.SOURCES,
+                                        devices_used=False,qualification_granted=False))
         context=service_reload_evidence.symbol(set_current_vllm_config)
         require(callable(get_current_vllm_config_or_none) and context['name']=='set_current_vllm_config'
                 and context['module']=='vllm.config.vllm','RELOAD_CONFIG_API')
