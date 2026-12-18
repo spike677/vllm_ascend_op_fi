@@ -170,7 +170,7 @@ class PairedControl:
                     and census['profile']==('q4' if q4 else 'v41') and census['width']==2
                     and census['development_only'] is True and self.prefix is q4
                     and census['async_scheduling'] is q4 and self.d.front['engines']==(0,)
-                    and all(x['runtime']['dp']==1 and x['capacity']==(8 if q4 else 1) for x in self.identity),
+                    and all(x['runtime']['dp']==1 and x['capacity']==single.trial_capacity(q4) for x in self.identity),
                     'UNSUPPORTED_SINGLE_TOPOLOGY')
             self.groups=((0,1),)
             return

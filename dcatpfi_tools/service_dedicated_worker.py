@@ -46,7 +46,7 @@ def ep_inputs():
 
 def v41_queries():
     return os.environ.get('DCAT_DEDICATED_TASK') in (
-        'v41-queries','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs')
+        'v41-queries','v41-batched-queries','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs')
 
 
 def projection_adapter():
@@ -82,6 +82,9 @@ def scope():
             return projection_adapter().EP_SHARED if task=='q4-ep-shared' else projection_adapter().EP_INPUTS
         if snapshot_task():
             return projection_adapter().PERSISTENT
+        if task=='v41-batched-queries':
+            require(v41(),'BATCH_TOPOLOGY')
+            return projection_adapter().BATCHED
         if v41_queries():
             return projection_adapter().NAMES
         if grouped():

@@ -29,18 +29,18 @@ class AscendW8A8DynamicLinearMethod(Dynamic):
     pass
 
 
-def configured(rank):
+def configured(rank,capacity=1):
     sim=Run()
     r=sim.runner=Model(**vars(sim.runner))
     cfg=r.vllm_config
     cfg.model_config.hf_text_config.model_type='deepseek_v41_text'
     cfg.model_config.hf_config=NS(model_type='deepseek_v41',architectures=['DeepseekV41ForCausalLM'])
     cfg.cache_config=NS(enable_prefix_caching=False)
-    cfg.scheduler_config=NS(max_num_seqs=1,async_scheduling=False)
+    cfg.scheduler_config=NS(max_num_seqs=capacity,async_scheduling=False)
     pc=cfg.parallel_config
     pc.tensor_parallel_size,pc.enable_expert_parallel=2,True
     sim.identity.update(boot='boot'+str(rank),rank=rank,hardware='cpu',profile='v41-tp2-ep2',
-                        plugin=False,measure=False,runtime=deployment(r),versions={},software={'sha256':'cpu'})
+                        plugin=False,measure=False,capacity=capacity,runtime=deployment(r),versions={},software={'sha256':'cpu'})
     for layer in sim.layers:
         a=layer.self_attn
         for m in ([a.wq_b,a.indexer.wq_b] if a.indexer else [a.wq_b]):
@@ -51,7 +51,7 @@ def configured(rank):
     ident=sim.identity
     sim.cache=BoundInventory(r,ident,ident['boot'],digest,doc['development']['v41_dummy'])
     sim.links=AttentionLinks(sim.cache,r,ident)
-    sim.inv=adapted.Inventory(r,ident,sim.cache,sim.ops,names=adapted.NAMES,links=sim.links)
+    sim.inv=adapted.Inventory(r,ident,sim.cache,sim.ops,names=adapted.BATCHED if capacity==8 else adapted.NAMES,links=sim.links)
     return sim
 
 

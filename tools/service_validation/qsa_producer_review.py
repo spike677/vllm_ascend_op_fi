@@ -212,7 +212,8 @@ def v41_reads(report,dispatch,previous,*,forwards=None):
     require(amount(steps) and 0<steps<=report['steps'] and set(expected)==set(routes)==set(report['physical_reads'])
             and set(fallback)=={p for p,k in expected.items() if k=='cv_module'}
             and report['routes']=={'local':len(expected)*steps}
-            and report['producer_members']=={'1':len(expected)*steps},'V41_QUERY_DOMAIN')
+            and (dispatch.get('batch_axis')=='v1_request_suffix.1'
+                 or report['producer_members']=={'1':len(expected)*steps}),'V41_QUERY_DOMAIN')
     counts={}
     for path,kind in expected.items():
         actual=routes[path]
@@ -358,7 +359,7 @@ def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barr
 
 
 def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
-          shared_ffn=False):
+          shared_ffn=False,batched=False):
     from dcatpfi_tools.records import section
     inputs=shared_ffn and contract['unit'] in ('producer','borrowed_input','consumer_scale')
     if inputs:
@@ -395,7 +396,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                     'SHARED_SNAPSHOT_BARRIERS')
     elif v41:
         paths={r[k] for r in dispatch['readers'] for k in ('weight','index_weight') if k in r}
-        require(not shared and not boundary and len(paths)==sum(len(dispatch['geometry'][k])
+        require(dispatch.get('batch_axis')==('v1_request_suffix.1' if batched else None)
+                and (not shared or batched) and not boundary and len(paths)==sum(len(dispatch['geometry'][k])
                 for k in ('layers','indices')),'QUERY_CLOSURE')
     else:
         paths={r[k] for r in dispatch['readers'] for k in ('qkv','index')}
@@ -431,11 +433,16 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                                 for p,n in rep['physical_reads'].items()),'SNAPSHOT_READS')
                 proof['reads_by_modified_path']=rep['physical_reads']
             if v41 and not shared_ffn:
-                proof['query_work']=expected_axis(rep,dispatch,work)
+                actual=work
+                if batched:
+                    from .v41_batch_review import batch_axis
+                    actual,axis=batch_axis(rep,dispatch,responses,work,prior.get((r,'batch_steps'),[]),shared)
+                    prior[r,'batch_steps']=rep['batch_axis']['steps']
+                proof['query_work']=expected_axis(rep,dispatch,actual)
                 proof['query_routes']=v41_reads(rep,dispatch,prior.get((r,'queries'),{}),
-                                                forwards=work['forwards'])
+                                                forwards=actual['forwards'])
                 prior[r,'queries']=proof['query_routes']
-                proof['query_axis']=v41_axis(rep,dispatch,prior.get((r,'axis'),{}))
+                proof['query_axis']=axis if batched else v41_axis(rep,dispatch,prior.get((r,'axis'),{}))
                 prior[r,'axis']=proof['query_axis']['counts']
             if boundary:
                 proof['branches']=classify_reads(rep,paths,shared,prior.get((r,'branches'),{}))
@@ -924,13 +931,14 @@ def review(folder):
         wheel=read('in/'+build['wheel'])
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
-                         'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
+                         'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
                          'v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task=='v41-shared-inputs'
         shared_ffn=inputs or task=='v41-shared-snapshots'
         routed=task=='v41-ep-inputs'
-        v41=routed or shared or shared_ffn or task in ('v41-queries','v41-snapshots')
+        batched=task=='v41-batched-queries'
+        v41=batched or routed or shared or shared_ffn or task in ('v41-queries','v41-snapshots')
         snapshots=task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
@@ -961,7 +969,9 @@ def review(folder):
             else:
                 units=('consumer_scale',)
         if v41:
-            from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
+            from fault_injection.b3.service_v41_prebound import BATCHED,NAMES,FILTER,verify_group
+            if batched:
+                NAMES=BATCHED
             units=(*ReaderStep.units,'producer')
         if routed:
             from dcatpfi_tools.service_ep_inputs import NAMES,FILTER,verify_group
@@ -991,7 +1001,7 @@ def review(folder):
         contracts=[v for v in defs['contracts'] if v['unit'] in units]
         if packets and not combined_packets:
             contracts=[v for v in contracts if (v['mode']=='shared_int8')==shared_packets]
-        if v41 and not snapshots:
+        if v41 and not snapshots and not batched:
             excluded=[v for v in contracts if v['mode']=='shared_int8']
             expected_limit=dict(reason='SERVICE_SINGLE_SEQUENCE',excluded=excluded,
                                 plan_scope=defs['development']['v41_dummy']['scope'],
@@ -1023,6 +1033,10 @@ def review(folder):
                         ('--api-server-count','1'),('--tensor-parallel-size','1'),
                         ('--data-parallel-size','2'),('--data-parallel-size-local','2'))),'EP_SERVICE')
         if v41:
+            if batched:
+                require(all(args.count(k)==1 and args[args.index(k)+1]==v for k,v in
+                            (('--max-num-seqs','8'),('--max-num-batched-tokens','2048')))
+                        and 'check/query-limit.json' not in tg.getnames(),'V41_BATCH_PROFILE')
             require('--load-format' in args and args[args.index('--load-format')+1]=='dummy'
                     and '--no-enable-prefix-caching' in args and '--no-async-scheduling' in args
                     and all(actual['model'][k]==h for k,h in
@@ -1053,7 +1067,7 @@ def review(folder):
                     x['profile']==('q4' if ep else 'v41-tp2-ep2' if v41 else 'q4-tp2') and
                     x['runtime']['runner']==('v1' if v41 else 'v2') and
                     x['prefix'] is (not v41) and x['async_scheduling'] is (not v41) and
-                    x['eager'] and not x['plugin'] and not x['measure'] and x['capacity']==(1 if v41 else 8) and
+                    x['eager'] and not x['plugin'] and not x['measure'] and x['capacity']==(1 if v41 and not batched else 8) and
                     software['sha256']==expected and 'dcatpfi_tools/service_dedicated_worker.py' in software['loaded']
                     and all(files[k]==v for k,v in software['loaded'].items()),'WORKER')
         if reference or shared:
@@ -1107,7 +1121,7 @@ def review(folder):
                     cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
-                                        shared_ffn=shared_ffn,
+                                        shared_ffn=shared_ffn,batched=batched,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files))
         if combined_packets:

@@ -39,7 +39,7 @@ if [[ "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" =
   [[ "$protocol" == tp-sum || "$2" == q4 ]]
   export DCAT_DEDICATED_TASK="$protocol" DCAT_SERVICE_PROFILE=q4-tp2 DCAT_DEDICATED_DP=isolated-q4-1x2
 fi
-if [[ "$protocol" == v41-queries || "$protocol" == v41-snapshots || "$protocol" == v41-shared-reference || "$protocol" == v41-shared-snapshots || "$protocol" == v41-shared-inputs || "$protocol" == v41-ep-inputs ]]; then
+if [[ "$protocol" == v41-queries || "$protocol" == v41-batched-queries || "$protocol" == v41-snapshots || "$protocol" == v41-shared-reference || "$protocol" == v41-shared-snapshots || "$protocol" == v41-shared-inputs || "$protocol" == v41-ep-inputs ]]; then
   [[ "$2" == v41 ]]
   export DCAT_DEDICATED_TASK="$protocol"
 fi

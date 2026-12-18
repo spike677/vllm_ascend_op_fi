@@ -39,11 +39,12 @@ SNAPSHOTS=W13 or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots'
 SHARED_REFERENCE=PROFILE.get('protocol')=='v41-shared-reference'
 SHARED_INPUTS=PROFILE.get('protocol')=='v41-shared-inputs'
 EP_INPUTS=PROFILE.get('protocol')=='v41-ep-inputs'
-V41_QUERIES=EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
+V41_BATCH=PROFILE.get('protocol')=='v41-batched-queries'
+V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
 PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or (PRODUCERS and not DP_EXPERT)
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all')),'PRODUCER_ENV')
 if PRODUCERS:
     if EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
@@ -64,8 +65,8 @@ if PRODUCERS:
     elif SHARED_SNAPSHOTS:
         from fault_injection.b3.service_shared_prebound import FILTER,verify_group
     elif V41_QUERIES:
-        from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
-        PRODUCTION_NAMES=NAMES
+        from fault_injection.b3.service_v41_prebound import BATCHED,NAMES,FILTER,verify_group
+        PRODUCTION_NAMES=BATCHED if V41_BATCH else NAMES
     elif GROUPED:
         from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_group
         PRODUCTION_NAMES=ACTIVATIONS if ACTIVATION else NAMES
@@ -157,7 +158,7 @@ def check():
     cfg=AsyncEngineArgs.from_cli_args(args)
     require(dp.environment()==ROOT and not SOCKET.exists(),'ISOLATION')
     require(cfg.async_scheduling is (not V41) and cfg.enable_prefix_caching is (not V41)
-            and cfg.max_num_seqs==(1 if V41 else 8) and cfg.enable_expert_parallel is (V41 or not TP2)
+            and cfg.max_num_seqs==(1 if V41 and not V41_BATCH else 8) and cfg.enable_expert_parallel is (V41 or not TP2)
             and cfg.tensor_parallel_size==(2 if V41 or TP2 else 1) and cfg.enforce_eager
             and not cfg.skip_tokenizer_init and not cfg.language_model_only,'CONFIG')
     sources=dp.validate(args)
@@ -197,7 +198,7 @@ def check():
         if EP_PACKETS and not EP_ALL:
             from fault_injection.b3.service_catalogue import CONTRACTS
             reviewed=[r for r in reviewed if (CONTRACTS[r['name']].mode=='shared_int8')==EP_SHARED]
-        if V41_QUERIES and not SNAPSHOTS:
+        if V41_QUERIES and not SNAPSHOTS and not V41_BATCH:
             from fault_injection.b3.service_catalogue import CONTRACTS
             excluded=[r for r in reviewed if CONTRACTS[r['name']].mode=='shared_int8']
             require(len(excluded)==1 and cfg.max_num_seqs==1,'QUERY_CAPACITY')
@@ -416,7 +417,7 @@ def exercise(n,registry):
     switch,query,off=('enable','status','disable') if registry else ('inject','query','clean')
     command(label+'-show',[prog,'show',selector])
     samples=cases.cases(V41) if TP_SUM or V41 or PRODUCERS else [[0,1],[2,3],[4,5,6]]
-    if EP_PACKETS and n in SHARED_NAMES:
+    if V41_BATCH or (EP_PACKETS and n in SHARED_NAMES):
         samples=cases.ep_shared_samples()
     if BOUNDARY:
         samples=cases.boundary_samples()

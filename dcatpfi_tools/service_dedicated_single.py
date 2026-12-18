@@ -10,6 +10,14 @@ def q4_tp():
     return os.environ.get('DCAT_DEDICATED_DP') == 'isolated-q4-1x2'
 
 
+def trial_capacity(q4):
+    """The multi-request V1 extension is restricted to the explicit query fixture."""
+    if os.environ.get('DCAT_DEDICATED_TASK')=='v41-batched-queries':
+        require(not q4 and os.environ.get('DCAT_DEDICATED_DP')=='isolated-v41-1x2','BATCH_TOPOLOGY')
+        return 8
+    return 8 if q4 else 1
+
+
 def single_api_arg(args):
     # ServeSubcommand.cmd resets a single API count to None before run_server.
     # This only checks consistency. The count comes from the live client and
@@ -50,7 +58,7 @@ class SingleDiscovery(Controller):
         q4 = q4_tp()
         require(self.members==(0,1) and self.front == frontend(self.engine,self.args)
                 and all(x['profile']==('q4-tp2' if q4 else 'v41-tp2-ep2')
-                        and x['capacity']==(8 if q4 else 1) and x['prefix'] is q4
+                        and x['capacity']==trial_capacity(q4) and x['prefix'] is q4
                         and x['async_scheduling'] is q4 and x['ep']==(None if q4 else [0,1])
                         and x['runtime']['runner']==('v2' if q4 else 'v1') and x['runtime']['dp']==1
                         and x['plugin'] is x['measure'] is False for x in self.identity),

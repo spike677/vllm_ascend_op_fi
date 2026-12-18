@@ -22,7 +22,8 @@ from .service_worker import RECIPES
 
 METHOD='V41Production'
 # This development profile has capacity one. Do not infer B2 from two TP replicas.
-NAMES=tuple(n for n in PRODUCERS+READERS if CONTRACTS[n].mode!='shared_int8')
+BATCHED=PRODUCERS+READERS
+NAMES=tuple(n for n in BATCHED if CONTRACTS[n].mode!='shared_int8')
 
 
 def stream():
@@ -37,6 +38,9 @@ class Session(V41Production):
         dispatch=BoundDispatch(inv.cache,runner,inv.identity,inv.epoch,scope.name,
                                scope.ticket,measure=measure,target=target,current_stream=stream)
         super().__init__(dispatch,inv.links,ops,stream=stream,replay_plan=inv.replay_plan)
+        if inv.batched:
+            from .service_v41_rows import BatchAxis
+            self.batch_axis=BatchAxis()
         self.module=target
 
     def detach(self):
@@ -59,12 +63,14 @@ class Inventory(LinearInventory):
 
     def __init__(self,runner,identity,cache,ops,*,names,links):
         runtime=identity['runtime']
-        require(names in (NAMES,PERSISTENT) and identity['profile']=='v41-tp2-ep2'
+        require(names in (NAMES,PERSISTENT,BATCHED) and identity['profile']=='v41-tp2-ep2'
                 and identity['tp']==identity['ep']==[0,1] and identity['plugin'] is False
                 and identity['measure'] is False and runtime==deployment(runner)
-                and runtime['runner']=='v1' and runtime['capacity']==1 and cache.profile=='v41'
+                and runtime['runner']=='v1' and runtime['capacity']==(8 if names==BATCHED else 1)
+                and identity['capacity']==runtime['capacity'] and cache.profile=='v41'
                 and cache.load_format=='dummy' and cache.scope=='development_dummy'
                 and links.cache is cache and links.rank==identity['rank'],'V41_LOCAL_PROFILE')
+        self.batched=names==BATCHED
         self.runner,self.identity,self.cache,self.ops=runner,identity,cache,ops
         self.epoch=identity['boot']
         self.links=links
@@ -110,6 +116,8 @@ class Inventory(LinearInventory):
             dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,
                           geometry=geometry,filter=FILTER,readers=readers,sharing=cache.links,
                           partial_scope=True,artifact=cache.scope,replay=self.replay_plan)
+            if self.batched:
+                dispatch['batch_axis']='v1_request_suffix.1'
             if names==PERSISTENT:
                 from .service_projection_snapshots import STRATEGY
                 dispatch['recovery']=STRATEGY

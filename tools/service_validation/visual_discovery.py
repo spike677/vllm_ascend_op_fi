@@ -31,7 +31,8 @@ if V41:
                '--enable-expert-parallel','--distributed-executor-backend','mp',
                '--dtype','bfloat16','--load-format','dummy','--quantization','ascend',
                '--enforce-eager','--no-enable-prefix-caching','--no-async-scheduling',
-               '--block-size','128','--max-model-len','2048','--max-num-seqs','1',
+               '--block-size','128','--max-model-len','2048','--max-num-seqs',
+               '8' if os.environ.get('DCAT_DEDICATED_TASK')=='v41-batched-queries' else '1',
                '--max-num-batched-tokens','2048','--gpu-memory-utilization','0.64',
                '--seed','42','--limit-mm-per-prompt','{"image":1}',
                '--worker-extension-cls',WORKER,'--middleware',MIDDLEWARE]

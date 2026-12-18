@@ -26,6 +26,7 @@ class V41Production(SqueezeV1):
         self._init_schedule(dispatch.runner,None,ops,dispatch.spec,dispatch.measure)
         self.scope=None
         self.query_rows=QueryRows(self.runner,replay_plan)
+        self.batch_axis=None
         self.calls=Counter()
         self.cv={}
         self.fallbacks={}
@@ -103,6 +104,8 @@ class V41Production(SqueezeV1):
             self.dispatch.begin(self.pins)
             result=base(scheduler_output,*args,**kwargs)
             require(not self.first_failure and not self.qr,'V41_UNPAIRED')
+            if self.batch_axis is not None:
+                self.batch_axis.record(self.frame,self.query_rows.mapped,self.dispatch.step.readbacks)
             self.dispatch.end()
             return result
         except Exception as error:
@@ -195,6 +198,8 @@ class V41Production(SqueezeV1):
 
     def report(self):
         out=self.dispatch.report()
+        if self.batch_axis is not None:
+            out['batch_axis']=self.batch_axis.evidence()
         routes={path:{k:self.calls[path,k] for k in ('module','quantize','matmul')}
                 for path in self.dispatch.modules}
         return dict(out,query_axis=self.query_rows.report(),actual_routes=routes,cv_fallbacks={
