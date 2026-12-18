@@ -54,6 +54,32 @@ class ServiceScope(IsolatedAsyncioTestCase):
         self.assertEqual(bound_locations(selection([dict(picked[0],index='other')]),3),[])
         self.assertEqual(bound_locations(selection([dict(picked[0],index=SITE)]),3),[])
 
+    def test_layer_filtered_expert_module_and_field(self):
+        p = 'model.layers.7.mlp.experts.routed_experts'
+        def pick(field='', **kwargs):
+            pattern = '*.7.mlp.experts.routed_experts'+field
+            options = dict(paths=[p], filter=dict(module_glob=pattern),
+                           adapter='w4a8_grouped.4',unit='producer')
+            if field:
+                options.update(field=field[1:],reader_kind='w13_channel_pair',unit='persistent_scale')
+            options.update(kwargs)
+            return bound_locations(selection({},'model.layers.'+pattern,**options),3)
+
+        self.assertEqual(pick(),[dict(name=p)])
+        field = '.w13_weight_scale'
+        self.assertEqual(pick(field),[dict(name=p+field)])
+        for bad in (dict(paths=[p,p]),dict(paths=[p.replace('.7.','.47.')]),
+                    dict(paths=[p.replace('model.','other.')]),dict(filter=None),
+                    dict(layer_axis='ep_stack.1'),dict(filter={'module_glob':'*'})):
+            self.assertFalse(pick(**bad))
+        self.assertFalse(pick('.w2_weight_scale'))
+        self.assertFalse(pick(field,unit='producer'))
+        self.assertFalse(pick(field,reader_kind=None))
+        self.assertFalse(pick(field,paths=[p+field]))
+        glob = '*.mlp.experts.routed_experts'
+        self.assertEqual(bound_locations(selection({},'model.layers.'+glob,adapter='w4a8_grouped.4',
+                         filter=dict(module_glob=glob),paths=[p]),3),[dict(name=p)])
+
     def test_other_bindings(self):
         r = [dict(weight='model.layers.%d.self_attn.wq_b'%i,is_index_source=i==1) for i in range(4)]
         r[1]['index_weight'] = 'model.layers.1.self_attn.indexer.wq_b'

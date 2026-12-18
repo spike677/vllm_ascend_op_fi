@@ -140,6 +140,34 @@ def bound_locations(selected, rank):
             else:
                 return []
             paths.extend(reader.get(f) for f in fields)
+    # The local grouped adapter stores a selector anchored at the layer
+    # prefix. Its '*.' consumes the prefix in the original filter, not
+    # another layer in the resolved module path. A persistent site also
+    # names the exact field within that module.
+    if dispatch.get('adapter') == 'w4a8_grouped.4':
+        selector = dispatch.get('filter')
+        if type(selector) is not dict or type(selector.get('module_glob')) is not str:
+            return []
+        pattern = selector['module_glob']
+        if not site.endswith('.'+pattern):
+            return []
+        match = re.fullmatch(r'\*\.(\d+\.mlp\.experts\.routed_experts)(\.w13_weight_scale)?',pattern)
+        if match:
+            prefix = site[:-len(pattern)]
+            if (not prefix.endswith('layers.') or paths != [prefix+match[1]]
+                    or 'layer_axis' in dispatch):
+                return []
+            if match[2]:
+                if (dispatch.get('reader_kind') != 'w13_channel_pair'
+                        or dispatch.get('unit') != 'persistent_scale'
+                        or dispatch.get('field') != match[2][1:]):
+                    return []
+                paths = [paths[0]+match[2]]
+            elif 'field' in dispatch or dispatch.get('unit') == 'persistent_scale':
+                return []
+            site = prefix+pattern[2:]
+        elif pattern != '*.mlp.experts.routed_experts' or 'field' in dispatch:
+            return []
     if not paths or any(type(p) is not str or not p or re.search(r'[*?\[]',p)
                         or not fnmatchcase(p,site) for p in paths):
         return []
