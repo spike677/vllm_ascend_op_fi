@@ -25,15 +25,17 @@ TP_SUM=PROFILE.get('protocol')=='tp-sum'
 RELOAD=PROFILE.get('protocol')=='projection-reload'
 READ_EDGES=PROFILE.get('protocol')=='qsa-readers'
 BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
-GROUPED=PROFILE.get('protocol')=='q4-grouped-scale'
+ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
+GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
+GROUPED=GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
 PRODUCERS=GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or PRODUCERS
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')),'PRODUCER_ENV')
 if PRODUCERS:
     if GROUPED:
-        from fault_injection.b3.service_expert_binding import NAMES,FILTER,verify_group
-        PRODUCTION_NAMES=NAMES
+        from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_group
+        PRODUCTION_NAMES=ACTIVATIONS if ACTIVATION else NAMES
     else:
         from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
         PRODUCTION_NAMES=NAMES+READERS if BOUNDARY else READERS if READ_EDGES else NAMES
@@ -126,7 +128,10 @@ def check():
         from fault_injection.b3.service_projection_readers import ReaderStep
         units=(*ReaderStep.units,'producer') if BOUNDARY else ReaderStep.units if READ_EDGES else ('producer',)
         if GROUPED:
-            units=('consumer_scale',)
+            units=('producer','borrowed_input') if ACTIVATION else ('consumer_scale',)
+        if GROUP_REFERENCE:
+            from fault_injection.b3.service_group_reference import GroupReference
+            require(callable(GroupReference.read),'MISSING_READ_CONTROL')
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==dict(module_glob='*.mlp.experts.routed_experts' if GROUPED else '*.self_attn.*')
@@ -284,7 +289,7 @@ def authorize():
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
         if PRODUCERS:
             require(all(item.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in item
-                        for item in records.values()),'NO_QSA_TARGET '+str([x.get('reason') for x in records.values()]))
+                        for item in records.values()),'NO_PROJECTION_TARGET '+str([x.get('reason') for x in records.values()]))
             verify_group([records['0'],records['1']],[0,1])
         elif TP_SUM:
             from fault_injection.b3.service_tp_site import validate_group
@@ -426,7 +431,30 @@ def run():
         else:
             raise TimeoutError('STARTUP')
         idle('initial')
-        if RELOAD:
+        if GROUP_REFERENCE:
+            snapshots=startup_views()
+            save('startup',snapshots)
+            require(len(snapshots)==1 and snapshots[0]['members']==[0,1]
+                    and not (ROOT/'permit.json').exists(),'REFERENCE_LAYOUT')
+            sites=[row['sites'][ORDER[0]] for row in snapshots[0]['sites']]
+            verify_group(sites,[0,1])
+            require(all(row['reason']=='ValueError SERVICE_READ_ONLY' for row in sites),'REFERENCE_GRANT')
+            infer('warmup',[6])
+            idle('pre-observation')
+            (ROOT/'observe-next').touch(exist_ok=False)
+            first,=infer('observe',[0])
+            for rank in (0,1):
+                proof=json.loads((ROOT/('gmm-read-'+str(rank))).read_bytes())
+                save('readback-'+str(rank),proof)
+                require(proof['rank']==rank and proof['boot']==snapshots[0]['identity'][rank]['boot']
+                        and proof['pins']==proof['injections']==0 and proof['reads']
+                        and not (ROOT/'permit.json').exists(),'REFERENCE_PROOF')
+            idle('post-observation')
+            repeat,=infer('repeat',[0])
+            require(first['input_sha256']==repeat['input_sha256'],'REFERENCE_INPUT')
+            done.append(dict(run=RUN,injections=0,same_tokens=first['tokens']==repeat['tokens'],
+                             qualification_granted=False))
+        elif RELOAD:
             snapshots=startup_views()
             save('startup',snapshots)
             require(len(snapshots)==1 and [r['rank'] for r in snapshots[0]['sites']]==[0,1]

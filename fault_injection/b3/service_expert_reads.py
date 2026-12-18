@@ -6,6 +6,7 @@ inside the fused activation is opaque. Its exposed result is the next
 operator's input, not evidence about the intermediate rounding algorithm.
 """
 from collections import Counter
+from dataclasses import replace
 from functools import partial
 import sys
 import threading
@@ -17,6 +18,8 @@ from .quant_squeeze_join import local_spans
 from .quant_squeeze_v2 import SqueezeV2
 from .service_moe import PREFIX
 from .service_projection_events import require
+from .service_expert_packets import RoutedBatch, Emission
+from .service_projection_plan import UNITS
 from .service_projection_grouped import RoutedRows, ScaleRead
 from .service_qsa_input import _stream
 
@@ -32,6 +35,8 @@ class ExpertCall:
         self.site,self.arg,self.spans,self.spec,self.stream=site,arg,spans,spec,stream
         self.phase='dispatch'
         self.events=[]
+        self.production=UNITS.get(spec.mode)=='producer'
+        self.issue=self.batch=None
         self.packet=self.rows=self.returned=self.metadata=self.mlp=None
 
     def dispatched(self, token, out):
@@ -48,9 +53,22 @@ class ExpertCall:
         require(rows.total==len(out.hidden_states)==token.topk_ids.numel() and
                 len(rows.indices)==rows.source_rows*self.site.k,'GROUP_DOMAIN')
         self.rows=rows
+        if self.production or self.spec.mode=='previous':
+            self.batch=RoutedBatch.from_rows(rows,self.spans,len(token.topk_ids))
+        if self.production and out.dynamic_scale is not None:
+            # W4 dispatch quantizes the router input inside init_routing.
+            # A packet prepared upstream is outside this production contract.
+            require(token.routing.pertoken_scale is None and
+                    token.hidden_states.dtype in (torch.float16,torch.bfloat16,torch.float32),
+                    'GROUP_ALREADY_QUANTIZED')
+            self.issue=Emission(self.batch,self.spec,token.hidden_states,
+                                (out.hidden_states,out.dynamic_scale),before_dispatch=True)
+            codes,scales=self.issue.pair
+            out=replace(out,hidden_states=codes,dynamic_scale=scales)
         self.hidden=out.hidden_states
         self.dynamic=out.dynamic_scale
         self.phase='mlp'
+        return out
 
     def compute(self, mlp, scheme):
         require(self.phase=='mlp' and scheme is self.site.scheme and mlp.layer is self.site.module
@@ -66,8 +84,12 @@ class ExpertCall:
     def quantized(self, source, result):
         require(self.phase=='dynamic' and same(source,self.hidden)
                 and source.dtype in (torch.float32,torch.bfloat16,torch.float16),'GROUP_DYNAMIC')
+        if self.production:
+            self.issue=Emission(self.batch,self.spec,source,result,before_dispatch=False)
+            result=self.issue.pair
         self.packet=result
         self.phase='w13'
+        return result
 
     def activate(self, base, mlp, hidden, scheme):
         require(self.phase=='activation' and mlp is self.mlp and scheme is self.site.scheme
@@ -79,16 +101,22 @@ class ExpertCall:
     def activation(self, mlp, source, result):
         require(self.phase=='act_quant' and mlp is self.mlp and same(source,self.activated) and
                 source.shape==(self.rows.total,self.site.local),'GROUP_ACTIVATION')
+        if self.production:
+            self.issue=Emission(self.batch,self.spec,source,result,before_dispatch=False)
+            result=self.issue.pair
         self.packet=result
         self.phase='w2'
+        return result
 
     def read(self, op, args, kwargs, fused, current_stream):
         role=self.phase
         require(role in ('w13','w2') and (not fused or role=='w13'), 'GROUP_ORDER')
-        reader=ScaleRead(self.rows,self.spec,self.site.module,role,self.packet,self.stream)
+        reader=ScaleRead(self.rows,self.spec,self.site.module,role,self.packet,self.stream,
+                         batch=self.batch,emission=self.issue,
+                         opaque=self.production and role=='w2' and self.site.fused)
         result,record=reader.invoke(op,args,kwargs,fused=fused,current_stream=current_stream)
         self.events.append(record)
-        self.packet=None
+        self.packet=self.issue=None
         if role=='w13':
             if fused:
                 codes,scale=result
@@ -132,13 +160,18 @@ class GroupedSession(SqueezeV2):
     def __init__(self, runner, target, ops, spec, *, measure):
         inv=target.inventory
         require(inv.runner is runner and inv.ops is ops and not measure
-                and spec.mode=='transfer' and inv.targets[target.scope.name] is target,'GROUP_SESSION')
+                and UNITS.get(spec.mode) in ('producer','borrowed_input','consumer_scale')
+                and inv.targets[target.scope.name] is target,'GROUP_SESSION')
         self._init_schedule(runner,target,ops,spec,measure)
         self.inv=inv
         self.call=None
         self.failures=0
         self.reads=Counter()
         self.changes=Counter()
+        self.changed_codes=Counter()
+        self.changed_scales=Counter()
+        self.present={}
+        self.omitted=Counter()
         self.multi=Counter()
         self.sizes=Counter()
         self.events=Counter()
@@ -220,6 +253,13 @@ class GroupedSession(SqueezeV2):
                 name=site.path+'.'+event['role']
                 self.reads[name]+=1
                 self.changes[name]+=event['changed']
+                self.present.setdefault(name,set()).update(e for _,_,e in step.rows.owners)
+                self.changed_codes[name]+=event.get('codes',0)
+                self.changed_scales[name]+=event.get('scales',0)
+                self.events['eligible']+=event.get('eligible',0)
+                self.events['restored']+=event.get('restored',0)
+                if event.get('reason'):
+                    self.omitted[event['reason']]+=1
                 if len(spans)>1:
                     self.multi[name]+=event['changed']
                 self.sizes[len(spans)]+=1
@@ -242,7 +282,7 @@ class GroupedSession(SqueezeV2):
         out=base(*args,**kw)
         if step is not None:
             require(not args and step.site.comm.token_dispatcher is obj,'GROUP_DISPATCHER')
-            step.dispatched(kw['token_dispatch_input'],out)
+            out=step.dispatched(kw['token_dispatch_input'],out)
         return out
 
     def compute(self,base,*args,**kw):
@@ -260,7 +300,7 @@ class GroupedSession(SqueezeV2):
         pair=base(x,*args,**kwargs)
         if step is not None and step.phase=='dynamic':
             require(not args and kwargs=={'dst_type':torch.int8},'GROUP_DYNAMIC_ARGS')
-            step.quantized(x,pair)
+            pair=step.quantized(x,pair)
         return pair
 
     def activate(self,base,*args,**kwargs):
@@ -275,7 +315,7 @@ class GroupedSession(SqueezeV2):
         step=self.current()
         if step is not None:
             require(len(args)==2 and not kwargs,'GROUP_ACT_ARGS')
-            step.activation(*args,out)
+            out=step.activation(*args,out)
         return out
 
     def read(self,fused,base,*args,**kwargs):
@@ -312,4 +352,6 @@ class GroupedSession(SqueezeV2):
                     unobserved=sorted(self.inv.edges-self.reads.keys()),readers=reads,
                     physical_reads=dict(self.reads),changed_rows=dict(self.changes),
                     multi_changed_rows=dict(self.multi),members=dict(self.sizes),
+                    changed_codes=dict(self.changed_codes), changed_scales=dict(self.changed_scales),
+                    expert_ids={k:sorted(v) for k,v in self.present.items()}, omitted=dict(self.omitted),
                     events=dict(self.events))

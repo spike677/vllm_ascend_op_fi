@@ -11,7 +11,8 @@ import torch
 
 from .environment import fingerprint
 from .service_admission import deployment, location_identity
-from .service_catalogue import CONTRACTS
+from .service_catalogue import CONTRACTS, PROJECTION
+from .service_projection_plan import UNITS
 from .service_expert_reads import GroupedSession
 from .service_mlp import unsharded
 from .service_moe import PREFIX, gather_for, inspect_path, shape, sources
@@ -22,8 +23,13 @@ from .service_qsa_prebound import Inventory as LinearInventory, Target, Producer
 
 FILTER={'module_glob':'*.mlp.experts.routed_experts'}
 NAMES=('b3.row31.scale_transfer_corruption',)
+ACTIVATIONS=tuple(n for n,c in CONTRACTS.items() if c.role==PROJECTION
+                  and UNITS.get(c.mode) in ('producer','borrowed_input'))
 METHOD='W4GroupedScaleRead'
+ACT_METHOD='W4GroupedActivation'
 SOURCES={
+    PREFIX+'dataclass.token_dispatcher':'9f0841fcea304267b39a3c2bdfdace3177185ec1497055d083d06e0dd4e28284',
+    PREFIX+'dataclass.moe_quant':'b9947ad0e059c0ff7f9a8e293ad357140c6eb0aff654e3962a47b0b272efa381',
     PREFIX+'moe_mlp':'b47a886e5c22fc6dcf9db539056a9874b68735a215dbb91a04fc8b690b0f10ca',
     PREFIX+'moe_utils':'9bc2ff1b61a4f24437841fc266de1191e7a3e7c3c2f4d0e30ecebc7fcff802ac',
     PREFIX+'dataclass.moe_mlp':'310a835bbcf3dd84707525407c0eaef7d4a4524b0b83b55fbf8aaa303841f841',
@@ -84,7 +90,7 @@ class Inventory(LinearInventory):
         self.runner,self.identity,self.ops,self.cache=runner,identity,ops,cache
         self.epoch=identity['boot']
         self.adapter=GroupedSession
-        require(names==NAMES and cache.profile=='q4' and identity['profile']=='q4-tp2'
+        require(names in (NAMES,ACTIVATIONS) and cache.profile=='q4' and identity['profile']=='q4-tp2'
                 and identity['tp']==[0,1] and identity['ep'] is None and not identity['plugin']
                 and not identity['measure'] and runner.batch_sharder is None and
                 identity['runtime']==deployment(runner) and identity['runtime']['runner']=='v2',
@@ -142,23 +148,30 @@ class Inventory(LinearInventory):
         self.paths={x.path for x in layers}
         require(len(self.objects)==len(self.paths)==n,'GROUP_DUPLICATE')
         self.edges={p+'.'+s for p in self.paths for s in ('w13','w2')}
-        name,=NAMES
-        spec=CONTRACTS[name]
-        require(spec.mode=='transfer' and not spec.persistent, 'GROUP_RECIPE')
+        method=ACT_METHOD if names==ACTIVATIONS else METHOD
         self.methods=tuple((x.scheme.apply_gmm1_act_quant if x.fused else x.scheme.apply_gmm1,
                             x.scheme.apply_gmm2) for x in layers)
-        dispatch=dict(manifest=plan['manifest'],selection=plan['selection'],variant=spec.version,
+        common=dict(manifest=plan['manifest'],selection=plan['selection'],
                       sources=source,filter=FILTER,partial_scope=True,paths=[x.path for x in layers],
                       fused=[x.fused for x in layers],experts=experts,k=k,
                       intermediate=cfg.moe_intermediate_size,hidden=hidden,
-                      required='AllGather/count',adapter='w4a8_grouped.1')
+                      required='AllGather/count',adapter='w4a8_grouped.2')
         owner=dict(layout='intermediate_shard',first=rank*local,stop=(rank+1)*local,
                    experts=[0,experts])
-        ticket=fingerprint(dict(binding=plan['binding'],name=name,dispatch=dispatch,owner=owner))
-        witness=location_identity(identity,self.site,METHOD,owner,dict(ticket=ticket,dispatch=dispatch))
-        facts=dict(site=self.site,role='projection',method=METHOD,dispatch=dispatch,
-                   tp=identity['tp'],rank=rank,ownership=owner,witness=witness,ticket=ticket)
-        self.targets={name:Target(self,GroupScope(name,ticket),facts)}
+        self.targets={}
+        for name in names:
+            spec=CONTRACTS[name]
+            unit=UNITS[spec.mode]
+            require(unit in ('consumer_scale','producer','borrowed_input') and not spec.persistent,
+                    'GROUP_RECIPE')
+            opaque=[x.layer for x in layers if x.fused and unit=='producer']
+            dispatch=dict(common,unit=unit,variant=spec.version,mode=spec.mode,
+                          opaque_activation_layers=opaque)
+            ticket=fingerprint(dict(binding=plan['binding'],name=name,dispatch=dispatch,owner=owner))
+            witness=location_identity(identity,self.site,method,owner,dict(ticket=ticket,dispatch=dispatch))
+            facts=dict(site=self.site,role='projection',method=method,dispatch=dispatch,
+                       tp=identity['tp'],rank=rank,ownership=owner,witness=witness,ticket=ticket)
+            self.targets[name]=Target(self,GroupScope(name,ticket),facts)
 
     def current(self,scope):
         require(self.targets[scope.name].scope is scope,'GROUP_TICKET')
@@ -175,11 +188,17 @@ class Inventory(LinearInventory):
 
 def verify_group(records,members):
     require(tuple(members)==(0,1) and len(records)==len(members)
-            and all(r['method']==METHOD and r['dispatch']==records[0]['dispatch']
+            and records[0]['method'] in (METHOD,ACT_METHOD)
+            and all(r['method']==records[0]['method'] and r['dispatch']==records[0]['dispatch']
                     and r['site']==records[0]['site'] for r in records)
             and all(len({r[k]for r in records})==len(records) for k in ('ticket','witness')),
             'GROUP_PARTIES')
     info=records[0]['dispatch']
+    if records[0]['method']==ACT_METHOD:
+        require(info['adapter']=='w4a8_grouped.2' and info['unit'] in ('producer','borrowed_input')
+                and UNITS.get(info['mode'])==info['unit']
+                and info['opaque_activation_layers']==[i for i,v in enumerate(info['fused'])
+                    if v and info['unit']=='producer'], 'GROUP_ACTIVATION_SCOPE')
     width,extra=divmod(info['intermediate'],len(records))
     require(width>0 and not extra and info['filter']==FILTER and info['partial_scope'] is True
             and info['required']=='AllGather/count' and

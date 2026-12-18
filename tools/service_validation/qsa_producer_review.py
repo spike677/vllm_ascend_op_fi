@@ -234,6 +234,57 @@ def grouped_report(rep,dispatch,prior):
                 without_multi=sorted(k for k in edges if not rep['multi_changed_rows'].get(k,0)))
 
 
+def activation_report(rep,dispatch,stats,prior):
+    mode=dispatch['mode']
+    producer=dispatch['unit']=='producer'
+    full=set(rep['physical_reads'])
+    hidden={dispatch['paths'][i]+'.w2' for i in dispatch['opaque_activation_layers']}
+    paths=full-hidden
+    require(paths and hidden<=full and
+            rep['omitted'].get('FUSED_SOURCE_UNEXPOSED',0)==len(hidden)*stats['steps'],
+            'OPAQUE_ACTIVATION')
+    codes,scales=rep['changed_codes'],rep['changed_scales']
+    modified=rep['changed_rows']
+    for key in ('changed_codes','changed_scales','omitted'):
+        nums=rep[key]
+        require(all(amount(v) for v in nums.values())
+                and all(nums.get(p,-1)>=v for p,v in prior.get(key,{}).items()),'GROUP_DELTA')
+        prior[key]=nums.copy()
+    require(set(codes)==set(scales)==set(rep['expert_ids'])==full,'GROUP_KEYS')
+    experts=rep['expert_ids']
+    for k,ids in experts.items():
+        require(type(ids) is list and len(ids)>0 and all(amount(i) and i<dispatch['experts'] for i in ids)
+                and ids==sorted(set(ids)) and set(prior.get('experts',{}).get(k,[]))<=set(ids),
+                'GROUP_EXPERT_RANGE')
+    require(all(experts[p+'.w13']==experts[p+'.w2'] for p in dispatch['paths']), 'GROUP_EXPERT_ORDER')
+    prior['experts']=experts.copy()
+    ev=rep['events']
+    if producer:
+        require(all(max(codes[p],scales[p])<=modified[p]<=codes[p]+scales[p] for p in full)
+                and not any(modified[p] for p in hidden)
+                and ev['eligible']==ev['restored']==0,'PRODUCTION_CHANGE')
+        if mode in ('requant','floor_fixed'):
+            require(not any(scales.values()),'FIXED_SCALE')
+        if mode=='shared_int8':
+            require(rep['omitted'].get('NOT_CO_SCHEDULED',0)*len(full)==
+                    len(paths)*rep['members'].get('1',0) and
+                    all(modified[p]==rep['multi_changed_rows'].get(p,0) for p in full),
+                    'SHARED_SINGLE')
+        effective=[p for p in paths if codes[p] and
+                   (mode in ('requant','floor_fixed') or scales[p])]
+    else:
+        require(mode=='previous' and not hidden and
+                ev['eligible']>=ev['restored']==stats['changed_rows']
+                and not any((*codes.values(),*scales.values())),'GROUP_PREVIOUS')
+        effective=[p for p in paths if modified[p]]
+    stats.update(opaque=sorted(hidden),observed_expert_slots=sum(len(experts[p])for p in paths),
+                 expected_expert_slots=len(paths)*dispatch['experts'],observable=len(paths),
+                 unchanged_visible=sorted(paths-set(effective)),
+                 without_multi_visible=sorted(paths.intersection(stats['without_multi'])),
+                 restored_rows=ev['restored'],eligible=ev['eligible'],
+                 omitted=rep['omitted'],altered_codes=sum(codes.values()),altered_scales=sum(scales.values()))
+
+
 def grouped_cycle(doc,apis,permit,contract,cfe):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_expert_binding import FILTER,verify_group,prepared_shards
@@ -241,12 +292,17 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
     label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
     prog,selector=('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
     cmd=[prog,'enable' if cfe else 'inject',selector,'--module-glob',FILTER['module_glob']]
-    require(doc(label+'-open-command')['argv']==cmd and contract['mode']=='transfer','GROUP_SELECTOR')
+    activating=contract['unit'] in ('producer','borrowed_input')
+    require(doc(label+'-open-command')['argv']==cmd and
+            (activating or contract['mode']=='transfer'),'GROUP_SELECTOR')
     result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True)
     opened,clean=[doc(label+'-'+tag)['evidence']for tag in ('open','clean')]
     sites=[opened['discovery'][str(i)]for i in (0,1)]
     verify_group(sites,[0,1])
     dispatch=sites[0]['dispatch']
+    if activating:
+        require(dispatch['mode']==contract['mode'] and dispatch['unit']==contract['unit']
+                and dispatch['adapter']=='w4a8_grouped.2','GROUP_UNIT')
     initial=apis[0]['sites']
     require(contracts_match(sites,initial,name) and dispatch['variant']==contract['version']
             and all(r['witness']==permit['targets'][name][str(r['rank'])] and
@@ -262,7 +318,10 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
         for r,x in enumerate(doc(label+'-query-'+str(i))['ranks']):
             rep=x['value']['report']
             require(rep['ticket']==sites[r]['ticket'],'GROUP_TICKET')
-            observed.append(grouped_report(rep,dispatch,prior[r]))
+            stats=grouped_report(rep,dispatch,prior[r])
+            if activating:
+                activation_report(rep,dispatch,stats,prior[r])
+            observed.append(stats)
         require(all(observed[0][k]==observed[1][k] for k in
                     ('members','valid_rows','skipped_slots','reads','steps','combined')), 'GROUP_SCHEDULE')
         if i<2:
@@ -275,6 +334,15 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
                   change_on_all_paths=not any(x['without_change'] or x['without_multi']for x in observed),
                   mechanism='W4A8 consumer scale only',opening=doc(label+'-open')['elapsed_seconds'],
                   cleanup=doc(label+'-clean')['elapsed_seconds'])
+    if activating:
+        changes=[min(w['hits'])>0 for w in result['waves']]
+        if contract['mode']=='shared_int8':
+            require(all(w['hits']==[0,0] for w in result['waves'][:2]),'GROUP_FALSE_SHARED')
+            changes=changes[2:]
+        result.update(persistent=all(changes),change_on_all_paths=not any(
+            x['unchanged_visible'] or x['without_multi_visible'] or x['opaque'] for x in observed),
+            change_on_visible=not any(x['unchanged_visible'] or x['without_multi_visible']for x in observed),
+            mechanism=contract['relation'],unit=contract['unit'])
     return result
 
 
@@ -318,15 +386,19 @@ def review(folder):
         build=json.loads(read('in/build.json'))
         wheel=read('in/'+build['wheel'])
         task=json.loads(read('in/profile.json'))['protocol']
-        require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale'),'TASK')
-        grouped=task=='q4-grouped-scale'
+        require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation'),'TASK')
+        activation=task=='q4-grouped-activation'
+        grouped=activation or task=='q4-grouped-scale'
         is_reader=task=='qsa-readers'
         boundary=task=='qsa-boundary'
         units=(*ReaderStep.units,'producer') if boundary else ReaderStep.units if is_reader else ('producer',)
         NAMES=PRODUCER_NAMES+READERS if boundary else READERS if is_reader else PRODUCER_NAMES
         if grouped:
-            from fault_injection.b3.service_expert_binding import NAMES,FILTER,verify_group
-            units=('consumer_scale',)
+            from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_group
+            if activation:
+                NAMES,units=ACTIVATIONS,('producer','borrowed_input')
+            else:
+                units=('consumer_scale',)
         require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
                 build['clean_builds']==2 and json.loads(read('in/profile.json'))==
                 dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task),

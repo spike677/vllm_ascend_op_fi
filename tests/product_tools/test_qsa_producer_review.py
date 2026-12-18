@@ -143,3 +143,26 @@ class GroupedAudit(unittest.TestCase):
         bad['events']['skipped_slots']=0
         with self.assertRaises(ValueError):
             grouped_report(bad,plan,{'events':row['events']})
+
+    def test_fused_output_only_cannot_claim_producer_coverage(self):
+        from tools.service_validation.qsa_producer_review import activation_report
+        plan=dict(paths=['l0'],experts=4,opaque_activation_layers=[0],
+                  mode='shared_int8',unit='producer')
+        counts={'l0.w13':3,'l0.w2':0}
+        ids={'l0.w13':[1,3],'l0.w2':[1,3]}
+        row=dict(physical_reads={p:2 for p in counts},expert_ids=ids,changed_rows=counts,
+                 multi_changed_rows=counts,members={'1':2,'2':2},
+                 changed_codes=counts,changed_scales=counts,events={'eligible':0,'restored':0},
+                 omitted={'FUSED_SOURCE_UNEXPOSED':2,'NOT_CO_SCHEDULED':1})
+        stats=dict(steps=2,changed_rows=3,without_multi=['l0.w2'])
+        activation_report(row,plan,stats,{})
+        self.assertEqual(stats['opaque'],['l0.w2'])
+        self.assertEqual(stats['unchanged_visible'],[])
+        self.assertEqual(stats['observed_expert_slots'],2)
+        self.assertEqual(stats['expected_expert_slots'],4)
+        for bad in (dict(row,expert_ids={'l0.w2':[1],'l0.w13':[3]}),
+                    dict(row,changed_rows={'l0.w2':1,'l0.w13':3}),
+                    dict(row,omitted={'NOT_CO_SCHEDULED':1}),
+                    dict(row,multi_changed_rows={'l0.w13':2,'l0.w2':0})):
+            with self.assertRaises(ValueError):
+                activation_report(bad,plan,stats,{})

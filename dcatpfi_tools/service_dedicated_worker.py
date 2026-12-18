@@ -21,7 +21,7 @@ def rehearsal():
 
 
 def grouped():
-    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-grouped-scale'
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')
 
 
 def projection_adapter():
@@ -41,7 +41,7 @@ def scope():
     if producers():
         require(single_engine() and not v41(),'PRODUCER_SCOPE')
         if grouped():
-            return projection_adapter().NAMES
+            return projection_adapter().ACTIVATIONS if task=='q4-grouped-activation' else projection_adapter().NAMES
         from fault_injection.b3.service_qsa_prebound import NAMES, READERS
         if task=='qsa-boundary':
             return NAMES+READERS
@@ -132,6 +132,10 @@ class DedicatedWorker:
                             require(cache is not None and not error,'QSA_INVENTORY '+str(error)[:90])
                             self._dcat_producers=Inventory(self.model_runner,row['identity'],cache,torch_npu,
                                                           names=scope())
+                            if os.environ.get('DCAT_DEDICATED_TASK')=='q4-grouped-reference':
+                                from fault_injection.b3.service_group_reference import GroupReference
+                                self._dcat_group_obs=GroupReference(self._dcat_producers,environment())
+                                self._dcat_group_obs.attach()
                     if stage=='resolve':
                         if producers():
                             row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
@@ -159,6 +163,7 @@ class DedicatedWorker:
 
     def dcat_visual_step(self, stage, data):
         require(not rehearsal(),'RELOAD_FORBIDS_BINDING')
+        require(os.environ.get('DCAT_DEDICATED_TASK')!='q4-grouped-reference','REFERENCE_ONLY')
         import torch
         import torch_npu
         from vllm.distributed.parallel_state import get_world_group, get_tp_group, get_dp_group, get_ep_group

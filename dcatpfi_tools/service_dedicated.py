@@ -69,6 +69,9 @@ class PairedControl:
         require(self.rehearsal==rehearsal(),'DEDICATED_TASK_DRIFT')
         require(getattr(self,'producers',False)==producers(),'DEDICATED_TASK_DRIFT')
         require(getattr(self,'grouped',False)==grouped(),'DEDICATED_GROUP_DRIFT')
+        if grouped() and os.environ.get('DCAT_DEDICATED_TASK')=='q4-grouped-reference' and action!='status':
+            from .service_control import reject
+            return reject('REFERENCE_ONLY')
         if producers() and action=='enable':
             FILTER=projection_adapter().FILTER
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:

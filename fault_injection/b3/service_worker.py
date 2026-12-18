@@ -213,6 +213,14 @@ def check_local_variant(runner, profile, name, target, config, selection):
             # The single-module helper uses a fixed owner. The prebound path
             # attests each module and every paired index reader at startup.
             inv=target.inventory
+            from .service_expert_binding import Inventory as ExpertInventory, ACT_METHOD
+            if type(inv) is ExpertInventory:
+                require(inv.runner is runner and inv.targets[name] is target and target.scope.name==name
+                        and selection==target.facts and selection['ticket']==target.scope.ticket
+                        and selection['method']==ACT_METHOD and selection['dispatch']['unit']=='borrowed_input'
+                        and len(inv.layers)==len(inv.paths)>0, 'GROUP_TARGET')
+                inv.current(target.scope)
+                return
             require(inv.runner is runner and inv.targets[name] is target and target.scope.name==name
                     and selection==target.facts and selection['ticket']==target.scope.ticket
                     and len(inv.layers)==len(target.scope.separate)>0, 'QSA_TARGET')

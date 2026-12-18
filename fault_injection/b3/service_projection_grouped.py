@@ -11,6 +11,8 @@ import torch
 from .primitives import transfer_scale
 from .quant import same
 from .service_dispatch_ops import checked_dispatch
+from .service_projection_plan import UNITS
+from .service_expert_packets import previous_call
 from .service_projection_events import require, storage
 
 
@@ -53,14 +55,19 @@ def _same_words(a, b):
 
 
 class ScaleRead:
-    """A single W4A8 read, after dispatch or activation quantization.
+    """Verify the actual consumer at the first or second grouped projection.
 
-    Only replace the per-token multiplier at the real consumer. Validate
-    native operand identity and ensure that its result and the source
-    packet are checked before the caller is allowed to discard the input.
+    Producer changes must already be present at entry. Only a scale
+    transfer or a borrowed buffer may change operands at this boundary.
     """
-    def __init__(self, rows, spec, module, role, packet, stream):
-        require(spec.mode == 'transfer' and role in ('w13', 'w2'), 'GROUP_MODE')
+    def __init__(self, rows, spec, module, role, packet, stream, *, batch=None, emission=None, opaque=False):
+        unit = UNITS.get(spec.mode)
+        require(unit in ('producer','consumer_scale','borrowed_input')
+                and role in ('w13','w2'), 'GROUP_MODE')
+        require((unit == 'producer') == (emission is not None or opaque)
+                and (not opaque or (role == 'w2' and emission is None))
+                and (spec.mode != 'previous' or batch is not None), 'GROUP_ORIGIN')
+        self.batch, self.emission, self.opaque = batch, emission, opaque
         self.rows, self.spec, self.role, self.stream = rows, spec, role, stream
         self.weight = getattr(module, role+'_weight')
         self.scale = getattr(module, role+'_weight_scale')
@@ -104,7 +111,17 @@ class ScaleRead:
         initial_q, initial_s = q.clone(), s.clone()
         rows = self.rows.indices
         passed = s
-        if rows:
+        details = {}
+        if self.opaque:
+            changed = 0
+            details['reason'] = 'FUSED_SOURCE_UNEXPOSED'
+        elif self.emission is not None:
+            details = self.emission.accept(q, s)
+            changed = details['changed']
+        elif self.spec.mode == 'previous':
+            changed = 0
+            details['eligible'] = len(self.batch.previous)
+        elif rows:
             index = torch.tensor(rows, device=s.device, dtype=torch.int64)
             original = s.index_select(0, index)
             require(torch.isfinite(original).all().item() and (original >= 0).all().item(),
@@ -121,15 +138,21 @@ class ScaleRead:
         else:
             changed = 0
         actual = dict(a)
-        actual[key] = passed if fused else [passed]
+        if self.spec.mode == 'transfer':
+            actual[key] = passed if fused else [passed]
         try:
-            result = op(**actual)
+            if self.spec.mode == 'previous':
+                result, changed = previous_call(lambda: op(**actual), self.batch, q, initial_q,
+                                                stream=self.stream, current_stream=current_stream)
+                details['restored'] = changed
+            else:
+                result = op(**actual)
         finally:
             require(current_stream() == self.stream and torch.equal(initial_q, q)
                     and _same_words(initial_s, s), 'GROUP_INPUT_CHANGED')
             self.rows.check(a['group_list'])
-        if rows:
+        if rows and self.spec.mode == 'transfer':
             require(_same_words(passed, ref), 'GROUP_OPERAND_CHANGED')
         self.completed = True
-        return result, dict(valid=len(rows), skipped=self.rows.total-len(rows), changed=changed,
+        return result, dict(details, valid=len(rows), skipped=self.rows.total-len(rows), changed=changed,
                             role=self.role, fused=fused, consumer_reads=1, source_intact=True)
