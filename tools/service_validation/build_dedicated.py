@@ -5,7 +5,7 @@ import json
 from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, tokenizer
 
 
-def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,quant_sample=False,
+def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,
           reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,kv_address=False,kv_plain=False):
     if type(stack_shared_only) is not bool or stack_shared_only and not (model=='q4' and ep_stack is True):
         raise ValueError('STACK_SHARED_SCOPE')
@@ -22,6 +22,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     projection = next((name for name,on in protocols.items() if on),None)
     if type(quant_sample) is not bool or quant_sample and projection not in ('q4-dp-queries','v41-batched-queries'):
         raise ValueError('NUMERIC_PROFILE')
+    if type(quant_rounding) is not bool or quant_rounding and (
+            quant_sample or projection != 'v41-batched-queries' or model != 'v41'):
+        raise ValueError('ROUNDING_PROFILE')
     if type(kv_plain) is not bool or kv_plain and (projection or kv_address or model!='q4'
             or api_count!=1 or paired_control or tp_sum or tp_profile or reload_control):
         raise ValueError('KV_PLAIN_SCOPE')
@@ -95,7 +98,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
             for module in ('service_tp_operand','service_tp_receipt','service_tp_site','service_tp_sum','service_tp_trace'):
                 if 'fault_injection/b3/'+module+'.py' not in z.namelist():
                     raise ValueError('DEDICATED_TP_MODULE')
-        if quant_sample and 'dcatpfi_tools/service_projection_measurement.py' not in z.namelist():
+        if (quant_sample or quant_rounding) and 'dcatpfi_tools/service_projection_measurement.py' not in z.namelist():
             raise ValueError('MISSING_NUMERIC_PROBE')
         if tp_profile and 'dcatpfi_tools/service_tp_measurement.py' not in z.namelist():
             raise ValueError('TP_PROFILE_MODULE')
@@ -209,6 +212,8 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         profile['measurement']='tp-profiler'
     if quant_sample:
         profile['measurement']='projection-numeric-v1'
+    if quant_rounding:
+        profile['measurement']='projection-shared-rounding-v1'
     if reload_control:
         profile['protocol']='projection-reload'
         if reload_trace:

@@ -15,10 +15,37 @@ def scope(profile, names):
     return subset
 
 
-def validate(report, paths, generation, mode):
-    from dcatpfi_tools.service_projection_measurement import PROFILE
+def check_rounding(item):
+    d = item['rounding']
+    n = item['elements']
+    m = item['cpu_code_difference']
+    check(len(item['sampled']) == item['members'] >= 2 and len(item['consumers']) == 1
+          and type(d['valid_rows']) is int and item['members'] <= d['valid_rows'] <= min(item['rows'][0],2048)
+          and d['width'] == 1280 and n == d['width'] * item['members'], 'DIVISION_DOMAIN')
+    stages = ('reproduced_division','reproduced_round','reproduced_cast','mixed_stage','unresolved')
+    counters = ('quotient_fp32_delta','quotient_code_delta','device_round_code_delta',
+                'cast_code_delta','device_ties','device_round_delta_at_tie','replay_code_delta',
+                'reference_ties','differing_at_reference_tie','differing_at_device_tie')
+    check(all(type(d[k]) is int and 0 <= d[k] <= n for k in stages + counters)
+          and sum(d[k] for k in stages) == m
+          and d['unresolved'] <= d['replay_code_delta']
+          and d['reproduced_division'] <= d['quotient_code_delta'] <= d['quotient_fp32_delta']
+          and d['reproduced_cast'] <= d['cast_code_delta']
+          and d['reproduced_round'] <= d['device_round_code_delta']
+          and d['device_round_delta_at_tie'] <= min(d['device_ties'],d['device_round_code_delta'])
+          and d['differing_at_reference_tie'] <= min(m,d['reference_ties'])
+          and d['differing_at_device_tie'] <= min(m,d['device_ties']), 'DIVISION_COUNTS')
+    err = d['max_abs_quotient_delta']
+    dist = d['max_half_distance']
+    check(math.isfinite(err) and err >= 0 and ((err == 0) == (d['quotient_fp32_delta'] == 0))
+          and (dist is None if not m else dist is not None and 0 <= dist <= .5),
+          'DIVISION_DISTANCE')
+
+
+def validate(report, paths, generation, mode, *, detail=False):
+    from dcatpfi_tools.service_projection_measurement import PROFILE, ROUNDING
     data = report['numeric_sample']
-    check(data['schema'] == PROFILE and data['mode'] == mode and data['generation'] == generation
+    check(data['schema'] == (ROUNDING if detail else PROFILE) and data['mode'] == mode and data['generation'] == generation
           and data['measurement_only'] is True and data['qualification_granted'] is False
           and data['error'] is None and data['pending'] == 0 and not report['open_step'], 'SCOPE')
     events = report['events']
@@ -46,6 +73,10 @@ def validate(report, paths, generation, mode):
               and type(item['device_scale_equal']) is bool
               and all(math.isfinite(item[k]) and item[k] >= 0 for k in ('mae_before','mae_used')),
               'COUNTS')
+        check(('rounding' in item) is detail, 'ROUNDING_SCOPE')
+        if detail:
+            check(mode == 'shared_int8', 'ROUNDING_MODE')
+            check_rounding(item)
         if mode == 'shared_int8':
             check(item['members'] > 1 and 0 <= item['requests_below_peak'] < item['members'],
                   'SHARED_DOMAIN')

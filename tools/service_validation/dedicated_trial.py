@@ -22,7 +22,8 @@ from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME, ADDRESS_N
 
 require=cases.require
 PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
-NUMERIC=PROFILE.get('measurement')=='projection-numeric-v1'
+ROUNDING=PROFILE.get('measurement')=='projection-shared-rounding-v1'
+NUMERIC=ROUNDING or PROFILE.get('measurement')=='projection-numeric-v1'
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
 ADDRESS=PROFILE.get('protocol')=='kv-address'
 require(ADDRESS==(os.environ.get('DCAT_DEDICATED_TASK')=='kv-address'),'ADDRESS_TASK')
@@ -104,7 +105,7 @@ if PRODUCERS:
         require(EP_STACK or V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
         expected['exercise']=PROFILE['exercise']
     if NUMERIC:
-        expected['measurement']='projection-numeric-v1'
+        expected['measurement']=PROFILE['measurement']
     require(V41==V41_QUERIES and PROFILE==expected,'PRODUCER_PROFILE')
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
 if RELOAD:
@@ -117,7 +118,10 @@ API_COUNT=PROFILE.get('api_count')
 require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT in (1,2)),
         'SEALED_API_COUNT')
 API_ARGS=[] if API_COUNT is None else ['--api-server-count',str(API_COUNT)]
-COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
+# The dedicated V1 diagnostic must leave time for both Workers to exit.
+# The outer guard and the tester's 100 second exit wait remain unchanged.
+EXIT_ARGS=['--shutdown-timeout','40'] if ROUNDING else []
+COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+EXIT_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,ADDRESS_NAME,*PRODUCTION_NAMES)}
 ORDER=list(PRODUCTION_NAMES) if PRODUCERS else [] if RELOAD else [ADDRESS_NAME] if ADDRESS else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
@@ -198,6 +202,9 @@ def check():
         require(args.api_server_count==API_COUNT,'CLI_API_COUNT')
     args.model=args.model_tag
     cfg=AsyncEngineArgs.from_cli_args(args)
+    if ROUNDING:
+        require(V41 and V41_BATCH and cfg.shutdown_timeout==40 and len(EXERCISES)==1,
+                'ROUNDING_PROFILE')
     require(dp.environment()==ROOT and not SOCKET.exists(),'ISOLATION')
     require(cfg.async_scheduling is (not V41) and cfg.enable_prefix_caching is (not V41)
             and cfg.max_num_seqs==(1 if V41 and not V41_BATCH else 8) and cfg.enable_expert_parallel is (V41 or not TP2)

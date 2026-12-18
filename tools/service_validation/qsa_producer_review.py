@@ -361,7 +361,7 @@ def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barr
 
 
 def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
-          shared_ffn=False,batched=False,replica_owners=None,weight_layers=None,numeric=False):
+          shared_ffn=False,batched=False,replica_owners=None,weight_layers=None,numeric=False,rounding=False):
     from dcatpfi_tools.records import section
     inputs=shared_ffn and contract['unit'] in ('producer','borrowed_input','consumer_scale')
     if inputs:
@@ -464,7 +464,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             if numeric and i==len(result['waves'])-1:
                 from .projection_numeric import validate
                 result.setdefault('numeric',[]).append(dict(rank=item['rank'],
-                    **validate(rep,paths,result['generation'],contract['mode'])))
+                    **validate(rep,paths,result['generation'],contract['mode'],detail=rounding)))
             if replicated:
                 keys,axis=check_axis(rep,r,paths,shared,prior.get((r,'axis'),{}))
                 axis_steps=rep['replica_axis']['steps'][len(prior.get((r,'axis'),{}).get('steps',())):]
@@ -1065,7 +1065,8 @@ def review(folder, *, interrupted=False):
         task=profile['protocol']
         require(not interrupted or task=='q4-ep-stack','INTERRUPTED_TASK')
         focus='exercise' in profile
-        numeric=profile.get('measurement')=='projection-numeric-v1'
+        rounding=profile.get('measurement')=='projection-shared-rounding-v1'
+        numeric=rounding or profile.get('measurement')=='projection-numeric-v1'
         if numeric:
             from . import projection_numeric
             require(not focus and not interrupted,'NUMERIC_ONLY')
@@ -1189,7 +1190,12 @@ def review(folder, *, interrupted=False):
         if numeric:
             NAMES=projection_numeric.scope(profile,NAMES)
             contracts=[v for v in contracts if v['name'] in NAMES]
-            require(len(contracts)==len(NAMES)==3,'NUMERIC_SCOPE')
+            require(len(contracts)==len(NAMES)==(1 if rounding else 3),'NUMERIC_SCOPE')
+            if rounding:
+                require(task=='v41-batched-queries' and contracts[0]['mode']=='shared_int8'
+                        and pre['argv'].count('--shutdown-timeout')==1
+                        and pre['argv'][pre['argv'].index('--shutdown-timeout')+1]=='40',
+                        'ROUNDING_SCOPE')
         if focus:
             from tools.service_validation.v41_batch_review import direct_selection,check_direct
             contracts=direct_selection(profile,contracts)
@@ -1315,7 +1321,7 @@ def review(folder, *, interrupted=False):
                                         shared_ffn=shared_ffn,batched=batched,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files,
-                                        numeric=numeric))
+                                        numeric=numeric,rounding=rounding))
         if combined_packets or previous_packets:
             require(all(w.get('samples') for c in cycles for w in c['waves']),'EP_MISSING_SAMPLES')
         cycles.sort(key=lambda c:c['generation'])
@@ -1340,6 +1346,7 @@ def review(folder, *, interrupted=False):
                         and c['persistent'] and c['both'] and c['change_on_all_paths']
                         for c in cycles if c['variant']==n)],
                     **({'measurement_only':True} if numeric else {}),
+                    **({'division_replay':True} if rounding else {}),
                     dual_pass=[] if numeric else [n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
                                                       for x in cycles if x['variant']==n)],
                     reviewer={p.name:sha(p.read_bytes()) for p in

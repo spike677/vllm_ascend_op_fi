@@ -15,19 +15,23 @@ from fault_injection.b3.service_projection_events import require
 
 
 PROFILE = 'projection-numeric-v1'
+ROUNDING = 'projection-shared-rounding-v1'
 MODES = ('saturation', 'shared_int8', 'requant_scale')
 
 
 def select(profile, task, contracts):
     model = {'q4-dp-queries':'q4', 'v41-batched-queries':'v41'}.get(task)
-    wanted = dict(model=model, protocol=task, operation='dedicated-visual', measurement=PROFILE)
+    detail = profile.get('measurement') == ROUNDING
+    require(not detail or model == 'v41', 'MEASURE_PROTOCOL')
+    wanted = dict(model=model, protocol=task, operation='dedicated-visual',
+                  measurement=ROUNDING if detail else PROFILE)
     if model == 'q4':
         wanted['api_count'] = 1
     require(model and profile == wanted, 'MEASURE_PROTOCOL')
     names = [k for mode in MODES for k, c in contracts.items() if c.mode == mode]
     require(len(names) == len(MODES) and {contracts[n].mode for n in names} == set(MODES),
             'MEASURE_NAMES')
-    return names
+    return [k for k in names if contracts[k].mode == 'shared_int8'] if detail else names
 
 
 def install(dispatch, generation):
@@ -43,7 +47,7 @@ def install(dispatch, generation):
             'MEASURE_ISOLATION')
     # Also enables the existing byte comparisons immediately before each QMM.
     dispatch.measure = True
-    dispatch.observer = ProducerSamples(dispatch.spec, generation)
+    dispatch.observer = ProducerSamples(dispatch.spec, generation, detail=profile['measurement'] == ROUNDING)
 
 
 def numbers(source, q, scale, codes, used, spans):
@@ -68,9 +72,85 @@ def numbers(source, q, scale, codes, used, spans):
                 mae_before=metrics['mae_before'], mae_used=metrics['mae_used'])
 
 
+def analyse(reference, device, rounded, used, expected, codes):
+    """Compare scalar arithmetic stages in memory. Publish counts, never input values."""
+    cpu = reference.round()
+    div = device.round()
+    from_div = div.clamp(-128, 127).to(torch.int8)
+    from_round = rounded.clamp(-128, 127).to(torch.int8)
+    check = (codes != expected)
+    # Distinguish the first diverging *integer decision*. An FP32 quotient
+    # delta below the rounding boundary need not change a single code.
+    from_div_diff = (from_div != expected)
+    rounding_diff = (from_round != from_div)
+    cast_diff = (used != from_round)
+    replay_diff = (used != codes)
+    require(torch.isfinite(reference).all().item() and torch.isfinite(device).all().item()
+            and torch.isfinite(rounded).all().item(),
+            'ROUNDING_REPLAY_INVALID')
+    def n(mask):
+        return int(mask.sum().item())
+    # Codes not reproduced by the replay remain unresolved even if a previous
+    # arithmetic stage would also have differed from the CPU reference.
+    matched = check & ~replay_diff
+    division = matched & from_div_diff & ~rounding_diff & ~cast_diff
+    rounding = matched & ~from_div_diff & rounding_diff & ~cast_diff
+    conversion = matched & ~from_div_diff & ~rounding_diff & cast_diff
+    mixed = matched & ~(division | rounding | conversion)
+    tied = (device - div).abs() == .5
+    near = (reference - cpu).abs()
+    return dict(
+        quotient_fp32_delta=n(device != reference),
+        quotient_code_delta=n(from_div_diff),
+        device_round_code_delta=n(rounding_diff), cast_code_delta=n(cast_diff),
+        reproduced_cast=n(conversion), mixed_stage=n(mixed),
+        device_ties=n(tied),
+        device_round_delta_at_tie=n(tied & rounding_diff),
+        reproduced_division=n(division), reproduced_round=n(rounding),
+        unresolved=n(check & replay_diff), replay_code_delta=n(replay_diff),
+        reference_ties=n(near == .5), differing_at_reference_tie=n(check & (near == .5)),
+        differing_at_device_tie=n(check & tied),
+        max_abs_quotient_delta=float((device-reference).abs().max().item()),
+        max_half_distance=float((.5-near[check]).max().item()) if check.any().item() else None)
+
+
+def replay_division(source, codes, used, spans):
+    """Replay the shared_codes arithmetic once. Do not repeat a model call."""
+    size = sum(r.stop-r.start for r in spans)
+    require(len(spans) >= 2 and 0 < size <= 2048 and source.ndim == 2
+            and source.shape[1] == 1280, 'ROUNDING_DOMAIN')
+    # Repeat the original valid-row packing before division to retain the
+    # production vector shape. Use the received scale, not a re-derived peak.
+    def packed(t):
+        if size == len(source):
+            return t
+        return torch.cat([t[r.start:r.stop] for r in spans], dim=0)
+    active = packed(source).float()
+    scale = packed(used).reshape(-1, 1)
+    require(scale.dtype == torch.float32 and scale.is_contiguous()
+            and bool((scale == scale[0]).all().item()), 'ROUNDING_NOT_SHARED')
+    quotient = active / scale
+    rounded = torch.round(quotient)
+    replay = rounded.clamp(-128,127).to(torch.int8)
+    offsets = []
+    start = 0
+    for r in spans:
+        offsets.append(start)
+        start += r.stop-r.start
+    def subset(t):
+        return torch.cat([t[i:i+1] for i in offsets]).detach().cpu()
+    ref = subset(active) / subset(scale)
+    expected = ref.round().clamp(-128,127).to(torch.int8)
+    return dict(valid_rows=size, width=active.shape[1],
+                **analyse(ref, subset(quotient), subset(rounded), subset(replay),
+                          expected, subset(packed(codes))))
+
+
 class ProducerSamples:
     """Sample one complete packet per producer path and actual route, not every decode."""
-    def __init__(self, spec, generation):
+    def __init__(self, spec, generation, *, detail=False):
+        require(not detail or spec.mode == 'shared_int8', 'ROUNDING_MODE')
+        self.detail = detail
         self.spec = spec
         self.generation = generation
         self.pending = {}
@@ -101,6 +181,9 @@ class ProducerSamples:
                 expected = peaks.amax() / 127
                 tied = int((peaks == peaks.amax()).sum().item())
                 sample['requests_below_peak'] = len(spans) - tied
+                if self.detail:
+                    require(len(visible) == len(spans) and len(paths) == 1, 'ROUNDING_PREFIX')
+                    sample['rounding'] = replay_division(source, b, t, spans)
             else:
                 expected = s * self.spec.gain
             same = [(t[r.start:r.stop] == (expected if expected.ndim == 0 else
@@ -121,6 +204,6 @@ class ProducerSamples:
         self.pending.clear()
 
     def report(self):
-        return dict(schema=PROFILE, mode=self.spec.mode, generation=self.generation,
+        return dict(schema=ROUNDING if self.detail else PROFILE, mode=self.spec.mode, generation=self.generation,
                     samples=list(self.closed.values()), error=self.error, pending=len(self.pending),
                     measurement_only=True, qualification_granted=False)
