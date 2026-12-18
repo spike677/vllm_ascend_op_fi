@@ -60,6 +60,18 @@ class Samples(TestCase):
         with self.assertRaisesRegex(ValueError, 'MIXED_PEAK_DOMAIN'):
             counts([row, packet()])
 
+    def test_arithmetic_receipts_cannot_be_mixed_with_ordinary_measurements(self):
+        r = review_fixture()
+        r['division_replay'] = True
+        with self.assertRaisesRegex(ValueError, 'REPLAY_PROTOCOL'):
+            aggregate(r)
+        r['protocol'] = 'v41-batched-queries'
+        with self.assertRaisesRegex(ValueError, 'MODES'):
+            aggregate(r)
+        r['cycles'] = [r['cycles'][1]]
+        with self.assertRaisesRegex(ValueError, 'ROUNDING_COVERAGE'):
+            aggregate(r)
+
     def test_no_cross_entry_or_rank_substitution(self):
         for update in [dict(program='dcatpfi-registry'), dict(states_restored=False),
                        dict(numeric=[dict(rank=0), dict(rank=0)])]:

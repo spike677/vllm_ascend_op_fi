@@ -38,6 +38,22 @@ def counts(samples):
         check(all('requests_below_peak' in p for p in samples), 'MIXED_PEAK_DOMAIN')
         metrics['packets_with_lower_peak_request'] = sum(
             p['requests_below_peak'] > 0 for p in samples)
+    if any('rounding' in p for p in samples):
+        check(all('rounding' in p for p in samples), 'MIXED_REPLAY_SCOPE')
+        from .projection_numeric import check_rounding
+        for item in samples:
+            check_rounding(item)
+        detail = [p['rounding'] for p in samples]
+        names = ('reproduced_division','reproduced_round','reproduced_cast','mixed_stage',
+                 'unresolved','device_ties','reference_ties','differing_at_reference_tie',
+                 'differing_at_device_tie','device_round_delta_at_tie','device_round_code_delta',
+                 'cast_code_delta','quotient_fp32_delta','quotient_code_delta','replay_code_delta')
+        metrics['arithmetic_replay'] = {
+            **{k: sum(p[k] for p in detail) for k in names},
+            'largest_quotient_delta': max(p['max_abs_quotient_delta'] for p in detail),
+            'largest_half_distance': max((p['max_half_distance'] for p in detail
+                                         if p['max_half_distance'] is not None), default=None),
+        }
     return metrics
 
 
@@ -47,7 +63,10 @@ def aggregate(report):
     check(report['measurement_only'] is True and report['qualification_granted'] is False
           and report['dual_pass'] == [] and report['partial_scope'] is True, 'ISOLATED')
     cycles = report['cycles']
-    check([c['producer_mode'] for c in cycles] == list(MODES)
+    detail = report.get('division_replay', False)
+    check(type(detail) is bool and (not detail or report['protocol'] == 'v41-batched-queries'),
+          'REPLAY_PROTOCOL')
+    check([c['producer_mode'] for c in cycles] == (['shared_int8'] if detail else list(MODES))
           and len({c['public'] for c in cycles}) == len(cycles), 'MODES')
     out = []
     for cycle in cycles:
@@ -58,6 +77,7 @@ def aggregate(report):
         worker_counts, packets = [], []
         for worker in workers:
             samples = worker['samples']
+            check(all(('rounding' in p) is detail for p in samples), 'ROUNDING_COVERAGE')
             routes = [tuple(p['consumers']) for p in samples]
             readers = set().union(*routes)
             missing = worker['unobserved']
@@ -80,7 +100,7 @@ def aggregate(report):
                 unit='one observation per worker, generation and ordered consumer tuple',
                 sample='first valid row of each request visible to every reader',
                 collisions='pairs of elements with different old codes in a single sampled row',
-                cycles=out)
+                **({'division_replay': True} if detail else {}), cycles=out)
 
 
 def replay(job, reviewed):
