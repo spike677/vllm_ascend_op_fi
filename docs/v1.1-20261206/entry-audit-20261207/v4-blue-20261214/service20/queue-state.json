@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qprod76",
+    "name": "qprod77r",
     "manual": true,
-    "scope": "Qwen4 真实 W4A8 TP2 专用单 API。第 31 行 40 层路由专家两次分组乘法的消费尺度私有替换。逐秩审核所有分片恢复。",
-    "wheel": "db832fe75cd7a730bf2d0beed62b079de966d484d4271e73b174cb88550bbeca",
-    "inputs": "5b22f7eb8884c5f26f28bdecc089c85afdc6d1646ddd31893bfb8b8cf0af2af8",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod76",
+    "scope": "Qwen4 实权重 W4A8 TP2 单 API，纯原生 W2 分组乘法输入无改写观测，预热后收一次业务步，零注入，不签发许可。",
+    "wheel": "606fcdfa04d627764b81824b5ff46d3b3ce930df022e2eb6e6eb291943471529",
+    "inputs": "7cd285c0e1758e40c017349230cc9eb14a04a7dc538deaf07d6b9c4d29b530e3",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod77r",
     "cards": [
       2,
       5
@@ -37,27 +37,30 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "DISPOSED_ISOLATED_FAILED_NO_AUDIT",
-    "check": "ae3c7b6c7e278530cca03bd17aa74599ba9dba52c07ae3042ac8ac653c21d019",
-    "controller": 1280149,
-    "guard": 1797585831.1117067,
-    "deadline": 1797589431.1117067,
-    "observed_workers": [
-      1297870,
-      1297871
-    ],
-    "api_pid": 1285809,
+    "status": "REFERENCE_REVIEWED",
+    "check": "56fbfe8ddcd92acf62b0569ea15f218776d8c15ce71819cdf37443b09e7220cd",
+    "controller": 1423852,
+    "guard": 1797587127.6023302,
+    "deadline": 1797590727.6023302,
+    "preflight_implementation": "d483f1270068413a62ce24c436b81ee4bde51572457a1337205c257f39ab30d5",
+    "checkpoint": 1797587778.44439,
+    "started_argv": true,
     "checkpoint_shards": 14,
-    "loaded_per_rank_gib": 13.27,
-    "registered_layers_per_rank": [
-      40,
-      40
+    "workers": [
+      1440043,
+      1440044
     ],
-    "fused_selected": [
-      40,
-      40
+    "textgr_prepared": [
+      81,
+      81
     ],
-    "intermediate": [
+    "loaded_gib": [
+      13.27,
+      13.27
+    ],
+    "checkpoint_status": "warmup_shm_wait",
+    "injections": 0,
+    "shards": [
       [
         0,
         256
@@ -67,29 +70,34 @@
         512
       ]
     ],
-    "observed": "startup and pre-grant resolve, permit issued, catalogue OK, warmup",
+    "layers": [
+      40,
+      40
+    ],
+    "fused_layers": [
+      40,
+      40
+    ],
+    "first_request_branch": "QSA indexer fused RMSNorm + MRoPE",
     "guard_ended": true,
-    "ended": 1797586495.915075,
-    "first_worker_error": "PROJECTION_EVENT_GROUP_INPUT_CHANGED",
-    "api_error": "DP2_DELIVERY",
-    "recovery_proven": false,
-    "completed_cycles": 0,
-    "archive": "0ec9da2e24b0b7da8573fc53ba57144108f83cbef583a92a973989cf293582de",
-    "report": "qprod76-first-error.json",
+    "completed": 1,
+    "ended": 1797587778.44439,
+    "archive": "94aa2ad2890b507b8147578f6d9ab95ce9e1a4b3bf451cb0d81c31aea280d660",
     "release": {
-      "completed": 0,
-      "elapsed": 610.0605704509653,
+      "completed": 1,
+      "elapsed": 598.3619874570286,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 0,
+    "summary": "qprod77r 0 次注入。80/80 个原生 W2 调用后编码字节变化，尺度、流及备份保持。无授权同题复答相同。qprod76 首错和未恢复状态保留。",
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
-    "after_home_gib": 76,
-    "summary": "qprod76 双秩 W4A8 apply_gmm2:598 后读回条件未过。dcat 已开启，首波 Worker 失败隔离，clean 无控制通道，未过恢复，未执行 CFE。实例退出、守卫结束，卡已释放。"
+    "report": "qprod77r-review.json",
+    "after_home_gib": 76
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -4217,6 +4225,74 @@
         "off_sequence_intersection": 11
       },
       "injections": 0
+    },
+    {
+      "name": "qprod76",
+      "manual": true,
+      "scope": "Qwen4 真实 W4A8 TP2 专用单 API。第 31 行 40 层路由专家两次分组乘法的消费尺度私有替换。逐秩审核所有分片恢复。",
+      "wheel": "db832fe75cd7a730bf2d0beed62b079de966d484d4271e73b174cb88550bbeca",
+      "inputs": "5b22f7eb8884c5f26f28bdecc089c85afdc6d1646ddd31893bfb8b8cf0af2af8",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod76",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "DISPOSED_ISOLATED_FAILED_NO_AUDIT",
+      "check": "ae3c7b6c7e278530cca03bd17aa74599ba9dba52c07ae3042ac8ac653c21d019",
+      "controller": 1280149,
+      "guard": 1797585831.1117067,
+      "deadline": 1797589431.1117067,
+      "observed_workers": [
+        1297870,
+        1297871
+      ],
+      "api_pid": 1285809,
+      "checkpoint_shards": 14,
+      "loaded_per_rank_gib": 13.27,
+      "registered_layers_per_rank": [
+        40,
+        40
+      ],
+      "fused_selected": [
+        40,
+        40
+      ],
+      "intermediate": [
+        [
+          0,
+          256
+        ],
+        [
+          256,
+          512
+        ]
+      ],
+      "observed": "startup and pre-grant resolve, permit issued, catalogue OK, warmup",
+      "guard_ended": true,
+      "ended": 1797586495.915075,
+      "first_worker_error": "PROJECTION_EVENT_GROUP_INPUT_CHANGED",
+      "api_error": "DP2_DELIVERY",
+      "recovery_proven": false,
+      "completed_cycles": 0,
+      "archive": "0ec9da2e24b0b7da8573fc53ba57144108f83cbef583a92a973989cf293582de",
+      "report": "qprod76-first-error.json",
+      "release": {
+        "completed": 0,
+        "elapsed": 610.0605704509653,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "after_home_gib": 76,
+      "summary": "qprod76 双秩 W4A8 apply_gmm2:598 后读回条件未过。dcat 已开启，首波 Worker 失败隔离，clean 无控制通道，未过恢复，未执行 CFE。实例退出、守卫结束，卡已释放。"
     }
   ],
   "preflight_refusals": [
@@ -4270,7 +4346,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "db832fe75cd7a730bf2d0beed62b079de966d484d4271e73b174cb88550bbeca",
+    "wheel": "606fcdfa04d627764b81824b5ff46d3b3ce930df022e2eb6e6eb291943471529",
     "rows": [
       16,
       17,
@@ -4279,12 +4355,12 @@
       34,
       38
     ],
-    "stage": "P2_4_4_QUANT_W4A8_EXPERT_READ",
+    "stage": "P2_4_4_QUANT_W4A8_EXPERT_REFERENCE",
     "scheduled": false,
     "active": null,
-    "latest": "qprod76",
-    "next_action": "先无改写核两秩原生 W4A8 GMM2，分别对比流、输入码与原尺度，逐位检查和算子副作用定性后再定向复测。禁止旧实例重试，2/21 仍冻结。",
-    "updated_at": "2026-12-18T17:38:44+08:00",
+    "latest": "qprod77r",
+    "next_action": "dev78 按 W4A8 W2 的真实入参生命周期修正保护及反例，先复核 31 私有消费尺度，2/21 持久写仍冻结。",
+    "updated_at": "2026-12-18T17:57:49+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -5757,12 +5833,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T17:38:44+08:00",
-    "head_at_check": "9e97c7594f84672e45f534e06703ede5d10dde72",
+    "at": "2026-12-18T17:57:49+08:00",
+    "head_at_check": "1e5d1605abbbc7fff0f76287c2e8aa6c524bb114",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "先无改写核两秩原生 W4A8 GMM2，分别对比流、输入码与原尺度，逐位检查和算子副作用定性后再定向复测。禁止旧实例重试，2/21 仍冻结。",
-    "status": "qprod76 双秩 W4A8 apply_gmm2:598 后读回条件未过。dcat 已开启，首波 Worker 失败隔离，clean 无控制通道，未过恢复，未执行 CFE。实例退出、守卫结束，卡已释放。",
+    "action": "dev78 按 W4A8 W2 的真实入参生命周期修正保护及反例，先复核 31 私有消费尺度，2/21 持久写仍冻结。",
+    "status": "qprod77r 0 次注入。80/80 个原生 W2 调用后编码字节变化，尺度、流及备份保持。无授权同题复答相同。qprod76 首错和未恢复状态保留。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -6462,7 +6538,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "37596d8970d92c6204b0807082d102eccd914e7473451f8fd96f003caee617a2",
+      "docs/PLAN-v1.md": "f13341ba0ae85375e49857146fc8ed3a48f11533231f6f09ec141f997f174aff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -6477,7 +6553,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "4904efdd985cba9dd095647e1b9d4cff64d17864fb70a283d8377d7649d83caf",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "4f0293f861cc9fca5fcb064e69c39080a1b387a6dfe57fcde1c08ec22862142f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -6485,7 +6561,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "ae2bcf2d5191c2330284f5af95ad692a7c52fa6e602a0d5e5bc4588218008c55",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "54bd949091a44dbddcd6749c6595517714540c97fde56448d7c43676c24d05db",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -6755,7 +6831,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev68.json": "27f6a3cbf8120e26eb818e4b5e9cd53eea3db8b16ed38bdd1480405c7667a7b7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "b095e55752270041bb7af19423ffe0dd0291f7c3f4cfccdd7b0a74b27bebd4e6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "5201870ebedfea8f3ff665f5dfd1f954df677c6a0da74388dac7ae746e3f3bb9",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev69.json": "20946f71b1ae942a2d417ae15519dbe2f56737fd1944a196191d6863a8572ddb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-installed.json": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe",
       "fault_injection/b3/service_reload_evidence.py": "6ee509ca1a3b5c30d2d58cc0fb169ee00f14b53ea032cc165f46c000f3f60aca",
@@ -6815,7 +6891,10 @@
       "tests/product_tools/test_projection_grouped.py": "8a0aefe7d213f617a933bfd9c756fe190f08d46f625e9458af919549ca8ecebd",
       "fault_injection/b3/service_expert_reads.py": "27b90378f1163827c32a09bcd377aeb737db819a7b042617cb7940ec92e766db",
       "fault_injection/b3/service_expert_binding.py": "2673cca4874381714f79c1d68f5a89683f98af99c9e7c23f4ea99ef27a42ffb9",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod76-first-error.json": "14ec53b33e9818b4e0fba435370fb437d08f277ac7ec1582bc627e65ad0e59c1"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod76-first-error.json": "14ec53b33e9818b4e0fba435370fb437d08f277ac7ec1582bc627e65ad0e59c1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev77-installed.json": "4e4ccd5a2a7be8e6d2d5d10422d995a95de724776a0bb13bfca153e41c7e17ae",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev77.json": "1695666cddcd90e04a73b20152e05dccda4e5754818f4d7e679430da0f6cd236",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod77r-review.json": "911f60f039242edb2703a8033c131b8305baae9e3e83b05a32fc0eeac4d20225"
     },
     "preflight_only": [
       "qkl12",
@@ -8624,7 +8703,96 @@
         "after_home_gib": 76,
         "summary": "qprod76 双秩 W4A8 apply_gmm2:598 后读回条件未过。dcat 已开启，首波 Worker 失败隔离，clean 无控制通道，未过恢复，未执行 CFE。实例退出、守卫结束，卡已释放。"
       }
-    }
+    },
+    "dev77": {
+      "stage": "REFERENCE_REVIEWED",
+      "wheel": "606fcdfa04d627764b81824b5ff46d3b3ce930df022e2eb6e6eb291943471529",
+      "installed": "4e4ccd5a2a7be8e6d2d5d10422d995a95de724776a0bb13bfca153e41c7e17ae",
+      "commit": "1e5d1605abbbc7fff0f76287c2e8aa6c524bb114",
+      "inputs": "7cd285c0e1758e40c017349230cc9eb14a04a7dc538deaf07d6b9c4d29b530e3",
+      "job": "qprod77r",
+      "activation": false,
+      "qualification_granted": false,
+      "check_state": "8befe39f052b24dff05c4880ff14d42938474fc91a209f11861e5e8cc1fd2b3e",
+      "precheck": "56fbfe8ddcd92acf62b0569ea15f218776d8c15ce71819cdf37443b09e7220cd",
+      "window": {
+        "name": "qprod77r",
+        "manual": true,
+        "scope": "Qwen4 实权重 W4A8 TP2 单 API，纯原生 W2 分组乘法输入无改写观测，预热后收一次业务步，零注入，不签发许可。",
+        "wheel": "606fcdfa04d627764b81824b5ff46d3b3ce930df022e2eb6e6eb291943471529",
+        "inputs": "7cd285c0e1758e40c017349230cc9eb14a04a7dc538deaf07d6b9c4d29b530e3",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod77r",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "REFERENCE_REVIEWED",
+        "check": "56fbfe8ddcd92acf62b0569ea15f218776d8c15ce71819cdf37443b09e7220cd",
+        "controller": 1423852,
+        "guard": 1797587127.6023302,
+        "deadline": 1797590727.6023302,
+        "preflight_implementation": "d483f1270068413a62ce24c436b81ee4bde51572457a1337205c257f39ab30d5",
+        "checkpoint": 1797587778.44439,
+        "started_argv": true,
+        "checkpoint_shards": 14,
+        "workers": [
+          1440043,
+          1440044
+        ],
+        "textgr_prepared": [
+          81,
+          81
+        ],
+        "loaded_gib": [
+          13.27,
+          13.27
+        ],
+        "checkpoint_status": "warmup_shm_wait",
+        "injections": 0,
+        "shards": [
+          [
+            0,
+            256
+          ],
+          [
+            256,
+            512
+          ]
+        ],
+        "layers": [
+          40,
+          40
+        ],
+        "fused_layers": [
+          40,
+          40
+        ],
+        "first_request_branch": "QSA indexer fused RMSNorm + MRoPE",
+        "guard_ended": true,
+        "completed": 1,
+        "ended": 1797587778.44439,
+        "archive": "94aa2ad2890b507b8147578f6d9ab95ce9e1a4b3bf451cb0d81c31aea280d660",
+        "release": {
+          "completed": 1,
+          "elapsed": 598.3619874570286,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "qprod77r 0 次注入。80/80 个原生 W2 调用后编码字节变化，尺度、流及备份保持。无授权同题复答相同。qprod76 首错和未恢复状态保留。",
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "report": "qprod77r-review.json",
+        "after_home_gib": 76
+      }
+    },
+    "binding_review": "§4.4 第三层按模型、框架镜像、硬件、拓扑分责。已定位 Role.q4_reader/v41_reader 由目录与实测报告共同引用。兼容现有调用，实际适配器保留 TP2 限制。"
   },
   "device_hold": {
     "state": "RESUMED",

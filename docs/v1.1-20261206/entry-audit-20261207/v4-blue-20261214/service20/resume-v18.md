@@ -269,3 +269,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 17 时 37 分 · qprod76 已隔离并退出
 
 守卫 1280149，17 时 23 分 51 秒至 17 时 34 分 55 秒，实例已移除，两卡正常且没有句柄、计算进程，隔离守卫结束，未停 ATK。归档 `.codex-tmp/dcat-blue-1215-service-qprod76/evidence.tar.gz`，SHA256 为 0ec9da2e24b0b7da8573fc53ba57144108f83cbef583a92a973989cf293582de。[原件定位](qprod76-first-error.json)两秩同一 GMM2 后验失败，故障无恢复回执，禁止沿用旧身份、重复 clean 或自动重试。下一项为独立零改写输入读回核对。开窗前查 [queue-state.json](queue-state.json) 和远端守卫。
+
+### 12 月 18 日 17 时 57 分 · qprod77r 只读结束
+
+守卫 1423852 于 17 时 45 分 27 秒至 17 时 56 分 18 秒运行。两秩无注入，四个检查点均空闲，实例已释放，守卫退出，未停 ATK，卡 2/5 健康且无句柄和计算进程，/home 剩余 76 GiB。原件 `.codex-tmp/dcat-blue-1215-service-qprod77r/evidence.tar.gz`，SHA256 为 94aa2ad2890b507b8147578f6d9ab95ce9e1a4b3bf451cb0d81c31aea280d660。[汇总](qprod77r-review.json)显示 80 次 W2 原生调用后的码区有变化。下一项 dev78 对第 31 行真实读边定向修正，重新核实装与双入口，禁止复用旧绑定。见 [queue-state.json](queue-state.json)。
