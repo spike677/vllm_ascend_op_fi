@@ -50,6 +50,32 @@ def sha256_file(f):
     return h.hexdigest()
 
 
+def effective_geometry(model, declared, text_type):
+    """Apply only the verified loader conversion to the release metadata.
+
+    Qwen4MoeConfig.from_dict selects Qwen4ExpTextConfig. Its __post_init__
+    changes checkpoint full_attention entries into indexed_attention. Never
+    normalize the observed sequence or accept a partial conversion.
+    """
+    if model=='q4' and text_type=='qwen4_exp_text':
+        layers=declared['layer_types']
+        check(len(layers)==declared['num_hidden_layers'] and
+              all(k in ('full_attention','linear_attention') for k in layers)
+              and 'full_attention' in layers and declared['indexer_n_heads']>0,
+              'QSA_DECLARATION')
+        return dict(declared,layer_types=[
+            'indexed_attention' if k=='full_attention' else k for k in layers])
+    return declared
+
+
+def verify_geometry(model,declared,text):
+    expected=effective_geometry(model,declared,getattr(text,'model_type',None))
+    observed=geometry(model,text)
+    different=[key for key in observed if fingerprint([observed[key]])!=fingerprint([expected[key]])]
+    check(not different,'CONFIG_MISMATCH '+','.join(different))
+    return observed
+
+
 def layer_root(model, count):
     roots = []
     for name in ROOTS:
@@ -165,7 +191,8 @@ class BoundInventory:
         self.epoch=epoch
         self.identity=stamp(identity)
         self.geometry=plan['geometry']
-        self.config_digest=fingerprint(self.geometry)
+        self.text_type=getattr(runner.vllm_config.model_config.hf_text_config,'model_type',None)
+        self.config_digest=fingerprint(effective_geometry(self.profile,self.geometry,self.text_type))
         self.model_source=str(getattr(runner.vllm_config.model_config,'model',''))
         self.prefix=layer_root(self.model,self.geometry['num_hidden_layers'])
         self.pins={}
@@ -207,6 +234,7 @@ class BoundInventory:
             check(runner.model is self.model and self.identity==stamp(identity) and type(self.epoch) is type(epoch)
                   and self.epoch==epoch
                   and self.model_source==str(getattr(runner.vllm_config.model_config,'model',''))
+                  and getattr(runner.vllm_config.model_config.hf_text_config,'model_type',None)==self.text_type
                   and fingerprint(geometry(self.profile,runner.vllm_config.model_config.hf_text_config))
                   ==self.config_digest,
                   'GENERATION_DRIFT')
@@ -264,8 +292,7 @@ def bind(runner,identity,epoch):
     model='q4' if role is Q4 else 'v41'
     plan=doc['models'][model]
     model_config=runner.vllm_config.model_config
-    check(plan['model']==model and fingerprint(geometry(model,model_config.hf_text_config))
-          ==fingerprint(plan['geometry']),
-          'CONFIG_MISMATCH')
+    check(plan['model']==model,'MODEL_ROLE')
+    verify_geometry(model,plan['geometry'],model_config.hf_text_config)
     artifacts(model_config.model,plan['metadata'])
     return BoundInventory(runner,identity,epoch,digest,plan)

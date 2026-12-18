@@ -1,0 +1,246 @@
+{
+  "cpu": {
+    "cases": {
+      "baseline": [
+        [
+          1.0,
+          3.0
+        ],
+        [
+          -1.0,
+          13.0
+        ]
+      ],
+      "move_k_only": [
+        [
+          -1.0,
+          3.0
+        ],
+        [
+          1.0,
+          13.0
+        ]
+      ],
+      "whole_pair_prior_from_third": [
+        [
+          -1.0,
+          13.0
+        ],
+        [
+          0.0,
+          7.0
+        ]
+      ],
+      "whole_pair_swap": [
+        [
+          -1.0,
+          13.0
+        ],
+        [
+          1.0,
+          3.0
+        ]
+      ]
+    },
+    "no_position_bias": true,
+    "order": [
+      "destination",
+      "source"
+    ],
+    "output": {
+      "baseline": {
+        "both": 4.192029220221176,
+        "only_destination": 3.0
+      },
+      "move_k_only": {
+        "both": 11.807970779778822,
+        "only_destination": 3.0
+      },
+      "whole_pair_prior_from_third": {
+        "both": 8.61364852821997,
+        "only_destination": 13.000000000000002
+      },
+      "whole_pair_swap": {
+        "both": 4.192029220221176,
+        "only_destination": 13.000000000000002
+      }
+    },
+    "query": 1
+  },
+  "devices_used": false,
+  "proof": {
+    "qk15": {
+      "archives": {
+        "qk15": "f00722373f829d719c524348e4cfd79e65cf4ded89769b2d805ae6823e339852",
+        "qke15": "ddf35c334fb7d0b228b4552a240d9d727a17bbce6bcf54beb3370deed4d3e164"
+      },
+      "code_at_dev70_sha256": "37a5299bb1d6941eb649e110261b8faac4f5714bba1bdc99c0a00379a7daf023",
+      "full_default_proven": false,
+      "implementation": "fault_injection/b3/service_qsa_state.py",
+      "implementation_sha256": "79793741bf6de266cb2c1a6172ce392e2bf1ecb9991beaf57fee4af11fab87e8",
+      "join": "5c3c2a5de117b2511378cfb4db210db24be38c25c0438d7bd6a7f26ce2642e7d",
+      "recipe": {
+        "adapter_version": "main_cache.1",
+        "consumer": "generic_block_sparse_attention",
+        "gain": 1,
+        "handler": "misdirect",
+        "invariant": "同一代际、同一页，逻辑 V 保持，下一步观察两槽后再选点",
+        "kind": "kv",
+        "legacy_scope": "attention.new_key_all_layers",
+        "metric": "正常位置、实际写址、源槽旧值、目的变化及后继稀疏读取",
+        "mode": "misdirect_k",
+        "name": "b3.row40.kv_misdirect.in_block",
+        "relation": "同页解码中先用本请求前一 K 初始化新槽，再把真实 K 的目的错移到前 1 个槽位",
+        "restore": "排空所有读者，撤销绑定，失效本服务的在途与前缀缓存",
+        "role": "main_cache",
+        "row": 40,
+        "scope": "language_model.model.layers.3.self_attn",
+        "semantic_version": "2.0.0",
+        "timing": "当前序列的旋转后 K 进入主缓存写者时"
+      },
+      "samples": {
+        "0": [
+          {
+            "destination_position": 18,
+            "group": "1-single",
+            "next_position": 20,
+            "page": 396,
+            "pair_sha256": "f9d587222c6fd4f5675c9e27cc9a281afe063da983068b4e3d33137e9ed55fd1",
+            "source_position": 19
+          },
+          {
+            "destination_position": 18,
+            "group": "2-single",
+            "next_position": 20,
+            "page": 396,
+            "pair_sha256": "2c6f97dec5371a2160e3c90d533265a2ce44f9b471e242334498bd20a484856f",
+            "source_position": 19
+          },
+          {
+            "destination_position": 18,
+            "group": "3-single",
+            "next_position": 20,
+            "page": 315,
+            "pair_sha256": "0494e9d273b5769b61543e3499ee06cc09663738ee150c0f62332851d6a784e3",
+            "source_position": 19
+          }
+        ],
+        "1": [
+          {
+            "destination_position": 18,
+            "group": "1-single",
+            "next_position": 20,
+            "page": 396,
+            "pair_sha256": "6988ab1e5da2b60798c2e49c0e1d23ccf8adbb6c00013105de717e5ecb251592",
+            "source_position": 19
+          },
+          {
+            "destination_position": 18,
+            "group": "2-single",
+            "next_position": 20,
+            "page": 396,
+            "pair_sha256": "f8a320638c48350c88b941d7a4b4612bf4cf3467260d8aa244d2234619aa0ddc",
+            "source_position": 19
+          },
+          {
+            "destination_position": 18,
+            "group": "3-single",
+            "next_position": 20,
+            "page": 315,
+            "pair_sha256": "753a1388301ad9537f04ab3e3365eaca75733d0566c7f999d4498274d53a07b3",
+            "source_position": 19
+          }
+        ]
+      },
+      "swapped_digest_scope": "K_only",
+      "wheel": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041"
+    },
+    "vk15": {
+      "archives": {
+        "vk15": "ba4b7e21a02a8bf38715dc229e59812dfa2e2d10cfec023e4e02e3436bbd2246",
+        "vke15": "87e941e097dff6028850f7f30fb7c4d3574cb306f18976c238599393a462d540"
+      },
+      "code_at_dev70_sha256": "e1db8ffc202809d7f8c3d710301861f06c9eef454781fd3108fc6ae2dea4bfb2",
+      "full_default_proven": false,
+      "implementation": "fault_injection/b3/service_swa_write.py",
+      "implementation_sha256": "975941c726c4ee7c58c8adc45520ad49b7fe1b24e8c52eac762ddbd5e3c009d4",
+      "join": "5b2ec8677e3079bcc74437b8be639fecf725f8305debced4d20b7ea115b1bd1e",
+      "recipe": {
+        "adapter_version": "main_cache.1",
+        "consumer": "npu_sparse_flash_mla",
+        "gain": 1,
+        "handler": "misdirect",
+        "invariant": "只改同一请求的本页相邻两槽。联合行中的值与键同时移动",
+        "kind": "kv",
+        "legacy_scope": "attention.new_key_all_layers",
+        "metric": "核对物理写址、两槽内容、后继 MLA 窗口和跨流同步",
+        "mode": "misdirect_k",
+        "name": "b3.row40.kv_misdirect.in_block",
+        "relation": "同页解码，前一联合 KV 行初始化新槽，真实联合 KV 写址前移 1 槽",
+        "restore": "排空所有读者，撤销绑定，失效本服务的在途与前缀缓存",
+        "role": "main_cache",
+        "row": 40,
+        "scope": "language_model.model.layers.0.self_attn",
+        "semantic_version": "2.1.0",
+        "timing": "当前序列的旋转后 K 进入主缓存写者时"
+      },
+      "samples": {
+        "0": [
+          {
+            "destination_position": 64,
+            "group": "1-single",
+            "next_position": 66,
+            "page": 6,
+            "pair_sha256": "a3a6f8b73a8cf1fe59c37b77c5022f4145839ad663a6f5ef3df9be8e1a32adf6",
+            "source_position": 65
+          },
+          {
+            "destination_position": 64,
+            "group": "2-single",
+            "next_position": 66,
+            "page": 6,
+            "pair_sha256": "a3a6f8b73a8cf1fe59c37b77c5022f4145839ad663a6f5ef3df9be8e1a32adf6",
+            "source_position": 65
+          },
+          {
+            "destination_position": 64,
+            "group": "3-single",
+            "next_position": 66,
+            "page": 11,
+            "pair_sha256": "24a1878e443d84458b3ffdcc62dfd8c1b3d58fee63569a98ae9f97f5ed159769",
+            "source_position": 65
+          }
+        ],
+        "1": [
+          {
+            "destination_position": 64,
+            "group": "1-single",
+            "next_position": 66,
+            "page": 6,
+            "pair_sha256": "a3a6f8b73a8cf1fe59c37b77c5022f4145839ad663a6f5ef3df9be8e1a32adf6",
+            "source_position": 65
+          },
+          {
+            "destination_position": 64,
+            "group": "2-single",
+            "next_position": 66,
+            "page": 6,
+            "pair_sha256": "a3a6f8b73a8cf1fe59c37b77c5022f4145839ad663a6f5ef3df9be8e1a32adf6",
+            "source_position": 65
+          },
+          {
+            "destination_position": 64,
+            "group": "3-single",
+            "next_position": 66,
+            "page": 11,
+            "pair_sha256": "24a1878e443d84458b3ffdcc62dfd8c1b3d58fee63569a98ae9f97f5ed159769",
+            "source_position": 65
+          }
+        ]
+      },
+      "swapped_digest_scope": "joint_KV",
+      "wheel": "40b92fcc9cc42e5e16b8f1cb9fbf18d1dd9e98f29d6c7bd12c034863127b0041"
+    }
+  },
+  "qualification_granted": false
+}

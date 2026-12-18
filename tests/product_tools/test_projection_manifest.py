@@ -137,6 +137,48 @@ class ManifestContract(unittest.TestCase):
 
 
 class BindingContract(unittest.TestCase):
+    def test_exp_converts_only_declared_full_attention(self):
+        runner,ident,digest,spec=model_fixture('q4')
+        cfg=runner.vllm_config.model_config
+        cfg.hf_config=NS(model_type='qwen4_exp',architectures=['Qwen4MoeForConditionalGeneration'])
+        text=cfg.hf_text_config
+        text.model_type='qwen4_exp_text'
+        expected=spec['geometry']
+        original=deepcopy(expected)
+        text.layer_types=['indexed_attention' if x=='full_attention' else x for x in text.layer_types]
+        with patch.object(binding,'installed',return_value=(digest,release()[1])), \
+             patch.object(binding,'artifacts'):
+            cfg.model='fixture'
+            cache=binding.bind(runner,ident,'a')
+            self.assertEqual(cache.view(runner,ident,'a')['referenced'],60)
+            self.assertEqual(expected,original)
+            text.layer_types[3]='full_attention'
+            with self.assertRaisesRegex(ValueError,'GENERATION_DRIFT'):
+                cache.view(runner,ident,'a')
+            self.assertFalse(cache.pins)
+            with self.assertRaisesRegex(ValueError,'CONFIG_MISMATCH layer_types'):
+                binding.bind(runner,ident,'b')
+            text.layer_types[3]='indexed_attention'
+            text.indexer_budget+=1
+            with self.assertRaisesRegex(ValueError,'CONFIG_MISMATCH indexer_budget'):
+                binding.bind(runner,ident,'b')
+
+    def test_alias_does_not_change_unpatched_or_cross_model_families(self):
+        runner,_,_,spec=model_fixture('q4')
+        text=runner.vllm_config.model_config.hf_text_config
+        text.model_type='qwen4_moe_text'
+        self.assertEqual(binding.verify_geometry('q4',spec['geometry'],text),spec['geometry'])
+        text.layer_types[3]='indexed_attention'
+        with self.assertRaisesRegex(ValueError,'CONFIG_MISMATCH layer_types'):
+            binding.verify_geometry('q4',spec['geometry'],text)
+        text.model_type='qwen4_exp_text'
+        text.layer_types=[('indexed_attention' if x=='full_attention' else x) for x in text.layer_types]
+        text.layer_types[2],text.layer_types[3]=text.layer_types[3],text.layer_types[2]
+        with self.assertRaisesRegex(ValueError,'CONFIG_MISMATCH layer_types'):
+            binding.verify_geometry('q4',spec['geometry'],text)
+        _,_,_,v=model_fixture('v41')
+        self.assertIs(binding.effective_geometry('v41',v['geometry'],'qwen4_exp_text'),v['geometry'])
+
     def test_full_set_then_local_filter(self):
         for name,fused,logical,physical in (("q4",False,60,60),("q4",True,60,50),("v41",False,168,168)):
             runner,ident,digest,spec=model_fixture(name,fused)

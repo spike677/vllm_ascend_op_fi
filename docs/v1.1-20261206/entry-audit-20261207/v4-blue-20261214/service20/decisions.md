@@ -688,3 +688,11 @@ Qwen4 开发制品 [dev35](build-dev35.json) 按 [前两版对照](matmul-prepar
 qapi59b 完成[8 组检查](dp2-dedicated56.md)。单 API 与两个引擎均按真实拓扑验证，两次守卫均未停止其他任务。原生 TP 通信另按真实多成员组取证。
 
 按 PLAN §4.4，开发期生成并审查目标清单，发布时固化，启动直接绑定，调用按本代有效身份复用。该决定替代旁路原稿建议的启动阶段自动发现。第五批后先按量化八行的两种第 10 行语义及其余七行统一核位置、共享关系、读者、耗时和失效条件，再复核其他 33 行。第 2、21 行先验证无写入 reload。12 月 18 日接收的原语旁路材料共 14 份已按清单核验，ZIP SHA256 为 `c553bcc9226b85817b885a583a94d9e39200759a830fa4b110641ce1e667034f`，仅作开发参考。
+
+## 12 月 18 日 · 第 40 行默认作用对象与持久恢复首错
+
+按 PLAN §4.4，逐行区分首个破坏点、自然传播、额外补偿和必要不变量。第 40 行默认错写完整 KV，Qwen4 的单 K 版本单独保留。[原件与对照](row40-causality.json)锁定 qk15、vk15 的两份 wheel 和四个归档。Qwen4 两秩各三组发生 K 摘要互换，代码对 V 另行补偿。V4.1 两秩各三组为联合 KV 摘要互换。两槽同可见、没有位置偏置时，整对互换的输出与原值相同。必须另核本代源槽初始化、真实写址和跨步读取，不能把效果抵消当成没写，也不能拿互换代证源槽保留第三个独立旧值。第 40 行在量化八行后按其范围补验。
+
+[dev70](build-dev70.json)的[安装检查](cpu-dev70-installed.json)和[四栈源码记录](projection-reload-sources.json)均不证明现场已恢复。[qreload70 首错](qreload70-first-error.json)发生在重载前。Qwen4 真实权重 TP2 基线完成，两秩各九项拒绝，空闲审计两轮，原生 reload 调用 0。保留外部门控到实例退出，已释放。无新资格。
+
+两镜像的 transformers/models/qwen4_exp/configuration_qwen4_exp.py 同为 `066ad3f5fccb26a8a263a5073f00bef4a2a116be45b872c093d05148ecc7014c`，第 179–183 行将 full_attention 转成 indexed_attention。vllm_ascend/patch/platform/patch_qwen4_config.py 的 from_dict 切到 qwen4_exp_text，实际回执也是该类型。清单仍保留原始配置与 SHA。dev71 只在对应转换后类型推导期望层序，保持所有其他字段逐值、逐类型校验。先在无设备镜像解析同份配置并核元数据，再于专用实例暂停前核对全组候选绑定。

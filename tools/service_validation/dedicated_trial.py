@@ -115,7 +115,18 @@ def check():
         require(len(dp.scope())==len(document['contracts'])==9 and not document['executable']
                 and callable(service_reload_control.command) and callable(service_reload_evidence.observe)
                 and callable(DedicatedWorker.dcat_reload_evidence),'RELOAD_INSTALL')
+        from vllm_ascend.patch.platform.patch_qwen4_config import Qwen4MoeConfig
+        from fault_injection.b3.service_projection_binding import artifacts,verify_geometry
+        spec=document['models']['q4']
+        artifacts(cfg.model,spec['metadata'])
+        metadata=json.loads((Path(cfg.model)/'config.json').read_bytes())
+        parsed=Qwen4MoeConfig.from_dict(metadata)
+        text=parsed.text_config
+        require((parsed.model_type,text.model_type)==('qwen4_exp','qwen4_exp_text') and
+                'Qwen4MoeForConditionalGeneration' in parsed.architectures,'RELOAD_MODEL')
+        actual=verify_geometry('q4',spec['geometry'],text)
         save('rehearsal',dict(manifest=digest,rows=sorted({x['row'] for x in document['contracts']}),
+                              text_type=text.model_type,geometry=actual,config=spec['metadata']['config.json'],
                               devices_used=False,qualification_granted=False))
     if TP2:
         # Validate both the user CLI and what the one-process serve dispatch
@@ -333,7 +344,12 @@ def run():
             raise TimeoutError('STARTUP')
         idle('initial')
         if RELOAD:
-            save('startup',startup_views())
+            snapshots=startup_views()
+            save('startup',snapshots)
+            require(len(snapshots)==1 and [r['rank'] for r in snapshots[0]['sites']]==[0,1]
+                    and all(r.get('projection_inventory',{}).get('referenced',0)==
+                            r.get('projection_inventory',{}).get('declared',-1)>0
+                            for r in snapshots[0]['sites']),'RELOAD_INCOMPLETE_BINDING')
             infer('warmup',[6])
             first=infer('before-reference',[0])
             idle('pre-reference')

@@ -45,6 +45,10 @@ def review(dependencies, q4, v41):
         cfg = runner.vllm_config.model_config
         model_type, arch = (('qwen4_moe', 'Qwen4MoeForConditionalGeneration') if family=='q4'
                             else ('deepseek_v41', 'DeepseekV41ForCausalLM'))
+        if family=='q4' and not fused:
+            model_type='qwen4_exp'
+            text=cfg.hf_text_config
+            text.layer_types=['indexed_attention' if k=='full_attention' else k for k in text.layer_types]
         cfg.model = folder
         cfg.hf_config = NS(model_type=model_type, architectures=[arch])
         cfg.hf_text_config.model_type = model_type+'_text'
