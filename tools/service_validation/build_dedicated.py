@@ -5,11 +5,14 @@ import json
 from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, tokenizer
 
 
-def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False):
+def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
     if paired_control and model!='q4':
         raise ValueError('CONTROL_SCOPE')
+    if api_count is not None and (type(api_count) is not int or api_count not in (1,2)
+                                  or paired_control or model!='q4'):
+        raise ValueError('API_COUNT')
     build=json.loads((artifact/'build.json').read_bytes())
     wheel=artifact/build['wheel']
     if (wheel.parent!=artifact or build['clean_builds']!=2 or build['qualification_granted']
@@ -38,6 +41,8 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False):
             raise ValueError('SHELL_FORMAT')
         write(dest/p.name,data)
     profile=dict(model=model,operation='dedicated-visual')
+    if api_count is not None:
+        profile['api_count']=api_count
     if paired_control:
         profile['protocol']='paired-control'
     write(dest/'profile.json',pack(profile))

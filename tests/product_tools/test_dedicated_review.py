@@ -32,6 +32,14 @@ class Review(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'CONTROL_SCOPE'):
             stage(Path('no'), Path('missing'), model='v41',tokenizer_root=Path('unused'),paired_control=True)
 
+    def test_invalid_entrance_count(self):
+        from tools.service_validation.build_dedicated import stage
+        for n in (True, 0, 3, '1'):
+            with self.assertRaisesRegex(ValueError, 'API_COUNT'):
+                stage(Path('no'),Path('missing'),api_count=n)
+        with self.assertRaisesRegex(ValueError, 'API_COUNT'):
+            stage(Path('no'),Path('missing'),api_count=1,paired_control=True)
+
     def test_calls(self):
         state = [('is_scheduler_paused',False), ('is_running',True), ('has_work',False)]
         held = [('is_scheduler_paused',True), *state[1:]]
@@ -57,7 +65,7 @@ class Review(unittest.TestCase):
             review_calls(calls[:15]+calls[16:])
 
     def test_apis(self):
-        apis=[dict(api_pid=i+10,api_boot='boot'+str(i),frontend=dict(api_index=i)) for i in range(2)]
+        apis=[dict(api_pid=i+10,api_boot='boot'+str(i),frontend=dict(api_index=i, api_count=2, engines=[0,1])) for i in range(2)]
         ev=dict(operation='op',engines=[0,1])
         for step in ('before','drained_apis','release_apis','after'):
             token=dict(operation='op',run='r',nonce=step)
@@ -65,6 +73,18 @@ class Review(unittest.TestCase):
                                   accepted=i,complete=i,inflight=0,unfinished=0,failed=False)
                       for i,x in enumerate(apis)}
         self.assertEqual(check_apis(ev,apis,'r'),[0,1])
+        one=deepcopy(apis[:1])
+        one[0]['frontend']['api_count']=1
+        receipts=deepcopy(ev)
+        for step in ('before','drained_apis','release_apis','after'):
+            del receipts[step]['1']
+        self.assertEqual(check_apis(receipts,one,'r'),[0])
+        with self.assertRaisesRegex(ValueError,'API_COUNT'):
+            check_apis(dict(receipts,engines=[0]),one,'r')
+        with self.assertRaisesRegex(ValueError,'API_COUNT'):
+            check_apis(receipts,apis[:1],'r')
+        with self.assertRaisesRegex(ValueError,'API_SET'):
+            check_apis(ev,one,'r')
         for change in ({'unfinished':1},{'boot':'old'},{'complete':0},{'complete':2,'accepted':2},
                        {'query':ev['before']['0']['query']}):
             other=deepcopy(ev)

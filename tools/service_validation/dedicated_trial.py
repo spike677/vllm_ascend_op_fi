@@ -20,7 +20,11 @@ from dcatpfi_tools.records import section
 from fault_injection.b3.service_catalogue import PATCH_NAMES
 
 require=cases.require
-COMMAND=(SINGLE if V41 else cold.COMMAND)[:-4]+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
+API_COUNT=json.loads(Path('/trial/profile.json').read_bytes()).get('api_count')
+require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT in (1,2)),
+        'SEALED_API_COUNT')
+API_ARGS=[] if API_COUNT is None else ['--api-server-count',str(API_COUNT)]
+COMMAND=(SINGLE if V41 else cold.COMMAND)[:-4]+API_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in PATCH_NAMES}
 ORDER=[PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
@@ -67,6 +71,8 @@ def check():
     cli.subparser_init(parser.add_subparsers())
     args=parser.parse_args(COMMAND[1:])
     cli.validate(args)
+    if API_COUNT is not None:
+        require(args.api_server_count==API_COUNT,'CLI_API_COUNT')
     args.model=args.model_tag
     cfg=AsyncEngineArgs.from_cli_args(args)
     require(dp.environment()==ROOT and not SOCKET.exists(),'ISOLATION')
@@ -127,9 +133,22 @@ def infer(label,indices):
     return results
 
 
+def startup_views():
+    first=json.loads((ROOT/'start-0').read_bytes())
+    count=first['frontend']['api_count']
+    require(type(count) is int and count in (1,2) and
+            (API_COUNT is None or count==API_COUNT),'RUNTIME_API_COUNT')
+    require({f.name for f in ROOT.glob('start-*')}=={f'start-{i}' for i in range(count)},
+            'REGISTRATION_SET')
+    views=[json.loads((ROOT/f'start-{i}').read_bytes()) for i in range(count)]
+    require(all(x['frontend']['api_index']==i and x['frontend']['api_count']==count
+                for i,x in enumerate(views)),'API_IDENTITY')
+    return views
+
+
 def authorize():
     from dcatpfi_tools.service_replicas import merge_views
-    snapshots=[json.loads((ROOT/f'start-{i}').read_bytes()) for i in range(1 if V41 else 2)]
+    snapshots=startup_views()
     save('startup',snapshots)
     if V41:
         x=snapshots[0]
@@ -241,7 +260,7 @@ def run():
         idle('initial')
         if paired_control():
             from dcatpfi_tools.service_replicas import merge_views
-            views=[json.loads((ROOT/f'start-{i}').read_bytes()) for i in range(2)]
+            views=startup_views()
             save('startup',views)
             census=merge_views(views)
             require(census['run']==RUN and census['tp']=={0:[0],1:[1]}
@@ -261,7 +280,7 @@ def run():
         idle('ending')
         save('completed',dict(run=RUN,results=done,plugin=False,qualification_granted=False))
     finally:
-        for marker in ('hold','isolated','open','ack-0','ack-1'):
+        for marker in ('hold','isolated','open',*sorted(p.name for p in ROOT.glob('ack-*'))):
             if (ROOT/marker).exists():
                 save('exit-'+marker,json.loads((ROOT/marker).read_bytes()))
         if proc.poll() is None:

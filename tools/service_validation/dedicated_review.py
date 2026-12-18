@@ -49,7 +49,11 @@ def review_calls(calls, *, single=False):
 
 
 def check_apis(ev, apis, run):
-    require(len(apis) in (1,2) and ev['engines']==list(range(len(apis))),'API_COUNT')
+    require(len(apis) in (1,2) and ev['engines'] in ([0], [0,1])
+            and all(a['frontend']['api_count']==len(apis) and a['frontend']['engines']==ev['engines']
+                    and a['frontend']['api_index']==i for i,a in enumerate(apis)), 'API_COUNT')
+    for field in ('api_pid','api_boot'):
+        require(len({a[field] for a in apis})==len(apis), 'DUPLICATE_CLIENT')
     accepted = []
     nonces = set()
     for stage in ('before','drained_apis','release_apis','after'):
@@ -77,7 +81,7 @@ def switch(record, key, apis, action, permit):
     require(record['exit_code']==0 and record['outcome']=='applied' and
             record['qualification_granted'] is False and record['recovery_proven'] is (not enabled)
             and ev['name']==name and ev['stamp']==stamp and ev['started_inflight']==0,'SWITCH')
-    single=len(apis)==1
+    single=apis[0]['frontend']['engines']==[0]
     require(ev['profile']==('exclusive-v41' if single else 'exclusive-q4') and
             ev.get('prefix_disabled',False) is single, 'PROFILE')
     review_calls(ev['calls'],single=single)
@@ -139,7 +143,7 @@ def review_cycle(doc, label, apis, permit, name, public, program):
     active=opened['active_key']
     key=active['key']
     require(key[0]==run and key[3]==name==active['name'] and active['owner']==key[1],'OWNER')
-    samples=[[0],[1],[2]] if len(apis)==1 else [[0,1],[2,3],[4,5,6]]
+    samples=[[0],[1],[2]] if apis[0]['frontend']['engines']==[0] else [[0,1],[2,3],[4,5,6]]
     base=response('base',samples[0])
     before=switch(opened,key,apis,'enable',permit)
     hits, readers, consumed = [0,0],[0,0],[0,0]
@@ -219,7 +223,12 @@ def review(archive):
         require(guard[0]['phase']=='begin' and guard[-1]['phase']=='guard_ended'
                 and not any(x['phase']=='check_error' for x in guard),'GUARD')
         apis=doc('startup')
-        single=doc('starting')['argv'][doc('starting')['argv'].index('--port')+1]=='19731'
+        argv=doc('starting')['argv']
+        require(argv.count('--api-server-count')<=1,'DUPLICATE_COUNT')
+        if '--api-server-count' in argv:
+            require(argv[argv.index('--api-server-count')+1]==str(len(apis)),'COUNT_DRIFT')
+        single=apis[0]['frontend']['engines']==[0]
+        require((argv[argv.index('--port')+1],single) in (('19731',True),('19729',False)), 'TOPOLOGY')
         if single:
             view,=apis
             require(view['frontend']['engines']==[0] and view['frontend']['api_count']==1

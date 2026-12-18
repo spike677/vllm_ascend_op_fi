@@ -217,3 +217,7 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 ## 12 月 18 日 · 5c 视觉与配对对照
 
 按[专用实例的逐项结果](dp2-dedicated56.md)续接。qdpi56 未写入，qdpi57 已验证两引擎。vdpi58 未占设备，vdpi58b 已验证 V4.1 小样。各窗口证据在本地 `.codex-tmp/dcat-blue-1215-service-<窗口>/evidence.tar.gz`，同目录 evidence.json 保存校验摘要。先核 queue-state 的当前窗口和远端租期，再看远端同名窗口目录的 bounded.jsonl 和 device。qdpn57 仅复用 qdpi57 的真实制品做 8 组配对无写入对照，未发许可。开启和结束记录按 queue-state 核实，禁止重发。新守卫核对**实际上传文件**的相对路径和摘要，保留旧副本摘要作历史依据。后续在相容窗口验证现场单 API 双引擎的控制，TP1 不替代第 38 行。
+
+## 12 月 18 日 · 单 API 验证
+
+qdpn57 无写入对照已结束。[配对结果](qdpn57-paired.json)与 [dev59 首次守卫记录](dp2-dedicated56.md)已留存。qapi59 无设备目录。续接时以 [queue-state](queue-state.json) 的 current_window 为准，先核 124 占用和守卫。仅当其他验证释放后手动续接原输入，保留首阻。输入 SHA256 为 `a489733b3f9bbf09b4f181d91e97a8f936cbbba6fca360d77964de8c93500934`。并行准备第 38 行真实 TP 成员的调用与消费取证。

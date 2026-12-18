@@ -22,34 +22,17 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
-    "name": "qdpn57",
-    "manual": true,
-    "scope": "dev57 Qwen4 W4A8 真实权重 DP2 TP1 EP2。按 qdpi57 同请求、顺序和并发，控制组无许可无注入。",
-    "wheel": "7b46ac840252b327d028ebbb299790f71e46f245ed8132625944a0fe91071c82",
-    "guard": 1797563016.084528,
-    "deadline": 1797566616.084528,
-    "controller": 1499036,
-    "inputs": "883807750df93fd98ca2f910952e544f093ceed7d43b7c17a89453bc53b64752",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qdpn57",
-    "cards": [
-      2,
-      5
-    ],
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false
-  },
+  "current_window": null,
   "last_window": {
-    "name": "vdpi58b",
+    "name": "qapi59",
     "manual": true,
-    "scope": "dev58 V4.1 A2 缩模 DP1 TP2 EP2 线性视觉投影两个变体。沿用 vvis43 真实配置与像素请求。",
-    "wheel": "ada495f6ec49a4e80c42de9b43af12435767eaaf7d3c5635c3a0bdd42eb93515",
-    "guard": 1797562155.601936,
-    "deadline": 1797565755.601936,
-    "controller": 1326632,
-    "inputs": "41df1cab63cb13d72f39cc371a6daa2d5f731c01348dd519949d70d78810fe28",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vdpi58b",
+    "scope": "dev59 Qwen4 W4A8 真实权重 DP2 TP1 EP2。沿用 qdpi57 业务请求和顺序，按现场单 API Server 验证，分别核双引擎和两侧 Worker。",
+    "wheel": "23c95784ac95d62f5fca17ef2cd5acfbdb2002be7573cbc1e6bbe07882a7f783",
+    "guard": 1797563919.6705341,
+    "deadline": 1797567519.6705341,
+    "controller": 1671335,
+    "inputs": "a489733b3f9bbf09b4f181d91e97a8f936cbbba6fca360d77964de8c93500934",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qapi59",
     "cards": [
       2,
       5
@@ -57,24 +40,15 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "result": "FINISHED",
-    "ended": 1797562348.8973775,
-    "archive": "c582eaa0d79f5124fa3bf9788a1bea15420de844820d0f9c6f770960cf017061",
+    "status": "11:23:50 守卫退出。11:24:32 两卡健康，未留本窗进程或端口。",
+    "result": "DEVICES_NOT_IDLE",
+    "ended": 1797564230.4991784,
     "guard_ended": true,
-    "release": {
-      "completed": 4,
-      "elapsed": 183.2446389379911,
-      "exit": 0,
-      "removed": true
-    },
+    "archive": "7325ddc170ff269ae80c8963fdf4458ca530ba586e9e3149c3cd9916a3a5b78f",
     "guard_stops": 0,
-    "guard_manual_stops": 0,
-    "summary": "V4.1 TP2/EP2 小样两项两入口 4/4。结束前双秩恢复、空闲通过。退出阶段原生 timeout=0s、EngineDeadError 和 4 个共享内存清理告警单列。守卫与临时容器已退出，双卡健康空闲。",
-    "no_process_after": [
-      2,
-      5
-    ],
-    "next_action": "按 5c 复核两模型清理后数值和退出日志。第38行先查 TP 多成员业务与实际通信接口，保持各组单独验收。"
+    "devices_used": false,
+    "service_started": false,
+    "summary": "卡 5 映射非 ATK 的独立算子验证，未操作其他任务。未启动模型、无绑定、无写入，首阻按环境记录。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -3641,7 +3615,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "7b46ac840252b327d028ebbb299790f71e46f245ed8132625944a0fe91071c82",
+    "wheel": "23c95784ac95d62f5fca17ef2cd5acfbdb2002be7573cbc1e6bbe07882a7f783",
     "rows": [
       16,
       17,
@@ -3652,10 +3626,10 @@
     ],
     "stage": "P2_5c",
     "scheduled": false,
-    "active": "qdpn57",
-    "latest": "vdpi58b",
-    "next_action": "监看 qdpn57 并查同制品同题无注入 8 组视觉回答，逐次复核空闲。仅已核实释放后安排下一项。",
-    "updated_at": "2026-12-18T11:09:12+08:00",
+    "active": null,
+    "latest": "qapi59",
+    "next_action": "等待其他业务自然释放，确认卡位与映射空闲后手动同输入复测。期间继续 38 准备。",
+    "updated_at": "2026-12-18T11:25:51+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -5106,12 +5080,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T11:09:12+08:00",
-    "head_at_check": "4efc400534823640fac71fa5b6bd7e247494539a",
+    "at": "2026-12-18T11:25:51+08:00",
+    "head_at_check": "4c2edb50e5fc8382385ee149f08f77f830b8eea8",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "监看 qdpn57 并查同制品同题无注入 8 组视觉回答，逐次复核空闲。仅已核实释放后安排下一项。",
-    "status": "qdpn57 已通过目标镜像无设备检查。专用 Qwen4 DP2 同题原生对照手动单窗，禁止叠加控制器或重复写入。",
+    "action": "等待其他业务自然释放，确认卡位与映射空闲后手动同输入复测。期间继续 38 准备。",
+    "status": "卡 5 映射非 ATK 的独立算子验证，未操作其他任务。未启动模型、无绑定、无写入，首阻按环境记录。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -5811,7 +5785,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "cf52e4268b316a4aaef270951ee35e7f4a03067a36fff95bc19346cec75fab94",
+      "docs/PLAN-v1.md": "7b8382fbd88695318d3d06cd4d9b03f853960d4626430b6fc066180f399cd28f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -5826,7 +5800,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "a37d07aea34833516a99b263397ccf01878b246df3b53388b6af05cb4d4266cb",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "5892fe00b28986bf3301ca4d6f346c79df3ccb86e273898f2ef9dc336783f2da",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -5834,7 +5808,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "47729829c6e395b18d7770adf0d2361c435fa6a7614f3953b7469ba3031f8b95",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "cfeaea428906f845ac24dd357e645183dc6ea468afbcec1be1f0f31dac49caee",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -5971,26 +5945,29 @@
       "tests/product_tools/test_replica_permit.py": "30561c7ca3778a4c071cea1fd993aec5db47edef5ab369f4b1bd6ab266c8a2db",
       "tests/product_tools/test_replica_switch_cli.py": "af183a125cc84dc851e3b9cfb33c620435337bcf29fab00c3cad4d930653a295",
       "tools/service_validation/replica_visual_review.py": "fbcf3496d7bf14af96ebb3550515b2801148812781dd4d2407a2c4d60222eec8",
-      "tools/service_validation/build_dedicated.py": "769e2580cbde34b71bc6c7b7f6e5fc1cbae6a450bb5fa0d5af1bba011dd46bfe",
+      "tools/service_validation/build_dedicated.py": "70924bb6e583897a442edd21470547a4175f3f348ced03ca27fac08059bb782f",
       "tools/service_validation/check_atk18.py": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
       "tools/service_validation/dedicated_entry.sh": "9599b59b450e1f1b7e55b42a82faf509581a7162c3731160bb5573da30e3bcc8",
-      "tools/service_validation/dedicated_review.py": "c51e0c09c024b5f0b8ac286251deabdea04f5a8dc19afdef34f79933ba65825f",
-      "tools/service_validation/dedicated_trial.py": "9422c297b662ebb41de5ef7fe640cb2115cf871918ebeb1e4728e61fb36fbf9f",
+      "tools/service_validation/dedicated_review.py": "a72c4097a06adca962f700bf5a0c05e112e07f351c8bc626d47e4d020d61d12c",
+      "tools/service_validation/dedicated_trial.py": "7f0a1cc60b9093743bb7de773f9e4a268bfe559a2f56b47bb644941457609e1a",
       "tools/service_validation/dedicated_effects.py": "d17e90b473ed7ab4272fb2d563e9294f5baf8f79bb91bef83147fef4960ae413",
       "tests/product_tools/test_active_atk.py": "69f945317721635dbc335b56dd737056099731c4ca48d6aa2185086e5b09dc0a",
-      "tests/product_tools/test_dedicated_review.py": "e3c4a5eea390aef2decf9a0bc7d15d9e547a47b6536f98253e93749cb5b53b2d",
+      "tests/product_tools/test_dedicated_review.py": "01f4ee28721165e6e1496576c9a88b26552858dfd17adf8971c87744eab1f572",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev56.json": "c63aa65854cf4ccbf7d6a769d2746e46f0b65e7620cdaca1aa45ffa043e286f6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev57.json": "c615c69c43f1d9d7311101b32fbe005a74821aeed1b60630c5ce9924009ebcaf",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev58.json": "fdf94cef551cd8bc69dc53ab25e56bdea5bfb0f093c7c36c27c7598ccaa7923f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev56-final.json": "d381b4a14bee2691ccdea75e4612440808b047f9507cd6f77f9e402667018081",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev57-final.json": "a5acf44265cf431fef9f629c5dbedfd55f6928fd2ff6f11a71f79e007655c83d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev58-final.json": "4c3e6bca1250aa5b95eb8560ccf79b79b6cfd10ff0008f8f7fe298f40391345e",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-dedicated56.md": "1dba339be8e6e146e2fecbf0b856e9ea5c36378b96dbdf910274df90cdc0bafd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-dedicated56.md": "3a9e53c12063f1c202bf7f60acb02bcb53ff6341c85919066f683c8ecc8dcf05",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qdpi56-first.json": "cc2ce5694247b75df9af9c2c2ade3942f41143ef8401825e076e2dcbdb9b6529",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qdpi57-cycles.json": "b7e9b0073ba5bbeda67d71e4e3fbe8280dc1adb4bd84bdf7a51ce131ef6d4e92",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vdpi58b-cycles.json": "80cb90af15f9bfc468e13dbefac003ff43c318de591407651d4dec040d288b73",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qdpi57-effects.json": "2971ffd7237be3d5e46af43bb4ae6185800f23096ab3ca9d3ce67b04a0e1e670",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vdpi58b-effects.json": "9885e0d5f18d280bca4ac04093ff1146699a8af482d0728d84ff98c4d74bd9fa"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vdpi58b-effects.json": "9885e0d5f18d280bca4ac04093ff1146699a8af482d0728d84ff98c4d74bd9fa",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev59.json": "91541bc3f5301ace72602bf24b7dbeea76244fe67b5c69c2e09e2377a48192fa",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev59-final.json": "45d364ba09566dcaa22fb1a8bcdfad372393695374968654e08e871c8e9861f9",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qdpn57-paired.json": "6356384a308d0d698520df6254ae44c7b4c29364bcf4e40fa496e0628af2934e"
     },
     "preflight_only": [
       "qkl12",
@@ -6401,7 +6378,20 @@
       "name": "qdpn57",
       "inputs": "883807750df93fd98ca2f910952e544f093ceed7d43b7c17a89453bc53b64752",
       "wheel": "7b46ac840252b327d028ebbb299790f71e46f245ed8132625944a0fe91071c82",
-      "at_window": "qdpn57，按同版 CLI、模型、图像和调度参数在无写许可下只发送请求，关窗后按实际回执检查。"
+      "at_window": "qdpn57，按同版 CLI、模型、图像和调度参数在无写许可下只发送请求，关窗后按实际回执检查。",
+      "archive": "4e7e0ecd13287f3e3b640d2f0fe46796ca36b4e0e6863efcf50d62ed50107dde",
+      "ctrl_sha": "6356384a308d0d698520df6254ae44c7b4c29364bcf4e40fa496e0628af2934e",
+      "different": 13,
+      "compared": 16,
+      "idle_checks": 42,
+      "qualification_granted": false,
+      "first_differences": {
+        "0": 3,
+        "2": 10
+      },
+      "exact_changed_pairs_seen": 5,
+      "unmatched_changed_pairs": 4,
+      "sha": "6356384a308d0d698520df6254ae44c7b4c29364bcf4e40fa496e0628af2934e"
     },
     "field_api_1218": {
       "source_sha256": "b4ecce04cf4e81e4a259a7e889aae4a45c3a0fc10b5fa788465b656a227a6f3b",
@@ -6410,12 +6400,68 @@
       "q4": "两套独立服务，均为 DP2 TP2 EP4，各4个 Worker。保留业务 Middleware。",
       "v41": "1214 为 DP2 TP8 EP16，16个 Worker，0.34.0 + Ascend 0.34.0rc1-a3 dirty 另核。",
       "scope": "以实参和注册双重验证前端数量，单前端仍须双引擎，双前端保留回归。",
-      "qualification_granted": false
+      "qualification_granted": false,
+      "product": "当前正式支持单 API，前端数独立核实，DP2 仍核实两个引擎及全员；双 API 只保留开发记录。"
     },
     "guard_history": {
       "guard_service20.py": "4880b3482225d08ece1f5b1a6b95413b35f096c07ede7049e2dcfa9c73001df0",
       "check_atk18.py": "dcac5ee2b024a0c20200533208e67ab62986a3d45cd427da2e0835b83ddc28e6"
-    }
+    },
+    "before_freeze_first": {
+      "when": "5a–5c 完成后按 PLAN §4.4 执行",
+      "rows": [
+        2,
+        9,
+        10,
+        11,
+        20,
+        21,
+        31,
+        37
+      ],
+      "scope": "按原机理全位置，按写者与共享存储去重、全真实读者与局部选择独立核实。其余行同样复核默认范围。",
+      "persistent": "先实测原生 reload、量化派生状态及缓存、部分失败恢复和资源。恢复不明保持隔离，禁止静默切换。"
+    },
+    "dev59": {
+      "commit": "4c2edb50e5fc8382385ee149f08f77f830b8eea8",
+      "wheel": "23c95784ac95d62f5fca17ef2cd5acfbdb2002be7573cbc1e6bbe07882a7f783",
+      "goal": "与双引擎独立核实实际单 API，准备一组专用单前端开发验证。",
+      "cpu": "45d364ba09566dcaa22fb1a8bcdfad372393695374968654e08e871c8e9861f9",
+      "qualification_granted": false,
+      "inputs": "a489733b3f9bbf09b4f181d91e97a8f936cbbba6fca360d77964de8c93500934",
+      "phase": "首次环境守卫退出，未占用设备。后续沿用已封输入。",
+      "preflight": "FINISHED",
+      "window": "qapi59",
+      "scope": "仅单 API 实例。本次仍测双引擎，双 API 旧证据仅作开发。",
+      "first_conflict": {
+        "name": "qapi59",
+        "manual": true,
+        "scope": "dev59 Qwen4 W4A8 真实权重 DP2 TP1 EP2。沿用 qdpi57 业务请求和顺序，按现场单 API Server 验证，分别核双引擎和两侧 Worker。",
+        "wheel": "23c95784ac95d62f5fca17ef2cd5acfbdb2002be7573cbc1e6bbe07882a7f783",
+        "guard": 1797563919.6705341,
+        "deadline": 1797567519.6705341,
+        "controller": 1671335,
+        "inputs": "a489733b3f9bbf09b4f181d91e97a8f936cbbba6fca360d77964de8c93500934",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qapi59",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "11:23:50 守卫退出。11:24:32 两卡健康，未留本窗进程或端口。",
+        "result": "DEVICES_NOT_IDLE",
+        "ended": 1797564230.4991784,
+        "guard_ended": true,
+        "archive": "7325ddc170ff269ae80c8963fdf4458ca530ba586e9e3149c3cd9916a3a5b78f",
+        "guard_stops": 0,
+        "devices_used": false,
+        "service_started": false,
+        "summary": "卡 5 映射非 ATK 的独立算子验证，未操作其他任务。未启动模型、无绑定、无写入，首阻按环境记录。"
+      }
+    },
+    "last_remote": "aac3feb4bc0918e1a1712c95b98a60a059d64773"
   },
   "device_hold": {
     "state": "RESUMED",
