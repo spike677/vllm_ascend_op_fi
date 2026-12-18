@@ -273,3 +273,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 17 时 57 分 · qprod77r 只读结束
 
 守卫 1423852 于 17 时 45 分 27 秒至 17 时 56 分 18 秒运行。两秩无注入，四个检查点均空闲，实例已释放，守卫退出，未停 ATK，卡 2/5 健康且无句柄和计算进程，/home 剩余 76 GiB。原件 `.codex-tmp/dcat-blue-1215-service-qprod77r/evidence.tar.gz`，SHA256 为 94aa2ad2890b507b8147578f6d9ab95ce9e1a4b3bf451cb0d81c31aea280d660。[汇总](qprod77r-review.json)显示 80 次 W2 原生调用后的码区有变化。下一项 dev78 对第 31 行真实读边定向修正，重新核实装与双入口，禁止复用旧绑定。见 [queue-state.json](queue-state.json)。
+
+### 12 月 18 日 18 时 28 分 · 结束 qprod78b
+
+守卫 1759368，18 时 13 分 36 秒至 18 时 26 分 49 秒。原件 `.codex-tmp/dcat-blue-1215-service-qprod78b/evidence.tar.gz`，SHA256 ec2199b4eaadc3ee7cd0de903bf44905d18c8fcb4675fc5feada560d80f0d4fd。两入口完成，退出 0，实例已移除，未停 ATK，两卡 OK，无句柄及计算进程，/home 余 76 GiB。前一窗 qprod78 [资源检查失败](qprod78-prelaunch.json)。下一项 dev79 的 6 个临时变体，开窗状态以 [queue-state.json](queue-state.json) 为准。第 2、21 行继续保留 qreload72 的 507001 首错，未恢复持久写入。
