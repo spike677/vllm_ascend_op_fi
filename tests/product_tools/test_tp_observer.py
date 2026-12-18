@@ -92,6 +92,33 @@ def run(rank=4, bad_sample=False):
 
 
 class TpObservation(unittest.TestCase):
+    def test_qsa_outer_projection(self):
+        linear, inner = object(), NS()
+        attention = NS(impl=inner, o_proj=linear)
+        layer = NS(self_attn=attention)
+        for _ in range(2):
+            target, actual = tp.projection_objects(layer, inner, True)
+            self.assertIs(target, attention)
+            self.assertIs(actual, linear)
+            inner.o_proj = object()  # A similarly named inner child is never the writer.
+        with self.assertRaisesRegex(ValueError, 'TP_QSA_OWNER'):
+            tp.projection_objects(layer, NS(), True)
+
+    def test_v41_projection_and_alias(self):
+        linear, inner = object(), NS()
+        projector = NS(wo_b=linear)
+        attention = NS(v41_impl=inner, wo_b=linear,
+                       dsa_attn=NS(dsa_attn=NS(impl=projector)))
+        layer = NS(self_attn=attention)
+        target, actual = tp.projection_objects(layer, inner, False)
+        self.assertIs(target, projector)
+        self.assertIs(actual, linear)
+        with self.assertRaisesRegex(ValueError, 'TP_DSA_OWNER'):
+            tp.projection_objects(layer, NS(), False)
+        projector.wo_b = object()
+        with self.assertRaisesRegex(ValueError, 'TP_WOB'):
+            tp.projection_objects(layer, inner, False)
+
     def test_scope(self):
         args = NS(tensor_parallel_size=2, data_parallel_size=1, enforce_eager=True,
                   pipeline_parallel_size=1, worker_extension_cls=tp.__name__+'.ObserverWorker',
@@ -174,3 +201,37 @@ class PairTests(unittest.TestCase):
             for r in pair:
                 r['rows'][0]['events'][1][flag] = state
             self.assertEqual(join(pair,[4,1],False)['counts'],{expected:1})
+
+class LibraryChecks(unittest.TestCase):
+    def test_two_real_process_owners(self):
+        import copy
+        from collective_observation_review import mapping
+        order = [4,1]
+        paths = ['/one/libhccl.so', '/two/libtorch_npu.so']
+        abi = dict(image='q2', torch_npu_files={paths[1]:'b'}, torch_npu='version',
+                   libraries={'libhccl.so':dict(path=paths[0],sha256='a')})
+        who = [dict(rank=r, pid=r+10, tp=order, ep=None, boot=str(r),
+                    versions={'torch-npu':'version'}) for r in order]
+        seen = dict(image='q2', wheel='installed', level='S2', tp=order, ep=[],
+                    actual_operator_execution=False, qualification_granted=False,
+                    libraries={k:dict(path=k,sha256=v) for k,v in zip(paths,'ab')},
+                    ranks=[dict(rank=r,pid=r+10,libraries=list(paths)) for r in reversed(order)])
+        proof = mapping(seen,abi,who,'installed')
+        self.assertFalse(proof['native_call_proven'])
+        for field in ('pid','conflicting','missing','sha','rank','moved'):
+            x = copy.deepcopy(seen)
+            m = x['ranks'][1]
+            if field=='pid':
+                m['pid'] += 1
+            elif field=='conflicting':
+                m['libraries'].append('/alt/libhccl.so')
+            elif field=='missing':
+                m['libraries'].remove(paths[1])
+            elif field=='sha':
+                x['libraries'][paths[1]]['sha256'] = 'other'
+            elif field=='rank':
+                m['rank'] = x['ranks'][0]['rank']
+            else:
+                x['tp'] = list(reversed(order))
+            with self.subTest(field=field):
+                self.assertRaises(ValueError,mapping,x,abi,who,'installed')

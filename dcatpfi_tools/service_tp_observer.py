@@ -215,6 +215,19 @@ class Calls:
                     native_proven=False, qualification_granted=False)
 
 
+def projection_objects(layer, impl, q4):
+    # AscendQSAImpl computes attention. Its owning module runs the gate and
+    # then calls o_proj, including on the upstream forward fallback.
+    attention = layer.self_attn
+    if q4:
+        check(attention.impl is impl and attention is not impl, 'TP_QSA_OWNER')
+        return attention, attention.o_proj
+    check(attention.v41_impl is impl, 'TP_DSA_OWNER')
+    projector = attention.dsa_attn.dsa_attn.impl
+    check(projector.wo_b is attention.wo_b, 'TP_WOB')
+    return projector, attention.wo_b
+
+
 def select(runner, identity):
     import torch.distributed as dist
     from vllm.distributed.parallel_state import get_tp_group
@@ -228,14 +241,12 @@ def select(runner, identity):
           group.device_communicator.device_group is dev, 'TP_GROUP')
     q4 = identity['profile'] == 'q4-tp2'
     path, layer, impl, reader = owners(runner, q4)
-    if q4:
-        projection, linear = impl, impl.o_proj
-    else:
-        projection, linear = layer.self_attn.dsa_attn.dsa_attn.impl, layer.self_attn.wo_b
-        check(projection.wo_b is linear, 'TP_WOB')
+    projection, linear = projection_objects(layer, impl, q4)
+    site_path = path + ('.self_attn.o_proj' if q4 else '.self_attn.wo_b')
+    check(runner.model.get_submodule(site_path) is linear, 'TP_PROJECTION_PATH')
     calls = Calls(runner, q4, group, projection, linear, reader)
     calls.select()
-    site = dict(path=path + ('.self_attn.o_proj' if q4 else '.self_attn.wo_b'),
+    site = dict(path=site_path,
                 reader='combine_and_mix.prev_block_output' if q4 else 'hc_post.x',
                 ranks=list(group.ranks), name=group.unique_name, backend=str(dist.get_backend(dev)),
                 communicator=type(group.device_communicator).__qualname__,
