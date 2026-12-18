@@ -20,8 +20,16 @@ def rehearsal():
     return os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'
 
 
+def producers():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='qsa-production'
+
+
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
+    if producers():
+        require(single_engine() and not v41(),'PRODUCER_SCOPE')
+        from fault_injection.b3.service_qsa_prebound import NAMES
+        return NAMES
     if rehearsal():
         from fault_injection.b3.service_catalogue import PROJECTION
         require(single_engine() and not v41(), 'RELOAD_TP2_Q4_ONLY')
@@ -91,18 +99,27 @@ class DedicatedWorker:
             require(obj is None or obj.key is None, 'ACTIVE')
         with torch.inference_mode():
             if single_engine():
-                if rehearsal() and stage=='resolve':
+                if (rehearsal() or producers()) and stage=='resolve':
                     require(data['names'] and set(data['names'])<=set(scope()),'RELOAD_CATALOGUE')
                     row=sw.ServiceExtension.dcat_service(self,stage,dict(data,names=[]))
                 else:
                     row=sw.ServiceExtension.dcat_service(self,stage,data)
                 require(row.get('ok') is True, 'SINGLE_WORKER_READ')
-                if rehearsal():
+                if rehearsal() or producers():
                     from .service_discovery import projection_start, projection_sites
                     if stage=='identity':
                         projection_start(self,row['identity'])
+                        if producers() and not hasattr(self,'_dcat_producers'):
+                            import torch_npu
+                            from fault_injection.b3.service_qsa_prebound import Inventory
+                            cache,error=self._dcat_projection_cache
+                            require(cache is not None and not error,'QSA_INVENTORY '+str(error)[:90])
+                            self._dcat_producers=Inventory(self.model_runner,row['identity'],cache,torch_npu)
                     if stage=='resolve':
-                        projection_sites(self,data['names'],row)
+                        if producers():
+                            row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
+                        else:
+                            projection_sites(self,data['names'],row)
             else:
                 row = observe(self,stage,data)
             if stage == 'status':
@@ -176,13 +193,23 @@ class DedicatedWorker:
                     # A returned admission refusal is definite. Transport errors
                     # and identity loss propagate without a second dispatch.
                     try:
-                        facts,module,adapter = trial(runner,x,name,data,members)
+                        if producers():
+                            from fault_injection.b3.service_qsa_prebound import ProducerBinding
+                            facts,module,adapter=self._dcat_producers.resolve(name,data['boots'])
+                            require(facts['site']==data['site'] and facts['permit']==data['permit']
+                                    and facts['witness']==data['witnesses'][str(rank)],
+                                    'PRODUCER_SELECTION_DRIFT')
+                        else:
+                            facts,module,adapter = trial(runner,x,name,data,members)
                         if stage == 'drained':
                             if obj is not None:
                                 obj.audit()
                             if obj is None or obj.target is not module or obj.adapter is not adapter:
-                                obj = sw.Binding(runner,module,adapter,torch_npu,role=CONTRACTS[name].role)
-                                obj.site = facts['site']
+                                if producers():
+                                    obj=ProducerBinding(runner,module,torch_npu)
+                                else:
+                                    obj=sw.Binding(runner,module,adapter,torch_npu,role=CONTRACTS[name].role)
+                                    obj.site=facts['site']
                                 self._dcat_binding=obj
                         require(obj is not None and obj.target is module and obj.adapter is adapter,
                                 'BINDING_CHANGED')

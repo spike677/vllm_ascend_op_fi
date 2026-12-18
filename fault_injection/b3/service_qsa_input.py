@@ -83,16 +83,25 @@ def capability_state(qsa, cap, hw):
     return fn, hot
 
 
-def inspect_readers(runner, target):
-    """Inspect actual loaded owners at resolve and both admission fences. No device writes."""
-    owner = runner.model.get_submodule(OWNER)
-    side = _separate(owner, target)
+def review_sources():
     qsa = sys.modules.get(QSA)
     source = _digest(qsa)
     require(source in PATHS, 'QSA_SOURCE_UNREVIEWED')
     for name, expected in SOURCES.items():
         require(_digest(sys.modules.get(name)) == expected, 'QSA_DEPENDENCY_CHANGED:'+name)
-    cap, prep, hw, quant, methods, upstream = (sys.modules[k] for k in SOURCES)
+    return qsa,source,tuple(sys.modules[k] for k in SOURCES)
+
+
+def inspect_readers(runner, target):
+    """Inspect actual loaded owners at resolve and both admission fences. No device writes."""
+    return readers_at(runner,target,OWNER,review_sources())
+
+
+def readers_at(runner,target,path,reviewed):
+    owner = runner.model.get_submodule(path)
+    side = _separate(owner, target)
+    qsa,source,dependencies=reviewed
+    cap, prep, hw, quant, methods, upstream = dependencies
     require(type(owner) is qsa.AscendQwen4ExpQSAAttention and
             owner.forward.__func__ is qsa.AscendQwen4ExpQSAAttention.forward and
             owner.forward.__func__.__globals__ is vars(qsa) and

@@ -23,7 +23,14 @@ require=cases.require
 PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
 RELOAD=PROFILE.get('protocol')=='projection-reload'
-TP2=TP_SUM or RELOAD
+PRODUCERS=PROFILE.get('protocol')=='qsa-production'
+TP2=TP_SUM or RELOAD or PRODUCERS
+PRODUCTION_NAMES=()
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK')=='qsa-production'),'PRODUCER_ENV')
+if PRODUCERS:
+    from fault_injection.b3.service_qsa_prebound import NAMES as PRODUCTION_NAMES,FILTER,verify_group
+    require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
+             protocol='qsa-production',api_count=1),'PRODUCER_PROFILE')
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
 if RELOAD:
     require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
@@ -37,8 +44,8 @@ require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT i
 API_ARGS=[] if API_COUNT is None else ['--api-server-count',str(API_COUNT)]
 COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
-PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME)}
-ORDER=[] if RELOAD else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
+PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,*PRODUCTION_NAMES)}
+ORDER=list(PRODUCTION_NAMES) if PRODUCERS else [] if RELOAD else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
 PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
 RUN=secrets.token_hex(16)
 ROOT=Path('/tmp')/RUN
@@ -46,7 +53,7 @@ SOCKET=ROOT/'control.sock'
 
 
 def paired_control():
-    if RELOAD:
+    if RELOAD or PRODUCERS:
         return False
     profile=json.loads(Path('/trial/profile.json').read_bytes())
     if TP_SUM:
@@ -78,7 +85,7 @@ def initialize():
         save('shared-memory',attest(os.statvfs('/dev/shm')))
     require(not os.environ.get('PYTHONHOME') and not os.environ.get('DCAT_SERVICE_ENABLED')
             and not os.environ.get('DCAT_SERVICE_MEASURE') and not os.environ.get('LD_PRELOAD')
-            and len(PUBLIC)==len(ORDER)==(0 if RELOAD else 1 if TP_SUM else 2 if V41 else 4),'RUNTIME')
+            and len(PUBLIC)==len(ORDER)==(len(PRODUCTION_NAMES) if PRODUCERS else 0 if RELOAD else 1 if TP_SUM else 2 if V41 else 4),'RUNTIME')
 
 
 def check():
@@ -105,6 +112,15 @@ def check():
             and cfg.tensor_parallel_size==(2 if V41 or TP2 else 1) and cfg.enforce_eager
             and not cfg.skip_tokenizer_init and not cfg.language_model_only,'CONFIG')
     sources=dp.validate(args)
+    if PRODUCERS:
+        from fault_injection.b3.service_projection_plan import installed
+        digest,plan=installed()
+        reviewed=[x for x in plan['contracts'] if x['unit']=='producer']
+        require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
+                and FILTER==dict(module_glob='*.self_attn.*') and not plan['executable'],
+                'PRODUCER_MANIFEST')
+        save('producer-scope',dict(manifest=digest,contracts=reviewed,filter=FILTER,
+                                   qualification_granted=False,devices_used=False))
     if RELOAD:
         from fault_injection.b3 import service_projection_plan as plan, service_reload_evidence
         from dcatpfi_tools import service_reload_control
@@ -223,7 +239,7 @@ def authorize():
     from dcatpfi_tools.service_replicas import merge_views
     snapshots=startup_views()
     save('startup',snapshots)
-    if V41 or TP_SUM:
+    if V41 or TP_SUM or PRODUCERS:
         require(len(snapshots)==1,'API_COUNT')
         x=snapshots[0]
         require(x['frontend']['run']==RUN and x['members']==[0,1] and x['tp_groups']=={'0':[0,1]}
@@ -238,7 +254,11 @@ def authorize():
     for n in ORDER:
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
-        if TP_SUM:
+        if PRODUCERS:
+            require(all(item.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in item
+                        for item in records.values()),'NO_QSA_TARGET '+str([x.get('reason') for x in records.values()]))
+            verify_group([records['0'],records['1']],[0,1])
+        elif TP_SUM:
             from fault_injection.b3.service_tp_site import validate_group
             from fault_injection.b3.service_catalogue import CONTRACTS
             require(all(x.get('reason')=='ValueError SERVICE_READ_ONLY' and x.get('witness')
@@ -269,15 +289,19 @@ def exercise(n,registry):
     selector=section(name) if registry else name
     switch,query,off=('enable','status','disable') if registry else ('inject','query','clean')
     command(label+'-show',[prog,'show',selector])
-    samples=cases.cases(V41) if TP_SUM or V41 else [[0,1],[2,3],[4,5,6]]
+    samples=cases.cases(V41) if TP_SUM or V41 or PRODUCERS else [[0,1],[2,3],[4,5,6]]
     base=infer(label+'-base',samples[0])
-    opened=command(label+'-open',[prog,switch,selector])
+    options=['--module-glob',FILTER['module_glob']] if PRODUCERS else []
+    opened=command(label+'-open',[prog,switch,selector,*options])
     try:
         waves=[]
         for i,inputs in enumerate(samples):
             responses=infer(label+'-wave-'+str(i),inputs)
             q=command(label+'-query-'+str(i),[prog,query,selector])
             require(q['active_key']==opened['active_key'] and len(q['ranks'])==2,'ACTIVE')
+            if PRODUCERS:
+                require([r['rank'] for r in q['ranks']]==[0,1] and all(r['ok'] for r in q['ranks']),
+                        'QSA_MEMBERS')
             reports=[r['value']['report'] for r in q['ranks']]
             waves.append(dict(hits=[r['attempts'].get('hits',0) for r in reports],
                               readers=[r['readers'] for r in reports],
@@ -296,11 +320,31 @@ def exercise(n,registry):
     require([x['input_sha256'] for x in restored]==[x['input_sha256'] for x in base],'PAIR')
     multiple=all(sum(b['hits'])>sum(a['hits']) and sum(b['readers'])>sum(a['readers'])
                  for a,b in zip(waves,waves[1:]))
+    if PRODUCERS:
+        # One response per real Worker. A B1 skip does not interrupt an armed
+        # shared-scale session, and an unchanged peer cannot mask a missing rank.
+        previous=[0,0]
+        triggers=[]
+        for w in waves:
+            now=w['hits']
+            require(len(now)==2 and all(b>=a for a,b in zip(previous,now)), 'PRODUCER_COUNTS')
+            triggers.append([b-a for a,b in zip(previous,now)])
+            previous=now
+        multiple=sum(all(c>0 for c in delta) for delta in triggers)>=2
     result=dict(name=n,public=name,entry=prog,waves=waves,owner=opened['active_key'],
                 both=all(x>0 for x in waves[-1]['hits']+waves[-1]['readers']),
                 continued=multiple,baseline=[x['tokens'] for x in base],
                 restored=[x['tokens'] for x in restored],audit=True,qualification_granted=False)
+    if PRODUCERS:
+        result.update(changed_read_deltas=triggers,selection=FILTER,partial_scope=True)
     save(label+'-result',result)
+    if PRODUCERS:
+        # Actual co-scheduling, numerical changes and recovered bytes are
+        # reviewed separately. A single-request wave can legitimately skip.
+        require(all(r['attempts']['failed']==0 and not r['open_step'] and not r['unobserved'] and
+                    r['events']['closed_producers']==r['events']['producers'] and
+                    r['events']['declared_reads']==r['readers']>0 for r in reports),
+                'PRODUCER_READS')
     if TP_SUM:
         require(result['both'] and result['continued'] and all(
                 r['steps']==r['sums']==r['unchanged_sources']==r['readers']==len(r['receipts'])

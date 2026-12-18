@@ -77,6 +77,8 @@ class QsaProduction(SqueezeV2):
         # The checked no-PCP QSA indexer slices a shared packet to the
         # actual-token prefix. Confirm that prefix again at the indexer QMM.
         prefix=spans[-1].stop if shared else None
+        require(spans[0].start==0 and all(a.stop==b.start for a,b in zip(spans,spans[1:])),
+                'QSA_GAPPED_ROWS')
         stream=_stream()
         raw=base(x,*args,**kwargs)
         require(_stream()==stream,'STREAM_CHANGED')

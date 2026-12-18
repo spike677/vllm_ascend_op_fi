@@ -89,6 +89,7 @@ class ProductionStep:
         self.consumed = set()
         self.in_progress = set()
         self.events = Counter()
+        self.readbacks = {}
         self.first_error = None
         self.closed = False
 
@@ -193,7 +194,10 @@ class ProductionStep:
             del p.pending[path]
             self.events['readers'] += 1
             self.events['valid_rows_read'] += sum(len(c) for c in counts)
-            if counts and bool(torch.cat(counts).any().item()):
+            changed=int(torch.cat(counts).sum().item()) if counts else 0
+            self.readbacks[path]=dict(valid=sum(len(c) for c in counts),physical=rows,
+                                      changed=changed,members=len(counts))
+            if changed:
                 self.events['changed_reads'] += 1
             if not p.pending:
                 self.events['closed_producers'] += 1

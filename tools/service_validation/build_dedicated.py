@@ -6,9 +6,12 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False):
+          reload_control=False,qsa_production=False):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
+    if type(qsa_production) is not bool or (qsa_production and
+            (model!='q4' or api_count!=1 or paired_control or tp_sum or tp_profile or reload_control)):
+        raise ValueError('QSA_PRODUCER_PROTOCOL')
     if type(reload_control) is not bool or (reload_control and
             (model!='q4' or api_count!=1 or paired_control or tp_sum or tp_profile)):
         raise ValueError('RELOAD_REHEARSAL_ONLY')
@@ -42,7 +45,13 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                          'dcatpfi_tools/service_reload_control.py'):
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('RELOAD_DRIFT_'+path)
-        if model=='v41' or tp_sum or reload_control:
+        if qsa_production:
+            for filename in ('projection_targets.json','service_qsa_prebound.py','service_qsa_production.py',
+                             'service_projection_dispatch.py','service_projection_events.py'):
+                path='fault_injection/b3/'+filename
+                if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
+                    raise ValueError('QSA_PRODUCER_DRIFT_'+path)
+        if model=='v41' or tp_sum or reload_control or qsa_production:
             module='service_dedicated_single'
             if 'dcatpfi_tools/'+module+'.py' not in z.namelist():
                 raise ValueError('DEDICATED_MODULE')
@@ -69,6 +78,8 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         profile['measurement']='tp-profiler'
     if reload_control:
         profile['protocol']='projection-reload'
+    if qsa_production:
+        profile['protocol']='qsa-production'
     if paired_control:
         profile['protocol']='paired-control'
     write(dest/'profile.json',pack(profile))

@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -39,7 +39,7 @@ def validate(args):
     if single.q4_tp():
         require(args.port==19729 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format!='dummy' and single.single_api_arg(args)
-                and (scope()==(TP_NAME,) or rehearsal()), 'Q4_TP_LAYOUT')
+                and (scope()==(TP_NAME,) or rehearsal() or producers()), 'Q4_TP_LAYOUT')
     elif single_engine():
         require(args.port==19731 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format=='dummy' and single.single_api_arg(args),'SINGLE_LAYOUT')
@@ -67,6 +67,12 @@ class PairedControl:
     # Keep CLI status, selection, generation, owner and compare-and-clean semantics identical.
     async def command(self,action,payload):
         require(self.rehearsal==rehearsal(),'DEDICATED_TASK_DRIFT')
+        require(getattr(self,'producers',False)==producers(),'DEDICATED_TASK_DRIFT')
+        if producers() and action=='enable':
+            from fault_injection.b3.service_qsa_prebound import FILTER
+            if type(payload) is not dict or payload.get('target_filter')!=FILTER:
+                from .service_control import reject
+                return reject('EXPLICIT_QSA_SCOPE_REQUIRED',required_filter=FILTER)
         if self.rehearsal:
             from .service_reload_control import command as reference
             return await reference(self,action,payload)
@@ -78,6 +84,7 @@ class PairedControl:
 
     def __init__(self,gate,census):
         self.rehearsal=rehearsal()
+        self.producers=producers()
         self.gate, self.census, self.d = gate,census,gate.local
         self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
         self.service,self.prefix=census['run'],census['prefix']
@@ -116,6 +123,12 @@ class PairedControl:
             return sites
         if self.single:
             sites.update(await self.d.resolve(active))
+            if producers():
+                from fault_injection.b3.service_qsa_prebound import verify_group
+                for name in active:
+                    item=sites[name]
+                    if 'site' in item:
+                        verify_group([item['discovery'][str(r)] for r in self.members],self.members)
             return sites
         rows=await self.rpc('resolve',names=active)
         ids={x['rank']:x for x in self.identity}
@@ -256,7 +269,13 @@ class PairedControl:
         prepared=await work('drained')
         require(all(self.cache_ready(r) and r['binding']==(None if enable else key)
                 and (not r['ok'] or r['ready'] is True) for r in prepared),'READER_OR_BINDING')
-        if not all(r['ok'] for r in prepared):
+        admitted=all(r['ok'] for r in prepared)
+        if admitted and enable and getattr(self,'producers',False):
+            index=[r['unmodified']['index_sha256'] for r in prepared]
+            if not index[0] or len(set(index))!=1:
+                admitted=False
+                ev['first_refusal']=dict(error='QSA_REPLICA_DRIFT')
+        if not admitted:
             outcome='no_write'
             require(all(r['no_write_proven'] is True for r in await work(outcome)),'NO_WRITE')
         else:

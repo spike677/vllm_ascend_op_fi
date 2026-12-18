@@ -101,6 +101,13 @@ class BoundDispatch:
         self.events=Counter()
         self.routes=Counter()
         self.reads=Counter()
+        self.changed=Counter()
+        self.valid=Counter()
+        self.rows=Counter()
+        self.multiple=Counter()
+        self.bands=Counter()
+        self.members=Counter()
+        self.changed_multi=Counter()
         self.measure=measure
         self.step=None
         self.failure=None
@@ -151,8 +158,14 @@ class BoundDispatch:
             edges.append(Edge(other,self.modules[other],prefix))
         else:
             require(prefix is None,'UNEXPECTED_PREFIX')
+        spans=tuple(spans)
         result=self.step.produce(source,pair,spans,edges,stream)
-        self.routes['shared' if prepared else 'local']+=1
+        route='shared' if prepared else 'local'
+        size=len(source)
+        band=str(size) if size in (1,255,256,257) else ('2-254' if size<255 else '258+')
+        self.members[len(spans)]+=1
+        self.routes[route]+=1
+        self.bands[route+'/'+band]+=1
         return result
 
     def consume(self,module,stream,op,*args,**kwargs):
@@ -171,6 +184,13 @@ class BoundDispatch:
         except Exception as error:
             self.abort(error)
             raise
+        for path,item in self.step.readbacks.items():
+            self.changed[path]+=item['changed']
+            self.valid[path]+=item['valid']
+            self.rows[path]+=item['physical']
+            if item['members']>1:
+                self.multiple[path]+=1
+                self.changed_multi[path]+=item['changed']
         self.step=None
         self.events.update(outcome['events'])
         self.events['steps']+=1
@@ -187,5 +207,8 @@ class BoundDispatch:
 
     def report(self):
         return dict(ticket=self.scope.ticket,events=dict(self.events),routes=dict(self.routes),
+                    changed_rows=dict(self.changed),valid_rows=dict(self.valid),physical_rows=dict(self.rows),
+                    multi_reads=dict(self.multiple),route_sizes=dict(self.bands),
+                    multi_changed_rows=dict(self.changed_multi),producer_members=dict(self.members),
                     physical_reads=dict(self.reads),unobserved=sorted(set(self.modules)-self.reads.keys()),
                     first_failure=self.failure,open_step=self.step is not None)

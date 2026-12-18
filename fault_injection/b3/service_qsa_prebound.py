@@ -1,0 +1,267 @@
+"""Scoped QSA production on installed bindings, for a dedicated development run.
+
+The inventory alone authorizes nothing. The isolated protocol is deliberately
+limited to an explicit complete selection of the two QSA readers per layer.
+Experts and merged QKV are not partial substitutes for those readers.
+"""
+from dataclasses import dataclass
+
+import torch
+
+from .environment import fingerprint
+from .service_admission import deployment, location_identity, ownership, permit
+from .service_catalogue import CONTRACTS, PROJECTION
+from .service_profiles import PROFILES, Q4
+from .service_projection_dispatch import BoundDispatch, selection
+from .service_projection_events import require
+from .service_projection_plan import UNITS
+from .service_qsa_input import PATHS, readers_at, review_sources
+from .service_qsa_production import QsaProduction
+from .service_worker import Binding, RECIPES, trial_checks
+from .target_filter import select
+
+FILTER = {'module_glob':'*.self_attn.*'}
+NAMES = tuple(k for k,spec in CONTRACTS.items()
+              if spec.role==PROJECTION and UNITS.get(spec.mode)=='producer')
+METHOD = 'QsaProduction'
+
+
+def paths(cache):
+    names=select([(path,key) for key,path in cache.logical.items()],FILTER)
+    expected={(role,i) for i,label in enumerate(cache.geometry['layer_types'])
+              if label in ('full_attention','indexed_attention') for role in ('qkv','qsa_index')}
+    require(expected and {key for _,key in names}==expected and
+            all(key in cache.pins and cache.pins[key].split is None for _,key in names),
+            'QSA_SEPARATE_SCOPE')
+    return tuple(sorted(names))
+
+
+def verify_layout(module,shape,get_format):
+    w,s=module.weight,module.weight_scale
+    require(tuple(w.shape)==shape and tuple(s.shape)==(shape[1],)
+            and w.dtype==torch.int8 and s.dtype==torch.bfloat16 and w.device==s.device
+            and get_format(w)==Q4.storage_format and getattr(module,'bias',None) is None
+            and not getattr(module,'_fused_preprocess_managed',False),'LINEAR_FORMAT')
+    for t in (w,s):
+        require(t.is_contiguous() and not t.requires_grad and t.storage_offset()==0
+                and t.untyped_storage().nbytes()==t.numel()*t.element_size(),'LINEAR_STORE')
+
+
+def reviewed_layers(runner,identity,cache,get_format):
+    """Resolve only release paths. No named_parameters walk, input or weight read."""
+    runtime=identity['runtime']
+    require(identity['profile']=='q4-tp2' and identity['ep'] is None and
+            identity['tp']==[0,1] and not identity['plugin'] and not identity['measure']
+            and runtime==deployment(runner) and runtime['runner']=='v2'
+            and runner.batch_sharder is None and cache.profile=='q4','LOCAL_TP_SCOPE')
+    refs=paths(cache)
+    audited=review_sources()
+    cfg=cache.geometry
+    hidden=cfg['hidden_size']
+    side_width=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim']
+    layers=[]
+    for path,(role,layer) in refs:
+        if role!='qkv':
+            continue
+        main=cache.pins[role,layer].methods[0]
+        side=cache.pins['qsa_index',layer].methods[0]
+        plan=readers_at(runner,main,path.rsplit('.',1)[0],audited)
+        require(plan.index is side and plan.reusable and plan.owner.attn_output_gate
+                and plan.owner.qkv_proj is main, 'LINEAR_READERS')
+        owner=ownership(runner,main,Q4,identity['rank'],identity['tp'])
+        cols=owner['columns']
+        require(list(main.output_partition_sizes) in (cols,[sum(cols)])
+                and side.output_size==side_width, 'PARTITION')
+        verify_layout(main,(hidden,sum(cols)),get_format)
+        verify_layout(side,(hidden,side_width),get_format)
+        owners=dict(layer=layer,main=owner,index=dict(layout='replicated',columns=side_width))
+        route=dict(layer=layer,source=plan.source,hot=plan.hot,
+                   branch=PATHS[plan.source],share_eligible=plan.reusable,
+                   qkv=path,index=cache.pins['qsa_index',layer].path)
+        layers.append((plan,owners,route))
+    require(len(refs)==2*len(layers),'READER_COUNT')
+    return tuple(layers)
+
+
+@dataclass(frozen=True)
+class Target:
+    inventory: object
+    scope: object
+    facts: dict
+
+
+class Inventory:
+    """One generation, shared references and one owner ticket per contract."""
+    def __init__(self,runner,identity,cache,ops):
+        self.runner,self.identity,self.cache=runner,identity,cache
+        self.epoch=identity['boot']
+        self.layers=reviewed_layers(runner,identity,cache,ops.get_npu_format)
+        self.targets={}
+        self.ops=ops
+        self.site=cache.prefix+'.*.self_attn.*'
+        for name in NAMES:
+            scope=selection(cache,runner,identity,self.epoch,name,module_glob=FILTER['module_glob'])
+            require(len(scope.separate)==len(self.layers) and not CONTRACTS[name].persistent,
+                    'PHYSICAL_CLOSURE')
+            cfg=cache.geometry
+            geometry=dict(layers=sorted(layer for role,layer in cache.logical if role=='qkv'),
+                          q=cfg['num_attention_heads'],kv=cfg['num_key_value_heads'],dim=cfg['head_dim'],
+                          index=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim'])
+            dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,geometry=geometry,
+                          filter=FILTER,readers=[x[2] for x in self.layers],partial_scope=True)
+            owners=[x[1] for x in self.layers]
+            args=dict(ticket=scope.ticket,dispatch=dispatch)
+            witness=location_identity(identity,self.site,METHOD,owners,args)
+            facts=dict(site=self.site,role='projection',method=METHOD,dispatch=dispatch,
+                       tp=identity['tp'],rank=identity['rank'],
+                       ownership=owners,witness=witness,ticket=scope.ticket)
+            self.targets[name]=Target(self,scope,facts)
+
+    def current(self,scope):
+        self.cache.check_generation(self.runner,self.identity,self.epoch)
+        for plan,_,_ in self.layers:
+            plan.current()
+        for _,owners in scope.physical:
+            for role,layer,_ in owners:
+                self.cache.pins[role,layer].check_live(self.cache.model,self.cache.prefix)
+
+    def resolve(self,name,boots):
+        target=self.targets[name]
+        self.current(target.scope)
+        facts=dict(target.facts)
+        ident=self.identity
+        trial_checks(self.runner,PROFILES[ident['profile']],name,target,Session,ident,facts)
+        facts['permit']=permit(name,facts['witness'],ident['rank'],ident['tp'],boots)
+        return facts,target,Session
+
+    def discovery(self,names,boots):
+        out={}
+        for name in names:
+            try:
+                out[name]=self.resolve(name,boots)[0]
+            except Exception as exc:
+                reason=type(exc).__name__+' '+str(exc)[:180]
+                # A missing grant at startup is expected. A rejected binding
+                # cannot contribute a usable candidate to the test controller.
+                item=dict(self.targets[name].facts) if reason=='ValueError SERVICE_READ_ONLY' else {}
+                out[name]=dict(item,reason=reason)
+        return out
+
+
+class Session(QsaProduction):
+    def __init__(self,runner,target,ops,spec,*,measure):
+        inv,scope=target.inventory,target.scope
+        require(inv.runner is runner and inv.ops is ops and spec is RECIPES[scope.name],
+                'RUNNER_CHANGED')
+        dispatch=BoundDispatch(inv.cache,runner,inv.identity,inv.epoch,scope.name,
+                               scope.ticket,measure=measure,module_glob=FILTER['module_glob'])
+        super().__init__(dispatch,ops)
+        self.module=target
+
+    def execute(self,base,scheduler_output,*args,**kwargs):
+        for plan,_,_ in self.module.inventory.layers:
+            plan.current()
+        return super().execute(base,scheduler_output,*args,**kwargs)
+
+    def report(self):
+        result=super().report()
+        events=result['events']
+        readers=events.get('readers',0)
+        hits=events.get('changed_reads',0)
+        failed=events.get('failed',0)
+        return dict(result,steps=events.get('steps',0),readers=readers,
+                    first_failure=result['first_failure'],rejected=0,
+                    attempts=dict(attempts=readers+failed,consumed=readers,hits=hits,
+                                  skips=readers-hits,failed=failed))
+
+
+class ProducerBinding(Binding):
+    """Reuse the service owner, transition, undo and generation protocol."""
+    def __init__(self,runner,target,ops):
+        self.runner,self.target,self.adapter,self.ops=runner,target,Session,ops
+        self.measure,self.role=False,PROJECTION
+        self.site=target.inventory.site
+        self.live=self.key=None
+        self.generation=0
+        self._before=None
+        self._verified=None
+
+    def owns_target(self,runner):
+        inv=self.target.inventory
+        return (self.runner is runner is inv.runner and inv.cache.model is runner.model
+                and not inv.cache.revoked and inv.targets[self.target.scope.name] is self.target)
+
+    def matches(self):
+        live=self.live
+        return (live is not None and live.module is self.target and bool(live.pins)
+                and live.scope is None and live.dispatch.step is None
+                and live.dispatch.scope.ticket==self.target.scope.ticket
+                and all(getattr(o,n) is h for o,n,h,_,_ in live.pins))
+
+    def _weights(self):
+        # Only at the two drained boundaries. No model scan or digest on status,
+        # list, show, permit resolution or the second admission check.
+        from .service_reload_evidence import bytes_of
+        inv=self.target.inventory
+        fields={}
+        replicas={}
+        for path,owners in self.target.scope.physical:
+            (role,layer,_),=owners
+            for label,tensor,_ in inv.cache.pins[role,layer].pointers:
+                proof=bytes_of(tensor)
+                require(proof['nbytes']==tensor.untyped_storage().nbytes(),'READER_STORAGE')
+                fields[path+'.'+label]=proof
+                if role=='qsa_index':
+                    replicas[path+'.'+label]=proof
+        require(fields,'NO_OPERANDS')
+        require(replicas,'INDEX_REPLICA_MISSING')
+        return dict(sha256=fingerprint(fields),index_sha256=fingerprint(replicas),count=len(fields),
+                    bytes=sum(x['nbytes'] for x in fields.values()))
+
+    def step(self,stage,stamp,name):
+        require(name==self.target.scope.name,'WRONG_CONTRACT')
+        if stamp['action']=='enable':
+            if stage=='drained':
+                result=super().step(stage,stamp,name)
+                self._before=self._weights()
+                return dict(result,unmodified=self._before)
+            if stage=='applied':
+                require(self._before is not None,'NO_PREPARED_WEIGHTS')
+        return super().step(stage,stamp,name)
+
+    def audit(self):
+        require(self.live is None and self.key is None and self.owns_target(self.runner),
+                'NOT_IDLE')
+        inv=self.target.inventory
+        inv.current(self.target.scope)
+        if self._before is not None:
+            after=self._weights()
+            require(after==self._before,'QSA_OPERAND_CHANGE')
+            self._verified=after
+            self._before=None
+        return dict(bytes_verified=True,restored=True,idle_audit=True,leases=0,bindings=0,
+                    owners=0,hooks=0,operands=self._verified,scope=self.target.scope.ticket)
+
+def verify_group(rows,members):
+    """Check physical TP coverage separately from rank-private binding tickets."""
+    require(tuple(members)==(0,1) and len(rows)==len(members),'GROUP')
+    require(len({x['witness'] for x in rows})==len({x['ticket'] for x in rows})==len(members)
+            and all(x['method']==METHOD and x['dispatch']==rows[0]['dispatch']
+                    and x['site']==rows[0]['site'] for x in rows),'PARTIES')
+    dispatch=rows[0]['dispatch']
+    geometry=dispatch['geometry']
+    require(dispatch['partial_scope'] is True and dispatch['filter']==FILTER
+            and len(geometry['layers'])==len(set(geometry['layers']))>0,'COVERAGE')
+    layers=sorted(geometry['layers'])
+    require(sorted(x['layer'] for x in dispatch['readers'])==layers,'MISSING_READER')
+    for index,row in enumerate(rows):
+        require(row['rank']==members[index] and row['tp']==list(members)
+                and sorted(o['layer'] for o in row['ownership'])==layers,'PARTITION_ORDER')
+        q,kv=geometry['q'],geometry['kv']
+        require(q%len(members)==kv%len(members)==0,'PARTITION_BOUNDS')
+        n,k=q//len(members),kv//len(members)
+        dim=geometry['dim']
+        expected=dict(layout='q_gate_k_v',q=[index*n,(index+1)*n],kv=[index*k,(index+1)*k],
+                      columns=[2*n*dim,k*dim,k*dim])
+        require(all(o['main']==expected and o['index']==dict(layout='replicated',
+                    columns=geometry['index']) for o in row['ownership']),'SHARD')
