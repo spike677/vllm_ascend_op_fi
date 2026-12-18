@@ -249,3 +249,50 @@ class RoutedAttachment(unittest.TestCase):
                 self.assertIsNone(getattr(ops,GMM))
             self.assertFalse(session.pins)
             self.assertTrue(all(getattr(o,k) is v for o,k,v in watched))
+
+class RoutedRecipe(unittest.IsolatedAsyncioTestCase):
+    async def test_single_v1_reader_recipe_uses_its_validated_plan(self):
+        import os
+        from unittest.mock import patch
+        from dcatpfi_tools.service_dedicated import PairedControl
+        from dcatpfi_tools.service_control import site_recipe
+        from dcatpfi_tools.service_ep_inputs import reader_plan
+        from dcatpfi_tools.service_dedicated_worker import grouped, projection_adapter
+
+        name=NAMES[0]
+        site='m.'+FILTER['module_glob']
+        plan=dict(adapter=ADAPTER,filter=FILTER,experts=4,layers=2,required='AllGather/count',
+                  k=2,partial_scope=True,artifact='development_dummy',
+                  paths=[f'm.{i}.mlp.experts.routed_experts' for i in range(2)],**contract(name))
+        records={str(i):dict(dispatch=plan,rank=i,site=site,method=METHOD,tp=[0,1],ep=[0,1],
+                             witness=str(i),ticket='t'+str(i),
+                             ownership=dict(start=i*2,stop=i*2+2,order='contiguous')) for i in range(2)}
+
+        async def resolve(names):
+            self.assertEqual(names,[name])
+            return {name:dict(site=site,discovery=records)}
+
+        with patch.dict(os.environ,DCAT_DEDICATED_TASK='v41-ep-inputs',
+                         DCAT_DEDICATED_DP='isolated-v41-1x2'):
+            self.assertFalse(grouped())
+            self.assertEqual(projection_adapter().ADAPTER,ADAPTER)
+            ctl=Box(current=None,pinned=None,grouped=False,routed_inputs=True,
+                    single=True,members=[0,1],d=Box(resolve=resolve))
+            selected=(await PairedControl.resolve(ctl,[name]))[name]
+            ident={'runtime':{'model_role':'index_query'}}
+            a=site_recipe(ctl,name,ident,selected)
+            self.assertEqual(a['consumer'],'grouped_matmul_swiglu_quant_v2,npu_grouped_matmul')
+            self.assertEqual(a['reader_bindings']['w13'],['grouped_matmul_swiglu_quant_v2']*2)
+            self.assertEqual(a['consumer_role'],'quantized_product')
+            ctl.pinned=selected
+            ctl.current=dict(site=site)
+            self.assertEqual(a,site_recipe(ctl,name,ident,ctl.current))
+            with self.assertRaisesRegex(RuntimeError,'SERVICE_READER_SCOPE'):
+                site_recipe(ctl,name,ident,dict(site=site))
+            for wrong in (dict(layers=1),dict(adapter='legacy'),dict(required='MC2')):
+                with self.assertRaisesRegex(ValueError,'EP_READER_PLAN'):
+                    reader_plan(dict(plan,**wrong))
+            ctl.current=None
+            records['1']['dispatch']=dict(plan,required='MC2')
+            with self.assertRaisesRegex(ValueError,'EP_SHARD'):
+                await PairedControl.resolve(ctl,[name])

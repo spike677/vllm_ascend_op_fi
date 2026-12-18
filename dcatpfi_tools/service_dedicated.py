@@ -69,6 +69,7 @@ class PairedControl:
         require(self.rehearsal==rehearsal(),'DEDICATED_TASK_DRIFT')
         require(getattr(self,'producers',False)==producers(),'DEDICATED_TASK_DRIFT')
         require(getattr(self,'grouped',False)==grouped(),'DEDICATED_GROUP_DRIFT')
+        require(getattr(self,'routed_inputs',False)==ep_inputs(),'DEDICATED_EP_TASK_DRIFT')
         if os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-reference','v41-shared-reference') and action!='status':
             from .service_control import reject
             return reject('REFERENCE_ONLY')
@@ -97,6 +98,7 @@ class PairedControl:
         self.rehearsal=rehearsal()
         self.producers=producers()
         self.grouped=grouped()
+        self.routed_inputs=ep_inputs()
         self.ep_snapshots=ep_w13()
         self.held=None
         self.gate, self.census, self.d = gate,census,gate.local
@@ -172,6 +174,9 @@ class PairedControl:
                         verify_group(records,self.members)
                         if self.grouped:
                             item['readers']=records[0]['dispatch']['readers']
+                        elif self.routed_inputs:
+                            from .service_ep_inputs import reader_plan
+                            item['readers']=reader_plan(records[0]['dispatch'])
             return sites
         rows=await self.rpc('resolve',names=active)
         ids={x['rank']:x for x in self.identity}
@@ -252,6 +257,11 @@ class PairedControl:
             require(self.current['key']==key and self.pinned['site']==site,'STALE_CLEAN')
             pinned=self.pinned
         data=dict(operation=op,stamp=ctx.stamp(),name=name,boots=self.boots,**pinned)
+        if getattr(self,'routed_inputs',False):
+            # Keep the descriptor with the controller's generation. Workers
+            # receive exactly the pre-existing witness and permit fields.
+            pinned['readers']=ev['readers']
+            data.pop('readers',None)
         save(g.root/'hold',dict(hold,stage='prepare'))
 
         async def call(method,*args):

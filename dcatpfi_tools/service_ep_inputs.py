@@ -39,6 +39,18 @@ def contract(name):
                 recovery='restore_borrowed_codes' if spec.mode=='previous' else 'release_private')
 
 
+def reader_plan(dispatch):
+    """Bound W4A8 methods: this adapter only accepts the fused W13 path.
+
+    Actual calls and changed roles are checked independently in joined().
+    This descriptor is never a substitute for the step's operand receipts.
+    """
+    from fault_injection.b3.service_reader_bindings import grouped_readers
+    require(dispatch['adapter']==ADAPTER and dispatch['required']=='AllGather/count'
+            and len(dispatch['paths'])==dispatch['layers']>0,'EP_READER_PLAN')
+    return grouped_readers([True for _ in dispatch['paths']])
+
+
 def verify_group(rows,members):
     require(tuple(members)==(0,1) and len(rows)==len(members),'EP_MEMBERS')
     d=rows[0]['dispatch']

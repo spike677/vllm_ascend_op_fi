@@ -23,11 +23,17 @@ def recipe(name, identity=None, site=None):
     return describe(name, model, site)
 
 
+def grouped_recipe(controller):
+    # This only controls the reader descriptor. It must not select the Q4
+    # binding implementation or alter a worker's trial authorization.
+    return getattr(controller,'grouped',False) or getattr(controller,'routed_inputs',False)
+
+
 def site_recipe(controller, name, identity, selected):
     """Report the resolved reader plan. A generic name alone is not a dispatch."""
     site=selected.get('site')
     result=recipe(name,identity,site)
-    if not getattr(controller,'grouped',False) or not site:
+    if not grouped_recipe(controller) or not site:
         return result
     from fault_injection.b3.service_catalogue import CONTRACTS, PROJECTION
     readers=selected.get('readers')
@@ -246,7 +252,7 @@ class Controller:
             if enable:
                 evidence['permit'] = selected['permit']
                 evidence['discovery'] = selected['discovery']
-            if getattr(self,'grouped',False):
+            if grouped_recipe(self):
                 evidence['readers']=(selected if enable else self.pinned)['readers']
             start = time.monotonic()
             try:
