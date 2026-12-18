@@ -374,3 +374,8 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 ## 12-19 04:31 · qprod115 已释放
 
 04:30:21 守卫 2697492 结束。release 完成 4 项，退出码 0，实例已撤，无 ATK 停止。卡 2/5 OK 且无进程，/home 余 72 GiB。归档 .codex-tmp/dcat-blue-1215-service-qprod115/evidence.tar.gz，SHA256 7094bdb6f4b739179d4e0afb7435418b4ee44e24c436cc45440ec4dae636a501。见[双入口实测](qprod115-review.json)。下一项仅 qprod116，沿用 qprod113 的跨请求共享尺度取样，单 API 双引擎，不重复此前六对。
+
+## 12-19 04:51 · qprod116 已释放，接续第 40 行
+
+守卫 2807404 于 04:49:45 正常结束，未停止 ATK。双入口实测完成 2 项，实例已撤，退出 0。复查 124 卡 2、5 均 OK 且空闲，/home 余 72 GiB。原件 .codex-tmp/dcat-blue-1215-service-qprod116/evidence.tar.gz，SHA256 70e4ebea01d6ac32d86b33a8e78f27f1291c645d8cda5453de23cba4051dbf27。[逐帧核验](qprod116-review.json)和[范围汇总](projection-coverage116.json)已落盘。
+下一项依次为 qprod117 完整 K/V 写址与 V4.1 联合 KV 对照。以 [queue-state.json](queue-state.json) 的活动窗、检查点和卡位为准，禁止自动接续或沿用旧单 K 结果。
