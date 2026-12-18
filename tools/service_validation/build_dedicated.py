@@ -6,15 +6,17 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,w13_snapshots=False):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
-    protocols = dict(zip(('v41-snapshots' if model=='v41' else 'qsa-snapshots','qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain','v41-queries','v41-shared-reference','v41-shared-snapshots'),
-                         (snapshots,qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference,grouped_plain,v41_queries,shared_reference,shared_snapshots)))
+    protocols = dict(zip(('v41-snapshots' if model=='v41' else 'qsa-snapshots','qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain','v41-queries','v41-shared-reference','v41-shared-snapshots','q4-w13-snapshots'),
+                         (snapshots,qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference,grouped_plain,v41_queries,shared_reference,shared_snapshots,w13_snapshots)))
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
-    snapshots = snapshots or shared_snapshots
+    if w13_snapshots and model!='q4':
+        raise ValueError('W13_PROFILE')
+    snapshots = snapshots or shared_snapshots or w13_snapshots
     if shared_snapshots and model!='v41':
         raise ValueError('SHARED_SNAPSHOT_PROFILE')
     if v41_queries or shared_reference or (snapshots and model=='v41'):
@@ -62,8 +64,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                          'dcatpfi_tools/service_reload_control.py'):
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('RELOAD_DRIFT_'+path)
-        if grouped_scale or grouped_activation or grouped_reference:
-            for filename in ('service_expert_binding.py','service_expert_reads.py',
+        if grouped_scale or grouped_activation or grouped_reference or w13_snapshots:
+            extra=('service_expert_w13.py','service_expert_encoding.py') if w13_snapshots else ()
+            for filename in (*extra,'service_expert_binding.py','service_expert_reads.py',
                              'service_reader_bindings.py','service_catalogue.py',
                              'service_group_reference.py','service_expert_packets.py','service_projection_grouped.py','service_projection.py','primitives.py'):
                 path='fault_injection/b3/'+filename

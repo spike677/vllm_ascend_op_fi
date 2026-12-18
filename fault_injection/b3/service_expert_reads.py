@@ -1,7 +1,8 @@
 """Qwen4 routed-expert reads on the reviewed AllGather W4A8 path.
 
 The schedule and the actual dispatcher must agree before a consumer is
-reached. No new collective, layer replay or persistent write. Quantization
+reached. No new collective or layer replay. Persistent
+writes belong to the drained snapshot journal. Quantization
 inside the fused activation is opaque. Its exposed result is the next
 operator's input, not evidence about the intermediate rounding algorithm.
 """
@@ -164,7 +165,7 @@ class GroupedSession(SqueezeV2):
     def __init__(self, runner, target, ops, spec, *, measure):
         inv=target.inventory
         require(inv.runner is runner and inv.ops is ops and not measure
-                and UNITS.get(spec.mode) in ('producer','borrowed_input','consumer_scale')
+                and UNITS.get(spec.mode) in ('producer','borrowed_input','consumer_scale','persistent_scale')
                 and inv.targets[target.scope.name] is target,'GROUP_SESSION')
         self._init_schedule(runner,target,ops,spec,measure)
         self.inv=inv
@@ -336,7 +337,13 @@ class GroupedSession(SqueezeV2):
             return base(*args,**kwargs)
         require(fused==(step.phase=='w13' and step.site.fused),'GROUP_DISPATCH_DRIFT')
         try:
-            return step.read(base,args,kwargs,fused,_stream)
+            if step.spec.mode=='weight_scale':
+                self.persistent.reader(step.site.path,step.site.module)
+                self.persistent.pair.verify()
+            out=step.read(base,args,kwargs,fused,_stream)
+            if step.spec.mode=='weight_scale':
+                self.persistent.pair.verify()
+            return out
         finally:
             if step.reader is not None and step.reader.unverified:
                 self.recovery_required=True

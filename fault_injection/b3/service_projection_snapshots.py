@@ -15,6 +15,12 @@ STRATEGY='snapshot_with_readback'
 
 def snapshot_paths(dispatch,mode):
     readers=dispatch['readers']
+    if dispatch.get('reader_kind')=='w13_channel_pair':
+        paths=set(dispatch['paths'])
+        require(mode=='weight_scale' and len(paths)==len(dispatch['paths'])==1 and
+                dispatch['field']=='w13_weight_scale','GROUP_W13_SCOPE')
+        # Input shards differ. Only the final per-domain replacement is replicated.
+        return paths,set()
     if dispatch.get('reader_kind')=='shared_a8_tp':
         up={r['gate'] for r in readers}
         down={r['down'] for r in readers}
@@ -26,8 +32,22 @@ def snapshot_paths(dispatch,mode):
     return paths,indices
 
 
+def snapshot_fields(dispatch,mode):
+    paths,indices=snapshot_paths(dispatch,mode)
+    grouped=dispatch.get('reader_kind')=='w13_channel_pair'
+    field='w13_weight_scale' if grouped else mode
+    fields={p+'.'+field for p in paths}
+    optional={p+'.weight_scale_fp32' for p in paths} if mode=='weight_scale' and not grouped else set()
+    if dispatch.get('reader_kind')=='shared_a8_tp':
+        fields.update(optional)
+    return paths,indices,fields,optional
+
+
 class SnapshotSet:
     """A rank-local undo set. The owning transition collects every rank's vote."""
+    operand_class=PersistentOperands
+    scale_encoding=None
+
     def __init__(self,target,spec,replica_role,*,budget=None):
         inv=target.inventory
         self.scope=target.scope
@@ -58,7 +78,7 @@ class SnapshotSet:
                     self.cache.aliases[key]=={key},'QMM_SET_ALIAS')
             if role==replica_role:
                 self.indices.add(path)
-            item=PersistentOperands(pin.methods[0],spec)
+            item=self.operand_class(pin.methods[0],spec)
             fields=item.operands()
             require(not hasattr(item.module,'scale_bias') or item.module.scale_bias is None,
                     'QMM_UNREVIEWED_DERIVATIVE')
@@ -73,7 +93,7 @@ class SnapshotSet:
                     self.total+=desc[2]
                     devices.add(t.device)
                     regions.append(Region(path+'.'+label,desc[:2],desc[2],
-                                          str(t.dtype).removeprefix('torch.'),spec.mode,
+                                          self.scale_encoding or str(t.dtype).removeprefix('torch.'),spec.mode,
                                           backing=desc[2]))
             require(not fields,'QMM_UNPINNED_OPERAND')
             self.entries[path]=(key,item)
@@ -85,7 +105,12 @@ class SnapshotSet:
             require(paths==set(self.entries) and self.indices=={r['down'] for r in dispatch['readers']},
                     'QMM_SHARED_TARGET')
             self.indices=replicas
-        require((self.indices or self.shared) and regions and len(devices)==1,'QMM_SET_BUDGET')
+        grouped=self.scale_encoding=='fp32_in_int64'
+        if grouped:
+            paths,_=snapshot_paths(target.facts['dispatch'],spec.mode)
+            require(paths==set(self.entries) and not self.indices and not self.shared,
+                    'GROUP_W13_TARGET')
+        require((self.indices or self.shared or grouped) and regions and len(devices)==1,'QMM_SET_BUDGET')
         self.budget=inventory(regions,spec.mode,(OBJECT[spec.mode],self.limit))
         require(self.budget['within_scope'] and self.total==self.budget['resident_bytes'],
                 'QMM_SET_BUDGET '+str(self.budget['gaps'][:1]))
@@ -280,15 +305,11 @@ def check_group(mode,sites,prepared,applied=None):
     votes=[]
     for rank,(site,row) in enumerate(zip(sites,prepared,strict=True)):
         dispatch=site['dispatch']
-        paths,indices=snapshot_paths(dispatch,mode)
+        paths,indices,fields,optional=snapshot_fields(dispatch,mode)
+        grouped=dispatch.get('reader_kind')=='w13_channel_pair'
         shared=dispatch.get('reader_kind')=='shared_a8_tp'
         undo=row['undo']
         before=undo['before']
-        required='weight' if mode=='weight' else 'weight_scale'
-        fields={path+'.'+required for path in paths}
-        optional={path+'.weight_scale_fp32' for path in paths} if mode=='weight_scale' else set()
-        if shared:
-            fields.update(optional)
         require(row['rank']==site['rank'] and undo['paths']==len(paths)
                 and fields<=set(before)<=fields|optional
                 and undo['strategy']==dispatch['recovery']==STRATEGY
@@ -298,7 +319,7 @@ def check_group(mode,sites,prepared,applied=None):
                 'QMM_SET_PREPARE')
         def replicated(records):
             return fingerprint({k:v for k,v in records.items() if k.rsplit('.',1)[0] in indices}) if indices else None
-        tag='down_scale_sha256' if shared else 'index_sha256'
+        tag='w13_scale_sha256' if grouped else 'down_scale_sha256' if shared else 'index_sha256'
         vote=[tag,sorted(before),replicated(before)]
         if applied is not None:
             record=applied[rank]
@@ -309,7 +330,11 @@ def check_group(mode,sites,prepared,applied=None):
                     and after.keys()==before.keys() and proof['writes']==len(before)
                     and all(0<v['elements']<=before[k]['nbytes'] and len(v['sha256'])==64
                             and before[k]['sha256']!=v['sha256'] for k,v in after.items())
-                    and proof[tag]==replicated(after),'QMM_SET_APPLY')
+                    and proof[tag]==(fingerprint(after) if grouped else replicated(after)),'QMM_SET_APPLY')
+            if grouped:
+                require(all(v['elements']*8==before[k]['nbytes'] for k,v in after.items())
+                        and proof['target_sha256']==next(iter(after.values()))['sha256'],
+                        'GROUP_W13_APPLY')
             vote.append(proof[tag])
         votes.append(vote)
     require(all(vote==votes[0] for vote in votes),'QMM_SET_REPLICA')

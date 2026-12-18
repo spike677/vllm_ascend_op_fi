@@ -14,7 +14,7 @@ def grant_inputs(operation, rank, boot, scope, mode, cap, fields):
 
 
 def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepared=None):
-    from .service_projection_snapshots import BUDGET, snapshot_paths
+    from .service_projection_snapshots import BUDGET, snapshot_fields
 
     pre=phase=='budget'
     require(phase in ('budget','reserved') and pre==(prepared is None)
@@ -41,11 +41,8 @@ def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepa
                 and record['scope']==site['ticket'] and record['mode']==inv['mode']==mode
                 and type(cap['at_ns']) is int and start<=cap['at_ns']<=stop,
                 'QMM_BARRIER_IDENTITY')
-        paths,_=snapshot_paths(site['dispatch'],mode)
-        required={p+'.'+('weight' if mode=='weight' else 'weight_scale') for p in paths}
-        optional={p+'.weight_scale_fp32' for p in paths} if mode=='weight_scale' else set()
-        if site['dispatch'].get('reader_kind')=='shared_a8_tp':
-            required.update(optional)
+        paths,_,required,optional=snapshot_fields(site['dispatch'],mode)
+        grouped=site['dispatch'].get('reader_kind')=='w13_channel_pair'
         require(paths and required<=set(fields)<=required|optional and not inv['aliases']
                 and inv['within_scope'] is True and inv['logical']==inv['allocations']==len(fields)
                 and cap['host']=='local-instance' and cap['device'].startswith('npu:')
@@ -53,12 +50,15 @@ def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepa
                 'QMM_BARRIER_LAYOUT')
         sizes=[]
         for label,field in fields.items():
-            expected=('int8' if mode=='weight' else 'float32' if label in optional else 'bfloat16')
+            expected=('fp32_in_int64' if grouped else 'int8' if mode=='weight' else 'float32' if label in optional else 'bfloat16')
             require(field['encoding']==expected and type(field['bytes']) is int and field['bytes']>0,
                     'QMM_BARRIER_FIELD')
             sizes.append(field['bytes'])
         readback=inv['readback_bytes']
         fixed={p+'.'+suffix for p in paths for suffix in ('weight','weight_scale')}
+        if grouped:
+            from .service_expert_w13 import check_sizes
+            fixed=check_sizes(site['dispatch'],readback,len(members))
         require(fixed<=readback.keys()
                 and all(readback.get(k)==v['bytes'] for k,v in fields.items()),'QMM_BARRIER_READBACK')
         require(sum(sizes)==inv['resident_bytes']<=inv['rank_limit']==BUDGET[mode]
@@ -95,6 +95,9 @@ def verify_barriers(mode,sites,members,evidence):
     require(verify_measurement(evidence['budget'],members,sites,mode,'budget',before['interval'],op)==before
             and verify_measurement(evidence['reserved'],members,sites,mode,'reserved',after['interval'],
                                    op,prepared=holding)==after,'QMM_BARRIER_RECORD')
+    if sites[0]['dispatch'].get('reader_kind')=='w13_channel_pair':
+        from .service_expert_w13 import check_agreement
+        check_agreement(op,holding,evidence['reserved'],members)
     for rank,proposal,ready,reserved in zip(members,evidence['budget'],holding,evidence['reserved'],strict=True):
         snap=ready['undo']
         require(proposal['demand']['capacity']==snap['capacity']

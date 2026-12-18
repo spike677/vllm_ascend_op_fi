@@ -44,7 +44,9 @@ def inventory(regions,mode,limits):
                 or type(r.offset) is not int or r.offset<0 or r.offset+r.size>r.backing):
             raise ValueError('QMM_BUDGET_REGION')
         names.add(r.label)
-        if r.encoding not in allowed:
+        encoded=(mode=='weight_scale' and r.encoding=='fp32_in_int64' and
+                 r.label.endswith('.w13_weight_scale') and r.size%8==0)
+        if not encoded and r.encoding not in allowed:
             gaps.append(dict(field=r.label,reason='ENCODING',observed=r.encoding))
         if r.offset or r.size!=r.backing:
             gaps.append(dict(field=r.label,reason='SUBREGION_UNREVIEWED'))

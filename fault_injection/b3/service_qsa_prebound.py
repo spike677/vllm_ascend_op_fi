@@ -250,15 +250,18 @@ class ProducerBinding(Binding):
         self.live.dispatch.lease=journal
         return journal
 
+    def _snapshot_set(self,spec):
+        from .service_projection_snapshots import SnapshotSet
+        return SnapshotSet(self.target,spec,self.replica_role)
+
     def step(self,stage,stamp,name,*,operation=None,vote=None):
         require(name==self.target.scope.name,'WRONG_CONTRACT')
         if stamp['action']=='enable' and CONTRACTS[name].persistent and stage!='rolled_back':
             require(operation and self.live is None and self.key is None
                     and stamp['generation']>self.generation,'QMM_BARRIER_OWNER')
             if stage=='budget':
-                from .service_projection_snapshots import SnapshotSet
                 result=super().step('drained',stamp,name)
-                self._journal=SnapshotSet(self.target,RECIPES[name],self.replica_role)
+                self._journal=self._snapshot_set(RECIPES[name])
                 self._journal.context=dict(stamp)
                 return dict(result,**self._journal.measure(stage,operation))
             journal=self._journal

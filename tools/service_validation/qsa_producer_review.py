@@ -294,6 +294,35 @@ def shared_edges(report,dispatch,work,member,prior):
                 first=samples,axis=axis,reads=sum(reads.values()))
 
 
+def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barriers):
+    from fault_injection.b3.service_projection_snapshots import check_group, STRATEGY
+    require(contract['recovery']==STRATEGY,'RECOVERY_METHOD')
+    check_group(contract['mode'],sites,opened['drained'],opened['applied'])
+    if capacity:
+        from fault_injection.b3.service_projection_snapshots import check_capacity
+        pools=check_capacity(contract['mode'],sites,opened['drained'],apis[0]['members'])
+        require(pools==opened['snapshot_capacity'],'SNAPSHOT_CAPACITY')
+        result['snapshot_capacity']=pools
+    require(barriers==('allocation_budget' in opened),'SNAPSHOT_EPOCH')
+    if barriers:
+        from fault_injection.b3.service_snapshot_ballot import verify_barriers
+        verify_barriers(contract['mode'],sites,apis[0]['members'],opened)
+        require(opened['allocation_budget']['usage']==pools,'SNAPSHOT_PRE_COST')
+        result.update(pre_copy=opened['allocation_budget'],post_copy=opened['remaining_budget'])
+    result['snapshots']=[]
+    for ready,done,armed in zip(opened['drained'],clean['applied'],opened['applied'],strict=True):
+        original=ready['undo']['before']
+        records=done['physical_recovery']
+        require(len(records)==len(original) and {r['field'] for r in records}==set(original)
+                and all(r['byte_equal'] is True and r['bytes']==original[r['field']]['nbytes'] and
+                        r['before_sha256']==r['restored_sha256']==original[r['field']]['sha256']
+                        for r in records),'SNAPSHOT_READBACK')
+        result['snapshots'].append(dict(strategy=STRATEGY,bytes=ready['undo']['bytes'],
+                 paths=len(paths),writes=len(original),rank=done['rank'],
+                 changed_elements=sum(r['elements'] for r in armed['written']['modified'].values()),
+                 fully_restored=True))
+
+
 def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
           shared_ffn=False):
     from dcatpfi_tools.records import section
@@ -330,32 +359,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
         require(len(paths)==2*len(dispatch['geometry']['layers']), 'SHARED_CLOSURE')
     resident=contract['unit'] in ('persistent_weight','persistent_scale')
     if resident:
-        from fault_injection.b3.service_projection_snapshots import check_group, STRATEGY
-        require(contract['recovery']==STRATEGY,'RECOVERY_METHOD')
-        check_group(contract['mode'],sites,opened['drained'],opened['applied'])
-        if capacity:
-            from fault_injection.b3.service_projection_snapshots import check_capacity
-            pools=check_capacity(contract['mode'],sites,opened['drained'],apis[0]['members'])
-            require(pools==opened['snapshot_capacity'],'SNAPSHOT_CAPACITY')
-            result['snapshot_capacity']=pools
-        require(barriers==('allocation_budget' in opened),'SNAPSHOT_EPOCH')
-        if barriers:
-            from fault_injection.b3.service_snapshot_ballot import verify_barriers
-            verify_barriers(contract['mode'],sites,apis[0]['members'],opened)
-            require(opened['allocation_budget']['usage']==pools,'SNAPSHOT_PRE_COST')
-            result.update(pre_copy=opened['allocation_budget'],post_copy=opened['remaining_budget'])
-        result['snapshots']=[]
-        for ready,done,armed in zip(opened['drained'],clean['applied'],opened['applied'],strict=True):
-            original=ready['undo']['before']
-            records=done['physical_recovery']
-            require(len(records)==len(original) and {r['field'] for r in records}==set(original)
-                    and all(r['byte_equal'] is True and r['bytes']==original[r['field']]['nbytes'] and
-                            r['before_sha256']==r['restored_sha256']==original[r['field']]['sha256']
-                            for r in records),'SNAPSHOT_READBACK')
-            result['snapshots'].append(dict(strategy=STRATEGY,bytes=ready['undo']['bytes'],
-                     paths=len(paths),writes=len(original),rank=done['rank'],
-                     changed_elements=sum(r['elements'] for r in armed['written']['modified'].values()),
-                     fully_restored=True))
+        verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barriers)
     proofs = [r['unmodified'] for r in opened['drained']]
     replica='down_scale_sha256' if shared_ffn else 'index_sha256'
     require(proofs[0][replica]==proofs[1][replica] and
@@ -564,13 +568,16 @@ def activation_report(rep,dispatch,stats,prior):
 def grouped_cycle(doc,apis,permit,contract,cfe):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_expert_binding import FILTER,verify_record as verify_group,prepared_shards
+    w13=contract['unit']=='persistent_scale'
+    if w13:
+        from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER
     name,public=contract['name'],contract['public']
     label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
     prog,selector=('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
     cmd=[prog,'enable' if cfe else 'inject',selector,'--module-glob',FILTER['module_glob']]
     activating=contract['unit'] in ('producer','borrowed_input')
     require(doc(label+'-open-command')['argv']==cmd and
-            (activating or contract['mode']=='transfer'),'GROUP_SELECTOR')
+            (activating or w13 or contract['mode']=='transfer'),'GROUP_SELECTOR')
     result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True)
     opened,clean=[doc(label+'-'+tag)['evidence']for tag in ('open','clean')]
     sites=[opened['discovery'][str(i)]for i in (0,1)]
@@ -584,6 +591,16 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
             and all(r['witness']==permit['targets'][name][str(r['rank'])] and
                     r['site']==opened['site']==clean['site'] for r in sites)
             and prepared_shards(opened['drained'],opened['discovery'],[0,1]),'GROUP_PREPARED')
+    if w13:
+        require(dispatch['unit']==contract['unit'] and dispatch['mode']==contract['mode']
+                and dispatch['reader_kind']=='w13_channel_pair','W13_SCOPE')
+        verify_snapshots(result,contract,sites,opened,clean,apis,dispatch['paths'],True,True)
+        result['domains']=[]
+        for ready,vote,applied in zip(opened['drained'],opened['reserved'],opened['applied'],strict=True):
+            require('_local_maxima' not in ready and vote['domains']==2*dispatch['experts']
+                    and vote['target_sha256']==applied['written']['target_sha256'],'W13_AGREEMENT')
+            result['domains'].append(dict(rank=ready['rank'],groups=vote['domains'],
+                                          peaks=ready['peak_sha256'],target=vote['target_sha256']))
     proofs=[r['unmodified']for r in opened['drained']]
     for stage in ('applied','verify'):
         require([r['operands']for r in clean[stage]]==proofs and
@@ -603,11 +620,24 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
             stats=grouped_report(rep,dispatch,prior[r])
             if activating:
                 activation_report(rep,dispatch,stats,prior[r])
+            if w13:
+                p,=dispatch['paths']
+                changed=rep['changed_rows']
+                ids=rep['expert_ids'][p+'.w13']
+                require(rep['attempts']['hits']==stats['steps'] and
+                        changed[p+'.w13']*2==stats['valid_rows'] and not changed[p+'.w2']
+                        and ids and ids==rep['expert_ids'][p+'.w2']==sorted(set(ids))
+                        and all(type(x) is int and 0<=x<dispatch['experts'] for x in ids)
+                        and set(prior[r].get('ids',[]))<=set(ids),'W13_READERS')
+                prior[r]['ids']=ids
+                stats.update(experts_seen=ids,experts_unseen=sorted(set(range(dispatch['experts']))-set(ids)))
             observed.append(stats)
         require(all(observed[0][k]==observed[1][k] for k in
                     ('members','valid_rows','skipped_slots','reads','steps','combined')), 'GROUP_SCHEDULE')
         if i<2:
             require(set(observed[0]['members'])=={'1'}, 'GROUP_SINGLE')
+        if w13:
+            require(observed[0]['experts_seen']==observed[1]['experts_seen'],'W13_ROUTE')
         wave['readers']=wave.pop('images')
     result['readers']=result.pop('images')
     result.update(scope=dispatch['selection'],version=contract['version'],operands=proofs,
@@ -616,6 +646,12 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
                   change_on_all_paths=not any(x['without_change'] or x['without_multi']for x in observed),
                   mechanism='W4A8 consumer scale only',opening=doc(label+'-open')['elapsed_seconds'],
                   cleanup=doc(label+'-clean')['elapsed_seconds'])
+    if w13:
+        expected=[dispatch['paths'][0]+'.w2']
+        result.update(change_on_all_paths=all(x['without_change']==x['without_multi']==expected
+                                              for x in observed),
+                      mechanism=contract['relation'],unit=contract['unit'],target='w13_weight_scale',
+                      all_experts_observed=all(not x['experts_unseen'] for x in observed))
     if activating:
         changes=[min(w['hits'])>0 for w in result['waves']]
         if contract['mode']=='shared_int8':
@@ -808,21 +844,25 @@ def review(folder):
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots'),'TASK')
+                         'v41-shared-snapshots','q4-w13-snapshots'),'TASK')
         shared=task=='v41-shared-reference'
         shared_ffn=task=='v41-shared-snapshots'
         v41=shared or shared_ffn or task in ('v41-queries','v41-snapshots')
         snapshots=shared_ffn or task in ('qsa-snapshots','v41-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
-        grouped=activation or reference or task=='q4-grouped-scale'
+        w13=task=='q4-w13-snapshots'
+        grouped=w13 or activation or reference or task=='q4-grouped-scale'
         is_reader=task=='qsa-readers'
         boundary=task=='qsa-boundary'
         units=(*ReaderStep.units,'producer') if boundary else ReaderStep.units if is_reader else ('producer',)
         NAMES=PRODUCER_NAMES+READERS if boundary else READERS if is_reader else PRODUCER_NAMES
         if grouped:
             from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_record as verify_group
-            if activation:
+            if w13:
+                from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER, PERSISTENT as NAMES
+                units=('persistent_scale',)
+            elif activation:
                 NAMES,units=ACTIVATIONS,('producer','borrowed_input')
             else:
                 units=('consumer_scale',)

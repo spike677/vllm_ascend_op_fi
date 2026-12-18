@@ -15,6 +15,7 @@ from .service_catalogue import CONTRACTS, PROJECTION
 from .service_projection_plan import UNITS
 from .service_expert_reads import GroupedSession
 from .service_reader_bindings import grouped_readers
+from .service_expert_w13 import FIELD, KIND, DOMAIN, Journal
 from .service_mlp import unsharded
 from .service_moe import PREFIX, gather_for, inspect_path, shape, sources
 from .service_projection_events import require
@@ -24,6 +25,12 @@ from .service_qsa_prebound import Inventory as LinearInventory, Target, Producer
 
 FILTER={'module_glob':'*.mlp.experts.routed_experts'}
 NAMES=('b3.row31.scale_transfer_corruption',)
+PERSISTENT=('b3.row21.weight_scale_corruption',)
+# Explicit development selection. This is never an implicit fallback from a full selection.
+W13_LAYER=0
+W13_MODULE='*.'+str(W13_LAYER)+'.mlp.experts.routed_experts'
+W13_FILTER={'module_glob':W13_MODULE+'.'+FIELD}
+W13_METHOD='W4GroupedW13Scale'
 ACTIVATIONS=tuple(n for n,c in CONTRACTS.items() if c.role==PROJECTION
                   and UNITS.get(c.mode) in ('producer','borrowed_input'))
 METHOD='W4GroupedScaleRead'
@@ -43,6 +50,7 @@ SOURCES={
 class GroupScope:
     name: str
     ticket: str
+    physical: tuple=()
 
 
 @dataclass(frozen=True)
@@ -91,15 +99,18 @@ class Inventory(LinearInventory):
         self.runner,self.identity,self.ops,self.cache=runner,identity,ops,cache
         self.epoch=identity['boot']
         self.adapter=GroupedSession
-        require(names in (NAMES,ACTIVATIONS) and cache.profile=='q4' and identity['profile']=='q4-tp2'
+        persistent=names==PERSISTENT
+        require(names in (NAMES,ACTIVATIONS,PERSISTENT) and cache.profile=='q4' and identity['profile']=='q4-tp2'
                 and identity['tp']==[0,1] and identity['ep'] is None and not identity['plugin']
                 and not identity['measure'] and runner.batch_sharder is None and
                 identity['runtime']==deployment(runner) and identity['runtime']['runner']=='v2',
                 'GROUP_PROFILE')
-        self.site=cache.prefix+'.'+FILTER['module_glob']
-        plan=cache.view(runner,identity,self.epoch,**FILTER)
+        selected=W13_FILTER if persistent else FILTER
+        self.site=cache.prefix+'.'+selected['module_glob']
+        plan=cache.view(runner,identity,self.epoch,module_glob=W13_MODULE if persistent else FILTER['module_glob'])
         cfg=runner.vllm_config.model_config.hf_text_config
-        n=cfg.num_hidden_layers
+        ids=(W13_LAYER,) if persistent else range(cfg.num_hidden_layers)
+        n=len(ids)
         k=cfg.num_experts_per_tok
         hidden=cfg.hidden_size
         experts=cfg.num_experts
@@ -108,13 +119,13 @@ class Inventory(LinearInventory):
         local,rem=divmod(cfg.moe_intermediate_size,width)
         require(not rem and rank in identity['tp'] and
                 plan['referenced']==plan['selected']==plan['modules']==n and
-                {(x['role'],x['layer']) for x in plan['records']}=={('experts',i) for i in range(n)},
+                {(x['role'],x['layer']) for x in plan['records']}=={('experts',i) for i in ids},
                 'GROUP_SCOPE')
         layers=[]
         source=None
         types=None
         stores=set()
-        for i in range(n):
+        for i in ids:
             pin=cache.pins['experts',i]
             module=pin.methods[0]
             decoder=cache.model.get_submodule(cache.prefix+'.'+str(i))
@@ -149,22 +160,27 @@ class Inventory(LinearInventory):
         self.paths={x.path for x in layers}
         require(len(self.objects)==len(self.paths)==n,'GROUP_DUPLICATE')
         self.edges={p+'.'+s for p in self.paths for s in ('w13','w2')}
-        method=ACT_METHOD if names==ACTIVATIONS else METHOD
+        method=W13_METHOD if persistent else ACT_METHOD if names==ACTIVATIONS else METHOD
         self.methods=tuple((x.scheme.apply_gmm1_act_quant if x.fused else x.scheme.apply_gmm1,
                             x.scheme.apply_gmm2) for x in layers)
         common=dict(manifest=plan['manifest'],selection=plan['selection'],
-                      sources=source,filter=FILTER,partial_scope=True,paths=[x.path for x in layers],
+                      sources=source,filter=selected,partial_scope=True,paths=[x.path for x in layers],
                       fused=[x.fused for x in layers],experts=experts,k=k,
                       intermediate=cfg.moe_intermediate_size,hidden=hidden,
                       required='AllGather/count',adapter='w4a8_grouped.3',
                       readers=grouped_readers([x.fused for x in layers]))
+        physical=()
+        if persistent:
+            common.update(reader_kind=KIND,field=FIELD,domain=DOMAIN,recovery='snapshot_with_readback')
+            physical=tuple((x.path,(('experts',x.layer,None),)) for x in layers)
         owner=dict(layout='intermediate_shard',first=rank*local,stop=(rank+1)*local,
                    experts=[0,experts])
         self.targets={}
         for name in names:
             spec=CONTRACTS[name]
             unit=UNITS[spec.mode]
-            require(unit in ('consumer_scale','producer','borrowed_input') and not spec.persistent,
+            require((unit=='persistent_scale' and spec.persistent) if persistent else
+                    (unit in ('consumer_scale','producer','borrowed_input') and not spec.persistent),
                     'GROUP_RECIPE')
             opaque=[x.layer for x in layers if x.fused and unit=='producer']
             dispatch=dict(common,unit=unit,variant=spec.version,mode=spec.mode,
@@ -173,7 +189,7 @@ class Inventory(LinearInventory):
             witness=location_identity(identity,self.site,method,owner,dict(ticket=ticket,dispatch=dispatch))
             facts=dict(site=self.site,role='projection',method=method,dispatch=dispatch,
                        tp=identity['tp'],rank=rank,ownership=owner,witness=witness,ticket=ticket)
-            self.targets[name]=Target(self,GroupScope(name,ticket),facts)
+            self.targets[name]=Target(self,GroupScope(name,ticket,physical),facts)
 
     def current(self,scope):
         require(self.targets[scope.name].scope is scope,'GROUP_TICKET')
@@ -197,7 +213,7 @@ def verify_group(records,members):
 def verify_record(records,members):
     """Shape and ownership checks, including earlier sealed audit records."""
     require(tuple(members)==(0,1) and len(records)==len(members)
-            and records[0]['method'] in (METHOD,ACT_METHOD)
+            and records[0]['method'] in (METHOD,ACT_METHOD,W13_METHOD)
             and all(r['method']==records[0]['method'] and r['dispatch']==records[0]['dispatch']
                     and r['site']==records[0]['site'] for r in records)
             and all(len({r[k]for r in records})==len(records) for k in ('ticket','witness')),
@@ -215,8 +231,18 @@ def verify_record(records,members):
                 and UNITS.get(info['mode'])==info['unit']
                 and info['opaque_activation_layers']==[i for i,v in enumerate(info['fused'])
                     if v and info['unit']=='producer'], 'GROUP_ACTIVATION_SCOPE')
+    persistent=records[0]['method']==W13_METHOD
+    if persistent:
+        require(info.get('reader_kind')==KIND and info.get('domain')==DOMAIN
+                and info.get('field')==FIELD and info['adapter']=='w4a8_grouped.3'
+                and info['mode']=='weight_scale' and info['unit']=='persistent_scale'
+                and len(info['paths'])==1 and info['paths'][0].endswith(W13_MODULE[1:])
+                and info['recovery']=='snapshot_with_readback' and not info['opaque_activation_layers'],
+                'GROUP_W13_PROFILE')
+    else:
+        require('reader_kind' not in info and info.get('unit')!='persistent_scale','GROUP_RECIPE')
     width,extra=divmod(info['intermediate'],len(records))
-    require(width>0 and not extra and info['filter']==FILTER and info['partial_scope'] is True
+    require(width>0 and not extra and info['filter']==(W13_FILTER if persistent else FILTER) and info['partial_scope'] is True
             and info['required']=='AllGather/count' and
             len(set(info['paths']))==len(info['paths'])==len(info['fused'])>0,'GROUP_PLAN')
     for index,r in enumerate(records):
@@ -236,7 +262,31 @@ class GroupedBinding(ProducerBinding):
                 and live.call is None and not live.active and not live.recovery_required
                 and all(getattr(o,n) is h for o,n,h,_,_ in live.pins))
 
-    def _weights(self):
+    def _snapshot_set(self,spec):
+        return Journal(self.target,spec)
+
+    def _persistent_lease(self):
+        journal=self._journal
+        require(isinstance(journal,Journal) and journal.scope is self.target.scope
+                and journal.spec is self.live.spec,'GROUP_W13_LEASE')
+        return journal
+
+    def step(self,stage,stamp,name,*,operation=None,vote=None,domain=None):
+        w13=name in PERSISTENT and stamp['action']=='enable'
+        extra={}
+        if stage=='reserved' and w13:
+            require(self._journal is not None and self._journal.context==stamp
+                    and self._journal.operation==operation and domain is not None,
+                    'GROUP_W13_STALE')
+            extra=self._journal.agree(domain)
+        else:
+            require(domain is None,'GROUP_W13_UNEXPECTED')
+        result=super().step(stage,stamp,name,operation=operation,vote=vote)
+        if stage=='drained' and w13:
+            extra=self._journal.proposal()
+        return dict(result,**extra)
+
+    def _weights(self,originals=None):
         from .service_reload_evidence import bytes_of
         fields={}
         inv=self.target.inventory
@@ -245,6 +295,8 @@ class GroupedBinding(ProducerBinding):
                 proof=bytes_of(value,expert_weight=key in ('w13_weight','w2_weight'))
                 require(proof['nbytes']==value.untyped_storage().nbytes(),'GROUP_BACKING')
                 fields[site.path+'.'+key]=proof
+                if originals is not None and key==FIELD:
+                    originals[site.path+'.'+key]={k:proof[k] for k in ('nbytes','sha256')}
         require(len(fields)==6*len(inv.layers),'GROUP_FIELD_COUNT')
         return dict(sha256=fingerprint(fields),count=len(fields),
                     bytes=sum(x['nbytes']for x in fields.values()),rank=inv.identity['rank'],

@@ -169,7 +169,7 @@ class Grouped(unittest.TestCase):
         def read(base,args,kw,fused,stream):
             with patch(context+'._same_words',side_effect=[True,RuntimeError('device read failed')]):
                 edge.invoke(base,args,kw,fused=fused,current_stream=lambda:3)
-        step=SimpleNamespace(phase='w2',reader=edge,read=read)
+        step=SimpleNamespace(phase='w2',reader=edge,read=read,spec=SPEC)
         session=SimpleNamespace(current=lambda:step,recovery_required=False)
         with self.assertRaisesRegex(RuntimeError,'device read failed'):
             GroupedSession.read(session,False,op,**data)

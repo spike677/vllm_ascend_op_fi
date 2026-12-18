@@ -62,7 +62,7 @@ class ScaleRead:
     """
     def __init__(self, rows, spec, module, role, packet, stream, *, batch=None, emission=None, opaque=False, terminal=False):
         unit = UNITS.get(spec.mode)
-        require(unit in ('producer','consumer_scale','borrowed_input')
+        require(unit in ('producer','consumer_scale','borrowed_input','persistent_scale')
                 and role in ('w13','w2'), 'GROUP_MODE')
         require((unit == 'producer') == (emission is not None or opaque)
                 and (not opaque or (role == 'w2' and emission is None))
@@ -114,7 +114,11 @@ class ScaleRead:
         rows = self.rows.indices
         passed = s
         details = {}
-        if self.opaque:
+        if self.spec.mode == 'weight_scale':
+            # Every gate and up channel was changed once, under the drain.
+            # Count only live assignments read at W13. W2 is an unchanged consumer.
+            changed = len(rows) if self.role=='w13' else 0
+        elif self.opaque:
             changed = 0
             details['reason'] = 'FUSED_SOURCE_UNEXPOSED'
         elif self.emission is not None:
@@ -175,7 +179,7 @@ class ScaleRead:
             elif self.terminal:
                 # On this fused path the secondary activation producer is
                 # opaque. An identical copy protects its result during use.
-                require(self.spec.mode=='transfer' or self.opaque,'GROUP_TERMINAL_MODE')
+                require(self.spec.mode in ('transfer','weight_scale') or self.opaque,'GROUP_TERMINAL_MODE')
                 result = private_call()
             else:
                 result = op(**actual)

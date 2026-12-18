@@ -108,7 +108,9 @@ def expert(source,hidden,mid,parallel):
                    w2_scale_bias=np.ascontiguousarray(down[2][:,groups].T).sum(axis=0,dtype='<f4'))
 
 
-def inspect(root,layers,parallel,index_sha):
+def inspect(root,layers,parallel,index_sha,*,scale_gain=None):
+    if scale_gain is not None:
+        check(type(scale_gain) in (int,float) and 1<scale_gain<np.inf,'GAIN')
     with ExitStack() as stack:
         parts=Parts(root,stack)
         config=parts.document('config.json')['text_config']
@@ -123,6 +125,9 @@ def inspect(root,layers,parallel,index_sha):
         out=[]
         for layer in layers:
             whole=[{} for _ in range(parallel)]
+            target=sha256()
+            local_peaks=[sha256() for _ in whole]
+            different=0
             for i in range(n):
                 source=[]
                 for role in ('gate','up','down'):
@@ -132,12 +137,26 @@ def inspect(root,layers,parallel,index_sha):
                     source.append((parts.read(prefix+'weight','I8',(width//2,k)),
                                    parts.read(prefix+'weight_scale','F32',(width,1)),
                                    parts.read(prefix+'scale_bias','F32',(width,groups))))
+                if scale_gain is not None:
+                    # Independent reference from unsharded gate and up tensors.
+                    for _,scale,_ in source[:2]:
+                        maximum=scale.max()
+                        different+=int(np.any(scale.reshape(parallel,-1).max(axis=1)!=maximum))
+                        for r,part in enumerate(scale.reshape(parallel,-1)):
+                            local_peaks[r].update(part.max().astype('<f4').tobytes())
+                        changed=np.full(mid//parallel,maximum*np.float32(scale_gain),dtype='<f4')
+                        check(changed.min()>maximum,'NO_CHANGE')
+                        target.update(scale_words(changed).tobytes())
                 for rank,values in enumerate(expert(source,h,mid,parallel)):
                     for label,value in values.items():
                         digest=whole[rank].setdefault(label,sha256())
                         digest.update(value.tobytes(order='C'))
             out.append(dict(layer=layer,experts=n,ranks=[
                 {k:v.hexdigest() for k,v in local.items()} for local in whole]))
+            if scale_gain is not None:
+                out[-1]['w13']=dict(gain=scale_gain,domains=n*2,unequal_peaks=different,
+                                    peak_digests=[h.hexdigest() for h in local_peaks],
+                                    target_sha256=target.hexdigest())
         parts.finish()
         return dict(layers=out,source=parts.hashes,tp=parallel,
                     reconstruction='modelslim_packed_nz_16x32',actual_reader=False,
@@ -150,5 +169,6 @@ if __name__=='__main__':
     cli.add_argument('--layers',type=int,nargs='+',required=True)
     cli.add_argument('--tp',type=int,required=True)
     cli.add_argument('--index-sha',required=True)
+    cli.add_argument('--scale-gain',type=float)
     a=cli.parse_args()
-    print(json.dumps(inspect(a.directory,a.layers,a.tp,a.index_sha),sort_keys=True))
+    print(json.dumps(inspect(a.directory,a.layers,a.tp,a.index_sha,scale_gain=a.scale_gain),sort_keys=True))

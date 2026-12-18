@@ -20,12 +20,16 @@ def rehearsal():
     return os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'
 
 
+def w13_trial():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-w13-snapshots'
+
+
 def grouped():
-    return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')
+    return w13_trial() or os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')
 
 
 def snapshot_task():
-    return os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
+    return w13_trial() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
 
 
 def v41_queries():
@@ -290,6 +294,11 @@ class DedicatedWorker:
                         extra={}
                         if journal:
                             extra['operation']=data['operation']
+                            if w13_trial() and stage=='reserved':
+                                from fault_injection.b3.environment import fingerprint
+                                require(fingerprint(data['domain'])==hold['domain_digest'],
+                                        'GROUP_W13_BARRIER')
+                                extra['domain']=data['domain']
                             if stage in ('drained','applied'):
                                 votes=data['votes']
                                 require(set(votes)==set(map(str,members)) and hold['votes']==votes,

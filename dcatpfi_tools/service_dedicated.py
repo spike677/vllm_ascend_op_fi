@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -75,7 +75,7 @@ class PairedControl:
         if producers():
             require(v41_queries() is getattr(self,'v41',False),'QUERY_PROFILE_DRIFT')
         if producers() and action=='enable':
-            FILTER=projection_adapter().FILTER
+            FILTER=projection_adapter().W13_FILTER if w13_trial() else projection_adapter().FILTER
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
                 return reject('EXPLICIT_SHARED_SCOPE_REQUIRED' if snapshot_task() and
@@ -249,17 +249,31 @@ class PairedControl:
             await asyncio.wait_for(observe(),30)
 
 
+        domain=None
+        blocks=[]
         async def work(stage,*,outcome=None):
             extra={}
             if snapshots and stage in ('drained','applied'):
                 budget='allocation_budget' if stage=='drained' else 'remaining_budget'
                 extra['votes']=ev[budget]['votes']
-            save(g.root/'hold',dict(hold,stage=stage,**extra))
+            # The control directory and receipts contain commitments only.
+            if domain is not None and stage=='reserved':
+                from fault_injection.b3.environment import fingerprint
+                save(g.root/'hold',dict(hold,stage=stage,domain_digest=fingerprint(domain)))
+                extra['domain']=domain
+            else:
+                save(g.root/'hold',dict(hold,stage=stage,**extra))
             responses=await call('collective_rpc','dcat_visual_step',50,
                                  (stage,dict(data,outcome=outcome,**extra)),None)
             rows=[]
             ev[stage]=rows
             for i,rank,row in worker_rows(responses,self.groups):
+                if isinstance(row,dict):
+                    block=row.pop('_local_maxima',None)
+                    if enable and w13_trial() and stage=='drained':
+                        blocks.append(block)
+                    else:
+                        require(block is None,'UNEXPECTED_PEAKS')
                 rows.append(row)
                 require(type(row) is dict and row['operation']==op and row['stage']==stage
                         and type(row['rank']) is int and row['rank']==rank
@@ -333,6 +347,9 @@ class PairedControl:
         if admitted and snapshots:
             try:
                 check_group(CONTRACTS[name].mode,sites,prepared)
+                if w13_trial():
+                    from fault_injection.b3.service_expert_w13 import collect
+                    domain=collect(prepared,self.members,op,blocks)
                 ev['snapshot_capacity']=check_capacity(CONTRACTS[name].mode,sites,prepared,self.members)
             except (ValueError,KeyError,TypeError) as exc:
                 admitted=False
@@ -349,6 +366,10 @@ class PairedControl:
             if committed and snapshots:
                 try:
                     check_group(CONTRACTS[name].mode,sites,prepared,applied)
+                    if w13_trial():
+                        if not all(a['written']['target_sha256']==r['target_sha256']
+                                   for a,r in zip(applied,ev['reserved'],strict=True)):
+                            raise ValueError('GROUP_W13_COMMIT')
                 except (ValueError,KeyError,TypeError) as exc:
                     committed=False
                     ev['first_refusal']=dict(error='SNAPSHOT_APPLY '+str(exc)[:120])
