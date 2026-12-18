@@ -1,0 +1,157 @@
+"""Compile reviewed decoder projection families from checkpoint metadata only.
+
+Development command. It does not load tensor contents, model code or a runner.
+Every logical weight and its companion entries must reconcile exactly once.
+"""
+from collections import Counter
+from hashlib import sha256
+import argparse
+import json
+from pathlib import Path
+
+from dcatpfi_tools.b3_public_names import service_public_names
+from fault_injection.b3.service_projection_plan import contract_rows, geometry, check
+from .artifact_comparison import inventory, signature
+
+
+def sharing(cfg):
+    n = cfg['num_hidden_layers']
+    kv, idx = cfg['kv_source_layer_ids'], cfg['index_source_layer_ids']
+    pivot = cfg['candidate_source_layer_id']
+    ratios = cfg['compress_ratios'][:n]
+    for seq in (kv, idx):
+        check(seq and seq == sorted(set(seq)) and all(type(i) is int and 0 <= i < n for i in seq),
+              'SHARING_SOURCES')
+    check(len(ratios)==n and all(type(i) is int and i>=0 for i in ratios)
+          and type(pivot) is int and pivot in idx and set(kv) <= set(idx)
+          and all(ratios[i] for i in idx), 'SHARING_RATIO')
+    sources, owners = {}, {}
+    last_kv = last_index = None
+    for layer, ratio in enumerate(ratios):
+        if layer in kv:
+            last_kv = layer
+            owners[layer] = dict(source=layer, readers=[])
+        if layer in idx:
+            last_index = layer
+            sources[layer] = dict(source=layer, kv_source=last_kv, ratio=ratio, topk_readers=[],
+                                  produces_candidates=layer==pivot,
+                                  candidate_source=pivot if layer>pivot else None)
+        if not ratio:
+            continue
+        check(last_kv is not None and last_index is not None
+              and ratios[last_kv] == ratio == ratios[last_index], 'SHARING_GAP')
+        owners[last_kv]['readers'].append(layer)
+        sources[last_index]['topk_readers'].append(layer)
+    return dict(kv=list(owners.values()), indices=list(sources.values()),
+                candidates=dict(source=pivot, readers=[i for i in idx if i>pivot],
+                                topk_blocks=cfg['candidate_topk_blocks'], block_size=cfg['candidate_block_size']),
+                topk=cfg['index_topk'])
+
+
+def compile_model(model, folder):
+    report, metadata, _ = inventory(folder)
+    cfg, q, idx = metadata['text'], metadata['quant'], metadata['weight_map']
+    shape = geometry(model, cfg)
+    n = shape['num_hidden_layers']
+    check(idx and not report['index_audit']['unrecognized'], 'MISSING_OR_UNKNOWN_INDEX')
+    weights = {k:v for k,v in q.items() if k.endswith('.weight')}
+    check(set(weights)<=set(idx) and set(weights.values()) <= {'FLOAT','W4A8_DYNAMIC','W8A8_DYNAMIC'},
+          'UNKNOWN_WEIGHT')
+    dynamic = {k:v for k,v in weights.items() if v!='FLOAT'}
+    used, auxiliary, ports = set(), set(), []
+    layers = list(range(n))
+
+    def add(role, which, template, suffixes, fmt, partition, readers, *, count=1):
+        check(which and type(count) is int and count>0, 'EMPTY_FAMILY')
+        keys = []
+        for i in which:
+            for expert in range(count):
+                for suffix in suffixes:
+                    name = template.format(layer=i, expert=expert)+suffix
+                    key = name+'.weight'
+                    check(key not in used and dynamic.get(key) == fmt, 'WEIGHT_ROLE '+key)
+                    used.add(key)
+                    parts = ['weight','weight_scale','weight_offset']
+                    if fmt == 'W4A8_DYNAMIC':
+                        parts.append('scale_bias')
+                    for part in parts:
+                        item = name+'.'+part
+                        check(q.get(item)==fmt and item in idx and item not in auxiliary,
+                              'COMPANION '+item)
+                        auxiliary.add(item)
+                        keys.append((item,idx[item]))
+        ports.append(dict(role=role,layers=which,format=fmt,partition=partition,readers=readers,
+                          checkpoint_prefix=template,components=suffixes,experts=count,
+                          weights=len(which)*count*len(suffixes),indexed_keys=len(keys),
+                          key_to_shard_sha256=signature(keys)))
+
+    if model == 'q4':
+        types = cfg['layer_types']
+        check(len(types)==n and set(types)<={'linear_attention','full_attention'}, 'LAYER_TYPES')
+        full = [i for i,t in enumerate(types) if t=='full_attention']
+        root = 'model.language_model.layers.{layer}.'
+        add('qkv',full,root+'self_attn.', ['q_proj','k_proj','v_proj'], 'W8A8_DYNAMIC',
+            'q_gate_k_v', ['q_norm','k_norm','value','qsa'])
+        add('qsa_index',full,root+'self_attn.indexer.', ['index_qk_proj'], 'W8A8_DYNAMIC',
+            'index_or_fourth_slice',['token_key','block_selection'])
+        add('experts',layers,root+'mlp.experts.{expert}.', ['gate_proj','up_proj','down_proj'],
+            'W4A8_DYNAMIC','ep_owner_packed_int4',['gate_up','activation','down','combine'],
+            count=cfg['num_experts'])
+        graph = None
+    else:
+        graph = sharing(cfg)
+        root = 'layers.{layer}.'
+        add('query',layers,root+'attn.', ['wq_b'], 'W8A8_DYNAMIC',
+            'column_parallel',['q_norm','dsa'])
+        add('index_query',cfg['index_source_layer_ids'],root+'attn.indexer.', ['wq_b'],
+            'W8A8_DYNAMIC','replica',['qli','prepare_indexer_indices','mla'])
+        add('shared_gate_up',layers,root+'ffn.shared_experts.', ['w1','w3'], 'W8A8_DYNAMIC',
+            'shared_or_merged',['activation','shared_down'])
+        add('shared_down',layers,root+'ffn.shared_experts.', ['w2'], 'W8A8_DYNAMIC',
+            'shared_or_merged',['shared_add'])
+        add('experts',layers,root+'ffn.experts.{expert}.', ['w1','w3','w2'], 'W8A8_DYNAMIC',
+            'ep_owner',['gate_up','activation','down','combine'],count=cfg['n_routed_experts'])
+    deferred = {k for k in dynamic if model=='v41' and k.startswith('mtp.')}
+    check(used | deferred == set(dynamic) and not (used & deferred), 'UNCOVERED_WEIGHT')
+    expected = {k for k,v in q.items() if type(v) is str and v in ('W4A8_DYNAMIC','W8A8_DYNAMIC')
+                and '.' in k and not (model=='v41' and k.startswith('mtp.'))}
+    check(auxiliary==expected,'ORPHAN_QUANT_KEY')
+    outside = set(idx)-set(q)
+    check(all(k.endswith(('.weight','.scale')) and q.get(k.rsplit('.',1)[0]+'.quant_type')=='INT8_SYM'
+              and ('.ple.ple_embedding.ngram_embedding.' in k if model=='q4' else '.engram.embed.' in k)
+              for k in outside), 'UNCLASSIFIED_INDEX')
+    return dict(model=model, scope='public_candidate_not_field' if model=='v41' else 'blue_reference',
+                metadata=report['raw_sha256'], weight_map=report['weight_index']['map_sha256'],
+                geometry=shape, sharing=graph, families=ports, dynamic_weights=len(used),
+                formats=dict(Counter(dynamic[k] for k in sorted(used))), indexed_dynamic=len(auxiliary),
+                mtp_deferred=len(deferred), other_embedding_entries=len(outside),
+                other_embedding_sha256=signature(sorted(outside)), floating_weights=len(weights)-len(dynamic))
+
+
+def generate(q4, v41):
+    names = service_public_names()
+    public = {v['internal_name']:k for k,v in names.items()}
+    rows = contract_rows()
+    check(all(names[public[r['name']]]['source_rows']==[r['row']] for r in rows), 'PUBLIC_MAP')
+    return dict(version=1, purpose='binding_inventory', executable=False,
+                contracts=[dict(r,public=public[r['name']]) for r in rows],
+                models={m:compile_model(m,root) for m,root in (('q4',q4),('v41',v41))})
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    for key in ('q4','v41','output'):
+        parser.add_argument('--'+key, type=Path, required=True)
+    args = parser.parse_args()
+    plan = generate(args.q4,args.v41)
+    payload = (json.dumps(plan,sort_keys=True,indent=2,ensure_ascii=False)+'\n').encode()
+    if args.output.exists():
+        check(args.output.read_bytes()==payload, 'MANIFEST_DRIFT')
+    else:
+        with args.output.open('xb') as f:
+            f.write(payload)
+    print(sha256(payload).hexdigest())
+
+
+if __name__ == '__main__':
+    main()

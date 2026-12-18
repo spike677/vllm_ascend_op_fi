@@ -1,0 +1,271 @@
+"""Read-only, per-Worker expansion of the installed projection inventory.
+
+No write, wrapper, activation grant or source discovery. All paths are owned
+by the adapter. The checkpoint can supply metadata, never code or callbacks.
+"""
+from collections import defaultdict
+from dataclasses import dataclass
+from fnmatch import fnmatchcase
+from hashlib import sha256
+from pathlib import Path
+from time import perf_counter_ns
+
+from .environment import fingerprint
+from .service_admission import identify
+from .service_profiles import Q4, V41
+from .service_projection_plan import check, geometry, installed
+
+ROOTS = ('language_model.model.layers', 'model.layers', 'layers')
+SUFFIX = {
+    'qkv':'self_attn.qkv_proj',
+    'qsa_index':'self_attn.indexer.index_qk_proj',
+    'query':'self_attn.wq_b',
+    'index_query':'self_attn.indexer.wq_b',
+    'shared_gate_up':'mlp.shared_experts.gate_up_proj',
+    'shared_down':'mlp.shared_experts.down_proj',
+    'experts':'mlp.experts.routed_experts',
+}
+LINEAR = ('weight','weight_scale','weight_offset','weight_scale_fp32','scale_bias')
+EXPERT = ('w13_weight','w2_weight','w13_weight_scale','w2_weight_scale',
+          'w13_scale_bias','w2_scale_bias','w13_weight_list','w2_weight_list',
+          'fused_w1_scale_bias','fused_w2_scale_bias','ascend_expert_map')
+FILES = ('config.json','quant_model_description.json','quant_model_weights.safetensors.index.json',
+         'model.safetensors.index.json','quantization_recipe.yaml')
+
+
+def artifacts(folder, expected):
+    """Hash small identity documents once. No tensor shard or remote lookup."""
+    check(isinstance(folder,(str,Path)) and str(folder) and Path(folder).is_dir(), 'METADATA_LOCAL')
+    path = Path(folder)
+    check({k for k in FILES if (path/k).is_file()} == set(expected), 'METADATA_SET')
+    for k, digest in expected.items():
+        with (path/k).open('rb') as f:
+            check(sha256_file(f)==digest, 'METADATA_DRIFT_'+k)
+
+
+def sha256_file(f):
+    h = sha256()
+    for chunk in iter(lambda:f.read(1024*1024), b''):
+        h.update(chunk)
+    return h.hexdigest()
+
+
+def layer_root(model, count):
+    roots = []
+    for name in ROOTS:
+        try:
+            obj = model.get_submodule(name)
+        except (KeyError, AttributeError):
+            continue
+        roots.append((name,obj))
+    check(len(roots)==1 and len(roots[0][1])==count, 'ROOT_OR_LAYER_COUNT')
+    return roots[0][0]
+
+
+def path_for(model, prefix, layer, role):
+    base = f"{prefix}.{layer}"
+    if role in ('qkv','qsa_index'):
+        owner = model.get_submodule(base+'.self_attn')
+        fused = getattr(owner,'fuse_indexer_projection',None)
+        check(type(fused) is bool,'QSA_FUSION_UNKNOWN')
+        if fused:
+            check(getattr(owner.indexer,'index_qk_proj',None) is None
+                  and type(owner.main_qkv_size) is int and owner.main_qkv_size>0
+                  and type(owner.index_qk_size) is int and owner.index_qk_size>0,
+                  'QSA_FUSED_GEOMETRY')
+            return base+'.'+SUFFIX['qkv'], (owner.main_qkv_size,owner.index_qk_size)
+    return base+'.'+SUFFIX[role], None
+
+
+def method_stamp(obj):
+    q = getattr(obj,'quant_method',None)
+    inner = getattr(q,'quant_method',None)
+    def fn(x,k):
+        value = getattr(x,k,None)
+        return getattr(value,'__func__',value)
+    return (obj,fn(obj,'forward'),q,fn(q,'apply'),inner,fn(inner,'apply'))
+
+
+def tensors(obj, expert):
+    for key in EXPERT if expert else LINEAR:
+        value = getattr(obj,key,None)
+        if value is None:
+            continue
+        if isinstance(value,(tuple,list)):
+            for i,x in enumerate(value):
+                yield key+'.'+str(i),x
+        else:
+            yield key,value
+
+
+def layout(value):
+    """Metadata only. Neither sample nor transfer a weight during binding."""
+    import torch
+    check(isinstance(value,torch.Tensor) and not value.is_meta and value.numel()>0, 'UNMATERIALIZED')
+    storage=value.untyped_storage()
+    check(storage.data_ptr()>0 and storage.nbytes()>0,'STORAGE')
+    try:
+        version = value._version
+    except RuntimeError:
+        # Inference tensors have no version counters. Never infer in-place
+        # reload safety from their pointer. The loader must advance the epoch.
+        version = None
+    return (str(value.device),storage.data_ptr(),storage.nbytes(),value.storage_offset(),
+            tuple(value.shape),tuple(value.stride()),str(value.dtype),version)
+
+
+@dataclass(frozen=True)
+class Pinned:
+    role: str
+    layer: int
+    path: str
+    split: tuple | None
+    methods: tuple
+    pointers: tuple
+
+    def check_live(self,model,prefix):
+        path,split = path_for(model,prefix,self.layer,self.role)
+        check((path,split)==(self.path,self.split),'FUSION_CHANGED')
+        module = model.get_submodule(path)
+        check(all(a is b for a,b in zip(self.methods,method_stamp(module),strict=True)), 'METHOD_CHANGED')
+        now = list(tensors(module,self.role=='experts'))
+        check(len(now)==len(self.pointers) and all(a==b and x is y and stamp==layout(y)
+              for (a,x,stamp),(b,y) in zip(self.pointers,now,strict=True)), 'STORAGE_CHANGED')
+
+
+def pin(model,prefix,layer,role):
+    path,split = path_for(model,prefix,layer,role)
+    module=model.get_submodule(path)
+    methods=method_stamp(module)
+    check(methods[2] is not None and callable(methods[3]),'QUANT_METHOD')
+    entries=tuple((key,val,layout(val)) for key,val in tensors(module,role=='experts'))
+    fields={key.split('.')[0] for key,_,_ in entries}
+    if role=='experts':
+        check(all(k+'_weight' in fields or k+'_weight_list' in fields for k in ('w13','w2')),
+              'PACKED_EXPERT_LAYOUT')
+    else:
+        check({'weight','weight_scale'}<=fields, 'LINEAR_LAYOUT')
+        if split:
+            check(module.weight.ndim==2 and module.weight.shape[1]==sum(split), 'QSA_FOURTH_SLICE')
+    return Pinned(role,layer,path,split,methods,entries)
+
+
+def stamp(identity):
+    return fingerprint({k:identity.get(k) for k in ('boot','rank','tp','ep','replica','runtime','profile',
+                                                    'hardware','versions','software')})
+
+
+class BoundInventory:
+    """One boot and loader generation. Physical aliases are conservative closures."""
+    def __init__(self,runner,identity,epoch,manifest,plan):
+        start=perf_counter_ns()
+        self.model=runner.model
+        self.digest=manifest
+        self.profile=plan['model']
+        self.epoch=epoch
+        self.identity=stamp(identity)
+        self.geometry=plan['geometry']
+        self.config_digest=fingerprint(self.geometry)
+        self.model_source=str(getattr(runner.vllm_config.model_config,'model',''))
+        self.prefix=layer_root(self.model,self.geometry['num_hidden_layers'])
+        self.pins={}
+        self.rejected={}
+        self.logical={}
+        self.links=plan['sharing']
+        self.revoked=False
+        storage=defaultdict(set)
+        for family in plan['families']:
+            role=family['role']
+            for layer in family['layers']:
+                key=(role,layer)
+                check(key not in self.logical, 'DUPLICATE_ROLE')
+                self.logical[key]=f'{self.prefix}.{layer}.'+SUFFIX[role]
+                try:
+                    entry=pin(self.model,self.prefix,layer,role)
+                except (AttributeError,KeyError,ValueError,TypeError,RuntimeError) as exc:
+                    self.rejected[key]=str(exc)[:160]
+                    continue
+                self.pins[key]=entry
+                for label,_,info in entry.pointers:
+                    if label!='ascend_expert_map':
+                        storage[info[:2]].add(key)
+        self.aliases={k:set() for k in self.pins}
+        for owners in storage.values():
+            for k in owners:
+                self.aliases[k].update(owners)
+        self.binding_ns=perf_counter_ns()-start
+
+    def invalidate(self):
+        self.revoked=True
+        self.pins.clear()
+        self.aliases.clear()
+        self.model=None
+
+    def view(self,runner,identity,epoch,*,layers=None,module_glob=None):
+        check(not self.revoked,'REVOKED')
+        try:
+            check(runner.model is self.model and self.identity==stamp(identity) and type(self.epoch) is type(epoch)
+                  and self.epoch==epoch
+                  and self.model_source==str(getattr(runner.vllm_config.model_config,'model',''))
+                  and fingerprint(geometry(self.profile,runner.vllm_config.model_config.hf_text_config))
+                  ==self.config_digest,
+                  'GENERATION_DRIFT')
+            for item in self.pins.values():
+                item.check_live(self.model,self.prefix)
+        except Exception:
+            self.invalidate()
+            raise
+        return self._select(layers=layers,module_glob=module_glob)
+
+    def _select(self,*,layers=None,module_glob=None):
+        check(not self.revoked,'REVOKED')
+        if layers is not None:
+            check(isinstance(layers,(tuple,list)) and layers and all(type(i) is int for i in layers)
+                  and set(layers)<={i for _,i in self.logical} and len(layers)==len(set(layers)), 'LAYERS')
+        check(module_glob is None or type(module_glob) is str and module_glob, 'MODULE_FILTER')
+        selected={k for k,path in self.logical.items() if (layers is None or k[1] in layers)
+                  and (module_glob is None or fnmatchcase(path,module_glob))}
+        check(selected,'NO_MATCH')
+        if layers is not None:
+            check(set(layers)=={k[1] for k in selected},'PARTIAL_LAYER_MATCH')
+        check(all(self.aliases.get(k,set())<=selected for k in selected),'PARTIAL_STORAGE')
+        records=[]
+        for k in sorted(selected):
+            entry=self.pins.get(k)
+            row=dict(role=k[0],layer=k[1],logical=self.logical[k])
+            if entry is None:
+                row.update(reason=self.rejected[k])
+            else:
+                owner=entry.methods[0]
+                row.update(path=entry.path, fused_widths=entry.split,
+                           module=type(owner).__qualname__, method=type(entry.methods[2]).__qualname__,
+                           aliases=sorted(self.aliases[k]-{k}),
+                           unversioned=sorted(tag for tag,_,desc in entry.pointers if desc[-1] is None),
+                           layout_sha256=fingerprint([(tag,desc) for tag,_,desc in entry.pointers]),
+                           reason='RUNTIME_READER_AND_RESTORE_UNPROVEN')
+            records.append(row)
+        # Logical selection is comparable between ranks. Physical references
+        # and process identity stay in the per-Worker witness.
+        selection=fingerprint(dict(plan=self.digest,profile=self.profile,roles=sorted(selected)))
+        closure=fingerprint(dict(epoch=self.epoch,identity=self.identity,selection=selection,records=records))
+        return dict(manifest=self.digest, selection=selection, binding=closure, profile=self.profile,
+                    binding_ns=self.binding_ns,
+                    declared=len(self.logical), selected=len(records),
+                    referenced=sum(k in self.pins for k in selected),
+                    modules=len({self.pins[k].path for k in selected if k in self.pins}),
+                    records=records, sharing=self.links, calls_observed=False,
+                    executable=False, qualification_granted=False)
+
+
+def bind(runner,identity,epoch):
+    digest, doc = installed()
+    role=identify(runner)
+    check(role in (Q4,V41),'UNKNOWN_MODEL')
+    model='q4' if role is Q4 else 'v41'
+    plan=doc['models'][model]
+    model_config=runner.vllm_config.model_config
+    check(plan['model']==model and fingerprint(geometry(model,model_config.hf_text_config))
+          ==fingerprint(plan['geometry']),
+          'CONFIG_MISMATCH')
+    artifacts(model_config.model,plan['metadata'])
+    return BoundInventory(runner,identity,epoch,digest,plan)

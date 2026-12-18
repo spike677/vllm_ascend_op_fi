@@ -33,6 +33,38 @@ def unarmed():
           service_native._registered is None, 'ENGINE_EXTENSION')
 
 
+def projection_start(worker, identity):
+    """No failure in a single model family suppresses discovery of unrelated roles."""
+    from fault_injection.b3.service_projection_binding import bind
+    if hasattr(worker, '_dcat_projection_cache'):
+        return
+    try:
+        cache = bind(worker.model_runner,identity,identity['boot'])
+        failure = None
+    except (ValueError,RuntimeError,KeyError,TypeError,AttributeError,OSError) as exc:
+        cache = None
+        failure = type(exc).__name__+' '+str(exc)[:160]
+    worker._dcat_projection_cache = (cache,failure)
+
+
+def projection_sites(worker, names, row):
+    cache,failure = worker._dcat_projection_cache
+    identity = worker._dcat_service_identity
+    if cache is not None:
+        try:
+            report = cache.view(worker.model_runner,identity,identity['boot'])
+        except (ValueError,RuntimeError,KeyError,TypeError,AttributeError,OSError) as exc:
+            failure = type(exc).__name__+' '+str(exc)[:160]
+        else:
+            row['projection_inventory'] = report
+    for name in names:
+        site = dict(candidate_only=False, reason=failure or 'READ_ONLY_PROJECTION_INVENTORY')
+        if not failure:
+            site.update(binding=report['binding'],manifest=report['manifest'],selection=report['selection'],
+                        declared=report['declared'],referenced=report['referenced'])
+        row['sites'][name] = site
+
+
 class ReadOnlyWorker:
     """No transition handler is exposed. Use the installed identity and selector."""
     def dcat_service(self, stage, data):
@@ -44,12 +76,21 @@ class ReadOnlyWorker:
               getattr(self, '_dcat_tap', None) is None, 'WORKER_BUSY')
         pc = self.model_runner.vllm_config.parallel_config
         stored = getattr(self, '_dcat_service_identity', {})
+        planned = []
+        if stage == 'resolve' and hasattr(self, '_dcat_projection_cache'):
+            from fault_injection.b3.service_catalogue import CONTRACTS, PROJECTION
+            planned = [n for n in data['names'] if n in CONTRACTS and CONTRACTS[n].role==PROJECTION]
+            data = dict(data, names=[n for n in data['names'] if n not in planned])
         if pc.data_parallel_size == 2 or 'replica' in stored:
             from .service_replicas import observe
             row = observe(self, stage, data)
         else:
             check(pc.data_parallel_size == 1, 'GROUP')
             row = ServiceExtension.dcat_service(self, stage, data)
+        if row.get('ok') and stage == 'identity' and os.environ.get('DCAT_DISCOVERY_SCOPE','catalogue')=='catalogue':
+            projection_start(self, row['identity'])
+        if row.get('ok') and planned:
+            projection_sites(self, planned, row)
         if row.get('ok') and stage == 'status':
             from fault_injection.b3.service_visual_cache import worker
             key = self._dcat_service_identity['runtime']['model_role']

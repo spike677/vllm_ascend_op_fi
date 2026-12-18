@@ -22,6 +22,7 @@ class ProductSources(build_py):
 
 
 setup(cmdclass={'build_py': ProductSources}, include_package_data=False,
+      package_data={'fault_injection.b3': ['projection_targets.json']},
       packages=['dcatpfi_tools', WITNESS] + find_namespace_packages(
           include=['fault_injection', 'fault_injection.*'],
           exclude=['*.tests', '*.tests.*', '*.__pycache__']),
