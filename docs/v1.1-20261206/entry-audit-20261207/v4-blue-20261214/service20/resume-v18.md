@@ -305,3 +305,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - 12 月 18 日 qprod86 已结束并释放，归档 `0a00079183e90add69dcb74978aa56ec95cf7f683aa81caf5cca25d98bd2f765`。见[逐位置恢复](qprod86-review.json)与[同题差异](qprod86-off.json)。下个实例 vprod86 沿用相同 wheel，先做[小样预算核对](vprod86-budget.json)和独立镜像预检。实际进度以队列为准，不重开 qprod86。
 
 - vprod86 已于 20 时 19 分正常退出。归档 `61b76c13af2a73a887d4654f41c6348ec7368356463eeeb6c2fc26df7e2c5b37`，守卫结束且 2/5 正常空闲，无 ATK 停止。第 2、21 行六投影 4/4 的[证据](vprod86-review.json)限 0.32 四层小样。下一步是 §4.4 写前容量与全组证明，按真实分支处理专家差异。
+
+- qprod87 正常结束，守卫 2721547 已退出，实例已移除，2/5 健康且无占用，/home 余 76 GiB，无 ATK 停止。原件 .codex-tmp/dcat-blue-1215-service-qprod87/evidence.tar.gz，SHA256 5542093ae395f09c8ed046830ea7df341c411ab13d0c163113a426735aa3825e。[逐区](qprod87-review.json)与[输出](qprod87-off.json)分列。vprod87 已封装，实际进度以队列为准。

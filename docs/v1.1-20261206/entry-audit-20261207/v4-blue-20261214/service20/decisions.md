@@ -803,3 +803,7 @@ qprod86 使用 [dev86](build-dev86.json) 和新启动的 Qwen4 实权重 TP2 实
 ### 12 月 18 日 20 时 19 分 · V4.1 小样两种持久操作
 
 [vprod86](vprod86-review.json)与 qprod86 使用同一安装制品，分别启动。两入口四次通过，权重及尺度共 72 份原始字段全部原位恢复。入口和读者结论限 V1、0.32、四层开发小样，TP2/EP2、单序列、同步且无前缀。这里无需重置已关闭的前缀缓存。保留真实 1214 权重、0.34 修改和双 DP 的待验项。
+
+### 12 月 18 日 · 持久快照容量和整组分配时序
+
+dev87 两次干净构建与离库安装通过，见 [build](build-dev87.json) 和 [安装测试](cpu-dev87-installed.json)。[qprod87](qprod87-review.json) 的 20 处实测确认写前容量和回读。各秩仍可能在全组预算汇合前分配，尚无现场 OOM 证据。隔夜审查包 side-coverage-undo-dp2-20261218 的 32 项 SHA 已核，索引和队列见 queue-state.json 的 handoff.overnight_4_4。继续同范围 vprod87，随后前移全组判定，再扩大持久目标。保留 qreload85 首错，不追加原生重载诊断。
