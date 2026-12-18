@@ -60,14 +60,16 @@ class ScaleRead:
     Producer changes must already be present at entry. Only a scale
     transfer or a borrowed buffer may change operands at this boundary.
     """
-    def __init__(self, rows, spec, module, role, packet, stream, *, batch=None, emission=None, opaque=False):
+    def __init__(self, rows, spec, module, role, packet, stream, *, batch=None, emission=None, opaque=False, terminal=False):
         unit = UNITS.get(spec.mode)
         require(unit in ('producer','consumer_scale','borrowed_input')
                 and role in ('w13','w2'), 'GROUP_MODE')
         require((unit == 'producer') == (emission is not None or opaque)
                 and (not opaque or (role == 'w2' and emission is None))
                 and (spec.mode != 'previous' or batch is not None), 'GROUP_ORIGIN')
+        require(not terminal or role=='w2','GROUP_TERMINAL')
         self.batch, self.emission, self.opaque = batch, emission, opaque
+        self.terminal = terminal
         self.rows, self.spec, self.role, self.stream = rows, spec, role, stream
         self.weight = getattr(module, role+'_weight')
         self.scale = getattr(module, role+'_weight_scale')
@@ -85,7 +87,7 @@ class ScaleRead:
                 self.scale.dtype == torch.int64 and self.bias.dtype == torch.float32,
                 'GROUP_W4')
         self.q, self.s = q, s
-        self.started = self.completed = False
+        self.started = self.completed = self.unverified = False
 
     def invoke(self, op, args, kwargs, *, fused, current_stream):
         require(not self.started and not args and current_stream() == self.stream,
@@ -140,6 +142,23 @@ class ScaleRead:
         actual = dict(a)
         if self.spec.mode == 'transfer':
             actual[key] = passed if fused else [passed]
+        # qprod77r: this W4A8 down projection consumes its code storage
+        # destructively. Compare the actual private operand *before* the
+        # single call, then recheck the producer and the passed scale.
+        # Borrowing the real input address is a distinct operation.
+        isolated = self.terminal and self.spec.mode == 'transfer'
+        if isolated:
+            code = q.clone()
+            require(code.is_contiguous() and code.stride()==q.stride()
+                    and type(code) is type(q) and code.dtype==q.dtype
+                    and storage(code) not in {storage(x) for x in (q, initial_q, s, passed)}
+                    and torch.equal(code,initial_q) and torch.equal(q,initial_q),
+                    'GROUP_PRIVATE_CODES')
+            actual['x']=[code]
+            details['private_code_bytes']=code.numel()
+        # Leave this bit set if the operator or any postcondition raises,
+        # including an asynchronous device error in a comparison itself.
+        self.unverified = True
         try:
             if self.spec.mode == 'previous':
                 result, changed = previous_call(lambda: op(**actual), self.batch, q, initial_q,
@@ -148,11 +167,18 @@ class ScaleRead:
             else:
                 result = op(**actual)
         finally:
-            require(current_stream() == self.stream and torch.equal(initial_q, q)
-                    and _same_words(initial_s, s), 'GROUP_INPUT_CHANGED')
+            require(current_stream() == self.stream, 'GROUP_STREAM_CHANGED')
+            require(torch.equal(initial_q, q), 'GROUP_CODES_CHANGED')
+            require(_same_words(initial_s, s), 'GROUP_SCALE_CHANGED')
             self.rows.check(a['group_list'])
         if rows and self.spec.mode == 'transfer':
             require(_same_words(passed, ref), 'GROUP_OPERAND_CHANGED')
+        if isolated:
+            output=_one(result)
+            require(storage(output) not in {storage(t) for t in (q,code,s,passed)},
+                    'GROUP_OUTPUT_ALIAS')
+            details['private_code_changed']=not torch.equal(code,initial_q)
+        self.unverified = False
         self.completed = True
         return result, dict(details, valid=len(rows), skipped=self.rows.total-len(rows), changed=changed,
                             role=self.role, fused=fused, consumer_reads=1, source_intact=True)

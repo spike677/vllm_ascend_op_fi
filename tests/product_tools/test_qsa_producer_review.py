@@ -129,6 +129,15 @@ class GroupedAudit(unittest.TestCase):
         prior={}
         out=grouped_report(row,plan,prior)
         self.assertEqual((out['reads'],out['without_multi'],out['valid_rows']),(2,[],8))
+        bound=dict(plan,adapter='w4a8_grouped.3',mode='transfer',intermediate=16)
+        current=copy.deepcopy(row)
+        current['events'].update(private_codes=1,private_code_bytes=6*8,private_post_changed=1)
+        self.assertEqual(grouped_report(current,bound,{})['private_codes'],1)
+        for k,v in [('private_codes',0),('private_code_bytes',32),('private_post_changed',2)]:
+            altered=copy.deepcopy(current)
+            altered['events'][k]=v
+            with self.assertRaisesRegex(ValueError,'PRIVATE_COVERAGE'):
+                grouped_report(altered,bound,{})
         for key,field,value in [('events','combined',2),('events','skipped_slots',-1),
                                 ('events','fused',0),('attempts','failed',1),
                                 ('changed_rows','layer.w2',5),('physical_reads','layer.w13',True),
@@ -166,3 +175,44 @@ class GroupedAudit(unittest.TestCase):
                     dict(row,multi_changed_rows={'l0.w13':2,'l0.w2':0})):
             with self.assertRaises(ValueError):
                 activation_report(bad,plan,stats,{})
+
+class ReadOnlyReference(unittest.TestCase):
+    def setUp(self):
+        self.group=dict(intermediate=8,paths=['a','b'],k=2)
+        def evidence(n):
+            return dict(bytes=n,before='0'*64,after='0'*64,changed=0,
+                        low_nibble_preserved=n,add128=0)
+        self.proof=dict(rank=0,boot='run1',pins=0,injections=0,qualification_granted=False,
+                        scheduled=2,counters=dict(w2=2),
+                        reads=[dict(site=k,layer=i,input_shape=[4,4],scale_shape=[4],
+                                    stream_same=True,original_codes_held=True,original_scale_held=True,
+                                    device_codes=True,device_scale=True,
+                                    codes=evidence(16),scale=evidence(16))
+                               for i,k in enumerate(self.group['paths'])])
+
+    def check(self,p):
+        from tools.service_validation.qsa_producer_review import reference_rank
+        return reference_rank(p,'run1',0,self.group)
+
+    def test_host_and_device_difference_are_independent(self):
+        self.assertEqual(self.check(self.proof)['differences'],[])
+        first,second=self.proof['reads']
+        first['codes'].update(changed=16,add128=16,after='1'*64)
+        second['device_scale']=False
+        audit=self.check(self.proof)
+        self.assertEqual(audit['add128'],16)
+        self.assertEqual(audit['scale_changed'],0)
+        self.assertEqual(audit['differences'][0]['failed_checks'],[])
+        self.assertEqual(audit['differences'][1]['failed_checks'],['device_scale'])
+
+    def test_reference_cannot_mix_workers_or_hide_changed_bytes(self):
+        for bad in (dict(rank=1),dict(boot='run2'),dict(pins=1),dict(injections=1),
+                    dict(reads=self.proof['reads'][:1]),dict(scheduled=1)):
+            with self.assertRaises(ValueError):
+                self.check(dict(self.proof,**bad))
+        for bad in (dict(bytes=17),dict(changed=1),dict(add128=1),dict(after='1'*64),
+                    dict(low_nibble_preserved=15),dict(before='x'*64)):
+            copy1=copy.deepcopy(self.proof)
+            copy1['reads'][0]['scale'].update(bad)
+            with self.assertRaises(ValueError):
+                self.check(copy1)

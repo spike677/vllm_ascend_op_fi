@@ -134,7 +134,10 @@ class PairedControl:
                 for name in active:
                     item=sites[name]
                     if 'site' in item:
-                        verify_group([item['discovery'][str(r)] for r in self.members],self.members)
+                        records=[item['discovery'][str(r)] for r in self.members]
+                        verify_group(records,self.members)
+                        if self.grouped:
+                            item['readers']=records[0]['dispatch']['readers']
             return sites
         rows=await self.rpc('resolve',names=active)
         ids={x['rank']:x for x in self.identity}
@@ -199,6 +202,8 @@ class PairedControl:
         if enable:
             witnesses={r:x['witness'] for r,x in ev['discovery'].items()}
             pinned=dict(site=site,witnesses=witnesses,permit=ev['permit'])
+            if self.grouped:
+                pinned['readers']=ev['discovery'][str(self.members[0])]['dispatch']['readers']
         else:
             require(self.current['key']==key and self.pinned['site']==site,'STALE_CLEAN')
             pinned=self.pinned

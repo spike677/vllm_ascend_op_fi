@@ -52,6 +52,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                     raise ValueError('RELOAD_DRIFT_'+path)
         if grouped_scale or grouped_activation or grouped_reference:
             for filename in ('service_expert_binding.py','service_expert_reads.py',
+                             'service_reader_bindings.py','service_catalogue.py',
                              'service_group_reference.py','service_expert_packets.py','service_projection_grouped.py','service_projection.py','primitives.py'):
                 path='fault_injection/b3/'+filename
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():

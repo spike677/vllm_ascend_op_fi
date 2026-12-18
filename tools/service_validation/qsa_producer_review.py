@@ -225,10 +225,20 @@ def grouped_report(rep,dispatch,prior):
             and sum(rep['changed_rows'].values())==ev['changed']<=ev['valid']
             and ev['valid']>=total*dispatch['k'] and ev['valid']%(len(edges)*dispatch['k'])==0,
             'GROUP_ROWS')
+    if dispatch.get('adapter')=='w4a8_grouped.3' and dispatch['mode']=='transfer':
+        copied=sum(dispatch['fused'])*steps
+        physical=ev['valid']+ev['skipped_slots']
+        require(ev.get('private_codes',0)==copied and
+                ev.get('private_post_changed',0)<=copied and
+                ev.get('private_code_bytes',0)*len(edges)==
+                    physical*sum(dispatch['fused'])*(dispatch['intermediate']//2),
+                'GROUP_PRIVATE_COVERAGE')
     for key in ('events','members','physical_reads','changed_rows','multi_changed_rows'):
         prior[key]=rep[key].copy()
     prior['steps']=steps
     return dict(hits=a['hits'],reads=total,steps=steps,changed_rows=ev['changed'],
+                private_codes=ev.get('private_codes',0),private_code_bytes=ev.get('private_code_bytes',0),
+                private_post_changed=ev.get('private_post_changed',0),
                 valid_rows=ev['valid'],skipped_slots=ev['skipped_slots'],members=rep['members'],
                 combined=ev['combined'],without_change=sorted(k for k,v in rep['changed_rows'].items() if not v),
                 without_multi=sorted(k for k in edges if not rep['multi_changed_rows'].get(k,0)))
@@ -287,7 +297,7 @@ def activation_report(rep,dispatch,stats,prior):
 
 def grouped_cycle(doc,apis,permit,contract,cfe):
     from dcatpfi_tools.records import section
-    from fault_injection.b3.service_expert_binding import FILTER,verify_group,prepared_shards
+    from fault_injection.b3.service_expert_binding import FILTER,verify_record as verify_group,prepared_shards
     name,public=contract['name'],contract['public']
     label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
     prog,selector=('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
@@ -302,7 +312,7 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
     dispatch=sites[0]['dispatch']
     if activating:
         require(dispatch['mode']==contract['mode'] and dispatch['unit']==contract['unit']
-                and dispatch['adapter']=='w4a8_grouped.2','GROUP_UNIT')
+                and dispatch['adapter'] in ('w4a8_grouped.2','w4a8_grouped.3'),'GROUP_UNIT')
     initial=apis[0]['sites']
     require(contracts_match(sites,initial,name) and dispatch['variant']==contract['version']
             and all(r['witness']==permit['targets'][name][str(r['rank'])] and
@@ -318,6 +328,12 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
         for r,x in enumerate(doc(label+'-query-'+str(i))['ranks']):
             rep=x['value']['report']
             require(rep['ticket']==sites[r]['ticket'],'GROUP_TICKET')
+            if dispatch['adapter']=='w4a8_grouped.3':
+                recipe=x['value']['recipe']
+                plan=dispatch['readers']
+                require(recipe['reader_bindings']==plan and recipe['consumer_role']=='quantized_product'
+                        and recipe['consumer']==','.join(sorted(set(plan['w13'])|{plan['w2']})),
+                        'GROUP_RECIPE_READER')
             stats=grouped_report(rep,dispatch,prior[r])
             if activating:
                 activation_report(rep,dispatch,stats,prior[r])
@@ -350,6 +366,84 @@ def contracts_match(now,initial,name):
     return len(now)==len(initial)==2 and all(
         all(site[k]==past['sites'][name][k] for k in ('ticket','dispatch','witness','ownership'))
         for site,past in zip(now,initial,strict=True))
+
+
+def reference_rank(proof, boot, rank, group):
+    """Account for every W2 call, even when the native operator mutates its arguments."""
+    paths=group['paths']
+    width=group['intermediate']//2
+    reads=proof['reads']
+    rows=proof['scheduled']*group['k']
+    require(proof['rank']==rank and proof['boot']==boot
+            and proof['pins']==proof['injections']==0 and not proof['qualification_granted']
+            and amount(proof['scheduled']) and rows>0
+            and proof['counters']==dict(w2=len(paths)) and len(reads)==len(paths)>0,
+            'REFERENCE_SCOPE')
+    changes=[]
+    total=dict(code_bytes=0,changed=0,add128=0,scale_bytes=0,scale_changed=0)
+    for index,(site,r) in enumerate(zip(paths,reads,strict=True)):
+        require(r['site']==site and r['layer']==index and r['input_shape']==[rows,width]
+                and r['scale_shape'] in ([rows],[rows,1]),'REFERENCE_PATH')
+        require(all(type(r[k]) is bool for k in ('stream_same','device_codes','device_scale',
+                    'original_codes_held','original_scale_held')), 'REFERENCE_FLAGS')
+        for name,size in (('codes',width*rows), ('scale',4*rows)):
+            diff=r[name]
+            require(all(amount(diff[k]) for k in ('bytes','changed','add128','low_nibble_preserved'))
+                    and all(isinstance(diff[k],str) and len(diff[k])==64
+                            and all(c in '0123456789abcdef' for c in diff[k]) for k in ('before','after'))
+                    and diff['bytes']==size and diff['add128']<=diff['changed']<=size
+                    and (size-diff['changed']+diff['add128'])<=diff['low_nibble_preserved']<=size
+                    and (diff['changed']==0)==(diff['before']==diff['after']),'REFERENCE_BYTES')
+        q,s=r['codes'],r['scale']
+        total['code_bytes']+=q['bytes']
+        total['changed']+=q['changed']
+        total['add128']+=q['add128']
+        total['scale_bytes']+=s['bytes']
+        total['scale_changed']+=s['changed']
+        problems=[k for k in ('stream_same','device_codes','device_scale',
+                              'original_codes_held','original_scale_held') if not r[k]]
+        if q['changed'] or s['changed'] or problems:
+            changes.append(dict(layer=index,failed_checks=problems,codes=q['changed'],
+                                add128=q['add128'],scale=s['changed']))
+    return dict(rank=rank,boot=boot,scheduled=proof['scheduled'],k=group['k'],
+                physical_rows=rows,width=width,layers=len(paths),differences=changes,**total)
+
+
+def reference_summary(doc, api, group, archive, model, wheel, software):
+    run=api['frontend']['run']
+    boots=[r['boot'] for r in api['identity']]
+    require(len(set(boots))==len(boots)==2 and run==doc('starting')['run'], 'REFERENCE_BOOTS')
+    reports=[reference_rank(doc('readback-'+str(i)),boot,i,group) for i,boot in enumerate(boots)]
+    require(reports[0]['scheduled']==reports[1]['scheduled'],'REFERENCE_SCHEDULE')
+    audit=('initial','pre-observation','post-observation','ending')
+    for phase in audit:
+        stamp=doc(phase)
+        require(stamp['service']==run and stamp['active_key'] is None
+                and stamp['inflight']==stamp['exit_code']==0 and not stamp['qualification_granted']
+                and [r['boot'] for r in stamp['identity']]==boots
+                and [r['rank'] for r in stamp['ranks']]==[0,1]
+                and all(r['ok'] and r['value']['owner'] is None and
+                        r['value']['frame_count']==r['value']['request_count']==0
+                        and r['value']['report']==dict(idle=True,pins=0) for r in stamp['ranks']),
+                'REFERENCE_AUDIT')
+    first,=doc('observe')
+    repeat,=doc('repeat')
+    require(first['input_sha256']==repeat['input_sha256'] and all(
+        x['index']==0 and len(x['response']['choices'])==1
+        and x['response']['choices'][0]['index']==0
+        and x['response']['choices'][0]['token_ids']==x['tokens']
+        and len(x['tokens'])==4 for x in (first,repeat)), 'REFERENCE_RESPONSES')
+    same=first['tokens']==repeat['tokens']
+    release=doc('release')
+    result=dict(run=run,injections=0,same_tokens=same,qualification_granted=False)
+    require(doc('completed')==dict(run=run,results=[result],plugin=False,qualification_granted=False)
+            and release['completed']==1 and release['removed'] and not release['exit'],
+            'REFERENCE_RELEASE')
+    return dict(result, archive=archive,model=model,wheel=wheel,software=software,
+                reader='torch_npu.npu_grouped_matmul',original_operands=True,
+                input_sha256=first['input_sha256'],tokens=[first['tokens'],repeat['tokens']],
+                ranks=reports,audits=list(audit),release=release,
+                reviewer=sha(Path(__file__).read_bytes()))
 
 
 def review(folder):
@@ -386,15 +480,17 @@ def review(folder):
         build=json.loads(read('in/build.json'))
         wheel=read('in/'+build['wheel'])
         task=json.loads(read('in/profile.json'))['protocol']
-        require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation'),'TASK')
+        require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
+                         'q4-grouped-reference'),'TASK')
         activation=task=='q4-grouped-activation'
-        grouped=activation or task=='q4-grouped-scale'
+        reference=task=='q4-grouped-reference'
+        grouped=activation or reference or task=='q4-grouped-scale'
         is_reader=task=='qsa-readers'
         boundary=task=='qsa-boundary'
         units=(*ReaderStep.units,'producer') if boundary else ReaderStep.units if is_reader else ('producer',)
         NAMES=PRODUCER_NAMES+READERS if boundary else READERS if is_reader else PRODUCER_NAMES
         if grouped:
-            from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_group
+            from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_record as verify_group
             if activation:
                 NAMES,units=ACTIVATIONS,('producer','borrowed_input')
             else:
@@ -427,19 +523,41 @@ def review(folder):
                 and api['members']==[0,1] and api['tp_groups']=={'0':[0,1]} and
                 '--enable-expert-parallel' not in args and api['frontend']['api_count']==1,'SERVICE')
         run=api['frontend']['run']
-        permit=doc('permit-scope')
-        require(permit['scope']=='isolated-development' and set(permit['targets'])==set(NAMES)
-                and set(permit['boots'])=={'0','1'} and len(set(permit['boots'].values()))==2 and
-                permit['sha256']==sha(json.dumps({k:v for k,v in permit.items() if k!='sha256'},
-                                                 sort_keys=True).encode()),'GRANT')
+        if reference:
+            ack=doc('exit-ack-0')
+            require(doc('exit-open')==dict(run=run,generation=0)
+                    and ack['query']['operation']=='startup' and ack['query']['run']==ack['run']==run
+                    and not ack['failed'] and ack['api']==ack['unfinished']==ack['inflight']==0
+                    and ack['boot']==api['api_boot'] and ack['pid']==api['api_pid']
+                    and not any(n.startswith(('device/permit','device/exit-','device/dcat-','device/cfe-'))
+                                and n not in ('device/exit-open.json','device/exit-ack-0.json')
+                                for n in tg.getnames()),
+                    'REFERENCE_NO_CONTROL')
+            boots={str(s['rank']):s['boot'] for s in api['sites']}
+        else:
+            permit=doc('permit-scope')
+            require(permit['scope']=='isolated-development' and set(permit['targets'])==set(NAMES)
+                    and set(permit['boots'])=={'0','1'} and len(set(permit['boots'].values()))==2 and
+                    permit['sha256']==sha(json.dumps({k:v for k,v in permit.items() if k!='sha256'},
+                                                     sort_keys=True).encode()),'GRANT')
+            boots=permit['boots']
         for rank,x in enumerate(api['identity']):
             software=x['software']
-            require(x['rank']==rank and x['boot']==permit['boots'][str(rank)] and
+            require(x['rank']==rank and x['boot']==boots[str(rank)] and
                     x['tp']==[0,1] and x['ep'] is None and x['profile']=='q4-tp2' and
                     x['runtime']['runner']=='v2' and x['prefix'] and x['async_scheduling'] and
                     x['eager'] and not x['plugin'] and not x['measure'] and x['capacity']==8 and
                     software['sha256']==expected and 'dcatpfi_tools/service_dedicated_worker.py' in software['loaded']
                     and all(files[k]==v for k,v in software['loaded'].items()),'WORKER')
+        if reference:
+            name,=NAMES
+            sites=[side['sites'][name] for side in api['sites']]
+            verify_group(sites,[0,1])
+            require(all(site['dispatch']['manifest']==sha(plan) and
+                        site['reason']=='ValueError SERVICE_READ_ONLY' for site in sites),
+                    'REFERENCE_SELECTION')
+            return reference_summary(doc,api,sites[0]['dispatch'],evidence['local_archive_sha256'],
+                                     actual['model'],build['sha256'],expected)
         require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0) and
                 doc('catalogue')['service']==run,'CATALOGUE')
         controls=[]

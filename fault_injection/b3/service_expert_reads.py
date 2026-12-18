@@ -22,6 +22,7 @@ from .service_expert_packets import RoutedBatch, Emission
 from .service_projection_plan import UNITS
 from .service_projection_grouped import RoutedRows, ScaleRead
 from .service_qsa_input import _stream
+from .service_reader_bindings import GMM, GMM_GATE
 
 
 class ExpertCall:
@@ -35,6 +36,7 @@ class ExpertCall:
         self.site,self.arg,self.spans,self.spec,self.stream=site,arg,spans,spec,stream
         self.phase='dispatch'
         self.events=[]
+        self.reader=None
         self.production=UNITS.get(spec.mode)=='producer'
         self.issue=self.batch=None
         self.packet=self.rows=self.returned=self.metadata=self.mlp=None
@@ -113,7 +115,9 @@ class ExpertCall:
         require(role in ('w13','w2') and (not fused or role=='w13'), 'GROUP_ORDER')
         reader=ScaleRead(self.rows,self.spec,self.site.module,role,self.packet,self.stream,
                          batch=self.batch,emission=self.issue,
+                         terminal=role=='w2' and self.site.fused,
                          opaque=self.production and role=='w2' and self.site.fused)
+        self.reader=reader
         result,record=reader.invoke(op,args,kwargs,fused=fused,current_stream=current_stream)
         self.events.append(record)
         self.packet=self.issue=None
@@ -189,12 +193,12 @@ class GroupedSession(SqueezeV2):
                     (self.runner,'prepare_inputs',self.prepare),
                     (self.comm_module,'apply_moe_mlp',self.compute),
                     (self.ops,'npu_dynamic_quant',self.dq),
-                    (self.ops,'npu_grouped_matmul',partial(self.read,False))):
+                    (self.ops,GMM,partial(self.read,False))):
                 self._bind(obj,key,wrapper)
             if any(not site.fused for site in self.inv.layers):
                 self._bind(sys.modules[PREFIX+'moe_mlp'],'_unified_apply_activation',self.activate)
             if any(site.fused for site in self.inv.layers):
-                self._bind(torch.ops._C_ascend,'grouped_matmul_swiglu_quant_v2',partial(self.read,True))
+                self._bind(torch.ops._C_ascend,GMM_GATE,partial(self.read,True))
             for comm in {id(s.comm):s.comm for s in self.inv.layers}.values():
                 self._bind(comm,'fused_experts',partial(self.experts,comm))
             for obj in {id(s.comm.token_dispatcher):s.comm.token_dispatcher for s in self.inv.layers}.values():
@@ -263,6 +267,10 @@ class GroupedSession(SqueezeV2):
                 if len(spans)>1:
                     self.multi[name]+=event['changed']
                 self.sizes[len(spans)]+=1
+                if 'private_code_bytes' in event:
+                    self.events['private_codes']+=1
+                    self.events['private_code_bytes']+=event['private_code_bytes']
+                    self.events['private_post_changed']+=int(event['private_code_changed'])
                 self.events['valid']+=event['valid']
                 self.events['changed']+=event['changed']
                 self.events['skipped_slots']+=event['skipped']
@@ -325,10 +333,9 @@ class GroupedSession(SqueezeV2):
         require(fused==(step.phase=='w13' and step.site.fused),'GROUP_DISPATCH_DRIFT')
         try:
             return step.read(base,args,kwargs,fused,_stream)
-        except Exception as exc:
-            if str(exc).endswith(('GROUP_INPUT_CHANGED','GROUP_COUNTS_CHANGED')):
+        finally:
+            if step.reader is not None and step.reader.unverified:
                 self.recovery_required=True
-            raise
 
     def combine(self,obj,base,*args,**kw):
         step=self.current()

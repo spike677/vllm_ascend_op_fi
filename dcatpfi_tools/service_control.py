@@ -23,6 +23,26 @@ def recipe(name, identity=None, site=None):
     return describe(name, model, site)
 
 
+def site_recipe(controller, name, identity, selected):
+    """Report the resolved reader plan. A generic name alone is not a dispatch."""
+    site=selected.get('site')
+    result=recipe(name,identity,site)
+    if not getattr(controller,'grouped',False) or not site:
+        return result
+    from fault_injection.b3.service_catalogue import CONTRACTS, PROJECTION
+    readers=selected.get('readers')
+    if readers is None:
+        pinned=controller.pinned
+        check(pinned and pinned['site']==site and controller.current is selected, 'SERVICE_READER_SCOPE')
+        readers=pinned['readers']
+    check(result.get('role')==PROJECTION.key and CONTRACTS[name].role==PROJECTION,
+          'SERVICE_READER_ROLE')
+    result.update(consumer_role=PROJECTION.consumer,
+                  consumer=','.join(sorted(set(readers['w13']) | {readers['w2']})),
+                  reader_bindings=readers)
+    return result
+
+
 def reject(code, **extra):
     return dict(exit_code=4, code=code, state_unchanged=True, **extra)
 
@@ -133,11 +153,11 @@ class Controller:
         return dict(state='available_unvalidated' if site.get('site') else 'unavailable',
                     reason=site.get('reason'), qualification_granted=False,
                     environment_sha256=fingerprint(dict(name=name, site=site.get('site'),
-                        ranks=self.identity, recipe=recipe(name,self.identity[0],site.get('site')))))
+                        ranks=self.identity, recipe=site_recipe(self,name,self.identity[0],site))))
 
     def metadata(self, x, name, site):
         supported = 'site' in site
-        return dict(supported=supported, recipe=recipe(name,x,site.get('site')), reason=site.get('reason'),
+        return dict(supported=supported, recipe=site_recipe(self,name,x,site), reason=site.get('reason'),
                     targets=[dict(name=site['site'])] if supported else [],
                     environment=self.environment(name, site))
 
@@ -165,7 +185,7 @@ class Controller:
                 report = item['report']
                 counts = report.get('attempts', {})
                 v = dict(owner=active['owner'] if active else None,
-                         recipe=recipe(active['name'],x,active['site']) if active else {},
+                         recipe=site_recipe(self,active['name'],x,active) if active else {},
                          report=report, trace=item['trace'],
                          request_count=self.completed, frame_count=report.get('steps', 0),
                          targets=[dict(name=active['site'], applied=counts.get('hits', 0),
@@ -226,6 +246,8 @@ class Controller:
             if enable:
                 evidence['permit'] = selected['permit']
                 evidence['discovery'] = selected['discovery']
+            if getattr(self,'grouped',False):
+                evidence['readers']=(selected if enable else self.pinned)['readers']
             start = time.monotonic()
             try:
                 reply = await asyncio.wait_for(self.switch(ctx, name, evidence, start), self.timeout)

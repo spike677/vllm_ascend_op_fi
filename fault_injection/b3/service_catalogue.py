@@ -11,78 +11,59 @@ class Role:
     version: str
     timing: str
     restore: str
-    q4_reader: str
-    v41_reader: str
+    consumer: str
 
     def reader(self, model):
-        if self.q4_reader == self.v41_reader:
-            return self.q4_reader
-        if model in ('q4','v41'):
-            return self.q4_reader if model == 'q4' else self.v41_reader
-        raise ValueError('SERVICE_MODEL_FOR_READER')
+        from .service_reader_bindings import reader_for
+        return reader_for(self.consumer, model)
 
 
 PROJECTION = Role('projection','projection.1','动态量化后、矩阵乘前',
-                  '撤销包装，释放私有操作数','npu_quant_matmul','npu_quant_matmul')
+                  '撤销包装，释放私有操作数','quantized_product')
 NORM = Role('norm','norm.1','归一化完成后、下游读取前',
-            '撤销包装并释放临时结果，隔离派生缓存','rotary_emb.forward','dsa_v41_forward')
+            '撤销包装并释放临时结果，隔离派生缓存','read_normalized_query')
 ROTARY = Role('rotary','rotary.1','根据本次有效位置读取旋转表时',
-              '归还原表，撤销包装，隔离受影响的缓存','_forward_prepared','npu_sparse_flash_mla')
+              '归还原表，撤销包装，隔离受影响的缓存','read_rotated_positions')
 
 ROUTING = Role('expert_routing','expert_routing.1','非哈希门控分数生成后、逻辑专家选择前',
-               '排空前向，撤销选择与消费绑定，隔离派生缓存',
-               'npu_moe_token_unpermute','npu_moe_token_unpermute')
+               '排空前向，撤销选择与消费绑定，隔离派生缓存','combine_selected_experts')
 OVERFLOW = Role('expert_capacity','expert_capacity.1','实际派发与专家计算完成后，反排列合并读取权重前',
-                '释放临时合并权重，撤销绑定并隔离派生缓存',
-                'npu_moe_token_unpermute','npu_moe_token_unpermute')
+                '释放临时合并权重，撤销绑定并隔离派生缓存','combine_weighted_experts')
 
 SAMPLING = Role('sampler','sampler.1','有效随机请求选词前',
-                '撤销采样包装，释放私有操作数，不回卷业务随机数流',
-                'categorical_sample','probs.div_.argmax')
+                '撤销采样包装，释放私有操作数，不回卷业务随机数流','choose_random_token')
 PATCH = Role('image_patches','image_patches.1',
              '图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效',
-             '排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存',
-             'visual.position_add','vision.blocks.0.norm1')
+             '排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存','read_patch_projection')
 TP_SUM = Role('tp_local_quant_sum','tp_local_quant_sum.1',
               '行并行输出投影的本秩 BF16 实参进入普通 TP SUM 前',
-              '保留原输入，释放私有缓冲并核实读者、绑定和派生缓存',
-              'mlp_hyper_connection.combine_and_mix.prev_block_output','hc_post.x')
+              '保留原输入，释放私有缓冲并核实读者、绑定和派生缓存','read_reduced_projection')
 KEY_MASS = Role('attention_key_mass','attention_key_mass.1',
                 '每个有效请求在本步首个可分组的因果行，注意力发布后、门控或逆旋转前',
-                '排空后撤销包装，释放临时操作数并失效派生缓存',
-                'qsa.gate.o_proj','mla.inverse_rotary.project')
+                '排空后撤销包装，释放临时操作数并失效派生缓存','read_normalized_attention')
 DESTINATION = Role('residual_destination','residual_destination.1',
                    '本层原始注意力输出完成后、首个残差合并读取前',
-                   '释放私有残差、撤销绑定并隔离派生缓存',
-                   'mlp_hyper_connection.combine_and_mix','npu_hc_post.residual')
+                   '释放私有残差、撤销绑定并隔离派生缓存','read_attention_residual')
 RANGE = Role('matmul_inputs','matmul_inputs.1','全部行均有效时，在本次 BF16 矩阵乘实际取参前',
-             '排空真实读者，释放私有操作数，撤销绑定并隔离派生缓存',
-             'logits_processor._gather_logits','wo_b.all_reduce')
+             '排空真实读者，释放私有操作数，撤销绑定并隔离派生缓存','read_accumulated_product')
 NONFINITE = Role('projection_output','projection_output.1','投影已经完成、对应读者消费之前',
-                 '等待读者完成，释放私有结果、撤销绑定并隔离受影响的派生缓存',
-                 'logits_processor._gather_logits','torch._foreach_add')
+                 '等待读者完成，释放私有结果、撤销绑定并隔离受影响的派生缓存','read_projection_output')
 ORDER = Role('head_reduction','head_reduction.1','本地词表投影中按 K 分组重算，在原词表汇聚前送入逆序结果',
-             '释放私有重算结果，撤销包装，排空并隔离本次缓存',
-             'logits_processor._gather_logits','logits_processor._gather_logits')
+             '释放私有重算结果，撤销包装，排空并隔离本次缓存','gather_vocab_shards')
 VOCAB = Role('vocabulary','vocabulary.1','排空后在词表投影前一次写入选中的行',
-             '排空，原址恢复所持词表行并隔离派生缓存',
-             'torch.nn.functional.linear','torch.nn.functional.linear')
+             '排空，原址恢复所持词表行并隔离派生缓存','read_vocab_weights')
 
 GATE = Role('shared_gate','shared_gate.1','共享专家 Gate-Up 投影完成后、SwiGLU 读取前',
-            '释放临时操作数、撤销绑定并失效本服务派生缓存',
-            'npu_swiglu','npu_dequant_swiglu_quant')
+            '释放临时操作数、撤销绑定并失效本服务派生缓存','read_gate_up')
 
 MLP = Role('mlp_output','mlp_output.1','完成专家合并后，下一次残差合并读取前',
-           '撤销读者绑定，释放私有输出并失效受影响的缓存',
-           'attn_hyper_connection','npu_hc_post')
+           '撤销读者绑定，释放私有输出并失效受影响的缓存','read_expert_output')
 
 MAIN_CACHE = Role('main_cache','main_cache.1','当前序列的旋转后 K 进入主缓存写者时',
-                  '排空所有读者，撤销绑定，失效本服务的在途与前缀缓存',
-                  'generic_block_sparse_attention','npu_sparse_flash_mla')
+                  '排空所有读者，撤销绑定，失效本服务的在途与前缀缓存','read_paged_cache')
 
 ALIAS = Role('alias','alias.1','ND 写者取得原状态后、实际写入前',
-             '排空读者，释放副本、撤销绑定并失效受影响缓存',
-             'causal_conv1d_update','npu_sparse_flash_mla')
+             '排空读者，释放副本、撤销绑定并失效受影响缓存','read_updated_state')
 
 
 @dataclass(frozen=True)

@@ -35,7 +35,7 @@ def fixture(*, local=False, empty=False, wrong=False):
 
 
 class Grouped(unittest.TestCase):
-    def packet(self, role='w13', fused=False, local=False, empty=False):
+    def packet(self, role='w13', fused=False, local=False, empty=False, terminal=False):
         rows = fixture(local=local, empty=empty)
         w = torch.zeros((len(rows.counts), 8, 1), dtype=torch.int32)
         scale = torch.ones((len(w), 8), dtype=torch.int64)
@@ -50,7 +50,7 @@ class Grouped(unittest.TestCase):
                 s[j] = float('nan')
         if role == 'w2':
             s = s[:, None]
-        edge = ScaleRead(rows, SPEC, obj, role, (q, s), 3)
+        edge = ScaleRead(rows, SPEC, obj, role, (q, s), 3, terminal=terminal)
         data = dict(weight=[w], group_list_type=1, group_list=rows.counts)
         if fused:
             data.update(x=q, x_scale=s, weight_assist_matrix=[bias], weight_scale=[scale],
@@ -120,6 +120,62 @@ class Grouped(unittest.TestCase):
                 edge.invoke(lambda **kw:self.fail('unexpected read'), (), data,
                             fused=False, current_stream=lambda:4 if target=='stream' else 3)
 
+    def test_destructive_reader_keeps_original_codes(self):
+        for problem in ('normal','output_alias','source','scale','stream'):
+            with self.subTest(problem=problem):
+                edge,data=self.packet(role='w2',terminal=True)
+                snapshot=edge.q.clone()
+                original=edge.s.clone()
+                calls=[]
+                def consume(**kw):
+                    private=kw['x'][0]
+                    self.assertNotEqual(private.data_ptr(),edge.q.data_ptr())
+                    self.assertTrue(torch.equal(private,snapshot))
+                    passed=kw['per_token_scale'][0]
+                    expected=original.clone()
+                    expected[list(edge.rows.indices)]/=256
+                    self.assertTrue(torch.equal(passed.view(torch.int32),expected.view(torch.int32)))
+                    calls.append(1)
+                    private.fill_(11)
+                    if problem=='source':
+                        edge.q.fill_(12)
+                    if problem=='scale':
+                        passed.zero_()
+                    return [private if problem=='output_alias' else private.float()]
+                def run():
+                    return edge.invoke(consume,(),data,fused=False,current_stream=lambda:
+                                       4 if calls and problem=='stream' else 3)
+                if problem=='normal':
+                    _,proof=run()
+                    self.assertEqual(proof['private_code_bytes'],snapshot.numel())
+                    self.assertTrue(proof['private_code_changed'] and proof['source_intact'])
+                    self.assertTrue(torch.equal(edge.q,snapshot))
+                    self.assertTrue(torch.equal(edge.s.view(torch.int32),original.view(torch.int32)))
+                else:
+                    with self.assertRaisesRegex(ValueError,'GROUP_'):
+                        run()
+                    self.assertTrue(edge.unverified)
+                self.assertEqual(calls,[1])
+        with self.assertRaisesRegex(ValueError,'TERMINAL'):
+            self.packet(terminal=True)
+
+    def test_error_during_postcheck_cannot_report_safe(self):
+        from unittest.mock import patch
+        from fault_injection.b3.service_expert_reads import GroupedSession
+        context='fault_injection.b3.service_projection_grouped'
+        edge,data=self.packet()
+        def op(**kw):
+            return [edge.q.float()]
+        def read(base,args,kw,fused,stream):
+            with patch(context+'._same_words',side_effect=[True,RuntimeError('device read failed')]):
+                edge.invoke(base,args,kw,fused=fused,current_stream=lambda:3)
+        step=SimpleNamespace(phase='w2',reader=edge,read=read)
+        session=SimpleNamespace(current=lambda:step,recovery_required=False)
+        with self.assertRaisesRegex(RuntimeError,'device read failed'):
+            GroupedSession.read(session,False,op,**data)
+        self.assertTrue(session.recovery_required)
+        self.assertTrue(edge.unverified and not edge.completed)
+
     def test_failed_read_and_drift(self):
         for issue in ('operator','codes','copied','scale'):
             edge, data = self.packet()
@@ -134,7 +190,7 @@ class Grouped(unittest.TestCase):
                     edge.s[0] += 1
             with self.assertRaisesRegex((RuntimeError,ValueError), 'GROUP_|test abort'):
                 edge.invoke(op, (), data, fused=False, current_stream=lambda:3)
-            self.assertTrue(edge.started and not edge.completed)
+            self.assertTrue(edge.started and not edge.completed and edge.unverified)
 
 class GroupOrder(unittest.TestCase):
     def call(self, fused):
@@ -221,12 +277,24 @@ class GroupOrder(unittest.TestCase):
     def test_owner_ticket_and_two_shards(self):
         from fault_injection.b3.service_expert_binding import verify_group,prepared_shards,FILTER,METHOD
         from copy import deepcopy
+        from fault_injection.b3.service_reader_bindings import grouped_readers
         dispatch=dict(filter=FILTER,partial_scope=True,required='AllGather/count',
+                      adapter='w4a8_grouped.3',readers=grouped_readers([False,True]),
                       paths=['e1','e2'],experts=3,intermediate=32,fused=[False,True])
         rows=[dict(site='test',method=METHOD,dispatch=deepcopy(dispatch),tp=[0,1],rank=i,
                    ownership=dict(layout='intermediate_shard',first=16*i,stop=16*(i+1),experts=[0,3]),
                    ticket=str(i),witness='w'+str(i)) for i in range(2)]
         verify_group(rows,[0,1])
+        for change in ('name','version'):
+            broken=deepcopy(rows)
+            for b in broken:
+                if change=='name':
+                    b['dispatch']['readers']['w13'][1]='npu_quant_matmul'
+                else:
+                    b['dispatch']['adapter']='w4a8_grouped.2'
+                    del b['dispatch']['readers']
+            with self.assertRaisesRegex(ValueError,'GROUP_READER_'):
+                verify_group(broken,[0,1])
         prepared=[dict(unmodified=dict(count=12,rank=i,ticket=str(i),sha256=str(i)*64,bytes=1024))
                   for i in (0,1)]
         discovery={str(i):row for i,row in enumerate(rows)}
@@ -394,3 +462,39 @@ class InstalledGroup(unittest.TestCase):
             layers[-1].mlp.experts.routed_experts.w2_weight=torch.zeros((3,8,1),dtype=torch.int32)
             with self.assertRaisesRegex(ValueError,'STORAGE_CHANGED'):
                 obj.audit()
+
+class ProjectionReaderBindings(unittest.TestCase):
+    def test_shared_semantics_and_model_resolution(self):
+        from dataclasses import fields
+        from fault_injection.b3.service_catalogue import CONTRACTS, Role, ALIAS, PROJECTION
+        self.assertEqual([f.name for f in fields(Role)],['key','version','timing','restore','consumer'])
+        self.assertEqual(PROJECTION.consumer,'quantized_product')
+        for c in CONTRACTS.values():
+            for model in ('q4','v41'):
+                self.assertTrue(c.role.reader(model))
+        self.assertNotEqual(ALIAS.reader('q4'),ALIAS.reader('v41'))
+        for model in (None,'other'):
+            with self.assertRaisesRegex(ValueError,'SERVICE_MODEL'):
+                ALIAS.reader(model)
+
+    def test_recipe_in_discovery_and_active_status(self):
+        from dcatpfi_tools.service_control import site_recipe
+        from fault_injection.b3.service_expert_binding import NAMES
+        from fault_injection.b3.service_reader_bindings import grouped_readers
+        ident={'runtime':{'model_role':'qkv'}}
+        name,=NAMES
+        group=grouped_readers([False,True])
+        selected=dict(site='test',readers=group)
+        ctrl=SimpleNamespace(grouped=True,pinned=selected,current=dict(site='test'))
+        a=site_recipe(ctrl,name,ident,selected)
+        self.assertEqual(a,site_recipe(ctrl,name,ident,ctrl.current))
+        self.assertEqual(a['consumer_role'],'quantized_product')
+        self.assertEqual(a['reader_bindings']['w13'],['npu_grouped_matmul','grouped_matmul_swiglu_quant_v2'])
+        self.assertNotIn('npu_quant_matmul',a['consumer'])
+        with self.assertRaisesRegex(RuntimeError,'SERVICE_READER_SCOPE'):
+            site_recipe(ctrl,name,ident,dict(site='test'))
+        ctrl.grouped=False
+        self.assertEqual(site_recipe(ctrl,name,ident,dict(site='test'))['consumer'],'npu_quant_matmul')
+        for bad in ([],[0,1],[True,None]):
+            with self.assertRaises(ValueError):
+                grouped_readers(bad)

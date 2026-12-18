@@ -14,6 +14,7 @@ from .service_admission import deployment, location_identity
 from .service_catalogue import CONTRACTS, PROJECTION
 from .service_projection_plan import UNITS
 from .service_expert_reads import GroupedSession
+from .service_reader_bindings import grouped_readers
 from .service_mlp import unsharded
 from .service_moe import PREFIX, gather_for, inspect_path, shape, sources
 from .service_projection_events import require
@@ -155,7 +156,8 @@ class Inventory(LinearInventory):
                       sources=source,filter=FILTER,partial_scope=True,paths=[x.path for x in layers],
                       fused=[x.fused for x in layers],experts=experts,k=k,
                       intermediate=cfg.moe_intermediate_size,hidden=hidden,
-                      required='AllGather/count',adapter='w4a8_grouped.2')
+                      required='AllGather/count',adapter='w4a8_grouped.3',
+                      readers=grouped_readers([x.fused for x in layers]))
         owner=dict(layout='intermediate_shard',first=rank*local,stop=(rank+1)*local,
                    experts=[0,experts])
         self.targets={}
@@ -187,6 +189,13 @@ class Inventory(LinearInventory):
 
 
 def verify_group(records,members):
+    require(records and records[0]['dispatch'].get('adapter')=='w4a8_grouped.3',
+            'GROUP_READER_VERSION')
+    verify_record(records,members)
+
+
+def verify_record(records,members):
+    """Shape and ownership checks, including earlier sealed audit records."""
     require(tuple(members)==(0,1) and len(records)==len(members)
             and records[0]['method'] in (METHOD,ACT_METHOD)
             and all(r['method']==records[0]['method'] and r['dispatch']==records[0]['dispatch']
@@ -194,8 +203,15 @@ def verify_group(records,members):
             and all(len({r[k]for r in records})==len(records) for k in ('ticket','witness')),
             'GROUP_PARTIES')
     info=records[0]['dispatch']
+    if info.get('adapter')=='w4a8_grouped.3':
+        require(info['readers']==grouped_readers(info['fused']), 'GROUP_READER_SET')
+    else:
+        # Pinned historical development receipts predate the reader table.
+        require(info.get('adapter') in ('w4a8_grouped.1','w4a8_grouped.2')
+                and 'readers' not in info, 'GROUP_READER_VERSION')
     if records[0]['method']==ACT_METHOD:
-        require(info['adapter']=='w4a8_grouped.2' and info['unit'] in ('producer','borrowed_input')
+        require(info['adapter'] in ('w4a8_grouped.2','w4a8_grouped.3')
+                and info['unit'] in ('producer','borrowed_input')
                 and UNITS.get(info['mode'])==info['unit']
                 and info['opaque_activation_layers']==[i for i,v in enumerate(info['fused'])
                     if v and info['unit']=='producer'], 'GROUP_ACTIVATION_SCOPE')
