@@ -37,7 +37,7 @@ class Prebound(unittest.TestCase):
         stack.enter_context(patch.object(q,'readers_at',side_effect=pair))
         self.boots={'0':'first','1':'second'}
 
-    def build(self,rank):
+    def build(self,rank,names=q.NAMES):
         rig=Fixture(False)
         rig.runner=runner=Runner(**vars(rig.runner))
         runner.batch_sharder=None
@@ -77,7 +77,7 @@ class Prebound(unittest.TestCase):
                    measure=False,versions={},hardware='cpu',software={'sha256':'test'},
                    runtime=q.deployment(runner))
         cache=BoundInventory(runner,ident,ident['boot'],digest,spec)
-        inv=q.Inventory(runner,ident,cache,rig.ops)
+        inv=q.Inventory(runner,ident,cache,rig.ops,names=names)
         return rig,inv
 
     def test_single_group_scope_and_authorization(self):
@@ -118,6 +118,31 @@ class Prebound(unittest.TestCase):
                 self.assertEqual(facts['witness'],target.facts['witness'])
             with self.assertRaisesRegex(ValueError,'TRIAL_TARGET'):
                 self.build(inv.identity['rank'])[1].resolve(name,self.boots)
+
+    def test_read_edge_protocol_has_its_own_grants_and_never_rescans(self):
+        rigs=[self.build(rank,q.READERS) for rank in (0,1)]
+        with patch.object(q,'selection',side_effect=AssertionError('unplanned selection')):
+            for name in q.READERS:
+                rows=[inv.discovery([name],self.boots)[name] for rig,inv in rigs]
+                q.verify_group(rows,[0,1])
+                self.assertTrue(all(x['reason']=='ValueError SERVICE_READ_ONLY' for x in rows))
+                for rig,inv in rigs:
+                    binding=q.ProducerBinding(rig.runner,inv.targets[name],rig.ops)
+                    stamp=dict(service='q',owner='tester',generation=2,action='enable')
+                    binding.step('drained',stamp,name)
+                    binding.step('applied',stamp,name)
+                    rig.run(5)
+                    status=binding.snapshot()
+                    self.assertEqual(status['events']['intact_pairs'],20)
+                    self.assertFalse(status['recovery_required'])
+                    stamp['action']='disable'
+                    binding.step('drained',stamp,name)
+                    self.assertTrue(binding.step('applied',stamp,name)['bytes_verified'])
+        with patch.dict(os.environ,DCAT_DEDICATED_TASK='qsa-readers',
+                        DCAT_DEDICATED_DP='isolated-q4-1x2'):
+            from dcatpfi_tools.service_dedicated_worker import scope
+            self.assertEqual(scope(),q.READERS)
+            self.assertFalse(set(scope()) & set(q.NAMES))
 
     def test_lifecycle_each_name(self):
         rig,inv=self.build(1)

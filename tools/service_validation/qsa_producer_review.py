@@ -17,6 +17,22 @@ def amount(x):
     return type(x) is int and x >= 0
 
 
+def validate_operand(report,mode):
+    ev=report['events']
+    changed=sum(report['changed_rows'].values())
+    require(report['recovery_required'] is False and ev['intact_pairs']==report['readers'],
+            'UNCERTAIN_INPUT')
+    if mode=='previous':
+        require(ev.get('scaled_rows',0)==0 and
+                ev['borrowed_rows']==changed==ev['restored_rows']<=ev.get('eligible_pairs',0)
+                <=ev['valid_rows_read']//2, 'RESTORE_COUNT')
+    else:
+        require(mode=='transfer' and not ev.get('borrowed_rows',0) and
+                ev['scaled_rows']==changed==ev['valid_rows_read'], 'TRANSFER_COUNT')
+    return {k:ev[k] for k in ('intact_pairs','borrowed_rows','eligible_pairs','restored_rows','scaled_rows')
+            if k in ev}
+
+
 def production(report, paths, shared_scale):
     """Each observed physical reader must resolve to a declared reader."""
     ev = report['events']
@@ -95,6 +111,8 @@ def cycle(doc, apis, permit, contract, cfe):
             rep=item['value']['report']
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
             proof = production(rep,paths,shared)
+            if contract['unit']!='producer':
+                proof['read_operands']=validate_operand(rep,contract['mode'])
             for k in ('valid_rows','physical_rows','changed_rows','physical_reads','multi_reads',
                       'multi_changed_rows','producer_members','routes','route_sizes','events'):
                 for path,count in prior.get((r,k),{}).items():
@@ -120,7 +138,8 @@ def cycle(doc, apis, permit, contract, cfe):
 def review(folder):
     """Verify the exact wheel, group and generation. Never enroll the test runtime."""
     from dcatpfi_tools.service_install import ROOTS, WITNESS
-    from fault_injection.b3.service_qsa_prebound import NAMES, FILTER, verify_group
+    from fault_injection.b3.service_qsa_prebound import NAMES as PRODUCER_NAMES, READERS, FILTER, verify_group
+    from fault_injection.b3.service_projection_readers import ReaderStep
     evidence = json.loads((folder/'evidence.json').read_bytes())
     path=folder/'evidence.tar.gz'
     require(sha(path.read_bytes())==evidence['local_archive_sha256'] and evidence['phase']=='FINISHED'
@@ -149,9 +168,14 @@ def review(folder):
                 'ENVIRONMENT')
         build=json.loads(read('in/build.json'))
         wheel=read('in/'+build['wheel'])
+        task=json.loads(read('in/profile.json'))['protocol']
+        require(task in ('qsa-production','qsa-readers'),'TASK')
+        is_reader=task=='qsa-readers'
+        units=ReaderStep.units if is_reader else ('producer',)
+        NAMES=READERS if is_reader else PRODUCER_NAMES
         require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
                 build['clean_builds']==2 and json.loads(read('in/profile.json'))==
-                dict(api_count=1,model='q4',operation='dedicated-visual',protocol='qsa-production'),
+                dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task),
                 'BUILD')
         with zipfile.ZipFile(io.BytesIO(wheel)) as z:
             require(len(z.namelist())==len(set(z.namelist())),'WHEEL_DUPLICATE')
@@ -162,7 +186,7 @@ def review(folder):
         pre=json.loads(read('check/precheck.json'))
         capture=json.loads(read('check/producer-scope.json'))
         defs=json.loads(plan)
-        contracts=[v for v in defs['contracts'] if v['unit']=='producer']
+        contracts=[v for v in defs['contracts'] if v['unit'] in units]
         require(sha(plan)==capture['manifest'] and capture['filter']==FILTER and
                 contracts==capture['contracts'] and set(NAMES)==set(pre['variants']) and
                 pre['variants']=={c['name']:c['public'] for c in contracts} and
@@ -192,6 +216,23 @@ def review(folder):
                     and all(files[k]==v for k,v in software['loaded'].items()),'WORKER')
         require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0) and
                 doc('catalogue')['service']==run,'CATALOGUE')
+        controls=[]
+        if is_reader:
+            ref,=doc('dcat-'+contracts[0]['public'].split('.')[-1]+'-base')
+            for i in range(8):
+                label='control-'+str(i)
+                x,=doc(label)
+                idle=doc(label+'-idle')
+                choice,=x['response']['choices']
+                require(x['input_sha256']==ref['input_sha256'] and choice['index']==0 and
+                        choice['token_ids']==x['tokens'] and len(x['tokens'])==4 and
+                        idle['service']==run and idle['exit_code']==0 and idle['active_key'] is None
+                        and [r['rank'] for r in idle['ranks']]==[0,1] and
+                        all(r['ok'] and r['value']['owner'] is None and
+                            r['value']['report']==dict(idle=True,pins=0) for r in idle['ranks']),
+                        'PRE_GRANT_CONTROL')
+                controls.append(dict(tokens=x['tokens'],input_sha256=x['input_sha256'],
+                                     sha256=sha(read('device/'+label+'.json'))))
         cycles=[]
         for contract in contracts:
             name=contract['name']
@@ -212,6 +253,7 @@ def review(folder):
         return dict(schema=1, archive=evidence['local_archive_sha256'], wheel=build['sha256'],
                     manifest=sha(plan), implementation=expected, run=run, release=release,
                     model=actual['model'], image=actual['image'], cycles=cycles, scope=FILTER,
+                    pre_grant=controls, protocol=task,
                     dedicated=True, partial_scope=True, yellow_elf=False, qualification_granted=False,
                     dual_pass=[n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
                                                       for x in cycles if x['variant']==n)],

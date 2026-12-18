@@ -8,6 +8,7 @@ from collections import Counter
 from dataclasses import dataclass
 from .service_projection_events import Edge, ProductionStep, require
 from .service_projection_plan import UNITS
+from .service_projection_readers import ReaderStep
 from .service_catalogue import CONTRACTS, PROJECTION
 from .environment import fingerprint
 
@@ -28,13 +29,14 @@ class LinearSet:
     def ticket(self):
         return fingerprint(dict(manifest=self.manifest,selection=self.selection,binding=self.binding,
                                 name=self.name,version=self.version,epoch=self.epoch,
-                                adapter="linear_producer.1",
+                                adapter=("linear_reader.1" if UNITS[CONTRACTS[self.name].mode] in
+                                         ReaderStep.units else "linear_producer.1"),
                                 physical=self.physical,separate=self.separate))
 
 
 def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None):
     spec=CONTRACTS[name]
-    require(spec.role==PROJECTION and UNITS.get(spec.mode)=='producer','ROLE')
+    require(spec.role==PROJECTION and UNITS.get(spec.mode) in (*ProductionStep.units,*ReaderStep.units),'ROLE')
     view=cache.view(runner,identity,epoch,layers=layers,module_glob=module_glob)
     groups={}
     pairs={}
@@ -63,6 +65,8 @@ def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None):
         else:
             require(owners[0][2] is None,'PARTIAL_FUSION')
     physical=tuple(sorted((p,tuple(sorted(v))) for p,v in groups.items()))
+    if UNITS[spec.mode] in ReaderStep.units:
+        require(cache.profile=='q4' and len(separate)*2==len(physical),'READER_DOMAIN')
     return LinearSet(view['manifest'],view['selection'],view['binding'],name,
                      physical,tuple(separate),spec.version,epoch)
 
@@ -84,9 +88,19 @@ class BoundDispatch:
     """Single rank, one verified binding. The caller owns the scheduler fence."""
 
     def __init__(self,cache,runner,identity,epoch,name,ticket,*,layers=None,module_glob=None,
-                 measure=False):
+                 measure=False, target=None, current_stream=None):
         from .service_worker import RECIPES
-        scope=selection(cache,runner,identity,epoch,name,layers=layers,module_glob=module_glob)
+        if target is None:
+            scope=selection(cache,runner,identity,epoch,name,layers=layers,module_glob=module_glob)
+        else:
+            inv=target.inventory
+            require(inv.runner is runner and inv.identity is identity and inv.cache is cache and
+                    inv.targets[name] is target and target.scope.name==name and inv.epoch==epoch and
+                    layers is None and module_glob is None, 'STALE_TARGET')
+            scope=target.scope
+            inv.current(scope)
+        self.current_stream=current_stream
+        self.uncertain=False
         require(type(ticket) is str and ticket==scope.ticket, 'SCOPE_DRIFT')
         self.scope=scope
         self.cache=cache
@@ -143,7 +157,11 @@ class BoundDispatch:
                 require(len(now)==len(item.pointers) and
                         all(a==b and t is u and layout(u)==desc
                             for (a,t,desc),(b,u) in zip(item.pointers,now,strict=True)),'STALE_STORAGE')
-        self.step=ProductionStep(self.spec,self.modules,measure=self.measure)
+        if UNITS[self.spec.mode] in ReaderStep.units:
+            require(callable(self.current_stream),'READ_STREAM')
+            self.step=ReaderStep(self.spec,self.modules,measure=self.measure,current_stream=self.current_stream)
+        else:
+            self.step=ProductionStep(self.spec,self.modules,measure=self.measure)
 
     def produce(self,module,source,pair,spans,stream,*,prepared=False,prefix=None):
         """prepared means that the *actual* prepared-input path was taken."""
@@ -202,6 +220,7 @@ class BoundDispatch:
             self.failure=(self.step.first_error if self.step else None) or str(error)[:160]
             self.events['failed']+=1
         if self.step is not None:
+            self.uncertain |= bool(getattr(self.step,'uncertain',False))
             self.step.pending.clear()
             self.step=None
 

@@ -24,7 +24,7 @@ for path in "${paths[@]}"; do
   [[ "$path" == /usr/local/Ascend/* && "$path" != *..* ]] || exit 3
 done
 protocol="$(python -I -c "import json;print(json.load(open('/trial/profile.json')).get('protocol','visual'))")"
-if [[ "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" == qsa-production ]]; then
+if [[ "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" == qsa-production || "$protocol" == qsa-readers ]]; then
   [[ "$protocol" == tp-sum || "$2" == q4 ]]
   export DCAT_DEDICATED_TASK="$protocol" DCAT_SERVICE_PROFILE=q4-tp2 DCAT_DEDICATED_DP=isolated-q4-1x2
 fi

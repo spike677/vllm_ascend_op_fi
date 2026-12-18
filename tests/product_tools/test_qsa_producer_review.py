@@ -41,6 +41,24 @@ class ConsumerEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             production(self.record,self.paths,False)
 
+    def test_read_edge_requires_restore_of_all_modified_rows(self):
+        from tools.service_validation.qsa_producer_review import validate_operand
+        r=copy.deepcopy(self.record)
+        r['recovery_required']=False
+        r['events'].update(intact_pairs=4,borrowed_rows=4,restored_rows=4,eligible_pairs=4)
+        validate_operand(r,'previous')
+        r['events']['restored_rows']=3
+        with self.assertRaisesRegex(ValueError,'RESTORE_COUNT'):
+            validate_operand(r,'previous')
+        r['events'].update(borrowed_rows=0,restored_rows=0,scaled_rows=10)
+        with self.assertRaisesRegex(ValueError,'TRANSFER_COUNT'):
+            validate_operand(r,'transfer')
+        r['changed_rows']=dict(main=5,index=5)
+        validate_operand(r,'transfer')
+        r['recovery_required']=True
+        with self.assertRaisesRegex(ValueError,'UNCERTAIN_INPUT'):
+            validate_operand(r,'transfer')
+
     def test_replay_real_adapter(self):
         from test_qsa_prebound import Prebound
         from fault_injection.b3 import service_qsa_prebound as q

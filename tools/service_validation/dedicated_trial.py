@@ -23,14 +23,16 @@ require=cases.require
 PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
 RELOAD=PROFILE.get('protocol')=='projection-reload'
-PRODUCERS=PROFILE.get('protocol')=='qsa-production'
+READ_EDGES=PROFILE.get('protocol')=='qsa-readers'
+PRODUCERS=READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or PRODUCERS
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK')=='qsa-production'),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers')),'PRODUCER_ENV')
 if PRODUCERS:
-    from fault_injection.b3.service_qsa_prebound import NAMES as PRODUCTION_NAMES,FILTER,verify_group
+    from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
+    PRODUCTION_NAMES=READERS if READ_EDGES else NAMES
     require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
-             protocol='qsa-production',api_count=1),'PRODUCER_PROFILE')
+             protocol=os.environ['DCAT_DEDICATED_TASK'],api_count=1),'PRODUCER_PROFILE')
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
 if RELOAD:
     require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
@@ -115,7 +117,9 @@ def check():
     if PRODUCERS:
         from fault_injection.b3.service_projection_plan import installed
         digest,plan=installed()
-        reviewed=[x for x in plan['contracts'] if x['unit']=='producer']
+        from fault_injection.b3.service_projection_readers import ReaderStep
+        units=ReaderStep.units if READ_EDGES else ('producer',)
+        reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==dict(module_glob='*.self_attn.*') and not plan['executable'],
                 'PRODUCER_MANIFEST')
@@ -250,6 +254,16 @@ def authorize():
     else:
         census=merge_views(snapshots)
         require(census['run']==RUN and census['tp']=={0:[0],1:[1]} and census['ep']==[0,1],'TOPOLOGY')
+    if READ_EDGES:
+        # Observe the same short input before a grant even exists. No cache
+        # intervention here: no-fault repeats do not model a clean transition.
+        infer('warmup',[6])
+        idle('control-initial')
+        for i in range(8):
+            require(not (ROOT/'permit.json').exists() and not (ROOT/'isolated').exists(),
+                    'EXPECTED_UNAUTHORIZED_CONTROL')
+            infer('control-'+str(i),[0])
+            idle('control-'+str(i)+'-idle')
     targets={}
     for n in ORDER:
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
@@ -426,7 +440,8 @@ def run():
         else:
             authorize()
             command('catalogue',['dcat','list'])
-            infer('warmup',[6])
+            if not READ_EDGES:
+                infer('warmup',[6])
             for name in ORDER:
                 for registry in (False,True):
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')

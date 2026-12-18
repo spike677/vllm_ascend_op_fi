@@ -15,6 +15,7 @@ from .service_profiles import PROFILES, Q4
 from .service_projection_dispatch import BoundDispatch, selection
 from .service_projection_events import require
 from .service_projection_plan import UNITS
+from .service_projection_readers import ReaderStep
 from .service_qsa_input import PATHS, readers_at, review_sources
 from .service_qsa_production import QsaProduction
 from .service_worker import Binding, RECIPES, trial_checks
@@ -23,6 +24,8 @@ from .target_filter import select
 FILTER = {'module_glob':'*.self_attn.*'}
 NAMES = tuple(k for k,spec in CONTRACTS.items()
               if spec.role==PROJECTION and UNITS.get(spec.mode)=='producer')
+READERS = tuple(k for k,spec in CONTRACTS.items()
+                if spec.role==PROJECTION and UNITS.get(spec.mode) in ReaderStep.units)
 METHOD = 'QsaProduction'
 
 
@@ -92,14 +95,15 @@ class Target:
 
 class Inventory:
     """One generation, shared references and one owner ticket per contract."""
-    def __init__(self,runner,identity,cache,ops):
+    def __init__(self,runner,identity,cache,ops,*,names=NAMES):
         self.runner,self.identity,self.cache=runner,identity,cache
         self.epoch=identity['boot']
         self.layers=reviewed_layers(runner,identity,cache,ops.get_npu_format)
         self.targets={}
         self.ops=ops
         self.site=cache.prefix+'.*.self_attn.*'
-        for name in NAMES:
+        require(names in (NAMES,READERS),'COHORT')
+        for name in names:
             scope=selection(cache,runner,identity,self.epoch,name,module_glob=FILTER['module_glob'])
             require(len(scope.separate)==len(self.layers) and not CONTRACTS[name].persistent,
                     'PHYSICAL_CLOSURE')
@@ -153,8 +157,9 @@ class Session(QsaProduction):
         inv,scope=target.inventory,target.scope
         require(inv.runner is runner and inv.ops is ops and spec is RECIPES[scope.name],
                 'RUNNER_CHANGED')
+        from .service_qsa_production import _stream
         dispatch=BoundDispatch(inv.cache,runner,inv.identity,inv.epoch,scope.name,
-                               scope.ticket,measure=measure,module_glob=FILTER['module_glob'])
+                               scope.ticket,measure=measure,target=target,current_stream=_stream)
         super().__init__(dispatch,ops)
         self.module=target
 
@@ -163,8 +168,13 @@ class Session(QsaProduction):
             plan.current()
         return super().execute(base,scheduler_output,*args,**kwargs)
 
+    def detach(self):
+        require(not self.dispatch.uncertain, 'READER_RECOVERY_REQUIRED')
+        super().detach()
+
     def report(self):
         result=super().report()
+        result['recovery_required']=self.dispatch.uncertain
         events=result['events']
         readers=events.get('readers',0)
         hits=events.get('changed_reads',0)

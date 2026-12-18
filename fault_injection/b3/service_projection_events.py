@@ -38,6 +38,7 @@ class Packet:
     spans: tuple
     changed: tuple
     reference: tuple | None
+    source: torch.Tensor | None = None
 
 
 def storage(tensor):
@@ -49,7 +50,7 @@ def live_prefix(tensor, original, rows):
             and same(tensor, original[:rows]))
 
 
-def encode(spec, source, raw, spans):
+def validate_pair(source, raw, spans):
     require(isinstance(raw, (tuple, list)) and len(raw) == 2, 'PAIR')
     q, scales = raw
     _layout(source, q, scales)
@@ -61,6 +62,11 @@ def encode(spec, source, raw, spans):
         s=scales[region]
         finite.append(torch.isfinite(source[region]).all() & (torch.isfinite(s) & (s>0)).all())
     require(bool(torch.stack(finite).all().item()), 'INVALID_ACTIVE_VALUES')
+
+
+def encode(spec, source, raw, spans):
+    validate_pair(source, raw, spans)
+    q, scales = raw
     if type(spec) is Squeeze:
         return transform(source, q, scales, spans, spec)
     return transform_projection(source, q, scales, spans, spec)
@@ -72,8 +78,14 @@ class ProductionStep:
     The caller supplies trusted prebound objects, not address strings or
     selectors from a request. Each physical reader may occur once in a step.
     """
+    units = ('producer',)
+    retain_input = False
+
+    def _transform(self, source, raw, spans):
+        return encode(self.spec, source, raw, spans)
+
     def __init__(self, spec, modules, *, measure=False):
-        require(type(spec) in (Squeeze, Projection) and UNITS.get(spec.mode) == 'producer',
+        require(type(spec) in (Squeeze, Projection) and UNITS.get(spec.mode) in self.units,
                 'NOT_PRODUCER')
         require(modules and all(isinstance(key, str) and key for key in modules), 'PATHS')
         self.spec = spec
@@ -117,17 +129,19 @@ class ProductionStep:
                         weight.shape[0]==source.shape[1], 'OBJECT_CHANGED')
                 require(type(r.rows) is int and 0 < r.rows <= len(source), 'INVALID_PREFIX')
             require(any(r.rows == len(source) for r in readers), 'NO_FULL_READER')
-            codes, scales, skip = encode(self.spec, source, raw, spans)
+            codes, scales, skip = self._transform(source, raw, spans)
             for span in spans:
                 s=scales[span.start:span.stop]
                 require(bool((torch.isfinite(s) & (s>0)).all().item()),'INVALID_SCALE')
             changed = []
-            for s in spans:
+            for s in (() if self.retain_input else spans):
                 rows=slice(s.start,s.stop)
                 changed.append(((codes[rows]!=raw[0][rows]).any(dim=1) |
                                 (scales[rows]!=raw[1][rows]).reshape(-1)))
-            reference=(codes.clone(),scales.clone()) if self.measure else None
+            reference=(codes.clone(),scales.clone()) if self.measure or self.retain_input else None
             packet=Packet(codes,scales,stream,{r.path:r.rows for r in readers},spans,tuple(changed),reference)
+            if self.retain_input:
+                packet.source=source
             for other in self.pending.values():
                 require(not {storage(other.codes),storage(other.scales)} &
                         {storage(codes),storage(scales)}, 'PACKET_REUSE')
@@ -154,7 +168,7 @@ class ProductionStep:
                 raise exc
 
     def consume(self, path, stream, op, *args, **kwargs):
-        """Validate the actual arguments. Never modify, retry or replay a QMM."""
+        """Join the real arguments once. Never retry or replay a QMM."""
         self._ready()
         try:
             require(path in self.pending and path not in self.in_progress, 'NO_LIVE_PACKET')
@@ -179,12 +193,9 @@ class ProductionStep:
                 require(torch.equal(code,p.reference[0][:rows]) and
                         torch.equal(scale.view(-1).view(torch.int32),
                                     p.reference[1][:rows].view(-1).view(torch.int32)), 'PAIR_DRIFT')
-            # Keep a consumed prefix separate from the original producer's full rows.
-            counts=[c[:min(rows,r.stop)-r.start] for r,c in zip(p.spans,p.changed,strict=True)
-                    if rows>r.start]
             self.in_progress.add(path)
             try:
-                out=op(*args,**kwargs)
+                out,counts=self._deliver(p, rows, obj, op, args, kwargs)
             finally:
                 self.in_progress.remove(path)
             require(self.first_error is None and isinstance(out,torch.Tensor)
@@ -205,6 +216,11 @@ class ProductionStep:
         except Exception as exc:
             self._fail(exc)
             raise
+
+    def _deliver(self,p,rows,obj,op,args,kwargs):
+        counts=[c[:min(rows,r.stop)-r.start] for r,c in zip(p.spans,p.changed,strict=True)
+                if rows>r.start]
+        return op(*args,**kwargs),counts
 
     def finish(self):
         self._ready()

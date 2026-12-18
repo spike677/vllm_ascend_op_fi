@@ -21,15 +21,15 @@ def rehearsal():
 
 
 def producers():
-    return os.environ.get('DCAT_DEDICATED_TASK')=='qsa-production'
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers')
 
 
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     if producers():
         require(single_engine() and not v41(),'PRODUCER_SCOPE')
-        from fault_injection.b3.service_qsa_prebound import NAMES
-        return NAMES
+        from fault_injection.b3.service_qsa_prebound import NAMES, READERS
+        return READERS if task=='qsa-readers' else NAMES
     if rehearsal():
         from fault_injection.b3.service_catalogue import PROJECTION
         require(single_engine() and not v41(), 'RELOAD_TP2_Q4_ONLY')
@@ -114,7 +114,8 @@ class DedicatedWorker:
                             from fault_injection.b3.service_qsa_prebound import Inventory
                             cache,error=self._dcat_projection_cache
                             require(cache is not None and not error,'QSA_INVENTORY '+str(error)[:90])
-                            self._dcat_producers=Inventory(self.model_runner,row['identity'],cache,torch_npu)
+                            self._dcat_producers=Inventory(self.model_runner,row['identity'],cache,torch_npu,
+                                                          names=scope())
                     if stage=='resolve':
                         if producers():
                             row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])

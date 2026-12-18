@@ -208,6 +208,16 @@ def check_local_variant(runner, profile, name, target, config, selection):
                     and torch.equal(fp32, target.weight_scale.float()), 'QMM_SCALE_FP32')
     if spec.mode == 'previous' and profile.model is Q4:
         from .environment import fingerprint as digest
+        from .service_qsa_prebound import Target
+        if type(target) is Target:
+            # The single-module helper uses a fixed owner. The prebound path
+            # attests each module and every paired index reader at startup.
+            inv=target.inventory
+            require(inv.runner is runner and inv.targets[name] is target and target.scope.name==name
+                    and selection==target.facts and selection['ticket']==target.scope.ticket
+                    and len(inv.layers)==len(target.scope.separate)>0, 'QSA_TARGET')
+            inv.current(target.scope)
+            return
         plan = service_qsa_input.inspect_readers(runner, target)
         selection['dispatch'] = plan.describe()
         selection['witness'] = digest(dict(location=selection['witness'], dispatch=selection['dispatch']))

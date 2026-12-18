@@ -3977,8 +3977,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod73",
-    "next_action": "量化八行的 QSA 读侧适配与同条件空白对照，暂停 2/21 持久全位置写至原生恢复有证。",
-    "updated_at": "2026-12-18T16:23:35+08:00",
+    "next_action": "从本批提交双构建和离库实装，镜像无设备预检通过后手动核卡位。qprod74 先同配置无许可对照，再跑已选 20/31 双入口。",
+    "updated_at": "2026-12-18T16:29:10+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -5451,12 +5451,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T16:23:35+08:00",
+    "at": "2026-12-18T16:29:10+08:00",
     "head_at_check": "c42a1d88de315d0dfcb3e6cb936b6e42426575b2",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "量化八行的 QSA 读侧适配与同条件空白对照，暂停 2/21 持久全位置写至原生恢复有证。",
-    "status": "qprod73 已关闭，双入口十周期均有状态恢复。两个第三词差异相反，保留证据，不认定原因。",
+    "action": "从本批提交双构建和离库实装，镜像无设备预检通过后手动核卡位。qprod74 先同配置无许可对照，再跑已选 20/31 双入口。",
+    "status": "读侧复用同一调度、输入替换与临时尺度原语。1016 项通过、2 项平台跳过。重放 qprod73 结论相同。持久写保持阻塞。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -6189,7 +6189,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/visual-readers50.md": "b7d4629c2f0084fc3e44f28f1b94c200260fc3074523d63fc75749be38473be4",
       "fault_injection/b3/service_moe.py": "4f5eef12c2de9aa18ed360b6fb31626bc6710d4b813ccfc832852d34e468e96f",
       "fault_injection/b3/service_visual_cache.py": "30e2efc73643e94d4e36fa3f0fa9e5c56b401fd4b12c73bef6a06b508b5402c0",
-      "pyproject.toml": "2afbfdc9f4c7769fca91455b5ee8714c645e3b037ae5acb9a3167f989b95feae",
+      "pyproject.toml": "b18a3de270ec968ffb6384915bf549dee6738bddedcc3921d964d234023080d4",
       "tests/product_tools/replay_dp2_edges.py": "f4e58c7f967267440bc96a9279bee6b85321612c2c1e544e5f6cf8ce6c7b8fcb",
       "tests/product_tools/replay_moe_config.py": "1213d5b7e77e5254035b3bad2e8c5cce37160f02337c457f511f08a888a9331c",
       "tests/product_tools/replay_replica_gather.py": "689936381140993218c6106dbdaf552c021cf65f557907a3c9f3b104a3497b0e",
@@ -6316,11 +6316,11 @@
       "tests/product_tools/test_replica_permit.py": "30561c7ca3778a4c071cea1fd993aec5db47edef5ab369f4b1bd6ab266c8a2db",
       "tests/product_tools/test_replica_switch_cli.py": "af183a125cc84dc851e3b9cfb33c620435337bcf29fab00c3cad4d930653a295",
       "tools/service_validation/replica_visual_review.py": "fbcf3496d7bf14af96ebb3550515b2801148812781dd4d2407a2c4d60222eec8",
-      "tools/service_validation/build_dedicated.py": "938dd7180fd51e0b864422923e01457c8fcf3889d94342598102884527dd8884",
+      "tools/service_validation/build_dedicated.py": "635ac685387147d0d66624f44229974a465381127c0d35f7d83a4c6fbb0b646d",
       "tools/service_validation/check_atk18.py": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-      "tools/service_validation/dedicated_entry.sh": "c3269fd6a2d0647de9edc334fd33d8c1a1f7808ccae9dca120d266ad4c039ef0",
+      "tools/service_validation/dedicated_entry.sh": "b40a95c6d249a08bc49198622ece4f94e2c4ad5f922a2e6266099ad677c2634d",
       "tools/service_validation/dedicated_review.py": "ec503a7526102574674de0c0a186fb0c628bbb31e8e8402e1167fec3abdc5531",
-      "tools/service_validation/dedicated_trial.py": "060bf9a1e57c7e9d1c0ff453cea29e65a0a6a7584b23571c96c95a273ca0c98a",
+      "tools/service_validation/dedicated_trial.py": "ffcd248e301d3146ed5798ec6d8b04df0d4c53ec5f4b7a37058682128e0c310e",
       "tools/service_validation/dedicated_effects.py": "d17e90b473ed7ab4272fb2d563e9294f5baf8f79bb91bef83147fef4960ae413",
       "tests/product_tools/test_active_atk.py": "69f945317721635dbc335b56dd737056099731c4ca48d6aa2185086e5b09dc0a",
       "tests/product_tools/test_dedicated_review.py": "01f4ee28721165e6e1496576c9a88b26552858dfd17adf8971c87744eab1f572",
@@ -6368,9 +6368,9 @@
       "dcatpfi_tools/service_control.py": "182c0437da2fc6e317b671ac9ed66432e707a5b7d26fed855c7a1b9d054897fe",
       "dcatpfi_tools/service_dedicated.py": "48c3b4b64631596178988f230e024e5eb18f71cba412a72b4e7c9b91bd098a8a",
       "dcatpfi_tools/service_dedicated_single.py": "f37a608e5c03e7b911eb3868112656d5374e6343a1f4a8e1342f176d8edb291a",
-      "dcatpfi_tools/service_dedicated_worker.py": "4f55a64fc1339d36c1fa4c0456afc8c2d7165ae66ce08ed13234ed33cc1f763d",
+      "dcatpfi_tools/service_dedicated_worker.py": "6e9b94a2fc09e81b0ee116eaf1967f76855566ea079f88c4418db0364f0427d9",
       "fault_injection/b3/service_catalogue.py": "c1ff062ae46836c0a6358016323f8c478431fbd2a453747ed9d362c49ca33dbb",
-      "fault_injection/b3/service_worker.py": "68e7f9610f59269e42d863334517d0350bf6439c707429e69dab0b6622148cb3",
+      "fault_injection/b3/service_worker.py": "555055cc2c06c72f0b0818c4a73c9daf55fb41e459aaafcc19465c54165194be",
       "fault_injection/b3/service_tp_receipt.py": "b3c78af5eb87f95924c944e768c0541460059be492dbf632cf773db97651c287",
       "fault_injection/b3/service_tp_site.py": "ca53873cd3fd81a9fcfd2a756a574dab62b2359ca1a7a4c925b192d9dc9b751c",
       "fault_injection/b3/service_tp_sum.py": "3f6ce55704f98c16c88877d9914e236637489122bca3667231edf6cb919e38b9",
@@ -6468,8 +6468,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev71.json": "7126d8ae8d53bb3cf0ce7906d1b4fcc33b0eb2c767d218134004b205b446dda7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qreload71-resource.json": "fc0102007de6d809684bf96f5dd78cadf5f98e16833b8071cf526b5962b6b9a8",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qsa-production-sources.json": "8d48bb864dcd0e39b7877c381051773a0a0b8ba9f81a6f5bb7bb0267478c95f2",
-      "fault_injection/b3/service_projection_dispatch.py": "b303b87fcbea711f486429298beb8d4b116d1120d8d339b53102187babc16f7c",
-      "fault_injection/b3/service_projection_events.py": "b0735cc41367115720c187c333fd961c9267227d05f7e1d02762df316524e4ee",
+      "fault_injection/b3/service_projection_dispatch.py": "01a74b8a6c530a109d3c3241963467c4ee5c61a127239dfd02279092c97ebfe7",
+      "fault_injection/b3/service_projection_events.py": "f4e98ec26e853c34536f7d41b0b4d9218cedcf8e4eddd2c557b68110fa850c65",
       "fault_injection/b3/service_qsa_production.py": "4752a69efbde141540a134e3126f5c532fc3f2302b378888e32d3438041a039b",
       "tests/product_tools/test_projection_events.py": "2380f38a201f8f7dbd9aae5cdd12c6302fe4ff5e523f9d260a4f9f292d9a1f0e",
       "tests/product_tools/test_projection_producer_session.py": "de77beb9abf39635b535764c5454fd81cffa5c3ca74646d258bf70c6dc18b6a6",
@@ -6482,10 +6482,15 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qreload72-first-error.json": "3f4a825d0353f5236259cf83174f3f24dbaacf4a2439649d52d99167d17c232f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev73-installed.json": "9ca0a0cece994c2932f0e3cd001deb0a0899cc8370b28311edb576e9197027e0",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev73.json": "08c1bc0ce7d51ec22b1fd7ff96cc973d6f9a09dcbff9f82e16f40d6cfa0a90f1",
-      "tools/service_validation/qsa_producer_review.py": "d76d60e0977791e0fc65d157cb1563d5d667c6d398b9b78c82a5f6488248d77c",
-      "tests/product_tools/test_qsa_producer_review.py": "c9e5b7159c53fcfd91c881929996055c540aede133ea4e51432dfc56eb97ac41",
+      "tools/service_validation/qsa_producer_review.py": "85a8d077cb2832243b00daacb0c5a17e9652ea2226dc28c4d0c6e22f0f94120a",
+      "tests/product_tools/test_qsa_producer_review.py": "3868068d09ac646cd4dc7884a97198889cae05fc17f99ef9ac9623a1c4061bb8",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod73-review.json": "1fe2a111ce83f5ab36047bcbc3a382a1ba06c627f4b3bbaf0775dbd04592fa9f",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod73-control.json": "b2bc4079efa16770a10efb066af49fd75fb5b3af1386036edb96fd487df3c7cd"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod73-control.json": "b2bc4079efa16770a10efb066af49fd75fb5b3af1386036edb96fd487df3c7cd",
+      "fault_injection/b3/service_projection_readers.py": "eaf5ce6ee44e4b6961f59e745fcdf1e63d16856e8461eb3cc8515f1a3a7b30ca",
+      "fault_injection/b3/service_qsa_prebound.py": "d49383a8275833dcf955aa262f454f059a3a903dc3bd7d223fe782b006a05900",
+      "tests/product_tools/test_projection_readers.py": "0bc0b75822f3e80cf0dc3069648a42633e5d6d51e18704548e18749b76009255",
+      "tests/product_tools/test_qsa_prebound.py": "926bbe260f1100e220a147082e40036ef856c6e0088189ecf9a70affd7b00894",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev74-final.json": "1a157c02459cc18d1fb1bbc8fc1f2d12d9406601733e510931b33dd2f2a1db6b"
     },
     "preflight_only": [
       "qkl12",
@@ -7927,6 +7932,18 @@
         "Q2": 3,
         "V2": 26
       },
+      "qualification_granted": false
+    },
+    "dev74": {
+      "stage": "CPU_OK",
+      "rows": [
+        20,
+        31
+      ],
+      "units": [
+        "borrowed_input",
+        "consumer_scale"
+      ],
       "qualification_granted": false
     }
   },
