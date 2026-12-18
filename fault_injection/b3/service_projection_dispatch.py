@@ -71,7 +71,13 @@ def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None):
         qsa=cache.profile=='q4' and len(separate)*2==len(physical)
         queries=cache.profile=='v41' and all(len(group)==1 and group[0][0] in ('query','index_query')
                                               for _,group in physical)
-        require(qsa or queries,'READER_DOMAIN')
+        shared=spec.persistent and cache.profile=='v41' and all(
+            len(group)==1 and group[0][0] in ('shared_gate_up','shared_down') for _,group in physical)
+        if shared:
+            up={i for _,g in physical for r,i,_ in g if r=='shared_gate_up'}
+            down={i for _,g in physical for r,i,_ in g if r=='shared_down'}
+            require(up and up==down,'SHARED_PAIR_REQUIRED')
+        require(qsa or queries or shared,'READER_DOMAIN')
     return LinearSet(view['manifest'],view['selection'],view['binding'],name,
                      physical,tuple(separate),spec.version,epoch)
 

@@ -228,9 +228,78 @@ def v41_reads(report,dispatch,previous,*,forwards=None):
     return counts
 
 
-def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False):
+def shared_edges(report,dispatch,work,member,prior):
+    """Count twice-read physical slots by logical incidence, never by layer count."""
+    from collections import Counter
+    rows=report['shared_rows']
+    calls=report['shared_calls']
+    samples=report['first_shared']
+    layers=dispatch['geometry']['layers']
+    plan=dispatch['replay']
+    require(set(rows)==set(calls)==set(samples) and calls and not report['open_step']
+            and not report['recovery_required'] and report['first_failure'] is None,'SHARED_CALL_SET')
+    effective=Counter()
+    events=Counter()
+    reads=Counter()
+    valid=Counter()
+    for key,record in samples.items():
+        logical,actual=record['logical'],record['physical']
+        kind=record['mapping']
+        require(logical in layers and actual in layers and key==f'{logical}/{actual}/{kind}'
+                and (kind=='direct' and logical==actual or kind=='replay_cursor' and plan
+                     and actual==logical-plan['start'] and logical>=plan['start'])
+                and record['member']==member and record['members']==[0,1]
+                and record['mode']=='TENSOR_PARALLEL' and record['consumed'] is True
+                and record['path']=='A8_INT_FUSED' and record['join']=='torch._foreach_add[0][0]'
+                and record['gate_scale']=='bf16_qmm' and record['dequant_scale']=='fp32_swiglu'
+                and record['down_scale']=='bf16_qmm' and record['start']==0
+                and 0<record['valid']==record['rows']==record['executed']
+                and amount(calls[key]) and amount(rows[key]) and 0<calls[key]<=rows[key]
+                and rows[key]>=record['valid'] and record['injections']==0,'SHARED_READ_CHAIN')
+        effective[logical]+=rows[key]
+        events[logical]+=calls[key]
+        for side in ('gate','down'):
+            path=dispatch['readers'][actual][side]
+            reads[path]+=calls[key]
+            valid[path]+=rows[key]
+    f=work['forwards']
+    axis=report['axis']['counts']
+    tail=sum(1 for l in layers if plan and l>=plan['start'])
+    excluded=tail*work['excluded']
+    compact=tail*work['compacted']
+    for layer in layers:
+        removed=work['excluded'] if plan and layer>=plan['start'] else 0
+        require(events[layer]==f and effective[layer]==work['rows']-removed,'SHARED_LOGICAL_TOTAL')
+    expected=report['events']
+    require(axis['full_reads']==len(layers)*f-compact and axis.get('compacted_reads',0)==compact
+            and axis.get('excluded_rows',0)==excluded
+            and axis['full_rows']+axis.get('compacted_rows',0)==sum(effective.values())
+            and axis.get('compacted_steps',0)==work['compacted']
+            and (not compact or axis['compacted_rows']==compact*plan['window']),'SHARED_COMPACT_AXIS')
+    all_paths={row[k] for row in dispatch['readers'] for k in ('gate','down')}
+    require(reads==report['physical_reads'] and valid==report['valid_rows']==report['physical_rows']
+            and set(report['unobserved'])==all_paths-set(reads)
+            and expected['steps']==report['steps']==f
+            and expected['joins']==expected['gate_activations']==len(layers)*f
+            and sum(reads.values())==report['readers']==expected['persistent_reads']==2*len(layers)*f
+            and expected['persistent_rows']==expected['valid_rows_read']==sum(valid.values())
+            and not any(report['changed_rows'].values()) and not expected['failed'],'SHARED_COUNTS')
+    for field in ('shared_calls','shared_rows','first_shared'):
+        for k,old in prior.get((member,field),{}).items():
+            require(k in report[field] and (report[field][k]==old if field=='first_shared'
+                                            else report[field][k]>=old),'SHARED_REGRESSION')
+        prior[member,field]=report[field]
+    return dict(members={'1':f},routes=calls,sizes=rows,valid_rows=dict(valid),
+                physical_rows=dict(valid),missing=sorted(all_paths-set(reads)),work=work,
+                first=samples,axis=axis,reads=sum(reads.values()))
+
+
+def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
+          shared_ffn=False):
     from dcatpfi_tools.records import section
-    if v41:
+    if shared_ffn:
+        from fault_injection.b3.service_shared_prebound import FILTER, verify_group
+    elif v41:
         from fault_injection.b3.service_v41_prebound import FILTER, verify_group
     else:
         from fault_injection.b3.service_qsa_prebound import FILTER, verify_group
@@ -248,7 +317,11 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
     require(dispatch['variant']==contract['version'] and dispatch['filter']==FILTER and
             all(r['witness']==permit['targets'][name][str(r['rank'])] and
                 r['site']==opened['site']==clean['site'] for r in sites),'TARGETS')
-    if v41:
+    if shared_ffn:
+        paths={r[k] for r in dispatch['readers'] for k in ('gate','down')}
+        require(v41 and barriers and capacity and len(paths)==2*len(dispatch['geometry']['layers'])
+                and contract['mode'] in ('weight','weight_scale'),'SHARED_PAIR_CLOSURE')
+    elif v41:
         paths={r[k] for r in dispatch['readers'] for k in ('weight','index_weight') if k in r}
         require(not shared and not boundary and len(paths)==sum(len(dispatch['geometry'][k])
                 for k in ('layers','indices')),'QUERY_CLOSURE')
@@ -284,9 +357,10 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                      changed_elements=sum(r['elements'] for r in armed['written']['modified'].values()),
                      fully_restored=True))
     proofs = [r['unmodified'] for r in opened['drained']]
-    require(proofs[0]['index_sha256']==proofs[1]['index_sha256'] and
+    replica='down_scale_sha256' if shared_ffn else 'index_sha256'
+    require(proofs[0][replica]==proofs[1][replica] and
             all(p['count']>=2*len(paths) and p['bytes'] and len(p['sha256'])==64
-                and len(p['index_sha256'])==64 for p in proofs), 'INDEX_REPLICA')
+                and len(p[replica])==64 for p in proofs), 'REPLICA_MISMATCH')
     for stage in ('applied','verify'):
         require([r['operands'] for r in clean[stage]]==proofs and
                 [r['scope'] for r in clean[stage]]==[s['ticket'] for s in sites], 'READBACK')
@@ -302,13 +376,14 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
         for r,item in enumerate(query['ranks']):
             rep=item['value']['report']
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
-            proof = production(rep,paths,shared,resident=resident)
+            proof = (shared_edges(rep,dispatch,work,r,prior) if shared_ffn
+                     else production(rep,paths,shared,resident=resident))
             if resident:
                 require(rep['snapshot']==opened['applied'][r]['written']
                         and all(n>prior.get((r,'physical_reads'),{}).get(p,0)
                                 for p,n in rep['physical_reads'].items()),'SNAPSHOT_READS')
                 proof['reads_by_modified_path']=rep['physical_reads']
-            if v41:
+            if v41 and not shared_ffn:
                 proof['query_work']=expected_axis(rep,dispatch,work)
                 proof['query_routes']=v41_reads(rep,dispatch,prior.get((r,'queries'),{}),
                                                 forwards=work['forwards'])
@@ -328,7 +403,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             observed.append(proof)
         require(all(observed[0][k]==observed[1][k] for k in
                     ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
-        if v41:
+        if v41 and not shared_ffn:
             require(all(observed[0][k]==observed[1][k] for k in ('query_routes','query_axis','query_work')),
                     'V41_QUERY_PEER_ROUTES')
         if boundary:
@@ -732,10 +807,12 @@ def review(folder):
         wheel=read('in/'+build['wheel'])
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
-                         'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference'),'TASK')
+                         'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
+                         'v41-shared-snapshots'),'TASK')
         shared=task=='v41-shared-reference'
-        v41=shared or task in ('v41-queries','v41-snapshots')
-        snapshots=task in ('qsa-snapshots','v41-snapshots')
+        shared_ffn=task=='v41-shared-snapshots'
+        v41=shared or shared_ffn or task in ('v41-queries','v41-snapshots')
+        snapshots=shared_ffn or task in ('qsa-snapshots','v41-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
         grouped=activation or reference or task=='q4-grouped-scale'
@@ -752,6 +829,8 @@ def review(folder):
         if v41:
             from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
             units=(*ReaderStep.units,'producer')
+        if shared_ffn:
+            from fault_injection.b3.service_shared_prebound import FILTER,verify_group
         if snapshots:
             from fault_injection.b3.service_qsa_prebound import PERSISTENT as NAMES
             from fault_injection.b3.service_projection_snapshots import PersistentStep
@@ -868,6 +947,7 @@ def review(folder):
                     cycles.append(grouped_cycle(doc,apis,permit,contract,cfe))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
+                                        shared_ffn=shared_ffn,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files))
         cycles.sort(key=lambda c:c['generation'])

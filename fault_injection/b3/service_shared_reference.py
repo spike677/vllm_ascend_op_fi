@@ -28,8 +28,8 @@ def physical_index(logical, actual, plan, replay, experts):
     return 'replay_cursor'
 
 
-class SharedReference(SqueezeV1):
-    """Observe the first eligible step. An unproven reader never grants a trial."""
+class SharedReaders(SqueezeV1):
+    """The same pinned invocation chain for discovery and the installed lease."""
     def __init__(self, inv, root):
         self.inv,self.root,self.runner=inv,root,inv.runner
         self.pins=[]
@@ -43,12 +43,7 @@ class SharedReference(SqueezeV1):
         self.experts={}
         self.controls={}
 
-    def attach(self):
-        require(not self.pins and not self.records and not (self.root/'permit.json').exists(),
-                'SHARED_OBSERVER_ALREADY_ATTACHED')
-        self._bind(self.runner,'execute_model',self.execute)
-
-    def stage(self):
+    def resolve_layers(self):
         cache=self.inv.cache
         for key,expected in ((SHARED,SHARED_HASH['v41']),(MOE,SOURCES['v41'][MOE])):
             require(_digest(sys.modules.get(key))==expected,'SHARED_SOURCE_'+key)
@@ -72,6 +67,9 @@ class SharedReference(SqueezeV1):
                            '_run_a8_int_mlp','enqueue_gate_up_after_router'):
                 _method(ctl,method,getattr(cls,method))
             self.pairs[i],self.experts[i],self.controls[i]=pair,run,ctl
+    def stage(self):
+        if not self.pairs:
+            self.resolve_layers()
         self._bind(self.runner,'_prepare_inputs',self.prepare)
         for i,run in self.experts.items():
             self._bind(run,'forward',self.enter)
@@ -95,29 +93,6 @@ class SharedReference(SqueezeV1):
                                   reason=reason[:128] if isinstance(exc,ValueError)
                                   and reason.startswith(('PROJECTION_EVENT_SHARED_', 'D032_', 'PROJECTION_EVENT_REPLAY_'))
                                   else type(exc).__name__)
-
-    def execute(self,base,scheduler_output,*args,**kw):
-        if not (self.root/'observe-next').exists() or not scheduler_output.total_num_scheduled_tokens:
-            return base(scheduler_output,*args,**kw)
-        require(self.thread is None and not (self.root/'permit.json').exists()
-                and not (self.root/'isolated').exists(),'SHARED_NO_TRIAL')
-        self.thread=threading.get_ident()
-        try:
-            self.check(self.stage)
-            out=base(scheduler_output,*args,**kw)
-        finally:
-            self.thread=self.pending=self.frame=self.input=None
-            self.rows.clear()
-            self.detach()
-        done=[x['logical'] for x in self.records]
-        report=dict(boot=self.inv.identity['boot'],rank=self.rank,
-                    scheduled=int(scheduler_output.total_num_scheduled_tokens),reads=self.records,
-                    rows=self.rows.report(),pins=len(self.pins),failure=self.failure,
-                    complete=self.failure is None and done==list(self.pairs) and bool(done),
-                    injections=0,qualification_granted=False)
-        with (self.root/('shared-read-'+str(self.rank))).open('x',encoding='utf8') as f:
-            json.dump(report,f)
-        return out
 
     def prepare(self,base,scheduler_output,num_scheduled_tokens,*args,**kw):
         result=base(scheduler_output,num_scheduled_tokens,*args,**kw)
@@ -174,6 +149,7 @@ class SharedReference(SqueezeV1):
             c=self.pending
             if c is not None and len(args)>=2 and any(same(args[1],t.weight)
                                                         for t in (c.physical.gate,c.physical.down)):
+                self.check_lease(c.physical.gate if c.phase=='gate' else c.physical.down)
                 c.matmul(args,kw,out,stream())
         self.check(qmm)
         return out
@@ -183,6 +159,7 @@ class SharedReference(SqueezeV1):
         def dequant():
             c=self.pending
             if c is not None and c.phase=='activation' and same(kw.get('x'),c.submitted):
+                self.check_lease(c.physical.gate)
                 c.activation(args,kw,out,stream())
         self.check(dequant)
         return out
@@ -213,4 +190,38 @@ class SharedReference(SqueezeV1):
                 require(not kw,'SHARED_JOIN_FLAGS')
                 self.records.append(dict(c.joined(args,out),mapping=self.mapping))
         self.check(added)
+        return out
+
+    def check_lease(self,module):
+        pass
+
+
+class SharedReference(SharedReaders):
+    """Observe the first eligible step. An unproven reader never grants a trial."""
+    def attach(self):
+        require(not self.pins and not self.records and not (self.root/'permit.json').exists(),
+                'SHARED_OBSERVER_ALREADY_ATTACHED')
+        self._bind(self.runner,'execute_model',self.execute)
+
+    def execute(self,base,scheduler_output,*args,**kw):
+        if not (self.root/'observe-next').exists() or not scheduler_output.total_num_scheduled_tokens:
+            return base(scheduler_output,*args,**kw)
+        require(self.thread is None and not (self.root/'permit.json').exists()
+                and not (self.root/'isolated').exists(),'SHARED_NO_TRIAL')
+        self.thread=threading.get_ident()
+        try:
+            self.check(self.stage)
+            out=base(scheduler_output,*args,**kw)
+        finally:
+            self.thread=self.pending=self.frame=self.input=None
+            self.rows.clear()
+            self.detach()
+        done=[x['logical'] for x in self.records]
+        report=dict(boot=self.inv.identity['boot'],rank=self.rank,
+                    scheduled=int(scheduler_output.total_num_scheduled_tokens),reads=self.records,
+                    rows=self.rows.report(),pins=len(self.pins),failure=self.failure,
+                    complete=self.failure is None and done==list(self.pairs) and bool(done),
+                    injections=0,qualification_granted=False)
+        with (self.root/('shared-read-'+str(self.rank))).open('x',encoding='utf8') as f:
+            json.dump(report,f)
         return out

@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -78,7 +78,9 @@ class PairedControl:
             FILTER=projection_adapter().FILTER
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
-                return reject('EXPLICIT_EXPERT_SCOPE_REQUIRED' if grouped() else
+                return reject('EXPLICIT_SHARED_SCOPE_REQUIRED' if snapshot_task() and
+                              projection_adapter().ProducerBinding.replica_field=='down_scale_sha256' else
+                              'EXPLICIT_EXPERT_SCOPE_REQUIRED' if grouped() else
                               'EXPLICIT_QUERY_SCOPE_REQUIRED' if v41_queries() else 'EXPLICIT_QSA_SCOPE_REQUIRED',
                               required_filter=FILTER)
         if self.rehearsal:
@@ -284,7 +286,7 @@ class PairedControl:
         require(all(v is None for v in await call(pause,'wait',False)),'WAIT_UNPROVEN')
         await state(True)
         ev['drained_apis']=await g.confirm(self.census,op)
-        snapshots=enable and os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots')
+        snapshots=enable and snapshot_task()
         async def barrier(phase,label,*,prepared=None):
             start=time.monotonic_ns()
             rows=await work(phase)
@@ -322,10 +324,12 @@ class PairedControl:
                 admitted=False
                 ev['first_refusal']=dict(error='EXPERT_SHARD_DRIFT')
         elif admitted and enable and getattr(self,'producers',False):
-            index=[r['unmodified']['index_sha256'] for r in prepared]
+            replica=projection_adapter().ProducerBinding.replica_field
+            index=[r['unmodified'][replica] for r in prepared]
             if not index[0] or len(set(index))!=1:
                 admitted=False
-                ev['first_refusal']=dict(error='V41_INDEX_REPLICA_DRIFT' if v41_queries() else 'QSA_REPLICA_DRIFT')
+                ev['first_refusal']=dict(error='SHARED_DOWN_SCALE_DRIFT' if replica=='down_scale_sha256'
+                                         else 'V41_INDEX_REPLICA_DRIFT' if v41_queries() else 'QSA_REPLICA_DRIFT')
         if admitted and snapshots:
             try:
                 check_group(CONTRACTS[name].mode,sites,prepared)

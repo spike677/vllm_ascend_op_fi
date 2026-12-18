@@ -28,15 +28,18 @@ BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
 ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
 GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 GROUPED=GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
-SNAPSHOTS=PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
+SHARED_SNAPSHOTS=PROFILE.get('protocol')=='v41-shared-snapshots'
+SNAPSHOTS=SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
 SHARED_REFERENCE=PROFILE.get('protocol')=='v41-shared-reference'
-V41_QUERIES=SHARED_REFERENCE or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
+V41_QUERIES=SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
 PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or PRODUCERS
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')),'PRODUCER_ENV')
 if PRODUCERS:
-    if V41_QUERIES:
+    if SHARED_SNAPSHOTS:
+        from fault_injection.b3.service_shared_prebound import FILTER,verify_group
+    elif V41_QUERIES:
         from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
         PRODUCTION_NAMES=NAMES
     elif GROUPED:
@@ -162,7 +165,8 @@ def check():
                                     plan_scope=plan['development']['v41_dummy']['scope'],
                                     devices_used=False,qualification_granted=False))
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
-                and FILTER==dict(module_glob='*.mlp.experts.routed_experts' if GROUPED else '*.self_attn.*')
+                and FILTER==dict(module_glob='*.mlp.experts.routed_experts' if GROUPED else
+                                           '*.mlp.shared_experts.*' if SHARED_SNAPSHOTS else '*.self_attn.*')
                 and not plan['executable'],
                 'PRODUCER_MANIFEST')
         save('producer-scope',dict(manifest=digest,contracts=reviewed,filter=FILTER,
@@ -412,6 +416,13 @@ def exercise(n,registry):
                     and r['completed_steps']==r['steps']>0 and not r['recovery_required']
                     and r['events']['combined']*2==r['events']['intact_pairs']==r['readers']>0
                     for r in reports),'EXPERT_READS')
+    elif SHARED_SNAPSHOTS:
+        require(all(r['attempts']['failed']==0 and not r['open_step']
+                    and r['events']['joins']==r['events']['gate_activations']>0
+                    and 2*r['events']['joins']==r['readers']==sum(r['physical_reads'].values())
+                    for r in reports),'SHARED_READS')
+        # A written but unvisited physical layer remains explicitly uncovered.
+        # The independent reviewer requires full coverage to grant dual_pass.
     elif PRODUCERS:
         # Actual co-scheduling, numerical changes and recovered bytes are
         # reviewed separately. A single-request wave can legitimately skip.

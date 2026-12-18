@@ -195,6 +195,7 @@ def producer_report(result,uncertain):
 class ProducerBinding(Binding):
     """Reuse the service owner, transition, undo and generation protocol."""
     replica_role="qsa_index"
+    replica_field="index_sha256"
     def __init__(self,runner,target,ops):
         self.runner,self.target,self.adapter,self.ops=runner,target,Session,ops
         self.measure,self.role=False,PROJECTION
@@ -217,6 +218,9 @@ class ProducerBinding(Binding):
                 and live.dispatch.scope.ticket==self.target.scope.ticket
                 and all(getattr(o,n) is h for o,n,h,_,_ in live.pins))
 
+    def _replica(self,role,label):
+        return role==self.replica_role
+
     def _weights(self,originals=None):
         # Only at the two drained boundaries. No model scan or digest on status,
         # list, show, permit resolution or the second admission check.
@@ -232,11 +236,11 @@ class ProducerBinding(Binding):
                 fields[path+'.'+label]=proof
                 if originals is not None:
                     originals[path+'.'+label]={k:proof[k] for k in ('nbytes','sha256')}
-                if role==self.replica_role:
+                if self._replica(role,label):
                     replicas[path+'.'+label]=proof
         require(fields,'NO_OPERANDS')
         require(replicas,'INDEX_REPLICA_MISSING')
-        return dict(sha256=fingerprint(fields),index_sha256=fingerprint(replicas),count=len(fields),
+        return dict(sha256=fingerprint(fields),count=len(fields),**{self.replica_field:fingerprint(replicas)},
                     bytes=sum(x['nbytes'] for x in fields.values()))
 
     def _persistent_lease(self):

@@ -24,12 +24,19 @@ def grouped():
     return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')
 
 
+def snapshot_task():
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
+
+
 def v41_queries():
-    return os.environ.get('DCAT_DEDICATED_TASK') in ('v41-queries','v41-snapshots','v41-shared-reference')
+    return os.environ.get('DCAT_DEDICATED_TASK') in (
+        'v41-queries','v41-snapshots','v41-shared-reference','v41-shared-snapshots')
 
 
 def projection_adapter():
-    if v41_queries():
+    if os.environ.get('DCAT_DEDICATED_TASK')=='v41-shared-snapshots':
+        from fault_injection.b3 import service_shared_prebound as impl
+    elif v41_queries():
         from fault_injection.b3 import service_v41_prebound as impl
     elif grouped():
         from fault_injection.b3 import service_expert_binding as impl
@@ -46,7 +53,7 @@ def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     if producers():
         require(single_engine() and v41()==v41_queries(),'PRODUCER_SCOPE')
-        if task in ('qsa-snapshots','v41-snapshots'):
+        if snapshot_task():
             return projection_adapter().PERSISTENT
         if v41_queries():
             return projection_adapter().NAMES
@@ -243,7 +250,7 @@ class DedicatedWorker:
                    operation=data['operation'],name=name,site=data['site'],ok=True)
         with torch.inference_mode():
             torch.npu.synchronize()
-            journal=enabling and os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots')
+            journal=enabling and snapshot_task()
             previous=getattr(self,'_dcat_dp_sequence',None)
             self._dcat_dp_sequence=transition(previous,stage,data['operation'],journal)
             if stage in ('budget','drained','reserved','applied'):

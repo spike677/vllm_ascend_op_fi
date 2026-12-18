@@ -14,6 +14,19 @@ STRATEGY='snapshot_with_readback'
 BUDGET={'weight':128 << 20, 'weight_scale':4 << 20}
 
 
+def snapshot_paths(dispatch,mode):
+    readers=dispatch['readers']
+    if dispatch.get('reader_kind')=='shared_a8_tp':
+        up={r['gate'] for r in readers}
+        down={r['down'] for r in readers}
+        require(len(up)==len(down)==len(readers)>0 and up.isdisjoint(down),'QMM_SHARED_PATHS')
+        return up|down,down if mode=='weight_scale' else set()
+    paths={r[k] for r in readers for k in ('qkv','index','weight','index_weight') if k in r}
+    indices={r[k] for r in readers for k in ('index','index_weight') if k in r}
+    require(indices,'QMM_SET_INDEX_PATHS')
+    return paths,indices
+
+
 class SnapshotSet:
     """A rank-local undo set. The owning transition collects every rank's vote."""
     def __init__(self,target,spec,replica_role,*,budget=None):
@@ -65,7 +78,15 @@ class SnapshotSet:
                                           backing=desc[2]))
             require(not fields,'QMM_UNPINNED_OPERAND')
             self.entries[path]=(key,item)
-        require(self.indices and regions and len(devices)==1,'QMM_SET_BUDGET')
+        self.shared=replica_role=='shared_down'
+        if self.shared:
+            dispatch=target.facts['dispatch']
+            require(dispatch.get('reader_kind')=='shared_a8_tp','QMM_SHARED_DOMAIN')
+            paths,replicas=snapshot_paths(dispatch,spec.mode)
+            require(paths==set(self.entries) and self.indices=={r['down'] for r in dispatch['readers']},
+                    'QMM_SHARED_TARGET')
+            self.indices=replicas
+        require((self.indices or self.shared) and regions and len(devices)==1,'QMM_SET_BUDGET')
         self.budget=inventory(regions,spec.mode,(OBJECT[spec.mode],self.limit))
         require(self.budget['within_scope'] and self.total==self.budget['resident_bytes'],
                 'QMM_SET_BUDGET '+str(self.budget['gaps'][:1]))
@@ -184,7 +205,9 @@ class SnapshotSet:
     def evidence(self):
         index={field:v for field,v in self.during.items() if field.rsplit('.',1)[0] in self.indices}
         return dict(strategy=STRATEGY,scope=self.scope.ticket,writes=len(self.during),
-                    active=self.active,modified=self.during,index_sha256=fingerprint(index))
+                    active=self.active,modified=self.during,**(
+                        dict(down_scale_sha256=fingerprint(index) if index else None) if self.shared
+                        else dict(index_sha256=fingerprint(index))))
 
     def reader(self,path,module):
         require(self.active and not self.closed,'QMM_SET_NOT_ACTIVE')
@@ -258,15 +281,16 @@ def check_group(mode,sites,prepared,applied=None):
     votes=[]
     for rank,(site,row) in enumerate(zip(sites,prepared,strict=True)):
         dispatch=site['dispatch']
-        readers=dispatch['readers']
-        paths={r[k] for r in readers for k in ('qkv','index','weight','index_weight') if k in r}
-        indices={r[k] for r in readers for k in ('index','index_weight') if k in r}
+        paths,indices=snapshot_paths(dispatch,mode)
+        shared=dispatch.get('reader_kind')=='shared_a8_tp'
         undo=row['undo']
         before=undo['before']
         required='weight' if mode=='weight' else 'weight_scale'
         fields={path+'.'+required for path in paths}
         optional={path+'.weight_scale_fp32' for path in paths} if mode=='weight_scale' else set()
-        require(row['rank']==site['rank'] and indices and undo['paths']==len(paths)
+        if shared:
+            fields.update(optional)
+        require(row['rank']==site['rank'] and undo['paths']==len(paths)
                 and fields<=set(before)<=fields|optional
                 and undo['strategy']==dispatch['recovery']==STRATEGY
                 and undo['scope']==site['ticket']
@@ -274,8 +298,9 @@ def check_group(mode,sites,prepared,applied=None):
                 and all(x['nbytes']>0 and len(x['sha256'])==64 for x in before.values()),
                 'QMM_SET_PREPARE')
         def replicated(records):
-            return fingerprint({k:v for k,v in records.items() if k.rsplit('.',1)[0] in indices})
-        vote=[sorted(before),replicated(before)]
+            return fingerprint({k:v for k,v in records.items() if k.rsplit('.',1)[0] in indices}) if indices else None
+        tag='down_scale_sha256' if shared else 'index_sha256'
+        vote=[tag,sorted(before),replicated(before)]
         if applied is not None:
             record=applied[rank]
             proof=record['written']
@@ -285,8 +310,8 @@ def check_group(mode,sites,prepared,applied=None):
                     and after.keys()==before.keys() and proof['writes']==len(before)
                     and all(0<v['elements']<=before[k]['nbytes'] and len(v['sha256'])==64
                             and before[k]['sha256']!=v['sha256'] for k,v in after.items())
-                    and proof['index_sha256']==replicated(after),'QMM_SET_APPLY')
-            vote.append(proof['index_sha256'])
+                    and proof[tag]==replicated(after),'QMM_SET_APPLY')
+            vote.append(proof[tag])
         votes.append(vote)
     require(all(vote==votes[0] for vote in votes),'QMM_SET_REPLICA')
 

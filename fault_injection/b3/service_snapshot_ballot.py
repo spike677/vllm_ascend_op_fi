@@ -14,7 +14,7 @@ def grant_inputs(operation, rank, boot, scope, mode, cap, fields):
 
 
 def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepared=None):
-    from .service_projection_snapshots import BUDGET
+    from .service_projection_snapshots import BUDGET, snapshot_paths
 
     pre=phase=='budget'
     require(phase in ('budget','reserved') and pre==(prepared is None)
@@ -41,10 +41,11 @@ def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepa
                 and record['scope']==site['ticket'] and record['mode']==inv['mode']==mode
                 and type(cap['at_ns']) is int and start<=cap['at_ns']<=stop,
                 'QMM_BARRIER_IDENTITY')
-        paths={r[k] for r in site['dispatch']['readers']
-               for k in ('qkv','index','weight','index_weight') if k in r}
+        paths,_=snapshot_paths(site['dispatch'],mode)
         required={p+'.'+('weight' if mode=='weight' else 'weight_scale') for p in paths}
         optional={p+'.weight_scale_fp32' for p in paths} if mode=='weight_scale' else set()
+        if site['dispatch'].get('reader_kind')=='shared_a8_tp':
+            required.update(optional)
         require(paths and required<=set(fields)<=required|optional and not inv['aliases']
                 and inv['within_scope'] is True and inv['logical']==inv['allocations']==len(fields)
                 and cap['host']=='local-instance' and cap['device'].startswith('npu:')

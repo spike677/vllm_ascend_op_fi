@@ -225,3 +225,32 @@ class ReadOnlyReference(unittest.TestCase):
             copy1['reads'][0]['scale'].update(bad)
             with self.assertRaises(ValueError):
                 self.check(copy1)
+
+class SharedExpertPhysicalReads(unittest.TestCase):
+    def test_nested_replay_cannot_turn_one_physical_pair_into_two(self):
+        from tools.service_validation.qsa_producer_review import shared_edges
+        dispatch=dict(geometry={'layers':[0,1]},replay=dict(start=1,window=2),
+                      readers=[dict(gate='g0',down='d0'),dict(gate='g1',down='d1')])
+        work=dict(forwards=1,rows=3,compacted=1,excluded=1)
+        records={}
+        for i,kind in enumerate(['direct','replay_cursor']):
+            records[f'{i}/0/{kind}']=dict(logical=i,physical=0,mapping=kind,member=0,members=[0,1],
+                mode='TENSOR_PARALLEL',consumed=True,path='A8_INT_FUSED',join='torch._foreach_add[0][0]',
+                gate_scale='bf16_qmm',dequant_scale='fp32_swiglu',down_scale='bf16_qmm',
+                start=0,rows=3-i,valid=3-i,executed=3-i,injections=0)
+        report=dict(shared_rows={k:v['rows'] for k,v in records.items()},
+                    shared_calls={k:1 for k in records},first_shared=records,first_failure=None,
+                    physical_reads=dict(g0=2,d0=2),valid_rows=dict(g0=5,d0=5),physical_rows=dict(g0=5,d0=5),
+                    events=dict(steps=1,joins=2,gate_activations=2,persistent_reads=4,
+                                persistent_rows=10,valid_rows_read=10,failed=0),
+                    readers=4,steps=1,changed_rows={},open_step=False,recovery_required=False,
+                    unobserved=['d1','g1'],axis=dict(counts=dict(full_reads=1,full_rows=3,
+                        compacted_reads=1,compacted_rows=2,excluded_rows=1,compacted_steps=1)))
+        self.assertEqual(shared_edges(report,dispatch,work,0,{})['missing'],['d1','g1'])
+        for change in (dict(unobserved=[]),dict(physical_reads=dict(g0=1,d0=1,g1=1,d1=1)),
+                       dict(physical_rows=dict(g0=6,d0=6))):
+            with self.assertRaises(ValueError):
+                shared_edges(dict(report,**change),dispatch,work,0,{})
+        records['1/0/replay_cursor']['join']='returned'
+        with self.assertRaises(ValueError):
+            shared_edges(report,dispatch,work,0,{})
