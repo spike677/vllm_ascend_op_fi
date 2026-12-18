@@ -66,7 +66,10 @@ def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None):
             require(owners[0][2] is None,'PARTIAL_FUSION')
     physical=tuple(sorted((p,tuple(sorted(v))) for p,v in groups.items()))
     if UNITS[spec.mode] in ReaderStep.units:
-        require(cache.profile=='q4' and len(separate)*2==len(physical),'READER_DOMAIN')
+        qsa=cache.profile=='q4' and len(separate)*2==len(physical)
+        queries=cache.profile=='v41' and all(len(group)==1 and group[0][0] in ('query','index_query')
+                                              for _,group in physical)
+        require(qsa or queries,'READER_DOMAIN')
     return LinearSet(view['manifest'],view['selection'],view['binding'],name,
                      physical,tuple(separate),spec.version,epoch)
 

@@ -23,9 +23,13 @@ def _readers(entries, field):
     return owners
 
 
-def _methods(obj, names):
+def _methods(obj, names, originals=None):
     for name in names:
         method=getattr(obj,name)
+        if originals and (id(obj),name) in originals:
+            hook,base=originals[id(obj),name]
+            check(method is hook,'V41_REPLACED_HOOK')
+            method=base
         check(callable(method), 'V41_METHOD_'+name)
         yield getattr(method,'__func__',method)
 
@@ -53,7 +57,7 @@ class Layer:
     facts: dict
 
 
-def _query_route(attn):
+def _query_route(attn, originals=None):
     impl=attn.v41_impl
     overlap=impl.multistream_dsv4_dsa_overlap
     check(type(overlap) is bool, 'V41_OVERLAP')
@@ -66,7 +70,7 @@ def _query_route(attn):
           'V41_CV_SCHEME')
     # With no cache rows the same deployment uses the module directly.
     path='cv_module' if cv._has_communication else 'cv_quantize_matmul'
-    return path,(cv,*_methods(cv,('quantize','matmul')))
+    return path,(cv,*_methods(cv,('quantize','matmul'),originals))
 
 
 class AttentionLinks:
@@ -99,7 +103,7 @@ class AttentionLinks:
             except (TypeError, ValueError, RuntimeError, AttributeError, KeyError, IndexError) as exc:
                 self.failures[i]=str(exc)[:150]
 
-    def _pin(self,runner,i):
+    def _pin(self,runner,i,originals=None):
         cfg=self.config
         idx=self.topk.get(i)
         kv=self.kv.get(i)
@@ -127,7 +131,7 @@ class AttentionLinks:
         offset=self.tp.index(self.rank)*heads
         check(attn.n_local_heads==heads and tuple(attn.wq_b.weight.shape)==
               (cfg['q_lora_rank'],heads*cfg['head_dim']), 'V41_MAIN_SHARD')
-        route,cv=_query_route(attn)
+        route,cv=_query_route(attn,originals)
         refs=[attn,impl,role,attn.topology,attn.wq_b,*cv,
               *_methods(impl,('forward','_prepare_inputs_and_caches','_select_sparse_indices',
                               '_forward_attention','_apply_rotary'))]
@@ -165,7 +169,7 @@ class AttentionLinks:
                      index_partition=partition,main_route=route,registration=attn.v41_layer_name,
                      candidate_producer=self.pivot if i==idx and idx>self.pivot else None))
 
-    def view(self,runner,identity):
+    def view(self,runner,identity,*,wrappers=()):
         """Recheck only declared attention references. No prompt or tensor copies."""
         check(not self.cache.revoked and runner.model is self.cache.model and
               runner.vllm_config.compilation_config.static_forward_context is self.context and
@@ -179,11 +183,12 @@ class AttentionLinks:
             except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
                 for i in self.topk:
                     self.failures.setdefault(i,str(exc)[:150])
+        originals={(id(o),key):(wrapper,base) for o,key,wrapper,base,_ in wrappers}
         for i,previous in self.pins.items():
             if i in self.failures:
                 continue
             try:
-                now=self._pin(runner,i)
+                now=self._pin(runner,i,originals)
                 check(now.facts==previous.facts and len(now.refs)==len(previous.refs)
                       and all(x is y for x,y in zip(previous.refs,now.refs)), 'V41_REBOUND')
             except (TypeError, ValueError, RuntimeError, AttributeError, KeyError, IndexError) as exc:
