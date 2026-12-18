@@ -253,3 +253,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 16 时 19 分 · qprod73 已关闭
 
 先核 [queue-state.json](queue-state.json)。控制器 632637 已结束，退出码 0，实例已移除，隔离已撤销，ATK 停止数 0。两卡健康、无计算进程和设备句柄。原件 .codex-tmp/dcat-blue-1215-service-qprod73/evidence.tar.gz，SHA256 为 630f4dd3d01aa88488e06ffd4a02af7ca5f75c6edbd301106732f6fc89632a15。见[审查](qprod73-review.json)、[对照](qprod73-control.json)及[第 72 版独立首错](qreload72-first-error.json)。生产端五变体 10/10，限 QSA 所选分支。下一个动作是为两个读侧变体接入已绑定的同一组物理路径，保持无自动开窗。
+
+### 12 月 18 日 16 时 45 分 · qprod74 关闭
+
+双入口 4/4。控制器 802931 结束，退出码 0，实例移除，卡 2/5 无句柄和计算进程，健康正常。隔离撤销，未停 ATK。原件 .codex-tmp/dcat-blue-1215-service-qprod74/evidence.tar.gz，SHA256 为 56ede5470afde0599563524f71acdf0937a7cdb4693b1c4f123b6fffeb4b3339。见[审查](qprod74-review.json)及[许可前对照](qprod74-control.json)。dev75 输入已另封，先看 [queue-state.json](queue-state.json) 及远端实际状态，不重复启动。第 2、21 行仍受 qreload72 无故障重载首错阻塞。
