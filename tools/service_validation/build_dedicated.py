@@ -106,7 +106,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if reload_control:
         profile['protocol']='projection-reload'
         if reload_trace:
-            profile['diagnostic']='copy-phases-v1'
+            profile['diagnostic']='kernel-phases-v2'
     if projection:
         profile['protocol']=projection
     if paired_control:

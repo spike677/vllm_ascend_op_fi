@@ -51,7 +51,7 @@ if PRODUCERS:
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
 if RELOAD:
     expected=dict(model='q4',operation='dedicated-visual',protocol='projection-reload',api_count=1)
-    require(not V41 and PROFILE in (expected,dict(expected,diagnostic='copy-phases-v1')),'RELOAD_PROFILE')
+    require(not V41 and PROFILE in (expected,dict(expected,diagnostic='kernel-phases-v2')),'RELOAD_PROFILE')
 TRACE=PROFILE.get('measurement')=='tp-profiler'
 require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')

@@ -24,9 +24,10 @@ SOURCES={
     'layers.linear':'086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0',
     'utils':'93c3330a4e24f3518b974922f0d66d45d2f7a8c691deb235c01c84a9a247a1af',
 }
+W4='vllm_ascend.quantization.methods.w4a8.w4a8'
 SLOT=3
 NAME='dedicated-native-reload'
-MODE='copy-phases-v1'
+MODE='kernel-phases-v2'
 
 
 def check(ok,why):
@@ -55,11 +56,24 @@ def reviewed():
     online,=(code for code in layers.make_online_process_loader.__code__.co_consts
              if isinstance(code,CodeType) and code.co_name=='online_process_loader')
     codes=dict(buffer=online,process=layers._layerwise_process.__code__,
-               copy=helper.__code__,
+               copy=helper.__code__,post=layers._process_loaded_layer.__code__,
+               restore=layers._copy_and_restore_kernel_tensors.__code__,
                source=modules['model_loader.weight_utils'].safetensors_weights_iterator.__code__)
-    for key,lines in (('buffer',{205,206}),('process',{399,402,409,411}),('copy',{118})):
+    for key,lines in (('buffer',{205,206}),('process',{399,402,409,411}),('copy',{118}),
+                      ('post',{446,455}),('restore',{481,482,483,488,490})):
         check(lines<={n for _,_,n in codes[key].co_lines()},'LINES_'+key)
     check(merged.weight_loader.__code__.co_firstlineno==852,'MERGED_COLUMN')
+    from fault_injection.b3.service_moe_sources import SOURCES as routed
+    import vllm_ascend
+    module=sys.modules.get(W4)
+    # The image check need not initialize NPU operator extensions on the host.
+    path=Path(vllm_ascend.__file__).parent.joinpath(*W4.split('.')[1:]).with_suffix('.py')
+    check(sha256(path.read_bytes()).hexdigest()==routed['q4'][W4],'W4_SOURCE')
+    if module is not None:
+        fn=module.AscendW4A8DynamicFusedMoEMethod.process_weights_after_loading
+        check(Path(fn.__code__.co_filename).resolve()==path.resolve()
+              and {322,323,324,359}<={n for _,_,n in fn.__code__.co_lines()},'W4_METHOD')
+        codes['w4']=fn.__code__
     return codes,merged
 
 
@@ -95,6 +109,11 @@ class Probe:
         self.active=None
         self.confirmed=None
         self.started=monotonic()
+        self.method_sources={}
+        self.with_kernels=False
+        self.detailed=False
+        self.owner=None
+        self.restoring=None
 
     def send(self,event,**data):
         row=dict(event=event,seq=self.counts['sequence'],t=monotonic()-self.started,**data)
@@ -144,6 +163,67 @@ class Probe:
             self.buffered[id(args)]['counted_elements']=int(loc['num_loaded'])
             self.counts['counted']+=1
 
+    def fence(self,phase,**extra):
+        """Narrow timing only. A returned loader may still have submitted work."""
+        item=self.active
+        token=self.send('fence_begin',phase=phase,prior=self.confirmed,path=item['path'],
+                        order=item['order'],cls=item['cls'],replay=item['replay'],**extra)
+        self.sync()
+        self.confirmed=self.send('fence_end',token=token)
+
+    def kernel(self,kind,loc,n):
+        # Observe the actual processed tensors and their old destinations in
+        # the reload implementation. No temporary tensor or module is retained.
+        if not self.detailed or self.active is None or id(loc['layer'])!=self.owner:
+            return
+        if kind=='w4':
+            phase={322:'before_nz',323:'w13_nz',324:'w2_nz',359:'w13_packed',0:'w4_return'}.get(n)
+            if phase:
+                layer=loc['layer']
+                fields={k:self.describe(getattr(layer,k)) for k in ('w13_weight','w2_weight')
+                        if hasattr(layer,k)}
+                self.fence(phase,fields=fields)
+            return
+        if kind=='post':
+            if n==446:
+                cls=type(loc['quant_method'])
+                recipe=type(getattr(loc['quant_method'],'quant_method',None))
+                # Record only the exact installed implementation and its digest.
+                methods=[]
+                for impl in (cls,recipe):
+                    if impl is type(None):
+                        continue
+                    if impl not in self.method_sources:
+                        module=impl.__module__
+                        source=getattr(sys.modules.get(module),'__file__',None)
+                        self.method_sources[impl]=dict(module=module,name=impl.__qualname__,
+                            sha256=sha256(Path(source).read_bytes()).hexdigest() if source else None)
+                    methods.append(self.method_sources[impl])
+                self.fence('before_quant',methods=methods)
+            elif n==455:
+                self.fence('after_postprocess')
+            return
+        if self.restoring is not None:
+            self.fence('after_restore_copy',source_event=self.restoring)
+            self.restoring=None
+        if n in (482,488):
+            name=loc['name']
+            dst=loc['param' if n==482 else 'buffer']
+            src=getattr(loc['layer'],name)
+            self.fence('before_restore_copy',name=name,kind='parameter' if n==482 else 'buffer',
+                       src=self.describe(src),dst=self.describe(dst))
+            self.restoring=self.confirmed
+        elif n==490:
+            self.fence('before_rebind')
+
+    @staticmethod
+    def describe(tensor):
+        data=metadata(tensor)
+        if data and tensor.device.type=='npu' and not tensor.is_meta:
+            from torch_npu import get_npu_format
+            data['npu_format']=int(get_npu_format(tensor))
+        return data
+
     def process(self,loc,line):
         if line==399:
             layer=loc['layer']
@@ -153,6 +233,13 @@ class Probe:
                              cls=type(layer).__qualname__,replay=0)
             self.recent.append(self.active)
             self.tracked=isinstance(layer,self.merged)
+            self.owner=id(layer)
+            self.detailed=self.with_kernels and bool(path) and path.endswith((
+                '.linear_attn.in_proj_qkvz','.mlp.experts.routed_experts',
+                '.mlp.shared_expert.gate_up_proj'))
+            if self.detailed:
+                self.fence('before_materialize',buffered=len(loc['info'].loaded_weights),
+                           stage_on_cpu=bool(loc['info'].stage_on_cpu))
             if self.tracked:
                 info=loc['info']
                 self.send('materialize',**self.active,buffered=len(info.loaded_weights),
@@ -163,7 +250,12 @@ class Probe:
             self.active['materialized']=True
             if self.tracked:
                 self.barrier('materialized')
+            elif self.detailed:
+                self.fence('after_materialize')
         elif line==409:
+            if (self.detailed and not self.tracked and self.active['replay']
+                    and self.active['replay']%128==0):
+                self.fence('replay_progress',next_parameter=loc['name'])
             self.counts['replay_entered']+=1
             self.active['replay']+=1
             if self.tracked:
@@ -175,6 +267,8 @@ class Probe:
                           source=metadata(args.arguments.get('loaded_weight')))
         elif line==411:
             self.active['processed_inputs']=True
+            if self.detailed:
+                self.fence('after_replay')
 
     def copied(self,loc,caller):
         if self.active is None or not self.tracked:
@@ -195,6 +289,11 @@ class Probe:
         if kind=='process' and self.active is not None:
             self.counts['processed']+=1
             self.active['returned']=True
+            if self.detailed:
+                check(self.restoring is None,'UNCLOSED_RESTORE')
+                self.fence('layer_complete')
+            self.detailed=False
+            self.owner=None
             if self.tracked:
                 self.send('layer_return',**self.active)
             self.active=None
@@ -206,7 +305,9 @@ class Probe:
         check(monitor.get_tool(SLOT) is None,'TOOL_IN_USE')
         events=monitor.events
         kinds={v:k for k,v in codes.items()}
-        check(len(kinds)==4,'CODES')
+        basic={'process','buffer','copy','source'}
+        self.with_kernels=set(codes)-{'w4'}==basic|{'post','restore'}
+        check(len(kinds)==len(codes) and (set(codes)==basic or self.with_kernels),'CODES')
         def line(code,n):
             if get_ident()!=self.thread:
                 return
@@ -216,6 +317,8 @@ class Probe:
                 self.process(frame.f_locals,n)
             elif kind=='buffer' and n in (205,206):
                 self.buffer(frame.f_locals,n)
+            elif kind in ('post','restore','w4') and self.detailed:
+                self.kernel(kind,frame.f_locals,n)
             elif kind=='copy' and n==118 and self.active is not None:
                 self.copied(frame.f_locals,frame.f_back)
 
@@ -225,6 +328,8 @@ class Probe:
 
         def returned(code,offset,value):
             if get_ident()==self.thread:
+                if kinds[code]=='w4':
+                    self.kernel('w4',sys._getframe(1).f_locals,0)
                 self.returned(kinds[code])
 
         callbacks={}
@@ -239,7 +344,7 @@ class Probe:
                 masks[code]=monitor.get_local_events(SLOT,code)
                 check(not masks[code],'LOCAL_EVENTS')
                 mask=events.PY_YIELD if role=='source' else events.LINE
-                if role in ('process','copy'):
+                if role in ('process','copy','w4'):
                     mask|=events.PY_RETURN
                 monitor.set_local_events(SLOT,code,mask)
             yield
@@ -262,6 +367,7 @@ def trace(worker,operation,run):
           and worker._dcat_reload_stage==('prepared',operation)
           and not getattr(worker,'_dcat_binding',None),'SCOPE')
     codes,merged=reviewed()
+    check('w4' in codes,'W4_NOT_LOADED')
     # Only the separate diagnostic rehearsal builds a reverse-name table.
     # Store integers and names, never modules, views, tensors or frames.
     paths={id(m):p for p,m in worker.model_runner.model.named_modules()}
