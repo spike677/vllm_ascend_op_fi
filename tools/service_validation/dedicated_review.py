@@ -123,7 +123,7 @@ def switch(record, key, apis, action, permit):
     return totals
 
 
-def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False):
+def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False):
     boots=[x['boot'] for x in apis[0]['identity']]
     run=apis[0]['frontend']['run']
     def command(phase, action):
@@ -150,6 +150,10 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     tp=name=='b3.row38.communication_quant.entry'
     if (tp or producers) and apis[0]['identity'][0]['profile']=='q4-tp2':
         samples=[[0],[1],[2,3],[4,5,6]]
+    if boundary:
+        from tools.service_validation.visual_cases import boundary_samples
+        require(producers and apis[0]['identity'][0]['profile']=='q4-tp2','BOUNDARY_SCOPE')
+        samples=boundary_samples()
     base=response('base',samples[0])
     before=switch(opened,key,apis,'enable',permit)
     hits, readers, consumed = [0,0],[0,0],[0,0]

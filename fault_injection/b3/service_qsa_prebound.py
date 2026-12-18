@@ -102,7 +102,7 @@ class Inventory:
         self.targets={}
         self.ops=ops
         self.site=cache.prefix+'.*.self_attn.*'
-        require(names in (NAMES,READERS),'COHORT')
+        require(names in (NAMES,READERS,NAMES+READERS),'COHORT')
         for name in names:
             scope=selection(cache,runner,identity,self.epoch,name,module_glob=FILTER['module_glob'])
             require(len(scope.separate)==len(self.layers) and not CONTRACTS[name].persistent,

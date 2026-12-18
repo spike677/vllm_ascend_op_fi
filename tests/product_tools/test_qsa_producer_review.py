@@ -59,6 +59,39 @@ class ConsumerEvidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'UNCERTAIN_INPUT'):
             validate_operand(r,'transfer')
 
+    def test_real_length_is_joined_to_each_physical_consumer(self):
+        from test_qsa_prebound import Prebound
+        from fault_injection.b3 import service_qsa_prebound as q
+        from tools.service_validation.qsa_producer_review import classify_reads
+        case=Prebound()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        names=q.NAMES+q.READERS
+        rig,inv=case.build(0,names)
+        self.assertEqual(len(names),7)
+        for name in names:
+            session=q.Session(rig.runner,inv.targets[name],rig.ops,q.RECIPES[name],measure=False)
+            session.attach()
+            try:
+                prior={}
+                for n in (255,256,257,258):
+                    rig.shared=n<=256
+                    rig.run(n-1)  # Fixture appends one physical padding row.
+                    row=json.loads(json.dumps(session.report()))
+                    paths=set(session.dispatch.modules)
+                    summary=classify_reads(row,paths,q.RECIPES[name].mode=='shared_int8',prior)
+                    prior=row['reader_routes']
+                self.assertEqual(summary['shared/255']['paths'],20)
+                self.assertEqual(summary['shared/256']['paths'],20)
+                self.assertEqual(summary['local/257']['paths'],20)
+                self.assertEqual(summary['local/258+']['paths'],10)
+                self.assertEqual(summary['shared/256']['physical_rows'],10*(256+255))
+                prior[next(iter(paths))]['shared/255']['calls']+=1
+                with self.assertRaisesRegex(ValueError,'ROUTE_'):
+                    classify_reads(row,paths,False,{})
+            finally:
+                session.detach()
+
     def test_replay_real_adapter(self):
         from test_qsa_prebound import Prebound
         from fault_injection.b3 import service_qsa_prebound as q

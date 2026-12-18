@@ -21,7 +21,7 @@ def rehearsal():
 
 
 def producers():
-    return os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers')
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary')
 
 
 def scope():
@@ -29,6 +29,8 @@ def scope():
     if producers():
         require(single_engine() and not v41(),'PRODUCER_SCOPE')
         from fault_injection.b3.service_qsa_prebound import NAMES, READERS
+        if task=='qsa-boundary':
+            return NAMES+READERS
         return READERS if task=='qsa-readers' else NAMES
     if rehearsal():
         from fault_injection.b3.service_catalogue import PROJECTION

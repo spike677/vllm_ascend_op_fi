@@ -120,6 +120,10 @@ class BoundDispatch:
         self.rows=Counter()
         self.multiple=Counter()
         self.bands=Counter()
+        # The producer length is not necessarily the actual QMM row count
+        # (the indexer may read only a prefix). Keep both in fixed buckets.
+        self.step_routes={}
+        self.by_reader={path:{} for path in self.modules}
         self.members=Counter()
         self.changed_multi=Counter()
         self.measure=measure
@@ -184,6 +188,8 @@ class BoundDispatch:
         self.members[len(spans)]+=1
         self.routes[route]+=1
         self.bands[route+'/'+band]+=1
+        for edge in edges:
+            self.step_routes[edge.path]=route+'/'+band
         return result
 
     def consume(self,module,stream,op,*args,**kwargs):
@@ -203,12 +209,18 @@ class BoundDispatch:
             self.abort(error)
             raise
         for path,item in self.step.readbacks.items():
+            name=self.step_routes.pop(path)
+            bucket=self.by_reader[path].setdefault(name,Counter())
+            bucket.update(calls=1,rows=item['physical'],valid=item['valid'],changed=item['changed'],
+                          multi=int(item['members']>1),
+                          multi_changed=item['changed'] if item['members']>1 else 0)
             self.changed[path]+=item['changed']
             self.valid[path]+=item['valid']
             self.rows[path]+=item['physical']
             if item['members']>1:
                 self.multiple[path]+=1
                 self.changed_multi[path]+=item['changed']
+        require(not self.step_routes,'UNJOINED_ROUTE')
         self.step=None
         self.events.update(outcome['events'])
         self.events['steps']+=1
@@ -221,6 +233,7 @@ class BoundDispatch:
             self.events['failed']+=1
         if self.step is not None:
             self.uncertain |= bool(getattr(self.step,'uncertain',False))
+            self.step_routes.clear()
             self.step.pending.clear()
             self.step=None
 
@@ -228,6 +241,8 @@ class BoundDispatch:
         return dict(ticket=self.scope.ticket,events=dict(self.events),routes=dict(self.routes),
                     changed_rows=dict(self.changed),valid_rows=dict(self.valid),physical_rows=dict(self.rows),
                     multi_reads=dict(self.multiple),route_sizes=dict(self.bands),
+                    reader_routes={p:{k:dict(v) for k,v in groups.items()}
+                                   for p,groups in self.by_reader.items()},
                     multi_changed_rows=dict(self.changed_multi),producer_members=dict(self.members),
                     physical_reads=dict(self.reads),unobserved=sorted(set(self.modules)-self.reads.keys()),
                     first_failure=self.failure,open_step=self.step is not None)

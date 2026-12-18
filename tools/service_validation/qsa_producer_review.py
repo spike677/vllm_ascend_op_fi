@@ -77,7 +77,41 @@ def production(report, paths, shared_scale):
                 members=co, sizes=report['route_sizes'], skipped_single=ev.get('NOT_CO_SCHEDULED',0))
 
 
-def cycle(doc, apis, permit, contract, cfe):
+def classify_reads(report, paths, shared_scale, prior):
+    """Join route, real consumer and change. A large request alone proves none."""
+    groups=report['reader_routes']
+    require(set(groups)==paths, 'ROUTED_PATH')
+    sizes=report['route_sizes']
+    totals={key:0 for key in sizes}
+    fields={'calls':'physical_reads','rows':'physical_rows','valid':'valid_rows',
+            'changed':'changed_rows','multi':'multi_reads','multi_changed':'multi_changed_rows'}
+    for path,parts in groups.items():
+        require(set(prior.get(path,{}))<=set(parts)<=set(sizes),'ROUTE_KEYS')
+        for k,record in parts.items():
+            route,band=k.split('/')
+            require(route in ('local','shared') and band in ('1','2-254','255','256','257','258+')
+                    and set(record)==set(fields) and all(amount(count) and
+                    prior.get(path,{}).get(k,{}).get(f,0)<=count
+                    for f,count in record.items()), 'ROUTE_COUNTS')
+            require(0<record['calls']<=record['valid']<=record['rows'] and
+                    record['multi_changed']<=record['changed']<=record['valid'] and
+                    record['multi']<=record['calls'] and (record['multi'] or not record['multi_changed'])
+                    and (not shared_scale or record['changed']==record['multi_changed']), 'ROUTE_ROWS')
+            totals[k]+=record['calls']
+        for column,target in fields.items():
+            require(sum(v[column] for v in parts.values())==report[target].get(path,0),
+                    'ROUTE_RECONCILE')
+    require(all(totals[k]==n*(2 if k.startswith('shared/') else 1)
+                for k,n in sizes.items()),'ROUTE_READERS')
+    return {k:dict(paths=sum(k in a for a in groups.values()),
+                   changed_paths=sum(a.get(k,{}).get('changed',0)>0 for a in groups.values()),
+                   changed_rows=sum(a.get(k,{}).get('changed',0) for a in groups.values()),
+                   physical_rows=sum(a.get(k,{}).get('rows',0) for a in groups.values()),
+                   multi_changes=sum(a.get(k,{}).get('multi_changed',0) for a in groups.values()))
+            for k in sizes}
+
+
+def cycle(doc, apis, permit, contract, cfe, *, boundary=False):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_qsa_prebound import FILTER, verify_group
     name, public = contract['name'], contract['public']
@@ -86,7 +120,7 @@ def cycle(doc, apis, permit, contract, cfe):
     prog, selector = ('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
     args = [prog, 'enable' if cfe else 'inject', selector, '--module-glob', FILTER['module_glob']]
     require(doc(label+'-open-command')['argv'] == args, 'EXPLICIT_SCOPE')
-    result = review_cycle(doc,label,apis,permit,name,public,prog,producers=True)
+    result = review_cycle(doc,label,apis,permit,name,public,prog,producers=True,boundary=boundary)
     opened, clean = (doc(label+'-'+phase)['evidence'] for phase in ('open','clean'))
     sites = [opened['discovery'][str(r)] for r in (0,1)]
     verify_group(sites,[0,1])
@@ -104,6 +138,7 @@ def cycle(doc, apis, permit, contract, cfe):
         require([r['operands'] for r in clean[stage]]==proofs and
                 [r['scope'] for r in clean[stage]]==[s['ticket'] for s in sites], 'READBACK')
     prior = {}
+    bands = []
     for i,wave in enumerate(result['waves']):
         query = doc(label+'-query-'+str(i))
         observed = []
@@ -111,6 +146,9 @@ def cycle(doc, apis, permit, contract, cfe):
             rep=item['value']['report']
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
             proof = production(rep,paths,shared)
+            if boundary:
+                proof['branches']=classify_reads(rep,paths,shared,prior.get((r,'branches'),{}))
+                prior[r,'branches']=rep['reader_routes']
             if contract['unit']!='producer':
                 proof['read_operands']=validate_operand(rep,contract['mode'])
             for k in ('valid_rows','physical_rows','changed_rows','physical_reads','multi_reads',
@@ -121,7 +159,20 @@ def cycle(doc, apis, permit, contract, cfe):
             observed.append(proof)
         require(all(observed[0][k]==observed[1][k] for k in
                     ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
-        if i<2:
+        if boundary:
+            requests=doc(label+'-wave-'+str(i))
+            lengths=[]
+            for req in requests:
+                body=req['response']
+                usage=body['usage']
+                require(len(body['prompt_token_ids'])==usage['prompt_tokens'],'INPUT_TOKENS')
+                lengths.append((usage['prompt_tokens'],
+                                (usage.get('prompt_tokens_details') or {}).get('cached_tokens')))
+            previous=bands[-1]['cumulative'] if bands else {}
+            counts=observed[0]['sizes']
+            bands.append(dict(prompts=lengths,cumulative=counts,
+                              delta={k:v-previous.get(k,0) for k,v in counts.items() if v>previous.get(k,0)}))
+        if i<(3 if boundary else 2):
             require(set(observed[0]['members'])=={'1'} and
                     (not shared or wave['hits']==[0,0]), 'SINGLE_REQUEST')
     result['persistent'] = sum(min(w['hits'])>0 for w in result['waves'])>=2
@@ -129,6 +180,15 @@ def cycle(doc, apis, permit, contract, cfe):
     for w in result['waves']:
         w['readers']=w.pop('images')
     result['change_on_all_paths']=not any(p['without_change'] for p in observed)
+    if boundary:
+        result['bands']=bands
+        # A2 separate weights. This is a measured scope, not an A3 expectation.
+        required=('shared/255','shared/256','local/257')
+        result['observed_boundaries']=[k for k in required if all(
+            x['branches'].get(k,{}).get('paths')==len(paths) for x in observed)]
+        result['locally_quantized_change']=all(
+            all(any(k.startswith('local/') and item['changed'] for k,item in records.items())
+                for records in prior[r,'branches'].values()) for r in range(2))
     result.update(distribution=observed,scope=dispatch['selection'],producer_mode=contract['mode'],
                   version=contract['version'],binding_coverage=len(paths),operands=proofs,
                   opening=doc(label+'-open')['elapsed_seconds'],cleanup=doc(label+'-clean')['elapsed_seconds'])
@@ -169,10 +229,11 @@ def review(folder):
         build=json.loads(read('in/build.json'))
         wheel=read('in/'+build['wheel'])
         task=json.loads(read('in/profile.json'))['protocol']
-        require(task in ('qsa-production','qsa-readers'),'TASK')
+        require(task in ('qsa-production','qsa-readers','qsa-boundary'),'TASK')
         is_reader=task=='qsa-readers'
-        units=ReaderStep.units if is_reader else ('producer',)
-        NAMES=READERS if is_reader else PRODUCER_NAMES
+        boundary=task=='qsa-boundary'
+        units=(*ReaderStep.units,'producer') if boundary else ReaderStep.units if is_reader else ('producer',)
+        NAMES=PRODUCER_NAMES+READERS if boundary else READERS if is_reader else PRODUCER_NAMES
         require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
                 build['clean_builds']==2 and json.loads(read('in/profile.json'))==
                 dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task),
@@ -242,7 +303,7 @@ def review(folder):
                         and site['witness']==permit['targets'][name][str(site['rank'])] for site in sites),
                     'BOOT_SELECTION')
             for cfe in (False,True):
-                cycles.append(cycle(doc,apis,permit,contract,cfe))
+                cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary))
         cycles.sort(key=lambda c:c['generation'])
         release=doc('release')
         require(len(doc('completed')['results'])==release['completed']==len(cycles)==2*len(NAMES) and
@@ -255,6 +316,10 @@ def review(folder):
                     model=actual['model'], image=actual['image'], cycles=cycles, scope=FILTER,
                     pre_grant=controls, protocol=task,
                     dedicated=True, partial_scope=True, yellow_elf=False, qualification_granted=False,
+                    boundary_pass=[n for n in NAMES if boundary and all(
+                        len(c['observed_boundaries'])==3 and c['locally_quantized_change']
+                        and c['persistent'] and c['both'] and c['change_on_all_paths']
+                        for c in cycles if c['variant']==n)],
                     dual_pass=[n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
                                                       for x in cycles if x['variant']==n)],
                     reviewer={p.name:sha(p.read_bytes()) for p in

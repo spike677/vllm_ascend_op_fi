@@ -6,13 +6,14 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
-    if (type(qsa_production) is not bool or type(qsa_readers) is not bool or
-            qsa_production and qsa_readers):
+    protocols = dict(zip(('qsa-production','qsa-readers','qsa-boundary'),
+                         (qsa_production,qsa_readers,qsa_boundary)))
+    if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
-    projection = qsa_production or qsa_readers
+    projection = next((name for name,on in protocols.items() if on),None)
     if (projection and
             (model!='q4' or api_count!=1 or paired_control or tp_sum or tp_profile or reload_control)):
         raise ValueError('QSA_PRODUCER_PROTOCOL')
@@ -83,7 +84,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if reload_control:
         profile['protocol']='projection-reload'
     if projection:
-        profile['protocol']='qsa-readers' if qsa_readers else 'qsa-production'
+        profile['protocol']=projection
     if paired_control:
         profile['protocol']='paired-control'
     write(dest/'profile.json',pack(profile))

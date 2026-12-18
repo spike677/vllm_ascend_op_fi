@@ -41,6 +41,21 @@ def request(image, n):
                 chat_template_kwargs=dict(enable_thinking=False))
 
 
+# Same Qwen4 image template measured at 101 input tokens. These are
+# request targets only. The actual branch comes from the two real QMMs.
+BOUNDARY=(255,256,257,264,268,276,280)
+
+
+def boundary_samples():
+    return [[0],[1],[2],[3,4],[5,6]]
+
+
+def boundary_request(image,index):
+    item=request(image,4)
+    item['messages'][0]['content'][1]['text']+=' blue'*(BOUNDARY[index]-101)
+    return item
+
+
 def verify(protocol):
     for image in images():
         obj = protocol.model_validate(request(image,4))

@@ -24,13 +24,14 @@ PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
 RELOAD=PROFILE.get('protocol')=='projection-reload'
 READ_EDGES=PROFILE.get('protocol')=='qsa-readers'
-PRODUCERS=READ_EDGES or PROFILE.get('protocol')=='qsa-production'
+BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
+PRODUCERS=BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or PRODUCERS
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary')),'PRODUCER_ENV')
 if PRODUCERS:
     from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
-    PRODUCTION_NAMES=READERS if READ_EDGES else NAMES
+    PRODUCTION_NAMES=NAMES+READERS if BOUNDARY else READERS if READ_EDGES else NAMES
     require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
              protocol=os.environ['DCAT_DEDICATED_TASK'],api_count=1),'PRODUCER_PROFILE')
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
@@ -118,7 +119,7 @@ def check():
         from fault_injection.b3.service_projection_plan import installed
         digest,plan=installed()
         from fault_injection.b3.service_projection_readers import ReaderStep
-        units=ReaderStep.units if READ_EDGES else ('producer',)
+        units=(*ReaderStep.units,'producer') if BOUNDARY else ReaderStep.units if READ_EDGES else ('producer',)
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==dict(module_glob='*.self_attn.*') and not plan['executable'],
@@ -160,6 +161,10 @@ def check():
         serving_args.api_server_count=None
         require(dp.validate(serving_args)==sources,'SINGLE_SERVE_DISPATCH')
     cases.verify(ChatCompletionRequest)
+    if BOUNDARY:
+        for i,image in enumerate(cases.images()):
+            req=ChatCompletionRequest.model_validate(cases.boundary_request(image,i))
+            require(req.return_token_ids and req.max_tokens==4 and req.temperature==0,'QSA_WIRE')
     with lease(ROOT,True) as held:
         with lease(ROOT,False) as admitted:
             require(held and not admitted,'LEASE')
@@ -211,7 +216,8 @@ def infer(label,indices):
     # Reuse the cold image protocol only here. Never retry a timed out call.
     timeout=300 if TP2 and not V41 and label=='warmup' else 140
     def one(index):
-        payload=cases.request(images[index],4)
+        payload=(cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
+                 else cases.request(images[index],4))
         raw=json.dumps(payload,sort_keys=True).encode()
         req=urllib.request.Request(BASE+cases.ENDPOINT,data=raw,
                 headers={'Content-Type':'application/json','X-Dcat-Test':os.environ['DCAT_TESTER_KEY']})
@@ -304,6 +310,8 @@ def exercise(n,registry):
     switch,query,off=('enable','status','disable') if registry else ('inject','query','clean')
     command(label+'-show',[prog,'show',selector])
     samples=cases.cases(V41) if TP_SUM or V41 or PRODUCERS else [[0,1],[2,3],[4,5,6]]
+    if BOUNDARY:
+        samples=cases.boundary_samples()
     base=infer(label+'-base',samples[0])
     options=['--module-glob',FILTER['module_glob']] if PRODUCERS else []
     opened=command(label+'-open',[prog,switch,selector,*options])
