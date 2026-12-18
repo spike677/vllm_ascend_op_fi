@@ -353,3 +353,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - 12 月 19 日 01:54 [vprod106 首错](vprod106-first-error.json)已核实释放，归档 SHA256 0eb0681af2d4d641287bd6df0ad2406aabf585c613d6e7621ae8448eb559102c。vprod106b 与原输入、wheel 及预检内容完全一致。vprod107、qprod108、vprod109 均有各自无设备预检，查 queue-state 的 handoff.dev106 至 dev109。复核双卡、进程、非 ATK 映射、端口和守卫后，优先手动核 vprod106b，禁止自动续窗。
 
 - 12 月 19 日 02:08:27 vprod106c 守卫 1734885 已结束，14/14 清理通过，容器已撤，退出码 0。未停 ATK。原件 .codex-tmp/dcat-blue-1215-service-vprod106c/evidence.tar.gz SHA256 a28f7eaec5a66220f0090455219fe788de2d9092b1d64128e6b7643a52d143c8。保留 [106 首错](vprod106-first-error.json)和 [106b 资源冲突](vprod106b-preflight.json)。02:09:51 vprod107 守卫 1811551 接续，仅此一窗。实时状态以 queue-state 和远端 bounded.jsonl 为准。
+
+- 12 月 19 日 vprod107 守卫 1811551 结束，14/14 恢复与审计已核，退出 0，容器已撤，无 ATK 停止，原件 SHA256 bb46ad4af15bcfbc12a610ae35b169af068fefd520c78d09bc78925dd18e9e5c。02:15:19 qprod108 守卫 1855278 接续，卡 2、5，时限一小时。接手先核 queue-state 和对应 bounded.jsonl。vprod109 已封存，不自动启动。dev111 只修复新 V2 工具入包，当前两个 A2 制品不变。
