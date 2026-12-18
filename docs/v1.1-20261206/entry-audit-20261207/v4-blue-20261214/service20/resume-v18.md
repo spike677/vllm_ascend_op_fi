@@ -412,3 +412,9 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 - 分支 `codex/blue-v11-contracts-20261207`，制品提交 `4c58d546af455487f6e32b03b02a48a85c97e440`，证据提交 `24f32349`。制品 `.codex-tmp/artifact-dev121/`，wheel `c94f126acc3f2373092e1e9ce67cb14a38d5f096b42fd04e9b1560c668ff6705`，安装实现 `b7404a7e65b3806ed538a21851b1280b9bc79044b3e55b6ce7f256f52763e856`。见[离库安装](cpu-dev121-installed.json)、[回放](display-replay121.json)、[当前两表索引](variant-trace-dev121.json)。
 - [四栈无设备核对](image-review-dev121.json)已完成。124 与本地均在任务根目录 `dcat-dev121a-check` 下留有输入和日志。输入清单 `659a54aa577f6ad91520742d453b20a48529842f17339f12fd40f801e8f768d8`。四个临时容器已撤，/home 余 72 GiB，未占用设备。上次有卡窗口仍是已释放的 qprod119。未自动续窗。
 - §4.4 接续检查单 API、双引擎实际控制与用户入口。核对可诊断、可试验和可正式使用的边界，按作用范围关联现有实测。必须另行核对现场的 DP2×TP2/EP4 与 DP2×TP8/EP16、.88 实际 0.34 及 1214。新窗须由本方逐个复核并手动管理。未冻结，未发包。
+
+## 12-19 06:41 · qprod122 已启动
+
+- `codex/blue-v11-contracts-20261207` 上 `192ed40bb688de0d825b0ccc8d9f10d48bf9fbc5` 构建 [.codex-tmp/artifact-dev122](build-dev122.json)，wheel `8a4213f63b03311455bf9377274beba2add75d6cdc204fb1d3131c3b052340e0`。124 目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod122`，封存 15 个输入，清单 `20b1ad4add83b1e1fbf2674919e57e9a815a1ed9f32004699c6861e9257746a4`。卡 2/5 开始时健康空闲，/home 余 72 GiB。手工单窗守卫 3639971，北京时间 06:40:54 至最迟 07:40:54。
+- 重连先核 `bounded.jsonl`、`device/state.json`、`device/trial.log`、进程起点、原件和容器归属，仅监看本窗。等原守卫收尾后核 `device/release.json`、端口、卡位、撤销及主机空间，归档比对 SHA。状态不明保留隔离，禁止再开、重发写操作或操作他人绑定。
+- Qwen4 真权重 DP2×TP1 EP2 单 API，保留 eager、异步与前缀缓存。第 2 行本次显式 7/15/23/31/35，与 qprod119 分列，第 21 行覆盖 10 层分离投影。核对逐入口成员、实际读者、新增 API 计数、快照恢复及空闲审计。

@@ -1,0 +1,262 @@
+{
+  "command": "dcat",
+  "devices_used": false,
+  "evidence": [
+    {
+      "archive": "502f842865fd94b75adbc499a26715f08cb2dcaf62097b278f29b5226889a2aa",
+      "captured": "5b0dc57a9d9aa0cbf7af9d4edeb6a17f3afc3b9eb682a2f2c5f4bc4cc3a5033c",
+      "checks": [
+        {
+          "name": "weight.requant_bias",
+          "paths": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj"
+          ]
+        },
+        {
+          "name": "weight.scale_corruption",
+          "paths": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        }
+      ],
+      "found": {
+        "weight.requant_bias": {
+          "positions": 10,
+          "stage": "local"
+        },
+        "weight.scale_corruption": {
+          "positions": 20,
+          "stage": "local"
+        }
+      },
+      "id": "qprod119",
+      "input": "cb55a737410f5d12235fe6c6ef80bc1f0478153cacff52a750026807df326aeb"
+    },
+    {
+      "archive": "8cbf2d8fb79e54df627639f508b75b4da512e9dbafb174dbe1df3c6f23132a31",
+      "captured": "5f18a5c46de5d1d5b507af129b922bfb76660be8555b9bc529056bcfd0f40ec3",
+      "checks": [],
+      "found": {
+        "projection.input_buffer_swap": {
+          "positions": 20,
+          "stage": "local"
+        },
+        "quant.activation_requant": {
+          "positions": 20,
+          "stage": "local"
+        },
+        "quant.batch_scale_crowding": {
+          "positions": 20,
+          "stage": "local"
+        },
+        "quant.rounding_bias": {
+          "positions": 20,
+          "stage": "local"
+        },
+        "quant.saturation": {
+          "positions": 20,
+          "stage": "local"
+        },
+        "quant.scale_overestimate": {
+          "positions": 20,
+          "stage": "local"
+        },
+        "quant.scale_transfer_corruption": {
+          "positions": 20,
+          "stage": "local"
+        }
+      },
+      "id": "qprod112",
+      "input": "0f1f82c6754532600cea6ffb200a929254f1ee1bb53fd3dfc3d56f7014567b66"
+    },
+    {
+      "archive": "7094bdb6f4b739179d4e0afb7435418b4ee44e24c436cc45440ec4dae636a501",
+      "captured": "a79bb73e9bace84d87b7d3d84c3565eaeab8bfdb1d88d3e175a042e0f3dfdf23",
+      "checks": [],
+      "found": {
+        "weight.requant_bias": {
+          "positions": 10,
+          "stage": "local"
+        },
+        "weight.scale_corruption": {
+          "positions": 20,
+          "stage": "local"
+        }
+      },
+      "id": "qprod115",
+      "input": "cc17aeee61c034fbf01a539e7a2e5049be740163c15360803e4c31c348402b92"
+    },
+    {
+      "archive": "d0dc69333dd2058ff5a97b317563a89a33d863bc6ccf4e6b9c4c30fc8e65164a",
+      "captured": "999957bf57a8184129d332b87a1625be18c4d1514982c3904b6bf2d6a2470855",
+      "checks": [],
+      "found": {
+        "projection.input_buffer_swap": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.activation_requant": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.batch_scale_crowding": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.rounding_bias": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.saturation": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.scale_overestimate": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.scale_transfer_corruption": {
+          "positions": 40,
+          "stage": "local"
+        }
+      },
+      "id": "qprod113",
+      "input": "fe3af4f4c68ea2759d19d949481c611c1884481e2df6a3559aa678f619d54f09"
+    },
+    {
+      "archive": "70e4ebea01d6ac32d86b33a8e78f27f1291c645d8cda5453de23cba4051dbf27",
+      "captured": "e5adb334ffe93478b838e01c1c457bc119f891056b2a8d27b05182b413faa60c",
+      "checks": [],
+      "found": {
+        "projection.input_buffer_swap": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.activation_requant": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.batch_scale_crowding": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.rounding_bias": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.saturation": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.scale_overestimate": {
+          "positions": 40,
+          "stage": "local"
+        },
+        "quant.scale_transfer_corruption": {
+          "positions": 40,
+          "stage": "local"
+        }
+      },
+      "id": "qprod116",
+      "input": "d64044a03e97925b8c666dfa20d4d0c4cd6e71af6adf437ec6d91272a632ad54"
+    },
+    {
+      "archive": "2ce46f16d5bcb28fc28950bb7b928d025649f319a982cd20524013c21d1b6664",
+      "captured": "1641a985ce088f476ee52f9a722bb48a689c26c089fb048264ec2f63453b29f3",
+      "checks": [],
+      "found": {
+        "projection.input_buffer_swap": {
+          "positions": 1,
+          "stage": "local"
+        },
+        "quant.activation_requant": {
+          "positions": 1,
+          "stage": "local"
+        },
+        "quant.batch_scale_crowding": {
+          "positions": 1,
+          "stage": "local"
+        },
+        "quant.rounding_bias": {
+          "positions": 1,
+          "stage": "local"
+        },
+        "quant.saturation": {
+          "positions": 1,
+          "stage": "local"
+        },
+        "quant.scale_overestimate": {
+          "positions": 1,
+          "stage": "local"
+        },
+        "quant.scale_transfer_corruption": {
+          "positions": 1,
+          "stage": "local"
+        }
+      },
+      "id": "qprod105b",
+      "input": "420cd024d45864f5ef43013b296c5a80bdb70bf5a270a00b4c99daa5234f42b6"
+    },
+    {
+      "archive": "d69d450d7d39d9ad4bbfdc6f4b5fafee479656450261174e25bf9d0c95b1c7b3",
+      "captured": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+      "checks": [],
+      "found": {
+        "vision.compute_precision": {
+          "positions": 1,
+          "stage": "local"
+        },
+        "vision.image_previous": {
+          "positions": 1,
+          "stage": "local"
+        },
+        "vision.input_quant": {
+          "positions": 1,
+          "stage": "local"
+        },
+        "vision.spatial_padding": {
+          "positions": 1,
+          "stage": "local"
+        }
+      },
+      "id": "qapi59b",
+      "input": "e96ceb549517a9738cf621138c1726f7c5f000bdf942f20a36f9883b0d958306"
+    }
+  ],
+  "installed": "a085dcb751b063b646550ed10e0d4e544c260c280190d853ea00f0dca490d876",
+  "missing_rank": [
+    "无法核实普查记录，请检查同一服务单 API 的完整启动回执",
+    "DP2_API_WORKERS"
+  ],
+  "mode": "archive CLI verification, no server",
+  "qualification_granted": false,
+  "wheel": "8a4213f63b03311455bf9377274beba2add75d6cdc204fb1d3131c3b052340e0"
+}
