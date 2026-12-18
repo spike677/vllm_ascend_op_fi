@@ -27,7 +27,7 @@ ARGS = COMMAND[:-4]+['--api-server-count','1']
 def protocol():
     profile=json.loads(Path('/trial/profile.json').read_bytes())
     name=profile.get('protocol')
-    require(name in ('qsa-plain','q4-grouped-plain') and profile ==
+    require(name in ('qsa-plain','q4-grouped-plain','q4-address-plain') and profile ==
             dict(model='q4', operation='dedicated-visual', api_count=1,
                  protocol=name), 'PLAIN_PROFILE')
     require(COMMAND[-4]=='--worker-extension-cls' and COMMAND[-2]=='--middleware'
@@ -41,9 +41,14 @@ def protocol():
                 plugin=False,installed=False,injections=0,qualification_granted=False)
 
 
-def payload(label,index,short):
+def settings(facts):
+    name=facts['protocol']
+    return name!='qsa-plain', 8 if name=='q4-address-plain' else 4
+
+
+def payload(label,index,short,length):
     image=cases.images()[index]
-    body=cases.request(image,4) if label=='warmup' or short else cases.boundary_request(image,index)
+    body=cases.request(image,length) if label=='warmup' or short else cases.boundary_request(image,index)
     return json.dumps(body,sort_keys=True).encode()
 
 
@@ -64,25 +69,26 @@ def check(facts):
             and not cfg.enable_expert_parallel and not cfg.skip_tokenizer_init and
             not cfg.language_model_only and not args.middleware and not args.worker_extension_cls,
             'PLAIN_CONFIG')
+    short,length=settings(facts)
     hashes=[]
     for i in range(7):
-        data=payload('body',i,facts['protocol']=='q4-grouped-plain')
+        data=payload('body',i,short,length)
         request=ChatCompletionRequest.model_validate_json(data)
         require(request.temperature==0 and request.seed==42 and request.logprobs
-                and request.top_logprobs==5 and request.return_token_ids and request.max_tokens==4,
+                and request.top_logprobs==5 and request.return_token_ids and request.max_tokens==length,
                 'PLAIN_BODY')
         hashes.append(hashlib.sha256(data).hexdigest())
     save('precheck',dict(facts,devices_used=False,requests=hashes))
 
 
-def infer(label,indices,short):
+def infer(label,indices,short,length):
     def one(i):
-        data=payload(label,i,short)
+        data=payload(label,i,short,length)
         req=urllib.request.Request(BASE+cases.ENDPOINT,data=data,
                                    headers={'Content-Type':'application/json'})
         with urllib.request.urlopen(req,timeout=300 if label=='warmup' else 140) as res:
             answer=json.load(res)
-        tokens,text,reason=cases.choice(answer,4)
+        tokens,text,reason=cases.choice(answer,length)
         require(answer['choices'][0]['index']==0 and answer['usage']['prompt_tokens']==
                 (101 if label=='warmup' or short else cases.BOUNDARY[i]),'PLAIN_PROMPT')
         return dict(input_sha256=hashlib.sha256(data).hexdigest(),index=i,tokens=tokens,text=text,
@@ -108,15 +114,15 @@ def run(facts):
             time.sleep(1)
         else:
             raise TimeoutError('PLAIN_STARTUP')
-        short=facts['protocol']=='q4-grouped-plain'
-        infer('warmup',[6],short)
+        short,length=settings(facts)
+        infer('warmup',[6],short,length)
         samples=cases.cases(False) if short else cases.boundary_samples()
         for cycle in range(CYCLES):
             prefix='pair-'+str(cycle)+'-'
             for label,indices in [('base',samples[0]), *[('wave-'+str(j),x)
                                   for j,x in enumerate(samples)], ('after',samples[0])]:
                 require(time.monotonic()-start<2940 and proc.poll() is None, 'PLAIN_WINDOW')
-                infer(prefix+label,indices,short)
+                infer(prefix+label,indices,short,length)
             done+=1
         save('completed',dict(facts,completed=done))
     finally:

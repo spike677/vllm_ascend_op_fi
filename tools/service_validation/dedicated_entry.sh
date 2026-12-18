@@ -24,7 +24,7 @@ for path in "${paths[@]}"; do
   [[ "$path" == /usr/local/Ascend/* && "$path" != *..* ]] || exit 3
 done
 protocol="$(python -I -c "import json;print(json.load(open('/trial/profile.json')).get('protocol','visual'))")"
-if [[ "$protocol" == qsa-plain || "$protocol" == q4-grouped-plain ]]; then
+if [[ "$protocol" == qsa-plain || "$protocol" == q4-grouped-plain || "$protocol" == q4-address-plain ]]; then
   [[ "$2" == q4 ]]
   unset DCAT_SERVICE_PROFILE DCAT_DEDICATED_DP
   cd /tmp

@@ -44,7 +44,8 @@ def observations(folder):
     release=doc('release')
     done=doc('completed')
     protocol=profile['protocol']
-    plain=protocol=='q4-grouped-plain'
+    plain=protocol in ('q4-grouped-plain','q4-address-plain')
+    address=protocol in ('kv-address','q4-address-plain')
     require(cfg['image']==record['image'] and cfg['inputs']==record['inputs']
             and cfg['phase']=='FINISHED' and cfg['devices_used'] is True and
             cfg['qualification_granted'] is False and cfg['exit']==release['exit']==0
@@ -62,7 +63,7 @@ def observations(folder):
                 release['completed']==done['completed']==boot['cycles']==14,'SHORT_PLAIN')
         labels=['pair-'+str(i) for i in range(14)]
     else:
-        require(protocol in ('q4-grouped-scale','q4-grouped-activation') and
+        require(protocol in ('q4-grouped-scale','q4-grouped-activation','kv-address') and
                 argv[-4:]==['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                             '--middleware','dcatpfi_tools.service_dedicated.Middleware'],
                 'SHORT_GROUPED')
@@ -71,6 +72,10 @@ def observations(folder):
         labels=[('dcat-' if x['entry']=='dcat' else 'cfe-')+x['public'].split('.')[-1]
                 for x in done['results']]
         require(len(set(labels))==len(labels)==release['completed'],'SHORT_COUNT')
+        if address:
+            require(labels==['dcat-in_block','cfe-in_block'] and all(
+                x['name']=='b3.row40.kv_misdirect.in_block' and x['public']=='kv.misdirect.in_block'
+                for x in done['results']),'ADDRESS_ENTRIES')
     images=json.loads(raw['in/images.json'])
     inputs={}
     def read(name,indices):
@@ -79,7 +84,7 @@ def observations(folder):
         rows=[]
         for i,item in zip(indices,data,strict=True):
             response=item['response']
-            row=parse(response,images[i],i,item['input_sha256'],sorted_body=True)
+            row=parse(response,images[i],i,item['input_sha256'],sorted_body=True,length=8 if address else 4)
             require(item['tokens']==row['tokens'] and response['usage']['prompt_tokens']==101,
                     'SHORT_REPLY')
             key=(row['request'],row['prompt'])
@@ -148,3 +153,48 @@ def summarize(control,*studies):
     return dict(archive=control['archive'],plain=control,pairs=pairs,grouped=groups,
                 no_reset=True,paired_same_input=True,full_logits_available=False,
                 matched_runtime_step=False,causal_attribution=False,qualification_granted=False)
+
+def address_controls(control,study):
+    """Use only the same request, generated prefix and reported cache length.
+
+    A coincident token in a plain run establishes a precedent only. Neither
+    physical scheduling nor the effect of a cache flush is held constant.
+    """
+    require(control['protocol']=='q4-address-plain' and len(control['loops'])==14
+            and study['protocol']=='kv-address' and len(study['loops'])==2
+            and all(study[k]==control[k] for k in ('image','model','requests','argv')),
+            'ADDRESS_SCOPE')
+    anchor=study['loops'][0]['base']
+    keys=('base','repeat','after')
+    for case in control['loops']+study['loops']:
+        for key in keys:
+            row=case[key]
+            require(len(row['tokens'])==8 and all(anchor[k]==row[k] for k in
+                    ('image','request','prompt')), 'ADDRESS_ALIGNMENT')
+    pairs=[difference(item['base'],item['after']) for item in control['loops']]
+    observations=[]
+    for case in study['loops']:
+        base,active,after=(case[k] for k in keys)
+        pair=difference(base,after)
+        pair.update(label=case['label'],matched_prefix_score=compare(base,active,after))
+        pos=pair['first']
+        if pair['matched_cache'] and pos is not None:
+            def same(row):
+                return (type(row['cached']) is int and row['cached']==after['cached']
+                        and row['tokens'][:pos]==after['tokens'][:pos])
+            def counts(rows):
+                prefix=[row['tokens'] for row in rows if same(row)]
+                return dict(same_prefix=len(prefix),
+                            same_first=sum(t[pos]==after['tokens'][pos] for t in prefix),
+                            same_sequence=prefix.count(after['tokens']))
+            by_phase={key:counts(item[key] for item in control['loops']) for key in keys}
+            like=[item for item in control['loops'] if same(item['base']) and same(item['after'])]
+            pair.update(position_one_based=pos+1,by_phase=by_phase,
+                        aligned_pairs=len(like),same_transition=sum(
+                            item['base']['tokens'][pos]==base['tokens'][pos] and
+                            item['after']['tokens'][pos]==after['tokens'][pos] for item in like))
+        observations.append(pair)
+    return dict(archive=control['archive'],study_archive=study['archive'],plain=control,
+                study=study,pairs=pairs,entries=observations,position_base=0,
+                same_schedule_proven=False,plain_cache_reset=False,
+                causal_attribution=False,qualification_granted=False)

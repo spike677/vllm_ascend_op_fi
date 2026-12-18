@@ -17,8 +17,9 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def parse(answer, image, index, body_sha, *, sorted_body):
-    payload = request(image, 4)
+def parse(answer, image, index, body_sha, *, sorted_body, length=4):
+    require(type(length) is int and length in (4,8), 'PROTOCOL_LENGTH')
+    payload = request(image, length)
     require(sha(json.dumps(payload, sort_keys=sorted_body).encode()) == body_sha, 'REQUEST_BYTES')
     canonical = sha(json.dumps(payload, sort_keys=True).encode())
     prompt = answer['prompt_token_ids']
@@ -26,7 +27,7 @@ def parse(answer, image, index, body_sha, *, sorted_body):
             and len(prompt) == answer['usage']['prompt_tokens'], 'PROMPT')
     choice, = answer['choices']
     ids = choice['token_ids']
-    require(choice['index'] == 0 and len(ids) == 4 and
+    require(choice['index'] == 0 and len(ids) == length and
             all(type(t) is int and t >= 0 for t in ids), 'CHOICE')
     scores = (choice.get('logprobs') or {}).get('content')
     require(not scores or len(scores) == len(ids), 'LOGPROB_SPAN')

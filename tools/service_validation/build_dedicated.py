@@ -6,7 +6,7 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,kv_address=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,kv_address=False,kv_plain=False):
     if type(stack_shared_only) is not bool or stack_shared_only and not (model=='q4' and ep_stack is True):
         raise ValueError('STACK_SHARED_SCOPE')
     if type(routed_direct) is not bool or routed_direct and not (model=='v41' and routed_batched):
@@ -20,6 +20,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
+    if type(kv_plain) is not bool or kv_plain and (projection or kv_address or model!='q4'
+            or api_count!=1 or paired_control or tp_sum or tp_profile or reload_control):
+        raise ValueError('KV_PLAIN_SCOPE')
     ep_packets=ep_packets or ep_shared or ep_all or ep_previous or ep_stack
     if dp_weight_layers is not None:
         if model!='q4' or api_count!=1:
@@ -210,7 +213,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
             profile['weight_layers']=dp_weight_layers
     if paired_control:
         profile['protocol']='paired-control'
-    if qsa_plain or grouped_plain:
+    if kv_plain:
+        profile['protocol']='q4-address-plain'
+    if qsa_plain or grouped_plain or kv_plain:
         data=(HERE/'qsa_plain.py').read_bytes()
         compile(data,'qsa_plain.py','exec')
         write(dest/'qsa_plain.py',data)
