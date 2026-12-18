@@ -119,16 +119,27 @@ class PairedControl:
 
     async def inspect(self,action,payload):
         # Controller.command serializes operations, including this complete read.
-        if action!='status' or not self.current or not (
-                getattr(self,'ep_temporary',False) or getattr(self,'ep_snapshots',False)):
+        if action!='status' or not self.current:
             return await Controller.inspect(self,action,payload)
-        self._ep_samples=[]
+        samples=getattr(self,'ep_temporary',False) or getattr(self,'ep_snapshots',False)
+        if samples:
+            self._ep_samples=[]
         try:
             reply=await Controller.inspect(self,action,payload)
-            reply['ep_status_samples']=self._ep_samples
+            if samples:
+                reply['ep_status_samples']=self._ep_samples
+            # Count completed HTTP responses since this activation, not TP
+            # copies, submitted requests, tokens or scheduler iterations.
+            origin=getattr(self,'completed_at_enable',None)
+            current=getattr(self.gate,'completed',None)
+            known=type(origin) is int and type(current) is int and 0<=origin<=current
+            for row in reply['ranks']:
+                row['value'].update(request_count=current-origin if known else None,
+                    request_count_source='api_completed_since_enable' if known else 'unknown')
             return reply
         finally:
-            self._ep_samples=None
+            if samples:
+                self._ep_samples=None
 
     async def _sample_ep(self,rows):
         """Re-observe both workers on a clean one-step skew, without issuing a transition."""
@@ -189,6 +200,7 @@ class PairedControl:
         self.lock,self.timeout=asyncio.Lock(),150
         self.current=self.failure=self.pinned=None
         self.completed=self.generation=0
+        self.completed_at_enable=None
         registered_apis(self.d.front,census)
         self.single=isinstance(self.d,single.SingleDiscovery)
         self.v41=self.single and census['profile']=='v41'
@@ -623,6 +635,7 @@ class PairedControl:
         self.pinned=pinned if armed else None
         self.current=dict(name=name,owner=ctx.owner,key=key,site=site) if armed else None
         self.completed=0
+        self.completed_at_enable=after[0].get('complete') if armed and self.census['api_count']==1 else None
         return dict(exit_code=0 if outcome=='applied' else 4,outcome=outcome,ranks=verified,
                     active_key=self.current,recovery_proven=not armed,qualification_granted=False)
 

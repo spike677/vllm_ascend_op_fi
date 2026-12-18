@@ -412,10 +412,11 @@ def describe(name, model=None, site=None):
         }).get(model)
     if c.role==VOCAB:
         result.update(handler=c.mode, token_ids=list(c.token_ids), snapshot_cap_bytes=c.snapshot_cap_bytes)
-    if site is not None or c.role!=PROJECTION:
-        result['legacy_scope'] = result['scope']
-        result['scope'] = site
-        result['role'] = c.role.key
+    # A library scope describes the historical example. No live selection
+    # exists until the adapter binds this deployment's actual site.
+    result['legacy_scope'] = result['scope']
+    result['scope'] = site
+    result['role'] = c.role.key
     return result
 
 

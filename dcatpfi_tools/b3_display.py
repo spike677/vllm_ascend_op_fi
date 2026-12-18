@@ -104,6 +104,84 @@ def description(definition):
     return title, effect
 
 
+def bound_locations(selected, rank):
+    """Expand only submitted evidence, never run discovery or change a filter.
+
+    An engine can expose many logical modules under one site. A scope pattern
+    alone is insufficient to give a count, as is a list of projected shapes.
+    """
+    from fnmatch import fnmatchcase
+    site = selected.get('site')
+    if not site:
+        return []
+    if not re.search(r'[*?\[]',site):
+        return [dict(name=site)]
+    row = selected.get('discovery',{}).get(str(rank),{})
+    if type(rank) is not int or type(row.get('rank')) is not int or row['rank'] != rank or row.get('site') != site:
+        return []
+    dispatch = row.get('dispatch',{})
+    paths = []
+    if dispatch.get('paths'):
+        if type(dispatch['paths']) not in (tuple,list):
+            return []
+        paths.extend(dispatch['paths'])
+    elif type(dispatch.get('readers')) in (tuple,list):
+        for reader in dispatch['readers']:
+            if not isinstance(reader,dict):
+                return []
+            if 'qkv' in reader:
+                fields = ('qkv','index')
+            elif 'weight' in reader and type(reader.get('is_index_source')) is bool:
+                fields = ('weight','index_weight') if reader['is_index_source'] else ('weight',)
+                if not reader['is_index_source'] and reader.get('index_weight') is not None:
+                    return []
+            elif dispatch.get('reader_kind') == 'shared_a8_tp':
+                fields = ('gate','down')
+            else:
+                return []
+            paths.extend(reader.get(f) for f in fields)
+    if not paths or any(type(p) is not str or not p or re.search(r'[*?\[]',p)
+                        or not fnmatchcase(p,site) for p in paths):
+        return []
+    if len(set(paths)) != len(paths):
+        return []
+    if 'bound_paths' in selected and tuple(paths) != tuple(selected['bound_paths']):
+        return []
+    return [dict(name=p) for p in paths]
+
+
+def service_query(name, result):
+    """Report Worker-local counters separately from completed HTTP responses."""
+    rows = result['ranks']
+    owners = {r['value'].get('owner') for r in rows}
+    if len(owners)!=1 or None in owners:
+        return [name+' · 状态不一致，请核对各 rank 回执']
+    requests = {r['value'].get('request_count') for r in rows}
+    count = next(iter(requests)) if len(requests)==1 else None
+    # In older dedicated records the generic controller counter was always
+    # zero. Only the single API gate can account for delivered responses.
+    if (any(x.get('plugin') is False for x in result.get('identity',())) and
+            not all(r['value'].get('request_count_source')=='api_completed_since_enable' for r in rows)):
+        count = None
+    completed = str(count) if type(count) is int and count>=0 else '未记录'
+    lines = [name+' · 已开启','本次开启后已完成请求 '+completed]
+    for row in rows:
+        value = row['value']
+        report = value.get('report',{})
+        attempts = report.get('attempts',{})
+        def number(n):
+            return str(n) if type(n) is int and n>=0 else '未记录'
+        # The status producer already accounts for rejected events. Do not
+        # count them a second time or claim consumption from the hit count.
+        targets = value.get('targets',[])
+        fails = [t.get('failed') for t in targets]
+        failed = sum(fails) if fails and all(type(v) is int and v>=0 for v in fails) else None
+        lines.append('rank '+number(row.get('rank'))+'  调度帧 '+number(report.get('steps'))+
+                     '，命中 '+number(attempts.get('hits'))+'，消费 '+number(attempts.get('consumed'))+
+                     '，失败 '+number(failed))
+    return lines
+
+
 def location(definition, rank_values):
     """Count observed target paths, never infer layer count from a recipe."""
     if 'semantic_version' in definition:
@@ -115,8 +193,8 @@ def location(definition, rank_values):
     else:
         label = SCOPES[definition['scope']]
     paths = [tuple(sorted(t['name'] for t in row.get('targets', []))) for row in rank_values]
-    if not paths or not paths[0]:
-        return label + '；位置数量未提供'
+    if not paths or not paths[0] or any(re.search(r'[*?\[]',p) for group in paths for p in group):
+        return label + ' · 位置数量未核实'
     if any(p != paths[0] for p in paths[1:]):
         return label + '；各 rank 位置不同，见详情'
     layers = {match.group(0) for path in paths[0]

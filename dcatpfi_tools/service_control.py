@@ -162,9 +162,10 @@ class Controller:
                         ranks=self.identity, recipe=site_recipe(self,name,self.identity[0],site))))
 
     def metadata(self, x, name, site):
+        from .b3_display import bound_locations
         supported = 'site' in site
         return dict(supported=supported, recipe=site_recipe(self,name,x,site), reason=site.get('reason'),
-                    targets=[dict(name=site['site'])] if supported else [],
+                    targets=bound_locations(site, x.get('rank')),
                     environment=self.environment(name, site))
 
     async def inspect(self, action, payload):

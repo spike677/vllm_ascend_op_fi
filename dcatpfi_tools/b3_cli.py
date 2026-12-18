@@ -9,7 +9,7 @@ import sys
 import urllib.request
 import urllib.error
 import uuid
-from .b3_display import description,location
+from .b3_display import description,location,service_query
 from .b3_public_names import PUBLIC,internal_name,row_filter,service_public_names
 from fault_injection.b3.environment import aggregate
 
@@ -186,6 +186,8 @@ def _render(values,result):
         return [name+' · '+title+suffix,'作用：'+effect,'位置：'+location(first['recipe'],rows),state]
     if values.verb=='query':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
+        if result.get('service') and any(r.get('owner') for r in rows):
+            return service_query(name,result)
         return [name+' · '+('已开启' if first.get('owner') else '未开启'),
                 '请求 '+str(first.get('request_count',0))+'；调度帧 '+str(first.get('frame_count',0)),
                 '算子调用 '+str(sum(t['applied'] for t in first.get('targets',[])))+
