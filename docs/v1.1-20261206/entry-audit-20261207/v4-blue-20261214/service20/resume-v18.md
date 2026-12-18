@@ -257,3 +257,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 16 时 45 分 · qprod74 关闭
 
 双入口 4/4。控制器 802931 结束，退出码 0，实例移除，卡 2/5 无句柄和计算进程，健康正常。隔离撤销，未停 ATK。原件 .codex-tmp/dcat-blue-1215-service-qprod74/evidence.tar.gz，SHA256 为 56ede5470afde0599563524f71acdf0937a7cdb4693b1c4f123b6fffeb4b3339。见[审查](qprod74-review.json)及[许可前对照](qprod74-control.json)。dev75 输入已另封，先看 [queue-state.json](queue-state.json) 及远端实际状态，不重复启动。第 2、21 行仍受 qreload72 无故障重载首错阻塞。
+
+### 12 月 18 日 17 时 06 分 · qprod75 已归档
+
+守卫 922856 从 16 时 48 分 35 秒运行至 17 时 02 分 37 秒。实例退出 0，卡 2、5 健康且空闲、无句柄，未停 ATK。原件 `.codex-tmp/dcat-blue-1215-service-qprod75/evidence.tar.gz` 的 SHA256 为 95739f66106251744dabe95bca44fc5943e11d77b728028364f0829f081e449c。见[双入口与读边](qprod75-review.json)和[同题首差](qprod75-contrast.json)。后续 qprod75p 是同序原生无扩展对照。先核 [queue-state.json](queue-state.json) 和实际守卫，不得重复启动。第 31 行分组专家仍在开发，尚未试写。第 2、21 行保留 qreload72 限制。
