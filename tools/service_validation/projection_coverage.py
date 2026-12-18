@@ -226,16 +226,19 @@ def window(folder, source):
             and len(set(api['members'])) == len(workers) and workers, 'BOOT')
     release = doc('device/release')
     cycles = r['cycles']
+    from tools.service_validation.v41_batch_review import direct_selection
+    selected = direct_selection(profile, capture['contracts'])
+    require(profile.get('exercise') == r.get('exercise'), 'EXERCISE')
     require(release == r['release'] and release['removed'] and release['exit'] == 0
-            and len(cycles) == release['completed'] == 2 * len(capture['contracts'])
+            and len(cycles) == release['completed'] == 2 * len(selected)
             and [c['generation'] for c in cycles] == list(range(1, len(cycles) + 1))
             and len({op for c in cycles for op in c['operation']}) == 2*len(cycles), 'CYCLES')
     expected = {c['name']: c for c in contract_rows()}
     declared = {c['name']: c['public'] for c in capture['contracts']}
     require(declared == pre['variants'] and len(declared) == len(capture['contracts'])
-            and set(declared) == {c['variant'] for c in cycles}, 'DECLARED')
+            and {c['name'] for c in selected} == {c['variant'] for c in cycles}, 'DECLARED')
     pairs = []
-    for contract in capture['contracts']:
+    for contract in selected:
         name = contract['name']
         pair = [c for c in cycles if c['variant'] == name]
         complete = check_pair(pair, contract)
@@ -252,6 +255,7 @@ def window(folder, source):
     return dict(source=source.name, review_sha=digest(raw), archive_sha=sha, run=r['run'],
                 software=r['implementation'], wheel=r['wheel'], commit=build['commit'],
                 model=profile['model'], model_identity=r['model'], image=r['image'],
+                **({'exercise':profile['exercise']} if 'exercise' in profile else {}),
                 api_count=len(apis), tp_groups=api['tp_groups'],
                 workers=[{k:w[k] for k in fields if k in w} for w in workers],
                 protocol=r['protocol'], selection=r['scope'], manifest=r['manifest'], pairs=pairs)

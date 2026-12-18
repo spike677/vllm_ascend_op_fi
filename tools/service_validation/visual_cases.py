@@ -139,3 +139,42 @@ def ep_shared_samples():
     # Single-request controls, then multiple waves larger than the number
     # of engines. Actual eligibility still comes from each scheduler.
     return [[0],[1],[2,3,4,5],[3,5,1,4,0,6],[4,5,6]]
+
+# V1 shared-FFN follow-up. Exercise the physical last reader on prefill
+# without changing the service's replay settings. The installed catalogue and
+# discovery remain intact. The isolated grant and transactions are narrower.
+DIRECT = 'v41-shared-direct-v1'
+DIRECT_NAMES = ('b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruption')
+
+
+def direct_targets(task, names):
+    require(task == 'v41-batched-shared' and len(names) == len(set(names))
+            and all(name in names for name in DIRECT_NAMES), 'DIRECT_SELECTOR')
+    return list(DIRECT_NAMES)
+
+
+def direct_request(index):
+    require(type(index) is int and 0 <= index < 7, 'DIRECT_INDEX')
+    words = ('copper and zinc', 'a lake and a river', 'warm and cold air',
+             'trains and bicycles', 'a cube and a sphere', 'a violin and a piano',
+             'a sunflower and a rose')
+    question = ('Give a specific example of a property that distinguishes ' + words[index] +
+                '. Keep the explanation short. Start with the name of the first object and '
+                'describe it before you explain what makes the second object different. '
+                'Use a single clear sentence, without a heading or a table.')
+    return dict(model='acceptance', messages=[dict(role='user', content=question)],
+                max_tokens=4, ignore_eos=True, seed=42, temperature=0,
+                logprobs=True, top_logprobs=5, return_token_ids=True,
+                chat_template_kwargs=dict(enable_thinking=False))
+
+
+def direct_inputs(tokenizer):
+    records = []
+    for index in range(7):
+        req = direct_request(index)
+        ids = tokenizer.apply_chat_template(req['messages'], enable_thinking=False)
+        require(2 <= len(ids) <= 128 and all(type(i) is int and i >= 0 for i in ids), 'DIRECT_SIZE')
+        records.append(dict(input_sha256=hashlib.sha256(json.dumps(req,sort_keys=True).encode()).hexdigest(),
+                            ids=ids))
+    require(len({tuple(x['ids']) for x in records}) == len(records), 'DIRECT_PROMPTS')
+    return records

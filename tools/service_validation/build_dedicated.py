@@ -6,7 +6,9 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False):
+    if type(shared_direct) is not bool or shared_direct and not (model=='v41' and shared_batched):
+        raise ValueError('SHARED_DIRECT_SCOPE')
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
     protocols = dict(zip(('v41-snapshots' if model=='v41' else 'qsa-snapshots','qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','v41-ep-inputs','q4-ep-inputs','q4-ep-shared','q4-ep-all','v41-batched-queries','v41-batched-shared','q4-ep-previous','v41-batched-routed'),
@@ -175,6 +177,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         data=(HERE/'qsa_plain.py').read_bytes()
         compile(data,'qsa_plain.py','exec')
         write(dest/'qsa_plain.py',data)
+    if shared_direct:
+        from .visual_cases import DIRECT
+        profile['exercise']=DIRECT
     write(dest/'profile.json',pack(profile))
     write(dest/'images.json',pack(fixtures()))
     files={p.name:digest(p.read_bytes()) for p in sorted(dest.iterdir())}

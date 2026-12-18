@@ -948,7 +948,9 @@ def review(folder):
                 'ENVIRONMENT')
         build=json.loads(read('in/build.json'))
         wheel=read('in/'+build['wheel'])
-        task=json.loads(read('in/profile.json'))['protocol']
+        profile=json.loads(read('in/profile.json'))
+        task=profile['protocol']
+        focus='exercise' in profile
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
                          'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous'),'TASK')
@@ -1012,7 +1014,8 @@ def review(folder):
             units=PersistentStep.units
         require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
                 build['clean_builds']==2 and json.loads(read('in/profile.json'))==
-                (dict(model='v41',operation='dedicated-visual',protocol=task) if v41 else
+                (dict(model='v41',operation='dedicated-visual',protocol=task,
+                      **({'exercise':profile['exercise']} if focus else {})) if v41 else
                  dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task)),
                 'BUILD')
         with zipfile.ZipFile(io.BytesIO(wheel)) as z:
@@ -1043,6 +1046,11 @@ def review(folder):
                 pre['variants']=={c['name']:c['public'] for c in contracts} and
                 pre['software']['sha256']==expected and pre['devices_used'] is pre['plugin'] is False,
                 'INSTALL')
+        if focus:
+            from tools.service_validation.v41_batch_review import direct_selection,check_direct
+            contracts=direct_selection(profile,contracts)
+            NAMES=[x['name'] for x in contracts]
+            check_direct(doc,json.loads(read('check/direct-inputs.json')),contracts)
         apis=doc('startup')
         api,=apis
         args=pre['argv']
@@ -1167,6 +1175,7 @@ def review(folder):
                     manifest=sha(plan), implementation=expected, run=run, release=release,
                     model=actual['model'], image=actual['image'], cycles=cycles, scope=FILTER,
                     pre_grant=controls, protocol=task,
+                    **({'exercise':profile['exercise']} if focus else {}),
                     dedicated=True, partial_scope=True, yellow_elf=False, qualification_granted=False,
                     boundary_pass=[n for n in NAMES if boundary and all(
                         len(c['observed_boundaries'])==3 and c['locally_quantized_change']
@@ -1177,6 +1186,7 @@ def review(folder):
                     reviewer={p.name:sha(p.read_bytes()) for p in
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
                                *((Path(ep_input_review.__file__),) if routed else ()),
+                               *((Path(__file__).with_name('visual_cases.py'),) if focus else ()),
                                *((Path(__file__).with_name('v41_batch_review.py'),) if batched else ()),
                                *((Path(__file__).with_name('ep_terminal_review.py'),
                                   Path(__file__).with_name('visual_cases.py')) if previous_packets else ()),
