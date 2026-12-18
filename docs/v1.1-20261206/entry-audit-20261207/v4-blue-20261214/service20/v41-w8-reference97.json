@@ -1,0 +1,1990 @@
+{
+  "actual_routing_proven": false,
+  "binding_sha256": "8f13b0b7c8edae7f040a3a05f1b209c96c130f4b9b3929ad98b8ebd76a9bca06",
+  "devices_used": false,
+  "layout_sha256": "5f8e2a0f286c71d312d6e2705a700011a0ec1073000a78014d774d51b3c85842",
+  "note": "CPU ND 逻辑视图模拟 NZ 请求。仅复核 0.32 两套加载与参数打包函数，未执行融合内核。1214 公开主干 EP16 40 层估算，不含派生临时开销和冗余专家，未验证 .88 0.34。",
+  "qualification_granted": false,
+  "source": "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+  "source_sha256": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f",
+  "stacks": {
+    "v2": {
+      "archive_sha256": "3f9402c8734a6d3916dba435702b0df17cbc5eacf0b0586d0a1de89b6de34c53",
+      "cases": [
+        {
+          "activation": "silu",
+          "enable_fused_mc2": false,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 442368,
+              "per_layer_bytes": 909312,
+              "per_rank_bytes": 36372480,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale",
+                "w13_weight_scale_fp32"
+              ],
+              "reader": [
+                [
+                  "w13_weight"
+                ],
+                [
+                  "w13_weight_scale_fp32"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale"
+              ],
+              "reader": [
+                [
+                  "w2_weight"
+                ],
+                [
+                  "w2_weight_scale"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": false,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 104,
+              "objects": 3,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 983040,
+              "per_layer_bytes": 2777088,
+              "per_rank_bytes": 111083520,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale",
+                "w13_weight_scale_fp32",
+                "fused_w1_scale"
+              ],
+              "reader": [
+                [
+                  "w13_weight"
+                ],
+                [
+                  "fused_w1_scale"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale",
+                "fused_w2_scale"
+              ],
+              "reader": [
+                [
+                  "w2_weight"
+                ],
+                [
+                  "fused_w2_scale"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 328,
+              "objects": 5,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 983040,
+              "per_layer_bytes": 2334720,
+              "per_rank_bytes": 93388800,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": true,
+          "payloads": [
+            {
+              "aliases": [
+                [
+                  "cann_mega_moe_w13_weight_list.0",
+                  "cann_mega_moe_w13_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w1_scale_list.0",
+                  "cann_mega_moe_fused_w1_scale_list.1"
+                ]
+              ],
+              "edited": [
+                "w13_weight_scale",
+                "fused_w1_scale"
+              ],
+              "reader": [
+                [
+                  "cann_mega_moe_w13_weight_list.0",
+                  "cann_mega_moe_w13_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w1_scale_list.0",
+                  "cann_mega_moe_fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [
+                [
+                  "cann_mega_moe_w2_weight_list.0",
+                  "cann_mega_moe_w2_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w2_scale_list.0",
+                  "cann_mega_moe_fused_w2_scale_list.1"
+                ]
+              ],
+              "edited": [
+                "w2_weight_scale",
+                "fused_w2_scale"
+              ],
+              "reader": [
+                [
+                  "cann_mega_moe_w2_weight_list.0",
+                  "cann_mega_moe_w2_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w2_scale_list.0",
+                  "cann_mega_moe_fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": false,
+                "int64": true,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": true,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 280,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "swigluoai_uninterleave",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 983040,
+              "per_layer_bytes": 2777088,
+              "per_rank_bytes": 111083520,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale",
+                "w13_weight_scale_fp32",
+                "fused_w1_scale"
+              ],
+              "reader": [
+                [
+                  "w13_weight"
+                ],
+                [
+                  "w13_weight_scale_fp32"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale",
+                "fused_w2_scale"
+              ],
+              "reader": [
+                [
+                  "w2_weight"
+                ],
+                [
+                  "w2_weight_scale"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 328,
+              "objects": 5,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "swigluoai_uninterleave",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 983040,
+              "per_layer_bytes": 2777088,
+              "per_rank_bytes": 111083520,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": true,
+          "payloads": [
+            {
+              "aliases": [
+                [
+                  "cann_mega_moe_w13_weight_list.0",
+                  "cann_mega_moe_w13_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w1_scale_list.0",
+                  "cann_mega_moe_fused_w1_scale_list.1"
+                ]
+              ],
+              "edited": [
+                "w13_weight_scale",
+                "w13_weight_scale_fp32",
+                "fused_w1_scale"
+              ],
+              "reader": [
+                [
+                  "cann_mega_moe_w13_weight_list.0",
+                  "cann_mega_moe_w13_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w1_scale_list.0",
+                  "cann_mega_moe_fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [
+                [
+                  "cann_mega_moe_w2_weight_list.0",
+                  "cann_mega_moe_w2_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w2_scale_list.0",
+                  "cann_mega_moe_fused_w2_scale_list.1"
+                ]
+              ],
+              "edited": [
+                "w2_weight_scale",
+                "fused_w2_scale"
+              ],
+              "reader": [
+                [
+                  "cann_mega_moe_w2_weight_list.0",
+                  "cann_mega_moe_w2_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w2_scale_list.0",
+                  "cann_mega_moe_fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": true,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 328,
+              "objects": 5,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": false,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 18432,
+              "per_layer_bytes": 688128,
+              "per_rank_bytes": 27525120,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "w13_weight_scale_fp32_list.0",
+                  "w13_weight_scale_fp32_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "w2_weight_scale_list.0",
+                  "w2_weight_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": false,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 80,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 40960,
+              "per_layer_bytes": 2555904,
+              "per_rank_bytes": 102236160,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1",
+                "fused_w1_scale_list.0",
+                "fused_w1_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "fused_w1_scale_list.0",
+                  "fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1",
+                "fused_w2_scale_list.0",
+                "fused_w2_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "fused_w2_scale_list.0",
+                  "fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 304,
+              "objects": 8,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 40960,
+              "per_layer_bytes": 2555904,
+              "per_rank_bytes": 102236160,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": true,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1",
+                "fused_w1_scale_list.0",
+                "fused_w1_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "fused_w1_scale_list.0",
+                  "fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1",
+                "fused_w2_scale_list.0",
+                "fused_w2_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "fused_w2_scale_list.0",
+                  "fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 304,
+              "objects": 8,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "swigluoai_uninterleave",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 40960,
+              "per_layer_bytes": 2555904,
+              "per_rank_bytes": 102236160,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1",
+                "fused_w1_scale_list.0",
+                "fused_w1_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "w13_weight_scale_fp32_list.0",
+                  "w13_weight_scale_fp32_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1",
+                "fused_w2_scale_list.0",
+                "fused_w2_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "w2_weight_scale_list.0",
+                  "w2_weight_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 304,
+              "objects": 8,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "swigluoai_uninterleave",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 40960,
+              "per_layer_bytes": 2555904,
+              "per_rank_bytes": 102236160,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": true,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1",
+                "fused_w1_scale_list.0",
+                "fused_w1_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "fused_w1_scale_list.0",
+                  "fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1",
+                "fused_w2_scale_list.0",
+                "fused_w2_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "fused_w2_scale_list.0",
+                  "fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 304,
+              "objects": 8,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        }
+      ],
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1"
+    },
+    "v3": {
+      "archive_sha256": "9f600201e1067d915ae483fbe83711d706d1b61c4772218f7d281fc01060ffa9",
+      "cases": [
+        {
+          "activation": "silu",
+          "enable_fused_mc2": false,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 442368,
+              "per_layer_bytes": 909312,
+              "per_rank_bytes": 36372480,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale",
+                "w13_weight_scale_fp32"
+              ],
+              "reader": [
+                [
+                  "w13_weight"
+                ],
+                [
+                  "w13_weight_scale_fp32"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale"
+              ],
+              "reader": [
+                [
+                  "w2_weight"
+                ],
+                [
+                  "w2_weight_scale"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": false,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 104,
+              "objects": 3,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 983040,
+              "per_layer_bytes": 2777088,
+              "per_rank_bytes": 111083520,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale",
+                "w13_weight_scale_fp32",
+                "fused_w1_scale"
+              ],
+              "reader": [
+                [
+                  "w13_weight"
+                ],
+                [
+                  "fused_w1_scale"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale",
+                "fused_w2_scale"
+              ],
+              "reader": [
+                [
+                  "w2_weight"
+                ],
+                [
+                  "fused_w2_scale"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 328,
+              "objects": 5,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 983040,
+              "per_layer_bytes": 2334720,
+              "per_rank_bytes": 93388800,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": true,
+          "payloads": [
+            {
+              "aliases": [
+                [
+                  "cann_mega_moe_w13_weight_list.0",
+                  "cann_mega_moe_w13_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w1_scale_list.0",
+                  "cann_mega_moe_fused_w1_scale_list.1"
+                ]
+              ],
+              "edited": [
+                "w13_weight_scale",
+                "fused_w1_scale"
+              ],
+              "reader": [
+                [
+                  "cann_mega_moe_w13_weight_list.0",
+                  "cann_mega_moe_w13_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w1_scale_list.0",
+                  "cann_mega_moe_fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [
+                [
+                  "cann_mega_moe_w2_weight_list.0",
+                  "cann_mega_moe_w2_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w2_scale_list.0",
+                  "cann_mega_moe_fused_w2_scale_list.1"
+                ]
+              ],
+              "edited": [
+                "w2_weight_scale",
+                "fused_w2_scale"
+              ],
+              "reader": [
+                [
+                  "cann_mega_moe_w2_weight_list.0",
+                  "cann_mega_moe_w2_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w2_scale_list.0",
+                  "cann_mega_moe_fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": false,
+                "int64": true,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": true,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 280,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "swigluoai_uninterleave",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 983040,
+              "per_layer_bytes": 2777088,
+              "per_rank_bytes": 111083520,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale",
+                "w13_weight_scale_fp32",
+                "fused_w1_scale"
+              ],
+              "reader": [
+                [
+                  "w13_weight"
+                ],
+                [
+                  "w13_weight_scale_fp32"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale",
+                "fused_w2_scale"
+              ],
+              "reader": [
+                [
+                  "w2_weight"
+                ],
+                [
+                  "w2_weight_scale"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 328,
+              "objects": 5,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "swigluoai_uninterleave",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": true,
+              "largest_bytes": 566231040,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 983040,
+              "per_layer_bytes": 2777088,
+              "per_rank_bytes": 111083520,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": false,
+          "mega": true,
+          "payloads": [
+            {
+              "aliases": [
+                [
+                  "cann_mega_moe_w13_weight_list.0",
+                  "cann_mega_moe_w13_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w1_scale_list.0",
+                  "cann_mega_moe_fused_w1_scale_list.1"
+                ]
+              ],
+              "edited": [
+                "w13_weight_scale",
+                "w13_weight_scale_fp32",
+                "fused_w1_scale"
+              ],
+              "reader": [
+                [
+                  "cann_mega_moe_w13_weight_list.0",
+                  "cann_mega_moe_w13_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w1_scale_list.0",
+                  "cann_mega_moe_fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [
+                [
+                  "cann_mega_moe_w2_weight_list.0",
+                  "cann_mega_moe_w2_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w2_scale_list.0",
+                  "cann_mega_moe_fused_w2_scale_list.1"
+                ]
+              ],
+              "edited": [
+                "w2_weight_scale",
+                "fused_w2_scale"
+              ],
+              "reader": [
+                [
+                  "cann_mega_moe_w2_weight_list.0",
+                  "cann_mega_moe_w2_weight_list.1"
+                ],
+                [
+                  "cann_mega_moe_fused_w2_scale_list.0",
+                  "cann_mega_moe_fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": false,
+                "mega_aliases": true,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 2,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 328,
+              "objects": 5,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": false,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 18432,
+              "per_layer_bytes": 688128,
+              "per_rank_bytes": 27525120,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "w13_weight_scale_fp32_list.0",
+                  "w13_weight_scale_fp32_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "w2_weight_scale_list.0",
+                  "w2_weight_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": false,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 80,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 40960,
+              "per_layer_bytes": 2555904,
+              "per_rank_bytes": 102236160,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1",
+                "fused_w1_scale_list.0",
+                "fused_w1_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "fused_w1_scale_list.0",
+                  "fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1",
+                "fused_w2_scale_list.0",
+                "fused_w2_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "fused_w2_scale_list.0",
+                  "fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 304,
+              "objects": 8,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "silu",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 40960,
+              "per_layer_bytes": 2555904,
+              "per_rank_bytes": 102236160,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": true,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1",
+                "fused_w1_scale_list.0",
+                "fused_w1_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "fused_w1_scale_list.0",
+                  "fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1",
+                "fused_w2_scale_list.0",
+                "fused_w2_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "fused_w2_scale_list.0",
+                  "fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 304,
+              "objects": 8,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "swigluoai_uninterleave",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 40960,
+              "per_layer_bytes": 2555904,
+              "per_rank_bytes": 102236160,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": false,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1",
+                "fused_w1_scale_list.0",
+                "fused_w1_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "w13_weight_scale_fp32_list.0",
+                  "w13_weight_scale_fp32_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1",
+                "fused_w2_scale_list.0",
+                "fused_w2_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "w2_weight_scale_list.0",
+                  "w2_weight_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 304,
+              "objects": 8,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        },
+        {
+          "activation": "swigluoai_uninterleave",
+          "enable_fused_mc2": true,
+          "estimate": {
+            "weight": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 23592960,
+              "per_layer_bytes": 849346560,
+              "per_rank_bytes": 33973862400,
+              "rank_cap_bytes": 134217728
+            },
+            "weight_scale": {
+              "exceeds_rank": true,
+              "exceeds_single_object": false,
+              "largest_bytes": 40960,
+              "per_layer_bytes": 2555904,
+              "per_rank_bytes": 102236160,
+              "rank_cap_bytes": 4194304
+            }
+          },
+          "listed": true,
+          "mega": true,
+          "payloads": [
+            {
+              "aliases": [],
+              "edited": [
+                "w13_weight_scale_fp32_list.0",
+                "w13_weight_scale_fp32_list.1",
+                "fused_w1_scale_list.0",
+                "fused_w1_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w13_weight_list.0",
+                  "w13_weight_list.1"
+                ],
+                [
+                  "fused_w1_scale_list.0",
+                  "fused_w1_scale_list.1"
+                ]
+              ],
+              "role": "w13"
+            },
+            {
+              "aliases": [],
+              "edited": [
+                "w2_weight_scale_list.0",
+                "w2_weight_scale_list.1",
+                "fused_w2_scale_list.0",
+                "fused_w2_scale_list.1"
+              ],
+              "reader": [
+                [
+                  "w2_weight_list.0",
+                  "w2_weight_list.1"
+                ],
+                [
+                  "fused_w2_scale_list.0",
+                  "fused_w2_scale_list.1"
+                ]
+              ],
+              "role": "w2"
+            }
+          ],
+          "tiny": {
+            "actual_readers_proven": false,
+            "executable": false,
+            "issues": [],
+            "layers": [
+              {
+                "channels": [
+                  6,
+                  8
+                ],
+                "fp32": true,
+                "int64": true,
+                "layer": 0,
+                "listed": true,
+                "mega_aliases": false,
+                "slots": 2
+              }
+            ],
+            "qualification_granted": false,
+            "weight": {
+              "bytes": 144,
+              "objects": 4,
+              "oversized": 0,
+              "rank_excess": 0
+            },
+            "weight_scale": {
+              "bytes": 304,
+              "objects": 8,
+              "oversized": 0,
+              "rank_excess": 0
+            }
+          }
+        }
+      ],
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c"
+    }
+  },
+  "tool_sha256": "b2e35687fc4612e8fdc46521f315ee680c52d6871a8db3466722858ce89efc69",
+  "trial": false
+}

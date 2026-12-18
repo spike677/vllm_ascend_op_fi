@@ -329,3 +329,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - qprod95 已结束。守卫 4072393，原件 .codex-tmp/dcat-blue-1215-service-qprod95/evidence.tar.gz，SHA256 9214a842ebe623aa4da82a8eeadb243be8cc0d72c62314ed5edc3b88a3474783。第 21 行显式 W13 尺度双入口 2/2，退出 0，服务及本窗隔离均释放，未停 ATK。复查卡 2、5 均 OK 且无本任务计算进程，/home 余 75 GiB。后续 PTQ 占用按开窗前实况再核。[末次读取复核](qprod95-review.json)和[专家分布](projection-inventory.md)已归档。按 §4.4 核 V4.1 对应专家的编码、尺度、消费和快照预算，保留超限拒绝。
 
 - vprod96 已结束，守卫 164479，原件 .codex-tmp/dcat-blue-1215-service-vprod96/evidence.tar.gz，SHA256 acc24baee5fab9d2f9b7f577cc51c3f2ad5dc84bbdd4fccd088b10739463a19a。开窗仅停止实占卡 2 的 ATK f530f60314ea，未删除容器或数据。双秩 EP2 [只读对照](vprod96-review.json)完成 1/1，无写入。保留[退出警告](vprod96-shutdown.json)。守卫结束，服务容器和本窗隔离均已释放，卡 2/5 均 OK，复核无句柄、无计算进程，/home 余 75 GiB。后到卡 5 的 PTQ 映射按下窗实况处理。接 V4.1 W8 派生尺度和专家范围，保留 W4 预算和编码边界，不复开 SDMA。
+
+- dev97 在 c5f396f3 完成 [W8 路由专家离线回放](v41-w8-reference97.json)、[构建](build-dev97.json)和[离库安装](cpu-dev97-installed.json)，无设备窗口。最近设备窗仍为 vprod96。下一步按 §4.4 核 V4.1 共享专家的临时操作数，区分动态量化生产、INT32 门控、去量化激活和下投影的真实读者，不把融合激活的输出当作可见的浮点生产源。
