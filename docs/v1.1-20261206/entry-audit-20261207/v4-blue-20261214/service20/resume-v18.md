@@ -443,3 +443,7 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 保持原守卫 3905502，124 卡 2、5，07:24:35 启动，08:24:35 硬截止（北京时间）。路径 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod123`，先读 `bounded.jsonl`、`device/trial.log`、`device/state.json` 和各项原件。单 API，DP2×TP1/EP2，Qwen4 实权重。原守卫收尾后核 release、退出、端口、撤销隔离、卡健康及 SHA。未知时隔离，不重发。按 [queue-state.json](queue-state.json) 的 dev123 和 current_window 核控制器、制品、封存输入与镜像回执。之后再单独审核 V4.1 开窗条件。
 
 源提交 `f79260cd012ab56f7e992d64aa79c3bb73984372`，见 [构建](build-dev123.json)、[离库安装](cpu-dev123-installed.json)、[含 CLI 的联合检查](cpu-dev123-union.json) 与 [CPU](cpu-dev123-final.json)。首轮打包检查拦住缺失的测量模块，已补入 wheel 清单，同一安装摘要的 293 项补充检查包含此前的 281 项。未改 qreload85 停点。
+
+## 12-19 07:37 · qprod123 已释放
+
+原守卫于 07:36:35 结束，0 次处理 ATK。设备脚本 3/3，exit 0，容器移除。再查卡 2、5 均 OK 且无计算进程，任务端口和控制器均空，/home 72 GiB。取回 `.codex-tmp/dcat-blue-1215-service-qprod123/evidence.tar.gz`，SHA256 `68388f42ff67cfcae604da128f66f6443ea5f4681c64a7f50076552d715c3e77`。设备与本地封存输入、check 及 device 清单逐项相符。[逐项回放](qprod123-review.json) 和 [按生产者抽样](qprod123-numeric.json) 复核通过。vprod123 已单独封存，见队列的 dev123 条目。无自动接续。

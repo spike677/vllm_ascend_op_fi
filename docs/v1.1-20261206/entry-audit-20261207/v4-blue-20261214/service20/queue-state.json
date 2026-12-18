@@ -22,7 +22,8 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
+  "current_window": null,
+  "last_window": {
     "name": "qprod123",
     "manual": true,
     "scope": "Qwen4 DP2×TP1 EP2 单 API 实权重。限第 9 行、第 10 行共享与逐行两变体。独立测量，每项只走 dcat，核查有效行、地址闭合、恢复和空闲。",
@@ -36,62 +37,31 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "GUARDED",
+    "status": "MEASUREMENT_RELEASED",
     "check": "a4b8ff0120ad332adab61aa1cd3379eb739863d8117ce3d6723c7b93a23b57f9",
     "controller": 3905502,
     "guard": 1797636275.3430552,
-    "deadline": 1797639875.3430552
-  },
-  "last_window": {
-    "name": "qprod122",
-    "manual": true,
-    "scope": "第 4.4 节 Qwen4 全权重 DP2×TP1 EP2 单 API。仅第 2 行显式选 7/15/23/31/35 层权重，第 21 行分离 QSA 十层尺度，每项五轮，逐字节审计，核双入口实际读取和恢复。",
-    "wheel": "8a4213f63b03311455bf9377274beba2add75d6cdc204fb1d3131c3b052340e0",
-    "inputs": "20b1ad4add83b1e1fbf2674919e57e9a815a1ed9f32004699c6861e9257746a4",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod122",
-    "cards": [
-      2,
-      5
-    ],
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false,
-    "status": "REVIEWED",
-    "check": "89b6419e39a055482ac1560b9c6e1d6b4d9044322a2f7222cc1beef8a71462e1",
-    "controller": 3639971,
-    "guard": 1797633654.1868703,
-    "deadline": 1797637254.1868703,
-    "guard_sha256": "4880b3482225d08ece1f5b1a6b95413b35f096c07ede7049e2dcfa9c73001df0",
-    "guard_module_sha256": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "checkpoint": "RELEASED",
-    "initial_health": true,
-    "observed_at": "2026-12-19T06:52:03+08:00",
-    "latest_dcat_weight": {
-      "requests": 15,
-      "readers": [
-        190,
-        170
-      ],
-      "source": "device/dcat-requant_bias-query-4.json"
-    },
+    "deadline": 1797639875.3430552,
     "checkpoint_shards": 14,
+    "checkpoint": "RELEASED",
+    "warmup": true,
     "guard_ended": true,
-    "ended": 1797634402.5584626,
-    "archive": "8c9fbb5c0bfded3a4ca1a959a766898ba29251bd4c1b4dcab7b9b546270f9d6e",
+    "ended": 1797636995.091577,
+    "archive": "68388f42ff67cfcae604da128f66f6443ea5f4681c64a7f50076552d715c3e77",
     "release": {
-      "completed": 4,
-      "elapsed": 694.5448856069706,
+      "completed": 3,
+      "elapsed": 666.9476776199881,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 0,
-    "summary": "qprod122 第 2、21 行共四周期均连续命中，逐秩读回和状态审计通过。权重只选互补五层，尺度十层。原守卫已结束，无 ATK 暂停，双卡空闲。",
+    "summary": "Qwen4 独立测量 3/3。两侧合计 2160 次读，状态与恢复输出一致。新增裁剪 11126，批内及逐行合码分别 32/40 与 40/40 个生产样本。守卫正常退出，2/5 无占用。",
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
-    "report": "qprod122-review.json",
+    "report": "qprod123-review.json",
     "after_home_gib": 72
   },
   "waiting_for_bulk_review": false,
@@ -6245,6 +6215,58 @@
       ],
       "report": "qprod119-review.json",
       "after_home_gib": 72
+    },
+    {
+      "name": "qprod122",
+      "manual": true,
+      "scope": "第 4.4 节 Qwen4 全权重 DP2×TP1 EP2 单 API。仅第 2 行显式选 7/15/23/31/35 层权重，第 21 行分离 QSA 十层尺度，每项五轮，逐字节审计，核双入口实际读取和恢复。",
+      "wheel": "8a4213f63b03311455bf9377274beba2add75d6cdc204fb1d3131c3b052340e0",
+      "inputs": "20b1ad4add83b1e1fbf2674919e57e9a815a1ed9f32004699c6861e9257746a4",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod122",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "REVIEWED",
+      "check": "89b6419e39a055482ac1560b9c6e1d6b4d9044322a2f7222cc1beef8a71462e1",
+      "controller": 3639971,
+      "guard": 1797633654.1868703,
+      "deadline": 1797637254.1868703,
+      "guard_sha256": "4880b3482225d08ece1f5b1a6b95413b35f096c07ede7049e2dcfa9c73001df0",
+      "guard_module_sha256": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "checkpoint": "RELEASED",
+      "initial_health": true,
+      "observed_at": "2026-12-19T06:52:03+08:00",
+      "latest_dcat_weight": {
+        "requests": 15,
+        "readers": [
+          190,
+          170
+        ],
+        "source": "device/dcat-requant_bias-query-4.json"
+      },
+      "checkpoint_shards": 14,
+      "guard_ended": true,
+      "ended": 1797634402.5584626,
+      "archive": "8c9fbb5c0bfded3a4ca1a959a766898ba29251bd4c1b4dcab7b9b546270f9d6e",
+      "release": {
+        "completed": 4,
+        "elapsed": 694.5448856069706,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "qprod122 第 2、21 行共四周期均连续命中，逐秩读回和状态审计通过。权重只选互补五层，尺度十层。原守卫已结束，无 ATK 暂停，双卡空闲。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "report": "qprod122-review.json",
+      "after_home_gib": 72
     }
   ],
   "preflight_refusals": [
@@ -6305,10 +6327,10 @@
     ],
     "stage": "P2_4_4_Q_DP_NUMERIC",
     "scheduled": false,
-    "active": "qprod123",
-    "latest": "qprod122",
-    "next_action": "只监看 qprod123，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "updated_at": "2026-12-19T07:26:35+08:00",
+    "active": null,
+    "latest": "qprod123",
+    "next_action": "vprod123 执行目标 A2 0.32 容器无设备预检，核控制器、卡 2/5、空间和端口后再手工决定开窗。",
+    "updated_at": "2026-12-19T07:37:54+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -7856,12 +7878,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T07:26:35+08:00",
+    "at": "2026-12-19T07:37:54+08:00",
     "head_at_check": "9d66879c",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "只监看 qprod123，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "status": "qprod123 守卫 3905502，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
+    "action": "vprod123 执行目标 A2 0.32 容器无设备预检，核控制器、卡 2/5、空间和端口后再手工决定开窗。",
+    "status": "Qwen4 独立测量 3/3。两侧合计 2160 次读，状态与恢复输出一致。新增裁剪 11126，批内及逐行合码分别 32/40 与 40/40 个生产样本。守卫正常退出，2/5 无占用。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -8576,7 +8598,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "22a8a47ba143ea7aa6d06afc503966ba4c80a92aaca49291bf5a3b4139f73ba7",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "ba5e238a345be7da28e61cc459e5dc9652da02a2e251cc0768c8e91eaece880d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -8584,7 +8606,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "52646792d8cb257841682985308f7b05f74f0327c3821f87c596818b94e1c7fe",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "cf29b0814a90ec3f84fb85425523908d613d632a9665eed9b198aa2be22c2e21",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -9205,7 +9227,13 @@
       "tests/product_tools/test_projection_numeric.py": "213375949562ce55173157be629495b72aae549da8dec69d08776300a94375ae",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev123.json": "84a56924cbc4fd9ea611bb7838fb1f8c1abbe3af5d11b7c5944f8b6709112cb3",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev123-installed.json": "47a389a62aeacea2e10d0f5a70cfbc8ff95fdd1825a4dd2e5b3442bc7eabd71e",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev123-union.json": "504569d4d608b29f2d3465ab135b6b1ccac58d331a6e699d29acd23d03f58c86"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev123-union.json": "504569d4d608b29f2d3465ab135b6b1ccac58d331a6e699d29acd23d03f58c86",
+      "tests/product_tools/installed_projection_filters.py": "1b77cc91153d49830400191a5c1d88b81f7d7cb2fd4593df6545c5d0e27f9cf5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev123-filters.json": "e2286a25c76b6b18d7a78d57b6d031937dbc99ec921add4d3e136f6db0d6620f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod123-review.json": "69548ea1a8a9fc3f67ab526a1ae8544787f63c3158335052b8ad23772329fa72",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod123-numeric.json": "7e452b400be62a61cc937468ef6f3eda1b0699d88efd456197c1f2ab87a953df",
+      "tools/service_validation/projection_sample_report.py": "96f30095a1669bfd70499f207c7affe4948d4d6ef48b29e4bd751d0dc1242a75",
+      "tests/product_tools/test_projection_sample_report.py": "df966a375a72e52490667174f680e543a99065969be964301ba9ceefdd88e7ad"
     },
     "preflight_only": [
       "qkl12",
@@ -14487,17 +14515,76 @@
       }
     },
     "dev123": {
-      "scope": "Qwen4 DP2×TP1 EP2 单 API 实权重。限第 9 行、第 10 行共享与逐行两变体。独立测量，每项只走 dcat，核查有效行、地址闭合、恢复和空闲。",
-      "job": "qprod123",
-      "stage": "GUARDED",
-      "wheel": "9cdd8ef9d41182e9fef180f4b752ad2cf6a5c704e29fbae2c204ec6deae0ce9b",
-      "installed": "981e5c53d35b8a0b41ac4d9f3d1d86bf5cf21bcc6ffe8f087b912ec1d5fc6057",
-      "commit": "f79260cd012ab56f7e992d64aa79c3bb73984372",
-      "inputs": "ea4aca7ef85d19967091ae889698e144be79c193a7391d219661dfb803ba7273",
+      "qprod123": {
+        "scope": "Qwen4 DP2×TP1 EP2 单 API 实权重。限第 9 行、第 10 行共享与逐行两变体。独立测量，每项只走 dcat，核查有效行、地址闭合、恢复和空闲。",
+        "job": "qprod123",
+        "stage": "MEASUREMENT_RELEASED",
+        "wheel": "9cdd8ef9d41182e9fef180f4b752ad2cf6a5c704e29fbae2c204ec6deae0ce9b",
+        "installed": "981e5c53d35b8a0b41ac4d9f3d1d86bf5cf21bcc6ffe8f087b912ec1d5fc6057",
+        "commit": "f79260cd012ab56f7e992d64aa79c3bb73984372",
+        "inputs": "ea4aca7ef85d19967091ae889698e144be79c193a7391d219661dfb803ba7273",
+        "qualification_granted": false,
+        "check_state": "aa45097d4be4b76baf89e073c25dbe41f5e6498b0c012a3c0a809f1043f6978c",
+        "precheck": "a4b8ff0120ad332adab61aa1cd3379eb739863d8117ce3d6723c7b93a23b57f9",
+        "checkpoint": "REVIEWED_RELEASED",
+        "selector_check": "cpu-dev123-filters.json",
+        "window": {
+          "name": "qprod123",
+          "manual": true,
+          "scope": "Qwen4 DP2×TP1 EP2 单 API 实权重。限第 9 行、第 10 行共享与逐行两变体。独立测量，每项只走 dcat，核查有效行、地址闭合、恢复和空闲。",
+          "wheel": "9cdd8ef9d41182e9fef180f4b752ad2cf6a5c704e29fbae2c204ec6deae0ce9b",
+          "inputs": "ea4aca7ef85d19967091ae889698e144be79c193a7391d219661dfb803ba7273",
+          "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod123",
+          "cards": [
+            2,
+            5
+          ],
+          "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+          "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+          "qualification_granted": false,
+          "status": "MEASUREMENT_RELEASED",
+          "check": "a4b8ff0120ad332adab61aa1cd3379eb739863d8117ce3d6723c7b93a23b57f9",
+          "controller": 3905502,
+          "guard": 1797636275.3430552,
+          "deadline": 1797639875.3430552,
+          "checkpoint_shards": 14,
+          "checkpoint": "RELEASED",
+          "warmup": true,
+          "guard_ended": true,
+          "ended": 1797636995.091577,
+          "archive": "68388f42ff67cfcae604da128f66f6443ea5f4681c64a7f50076552d715c3e77",
+          "release": {
+            "completed": 3,
+            "elapsed": 666.9476776199881,
+            "exit": 0,
+            "removed": true
+          },
+          "guard_stops": 0,
+          "summary": "Qwen4 独立测量 3/3。两侧合计 2160 次读，状态与恢复输出一致。新增裁剪 11126，批内及逐行合码分别 32/40 与 40/40 个生产样本。守卫正常退出，2/5 无占用。",
+          "no_process_after": true,
+          "health_after": [
+            "OK",
+            "OK"
+          ],
+          "report": "qprod123-review.json",
+          "after_home_gib": 72
+        },
+        "metrics": {
+          "file": "qprod123-numeric.json",
+          "sha256": "7e452b400be62a61cc937468ef6f3eda1b0699d88efd456197c1f2ab87a953df",
+          "reads": 2160,
+          "verifier": "tools/service_validation/projection_sample_report.py",
+          "tests": 12
+        }
+      },
+      "scope": "V4.1 0.32 A2 四层 TP2 EP2，容量 8。只测注意力主查询及索引的第 9 行与第 10 行两种变体，独立 dcat 测量。",
+      "job": "vprod123",
+      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "inputs": "db48202fe33cd21fd1c7f5584de9b42f26ee9c7ec5b18090b20ce622f8b7410d",
       "qualification_granted": false,
-      "check_state": "aa45097d4be4b76baf89e073c25dbe41f5e6498b0c012a3c0a809f1043f6978c",
-      "precheck": "a4b8ff0120ad332adab61aa1cd3379eb739863d8117ce3d6723c7b93a23b57f9",
-      "checkpoint": "监看原守卫，独立测量后核全组回收和读者"
+      "commit": "f79260cd012ab56f7e992d64aa79c3bb73984372",
+      "wheel": "9cdd8ef9d41182e9fef180f4b752ad2cf6a5c704e29fbae2c204ec6deae0ce9b",
+      "installed": "981e5c53d35b8a0b41ac4d9f3d1d86bf5cf21bcc6ffe8f087b912ec1d5fc6057"
     }
   },
   "device_hold": {
