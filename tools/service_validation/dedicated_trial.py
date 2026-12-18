@@ -28,11 +28,12 @@ BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
 ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
 GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 GROUPED=GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
-V41_QUERIES=PROFILE.get('protocol')=='v41-queries'
-PRODUCERS=V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
+SNAPSHOTS=PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
+V41_QUERIES=PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
+PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or PRODUCERS
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('v41-queries','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')),'PRODUCER_ENV')
 if PRODUCERS:
     if V41_QUERIES:
         from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
@@ -43,6 +44,9 @@ if PRODUCERS:
     else:
         from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
         PRODUCTION_NAMES=NAMES+READERS if BOUNDARY else READERS if READ_EDGES else NAMES
+    if SNAPSHOTS:
+        from fault_injection.b3.service_qsa_prebound import PERSISTENT
+        PRODUCTION_NAMES=PERSISTENT
     expected=dict(model='v41' if V41 else 'q4',operation='dedicated-visual',
                   protocol=os.environ['DCAT_DEDICATED_TASK'])
     if not V41:
@@ -139,8 +143,13 @@ def check():
         if GROUP_REFERENCE:
             from fault_injection.b3.service_group_reference import GroupReference
             require(callable(GroupReference.read),'MISSING_READ_CONTROL')
+        if SNAPSHOTS:
+            from fault_injection.b3.service_projection_snapshots import PersistentStep, STRATEGY
+            units=PersistentStep.units
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
-        if V41_QUERIES:
+        if SNAPSHOTS:
+            require(all(r['recovery']==STRATEGY for r in reviewed),'SNAPSHOT_STRATEGY')
+        if V41_QUERIES and not SNAPSHOTS:
             from fault_injection.b3.service_catalogue import CONTRACTS
             excluded=[r for r in reviewed if CONTRACTS[r['name']].mode=='shared_int8']
             require(len(excluded)==1 and cfg.max_num_seqs==1,'QUERY_CAPACITY')
@@ -406,6 +415,11 @@ def exercise(n,registry):
                     r['events']['closed_producers']==r['events']['producers'] and
                     r['events']['declared_reads']==r['readers']>0 for r in reports),
                 'PRODUCER_READS')
+    if SNAPSHOTS:
+        require(all(r['events']['persistent_reads']==r['readers']==r['attempts']['hits']>0
+                    and r['snapshot']['active'] and r['snapshot']['writes']>=len(r['physical_reads'])
+                    and r['events']['persistent_rows']==r['events']['valid_rows_read']>0
+                    and not any(r['changed_rows'].values()) for r in reports),'PERSISTENT_READS')
     if TP_SUM:
         require(result['both'] and result['continued'] and all(
                 r['steps']==r['sums']==r['unchanged_sources']==r['readers']==len(r['receipts'])

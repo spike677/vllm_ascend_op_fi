@@ -55,7 +55,7 @@ def contract_rows():
         result.append(dict(name=name, row=desc['row'], mode=spec.mode, gain=spec.gain,
                            version=spec.version, adapter=spec.role.version, unit=unit,
                            relation=spec.relation, invariant=spec.invariant,
-                           recovery=('reload_with_readback' if spec.persistent else
+                           recovery=('snapshot_with_readback' if spec.persistent else
                                      'restore_borrowed_codes' if spec.mode=='previous' else
                                      'release_private')))
     check(len(result)==len(UNITS) and {r['mode'] for r in result}==set(UNITS), 'CONTRACT_SET')

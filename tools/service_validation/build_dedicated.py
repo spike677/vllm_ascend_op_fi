@@ -6,15 +6,15 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
-    protocols = dict(zip(('qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain','v41-queries'),
-                         (qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference,grouped_plain,v41_queries)))
+    protocols = dict(zip(('v41-snapshots' if model=='v41' else 'qsa-snapshots','qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain','v41-queries'),
+                         (snapshots,qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference,grouped_plain,v41_queries)))
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
-    if v41_queries:
+    if v41_queries or (snapshots and model=='v41'):
         if model!='v41' or api_count is not None or paired_control or tp_sum or tp_profile or reload_control:
             raise ValueError('V41_QUERY_PROTOCOL')
     elif (projection and
@@ -66,7 +66,12 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                 path='fault_injection/b3/'+filename
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('GROUPED_SCALE_DRIFT_'+path)
-        if v41_queries:
+        if snapshots:
+            for filename in ('service_projection_snapshots.py','service_projection.py','storage.py','service_projection_plan.py'):
+                path='fault_injection/b3/'+filename
+                if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
+                    raise ValueError('SNAPSHOT_DRIFT_'+path)
+        if v41_queries or (snapshots and model=='v41'):
             for filename in ('service_v41_prebound.py','service_v41_links.py','service_v41_production.py',
                              'service_projection_binding.py','service_worker.py'):
                 path='fault_injection/b3/'+filename

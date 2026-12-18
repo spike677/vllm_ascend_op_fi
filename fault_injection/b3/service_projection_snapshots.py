@@ -1,0 +1,214 @@
+"""Undo journal for a drained set of distinct, prebound INT8 projections."""
+from dataclasses import replace
+
+import torch
+
+from .environment import fingerprint
+from .service_projection import PersistentOperands, require
+from .service_projection_binding import layout
+from .service_projection_events import ProductionStep, validate_pair
+
+STRATEGY='snapshot_with_readback'
+BUDGET={'weight':128 << 20, 'weight_scale':4 << 20}
+
+
+class SnapshotSet:
+    """A rank-local undo set. The owning transition collects every rank's vote."""
+    def __init__(self,target,spec,replica_role,*,budget=None):
+        inv=target.inventory
+        self.scope=target.scope
+        self.cache=inv.cache
+        self.spec=spec
+        self.limit=BUDGET[spec.mode] if budget is None else budget
+        require(type(self.limit) is int and 0<self.limit<=BUDGET[spec.mode],'QMM_SET_BUDGET')
+        self.total=0
+        self.entries={}
+        self.indices=set()
+        self.saved={}
+        self.during={}
+        self.restored=[]
+        self.active=False
+        self.closed=False
+        self.attempted=[]
+        inv.current(self.scope)
+        seen=set()
+        for path,owners in self.scope.physical:
+            require(len(owners)==1,'QMM_SEPARATE_WRITER')
+            role,layer,split=owners[0]
+            key=(role,layer)
+            pin=self.cache.pins[key]
+            require(split is None and pin.path==path and path not in self.entries and
+                    self.cache.aliases[key]=={key},'QMM_SET_ALIAS')
+            if role==replica_role:
+                self.indices.add(path)
+            item=PersistentOperands(pin.methods[0],spec)
+            fields=item.operands()
+            require(not hasattr(item.module,'scale_bias') or item.module.scale_bias is None,
+                    'QMM_UNREVIEWED_DERIVATIVE')
+            for label,t,desc in pin.pointers:
+                require(desc==layout(t) and desc[:2] not in seen,'QMM_SET_ALIAS')
+                seen.add(desc[:2])
+                if label in fields:
+                    require(fields.pop(label) is t and not t.requires_grad and t.is_contiguous()
+                            and t.storage_offset()==0 and desc[2]==t.numel()*t.element_size(),
+                            'QMM_SET_LAYOUT')
+                    self.total+=desc[2]
+            require(not fields,'QMM_UNPINNED_OPERAND')
+            self.entries[path]=(key,item)
+        require(self.indices and 0<self.total<=self.limit,'QMM_SET_BUDGET')
+        for path,(_,item) in self.entries.items():
+            item.prepare()
+            for label,snap in zip(item.operands(),item.prepared,strict=True):
+                self.saved[path+'.'+label]=dict(nbytes=snap.size,sha256=snap.before_sha256)
+        require(sum(x['nbytes'] for x in self.saved.values())==self.total,'QMM_SET_BYTES')
+
+    def prepared(self):
+        return dict(strategy=STRATEGY,scope=self.scope.ticket,paths=len(self.entries),
+                    limit=self.limit,bytes=self.total,before=self.saved)
+
+    def _accept_copies(self,key,changed,*,interrupted=False):
+        # Only our own verified copy_ may advance a version counter. Direct
+        # physical NZ transfers do not use copy_ and do not bump that counter.
+        pin=self.cache.pins[key]
+        pointers=[]
+        for label,t,old in pin.pointers:
+            now=layout(t)
+            advance=id(t) in changed and old[-1] is not None
+            expect=old[:-1]+(old[-1]+1,) if advance else old
+            require(now==expect or (interrupted and now==old),'QMM_COPY_GENERATION')
+            pointers.append((label,t,now))
+        self.cache.pins[key]=replace(pin,pointers=tuple(pointers))
+
+    def _copies(self,item):
+        return {id(s.tensor) for s in item.changes if self.spec.mode=='weight_scale' or s.cpu}
+
+    def install(self):
+        require(not self.closed and not self.attempted,'QMM_SET_STATE')
+        for key,item in self.entries.values():
+            self.cache.pins[key].check_live(self.cache.model,self.cache.prefix)
+            item.before_write()
+        for path,(key,item) in self.entries.items():
+            self.attempted.append(path)
+            try:
+                item.install()
+            except Exception:
+                # A failed copy may or may not have reached the destination.
+                # Keep the undo either way and recheck ownership before rollback.
+                self._accept_copies(key,self._copies(item),interrupted=True)
+                raise
+            self._accept_copies(key,self._copies(item))
+            for label,digest,count in zip(item.operands(),item.sealed,item.changed,strict=True):
+                field=path+'.'+label
+                require(count>0 and self.saved[field]['sha256']!=digest,'QMM_SET_UNCHANGED')
+                self.during[field]=dict(sha256=digest,elements=count)
+        require(self.during.keys()==self.saved.keys(),'QMM_SET_INCOMPLETE')
+        self.active=True
+
+    def evidence(self):
+        index={field:v for field,v in self.during.items() if field.rsplit('.',1)[0] in self.indices}
+        return dict(strategy=STRATEGY,scope=self.scope.ticket,writes=len(self.during),
+                    active=self.active,modified=self.during,index_sha256=fingerprint(index))
+
+    def reader(self,path,module):
+        require(self.active and not self.closed,'QMM_SET_NOT_ACTIVE')
+        _,item=self.entries[path]
+        require(item.module is module and item.sealed,'QMM_SET_READER')
+        item.check_owner()
+
+    def _readback(self,snap):
+        if self.spec.mode=='weight' and not snap.cpu:
+            snap.witness.restored()
+        else:
+            raw=lambda x:x.detach().contiguous().view(torch.uint8).cpu()
+            require(torch.equal(raw(snap.tensor),raw(snap.saved)),'QMM_SET_BYTE_COMPARISON')
+
+    def restore(self):
+        require(not self.closed,'QMM_SET_CLOSED')
+        self.active=False
+        for path in reversed(self.attempted):
+            key,item=self.entries[path]
+            self.cache.pins[key].check_live(self.cache.model,self.cache.prefix)
+            changed=self._copies(item)
+            snapshots=tuple(item.changes)
+            labels=list(item.operands())[:len(snapshots)]
+            item.restore()
+            self._accept_copies(key,changed)
+            for label,proof,snap in zip(reversed(labels),item.restored,reversed(snapshots),strict=True):
+                self._readback(snap)
+                field=path+'.'+label
+                require(proof['before_sha256']==proof['restored_sha256']==self.saved[field]['sha256']
+                        and proof['bytes']==self.saved[field]['nbytes'],'QMM_SET_RESTORE')
+                self.restored.append(dict(field=field,byte_equal=True,**proof))
+        self.closed=True
+
+
+class PersistentStep(ProductionStep):
+    """No activation edits. Count only real QMM reads of the resident operands."""
+    units=('persistent_weight','persistent_scale')
+    retain_input=True
+
+    def __init__(self,spec,modules,lease):
+        require(isinstance(lease,SnapshotSet) and lease.spec is spec and
+                lease.active and set(lease.entries)==set(modules),'QMM_SET_NOT_ACTIVE')
+        self.lease=lease
+        super().__init__(spec,modules)
+
+    def _transform(self,source,raw,spans):
+        validate_pair(source,raw,spans)
+        return raw[0],raw[1],None
+
+    def _deliver(self,p,rows,obj,op,args,kwargs):
+        path,=(path for path in p.pending if self.targets[path][0] is obj)
+        self.lease.reader(path,obj)
+        # The parent has checked x2, scale, the valid spans and live pair.
+        value=op(*args,**kwargs)
+        self.lease.reader(path,obj)
+        counts=tuple(min(rows,r.stop)-r.start for r in p.spans if rows>r.start)
+        return value,counts
+
+    def _statistics(self,counts):
+        require(counts and min(counts)>0,'QMM_NO_VALID_READER')
+        self.events['persistent_reads']+=1
+        self.events['persistent_rows']+=sum(counts)
+        # No dynamic packet bytes changed. This is a separate hit counter.
+        return sum(counts),0
+
+def check_group(mode,sites,prepared,applied=None):
+    """Compare originals and modified replicas before allowing any request."""
+    require(len(sites)==len(prepared)>1,'QMM_SET_MEMBERS')
+    if applied is not None:
+        require(len(applied)==len(sites),'QMM_SET_MISSING')
+    votes=[]
+    for rank,(site,row) in enumerate(zip(sites,prepared,strict=True)):
+        dispatch=site['dispatch']
+        readers=dispatch['readers']
+        paths={r[k] for r in readers for k in ('qkv','index','weight','index_weight') if k in r}
+        indices={r[k] for r in readers for k in ('index','index_weight') if k in r}
+        undo=row['undo']
+        before=undo['before']
+        required='weight' if mode=='weight' else 'weight_scale'
+        fields={path+'.'+required for path in paths}
+        optional={path+'.weight_scale_fp32' for path in paths} if mode=='weight_scale' else set()
+        require(row['rank']==site['rank'] and indices and undo['paths']==len(paths)
+                and fields<=set(before)<=fields|optional
+                and undo['strategy']==dispatch['recovery']==STRATEGY
+                and undo['scope']==site['ticket']
+                and 0<sum(x['nbytes'] for x in before.values())==undo['bytes']<=undo['limit']==BUDGET[mode]
+                and all(x['nbytes']>0 and len(x['sha256'])==64 for x in before.values()),
+                'QMM_SET_PREPARE')
+        def replicated(records):
+            return fingerprint({k:v for k,v in records.items() if k.rsplit('.',1)[0] in indices})
+        vote=[sorted(before),replicated(before)]
+        if applied is not None:
+            record=applied[rank]
+            proof=record['written']
+            after=proof['modified']
+            require(record['rank']==site['rank'] and proof['active'] is True
+                    and proof['strategy']==STRATEGY and proof['scope']==site['ticket']
+                    and after.keys()==before.keys() and proof['writes']==len(before)
+                    and all(0<v['elements']<=before[k]['nbytes'] and len(v['sha256'])==64
+                            and before[k]['sha256']!=v['sha256'] for k,v in after.items())
+                    and proof['index_sha256']==replicated(after),'QMM_SET_APPLY')
+            vote.append(proof['index_sha256'])
+        votes.append(vote)
+    require(all(vote==votes[0] for vote in votes),'QMM_SET_REPLICA')

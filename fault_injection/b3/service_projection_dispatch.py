@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from .service_projection_events import Edge, ProductionStep, require
 from .service_projection_plan import UNITS
 from .service_projection_readers import ReaderStep
+from .service_projection_snapshots import PersistentStep
 from .service_catalogue import CONTRACTS, PROJECTION
 from .environment import fingerprint
 
@@ -29,14 +30,15 @@ class LinearSet:
     def ticket(self):
         return fingerprint(dict(manifest=self.manifest,selection=self.selection,binding=self.binding,
                                 name=self.name,version=self.version,epoch=self.epoch,
-                                adapter=("linear_reader.1" if UNITS[CONTRACTS[self.name].mode] in
+                                adapter=("linear_snapshot.1" if CONTRACTS[self.name].persistent else
+                                         "linear_reader.1" if UNITS[CONTRACTS[self.name].mode] in
                                          ReaderStep.units else "linear_producer.1"),
                                 physical=self.physical,separate=self.separate))
 
 
 def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None):
     spec=CONTRACTS[name]
-    require(spec.role==PROJECTION and UNITS.get(spec.mode) in (*ProductionStep.units,*ReaderStep.units),'ROLE')
+    require(spec.role==PROJECTION and UNITS.get(spec.mode) in (*ProductionStep.units,*ReaderStep.units,*PersistentStep.units),'ROLE')
     view=cache.view(runner,identity,epoch,layers=layers,module_glob=module_glob)
     groups={}
     pairs={}
@@ -65,7 +67,7 @@ def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None):
         else:
             require(owners[0][2] is None,'PARTIAL_FUSION')
     physical=tuple(sorted((p,tuple(sorted(v))) for p,v in groups.items()))
-    if UNITS[spec.mode] in ReaderStep.units:
+    if UNITS[spec.mode] in (*ReaderStep.units,*PersistentStep.units):
         qsa=cache.profile=='q4' and len(separate)*2==len(physical)
         queries=cache.profile=='v41' and all(len(group)==1 and group[0][0] in ('query','index_query')
                                               for _,group in physical)
@@ -102,6 +104,7 @@ class BoundDispatch:
                     layers is None and module_glob is None, 'STALE_TARGET')
             scope=target.scope
             inv.current(scope)
+        self.lease=None
         self.current_stream=current_stream
         self.uncertain=False
         require(type(ticket) is str and ticket==scope.ticket, 'SCOPE_DRIFT')
@@ -164,7 +167,9 @@ class BoundDispatch:
                 require(len(now)==len(item.pointers) and
                         all(a==b and t is u and layout(u)==desc
                             for (a,t,desc),(b,u) in zip(item.pointers,now,strict=True)),'STALE_STORAGE')
-        if UNITS[self.spec.mode] in ReaderStep.units:
+        if UNITS[self.spec.mode] in PersistentStep.units:
+            self.step=PersistentStep(self.spec,self.modules,self.lease)
+        elif UNITS[self.spec.mode] in ReaderStep.units:
             require(callable(self.current_stream),'READ_STREAM')
             self.step=ReaderStep(self.spec,self.modules,measure=self.measure,current_stream=self.current_stream)
         else:
@@ -241,7 +246,8 @@ class BoundDispatch:
             self.step=None
 
     def report(self):
-        return dict(ticket=self.scope.ticket,events=dict(self.events),routes=dict(self.routes),
+        extra={} if self.lease is None else dict(snapshot=self.lease.evidence())
+        return dict(**extra,ticket=self.scope.ticket,events=dict(self.events),routes=dict(self.routes),
                     changed_rows=dict(self.changed),valid_rows=dict(self.valid),physical_rows=dict(self.rows),
                     multi_reads=dict(self.multiple),route_sizes=dict(self.bands),
                     reader_routes={p:{k:dict(v) for k,v in groups.items()}

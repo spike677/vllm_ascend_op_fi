@@ -204,9 +204,9 @@ class ProductionStep:
             del self.pending[path]
             del p.pending[path]
             self.events['readers'] += 1
-            self.events['valid_rows_read'] += sum(len(c) for c in counts)
-            changed=int(torch.cat(counts).sum().item()) if counts else 0
-            self.readbacks[path]=dict(valid=sum(len(c) for c in counts),physical=rows,
+            valid,changed=self._statistics(counts)
+            self.events['valid_rows_read'] += valid
+            self.readbacks[path]=dict(valid=valid,physical=rows,
                                       changed=changed,members=len(counts))
             if changed:
                 self.events['changed_reads'] += 1
@@ -216,6 +216,9 @@ class ProductionStep:
         except Exception as exc:
             self._fail(exc)
             raise
+
+    def _statistics(self,counts):
+        return sum(len(c) for c in counts),int(torch.cat(counts).sum().item()) if counts else 0
 
     def _deliver(self,p,rows,obj,op,args,kwargs):
         counts=[c[:min(rows,r.stop)-r.start] for r,c in zip(p.spans,p.changed,strict=True)

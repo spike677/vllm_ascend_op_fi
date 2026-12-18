@@ -113,10 +113,60 @@ class PersistentOperands:
         self.restored = []
         self.changed = []
 
+    def operands(self):
+        if self.mode == 'weight':
+            return {'weight':self.module.weight}
+        fields={'weight_scale':self.module.weight_scale}
+        derived=getattr(self.module,'weight_scale_fp32',None)
+        if derived is not None:
+            fields['weight_scale_fp32']=derived
+        return fields
+
+    def prepare(self):
+        """Capture every original before the controller can commit a set."""
+        require(not (self.changes or self.sealed or self.restored or getattr(self,'prepared',None)),
+                'QMM_ALREADY_PREPARED')
+        fields=self.operands()
+        if self.mode == 'weight':
+            w=fields['weight']
+            snap=Snapshot(w,1 << 25)
+            require(w.dtype == torch.int8 and snap.size == w.numel()
+                    and w.storage_offset() == 0 and w.is_contiguous(), 'QMM_UNPADDED_NZ')
+            require(snap.cpu or snap.witness.format == 29,'QMM_WEIGHT_IDENTITY')
+            self.prepared=[snap]
+        else:
+            self._scale_target()
+            self.prepared=[DenseRegionSnapshot(t,1 << 20) for t in fields.values()]
+        self.before_write()
+
+    def _scale_target(self):
+        s=self.module.weight_scale
+        derived=getattr(self.module,'weight_scale_fp32',None)
+        if derived is not None:
+            require(derived.dtype==torch.float32 and torch.equal(derived,s.float()),'QMM_SCALE_FP32')
+        target=(s.float().abs().amax()*self.spec.gain).expand_as(s).to(s).contiguous()
+        require(torch.all(torch.isfinite(target) & (target > 0)).item()
+                and not torch.equal(target,s),'QMM_SCALE_REPLACEMENT')
+        return target
+
+    def before_write(self):
+        require(not self.changes and not self.sealed and self.prepared,'QMM_WRITE_STATE')
+        self.check_owner()
+        require(all(snap.digest()==snap.before_sha256 for snap in self.prepared),'QMM_SNAPSHOT_DRIFT')
+
+    def check_owner(self):
+        actual=list(self.operands().values())
+        require(len(actual)==len(self.prepared) and all(t is snap.tensor for t,snap
+                in zip(actual,self.prepared,strict=True)),'QMM_OWNER_CHANGED')
+
     def install(self):
+        if not getattr(self,'prepared',None):
+            self.prepare()
+        else:
+            self.before_write()
         if self.mode == 'weight':
             w = self.module.weight
-            snap = Snapshot(w, 1 << 25)
+            snap, = self.prepared
             require(w.dtype == torch.int8 and snap.size == w.numel()
                     and w.storage_offset() == 0 and w.is_contiguous(), 'QMM_UNPADDED_NZ')
             if snap.cpu:
@@ -144,17 +194,8 @@ class PersistentOperands:
                 witness.stream.synchronize()
                 require(witness.read() == payload, 'QMM_WEIGHT_BYTES')
         elif self.mode == 'weight_scale':
-            s = self.module.weight_scale
-            derived = getattr(self.module, 'weight_scale_fp32', None)
-            tensors = [s]
-            if derived is not None:
-                require(derived.dtype == torch.float32 and torch.equal(derived, s.float()), 'QMM_SCALE_FP32')
-                tensors.append(derived)
-            target = (s.float().abs().amax()*self.spec.gain).expand_as(s).to(s).contiguous()
-            require(torch.all(torch.isfinite(target) & (target > 0)).item()
-                    and not torch.equal(target, s), 'QMM_SCALE_REPLACEMENT')
-            snapshots = [DenseRegionSnapshot(t, 1<<20) for t in tensors]
-            for snap in snapshots:
+            target = self._scale_target()
+            for snap in self.prepared:
                 self.changes.append(snap)
                 value = target.to(snap.tensor)
                 self.changed.append(int((snap.tensor != value).sum().item()))
@@ -167,14 +208,14 @@ class PersistentOperands:
 
     def verify(self):
         require(self.sealed and [s.digest() for s in self.changes] == self.sealed, 'QMM_PERSISTENT_DRIFT')
-        binding = [self.module.weight] if self.mode == 'weight' else [self.module.weight_scale]
-        if len(self.changes) == 2:
-            binding.append(self.module.weight_scale_fp32)
-        require(all(t is snap.tensor for t, snap in zip(binding, self.changes)), 'QMM_OWNER_CHANGED')
+        self.check_owner()
 
     def restore(self):
+        if self.changes:
+            self.check_owner()
         if self.sealed:
             self.verify()
         for snap in reversed(self.changes):
             self.restored.append(snap.restore())
         self.changes.clear()
+        self.prepared=[]

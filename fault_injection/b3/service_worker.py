@@ -132,6 +132,9 @@ class Binding:
             return self.live.bound()
         return self.target.weight is self.live.weight and self.target.weight_scale is self.live.scale
 
+    def _persistent_lease(self):
+        return PersistentOperands(self.target, self.live.spec)
+
     def step(self, stage, stamp, name):
         key = (stamp['service'], stamp['owner'], stamp['generation'], name)
         enable = stamp['action'] == 'enable'
@@ -154,7 +157,7 @@ class Binding:
                 self.live.operation = hashlib.sha256(repr((key,self.site)).encode()).hexdigest()
             if self.live.spec.mode in ('weight','weight_scale'):
                 # Register undo before the first write. Rollback uses this same path.
-                self.live.persistent = PersistentOperands(self.target, self.live.spec)
+                self.live.persistent = self._persistent_lease()
                 self.live.persistent.install()
             self.live.attach()
             require(self.matches(), 'D032_PINS')
@@ -200,6 +203,16 @@ def check_local_variant(runner, profile, name, target, config, selection):
     if spec.mode in ('position_clip','wrong_row_4096'):
         limit = config['max_model_len']
         require(type(limit) is int and limit > spec.gain, 'TEXT_TRIGGER_OUTSIDE_CAPACITY')
+    if spec.mode in ('weight','weight_scale'):
+        from .service_qsa_prebound import Target, PERSISTENT
+        if type(target) is Target:
+            inv=target.inventory
+            require(name in PERSISTENT and inv.runner is runner and inv.targets[name] is target
+                    and target.scope.name==name and selection==target.facts
+                    and selection['ticket']==target.scope.ticket
+                    and selection['dispatch']['recovery']=='snapshot_with_readback','QMM_SET_TARGET')
+            inv.current(target.scope)
+            return
     if spec.mode == 'weight_scale':
         import torch
         fp32 = getattr(target, 'weight_scale_fp32', None)

@@ -25,7 +25,7 @@ def grouped():
 
 
 def v41_queries():
-    return os.environ.get('DCAT_DEDICATED_TASK')=='v41-queries'
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('v41-queries','v41-snapshots')
 
 
 def projection_adapter():
@@ -39,13 +39,15 @@ def projection_adapter():
 
 
 def producers():
-    return grouped() or v41_queries() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary')
+    return grouped() or v41_queries() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary','qsa-snapshots')
 
 
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     if producers():
         require(single_engine() and v41()==v41_queries(),'PRODUCER_SCOPE')
+        if task in ('qsa-snapshots','v41-snapshots'):
+            return projection_adapter().PERSISTENT
         if v41_queries():
             return projection_adapter().NAMES
         if grouped():

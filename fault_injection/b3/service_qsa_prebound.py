@@ -26,6 +26,7 @@ NAMES = tuple(k for k,spec in CONTRACTS.items()
               if spec.role==PROJECTION and UNITS.get(spec.mode)=='producer')
 READERS = tuple(k for k,spec in CONTRACTS.items()
                 if spec.role==PROJECTION and UNITS.get(spec.mode) in ReaderStep.units)
+PERSISTENT = tuple(k for k,spec in CONTRACTS.items() if spec.role==PROJECTION and spec.persistent)
 METHOD = 'QsaProduction'
 
 
@@ -102,10 +103,10 @@ class Inventory:
         self.targets={}
         self.ops=ops
         self.site=cache.prefix+'.*.self_attn.*'
-        require(names in (NAMES,READERS,NAMES+READERS),'COHORT')
+        require(names in (NAMES,READERS,NAMES+READERS,PERSISTENT),'COHORT')
         for name in names:
             scope=selection(cache,runner,identity,self.epoch,name,module_glob=FILTER['module_glob'])
-            require(len(scope.separate)==len(self.layers) and not CONTRACTS[name].persistent,
+            require(len(scope.separate)==len(self.layers) and CONTRACTS[name].persistent==(names==PERSISTENT),
                     'PHYSICAL_CLOSURE')
             cfg=cache.geometry
             geometry=dict(layers=sorted(layer for role,layer in cache.logical if role=='qkv'),
@@ -113,6 +114,9 @@ class Inventory:
                           index=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim'])
             dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,geometry=geometry,
                           filter=FILTER,readers=[x[2] for x in self.layers],partial_scope=True)
+            if names==PERSISTENT:
+                from .service_projection_snapshots import STRATEGY
+                dispatch['recovery']=STRATEGY
             owners=[x[1] for x in self.layers]
             args=dict(ticket=scope.ticket,dispatch=dispatch)
             witness=location_identity(identity,self.site,METHOD,owners,args)
@@ -180,7 +184,7 @@ class Session(QsaProduction):
 def producer_report(result,uncertain):
     events=result['events']
     readers=events.get('readers',0)
-    hits=events.get('changed_reads',0)
+    hits=events.get('persistent_reads',events.get('changed_reads',0))
     failed=events.get('failed',0)
     return dict(result,steps=events.get('steps',0),readers=readers,
                 recovery_required=uncertain,first_failure=result['first_failure'],rejected=0,
@@ -199,6 +203,7 @@ class ProducerBinding(Binding):
         self.generation=0
         self._before=None
         self._verified=None
+        self._journal=None
 
     def owns_target(self,runner):
         inv=self.target.inventory
@@ -212,7 +217,7 @@ class ProducerBinding(Binding):
                 and live.dispatch.scope.ticket==self.target.scope.ticket
                 and all(getattr(o,n) is h for o,n,h,_,_ in live.pins))
 
-    def _weights(self):
+    def _weights(self,originals=None):
         # Only at the two drained boundaries. No model scan or digest on status,
         # list, show, permit resolution or the second admission check.
         from .service_reload_evidence import bytes_of
@@ -225,6 +230,8 @@ class ProducerBinding(Binding):
                 proof=bytes_of(tensor)
                 require(proof['nbytes']==tensor.untyped_storage().nbytes(),'READER_STORAGE')
                 fields[path+'.'+label]=proof
+                if originals is not None:
+                    originals[path+'.'+label]={k:proof[k] for k in ('nbytes','sha256')}
                 if role==self.replica_role:
                     replicas[path+'.'+label]=proof
         require(fields,'NO_OPERANDS')
@@ -232,16 +239,38 @@ class ProducerBinding(Binding):
         return dict(sha256=fingerprint(fields),index_sha256=fingerprint(replicas),count=len(fields),
                     bytes=sum(x['nbytes'] for x in fields.values()))
 
+    def _persistent_lease(self):
+        journal=self._journal
+        require(journal is not None and journal.scope is self.target.scope
+                and journal.spec is self.live.spec,'NO_PREPARED_SNAPSHOTS')
+        self.live.dispatch.lease=journal
+        return journal
+
     def step(self,stage,stamp,name):
         require(name==self.target.scope.name,'WRONG_CONTRACT')
         if stamp['action']=='enable':
             if stage=='drained':
                 result=super().step(stage,stamp,name)
-                self._before=self._weights()
+                if CONTRACTS[name].persistent:
+                    from .service_projection_snapshots import SnapshotSet
+                    originals={}
+                    self._before=self._weights(originals)
+                    self._journal=SnapshotSet(self.target,RECIPES[name],self.replica_role)
+                    require(all(originals.get(k)==v for k,v in self._journal.saved.items()),
+                            'QMM_SET_ORIGIN')
+                    result['undo']=self._journal.prepared()
+                else:
+                    self._before=self._weights()
                 return dict(result,unmodified=self._before)
             if stage=='applied':
                 require(self._before is not None,'NO_PREPARED_WEIGHTS')
-        return super().step(stage,stamp,name)
+        result=super().step(stage,stamp,name)
+        if stage=='applied' and stamp['action']=='enable' and self._journal is not None:
+            result['written']=self._journal.evidence()
+        if 'physical_recovery' in result.get('final',{}):
+            # The last live report remains comparable to the last query.
+            result['physical_recovery']=result['final'].pop('physical_recovery')
+        return result
 
     def audit(self):
         require(self.live is None and self.key is None and self.owns_target(self.runner),
@@ -251,6 +280,9 @@ class ProducerBinding(Binding):
         if self._before is not None:
             after=self._weights()
             require(after==self._before,'QSA_OPERAND_CHANGE')
+            if self._journal is not None:
+                require(not self._journal.attempted or self._journal.closed,'SNAPSHOT_NOT_RELEASED')
+                self._journal=None
             self._verified=after
             self._before=None
         return dict(bytes_verified=True,restored=True,idle_audit=True,leases=0,bindings=0,

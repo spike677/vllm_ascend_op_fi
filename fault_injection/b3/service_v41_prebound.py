@@ -12,7 +12,7 @@ from .service_profiles import V41
 from .service_projection_dispatch import BoundDispatch, selection
 from .service_projection_events import require
 from .service_qsa_prebound import (
-    FILTER, NAMES as PRODUCERS, READERS, Target, Inventory as LinearInventory,
+    FILTER, NAMES as PRODUCERS, READERS, PERSISTENT, Target, Inventory as LinearInventory,
     ProducerBinding as LinearBinding, verify_layout, producer_report,
 )
 from .service_v41_production import V41Production
@@ -59,7 +59,7 @@ class Inventory(LinearInventory):
 
     def __init__(self,runner,identity,cache,ops,*,names,links):
         runtime=identity['runtime']
-        require(names==NAMES and identity['profile']=='v41-tp2-ep2'
+        require(names in (NAMES,PERSISTENT) and identity['profile']=='v41-tp2-ep2'
                 and identity['tp']==identity['ep']==[0,1] and identity['plugin'] is False
                 and identity['measure'] is False and runtime==deployment(runner)
                 and runtime['runner']=='v1' and runtime['capacity']==1 and cache.profile=='v41'
@@ -103,13 +103,16 @@ class Inventory(LinearInventory):
             readers.append(entry)
         for name in names:
             scope=selection(cache,runner,identity,self.epoch,name,module_glob=FILTER['module_glob'])
-            require(not CONTRACTS[name].persistent and not scope.separate
+            require(CONTRACTS[name].persistent==(names==PERSISTENT) and not scope.separate
                     and len(scope.physical)==len(expected)
                     and {(r,i) for _,group in scope.physical for r,i,_ in group}==expected,
                     'V41_PHYSICAL_CLOSURE')
             dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,
                           geometry=geometry,filter=FILTER,readers=readers,sharing=cache.links,
                           partial_scope=True,artifact=cache.scope,replay=self.replay_plan)
+            if names==PERSISTENT:
+                from .service_projection_snapshots import STRATEGY
+                dispatch['recovery']=STRATEGY
             args=dict(ticket=scope.ticket,dispatch=dispatch,links=self.links_sha)
             facts=dict(site=self.site,role='projection',method=METHOD,dispatch=dispatch,
                        tp=identity['tp'],ep=identity['ep'],rank=identity['rank'],

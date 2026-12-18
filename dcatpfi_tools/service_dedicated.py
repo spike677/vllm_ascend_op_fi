@@ -294,12 +294,29 @@ class PairedControl:
             if not index[0] or len(set(index))!=1:
                 admitted=False
                 ev['first_refusal']=dict(error='V41_INDEX_REPLICA_DRIFT' if v41_queries() else 'QSA_REPLICA_DRIFT')
+        snapshots=enable and os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots')
+        if admitted and snapshots:
+            from fault_injection.b3.service_catalogue import CONTRACTS
+            from fault_injection.b3.service_projection_snapshots import check_group
+            sites=[ev['discovery'][str(rank)] for rank in self.members]
+            try:
+                check_group(CONTRACTS[name].mode,sites,prepared)
+            except (ValueError,KeyError,TypeError) as exc:
+                admitted=False
+                ev['first_refusal']=dict(error='SNAPSHOT_PREPARE '+str(exc)[:120])
         if not admitted:
             outcome='no_write'
             require(all(r['no_write_proven'] is True for r in await work(outcome)),'NO_WRITE')
         else:
             applied=await work('applied')
-            if not all(r['ok'] for r in applied):
+            committed=all(r['ok'] for r in applied)
+            if committed and snapshots:
+                try:
+                    check_group(CONTRACTS[name].mode,sites,prepared,applied)
+                except (ValueError,KeyError,TypeError) as exc:
+                    committed=False
+                    ev['first_refusal']=dict(error='SNAPSHOT_APPLY '+str(exc)[:120])
+            if not committed:
                 outcome='rolled_back'
                 for r in await work(outcome):
                     require_idle(r)

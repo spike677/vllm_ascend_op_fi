@@ -63,6 +63,7 @@ class Run:
             for m in ([a.wq_b,a.indexer.wq_b] if a.indexer else [a.wq_b]):
                 m.quant_method.quant_method=Dynamic(self.ops)
                 m.weight_scale=torch.ones(m.weight.shape[1],dtype=torch.bfloat16)
+                m.weight_scale_fp32=m.weight_scale.float()
         digest,doc=release()
         spec=doc['models']['v41'] if full else doc['development']['v41_dummy']
         epoch=self.identity['boot']

@@ -33,7 +33,7 @@ def validate_operand(report,mode):
             if k in ev}
 
 
-def production(report, paths, shared_scale):
+def production(report, paths, shared_scale, *, resident=False):
     """Each observed physical reader must resolve to a declared reader."""
     ev = report['events']
     reads, valid, changed = (report[k] for k in ('physical_reads','valid_rows','changed_rows'))
@@ -66,8 +66,13 @@ def production(report, paths, shared_scale):
     single = co.get('1',0)
     require(ev.get('NOT_CO_SCHEDULED',0) == (single if shared_scale else 0), 'SKIP_RELATION')
     hits = ev.get('changed_reads',0)
-    require(sum(v>0 for v in changed.values()) <= hits <= sum(changed.values()) and
-            hits <= report['readers'] and
+    require(sum(v>0 for v in changed.values()) <= hits <= sum(changed.values()),'ACTIVATION_HITS')
+    if resident:
+        require(not shared_scale and hits==sum(changed.values())==0
+                and ev['persistent_reads']==ev['readers']
+                and ev['persistent_rows']==ev['valid_rows_read'],'PERSISTENT_ACTIVATIONS')
+        hits=ev['persistent_reads']
+    require(hits <= report['readers'] and
             report['attempts'] == dict(attempts=report['readers'],hits=hits,
              skips=report['readers']-hits,consumed=report['readers'],failed=0), 'ACCOUNTING')
     return dict(producers=total, reads=report['readers'], hits=hits, routes=routes,
@@ -250,6 +255,23 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
     else:
         paths={r[k] for r in dispatch['readers'] for k in ('qkv','index')}
         require(len(paths)==2*len(dispatch['geometry']['layers']), 'SHARED_CLOSURE')
+    resident=contract['unit'] in ('persistent_weight','persistent_scale')
+    if resident:
+        from fault_injection.b3.service_projection_snapshots import check_group, STRATEGY
+        require(contract['recovery']==STRATEGY,'RECOVERY_METHOD')
+        check_group(contract['mode'],sites,opened['drained'],opened['applied'])
+        result['snapshots']=[]
+        for ready,done,armed in zip(opened['drained'],clean['applied'],opened['applied'],strict=True):
+            original=ready['undo']['before']
+            records=done['physical_recovery']
+            require(len(records)==len(original) and {r['field'] for r in records}==set(original)
+                    and all(r['byte_equal'] is True and r['bytes']==original[r['field']]['nbytes'] and
+                            r['before_sha256']==r['restored_sha256']==original[r['field']]['sha256']
+                            for r in records),'SNAPSHOT_READBACK')
+            result['snapshots'].append(dict(strategy=STRATEGY,bytes=ready['undo']['bytes'],
+                     paths=len(paths),writes=len(original),rank=done['rank'],
+                     changed_elements=sum(r['elements'] for r in armed['written']['modified'].values()),
+                     fully_restored=True))
     proofs = [r['unmodified'] for r in opened['drained']]
     require(proofs[0]['index_sha256']==proofs[1]['index_sha256'] and
             all(p['count']>=2*len(paths) and p['bytes'] and len(p['sha256'])==64
@@ -269,7 +291,12 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
         for r,item in enumerate(query['ranks']):
             rep=item['value']['report']
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
-            proof = production(rep,paths,shared)
+            proof = production(rep,paths,shared,resident=resident)
+            if resident:
+                require(rep['snapshot']==opened['applied'][r]['written']
+                        and all(n>prior.get((r,'physical_reads'),{}).get(p,0)
+                                for p,n in rep['physical_reads'].items()),'SNAPSHOT_READS')
+                proof['reads_by_modified_path']=rep['physical_reads']
             if v41:
                 proof['query_work']=expected_axis(rep,dispatch,work)
                 proof['query_routes']=v41_reads(rep,dispatch,prior.get((r,'queries'),{}),
@@ -280,7 +307,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
             if boundary:
                 proof['branches']=classify_reads(rep,paths,shared,prior.get((r,'branches'),{}))
                 prior[r,'branches']=rep['reader_routes']
-            if contract['unit']!='producer':
+            if not resident and contract['unit']!='producer':
                 proof['read_operands']=validate_operand(rep,contract['mode'])
             for k in ('valid_rows','physical_rows','changed_rows','physical_reads','multi_reads',
                       'multi_changed_rows','producer_members','routes','route_sizes','events'):
@@ -313,7 +340,11 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
     result['readers']=result.pop('images')
     for w in result['waves']:
         w['readers']=w.pop('images')
-    result['change_on_all_paths']=not any(p['without_change'] for p in observed)
+    if resident:
+        result['change_on_all_paths']=all(set(p['reads_by_modified_path'])==paths for p in observed)
+        result['change_domain']='persistent_operand'
+    else:
+        result['change_on_all_paths']=not any(p['without_change'] for p in observed)
     if boundary:
         result['bands']=bands
         # A2 separate weights. This is a measured scope, not an A3 expectation.
@@ -630,8 +661,9 @@ def review(folder):
         wheel=read('in/'+build['wheel'])
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
-                         'q4-grouped-reference','v41-queries'),'TASK')
-        v41=task=='v41-queries'
+                         'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots'),'TASK')
+        v41=task in ('v41-queries','v41-snapshots')
+        snapshots=task in ('qsa-snapshots','v41-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
         grouped=activation or reference or task=='q4-grouped-scale'
@@ -648,6 +680,10 @@ def review(folder):
         if v41:
             from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
             units=(*ReaderStep.units,'producer')
+        if snapshots:
+            from fault_injection.b3.service_qsa_prebound import PERSISTENT as NAMES
+            from fault_injection.b3.service_projection_snapshots import PersistentStep
+            units=PersistentStep.units
         require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
                 build['clean_builds']==2 and json.loads(read('in/profile.json'))==
                 (dict(model='v41',operation='dedicated-visual',protocol=task) if v41 else
@@ -663,7 +699,7 @@ def review(folder):
         capture=json.loads(read('check/producer-scope.json'))
         defs=json.loads(plan)
         contracts=[v for v in defs['contracts'] if v['unit'] in units]
-        if v41:
+        if v41 and not snapshots:
             excluded=[v for v in contracts if v['mode']=='shared_int8']
             expected_limit=dict(reason='SERVICE_SINGLE_SEQUENCE',excluded=excluded,
                                 plan_scope=defs['development']['v41_dummy']['scope'],
