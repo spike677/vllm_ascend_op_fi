@@ -1,4 +1,4 @@
-"""Admission for a single-host, isolated DP2 test instance. No public control route."""
+"""Admission for an isolated single-host test instance. No public control route."""
 import asyncio
 from contextlib import contextmanager
 import hmac
@@ -34,7 +34,7 @@ def lease(folder, exclusive):
 
 
 class PairGate:
-    """Exclusive test traffic. Both ASGI processes hold the same kernel lease for the entire call."""
+    """Exclusive test traffic. All ASGI processes hold the same kernel lease for the entire call."""
     def __init__(self, folder, discovery):
         self.root, self.local = folder, discovery
         self.index = discovery.front['api_index']
@@ -68,10 +68,12 @@ class PairGate:
         save(self.root/'review',marker)
         data = {}
         end = time.monotonic()+10
-        while len(data)<2:
+        apis=census['apis']
+        require(apis in ([0],[0,1]) and set(census['api_roster'])==set(apis),'INCOMPLETE_API_ROSTER')
+        while len(data)<len(apis):
             require(time.monotonic()<end,'API_BARRIER_TIMEOUT')
             require(not (self.root/'isolated').exists(),'API_ISOLATED')
-            for i in (0,1):
+            for i in apis:
                 path = self.root/f'ack-{i}'
                 if not path.exists():
                     continue
@@ -83,7 +85,7 @@ class PairGate:
                         and not x['failed'] and x['inflight']==x['unfinished']==0
                         and x['accepted']==x['complete'], 'API_BUSY_OR_DRIFT')
                 data[i]=x
-            if len(data)<2:
+            if len(data)<len(apis):
                 await asyncio.sleep(.04)
         return data
 

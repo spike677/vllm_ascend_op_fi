@@ -1,4 +1,4 @@
-"""Native paired control in an exclusive, single-host validation instance.
+"""Native control of two Workers in an exclusive single-host validation instance.
 
 No EngineCore replacement. Every engine phase uses one call_utility_all_async.
 A reply timeout is terminal for this process generation, even after local resume.
@@ -12,7 +12,8 @@ import time
 
 from .service_control import Controller
 from .service_dedicated_gate import Middleware, PairGate, lease, read_record, save
-from .service_dedicated_worker import environment
+from .service_dedicated_worker import environment, single_engine
+from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
 from .service_socket import LocalControl
@@ -27,18 +28,23 @@ def verified_stack():
     root=Path(vllm.__file__).resolve().parent
     require(service_native._registered is None and not hasattr(EngineCoreProc,'dcat_service_boundary'),
             'ENGINE_PATCH')
-    expected=STACK
+    expected=single.STACK if single_engine() else STACK
     for name,digest in expected.items():
         require(hashlib.sha256((root/name).read_bytes()).hexdigest()==digest,'SOURCE_DRIFT_'+name)
     return expected
 
 
 def validate(args):
-    require(args.host=='127.0.0.1' and args.port==19729 and args.enforce_eager and
+    if single_engine():
+        require(args.port==19731 and args.tensor_parallel_size==2 and args.data_parallel_size==1
+                and args.load_format=='dummy' and getattr(args,"api_server_count",None) in (None,1),'SINGLE_LAYOUT')
+    else:
+        require(args.port==19729 and args.tensor_parallel_size==1
+                and args.data_parallel_size==args.data_parallel_size_local==2,'PAIR_LAYOUT')
+    require(args.host=='127.0.0.1' and args.enforce_eager and
             args.worker_extension_cls=='dcatpfi_tools.service_dedicated_worker.DedicatedWorker'
             and list(args.middleware)==[__name__+'.Middleware']
-            and args.enable_expert_parallel and args.tensor_parallel_size==1
-            and args.data_parallel_size==args.data_parallel_size_local==2
+            and args.enable_expert_parallel
             and not any(getattr(args,n,False) for n in (
                 'enable_sleep_mode','enable_elastic_ep','enable_fault_tolerance','enable_dbo',
                 'data_parallel_external_lb','data_parallel_hybrid_lb','uds','enable_lora')),
@@ -66,6 +72,18 @@ class PairedControl:
         self.lock,self.timeout=asyncio.Lock(),150
         self.current=self.failure=self.pinned=None
         self.completed=self.generation=0
+        self.single=isinstance(self.d,single.SingleDiscovery)
+        if self.single:
+            require(gate.index==0 and census['apis']==[0] and census['api_count']==1
+                    and census['tp']=={0:[0,1]} and self.members==(0,1) and census['ep']==[0,1]
+                    and census['profile']=='v41' and census['width']==2
+                    and census['development_only'] is True and self.prefix is False
+                    and census['async_scheduling'] is False and self.d.front['engines']==(0,)
+                    and all(x['runtime']['dp']==1 and x['capacity']==1 for x in self.identity),
+                    'UNSUPPORTED_SINGLE_TOPOLOGY')
+            self.groups=((0,1),)
+            return
+        self.groups=tuple((r,) for r in self.members)
         require(gate.index==0 and census['apis']==[0,1] and census['api_count']==2
                 and census['lb']=='internal' and census['development_only'] is True
                 and census['profile']=='q4' and census['width']==1 and self.prefix is True
@@ -81,6 +99,9 @@ class PairedControl:
         active=[n for n in names if n in PATCH_NAMES]
         if not active or self.current:
             return sites
+        if self.single:
+            sites.update(await self.d.resolve(active))
+            return sites
         rows=await self.rpc('resolve',names=active)
         ids={x['rank']:x for x in self.identity}
         for name in active:
@@ -95,6 +116,18 @@ class PairedControl:
             except (KeyError,ValueError,RuntimeError) as exc:
                 sites[name]=dict(reason=str(exc)[:180])
         return sites
+
+    def cache_ready(self,row,*,empty=False):
+        encoder=row['encoder']
+        if self.single:
+            names={'encoder_cache','tmp_encoder_cache','cpu_encoder_cache',
+                   'cached','_pending_encoder_cache_copies'}
+            caches=encoder['caches']
+            return (set(caches)==names and all(type(n) is int and n>=0 for n in caches.values())
+                    and caches['_pending_encoder_cache_copies']==0 and
+                    (not empty or not any(caches.values())))
+        return (type(encoder['request_inputs']) is int and encoder['request_inputs']==0 and
+                (not empty or encoder['caches']==dict(encoder_outputs=0)))
 
     async def switch(self,ctx,name,evidence,start):
         # A shared file lease covers calls from both API processes, including
@@ -124,7 +157,9 @@ class PairedControl:
         enable=ctx.action=='enable'
         require(name in PATCH_NAMES and self.service==ctx.service and ctx.ranks==self.members,
                 'CONTROL_SCOPE')
-        ev.update(operation=op,profile='exclusive-q4',calls=[],engines=list(self.d.front['engines']))
+        ev.update(operation=op,profile='exclusive-v41' if self.single else 'exclusive-q4',
+                  calls=[],engines=list(self.d.front['engines']))
+        current_front=single.frontend if self.single else frontend
         hold=dict(operation=op,service=ctx.service,action=ctx.action,key=key)
         site=ev['site']
         if enable:
@@ -138,11 +173,11 @@ class PairedControl:
 
         async def call(method,*args):
             require(not (g.root/'isolated').exists() and self.d.client is self.d.engine.engine_core
-                    and self.d.front==frontend(self.d.engine,self.d.args),'COORDINATOR_CHANGED')
+                    and self.d.front==current_front(self.d.engine,self.d.args),'COORDINATOR_CHANGED')
             entry=dict(method=method,start=time.monotonic())
             ev['calls'].append(entry)
             out=await self.d.client.call_utility_all_async(method,*args)
-            require(type(out) in (tuple,list) and len(out)==2,'BOTH_REPLIES_REQUIRED')
+            require(type(out) in (tuple,list) and len(out)==len(self.groups),'ALL_ENGINE_REPLIES_REQUIRED')
             entry['end']=time.monotonic()
             if method!='collective_rpc':
                 entry['results']=list(out)
@@ -176,11 +211,8 @@ class PairedControl:
                                  (stage,dict(data,outcome=outcome)),None)
             rows=[]
             ev[stage]=rows
-            for i,group in enumerate(responses):
-                require(isinstance(group,(tuple,list)) and len(group)==1,'WORKER_COUNT')
-                row=group[0]
+            for i,rank,row in worker_rows(responses,self.groups):
                 rows.append(row)
-                rank=self.members[i]
                 require(type(row) is dict and row['operation']==op and row['stage']==stage
                         and type(row['rank']) is int and row['rank']==rank
                         and type(row['engine']) is int and row['engine']==i
@@ -201,12 +233,13 @@ class PairedControl:
         await state(False,settle=True)
         ev['prepared_workers']=await self.rpc('status')
         require(all(r['binding']==(None if enable else key) and r['synchronized'] is True
-                    and r['encoder']['request_inputs']==0 for r in ev['prepared_workers']),'STALE_BINDING')
-        require(all(v is None for v in await call('pause_generation','wait',False)),'WAIT_UNPROVEN')
+                    and self.cache_ready(r) for r in ev['prepared_workers']),'STALE_BINDING')
+        pause='pause_scheduler' if self.single else 'pause_generation'
+        require(all(v is None for v in await call(pause,'wait',False)),'WAIT_UNPROVEN')
         await state(True)
         ev['drained_apis']=await g.confirm(self.census,op)
         prepared=await work('drained')
-        require(all(r['encoder']['request_inputs']==0 and r['binding']==(None if enable else key)
+        require(all(self.cache_ready(r) and r['binding']==(None if enable else key)
                 and (not r['ok'] or r['ready'] is True) for r in prepared),'READER_OR_BINDING')
         if not all(r['ok'] for r in prepared):
             outcome='no_write'
@@ -227,15 +260,19 @@ class PairedControl:
                         require_idle(r)
             # Even a failed prefix reset may have modified some pools. Never
             # retry a reset or infer that old caches survived the failure.
-            require(all(v is True for v in await call('reset_prefix_cache',False,False)),'PARTIAL_PREFIX')
+            if self.prefix:
+                require(all(v is True for v in await call('reset_prefix_cache',False,False)),'PARTIAL_PREFIX')
+            else:
+                require(self.single and self.prefix is False,'UNKNOWN_PREFIX')
+                ev['prefix_disabled']=True
             require(all(v is None for v in await call('reset_encoder_cache')),'PARTIAL_ENCODER')
         verified=await work('verify',outcome=outcome)
         armed=enable and outcome=='applied'
         for r in verified:
-            require(r['binding']==(key if armed else None) and r['encoder']['request_inputs']==0,
+            require(r['binding']==(key if armed else None) and self.cache_ready(r),
                     'OWNER_OR_READER')
             if outcome!='no_write':
-                require(r['encoder']['caches']==dict(encoder_outputs=0),'STALE_ENCODER')
+                require(self.cache_ready(r,empty=True),'STALE_ENCODER')
             if armed:
                 require(r['binding_verified'] is True,'NOT_BOUND')
             elif outcome!='no_write':
@@ -245,7 +282,7 @@ class PairedControl:
         require(all(v is None for v in await call('resume_scheduler')),'RESUME_UNPROVEN')
         await state(False)
         after=ev['after']=await g.confirm(self.census,op)
-        for i in (0,1):
+        for i in self.census['apis']:
             require(ev['before'][i]['accepted']==after[i]['accepted'],'TRAFFIC_CHANGED')
         for r in await self.rpc('status'):
             require(r['binding']==(key if armed else None) and r['synchronized'] is True,'POST_STATUS')
@@ -256,13 +293,22 @@ class PairedControl:
                     active_key=self.current,recovery_proven=not armed,qualification_granted=False)
 
 
+def worker_rows(responses,groups):
+    require(len(responses)==len(groups),'ENGINE_COUNT')
+    for i,(group,ranks) in enumerate(zip(responses,groups)):
+        require(isinstance(group,(tuple,list)) and len(group)==len(ranks),'WORKER_COUNT')
+        for rank,row in zip(ranks,group):
+            yield i,rank,row
+
+
 async def start(app):
     from .service_discovery import snapshot
     directory=environment()
     sources=validate(app.state.args)
     require(not hasattr(app.state,'dcat_control') and not any(
             getattr(r,'path','')=='/b3/control' for r in app.routes),'OTHER_CONTROL')
-    discovery=ReplicaDiscovery(app.state.engine_client,app.state.args)
+    discover=single.SingleDiscovery if single_engine() else ReplicaDiscovery
+    discovery=discover(app.state.engine_client,app.state.args)
     await discovery.start()
     gate=PairGate(directory,discovery)
     try:
@@ -277,10 +323,13 @@ async def start(app):
             async def peer():
                 while not (directory/'start-1').exists():
                     await asyncio.sleep(.1)
-            await asyncio.wait_for(peer(),90)
-            other=read_record(directory/'start-1')
-            require(other['scheduler_sources']==sources and other['dedicated'] is True,'PEER_SOURCES')
-            census=merge_views([read_record(path),other])
+            if single_engine():
+                census=discovery.census(read_record(path))
+            else:
+                await asyncio.wait_for(peer(),90)
+                other=read_record(directory/'start-1')
+                require(other['scheduler_sources']==sources and other['dedicated'] is True,'PEER_SOURCES')
+                census=merge_views([read_record(path),other])
             control=PairedControl(gate,census)
             await gate.confirm(census,'startup')
             gate.listener=LocalControl(control)

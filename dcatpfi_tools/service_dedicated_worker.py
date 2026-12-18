@@ -1,4 +1,4 @@
-"""Installed visual Worker Extension for an exclusive, local Qwen4 development pair."""
+"""Installed image binding for a single-host dedicated service."""
 import os
 from pathlib import Path
 
@@ -8,13 +8,17 @@ from fault_injection.b3.service_catalogue import PATCH_NAMES, PATCH
 from .service_replicas import launch, observe, observed_groups, require
 
 
+def single_engine():
+    return os.environ.get('DCAT_DEDICATED_DP') == 'isolated-v41-1x2'
+
+
 def environment():
     from .service_socket import address
     run = launch()
     path = address().parent
     plugins = os.environ.get('VLLM_PLUGINS', '').split(',')
-    require(os.environ.get('DCAT_DEDICATED_DP') == 'isolated-q4-2x1' and
-            os.environ.get('DCAT_SERVICE_PROFILE') == 'q4' and path.name == run
+    pair=(os.environ.get('DCAT_DEDICATED_DP'),os.environ.get('DCAT_SERVICE_PROFILE'))
+    require(pair in {('isolated-q4-2x1','q4'),('isolated-v41-1x2','v41-tp2-ep2')} and path.name == run
             and path.parent == Path('/tmp') and len(os.environ.get('DCAT_TESTER_KEY','')) == 64
             and os.environ.get('DCAT_SERVICE_TRIAL_FILE') == str(path/'permit.json')
             and all(plugins) and 'dcatpfi_service' not in [s.strip() for s in plugins]
@@ -44,7 +48,10 @@ def trial(runner, identity, name, data, members):
     rank = identity['rank']
     require(facts['witness'] == data['witnesses'][str(rank)] and facts['site'] == data['site']
             and adapter is not None, 'VISUAL_SELECTION_CHANGED')
-    sw.check_local_variant(runner, sw.PROFILES['q4'], name, module, identity['runtime'], facts)
+    if single_engine():
+        sw.trial_checks(runner, sw.PROFILES['v41-tp2-ep2'], name, module, adapter, identity, facts)
+    else:
+        sw.check_local_variant(runner, sw.PROFILES['q4'], name, module, identity['runtime'], facts)
     require(sw.permit(name, facts['witness'], rank, members, data['boots']) == data['permit'],
             'TRIAL_CHANGED')
     return facts, module, adapter
@@ -61,11 +68,15 @@ class DedicatedWorker:
         if stage != 'status':
             require(obj is None or obj.key is None, 'ACTIVE')
         with torch.inference_mode():
-            row = observe(self,stage,data)
+            if single_engine():
+                row = sw.ServiceExtension.dcat_service(self,stage,data)
+                require(row.get('ok') is True, 'SINGLE_WORKER_READ')
+            else:
+                row = observe(self,stage,data)
             if stage == 'status':
                 torch.npu.synchronize()
                 row.update(binding=obj.key if obj else None, report=ready(obj,self.model_runner),
-                           encoder=worker(self.model_runner,'q4'), synchronized=True)
+                           encoder=worker(self.model_runner,'v41' if single_engine() else 'q4'), synchronized=True)
             return row
 
     def dcat_visual_step(self, stage, data):
@@ -77,12 +88,17 @@ class DedicatedWorker:
         runner = self.model_runner
         x = self._dcat_service_identity
         pc = runner.vllm_config.parallel_config
-        group = observed_groups(self.rank,pc,get_world_group(),get_tp_group(),get_dp_group(),get_ep_group())
+        if single_engine():
+            from .service_dedicated_single import worker_group
+            group = worker_group(self,x,pc,get_world_group(),get_tp_group(),get_dp_group(),get_ep_group())
+        else:
+            group = observed_groups(self.rank,pc,get_world_group(),get_tp_group(),get_dp_group(),get_ep_group())
+            require(group == x['replica'], 'REPLICA_CHANGED')
         rank, members = group['rank'], group['world']
         stamp, name = data['stamp'], data['name']
         key = (stamp['service'], stamp['owner'], stamp['generation'], name)
         hold = read_record(directory/'hold')
-        require(group == x['replica'] and len(members)==2 and rank == x['rank']
+        require(len(members)==2 and rank == x['rank']
                 and data['boots'][str(rank)] == x['boot'] and set(data['boots']) == set(map(str,members))
                 and x['runtime'] == sw.deployment(runner) and not x['plugin'] and not x['measure']
                 and name in PATCH_NAMES and stamp['service']==group['run']==hold['service']
@@ -90,6 +106,8 @@ class DedicatedWorker:
                 and hold['key']==list(key) and hold['action']==stamp['action'] and hold['stage']==stage
                 and not (directory/'open').exists(), 'HOLD_OR_IDENTITY')
         local_only(runner.vllm_config)
+        if single_engine():
+            require(getattr(runner,'execute_model_state',None) is None,'INCOMPLETE_STEP')
         obj = getattr(self,'_dcat_binding',None)
         enabling = stamp['action']=='enable'
         row = dict(**stamp,rank=rank,engine=group['engine'],boot=x['boot'],stage=stage,
@@ -152,4 +170,4 @@ class DedicatedWorker:
                     require(data['outcome']=='no_write', 'MISSING_BINDING')
             torch.npu.synchronize()
             return dict(row, binding=list(obj.key) if obj is not None and obj.key is not None else None,
-                        synchronized=True, encoder=worker(runner,'q4'))
+                        synchronized=True, encoder=worker(runner,'v41' if single_engine() else 'q4'))

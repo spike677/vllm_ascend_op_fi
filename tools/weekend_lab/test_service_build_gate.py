@@ -26,6 +26,7 @@ class BuildGateTests(unittest.TestCase):
             'dcatpfi_tools/service_replica_checks.py':'class NativeReceipts: pass\n',
             'dcatpfi_tools/service_replica_switch.py':'class DedicatedSwitch: pass\n',
             'dcatpfi_tools/service_dedicated.py':'class PairedControl: pass\n',
+            'dcatpfi_tools/service_dedicated_single.py':'class SingleDiscovery: pass\n',
             'dcatpfi_tools/service_dedicated_gate.py':'class Middleware: pass\n',
             'dcatpfi_tools/service_dedicated_worker.py':'class DedicatedWorker: pass\n',
         }
