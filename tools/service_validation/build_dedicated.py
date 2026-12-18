@@ -15,6 +15,12 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
     ep_packets=ep_packets or ep_shared or ep_all
+    if ep_packets:
+        # Detect unexported development scopes before uploading an installation.
+        source=(HERE/'dedicated_entry.sh').read_text(encoding='utf-8')
+        expected='"$protocol" == '+projection+' '
+        if not any(expected in line and 'q4-ep-w13-snapshots' in line for line in source.splitlines()):
+            raise ValueError('EP_TASK_NOT_EXPORTED')
     w13_snapshots=w13_snapshots or ep_w13
     if w13_snapshots and model!='q4':
         raise ValueError('W13_PROFILE')

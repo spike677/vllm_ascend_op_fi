@@ -341,3 +341,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - vprod101 已完成，守卫 754889。归档 .codex-tmp/dcat-blue-1215-service-vprod101/evidence.tar.gz SHA256 efeb38f39b66e8bb6be32ec33fa00d69f34a948b52584c4eae4546a891325fa6。卡 5 的 ATK 在开窗前退出，守卫未停容器。12 次同代恢复通过，[5 个变体双入口选中路径有改变](vprod101-review.json)，20 仅 W13 部分改变。60 个请求完成，关停告警见决策记录。守卫与服务已退出，双卡 OK 且无句柄，/home 74 GiB，后到 PTQ 留原状。接量化按变体与制品的范围对账及 Qwen4 双引擎路由，维持无自动接续。
 
 - dev102 e4415d69 完成[显示勘误回放](vprod101-readers-replay.json)及[11 窗按范围对账](projection-coverage102.json)。80 次状态恢复，保留 21 次清理后同题 token 差异。无新增设备验证和资格。继续 Qwen4 双引擎按来源和专家归属处理临时操作数，先核真实分派及无效行，不用两个 B1 合成同批。
+
+- qprod103 守卫 959383 已于 00:54:52 结束。归档 .codex-tmp/dcat-blue-1215-service-qprod103/evidence.tar.gz SHA256 8982b240e80f907eae6807c410ef2e329862897100b98c538f7394a1af8e0756。4 项完成，第 5 项查询错步，5 次状态恢复，见[复核](qprod103-review.json)。未停 ATK，容器已撤，卡 2/5 健康无占用，/home 74 GiB。下一制品 4656fc54 限同一显式选点，核原生双入口 7 项，保留单次读数不一致，自动接续关闭。
