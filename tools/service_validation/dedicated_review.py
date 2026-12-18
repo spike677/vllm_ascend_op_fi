@@ -18,7 +18,7 @@ def check_pair(rows, boots):
             require(row['boot']==boots[rank],'BOOT')
 
 
-def review_calls(calls, *, single=False, q4_tp=False):
+def review_calls(calls, *, single=False, q4_tp=False, budget=False):
     """The order below belongs to the pinned implementation, not an engine ABI."""
     state = [('is_scheduler_paused',False),('is_running',True),('has_work',False)]
     paused = [('is_scheduler_paused',True),*state[1:]]
@@ -27,7 +27,8 @@ def review_calls(calls, *, single=False, q4_tp=False):
     require(not q4_tp or single,'TP_PROFILE')
     prefix = [] if single and not q4_tp else [('reset_prefix_cache',True)]
     pause = 'pause_scheduler' if single and not q4_tp else 'pause_generation'
-    plan = [*state,(pause,None),*paused,*step,*step,*prefix,
+    work=step*(4 if budget else 2)
+    plan = [*state,(pause,None),*paused,*work,*prefix,
             ('reset_encoder_cache',None),*step,*paused,('resume_scheduler',None),*state]
     extra = len(calls)-len(plan)
     require(0<=extra<=63*3 and not extra%3,'MISSING_CALL')
@@ -87,13 +88,16 @@ def switch(record, key, apis, action, permit):
     v41=single and not q4_tp
     require(ev['profile']==('exclusive-v41' if v41 else 'exclusive-q4') and
             ev.get('prefix_disabled',False) is v41, 'PROFILE')
-    review_calls(ev['calls'],single=single,q4_tp=q4_tp)
+    budget='allocation_budget' in ev
+    require(not budget or enabled,'UNEXPECTED_BUDGET')
+    review_calls(ev['calls'],single=single,q4_tp=q4_tp,budget=budget)
     check_pair(ev['prepared_workers'],boots)
     for i,row in enumerate(ev['prepared_workers']):
         require(row['boot']==boots[i] and row['synchronized'] is True
                 and row['binding']==(None if enabled else key),'PREPARE_OWNER')
     totals=check_apis(ev,apis,run)
-    for stage in ('drained','applied','verify'):
+    stages=('budget','drained','reserved','applied','verify') if budget else ('drained','applied','verify')
+    for stage in stages:
         check_pair(ev[stage],boots)
         for i,row in enumerate(ev[stage]):
             require(row['stage']==stage and row['operation']==ev['operation'] and
@@ -102,7 +106,7 @@ def switch(record, key, apis, action, permit):
                     and row['synchronized'] is True and
                     (row['encoder']['caches']['_pending_encoder_cache_copies']==0 if v41 else
                      row['encoder']['request_inputs']==0),'WORKER_STEP')
-            armed=enabled != (stage=='drained')
+            armed=enabled != (stage in ('budget','drained','reserved'))
             require(row['binding']==(key if armed else None),'BINDING')
             if enabled and stage!='verify':
                 require(row['permit']==permit['sha256'] and
@@ -111,7 +115,7 @@ def switch(record, key, apis, action, permit):
                 cleared=(dict(encoder_cache=0,tmp_encoder_cache=0,cpu_encoder_cache=0,cached=0,
                               _pending_encoder_cache_copies=0) if v41 else dict(encoder_outputs=0))
                 require(row['encoder']['caches']==cleared,'ENCODER_CACHE')
-            if stage=='drained':
+            if stage in ('budget','drained','reserved'):
                 require(row['ready'] is True,'DRAIN')
             elif enabled:
                 require(row['binding_verified'] is True,'INSTALL')

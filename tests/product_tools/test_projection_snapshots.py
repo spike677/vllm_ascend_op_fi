@@ -17,6 +17,26 @@ def stamp(g=1):
     return dict(service='dedicated',owner='cpu',generation=g,action='enable')
 
 
+def local_step(binding,stage,ctx,name):
+    """One Worker fixture. The separate ballot tests drive whole groups."""
+    from fault_injection.b3.environment import fingerprint
+    from fault_injection.b3.service_snapshot_budget import transient
+    rank=binding.target.inventory.identity['rank']
+    def capacity(inv,device):
+        return dict(host='local-instance',device='npu:'+str(rank),inventory=inv,
+                    available=dict(host=10**9,device=10**9),
+                    temporary=transient(inv['mode'],inv['largest_bytes']))
+    op='unit-'+str(ctx['generation'])
+    with patch('fault_injection.b3.service_projection_snapshots.sample',capacity):
+        if stage=='drained':
+            request=binding.step('budget',ctx,name,operation=op)
+            undo=binding.step('drained',ctx,name,operation=op,vote=fingerprint(request['demand']))
+            ready=binding.step('reserved',ctx,name,operation=op)
+            binding.test_vote=fingerprint(ready['demand'])
+            return undo
+        return binding.step(stage,ctx,name,operation=op,vote=binding.test_vote)
+
+
 class SnapshotTests(unittest.TestCase):
     setUp=qfixture.Prebound.setUp
     build=qfixture.Prebound.build
@@ -38,10 +58,10 @@ class SnapshotTests(unittest.TestCase):
                     b=model.ProducerBinding(sim.runner,target,sim.ops)
                     for generation in (1,2):
                         s=stamp(generation)
-                        before=b.step('drained',s,name)
+                        before=local_step(b,'drained',s,name)
                         fields=before['undo']['before']
                         self.assertEqual(before['undo']['paths'],paths)
-                        receipt=b.step('applied',s,name)['written']
+                        receipt=local_step(b,'applied',s,name)['written']
                         self.assertEqual(receipt['modified'].keys(),fields.keys())
                         self.assertTrue(all(r['elements']>0 and r['sha256']!=fields[k]['sha256']
                                             for k,r in receipt['modified'].items()))
@@ -73,11 +93,11 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'BUDGET'):
             SnapshotSet(target,RECIPES[name],'qsa_index',budget=1)
         b=q.ProducerBinding(rig.runner,target,rig.ops)
-        b.step('drained',stamp(),name)
+        local_step(b,'drained',stamp(),name)
         item=list(b._journal.entries.values())[-1][1]
         item.module.weight[0,0]=3
         with self.assertRaisesRegex(ValueError,'STORAGE_CHANGED|DRIFT'):
-            b.step('applied',stamp(),name)
+            local_step(b,'applied',stamp(),name)
         self.assertFalse(b._journal.attempted)
         self.assertTrue(all(not x.changes for _,x in b._journal.entries.values()))
 
@@ -85,7 +105,7 @@ class SnapshotTests(unittest.TestCase):
         for name in q.PERSISTENT:
             rig,inv=self.build(0,q.PERSISTENT)
             b=q.ProducerBinding(rig.runner,inv.targets[name],rig.ops)
-            before=b.step('drained',stamp(),name)
+            before=local_step(b,'drained',stamp(),name)
             original=PersistentOperands.install
             attempted=[]
             def fail(item):
@@ -95,7 +115,7 @@ class SnapshotTests(unittest.TestCase):
                     raise RuntimeError('interrupted after three writes')
             with patch.object(PersistentOperands,'install',fail):
                 with self.assertRaisesRegex(RuntimeError,'interrupted'):
-                    b.step('applied',stamp(),name)
+                    local_step(b,'applied',stamp(),name)
             with self.assertRaisesRegex(ValueError,'OWNER'):
                 b.step('rolled_back',dict(stamp(),owner='foreign'),name)
             done=b.step('rolled_back',stamp(),name)
@@ -121,8 +141,8 @@ class SnapshotTests(unittest.TestCase):
         rig,inv=self.build(1,q.PERSISTENT)
         name=q.PERSISTENT[0]
         b=q.ProducerBinding(rig.runner,inv.targets[name],rig.ops)
-        b.step('drained',stamp(),name)
-        b.step('applied',stamp(),name)
+        local_step(b,'drained',stamp(),name)
+        local_step(b,'applied',stamp(),name)
         stop=dict(stamp(),action='disable')
         b.step('drained',stop,name)
         with patch('fault_injection.b3.storage.Snapshot.restore',side_effect=RuntimeError('device offline')):
@@ -146,7 +166,7 @@ class SnapshotTests(unittest.TestCase):
             pairs=[self.build(i,q.PERSISTENT) for i in range(2)]
             sites=[inv.targets[name].facts for _,inv in pairs]
             bindings=[q.ProducerBinding(s.runner,inv.targets[name],s.ops) for s,inv in pairs]
-            ready=[dict(rank=i,**b.step('drained',stamp(),name)) for i,b in enumerate(bindings)]
+            ready=[dict(rank=i,**local_step(b,'drained',stamp(),name)) for i,b in enumerate(bindings)]
             check_group(mode,sites,ready)
             with self.assertRaisesRegex(ValueError,'MEMBERS'):
                 check_group(mode,sites,ready[:1])
@@ -154,7 +174,7 @@ class SnapshotTests(unittest.TestCase):
             del bad[1]['undo']['before'][next(iter(bad[1]['undo']['before']))]
             with self.assertRaisesRegex(ValueError,'PREPARE'):
                 check_group(mode,sites,bad)
-            committed=[dict(rank=i,**b.step('applied',stamp(),name)) for i,b in enumerate(bindings)]
+            committed=[dict(rank=i,**local_step(b,'applied',stamp(),name)) for i,b in enumerate(bindings)]
             check_group(mode,sites,ready,committed)
             bad=deepcopy(committed)
             bad[1]['written']['index_sha256']='bad'
@@ -163,9 +183,9 @@ class SnapshotTests(unittest.TestCase):
             for b in bindings:
                 self.assertTrue(b.step('rolled_back',stamp(),name)['bytes_verified'])
             s=stamp(2)
-            rows=[dict(rank=i,**b.step('drained',s,name)) for i,b in enumerate(bindings)]
+            rows=[dict(rank=i,**local_step(b,'drained',s,name)) for i,b in enumerate(bindings)]
             check_group(mode,sites,rows)
-            bindings[0].step('applied',s,name)
+            local_step(bindings[0],'applied',s,name)
             for i,b in enumerate(bindings):
                 done=b.step('rolled_back',s,name)
                 self.assertTrue(done['idle_audit'])
@@ -180,7 +200,7 @@ class SnapshotTests(unittest.TestCase):
         rig,inv=self.build(0,q.PERSISTENT)
         name=q.PERSISTENT[1]
         b=q.ProducerBinding(rig.runner,inv.targets[name],rig.ops)
-        prepared=b.step('drained',stamp(),name)
+        prepared=local_step(b,'drained',stamp(),name)
         item=next(iter(b._journal.entries.values()))[1]
         fp32=item.module.weight_scale_fp32
         original=torch.Tensor.copy_
@@ -193,7 +213,7 @@ class SnapshotTests(unittest.TestCase):
             return result
         with patch.object(torch.Tensor,'copy_',failed):
             with self.assertRaisesRegex(RuntimeError,'write response lost'):
-                b.step('applied',stamp(),name)
+                local_step(b,'applied',stamp(),name)
         result=b.step('rolled_back',stamp(),name)
         self.assertEqual(result['operands'],prepared['unmodified'])
         self.assertEqual(len(result['physical_recovery']),2)
@@ -220,7 +240,7 @@ class SnapshotTests(unittest.TestCase):
             bindings=[q.ProducerBinding(s.runner,inv.targets[name],s.ops) for s,inv in pairs]
             sites=[inv.targets[name].facts for _,inv in pairs]
             def prepare(i,b):
-                row=b.step('drained',stamp(),name)
+                row=local_step(b,'drained',stamp(),name)
                 inv=b._journal.budget
                 cap=dict(host='local-instance',device='npu:'+str(i),boot='b'+str(i),rank=i,
                          inventory=inv,available=dict(host=10**9,device=10**9),

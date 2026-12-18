@@ -228,7 +228,7 @@ def v41_reads(report,dispatch,previous,*,forwards=None):
     return counts
 
 
-def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False):
+def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False):
     from dcatpfi_tools.records import section
     if v41:
         from fault_injection.b3.service_v41_prebound import FILTER, verify_group
@@ -265,6 +265,12 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             pools=check_capacity(contract['mode'],sites,opened['drained'],apis[0]['members'])
             require(pools==opened['snapshot_capacity'],'SNAPSHOT_CAPACITY')
             result['snapshot_capacity']=pools
+        require(barriers==('allocation_budget' in opened),'SNAPSHOT_EPOCH')
+        if barriers:
+            from fault_injection.b3.service_snapshot_ballot import verify_barriers
+            verify_barriers(contract['mode'],sites,apis[0]['members'],opened)
+            require(opened['allocation_budget']['usage']==pools,'SNAPSHOT_PRE_COST')
+            result.update(pre_copy=opened['allocation_budget'],post_copy=opened['remaining_budget'])
         result['snapshots']=[]
         for ready,done,armed in zip(opened['drained'],clean['applied'],opened['applied'],strict=True):
             original=ready['undo']['before']
@@ -862,7 +868,8 @@ def review(folder):
                     cycles.append(grouped_cycle(doc,apis,permit,contract,cfe))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
-                                        capacity='fault_injection/b3/service_snapshot_budget.py' in files))
+                                        capacity='fault_injection/b3/service_snapshot_budget.py' in files,
+                                        barriers='fault_injection/b3/service_snapshot_ballot.py' in files))
         cycles.sort(key=lambda c:c['generation'])
         release=doc('release')
         require(len(doc('completed')['results'])==release['completed']==len(cycles)==2*len(NAMES) and

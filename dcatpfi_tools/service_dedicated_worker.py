@@ -113,6 +113,20 @@ def trial(runner, identity, name, data, members):
     return facts, module, adapter
 
 
+def transition(previous,stage,operation,journal):
+    """Snapshot enables add two read-only measurements around the copy."""
+    stages=('budget','drained','reserved') if journal else ('drained',)
+    if stage==stages[0]:
+        require(previous is None or previous[1]=='verify','UNFINISHED_GENERATION')
+    else:
+        allowed={second:(first,) for first,second in zip(stages,stages[1:])}
+        allowed.update(applied=(stages[-1],),no_write=stages,rolled_back=('applied',),
+                       verify=('applied','rolled_back','no_write'))
+        require(previous is not None and previous[0]==operation and previous[1] in allowed.get(stage,()),
+                'DUPLICATE_OR_STALE_STEP')
+    return operation,stage
+
+
 class DedicatedWorker:
     """Single binding. No new lifecycle, scheduler or general RPC executor."""
     def dcat_service(self, stage, data):
@@ -229,18 +243,10 @@ class DedicatedWorker:
                    operation=data['operation'],name=name,site=data['site'],ok=True)
         with torch.inference_mode():
             torch.npu.synchronize()
-            require(stage in ('drained','applied','rolled_back','no_write','verify'), 'STEP')
-            previous = getattr(self, '_dcat_dp_sequence', None)
-            if stage=='drained':
-                require(previous is None or previous[1]=='verify', 'UNFINISHED_GENERATION')
-                self._dcat_dp_sequence=(data['operation'],stage)
-            else:
-                require(previous is not None and previous[0]==data['operation'] and
-                        previous[1] in {'applied':('drained',),'no_write':('drained',),
-                                        'rolled_back':('applied',),'verify':('applied','rolled_back','no_write')}[stage],
-                        'DUPLICATE_OR_STALE_STEP')
-                self._dcat_dp_sequence=(data['operation'],stage)
-            if stage in ('drained','applied'):
+            journal=enabling and os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots')
+            previous=getattr(self,'_dcat_dp_sequence',None)
+            self._dcat_dp_sequence=transition(previous,stage,data['operation'],journal)
+            if stage in ('budget','drained','reserved','applied'):
                 if enabling:
                     # A returned admission refusal is definite. Transport errors
                     # and identity loss propagate without a second dispatch.
@@ -255,7 +261,7 @@ class DedicatedWorker:
                                     'PRODUCER_SELECTION_DRIFT')
                         else:
                             facts,module,adapter = trial(runner,x,name,data,members)
-                        if stage == 'drained':
+                        if stage == ('budget' if journal else 'drained'):
                             if obj is not None:
                                 obj.audit()
                             if obj is None or obj.target is not module or obj.adapter is not adapter:
@@ -274,7 +280,15 @@ class DedicatedWorker:
                     require(obj is not None and obj.site==data['site'] and obj.owns_target(runner),
                             'TARGET_NOT_PINNED')
                     try:
-                        row.update(obj.step(stage,stamp,name))
+                        extra={}
+                        if journal:
+                            extra['operation']=data['operation']
+                            if stage in ('drained','applied'):
+                                votes=data['votes']
+                                require(set(votes)==set(map(str,members)) and hold['votes']==votes,
+                                        'SNAPSHOT_BARRIER')
+                                extra['vote']=votes[str(rank)]
+                        row.update(obj.step(stage,stamp,name,**extra))
                         if stage=='applied' and enabling and os.environ.get('DCAT_TP_PROFILE'):
                             require(name==TP_NAME and os.environ['DCAT_TP_PROFILE']=='isolated',
                                     'TP_PROFILE_SCOPE')
@@ -292,6 +306,9 @@ class DedicatedWorker:
                 require(enabling and (obj is None or obj.key is None), 'NOT_IDLE')
                 if obj is not None:
                     row.update(obj.audit())
+                if journal:
+                    require(obj is None or obj._journal is None,'SNAPSHOT_NOT_RELEASED')
+                    row.update(snapshot_bytes_held=0)
                 row.update(no_write_proven=True)
             else:
                 row.update(report=ready(obj,runner))

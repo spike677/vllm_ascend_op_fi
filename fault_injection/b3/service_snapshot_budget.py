@@ -78,12 +78,14 @@ def inventory(regions,mode,limits):
                 gaps=gaps,within_scope=not gaps)
 
 
-def fleet(members,rows):
+def fleet(members,rows,*,resident_held=False):
     """Aggregate real rank allocations by host and device across ordered groups.
 
     Available capacity and transient headroom must describe the same point,
-    before allocation. Unknown headroom cannot establish sufficient capacity.
+    before allocation, or after all ranks have completed it. Unknown headroom cannot establish sufficient capacity.
     """
+    if type(resident_held) is not bool:
+        raise ValueError('QMM_BUDGET_PHASE')
     if (not members or any(type(i) is not int or i<0 for i in members)
             or len(set(members))!=len(members) or [r['rank'] for r in rows]!=list(members)
             or len(set(r['boot'] for r in rows))!=len(members)
@@ -118,9 +120,9 @@ def fleet(members,rows):
     for pool in pools.values():
         if not pool['known']:
             problems.append(dict(reason='CAPACITY_UNKNOWN',members=pool['members'],pool=pool['kind']))
-        elif pool['resident']+pool['temporary']>pool['available']:
+        elif pool['temporary']+(0 if resident_held else pool['resident'])>pool['available']:
             problems.append(dict(reason='CAPACITY_EXCEEDED',members=pool['members'],pool=pool['kind'],
-                                 excess=pool['resident']+pool['temporary']-pool['available']))
+                                 excess=pool['temporary']+(0 if resident_held else pool['resident'])-pool['available']))
     return dict(pools=list(pools.values()),gaps=problems,capacity_checked=not problems)
 
 def host_available(meminfo, cgroup):

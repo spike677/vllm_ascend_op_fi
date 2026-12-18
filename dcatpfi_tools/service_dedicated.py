@@ -248,9 +248,13 @@ class PairedControl:
 
 
         async def work(stage,*,outcome=None):
-            save(g.root/'hold',dict(hold,stage=stage))
+            extra={}
+            if snapshots and stage in ('drained','applied'):
+                budget='allocation_budget' if stage=='drained' else 'remaining_budget'
+                extra['votes']=ev[budget]['votes']
+            save(g.root/'hold',dict(hold,stage=stage,**extra))
             responses=await call('collective_rpc','dcat_visual_step',50,
-                                 (stage,dict(data,outcome=outcome)),None)
+                                 (stage,dict(data,outcome=outcome,**extra)),None)
             rows=[]
             ev[stage]=rows
             for i,rank,row in worker_rows(responses,self.groups):
@@ -263,10 +267,10 @@ class PairedControl:
                         and all(row[k]==v and type(row[k]) is type(v) for k,v in ctx.stamp().items())
                         and type(row['ok']) is bool,'WORKER_IDENTITY')
                 if not row['ok']:
-                    require(enable and stage in ('drained','applied') and row['refused'] is True
+                    require(enable and stage in ('budget','drained','reserved','applied') and row['refused'] is True
                             and row['binding'] in (None,key),'UNCERTAIN_REFUSAL')
                     ev.setdefault('first_refusal',row)
-                elif enable and stage in ('drained','applied'):
+                elif enable and stage in ('budget','drained','reserved','applied'):
                     require(row['permit']==data['permit'] and row['witness']==data['witnesses'][str(rank)],
                             'WORKER_GRANT_DRIFT')
             return rows
@@ -280,10 +284,38 @@ class PairedControl:
         require(all(v is None for v in await call(pause,'wait',False)),'WAIT_UNPROVEN')
         await state(True)
         ev['drained_apis']=await g.confirm(self.census,op)
-        prepared=await work('drained')
-        require(all(self.cache_ready(r) and r['binding']==(None if enable else key)
-                and (not r['ok'] or r['ready'] is True) for r in prepared),'READER_OR_BINDING')
-        admitted=all(r['ok'] for r in prepared)
+        snapshots=enable and os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots')
+        async def barrier(phase,label,*,prepared=None):
+            start=time.monotonic_ns()
+            rows=await work(phase)
+            stop=time.monotonic_ns()
+            require(all(self.cache_ready(r) and r['binding'] is None and (not r['ok'] or r['ready'] is True)
+                        for r in rows),'SNAPSHOT_BARRIER_BUSY')
+            if not all(r['ok'] for r in rows):
+                return False
+            try:
+                ev[label]=verify_measurement(rows,self.members,sites,mode,phase,[start,stop],op,
+                                             prepared=prepared)
+                if prepared is not None:
+                    verify_barriers(mode,sites,self.members,ev)
+                return True
+            except (ValueError,KeyError,TypeError) as exc:
+                ev['first_refusal']=dict(error='SNAPSHOT_'+phase.upper()+' '+str(exc)[:120])
+                return False
+
+        admitted=True
+        if snapshots:
+            from fault_injection.b3.service_catalogue import CONTRACTS
+            from fault_injection.b3.service_projection_snapshots import check_group, check_capacity
+            from fault_injection.b3.service_snapshot_ballot import verify_barriers, verify_measurement
+            sites=[ev['discovery'][str(rank)] for rank in self.members]
+            mode=CONTRACTS[name].mode
+            admitted=await barrier('budget','allocation_budget')
+        if admitted:
+            prepared=await work('drained')
+            require(all(self.cache_ready(r) and r['binding']==(None if enable else key)
+                    and (not r['ok'] or r['ready'] is True) for r in prepared),'READER_OR_BINDING')
+            admitted=all(r['ok'] for r in prepared)
         if admitted and enable and getattr(self,'grouped',False):
             from fault_injection.b3.service_expert_binding import prepared_shards
             if not prepared_shards(prepared,ev['discovery'],self.members):
@@ -294,20 +326,19 @@ class PairedControl:
             if not index[0] or len(set(index))!=1:
                 admitted=False
                 ev['first_refusal']=dict(error='V41_INDEX_REPLICA_DRIFT' if v41_queries() else 'QSA_REPLICA_DRIFT')
-        snapshots=enable and os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots')
         if admitted and snapshots:
-            from fault_injection.b3.service_catalogue import CONTRACTS
-            from fault_injection.b3.service_projection_snapshots import check_group, check_capacity
-            sites=[ev['discovery'][str(rank)] for rank in self.members]
             try:
                 check_group(CONTRACTS[name].mode,sites,prepared)
                 ev['snapshot_capacity']=check_capacity(CONTRACTS[name].mode,sites,prepared,self.members)
             except (ValueError,KeyError,TypeError) as exc:
                 admitted=False
                 ev['first_refusal']=dict(error='SNAPSHOT_PREPARE '+str(exc)[:120])
+        if admitted and snapshots:
+            admitted=await barrier('reserved','remaining_budget',prepared=prepared)
         if not admitted:
             outcome='no_write'
-            require(all(r['no_write_proven'] is True for r in await work(outcome)),'NO_WRITE')
+            require(all(r['no_write_proven'] is True and (not snapshots or r['snapshot_bytes_held']==0)
+                        for r in await work(outcome)),'NO_WRITE')
         else:
             applied=await work('applied')
             committed=all(r['ok'] for r in applied)

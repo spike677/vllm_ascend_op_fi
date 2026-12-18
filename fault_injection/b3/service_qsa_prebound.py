@@ -246,21 +246,35 @@ class ProducerBinding(Binding):
         self.live.dispatch.lease=journal
         return journal
 
-    def step(self,stage,stamp,name):
+    def step(self,stage,stamp,name,*,operation=None,vote=None):
         require(name==self.target.scope.name,'WRONG_CONTRACT')
-        if stamp['action']=='enable':
+        if stamp['action']=='enable' and CONTRACTS[name].persistent and stage!='rolled_back':
+            require(operation and self.live is None and self.key is None
+                    and stamp['generation']>self.generation,'QMM_BARRIER_OWNER')
+            if stage=='budget':
+                from .service_projection_snapshots import SnapshotSet
+                result=super().step('drained',stamp,name)
+                self._journal=SnapshotSet(self.target,RECIPES[name],self.replica_role)
+                self._journal.context=dict(stamp)
+                return dict(result,**self._journal.measure(stage,operation))
+            journal=self._journal
+            require(journal is not None and journal.context==stamp
+                    and journal.scope is self.target.scope,'QMM_BARRIER_BINDING')
+            if stage=='reserved':
+                return dict(ready=True,**journal.measure(stage,operation))
+            require(stage in ('drained','applied'),'QMM_BARRIER_STAGE')
+            journal.approve(stage,operation,vote)
+            if stage=='drained':
+                originals={}
+                self._before=self._weights(originals)
+                journal.capture()
+                require(all(originals.get(k)==v for k,v in journal.saved.items()),'QMM_SET_ORIGIN')
+                return dict(ready=True,undo=journal.prepared(),unmodified=self._before)
+            require(self._before is not None,'NO_PREPARED_WEIGHTS')
+        elif stamp['action']=='enable':
             if stage=='drained':
                 result=super().step(stage,stamp,name)
-                if CONTRACTS[name].persistent:
-                    from .service_projection_snapshots import SnapshotSet
-                    originals={}
-                    self._before=self._weights(originals)
-                    self._journal=SnapshotSet(self.target,RECIPES[name],self.replica_role)
-                    require(all(originals.get(k)==v for k,v in self._journal.saved.items()),
-                            'QMM_SET_ORIGIN')
-                    result['undo']=self._journal.prepared()
-                else:
-                    self._before=self._weights()
+                self._before=self._weights()
                 return dict(result,unmodified=self._before)
             if stage=='applied':
                 require(self._before is not None,'NO_PREPARED_WEIGHTS')
@@ -277,6 +291,9 @@ class ProducerBinding(Binding):
                 'NOT_IDLE')
         inv=self.target.inventory
         inv.current(self.target.scope)
+        if self._journal is not None and not self._journal.attempted:
+            self._journal.discard()
+            self._journal=None
         if self._before is not None:
             after=self._weights()
             require(after==self._before,'QSA_OPERAND_CHANGE')

@@ -1,0 +1,97 @@
+"""Receipt checks for the pre-copy and post-copy barriers, inside one drain.
+
+One local container supplies a common monotonic clock and device namespace.
+Successful checks are observations, not reservations against external clients.
+"""
+from .environment import fingerprint
+from .service_snapshot_budget import OBJECT, fleet, transient
+from .service_projection import require
+
+
+def grant_inputs(operation, rank, boot, scope, mode, cap, fields):
+    return dict(operation=operation, rank=rank, boot=boot, scope=scope,
+                mode=mode, capacity=cap, fields=fields)
+
+
+def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepared=None):
+    from .service_projection_snapshots import BUDGET
+
+    pre=phase=='budget'
+    require(phase in ('budget','reserved') and pre==(prepared is None)
+            and (pre or len(prepared)==len(members)) and len(members)>1
+            and len(set(members))==len(members)
+            and [r['rank'] for r in rows]==list(members)==[s['rank'] for s in sites],
+            'QMM_BARRIER_ROSTER')
+    start,stop=interval
+    require(type(start) is type(stop) is int and 0<start<=stop,'QMM_BARRIER_CLOCK')
+    receipts=[]
+    votes={}
+    generation=None
+    for i,(rank,site,row) in enumerate(zip(members,sites,rows,strict=True)):
+        record=row['demand']
+        cap=record['capacity']
+        inv=cap['inventory']
+        fields=record['fields']
+        current=(row['service'],row['owner'],row['generation'],row['name'],row['site'])
+        generation=generation or current
+        require(current==generation and row['action']=='enable' and row['stage']==phase
+                and row['ok'] is row['synchronized'] is True and row['binding'] is None
+                and record['operation']==row['operation']==op and op
+                and record['rank']==cap['rank']==rank and record['boot']==cap['boot']==row['boot']
+                and record['scope']==site['ticket'] and record['mode']==inv['mode']==mode
+                and type(cap['at_ns']) is int and start<=cap['at_ns']<=stop,
+                'QMM_BARRIER_IDENTITY')
+        paths={r[k] for r in site['dispatch']['readers']
+               for k in ('qkv','index','weight','index_weight') if k in r}
+        required={p+'.'+('weight' if mode=='weight' else 'weight_scale') for p in paths}
+        optional={p+'.weight_scale_fp32' for p in paths} if mode=='weight_scale' else set()
+        require(paths and required<=set(fields)<=required|optional and not inv['aliases']
+                and inv['within_scope'] is True and inv['logical']==inv['allocations']==len(fields)
+                and cap['host']=='local-instance' and cap['device'].startswith('npu:')
+                and cap['device'][4:].isdecimal() and cap['device']=='npu:'+str(int(cap['device'][4:])),
+                'QMM_BARRIER_LAYOUT')
+        sizes=[]
+        for label,field in fields.items():
+            expected=('int8' if mode=='weight' else 'float32' if label in optional else 'bfloat16')
+            require(field['encoding']==expected and type(field['bytes']) is int and field['bytes']>0,
+                    'QMM_BARRIER_FIELD')
+            sizes.append(field['bytes'])
+        require(sum(sizes)==inv['resident_bytes']<=inv['rank_limit']==BUDGET[mode]
+                and max(sizes)==inv['largest_bytes']<=inv['object_limit']==OBJECT[mode]
+                and cap['temporary']==transient(mode,max(sizes)),'QMM_BARRIER_COST')
+        if pre:
+            require(row['allocated']==0,'QMM_BARRIER_EARLY_COPY')
+        else:
+            prev=prepared[i]
+            undo=prev['undo']
+            before=undo['capacity']
+            require(prev['operation']==op and prev['stage']=='drained' and prev['ok'] is True
+                    and prev['rank']==rank and prev['boot']==cap['boot'] and site['ticket']==undo['scope']
+                    and row['allocated']==undo['bytes']==inv['resident_bytes']
+                    and all(before[k]==cap[k] for k in ('inventory','host','device','rank','boot','temporary'))
+                    and before['at_ns']<=undo['copy_start']<=undo['copy_end']<=start
+                    and {k:v['nbytes'] for k,v in undo['before'].items()}=={k:v['bytes'] for k,v in fields.items()},
+                    'QMM_BARRIER_ALLOCATION')
+        receipts.append(dict(cap,operation=op))
+        votes[str(rank)]=fingerprint(record)
+    require(len({c['device'] for c in receipts})==len(members),'QMM_BUDGET_SHARED_DEVICE')
+    result=fleet(members,receipts,resident_held=not pre)
+    require(result['capacity_checked'],'QMM_SET_CAPACITY '+str(result['gaps'])[:100])
+    return dict(votes=votes,usage=result,interval=list(interval))
+
+
+def verify_barriers(mode,sites,members,evidence):
+    before=evidence['allocation_budget']
+    after=evidence['remaining_budget']
+    holding=evidence['drained']
+    op=evidence['operation']
+    require(verify_measurement(evidence['budget'],members,sites,mode,'budget',before['interval'],op)==before
+            and verify_measurement(evidence['reserved'],members,sites,mode,'reserved',after['interval'],
+                                   op,prepared=holding)==after,'QMM_BARRIER_RECORD')
+    for rank,proposal,ready,reserved in zip(members,evidence['budget'],holding,evidence['reserved'],strict=True):
+        snap=ready['undo']
+        require(proposal['demand']['capacity']==snap['capacity']
+                and before['votes'][str(rank)]==snap['approved']
+                and before['interval'][1]<=snap['copy_start'] and proposal['demand']['fields']==reserved['demand']['fields']
+                and all(proposal[k]==ready[k]==reserved[k] for k in ('service','owner','generation','name','site')),
+                'QMM_BARRIER_PROVENANCE')

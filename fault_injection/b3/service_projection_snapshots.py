@@ -1,5 +1,6 @@
 """Undo journal for a drained set of distinct, prebound INT8 projections."""
 from dataclasses import replace
+from time import monotonic_ns
 
 import torch
 
@@ -66,23 +67,78 @@ class SnapshotSet:
         self.budget=inventory(regions,spec.mode,(OBJECT[spec.mode],self.limit))
         require(self.budget['within_scope'] and self.total==self.budget['resident_bytes'],
                 'QMM_SET_BUDGET '+str(self.budget['gaps'][:1]))
-        self.capacity=None
-        device,=devices
-        if device.type!='cpu':
-            cap=sample(self.budget,device)
-            rank=inv.identity['rank']
-            self.capacity=dict(cap,boot=inv.epoch,rank=rank)
-            single=fleet([rank],[dict(self.capacity,operation=self.scope.ticket)])
-            require(single['capacity_checked'],'QMM_SET_CAPACITY '+str(single['gaps'])[:100])
-        for path,(_,item) in self.entries.items():
-            item.prepare()
-            for label,snap in zip(item.operands(),item.prepared,strict=True):
-                self.saved[path+'.'+label]=dict(nbytes=snap.size,sha256=snap.before_sha256)
-        require(sum(x['nbytes'] for x in self.saved.values())==self.total,'QMM_SET_BYTES')
+        self.device,=devices
+        self.rank=inv.identity['rank']
+        self.boot=inv.epoch
+        self.fields={r.label:dict(bytes=r.size,encoding=r.encoding) for r in regions}
+        self.capacity=self.operation=self.approved=self.reserved=None
+        self.copy_start=self.copy_end=None
+        self.can_install=False
+
+    def measure(self,phase,op):
+        from .service_snapshot_ballot import grant_inputs
+        require(op and phase in ('budget','reserved') and not self.attempted and not self.closed,
+                'QMM_BARRIER_STATE')
+        pre=phase=='budget'
+        if pre:
+            require(self.operation is None and not self.saved,'QMM_BARRIER_REPEAT')
+        else:
+            require(self.operation==op and self.copy_end is not None and not self.reserved
+                    and self.saved.keys()==self.fields.keys(),'QMM_BARRIER_MISSING')
+        for key,item in self.entries.values():
+            self.cache.pins[key].check_live(self.cache.model,self.cache.prefix)
+            if not pre:
+                item.check_owner()
+        cap=dict(sample(self.budget,self.device),at_ns=monotonic_ns(),boot=self.boot,rank=self.rank)
+        demand=grant_inputs(op,self.rank,self.boot,self.scope.ticket,self.spec.mode,cap,self.fields)
+        if pre:
+            self.capacity=cap
+            self.operation=op
+            self.proposed=fingerprint(demand)
+        else:
+            self.reserved=fingerprint(demand)
+        return dict(demand=demand,allocated=sum(x['nbytes'] for x in self.saved.values()))
+
+    def approve(self,phase,op,vote):
+        require(self.operation==op and vote and not self.closed and not self.attempted,
+                'QMM_BARRIER_OPERATION')
+        if phase=='drained':
+            require(not self.approved and vote==self.proposed,'QMM_BARRIER_VOTE')
+            self.approved=vote
+        else:
+            require(phase=='applied' and not self.can_install and vote==self.reserved
+                    and self.copy_end is not None,'QMM_BARRIER_REMAINING')
+            self.can_install=True
+
+    def discard(self):
+        require(not self.attempted and not self.active,'QMM_BARRIER_WRITTEN')
+        for _,item in self.entries.values():
+            require(not item.changes and not item.sealed,'QMM_BARRIER_MUTATED')
+            item.prepared=[]
+        self.saved.clear()
+        self.closed=True
+
+    def capture(self):
+        require(self.approved and self.copy_start is None and not self.saved and not self.closed,
+                'QMM_BARRIER_NOT_APPROVED')
+        self.copy_start=monotonic_ns()
+        try:
+            for path,(key,item) in self.entries.items():
+                self.cache.pins[key].check_live(self.cache.model,self.cache.prefix)
+                item.prepare()
+                for label,snap in zip(item.operands(),item.prepared,strict=True):
+                    self.saved[path+'.'+label]=dict(nbytes=snap.size,sha256=snap.before_sha256)
+            require(sum(x['nbytes'] for x in self.saved.values())==self.total,'QMM_SET_BYTES')
+            self.copy_end=monotonic_ns()
+        except Exception:
+            self.discard()
+            raise
 
     def prepared(self):
+        require(self.copy_end is not None and not self.closed,'QMM_BARRIER_COPY')
         return dict(strategy=STRATEGY,scope=self.scope.ticket,paths=len(self.entries),
-                    limit=self.limit,bytes=self.total,before=self.saved,capacity=self.capacity)
+                    limit=self.limit,bytes=self.total,before=self.saved.copy(),capacity=self.capacity,
+                    approved=self.approved,copy_start=self.copy_start,copy_end=self.copy_end)
 
     def _accept_copies(self,key,changed,*,interrupted=False):
         # Only our own verified copy_ may advance a version counter. Direct
@@ -101,7 +157,7 @@ class SnapshotSet:
         return {id(s.tensor) for s in item.changes if self.spec.mode=='weight_scale' or s.cpu}
 
     def install(self):
-        require(not self.closed and not self.attempted,'QMM_SET_STATE')
+        require(self.can_install and not self.closed and not self.attempted,'QMM_SET_STATE')
         for key,item in self.entries.values():
             self.cache.pins[key].check_live(self.cache.model,self.cache.prefix)
             item.before_write()
