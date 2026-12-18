@@ -202,3 +202,7 @@ dev75 的安装版代码在 Qwen4 A2、W4A8 实权重、单 API TP2 的分离投
 [读者与恢复](vprod91-review.json)记录每轮每秩 12 步。物理层 0 接收逻辑层 0 的 612 行和末层预填回放的 384 行，物理层 1、2 各 612 行，物理层 3 承接 9 行解码。每个有效调用核 W8 gate_up、INT32 输出、FP32 dequant + SwiGLU、down、归约和首个 foreach_add。gate_up 的 BF16 尺度到达 QMM，INT32 输出是否使用该尺度单独保留。FP32 派生尺度的实读见激活，down 的实读按 BF16 计。不能仅按改写字段数声明所有副本都参与运算。
 
 [同题评分](vprod91-matched.json)只比首波。第 2 行两入口各 4 个对齐位置，ΔNLL 约 +2.146×10⁻⁶，PPL 比约 1.00000215。第 21 行首位分叉，API 未提供所需参考分数。两个入口两行清理后同题 4 个位置的 NLL 均与基线相同。API top-5 有限不代表完整 logits 全有限。不同输入的两波用于消费复核。独立评分与现场资格另列。
+
+#### Qwen4 路由专家的源与布局 · dev92
+
+[检查点重建](qreload85-w4-checkpoint.json)对齐原始 config、量化与索引 SHA。TP 分片分别合并 gate/up 输出、切分 down 输入。复核 NZ 16×32 排列、INT32 打包权重、INT64 零扩展的 FP32 位模式及两种偏置。由 [expert_checkpoint.py](../../../../../tools/service_validation/expert_checkpoint.py) 在既有模型目录只读取文件，按字段对比注入前存储。按匹配的物理字节不能判断哪个逻辑半字节被内核读取。W13 尺度需分别核每专家 gate 与 up 的覆盖和两秩峰值。V4.1 A2 的普通 W8 与共享专家按原范围分别需要 90 与 67.5 MiB，直接相加超过每秩 128 MiB 权重上限。两个局部选择不可合报为一次全域通过。
