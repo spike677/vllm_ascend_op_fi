@@ -1,0 +1,2501 @@
+{
+  "archive": "502f842865fd94b75adbc499a26715f08cb2dcaf62097b278f29b5226889a2aa",
+  "boundary_pass": [],
+  "cycles": [
+    {
+      "binding_coverage": 10,
+      "both": true,
+      "calls": [
+        190,
+        190
+      ],
+      "change_domain": "persistent_operand",
+      "change_on_all_paths": true,
+      "changed": [
+        true
+      ],
+      "cleanup": 2.9599267069716007,
+      "copied_after": {
+        "protected": {
+          "bytes": 101713920,
+          "fields": 70,
+          "sha256": "7cc1292dc29002821f70fdee26423ea73b08ad065df2edd2879acd9e4780b61a",
+          "untouched": [
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        },
+        "replicated": 5,
+        "sha256": "5bbe9fa600c764ea537b13be5ba437faff729e592da20eca20eaf887cc465dbe",
+        "tp_columns": 5
+      },
+      "copied_before": {
+        "protected": {
+          "bytes": 101713920,
+          "fields": 70,
+          "sha256": "7cc1292dc29002821f70fdee26423ea73b08ad065df2edd2879acd9e4780b61a",
+          "untouched": [
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        },
+        "replicated": 5,
+        "sha256": "1f9032c44ef55bee8f055b7da3d06b4f8e64b7ab282bb7a47ff05bc48f27e244",
+        "tp_columns": 5
+      },
+      "counts_after": [
+        17
+      ],
+      "counts_before": [
+        2
+      ],
+      "distribution": [
+        {
+          "branches": {
+            "shared/1": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 10,
+              "physical_rows": 50
+            },
+            "shared/2-254": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 10,
+              "physical_rows": 8270
+            }
+          },
+          "changed_rows": 0,
+          "hits": 190,
+          "members": {
+            "1": 40,
+            "2": 45,
+            "3": 10
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.11.self_attn.qkv_proj": 0,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.19.self_attn.qkv_proj": 0,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.27.self_attn.qkv_proj": 0,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.3.self_attn.qkv_proj": 0,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.39.self_attn.qkv_proj": 0
+          },
+          "physical_rows": 8320,
+          "producers": 95,
+          "reads": 190,
+          "reads_by_modified_path": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.11.self_attn.qkv_proj": 19,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.19.self_attn.qkv_proj": 19,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.27.self_attn.qkv_proj": 19,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.3.self_attn.qkv_proj": 19,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.39.self_attn.qkv_proj": 19
+          },
+          "replica_axis": {
+            "batch_counts": {
+              "1": 8,
+              "2": 9,
+              "3": 2
+            },
+            "changed_fields": {},
+            "dummy": 20,
+            "engine": 0,
+            "multi": 11,
+            "no_forward": 8,
+            "requests": 8,
+            "steps": 19,
+            "valid": 832
+          },
+          "routes": {
+            "shared": 95
+          },
+          "sizes": {
+            "shared/1": 25,
+            "shared/2-254": 70
+          },
+          "skipped_single": 0,
+          "valid_rows": 8320,
+          "without_change": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj"
+          ]
+        },
+        {
+          "branches": {
+            "shared/1": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 10,
+              "physical_rows": 80
+            },
+            "shared/2-254": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 10,
+              "physical_rows": 7200
+            }
+          },
+          "changed_rows": 0,
+          "hits": 190,
+          "members": {
+            "1": 60,
+            "2": 25,
+            "3": 10
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.11.self_attn.qkv_proj": 0,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.19.self_attn.qkv_proj": 0,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.27.self_attn.qkv_proj": 0,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.3.self_attn.qkv_proj": 0,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.39.self_attn.qkv_proj": 0
+          },
+          "physical_rows": 7280,
+          "producers": 95,
+          "reads": 190,
+          "reads_by_modified_path": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.11.self_attn.qkv_proj": 19,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.19.self_attn.qkv_proj": 19,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.27.self_attn.qkv_proj": 19,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.3.self_attn.qkv_proj": 19,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.39.self_attn.qkv_proj": 19
+          },
+          "replica_axis": {
+            "batch_counts": {
+              "1": 12,
+              "2": 5,
+              "3": 2
+            },
+            "changed_fields": {},
+            "dummy": 20,
+            "engine": 1,
+            "multi": 7,
+            "no_forward": 8,
+            "requests": 7,
+            "steps": 19,
+            "valid": 728
+          },
+          "routes": {
+            "shared": 95
+          },
+          "sizes": {
+            "shared/1": 40,
+            "shared/2-254": 55
+          },
+          "skipped_single": 0,
+          "valid_rows": 7280,
+          "without_change": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj"
+          ]
+        }
+      ],
+      "generation": 1,
+      "hits": [
+        190,
+        190
+      ],
+      "opening": 3.310061856987886,
+      "operands": [
+        {
+          "bytes": 101319680,
+          "count": 40,
+          "index_sha256": "f2e98c8d0c56aa73ecec5330349d6b9918353f517811abb9b9159d59a90b77b2",
+          "protected": {
+            "bytes": 101713920,
+            "fields": 70,
+            "sha256": "7cc1292dc29002821f70fdee26423ea73b08ad065df2edd2879acd9e4780b61a",
+            "untouched": [
+              "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.15.self_attn.qkv_proj",
+              "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.23.self_attn.qkv_proj",
+              "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.31.self_attn.qkv_proj",
+              "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.35.self_attn.qkv_proj",
+              "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.7.self_attn.qkv_proj"
+            ]
+          },
+          "sha256": "afaaac8054212d5eb549b9b1d4ab31aa7f34f18493d49dbb55f0f21bcde1437f"
+        },
+        {
+          "bytes": 101319680,
+          "count": 40,
+          "index_sha256": "f2e98c8d0c56aa73ecec5330349d6b9918353f517811abb9b9159d59a90b77b2",
+          "protected": {
+            "bytes": 101713920,
+            "fields": 70,
+            "sha256": "7cc1292dc29002821f70fdee26423ea73b08ad065df2edd2879acd9e4780b61a",
+            "untouched": [
+              "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.15.self_attn.qkv_proj",
+              "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.23.self_attn.qkv_proj",
+              "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.31.self_attn.qkv_proj",
+              "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.35.self_attn.qkv_proj",
+              "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.7.self_attn.qkv_proj"
+            ]
+          },
+          "sha256": "afaaac8054212d5eb549b9b1d4ab31aa7f34f18493d49dbb55f0f21bcde1437f"
+        }
+      ],
+      "operation": [
+        "9265cfdd816b9f4993227009d63f1457",
+        "99388f83b76edbbb49ae629946c3b994"
+      ],
+      "persistent": true,
+      "post_copy": {
+        "interval": [
+          848348755081581,
+          848348763347537
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 237748486144,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 201850880,
+              "temporary": 603979776
+            },
+            {
+              "available": 8875995136,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 0,
+              "temporary": 0
+            },
+            {
+              "available": 8937439232,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 0,
+              "temporary": 0
+            }
+          ]
+        },
+        "votes": {
+          "0": "16eb8a84f911d9d102f0d58942cdc37b57773625e3ae215b7194e2205e982646",
+          "1": "a4d651a82eedea4f977307710a65ed46899723f3a5871667e53fab44c7a3ce31"
+        }
+      },
+      "pre_copy": {
+        "interval": [
+          848348218220546,
+          848348232652969
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 238056243200,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 201850880,
+              "temporary": 603979776
+            },
+            {
+              "available": 8875995136,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 0,
+              "temporary": 0
+            },
+            {
+              "available": 8937439232,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 0,
+              "temporary": 0
+            }
+          ]
+        },
+        "votes": {
+          "0": "980941342e6ebbb20506af4b5cd435de5c770852d1171aac5d1bbccf3f02e7c5",
+          "1": "5d0371b64acbbb33167d5444107db8f15bcc2d431729ebc51a5b6515af17bf4a"
+        }
+      },
+      "producer_mode": "weight",
+      "program": "dcat",
+      "public": "weight.requant_bias",
+      "qualification_granted": false,
+      "readers": [
+        190,
+        190
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "0fc4a3e8196cf52b6e4e59c38ce113ecec57f3e350a53ac5d961648aa5b66113",
+      "snapshot_capacity": {
+        "capacity_checked": true,
+        "gaps": [],
+        "pools": [
+          {
+            "available": 238056243200,
+            "device": null,
+            "host": "local-instance",
+            "kind": "host",
+            "known": true,
+            "members": [
+              0,
+              1
+            ],
+            "resident": 201850880,
+            "temporary": 603979776
+          },
+          {
+            "available": 8875995136,
+            "device": "npu:0",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              0
+            ],
+            "resident": 0,
+            "temporary": 0
+          },
+          {
+            "available": 8937439232,
+            "device": "npu:1",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              1
+            ],
+            "resident": 0,
+            "temporary": 0
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "bytes": 100925440,
+          "changed_elements": 100902546,
+          "fully_restored": true,
+          "paths": 10,
+          "rank": 0,
+          "strategy": "snapshot_with_readback",
+          "writes": 10
+        },
+        {
+          "bytes": 100925440,
+          "changed_elements": 100902546,
+          "fully_restored": true,
+          "paths": 10,
+          "rank": 1,
+          "strategy": "snapshot_with_readback",
+          "writes": 10
+        }
+      ],
+      "states_restored": true,
+      "tail_dummy_steps": [
+        {
+          "final": 30,
+          "prepared": 29,
+          "query": 20
+        },
+        {
+          "final": 30,
+          "prepared": 29,
+          "query": 20
+        }
+      ],
+      "target_filter": {
+        "layers": "3,11,19,27,39",
+        "module_glob": "*.self_attn.*"
+      },
+      "text_changed": [
+        true
+      ],
+      "variant": "b3.row2.weight_requant",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            40,
+            0
+          ],
+          "engines": [
+            1,
+            0
+          ],
+          "hits": [
+            40,
+            0
+          ],
+          "local_batches": [
+            0,
+            0
+          ],
+          "readers": [
+            40,
+            0
+          ]
+        },
+        {
+          "calls": [
+            0,
+            40
+          ],
+          "engines": [
+            1,
+            1
+          ],
+          "hits": [
+            0,
+            40
+          ],
+          "local_batches": [
+            0,
+            0
+          ],
+          "readers": [
+            0,
+            40
+          ]
+        },
+        {
+          "calls": [
+            40,
+            50
+          ],
+          "engines": [
+            3,
+            3
+          ],
+          "hits": [
+            40,
+            50
+          ],
+          "local_batches": [
+            4,
+            3
+          ],
+          "readers": [
+            40,
+            50
+          ]
+        },
+        {
+          "calls": [
+            60,
+            60
+          ],
+          "engines": [
+            6,
+            6
+          ],
+          "hits": [
+            60,
+            60
+          ],
+          "local_batches": [
+            8,
+            7
+          ],
+          "readers": [
+            60,
+            60
+          ]
+        },
+        {
+          "calls": [
+            50,
+            40
+          ],
+          "engines": [
+            8,
+            7
+          ],
+          "hits": [
+            50,
+            40
+          ],
+          "local_batches": [
+            11,
+            7
+          ],
+          "readers": [
+            50,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "binding_coverage": 10,
+      "both": true,
+      "calls": [
+        180,
+        190
+      ],
+      "change_domain": "persistent_operand",
+      "change_on_all_paths": true,
+      "changed": [
+        true
+      ],
+      "cleanup": 2.9533923740964383,
+      "copied_after": {
+        "protected": {
+          "bytes": 101713920,
+          "fields": 70,
+          "sha256": "7cc1292dc29002821f70fdee26423ea73b08ad065df2edd2879acd9e4780b61a",
+          "untouched": [
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        },
+        "replicated": 5,
+        "sha256": "5bbe9fa600c764ea537b13be5ba437faff729e592da20eca20eaf887cc465dbe",
+        "tp_columns": 5
+      },
+      "copied_before": {
+        "protected": {
+          "bytes": 101713920,
+          "fields": 70,
+          "sha256": "7cc1292dc29002821f70fdee26423ea73b08ad065df2edd2879acd9e4780b61a",
+          "untouched": [
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        },
+        "replicated": 5,
+        "sha256": "1f9032c44ef55bee8f055b7da3d06b4f8e64b7ab282bb7a47ff05bc48f27e244",
+        "tp_columns": 5
+      },
+      "counts_after": [
+        34
+      ],
+      "counts_before": [
+        19
+      ],
+      "distribution": [
+        {
+          "branches": {
+            "shared/1": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 10,
+              "physical_rows": 70
+            },
+            "shared/2-254": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 10,
+              "physical_rows": 7210
+            }
+          },
+          "changed_rows": 0,
+          "hits": 180,
+          "members": {
+            "1": 50,
+            "2": 30,
+            "3": 10
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.11.self_attn.qkv_proj": 0,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.19.self_attn.qkv_proj": 0,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.27.self_attn.qkv_proj": 0,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.3.self_attn.qkv_proj": 0,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.39.self_attn.qkv_proj": 0
+          },
+          "physical_rows": 7280,
+          "producers": 90,
+          "reads": 180,
+          "reads_by_modified_path": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.11.self_attn.qkv_proj": 18,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.19.self_attn.qkv_proj": 18,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.27.self_attn.qkv_proj": 18,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.3.self_attn.qkv_proj": 18,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.39.self_attn.qkv_proj": 18
+          },
+          "replica_axis": {
+            "batch_counts": {
+              "1": 10,
+              "2": 6,
+              "3": 2
+            },
+            "changed_fields": {},
+            "dummy": 21,
+            "engine": 0,
+            "multi": 8,
+            "no_forward": 8,
+            "requests": 7,
+            "steps": 18,
+            "valid": 728
+          },
+          "routes": {
+            "shared": 90
+          },
+          "sizes": {
+            "shared/1": 35,
+            "shared/2-254": 55
+          },
+          "skipped_single": 0,
+          "valid_rows": 7280,
+          "without_change": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj"
+          ]
+        },
+        {
+          "branches": {
+            "shared/1": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 10,
+              "physical_rows": 60
+            },
+            "shared/2-254": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 10,
+              "physical_rows": 8260
+            }
+          },
+          "changed_rows": 0,
+          "hits": 190,
+          "members": {
+            "1": 45,
+            "2": 35,
+            "3": 15
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.11.self_attn.qkv_proj": 0,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.19.self_attn.qkv_proj": 0,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.27.self_attn.qkv_proj": 0,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.3.self_attn.qkv_proj": 0,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.39.self_attn.qkv_proj": 0
+          },
+          "physical_rows": 8320,
+          "producers": 95,
+          "reads": 190,
+          "reads_by_modified_path": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.11.self_attn.qkv_proj": 19,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.19.self_attn.qkv_proj": 19,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.27.self_attn.qkv_proj": 19,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.3.self_attn.qkv_proj": 19,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.39.self_attn.qkv_proj": 19
+          },
+          "replica_axis": {
+            "batch_counts": {
+              "1": 9,
+              "2": 7,
+              "3": 3
+            },
+            "changed_fields": {},
+            "dummy": 20,
+            "engine": 1,
+            "multi": 10,
+            "no_forward": 8,
+            "requests": 8,
+            "steps": 19,
+            "valid": 832
+          },
+          "routes": {
+            "shared": 95
+          },
+          "sizes": {
+            "shared/1": 30,
+            "shared/2-254": 65
+          },
+          "skipped_single": 0,
+          "valid_rows": 8320,
+          "without_change": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj"
+          ]
+        }
+      ],
+      "generation": 2,
+      "hits": [
+        180,
+        190
+      ],
+      "opening": 2.3047126589808613,
+      "operands": [
+        {
+          "bytes": 101319680,
+          "count": 40,
+          "index_sha256": "f2e98c8d0c56aa73ecec5330349d6b9918353f517811abb9b9159d59a90b77b2",
+          "protected": {
+            "bytes": 101713920,
+            "fields": 70,
+            "sha256": "7cc1292dc29002821f70fdee26423ea73b08ad065df2edd2879acd9e4780b61a",
+            "untouched": [
+              "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.15.self_attn.qkv_proj",
+              "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.23.self_attn.qkv_proj",
+              "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.31.self_attn.qkv_proj",
+              "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.35.self_attn.qkv_proj",
+              "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.7.self_attn.qkv_proj"
+            ]
+          },
+          "sha256": "afaaac8054212d5eb549b9b1d4ab31aa7f34f18493d49dbb55f0f21bcde1437f"
+        },
+        {
+          "bytes": 101319680,
+          "count": 40,
+          "index_sha256": "f2e98c8d0c56aa73ecec5330349d6b9918353f517811abb9b9159d59a90b77b2",
+          "protected": {
+            "bytes": 101713920,
+            "fields": 70,
+            "sha256": "7cc1292dc29002821f70fdee26423ea73b08ad065df2edd2879acd9e4780b61a",
+            "untouched": [
+              "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.15.self_attn.qkv_proj",
+              "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.23.self_attn.qkv_proj",
+              "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.31.self_attn.qkv_proj",
+              "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.35.self_attn.qkv_proj",
+              "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+              "language_model.model.layers.7.self_attn.qkv_proj"
+            ]
+          },
+          "sha256": "afaaac8054212d5eb549b9b1d4ab31aa7f34f18493d49dbb55f0f21bcde1437f"
+        }
+      ],
+      "operation": [
+        "0901f244e55481ea80af18d16d2d4ea0",
+        "5f0e86369e8a56c37515df206a0aebbc"
+      ],
+      "persistent": true,
+      "post_copy": {
+        "interval": [
+          848392958882901,
+          848392968606615
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 234685792256,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 201850880,
+              "temporary": 603979776
+            },
+            {
+              "available": 8874057728,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 0,
+              "temporary": 0
+            },
+            {
+              "available": 8935227392,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 0,
+              "temporary": 0
+            }
+          ]
+        },
+        "votes": {
+          "0": "4e77addfff7f6505ff6daddc3b6e0c67df761dfbc71b748dff6245ef650e72ee",
+          "1": "fec02c548e4dff12e5fead9ead1977138a3fad3f5506a609bc4312a91f02c1ae"
+        }
+      },
+      "pre_copy": {
+        "interval": [
+          848392427910437,
+          848392444656453
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 234874535936,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 201850880,
+              "temporary": 603979776
+            },
+            {
+              "available": 8874057728,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 0,
+              "temporary": 0
+            },
+            {
+              "available": 8935227392,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 0,
+              "temporary": 0
+            }
+          ]
+        },
+        "votes": {
+          "0": "dfd896a454d7cea2f9eb2996e2b9625d957069ddf1218d102354346300bde5e7",
+          "1": "2b984ad7d7677caecb302fd3e4b32cc8c91b4e7aa7bd0e13f8abc55791c750e5"
+        }
+      },
+      "producer_mode": "weight",
+      "program": "dcatpfi-registry",
+      "public": "weight.requant_bias",
+      "qualification_granted": false,
+      "readers": [
+        180,
+        190
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "0fc4a3e8196cf52b6e4e59c38ce113ecec57f3e350a53ac5d961648aa5b66113",
+      "snapshot_capacity": {
+        "capacity_checked": true,
+        "gaps": [],
+        "pools": [
+          {
+            "available": 234874535936,
+            "device": null,
+            "host": "local-instance",
+            "kind": "host",
+            "known": true,
+            "members": [
+              0,
+              1
+            ],
+            "resident": 201850880,
+            "temporary": 603979776
+          },
+          {
+            "available": 8874057728,
+            "device": "npu:0",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              0
+            ],
+            "resident": 0,
+            "temporary": 0
+          },
+          {
+            "available": 8935227392,
+            "device": "npu:1",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              1
+            ],
+            "resident": 0,
+            "temporary": 0
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "bytes": 100925440,
+          "changed_elements": 100902546,
+          "fully_restored": true,
+          "paths": 10,
+          "rank": 0,
+          "strategy": "snapshot_with_readback",
+          "writes": 10
+        },
+        {
+          "bytes": 100925440,
+          "changed_elements": 100902546,
+          "fully_restored": true,
+          "paths": 10,
+          "rank": 1,
+          "strategy": "snapshot_with_readback",
+          "writes": 10
+        }
+      ],
+      "states_restored": true,
+      "tail_dummy_steps": [
+        {
+          "final": 31,
+          "prepared": 30,
+          "query": 21
+        },
+        {
+          "final": 30,
+          "prepared": 29,
+          "query": 20
+        }
+      ],
+      "target_filter": {
+        "layers": "3,11,19,27,39",
+        "module_glob": "*.self_attn.*"
+      },
+      "text_changed": [
+        true
+      ],
+      "variant": "b3.row2.weight_requant",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            0,
+            40
+          ],
+          "engines": [
+            0,
+            1
+          ],
+          "hits": [
+            0,
+            40
+          ],
+          "local_batches": [
+            0,
+            0
+          ],
+          "readers": [
+            0,
+            40
+          ]
+        },
+        {
+          "calls": [
+            40,
+            0
+          ],
+          "engines": [
+            1,
+            1
+          ],
+          "hits": [
+            40,
+            0
+          ],
+          "local_batches": [
+            0,
+            0
+          ],
+          "readers": [
+            40,
+            0
+          ]
+        },
+        {
+          "calls": [
+            40,
+            50
+          ],
+          "engines": [
+            3,
+            3
+          ],
+          "hits": [
+            40,
+            50
+          ],
+          "local_batches": [
+            4,
+            3
+          ],
+          "readers": [
+            40,
+            50
+          ]
+        },
+        {
+          "calls": [
+            60,
+            50
+          ],
+          "engines": [
+            6,
+            6
+          ],
+          "hits": [
+            60,
+            50
+          ],
+          "local_batches": [
+            8,
+            7
+          ],
+          "readers": [
+            60,
+            50
+          ]
+        },
+        {
+          "calls": [
+            40,
+            50
+          ],
+          "engines": [
+            7,
+            8
+          ],
+          "hits": [
+            40,
+            50
+          ],
+          "local_batches": [
+            8,
+            10
+          ],
+          "readers": [
+            40,
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "binding_coverage": 20,
+      "both": true,
+      "calls": [
+        400,
+        340
+      ],
+      "change_domain": "persistent_operand",
+      "change_on_all_paths": true,
+      "changed": [
+        true
+      ],
+      "cleanup": 2.862965956912376,
+      "copied_after": {
+        "replicated": 20,
+        "sha256": "fd611a94ae09a7ad9f0a83aa4897157ac5525fdabb26acc14b3d8ab8ac8f4526",
+        "tp_columns": 20
+      },
+      "copied_before": {
+        "replicated": 20,
+        "sha256": "ad85945ea19db7a091f2f73f5915c5c0c00ec4c43db2d5dc58e7ea1e2aeae620",
+        "tp_columns": 20
+      },
+      "counts_after": [
+        51
+      ],
+      "counts_before": [
+        36
+      ],
+      "distribution": [
+        {
+          "branches": {
+            "shared/1": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 20,
+              "physical_rows": 120
+            },
+            "shared/2-254": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 20,
+              "physical_rows": 16520
+            }
+          },
+          "changed_rows": 0,
+          "hits": 400,
+          "members": {
+            "1": 100,
+            "2": 80,
+            "3": 20
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.11.self_attn.qkv_proj": 0,
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.15.self_attn.qkv_proj": 0,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.19.self_attn.qkv_proj": 0,
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.23.self_attn.qkv_proj": 0,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.27.self_attn.qkv_proj": 0,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.3.self_attn.qkv_proj": 0,
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.31.self_attn.qkv_proj": 0,
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.35.self_attn.qkv_proj": 0,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.39.self_attn.qkv_proj": 0,
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.7.self_attn.qkv_proj": 0
+          },
+          "physical_rows": 16640,
+          "producers": 200,
+          "reads": 400,
+          "reads_by_modified_path": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.11.self_attn.qkv_proj": 20,
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.15.self_attn.qkv_proj": 20,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.19.self_attn.qkv_proj": 20,
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.23.self_attn.qkv_proj": 20,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.27.self_attn.qkv_proj": 20,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.3.self_attn.qkv_proj": 20,
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.31.self_attn.qkv_proj": 20,
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.35.self_attn.qkv_proj": 20,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.39.self_attn.qkv_proj": 20,
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj": 20,
+            "language_model.model.layers.7.self_attn.qkv_proj": 20
+          },
+          "replica_axis": {
+            "batch_counts": {
+              "1": 10,
+              "2": 8,
+              "3": 2
+            },
+            "changed_fields": {},
+            "dummy": 19,
+            "engine": 0,
+            "multi": 10,
+            "no_forward": 8,
+            "requests": 8,
+            "steps": 20,
+            "valid": 832
+          },
+          "routes": {
+            "shared": 200
+          },
+          "sizes": {
+            "shared/1": 60,
+            "shared/2-254": 140
+          },
+          "skipped_single": 0,
+          "valid_rows": 16640,
+          "without_change": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        },
+        {
+          "branches": {
+            "local/258+": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 20,
+              "physical_rows": 6060
+            },
+            "shared/1": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 20,
+              "physical_rows": 140
+            },
+            "shared/2-254": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 20,
+              "physical_rows": 8360
+            }
+          },
+          "changed_rows": 0,
+          "hits": 340,
+          "members": {
+            "1": 100,
+            "2": 30,
+            "3": 50
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.11.self_attn.qkv_proj": 0,
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.15.self_attn.qkv_proj": 0,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.19.self_attn.qkv_proj": 0,
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.23.self_attn.qkv_proj": 0,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.27.self_attn.qkv_proj": 0,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.3.self_attn.qkv_proj": 0,
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.31.self_attn.qkv_proj": 0,
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.35.self_attn.qkv_proj": 0,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.39.self_attn.qkv_proj": 0,
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.7.self_attn.qkv_proj": 0
+          },
+          "physical_rows": 14560,
+          "producers": 180,
+          "reads": 340,
+          "reads_by_modified_path": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.11.self_attn.qkv_proj": 17,
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.15.self_attn.qkv_proj": 17,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.19.self_attn.qkv_proj": 17,
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.23.self_attn.qkv_proj": 17,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.27.self_attn.qkv_proj": 17,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.3.self_attn.qkv_proj": 17,
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.31.self_attn.qkv_proj": 17,
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.35.self_attn.qkv_proj": 17,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.39.self_attn.qkv_proj": 17,
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj": 17,
+            "language_model.model.layers.7.self_attn.qkv_proj": 17
+          },
+          "replica_axis": {
+            "batch_counts": {
+              "1": 10,
+              "2": 3,
+              "3": 4
+            },
+            "changed_fields": {},
+            "dummy": 22,
+            "engine": 1,
+            "multi": 7,
+            "no_forward": 8,
+            "requests": 7,
+            "steps": 17,
+            "valid": 728
+          },
+          "routes": {
+            "local": 20,
+            "shared": 160
+          },
+          "sizes": {
+            "local/258+": 20,
+            "shared/1": 70,
+            "shared/2-254": 90
+          },
+          "skipped_single": 0,
+          "valid_rows": 14560,
+          "without_change": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        }
+      ],
+      "generation": 3,
+      "hits": [
+        400,
+        340
+      ],
+      "opening": 2.016630240017548,
+      "operands": [
+        {
+          "bytes": 202639360,
+          "count": 80,
+          "index_sha256": "db171bb8430a46025a7e066193efa1ce3bab4aef3e6ab37ab0f0bd068e74c02e",
+          "sha256": "89035e8d979ec0e01a7cc8b207cfc6f0d080f1f6562a8ec8005ae130fc1a03d3"
+        },
+        {
+          "bytes": 202639360,
+          "count": 80,
+          "index_sha256": "db171bb8430a46025a7e066193efa1ce3bab4aef3e6ab37ab0f0bd068e74c02e",
+          "sha256": "89035e8d979ec0e01a7cc8b207cfc6f0d080f1f6562a8ec8005ae130fc1a03d3"
+        }
+      ],
+      "operation": [
+        "d0d867e0df052e1df0e4a74fc714fe4c",
+        "aecac384eddb62608ff9ffe1cf8fa17a"
+      ],
+      "persistent": true,
+      "post_copy": {
+        "interval": [
+          848414549407447,
+          848414560424765
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 234895245312,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 0,
+              "temporary": 75497472
+            },
+            {
+              "available": 8872038400,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 591360,
+              "temporary": 442368
+            },
+            {
+              "available": 8933462016,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 591360,
+              "temporary": 442368
+            }
+          ]
+        },
+        "votes": {
+          "0": "9282b5be93bbdf10082a5d0f732d3a9242926326d19e9f3a70ceb2e8599d261b",
+          "1": "12588fdebee8ed6c95e902ad89436d0e5ece8e27ac2c7a76c0b304f0ad250aa9"
+        }
+      },
+      "pre_copy": {
+        "interval": [
+          848414262596573,
+          848414281077812
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 234871783424,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 0,
+              "temporary": 75497472
+            },
+            {
+              "available": 8874135552,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 591360,
+              "temporary": 442368
+            },
+            {
+              "available": 8935559168,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 591360,
+              "temporary": 442368
+            }
+          ]
+        },
+        "votes": {
+          "0": "b15a22855f0f01fb3de5abd1c8e75c4abe03e7f2ee2e757dead166c2a08220c5",
+          "1": "0eb090a482cd6387c161009e1f13c3dce6c6153b128f2c9d69331196dae7e955"
+        }
+      },
+      "producer_mode": "weight_scale",
+      "program": "dcat",
+      "public": "weight.scale_corruption",
+      "qualification_granted": false,
+      "readers": [
+        400,
+        340
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "81936a1e05979a666fed7f97e3f87079c5ec3bc1f0f00cbd080d88849a9aee6e",
+      "snapshot_capacity": {
+        "capacity_checked": true,
+        "gaps": [],
+        "pools": [
+          {
+            "available": 234871783424,
+            "device": null,
+            "host": "local-instance",
+            "kind": "host",
+            "known": true,
+            "members": [
+              0,
+              1
+            ],
+            "resident": 0,
+            "temporary": 75497472
+          },
+          {
+            "available": 8874135552,
+            "device": "npu:0",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              0
+            ],
+            "resident": 591360,
+            "temporary": 442368
+          },
+          {
+            "available": 8935559168,
+            "device": "npu:1",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              1
+            ],
+            "resident": 591360,
+            "temporary": 442368
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "bytes": 591360,
+          "changed_elements": 197120,
+          "fully_restored": true,
+          "paths": 20,
+          "rank": 0,
+          "strategy": "snapshot_with_readback",
+          "writes": 40
+        },
+        {
+          "bytes": 591360,
+          "changed_elements": 197120,
+          "fully_restored": true,
+          "paths": 20,
+          "rank": 1,
+          "strategy": "snapshot_with_readback",
+          "writes": 40
+        }
+      ],
+      "states_restored": true,
+      "tail_dummy_steps": [
+        {
+          "final": 29,
+          "prepared": 28,
+          "query": 19
+        },
+        {
+          "final": 32,
+          "prepared": 31,
+          "query": 22
+        }
+      ],
+      "target_filter": {
+        "module_glob": "*.self_attn.*"
+      },
+      "text_changed": [
+        true
+      ],
+      "variant": "b3.row21.weight_scale_corruption",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            80,
+            0
+          ],
+          "engines": [
+            1,
+            0
+          ],
+          "hits": [
+            80,
+            0
+          ],
+          "local_batches": [
+            0,
+            0
+          ],
+          "readers": [
+            80,
+            0
+          ]
+        },
+        {
+          "calls": [
+            0,
+            80
+          ],
+          "engines": [
+            1,
+            1
+          ],
+          "hits": [
+            0,
+            80
+          ],
+          "local_batches": [
+            0,
+            0
+          ],
+          "readers": [
+            0,
+            80
+          ]
+        },
+        {
+          "calls": [
+            100,
+            100
+          ],
+          "engines": [
+            3,
+            3
+          ],
+          "hits": [
+            100,
+            100
+          ],
+          "local_batches": [
+            3,
+            3
+          ],
+          "readers": [
+            100,
+            100
+          ]
+        },
+        {
+          "calls": [
+            120,
+            80
+          ],
+          "engines": [
+            6,
+            6
+          ],
+          "hits": [
+            120,
+            80
+          ],
+          "local_batches": [
+            7,
+            7
+          ],
+          "readers": [
+            120,
+            80
+          ]
+        },
+        {
+          "calls": [
+            100,
+            80
+          ],
+          "engines": [
+            8,
+            7
+          ],
+          "hits": [
+            100,
+            80
+          ],
+          "local_batches": [
+            10,
+            7
+          ],
+          "readers": [
+            100,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "binding_coverage": 20,
+      "both": true,
+      "calls": [
+        360,
+        380
+      ],
+      "change_domain": "persistent_operand",
+      "change_on_all_paths": true,
+      "changed": [
+        true
+      ],
+      "cleanup": 2.945016336045228,
+      "copied_after": {
+        "replicated": 20,
+        "sha256": "fd611a94ae09a7ad9f0a83aa4897157ac5525fdabb26acc14b3d8ab8ac8f4526",
+        "tp_columns": 20
+      },
+      "copied_before": {
+        "replicated": 20,
+        "sha256": "ad85945ea19db7a091f2f73f5915c5c0c00ec4c43db2d5dc58e7ea1e2aeae620",
+        "tp_columns": 20
+      },
+      "counts_after": [
+        68
+      ],
+      "counts_before": [
+        53
+      ],
+      "distribution": [
+        {
+          "branches": {
+            "shared/1": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 20,
+              "physical_rows": 140
+            },
+            "shared/2-254": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 20,
+              "physical_rows": 14420
+            }
+          },
+          "changed_rows": 0,
+          "hits": 360,
+          "members": {
+            "1": 100,
+            "2": 60,
+            "3": 20
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.11.self_attn.qkv_proj": 0,
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.15.self_attn.qkv_proj": 0,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.19.self_attn.qkv_proj": 0,
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.23.self_attn.qkv_proj": 0,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.27.self_attn.qkv_proj": 0,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.3.self_attn.qkv_proj": 0,
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.31.self_attn.qkv_proj": 0,
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.35.self_attn.qkv_proj": 0,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.39.self_attn.qkv_proj": 0,
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.7.self_attn.qkv_proj": 0
+          },
+          "physical_rows": 14560,
+          "producers": 180,
+          "reads": 360,
+          "reads_by_modified_path": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.11.self_attn.qkv_proj": 18,
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.15.self_attn.qkv_proj": 18,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.19.self_attn.qkv_proj": 18,
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.23.self_attn.qkv_proj": 18,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.27.self_attn.qkv_proj": 18,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.3.self_attn.qkv_proj": 18,
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.31.self_attn.qkv_proj": 18,
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.35.self_attn.qkv_proj": 18,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.39.self_attn.qkv_proj": 18,
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj": 18,
+            "language_model.model.layers.7.self_attn.qkv_proj": 18
+          },
+          "replica_axis": {
+            "batch_counts": {
+              "1": 10,
+              "2": 6,
+              "3": 2
+            },
+            "changed_fields": {},
+            "dummy": 22,
+            "engine": 0,
+            "multi": 8,
+            "no_forward": 8,
+            "requests": 7,
+            "steps": 18,
+            "valid": 728
+          },
+          "routes": {
+            "shared": 180
+          },
+          "sizes": {
+            "shared/1": 70,
+            "shared/2-254": 110
+          },
+          "skipped_single": 0,
+          "valid_rows": 14560,
+          "without_change": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        },
+        {
+          "branches": {
+            "shared/1": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 20,
+              "physical_rows": 100
+            },
+            "shared/2-254": {
+              "changed_paths": 0,
+              "changed_rows": 0,
+              "multi_changes": 0,
+              "paths": 20,
+              "physical_rows": 16540
+            }
+          },
+          "changed_rows": 0,
+          "hits": 380,
+          "members": {
+            "1": 80,
+            "2": 90,
+            "3": 20
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.11.self_attn.qkv_proj": 0,
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.15.self_attn.qkv_proj": 0,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.19.self_attn.qkv_proj": 0,
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.23.self_attn.qkv_proj": 0,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.27.self_attn.qkv_proj": 0,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.3.self_attn.qkv_proj": 0,
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.31.self_attn.qkv_proj": 0,
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.35.self_attn.qkv_proj": 0,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.39.self_attn.qkv_proj": 0,
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj": 0,
+            "language_model.model.layers.7.self_attn.qkv_proj": 0
+          },
+          "physical_rows": 16640,
+          "producers": 190,
+          "reads": 380,
+          "reads_by_modified_path": {
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.11.self_attn.qkv_proj": 19,
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.15.self_attn.qkv_proj": 19,
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.19.self_attn.qkv_proj": 19,
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.23.self_attn.qkv_proj": 19,
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.27.self_attn.qkv_proj": 19,
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.3.self_attn.qkv_proj": 19,
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.31.self_attn.qkv_proj": 19,
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.35.self_attn.qkv_proj": 19,
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.39.self_attn.qkv_proj": 19,
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj": 19,
+            "language_model.model.layers.7.self_attn.qkv_proj": 19
+          },
+          "replica_axis": {
+            "batch_counts": {
+              "1": 8,
+              "2": 9,
+              "3": 2
+            },
+            "changed_fields": {},
+            "dummy": 21,
+            "engine": 1,
+            "multi": 11,
+            "no_forward": 8,
+            "requests": 8,
+            "steps": 19,
+            "valid": 832
+          },
+          "routes": {
+            "shared": 190
+          },
+          "sizes": {
+            "shared/1": 50,
+            "shared/2-254": 140
+          },
+          "skipped_single": 0,
+          "valid_rows": 16640,
+          "without_change": [
+            "language_model.model.layers.11.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.11.self_attn.qkv_proj",
+            "language_model.model.layers.15.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.15.self_attn.qkv_proj",
+            "language_model.model.layers.19.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.19.self_attn.qkv_proj",
+            "language_model.model.layers.23.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.23.self_attn.qkv_proj",
+            "language_model.model.layers.27.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.27.self_attn.qkv_proj",
+            "language_model.model.layers.3.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.3.self_attn.qkv_proj",
+            "language_model.model.layers.31.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.31.self_attn.qkv_proj",
+            "language_model.model.layers.35.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.35.self_attn.qkv_proj",
+            "language_model.model.layers.39.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.39.self_attn.qkv_proj",
+            "language_model.model.layers.7.self_attn.indexer.index_qk_proj",
+            "language_model.model.layers.7.self_attn.qkv_proj"
+          ]
+        }
+      ],
+      "generation": 4,
+      "hits": [
+        360,
+        380
+      ],
+      "opening": 1.772244055988267,
+      "operands": [
+        {
+          "bytes": 202639360,
+          "count": 80,
+          "index_sha256": "db171bb8430a46025a7e066193efa1ce3bab4aef3e6ab37ab0f0bd068e74c02e",
+          "sha256": "89035e8d979ec0e01a7cc8b207cfc6f0d080f1f6562a8ec8005ae130fc1a03d3"
+        },
+        {
+          "bytes": 202639360,
+          "count": 80,
+          "index_sha256": "db171bb8430a46025a7e066193efa1ce3bab4aef3e6ab37ab0f0bd068e74c02e",
+          "sha256": "89035e8d979ec0e01a7cc8b207cfc6f0d080f1f6562a8ec8005ae130fc1a03d3"
+        }
+      ],
+      "operation": [
+        "c6f1782543defa619eb95be98b38defc",
+        "6863d2a005b8a7f067125f9b59988fd1"
+      ],
+      "persistent": true,
+      "post_copy": {
+        "interval": [
+          848436234461988,
+          848436245466676
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 234867523584,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 0,
+              "temporary": 75497472
+            },
+            {
+              "available": 8872075264,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 591360,
+              "temporary": 442368
+            },
+            {
+              "available": 8891080704,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 591360,
+              "temporary": 442368
+            }
+          ]
+        },
+        "votes": {
+          "0": "5da8ba053fad6090f92a612ffafe62bf1d63414aba3980a05116234af5f321cd",
+          "1": "c6c196a76b67be7bbd7278539f77e93bc9889ac24d215cf1db9771f6e352e3ea"
+        }
+      },
+      "pre_copy": {
+        "interval": [
+          848435959873314,
+          848435979125238
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 234869620736,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 0,
+              "temporary": 75497472
+            },
+            {
+              "available": 8872075264,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 591360,
+              "temporary": 442368
+            },
+            {
+              "available": 8891080704,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 591360,
+              "temporary": 442368
+            }
+          ]
+        },
+        "votes": {
+          "0": "5018675aa56897f02296e6eae2453016d24510a5dd261d8fc9abc742638a564c",
+          "1": "5e37803d5b0d7309b020e0bfcd2ef0e4abf0375e986900687e9e39faf317039f"
+        }
+      },
+      "producer_mode": "weight_scale",
+      "program": "dcatpfi-registry",
+      "public": "weight.scale_corruption",
+      "qualification_granted": false,
+      "readers": [
+        360,
+        380
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "81936a1e05979a666fed7f97e3f87079c5ec3bc1f0f00cbd080d88849a9aee6e",
+      "snapshot_capacity": {
+        "capacity_checked": true,
+        "gaps": [],
+        "pools": [
+          {
+            "available": 234869620736,
+            "device": null,
+            "host": "local-instance",
+            "kind": "host",
+            "known": true,
+            "members": [
+              0,
+              1
+            ],
+            "resident": 0,
+            "temporary": 75497472
+          },
+          {
+            "available": 8872075264,
+            "device": "npu:0",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              0
+            ],
+            "resident": 591360,
+            "temporary": 442368
+          },
+          {
+            "available": 8891080704,
+            "device": "npu:1",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              1
+            ],
+            "resident": 591360,
+            "temporary": 442368
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "bytes": 591360,
+          "changed_elements": 197120,
+          "fully_restored": true,
+          "paths": 20,
+          "rank": 0,
+          "strategy": "snapshot_with_readback",
+          "writes": 40
+        },
+        {
+          "bytes": 591360,
+          "changed_elements": 197120,
+          "fully_restored": true,
+          "paths": 20,
+          "rank": 1,
+          "strategy": "snapshot_with_readback",
+          "writes": 40
+        }
+      ],
+      "states_restored": true,
+      "tail_dummy_steps": [
+        {
+          "final": 31,
+          "prepared": 30,
+          "query": 22
+        },
+        {
+          "final": 30,
+          "prepared": 29,
+          "query": 21
+        }
+      ],
+      "target_filter": {
+        "module_glob": "*.self_attn.*"
+      },
+      "text_changed": [
+        true
+      ],
+      "variant": "b3.row21.weight_scale_corruption",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            0,
+            80
+          ],
+          "engines": [
+            0,
+            1
+          ],
+          "hits": [
+            0,
+            80
+          ],
+          "local_batches": [
+            0,
+            0
+          ],
+          "readers": [
+            0,
+            80
+          ]
+        },
+        {
+          "calls": [
+            80,
+            0
+          ],
+          "engines": [
+            1,
+            1
+          ],
+          "hits": [
+            80,
+            0
+          ],
+          "local_batches": [
+            0,
+            0
+          ],
+          "readers": [
+            80,
+            0
+          ]
+        },
+        {
+          "calls": [
+            80,
+            80
+          ],
+          "engines": [
+            3,
+            3
+          ],
+          "hits": [
+            80,
+            80
+          ],
+          "local_batches": [
+            4,
+            4
+          ],
+          "readers": [
+            80,
+            80
+          ]
+        },
+        {
+          "calls": [
+            120,
+            120
+          ],
+          "engines": [
+            6,
+            6
+          ],
+          "hits": [
+            120,
+            120
+          ],
+          "local_batches": [
+            8,
+            8
+          ],
+          "readers": [
+            120,
+            120
+          ]
+        },
+        {
+          "calls": [
+            80,
+            100
+          ],
+          "engines": [
+            7,
+            8
+          ],
+          "hits": [
+            80,
+            100
+          ],
+          "local_batches": [
+            8,
+            11
+          ],
+          "readers": [
+            80,
+            100
+          ]
+        }
+      ]
+    }
+  ],
+  "dedicated": true,
+  "dual_pass": [
+    "b3.row2.weight_requant",
+    "b3.row21.weight_scale_corruption"
+  ],
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "implementation": "5b0dc57a9d9aa0cbf7af9d4edeb6a17f3afc3b9eb682a2f2c5f4bc4cc3a5033c",
+  "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "partial_scope": true,
+  "pre_grant": [],
+  "protocol": "q4-dp-persistent",
+  "qualification_granted": false,
+  "release": {
+    "completed": 4,
+    "elapsed": 682.3560008140048,
+    "exit": 0,
+    "removed": true
+  },
+  "reviewer": {
+    "dedicated_review.py": "30c16edee02438afb5033a1716105c6928d6f496349d0fbeff7fba5f25f877da",
+    "qsa_producer_review.py": "7c2140910da773624bff45f50abb43833f961171add2ba92cd1ca99b22903c93",
+    "replica_projection_review.py": "f0a8382bcbf656e04e6a73b497a55ef0d7e1eca9e42c346d4809b46c92afa6bb",
+    "visual_cases.py": "0adfb426548b131faa4e46784d68c32a0073954941026896667bb015f1d17b16"
+  },
+  "run": "674a4abba1e559678afda9e1756b2634",
+  "schema": 1,
+  "scope": {
+    "module_glob": "*.self_attn.*"
+  },
+  "wheel": "7f0c936151eda91a8ccc456dd207af4a14f1fb733335a172d015c519269d88bf",
+  "yellow_elf": false
+}

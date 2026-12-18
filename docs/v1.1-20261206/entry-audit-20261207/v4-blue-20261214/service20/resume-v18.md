@@ -396,3 +396,13 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 
 - 末窗仍为 qprod117c，无活动设备窗。dev118 四栈安装及接口测试完成，未启动推理引擎。原件、首错、版本复算及对应环境见 [安装审查](release-dev118.md)。两份旧包已分别验证升级和回退。静态检查全部容器已退出，/home 余 72 GiB。
 - 接续核对专用控制的成员顺序、全组回执、失败隔离和当前实际适用范围。先沿服务原路径复核，必要修正按实际影响测试。蓝区仅 2、5 卡手工窗，现场多卡未验，禁止自动续窗。
+
+## 12-19 05:59 · dev119 有序成员复核及实权重回归
+
+- 分支 `codex/blue-v11-contracts-20261207`，制品提交 `2550edff8390be2c45d1c7861f6ba33eb4cc2303`。目录 `.codex-tmp/artifact-dev119/`，wheel SHA256 `7f0c936151eda91a8ccc456dd207af4a14f1fb733335a172d015c519269d88bf`，安装实现 `5b0dc57a9d9aa0cbf7af9d4edeb6a17f3afc3b9eb682a2f2c5f4bc4cc3a5033c`。见 [构建](build-dev119.json)、[本地测试](cpu-dev119-final.json)、[离库安装](cpu-dev119-installed.json)。
+- qprod119 为唯一活动窗，守卫 3389916，124 的 2/5，05:59:41 至最晚 06:59:41。目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod119`，输入清单 SHA256 `4ab499430daf8ccae4297966fc2c7622fc63a6cfa75fc709a3b09b6adad09a98`。在原生单 API、双引擎、DP2×TP1/EP2 下复核显式五层权重、十层尺度。沿用单窗及异常隔离规则。核 `bounded.jsonl`、`device/trial.log`、`device/state.json`、两入口原件与 `device/release.json`，回收由原守卫负责。状态不明时保持隔离，禁止重发、叠加守卫或自动续窗。
+
+## 12-19 06:12 · qprod119 已收尾
+
+- 北京时间 06:11:57 守卫退出，完成 4/4，退出码 0，实例已撤，卡 2/5 均 OK 且无计算占用，未停 ATK，/home 余 72 GiB。原件 `.codex-tmp/dcat-blue-1215-service-qprod119/evidence.tar.gz`，SHA256 `502f842865fd94b75adbc499a26715f08cb2dcaf62097b278f29b5226889a2aa`。见[逐项复核](qprod119-review.json)。
+- 按 §4.4 及 §7 接续核查 show 对多目标的实际计数、query 的服务级完成量与逐成员计数。先回放原件，无需因展示重启实机。单 API 的 4/16 Worker [离库 CPU 对照](installed-paired119.json)不授予现场写入权限。双卡已释放，自动开窗关闭。
