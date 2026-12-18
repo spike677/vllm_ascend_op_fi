@@ -209,3 +209,41 @@ class SnapshotTests(unittest.TestCase):
             PersistentOperands(main,RECIPES[name]).prepare()
         with self.assertRaisesRegex(ValueError,'STORAGE_CHANGED'):
             SnapshotSet(target,RECIPES[name],'qsa_index')
+
+    def test_capacity_approval_must_cover_exact_group_before_commit(self):
+        from copy import deepcopy
+        from fault_injection.b3.service_projection_snapshots import check_group, check_capacity
+        from fault_injection.b3.service_snapshot_budget import transient
+        pairs=[self.build(i,q.PERSISTENT) for i in range(2)]
+        for name in q.PERSISTENT:
+            mode=RECIPES[name].mode
+            bindings=[q.ProducerBinding(s.runner,inv.targets[name],s.ops) for s,inv in pairs]
+            sites=[inv.targets[name].facts for _,inv in pairs]
+            def prepare(i,b):
+                row=b.step('drained',stamp(),name)
+                inv=b._journal.budget
+                cap=dict(host='local-instance',device='npu:'+str(i),boot='b'+str(i),rank=i,
+                         inventory=inv,available=dict(host=10**9,device=10**9),
+                         temporary=transient(mode,inv['largest_bytes']))
+                row['undo']['capacity']=cap
+                return dict(rank=i,operation='same',boot=cap['boot'],**row)
+            rows=[prepare(i,b) for i,b in enumerate(bindings)]
+            check_group(mode,sites,rows)
+            result=check_capacity(mode,sites,rows,[0,1])
+            self.assertTrue(result['capacity_checked'])
+            self.assertEqual(len(result['pools']),3)
+            for key,value in [('device','npu:0'),('rank',0),('boot','old'),
+                              ('available',dict(host=0,device=0)),
+                              ('temporary',dict(host=0,device=0))]:
+                bad=deepcopy(rows)
+                bad[1]['undo']['capacity'][key]=value
+                with self.assertRaises(ValueError):
+                    check_capacity(mode,sites,bad,[0,1])
+            with self.assertRaises(ValueError):
+                check_capacity(mode,sites,rows,[1,0])
+            for b in bindings:
+                self.assertFalse(b._journal.attempted)
+                # DedicatedWorker handles no_write by checking key and auditing the idle binding.
+                self.assertIsNone(b.key)
+                self.assertTrue(b.audit()['bytes_verified'])
+                self.assertIsNone(b._journal)

@@ -297,10 +297,11 @@ class PairedControl:
         snapshots=enable and os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots')
         if admitted and snapshots:
             from fault_injection.b3.service_catalogue import CONTRACTS
-            from fault_injection.b3.service_projection_snapshots import check_group
+            from fault_injection.b3.service_projection_snapshots import check_group, check_capacity
             sites=[ev['discovery'][str(rank)] for rank in self.members]
             try:
                 check_group(CONTRACTS[name].mode,sites,prepared)
+                ev['snapshot_capacity']=check_capacity(CONTRACTS[name].mode,sites,prepared,self.members)
             except (ValueError,KeyError,TypeError) as exc:
                 admitted=False
                 ev['first_refusal']=dict(error='SNAPSHOT_PREPARE '+str(exc)[:120])

@@ -7,6 +7,7 @@ import torch
 from .primitives import activation_quant, weight_requant, transfer_scale
 from .quant_squeeze import _layout, validate_spans
 from .storage import DenseRegionSnapshot, Snapshot
+from .service_snapshot_budget import OBJECT
 
 
 @dataclass(frozen=True)
@@ -129,14 +130,14 @@ class PersistentOperands:
         fields=self.operands()
         if self.mode == 'weight':
             w=fields['weight']
-            snap=Snapshot(w,1 << 25)
+            snap=Snapshot(w,OBJECT[self.mode])
             require(w.dtype == torch.int8 and snap.size == w.numel()
                     and w.storage_offset() == 0 and w.is_contiguous(), 'QMM_UNPADDED_NZ')
             require(snap.cpu or snap.witness.format == 29,'QMM_WEIGHT_IDENTITY')
             self.prepared=[snap]
         else:
             self._scale_target()
-            self.prepared=[DenseRegionSnapshot(t,1 << 20) for t in fields.values()]
+            self.prepared=[DenseRegionSnapshot(t,OBJECT[self.mode]) for t in fields.values()]
         self.before_write()
 
     def _scale_target(self):

@@ -6,6 +6,7 @@ import torch
 from .environment import fingerprint
 from .service_projection import PersistentOperands, require
 from .service_projection_binding import layout
+from .service_snapshot_budget import OBJECT, Region, inventory, sample, fleet
 from .service_projection_events import ProductionStep, validate_pair
 
 STRATEGY='snapshot_with_readback'
@@ -32,6 +33,8 @@ class SnapshotSet:
         self.attempted=[]
         inv.current(self.scope)
         seen=set()
+        regions=[]
+        devices=set()
         for path,owners in self.scope.physical:
             require(len(owners)==1,'QMM_SEPARATE_WRITER')
             role,layer,split=owners[0]
@@ -53,9 +56,24 @@ class SnapshotSet:
                             and t.storage_offset()==0 and desc[2]==t.numel()*t.element_size(),
                             'QMM_SET_LAYOUT')
                     self.total+=desc[2]
+                    devices.add(t.device)
+                    regions.append(Region(path+'.'+label,desc[:2],desc[2],
+                                          str(t.dtype).removeprefix('torch.'),spec.mode,
+                                          backing=desc[2]))
             require(not fields,'QMM_UNPINNED_OPERAND')
             self.entries[path]=(key,item)
-        require(self.indices and 0<self.total<=self.limit,'QMM_SET_BUDGET')
+        require(self.indices and regions and len(devices)==1,'QMM_SET_BUDGET')
+        self.budget=inventory(regions,spec.mode,(OBJECT[spec.mode],self.limit))
+        require(self.budget['within_scope'] and self.total==self.budget['resident_bytes'],
+                'QMM_SET_BUDGET '+str(self.budget['gaps'][:1]))
+        self.capacity=None
+        device,=devices
+        if device.type!='cpu':
+            cap=sample(self.budget,device)
+            rank=inv.identity['rank']
+            self.capacity=dict(cap,boot=inv.epoch,rank=rank)
+            single=fleet([rank],[dict(self.capacity,operation=self.scope.ticket)])
+            require(single['capacity_checked'],'QMM_SET_CAPACITY '+str(single['gaps'])[:100])
         for path,(_,item) in self.entries.items():
             item.prepare()
             for label,snap in zip(item.operands(),item.prepared,strict=True):
@@ -64,7 +82,7 @@ class SnapshotSet:
 
     def prepared(self):
         return dict(strategy=STRATEGY,scope=self.scope.ticket,paths=len(self.entries),
-                    limit=self.limit,bytes=self.total,before=self.saved)
+                    limit=self.limit,bytes=self.total,before=self.saved,capacity=self.capacity)
 
     def _accept_copies(self,key,changed,*,interrupted=False):
         # Only our own verified copy_ may advance a version counter. Direct
@@ -212,3 +230,30 @@ def check_group(mode,sites,prepared,applied=None):
             vote.append(proof['index_sha256'])
         votes.append(vote)
     require(all(vote==votes[0] for vote in votes),'QMM_SET_REPLICA')
+
+def check_capacity(mode,sites,prepared,members):
+    """The controller calls this after check_group, before the only commit."""
+    from .service_snapshot_budget import transient
+    require([r['rank'] for r in prepared]==[r['rank'] for r in sites]==list(members)
+            and len(set(members))==len(members)>1,'QMM_BUDGET_ROSTER')
+    receipts=[]
+    for row,site in zip(prepared,sites,strict=True):
+        undo=row['undo']
+        cap=undo['capacity']
+        inv=cap['inventory']
+        sizes=[r['nbytes'] for r in undo['before'].values()]
+        device=cap['device']
+        require(inv['mode']==mode and inv['within_scope'] is True and not inv['aliases']
+                and inv['logical']==inv['allocations']==len(sizes)
+                and max(sizes)==inv['largest_bytes']<=inv['object_limit']==OBJECT[mode]
+                and sum(sizes)==inv['resident_bytes']==undo['bytes']<=inv['rank_limit']==BUDGET[mode]
+                and cap['temporary']==transient(mode,max(sizes))
+                and cap['host']=='local-instance' and isinstance(device,str)
+                and device.startswith('npu:') and device[4:].isdecimal() and device=='npu:'+str(int(device[4:]))
+                and row['boot']==cap['boot'] and row['rank']==cap['rank']
+                and undo['scope']==site['ticket'],'QMM_BUDGET_BINDING')
+        receipts.append(dict(cap,operation=row['operation']))
+    require(len(set(r['device'] for r in receipts))==len(members),'QMM_BUDGET_SHARED_DEVICE')
+    result=fleet(members,receipts)
+    require(result['capacity_checked'],'QMM_SET_CAPACITY '+str(result['gaps'])[:100])
+    return result

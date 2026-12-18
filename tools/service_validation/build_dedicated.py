@@ -67,7 +67,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('GROUPED_SCALE_DRIFT_'+path)
         if snapshots:
-            for filename in ('service_projection_snapshots.py','service_projection.py','storage.py','service_projection_plan.py'):
+            for filename in ('service_projection_snapshots.py','service_snapshot_budget.py','service_projection.py','storage.py','service_projection_plan.py'):
                 path='fault_injection/b3/'+filename
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('SNAPSHOT_DRIFT_'+path)

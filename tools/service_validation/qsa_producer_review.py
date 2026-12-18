@@ -228,7 +228,7 @@ def v41_reads(report,dispatch,previous,*,forwards=None):
     return counts
 
 
-def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
+def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False):
     from dcatpfi_tools.records import section
     if v41:
         from fault_injection.b3.service_v41_prebound import FILTER, verify_group
@@ -260,6 +260,11 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
         from fault_injection.b3.service_projection_snapshots import check_group, STRATEGY
         require(contract['recovery']==STRATEGY,'RECOVERY_METHOD')
         check_group(contract['mode'],sites,opened['drained'],opened['applied'])
+        if capacity:
+            from fault_injection.b3.service_projection_snapshots import check_capacity
+            pools=check_capacity(contract['mode'],sites,opened['drained'],apis[0]['members'])
+            require(pools==opened['snapshot_capacity'],'SNAPSHOT_CAPACITY')
+            result['snapshot_capacity']=pools
         result['snapshots']=[]
         for ready,done,armed in zip(opened['drained'],clean['applied'],opened['applied'],strict=True):
             original=ready['undo']['before']
@@ -794,7 +799,8 @@ def review(folder):
                 if grouped:
                     cycles.append(grouped_cycle(doc,apis,permit,contract,cfe))
                 else:
-                    cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41))
+                    cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
+                                        capacity='fault_injection/b3/service_snapshot_budget.py' in files))
         cycles.sort(key=lambda c:c['generation'])
         release=doc('release')
         require(len(doc('completed')['results'])==release['completed']==len(cycles)==2*len(NAMES) and
