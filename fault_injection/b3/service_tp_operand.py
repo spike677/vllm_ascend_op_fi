@@ -1,0 +1,130 @@
+"""A private BF16 operand for the local INT8 round trip before a TP sum.
+
+No communication is started here. A caller must agree on the step with the
+entire target group before substituting its local operand. The source and
+its lifetime remain owned by the model.
+"""
+from dataclasses import dataclass
+from hashlib import sha256
+import json
+import math
+import struct
+
+import torch
+
+from fault_injection.engines.collective_quant_error import quantize_dequantize
+from .quant_squeeze_v2 import require, _hash
+
+MAX_ELEMENTS = 32 * 1024 * 1024
+VERSION = 'local-int8-bf16-sum.1'
+
+
+@dataclass(frozen=True)
+class Prepared:
+    tensor: torch.Tensor
+    original_sha256: str
+    send_sha256: str
+    step_fp32: str
+    changed: int
+
+    def verify_source(self, original):
+        require(original.data_ptr() != self.tensor.data_ptr()
+                and original.shape == self.tensor.shape
+                and original.dtype == self.tensor.dtype == torch.bfloat16
+                and original.device == self.tensor.device
+                and _hash(original) == self.original_sha256, 'TP_SOURCE_CHANGED')
+
+
+def prepare(original, rows, width):
+    """Apply the existing primitive to the entire, unpadded physical operand."""
+    require(type(rows) is int and type(width) is int and min(rows, width) > 0
+            and rows * width <= MAX_ELEMENTS, 'TP_BUFFER_BUDGET')
+    require(isinstance(original, torch.Tensor) and original.layout == torch.strided
+            and original.dtype == torch.bfloat16 and tuple(original.shape) == (rows, width)
+            and original.is_contiguous(), 'TP_SEND_LAYOUT')
+    # Reproduce the original FP32 division and round-to-nearest-even on the
+    # host. In particular do not substitute the device reciprocal path.
+    host = original.detach().to('cpu', copy=True)
+    projected, info = quantize_dequantize(host)
+    step = info['step']
+    require(math.isfinite(step) and bool(torch.isfinite(projected).all())
+            and (step > 0 or not bool(host.count_nonzero())), 'TP_QUANT_RANGE')
+    bits_changed = int((host.view(torch.int16) != projected.view(torch.int16)).sum())
+    require(bits_changed == info['changed_elements'], 'TP_QUANT_BITS')
+    private = projected.to(original.device, copy=True)
+    digest = _hash(projected)
+    require(private.is_contiguous() and private.data_ptr() != original.data_ptr()
+            and _hash(private) == digest, 'TP_PRIVATE_SEND')
+    return Prepared(private, _hash(host), digest, struct.pack('>f', step).hex(), bits_changed)
+
+
+def ballot(members, rank, key, step, shape, ready):
+    """Fixed-size CPU record. A group may have different maxima and zero ranks."""
+    require(type(ready) is bool and type(rank) is int and 0 <= rank < 2**32
+            and type(step) is int and step > 0 and type(key) is str and key
+            and rank in members and len(members) > 1 and len(set(members)) == len(members)
+            and all(type(r) is int and 0 <= r < 2**32 for r in members), 'TP_BALLOT')
+    payload = json.dumps([VERSION, list(members), key, step, list(shape)],
+                         separators=(',', ':'), allow_nan=False).encode()
+    return struct.pack('>IB', rank, ready) + sha256(payload).digest()
+
+
+def unanimous(members, key, step, shape, replies):
+    """Require the actual ordered process-group replies, including empty senders."""
+    return (len(members) > 1 and len(replies) == len(members)
+            and all(type(reply) is bytes and reply == ballot(members, rank, key, step, shape, True)
+                    for rank, reply in zip(members, replies, strict=True)))
+
+def agree(members, key, step, shape, replies):
+    """Only a complete, same-step refusal can safely take the unchanged path."""
+    require(len(replies) == len(members) and len(members) > 1, 'TP_VOTE_MISSING')
+    if unanimous(members, key, step, shape, replies):
+        return True
+    for rank, reply in zip(members, replies, strict=True):
+        require(type(reply) is bytes
+                and reply in (ballot(members, rank, key, step, shape, True),
+                              ballot(members, rank, key, step, shape, False)),
+                'TP_VOTE_DRIFT')
+    return False
+
+
+def cpu_exchange(group, record):
+    """One synchronous fixed-size gather over the *existing* ordered TP CPU group."""
+    import torch.distributed as dist
+    members = tuple(group.ranks)
+    host = group.cpu_group
+    require(str(dist.get_backend(host)) == 'gloo'
+            and tuple(dist.get_process_group_ranks(host)) == members
+            and members[group.rank_in_group] == dist.get_rank()
+            and len(members) == group.world_size == dist.get_world_size(group=host),
+            'TP_CONTROL_GROUP')
+    src = torch.tensor(list(record), dtype=torch.uint8, device='cpu')
+    peers = [torch.empty_like(src) for _ in members]
+    dist.all_gather(peers, src, group=host)
+    return [bytes(v.tolist()) for v in peers]
+
+
+def decide(source, group, key, step, rows, width, eligible, *, exchange=cpu_exchange):
+    """Return a private input only after unanimous agreement.
+
+    Local data errors become a negative vote. A transport error or a stale
+    step is indeterminate and propagates. Never retry a vote or the TP SUM.
+    """
+    members = tuple(group.ranks)
+    rank = members[group.rank_in_group]
+    shape = tuple(source.shape) if isinstance(source, torch.Tensor) else ()
+    item, failure = None, None
+    if eligible is True:
+        try:
+            item = prepare(source, rows, width)
+            item.verify_source(source)
+        except Exception as exc:
+            item = None
+            failure = (type(exc).__name__ + ':' + str(exc))[:160]
+    record = ballot(members, rank, key, step, shape, item is not None)
+    votes = exchange(group, record)
+    require(votes[group.rank_in_group:group.rank_in_group+1] == [record], 'TP_VOTE_SELF')
+    if not agree(members, key, step, shape, votes):
+        return None, failure or ('TP_LOCAL_BRANCH' if item is None else 'TP_PEER_REFUSED')
+    require(item is not None, 'TP_LOCAL_REFUSED')
+    return item, None
