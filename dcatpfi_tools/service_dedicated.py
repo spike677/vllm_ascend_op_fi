@@ -79,7 +79,7 @@ class PairedControl:
             FILTER=projection_adapter().W13_FILTER if w13_trial() else projection_adapter().FILTER
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
-                return reject('EXPLICIT_SHARED_SCOPE_REQUIRED' if snapshot_task() and
+                return reject('EXPLICIT_SHARED_SCOPE_REQUIRED' if v41_queries() and
                               projection_adapter().ProducerBinding.replica_field=='down_scale_sha256' else
                               'EXPLICIT_EXPERT_SCOPE_REQUIRED' if grouped() else
                               'EXPLICIT_QUERY_SCOPE_REQUIRED' if v41_queries() else 'EXPLICIT_QSA_SCOPE_REQUIRED',

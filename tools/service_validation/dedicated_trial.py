@@ -33,15 +33,19 @@ GROUPED=W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-gro
 SHARED_SNAPSHOTS=PROFILE.get('protocol')=='v41-shared-snapshots'
 SNAPSHOTS=W13 or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
 SHARED_REFERENCE=PROFILE.get('protocol')=='v41-shared-reference'
-V41_QUERIES=SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
+SHARED_INPUTS=PROFILE.get('protocol')=='v41-shared-inputs'
+V41_QUERIES=SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
 PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or (PRODUCERS and not EP_W13)
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots')),'PRODUCER_ENV')
 if PRODUCERS:
     if W13:
         from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER, verify_group, PERSISTENT
         PRODUCTION_NAMES=PERSISTENT
+    elif SHARED_INPUTS:
+        from fault_injection.b3.service_shared_inputs import NAMES,FILTER,verify_group
+        PRODUCTION_NAMES=NAMES
     elif SHARED_SNAPSHOTS:
         from fault_injection.b3.service_shared_prebound import FILTER,verify_group
     elif V41_QUERIES:
@@ -180,7 +184,7 @@ def check():
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
                                            '*.mlp.experts.routed_experts' if GROUPED else
-                                           '*.mlp.shared_experts.*' if SHARED_SNAPSHOTS else '*.self_attn.*')
+                                           '*.mlp.shared_experts.*' if SHARED_SNAPSHOTS or SHARED_INPUTS else '*.self_attn.*')
                 and not plan['executable'],
                 'PRODUCER_MANIFEST')
         save('producer-scope',dict(manifest=digest,contracts=reviewed,filter=FILTER,
@@ -349,6 +353,8 @@ def authorize():
                 verify([records[str(r)] for r in roster.members],roster)
             else:
                 verify_group([records['0'],records['1']],[0,1])
+                if SHARED_INPUTS:
+                    require(all(r['dispatch']['temporary']==n for r in records.values()),'SHARED_NAME')
         elif TP_SUM:
             from fault_injection.b3.service_tp_site import validate_group
             from fault_injection.b3.service_catalogue import CONTRACTS
@@ -443,7 +449,7 @@ def exercise(n,registry):
                     and r['completed_steps']==r['steps']>0 and not r['recovery_required']
                     and r['events']['combined']*2==r['events']['intact_pairs']==r['readers']>0
                     for r in reports),'EXPERT_READS')
-    elif SHARED_SNAPSHOTS:
+    elif SHARED_SNAPSHOTS or SHARED_INPUTS:
         require(all(r['attempts']['failed']==0 and not r['open_step']
                     and r['events']['joins']==r['events']['gate_activations']>0
                     and 2*r['events']['joins']==r['readers']==sum(r['physical_reads'].values())

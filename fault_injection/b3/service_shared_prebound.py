@@ -140,10 +140,11 @@ class ProducerBinding(LinearBinding):
 
 class Inventory(LinearInventory):
     adapter=Session
+    cohort=PERSISTENT
 
     def __init__(self,runner,identity,cache,ops,*,names,links):
         runtime=identity['runtime']
-        require(names==PERSISTENT and identity['profile']=='v41-tp2-ep2'
+        require(names==self.cohort and identity['profile']=='v41-tp2-ep2'
                 and identity['tp']==identity['ep']==[0,1] and identity['plugin'] is False
                 and identity['measure'] is False and runtime==deployment(runner)
                 and runtime['runner']=='v1' and runtime['capacity']==1 and cache.profile=='v41'
@@ -183,14 +184,17 @@ class Inventory(LinearInventory):
                                 mode=pair.mode,method=A8,activation='npu_dequant_swiglu_quant',
                                 join='torch._foreach_add[0][0]'))
         for name in names:
-            scope=selection(cache,runner,identity,self.epoch,name,**FILTER)
+            temporary=self.cohort!=PERSISTENT
+            scope=selection(cache,runner,identity,self.epoch,name,shared_inputs=temporary,**FILTER)
             expected={(r,i) for r in ROLES for i in view.pairs}
-            require(CONTRACTS[name].persistent and len(scope.physical)==len(expected)
+            require(CONTRACTS[name].persistent is (not temporary) and len(scope.physical)==len(expected)
                     and {(r,i) for _,owners_ in scope.physical for r,i,_ in owners_}==expected,
                     'SHARED_SCOPE')
             dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,
                           geometry=self.geometry,filter=FILTER,readers=readers,reader_kind='shared_a8_tp',
                           partial_scope=True,artifact=cache.scope,replay=self.replay_plan,recovery=STRATEGY)
+            if temporary:
+                dispatch.update(input_contract(name))
             args=dict(ticket=scope.ticket,dispatch=dispatch)
             facts=dict(site=self.site,role='projection',method=METHOD,dispatch=dispatch,
                        tp=tp,ep=identity['ep'],rank=identity['rank'],ownership=owners,ticket=scope.ticket,
@@ -213,15 +217,28 @@ class Inventory(LinearInventory):
             current_pair(self.cache,i,pair,controls[i],experts[i],self.identity)
 
 
-def verify_group(rows,members):
+def input_contract(name):
+    from .service_v41_prebound import NAMES
+    require(name in NAMES,'SHARED_INPUT_VARIANT')
+    mode=CONTRACTS[name].mode
+    return dict(temporary=name,affected=['gate','down'] if mode in ('previous','transfer') else ['gate'],
+                recovery='restore_borrowed_codes' if mode=='previous' else 'release_private')
+
+
+def verify_group(rows,members,*,inputs=False):
     require(len(rows)==len(members)>1 and all(type(i) is int for i in members)
             and len(set(members))==len(members),'SHARED_MEMBERS')
     dispatch=rows[0]['dispatch']
     cfg=dispatch['geometry']
     layers=cfg['layers']
     readers=dispatch['readers']
+    if inputs:
+        expected=input_contract(dispatch['temporary'])
+        require(all(dispatch[k]==v for k,v in expected.items()),'SHARED_INPUT_MODE')
+    else:
+        require('temporary' not in dispatch and dispatch['recovery']==STRATEGY,'SHARED_RECOVERY')
     require(dispatch['reader_kind']=='shared_a8_tp' and dispatch['filter']==FILTER
-            and dispatch['partial_scope'] is True and dispatch['recovery']==STRATEGY
+            and dispatch['partial_scope'] is True
             and dispatch['artifact']=='development_dummy'
             and layers and layers==list(range(len(layers)))==[r['layer'] for r in readers]
             and cfg['width']>0 and not cfg['width']%len(members) and cfg['hidden']>0

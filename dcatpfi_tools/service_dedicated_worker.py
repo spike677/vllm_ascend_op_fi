@@ -38,11 +38,13 @@ def snapshot_task():
 
 def v41_queries():
     return os.environ.get('DCAT_DEDICATED_TASK') in (
-        'v41-queries','v41-snapshots','v41-shared-reference','v41-shared-snapshots')
+        'v41-queries','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs')
 
 
 def projection_adapter():
-    if os.environ.get('DCAT_DEDICATED_TASK')=='v41-shared-snapshots':
+    if os.environ.get('DCAT_DEDICATED_TASK')=='v41-shared-inputs':
+        from fault_injection.b3 import service_shared_inputs as impl
+    elif os.environ.get('DCAT_DEDICATED_TASK')=='v41-shared-snapshots':
         from fault_injection.b3 import service_shared_prebound as impl
     elif v41_queries():
         from fault_injection.b3 import service_v41_prebound as impl

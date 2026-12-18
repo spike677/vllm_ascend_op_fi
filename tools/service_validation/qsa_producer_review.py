@@ -234,6 +234,7 @@ def shared_edges(report,dispatch,work,member,prior):
     rows=report['shared_rows']
     calls=report['shared_calls']
     samples=report['first_shared']
+    temporary='temporary' in dispatch
     layers=dispatch['geometry']['layers']
     plan=dispatch['replay']
     require(set(rows)==set(calls)==set(samples) and calls and not report['open_step']
@@ -255,7 +256,15 @@ def shared_edges(report,dispatch,work,member,prior):
                 and record['down_scale']=='bf16_qmm' and record['start']==0
                 and 0<record['valid']==record['rows']==record['executed']
                 and amount(calls[key]) and amount(rows[key]) and 0<calls[key]<=rows[key]
-                and rows[key]>=record['valid'] and record['injections']==0,'SHARED_READ_CHAIN')
+                and rows[key]>=record['valid'],'SHARED_READ_CHAIN')
+        if temporary:
+            delta=record['changed']
+            require(set(delta)==set(dispatch['affected']) and
+                    all(amount(n) and n<=record['valid'] for n in delta.values()) and
+                    record['injections']==sum(n>0 for n in delta.values()) and
+                    record['adjacent']==int(record['valid']>=2),'SHARED_FIRST_INPUT')
+        else:
+            require(record['injections']==0,'SHARED_PERSISTENT')
         effective[logical]+=rows[key]
         events[logical]+=calls[key]
         for side in ('gate','down'):
@@ -281,15 +290,35 @@ def shared_edges(report,dispatch,work,member,prior):
             and set(report['unobserved'])==all_paths-set(reads)
             and expected['steps']==report['steps']==f
             and expected['joins']==expected['gate_activations']==len(layers)*f
-            and sum(reads.values())==report['readers']==expected['persistent_reads']==2*len(layers)*f
-            and expected['persistent_rows']==expected['valid_rows_read']==sum(valid.values())
-            and not any(report['changed_rows'].values()) and not expected['failed'],'SHARED_COUNTS')
+            and sum(reads.values())==report['readers']==2*len(layers)*f
+            and expected['valid_rows_read']==sum(valid.values()) and not expected['failed'],'SHARED_COUNTS')
+    if temporary:
+        selected={r[side] for r in dispatch['readers'] for side in dispatch['affected']}
+        changed=report['changed_rows']
+        require(report['affected']==dispatch['affected'] and 'snapshot' not in report
+                and set(report['unobserved_targets'])==selected-set(reads)
+                and set(changed)==selected.intersection(reads)
+                and all(amount(n) and n<=valid[p] for p,n in changed.items())
+                and expected['target_reads']==sum(reads[p] for p in changed)
+                and expected.get('fused_source_unavailable',0)==report['readers']-expected['target_reads']
+                and expected['changed_reads']==report['attempts']['hits']<=expected['target_reads']
+                and report['attempts']['consumed']==report['readers']
+                and not report['attempts']['failed'],'SHARED_TEMP_COUNTS')
+    else:
+        require(expected['persistent_reads']==report['readers'] and
+                expected['persistent_rows']==expected['valid_rows_read']
+                and not any(report['changed_rows'].values()),'SHARED_SNAPSHOT_COUNTS')
     for field in ('shared_calls','shared_rows','first_shared'):
         for k,old in prior.get((member,field),{}).items():
             require(k in report[field] and (report[field][k]==old if field=='first_shared'
                                             else report[field][k]>=old),'SHARED_REGRESSION')
         prior[member,field]=report[field]
-    return dict(members={'1':f},routes=calls,sizes=rows,valid_rows=dict(valid),
+    extra={}
+    if temporary:
+        extra=dict(without_change=sorted(p for p in selected if not changed.get(p,0)),
+                   target_reads=expected['target_reads'],target_slots=sorted(selected),
+                   fused_source_unavailable=expected.get('fused_source_unavailable',0))
+    return dict(**extra,members={'1':f},routes=calls,sizes=rows,valid_rows=dict(valid),
                 physical_rows=dict(valid),missing=sorted(all_paths-set(reads)),work=work,
                 first=samples,axis=axis,reads=sum(reads.values()))
 
@@ -326,7 +355,10 @@ def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barr
 def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
           shared_ffn=False):
     from dcatpfi_tools.records import section
-    if shared_ffn:
+    inputs=shared_ffn and contract['unit'] in ('producer','borrowed_input','consumer_scale')
+    if inputs:
+        from fault_injection.b3.service_shared_inputs import FILTER, verify_group
+    elif shared_ffn:
         from fault_injection.b3.service_shared_prebound import FILTER, verify_group
     elif v41:
         from fault_injection.b3.service_v41_prebound import FILTER, verify_group
@@ -348,8 +380,14 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                 r['site']==opened['site']==clean['site'] for r in sites),'TARGETS')
     if shared_ffn:
         paths={r[k] for r in dispatch['readers'] for k in ('gate','down')}
-        require(v41 and barriers and capacity and len(paths)==2*len(dispatch['geometry']['layers'])
-                and contract['mode'] in ('weight','weight_scale'),'SHARED_PAIR_CLOSURE')
+        require(v41 and len(paths)==2*len(dispatch['geometry']['layers']),'SHARED_PAIR_CLOSURE')
+        if inputs:
+            require(dispatch['temporary']==name and dispatch['recovery']==contract['recovery']
+                    and 'snapshot_capacity' not in opened and 'allocation_budget' not in opened,
+                    'SHARED_TEMP_TARGET')
+        else:
+            require(barriers and capacity and contract['mode'] in ('weight','weight_scale'),
+                    'SHARED_SNAPSHOT_BARRIERS')
     elif v41:
         paths={r[k] for r in dispatch['readers'] for k in ('weight','index_weight') if k in r}
         require(not shared and not boundary and len(paths)==sum(len(dispatch['geometry'][k])
@@ -435,6 +473,10 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
         result['change_domain']='persistent_operand'
     else:
         result['change_on_all_paths']=not any(p['without_change'] for p in observed)
+    if inputs:
+        result.update(change_domain='shared_temporary',affected=dispatch['affected'],
+                      acknowledged_physical=len(paths),unavailable=['down'] if
+                      dispatch['affected']==['gate'] else [])
     if boundary:
         result['bands']=bands
         # A2 separate weights. This is a measured scope, not an A3 expectation.
@@ -857,11 +899,12 @@ def review(folder):
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','q4-w13-snapshots','q4-ep-w13-snapshots'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','q4-w13-snapshots','q4-ep-w13-snapshots'),'TASK')
         shared=task=='v41-shared-reference'
-        shared_ffn=task=='v41-shared-snapshots'
+        inputs=task=='v41-shared-inputs'
+        shared_ffn=inputs or task=='v41-shared-snapshots'
         v41=shared or shared_ffn or task in ('v41-queries','v41-snapshots')
-        snapshots=shared_ffn or task in ('qsa-snapshots','v41-snapshots')
+        snapshots=task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
         ep=task=='q4-ep-w13-snapshots'
@@ -883,7 +926,9 @@ def review(folder):
         if v41:
             from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
             units=(*ReaderStep.units,'producer')
-        if shared_ffn:
+        if inputs:
+            from fault_injection.b3.service_shared_inputs import NAMES,FILTER,verify_group
+        elif shared_ffn:
             from fault_injection.b3.service_shared_prebound import FILTER,verify_group
         if snapshots:
             from fault_injection.b3.service_qsa_prebound import PERSISTENT as NAMES

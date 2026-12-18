@@ -36,7 +36,7 @@ class LinearSet:
                                 physical=self.physical,separate=self.separate))
 
 
-def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None):
+def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None,shared_inputs=False):
     spec=CONTRACTS[name]
     require(spec.role==PROJECTION and UNITS.get(spec.mode) in (*ProductionStep.units,*ReaderStep.units,*PersistentStep.units),'ROLE')
     view=cache.view(runner,identity,epoch,layers=layers,module_glob=module_glob)
@@ -71,7 +71,7 @@ def selection(cache,runner,identity,epoch,name,*,layers=None,module_glob=None):
         qsa=cache.profile=='q4' and len(separate)*2==len(physical)
         queries=cache.profile=='v41' and all(len(group)==1 and group[0][0] in ('query','index_query')
                                               for _,group in physical)
-        shared=spec.persistent and cache.profile=='v41' and all(
+        shared=(spec.persistent or shared_inputs) and cache.profile=='v41' and all(
             len(group)==1 and group[0][0] in ('shared_gate_up','shared_down') for _,group in physical)
         if shared:
             up={i for _,g in physical for r,i,_ in g if r=='shared_gate_up'}

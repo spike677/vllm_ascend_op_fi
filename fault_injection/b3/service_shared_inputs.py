@@ -1,0 +1,250 @@
+"""V1 shared integer FFN. The first QMM reads codes, SwiGLU reads scales.
+
+The Down projection sees the fused output packet. Only operations defined on
+that packet can run there. Never reconstruct an unobserved floating source.
+"""
+from dataclasses import dataclass
+import threading
+
+import torch
+
+from . import service_shared_prebound as shared
+from . import service_shared_reference as trace
+from .primitives import transfer_scale
+from .quant import same
+from .service_expert_packets import previous_call
+from .service_projection_events import encode, require, storage
+from .service_qsa_prebound import producer_report
+from .service_shared_prebound import FILTER
+from .service_v41_prebound import NAMES
+
+
+@dataclass(frozen=True)
+class LocalRows:
+    total: int
+    slots: range
+    previous: tuple
+
+    @classmethod
+    def bind(cls,c):
+        require(c.physical.mode=='TENSOR_PARALLEL' and c.valid==c.rows==c.total
+                and not c.start,'SHARED_PARTIAL_ROWS')
+        pairs=tuple((s.stop-1,s.stop-2) for s in c.spans if s.stop-s.start>=2)
+        return cls(c.rows,range(c.rows),pairs)
+
+
+def packet(c, protected):
+    q,s=c.q,c.s
+    require(q.device==s.device and storage(q)!=storage(s) and
+            all(x.is_contiguous() and not x.requires_grad and not x.storage_offset()
+                and x.untyped_storage().nbytes()==x.numel()*x.element_size()
+                and storage(x) not in protected for x in (q,s))
+            and bool((torch.isfinite(s)&(s>0)).all().item()),'SHARED_PACKET')
+    return q.clone(),s.clone()
+
+
+def exact(c, pair):
+    q,s=pair
+    require(trace.stream()==c.stream and torch.equal(c.q,q)
+            and torch.equal(c.s.view(torch.int32),s.view(torch.int32)),'SHARED_PAIR_DRIFT')
+
+
+class Session(shared.Session):
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        self.protected={storage(x) for p in self.inv.cache.pins.values() if p.role in shared.ROLES
+                        for _,x,_ in p.pointers}
+        self.affected=self.module.facts['dispatch']['affected']
+        self.active_pair=None
+
+    def attach(self):
+        require(self.module.scope.name in NAMES and self.persistent is None and not self.pins,
+                'SHARED_TEMPORARY')
+        try:
+            self._bind(self.runner,'execute_model',self.execute)
+            self.stage()
+        except Exception:
+            self.detach()
+            raise
+
+    def detach(self):
+        require(not self.dispatch.uncertain and self.active_pair is None,'SHARED_PENDING_UNDO')
+        super().detach()
+
+    def execute(self,base,*args,**kwargs):
+        try:
+            return super().execute(base,*args,**kwargs)
+        except Exception as exc:
+            self.dispatch.abort(exc)
+            raise
+        finally:
+            self.active_pair=None
+
+    def check_lease(self,module):
+        require(id(module) in self.dispatch.paths,'SHARED_UNDECLARED')
+
+    def _live(self):
+        return (self.thread==threading.get_ident() and self.failure is None and
+                self.dispatch.failure is None and self.pending is not None)
+
+    def prepared(self,base,*args,**kw):
+        out=super().prepared(base,*args,**kw)
+        if not self._live():
+            return out
+        c=self.pending
+        def arm():
+            c.local=LocalRows.bind(c)
+            c.changes={}
+            c.gate_received=False
+            c.scale_received=False
+            c.down_received=False
+            if self.spec.mode not in ('previous','transfer'):
+                q,s,skip=encode(self.spec,args[0],out,c.spans)
+                require(skip is None,'SHARED_GATE_PRODUCER')
+                c.changes['gate']=int(((q!=c.q).any(1)|(s!=c.s).view(-1)).sum().item())
+                c.q,c.s=q,s
+            self.active_pair=packet(c,self.protected)
+        self.check(arm)
+        return (c.q,c.s) if self._live() else out
+
+    def _scale(self,c,kw,key,role):
+        # Preserve the original activation codes and scale. Change only the
+        # multiplier at the checked reader and attest the actual argument.
+        before=self.active_pair
+        original=c.s
+        require(same(kw[key],original),'SHARED_SCALE_INPUT')
+        replacement=transfer_scale(original,gain=self.spec.gain)
+        require(storage(replacement)!=storage(original) and replacement.shape==original.shape
+                and torch.equal(replacement,before[1]*self.spec.gain)
+                and torch.equal(c.q,before[0]),'SHARED_TRANSFER')
+        c.changes[role]=int((replacement!=original).sum().item())
+        c.s=kw[key]=replacement
+        return original,before[1]
+
+    def matmul(self,base,*args,**kw):
+        if not self._live() or len(args)<2:
+            return super().matmul(base,*args,**kw)
+        c=self.pending
+        if not any(same(args[1],m.weight) for m in (c.physical.gate,c.physical.down)):
+            return super().matmul(base,*args,**kw)
+        role=c.phase
+        def verify():
+            c.check_matmul(args,kw,trace.stream())
+            exact(c,self.active_pair)
+        self.check(verify)
+        if not self._live():
+            return base(*args,**kw)
+        before=self.active_pair
+        def call():
+            return super(Session,self).matmul(base,*args,**kw)
+        if self.spec.mode=='previous':
+            # The native operation and byte restoration use the same stream.
+            self.dispatch.uncertain=True
+            out,delta=previous_call(call,c.local,c.q,before[0],stream=c.stream,current_stream=trace.stream)
+            exact(c,before)
+            self.dispatch.uncertain=False
+            c.changes[role]=delta
+        elif self.spec.mode=='transfer' and role=='down':
+            original,saved=self._scale(c,kw,'pertoken_scale',role)
+            out=call()
+            require(torch.equal(original,saved) and torch.equal(c.q,before[0])
+                    and same(c.s,kw['pertoken_scale']),'SHARED_DOWN_ORIGINAL')
+        else:
+            out=call()
+            exact(c,before)
+        if role=='gate':
+            c.gate_received=True
+        else:
+            c.down_received=True
+            self.active_pair=None
+        return out
+
+    def activation(self,base,*args,**kw):
+        c=self.pending
+        if not self._live() or c.phase!='activation' or not same(kw.get('x'),c.submitted):
+            return super().activation(base,*args,**kw)
+        def verify():
+            require(c.gate_received,'SHARED_GATE_REQUIRED')
+            c.check_activation(args,kw,trace.stream())
+            exact(c,self.active_pair)
+        self.check(verify)
+        if not self._live():
+            return base(*args,**kw)
+        original,saved=c.s,self.active_pair[1]
+        if self.spec.mode=='transfer':
+            original,saved=self._scale(c,kw,'activation_scale','gate')
+        out=super().activation(base,*args,**kw)
+        def capture():
+            require(torch.equal(original,saved) and c.phase=='down','SHARED_GATE_ORIGINAL')
+            c.scale_received=True
+            self.active_pair=packet(c,self.protected)
+        self.check(capture)
+        return out
+
+    def join(self,base,*args,**kw):
+        prior=len(self.records)
+        out=super().join(base,*args,**kw)
+        if self._live() and len(self.records)>prior:
+            c=self.pending
+            def count():
+                require(self.active_pair is None and c.gate_received and c.scale_received and
+                        c.down_received and set(c.changes)==set(self.affected),'SHARED_READERS')
+                self.records[-1].update(injections=sum(x>0 for x in c.changes.values()),
+                                        changed=dict(c.changes),adjacent=len(c.local.previous))
+            self.check(count)
+        return out
+
+    def commit_step(self):
+        d=self.dispatch
+        require(self.pending is None and self.logical is None and self.active_pair is None and
+                [r['logical'] for r in self.records]==list(self.pairs),'SHARED_SEQUENCE')
+        for r in self.records:
+            pair=self.pairs[r['physical']]
+            key=f"{r['logical']}/{pair.layer}/{r['mapping']}"
+            self.routes[key]+=1
+            self.counts[key]+=r['valid']
+            self.first.setdefault(key,r)
+            require(r['consumed'] and r['valid']==r['executed']==r['rows']>0,'SHARED_ROWS')
+            for side,mod in (('gate',pair.gate),('down',pair.down)):
+                path=d.paths[id(mod)]
+                d.reads[path]+=1
+                d.valid[path]+=r['valid']
+                d.rows[path]+=r['executed']
+                d.events.update(readers=1,valid_rows_read=r['valid'])
+                if side not in self.affected:
+                    d.events['fused_source_unavailable']+=1
+                    continue
+                changed=r['changed'][side]
+                d.changed[path]+=changed
+                d.events.update(target_reads=1,changed_reads=int(changed>0))
+                if self.spec.mode=='previous':
+                    d.events.update(eligible_pairs=r['adjacent'],borrowed_rows=changed,
+                                    restored_rows=changed,intact_pairs=1)
+                elif self.spec.mode=='transfer':
+                    d.events.update(scaled_rows=changed,intact_pairs=1)
+            d.events.update(gate_activations=1,joins=1)
+        d.events['steps']+=1
+
+    def report(self):
+        data=super().report()
+        data['events']['failed']=int(bool(self.failure or self.dispatch.failure))
+        data.update(first_failure=self.failure or self.dispatch.failure,
+                    affected=self.affected,unobserved_targets=[
+                        p for p in data['unobserved'] if any(row[s]==p
+                        for row in self.module.facts['dispatch']['readers'] for s in self.affected)])
+        return producer_report(data,self.dispatch.uncertain)
+
+
+class Inventory(shared.Inventory):
+    cohort=NAMES
+    adapter=Session
+
+
+class ProducerBinding(shared.ProducerBinding):
+    def __init__(self,runner,target,ops):
+        super().__init__(runner,target,ops)
+        self.adapter=Session
+
+
+def verify_group(rows,members):
+    shared.verify_group(rows,members,inputs=True)

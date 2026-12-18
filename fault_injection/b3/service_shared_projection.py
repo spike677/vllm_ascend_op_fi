@@ -84,32 +84,42 @@ class ReadChain:
         self.q,self.s,self.stream=q,s,stream
         self.phase='gate'
 
-    def matmul(self,args,kw,out,stream):
+    def check_matmul(self,args,kw,stream):
         gate=self.phase=='gate'
         require((gate or self.phase=='down') and stream==self.stream,'SHARED_QMM_ORDER')
         obj=self.physical.gate if gate else self.physical.down
         require(len(args)==3 and same(args[0],self.q) and same(args[1],obj.weight)
                 and same(args[2],obj.weight_scale) and kw.get('bias') is None
                 and set(kw)<= {'bias','pertoken_scale','output_dtype'}
-                and out.shape==(self.rows,obj.weight.shape[1])
-                and out.dtype==kw['output_dtype'],'SHARED_QMM_OPERANDS')
+                and kw['output_dtype']==(torch.int32 if gate else torch.bfloat16),'SHARED_QMM_OPERANDS')
         scale=kw['pertoken_scale']
         if gate:
-            require(scale is None and out.dtype==torch.int32,'SHARED_INT32_OUTPUT')
+            require(scale is None,'SHARED_INT32_OUTPUT')
+        else:
+            require(same(scale,self.s),'SHARED_DOWN_PAIR')
+        return obj
+
+    def matmul(self,args,kw,out,stream):
+        obj=self.check_matmul(args,kw,stream)
+        require(out.shape==(self.rows,obj.weight.shape[1])
+                and out.dtype==kw['output_dtype'],'SHARED_QMM_OPERANDS')
+        if self.phase=='gate':
             self.submitted=out
             self.phase='activation'
         else:
-            require(same(scale,self.s) and out.dtype==torch.bfloat16,'SHARED_DOWN_PAIR')
             self.down=out
             self.phase='output'
 
-    def activation(self,args,kw,pair,stream):
+    def check_activation(self,args,kw,stream):
         require(self.phase=='activation' and stream==self.stream and not args
                 and same(self.submitted,kw['x']) and same(self.s,kw['activation_scale'])
                 and same(self.physical.gate.weight_scale_fp32,kw['weight_scale'])
                 and kw['activate_left'] is True and kw['quant_mode']==kw['swiglu_mode']==1
                 and all(kw.get(k) is None for k in ('bias','group_index','quant_scale','quant_offset')),
                 'SHARED_ACTIVATION_OPERANDS')
+
+    def activation(self,args,kw,pair,stream):
+        self.check_activation(args,kw,stream)
         self.q,self.s=pair
         require(self.q.shape==(self.rows,self.physical.down.weight.shape[0]) and self.q.dtype==torch.int8
                 and self.s.dtype==torch.float32 and self.s.shape in ((self.rows,), (self.rows,1)),'SHARED_ACTIVATION_PAIR')

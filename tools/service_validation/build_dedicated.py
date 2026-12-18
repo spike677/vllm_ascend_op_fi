@@ -6,11 +6,11 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,w13_snapshots=False,ep_w13=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
-    protocols = dict(zip(('v41-snapshots' if model=='v41' else 'qsa-snapshots','qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain','v41-queries','v41-shared-reference','v41-shared-snapshots','q4-w13-snapshots','q4-ep-w13-snapshots'),
-                         (snapshots,qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference,grouped_plain,v41_queries,shared_reference,shared_snapshots,w13_snapshots,ep_w13)))
+    protocols = dict(zip(('v41-snapshots' if model=='v41' else 'qsa-snapshots','qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','q4-w13-snapshots','q4-ep-w13-snapshots'),
+                         (snapshots,qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference,grouped_plain,v41_queries,shared_reference,shared_snapshots,shared_inputs,w13_snapshots,ep_w13),strict=True))
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
@@ -20,7 +20,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     snapshots = snapshots or shared_snapshots or w13_snapshots
     if shared_snapshots and model!='v41':
         raise ValueError('SHARED_SNAPSHOT_PROFILE')
-    if v41_queries or shared_reference or (snapshots and model=='v41'):
+    if shared_inputs or v41_queries or shared_reference or (snapshots and model=='v41'):
         if model!='v41' or api_count is not None or paired_control or tp_sum or tp_profile or reload_control:
             raise ValueError('V41_QUERY_PROTOCOL')
     elif (projection and
@@ -93,13 +93,15 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                          'fault_injection/b3/service_projection_grouped.py'):
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('V41_ROUTED_DRIFT_'+path)
-        if shared_reference or shared_snapshots:
-            extra=('service_shared_prebound.py',) if shared_snapshots else ()
+        if shared_reference or shared_snapshots or shared_inputs:
+            extra=('service_shared_prebound.py',) if shared_snapshots or shared_inputs else ()
+            if shared_inputs:
+                extra+=('service_shared_inputs.py','service_expert_packets.py','primitives.py')
             for filename in ('service_shared_projection.py','service_shared_reference.py','service_v41_rows.py',*extra):
                 path='fault_injection/b3/'+filename
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('V41_SHARED_DRIFT_'+filename)
-        if v41_queries or shared_reference or (snapshots and model=='v41'):
+        if shared_inputs or v41_queries or shared_reference or (snapshots and model=='v41'):
             for filename in ('service_v41_prebound.py','service_v41_links.py','service_v41_production.py',
                              'service_projection_binding.py','service_worker.py'):
                 path='fault_injection/b3/'+filename
