@@ -1,0 +1,181 @@
+{
+  "archive": "b98b1e843adf07ed4a8a5306d756bfc881645117f0faf0d86a5a87776736903b",
+  "before": [
+    {
+      "boot": "0671aa87d922a44cb8be1f1ac4a4213c",
+      "bytes": 8475535360,
+      "injections": 0,
+      "rank": 0,
+      "slot_sha256": "db4c4afd98c82dd9fd2516de9b74c75957bbc336134a837a23aec31c8299c668",
+      "slots": 60
+    },
+    {
+      "boot": "ea3860382b73ddcc4ceeb08b7040da55",
+      "bytes": 8475535360,
+      "injections": 0,
+      "rank": 1,
+      "slot_sha256": "4114e3583bc7fa09388c8dbb76dadaaa8954a32f61e755e0cbcff079ec340c25",
+      "slots": 60
+    }
+  ],
+  "code": "Exception:Call to collective_rpc method failed: Worker failed with error 'npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 5",
+  "diagnostic": {
+    "devices_used": false,
+    "events": [
+      "buffer",
+      "copy",
+      "process",
+      "source"
+    ],
+    "mode": "copy-phases-v1",
+    "qualification_granted": false,
+    "sources": {
+      "layers.linear": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+      "model_loader.reload.layerwise": "26f64310af2a20855b6842fa7f361039edc61357345effee531ee0077478ef76",
+      "model_loader.reload.meta": "5de87f9c425ebfdc37b48a677a919520f15fad0c0c94a1475df6b4caa91770d7",
+      "model_loader.weight_utils": "9dca69a8d676516208d6742d5d50ce78b99bfd40630a4afadb8348494e71734a",
+      "utils": "93c3330a4e24f3518b974922f0d66d45d2f7a8c691deb235c01c84a9a247a1af"
+    }
+  },
+  "exit_code": 5,
+  "guard": [
+    {
+      "phase": "begin",
+      "time": 1797592173.4665134
+    },
+    {
+      "phase": "guard_ended",
+      "time": 1797592884.9076352
+    }
+  ],
+  "hold": {
+    "action": "reference-reload",
+    "operation": "a80dab3aed96a1ea73027723ef7ba70a",
+    "service": "3b4a115958b415e08b9a068e19795ed2",
+    "stage": "native"
+  },
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "implementation": "2c7e2565dca05535acda0c8db4e56bebaa888d04486bdbcfe317e3b5442206e1",
+  "injections": 0,
+  "instrumentation_changes_timing": true,
+  "isolated": true,
+  "isolation": {
+    "api": 0,
+    "reason": "Call to collective_rpc method failed: Worker failed with error 'npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error"
+  },
+  "operation": "a80dab3aed96a1ea73027723ef7ba70a",
+  "qualification_granted": false,
+  "release": {
+    "completed": 0,
+    "elapsed": 662.459837288945,
+    "exit": 0,
+    "removed": true
+  },
+  "reviewer": "c7caa6a0a8da5e845f87fa3c5e359cccd45b5f8c4e2552ed044906f2633426cc",
+  "root_cause_confirmed": false,
+  "service": "3b4a115958b415e08b9a068e19795ed2",
+  "traces": [
+    {
+      "counts": {
+        "buffered": 286,
+        "copies_completed": 242,
+        "copies_entered": 242,
+        "counted": 286,
+        "materializing": 555,
+        "processed": 554,
+        "replay_entered": 3913,
+        "sequence": 2115,
+        "source_yields": 94048
+      },
+      "events": 2116,
+      "incomplete_layer": {
+        "buffered": 2,
+        "cls": "AscendMergedColumnParallelLinear",
+        "event": "materialize",
+        "order": 555,
+        "path": "language_model.model.layers.0.mlp.shared_expert.gate_up_proj",
+        "replay": 0,
+        "seq": 2113,
+        "stage_on_cpu": false,
+        "t": 60.196875859983265,
+        "topology": {
+          "disable_tp": false,
+          "tp_rank": 0,
+          "tp_size": 2,
+          "use_sp": null
+        }
+      },
+      "latest_replay": null,
+      "next_event": "materialized",
+      "normal_return": false,
+      "observed": {
+        "copy": 242,
+        "copy_return": 242,
+        "layer_return": 110,
+        "materialize": 111,
+        "replay": 220,
+        "sync_begin": 595,
+        "sync_complete": 594
+      },
+      "outstanding_sync": "materialized",
+      "pending_copy": null,
+      "prior_completed_sync": 2111,
+      "qualification_granted": false,
+      "rank": 0,
+      "root_cause_confirmed": false,
+      "trace_sha256": "2d47401875f2135d523117289202a689cef6a602e703c6350187dddce20bbb81"
+    },
+    {
+      "counts": {
+        "buffered": 286,
+        "copies_completed": 242,
+        "copies_entered": 242,
+        "counted": 286,
+        "materializing": 555,
+        "processed": 554,
+        "replay_entered": 3913,
+        "sequence": 2115,
+        "source_yields": 94048
+      },
+      "events": 2116,
+      "incomplete_layer": {
+        "buffered": 2,
+        "cls": "AscendMergedColumnParallelLinear",
+        "event": "materialize",
+        "order": 555,
+        "path": "language_model.model.layers.0.mlp.shared_expert.gate_up_proj",
+        "replay": 0,
+        "seq": 2113,
+        "stage_on_cpu": false,
+        "t": 62.60729135002475,
+        "topology": {
+          "disable_tp": false,
+          "tp_rank": 1,
+          "tp_size": 2,
+          "use_sp": null
+        }
+      },
+      "latest_replay": null,
+      "next_event": "materialized",
+      "normal_return": false,
+      "observed": {
+        "copy": 242,
+        "copy_return": 242,
+        "layer_return": 110,
+        "materialize": 111,
+        "replay": 220,
+        "sync_begin": 595,
+        "sync_complete": 594
+      },
+      "outstanding_sync": "materialized",
+      "pending_copy": null,
+      "prior_completed_sync": 2111,
+      "qualification_granted": false,
+      "rank": 1,
+      "root_cause_confirmed": false,
+      "trace_sha256": "87e5b658d567d7069629fa2a9877963b96ae0924c8ba3c0cc11997d98e1f1883"
+    }
+  ],
+  "wheel": "ef6237b50efeeece47c0a6608bfd3b5956f43dfade6e4c156f319fca18f3e99b",
+  "window": "qreload82"
+}

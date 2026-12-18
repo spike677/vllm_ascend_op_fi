@@ -285,3 +285,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 19 时 07 分 · 无扩展对照已释放
 
 qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 14 组，退出 0，实例已移除，未停 ATK。双卡健康，无句柄和计算进程，/home 余 76 GiB。原件 `.codex-tmp/dcat-blue-1215-service-qprod80b/evidence.tar.gz` SHA256 a0ece778b0b601cc74bc1b9b8828e2ac6ca4dd935051d07887dd94573e20fa8a。前次 qprod80p 资源拒绝单列。第三位差异在无扩展时双向可见，第 20 行首位变体未再见。[对照回放](qprod80b-review.json)。[当前状态](queue-state.json)查 qreload82 重载诊断，先核控制器和实例归属，不重发或叠加。V4.1 查询与索引投影独立接线。
+
+### 12 月 18 日 19 时 21 分 · qreload82 失败后隔离退出
+
+守卫 2188824，19 时 09 分 33 秒至 19 时 21 分 24 秒。原件 `.codex-tmp/dcat-blue-1215-service-qreload82/evidence.tar.gz`，SHA256 b98b1e843adf07ed4a8a5306d756bfc881645117f0faf0d86a5a87776736903b。两秩设备同步错误 507001，详见[回放](qreload82-review.json)。故障写入 0，完成 0，隔离后移除实例，释放退出码 0，未停 ATK。复查双卡 OK、无计算进程和句柄，/home 余 76 GiB。禁止按原样重开。后续先核 [queue-state.json](queue-state.json) 中的 vprod83，按实际状态监看或核预检。持久权重另查最后一次成功同步后的区间。
