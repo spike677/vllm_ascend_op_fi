@@ -851,3 +851,6 @@ dev93 的第 21 行限定第 0 层路由专家 W13 尺度。实机两秩在 Inve
 
 - 12 月 18 日 dev95，沿用 §4.4 第 21 行显式局部选择。复用 [qapi59b 的 16 次切换](qapi59b-owners95.json)，核对 96 份分阶段身份。首次构建遗漏 service_ep_scale 由构建检查拒绝，修复在 202a2fa0。[离库安装](cpu-dev95-installed.json)及[实机制品](build-dev95.json)分列。
 - [qprod95](qprod95-review.json) 归档后首次复核报 `LAST_READ`。两入口 query-3 到 clean 间各秩分别从 32→33 和 30→33 步。仅为双引擎 EP 的 W13 回执重放末段，要求两侧从同一已验前缀同时追加纯 dummy、完整顺序与非业务异常复算一致、命中与消费不增、其余字段不变。负例覆盖单侧业务、篡改前缀、缺员、摘要和身份漂移。保留其他路径原相等检查。未修改在测实现，未为报表复测。
+
+- dev96（63086937）[两次构建](build-dev96.json)，[离库核验](cpu-dev96-installed.json)。[vprod96](vprod96-review.json) 复用共享专家原入口，增加 V1 路由观察。第一次离线校验报 `REFERENCE_INCOMPLETE`。实际来源含模型实现，复核器初版只查 MoE 源字典。改为精确核对模型及本次 W4 依赖集合，保留不匹配拒绝。同份原件回放通过，无新增上卡。按实测物理字段维持整块备份拒绝，跳过未批准的局部裁剪。只读结果不增加第 2、21 行闭环数。
+- [退出时序](vprod96-shutdown.json)显示两秩空闲、完成、退出确认在前，随后框架管理器发送 SIGTERM、强制结束 EngineCore，出现 EngineDeadError 及 resource_tracker 的 4 项 shared_memory 提示。启动阶段 accepted=complete=0，二者仅为当时入口记录，不能代证请求完成。原件另核观察和重复请求均返回相同四个 token。外层退出 0、套接字移除和守卫完成已核，未证明引擎优雅退出或共享内存全部回收。
