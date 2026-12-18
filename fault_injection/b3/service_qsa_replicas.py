@@ -1,4 +1,4 @@
-"""QSA temporary inputs in a dedicated, replicated V2 service.
+"""QSA temporary inputs and resident scales in a dedicated, replicated V2 service.
 
 The controller owns the DP barrier. Each engine uses its own V2 schedule.
 No expert communication or TP broadcast is added to the forward path.
@@ -15,6 +15,9 @@ from .quant_squeeze_join import local_spans
 
 FILTER = local.FILTER
 TRANSIENT = local.NAMES + local.READERS
+# Full TP1 weight copies exceed the independent backup budget. This
+# explicitly selected deployment only admits the scale and its derivatives.
+SCALES = tuple(n for n in local.PERSISTENT if local.CONTRACTS[n].mode == 'weight_scale')
 METHOD = 'QsaProduction.replica.1'
 RUNNERS = (
     ('vllm_ascend.worker.v2.model_runner', 'NPUModelRunner',
@@ -60,9 +63,11 @@ def runner_signature(runner):
 
 
 class Inventory(local.Inventory):
+    snapshot_cohorts = (SCALES,)
+
     def __init__(self, runner, identity, cache, ops, *, names):
         local_group(identity)
-        require(names == TRANSIENT and identity['tp'] == [identity['rank']]
+        require(names in (TRANSIENT, SCALES) and names and identity['tp'] == [identity['rank']]
                 and identity['replica']['worker_rank'] == 0
                 and cache.profile == 'q4' and runner.batch_sharder is None
                 and identity['runtime'] == deployment(runner), 'QSA_REPLICA_SCOPE')
@@ -79,7 +84,7 @@ class Inventory(local.Inventory):
         target = self.targets[name]
         env = self.identity
         members = local_group(env)
-        require(name in TRANSIENT and self.runner.execute_model == self.execute and
+        require(name in TRANSIENT + SCALES and self.runner.execute_model == self.execute and
                 env['runtime'] == deployment(self.runner), 'QSA_REPLICA_CHANGED')
         self.current(target.scope)
         facts = dict(target.facts)
@@ -90,12 +95,16 @@ class Inventory(local.Inventory):
 
 def verify_sites(rows, owners, identities, name):
     """Partition each TP group separately. Bind both copies to the same selection."""
-    require(name in TRANSIENT and len(rows) == len(identities) == len(owners.members)
+    require(name in TRANSIENT + SCALES and len(rows) == len(identities) == len(owners.members)
             and len(owners.tp) == 2 and [r['rank'] for r in rows] == list(owners.members)
             and len({r['ticket'] for r in rows}) == len(rows), 'QSA_REPLICA_MEMBERS')
     dispatch = rows[0]['dispatch']
     spec = local.CONTRACTS[name]
-    require(dispatch['variant'] == spec.version and not spec.persistent
+    from .service_projection_snapshots import STRATEGY
+    require((name in SCALES) == spec.persistent and
+            (dispatch.get('recovery') == STRATEGY if spec.persistent else 'recovery' not in dispatch),
+            'QSA_REPLICA_RECOVERY')
+    require(dispatch['variant'] == spec.version
             and all(r['method'] == METHOD and r['dispatch'] == dispatch
                     and r['site'] == rows[0]['site'] for r in rows), 'QSA_REPLICA_SELECTION')
     for record, identity, boot in zip(rows, identities, owners.boots, strict=True):
@@ -121,6 +130,17 @@ def verify_copies(rows, owners):
                 all(type(p[k]) is str and len(p[k]) == 64 for k in ('sha256', 'index_sha256'))
                 for p in proofs) and len({p['index_sha256'] for p in proofs}) == 1
             and proofs[:width] == proofs[width:], 'QSA_REPLICA_CONTENT')
+
+
+def scale_copies(sites, rows, owners, stage):
+    """Compare the same TP slice across DP plus all copies of the index."""
+    require(stage in ('drained','applied') and len(sites)==len(rows)==len(owners.members)
+            and rows and all(row['name'] in SCALES for row in rows), 'QSA_SCALE_SCOPE')
+    head=rows[0]
+    owners.phase(rows,stage=stage,operation=head['operation'],
+                 stamp={k:head[k] for k in ('service','generation','owner','action')})
+    require(head['action']=='enable', 'QSA_SCALE_ACTION')
+    return owners.linear(sites,rows,'weight_scale',stage=stage)
 
 
 class Dispatch(local.BoundDispatch):

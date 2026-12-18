@@ -416,6 +416,13 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
     resident=contract['unit'] in ('persistent_weight','persistent_scale')
     if resident:
         verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barriers)
+        if replicated:
+            from fault_injection.b3.service_qsa_replicas import scale_copies
+            require(capacity and barriers and contract['mode']=='weight_scale','DP_SCALE_BARRIER')
+            replica_owners.clean(opened['drained'],clean['applied'])
+            for stage,key in [('drained','copied_before'),('applied','copied_after')]:
+                result[key]=scale_copies(sites,opened[stage],replica_owners,stage)
+                require(result[key]==opened[key],'DP_SCALE_MISMATCH')
     proofs = [r['unmodified'] for r in opened['drained']]
     replica='down_scale_sha256' if shared_ffn else 'index_sha256'
     require(proofs[0][replica]==proofs[1][replica] and
@@ -440,6 +447,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
             if replicated:
                 keys,axis=check_axis(rep,r,paths,shared,prior.get((r,'axis'),{}))
+                axis_steps=rep['replica_axis']['steps'][len(prior.get((r,'axis'),{}).get('steps',())):]
                 prior[r,'axis']=rep['replica_axis']
                 domains.append(keys)
                 if not keys:
@@ -453,8 +461,12 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             proof = (shared_edges(rep,dispatch,batch[0] if batch else work,r,prior,batch=batch) if shared_ffn
                      else production(rep,paths,shared,resident=resident))
             if resident:
+                # Each resident field is installed once. A replica may be idle
+                # for an entire wave, with only its peer receiving new tokens.
+                old=prior.get((r,'physical_reads'),{})
                 require(rep['snapshot']==opened['applied'][r]['written']
-                        and all(n>prior.get((r,'physical_reads'),{}).get(p,0)
+                        and set(rep['physical_reads'])==paths
+                        and all((n-old.get(p,0)==len(axis_steps) if replicated else n>old.get(p,0))
                                 for p,n in rep['physical_reads'].items()),'SNAPSHOT_READS')
                 proof['reads_by_modified_path']=rep['physical_reads']
             if v41 and not shared_ffn:
@@ -987,14 +999,15 @@ def review(folder):
         focus='exercise' in profile
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task in ('v41-shared-inputs','v41-batched-shared')
         shared_ffn=inputs or task=='v41-shared-snapshots'
         routed=task in ('v41-ep-inputs','v41-batched-routed')
         batched=task in ('v41-batched-queries','v41-batched-shared','v41-batched-routed')
         v41=batched or routed or shared or shared_ffn or task in ('v41-queries','v41-snapshots')
-        snapshots=task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
+        scales=task=='q4-dp-scales'
+        snapshots=scales or task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
         shared_packets=task=='q4-ep-shared'
@@ -1002,7 +1015,7 @@ def review(folder):
         combined_packets=layered or task=='q4-ep-all'
         previous_packets=task=='q4-ep-previous'
         packets=previous_packets or combined_packets or shared_packets or task=='q4-ep-inputs'
-        replicated=task=='q4-dp-queries'
+        replicated=scales or task=='q4-dp-queries'
         ep=replicated or packets or task=='q4-ep-w13-snapshots'
         w13=task in ('q4-ep-w13-snapshots','q4-w13-snapshots')
         grouped=packets or w13 or activation or reference or task=='q4-grouped-scale'
@@ -1050,6 +1063,9 @@ def review(folder):
             from fault_injection.b3.service_qsa_prebound import PERSISTENT as NAMES
             from fault_injection.b3.service_projection_snapshots import PersistentStep
             units=PersistentStep.units
+            if scales:
+                from fault_injection.b3.service_qsa_replicas import SCALES as NAMES
+                units=('persistent_scale',)
         require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
                 build['clean_builds']==2 and json.loads(read('in/profile.json'))==
                 (dict(model='v41',operation='dedicated-visual',protocol=task,

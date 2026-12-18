@@ -35,11 +35,12 @@ EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
 EP_PACKETS=EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
 DP_EXPERT=EP_PACKETS or EP_W13
-DP_QUERIES=PROFILE.get('protocol')=='q4-dp-queries'
+DP_SCALES=PROFILE.get('protocol')=='q4-dp-scales'
+DP_QUERIES=DP_SCALES or PROFILE.get('protocol')=='q4-dp-queries'
 W13=EP_W13 or PROFILE.get('protocol')=='q4-w13-snapshots'
 GROUPED=EP_PACKETS or W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
 SHARED_SNAPSHOTS=PROFILE.get('protocol')=='v41-shared-snapshots'
-SNAPSHOTS=W13 or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
+SNAPSHOTS=DP_SCALES or W13 or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
 SHARED_REFERENCE=PROFILE.get('protocol')=='v41-shared-reference'
 SHARED_INPUTS=PROFILE.get('protocol') in ('v41-shared-inputs','v41-batched-shared')
 ROUTED_BATCH=PROFILE.get('protocol')=='v41-batched-routed'
@@ -49,7 +50,7 @@ V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARE
 PRODUCERS=DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales')),'PRODUCER_ENV')
 if PRODUCERS:
     if EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
@@ -82,7 +83,9 @@ if PRODUCERS:
     else:
         from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
         PRODUCTION_NAMES=NAMES+READERS if BOUNDARY or DP_QUERIES else READERS if READ_EDGES else NAMES
-    if SNAPSHOTS and not W13:
+    if DP_SCALES:
+        from fault_injection.b3.service_qsa_replicas import SCALES as PRODUCTION_NAMES
+    elif SNAPSHOTS and not W13:
         from fault_injection.b3.service_qsa_prebound import PERSISTENT
         PRODUCTION_NAMES=PERSISTENT
     expected=dict(model='v41' if V41 else 'q4',operation='dedicated-visual',
@@ -191,6 +194,7 @@ def check():
             root,*rest=module.split('.')
             base,=find_spec(root).submodule_search_locations
             return hashlib.sha256(Path(base,*rest).with_suffix('.py').read_bytes()).hexdigest()
+        require(dp.dp_scales()==DP_SCALES and dp.snapshot_task()==DP_SCALES,'DP_SNAPSHOT_MODE')
         require(cfg.data_parallel_size==cfg.data_parallel_size_local==2 and API_COUNT==1
                 and callable(verify_sites) and all(source_sha(m)==s
                 for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
@@ -219,7 +223,7 @@ def check():
             require(callable(GroupReference.read),'MISSING_READ_CONTROL')
         if SNAPSHOTS:
             from fault_injection.b3.service_projection_snapshots import PersistentStep, STRATEGY
-            units=('persistent_scale',) if W13 else PersistentStep.units
+            units=('persistent_scale',) if W13 or DP_SCALES else PersistentStep.units
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         if SNAPSHOTS:
             require(all(r['recovery']==STRATEGY for r in reviewed),'SNAPSHOT_STRATEGY')

@@ -104,6 +104,8 @@ class Inventory:
     method = METHOD
     bind_layers = staticmethod(reviewed_layers)
 
+    snapshot_cohorts = (PERSISTENT,)
+
     def __init__(self,runner,identity,cache,ops,*,names=NAMES):
         self.runner,self.identity,self.cache=runner,identity,cache
         self.epoch=identity['boot']
@@ -111,10 +113,11 @@ class Inventory:
         self.targets={}
         self.ops=ops
         self.site=cache.prefix+'.*.self_attn.*'
-        require(names in (NAMES,READERS,NAMES+READERS,PERSISTENT),'COHORT')
+        resident=names in self.snapshot_cohorts
+        require(resident or names in (NAMES,READERS,NAMES+READERS),'COHORT')
         for name in names:
             scope=selection(cache,runner,identity,self.epoch,name,module_glob=FILTER['module_glob'])
-            require(len(scope.separate)==len(self.layers) and CONTRACTS[name].persistent==(names==PERSISTENT),
+            require(len(scope.separate)==len(self.layers) and CONTRACTS[name].persistent==resident,
                     'PHYSICAL_CLOSURE')
             cfg=cache.geometry
             geometry=dict(layers=sorted(layer for role,layer in cache.logical if role=='qkv'),
@@ -122,7 +125,7 @@ class Inventory:
                           index=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim'])
             dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,geometry=geometry,
                           filter=FILTER,readers=[x[2] for x in self.layers],partial_scope=True)
-            if names==PERSISTENT:
+            if resident:
                 from .service_projection_snapshots import STRATEGY
                 dispatch['recovery']=STRATEGY
             owners=[x[1] for x in self.layers]

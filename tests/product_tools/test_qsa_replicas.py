@@ -21,7 +21,7 @@ class Replicas(unittest.TestCase):
         self.addCleanup(self.rig.doCleanups)
         self.owners = Owners('q', ((0,), (1,)), (0, 1), ('first','second'))
 
-    def make(self, rank):
+    def make(self, rank, names=replica.TRANSIENT):
         rig, _ = self.rig.build(rank)
         runner = rig.runner
         original = runner.execute_model
@@ -49,7 +49,7 @@ class Replicas(unittest.TestCase):
                    software={'sha256':'test'}, runtime=replica.deployment(runner))
         cache = BoundInventory(runner, env, env['boot'], digest, spec)
         with patch.object(replica,'runner_signature',return_value=inspect.signature(execute)):
-            inv = replica.Inventory(runner, env, cache, rig.ops, names=replica.TRANSIENT)
+            inv = replica.Inventory(runner, env, cache, rig.ops, names=names)
         return rig, inv
 
     def test_only_dedicated_scope(self):
@@ -145,3 +145,71 @@ class Replicas(unittest.TestCase):
             self.assertTrue(off['bytes_verified'] and off['idle_audit'])
             self.assertEqual(off['operands'],start['unmodified'])
             self.assertEqual(binding.snapshot(),dict(idle=True,pins=0))
+
+
+    def test_scale_writes_use_independent_backups_and_verified_replica_columns(self):
+        import torch
+        from test_projection_snapshots import local_step
+        from fault_injection.b3.service_projection_snapshots import check_group
+        with patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-scales',DCAT_DEDICATED_DP='isolated-q4-2x1'):
+            self.assertTrue(worker.dp_queries() and worker.snapshot_task())
+            self.assertEqual(worker.scope(),replica.SCALES)
+            name,=worker.scope()
+            self.assertEqual(replica.local.CONTRACTS[name].mode,'weight_scale')
+        pairs=[]
+        for rank in self.owners.members:
+            with torch.random.fork_rng(devices=[]):
+                torch.manual_seed(13)
+                pairs.append(self.make(rank,replica.SCALES))
+        env=[inv.identity for _,inv in pairs]
+        sites=[inv.discovery([name],self.rig.boots)[name] for _,inv in pairs]
+        self.assertTrue(all(s['reason']=='ValueError SERVICE_READ_ONLY' for s in sites))
+        replica.verify_sites(sites,self.owners,env,name)
+        bindings=[replica.ProducerBinding(rig.runner,inv.targets[name],rig.ops) for rig,inv in pairs]
+        for generation in (1,2):
+            stamp=dict(owner='unit',service='q',generation=generation,action='enable')
+            def row(i,stage,operation,stamp,receipt):
+                return dict(**stamp,name=name,site=sites[i]['site'],witness=sites[i]['witness'],
+                            rank=i,engine=i,boot=self.owners.boots[i],ok=True,synchronized=True,
+                            stage=stage,operation=operation,**receipt)
+            before=[row(i,'drained','on',stamp,local_step(b,'drained',stamp,name))
+                    for i,b in enumerate(bindings)]
+            replica.verify_copies(before,self.owners)
+            proof=replica.scale_copies(sites,before,self.owners,'drained')
+            self.assertGreater(proof['tp_columns'],0)
+            self.assertEqual(proof['replicated'],proof['tp_columns'])
+            self.assertEqual(set(before[0]['undo']['before']),set(before[1]['undo']['before']))
+            applied=[row(i,'applied','on',stamp,local_step(b,'applied',stamp,name))
+                     for i,b in enumerate(bindings)]
+            check_group('weight_scale',sites,before,applied)
+            replica.scale_copies(sites,applied,self.owners,'applied')
+            for phase,rows,fields in [('drained',before,('undo','before')),('applied',applied,('written','modified'))]:
+                for bad in ('rank','main','index','owner','generation'):
+                    altered=deepcopy(rows)
+                    other=altered[-1]
+                    if bad in ('main','index'):
+                        copies=other[fields[0]][fields[1]]
+                        key=next(k for k in copies if ('indexer' in k)==(bad=='index'))
+                        copies[key]['sha256']='f'*64
+                    else:
+                        other[bad]='foreign'
+                    with self.subTest(phase=phase,bad=bad), self.assertRaises(ValueError):
+                        replica.scale_copies(sites,altered,self.owners,phase)
+            for b,(rig,_) in zip(bindings,pairs,strict=True):
+                sched=NS(length=4,num_scheduled_tokens={'first':3,'second':1},total_num_scheduled_tokens=4)
+                rig.runner.execute_model(sched,None,True)
+                self.assertFalse(b.snapshot()['readers'])
+                for _ in range(2):
+                    rig.runner.execute_model(sched)
+                self.assertEqual(b.snapshot()['events']['persistent_reads'],40)
+            stop=dict(stamp,action='disable')
+            after=[]
+            for i,b in enumerate(bindings):
+                b.step('drained',stop,name)
+                receipt=b.step('applied',stop,name)
+                after.append(row(i,'applied','off',stop,dict(receipt,binding=None)))
+            self.owners.clean(before,after)
+            altered=deepcopy(after)
+            altered[1]['physical_recovery'][0]['byte_equal']=False
+            with self.assertRaisesRegex(ValueError,'RECOVERY_BYTES'):
+                self.owners.clean(before,altered)

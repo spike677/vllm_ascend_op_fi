@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries, ep_layers
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries, ep_layers, dp_scales
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -73,6 +73,7 @@ class PairedControl:
         if os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-reference','v41-shared-reference') and action!='status':
             from .service_control import reject
             return reject('REFERENCE_ONLY')
+        require(getattr(self,'replicated_scales',False)==dp_scales(),'DP_SCALE_TASK_DRIFT')
         require(getattr(self,'replicated_queries',False)==dp_queries(),'DP_QUERY_TASK_DRIFT')
         require(getattr(self,'ep_layers',False)==ep_layers(),'DEDICATED_LAYER_DRIFT')
         require(getattr(self,'ep_temporary',False)==ep_packets(),'EP_INPUT_DRIFT')
@@ -157,6 +158,7 @@ class PairedControl:
         self.ep_temporary=ep_packets()
         self.ep_layers=ep_layers()
         self.replicated_queries=dp_queries()
+        self.replicated_scales=dp_scales()
         self.held=None
         self.gate, self.census, self.d = gate,census,gate.local
         self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
@@ -431,6 +433,8 @@ class PairedControl:
         await state(True)
         ev['drained_apis']=await g.confirm(self.census,op)
         snapshots=enable and snapshot_task()
+        scaled=getattr(self,'replicated_scales',False)
+        require(scaled==dp_scales() and (not scaled or name in scope()),'DP_SCALE_CONTROL')
         ep=getattr(self,'ep_snapshots',False)
         placement=None
         transient=getattr(self,'ep_temporary',False)
@@ -477,6 +481,8 @@ class PairedControl:
         if admitted and enable and getattr(self,'replicated_queries',False):
             try:
                 projection_adapter().verify_copies(prepared,self.owners)
+                if scaled:
+                    ev['copied_before']=projection_adapter().scale_copies(sites,prepared,self.owners,'drained')
             except (ValueError, KeyError, TypeError) as exc:
                 admitted=False
                 ev['first_refusal']=dict(error='DP_QUERY_REPLICA_DRIFT '+str(exc)[:120])
@@ -518,6 +524,8 @@ class PairedControl:
             if committed and snapshots:
                 try:
                     check_group(CONTRACTS[name].mode,sites,prepared,applied,placement=placement)
+                    if scaled:
+                        ev['copied_after']=projection_adapter().scale_copies(sites,applied,self.owners,'applied')
                     if w13_trial():
                         if not all(a['written']['target_sha256']==r['target_sha256']
                                    for a,r in zip(applied,ev['reserved'],strict=True)):
@@ -531,6 +539,8 @@ class PairedControl:
                     require_idle(r)
             else:
                 outcome='applied'
+                if scaled and not enable:
+                    self.owners.clean(self.held,applied)
                 if (ep or transient) and not enable:
                     if ep:
                         self.owners.clean(self.held,applied)
@@ -572,6 +582,8 @@ class PairedControl:
             require(ev['before'][i]['accepted']==after[i]['accepted'],'TRAFFIC_CHANGED')
         for r in await self.rpc('status'):
             require(r['binding']==(key if armed else None) and r['synchronized'] is True,'POST_STATUS')
+        if scaled:
+            self.held=prepared if armed else None
         if ep or transient:
             self.held=prepared if armed else None
             self.layout=placement if armed else None
