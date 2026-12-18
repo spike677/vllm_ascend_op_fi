@@ -303,3 +303,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 守卫 2428870，19 时 45 分 06 秒至 19 时 57 分 53 秒。原件 `.codex-tmp/dcat-blue-1215-service-qreload85/evidence.tar.gz`，SHA256 73c6be2daffa4d05d780443192c3b8257435379cd99ab99b0837c2287d4742aa。[两秩证据](qreload85-review.json)锁定 554 路由专家 w13_weight 写回前后，507001，故障注入零次。控制退出 5，未恢复业务，实例移除，释放退出 0，守卫结束，未停 ATK。卡 2、5 健康且无句柄和计算进程，/home 余 76 GiB。禁止再次排这次重载。接续 [queue-state.json](queue-state.json) 的新实例快照验证。
 
 - 12 月 18 日 qprod86 已结束并释放，归档 `0a00079183e90add69dcb74978aa56ec95cf7f683aa81caf5cca25d98bd2f765`。见[逐位置恢复](qprod86-review.json)与[同题差异](qprod86-off.json)。下个实例 vprod86 沿用相同 wheel，先做[小样预算核对](vprod86-budget.json)和独立镜像预检。实际进度以队列为准，不重开 qprod86。
+
+- vprod86 已于 20 时 19 分正常退出。归档 `61b76c13af2a73a887d4654f41c6348ec7368356463eeeb6c2fc26df7e2c5b37`，守卫结束且 2/5 正常空闲，无 ATK 停止。第 2、21 行六投影 4/4 的[证据](vprod86-review.json)限 0.32 四层小样。下一步是 §4.4 写前容量与全组证明，按真实分支处理专家差异。
