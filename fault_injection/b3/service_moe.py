@@ -177,9 +177,7 @@ def replica_inventory(runner, identity):
     config = expert.moe_config
     quant = expert.quant_method
     inner = getattr(quant, 'quant_method', None)
-    slots = ('w13_weight', 'w2_weight', 'w13_weight_scale', 'w2_weight_scale',
-             'w13_scale_bias', 'w2_scale_bias', 'w13_weight_list', 'w2_weight_list',
-             'fused_w1_scale_bias', 'fused_w2_scale_bias')
+    from .service_expert_storage import FIELDS as slots
     fields = {k:_declared_tensor(getattr(expert,k,None)) for k in slots}
     mapping = getattr(expert, 'ascend_expert_map', None)
     cpu_map = None

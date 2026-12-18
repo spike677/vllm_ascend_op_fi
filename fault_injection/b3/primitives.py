@@ -36,9 +36,20 @@ def weight_requant(value, *, gain=None):
     if gain is None:
         from .service_catalogue import CONTRACTS
         gain = CONTRACTS['b3.row2.weight_requant'].gain
-    if type(gain) is not int or not 0 < gain <= 255:
+    return offset_signed_codes(value,gain=gain,bits=8)
+
+
+def offset_signed_codes(value, *, gain, bits):
+    """Saturating integer code offset. The caller owns packing and addressing."""
+    _tensor(value, torch.int8)
+    if type(bits) is not int or bits not in (4,8):
+        raise ValueError('B3_CODE_WIDTH')
+    bound=1 << (bits-1)
+    if type(gain) is not int or not 0 < gain < 2*bound:
         raise ValueError('B3_WEIGHT_GAIN')
-    return (value.to(torch.int16) + gain).clamp(-128, 127).to(torch.int8)
+    if bits==4 and not ((value>=-bound)&(value<bound)).all().item():
+        raise ValueError('B3_WEIGHT_CODE')
+    return (value.to(torch.int16) + gain).clamp(-bound,bound-1).to(torch.int8)
 
 
 def bit_flip_sign(value):

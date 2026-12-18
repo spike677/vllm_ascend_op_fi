@@ -12,6 +12,7 @@ from time import perf_counter_ns
 
 from .environment import fingerprint
 from .service_admission import identify
+from .service_expert_storage import FIELDS, MARKERS
 from .service_profiles import Q4, V41
 from .service_projection_plan import check, geometry, installed
 
@@ -26,9 +27,7 @@ SUFFIX = {
     'experts':'mlp.experts.routed_experts',
 }
 LINEAR = ('weight','weight_scale','weight_offset','weight_scale_fp32','scale_bias')
-EXPERT = ('w13_weight','w2_weight','w13_weight_scale','w2_weight_scale',
-          'w13_scale_bias','w2_scale_bias','w13_weight_list','w2_weight_list',
-          'fused_w1_scale_bias','fused_w2_scale_bias','ascend_expert_map')
+EXPERT = FIELDS + ('ascend_expert_map',)
 FILES = ('config.json','quant_model_description.json','quant_model_weights.safetensors.index.json',
          'model.safetensors.index.json','quantization_recipe.yaml')
 
@@ -118,10 +117,25 @@ def tensors(obj, expert):
         if value is None:
             continue
         if isinstance(value,(tuple,list)):
+            if expert:
+                check(value,'EMPTY_EXPERT_LIST')
             for i,x in enumerate(value):
                 yield key+'.'+str(i),x
         else:
             yield key,value
+
+
+def slot_layout(name,value):
+    # The fused MC2 contract uses an empty FP32 CPU sentinel for each absent
+    # bias. Keep it pinned for replacement detection but never claim storage.
+    if name in (k+'.0' for k in MARKERS):
+        import torch
+        if isinstance(value,torch.Tensor) and value.numel()==0:
+            check(value.device.type=='cpu' and value.dtype==torch.float32 and
+                  tuple(value.shape)==(0,) and value.untyped_storage().nbytes()==0,
+                  'BAD_FUSED_BIAS_MARKER')
+            return ('cpu',0,0,0,(0,),(1,),str(value.dtype),None)
+    return layout(value)
 
 
 def layout(value):
@@ -155,7 +169,7 @@ class Pinned:
         module = model.get_submodule(path)
         check(all(a is b for a,b in zip(self.methods,method_stamp(module),strict=True)), 'METHOD_CHANGED')
         now = list(tensors(module,self.role=='experts'))
-        check(len(now)==len(self.pointers) and all(a==b and x is y and stamp==layout(y)
+        check(len(now)==len(self.pointers) and all(a==b and x is y and stamp==slot_layout(b,y)
               for (a,x,stamp),(b,y) in zip(self.pointers,now,strict=True)), 'STORAGE_CHANGED')
 
 
@@ -164,10 +178,11 @@ def pin(model,prefix,layer,role):
     module=model.get_submodule(path)
     methods=method_stamp(module)
     check(methods[2] is not None and callable(methods[3]),'QUANT_METHOD')
-    entries=tuple((key,val,layout(val)) for key,val in tensors(module,role=='experts'))
+    entries=tuple((key,val,slot_layout(key,val)) for key,val in tensors(module,role=='experts'))
     fields={key.split('.')[0] for key,_,_ in entries}
     if role=='experts':
-        check(all(k+'_weight' in fields or k+'_weight_list' in fields for k in ('w13','w2')),
+        check(all({k+'_weight',k+'_weight_list','cann_mega_moe_'+k+'_weight_list'} & fields
+                  for k in ('w13','w2')),
               'PACKED_EXPERT_LAYOUT')
     else:
         check({'weight','weight_scale'}<=fields, 'LINEAR_LAYOUT')
@@ -216,7 +231,7 @@ class BoundInventory:
                     continue
                 self.pins[key]=entry
                 for label,_,info in entry.pointers:
-                    if label!='ascend_expert_map':
+                    if label!='ascend_expert_map' and info[2]:
                         storage[info[:2]].add(key)
         self.aliases={k:set() for k in self.pins}
         for owners in storage.values():

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 
 OBJECT={'weight':32 << 20, 'weight_scale':1 << 20}
+BUDGET={'weight':128 << 20, 'weight_scale':4 << 20}
 
 
 @dataclass(frozen=True)

@@ -7,11 +7,10 @@ import torch
 from .environment import fingerprint
 from .service_projection import PersistentOperands, require
 from .service_projection_binding import layout
-from .service_snapshot_budget import OBJECT, Region, inventory, sample, fleet
+from .service_snapshot_budget import BUDGET, OBJECT, Region, inventory, sample, fleet
 from .service_projection_events import ProductionStep, validate_pair
 
 STRATEGY='snapshot_with_readback'
-BUDGET={'weight':128 << 20, 'weight_scale':4 << 20}
 
 
 def snapshot_paths(dispatch,mode):
