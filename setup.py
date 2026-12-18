@@ -1,5 +1,6 @@
 """Product source selection. Build modules are copied unchanged by setuptools."""
 from setuptools import find_namespace_packages, setup
+from pathlib import Path
 from setuptools.command.build_py import build_py
 
 WITNESS = 'demoncat.runtime.vllm_ascend.worker_extension.qwen38'
@@ -15,6 +16,13 @@ HOST = frozenset("""
 
 
 class ProductSources(build_py):
+    def run(self):
+        super().run()
+        resource = Path('fault_injection/b3/projection_targets.json')
+        staged = Path(self.build_lib) / resource
+        if not self.dry_run and (not staged.is_file() or staged.read_bytes() != resource.read_bytes()):
+            raise RuntimeError('MISSING_OR_MODIFIED_PROJECTION_PLAN')
+
     def find_package_modules(self, package, package_dir):
         modules = super().find_package_modules(package, package_dir)
         allow = {'dcatpfi_tools': HOST, WITNESS: {'__init__', 'physical_storage_witness'}}.get(package)
@@ -22,7 +30,6 @@ class ProductSources(build_py):
 
 
 setup(cmdclass={'build_py': ProductSources}, include_package_data=False,
-      package_data={'fault_injection.b3': ['projection_targets.json']},
       packages=['dcatpfi_tools', WITNESS] + find_namespace_packages(
           include=['fault_injection', 'fault_injection.*'],
           exclude=['*.tests', '*.tests.*', '*.__pycache__']),
