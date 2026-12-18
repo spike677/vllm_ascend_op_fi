@@ -1,0 +1,80 @@
+{
+  "cases": [
+    "read twice then clean without new grant",
+    "drained refusal",
+    "partial apply rollback",
+    "missing member",
+    "post-resume timeout",
+    "partial prefix reset",
+    "unverified clean"
+  ],
+  "checks": {
+    "tests/product_tools/test_dedicated_dp.py": "6cc602b0307e1c7e4dcd33f69faeb6ee220d1079e7f85e72bd6af74339f7bfa7",
+    "tests/product_tools/test_dedicated_wide.py": "07ee9943439a67abfc5d5b5cd71464269bf9830e4783eedcc3b1ae962b93406a",
+    "tests/product_tools/test_replica_cycle.py": "006f7f68d554dc696c9e1c0a4d049f68b89623171c39e2d1f4977a6e31dd1111",
+    "tests/product_tools/test_replica_encoder.py": "2dd1c34ace548ebf3961f465e4dca44c77551a299339e81da0629e2751bcb444",
+    "tests/product_tools/test_replica_frontends.py": "4f8def23fe95af0cd0a6bd60592d9630f52d828a0f55bae84d415d5e88ed9510",
+    "tests/product_tools/test_replica_native.py": "2239182ee6c26b661d621def543265ab553a082473c4e55a7f0f525931ee0c39",
+    "tests/product_tools/test_replica_routes.py": "77974b4c361e2f75448139ccdddd57da7e52f994c2d7a05538928c9dfb546df6",
+    "tests/product_tools/test_replica_switch.py": "92677d1dbc4826ff87de1247a20360a9c31b15b10df5ce92acff39bcc5e80053",
+    "tests/product_tools/test_service_replicas.py": "7af86496504ae24003a3043d4e97fb8bfffad4a5723c79166d61413a5953bc8e",
+    "tests/product_tools/test_visual_binding.py": "be6ada89861c1930c387cb428fad5d4a08344c283a80545325aae1c3845ef8c5",
+    "tests/product_tools/test_worker_receipts.py": "cb8627b65461135fe373da5e96b58533682df3b9a7b0f2dbd2d8d51e576e31ad",
+    "tools/service_validation/collective_routes.py": "829bd854e6e868c011b5667ddf7fcd877bb77415d1fe7604ae6fd266d9225bf5",
+    "tools/service_validation/dedicated_review.py": "30c16edee02438afb5033a1716105c6928d6f496349d0fbeff7fba5f25f877da",
+    "tools/service_validation/replica_cycle.py": "a3132ecde8e6cbc3fd4a6a1817ee5b0d7414dd5e630737a726f238516563083f",
+    "tools/service_validation/replica_native.py": "57856d8a0e39033387f50fe7429c62c11b39f3a9b32f17b19da6a1d7d9f7f4a6",
+    "tools/service_validation/replica_routes.py": "059ec635e6be88b39b24f56e95b20ef4cef838ff086007b0db6f974f524d408a"
+  },
+  "commit": "4c58d546af455487f6e32b03b02a48a85c97e440",
+  "deployments": [
+    {
+      "groups": [
+        [
+          7,
+          1
+        ],
+        [
+          12,
+          3
+        ]
+      ],
+      "profile": "q4"
+    },
+    {
+      "groups": [
+        [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14
+        ],
+        [
+          1,
+          3,
+          5,
+          7,
+          9,
+          11,
+          13,
+          15
+        ]
+      ],
+      "profile": "v41"
+    }
+  ],
+  "devices_used": false,
+  "product_files": [
+    "dcatpfi_tools\\service_dedicated.py",
+    "dcatpfi_tools\\service_replicas.py",
+    "fault_injection\\b3\\service_worker.py"
+  ],
+  "qualification_granted": false,
+  "scope": "CPU, in-process simulated transport and CPU vision modules. Installed paired methods only. Production admission for both larger groups still rejected.",
+  "test_count": 13,
+  "wheel": "c94f126acc3f2373092e1e9ce67cb14a38d5f096b42fd04e9b1560c668ff6705"
+}

@@ -204,6 +204,79 @@ def product():
                for k,c in CONTRACTS.items()}for m in ('q4','v41')}
 
 
+def first_wave(entry):
+    """Comparable responses are first-wave choices, not cumulative hit counts."""
+    hits=entry['first_wave_hits']
+    need(hits and all(type(n) is int and n>=0 for n in hits), 'FIRST_WAVE_HITS')
+    choices=entry['choices']
+    need(choices and len(unique(choices,lambda c:(c['input'],c['index']),'CHOICE'))==len(choices),
+         'FIRST_WAVE_CHOICES')
+    result=dict(program=entry['program'],hits_by_worker=hits,choices=len(choices))
+    for k in ('on_token_changed','off_token_changed','on_text_changed','off_text_changed'):
+        flags=[c[k] for c in choices]
+        need(all(type(x) is bool or (x is None and 'text' in k) for x in flags),'UNKNOWN_EFFECT')
+        result[k]=sum(x is True for x in flags)
+        result[k+'_unknown']=flags.count(None)
+    return result
+
+
+def evidence_counts(rows):
+    """Only deduplicate library rows within each dimension, never promote a grade."""
+    grades=defaultdict(list)
+    coverage=defaultdict(set)
+    evidence=[]
+    ungraded=[]
+    first=[]
+    for row in rows:
+        n=row['row']
+        for kind in ('legacy_installed','dedicated','selection_reviews'):
+            for r in row[kind]:
+                need(r['state_restored'] is True, 'MISSING_RESTORE')
+                evidence.append((n,r['archive'],r['public']))
+                coverage['state_restored'].add(n)
+                grade=r.get('receipt_review',{}).get('grade') or r['recorded_grade']
+                if grade:
+                    grades[grade].append(n)
+                else:
+                    ungraded.append(n)
+                if kind=='legacy_installed':
+                    effect=r['effect']
+                    if effect['token_changed'] is True:
+                        coverage['changed_token'].add(n)
+                    if effect['text_available'] is True and effect['text_changed'] is True:
+                        coverage['changed_text'].add(n)
+                elif kind=='dedicated':
+                    # Comparison flags alone do not prove non-empty strings on both sides.
+                    if any(any(c['changed']) for c in r['cycles']):
+                        coverage['changed_token'].add(n)
+                    if any(any(c['text_changed']) for c in r['cycles']):
+                        coverage['changed_text'].add(n)
+                    if any(False in c['restored_equal'] for c in r['cycles']):
+                        coverage['dedicated_off_token_delta'].add(n)
+                else:
+                    for wave in r['first_wave']:
+                        first.append(wave)
+                        if not any(wave['hits_by_worker']):
+                            if wave['on_token_changed']:
+                                coverage['first_wave_without_hit_delta'].add(n)
+                        else:
+                            if wave['on_token_changed']:
+                                coverage['changed_token'].add(n)
+                            if wave['on_text_changed']:
+                                coverage['changed_text'].add(n)
+                        if wave['off_token_changed']:
+                            coverage['projection_off_token_delta'].add(n)
+    need(len(evidence)==len(set(evidence)), 'DUPLICATE_ARCHIVE_VARIANT')
+    return dict(paired_records=len(evidence),ungraded_records=len(ungraded),ungraded_rows=sorted(set(ungraded)),
+        grade_records={k:len(v) for k,v in grades.items()},
+        grade_rows={k:sorted(set(v)) for k,v in grades.items()},
+        rows={k:sorted(coverage[k]) for k in ('state_restored','changed_token','changed_text',
+                'projection_off_token_delta','dedicated_off_token_delta','first_wave_without_hit_delta')},
+        first_wave=dict(entries=len(first),without_hit=sum(not any(x['hits_by_worker']) for x in first),
+            **{k:sum(x[k] for x in first) for k in ('choices','on_token_changed','off_token_changed',
+                 'on_text_changed','on_text_changed_unknown','off_text_changed','off_text_changed_unknown')}))
+
+
 def projection_windows(coverage, model, read):
     need(coverage['scope']=='historical_selected_paths_by_run' and
          coverage['qualification_granted'] is False and coverage['yellow_elf'] is False,'SCOPE')
@@ -221,7 +294,17 @@ def projection_windows(coverage, model, read):
             entries=unique(pair['entries'],lambda e:e['program'],'PROJECTION_PROGRAM')
             need(set(entries)=={'dcat','dcatpfi-registry'} and all(
                  e['state_restored'] is True for e in entries.values()),'PROJECTION_RESTORE')
+            by_program=unique([x for x in r['cycles'] if x['public']==c['public']],
+                              lambda e:e['program'],'PROJECTION_SOURCE')
+            need(by_program.keys()==entries.keys() and all(
+                   e['operations']==by_program[k]['operation'] and e['generation']==by_program[k]['generation']
+                   and e['consumed']==by_program[k]['calls'] and e['first_wave_hits']==by_program[k]['waves'][0]['hits']
+                   and [v['on_token_changed'] for v in e['choices']]==by_program[k]['changed']
+                   and [not v['off_token_changed'] for v in e['choices']]==by_program[k]['restored_equal']
+                   for k,e in entries.items()),'PROJECTION_ENTRY_DRIFT')
             table[c['row']].append(dict(public=c['public'],version=c['version'],source=w['source'],
+                deployment=dict(image=w['image'],model_identity=w['model_identity'],tp_groups=w['tp_groups']),
+                first_wave=[first_wave(e) for e in entries.values()],
                 artifact=w['wheel'],archive=w['archive_sha'],protocol=w['protocol'],
                 review_sha=w['review_sha'],reviewed_selection=pair['reviewed_selected_paths'],
                 recorded_grade=None,state_restored=True))
@@ -305,13 +388,15 @@ def assemble(folder, *, prior, coverage, extra, review):
         need(all(v['scope_note'] for v in result if not v['installed_names']), 'GAP_WITHOUT_REASON')
         models[model]=dict(rows=result,summary=dict(library=len(result),legacy_label_differences=changes,
              independent_review_pool=len(result)-len(excluded),historical_names=len(variants),
+             evidence=evidence_counts(result),
              historical_rows=sorted(covered),missing_historical_rows=sorted(set(terms)-excluded-covered),
              representative_passed=None,field_receipts_in_scope=0,formal_qualified_in_scope=0))
     return dict(schema=1,method='version_linkage_only',qualification_granted=False,
                 candidate_frozen=False,scope_by_model=models,files=files)
 
 
-def render(bundle,model):
+def render(bundle,model,*,index='variant-trace.json'):
+    need(Path(index).name==index and index.endswith('.json'),'INDEX_PATH')
     m=bundle['scope_by_model'][model]
     s=m['summary']
     rows=['## 第 4.4 节 · 按版本追溯的 41 行检查',
@@ -320,13 +405,33 @@ def render(bundle,model):
           f"历史双入口至少一个变体覆盖 {len(s['historical_rows'])} 行、{s['historical_names']} 个不同公开名。"
           '统一候选尚未签核。现场实测和正式资格均未新增。',
           '按[原始契约及语义位置](causal-inputs.json)、[已复核差异](variant-decisions.json)和'
-          '[逐项制品及证据索引](variant-trace.json)查阅。行号相同、名称相同均不表示语义版本相同。'
+          f'[逐项制品及证据索引]({index})查阅。行号相同、名称相同均不表示语义版本相同。'
           '任一变体的单点命中不能推出全部位置通过。第一列后面的名称数按公开名去重。',
           '| 库行 | 历史双入口名称 | 旧行级判定 | 当时已安装变体判定 | 复核结论或证据边界 |',
           '|---:|---:|---|---|---|']
     if 'implementation' in bundle:
         names=bundle['implementation']['by_model'][model]
         rows[3]+=f" 本次核对 {len(names)} 个目录名及其源文件位置。"
+    if 'evidence' in s:
+        stats=s['evidence']
+        totals=stats['rows']
+        first=stats['first_wave']
+        levels='、'.join(f"{k} {len(v)} 行（{stats['grade_records'][k]} 条）"
+                       for k,v in sorted(stats['grade_rows'].items()))
+        rows[3]+=(
+            f"\n\n按归档与公开名去重，共 {stats['paired_records']} 条双入口记录，"
+            f"{len(totals['state_restored'])} 行有写入、消费和状态恢复回执。"
+            f"{levels}。另有 {stats['ungraded_records']} 条未单独定级。"
+            "同一行可能有多个机制和版本，各等级行数不可相加。"
+            f"\n\n历史观察到 token 变化的有 {len(totals['changed_token'])} 行，"
+            f"有文本差异记录的有 {len(totals['changed_text'])} 行。只统计观察，未归因。"
+            f"量化投影另核 {first['entries']} 个入口周期，首轮 {first['choices']} 个同输入选择，"
+            f"注入期有 {first['on_token_changed']} 个 token 序列不同，清理后有 {first['off_token_changed']} 个不同。"
+            f"其中 {first['without_hit']} 个首轮未命中，其变化不计入上面的行数。"
+            f"注入期 {first['on_text_changed_unknown']} 个选择无法比较文本。"
+            "清理后序列差异与原值、缓存和审计证据分开判读。"
+            "\n\n当前制品的逐项实测和指定代表通过数尚未签核。"
+            "下表机理列保留旧安装版本的记录，新增选点与独立复核见索引。")
     for v in m['rows']:
         grades='、'.join(sorted({z['recorded_grade'] for z in v['legacy_installed']}))
         note=' '.join(dict.fromkeys(x for x in (v['grade_review'],v['scope_note']) if x)) or '逐变体及部署查索引'
@@ -353,10 +458,11 @@ def audit(folder, additional=(), *, coverage='projection-coverage116.json'):
                     review='variant-decisions.json')
 
 
-def with_artifact(folder, additional, wheel, build_name, install_name):
+def with_artifact(folder, additional, wheel, build_name, install_name, *,
+                  coverage='projection-coverage116.json'):
     """Join an explicitly selected installation. Leave older reports immutable."""
     from .implementation_map import source_map
-    result=audit(folder, additional)
+    result=audit(folder, additional,coverage=coverage)
     docs=[]
     for name in (build_name,install_name):
         need(name and Path(name).name==name, 'INSTALL_REPORT')
@@ -376,13 +482,15 @@ def main():
     parser.add_argument('--receipt',nargs=2,metavar=('MODEL','JSON'),action='append',default=[])
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--wheel',type=Path)
+    parser.add_argument('--coverage',default='projection-coverage116.json')
     parser.add_argument('--build')
     parser.add_argument('--installed')
     args=parser.parse_args()
     identity=args.wheel,args.build,args.installed
     if any(identity) and not all(identity):
         parser.error('use --wheel, --build and --installed together')
-    bundle=with_artifact(args.folder,args.receipt,*identity) if args.wheel else audit(args.folder,args.receipt)
+    bundle=(with_artifact(args.folder,args.receipt,*identity,coverage=args.coverage) if args.wheel
+            else audit(args.folder,args.receipt,coverage=args.coverage))
     # Emit a fresh snapshot. Do not silently invalidate existing ledger hashes.
     args.output.mkdir(parents=True,exist_ok=False)
     (args.output/'variant-trace.json').write_text(

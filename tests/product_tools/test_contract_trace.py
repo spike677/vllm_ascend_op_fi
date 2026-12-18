@@ -1,7 +1,7 @@
 """The historical union must not transfer a semantic grade or a field grant."""
 import unittest
 
-from tools.service_validation.contract_trace import exact_rows, independent, old_projection
+from tools.service_validation.contract_trace import exact_rows, independent, old_projection, first_wave, evidence_counts
 
 
 class TraceChecks(unittest.TestCase):
@@ -73,3 +73,54 @@ class TraceChecks(unittest.TestCase):
         item['observations'].append(dict(route='dcat'))
         with self.assertRaisesRegex(ValueError,'HIDDEN_TRIAL'):
             old_projection(detail,dict(window='cap1',records=[item]),10)
+
+
+class EvidenceSummary(unittest.TestCase):
+    @staticmethod
+    def wave(hits):
+        return first_wave(dict(first_wave_hits=hits,program='dcat',
+            choices=[dict(input='same',index=0,on_token_changed=True,off_token_changed=True,
+                          on_text_changed=None,off_text_changed=False)]))
+
+    def test_skip_and_missing_text(self):
+        row=dict(row=10,legacy_installed=[],dedicated=[],selection_reviews=[
+            dict(archive='a',public='x',recorded_grade=None,state_restored=True,
+                 first_wave=[self.wave([0,0])])])
+        summary=evidence_counts([row])
+        self.assertEqual(summary['rows']['first_wave_without_hit_delta'],[10])
+        self.assertEqual(summary['rows']['changed_token'],[])
+        self.assertEqual(summary['rows']['changed_text'],[])
+        self.assertEqual(summary['first_wave']['on_text_changed_unknown'],1)
+        self.assertEqual(summary['rows']['projection_off_token_delta'],[10])
+        self.assertEqual(summary['rows']['state_restored'],[10])
+        self.assertEqual(summary['grade_records'],{})
+        row['selection_reviews'][0]['first_wave'].append(self.wave([0,1]))
+        self.assertEqual(evidence_counts([row])['rows']['changed_token'],[10])
+
+    def test_grade_retained_per_archive(self):
+        def item(archive,grade):
+            return dict(archive=archive,public='same',recorded_grade=grade,state_restored=True,
+                        effect=dict(token_changed=False,text_available=False,text_changed=None))
+        old=[item('older','partial'),item('newer','full')]
+        row=dict(row=40,legacy_installed=old,dedicated=[],selection_reviews=[])
+        result=evidence_counts([row])
+        self.assertEqual(result['grade_rows'],dict(full=[40],partial=[40]))
+        self.assertEqual(result['rows']['state_restored'],[40])
+        old.append(item('older','full'))
+        with self.assertRaisesRegex(ValueError,'DUPLICATE_ARCHIVE_VARIANT'):
+            evidence_counts([row])
+        old.pop()
+        old[0]['state_restored']=False
+        with self.assertRaisesRegex(ValueError,'MISSING_RESTORE'):
+            evidence_counts([row])
+
+    def test_no_coercion_or_duplicate_choice(self):
+        with self.assertRaisesRegex(ValueError,'FIRST_WAVE_HITS'):
+            self.wave([True,False])
+        unit=dict(input='same',index=0,on_token_changed=None,off_token_changed=False,
+                  on_text_changed=None,off_text_changed=None)
+        args=dict(first_wave_hits=[1],program='dcat')
+        with self.assertRaisesRegex(ValueError,'UNKNOWN_EFFECT'):
+            first_wave(dict(args,choices=[unit]))
+        with self.assertRaisesRegex(ValueError,'DUPLICATE_CHOICE'):
+            first_wave(dict(args,choices=[unit,unit]))
