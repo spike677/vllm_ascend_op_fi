@@ -1,0 +1,99 @@
+{
+  "archive": "0ec9da2e24b0b7da8573fc53ba57144108f83cbef583a92a973989cf293582de",
+  "baseline": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+  "cfe_attempted": false,
+  "clean": "[Errno 2] No such file or directory: '/tmp/e14f5d1d7e5ec91ad877678f487566d7/control.sock'",
+  "device_manifest": "7da5fc6e71aca694facca0a63263e4c639ba9dddd84d63676a4a26d510beb02e",
+  "guard_ended": {
+    "phase": "guard_ended",
+    "time": 1797586495.915075
+  },
+  "guard_stops": 0,
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "inputs": "5b22f7eb8884c5f26f28bdecc089c85afdc6d1646ddd31893bfb8b8cf0af2af8",
+  "isolation": {
+    "api": 0,
+    "reason": "DP2_DELIVERY"
+  },
+  "launch": "e14f5d1d7e5ec91ad877678f487566d7",
+  "log": "406c74955d8f96f337be7ffa4fabec80034ab7d68a56795781b9525cf87e8fa7",
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "observed": "Both ranks reached w4a8.apply_gmm2:598. Post-call check failed at service_projection_grouped:128.",
+  "operation": {
+    "key": [
+      "e14f5d1d7e5ec91ad877678f487566d7",
+      "dcat-aa38143d77ce4d239f0070bb9c63a65f",
+      1,
+      "b3.row31.scale_transfer_corruption"
+    ],
+    "name": "b3.row31.scale_transfer_corruption",
+    "owner": "dcat-aa38143d77ce4d239f0070bb9c63a65f",
+    "site": "language_model.model.layers.*.mlp.experts.routed_experts"
+  },
+  "preflight": "ae3c7b6c7e278530cca03bd17aa74599ba9dba52c07ae3042ac8ac653c21d019",
+  "program": "dcat",
+  "qualification_granted": false,
+  "ranks": {
+    "0": {
+      "boot": "da3b5e254ce507c8b719055ff0300116",
+      "code": "PROJECTION_EVENT_GROUP_INPUT_CHANGED",
+      "fused": 40,
+      "line": 756,
+      "owner": {
+        "experts": [
+          0,
+          256
+        ],
+        "first": 0,
+        "layout": "intermediate_shard",
+        "stop": 256
+      },
+      "pre": {
+        "bytes": 8367636480,
+        "count": 240,
+        "rank": 0,
+        "sha256": "b2c487d25434f347dd9046442ff5b8d5676c63420eea8423ad68c73f082a5942",
+        "ticket": "9ffb32f30374734c8a72c17a10498459f95b3f3962d20e9213105e8f20132696"
+      },
+      "rank": 0
+    },
+    "1": {
+      "boot": "7521f60f8c1723c85091315bef90937e",
+      "code": "PROJECTION_EVENT_GROUP_INPUT_CHANGED",
+      "fused": 40,
+      "line": 492,
+      "owner": {
+        "experts": [
+          0,
+          256
+        ],
+        "first": 256,
+        "layout": "intermediate_shard",
+        "stop": 512
+      },
+      "pre": {
+        "bytes": 8367636480,
+        "count": 240,
+        "rank": 1,
+        "sha256": "6a900dd8b2b9a8cd88ceec145200877b559ff3db8c01966706114c5e35a9b724",
+        "ticket": "96534af612911889180deadcaf5ed36a7b55a2d9efcf5bf021bc990584284672"
+      },
+      "rank": 1
+    }
+  },
+  "recovery_proven": false,
+  "release": {
+    "completed": 0,
+    "elapsed": 610.0605704509653,
+    "exit": 0,
+    "removed": true
+  },
+  "unresolved": [
+    "stream identity",
+    "activation byte comparison",
+    "original scale bit comparison",
+    "independent output consumption",
+    "cleanup audit"
+  ],
+  "wheel": "db832fe75cd7a730bf2d0beed62b079de966d484d4271e73b174cb88550bbeca"
+}

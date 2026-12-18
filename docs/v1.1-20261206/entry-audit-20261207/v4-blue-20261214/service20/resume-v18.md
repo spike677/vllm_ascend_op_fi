@@ -265,3 +265,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 17 时 22 分 · qprod75p 无扩展对照结束
 
 17 时 07 分 47 秒至 17 时 21 分 08 秒，守卫 1104516 已结束，14 组完成、退出 0、容器已移除。卡 2/5 健康、无设备句柄和计算进程，隔离撤销，未停 ATK。原件 `.codex-tmp/dcat-blue-1215-service-qprod75p/evidence.tar.gz`，SHA256 为 c4222120b10c015fc55bcab3d08e235db537cdbecd6c08f26254c2da1826defe。见[同序对照](qprod75p-review.json)。dev76 已按 9e97c759 构建，下一项第 31 行 W4 专家分组读边。启动前须核对 [queue-state.json](queue-state.json) 与守卫，不自动接续。持久写未开放。
+
+### 12 月 18 日 17 时 37 分 · qprod76 已隔离并退出
+
+守卫 1280149，17 时 23 分 51 秒至 17 时 34 分 55 秒，实例已移除，两卡正常且没有句柄、计算进程，隔离守卫结束，未停 ATK。归档 `.codex-tmp/dcat-blue-1215-service-qprod76/evidence.tar.gz`，SHA256 为 0ec9da2e24b0b7da8573fc53ba57144108f83cbef583a92a973989cf293582de。[原件定位](qprod76-first-error.json)两秩同一 GMM2 后验失败，故障无恢复回执，禁止沿用旧身份、重复 clean 或自动重试。下一项为独立零改写输入读回核对。开窗前查 [queue-state.json](queue-state.json) 和远端守卫。
