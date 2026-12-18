@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -73,6 +73,7 @@ class PairedControl:
         if os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-reference','v41-shared-reference') and action!='status':
             from .service_control import reject
             return reject('REFERENCE_ONLY')
+        require(getattr(self,'replicated_queries',False)==dp_queries(),'DP_QUERY_TASK_DRIFT')
         require(getattr(self,'ep_temporary',False)==ep_packets(),'EP_INPUT_DRIFT')
         require(getattr(self,'ep_snapshots',False)==ep_w13(),'DEDICATED_EP_DRIFT')
         if producers():
@@ -153,6 +154,7 @@ class PairedControl:
         self.routed_inputs=ep_inputs()
         self.ep_snapshots=ep_w13()
         self.ep_temporary=ep_packets()
+        self.replicated_queries=dp_queries()
         self.held=None
         self.gate, self.census, self.d = gate,census,gate.local
         self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
@@ -181,7 +183,7 @@ class PairedControl:
                 and census['async_scheduling'] is True and self.d.front['engines']==(0,1)
                 and all(x['runtime']['dp']==2 and x['capacity']==8 for x in self.identity),
                 'UNSUPPORTED_CONTROL_TOPOLOGY')
-        if self.ep_snapshots or self.ep_temporary:
+        if self.ep_snapshots or self.ep_temporary or self.replicated_queries:
             from fault_injection.b3.service_snapshot_ownership import Owners
             self.owners=Owners.bind(census,self.identity)
             require(self.owners.members==self.members,'EP_CONTROL_MEMBERS')
@@ -248,6 +250,14 @@ class PairedControl:
         for name in active:
             records={r['rank']:r['sites'][name] for r in rows}
             try:
+                if getattr(self,'replicated_queries',False):
+                    ordered = [records[r] for r in self.members]
+                    target = projection_adapter().verify_sites(ordered,self.owners,self.identity,name)
+                    grants = {permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
+                    require(len(grants)==1 and all(x['permit'] in grants for x in ordered),'DP_QUERY_PERMIT')
+                    sites[name] = dict(site=ordered[0]['site'],permit=grants.pop(),
+                                       discovery={str(r):v for r,v in records.items()},target=target)
+                    continue
                 if getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False):
                     from fault_injection.b3.service_expert_replica import verify, verify_inputs
                     ordered=[records[r] for r in self.members]
@@ -458,7 +468,13 @@ class PairedControl:
             require(all(self.cache_ready(r) and r['binding']==(None if enable else key)
                     and (not r['ok'] or r['ready'] is True) for r in prepared),'READER_OR_BINDING')
             admitted=all(r['ok'] for r in prepared)
-        if admitted and enable and getattr(self,'producers',False) and ep_inputs():
+        if admitted and enable and getattr(self,'replicated_queries',False):
+            try:
+                projection_adapter().verify_copies(prepared,self.owners)
+            except (ValueError, KeyError, TypeError) as exc:
+                admitted=False
+                ev['first_refusal']=dict(error='DP_QUERY_REPLICA_DRIFT '+str(exc)[:120])
+        elif admitted and enable and getattr(self,'producers',False) and ep_inputs():
             if not projection_adapter().prepared_shards(prepared,ev['discovery'],self.members):
                 admitted=False
                 ev['first_refusal']=dict(error='EP_INPUT_SHARD_DRIFT')

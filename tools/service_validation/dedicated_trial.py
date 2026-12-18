@@ -34,6 +34,7 @@ EP_ALL=PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
 EP_PACKETS=EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
 DP_EXPERT=EP_PACKETS or EP_W13
+DP_QUERIES=PROFILE.get('protocol')=='q4-dp-queries'
 W13=EP_W13 or PROFILE.get('protocol')=='q4-w13-snapshots'
 GROUPED=EP_PACKETS or W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
 SHARED_SNAPSHOTS=PROFILE.get('protocol')=='v41-shared-snapshots'
@@ -44,10 +45,10 @@ ROUTED_BATCH=PROFILE.get('protocol')=='v41-batched-routed'
 EP_INPUTS=ROUTED_BATCH or PROFILE.get('protocol')=='v41-ep-inputs'
 V41_BATCH=ROUTED_BATCH or PROFILE.get('protocol') in ('v41-batched-queries','v41-batched-shared')
 V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
-PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
-TP2=TP_SUM or RELOAD or (PRODUCERS and not DP_EXPERT)
+PRODUCERS=DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
+TP2=TP_SUM or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries')),'PRODUCER_ENV')
 if PRODUCERS:
     if EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
@@ -77,7 +78,7 @@ if PRODUCERS:
         PRODUCTION_NAMES=ACTIVATIONS if ACTIVATION else NAMES
     else:
         from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
-        PRODUCTION_NAMES=NAMES+READERS if BOUNDARY else READERS if READ_EDGES else NAMES
+        PRODUCTION_NAMES=NAMES+READERS if BOUNDARY or DP_QUERIES else READERS if READ_EDGES else NAMES
     if SNAPSHOTS and not W13:
         from fault_injection.b3.service_qsa_prebound import PERSISTENT
         PRODUCTION_NAMES=PERSISTENT
@@ -176,6 +177,16 @@ def check():
         from dcatpfi_tools.service_ep_temporary import PacketSession
         from fault_injection.b3.service_expert_join import packets
         require(callable(PacketSession.attach) and callable(packets),'EP_PACKET_PREFLIGHT')
+    if DP_QUERIES:
+        from fault_injection.b3.service_qsa_replicas import RUNNERS, verify_sites
+        from importlib.util import find_spec
+        def source_sha(module):
+            root,*rest=module.split('.')
+            base,=find_spec(root).submodule_search_locations
+            return hashlib.sha256(Path(base,*rest).with_suffix('.py').read_bytes()).hexdigest()
+        require(cfg.data_parallel_size==cfg.data_parallel_size_local==2 and API_COUNT==1
+                and callable(verify_sites) and all(source_sha(m)==s
+                for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
     if DP_EXPERT:
         from dcatpfi_tools.service_ep_scale import ExpertScaleSession
         from fault_injection.b3.service_expert_join import summarize
@@ -187,7 +198,7 @@ def check():
         from fault_injection.b3.service_projection_plan import installed
         digest,plan=installed()
         from fault_injection.b3.service_projection_readers import ReaderStep
-        units=(*ReaderStep.units,'producer') if BOUNDARY or V41_QUERIES else ReaderStep.units if READ_EDGES else ('producer',)
+        units=(*ReaderStep.units,'producer') if BOUNDARY or V41_QUERIES or DP_QUERIES else ReaderStep.units if READ_EDGES else ('producer',)
         if GROUPED:
             units=('producer','borrowed_input') if ACTIVATION else ('consumer_scale',)
         if EP_PACKETS:
@@ -385,7 +396,7 @@ def authorize():
     from dcatpfi_tools.service_replicas import merge_views
     snapshots=startup_views()
     save('startup',snapshots)
-    if V41 or TP_SUM or (PRODUCERS and not DP_EXPERT):
+    if V41 or TP_SUM or (PRODUCERS and not (DP_EXPERT or DP_QUERIES)):
         require(len(snapshots)==1,'API_COUNT')
         x=snapshots[0]
         require(x['frontend']['run']==RUN and x['members']==[0,1] and x['tp_groups']=={'0':[0,1]}
@@ -413,7 +424,12 @@ def authorize():
         if PRODUCERS:
             require(all(item.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in item
                         for item in records.values()),'NO_PROJECTION_TARGET '+str([x.get('reason') for x in records.values()]))
-            if DP_EXPERT:
+            if DP_QUERIES:
+                from fault_injection.b3.service_qsa_replicas import verify_sites
+                from fault_injection.b3.service_snapshot_ownership import Owners
+                roster=Owners.bind(census,snapshots[0]['identity'])
+                verify_sites([records[str(r)] for r in roster.members],roster,snapshots[0]['identity'],n)
+            elif DP_EXPERT:
                 from fault_injection.b3.service_expert_replica import verify,verify_inputs
                 from fault_injection.b3.service_snapshot_ownership import Owners
                 roster=Owners.bind(census,snapshots[0]['identity'])
@@ -460,7 +476,7 @@ def exercise(n,registry):
     samples=cases.cases(V41) if TP_SUM or V41 or PRODUCERS else [[0,1],[2,3],[4,5,6]]
     if ROUTED_BATCH:
         samples=cases.routed_samples()
-    elif V41_BATCH or (EP_PACKETS and n in SHARED_NAMES):
+    elif DP_QUERIES or V41_BATCH or (EP_PACKETS and n in SHARED_NAMES):
         samples=cases.ep_shared_samples()
     if BOUNDARY:
         samples=cases.boundary_samples()

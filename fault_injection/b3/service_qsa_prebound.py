@@ -58,6 +58,11 @@ def reviewed_layers(runner,identity,cache,get_format):
             identity['tp']==[0,1] and not identity['plugin'] and not identity['measure']
             and runtime==deployment(runner) and runtime['runner']=='v2'
             and runner.batch_sharder is None and cache.profile=='q4','LOCAL_TP_SCOPE')
+    return separate_layers(runner,identity,cache,get_format)
+
+
+def separate_layers(runner,identity,cache,get_format):
+    """Called after the deployment-specific admission check."""
     refs=paths(cache)
     audited=review_sources()
     cfg=cache.geometry
@@ -96,10 +101,13 @@ class Target:
 
 class Inventory:
     """One generation, shared references and one owner ticket per contract."""
+    method = METHOD
+    bind_layers = staticmethod(reviewed_layers)
+
     def __init__(self,runner,identity,cache,ops,*,names=NAMES):
         self.runner,self.identity,self.cache=runner,identity,cache
         self.epoch=identity['boot']
-        self.layers=reviewed_layers(runner,identity,cache,ops.get_npu_format)
+        self.layers=self.bind_layers(runner,identity,cache,ops.get_npu_format)
         self.targets={}
         self.ops=ops
         self.site=cache.prefix+'.*.self_attn.*'
@@ -119,8 +127,8 @@ class Inventory:
                 dispatch['recovery']=STRATEGY
             owners=[x[1] for x in self.layers]
             args=dict(ticket=scope.ticket,dispatch=dispatch)
-            witness=location_identity(identity,self.site,METHOD,owners,args)
-            facts=dict(site=self.site,role='projection',method=METHOD,dispatch=dispatch,
+            witness=location_identity(identity,self.site,self.method,owners,args)
+            facts=dict(site=self.site,role='projection',method=self.method,dispatch=dispatch,
                        tp=identity['tp'],rank=identity['rank'],
                        ownership=owners,witness=witness,ticket=scope.ticket)
             self.targets[name]=Target(self,scope,facts)
@@ -158,12 +166,13 @@ class Inventory:
 
 
 class Session(QsaProduction):
+    dispatch_type = BoundDispatch
     def __init__(self,runner,target,ops,spec,*,measure):
         inv,scope=target.inventory,target.scope
         require(inv.runner is runner and inv.ops is ops and spec is RECIPES[scope.name],
                 'RUNNER_CHANGED')
         from .service_qsa_production import _stream
-        dispatch=BoundDispatch(inv.cache,runner,inv.identity,inv.epoch,scope.name,
+        dispatch=self.dispatch_type(inv.cache,runner,inv.identity,inv.epoch,scope.name,
                                scope.ticket,measure=measure,target=target,current_stream=_stream)
         super().__init__(dispatch,ops)
         self.module=target
@@ -315,8 +324,13 @@ class ProducerBinding(Binding):
 def verify_group(rows,members):
     """Check physical TP coverage separately from rank-private binding tickets."""
     require(tuple(members)==(0,1) and len(rows)==len(members),'GROUP')
+    verify_partition(rows,members,METHOD)
+
+
+def verify_partition(rows,members,method):
+    require(members and len(rows)==len(set(members))==len(members),'GROUP')
     require(len({x['witness'] for x in rows})==len({x['ticket'] for x in rows})==len(members)
-            and all(x['method']==METHOD and x['dispatch']==rows[0]['dispatch']
+            and all(x['method']==method and x['dispatch']==rows[0]['dispatch']
                     and x['site']==rows[0]['site'] for x in rows),'PARTIES')
     dispatch=rows[0]['dispatch']
     geometry=dispatch['geometry']

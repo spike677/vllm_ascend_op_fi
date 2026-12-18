@@ -361,7 +361,7 @@ def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barr
 
 
 def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
-          shared_ffn=False,batched=False):
+          shared_ffn=False,batched=False,replica_owners=None):
     from dcatpfi_tools.records import section
     inputs=shared_ffn and contract['unit'] in ('producer','borrowed_input','consumer_scale')
     if inputs:
@@ -378,10 +378,18 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
     prog, selector = ('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
     args = [prog, 'enable' if cfe else 'inject', selector, '--module-glob', FILTER['module_glob']]
     require(doc(label+'-open-command')['argv'] == args, 'EXPLICIT_SCOPE')
-    result = review_cycle(doc,label,apis,permit,name,public,prog,producers=True,boundary=boundary)
+    replicated = replica_owners is not None
+    result = review_cycle(doc,label,apis,permit,name,public,prog,producers=True,boundary=boundary,
+                          replicated=replicated)
     opened, clean = (doc(label+'-'+phase)['evidence'] for phase in ('open','clean'))
     sites = [opened['discovery'][str(r)] for r in (0,1)]
-    verify_group(sites,[0,1])
+    if replicated:
+        from fault_injection.b3.service_qsa_replicas import verify_sites, verify_copies
+        from .replica_projection_review import check_axis, check_routing
+        verify_sites(sites,replica_owners,apis[0]['identity'],name)
+        verify_copies(opened['drained'],replica_owners)
+    else:
+        verify_group(sites,[0,1])
     dispatch = sites[0]['dispatch']
     require(dispatch['variant']==contract['version'] and dispatch['filter']==FILTER and
             all(r['witness']==permit['targets'][name][str(r['rank'])] and
@@ -418,6 +426,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                 [r['scope'] for r in clean[stage]]==[s['ticket'] for s in sites], 'READBACK')
     prior = {}
     bands = []
+    requests_seen = 0
     responses=[]
     for i,wave in enumerate(result['waves']):
         if v41:
@@ -425,9 +434,17 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             work=query_work(responses,dispatch)
         query = doc(label+'-query-'+str(i))
         observed = []
+        domains = []
         for r,item in enumerate(query['ranks']):
             rep=item['value']['report']
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
+            if replicated:
+                keys,axis=check_axis(rep,r,paths,shared,prior.get((r,'axis'),{}))
+                prior[r,'axis']=rep['replica_axis']
+                domains.append(keys)
+                if not keys:
+                    observed.append(dict(replica_axis=axis,members={},without_change=sorted(paths)))
+                    continue
             batch=None
             if shared_ffn and batched:
                 from .v41_batch_review import shared_axis
@@ -452,7 +469,9 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                 prior[r,'queries']=proof['query_routes']
                 proof['query_axis']=axis if batched else v41_axis(rep,dispatch,prior.get((r,'axis'),{}))
                 prior[r,'axis']=proof['query_axis']['counts']
-            if boundary:
+            if replicated:
+                proof['replica_axis']=axis
+            if boundary or replicated:
                 proof['branches']=classify_reads(rep,paths,shared,prior.get((r,'branches'),{}))
                 prior[r,'branches']=rep['reader_routes']
             if not resident and contract['unit']!='producer':
@@ -463,8 +482,14 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                     require(rep[k].get(path,-1)>=count, 'REGRESSION')
                 prior[r,k]=rep[k]
             observed.append(proof)
-        require(all(observed[0][k]==observed[1][k] for k in
-                    ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
+        if replicated:
+            requests_seen+=len(doc(label+'-wave-'+str(i)))
+            check_routing(domains,requests_seen)
+            wave['engines']=[p['replica_axis']['requests'] for p in observed]
+            wave['local_batches']=[p['replica_axis']['multi'] for p in observed]
+        else:
+            require(all(observed[0][k]==observed[1][k] for k in
+                        ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
         if shared_ffn and batched:
             require(observed[0]['batch_axis']==observed[1]['batch_axis'],'SHARED_BATCH_PEERS')
         if v41 and not shared_ffn:
@@ -484,7 +509,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             bands.append(dict(prompts=lengths,cumulative=counts,
                               delta={k:v-previous.get(k,0) for k,v in counts.items() if v>previous.get(k,0)}))
         if i<(3 if boundary else 2):
-            require(set(observed[0]['members'])=={'1'} and
+            first=all(set(p['members'])<={'1'} for p in observed) if replicated else set(observed[0]['members'])=={'1'}
+            require(first and
                     (not shared or wave['hits']==[0,0]), 'SINGLE_REQUEST')
     result['persistent'] = sum(min(w['hits'])>0 for w in result['waves'])>=2
     result['readers']=result.pop('images')
@@ -495,6 +521,11 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
         result['change_domain']='persistent_operand'
     else:
         result['change_on_all_paths']=not any(p['without_change'] for p in observed)
+    if replicated and shared:
+        result['shared_scale_evidence']=all(p.get('skipped_single') and
+            set(p['replica_axis']['changed_fields'])==paths and
+            all(v[2]>0 for v in p['replica_axis']['changed_fields'].values()) for p in observed)
+        result['change_on_all_paths'] &= result['shared_scale_evidence']
     if inputs and batched and shared:
         result['shared_scale_evidence']=all(x['batch_changes']['single_skips']>0
             and x['batch_changes']['both_fields_changed']>0 for x in observed)
@@ -953,7 +984,7 @@ def review(folder):
         focus='exercise' in profile
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task in ('v41-shared-inputs','v41-batched-shared')
         shared_ffn=inputs or task=='v41-shared-snapshots'
@@ -967,13 +998,14 @@ def review(folder):
         combined_packets=task=='q4-ep-all'
         previous_packets=task=='q4-ep-previous'
         packets=previous_packets or combined_packets or shared_packets or task=='q4-ep-inputs'
-        ep=packets or task=='q4-ep-w13-snapshots'
+        replicated=task=='q4-dp-queries'
+        ep=replicated or packets or task=='q4-ep-w13-snapshots'
         w13=task in ('q4-ep-w13-snapshots','q4-w13-snapshots')
         grouped=packets or w13 or activation or reference or task=='q4-grouped-scale'
         is_reader=task=='qsa-readers'
         boundary=task=='qsa-boundary'
-        units=(*ReaderStep.units,'producer') if boundary else ReaderStep.units if is_reader else ('producer',)
-        NAMES=PRODUCER_NAMES+READERS if boundary else READERS if is_reader else PRODUCER_NAMES
+        units=(*ReaderStep.units,'producer') if replicated or boundary else ReaderStep.units if is_reader else ('producer',)
+        NAMES=PRODUCER_NAMES+READERS if replicated or boundary else READERS if is_reader else PRODUCER_NAMES
         if grouped:
             from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_record as verify_group
             if packets:
@@ -1143,7 +1175,10 @@ def review(folder):
         for contract in contracts:
             name=contract['name']
             sites=[side['sites'][name] for side in api['sites']]
-            if packets:
+            if replicated:
+                from fault_injection.b3.service_qsa_replicas import verify_sites
+                verify_sites(sites,owners,api['identity'],name)
+            elif packets:
                 from fault_injection.b3.service_expert_replica import verify_inputs
                 verify_inputs(sites,owners,name)
             elif ep:
@@ -1162,6 +1197,7 @@ def review(folder):
                                           previous_images=json.loads(read('in/images.json')) if previous_packets else None))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
+                                        replica_owners=owners if replicated else None,
                                         shared_ffn=shared_ffn,batched=batched,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files))
@@ -1189,6 +1225,8 @@ def review(folder):
                     reviewer={p.name:sha(p.read_bytes()) for p in
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
                                *((Path(ep_input_review.__file__),) if routed else ()),
+                               *((Path(__file__).with_name('replica_projection_review.py'),
+                                  Path(__file__).with_name('visual_cases.py')) if replicated else ()),
                                *((Path(__file__).with_name('visual_cases.py'),) if focus else ()),
                                *((Path(__file__).with_name('v41_batch_review.py'),) if batched else ()),
                                *((Path(__file__).with_name('ep_terminal_review.py'),

@@ -149,7 +149,7 @@ def switch(record, key, apis, action, permit):
     return totals
 
 
-def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False):
+def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False):
     boots=[x['boot'] for x in apis[0]['identity']]
     run=apis[0]['frontend']['run']
     def command(phase, action):
@@ -196,6 +196,13 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         from tools.service_validation.visual_cases import boundary_samples
         require(producers and apis[0]['identity'][0]['profile']=='q4-tp2','BOUNDARY_SCOPE')
         samples=boundary_samples()
+    if replicated:
+        from tools.service_validation.visual_cases import ep_shared_samples
+        require(ep_layout is None and producers and not previous and not boundary and
+                apis[0]['frontend']['engines']==[0,1] and all(
+                w['capacity']==8 and w['profile']=='q4' for w in apis[0]['identity']),
+                'DP_QUERY_DEPLOYMENT')
+        samples=ep_shared_samples()
     if previous:
         from tools.service_validation.visual_cases import previous_samples
         require(ep_layout is not None and producers and not boundary,'PREVIOUS_DEPLOYMENT')

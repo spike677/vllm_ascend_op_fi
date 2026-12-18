@@ -49,8 +49,14 @@ def v41_queries():
         'v41-queries','v41-batched-queries','v41-batched-shared','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed')
 
 
+def dp_queries():
+    return os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-queries'
+
+
 def projection_adapter():
-    if ep_inputs():
+    if dp_queries():
+        from fault_injection.b3 import service_qsa_replicas as impl
+    elif ep_inputs():
         from . import service_ep_inputs as impl
     elif os.environ.get('DCAT_DEDICATED_TASK') in ('v41-shared-inputs','v41-batched-shared'):
         from fault_injection.b3 import service_shared_inputs as impl
@@ -66,12 +72,15 @@ def projection_adapter():
 
 
 def producers():
-    return grouped() or v41_queries() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary','qsa-snapshots')
+    return dp_queries() or grouped() or v41_queries() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary','qsa-snapshots')
 
 
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     if producers():
+        if dp_queries():
+            require(os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','DP_QUERY_SCOPE')
+            return projection_adapter().TRANSIENT
         if ep_w13() or ep_packets():
             require(os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','EP_PRODUCER_SCOPE')
         else:
@@ -213,7 +222,7 @@ class DedicatedWorker:
                             row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
                         else:
                             projection_sites(self,data['names'],row)
-            elif ep_w13() or ep_packets():
+            elif dp_queries() or ep_w13() or ep_packets():
                 if stage=='resolve':
                     require(data['names'] and set(data['names'])<=set(scope()),'EP_CATALOGUE')
                 row=observe(self,stage,dict(data,names=[]) if stage=='resolve' else data)
@@ -225,9 +234,10 @@ class DedicatedWorker:
                     projection_start(self,row['identity'])
                     cache,error=self._dcat_projection_cache
                     require(cache is not None and not error,'EP_INVENTORY '+str(error)[:120])
-                    self._dcat_producers=projection_adapter().Inventory(
-                        self.model_runner,row['identity'],cache,torch_npu,names=scope(),
+                    options = {} if dp_queries() else dict(
                         ep_reader=PacketSession if ep_packets() else ExpertScaleSession)
+                    self._dcat_producers=projection_adapter().Inventory(
+                        self.model_runner,row['identity'],cache,torch_npu,names=scope(),**options)
                 if stage=='resolve':
                     row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
             else:
@@ -291,7 +301,7 @@ class DedicatedWorker:
                 and hold['key']==list(key) and hold['action']==stamp['action'] and hold['stage']==stage
                 and not (directory/'open').exists(), 'HOLD_OR_IDENTITY')
         local_only(runner.vllm_config)
-        if single_engine() or ep_w13() or ep_packets():
+        if single_engine() or dp_queries() or ep_w13() or ep_packets():
             require(getattr(runner,'execute_model_state',None) is None,'INCOMPLETE_STEP')
         obj = getattr(self,'_dcat_binding',None)
         enabling = stamp['action']=='enable'

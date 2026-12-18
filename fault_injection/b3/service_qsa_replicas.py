@@ -1,0 +1,210 @@
+"""QSA temporary inputs in a dedicated, replicated V2 service.
+
+The controller owns the DP barrier. Each engine uses its own V2 schedule.
+No expert communication or TP broadcast is added to the forward path.
+"""
+import hashlib
+import inspect
+
+from . import service_qsa_prebound as local
+from .environment import fingerprint
+from .service_admission import deployment, location_identity, permit
+from .service_projection_events import require
+from .service_qsa_input import _digest
+from .quant_squeeze_join import local_spans
+
+FILTER = local.FILTER
+TRANSIENT = local.NAMES + local.READERS
+METHOD = 'QsaProduction.replica.1'
+RUNNERS = (
+    ('vllm_ascend.worker.v2.model_runner', 'NPUModelRunner',
+     'd19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066'),
+    ('vllm.v1.worker.gpu.model_runner', 'GPUModelRunner',
+     '50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72'),
+)
+
+
+def local_group(identity):
+    g = identity['replica']
+    rank, tp, world = identity['rank'], identity['tp'], g['world']
+    runtime = identity['runtime']
+    require(identity['profile'] == g['profile'] == 'q4' and not identity['plugin']
+            and not identity['measure'] and runtime['runner'] == 'v2'
+            and runtime['eager'] and runtime['ep_enabled'] and runtime['dp'] == 2
+            and runtime['tp_size'] == len(tp) and runtime['pcp'] == runtime['dcp'] == runtime['pp'] == 1
+            and not any(runtime[k] for k in ('dbo', 'speculative', 'external_kv', 'lora'))
+            and g['rank'] == rank and g['tp'] == tp and identity['ep'] == g['ep']
+            and len(world) == len(set(world)) == 2*len(tp) and set(world) == set(g['ep'])
+            and g['engine'] in (0, 1) and g['dp'] == world[tp.index(rank)::len(tp)]
+            and tp == world[g['engine']*len(tp):(g['engine']+1)*len(tp)], 'QSA_REPLICA_TOPOLOGY')
+    return world
+
+
+def runner_signature(runner):
+    import importlib
+    classes = []
+    for module, name, digest in RUNNERS:
+        obj = importlib.import_module(module)
+        cls = getattr(obj, name)
+        require(_digest(obj) == digest and cls.execute_model.__module__ == module,
+                'QSA_REPLICA_SOURCE')
+        classes.append(cls)
+    require(type(runner) is classes[0] and classes[0].__bases__[0] is classes[1]
+            and runner.execute_model.__func__ is classes[0].execute_model,
+            'QSA_REPLICA_RUNNER')
+    sig = inspect.signature(runner.execute_model)
+    require(all(sig.parameters[k].default is False for k in ('dummy_run', 'is_profile')),
+            'QSA_REPLICA_DUMMY')
+    return sig
+
+
+class Inventory(local.Inventory):
+    def __init__(self, runner, identity, cache, ops, *, names):
+        local_group(identity)
+        require(names == TRANSIENT and identity['tp'] == [identity['rank']]
+                and identity['replica']['worker_rank'] == 0
+                and cache.profile == 'q4' and runner.batch_sharder is None
+                and identity['runtime'] == deployment(runner), 'QSA_REPLICA_SCOPE')
+        self.signature = runner_signature(runner)
+        self.execute = runner.execute_model
+        super().__init__(runner, identity, cache, ops, names=names)
+
+    method = METHOD
+    bind_layers = staticmethod(local.separate_layers)
+
+    def resolve(self, name, boots):
+        from .service_profiles import PROFILES
+        from .service_worker import check_local_variant
+        target = self.targets[name]
+        env = self.identity
+        members = local_group(env)
+        require(name in TRANSIENT and self.runner.execute_model == self.execute and
+                env['runtime'] == deployment(self.runner), 'QSA_REPLICA_CHANGED')
+        self.current(target.scope)
+        facts = dict(target.facts)
+        check_local_variant(self.runner, PROFILES['q4'], name, target, env['runtime'], facts)
+        facts['permit'] = permit(name, facts['witness'], env['rank'], members, boots)
+        return facts, target, Session
+
+
+def verify_sites(rows, owners, identities, name):
+    """Partition each TP group separately. Bind both copies to the same selection."""
+    require(name in TRANSIENT and len(rows) == len(identities) == len(owners.members)
+            and len(owners.tp) == 2 and [r['rank'] for r in rows] == list(owners.members)
+            and len({r['ticket'] for r in rows}) == len(rows), 'QSA_REPLICA_MEMBERS')
+    dispatch = rows[0]['dispatch']
+    spec = local.CONTRACTS[name]
+    require(dispatch['variant'] == spec.version and not spec.persistent
+            and all(r['method'] == METHOD and r['dispatch'] == dispatch
+                    and r['site'] == rows[0]['site'] for r in rows), 'QSA_REPLICA_SELECTION')
+    for record, identity, boot in zip(rows, identities, owners.boots, strict=True):
+        require(tuple(local_group(identity)) == owners.members and record['rank'] == identity['rank']
+                and identity['replica']['run'] == owners.service and identity['boot'] == boot
+                and record['witness'] == location_identity(identity, record['site'], METHOD,
+                      record['ownership'], dict(ticket=record['ticket'], dispatch=dispatch)),
+                'QSA_REPLICA_WITNESS')
+    width = len(owners.tp[0])
+    for i, tp in enumerate(owners.tp):
+        local.verify_partition(rows[i*width:(i+1)*width], tp, METHOD)
+    return fingerprint(dict(run=owners.service, boots=owners.boots, groups=owners.tp, name=name,
+                            witnesses=[r['witness'] for r in rows]))
+
+
+def verify_copies(rows, owners):
+    """At drain, compare complete reads across DP peers and index reads across TP."""
+    require([r['rank'] for r in rows] == list(owners.members)
+            and [r['boot'] for r in rows] == list(owners.boots), 'QSA_REPLICA_DRAIN')
+    width = len(owners.tp[0])
+    proofs = [r['unmodified'] for r in rows]
+    require(all(p['bytes'] > 0 and p['count'] and
+                all(type(p[k]) is str and len(p[k]) == 64 for k in ('sha256', 'index_sha256'))
+                for p in proofs) and len({p['index_sha256'] for p in proofs}) == 1
+            and proofs[:width] == proofs[width:], 'QSA_REPLICA_CONTENT')
+
+
+class Dispatch(local.BoundDispatch):
+    """Count paired producer differences only after all declared reads close."""
+    def begin(self, pins=()):
+        super().begin(pins)
+        self.shared_fields = {}
+
+    def produce(self, module, source, pair, spans, stream, *, prepared=False, prefix=None):
+        spans = tuple(spans)
+        result = super().produce(module, source, pair, spans, stream,
+                                 prepared=prepared, prefix=prefix)
+        if self.spec.mode == 'shared_int8' and len(spans) > 1:
+            end = spans[-1].stop
+            codes = (result[0][:end] != pair[0][:end]).any(dim=1)
+            scales = result[1][:end].reshape(-1) != pair[1][:end].reshape(-1)
+            changes = [int(v.sum().item()) for v in (codes, scales, codes & scales)]
+            path = self.paths[id(module)]
+            self.shared_fields[path] = changes
+            if prepared:
+                self.shared_fields[self.shared[path]] = changes
+        return result
+
+    def end(self):
+        report = super().end()
+        if self.shared_fields:
+            require(set(self.shared_fields) == set(report['consumed']), 'QSA_SHARED_FIELDS')
+        return report
+
+
+class Session(local.Session):
+    """Do not count dummy runs, even when the scheduler placeholder has tokens."""
+    dispatch_type = Dispatch
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.dummy = self.empty = self.omitted = 0
+        self.sources = []
+
+    def execute(self, base, scheduler_output, *args, **kwargs):
+        inv = self.module.inventory
+        require(base == inv.execute and self.thread is self.frame is self.scope is None
+                and self.dispatch.step is None, 'QSA_REPLICA_REENTRY')
+        call = inv.signature.bind(scheduler_output, *args, **kwargs)
+        call.apply_defaults()
+        dummy = call.arguments['dummy_run']
+        require(type(dummy) is bool and call.arguments['is_profile'] is False, 'QSA_REPLICA_PROFILE')
+        if dummy or scheduler_output.total_num_scheduled_tokens == 0:
+            if dummy:
+                self.dummy += 1
+            else:
+                require(not scheduler_output.num_scheduled_tokens, 'QSA_EMPTY_SCHEDULE')
+                self.empty += 1
+            # Keep all native operations, including DP exchanges, on the original path.
+            return base(scheduler_output, *args, **kwargs)
+        before = len(self.sources) + self.omitted
+        result = super().execute(base, scheduler_output, *args, **kwargs)
+        require(len(self.sources) + self.omitted == before + 1, 'QSA_MISSING_SOURCE')
+        if not self.omitted and self.dispatch.shared_fields:
+            self.sources[-1]['shared_fields'] = self.dispatch.shared_fields
+        return result
+
+    def prepare(self, base, scheduler_output, *args, **kwargs):
+        batch = super().prepare(base, scheduler_output, *args, **kwargs)
+        if self.frame is None:
+            return batch
+        rows, scheduled = self.frame
+        spans = local_spans(rows, scheduled, scheduler_output.total_num_scheduled_tokens)
+        require(0 < len(spans) <= 8 and
+                sum(s.stop-s.start for s in spans) == scheduler_output.total_num_scheduled_tokens,
+                'QSA_REPLICA_SOURCE_BOUND')
+        if len(self.sources) >= 96:
+            self.omitted += 1
+            return batch
+        self.sources.append(dict(counts=[s.stop-s.start for s in spans],
+            requests=[hashlib.sha256(s.sequence.encode()).hexdigest() for s in spans],
+            slots=[rows['request_to_state_slot'][s.sequence] for s in spans]))
+        return batch
+
+    def report(self):
+        rep = super().report()
+        return dict(rep, replica_axis=dict(engine=self.module.inventory.identity['replica']['engine'],
+                    dummy=self.dummy, no_forward=self.empty, omitted=self.omitted, steps=list(self.sources)))
+
+
+class ProducerBinding(local.ProducerBinding):
+    def __init__(self, runner, target, ops):
+        super().__init__(runner, target, ops)
+        self.adapter = Session
