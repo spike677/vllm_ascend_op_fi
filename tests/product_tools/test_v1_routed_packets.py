@@ -194,3 +194,58 @@ class Review(unittest.TestCase):
         for bad in (dict(layer=0),dict(physical=3),dict(local=4),dict(ids=ids[::-1])):
             with self.assertRaisesRegex(ValueError,'EP_PEER'):
                 peers([r],[dict(r,**bad)])
+
+class RoutedAttachment(unittest.TestCase):
+    """Run installed Session.attach end-to-end with owned CPU stand-ins."""
+    def test_resolved_sites_install_and_unwind(self):
+        from unittest.mock import patch
+        from dcatpfi_tools.service_ep_inputs import Session
+        from fault_injection.b3.service_reader_bindings import GMM, GMM_GATE
+
+        def op(x):
+            return x
+
+        native = Box(npu_dequant_swiglu_quant=op, **{GMM_GATE: op})
+        ops = Box(npu_quant_matmul=op, npu_moe_token_unpermute=op, **{GMM: op})
+        runner = Box(execute_model=op, _prepare_inputs=op)
+        run = Box(forward=op, _maybe_reduce_shared_expert_output=op)
+        ctl = Box(_prepare_execution_input=op, _prepare_gate_up_input=op, forward=op)
+        mod = Box(_select_experts=op)
+        disp = Box(token_dispatch=op, token_combine=op)
+        comm = Box(token_dispatcher=disp, finalize=op)
+        path = 'layers.0.mlp.experts.routed_experts'
+        cache = Box(revoked=False, epoch='boot', digest='manifest',
+                    pins={('experts',0): Box(path=path, methods=[mod], split='local')})
+        name = next(n for n in NAMES if RECIPES[n].mode=='saturation')
+        scope = Box(name=name, epoch=cache.epoch, manifest=cache.digest, ticket='single',
+                    physical=[(path, (('experts',0,'local'),))], separate=())
+        inv = Box(runner=runner, ops=ops, identity=dict(rank=0), epoch=cache.epoch,
+                  links=({0:Box()}, {0:run}, {0:ctl}), replay_plan=None, cache=cache,
+                  extra=Box(), sites={0:Box(module=mod, comm=comm)}, dispatchers={id(disp):disp},
+                  current=lambda s: self.assertIs(s,scope))
+        target = Box(inventory=inv, scope=scope)
+        inv.targets = {name:target}
+        watched = [(o, k, v) for o in (runner,run,ctl,mod,disp,ops,native,comm)
+                   for k,v in vars(o).items() if callable(v)]
+        watched.append((torch,'_foreach_add',torch._foreach_add))
+        with patch.object(torch.ops,'_C_ascend',native):
+            session = Session(runner,target,ops,RECIPES[name],measure=False)
+            self.addCleanup(session.detach)
+            for _ in range(2):
+                session.attach()
+                try:
+                    self.assertEqual(len(session.pins),len(watched))
+                    self.assertTrue(all(getattr(o,k) is not v for o,k,v in watched))
+                    # No active logical layer means no change or extra invocation.
+                    self.assertEqual(getattr(ops,GMM)(123),123)
+                    self.assertEqual(getattr(native,GMM_GATE)(234),234)
+                    self.assertEqual(ops.npu_moe_token_unpermute(345),345)
+                finally:
+                    session.detach()
+                self.assertTrue(all(getattr(o,k) is v for o,k,v in watched))
+            with patch.object(ops, GMM, None):
+                with self.assertRaisesRegex(ValueError,'D032_BUSY'):
+                    session.attach()
+                self.assertIsNone(getattr(ops,GMM))
+            self.assertFalse(session.pins)
+            self.assertTrue(all(getattr(o,k) is v for o,k,v in watched))

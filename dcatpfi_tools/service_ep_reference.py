@@ -91,8 +91,8 @@ class Trace(GatherReads):
             bind(d,'token_dispatch',self.observed_dispatch,d)
             bind(d,'token_combine',self.combine)
         bind(torch.ops._C_ascend,GMM_GATE,self.gmm,True)
-        bind(inv.ops,GMM,self.gmm,False)
-        bind(inv.ops,'npu_moe_token_unpermute',self.unpermute)
+        bind(p.inv.ops,GMM,self.gmm,False)
+        bind(p.inv.ops,'npu_moe_token_unpermute',self.unpermute)
         for comm in {id(s.comm):s.comm for s in self.sites.values()}.values():
             bind(comm,'finalize',self.finalized)
 
