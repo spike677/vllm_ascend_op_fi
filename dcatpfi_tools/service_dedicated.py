@@ -92,7 +92,57 @@ class PairedControl:
             return await reference(self,action,payload)
         return await Controller.command(self,action,payload)
 
-    inspect=Controller.inspect
+    async def inspect(self,action,payload):
+        # Controller.command serializes operations, including this complete read.
+        if action!='status' or not self.current or not (
+                getattr(self,'ep_temporary',False) or getattr(self,'ep_snapshots',False)):
+            return await Controller.inspect(self,action,payload)
+        self._ep_samples=[]
+        try:
+            reply=await Controller.inspect(self,action,payload)
+            reply['ep_status_samples']=self._ep_samples
+            return reply
+        finally:
+            self._ep_samples=None
+
+    async def _sample_ep(self,rows):
+        """Re-observe both workers on a clean one-step skew, without issuing a transition."""
+        from fault_injection.b3.environment import fingerprint
+        previous=None
+        for sample in range(3):
+            require(len(rows)==len(self.members) and len(self.held)==len(self.members),
+                    'EP_STATUS_GROUP')
+            current=[]
+            steps=[]
+            for i,(row,rank,boot,held) in enumerate(zip(rows,self.members,self.owners.boots,self.held,strict=True)):
+                r=row['report']
+                require(row['ok'] is True and row['rank']==rank and row['boot']==boot
+                        and row['binding']==self.current['key'] and row['synchronized'] is True
+                        and row['run']==self.service and row['engine']==i and row['stage']=='status'
+                        and r['ticket']==held['unmodified']['ticket']
+                        and r['placement']==self.layout.identity, 'EP_STATUS_OWNER')
+                if self.ep_temporary:
+                    require(r['epoch']==fingerprint([self.current['key'],held['operation'],
+                                                    self.layout.identity]),'EP_STATUS_EPOCH')
+                n=r['steps']
+                require(type(n) is int and len(r['records'])==n==r['completed_steps']
+                        and r['pending_join'] is True and r['open_step'] is False
+                        and r['idle'] is False and r['pins']>0, 'EP_STATUS_INCOMPLETE')
+                if previous is not None:
+                    old=previous[i]
+                    require(r['records'][:old['steps']]==old['records'] and r['pins']==old['pins'],
+                            'EP_STATUS_DRIFT')
+                steps.append(n)
+                current.append(r)
+            self._ep_samples.append(steps)
+            if len(set(steps))==1 or any(r['first_failure'] is not None or r['recovery_required']
+                                        or r['rejected'] or r['attempts']['failed'] for r in current):
+                return rows
+            require(max(steps)-min(steps)==1 and sample<2,'EP_STATUS_SKEW')
+            previous=current
+            rows=await self.d.rpc('status')
+        raise AssertionError('EP_STATUS_UNREACHABLE')
+
     environment=Controller.environment
     metadata=Controller.metadata
 
@@ -168,6 +218,8 @@ class PairedControl:
         rows=await self.d.rpc(stage,**payload)
         if (stage=='status' and (getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False)) and self.current
                 and all(r['binding']==self.current['key'] for r in rows)):
+            if getattr(self,'_ep_samples',None) is not None:
+                rows=await self._sample_ep(rows)
             self.join_ep(rows,'report')
         return rows
 

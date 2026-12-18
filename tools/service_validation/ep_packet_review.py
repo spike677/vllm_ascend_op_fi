@@ -91,8 +91,18 @@ def consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout):
     changed=[Counter(),Counter()]
     effective=[0,0]
     for i,wave in enumerate(result['waves']):
-        rows=doc(label+'-query-'+str(i))['ranks']
+        query=doc(label+'-query-'+str(i))
+        rows=query['ranks']
         reports=[x['value']['report'] for x in rows]
+        if 'ep_status_samples' in query:
+            samples=query['ep_status_samples']
+            require(1<=len(samples)<=3 and samples[-1]==[r['steps'] for r in reports]
+                    and len(set(samples[-1]))==1 and
+                    all(len(z)==len(group) and all(type(n) is int and n>=0 for n in z)
+                        for z in samples) and
+                    all(max(a)-min(a)==1 and all(x<=y for x,y in zip(a,b,strict=True))
+                        for a,b in zip(samples,samples[1:])), 'EP_STATUS_SAMPLES')
+            wave['samples']=samples
         recalculated=packets([dict(r,pending_join=True) for r in reports],layout,group,
                              k=dispatch['k'],epoch=epoch,mode=mode)
         require(canonical(recalculated)==reports,'EP_QUERY_JOIN')

@@ -36,6 +36,7 @@ ACTIVATIONS=tuple(n for n,c in CONTRACTS.items() if c.role==PROJECTION
                   and UNITS.get(c.mode) in ('producer','borrowed_input'))
 EP_INPUTS=tuple(n for n in ACTIVATIONS+NAMES if CONTRACTS[n].mode!='shared_int8')
 EP_SHARED=tuple(n for n in ACTIVATIONS if CONTRACTS[n].mode=='shared_int8')
+EP_ALL=EP_INPUTS+EP_SHARED
 EP_FILTER={'module_glob':W13_MODULE}
 ADAPTER='w4a8_grouped.4'
 METHOD='W4GroupedScaleRead'
@@ -118,11 +119,11 @@ class Inventory(LinearInventory):
         self.adapter=GroupedSession if ep_reader is None else ep_reader
         if ep_reader is not None:
             from .service_expert_replica import validate, describe
-            require((persistent or names in (EP_INPUTS,EP_SHARED)) and validate(runner,identity),'GROUP_EP_TASK')
+            require((persistent or names in (EP_INPUTS,EP_SHARED,EP_ALL)) and validate(runner,identity),'GROUP_EP_TASK')
         else:
             require(identity['profile']=='q4-tp2' and identity['tp']==[0,1]
                     and identity['ep'] is None,'GROUP_PROFILE')
-        require((names in (NAMES,ACTIVATIONS,PERSISTENT) or (names in (EP_INPUTS,EP_SHARED) and ep_reader is not None)) and cache.profile=='q4' and not identity['plugin']
+        require((names in (NAMES,ACTIVATIONS,PERSISTENT) or (names in (EP_INPUTS,EP_SHARED,EP_ALL) and ep_reader is not None)) and cache.profile=='q4' and not identity['plugin']
                 and not identity['measure'] and runner.batch_sharder is None and
                 identity['runtime']==deployment(runner) and identity['runtime']['runner']=='v2',
                 'GROUP_PROFILE')
@@ -211,8 +212,6 @@ class Inventory(LinearInventory):
             if ep_input:
                 require(common['fused']==[True],'GROUP_EP_FUSION')
                 common.update(domain='allgather_source_to_local_slot.1',recovery='temporary_packet')
-                if names==EP_SHARED:
-                    common['scale_domain']='source_engine_valid_batch.1'
         self.targets={}
         for name in names:
             spec=CONTRACTS[name]
@@ -225,6 +224,8 @@ class Inventory(LinearInventory):
             opaque=[x.layer for x in layers if x.fused and unit=='producer']
             dispatch=dict(common,unit=unit,variant=spec.version,mode=spec.mode,
                           opaque_activation_layers=opaque)
+            if ep_input and name in EP_SHARED:
+                dispatch['scale_domain']='source_engine_valid_batch.1'
             ticket=fingerprint(dict(binding=plan['binding'],name=name,dispatch=dispatch,owner=owner))
             witness=location_identity(identity,self.site,method,owner,dict(ticket=ticket,dispatch=dispatch))
             facts=dict(site=self.site,role='projection',method=method,dispatch=dispatch,

@@ -878,6 +878,16 @@ def reference_summary(doc, api, group, archive, model, wheel, software, *, share
                 reviewer=sha(Path(__file__).read_bytes()))
 
 
+def _archive(raw,limit=256*1024*1024):
+    """One inflation for ordinary logs. Fall back to streaming seeks for a large run."""
+    import gzip
+    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+        inflated=stream.read(limit+1)
+    if len(inflated)<=limit:
+        return tarfile.open(fileobj=io.BytesIO(inflated),mode='r:')
+    return tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')
+
+
 def review(folder):
     """Verify the exact wheel, group and generation. Never enroll the test runtime."""
     from dcatpfi_tools.service_install import ROOTS, WITNESS
@@ -885,9 +895,10 @@ def review(folder):
     from fault_injection.b3.service_projection_readers import ReaderStep
     evidence = json.loads((folder/'evidence.json').read_bytes())
     path=folder/'evidence.tar.gz'
-    require(sha(path.read_bytes())==evidence['local_archive_sha256'] and evidence['phase']=='FINISHED'
+    raw=path.read_bytes()
+    require(sha(raw)==evidence['local_archive_sha256'] and evidence['phase']=='FINISHED'
             and evidence['guard_ended'] and not evidence['qualification_granted'],'ARCHIVE')
-    with tarfile.open(path) as tg:
+    with _archive(raw) as tg:
         require(len(tg.getnames())==len(set(tg.getnames())),'DUPLICATE')
         def read(name):
             member=tg.getmember(name)
@@ -914,7 +925,7 @@ def review(folder):
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task=='v41-shared-inputs'
         shared_ffn=inputs or task=='v41-shared-snapshots'
@@ -924,7 +935,8 @@ def review(folder):
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
         shared_packets=task=='q4-ep-shared'
-        packets=shared_packets or task=='q4-ep-inputs'
+        combined_packets=task=='q4-ep-all'
+        packets=combined_packets or shared_packets or task=='q4-ep-inputs'
         ep=packets or task=='q4-ep-w13-snapshots'
         w13=task in ('q4-ep-w13-snapshots','q4-w13-snapshots')
         grouped=packets or w13 or activation or reference or task=='q4-grouped-scale'
@@ -936,7 +948,9 @@ def review(folder):
             from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_record as verify_group
             if packets:
                 from fault_injection.b3.service_expert_binding import EP_INPUTS as NAMES, EP_FILTER as FILTER
-                if shared_packets:
+                if combined_packets:
+                    from fault_injection.b3.service_expert_binding import EP_ALL as NAMES
+                elif shared_packets:
                     from fault_injection.b3.service_expert_binding import EP_SHARED as NAMES
                 units=(*ReaderStep.units,'producer')
             elif w13:
@@ -975,7 +989,7 @@ def review(folder):
         capture=json.loads(read('check/producer-scope.json'))
         defs=json.loads(plan)
         contracts=[v for v in defs['contracts'] if v['unit'] in units]
-        if packets:
+        if packets and not combined_packets:
             contracts=[v for v in contracts if (v['mode']=='shared_int8')==shared_packets]
         if v41 and not snapshots:
             excluded=[v for v in contracts if v['mode']=='shared_int8']
@@ -1096,6 +1110,8 @@ def review(folder):
                                         shared_ffn=shared_ffn,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files))
+        if combined_packets:
+            require(all(w.get('samples') for c in cycles for w in c['waves']),'EP_MISSING_SAMPLES')
         cycles.sort(key=lambda c:c['generation'])
         release=doc('release')
         require(len(doc('completed')['results'])==release['completed']==len(cycles)==2*len(NAMES) and

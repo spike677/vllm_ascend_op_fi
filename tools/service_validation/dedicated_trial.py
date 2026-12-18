@@ -29,7 +29,8 @@ ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
 GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
 EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
-EP_PACKETS=EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
+EP_ALL=PROFILE.get('protocol')=='q4-ep-all'
+EP_PACKETS=EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
 DP_EXPERT=EP_PACKETS or EP_W13
 W13=EP_W13 or PROFILE.get('protocol')=='q4-w13-snapshots'
 GROUPED=EP_PACKETS or W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
@@ -42,12 +43,15 @@ V41_QUERIES=EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS o
 PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or (PRODUCERS and not DP_EXPERT)
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all')),'PRODUCER_ENV')
 if PRODUCERS:
     if EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
-        if EP_SHARED:
-            from fault_injection.b3.service_expert_binding import EP_SHARED as PRODUCTION_NAMES
+        from fault_injection.b3.service_expert_binding import EP_SHARED as SHARED_NAMES
+        if EP_ALL:
+            from fault_injection.b3.service_expert_binding import EP_ALL as PRODUCTION_NAMES
+        elif EP_SHARED:
+            PRODUCTION_NAMES=SHARED_NAMES
     elif W13:
         from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER, verify_group, PERSISTENT
         PRODUCTION_NAMES=PERSISTENT
@@ -190,7 +194,7 @@ def check():
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         if SNAPSHOTS:
             require(all(r['recovery']==STRATEGY for r in reviewed),'SNAPSHOT_STRATEGY')
-        if EP_PACKETS:
+        if EP_PACKETS and not EP_ALL:
             from fault_injection.b3.service_catalogue import CONTRACTS
             reviewed=[r for r in reviewed if (CONTRACTS[r['name']].mode=='shared_int8')==EP_SHARED]
         if V41_QUERIES and not SNAPSHOTS:
@@ -412,7 +416,7 @@ def exercise(n,registry):
     switch,query,off=('enable','status','disable') if registry else ('inject','query','clean')
     command(label+'-show',[prog,'show',selector])
     samples=cases.cases(V41) if TP_SUM or V41 or PRODUCERS else [[0,1],[2,3],[4,5,6]]
-    if EP_SHARED:
+    if EP_PACKETS and n in SHARED_NAMES:
         samples=cases.ep_shared_samples()
     if BOUNDARY:
         samples=cases.boundary_samples()
@@ -429,6 +433,10 @@ def exercise(n,registry):
                 require([r['rank'] for r in q['ranks']]==[0,1] and all(r['ok'] for r in q['ranks']),
                         'QSA_MEMBERS')
             reports=[r['value']['report'] for r in q['ranks']]
+            if EP_PACKETS:
+                require(all(r['first_failure'] is None and not r['rejected'] and not r['pending_join']
+                            and not r['attempts']['failed'] and not r['recovery_required']
+                            for r in reports), 'EP_QUERY_JOIN')
             waves.append(dict(hits=[r['attempts'].get('hits',0) for r in reports],
                               readers=[r['readers'] for r in reports],
                               failures=[r['first_failure'] for r in reports],
