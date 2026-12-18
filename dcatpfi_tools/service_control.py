@@ -236,7 +236,12 @@ class Controller:
                     try:
                         if payload['target_filter'] is None:
                             raise ValueError('B3_TARGET_FILTER_FIELDS')
-                        select([(site,None)], payload['target_filter'])
+                        # A verified multi-site selection must match in full. A
+                        # wildcard display name cannot prove an explicit layer.
+                        paths = selected.get('bound_paths', (site,))
+                        if not paths or len(select([(p,None) for p in paths],
+                                                   payload['target_filter'])) != len(paths):
+                            raise ValueError('SERVICE_PARTIAL_SELECTION')
                     except ValueError as exc:
                         return reject(str(exc), site=site)
                 self.generation += 1

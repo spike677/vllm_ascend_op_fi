@@ -8,7 +8,7 @@ case "$1" in
   --offline) test -f /model/config.json && test -e /dev/davinci2 && test -e /dev/davinci5 ;;
   *) exit 2 ;;
 esac
-unset DCAT_TP_PROFILE DCAT_DEDICATED_TASK DCAT_DISCOVERY_TP DCAT_DISCOVERY_EP LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
+unset DCAT_DP_WEIGHT_LAYERS DCAT_TP_PROFILE DCAT_DEDICATED_TASK DCAT_DISCOVERY_TP DCAT_DISCOVERY_EP LD_PRELOAD ASCEND_RT_VISIBLE_DEVICES VLLM_BATCH_INVARIANT VLLM_SERVER_DEV_MODE
 unset DCAT_SERVICE_ENABLED DCAT_SERVICE_TRIAL_FILE DCAT_SERVICE_SOCKET DCAT_B3_URL DCAT_CAPABILITY_DEPLOYMENT
 unset DCAT_SERVICE_MEASURE DCAT_SERVICE_INDEX_TRACE DCAT_SERVICE_PROJECTION_SURVEY
 export VLLM_PLUGINS=ascend,ascend_kv_connector,ascend_model,ascend_model_loader,ascend_service_profiling,lora_filesystem_resolver,lora_hf_hub_resolver
@@ -31,7 +31,12 @@ if [[ "$protocol" == qsa-plain || "$protocol" == q4-grouped-plain ]]; then
   export VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS=22
   exec timeout -k 45s 3350s python -B /trial/qsa_plain.py "$1"
 fi
-if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$protocol" == q4-ep-shared || "$protocol" == q4-ep-all || "$protocol" == q4-ep-previous || "$protocol" == q4-dp-queries || "$protocol" == q4-ep-stack || "$protocol" == q4-dp-scales ]]; then
+if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$protocol" == q4-ep-shared || "$protocol" == q4-ep-all || "$protocol" == q4-ep-previous || "$protocol" == q4-dp-queries || "$protocol" == q4-ep-stack || "$protocol" == q4-dp-scales || "$protocol" == q4-dp-persistent ]]; then
+  if [[ "$protocol" == q4-dp-persistent ]]; then
+    layers="$(python -I -c "import json;print(json.load(open('/trial/profile.json'))['weight_layers'])")"
+    [[ "$layers" =~ ^[0-9]+(,[0-9]+)*$ ]]
+    export DCAT_DP_WEIGHT_LAYERS="$layers"
+  fi
   [[ "$2" == q4 ]]
   export DCAT_DEDICATED_TASK="$protocol"
 fi

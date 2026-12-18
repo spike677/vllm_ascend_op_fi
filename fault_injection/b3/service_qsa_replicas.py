@@ -1,4 +1,4 @@
-"""QSA temporary inputs and resident scales in a dedicated, replicated V2 service.
+"""QSA temporary inputs and explicitly scoped persistent operands in a dedicated, replicated V2 service.
 
 The controller owns the DP barrier. Each engine uses its own V2 schedule.
 No expert communication or TP broadcast is added to the forward path.
@@ -16,15 +16,49 @@ from .quant_squeeze_join import local_spans
 FILTER = local.FILTER
 TRANSIENT = local.NAMES + local.READERS
 # Full TP1 weight copies exceed the independent backup budget. This
-# explicitly selected deployment only admits the scale and its derivatives.
+# full selection admits scales alone. Weights require explicit layer IDs.
 SCALES = tuple(n for n in local.PERSISTENT if local.CONTRACTS[n].mode == 'weight_scale')
+WEIGHTS = tuple(n for n in local.PERSISTENT if local.CONTRACTS[n].mode == 'weight')
 METHOD = 'QsaProduction.replica.1'
+
+
+def weight_subset(value):
+    """Only individually named, canonical layer IDs in the installed exercise."""
+    from .target_filter import normalize
+    text=normalize(dict(layers=value))['layers']
+    require(text==value and '-' not in text, 'QSA_WEIGHT_SELECTION')
+    return tuple(int(token) for token in text.split(','))
+
+
+def weight_filter(layers):
+    text=','.join(map(str,layers))
+    require(weight_subset(text)==layers,'QSA_WEIGHT_SELECTION')
+    return dict(FILTER,layers=text)
 RUNNERS = (
     ('vllm_ascend.worker.v2.model_runner', 'NPUModelRunner',
      'd19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066'),
     ('vllm.v1.worker.gpu.model_runner', 'GPUModelRunner',
      '50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72'),
 )
+
+
+def weight_paths(dispatch,layers):
+    """A selected layer always owns a complete, disjoint QKV/index pair."""
+    from .target_filter import select
+    criteria=weight_filter(layers)
+    require(dispatch['filter']==criteria and tuple(dispatch['geometry']['layers'])==layers
+            and len(dispatch['readers'])==len(layers), 'QSA_WEIGHT_SELECTION')
+    paths=[]
+    for pair in dispatch['readers']:
+        layer=pair['layer']
+        names=[pair[k] for k in ('qkv','index')]
+        require(type(layer) is int and layer in layers and
+                len(select([(p,None) for p in names],dict(FILTER,layers=str(layer))))==2,
+                'QSA_WEIGHT_PATH')
+        paths.extend(names)
+    require(len(set(paths))==2*len(layers) and
+            sorted(r['layer'] for r in dispatch['readers'])==list(layers),'QSA_WEIGHT_DUPLICATE')
+    return tuple(paths)
 
 
 def local_group(identity):
@@ -63,17 +97,18 @@ def runner_signature(runner):
 
 
 class Inventory(local.Inventory):
-    snapshot_cohorts = (SCALES,)
+    snapshot_cohorts = (SCALES, local.PERSISTENT)
 
-    def __init__(self, runner, identity, cache, ops, *, names):
+    def __init__(self, runner, identity, cache, ops, *, names, weight_layers=None):
         local_group(identity)
-        require(names in (TRANSIENT, SCALES) and names and identity['tp'] == [identity['rank']]
+        require((names==local.PERSISTENT)==(weight_layers is not None), 'QSA_WEIGHT_EXPLICIT')
+        require(names in (TRANSIENT, SCALES, local.PERSISTENT) and names and identity['tp'] == [identity['rank']]
                 and identity['replica']['worker_rank'] == 0
                 and cache.profile == 'q4' and runner.batch_sharder is None
                 and identity['runtime'] == deployment(runner), 'QSA_REPLICA_SCOPE')
         self.signature = runner_signature(runner)
         self.execute = runner.execute_model
-        super().__init__(runner, identity, cache, ops, names=names)
+        super().__init__(runner, identity, cache, ops, names=names,weight_layers=weight_layers)
 
     method = METHOD
     bind_layers = staticmethod(local.separate_layers)
@@ -84,7 +119,7 @@ class Inventory(local.Inventory):
         target = self.targets[name]
         env = self.identity
         members = local_group(env)
-        require(name in TRANSIENT + SCALES and self.runner.execute_model == self.execute and
+        require(name in TRANSIENT + local.PERSISTENT and self.runner.execute_model == self.execute and
                 env['runtime'] == deployment(self.runner), 'QSA_REPLICA_CHANGED')
         self.current(target.scope)
         facts = dict(target.facts)
@@ -93,15 +128,20 @@ class Inventory(local.Inventory):
         return facts, target, Session
 
 
-def verify_sites(rows, owners, identities, name):
+def verify_sites(rows, owners, identities, name, *, weight_layers=None):
     """Partition each TP group separately. Bind both copies to the same selection."""
-    require(name in TRANSIENT + SCALES and len(rows) == len(identities) == len(owners.members)
+    require((name in WEIGHTS)==(weight_layers is not None), 'QSA_WEIGHT_EXPLICIT')
+    if weight_layers is not None:
+        weight_filter(weight_layers)
+    require(name in TRANSIENT + local.PERSISTENT and len(rows) == len(identities) == len(owners.members)
             and len(owners.tp) == 2 and [r['rank'] for r in rows] == list(owners.members)
             and len({r['ticket'] for r in rows}) == len(rows), 'QSA_REPLICA_MEMBERS')
     dispatch = rows[0]['dispatch']
+    if weight_layers is not None:
+        weight_paths(dispatch,weight_layers)
     spec = local.CONTRACTS[name]
     from .service_projection_snapshots import STRATEGY
-    require((name in SCALES) == spec.persistent and
+    require((name in local.PERSISTENT) == spec.persistent and
             (dispatch.get('recovery') == STRATEGY if spec.persistent else 'recovery' not in dispatch),
             'QSA_REPLICA_RECOVERY')
     require(dispatch['variant'] == spec.version
@@ -115,7 +155,7 @@ def verify_sites(rows, owners, identities, name):
                 'QSA_REPLICA_WITNESS')
     width = len(owners.tp[0])
     for i, tp in enumerate(owners.tp):
-        local.verify_partition(rows[i*width:(i+1)*width], tp, METHOD)
+        local.verify_partition(rows[i*width:(i+1)*width], tp, METHOD,weight_layers=weight_layers)
     return fingerprint(dict(run=owners.service, boots=owners.boots, groups=owners.tp, name=name,
                             witnesses=[r['witness'] for r in rows]))
 
@@ -132,15 +172,21 @@ def verify_copies(rows, owners):
             and proofs[:width] == proofs[width:], 'QSA_REPLICA_CONTENT')
 
 
-def scale_copies(sites, rows, owners, stage):
+def snapshot_copies(sites, rows, owners, stage):
     """Compare the same TP slice across DP plus all copies of the index."""
     require(stage in ('drained','applied') and len(sites)==len(rows)==len(owners.members)
-            and rows and all(row['name'] in SCALES for row in rows), 'QSA_SCALE_SCOPE')
+            and rows and all(row['name']==rows[0]['name'] in local.PERSISTENT for row in rows), 'QSA_SNAPSHOT_SCOPE')
     head=rows[0]
     owners.phase(rows,stage=stage,operation=head['operation'],
                  stamp={k:head[k] for k in ('service','generation','owner','action')})
     require(head['action']=='enable', 'QSA_SCALE_ACTION')
-    return owners.linear(sites,rows,'weight_scale',stage=stage)
+    proof=owners.linear(sites,rows,local.CONTRACTS[head['name']].mode,stage=stage)
+    if head['name'] in WEIGHTS:
+        fields=[(row['unmodified'] if stage=='drained' else row)['protected'] for row in rows]
+        require(all(x==fields[0] and x['fields']>0 and x['bytes']>0 and len(x['sha256'])==64
+                    for x in fields),'QSA_PROTECTED_COPIES')
+        proof['protected']=fields[0]
+    return proof
 
 
 class Dispatch(local.BoundDispatch):
@@ -229,3 +275,46 @@ class ProducerBinding(local.ProducerBinding):
     def __init__(self, runner, target, ops):
         super().__init__(runner, target, ops)
         self.adapter = Session
+
+    def protected(self):
+        # An explicit local weight edit cannot alter another layer or any scale.
+        # Read serially within the largest selected readback workspace. No
+        # second undo set is retained or shared between replicas.
+        from .service_reload_evidence import bytes_of
+        inv=self.target.inventory
+        selected={p for p,_ in self.target.scope.physical}
+        limit=max(t.untyped_storage().nbytes() for pin in inv.cache.pins.values()
+                  if pin.path in selected for _,t,_ in pin.pointers)
+        fields={}
+        if self.live is not None:
+            require(self.matches(), 'QSA_PROTECTED_HOOK')
+            self.live.dispatch.check_targets(self.live.pins)
+        untouched=[]
+        for _,_,route in inv.layers:
+            for label,role in (('qkv','qkv'),('index','qsa_index')):
+                pin=inv.cache.pins[role,route['layer']]
+                if self.live is None or pin.path not in selected:
+                    pin.check_live(inv.cache.model,inv.cache.prefix)
+                require(pin.path==route[label], 'QSA_WEIGHT_TARGET_CHANGED')
+                if pin.path not in selected:
+                    untouched.append(pin.path)
+                for key,t,_ in pin.pointers:
+                    if pin.path in selected and key=='weight':
+                        continue
+                    require(t.untyped_storage().nbytes()<=limit,'QSA_PROTECTED_READBACK_BUDGET')
+                    fields[pin.path+'.'+key]=bytes_of(t)
+        return dict(untouched=sorted(untouched),fields=len(fields),
+                    bytes=sum(v['nbytes'] for v in fields.values()),sha256=fingerprint(fields))
+
+    def _weights(self,originals=None):
+        result=super()._weights(originals)
+        if self.target.scope.name in WEIGHTS:
+            result['protected']=self.protected()
+        return result
+
+    def step(self,stage,stamp,name,*,operation=None,vote=None):
+        record=super().step(stage,stamp,name,operation=operation,vote=vote)
+        if name in WEIGHTS and stamp['action']=='enable' and stage=='applied':
+            record['protected']=self.protected()
+            require(record['protected']==self._before['protected'],'QSA_PROTECTED_OPERAND')
+        return record

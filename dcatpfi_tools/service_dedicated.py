@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries, ep_layers, dp_scales
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries, ep_layers, dp_scales, dp_layers, dp_persistent
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -73,7 +73,8 @@ class PairedControl:
         if os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-reference','v41-shared-reference') and action!='status':
             from .service_control import reject
             return reject('REFERENCE_ONLY')
-        require(getattr(self,'replicated_scales',False)==dp_scales(),'DP_SCALE_TASK_DRIFT')
+        require(getattr(self,'replicated_snapshots',False)==(dp_persistent() or dp_scales())
+                and getattr(self,'weight_layers',None)==dp_layers(),'DP_SNAPSHOT_TASK_DRIFT')
         require(getattr(self,'replicated_queries',False)==dp_queries(),'DP_QUERY_TASK_DRIFT')
         require(getattr(self,'ep_layers',False)==ep_layers(),'DEDICATED_LAYER_DRIFT')
         require(getattr(self,'ep_temporary',False)==ep_packets(),'EP_INPUT_DRIFT')
@@ -83,6 +84,8 @@ class PairedControl:
         if producers() and action=='enable':
             impl=projection_adapter()
             FILTER=impl.W13_FILTER if w13_trial() else impl.EP_FILTER if ep_packets() and not ep_layers() else impl.FILTER
+            if dp_persistent() and type(payload) is dict and payload.get('name') in impl.WEIGHTS:
+                FILTER=impl.weight_filter(self.weight_layers)
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
                 return reject('EXPLICIT_SHARED_SCOPE_REQUIRED' if v41_queries() and
@@ -158,7 +161,8 @@ class PairedControl:
         self.ep_temporary=ep_packets()
         self.ep_layers=ep_layers()
         self.replicated_queries=dp_queries()
-        self.replicated_scales=dp_scales()
+        self.replicated_snapshots=dp_persistent() or dp_scales()
+        self.weight_layers=dp_layers()
         self.held=None
         self.gate, self.census, self.d = gate,census,gate.local
         self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
@@ -260,11 +264,15 @@ class PairedControl:
             try:
                 if getattr(self,'replicated_queries',False):
                     ordered = [records[r] for r in self.members]
-                    target = projection_adapter().verify_sites(ordered,self.owners,self.identity,name)
+                    adapter=projection_adapter()
+                    subset=self.weight_layers if name in adapter.WEIGHTS else None
+                    target=adapter.verify_sites(ordered,self.owners,self.identity,name,weight_layers=subset)
                     grants = {permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
                     require(len(grants)==1 and all(x['permit'] in grants for x in ordered),'DP_QUERY_PERMIT')
                     sites[name] = dict(site=ordered[0]['site'],permit=grants.pop(),
                                        discovery={str(r):v for r,v in records.items()},target=target)
+                    if subset:
+                        sites[name]['bound_paths']=adapter.weight_paths(ordered[0]['dispatch'],subset)
                     continue
                 if getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False):
                     from fault_injection.b3.service_expert_replica import verify, verify_inputs
@@ -433,8 +441,9 @@ class PairedControl:
         await state(True)
         ev['drained_apis']=await g.confirm(self.census,op)
         snapshots=enable and snapshot_task()
-        scaled=getattr(self,'replicated_scales',False)
-        require(scaled==dp_scales() and (not scaled or name in scope()),'DP_SCALE_CONTROL')
+        scaled=getattr(self,'replicated_snapshots',False)
+        require(scaled==(dp_scales() or dp_persistent()) and (not scaled or name in scope())
+                and getattr(self,'weight_layers',None)==dp_layers(),'DP_SNAPSHOT_CONTROL')
         ep=getattr(self,'ep_snapshots',False)
         placement=None
         transient=getattr(self,'ep_temporary',False)
@@ -482,7 +491,7 @@ class PairedControl:
             try:
                 projection_adapter().verify_copies(prepared,self.owners)
                 if scaled:
-                    ev['copied_before']=projection_adapter().scale_copies(sites,prepared,self.owners,'drained')
+                    ev['copied_before']=projection_adapter().snapshot_copies(sites,prepared,self.owners,'drained')
             except (ValueError, KeyError, TypeError) as exc:
                 admitted=False
                 ev['first_refusal']=dict(error='DP_QUERY_REPLICA_DRIFT '+str(exc)[:120])
@@ -525,7 +534,9 @@ class PairedControl:
                 try:
                     check_group(CONTRACTS[name].mode,sites,prepared,applied,placement=placement)
                     if scaled:
-                        ev['copied_after']=projection_adapter().scale_copies(sites,applied,self.owners,'applied')
+                        ev['copied_after']=projection_adapter().snapshot_copies(sites,applied,self.owners,'applied')
+                        require(ev['copied_before'].get('protected')==ev['copied_after'].get('protected'),
+                                'QSA_PROTECTED_MISMATCH')
                     if w13_trial():
                         if not all(a['written']['target_sha256']==r['target_sha256']
                                    for a,r in zip(applied,ev['reserved'],strict=True)):

@@ -36,11 +36,12 @@ EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
 EP_PACKETS=EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
 DP_EXPERT=EP_PACKETS or EP_W13
 DP_SCALES=PROFILE.get('protocol')=='q4-dp-scales'
-DP_QUERIES=DP_SCALES or PROFILE.get('protocol')=='q4-dp-queries'
+DP_PERSISTENT=PROFILE.get('protocol')=='q4-dp-persistent'
+DP_QUERIES=DP_PERSISTENT or DP_SCALES or PROFILE.get('protocol')=='q4-dp-queries'
 W13=EP_W13 or PROFILE.get('protocol')=='q4-w13-snapshots'
 GROUPED=EP_PACKETS or W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
 SHARED_SNAPSHOTS=PROFILE.get('protocol')=='v41-shared-snapshots'
-SNAPSHOTS=DP_SCALES or W13 or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
+SNAPSHOTS=DP_PERSISTENT or DP_SCALES or W13 or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
 SHARED_REFERENCE=PROFILE.get('protocol')=='v41-shared-reference'
 SHARED_INPUTS=PROFILE.get('protocol') in ('v41-shared-inputs','v41-batched-shared')
 ROUTED_BATCH=PROFILE.get('protocol')=='v41-batched-routed'
@@ -50,7 +51,7 @@ V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARE
 PRODUCERS=DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent')),'PRODUCER_ENV')
 if PRODUCERS:
     if EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
@@ -92,6 +93,10 @@ if PRODUCERS:
                   protocol=os.environ['DCAT_DEDICATED_TASK'])
     if not V41:
         expected['api_count']=1
+    if DP_PERSISTENT:
+        from fault_injection.b3.service_qsa_replicas import WEIGHTS,weight_filter,weight_subset
+        WEIGHT_LAYERS=weight_subset(PROFILE['weight_layers'])
+        expected['weight_layers']=os.environ['DCAT_DP_WEIGHT_LAYERS']
     if 'exercise' in PROFILE:
         require(V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
         expected['exercise']=PROFILE['exercise']
@@ -194,7 +199,8 @@ def check():
             root,*rest=module.split('.')
             base,=find_spec(root).submodule_search_locations
             return hashlib.sha256(Path(base,*rest).with_suffix('.py').read_bytes()).hexdigest()
-        require(dp.dp_scales()==DP_SCALES and dp.snapshot_task()==DP_SCALES,'DP_SNAPSHOT_MODE')
+        require(dp.dp_scales()==DP_SCALES and dp.dp_persistent()==DP_PERSISTENT and
+                dp.snapshot_task()==(DP_SCALES or DP_PERSISTENT),'DP_SNAPSHOT_MODE')
         require(cfg.data_parallel_size==cfg.data_parallel_size_local==2 and API_COUNT==1
                 and callable(verify_sites) and all(source_sha(m)==s
                 for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
@@ -439,7 +445,8 @@ def authorize():
                 from fault_injection.b3.service_qsa_replicas import verify_sites
                 from fault_injection.b3.service_snapshot_ownership import Owners
                 roster=Owners.bind(census,snapshots[0]['identity'])
-                verify_sites([records[str(r)] for r in roster.members],roster,snapshots[0]['identity'],n)
+                verify_sites([records[str(r)] for r in roster.members],roster,snapshots[0]['identity'],n,
+                             weight_layers=WEIGHT_LAYERS if DP_PERSISTENT and n in WEIGHTS else None)
             elif DP_EXPERT:
                 from fault_injection.b3.service_expert_replica import verify,verify_inputs
                 from fault_injection.b3.service_snapshot_ownership import Owners
@@ -498,7 +505,11 @@ def exercise(n,registry):
     if paired:
         samples=cases.previous_samples()
     base=infer(label+'-base',samples[0],previous=paired)
-    options=['--module-glob',FILTER['module_glob']] if PRODUCERS else []
+    criteria=FILTER if PRODUCERS else {}
+    options=['--module-glob',criteria['module_glob']] if PRODUCERS else []
+    if DP_PERSISTENT and n in WEIGHTS:
+        criteria=weight_filter(WEIGHT_LAYERS)
+        options.extend(['--layers',criteria['layers']])
     opened=command(label+'-open',[prog,switch,selector,*options])
     try:
         waves=[]
@@ -547,7 +558,7 @@ def exercise(n,registry):
                 continued=multiple,baseline=[x['tokens'] for x in base],
                 restored=[x['tokens'] for x in restored],audit=True,qualification_granted=False)
     if PRODUCERS:
-        result.update(changed_read_deltas=triggers,selection=FILTER,partial_scope=True)
+        result.update(changed_read_deltas=triggers,selection=criteria,partial_scope=True)
     save(label+'-result',result)
     if EP_PACKETS:
         require(all(r['attempts']['failed']==0 and not r['pending_join']

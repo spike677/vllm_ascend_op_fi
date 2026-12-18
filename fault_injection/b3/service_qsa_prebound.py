@@ -106,7 +106,7 @@ class Inventory:
 
     snapshot_cohorts = (PERSISTENT,)
 
-    def __init__(self,runner,identity,cache,ops,*,names=NAMES):
+    def __init__(self,runner,identity,cache,ops,*,names=NAMES,weight_layers=None):
         self.runner,self.identity,self.cache=runner,identity,cache
         self.epoch=identity['boot']
         self.layers=self.bind_layers(runner,identity,cache,ops.get_npu_format)
@@ -115,20 +115,33 @@ class Inventory:
         self.site=cache.prefix+'.*.self_attn.*'
         resident=names in self.snapshot_cohorts
         require(resident or names in (NAMES,READERS,NAMES+READERS),'COHORT')
+        if weight_layers is not None:
+            require(resident and any(CONTRACTS[n].mode=='weight' for n in names)
+                    and type(weight_layers) is tuple and weight_layers
+                    and all(type(i) is int and i>=0 for i in weight_layers)
+                    and weight_layers==tuple(sorted(set(weight_layers))), 'QSA_WEIGHT_SELECTION')
         for name in names:
-            scope=selection(cache,runner,identity,self.epoch,name,module_glob=FILTER['module_glob'])
-            require(len(scope.separate)==len(self.layers) and CONTRACTS[name].persistent==resident,
+            # Select complete physical pairs only. Resolve the full geometry once
+            # so that omitted or aliased logical layers fail before admission.
+            wanted=weight_layers if CONTRACTS[name].mode=='weight' else None
+            layers=self.layers
+            criteria=FILTER
+            if wanted is not None:
+                layers=tuple(rec for rec in layers if rec[1]['layer'] in wanted)
+                criteria=dict(FILTER,layers=','.join(map(str,wanted)))
+            scope=selection(cache,runner,identity,self.epoch,name,layers=wanted,module_glob=FILTER['module_glob'])
+            require(len(scope.separate)==len(layers) and CONTRACTS[name].persistent==resident,
                     'PHYSICAL_CLOSURE')
             cfg=cache.geometry
-            geometry=dict(layers=sorted(layer for role,layer in cache.logical if role=='qkv'),
+            geometry=dict(layers=sorted(record[1]['layer'] for record in layers),
                           q=cfg['num_attention_heads'],kv=cfg['num_key_value_heads'],dim=cfg['head_dim'],
                           index=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim'])
             dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,geometry=geometry,
-                          filter=FILTER,readers=[x[2] for x in self.layers],partial_scope=True)
+                          filter=criteria,readers=[x[2] for x in layers],partial_scope=True)
             if resident:
                 from .service_projection_snapshots import STRATEGY
                 dispatch['recovery']=STRATEGY
-            owners=[x[1] for x in self.layers]
+            owners=[x[1] for x in layers]
             args=dict(ticket=scope.ticket,dispatch=dispatch)
             witness=location_identity(identity,self.site,self.method,owners,args)
             facts=dict(site=self.site,role='projection',method=self.method,dispatch=dispatch,
@@ -330,14 +343,18 @@ def verify_group(rows,members):
     verify_partition(rows,members,METHOD)
 
 
-def verify_partition(rows,members,method):
+def verify_partition(rows,members,method,*,weight_layers=None):
     require(members and len(rows)==len(set(members))==len(members),'GROUP')
     require(len({x['witness'] for x in rows})==len({x['ticket'] for x in rows})==len(members)
             and all(x['method']==method and x['dispatch']==rows[0]['dispatch']
                     and x['site']==rows[0]['site'] for x in rows),'PARTIES')
     dispatch=rows[0]['dispatch']
     geometry=dispatch['geometry']
-    require(dispatch['partial_scope'] is True and dispatch['filter']==FILTER
+    expected=FILTER
+    if weight_layers is not None:
+        require(tuple(geometry['layers'])==weight_layers, 'QSA_WEIGHT_SELECTION')
+        expected=dict(FILTER,layers=','.join(map(str,weight_layers)))
+    require(dispatch['partial_scope'] is True and dispatch['filter']==expected
             and len(geometry['layers'])==len(set(geometry['layers']))>0,'COVERAGE')
     layers=sorted(geometry['layers'])
     require(sorted(x['layer'] for x in dispatch['readers'])==layers,'MISSING_READER')

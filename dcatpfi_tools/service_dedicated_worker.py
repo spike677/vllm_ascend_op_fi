@@ -40,12 +40,23 @@ def grouped():
     return ep_packets() or w13_trial() or os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')
 
 
+def dp_persistent():
+    return os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-persistent'
+
+
+def dp_layers():
+    if not dp_persistent():
+        return None
+    from fault_injection.b3.service_qsa_replicas import weight_subset
+    return weight_subset(os.environ.get('DCAT_DP_WEIGHT_LAYERS'))
+
+
 def dp_scales():
     return os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-scales'
 
 
 def snapshot_task():
-    return dp_scales() or w13_trial() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
+    return dp_persistent() or dp_scales() or w13_trial() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
 
 
 def ep_inputs():
@@ -58,7 +69,7 @@ def v41_queries():
 
 
 def dp_queries():
-    return dp_scales() or os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-queries'
+    return dp_persistent() or dp_scales() or os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-queries'
 
 
 def projection_adapter():
@@ -88,6 +99,8 @@ def scope():
     if producers():
         if dp_queries():
             require(os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','DP_QUERY_SCOPE')
+            if dp_persistent():
+                return projection_adapter().local.PERSISTENT
             return projection_adapter().SCALES if dp_scales() else projection_adapter().TRANSIENT
         if ep_w13() or ep_packets():
             require(os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','EP_PRODUCER_SCOPE')
@@ -242,7 +255,7 @@ class DedicatedWorker:
                     projection_start(self,row['identity'])
                     cache,error=self._dcat_projection_cache
                     require(cache is not None and not error,'EP_INVENTORY '+str(error)[:120])
-                    options = {} if dp_queries() else dict(
+                    options = dict(weight_layers=dp_layers()) if dp_queries() else dict(
                         ep_reader=PacketSession if ep_packets() else ExpertScaleSession)
                     if ep_layers():
                         options.update(ep_reader=LayerSession,ep_layers=True)

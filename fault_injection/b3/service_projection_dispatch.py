@@ -146,9 +146,7 @@ class BoundDispatch:
         require(not self.failure and not self.cache.revoked and
                 self.cache.epoch==self.scope.epoch,'GENERATION')
 
-    def begin(self, pins=()):
-        self._live()
-        require(self.step is None,'ACTIVE')
+    def check_targets(self, pins=()):
         # Validate object identity without a second candidate search or a
         # weight transfer. Bound methods changed by this adapter must be
         # checked against its own pins by the caller.
@@ -173,6 +171,11 @@ class BoundDispatch:
                 require(len(now)==len(item.pointers) and
                         all(a==b and t is u and layout(u)==desc
                             for (a,t,desc),(b,u) in zip(item.pointers,now,strict=True)),'STALE_STORAGE')
+
+    def begin(self, pins=()):
+        self._live()
+        require(self.step is None,'ACTIVE')
+        self.check_targets(pins)
         if UNITS[self.spec.mode] in PersistentStep.units:
             self.step=PersistentStep(self.spec,self.modules,self.lease)
         elif UNITS[self.spec.mode] in ReaderStep.units:

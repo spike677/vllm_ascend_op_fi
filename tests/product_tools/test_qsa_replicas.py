@@ -21,7 +21,7 @@ class Replicas(unittest.TestCase):
         self.addCleanup(self.rig.doCleanups)
         self.owners = Owners('q', ((0,), (1,)), (0, 1), ('first','second'))
 
-    def make(self, rank, names=replica.TRANSIENT):
+    def make(self, rank, names=replica.TRANSIENT, *, weight_layers=None):
         rig, _ = self.rig.build(rank)
         runner = rig.runner
         original = runner.execute_model
@@ -49,7 +49,7 @@ class Replicas(unittest.TestCase):
                    software={'sha256':'test'}, runtime=replica.deployment(runner))
         cache = BoundInventory(runner, env, env['boot'], digest, spec)
         with patch.object(replica,'runner_signature',return_value=inspect.signature(execute)):
-            inv = replica.Inventory(runner, env, cache, rig.ops, names=names)
+            inv = replica.Inventory(runner, env, cache, rig.ops, names=names,weight_layers=weight_layers)
         return rig, inv
 
     def test_only_dedicated_scope(self):
@@ -147,7 +147,40 @@ class Replicas(unittest.TestCase):
             self.assertEqual(binding.snapshot(),dict(idle=True,pins=0))
 
 
+    def test_weight_selection_is_explicit_and_closed(self):
+        for v in (None, '', '3,3','003,7', '7,3','3-7', '2,', '*'):
+            with self.subTest(v=v), self.assertRaises(ValueError):
+                replica.weight_subset(v)
+        with self.assertRaisesRegex(ValueError,'WEIGHT_EXPLICIT'):
+            self.make(0,replica.local.PERSISTENT)
+        with self.assertRaisesRegex(ValueError,'PARTIAL_LAYER_MATCH|LAYERS'):
+            self.make(0,replica.local.PERSISTENT,weight_layers=(0,3))
+        with patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-persistent',
+                        DCAT_DEDICATED_DP='isolated-q4-2x1',DCAT_DP_WEIGHT_LAYERS='3,19,39'):
+            self.assertTrue(worker.dp_queries() and worker.snapshot_task())
+            self.assertEqual(worker.scope(),replica.local.PERSISTENT)
+            layers=worker.dp_layers()
+            _,inv=self.make(0,worker.scope(),weight_layers=layers)
+            w=inv.targets[replica.WEIGHTS[0]]
+            s=inv.targets[replica.SCALES[0]]
+            self.assertEqual(len(w.scope.physical),6)
+            self.assertEqual(len(s.scope.physical),20)
+            self.assertNotEqual(s.scope.selection,w.scope.selection)
+            d=deepcopy(w.facts['dispatch'])
+            self.assertEqual(len(replica.weight_paths(d,layers)),6)
+            with self.assertRaises(ValueError):
+                replica.weight_paths(d,(3,19))
+            d['readers'][0]['index']=d['readers'][1]['index']
+            with self.assertRaises(ValueError):
+                replica.weight_paths(d,layers)
+
     def test_scale_writes_use_independent_backups_and_verified_replica_columns(self):
+        self.exercise_snapshot('weight_scale')
+
+    def test_weight_pairs_only_selected_layers_restore_and_reopen(self):
+        self.exercise_snapshot('weight',(3,19,39))
+
+    def exercise_snapshot(self,mode,weight_layers=None):
         import torch
         from test_projection_snapshots import local_step
         from fault_injection.b3.service_projection_snapshots import check_group
@@ -156,15 +189,24 @@ class Replicas(unittest.TestCase):
             self.assertEqual(worker.scope(),replica.SCALES)
             name,=worker.scope()
             self.assertEqual(replica.local.CONTRACTS[name].mode,'weight_scale')
+        names=replica.SCALES
+        if weight_layers:
+            names=replica.local.PERSISTENT
+            name,=replica.WEIGHTS
         pairs=[]
         for rank in self.owners.members:
             with torch.random.fork_rng(devices=[]):
                 torch.manual_seed(13)
-                pairs.append(self.make(rank,replica.SCALES))
+                pairs.append(self.make(rank,names,weight_layers=weight_layers))
         env=[inv.identity for _,inv in pairs]
         sites=[inv.discovery([name],self.rig.boots)[name] for _,inv in pairs]
         self.assertTrue(all(s['reason']=='ValueError SERVICE_READ_ONLY' for s in sites))
-        replica.verify_sites(sites,self.owners,env,name)
+        replica.verify_sites(sites,self.owners,env,name,weight_layers=weight_layers)
+        if weight_layers:
+            with self.assertRaises(ValueError):
+                replica.verify_sites(sites,self.owners,env,name,weight_layers=(3,))
+        original=[{k:pin.methods[0].weight.detach().clone() for k,pin in inv.cache.pins.items()
+                   if k[0] in ('qkv','qsa_index')} for _,inv in pairs]
         bindings=[replica.ProducerBinding(rig.runner,inv.targets[name],rig.ops) for rig,inv in pairs]
         for generation in (1,2):
             stamp=dict(owner='unit',service='q',generation=generation,action='enable')
@@ -175,14 +217,28 @@ class Replicas(unittest.TestCase):
             before=[row(i,'drained','on',stamp,local_step(b,'drained',stamp,name))
                     for i,b in enumerate(bindings)]
             replica.verify_copies(before,self.owners)
-            proof=replica.scale_copies(sites,before,self.owners,'drained')
+            proof=replica.snapshot_copies(sites,before,self.owners,'drained')
             self.assertGreater(proof['tp_columns'],0)
             self.assertEqual(proof['replicated'],proof['tp_columns'])
             self.assertEqual(set(before[0]['undo']['before']),set(before[1]['undo']['before']))
             applied=[row(i,'applied','on',stamp,local_step(b,'applied',stamp,name))
                      for i,b in enumerate(bindings)]
-            check_group('weight_scale',sites,before,applied)
-            replica.scale_copies(sites,applied,self.owners,'applied')
+            check_group(mode,sites,before,applied)
+            for (_,inv),values in zip(pairs,original,strict=True):
+                for key,weight in values.items():
+                    affected=bool(weight_layers and key[1] in weight_layers)
+                    self.assertEqual(not torch.equal(weight,inv.cache.pins[key].methods[0].weight),affected)
+            applied_proof=replica.snapshot_copies(sites,applied,self.owners,'applied')
+            if weight_layers:
+                self.assertEqual(proof['protected'],applied_proof['protected'])
+                self.assertEqual(len(proof['protected']['untouched']),2*(10-len(weight_layers)))
+                bad=deepcopy(applied)
+                bad[0]['protected']['sha256']='a'*64
+                with self.assertRaisesRegex(ValueError,'PROTECTED_COPIES'):
+                    replica.snapshot_copies(sites,bad,self.owners,'applied')
+                obj,key,_,_,_=bindings[0].live.pins[-1]
+                with patch.object(obj,key,lambda *a: None),self.assertRaisesRegex(ValueError,'PROTECTED_HOOK'):
+                    bindings[0].protected()
             for phase,rows,fields in [('drained',before,('undo','before')),('applied',applied,('written','modified'))]:
                 for bad in ('rank','main','index','owner','generation'):
                     altered=deepcopy(rows)
@@ -194,14 +250,14 @@ class Replicas(unittest.TestCase):
                     else:
                         other[bad]='foreign'
                     with self.subTest(phase=phase,bad=bad), self.assertRaises(ValueError):
-                        replica.scale_copies(sites,altered,self.owners,phase)
+                        replica.snapshot_copies(sites,altered,self.owners,phase)
             for b,(rig,_) in zip(bindings,pairs,strict=True):
                 sched=NS(length=4,num_scheduled_tokens={'first':3,'second':1},total_num_scheduled_tokens=4)
                 rig.runner.execute_model(sched,None,True)
                 self.assertFalse(b.snapshot()['readers'])
                 for _ in range(2):
                     rig.runner.execute_model(sched)
-                self.assertEqual(b.snapshot()['events']['persistent_reads'],40)
+                self.assertEqual(b.snapshot()['events']['persistent_reads'],4*len(weight_layers) if weight_layers else 40)
             stop=dict(stamp,action='disable')
             after=[]
             for i,b in enumerate(bindings):
@@ -209,7 +265,54 @@ class Replicas(unittest.TestCase):
                 receipt=b.step('applied',stop,name)
                 after.append(row(i,'applied','off',stop,dict(receipt,binding=None)))
             self.owners.clean(before,after)
+            for (_,inv),values in zip(pairs,original,strict=True):
+                for key,weight in values.items():
+                    self.assertTrue(torch.equal(weight,inv.cache.pins[key].methods[0].weight))
             altered=deepcopy(after)
             altered[1]['physical_recovery'][0]['byte_equal']=False
             with self.assertRaisesRegex(ValueError,'RECOVERY_BYTES'):
                 self.owners.clean(before,altered)
+
+class ReplicaScope(unittest.IsolatedAsyncioTestCase):
+    async def test_explicit_command_bound_paths_and_task_drift(self):
+        import asyncio
+        from unittest.mock import AsyncMock
+        from dcatpfi_tools.service_dedicated import PairedControl
+        name,=replica.WEIGHTS
+        key='dcat-'+'a'*32
+        ctrl=object.__new__(PairedControl)
+        ctrl.service='unit'
+        ctrl.members=(0,1)
+        ctrl.prefix=True
+        ctrl.rehearsal=ctrl.grouped=ctrl.v41=False
+        ctrl.replicated_snapshots=ctrl.replicated_queries=ctrl.producers=True
+        ctrl.weight_layers=(3,19)
+        ctrl.gate=NS(quarantined=False,inflight=0)
+        ctrl.lock=asyncio.Lock()
+        ctrl.timeout=2
+        ctrl.current=None
+        ctrl.generation=0
+        ctrl.environment=lambda *args: {}
+        ctrl.switch=AsyncMock(return_value=dict(exit_code=0))
+        site='language_model.model.layers.*.self_attn.*'
+        paths=tuple(f'language_model.model.layers.{i}.self_attn.{role}'
+                    for i in ctrl.weight_layers for role in ('qkv_proj','indexer.index_qk_proj'))
+        record=dict(site=site,bound_paths=paths,discovery={},permit='cpu')
+        ctrl.resolve=AsyncMock(return_value={name:record})
+        async def submit(target):
+            return await ctrl.command('enable',dict(owner=key,name=name,target_filter=target))
+        criteria=replica.weight_filter(ctrl.weight_layers)
+        with patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-persistent',
+                        DCAT_DEDICATED_DP='isolated-q4-2x1',DCAT_DP_WEIGHT_LAYERS='3,19'):
+            for bad in (None,replica.FILTER,dict(criteria,layers='3'),dict(criteria,layers='3,19,39')):
+                self.assertNotEqual((await submit(bad))['exit_code'],0)
+            record['bound_paths']=paths+('language_model.model.layers.35.self_attn.qkv_proj',)
+            self.assertNotEqual((await submit(criteria))['exit_code'],0)
+            self.assertEqual(ctrl.generation,0)
+            ctrl.switch.assert_not_called()
+            record['bound_paths']=paths
+            self.assertEqual((await submit(criteria))['exit_code'],0)
+            ctrl.switch.assert_awaited_once()
+            with patch.dict(os.environ,DCAT_DP_WEIGHT_LAYERS='3'):
+                with self.assertRaisesRegex(ValueError,'TASK_DRIFT'):
+                    await submit(criteria)

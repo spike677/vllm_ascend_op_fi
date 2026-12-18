@@ -361,7 +361,7 @@ def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barr
 
 
 def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
-          shared_ffn=False,batched=False,replica_owners=None):
+          shared_ffn=False,batched=False,replica_owners=None,weight_layers=None):
     from dcatpfi_tools.records import section
     inputs=shared_ffn and contract['unit'] in ('producer','borrowed_input','consumer_scale')
     if inputs:
@@ -377,6 +377,11 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
     label = ('cfe-' if cfe else 'dcat-') + public.split('.')[-1]
     prog, selector = ('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
     args = [prog, 'enable' if cfe else 'inject', selector, '--module-glob', FILTER['module_glob']]
+    if weight_layers is not None:
+        from fault_injection.b3.service_qsa_replicas import weight_filter
+        require(replica_owners is not None and contract['mode']=='weight','WEIGHT_PROFILE')
+        FILTER=weight_filter(weight_layers)
+        args.extend(['--layers',FILTER['layers']])
     require(doc(label+'-open-command')['argv'] == args, 'EXPLICIT_SCOPE')
     replicated = replica_owners is not None
     result = review_cycle(doc,label,apis,permit,name,public,prog,producers=True,boundary=boundary,
@@ -386,7 +391,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
     if replicated:
         from fault_injection.b3.service_qsa_replicas import verify_sites, verify_copies
         from .replica_projection_review import check_axis, check_routing
-        verify_sites(sites,replica_owners,apis[0]['identity'],name)
+        verify_sites(sites,replica_owners,apis[0]['identity'],name,weight_layers=weight_layers)
         verify_copies(opened['drained'],replica_owners)
     else:
         verify_group(sites,[0,1])
@@ -417,12 +422,20 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
     if resident:
         verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barriers)
         if replicated:
-            from fault_injection.b3.service_qsa_replicas import scale_copies
-            require(capacity and barriers and contract['mode']=='weight_scale','DP_SCALE_BARRIER')
+            from fault_injection.b3.service_qsa_replicas import snapshot_copies
+            require(capacity and barriers and contract['mode']==('weight' if weight_layers else 'weight_scale'),
+                    'DP_SNAPSHOT_BARRIER')
+            result['target_filter']=FILTER
             replica_owners.clean(opened['drained'],clean['applied'])
             for stage,key in [('drained','copied_before'),('applied','copied_after')]:
-                result[key]=scale_copies(sites,opened[stage],replica_owners,stage)
-                require(result[key]==opened[key],'DP_SCALE_MISMATCH')
+                result[key]=snapshot_copies(sites,opened[stage],replica_owners,stage)
+                require(result[key]==opened[key],'DP_SNAPSHOT_MISMATCH')
+            if weight_layers:
+                protected=result['copied_before']['protected']
+                require(protected==result['copied_after']['protected']
+                        and paths.isdisjoint(protected['untouched'])
+                        and all(v['operands']['protected']==protected for v in clean['verify']),
+                        'DP_PROTECTED_OPERANDS')
     proofs = [r['unmodified'] for r in opened['drained']]
     replica='down_scale_sha256' if shared_ffn else 'index_sha256'
     require(proofs[0][replica]==proofs[1][replica] and
@@ -999,7 +1012,7 @@ def review(folder):
         focus='exercise' in profile
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task in ('v41-shared-inputs','v41-batched-shared')
         shared_ffn=inputs or task=='v41-shared-snapshots'
@@ -1007,7 +1020,12 @@ def review(folder):
         batched=task in ('v41-batched-queries','v41-batched-shared','v41-batched-routed')
         v41=batched or routed or shared or shared_ffn or task in ('v41-queries','v41-snapshots')
         scales=task=='q4-dp-scales'
-        snapshots=scales or task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
+        limited=task=='q4-dp-persistent'
+        weight_layers=None
+        if limited:
+            from fault_injection.b3.service_qsa_replicas import weight_subset
+            weight_layers=weight_subset(profile['weight_layers'])
+        snapshots=limited or scales or task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
         shared_packets=task=='q4-ep-shared'
@@ -1015,7 +1033,7 @@ def review(folder):
         combined_packets=layered or task=='q4-ep-all'
         previous_packets=task=='q4-ep-previous'
         packets=previous_packets or combined_packets or shared_packets or task=='q4-ep-inputs'
-        replicated=scales or task=='q4-dp-queries'
+        replicated=limited or scales or task=='q4-dp-queries'
         ep=replicated or packets or task=='q4-ep-w13-snapshots'
         w13=task in ('q4-ep-w13-snapshots','q4-w13-snapshots')
         grouped=packets or w13 or activation or reference or task=='q4-grouped-scale'
@@ -1070,7 +1088,8 @@ def review(folder):
                 build['clean_builds']==2 and json.loads(read('in/profile.json'))==
                 (dict(model='v41',operation='dedicated-visual',protocol=task,
                       **({'exercise':profile['exercise']} if focus else {})) if v41 else
-                 dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task)),
+                 dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task,
+                      **({'weight_layers':profile['weight_layers']} if limited else {}))),
                 'BUILD')
         with zipfile.ZipFile(io.BytesIO(wheel)) as z:
             require(len(z.namelist())==len(set(z.namelist())),'WHEEL_DUPLICATE')
@@ -1197,10 +1216,11 @@ def review(folder):
         cycles=[]
         for contract in contracts:
             name=contract['name']
+            subset=weight_layers if contract['mode']=='weight' else None
             sites=[side['sites'][name] for side in api['sites']]
             if replicated:
                 from fault_injection.b3.service_qsa_replicas import verify_sites
-                verify_sites(sites,owners,api['identity'],name)
+                verify_sites(sites,owners,api['identity'],name,weight_layers=subset)
             elif packets:
                 from fault_injection.b3.service_expert_replica import verify_inputs
                 verify_inputs(sites,owners,name,layered=layered)
@@ -1220,7 +1240,7 @@ def review(folder):
                                           previous_images=json.loads(read('in/images.json')) if previous_packets else None))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
-                                        replica_owners=owners if replicated else None,
+                                        replica_owners=owners if replicated else None,weight_layers=subset,
                                         shared_ffn=shared_ffn,batched=batched,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files))
