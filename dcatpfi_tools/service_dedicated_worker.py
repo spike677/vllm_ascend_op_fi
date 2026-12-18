@@ -24,8 +24,14 @@ def grouped():
     return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')
 
 
+def v41_queries():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='v41-queries'
+
+
 def projection_adapter():
-    if grouped():
+    if v41_queries():
+        from fault_injection.b3 import service_v41_prebound as impl
+    elif grouped():
         from fault_injection.b3 import service_expert_binding as impl
     else:
         from fault_injection.b3 import service_qsa_prebound as impl
@@ -33,13 +39,15 @@ def projection_adapter():
 
 
 def producers():
-    return grouped() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary')
+    return grouped() or v41_queries() or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary')
 
 
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     if producers():
-        require(single_engine() and not v41(),'PRODUCER_SCOPE')
+        require(single_engine() and v41()==v41_queries(),'PRODUCER_SCOPE')
+        if v41_queries():
+            return projection_adapter().NAMES
         if grouped():
             return projection_adapter().ACTIVATIONS if task=='q4-grouped-activation' else projection_adapter().NAMES
         from fault_injection.b3.service_qsa_prebound import NAMES, READERS
@@ -130,8 +138,13 @@ class DedicatedWorker:
                             Inventory=projection_adapter().Inventory
                             cache,error=self._dcat_projection_cache
                             require(cache is not None and not error,'QSA_INVENTORY '+str(error)[:90])
+                            extra={}
+                            if v41_queries():
+                                links,reason=self._dcat_projection_attention
+                                require(links is not None and not reason,'V41_LINKS '+str(reason)[:120])
+                                extra['links']=links
                             self._dcat_producers=Inventory(self.model_runner,row['identity'],cache,torch_npu,
-                                                          names=scope())
+                                                          names=scope(),**extra)
                             if os.environ.get('DCAT_DEDICATED_TASK')=='q4-grouped-reference':
                                 from fault_injection.b3.service_group_reference import GroupReference
                                 self._dcat_group_obs=GroupReference(self._dcat_producers,environment())

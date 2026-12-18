@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -72,11 +72,14 @@ class PairedControl:
         if grouped() and os.environ.get('DCAT_DEDICATED_TASK')=='q4-grouped-reference' and action!='status':
             from .service_control import reject
             return reject('REFERENCE_ONLY')
+        if producers():
+            require(v41_queries() is getattr(self,'v41',False),'QUERY_PROFILE_DRIFT')
         if producers() and action=='enable':
             FILTER=projection_adapter().FILTER
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
-                return reject('EXPLICIT_EXPERT_SCOPE_REQUIRED' if grouped() else 'EXPLICIT_QSA_SCOPE_REQUIRED',
+                return reject('EXPLICIT_EXPERT_SCOPE_REQUIRED' if grouped() else
+                              'EXPLICIT_QUERY_SCOPE_REQUIRED' if v41_queries() else 'EXPLICIT_QSA_SCOPE_REQUIRED',
                               required_filter=FILTER)
         if self.rehearsal:
             from .service_reload_control import command as reference
@@ -290,7 +293,7 @@ class PairedControl:
             index=[r['unmodified']['index_sha256'] for r in prepared]
             if not index[0] or len(set(index))!=1:
                 admitted=False
-                ev['first_refusal']=dict(error='QSA_REPLICA_DRIFT')
+                ev['first_refusal']=dict(error='V41_INDEX_REPLICA_DRIFT' if v41_queries() else 'QSA_REPLICA_DRIFT')
         if not admitted:
             outcome='no_write'
             require(all(r['no_write_proven'] is True for r in await work(outcome)),'NO_WRITE')

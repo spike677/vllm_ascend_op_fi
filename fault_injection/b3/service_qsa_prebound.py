@@ -39,11 +39,11 @@ def paths(cache):
     return tuple(sorted(names))
 
 
-def verify_layout(module,shape,get_format):
+def verify_layout(module,shape,get_format,*,profile=Q4):
     w,s=module.weight,module.weight_scale
     require(tuple(w.shape)==shape and tuple(s.shape)==(shape[1],)
             and w.dtype==torch.int8 and s.dtype==torch.bfloat16 and w.device==s.device
-            and get_format(w)==Q4.storage_format and getattr(module,'bias',None) is None
+            and get_format(w)==profile.storage_format and getattr(module,'bias',None) is None
             and not getattr(module,'_fused_preprocess_managed',False),'LINEAR_FORMAT')
     for t in (w,s):
         require(t.is_contiguous() and not t.requires_grad and t.storage_offset()==0
@@ -174,20 +174,23 @@ class Session(QsaProduction):
         super().detach()
 
     def report(self):
-        result=super().report()
-        result['recovery_required']=self.dispatch.uncertain
-        events=result['events']
-        readers=events.get('readers',0)
-        hits=events.get('changed_reads',0)
-        failed=events.get('failed',0)
-        return dict(result,steps=events.get('steps',0),readers=readers,
-                    first_failure=result['first_failure'],rejected=0,
-                    attempts=dict(attempts=readers+failed,consumed=readers,hits=hits,
-                                  skips=readers-hits,failed=failed))
+        return producer_report(super().report(),self.dispatch.uncertain)
+
+
+def producer_report(result,uncertain):
+    events=result['events']
+    readers=events.get('readers',0)
+    hits=events.get('changed_reads',0)
+    failed=events.get('failed',0)
+    return dict(result,steps=events.get('steps',0),readers=readers,
+                recovery_required=uncertain,first_failure=result['first_failure'],rejected=0,
+                attempts=dict(attempts=readers+failed,consumed=readers,hits=hits,
+                              skips=readers-hits,failed=failed))
 
 
 class ProducerBinding(Binding):
     """Reuse the service owner, transition, undo and generation protocol."""
+    replica_role="qsa_index"
     def __init__(self,runner,target,ops):
         self.runner,self.target,self.adapter,self.ops=runner,target,Session,ops
         self.measure,self.role=False,PROJECTION
@@ -222,7 +225,7 @@ class ProducerBinding(Binding):
                 proof=bytes_of(tensor)
                 require(proof['nbytes']==tensor.untyped_storage().nbytes(),'READER_STORAGE')
                 fields[path+'.'+label]=proof
-                if role=='qsa_index':
+                if role==self.replica_role:
                     replicas[path+'.'+label]=proof
         require(fields,'NO_OPERANDS')
         require(replicas,'INDEX_REPLICA_MISSING')

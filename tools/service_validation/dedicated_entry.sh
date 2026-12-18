@@ -35,6 +35,10 @@ if [[ "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" =
   [[ "$protocol" == tp-sum || "$2" == q4 ]]
   export DCAT_DEDICATED_TASK="$protocol" DCAT_SERVICE_PROFILE=q4-tp2 DCAT_DEDICATED_DP=isolated-q4-1x2
 fi
+if [[ "$protocol" == v41-queries ]]; then
+  [[ "$2" == v41 ]]
+  export DCAT_DEDICATED_TASK="$protocol"
+fi
 if [[ "$2" == v41 ]]; then
   export DCAT_SERVICE_PROFILE=v41-tp2-ep2 VLLM_USE_V2_MODEL_RUNNER=0 DCAT_DEDICATED_DP=isolated-v41-1x2
 fi

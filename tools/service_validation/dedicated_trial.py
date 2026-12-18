@@ -28,19 +28,26 @@ BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
 ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
 GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 GROUPED=GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
-PRODUCERS=GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
+V41_QUERIES=PROFILE.get('protocol')=='v41-queries'
+PRODUCERS=V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or PRODUCERS
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('v41-queries','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference')),'PRODUCER_ENV')
 if PRODUCERS:
-    if GROUPED:
+    if V41_QUERIES:
+        from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
+        PRODUCTION_NAMES=NAMES
+    elif GROUPED:
         from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_group
         PRODUCTION_NAMES=ACTIVATIONS if ACTIVATION else NAMES
     else:
         from fault_injection.b3.service_qsa_prebound import NAMES,READERS,FILTER,verify_group
         PRODUCTION_NAMES=NAMES+READERS if BOUNDARY else READERS if READ_EDGES else NAMES
-    require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
-             protocol=os.environ['DCAT_DEDICATED_TASK'],api_count=1),'PRODUCER_PROFILE')
+    expected=dict(model='v41' if V41 else 'q4',operation='dedicated-visual',
+                  protocol=os.environ['DCAT_DEDICATED_TASK'])
+    if not V41:
+        expected['api_count']=1
+    require(V41==V41_QUERIES and PROFILE==expected,'PRODUCER_PROFILE')
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
 if RELOAD:
     expected=dict(model='q4',operation='dedicated-visual',protocol='projection-reload',api_count=1)
@@ -126,13 +133,21 @@ def check():
         from fault_injection.b3.service_projection_plan import installed
         digest,plan=installed()
         from fault_injection.b3.service_projection_readers import ReaderStep
-        units=(*ReaderStep.units,'producer') if BOUNDARY else ReaderStep.units if READ_EDGES else ('producer',)
+        units=(*ReaderStep.units,'producer') if BOUNDARY or V41_QUERIES else ReaderStep.units if READ_EDGES else ('producer',)
         if GROUPED:
             units=('producer','borrowed_input') if ACTIVATION else ('consumer_scale',)
         if GROUP_REFERENCE:
             from fault_injection.b3.service_group_reference import GroupReference
             require(callable(GroupReference.read),'MISSING_READ_CONTROL')
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
+        if V41_QUERIES:
+            from fault_injection.b3.service_catalogue import CONTRACTS
+            excluded=[r for r in reviewed if CONTRACTS[r['name']].mode=='shared_int8']
+            require(len(excluded)==1 and cfg.max_num_seqs==1,'QUERY_CAPACITY')
+            reviewed=[r for r in reviewed if r not in excluded]
+            save('query-limit',dict(reason='SERVICE_SINGLE_SEQUENCE',excluded=excluded,
+                                    plan_scope=plan['development']['v41_dummy']['scope'],
+                                    devices_used=False,qualification_granted=False))
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==dict(module_glob='*.mlp.experts.routed_experts' if GROUPED else '*.self_attn.*')
                 and not plan['executable'],
