@@ -342,7 +342,7 @@ def projection_windows(coverage, model, read, pending=None):
     return table
 
 
-def assemble(folder, *, prior, coverage, extra, review, judgments=None):
+def assemble(folder, *, prior, coverage, extra, review, judgments=None, independent_reviews=None):
     """Join by model, site, identity and named variant. Never rank grades or fill missing ones."""
     files={}
     cache={}
@@ -367,6 +367,13 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None):
         need(signed['original_sha256']==files[prior] and signed['qualification_granted'] is False
              and signed['decisions'], 'JUDGMENT_SOURCE')
         pending=unique(signed['decisions'],lambda r:(r['source'],r['public']),'SELECTION_REVIEW')
+    named={}
+    if independent_reviews:
+        from .installed_receipts import reviewed_pair
+        published=read(independent_reviews)
+        need(published['original_sha256']==files[prior] and published['qualification_granted'] is False
+             and published['decisions'], 'RECEIPT_SOURCE')
+        named=unique(published['decisions'],lambda r:(r['source'],r['public']),'RECEIPT_REVIEW')
     for model,versions in descriptors.items():
         ledger=read(model+'-41.json')
         old=historical(ledger,read)
@@ -387,6 +394,17 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None):
                          and all(x['address']['reader']==decision['reader'] for x in cycle['cycles'])
                          and decision['automatic_grant'] is False,'STALE_RECEIPT_DECISION')
                     cycle['receipt_review']=decision
+                key=path,cycle['public']
+                if key in named:
+                    need(not decision and cycle['version'] is None, 'RECEIPT_REVIEW_CONFLICT')
+                    item=reviewed_pair(path,row,model,data,files[path],cycle,named.pop(key))
+                    cycle['receipt_review']=item
+                    for check,checksum in item.get('related_checks',{}).items():
+                        proof=read(check,checksum)
+                        attempt=proof.get('trial',proof)
+                        need(proof['qualification_granted'] is False and attempt['archive']==cycle['archive']
+                             and attempt.get('wheel',cycle['artifact'])==cycle['artifact'],'RELATED_ARCHIVE')
+                    cycle['version']=item['version']
                 supplements[row].append(cycle)
         result=[]
         scope=decisions['scope']
@@ -429,6 +447,7 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None):
              historical_rows=sorted(covered),missing_historical_rows=sorted(set(terms)-excluded-covered),
              representative_passed=None,field_receipts_in_scope=0,formal_qualified_in_scope=0))
     need(not pending,'UNMATCHED_SELECTION_REVIEW')
+    need(not named,'UNMATCHED_RECEIPT_REVIEW')
     return dict(schema=1,method='version_linkage_only',qualification_granted=False,
                 candidate_frozen=False,scope_by_model=models,files=files)
 
@@ -486,13 +505,16 @@ def render(bundle,model,*,index='variant-trace.json'):
                 scope='K、V 共用写址' if model=='q4' else '联合 KV 写址'
                 grade=item.get('receipt_review',{}).get('grade','待复核')
                 note+=f" [第 {item['version']} 版]({item['source']}) 的{scope}判为{grade}，实际读者为 `{addr['reader']}`，限单层。"
+            elif 'receipt_review' in item:
+                reviewed=item['receipt_review']
+                note+=f" [`{item['public']}` {item['version']}]({item['source']}) 在该选点为{reviewed['grade']}，读者为 `{reviewed['reader']}`。"
         history='、'.join(f"`{n}`" for n in v['installed_names'])
         names=str(len(v['installed_names']))+(' · '+history if history else '')
         rows.append(f"|{v['row']}|{names}|{v['legacy_grade']}|{grades or '—'}|{note}|")
     return '\n\n'.join(rows[:4])+'\n\n'+'\n'.join(rows[4:])+'\n'
 
 
-def audit(folder, additional=(), *, coverage='projection-coverage116.json', judgments=None):
+def audit(folder, additional=(), *, coverage='projection-coverage116.json', judgments=None, independent_reviews=None):
     """Replay the historical floor and only explicitly supplied independent windows."""
     extra={'q4':['qapi59b-cycles.json','qtp64c-tp-entry.json'],
            'v41':['vdpi58b-cycles.json','vtp64-tp-entry.json']}
@@ -500,14 +522,14 @@ def audit(folder, additional=(), *, coverage='projection-coverage116.json', judg
         need(model in extra and receipt,'BINDING_MODEL')
         extra[model].append(receipt)
     return assemble(folder,prior='causal-inputs.json',coverage=coverage,extra=extra,
-                    review='variant-decisions.json',judgments=judgments)
+                    review='variant-decisions.json',judgments=judgments,independent_reviews=independent_reviews)
 
 
 def with_artifact(folder, additional, wheel, build_name, install_name, *,
-                  coverage='projection-coverage116.json', judgments=None):
+                  coverage='projection-coverage116.json', judgments=None, independent_reviews=None):
     """Join an explicitly selected installation. Leave older reports immutable."""
     from .implementation_map import source_map
-    result=audit(folder,additional,coverage=coverage,judgments=judgments)
+    result=audit(folder,additional,coverage=coverage,judgments=judgments,independent_reviews=independent_reviews)
     docs=[]
     for name in (build_name,install_name):
         need(name and Path(name).name==name, 'INSTALL_REPORT')
@@ -517,6 +539,8 @@ def with_artifact(folder, additional, wheel, build_name, install_name, *,
     result['implementation']=source_map(root,wheel,*docs,result)
     result['review_tools']={name:digest(Path(__file__).with_name(name)) for name in
                             ('contract_trace.py','implementation_map.py')}
+    if independent_reviews:
+        result['review_tools']['installed_receipts.py']=digest(Path(__file__).with_name('installed_receipts.py'))
     return result
 
 
@@ -529,14 +553,16 @@ def main():
     parser.add_argument('--wheel',type=Path)
     parser.add_argument('--coverage',default='projection-coverage116.json')
     parser.add_argument('--judgments',help='Explicit artifact-scoped review file in the reports folder')
+    parser.add_argument('--independent-reviews',help='Paired vision and TP observations with manual decisions')
     parser.add_argument('--build')
     parser.add_argument('--installed')
     args=parser.parse_args()
     identity=args.wheel,args.build,args.installed
     if any(identity) and not all(identity):
         parser.error('use --wheel, --build and --installed together')
-    bundle=(with_artifact(args.folder,args.receipt,*identity,coverage=args.coverage,judgments=args.judgments) if args.wheel
-            else audit(args.folder,args.receipt,coverage=args.coverage,judgments=args.judgments))
+    options=dict(coverage=args.coverage, judgments=args.judgments, independent_reviews=args.independent_reviews)
+    bundle=(with_artifact(args.folder,args.receipt,*identity,**options) if args.wheel
+            else audit(args.folder,args.receipt,**options))
     # Emit a fresh snapshot. Do not silently invalidate existing ledger hashes.
     args.output.mkdir(parents=True,exist_ok=False)
     (args.output/'variant-trace.json').write_text(

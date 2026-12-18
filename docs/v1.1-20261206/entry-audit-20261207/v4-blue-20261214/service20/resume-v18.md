@@ -433,3 +433,7 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 ## 12-19 07:02 · 第 10 行原件复算
 
 四镜像记录提交 `9d66879c`。已对照 qprod105b、qprod116 的两入口与最终查询，更正来源批次条件。后续核对 QSA、CV、共享与路由的实际生效范围。设备无活动窗。
+
+## 12-19 07:13 · §4.4 已有双入口的逐项复核
+
+无活动控制器，未续窗。已完成 [两模型按制品的 173 对历史判定](variant-trace-dev122b.json)。重放在原 dev122 wheel 上执行 contract_trace，保留 qprod117、vprod117 和原四组回执，参数为 `--coverage projection-coverage122.json --judgments projection-judgments122b.json --independent-reviews installed-reviews122.json`。与旧版独立留档。下一项查第 9、10 行扩展选点现有回执与可复用测量的差集，再核产品在默认范围的实际保护。不重跑第 2、21 行已验证的选点，不新增 reload 窗口。
