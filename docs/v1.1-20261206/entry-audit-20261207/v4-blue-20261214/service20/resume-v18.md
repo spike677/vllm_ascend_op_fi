@@ -293,3 +293,7 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 ### 12 月 18 日 19 时 28 分 · vprod83 已隔离并释放
 
 守卫 2302330，19 时 25 分 09 秒至 19 时 28 分 20 秒。原件 `.codex-tmp/dcat-blue-1215-service-vprod83/evidence.tar.gz`，SHA256 1d904fd1a33bec0f7a20345f2cc2d5f565ee418b174cd0cc0136548455c52da3。两个 Worker 同报 D032_V1_LOCAL_MAP，清理回执不足。隔离退出 -15，完成 0，实例已移除，守卫结束，未停 ATK。2/5 健康空闲，/home 余 76 GiB。下一步验证解码子批与调度轴的映射，过负例后以新制品按影响范围补测。重载持久写继续冻结。
+
+### 12 月 18 日 19 时 41 分 · vprod84 结束
+
+守卫 2379891，19 时 37 分 41 秒至 19 时 41 分 13 秒。原件 `.codex-tmp/dcat-blue-1215-service-vprod84/evidence.tar.gz`，SHA256 e3f28befe8e178af7051ae92fd1055f2101ff6ee57de3fee8f7e55d8ca6f0944。终态 FINISHED，12 项，释放退出 0，实例移除。审计及 completed 先完成，随后 EngineCore 收到 SIGTERM，API 输出线程报告 EngineDeadError，resource_tracker 提示退出时有 4 个共享内存对象待清理。未取得退出前主动释放这些对象的证明。未停 ATK，双卡健康、无句柄和计算进程，/home 余 76 GiB。下一步按 [queue-state.json](queue-state.json) 只接续一次 qreload85，禁止重复开窗或在失败实例改走快照。

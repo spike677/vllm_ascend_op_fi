@@ -57,3 +57,27 @@ class Routes(unittest.TestCase):
         rep['query_axis']['sample']['suffixes'][0][1]=1
         with self.assertRaisesRegex(ValueError,'SUFFIX'):
             v41_axis(rep,cfg,{})
+
+    def test_empty_runner_call_cannot_replace_missing_read(self):
+        from tools.service_validation.qsa_producer_review import expected_axis,query_work
+        self.dispatch['replay']=dict(window=128,start=1)
+        for i,item in enumerate(self.dispatch['readers']):
+            item['layer_idx']=i
+        tokens=[5,7,2,1]
+        request=dict(tokens=tokens,response=dict(usage=dict(prompt_tokens=201,completion_tokens=4,
+                     total_tokens=205),choices=[dict(token_ids=tokens)]))
+        work=query_work([request],self.dispatch)
+        rep=self.report
+        rep.update(steps=5,events={'steps':5},valid_rows=dict(q0=204,q1=131,index=131),
+                   query_axis=dict(counts=dict(compacted_steps=1)))
+        self.assertEqual(expected_axis(rep,self.dispatch,work)['runner_excess'],1)
+        v41_reads(rep,self.dispatch,{},forwards=work['forwards'])
+        rep['physical_reads']['q1']=3
+        with self.assertRaisesRegex(ValueError,'V41_QUERY_ROUTE'):
+            v41_reads(rep,self.dispatch,{},forwards=work['forwards'])
+        rep['valid_rows'].update(q0=203,index=132)
+        with self.assertRaisesRegex(ValueError,'V41_STEP_EVIDENCE'):
+            expected_axis(rep,self.dispatch,work)
+        request['response']['usage']['completion_tokens']=5
+        with self.assertRaisesRegex(ValueError,'V41_QUERY_TOKENS'):
+            query_work([request],self.dispatch)

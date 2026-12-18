@@ -149,7 +149,48 @@ def v41_axis(report,dispatch,previous):
     return axis
 
 
-def v41_reads(report,dispatch,previous):
+def query_work(responses,dispatch):
+    """The sealed B1, no-prefix, eager, unspeculated run uses one prefill per prompt."""
+    counts=dict(forwards=0,rows=0,compacted=0,excluded=0)
+    plan=dispatch['replay']
+    for request in responses:
+        body=request['response']
+        usage=body['usage']
+        prefix=usage['prompt_tokens']
+        decode=usage['completion_tokens']
+        require(amount(prefix) and 0<prefix<=2048 and amount(decode) and decode>0
+                and len(request['tokens'])==decode and len(body['choices'])==1
+                and body['choices'][0]['token_ids']==request['tokens']
+                and usage['total_tokens']==prefix+decode
+                and not (usage.get('prompt_tokens_details') or {}).get('cached_tokens'),
+                'V41_QUERY_TOKENS')
+        counts['forwards']+=decode
+        counts['rows']+=prefix+decode-1
+        if plan and prefix>plan['window']:
+            counts['compacted']+=1
+            counts['excluded']+=prefix-plan['window']
+    return counts
+
+
+def expected_axis(rep,dispatch,work):
+    """A runner may also return without a model forward. Never count that as a hit."""
+    calls=rep['steps']
+    forward=work['forwards']
+    plan=dispatch['replay']
+    counts=rep['query_axis']['counts']
+    expected={}
+    for row in dispatch['readers']:
+        late=plan and row['layer_idx']>=plan['start']
+        for key in ('weight','index_weight'):
+            if key in row:
+                expected[row[key]]=work['rows']-(work['excluded'] if late else 0)
+    require(amount(calls) and calls>=forward and rep['events']['steps']==calls
+            and rep['valid_rows']==expected and counts.get('compacted_steps',0)==work['compacted'],
+            'V41_STEP_EVIDENCE')
+    return dict(work,runner_calls=calls,runner_excess=calls-forward)
+
+
+def v41_reads(report,dispatch,previous,*,forwards=None):
     """Account for one real QMM per module, including the nested CV fallback."""
     routes=report['actual_routes']
     fallback=report['cv_fallbacks']
@@ -158,8 +199,8 @@ def v41_reads(report,dispatch,previous):
         expected[row['weight']]=row['main_route']
         if row['is_index_source']:
             expected[row['index_weight']]='module'
-    steps=report['steps']
-    require(amount(steps) and steps>0 and set(expected)==set(routes)==set(report['physical_reads'])
+    steps=report['steps'] if forwards is None else forwards
+    require(amount(steps) and 0<steps<=report['steps'] and set(expected)==set(routes)==set(report['physical_reads'])
             and set(fallback)=={p for p,k in expected.items() if k=='cv_module'}
             and report['routes']=={'local':len(expected)*steps}
             and report['producer_members']=={'1':len(expected)*steps},'V41_QUERY_DOMAIN')
@@ -218,7 +259,11 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
                 [r['scope'] for r in clean[stage]]==[s['ticket'] for s in sites], 'READBACK')
     prior = {}
     bands = []
+    responses=[]
     for i,wave in enumerate(result['waves']):
+        if v41:
+            responses.extend(doc(label+'-wave-'+str(i)))
+            work=query_work(responses,dispatch)
         query = doc(label+'-query-'+str(i))
         observed = []
         for r,item in enumerate(query['ranks']):
@@ -226,7 +271,9 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
             proof = production(rep,paths,shared)
             if v41:
-                proof['query_routes']=v41_reads(rep,dispatch,prior.get((r,'queries'),{}))
+                proof['query_work']=expected_axis(rep,dispatch,work)
+                proof['query_routes']=v41_reads(rep,dispatch,prior.get((r,'queries'),{}),
+                                                forwards=work['forwards'])
                 prior[r,'queries']=proof['query_routes']
                 proof['query_axis']=v41_axis(rep,dispatch,prior.get((r,'axis'),{}))
                 prior[r,'axis']=proof['query_axis']['counts']
@@ -244,7 +291,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
         require(all(observed[0][k]==observed[1][k] for k in
                     ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
         if v41:
-            require(all(observed[0][k]==observed[1][k] for k in ('query_routes','query_axis')),
+            require(all(observed[0][k]==observed[1][k] for k in ('query_routes','query_axis','query_work')),
                     'V41_QUERY_PEER_ROUTES')
         if boundary:
             requests=doc(label+'-wave-'+str(i))
