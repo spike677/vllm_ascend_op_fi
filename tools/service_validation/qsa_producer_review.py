@@ -633,7 +633,7 @@ def activation_report(rep,dispatch,stats,prior):
                  omitted=rep['omitted'],altered_codes=sum(codes.values()),altered_scales=sum(scales.values()))
 
 
-def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None):
+def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=None):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_expert_binding import FILTER,verify_record as verify_group,prepared_shards
     w13=contract['unit']=='persistent_scale'
@@ -665,7 +665,8 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None):
         require(w13 and not activating,'EP_READ_SCOPE')
         owners.clean(opened['drained'],clean['applied'])
         check_agreement(opened['operation'],opened['drained'],opened['reserved'],owners.members,placement=layout)
-    result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True,ep_layout=layout)
+    result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True,ep_layout=layout,
+                        previous=previous_images is not None)
     dispatch=sites[0]['dispatch']
     if activating:
         require(dispatch['mode']==contract['mode'] and dispatch['unit']==contract['unit']
@@ -692,7 +693,11 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None):
                 [r['scope']for r in clean[stage]]==[s['ticket']for s in sites],'GROUP_READBACK')
     if packets:
         from tools.service_validation.ep_packet_review import consumption
-        return consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout)
+        result=consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout)
+        if previous_images is not None:
+            from tools.service_validation.ep_terminal_review import check
+            result['terminal_routes']=check(doc,label,previous_images,layout,owners.members)
+        return result
     if layout is not None:
         from tools.service_validation.ep_scale_review import consumption
         return consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout)
@@ -946,7 +951,7 @@ def review(folder):
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task in ('v41-shared-inputs','v41-batched-shared')
         shared_ffn=inputs or task=='v41-shared-snapshots'
@@ -958,7 +963,8 @@ def review(folder):
         reference=task=='q4-grouped-reference'
         shared_packets=task=='q4-ep-shared'
         combined_packets=task=='q4-ep-all'
-        packets=combined_packets or shared_packets or task=='q4-ep-inputs'
+        previous_packets=task=='q4-ep-previous'
+        packets=previous_packets or combined_packets or shared_packets or task=='q4-ep-inputs'
         ep=packets or task=='q4-ep-w13-snapshots'
         w13=task in ('q4-ep-w13-snapshots','q4-w13-snapshots')
         grouped=packets or w13 or activation or reference or task=='q4-grouped-scale'
@@ -970,7 +976,9 @@ def review(folder):
             from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_record as verify_group
             if packets:
                 from fault_injection.b3.service_expert_binding import EP_INPUTS as NAMES, EP_FILTER as FILTER
-                if combined_packets:
+                if previous_packets:
+                    from fault_injection.b3.service_expert_binding import EP_PREVIOUS as NAMES
+                elif combined_packets:
                     from fault_injection.b3.service_expert_binding import EP_ALL as NAMES
                 elif shared_packets:
                     from fault_injection.b3.service_expert_binding import EP_SHARED as NAMES
@@ -1015,7 +1023,10 @@ def review(folder):
         capture=json.loads(read('check/producer-scope.json'))
         defs=json.loads(plan)
         contracts=[v for v in defs['contracts'] if v['unit'] in units]
-        if packets and not combined_packets:
+        if previous_packets:
+            contracts=[v for v in contracts if v['mode']=='previous']
+            require(len(contracts)==1 and contracts[0]['unit']=='borrowed_input','PREVIOUS_CONTRACT')
+        elif packets and not combined_packets:
             contracts=[v for v in contracts if (v['mode']=='shared_int8')==shared_packets]
         if v41 and not snapshots and not batched:
             excluded=[v for v in contracts if v['mode']=='shared_int8']
@@ -1134,13 +1145,14 @@ def review(folder):
                 if routed:
                     cycles.append(ep_input_review.cycle(doc,apis,permit,contract,cfe))
                 elif grouped:
-                    cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners))
+                    cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners,
+                                          previous_images=json.loads(read('in/images.json')) if previous_packets else None))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
                                         shared_ffn=shared_ffn,batched=batched,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files))
-        if combined_packets:
+        if combined_packets or previous_packets:
             require(all(w.get('samples') for c in cycles for w in c['waves']),'EP_MISSING_SAMPLES')
         cycles.sort(key=lambda c:c['generation'])
         release=doc('release')

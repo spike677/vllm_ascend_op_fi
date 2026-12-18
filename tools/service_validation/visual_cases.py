@@ -56,6 +56,24 @@ def boundary_request(image,index):
     return item
 
 
+def previous_samples():
+    # Each wave has an original prompt and a continuation. The pair for
+    # wave 0 also runs before enable and after clean on the same images.
+    return [[0,1],[2,3],[4,5]]
+
+
+def previous_request(image,index):
+    """Vary the natural prefill suffix, never the scheduler or expert IDs."""
+    require(type(index) is int and 0<=index<7,'PREVIOUS_INDEX')
+    item=request(image,4)
+    if index%2:
+        text=item['messages'][0]['content'][-1]
+        require(text['text'].endswith('color names.'),'PREVIOUS_SUFFIX')
+        text['text']=text['text'][:-1]
+        item.update(add_generation_prompt=False,continue_final_message=True)
+    return item
+
+
 def verify(protocol):
     for image in images():
         obj = protocol.model_validate(request(image,4))

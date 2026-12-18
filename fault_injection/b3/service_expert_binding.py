@@ -37,6 +37,8 @@ ACTIVATIONS=tuple(n for n,c in CONTRACTS.items() if c.role==PROJECTION
 EP_INPUTS=tuple(n for n in ACTIVATIONS+NAMES if CONTRACTS[n].mode!='shared_int8')
 EP_SHARED=tuple(n for n in ACTIVATIONS if CONTRACTS[n].mode=='shared_int8')
 EP_ALL=EP_INPUTS+EP_SHARED
+EP_PREVIOUS=tuple(n for n in EP_INPUTS if CONTRACTS[n].mode=='previous')
+EP_TRIAL_SCOPES=(EP_INPUTS,EP_SHARED,EP_ALL,EP_PREVIOUS)
 EP_FILTER={'module_glob':W13_MODULE}
 ADAPTER='w4a8_grouped.4'
 METHOD='W4GroupedScaleRead'
@@ -119,11 +121,11 @@ class Inventory(LinearInventory):
         self.adapter=GroupedSession if ep_reader is None else ep_reader
         if ep_reader is not None:
             from .service_expert_replica import validate, describe
-            require((persistent or names in (EP_INPUTS,EP_SHARED,EP_ALL)) and validate(runner,identity),'GROUP_EP_TASK')
+            require((persistent or names in EP_TRIAL_SCOPES) and validate(runner,identity),'GROUP_EP_TASK')
         else:
             require(identity['profile']=='q4-tp2' and identity['tp']==[0,1]
                     and identity['ep'] is None,'GROUP_PROFILE')
-        require((names in (NAMES,ACTIVATIONS,PERSISTENT) or (names in (EP_INPUTS,EP_SHARED,EP_ALL) and ep_reader is not None)) and cache.profile=='q4' and not identity['plugin']
+        require((names in (NAMES,ACTIVATIONS,PERSISTENT) or (names in EP_TRIAL_SCOPES and ep_reader is not None)) and cache.profile=='q4' and not identity['plugin']
                 and not identity['measure'] and runner.batch_sharder is None and
                 identity['runtime']==deployment(runner) and identity['runtime']['runner']=='v2',
                 'GROUP_PROFILE')

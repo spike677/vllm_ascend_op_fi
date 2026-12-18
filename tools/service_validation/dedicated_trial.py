@@ -30,7 +30,8 @@ GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
 EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
 EP_ALL=PROFILE.get('protocol')=='q4-ep-all'
-EP_PACKETS=EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
+EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
+EP_PACKETS=EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
 DP_EXPERT=EP_PACKETS or EP_W13
 W13=EP_W13 or PROFILE.get('protocol')=='q4-w13-snapshots'
 GROUPED=EP_PACKETS or W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
@@ -44,12 +45,14 @@ V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARE
 PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or (PRODUCERS and not DP_EXPERT)
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous')),'PRODUCER_ENV')
 if PRODUCERS:
     if EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
         from fault_injection.b3.service_expert_binding import EP_SHARED as SHARED_NAMES
-        if EP_ALL:
+        if EP_PREVIOUS:
+            from fault_injection.b3.service_expert_binding import EP_PREVIOUS as PRODUCTION_NAMES
+        elif EP_ALL:
             from fault_injection.b3.service_expert_binding import EP_ALL as PRODUCTION_NAMES
         elif EP_SHARED:
             PRODUCTION_NAMES=SHARED_NAMES
@@ -195,7 +198,10 @@ def check():
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         if SNAPSHOTS:
             require(all(r['recovery']==STRATEGY for r in reviewed),'SNAPSHOT_STRATEGY')
-        if EP_PACKETS and not EP_ALL:
+        if EP_PREVIOUS:
+            reviewed=[r for r in reviewed if r['mode']=='previous']
+            require(len(reviewed)==1 and reviewed[0]['unit']=='borrowed_input','PREVIOUS_SCOPE')
+        elif EP_PACKETS and not EP_ALL:
             from fault_injection.b3.service_catalogue import CONTRACTS
             reviewed=[r for r in reviewed if (CONTRACTS[r['name']].mode=='shared_int8')==EP_SHARED]
         if V41_QUERIES and not SNAPSHOTS and not V41_BATCH:
@@ -256,6 +262,11 @@ def check():
         serving_args.api_server_count=None
         require(dp.validate(serving_args)==sources,'SINGLE_SERVE_DISPATCH')
     cases.verify(ChatCompletionRequest)
+    if EP_PREVIOUS:
+        for i,image in enumerate(cases.images()):
+            req=ChatCompletionRequest.model_validate(cases.previous_request(image,i))
+            require(req.continue_final_message==bool(i%2) and req.add_generation_prompt!=bool(i%2)
+                    and req.return_token_ids and req.max_tokens==4,'PREVIOUS_REQUEST')
     if BOUNDARY:
         for i,image in enumerate(cases.images()):
             req=ChatCompletionRequest.model_validate(cases.boundary_request(image,i))
@@ -312,6 +323,7 @@ def infer(label,indices):
     timeout=300 if TP2 and not V41 and label=='warmup' else 140
     def one(index):
         payload=(cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
+                 else cases.previous_request(images[index],index) if EP_PREVIOUS and label!='warmup'
                  else cases.request(images[index],4))
         raw=json.dumps(payload,sort_keys=True).encode()
         req=urllib.request.Request(BASE+cases.ENDPOINT,data=raw,
@@ -421,6 +433,8 @@ def exercise(n,registry):
         samples=cases.ep_shared_samples()
     if BOUNDARY:
         samples=cases.boundary_samples()
+    if EP_PREVIOUS:
+        samples=cases.previous_samples()
     base=infer(label+'-base',samples[0])
     options=['--module-glob',FILTER['module_glob']] if PRODUCERS else []
     opened=command(label+'-open',[prog,switch,selector,*options])

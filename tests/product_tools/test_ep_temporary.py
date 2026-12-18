@@ -31,6 +31,18 @@ class Packets(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'EP_PRODUCER_SCOPE'):
                 scope()
 
+    def test_adjacent_trial_has_one_operation_and_the_same_selection(self):
+        with patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-ep-previous',DCAT_DEDICATED_DP='isolated-q4-2x1'):
+            self.assertTrue(ep_packets() and grouped() and not snapshot_task())
+            self.assertEqual(len(scope()),1)
+            name,=scope()
+            self.assertIn(name,EP_INPUTS)
+            self.assertEqual(CONTRACTS[name].mode,'previous')
+            self.assertEqual(projection_adapter().EP_FILTER,dict(module_glob='*.0.mlp.experts.routed_experts'))
+            os.environ['DCAT_DEDICATED_DP']='isolated-q4-1x2'
+            with self.assertRaisesRegex(ValueError,'EP_PRODUCER_SCOPE'):
+                scope()
+
     def test_all_modes_preserve_interior_hole(self):
         for name in EP_INPUTS:
             site,p,t,out=operands()
