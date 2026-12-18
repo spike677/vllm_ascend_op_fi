@@ -111,6 +111,44 @@ def classify_reads(report, paths, shared_scale, prior):
             for k in sizes}
 
 
+def v41_axis(report,dispatch,previous):
+    """Cross-check observed reads against real scheduled and replay axes (B1)."""
+    axis=report['query_axis']
+    counts=axis['counts']
+    keys={'full_reads','full_rows','compacted_steps','compacted_reads','compacted_rows','excluded_rows'}
+    require(set(counts)<=keys and all(amount(n) for n in counts.values())
+            and all(counts.get(k,0)>=v for k,v in previous.items()),'V41_AXIS_COUNTERS')
+    rows=report['valid_rows']
+    require(rows==report['physical_rows'] and
+            sum(rows.values())==counts['full_rows']+counts.get('compacted_rows',0) and
+            sum(report['physical_reads'].values())==counts['full_reads']+counts.get('compacted_reads',0),
+            'V41_AXIS_READS')
+    plan=dispatch['replay']
+    sample=axis['sample']
+    if counts.get('compacted_steps',0):
+        from fault_injection.b3.service_v41_rows import SOURCES
+        from fault_injection.b3.service_nonfinite_shared import REPLAY,REPLAY_SHA
+        require(plan and plan['sources']=={**SOURCES,REPLAY:REPLAY_SHA}
+                and 0<plan['start']<len(dispatch['readers'])
+                and sample['layer']==plan['start']
+                and sample['scheduled']>sample['retained']==plan['window']>0
+                and sample['suffixes']==[[sample['scheduled'],0,sample['retained']]],'V41_AXIS_SUFFIX')
+        tail={r[k] for r in dispatch['readers'] if r['layer_idx']>=plan['start']
+              for k in ('weight','index_weight') if k in r}
+        n=counts['compacted_steps']
+        require(0<n<=report['steps'] and counts['compacted_reads']==n*len(tail)
+                and counts['compacted_rows']==n*len(tail)*plan['window']
+                and counts['excluded_rows']>=len(tail)*(sample['scheduled']-sample['retained'])
+                and counts['excluded_rows']%len(tail)==0,'V41_AXIS_DROPPED')
+        base=rows[dispatch['readers'][0]['weight']]
+        require(all(v==base-(counts['excluded_rows']//len(tail) if k in tail else 0)
+                    for k,v in rows.items()),'V41_AXIS_CLOSURE')
+    else:
+        require(sample is None and not (counts.get('compacted_rows') or counts.get('compacted_reads')
+                or counts.get('excluded_rows')) and len(set(rows.values()))==1,'V41_AXIS_UNOBSERVED')
+    return axis
+
+
 def v41_reads(report,dispatch,previous):
     """Account for one real QMM per module, including the nested CV fallback."""
     routes=report['actual_routes']
@@ -190,6 +228,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
             if v41:
                 proof['query_routes']=v41_reads(rep,dispatch,prior.get((r,'queries'),{}))
                 prior[r,'queries']=proof['query_routes']
+                proof['query_axis']=v41_axis(rep,dispatch,prior.get((r,'axis'),{}))
+                prior[r,'axis']=proof['query_axis']['counts']
             if boundary:
                 proof['branches']=classify_reads(rep,paths,shared,prior.get((r,'branches'),{}))
                 prior[r,'branches']=rep['reader_routes']
@@ -204,7 +244,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
         require(all(observed[0][k]==observed[1][k] for k in
                     ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
         if v41:
-            require(observed[0]['query_routes']==observed[1]['query_routes'],'V41_QUERY_PEER_ROUTES')
+            require(all(observed[0][k]==observed[1][k] for k in ('query_routes','query_axis')),
+                    'V41_QUERY_PEER_ROUTES')
         if boundary:
             requests=doc(label+'-wave-'+str(i))
             lengths=[]

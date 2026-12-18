@@ -1,6 +1,6 @@
 """V1 attention projections with per-step validation of actual quantization readers.
 
-An installed binding and complete, unsharded token spans are prerequisites.
+Require a bound reader and complete request spans on each actual token axis.
 There is no permission or control path here. A QMM read does not assert a
 changed sparse selection, a shared-cache read or an MLA output difference.
 """
@@ -12,19 +12,20 @@ import torch
 
 from .quant import same
 from .quant_squeeze_v1 import SqueezeV1
-from .quant_squeeze_v1_rows import v1_projection_spans
+from .service_v41_rows import QueryRows
 from .service_projection_events import require
 
 
 class V41Production(SqueezeV1):
     """One set of operator pins for direct apply and split CV operations."""
 
-    def __init__(self,dispatch,links,ops,*,stream):
+    def __init__(self,dispatch,links,ops,*,stream,replay_plan=None):
         require(links.cache is dispatch.cache and dispatch.cache.profile=='v41'
                 and callable(stream) and not dispatch.shared, 'V41_DOMAIN')
         self.dispatch,self.links,self.stream=dispatch,links,stream
         self._init_schedule(dispatch.runner,None,ops,dispatch.spec,dispatch.measure)
         self.scope=None
+        self.query_rows=QueryRows(self.runner,replay_plan)
         self.calls=Counter()
         self.cv={}
         self.fallbacks={}
@@ -110,6 +111,7 @@ class V41Production(SqueezeV1):
         finally:
             self.thread=self.frame=self.scope=None
             self.qr.clear()
+            self.query_rows.clear()
 
     def project(self,base,*args,**kwargs):
         obj=args[0] if args else kwargs.get('layer')
@@ -170,7 +172,8 @@ class V41Production(SqueezeV1):
         expected={} if kind=='quantize' else {'dst_type':torch.int8}
         require(kind!='matmul' and same(x,source) and not args and kwargs==expected,
                 'V41_QUANT_ARGUMENTS')
-        spans=v1_projection_spans(self.frame,len(x))
+        _,layer,_=self.targets[id(obj)]
+        spans=self.query_rows.spans(self.frame,layer,len(x))
         stream=self.stream()
         raw=base(x,*args,**kwargs)
         require(stream==self.stream(),'STREAM_CHANGED')
@@ -194,7 +197,7 @@ class V41Production(SqueezeV1):
         out=self.dispatch.report()
         routes={path:{k:self.calls[path,k] for k in ('module','quantize','matmul')}
                 for path in self.dispatch.modules}
-        return dict(out,actual_routes=routes,cv_fallbacks={
+        return dict(out,query_axis=self.query_rows.report(),actual_routes=routes,cv_fallbacks={
                     p:self.calls[p,'fallback'] for _,_,p in self.fallbacks.values()},pins=len(self.pins),
                     idle=not self.pins and not self.qr and self.thread is self.frame
                     is self.scope is self.dispatch.step is None)

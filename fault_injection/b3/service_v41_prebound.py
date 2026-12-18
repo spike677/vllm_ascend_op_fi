@@ -16,6 +16,7 @@ from .service_qsa_prebound import (
     ProducerBinding as LinearBinding, verify_layout, producer_report,
 )
 from .service_v41_production import V41Production
+from .service_v41_rows import bind_decoder
 from .service_worker import RECIPES
 
 
@@ -35,7 +36,7 @@ class Session(V41Production):
                 'V41_RUNNER_CHANGED')
         dispatch=BoundDispatch(inv.cache,runner,inv.identity,inv.epoch,scope.name,
                                scope.ticket,measure=measure,target=target,current_stream=stream)
-        super().__init__(dispatch,inv.links,ops,stream=stream)
+        super().__init__(dispatch,inv.links,ops,stream=stream,replay_plan=inv.replay_plan)
         self.module=target
 
     def detach(self):
@@ -72,6 +73,8 @@ class Inventory(LinearInventory):
         view=local_view(links,runner,identity)
         self.links_sha=view['links_sha256']
         cfg=cache.geometry
+        self.replay_plan=bind_decoder(runner,cfg)
+        self.replay=getattr(runner,'decoder_replay',None)
         layers=list(range(cfg['num_hidden_layers']))
         indices=cfg['index_source_layer_ids']
         expected={('query',i) for i in layers}|{('index_query',i) for i in indices}
@@ -106,7 +109,7 @@ class Inventory(LinearInventory):
                     'V41_PHYSICAL_CLOSURE')
             dispatch=dict(manifest=cache.digest,selection=scope.selection,variant=scope.version,
                           geometry=geometry,filter=FILTER,readers=readers,sharing=cache.links,
-                          partial_scope=True,artifact=cache.scope)
+                          partial_scope=True,artifact=cache.scope,replay=self.replay_plan)
             args=dict(ticket=scope.ticket,dispatch=dispatch,links=self.links_sha)
             facts=dict(site=self.site,role='projection',method=METHOD,dispatch=dispatch,
                        tp=identity['tp'],ep=identity['ep'],rank=identity['rank'],
@@ -116,6 +119,12 @@ class Inventory(LinearInventory):
 
     def current(self,scope):
         self.cache.check_generation(self.runner,self.identity,self.epoch)
+        require(getattr(self.runner,'decoder_replay',None) is self.replay,'V41_REPLAY_DRIFT')
+        if self.replay is not None:
+            from .service_moe import expert_domain
+            start,_,replay=expert_domain(self.runner)
+            require(replay is self.replay and start==self.replay_plan['start']
+                    and replay.window==self.replay_plan['window'],'V41_REPLAY_OWNER')
         live=local_view(self.links,self.runner,self.identity)
         require(live['links_sha256']==self.links_sha,'V41_LINK_DRIFT')
         for _,owners in scope.physical:

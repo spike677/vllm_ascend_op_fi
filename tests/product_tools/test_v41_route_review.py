@@ -33,3 +33,27 @@ class Routes(unittest.TestCase):
         self.report['producer_members']={'2':12}
         with self.assertRaisesRegex(ValueError,'DOMAIN'):
             v41_reads(self.report,self.dispatch,{})
+
+    def test_replay_axis_totals_and_shifted_consumer(self):
+        from tools.service_validation.qsa_producer_review import v41_axis
+        from fault_injection.b3.service_v41_rows import SOURCES
+        from fault_injection.b3.service_nonfinite_shared import REPLAY, REPLAY_SHA
+        cfg=self.dispatch
+        for i,item in enumerate(cfg['readers']):
+            item['layer_idx']=i
+        cfg['replay']=dict(start=1,window=128,sources={**SOURCES,REPLAY:REPLAY_SHA})
+        counts=dict(full_reads=10,compacted_steps=1,compacted_reads=2,
+                    full_rows=210,compacted_rows=256,excluded_rows=146)
+        rep=self.report
+        rep['query_axis']=dict(counts=counts,sample=dict(layer=1,scheduled=201,retained=128,
+                              suffixes=[[201,0,128]]))
+        rep['physical_rows']=rep['valid_rows']=dict(q0=204,q1=131,index=131)
+        self.assertEqual(v41_axis(rep,cfg,{})['counts'],counts)
+        with self.assertRaisesRegex(ValueError,'COUNTERS'):
+            v41_axis(rep,cfg,dict(compacted_steps=2))
+        rep['physical_rows'].update(q1=132,index=130)
+        with self.assertRaisesRegex(ValueError,'CLOSURE'):
+            v41_axis(rep,cfg,{})
+        rep['query_axis']['sample']['suffixes'][0][1]=1
+        with self.assertRaisesRegex(ValueError,'SUFFIX'):
+            v41_axis(rep,cfg,{})
