@@ -10,6 +10,7 @@ from pathlib import Path
 import tarfile
 
 from fault_injection.b3.service_projection_plan import contract_rows
+from tools.service_validation.expert_observations import observe
 
 PROGRAMS = ('dcat', 'dcatpfi-registry')
 
@@ -168,7 +169,10 @@ def entry(doc, r, c, workers):
     effects = compare(read('base'), read('wave-0'), read('restored'))
     require(c['changed'] == [x['on_token_changed'] for x in effects] and
             c['restored_equal'] == [not x['off_token_changed'] for x in effects], 'EFFECT')
-    details = {}
+    # Per-reader data is cumulative. The last query spans all preceding waves.
+    details = observe(r['protocol'], c['public'], response)
+    if details:
+        details['cumulative_query'] = 'device/' + prefix + 'query-' + str(index) + '.json'
     if 'cross_engine' in c:
         targets = [item['dispatch'] for item in sites.values()]
         first = targets[0]
@@ -267,10 +271,15 @@ def combine(windows):
     stats = {}
     for model in sorted({w['model'] for w in windows}):
         counts = Counter()
+        selected_rows = set()
+        tested_variants = set()
         for w in windows:
             if w['model'] != model:
                 continue
             for pair in w['pairs']:
+                contract = pair['contract']
+                selected_rows.add(contract['row'])
+                tested_variants.add((contract['name'], contract['version']))
                 counts['scoped_pairs'] += 1
                 counts['selected_paths_pairs'] += int(pair['reviewed_selected_paths'])
                 for c in pair['entries']:
@@ -287,7 +296,8 @@ def combine(windows):
                                 counts[field] += int(x[field])
                                 if field == 'on_token_changed' and not any(c['first_wave_hits']):
                                     counts['on_token_changed_without_first_wave_hit'] += int(x[field])
-        stats[model] = dict(counts)
+        stats[model] = dict(counts, distinct_rows_tested=len(selected_rows),
+                            distinct_variants_tested=len(tested_variants))
     return dict(schema=2, scope='historical_selected_paths_by_run',
                 qualification_granted=False, yellow_elf=False,
                 stats=stats, windows=windows)
