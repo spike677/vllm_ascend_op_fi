@@ -179,7 +179,8 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                 and apis[0]['frontend']['engines']==[0,1],'EP_READ_DEPLOYMENT')
     if ((tp or producers) and apis[0]['identity'][0]['profile']=='q4-tp2') or ep_layout is not None:
         samples=[[0],[1],[2,3],[4,5,6]]
-    if producers and opened['evidence']['discovery']['0']['dispatch'].get('batch_axis')=='v1_request_suffix.1':
+    if producers and opened['evidence']['discovery']['0']['dispatch'].get('batch_axis') in (
+            'v1_request_suffix.1','v1_shared_suffix.1'):
         from tools.service_validation.visual_cases import ep_shared_samples
         require(apis[0]['frontend']['engines']==[0] and all(
                 w['capacity']==8 and w['profile']=='v41-tp2-ep2' for w in apis[0]['identity']),

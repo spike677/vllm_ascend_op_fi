@@ -69,8 +69,8 @@ class Expert(torch.nn.Module):
         return torch._foreach_add([z],[x])[0]
 
 
-def sim(rank):
-    a=configured(rank)
+def sim(rank,capacity=1):
+    a=configured(rank,capacity)
     cfg=a.runner.vllm_config.model_config.hf_text_config
     cfg.moe_intermediate_size=6
     group=NS(tp_group=NS(ranks=[0,1],world_size=2,rank_in_group=rank),is_sequence_parallel=False)
@@ -101,7 +101,8 @@ def sim(rank):
     digest,doc=release()
     a.cache=BoundInventory(a.runner,a.identity,a.identity['boot'],digest,doc['development']['v41_dummy'])
     a.links=AttentionLinks(a.cache,a.runner,a.identity)
-    a.inv=s.Inventory(a.runner,a.identity,a.cache,a.ops,names=s.PERSISTENT,links=a.links)
+    if capacity==1:
+        a.inv=s.Inventory(a.runner,a.identity,a.cache,a.ops,names=s.PERSISTENT,links=a.links)
     return a
 
 

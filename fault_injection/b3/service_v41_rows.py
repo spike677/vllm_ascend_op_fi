@@ -134,6 +134,12 @@ class BatchAxis:
     def record(self,frame,mapped,reads):
         if not reads:
             return
+        n=len(frame[0]['request_ids'])
+        require(all(r['members']==n and r['physical']==r['valid'] for r in reads.values()),
+                'BATCH_READER_CLOSURE')
+        self.capture(frame,mapped,{p:[v['valid'],v['changed']] for p,v in reads.items()})
+
+    def capture(self,frame,mapped,reads):
         if len(self.steps)>=64:
             self.truncated=True
             return
@@ -145,12 +151,10 @@ class BatchAxis:
         if mapped is not None:
             require([s.sequence for s in mapped]==list(ids),'BATCH_SUFFIX_OWNER')
             retained=[s.stop-s.start for s in mapped]
-        require(all(0<y<=x for x,y in zip(scheduled,retained,strict=True))
-                and all(r['members']==len(ids) and r['physical']==r['valid']
-                        for r in reads.values()),'BATCH_READER_CLOSURE')
+        require(all(0<y<=x for x,y in zip(scheduled,retained,strict=True)),
+                'BATCH_READER_CLOSURE')
         self.steps.append(dict(keys=[fingerprint(k) for k in ids],scheduled=scheduled,retained=retained,
-                               compacted=mapped is not None,
-                               reads={p:[v['valid'],v['changed']] for p,v in reads.items()}))
+                               compacted=mapped is not None,reads=reads))
 
     def evidence(self):
         return dict(steps=list(self.steps),truncated=self.truncated)

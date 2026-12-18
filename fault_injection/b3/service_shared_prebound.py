@@ -141,13 +141,15 @@ class ProducerBinding(LinearBinding):
 class Inventory(LinearInventory):
     adapter=Session
     cohort=PERSISTENT
+    batched=False
 
     def __init__(self,runner,identity,cache,ops,*,names,links):
         runtime=identity['runtime']
         require(names==self.cohort and identity['profile']=='v41-tp2-ep2'
                 and identity['tp']==identity['ep']==[0,1] and identity['plugin'] is False
                 and identity['measure'] is False and runtime==deployment(runner)
-                and runtime['runner']=='v1' and runtime['capacity']==1 and cache.profile=='v41'
+                and runtime['runner']=='v1' and runtime['capacity']==(8 if self.batched else 1)
+                and identity['capacity']==runtime['capacity'] and cache.profile=='v41'
                 and cache.load_format=='dummy' and cache.scope=='development_dummy'
                 and links.cache is cache and links.rank==identity['rank'],'SHARED_LOCAL_PROFILE')
         self.runner,self.identity,self.cache,self.ops=runner,identity,cache,ops
@@ -194,7 +196,7 @@ class Inventory(LinearInventory):
                           geometry=self.geometry,filter=FILTER,readers=readers,reader_kind='shared_a8_tp',
                           partial_scope=True,artifact=cache.scope,replay=self.replay_plan,recovery=STRATEGY)
             if temporary:
-                dispatch.update(input_contract(name))
+                dispatch.update(input_contract(name,batched=self.batched))
             args=dict(ticket=scope.ticket,dispatch=dispatch)
             facts=dict(site=self.site,role='projection',method=METHOD,dispatch=dispatch,
                        tp=tp,ep=identity['ep'],rank=identity['rank'],ownership=owners,ticket=scope.ticket,
@@ -217,12 +219,15 @@ class Inventory(LinearInventory):
             current_pair(self.cache,i,pair,controls[i],experts[i],self.identity)
 
 
-def input_contract(name):
-    from .service_v41_prebound import NAMES
-    require(name in NAMES,'SHARED_INPUT_VARIANT')
+def input_contract(name,*,batched=False):
+    from .service_v41_prebound import BATCHED, NAMES
+    require(name in (BATCHED if batched else NAMES),'SHARED_INPUT_VARIANT')
     mode=CONTRACTS[name].mode
-    return dict(temporary=name,affected=['gate','down'] if mode in ('previous','transfer') else ['gate'],
+    result=dict(temporary=name,affected=['gate','down'] if mode in ('previous','transfer') else ['gate'],
                 recovery='restore_borrowed_codes' if mode=='previous' else 'release_private')
+    if batched:
+        result['batch_axis']='v1_shared_suffix.1'
+    return result
 
 
 def verify_group(rows,members,*,inputs=False):
@@ -233,10 +238,10 @@ def verify_group(rows,members,*,inputs=False):
     layers=cfg['layers']
     readers=dispatch['readers']
     if inputs:
-        expected=input_contract(dispatch['temporary'])
+        expected=input_contract(dispatch['temporary'],batched='batch_axis' in dispatch)
         require(all(dispatch[k]==v for k,v in expected.items()),'SHARED_INPUT_MODE')
     else:
-        require('temporary' not in dispatch and dispatch['recovery']==STRATEGY,'SHARED_RECOVERY')
+        require('temporary' not in dispatch and 'batch_axis' not in dispatch and dispatch['recovery']==STRATEGY,'SHARED_RECOVERY')
     require(dispatch['reader_kind']=='shared_a8_tp' and dispatch['filter']==FILTER
             and dispatch['partial_scope'] is True
             and dispatch['artifact']=='development_dummy'

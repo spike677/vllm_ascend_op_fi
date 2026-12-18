@@ -37,14 +37,14 @@ GROUPED=EP_PACKETS or W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('proto
 SHARED_SNAPSHOTS=PROFILE.get('protocol')=='v41-shared-snapshots'
 SNAPSHOTS=W13 or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
 SHARED_REFERENCE=PROFILE.get('protocol')=='v41-shared-reference'
-SHARED_INPUTS=PROFILE.get('protocol')=='v41-shared-inputs'
+SHARED_INPUTS=PROFILE.get('protocol') in ('v41-shared-inputs','v41-batched-shared')
 EP_INPUTS=PROFILE.get('protocol')=='v41-ep-inputs'
-V41_BATCH=PROFILE.get('protocol')=='v41-batched-queries'
+V41_BATCH=PROFILE.get('protocol') in ('v41-batched-queries','v41-batched-shared')
 V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
 PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or RELOAD or (PRODUCERS and not DP_EXPERT)
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all')),'PRODUCER_ENV')
 if PRODUCERS:
     if EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
@@ -60,8 +60,8 @@ if PRODUCERS:
         from dcatpfi_tools.service_ep_inputs import NAMES,FILTER,verify_group
         PRODUCTION_NAMES=NAMES
     elif SHARED_INPUTS:
-        from fault_injection.b3.service_shared_inputs import NAMES,FILTER,verify_group
-        PRODUCTION_NAMES=NAMES
+        from fault_injection.b3.service_shared_inputs import BATCHED,NAMES,FILTER,verify_group
+        PRODUCTION_NAMES=BATCHED if V41_BATCH else NAMES
     elif SHARED_SNAPSHOTS:
         from fault_injection.b3.service_shared_prebound import FILTER,verify_group
     elif V41_QUERIES:

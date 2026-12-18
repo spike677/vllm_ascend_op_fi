@@ -46,13 +46,13 @@ def ep_inputs():
 
 def v41_queries():
     return os.environ.get('DCAT_DEDICATED_TASK') in (
-        'v41-queries','v41-batched-queries','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs')
+        'v41-queries','v41-batched-queries','v41-batched-shared','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs')
 
 
 def projection_adapter():
     if ep_inputs():
         from . import service_ep_inputs as impl
-    elif os.environ.get('DCAT_DEDICATED_TASK')=='v41-shared-inputs':
+    elif os.environ.get('DCAT_DEDICATED_TASK') in ('v41-shared-inputs','v41-batched-shared'):
         from fault_injection.b3 import service_shared_inputs as impl
     elif os.environ.get('DCAT_DEDICATED_TASK')=='v41-shared-snapshots':
         from fault_injection.b3 import service_shared_prebound as impl
@@ -82,7 +82,7 @@ def scope():
             return projection_adapter().EP_SHARED if task=='q4-ep-shared' else projection_adapter().EP_INPUTS
         if snapshot_task():
             return projection_adapter().PERSISTENT
-        if task=='v41-batched-queries':
+        if task in ('v41-batched-queries','v41-batched-shared'):
             require(v41(),'BATCH_TOPOLOGY')
             return projection_adapter().BATCHED
         if v41_queries():

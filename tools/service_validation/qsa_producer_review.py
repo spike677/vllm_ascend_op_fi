@@ -233,7 +233,7 @@ def v41_reads(report,dispatch,previous,*,forwards=None):
     return counts
 
 
-def shared_edges(report,dispatch,work,member,prior):
+def shared_edges(report,dispatch,work,member,prior,*,batch=None):
     """Count twice-read physical slots by logical incidence, never by layer count."""
     from collections import Counter
     rows=report['shared_rows']
@@ -267,7 +267,7 @@ def shared_edges(report,dispatch,work,member,prior):
             require(set(delta)==set(dispatch['affected']) and
                     all(amount(n) and n<=record['valid'] for n in delta.values()) and
                     record['injections']==sum(n>0 for n in delta.values()) and
-                    record['adjacent']==int(record['valid']>=2),'SHARED_FIRST_INPUT')
+                    (batch is not None or record['adjacent']==int(record['valid']>=2)),'SHARED_FIRST_INPUT')
         else:
             require(record['injections']==0,'SHARED_PERSISTENT')
         effective[logical]+=rows[key]
@@ -289,7 +289,7 @@ def shared_edges(report,dispatch,work,member,prior):
             and axis.get('excluded_rows',0)==excluded
             and axis['full_rows']+axis.get('compacted_rows',0)==sum(effective.values())
             and axis.get('compacted_steps',0)==work['compacted']
-            and (not compact or axis['compacted_rows']==compact*plan['window']),'SHARED_COMPACT_AXIS')
+            and (batch is not None or not compact or axis['compacted_rows']==compact*plan['window']),'SHARED_COMPACT_AXIS')
     all_paths={row[k] for row in dispatch['readers'] for k in ('gate','down')}
     require(reads==report['physical_reads'] and valid==report['valid_rows']==report['physical_rows']
             and set(report['unobserved'])==all_paths-set(reads)
@@ -324,7 +324,9 @@ def shared_edges(report,dispatch,work,member,prior):
                    target_reads=expected['target_reads'],target_slots=sorted(selected),
                    packet_facts=report.get('packet_facts',{}),zero_multipliers=expected.get('zero_multipliers',0),
                    fused_source_unavailable=expected.get('fused_source_unavailable',0))
-    return dict(**extra,members={'1':f},routes=calls,sizes=rows,valid_rows=dict(valid),
+    if batch is not None:
+        extra.update(batch_axis=batch[1],batch_changes=batch[2])
+    return dict(**extra,members={'1':f} if batch is None else batch[1]['members'],routes=calls,sizes=rows,valid_rows=dict(valid),
                 physical_rows=dict(valid),missing=sorted(all_paths-set(reads)),work=work,
                 first=samples,axis=axis,reads=sum(reads.values()))
 
@@ -388,7 +390,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
         paths={r[k] for r in dispatch['readers'] for k in ('gate','down')}
         require(v41 and len(paths)==2*len(dispatch['geometry']['layers']),'SHARED_PAIR_CLOSURE')
         if inputs:
-            require(dispatch['temporary']==name and dispatch['recovery']==contract['recovery']
+            require(dispatch.get('batch_axis')==('v1_shared_suffix.1' if batched else None)
+                    and dispatch['temporary']==name and dispatch['recovery']==contract['recovery']
                     and 'snapshot_capacity' not in opened and 'allocation_budget' not in opened,
                     'SHARED_TEMP_TARGET')
         else:
@@ -425,7 +428,12 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
         for r,item in enumerate(query['ranks']):
             rep=item['value']['report']
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
-            proof = (shared_edges(rep,dispatch,work,r,prior) if shared_ffn
+            batch=None
+            if shared_ffn and batched:
+                from .v41_batch_review import shared_axis
+                batch=shared_axis(rep,dispatch,responses,work,prior.get((r,'batch_steps'),[]),contract['mode'])
+                prior[r,'batch_steps']=rep['batch_axis']['steps']
+            proof = (shared_edges(rep,dispatch,batch[0] if batch else work,r,prior,batch=batch) if shared_ffn
                      else production(rep,paths,shared,resident=resident))
             if resident:
                 require(rep['snapshot']==opened['applied'][r]['written']
@@ -457,6 +465,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             observed.append(proof)
         require(all(observed[0][k]==observed[1][k] for k in
                     ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
+        if shared_ffn and batched:
+            require(observed[0]['batch_axis']==observed[1]['batch_axis'],'SHARED_BATCH_PEERS')
         if v41 and not shared_ffn:
             require(all(observed[0][k]==observed[1][k] for k in ('query_routes','query_axis','query_work')),
                     'V41_QUERY_PEER_ROUTES')
@@ -485,6 +495,10 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
         result['change_domain']='persistent_operand'
     else:
         result['change_on_all_paths']=not any(p['without_change'] for p in observed)
+    if inputs and batched and shared:
+        result['shared_scale_evidence']=all(x['batch_changes']['single_skips']>0
+            and x['batch_changes']['both_fields_changed']>0 for x in observed)
+        result['change_on_all_paths'] &= result['shared_scale_evidence']
     if inputs:
         result.update(change_domain='shared_temporary',affected=dispatch['affected'],
                       acknowledged_physical=len(paths),unavailable=['down'] if
@@ -932,12 +946,12 @@ def review(folder):
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all'),'TASK')
         shared=task=='v41-shared-reference'
-        inputs=task=='v41-shared-inputs'
+        inputs=task in ('v41-shared-inputs','v41-batched-shared')
         shared_ffn=inputs or task=='v41-shared-snapshots'
         routed=task=='v41-ep-inputs'
-        batched=task=='v41-batched-queries'
+        batched=task in ('v41-batched-queries','v41-batched-shared')
         v41=batched or routed or shared or shared_ffn or task in ('v41-queries','v41-snapshots')
         snapshots=task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
         activation=task=='q4-grouped-activation'
@@ -977,7 +991,9 @@ def review(folder):
             from dcatpfi_tools.service_ep_inputs import NAMES,FILTER,verify_group
             from . import ep_input_review
         elif inputs:
-            from fault_injection.b3.service_shared_inputs import NAMES,FILTER,verify_group
+            from fault_injection.b3.service_shared_inputs import BATCHED,NAMES,FILTER,verify_group
+            if batched:
+                NAMES=BATCHED
         elif shared_ffn:
             from fault_injection.b3.service_shared_prebound import FILTER,verify_group
         if snapshots:

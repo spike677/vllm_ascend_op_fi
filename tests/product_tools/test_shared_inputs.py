@@ -18,9 +18,9 @@ class SharedInputs(TestCase):
         fixture.SharedLease.setUp(self)
         self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='v41-shared-inputs'))
 
-    def simulated(self,rank=0):
-        a=fixture.sim(rank)
-        a.inv=impl.Inventory(a.runner,a.identity,a.cache,a.ops,names=impl.NAMES,links=a.links)
+    def simulated(self,rank=0,capacity=1):
+        a=fixture.sim(rank,capacity)
+        a.inv=impl.Inventory(a.runner,a.identity,a.cache,a.ops,names=impl.BATCHED if capacity==8 else impl.NAMES,links=a.links)
         a.x=None
         a.seen=[]
         a.original=[]
@@ -55,7 +55,7 @@ class SharedInputs(TestCase):
         return a
 
     def arm(self,a,mode):
-        name,=[n for n in impl.NAMES if CONTRACTS[n].mode==mode]
+        name,=[n for n in a.inv.cohort if CONTRACTS[n].mode==mode]
         b=impl.ProducerBinding(a.runner,a.inv.targets[name],a.ops)
         opened=b.step('drained',stamp(),name)
         b.step('applied',stamp(),name)
@@ -110,6 +110,46 @@ class SharedInputs(TestCase):
                             self.assertTrue(torch.equal(orig,saved) and torch.equal(seen[2],orig))
                 finally:
                     close()
+
+    def test_real_batched_gate_and_negative_single(self):
+        from dcatpfi_tools.service_dedicated_single import trial_capacity
+        os.environ['DCAT_DEDICATED_TASK']='v41-batched-shared'
+        self.assertEqual(trial_capacity(False),8)
+        self.assertIs(worker.projection_adapter(),impl)
+        self.assertEqual(worker.scope(),impl.BATCHED)
+        a=self.simulated(capacity=8)
+        b,close=self.arm(a,'shared_int8')
+        try:
+            a.runner.execute_model(a.schedule)
+            first=b.snapshot()
+            self.assertEqual(first['attempts']['hits'],4)
+            s,=first['batch_axis']['steps']
+            self.assertEqual(s['scheduled'],[2,1])
+            self.assertEqual(s['retained'],[2,1])
+            for i,call in enumerate(s['reads']):
+                self.assertEqual(call[:5],[i,i,'direct',3,1])
+                self.assertEqual(call[5],dict(gate=3))
+                self.assertTrue(min(call[6])>0)
+            a.runner.input_batch.req_ids=['x']
+            a.runner.input_batch.num_reqs=1
+            a.runner.input_batch.req_id_to_index={'x':0}
+            a.runner.num_scheduled_tokens.np=a.runner.num_scheduled_tokens.np[:1]
+            a.runner.num_scheduled_tokens.np[0]=3
+            a.runner.query_start_loc.np[1]=3
+            a.runner.req_indices.np[:3]=0
+            a.schedule.num_scheduled_tokens={'x':3}
+            a.runner.execute_model(a.schedule)
+            last=b.snapshot()
+            self.assertIsNone(last['first_failure'])
+            self.assertEqual(last['events']['NOT_CO_SCHEDULED'],4)
+            self.assertEqual(last['attempts']['hits'],4)
+            self.assertEqual(last['attempts']['consumed'],16)
+            self.assertTrue(all(row[5:]==[{'gate':0},[0,0]]
+                                for row in last['batch_axis']['steps'][1]['reads']))
+        finally:
+            close()
+        with self.assertRaisesRegex(ValueError,'SHARED_LOCAL_PROFILE'):
+            impl.Inventory(a.runner,a.identity,a.cache,a.ops,names=impl.NAMES,links=a.links)
 
     def test_borrow_rollback_on_operator_exception(self):
         a=self.simulated()

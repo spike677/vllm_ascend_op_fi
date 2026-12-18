@@ -16,7 +16,8 @@ from .service_expert_packets import previous_call
 from .service_projection_events import encode, require, storage
 from .service_qsa_prebound import producer_report
 from .service_shared_prebound import FILTER
-from .service_v41_prebound import NAMES
+from .service_v41_prebound import BATCHED, NAMES
+from .service_v41_rows import BatchAxis
 
 
 @dataclass(frozen=True)
@@ -73,11 +74,12 @@ class Session(shared.Session):
         self.protected={storage(x) for p in self.inv.cache.pins.values() if p.role in shared.ROLES
                         for _,x,_ in p.pointers}
         self.packet_facts={}
+        self.batch_axis=BatchAxis() if self.inv.batched else None
         self.affected=self.module.facts['dispatch']['affected']
         self.active_pair=None
 
     def attach(self):
-        require(self.module.scope.name in NAMES and self.persistent is None and not self.pins,
+        require(self.module.scope.name in self.inv.cohort and self.persistent is None and not self.pins,
                 'SHARED_TEMPORARY')
         try:
             self._bind(self.runner,'execute_model',self.execute)
@@ -119,8 +121,15 @@ class Session(shared.Session):
             c.down_received=False
             if self.spec.mode not in ('previous','transfer'):
                 q,s,skip=encode(self.spec,args[0],out,c.spans)
-                require(skip is None,'SHARED_GATE_PRODUCER')
-                c.changes['gate']=int(((q!=c.q).any(1)|(s!=c.s).view(-1)).sum().item())
+                skipped=self.spec.mode=='shared_int8' and len(c.spans)==1
+                require(skip==('NOT_CO_SCHEDULED' if skipped else None),'SHARED_GATE_PRODUCER')
+                code=(q!=c.q).any(1)
+                scales=(s!=c.s).view(-1)
+                c.changes['gate']=int((code|scales).sum().item())
+                if self.spec.mode=='shared_int8':
+                    require(self.batch_axis is not None and (not skipped or (q is c.q and s is c.s)),
+                            'SHARED_SINGLE_CHANGED')
+                    c.shared_counts=[int(code.sum().item()),int(scales.sum().item())]
                 c.q,c.s=q,s
             self.active_pair=packet(c,self.protected,self.spec,self.packet_facts)
         self.check(arm)
@@ -214,6 +223,8 @@ class Session(shared.Session):
                         c.down_received and set(c.changes)==set(self.affected),'SHARED_READERS')
                 self.records[-1].update(injections=sum(x>0 for x in c.changes.values()),
                                         changed=dict(c.changes),adjacent=len(c.local.previous))
+                if self.spec.mode=='shared_int8':
+                    self.records[-1]['shared_counts']=c.shared_counts
             self.check(count)
         return out
 
@@ -246,10 +257,19 @@ class Session(shared.Session):
                 elif self.spec.mode=='transfer':
                     d.events.update(scaled_rows=changed,zero_multipliers=r['valid']-changed,intact_pairs=1)
             d.events.update(gate_activations=1,joins=1)
+        if self.batch_axis is not None:
+            # Logical layers can revisit the same physical projection in a single step.
+            calls=[[r['logical'],r['physical'],r['mapping'],r['valid'],r['adjacent'],
+                    r['changed'],r.get('shared_counts')] for r in self.records]
+            self.batch_axis.capture(self.frame,self.rows.mapped,calls)
+            if self.spec.mode=='shared_int8' and len(self.frame[0]['request_ids'])==1:
+                d.events['NOT_CO_SCHEDULED']+=len(calls)
         d.events['steps']+=1
 
     def report(self):
         data=super().report()
+        if self.batch_axis is not None:
+            data['batch_axis']=self.batch_axis.evidence()
         data['events']['failed']=int(bool(self.failure or self.dispatch.failure))
         data.update(first_failure=self.failure or self.dispatch.failure,
                     affected=self.affected,packet_facts=dict(self.packet_facts),unobserved_targets=[
@@ -261,6 +281,11 @@ class Session(shared.Session):
 class Inventory(shared.Inventory):
     cohort=NAMES
     adapter=Session
+
+    def __init__(self,*args,names,**kwargs):
+        self.batched=names==BATCHED
+        self.cohort=BATCHED if self.batched else NAMES
+        super().__init__(*args,names=names,**kwargs)
 
 
 class ProducerBinding(shared.ProducerBinding):

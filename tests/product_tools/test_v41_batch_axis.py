@@ -107,11 +107,47 @@ class BatchEvidence(unittest.TestCase):
             self.assertTrue(all(x==3 and y>0 for x,y in s['reads'].values()))
         self.assertEqual(sum(len(s['reads']) for s in steps),len(sim.received))
 
+    def test_shared_cursor_counts_physical_reuse_and_unequal_suffixes(self):
+        from tools.service_validation.v41_batch_review import shared_axis
+        dispatch=dict(batch_axis='v1_shared_suffix.1',
+                      replay=dict(start=1,window=128,sources={**SOURCES,REPLAY:REPLAY_SHA}),
+                      geometry={'layers':[0,1]},affected=['gate'],
+                      readers=[dict(gate='a',down='b'),dict(gate='c',down='d')])
+        axis=BatchAxis()
+        calls=[[0,0,'direct',203,2,{'gate':3},[3,2]],[1,0,'replay_cursor',131,2,{'gate':2},[1,2]]]
+        axis.capture((dict(request_ids=['x','y']),{'x':200,'y':3}),
+                     [Span('x',0,128),Span('y',128,131)],calls)
+        first={f'{i}/{j}/{route}':dict(logical=i,physical=j,mapping=route,valid=n,adjacent=p,
+                                      changed=d,shared_counts=parts)
+               for i,j,route,n,p,d,parts in calls}
+        report=dict(batch_axis=axis.evidence(),shared_calls={k:1 for k in first},
+                    shared_rows={k:v['valid'] for k,v in first.items()},first_shared=first,
+                    changed_rows={'a':5},events={'changed_reads':2},
+                    axis=dict(counts=dict(full_rows=203,full_reads=1,compacted_steps=1,
+                                          compacted_reads=1,compacted_rows=131,excluded_rows=72),
+                              sample=dict(layer=1,scheduled=203,retained=131,
+                                          suffixes=[[200,0,128],[3,128,131]])))
+        api=[dict(response=dict(usage=dict(prompt_tokens=x,completion_tokens=1))) for x in (200,3)]
+        def check(r):
+            return shared_axis(r,dispatch,api,dict(forwards=2,rows=203,compacted=1,excluded=72),
+                               [],'shared_int8')
+        actual,summary,effect=check(report)
+        self.assertEqual((actual['forwards'],summary['members'],effect['both_fields_changed']),(1,{'2':1},2))
+        for key,value,reason in ((1,1,'MAP'),(3,128,'MAP'),(4,1,'MAP'),(6,[3,2],'FIELDS')):
+            bad=deepcopy(report)
+            bad['batch_axis']['steps'][0]['reads'][1][key]=value
+            with self.assertRaisesRegex(ValueError,'SHARED_BATCH_'+reason):
+                check(bad)
+        bad=deepcopy(report)
+        bad['changed_rows']={'a':3,'c':2}
+        with self.assertRaisesRegex(ValueError,'SHARED_BATCH_COUNTS'):
+            check(bad)
+
     def test_extra_rows_and_wrong_suffix_owner_rejected(self):
         axis=BatchAxis()
         frame=({'request_ids':('x',)},{'x':200})
         with self.assertRaisesRegex(ValueError,'BATCH_SUFFIX_OWNER'):
-            axis.record(frame,[Span('y',0,128)],{'test':{}})
+            axis.record(frame,[Span('y',0,128)],{'test':dict(members=1,valid=128,physical=128,changed=0)})
         with self.assertRaisesRegex(ValueError,'BATCH_READER_CLOSURE'):
             axis.record(frame,None,{'test':dict(members=1,valid=200,changed=0,physical=201)})
         self.assertEqual(axis.steps,[])
