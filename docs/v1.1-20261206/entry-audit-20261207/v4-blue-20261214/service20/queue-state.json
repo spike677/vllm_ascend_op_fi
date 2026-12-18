@@ -22,14 +22,13 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
-  "last_window": {
-    "name": "qreload85",
+  "current_window": {
+    "name": "vprod86",
     "manual": true,
-    "scope": "第 4.4 节 Qwen4 TP2 真实权重，单独一次无故障原生 reload，分段核实合并投影、路由专家回放、NZ 转换与逐字段写回同步。重载失败即隔离，不做持久故障或后续写入。",
-    "wheel": "bee1fa80cb9798ba1c03d88d83190117288b8bad2a0a5f6834ba79e08476f349",
-    "inputs": "1d754dbc7cdfbaa2cbda0b2d3dee4d80a82e6823599b6196b406a36cdd550c09",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qreload85",
+    "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，明确局部 *.self_attn.* 6 处独立物理投影。第 2、21 行两入口逐次快照及真实消费，清理须恢复并逐字节验证。",
+    "wheel": "ce8aa3f5bb00c7c14805e957477281aa98fc0dafc56a17031f1eace9fefa684c",
+    "inputs": "d01d1a42d59d9b85e3538d445dee74befc55e0ec26806fef93004d9f4f7e9bac",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod86",
     "cards": [
       2,
       5
@@ -37,34 +36,53 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "NATIVE_RELOAD_LIMIT_554_W13_WRITEBACK_507001",
-    "check": "ca3635735c6f3e1768cf95e4455346a716c0eb19218265223d95cc7a994895fa",
-    "controller": 2428870,
-    "guard": 1797594306.4470055,
-    "deadline": 1797597906.4470055,
+    "status": "GUARDED",
+    "check": "35ddfe07fe2a0a58234199cd5ca5e9c5b863a180b3aff5ebfcc85c6cda68385d",
+    "controller": 2656063,
+    "guard": 1797596144.204534,
+    "deadline": 1797599744.204534
+  },
+  "last_window": {
+    "name": "qprod86",
+    "manual": true,
+    "scope": "第 4.4 节 Qwen4 TP2 真实权重，明确局部 *.self_attn.* 20 处独立物理投影。第 2、21 行两入口逐次快照及真实消费，清理须恢复并逐字节验证。",
+    "wheel": "ce8aa3f5bb00c7c14805e957477281aa98fc0dafc56a17031f1eace9fefa684c",
+    "inputs": "aea8f5e406568761056c320db6603080fb0e21f283083dd6a0691a4feff59eba",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod86",
+    "cards": [
+      2,
+      5
+    ],
+    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+    "qualification_granted": false,
+    "status": "SNAPSHOTS_DUAL_VERIFIED_OFF_VARIANT",
+    "check": "f5537c95b62e5684ef1a14467726548a6871575bebff9cebafdee2d75d41f341",
+    "controller": 2545015,
+    "guard": 1797595261.285883,
+    "deadline": 1797598861.285883,
     "checkpoint": "RELEASED",
-    "last_observed": "2026-12-18T19:58:00+08:00",
+    "last_observed": "2026-12-18T20:13:03+08:00",
+    "budget": "qprod86-budget.json",
     "checkpoint_shards": 14,
     "guard_ended": true,
-    "ended": 1797595073.4033377,
-    "archive": "73c6be2daffa4d05d780443192c3b8257435379cd99ab99b0837c2287d4742aa",
+    "ended": 1797595985.1113796,
+    "archive": "0a00079183e90add69dcb74978aa56ec95cf7f683aa81caf5cca25d98bd2f765",
     "release": {
-      "completed": 0,
-      "elapsed": 718.2990100769093,
+      "completed": 4,
+      "elapsed": 665.6453839979367,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 0,
-    "summary": "qreload85 无注入。双秩 554 回放 3072，W13、W2 转 NZ 和后处理通过，w13_weight 原存储写回前 2756 同步通过，写回后 2757 未完成报 507001。退出码 5，保持隔离，已释放。未证明更深根因。",
+    "summary": "Qwen4 20 处独立 W8 投影 2/21 双入口 4/4，双秩 400、380、380、380 次消费，240 份原值逐字节恢复。dcat 第 21 行 OFF 第 3 个 token 6105→24142，下一基线与 CFE OFF 均为 6105，单列复核。",
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
-    "report": "qreload85-review.json",
-    "after_home_gib": 76,
-    "isolation": true,
-    "persistent_authorized": false
+    "report": "qprod86-review.json",
+    "after_home_gib": 76
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -4652,6 +4670,49 @@
       ],
       "report": "vprod84-review.json",
       "after_home_gib": 76
+    },
+    {
+      "name": "qreload85",
+      "manual": true,
+      "scope": "第 4.4 节 Qwen4 TP2 真实权重，单独一次无故障原生 reload，分段核实合并投影、路由专家回放、NZ 转换与逐字段写回同步。重载失败即隔离，不做持久故障或后续写入。",
+      "wheel": "bee1fa80cb9798ba1c03d88d83190117288b8bad2a0a5f6834ba79e08476f349",
+      "inputs": "1d754dbc7cdfbaa2cbda0b2d3dee4d80a82e6823599b6196b406a36cdd550c09",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qreload85",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "NATIVE_RELOAD_LIMIT_554_W13_WRITEBACK_507001",
+      "check": "ca3635735c6f3e1768cf95e4455346a716c0eb19218265223d95cc7a994895fa",
+      "controller": 2428870,
+      "guard": 1797594306.4470055,
+      "deadline": 1797597906.4470055,
+      "checkpoint": "RELEASED",
+      "last_observed": "2026-12-18T19:58:00+08:00",
+      "checkpoint_shards": 14,
+      "guard_ended": true,
+      "ended": 1797595073.4033377,
+      "archive": "73c6be2daffa4d05d780443192c3b8257435379cd99ab99b0837c2287d4742aa",
+      "release": {
+        "completed": 0,
+        "elapsed": 718.2990100769093,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "qreload85 无注入。双秩 554 回放 3072，W13、W2 转 NZ 和后处理通过，w13_weight 原存储写回前 2756 同步通过，写回后 2757 未完成报 507001。退出码 5，保持隔离，已释放。未证明更深根因。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "report": "qreload85-review.json",
+      "after_home_gib": 76,
+      "isolation": true,
+      "persistent_authorized": false
     }
   ],
   "preflight_refusals": [
@@ -4705,21 +4766,17 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "bee1fa80cb9798ba1c03d88d83190117288b8bad2a0a5f6834ba79e08476f349",
+    "wheel": "ce8aa3f5bb00c7c14805e957477281aa98fc0dafc56a17031f1eace9fefa684c",
     "rows": [
-      16,
-      17,
-      20,
-      32,
-      34,
-      38
+      2,
+      21
     ],
     "stage": "P2_4_4_PROJECTION_SNAPSHOT",
     "scheduled": false,
-    "active": null,
-    "latest": "qreload85",
-    "next_action": "qprod86 全新 Q4 TP2 实例，先封存及校验镜像，再按独占规则手动开窗。",
-    "updated_at": "2026-12-18T19:59:00+08:00",
+    "active": "vprod86",
+    "latest": "qprod86",
+    "next_action": "只监看 vprod86，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "updated_at": "2026-12-18T20:15:52+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -4739,7 +4796,7 @@
     },
     "device_hold": "RESUMED",
     "primitive_architecture": {
-      "state": "quantization_native_reload_preparation",
+      "state": "quantization_prebound_persistent_partial_scope",
       "after": [
         "5a",
         "5b",
@@ -4796,7 +4853,14 @@
           "evidence_not_interchangeable": true,
           "require": "same generation valid source, subsequent read, distinguish pair swap"
         }
-      }
+      },
+      "current_rows": [
+        2,
+        21
+      ],
+      "strategy": "snapshot_with_readback",
+      "reload": "qreload85-closed-compatibility-limit",
+      "full_scope_passed": false
     },
     "post_delivery_tools": {
       "plan": "PLAN-v1.md §8",
@@ -6192,12 +6256,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T19:59:00+08:00",
+    "at": "2026-12-18T20:15:52+08:00",
     "head_at_check": "72b51298ad5765a0fb5f85eae66352295c617470",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "qprod86 全新 Q4 TP2 实例，先封存及校验镜像，再按独占规则手动开窗。",
-    "status": "qreload85 无注入。双秩 554 回放 3072，W13、W2 转 NZ 和后处理通过，w13_weight 原存储写回前 2756 同步通过，写回后 2757 未完成报 507001。退出码 5，保持隔离，已释放。未证明更深根因。",
+    "action": "只监看 vprod86，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "status": "vprod86 守卫 2656063，开窗前双卡 OK 且空闲。保留 3600 秒硬上限，无自动接续。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -6897,7 +6961,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "156e410ea696c6c5ff1e12b34a1bdffce4c75726658f79d25e5edffb051744ba",
+      "docs/PLAN-v1.md": "6fb6ce7a8fbdb55544e685accab8eadd55124ca714d0b137cb25e933ab3feae2",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -6912,7 +6976,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "3304040333e5736240380df6741f03bdaef5e32b5e3c0853d14497946814e1be",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "3a7f16f47764c18e64e881c2c579023f3ca25ee007bc2ba6c916d656b2ecb571",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -6920,7 +6984,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "7bf9da3fb569afb08abc493e99937303b95d592a4697f92fa1e264be89fa3e92",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "1fa498a1d1641f0e9b8896778af4dfe7d5e9810e33cb77372bfb2d98d5024b4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -7190,7 +7254,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev68.json": "27f6a3cbf8120e26eb818e4b5e9cd53eea3db8b16ed38bdd1480405c7667a7b7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "8d3dd583a248466670c86b54da46afbea43bb0f478440debd122cf49d7f53126",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "cb7a2d457385710ee219d64da549fd111a7299b072c1f8e628d18b79842c0e95",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev69.json": "20946f71b1ae942a2d417ae15519dbe2f56737fd1944a196191d6863a8572ddb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-installed.json": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe",
       "fault_injection/b3/service_reload_evidence.py": "6ee509ca1a3b5c30d2d58cc0fb169ee00f14b53ea032cc165f46c000f3f60aca",
@@ -7285,7 +7349,11 @@
       "tests/product_tools/test_v41_route_review.py": "8e84b638f63ff4badc7f861c4bdd42162a4830cd000bda61233a7437a3cab569",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qreload85-review.json": "d081b1ef196eb08ebbcc85424cf2871c153492e780fa05153a788e9c41c83c7e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev86.json": "73ae04c16b791b20e600e7a45db0af2402f4072020e512940aeaa0ca86eace92",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev86-installed.json": "2a9a562b8e6270dafe6dc9c1f398fa560c8a5522331c9018c4d55197d6462441"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev86-installed.json": "2a9a562b8e6270dafe6dc9c1f398fa560c8a5522331c9018c4d55197d6462441",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod86-budget.json": "eec959cd55594c594c29ec4037378d696d78a454e45569585cc3384f650001a7",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod86-review.json": "1b2af904c17b3338a12eff6b11f6f798960b5f634e55d528786da10900a73d26",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod86-budget.json": "58bb816ff7eb0ad75fac555c62a0aa3ecc6db0cacb41a68d7f7a107c40040537",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod86-off.json": "364f8df1ae6163c1dab4e4dd80f337779bb3bfd96d304bc6d9cc539c78d21af4"
     },
     "preflight_only": [
       "qkl12",
@@ -9695,13 +9763,85 @@
       "approved": true
     },
     "dev86": {
-      "stage": "REPRODUCED_LOCAL",
+      "stage": "SNAPSHOTS_DUAL_VERIFIED_OFF_VARIANT",
       "wheel": "ce8aa3f5bb00c7c14805e957477281aa98fc0dafc56a17031f1eace9fefa684c",
       "commit": "fc95b485b39fba5dc46c30760f75cd8ebaae2a6b",
       "installed": "2a9a562b8e6270dafe6dc9c1f398fa560c8a5522331c9018c4d55197d6462441",
       "job": "qprod86",
       "qualification_granted": false,
-      "scope": "独立实例，两个模型分别按 *.self_attn.* 局部完整集合，第2/21行 snapshot_with_readback 策略。先 Qwen4，后 V4.1。"
+      "scope": "独立实例，两个模型分别按 *.self_attn.* 局部完整集合，第2/21行 snapshot_with_readback 策略。先 Qwen4，后 V4.1。",
+      "inputs": "aea8f5e406568761056c320db6603080fb0e21f283083dd6a0691a4feff59eba",
+      "check_state": "9cd0e3891c61298a5b9505d36eb36d41a38b78e9b7b4141d52723c158893ce50",
+      "precheck": "f5537c95b62e5684ef1a14467726548a6871575bebff9cebafdee2d75d41f341",
+      "window": {
+        "name": "qprod86",
+        "manual": true,
+        "scope": "第 4.4 节 Qwen4 TP2 真实权重，明确局部 *.self_attn.* 20 处独立物理投影。第 2、21 行两入口逐次快照及真实消费，清理须恢复并逐字节验证。",
+        "wheel": "ce8aa3f5bb00c7c14805e957477281aa98fc0dafc56a17031f1eace9fefa684c",
+        "inputs": "aea8f5e406568761056c320db6603080fb0e21f283083dd6a0691a4feff59eba",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod86",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "SNAPSHOTS_DUAL_VERIFIED_OFF_VARIANT",
+        "check": "f5537c95b62e5684ef1a14467726548a6871575bebff9cebafdee2d75d41f341",
+        "controller": 2545015,
+        "guard": 1797595261.285883,
+        "deadline": 1797598861.285883,
+        "checkpoint": "RELEASED",
+        "last_observed": "2026-12-18T20:13:03+08:00",
+        "budget": "qprod86-budget.json",
+        "checkpoint_shards": 14,
+        "guard_ended": true,
+        "ended": 1797595985.1113796,
+        "archive": "0a00079183e90add69dcb74978aa56ec95cf7f683aa81caf5cca25d98bd2f765",
+        "release": {
+          "completed": 4,
+          "elapsed": 665.6453839979367,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "Qwen4 20 处独立 W8 投影 2/21 双入口 4/4，双秩 400、380、380、380 次消费，240 份原值逐字节恢复。dcat 第 21 行 OFF 第 3 个 token 6105→24142，下一基线与 CFE OFF 均为 6105，单列复核。",
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "report": "qprod86-review.json",
+        "after_home_gib": 76
+      },
+      "control": "qprod86-off.json",
+      "budget": "qprod86-budget.json"
+    },
+    "review_snapshot_18": {
+      "source": "side-snapshot-replay-ep16-20261218",
+      "manifest": "415be4b9fa81b916d6eaaf4fbd76ae2bf4fef32ade3130993bbc4692265859ad",
+      "files": 15,
+      "planned": [
+        "physical storage and aggregate budget",
+        "W4 and encoded scales separate",
+        "v0.34 Engram replay state and split-layer consumers",
+        "DP2 EP16 valid rows vs local execution"
+      ],
+      "field_proven": false
+    },
+    "dev86v": {
+      "wheel": "ce8aa3f5bb00c7c14805e957477281aa98fc0dafc56a17031f1eace9fefa684c",
+      "commit": "fc95b485b39fba5dc46c30760f75cd8ebaae2a6b",
+      "installed": "2a9a562b8e6270dafe6dc9c1f398fa560c8a5522331c9018c4d55197d6462441",
+      "qualification_granted": false,
+      "stage": "GUARDED",
+      "job": "vprod86",
+      "scope": "V4.1 0.32 v1 四层开发小样 6 处独立 W8 投影，两入口 2 和 21 写前快照与恢复复核，禁止外推 1214",
+      "inputs": "d01d1a42d59d9b85e3538d445dee74befc55e0ec26806fef93004d9f4f7e9bac",
+      "budget": "vprod86-budget.json",
+      "check_state": "5e7dbe9c7fba86768422285826eb173ba932c147bf8c61d41b4d17aadda5e7a0",
+      "precheck": "35ddfe07fe2a0a58234199cd5ca5e9c5b863a180b3aff5ebfcc85c6cda68385d"
     }
   },
   "device_hold": {
