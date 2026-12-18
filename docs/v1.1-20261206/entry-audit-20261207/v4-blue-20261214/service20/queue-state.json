@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "vprod96",
+    "name": "vprod98",
     "manual": true,
-    "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，路由 W4 专家的实际物理布局、W13/W2 读者和共享支路合并单步只读取证，无许可、无试写，前后空闲核对。",
-    "wheel": "7cc6f4b6e8a31cb50bac0527261c8b351acfcfdeea8059432e102cabe10ffc1e",
-    "inputs": "0c4733ece2673c7b77c5355802f8dda8b161a2d1a20818c2ce9f7f1fbf85c0bf",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod96",
+    "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，明确局部 *.mlp.shared_experts.* 8 处独立物理投影。共享专家 9、10 逐行、11、20、31、37 的动态门控与实际激活读者，20、31 另核下投影。临时操作数，20 必须原址恢复。",
+    "wheel": "7ce299156a30d3d6834be2f5ddf38b053dc64ab13887bd3275b69fa0c72fea20",
+    "inputs": "58823566fdd3e87995227637b2641bbf32f38c7ea4e802244e31739d95d41e6b",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod98",
     "cards": [
       2,
       5
@@ -37,31 +37,52 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "READ_ONLY_W4_CAPACITY_BLOCKED",
-    "check": "505c991f06fa932db09d1a08531dfbf395db7d54012a7911eb65adba3d6aeee7",
-    "controller": 164479,
-    "guard": 1797606752.7209563,
-    "deadline": 1797610352.7209563,
+    "status": "FAILED_CLEAN_RELEASED",
+    "check": "eca4441f70712361af4be1b024d4939d5e77dd68e9fd4f6678be71df90305920",
+    "preflight_note": "守卫无在跑。两卡 OK，/home 余 75 GiB。2 空闲，5 有独占本卡的 ATK 3cd842896c05，PID 365733。仅由既有守卫双重核验后按实际冲突处理。",
+    "controller": 384440,
+    "guard": 1797608071.7130108,
+    "deadline": 1797611671.7130108,
     "checkpoint": "RELEASED",
-    "last_observed": "2026-12-18T23:16:05+08:00",
+    "last_observed": "2026-12-18T23:38:06+08:00",
+    "rows": [
+      9,
+      10,
+      11,
+      20,
+      31,
+      37
+    ],
+    "skip": {
+      "10.shared_int8": "capacity 1"
+    },
+    "observed_atk": [
+      {
+        "id": "3cd842896c05",
+        "card": 5,
+        "pid": 365733,
+        "stopped": true
+      }
+    ],
+    "first_error": "PROJECTION_EVENT_SHARED_PACKET at down capture, logical 3, both ranks. IMAGE_SHARED_READS",
     "sample_layers": 4,
     "guard_ended": true,
-    "ended": 1797606960.3521798,
-    "archive": "acc24baee5fab9d2f9b7f577cc51c3f2ad5dc84bbdd4fccd088b10739463a19a",
+    "ended": 1797608268.4206793,
+    "archive": "774b4c0e02597bf9abd260dfb5f707ee6b593a59d9adcf4dea8b8bbb7ff6f88b",
     "release": {
-      "completed": 1,
-      "elapsed": 173.28963672206737,
+      "completed": 0,
+      "elapsed": 176.5149099129485,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 1,
-    "summary": "V4.1 A2 四层小样单步只读。每秩实际 W4 共 8 个权重块及 8 个尺度块全部超单对象预算。AllGather 双秩 4386 条路由，尾段 3→0。空闲后退出有 EngineDeadError 和资源警告，未证明优雅退出。",
+    "summary": "vprod98 两秩首次 decode 逻辑层 3 融合激活后保护条件失败。恢复和字节审计均通过，退出后引擎警告保留。卡位、服务及隔离已释放。",
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
-    "report": "vprod96-review.json",
+    "report": "vprod98-review.json",
     "after_home_gib": 75
   },
   "waiting_for_bulk_review": false,
@@ -5180,6 +5201,47 @@
       ],
       "report": "qprod95-review.json",
       "after_home_gib": 75
+    },
+    {
+      "name": "vprod96",
+      "manual": true,
+      "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，路由 W4 专家的实际物理布局、W13/W2 读者和共享支路合并单步只读取证，无许可、无试写，前后空闲核对。",
+      "wheel": "7cc6f4b6e8a31cb50bac0527261c8b351acfcfdeea8059432e102cabe10ffc1e",
+      "inputs": "0c4733ece2673c7b77c5355802f8dda8b161a2d1a20818c2ce9f7f1fbf85c0bf",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod96",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "READ_ONLY_W4_CAPACITY_BLOCKED",
+      "check": "505c991f06fa932db09d1a08531dfbf395db7d54012a7911eb65adba3d6aeee7",
+      "controller": 164479,
+      "guard": 1797606752.7209563,
+      "deadline": 1797610352.7209563,
+      "checkpoint": "RELEASED",
+      "last_observed": "2026-12-18T23:16:05+08:00",
+      "sample_layers": 4,
+      "guard_ended": true,
+      "ended": 1797606960.3521798,
+      "archive": "acc24baee5fab9d2f9b7f577cc51c3f2ad5dc84bbdd4fccd088b10739463a19a",
+      "release": {
+        "completed": 1,
+        "elapsed": 173.28963672206737,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 1,
+      "summary": "V4.1 A2 四层小样单步只读。每秩实际 W4 共 8 个权重块及 8 个尺度块全部超单对象预算。AllGather 双秩 4386 条路由，尾段 3→0。空闲后退出有 EngineDeadError 和资源警告，未证明优雅退出。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "report": "vprod96-review.json",
+      "after_home_gib": 75
     }
   ],
   "preflight_refusals": [
@@ -5233,17 +5295,21 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "7cc6f4b6e8a31cb50bac0527261c8b351acfcfdeea8059432e102cabe10ffc1e",
+    "wheel": "7ce299156a30d3d6834be2f5ddf38b053dc64ab13887bd3275b69fa0c72fea20",
     "rows": [
-      2,
-      21
+      9,
+      10,
+      11,
+      20,
+      31,
+      37
     ],
-    "stage": "P2_4_4_EXPERT_REFERENCE",
+    "stage": "P2_4_4_SHARED_TEMPORARY",
     "scheduled": false,
     "active": null,
-    "latest": "vprod96",
-    "next_action": "V4.1 共享专家临时操作数。复用真实生产和读取关系，分别核门控及下投影的可见边界。",
-    "updated_at": "2026-12-18T23:25:22+08:00",
+    "latest": "vprod98",
+    "next_action": "分解只读与写入要求，补判定明细及异常负例，按受影响范围验证。",
+    "updated_at": "2026-12-18T23:39:23+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6727,12 +6793,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T23:25:22+08:00",
+    "at": "2026-12-18T23:39:23+08:00",
     "head_at_check": "72b51298ad5765a0fb5f85eae66352295c617470",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "V4.1 共享专家临时操作数。复用真实生产和读取关系，分别核门控及下投影的可见边界。",
-    "status": "dev97 只读回放已完，vprod96 为末窗，未新开窗。",
+    "action": "分解只读与写入要求，补判定明细及异常负例，按受影响范围验证。",
+    "status": "vprod98 两秩首次 decode 逻辑层 3 融合激活后保护条件失败。恢复和字节审计均通过，退出后引擎警告保留。卡位、服务及隔离已释放。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -7900,7 +7966,11 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod96-shutdown.json": "f04859314c68aaac9e944a52487ab812f2b2dedf2287883511a96e4dddf33cd7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev97.json": "0dfc4b11b172ee355d620af2af9bd6bd2ee773ae7f5663b74944f8d43f2bc79c",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev97-installed.json": "1f33a35d0815f5ce6aed84e38b322b5b92303ae133d868e7909a23dfa7725840",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-w8-reference97.json": "ad97941b1ac3922c6430b8f52fb2b274988c47986486318c5774542b080b2bd6"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-w8-reference97.json": "ad97941b1ac3922c6430b8f52fb2b274988c47986486318c5774542b080b2bd6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev98.json": "03cec4380de9fee4f3c26bd0eb7e934a947461e45cae6924b2c1d5be6fffa943",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev98-installed.json": "787e0b5c5e1a4afa371d6d69384c32561f31c2483ca22ad3f7041314959faffd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev98-audit.json": "dc877592edc7fc69ff8bed09593d8e2885d40fcbd6e28f7aa1a6b9cc1ef9779f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod98-review.json": "101943a4a4d9f62d5d72bdd75b67a1705e5da9d33ac3e53a5cdd87d2a3a20115"
     },
     "preflight_only": [
       "qkl12",
@@ -10534,7 +10604,7 @@
         "vprod96 实测 V1 4 层 W4 归属与 4386 条路由。每秩权重及尺度合计分别为 12960/57 MiB，均超既定预算。无注入。",
         "dev97 W8 归档两栈 CPU 20/20，EP16 全范围超限，实装待验。"
       ],
-      "active": "V4.1 共享专家临时操作数。复用真实生产和读取关系，分别核门控及下投影的可见边界。"
+      "active": "V1 共享专家临时操作数，V4.1 TP2/EP2 六个变体，两个入口实测，未覆盖的融合浮点源单列。"
     },
     "dev87v": {
       "wheel": "44c6b474afe44dd9d5475b4e0f6adbbd36e96b4fcbb1e4cd879c8411422c6de6",
@@ -11147,6 +11217,81 @@
       ],
       "blocked": "budget and no matching 0.34 live W8 reader",
       "devices_used": false
+    },
+    "dev98v": {
+      "previous": null,
+      "stage": "FAILED_CLEAN_RELEASED",
+      "wheel": "7ce299156a30d3d6834be2f5ddf38b053dc64ab13887bd3275b69fa0c72fea20",
+      "installed": "335e652ccd728d9809e3ccbc2c3f1582b7cb00886a48bf2bf99a6c04abd9f6f5",
+      "commit": "a6f1a1d40bff50c25456e47e164bae0afe5e635d",
+      "job": "vprod98",
+      "scope": "V4.1 四层小样 TP2/EP2 显式共享专家 W8 六个变体 dcat 与蓝区 CFE 两入口，按生产端可见性及真实读者分别审查，20 临时原址借用需逐字节回滚。",
+      "qualification_granted": false,
+      "inputs": "58823566fdd3e87995227637b2641bbf32f38c7ea4e802244e31739d95d41e6b",
+      "check_state": "0cca610386310ec4222f623010ffa19a1c1313a11dff8fa4aae82f13ef6ff89b",
+      "precheck": "eca4441f70712361af4be1b024d4939d5e77dd68e9fd4f6678be71df90305920",
+      "window": {
+        "name": "vprod98",
+        "manual": true,
+        "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，明确局部 *.mlp.shared_experts.* 8 处独立物理投影。共享专家 9、10 逐行、11、20、31、37 的动态门控与实际激活读者，20、31 另核下投影。临时操作数，20 必须原址恢复。",
+        "wheel": "7ce299156a30d3d6834be2f5ddf38b053dc64ab13887bd3275b69fa0c72fea20",
+        "inputs": "58823566fdd3e87995227637b2641bbf32f38c7ea4e802244e31739d95d41e6b",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod98",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "FAILED_CLEAN_RELEASED",
+        "check": "eca4441f70712361af4be1b024d4939d5e77dd68e9fd4f6678be71df90305920",
+        "preflight_note": "守卫无在跑。两卡 OK，/home 余 75 GiB。2 空闲，5 有独占本卡的 ATK 3cd842896c05，PID 365733。仅由既有守卫双重核验后按实际冲突处理。",
+        "controller": 384440,
+        "guard": 1797608071.7130108,
+        "deadline": 1797611671.7130108,
+        "checkpoint": "RELEASED",
+        "last_observed": "2026-12-18T23:38:06+08:00",
+        "rows": [
+          9,
+          10,
+          11,
+          20,
+          31,
+          37
+        ],
+        "skip": {
+          "10.shared_int8": "capacity 1"
+        },
+        "observed_atk": [
+          {
+            "id": "3cd842896c05",
+            "card": 5,
+            "pid": 365733,
+            "stopped": true
+          }
+        ],
+        "first_error": "PROJECTION_EVENT_SHARED_PACKET at down capture, logical 3, both ranks. IMAGE_SHARED_READS",
+        "sample_layers": 4,
+        "guard_ended": true,
+        "ended": 1797608268.4206793,
+        "archive": "774b4c0e02597bf9abd260dfb5f707ee6b593a59d9adcf4dea8b8bbb7ff6f88b",
+        "release": {
+          "completed": 0,
+          "elapsed": 176.5149099129485,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 1,
+        "summary": "vprod98 两秩首次 decode 逻辑层 3 融合激活后保护条件失败。恢复和字节审计均通过，退出后引擎警告保留。卡位、服务及隔离已释放。",
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "report": "vprod98-review.json",
+        "after_home_gib": 75
+      }
     }
   },
   "device_hold": {
