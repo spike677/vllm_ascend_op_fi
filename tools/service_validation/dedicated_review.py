@@ -239,7 +239,10 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     require(sum(end)-sum(before)==sum(map(len,samples)) and all(b>=a for a,b in zip(before,end)),'TRAFFIC_ACCOUNTING')
     previous=[r['value']['report'] for r in reply['ranks']]
     final=[r['final'] for r in clean['evidence']['applied']]
-    if ep_layout is None:
+    if replicated:
+        from tools.service_validation.replica_projection_review import last_read as replica_tail
+        extra=replica_tail(previous,[r['report'] for r in clean['evidence']['prepared_workers']],final)
+    elif ep_layout is None:
         require(final==previous,'LAST_READ')
     else:
         from tools.service_validation.ep_scale_review import last_read
@@ -268,7 +271,7 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                 text_changed=[a['text']!=b['text'] for a,b in zip(base,injected)],
                 restored_equal=[a['tokens']==b['tokens'] for a,b in zip(base,restored)],
                 counts_before=before,counts_after=end,states_restored=True,qualification_granted=False)
-    if ep_layout is not None:
+    if ep_layout is not None or replicated:
         result['tail_dummy_steps']=extra
     if tp:
         from tools.service_validation.tp_entry_review import review_steps

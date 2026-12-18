@@ -73,3 +73,22 @@ def check_axis(report, engine, paths, shared, prior):
 def check_routing(domains, expected):
     left, right = domains
     require(not left.intersection(right) and len(left) + len(right) == expected, 'DP_QUERY_TRAFFIC')
+
+
+def last_read(previous, prepared, final):
+    """A query is sampled before the drain. Dummy V2 calls can finish later."""
+    require(len(previous) == len(prepared) == len(final) == 2, 'DP_QUERY_LAST_MEMBERS')
+    extra = []
+    for engine, phases in enumerate(zip(previous, prepared, final, strict=True)):
+        counts = []
+        stable = []
+        for record in phases:
+            axis = record['replica_axis']
+            require(axis['engine'] == engine and axis['omitted'] == 0 and natural(axis['dummy']),
+                    'DP_QUERY_LAST_RANK')
+            counts.append(axis['dummy'])
+            stable.append(dict(record, replica_axis=dict(axis, dummy=0)))
+        require(counts == sorted(counts) and stable[0] == stable[1] == stable[2],
+                'DP_QUERY_LAST_READ')
+        extra.append(dict(query=counts[0], prepared=counts[1], final=counts[2]))
+    return extra

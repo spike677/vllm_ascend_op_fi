@@ -76,3 +76,29 @@ class Replay(unittest.TestCase):
                 step['shared_fields'][path] = [1,2,2]
             with self.subTest(field=field), self.assertRaises(ValueError):
                 check_axis(case, 1, self.paths, True, {})
+
+    def test_only_ordered_dummy_increment_may_differ_after_query(self):
+        from tools.service_validation.replica_projection_review import last_read
+        def stage(n):
+            return [dict(r, replica_axis=dict(r['replica_axis'], dummy=n, engine=i))
+                    for i, r in enumerate((self.empty, self.one))]
+        prior, pre, final = stage(1), stage(4), stage(6)
+        self.assertEqual(last_read(prior, pre, final)[1]['prepared'], 4)
+        for bad in ('readers', 'no_forward', 'steps', 'attempts', 'dummy', 'rank', 'missing'):
+            after=deepcopy(final)
+            if bad=='readers':
+                after[1]['readers'] += 1
+            elif bad=='no_forward':
+                after[1]['replica_axis'][bad] += 1
+            elif bad=='steps':
+                after[1]['replica_axis']['steps'][0]['counts'].reverse()
+            elif bad=='attempts':
+                after[1]['attempts']['failed'] = 1
+            elif bad=='dummy':
+                after[1]['replica_axis'][bad] = 2
+            elif bad=='rank':
+                after.reverse()
+            elif bad=='missing':
+                after.pop()
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                last_read(prior, pre, after)

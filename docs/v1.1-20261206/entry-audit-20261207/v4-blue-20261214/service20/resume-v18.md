@@ -360,3 +360,7 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 
 - 12 月 19 日 02:59，qprod108b、vprod107d、vprod109d 分别在 02:48:22、02:53:24、02:58:25 结束。守卫 2011841、2103693、2145581 均已退出，退出码 0，各完成 2、4、2 次恢复与审计，实例已撤。三窗未停 ATK。124 卡 2、5 结束复核 OK、无任务，/home 余 73 GiB。无自动接续。下一步按 §4.4 核对双引擎上的全位置覆盖，现有回执只支持各自选择范围。
 - qprod108b 归档 9ade6ec1188f7e8e7c0e94c3e27c7fcfc3d2ad4feb3ef3900e84ddbcd4f4989b，vprod107d 归档 a8793fc04d9f11d5c0ed76733f735da41128be23b8b9d75660e630cb85f543bc，vprod109d 归档 ac9ff2149e4acb433429370f64f7eeaeaffec8a353bf96a5e2329c18f4173bd1。各在 .codex-tmp/dcat-blue-1215-service-<窗口>/evidence.tar.gz，关联[局部范围索引](projection-coverage111.json)。
+
+## 12-19 03:34 · qprod112 已释放
+
+控制器 03:33:00 正常退出，14 项已复核，释放记录 completed=14、removed=true、exit=0。卡 2/5 健康且无占用，未停 ATK，/home 73 GiB。详见 [回执](qprod112-review.json)。继续 §4.4 路由专家逐层真实路径和跨引擎消费，先检查逐层证据的容量与清理，再按条件手动开窗。保留 qprod105b、qprod108b 的局部证据。
