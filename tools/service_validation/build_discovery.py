@@ -61,7 +61,9 @@ def tokenizer(source):
     return files
 
 
-def stage(dest, artifact, tokenizer_root=None, *, replica=False, observe_ep=False):
+def stage(dest, artifact, tokenizer_root=None, *, replica=False, observe_ep=False, observe_tp=False):
+    if observe_tp and (replica or observe_ep):
+        raise ValueError('TP_ONLY')
     if observe_ep and not replica:
         raise ValueError('EP_NEEDS_REPLICA')
     if replica and tokenizer_root is not None:
@@ -85,6 +87,11 @@ def stage(dest, artifact, tokenizer_root=None, *, replica=False, observe_ep=Fals
         if source.suffix=='.sh' and b'\r' in data:
             raise ValueError('SHELL_FORMAT')
         write(dest/source.name,data)
+    if observe_tp:
+        with ZipFile(wheel) as z:
+            if 'dcatpfi_tools/service_tp_observer.py' not in z.namelist():
+                raise ValueError('MISSING_TP_OBSERVER')
+        write(dest/'tp-observation', b'tp2-attention-sum')
     if observe_ep:
         with ZipFile(wheel) as z:
             if 'dcatpfi_tools/service_ep_observer.py' not in z.namelist():

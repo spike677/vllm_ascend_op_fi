@@ -12,7 +12,8 @@ import visual_cases as cases
 V41 = os.environ.get('DCAT_SERVICE_PROFILE')=='v41-tp2-ep2'
 OUT = Path('/evidence')
 BASE = 'http://127.0.0.1:19729'
-WORKER = 'dcatpfi_tools.service_discovery.ReadOnlyWorker'
+WORKER = ('dcatpfi_tools.service_tp_observer.ObserverWorker' if 'DCAT_DISCOVERY_TP' in os.environ
+          else 'dcatpfi_tools.service_discovery.ReadOnlyWorker')
 MIDDLEWARE = 'dcatpfi_tools.service_discovery.Discovery'
 COMMAND = ['vllm','serve','/model','--served-model-name','acceptance','--host','127.0.0.1',
            '--port','19729','--tensor-parallel-size','2','--distributed-executor-backend','mp',

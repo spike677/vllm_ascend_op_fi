@@ -62,7 +62,16 @@ class ReadOnlyWorker:
 
 def validate(args):
     expected = WORKER
-    if 'DCAT_DISCOVERY_EP' in os.environ:
+    if 'DCAT_DISCOVERY_TP' in os.environ:
+        from .service_tp_observer import MODE, ObserverWorker
+        check(os.environ['DCAT_DISCOVERY_TP'] == MODE and 'DCAT_DISCOVERY_EP' not in os.environ
+              and args.data_parallel_size == 1 and args.tensor_parallel_size == 2
+              and os.environ.get('DCAT_SERVICE_PROFILE') in ('q4-tp2', 'v41-tp2-ep2')
+              and os.environ.get('DCAT_DISCOVERY_FINAL') == 'before_stop'
+              and os.environ.get('DCAT_DISCOVERY_SCOPE') == 'image'
+              and os.environ.get('DCAT_DISCOVERY_DIR') == '/evidence', 'TP_SCOPE')
+        expected = ObserverWorker.__module__ + '.ObserverWorker'
+    elif 'DCAT_DISCOVERY_EP' in os.environ:
         from .service_ep_observer import MODE, ObserverWorker
         check(os.environ['DCAT_DISCOVERY_EP'] == MODE and args.data_parallel_size == 2
               and args.tensor_parallel_size == 1 and os.environ.get('DCAT_SERVICE_PROFILE') == 'q4'
