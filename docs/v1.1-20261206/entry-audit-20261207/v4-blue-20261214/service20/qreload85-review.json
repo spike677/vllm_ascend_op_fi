@@ -1,0 +1,430 @@
+{
+  "archive": "73c6be2daffa4d05d780443192c3b8257435379cd99ab99b0837c2287d4742aa",
+  "before": [
+    {
+      "boot": "6be69923c83bbcfba820d5139a1f8e01",
+      "bytes": 8475535360,
+      "injections": 0,
+      "rank": 0,
+      "slot_sha256": "db4c4afd98c82dd9fd2516de9b74c75957bbc336134a837a23aec31c8299c668",
+      "slots": 60
+    },
+    {
+      "boot": "29248c64783a56fc45e192a6a9a8294c",
+      "bytes": 8475535360,
+      "injections": 0,
+      "rank": 1,
+      "slot_sha256": "4114e3583bc7fa09388c8dbb76dadaaa8954a32f61e755e0cbcff079ec340c25",
+      "slots": 60
+    }
+  ],
+  "code": "Exception:Call to collective_rpc method failed: Worker failed with error 'npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 5",
+  "diagnostic": {
+    "devices_used": false,
+    "events": [
+      "buffer",
+      "copy",
+      "post",
+      "process",
+      "restore",
+      "source",
+      "w4"
+    ],
+    "mode": "kernel-phases-v2",
+    "qualification_granted": false,
+    "sources": {
+      "layers.linear": "086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0",
+      "model_loader.reload.layerwise": "26f64310af2a20855b6842fa7f361039edc61357345effee531ee0077478ef76",
+      "model_loader.reload.meta": "5de87f9c425ebfdc37b48a677a919520f15fad0c0c94a1475df6b4caa91770d7",
+      "model_loader.weight_utils": "9dca69a8d676516208d6742d5d50ce78b99bfd40630a4afadb8348494e71734a",
+      "utils": "93c3330a4e24f3518b974922f0d66d45d2f7a8c691deb235c01c84a9a247a1af"
+    }
+  },
+  "exit_code": 5,
+  "guard": [
+    {
+      "phase": "begin",
+      "time": 1797594306.4470055
+    },
+    {
+      "phase": "guard_ended",
+      "time": 1797595073.4033377
+    }
+  ],
+  "hold": {
+    "action": "reference-reload",
+    "operation": "b95b740813c313ced67d6983f157f37f",
+    "service": "b61cd899b270e24f42d99e149b083b80",
+    "stage": "native"
+  },
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "implementation": "9a07eebf277dd31a70fc278a865be3fb41bc3ba6af2c63d64cfb9c8e7f5a2652",
+  "injections": 0,
+  "instrumentation_changes_timing": true,
+  "isolated": true,
+  "isolation": {
+    "api": 0,
+    "reason": "Call to collective_rpc method failed: Worker failed with error 'npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:714 NPU function error: AclrtSynchronizeDeviceWithTimeout, error"
+  },
+  "operation": "b95b740813c313ced67d6983f157f37f",
+  "qualification_granted": false,
+  "release": {
+    "completed": 0,
+    "elapsed": 718.2990100769093,
+    "exit": 0,
+    "removed": true
+  },
+  "reviewer": "03426ba8138f9e0e6ff46a0c265f3029a1f8db46a26eca61c1cc071d94b5591b",
+  "root_cause_confirmed": false,
+  "service": "b61cd899b270e24f42d99e149b083b80",
+  "traces": [
+    {
+      "counts": {
+        "buffered": 284,
+        "copies_completed": 242,
+        "copies_entered": 242,
+        "counted": 284,
+        "materializing": 554,
+        "processed": 553,
+        "replay_entered": 3913,
+        "sequence": 2758,
+        "source_yields": 94046
+      },
+      "events": 2759,
+      "incomplete_layer": null,
+      "kernel_intervals": {
+        "completed": {
+          "after_materialize": 1,
+          "after_postprocess": 37,
+          "after_replay": 37,
+          "after_restore_copy": 36,
+          "before_materialize": 37,
+          "before_nz": 1,
+          "before_quant": 37,
+          "before_rebind": 36,
+          "before_restore_copy": 37,
+          "layer_complete": 36,
+          "replay_progress": 23,
+          "w13_nz": 1,
+          "w13_packed": 1,
+          "w2_nz": 1,
+          "w4_return": 1
+        },
+        "last_completed": {
+          "cls": "AscendRoutedExperts",
+          "dst": {
+            "backing_bytes": 134217728,
+            "bytes": 134217728,
+            "device": "npu:0",
+            "dtype": "torch.int32",
+            "meta": false,
+            "npu_format": 29,
+            "offset": 0,
+            "page_offset": 0,
+            "shape": [
+              256,
+              2048,
+              64
+            ],
+            "stride": [
+              131072,
+              64,
+              1
+            ]
+          },
+          "event": "fence_begin",
+          "kind": "parameter",
+          "name": "w13_weight",
+          "order": 554,
+          "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+          "phase": "before_restore_copy",
+          "prior": 2754,
+          "replay": 3072,
+          "seq": 2755,
+          "src": {
+            "backing_bytes": 134217728,
+            "bytes": 134217728,
+            "device": "npu:0",
+            "dtype": "torch.int32",
+            "meta": false,
+            "npu_format": 29,
+            "offset": 0,
+            "page_offset": 0,
+            "shape": [
+              256,
+              2048,
+              64
+            ],
+            "stride": [
+              131072,
+              64,
+              1
+            ]
+          },
+          "t": 67.69592656102031
+        },
+        "restore_submitted_after": {
+          "cls": "AscendRoutedExperts",
+          "dst": {
+            "backing_bytes": 134217728,
+            "bytes": 134217728,
+            "device": "npu:0",
+            "dtype": "torch.int32",
+            "meta": false,
+            "npu_format": 29,
+            "offset": 0,
+            "page_offset": 0,
+            "shape": [
+              256,
+              2048,
+              64
+            ],
+            "stride": [
+              131072,
+              64,
+              1
+            ]
+          },
+          "event": "fence_begin",
+          "kind": "parameter",
+          "name": "w13_weight",
+          "order": 554,
+          "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+          "phase": "before_restore_copy",
+          "prior": 2754,
+          "replay": 3072,
+          "seq": 2755,
+          "src": {
+            "backing_bytes": 134217728,
+            "bytes": 134217728,
+            "device": "npu:0",
+            "dtype": "torch.int32",
+            "meta": false,
+            "npu_format": 29,
+            "offset": 0,
+            "page_offset": 0,
+            "shape": [
+              256,
+              2048,
+              64
+            ],
+            "stride": [
+              131072,
+              64,
+              1
+            ]
+          },
+          "t": 67.69592656102031
+        },
+        "unfinished_sync": {
+          "cls": "AscendRoutedExperts",
+          "event": "fence_begin",
+          "order": 554,
+          "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+          "phase": "after_restore_copy",
+          "prior": 2756,
+          "replay": 3072,
+          "seq": 2757,
+          "source_event": 2756,
+          "t": 67.69616474502254
+        }
+      },
+      "latest_replay": null,
+      "next_event": "materialize",
+      "normal_return": false,
+      "observed": {
+        "copy": 242,
+        "copy_return": 242,
+        "fence_begin": 323,
+        "fence_end": 322,
+        "layer_return": 110,
+        "materialize": 110,
+        "replay": 220,
+        "sync_begin": 594,
+        "sync_complete": 594
+      },
+      "outstanding_sync": null,
+      "pending_copy": null,
+      "prior_completed_sync": 2756,
+      "qualification_granted": false,
+      "rank": 0,
+      "root_cause_confirmed": false,
+      "trace_sha256": "923465df4babb79fdf9e68379532ebca09309adb4691b164aa68b4483d47af7f"
+    },
+    {
+      "counts": {
+        "buffered": 284,
+        "copies_completed": 242,
+        "copies_entered": 242,
+        "counted": 284,
+        "materializing": 554,
+        "processed": 553,
+        "replay_entered": 3913,
+        "sequence": 2758,
+        "source_yields": 94046
+      },
+      "events": 2759,
+      "incomplete_layer": null,
+      "kernel_intervals": {
+        "completed": {
+          "after_materialize": 1,
+          "after_postprocess": 37,
+          "after_replay": 37,
+          "after_restore_copy": 36,
+          "before_materialize": 37,
+          "before_nz": 1,
+          "before_quant": 37,
+          "before_rebind": 36,
+          "before_restore_copy": 37,
+          "layer_complete": 36,
+          "replay_progress": 23,
+          "w13_nz": 1,
+          "w13_packed": 1,
+          "w2_nz": 1,
+          "w4_return": 1
+        },
+        "last_completed": {
+          "cls": "AscendRoutedExperts",
+          "dst": {
+            "backing_bytes": 134217728,
+            "bytes": 134217728,
+            "device": "npu:1",
+            "dtype": "torch.int32",
+            "meta": false,
+            "npu_format": 29,
+            "offset": 0,
+            "page_offset": 0,
+            "shape": [
+              256,
+              2048,
+              64
+            ],
+            "stride": [
+              131072,
+              64,
+              1
+            ]
+          },
+          "event": "fence_begin",
+          "kind": "parameter",
+          "name": "w13_weight",
+          "order": 554,
+          "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+          "phase": "before_restore_copy",
+          "prior": 2754,
+          "replay": 3072,
+          "seq": 2755,
+          "src": {
+            "backing_bytes": 134217728,
+            "bytes": 134217728,
+            "device": "npu:1",
+            "dtype": "torch.int32",
+            "meta": false,
+            "npu_format": 29,
+            "offset": 0,
+            "page_offset": 0,
+            "shape": [
+              256,
+              2048,
+              64
+            ],
+            "stride": [
+              131072,
+              64,
+              1
+            ]
+          },
+          "t": 67.68925815401599
+        },
+        "restore_submitted_after": {
+          "cls": "AscendRoutedExperts",
+          "dst": {
+            "backing_bytes": 134217728,
+            "bytes": 134217728,
+            "device": "npu:1",
+            "dtype": "torch.int32",
+            "meta": false,
+            "npu_format": 29,
+            "offset": 0,
+            "page_offset": 0,
+            "shape": [
+              256,
+              2048,
+              64
+            ],
+            "stride": [
+              131072,
+              64,
+              1
+            ]
+          },
+          "event": "fence_begin",
+          "kind": "parameter",
+          "name": "w13_weight",
+          "order": 554,
+          "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+          "phase": "before_restore_copy",
+          "prior": 2754,
+          "replay": 3072,
+          "seq": 2755,
+          "src": {
+            "backing_bytes": 134217728,
+            "bytes": 134217728,
+            "device": "npu:1",
+            "dtype": "torch.int32",
+            "meta": false,
+            "npu_format": 29,
+            "offset": 0,
+            "page_offset": 0,
+            "shape": [
+              256,
+              2048,
+              64
+            ],
+            "stride": [
+              131072,
+              64,
+              1
+            ]
+          },
+          "t": 67.68925815401599
+        },
+        "unfinished_sync": {
+          "cls": "AscendRoutedExperts",
+          "event": "fence_begin",
+          "order": 554,
+          "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+          "phase": "after_restore_copy",
+          "prior": 2756,
+          "replay": 3072,
+          "seq": 2757,
+          "source_event": 2756,
+          "t": 67.68957844004035
+        }
+      },
+      "latest_replay": null,
+      "next_event": "materialize",
+      "normal_return": false,
+      "observed": {
+        "copy": 242,
+        "copy_return": 242,
+        "fence_begin": 323,
+        "fence_end": 322,
+        "layer_return": 110,
+        "materialize": 110,
+        "replay": 220,
+        "sync_begin": 594,
+        "sync_complete": 594
+      },
+      "outstanding_sync": null,
+      "pending_copy": null,
+      "prior_completed_sync": 2756,
+      "qualification_granted": false,
+      "rank": 1,
+      "root_cause_confirmed": false,
+      "trace_sha256": "4e12cb1a7091b5ba8915c45d0870b1c6e15c873c40dafe8e4e468a7ba08f93a3"
+    }
+  ],
+  "wheel": "bee1fa80cb9798ba1c03d88d83190117288b8bad2a0a5f6834ba79e08476f349",
+  "window": "qreload85"
+}
