@@ -437,3 +437,9 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 ## 12-19 07:13 · §4.4 已有双入口的逐项复核
 
 无活动控制器，未续窗。已完成 [两模型按制品的 173 对历史判定](variant-trace-dev122b.json)。重放在原 dev122 wheel 上执行 contract_trace，保留 qprod117、vprod117 和原四组回执，参数为 `--coverage projection-coverage122.json --judgments projection-judgments122b.json --independent-reviews installed-reviews122.json`。与旧版独立留档。下一项查第 9、10 行扩展选点现有回执与可复用测量的差集，再核产品在默认范围的实际保护。不重跑第 2、21 行已验证的选点，不新增 reload 窗口。
+
+## 12-19 07:26 · §4.4 独立量化测量 qprod123
+
+保持原守卫 3905502，124 卡 2、5，07:24:35 启动，08:24:35 硬截止（北京时间）。路径 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod123`，先读 `bounded.jsonl`、`device/trial.log`、`device/state.json` 和各项原件。单 API，DP2×TP1/EP2，Qwen4 实权重。原守卫收尾后核 release、退出、端口、撤销隔离、卡健康及 SHA。未知时隔离，不重发。按 [queue-state.json](queue-state.json) 的 dev123 和 current_window 核控制器、制品、封存输入与镜像回执。之后再单独审核 V4.1 开窗条件。
+
+源提交 `f79260cd012ab56f7e992d64aa79c3bb73984372`，见 [构建](build-dev123.json)、[离库安装](cpu-dev123-installed.json)、[含 CLI 的联合检查](cpu-dev123-union.json) 与 [CPU](cpu-dev123-final.json)。首轮打包检查拦住缺失的测量模块，已补入 wheel 清单，同一安装摘要的 293 项补充检查包含此前的 281 项。未改 qreload85 停点。
