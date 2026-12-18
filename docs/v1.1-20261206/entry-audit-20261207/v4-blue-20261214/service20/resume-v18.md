@@ -321,3 +321,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - vprod91 已收尾。守卫 3185311，原件 .codex-tmp/dcat-blue-1215-service-vprod91/evidence.tar.gz，SHA256 d14ebf5a3c089004dcdccda18e484979eaf4710c151396d65520e7d73c7f7ccc。预检时卡 5 的 ATK 在启动前已退出，无守卫停止记录。20/20 请求完成，双秩 idle。见[关停审查](vprod91-shutdown.json)，管理器停止后共享内存回收警告保留。容器移除，卡 2/5 均 OK，释放检查时无计算进程及句柄，/home 余 76 GiB。未干预其后出现的 PTQ 映射。续接 W4/W8 路由专家持久操作数及实际可恢复边界。
 
 - dev92 在提交 63545c36 完成 CPU 与离库安装检查。核对 qreload85 写入前的字段，不追加重载诊断。见 [重建核对](qreload85-reconstruction.json)。无在跑设备窗。下一步先检验显式选择的 W13 尺度、真实分片和消费，再按可恢复范围上卡。保留全范围拒绝和历史无覆盖项。
+
+- qprod93 已结束，守卫 3474660，原件 .codex-tmp/dcat-blue-1215-service-qprod93/evidence.tar.gz，SHA256 19220060d0425e052f6dfc925c65f24f9e41022e72001bad400b54c437669d53。按授权核实后停止卡 2、5 各一个 ATK 容器。首错见 [回执](qprod93-review.json)，完成 0 项，启动失败退出 3，未注入，容器移除，守卫结束。设备复查健康，无句柄和计算进程，/home 余 75 GiB。其后出现的 PTQ 映射须再次核实。下一步校验 W4 额外保护字段和限定范围读回。

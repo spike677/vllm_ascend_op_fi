@@ -206,3 +206,5 @@ dev75 的安装版代码在 Qwen4 A2、W4A8 实权重、单 API TP2 的分离投
 #### Qwen4 路由专家的源与布局 · dev92
 
 [检查点重建](qreload85-w4-checkpoint.json)对齐原始 config、量化与索引 SHA。TP 分片分别合并 gate/up 输出、切分 down 输入。复核 NZ 16×32 排列、INT32 打包权重、INT64 零扩展的 FP32 位模式及两种偏置。由 [expert_checkpoint.py](../../../../../tools/service_validation/expert_checkpoint.py) 在既有模型目录只读取文件，按字段对比注入前存储。按匹配的物理字节不能判断哪个逻辑半字节被内核读取。W13 尺度需分别核每专家 gate 与 up 的覆盖和两秩峰值。V4.1 A2 的普通 W8 与共享专家按原范围分别需要 90 与 67.5 MiB，直接相加超过每秩 128 MiB 权重上限。两个局部选择不可合报为一次全域通过。
+
+- [第 0 层尺度参考](q4-w13-reference93.json)由原始未分片权重复算。512 对局部峰值有 495 对不同，不能按秩各自放大后当成同一尺度。[qprod93](qprod93-review.json) 首次身份检查拒绝，实机命中与恢复未验。dev93 [构建](build-dev93.json)和[安装测试](cpu-dev93-installed.json)仅用于版本追溯。
