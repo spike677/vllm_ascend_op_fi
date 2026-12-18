@@ -4,6 +4,49 @@ import unittest
 from tools.service_validation.contract_trace import exact_rows, independent, old_projection, first_wave, evidence_counts
 
 
+class ReviewedSelection(unittest.TestCase):
+    def setUp(self):
+        import hashlib
+        import json
+        self.window = dict(model='q4', protocol='split', source='run.json', review_sha='a',
+                           wheel='w', software='s', archive_sha='raw')
+        self.pair = dict(contract=dict(public='projection.test', version='2.0.0', row=9),
+                         entries=[dict(program=op, readers=[3,4], reported_consumer='mm',
+                                       state_restored=True, selection='x')
+                                  for op in ('dcat','dcatpfi-registry')])
+        payload = json.dumps(self.pair, ensure_ascii=False, sort_keys=True, separators=(',',':'))
+        self.decision = dict(model='q4', protocol='split', source='run.json', report_sha256='a',
+            wheel='w', implementation='s', archive='raw', public='projection.test', version='2.0.0',
+            row=9, reader='mm', grade='部分机理一致', automatic_grant=False, scope='one site',
+            basis='clip', counterexample='no new endpoint', invariants='same input',
+            pair_sha256=hashlib.sha256(payload.encode()).hexdigest())
+
+    def verify(self, **changes):
+        from tools.service_validation.contract_trace import reviewed_selection
+        return reviewed_selection(self.window,self.pair,{**self.decision,**changes})
+
+    def test_grade_is_supplied_by_reviewer(self):
+        self.assertEqual(self.verify()['grade'], '部分机理一致')
+        self.assertEqual(self.verify(grade='证据不足')['grade'], '证据不足')
+        for key in ('basis','counterexample','scope','invariants','grade'):
+            with self.assertRaisesRegex(ValueError,'SELECTION_RATIONALE'):
+                self.verify(**{key:''})
+
+    def test_wrong_deployment_artifact_or_authority(self):
+        for key in ('model','protocol','wheel','implementation','archive','version','public',
+                    'report_sha256','source','row','automatic_grant'):
+            with self.assertRaisesRegex(ValueError,'SELECTION_IDENTITY'):
+                self.verify(**{key:'other'})
+
+    def test_changed_reader_or_subset(self):
+        self.pair['entries'][1]['selection']='other'
+        with self.assertRaisesRegex(ValueError,'SELECTION_EVIDENCE'):
+            self.verify()
+        self.pair['entries'][1]['reported_consumer']='other'
+        with self.assertRaisesRegex(ValueError,'SELECTION_READER'):
+            self.verify()
+
+
 class TraceChecks(unittest.TestCase):
     def setUp(self):
         self.names={'writer':{'row':40,'public':'kv.test','mode':'misdirect_kv',

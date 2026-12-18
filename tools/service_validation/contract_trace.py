@@ -277,7 +277,34 @@ def evidence_counts(rows):
                  'on_text_changed','on_text_changed_unknown','off_text_changed','off_text_changed_unknown')}))
 
 
-def projection_windows(coverage, model, read):
+def reviewed_selection(window, pair, decision):
+    """Associate a written decision only with the two receipts that were read."""
+    rule = pair['contract']
+    entries = pair['entries']
+    expected = dict(model=window['model'], protocol=window['protocol'],
+                    source=window['source'], report_sha256=window['review_sha'],
+                    wheel=window['wheel'], implementation=window['software'],
+                    archive=window['archive_sha'], public=rule['public'],
+                    row=rule['row'], version=rule['version'])
+    need(all(decision.get(k) == v for k, v in expected.items())
+         and decision.get('automatic_grant') is False, 'SELECTION_IDENTITY')
+    need(decision.get('grade') in ('原机理一致','部分机理一致','效果代理','证据不足')
+         and all(type(decision.get(k)) is str and decision[k].strip()
+                 for k in ('basis','reader','invariants','counterexample','scope')),
+         'SELECTION_RATIONALE')
+    need(len(entries) == 2 and {e['program'] for e in entries} == {'dcat','dcatpfi-registry'}
+         and all(e['reported_consumer'] == decision['reader'] and e['state_restored'] is True
+                 and e['readers'] and sum(e['readers']) > 0 for e in entries),
+         'SELECTION_READER')
+    # The saved scope includes both selections, contract, per-reader totals, and
+    # exact single-activation evidence. A different slice requires a new review.
+    payload = json.dumps(pair, ensure_ascii=False, sort_keys=True, separators=(',',':'))
+    need(decision.get('pair_sha256') == sha256(payload.encode()).hexdigest(),
+         'SELECTION_EVIDENCE')
+    return decision
+
+
+def projection_windows(coverage, model, read, pending=None):
     need(coverage['scope']=='historical_selected_paths_by_run' and
          coverage['qualification_granted'] is False and coverage['yellow_elf'] is False,'SCOPE')
     unique(coverage['windows'], lambda r:r['run'],'RUN')
@@ -298,7 +325,8 @@ def projection_windows(coverage, model, read):
                               lambda e:e['program'],'PROJECTION_SOURCE')
             need(by_program.keys()==entries.keys() and all(
                    e['operations']==by_program[k]['operation'] and e['generation']==by_program[k]['generation']
-                   and e['consumed']==by_program[k]['calls'] and e['first_wave_hits']==by_program[k]['waves'][0]['hits']
+                   and e['consumed']==by_program[k]['calls'] and e['readers']==by_program[k]['readers']
+                   and e['first_wave_hits']==by_program[k]['waves'][0]['hits']
                    and [v['on_token_changed'] for v in e['choices']]==by_program[k]['changed']
                    and [not v['off_token_changed'] for v in e['choices']]==by_program[k]['restored_equal']
                    for k,e in entries.items()),'PROJECTION_ENTRY_DRIFT')
@@ -308,10 +336,13 @@ def projection_windows(coverage, model, read):
                 artifact=w['wheel'],archive=w['archive_sha'],protocol=w['protocol'],
                 review_sha=w['review_sha'],reviewed_selection=pair['reviewed_selected_paths'],
                 recorded_grade=None,state_restored=True))
+            key = (w['source'], c['public'])
+            if pending and key in pending:
+                table[c['row']][-1]['receipt_review'] = reviewed_selection(w,pair,pending.pop(key))
     return table
 
 
-def assemble(folder, *, prior, coverage, extra, review):
+def assemble(folder, *, prior, coverage, extra, review, judgments=None):
     """Join by model, site, identity and named variant. Never rank grades or fill missing ones."""
     files={}
     cache={}
@@ -330,10 +361,16 @@ def assemble(folder, *, prior, coverage, extra, review):
          'STALE_REFERENCE')
     terms=exact_rows(context['rows'],'ORIGINAL')
     decisions=read(review)
+    pending={}
+    if judgments:
+        signed=read(judgments)
+        need(signed['original_sha256']==files[prior] and signed['qualification_granted'] is False
+             and signed['decisions'], 'JUDGMENT_SOURCE')
+        pending=unique(signed['decisions'],lambda r:(r['source'],r['public']),'SELECTION_REVIEW')
     for model,versions in descriptors.items():
         ledger=read(model+'-41.json')
         old=historical(ledger,read)
-        latest=projection_windows(read(coverage),model,read)
+        latest=projection_windows(read(coverage),model,read,pending)
         supplements=defaultdict(list)
         seen=set()
         for path in extra[model]:
@@ -391,6 +428,7 @@ def assemble(folder, *, prior, coverage, extra, review):
              evidence=evidence_counts(result),
              historical_rows=sorted(covered),missing_historical_rows=sorted(set(terms)-excluded-covered),
              representative_passed=None,field_receipts_in_scope=0,formal_qualified_in_scope=0))
+    need(not pending,'UNMATCHED_SELECTION_REVIEW')
     return dict(schema=1,method='version_linkage_only',qualification_granted=False,
                 candidate_frozen=False,scope_by_model=models,files=files)
 
@@ -435,6 +473,13 @@ def render(bundle,model,*,index='variant-trace.json'):
     for v in m['rows']:
         grades='、'.join(sorted({z['recorded_grade'] for z in v['legacy_installed']}))
         note=' '.join(dict.fromkeys(x for x in (v['grade_review'],v['scope_note']) if x)) or '逐变体及部署查索引'
+        scoped=defaultdict(list)
+        for item in v['selection_reviews']:
+            if 'receipt_review' in item:
+                key=item['public'],item['version'],item['receipt_review']['grade']
+                scoped[key].append(item['source'].removesuffix('-review.json'))
+        for (public,version,grade),labels in scoped.items():
+            note+=f" `{public}` {version} 在 {', '.join(labels)} 的实测范围内为{grade}。"
         for item in v['dedicated']:
             if 'address' in item['cycles'][0]:
                 addr=item['cycles'][0]['address']
@@ -447,7 +492,7 @@ def render(bundle,model,*,index='variant-trace.json'):
     return '\n\n'.join(rows[:4])+'\n\n'+'\n'.join(rows[4:])+'\n'
 
 
-def audit(folder, additional=(), *, coverage='projection-coverage116.json'):
+def audit(folder, additional=(), *, coverage='projection-coverage116.json', judgments=None):
     """Replay the historical floor and only explicitly supplied independent windows."""
     extra={'q4':['qapi59b-cycles.json','qtp64c-tp-entry.json'],
            'v41':['vdpi58b-cycles.json','vtp64-tp-entry.json']}
@@ -455,14 +500,14 @@ def audit(folder, additional=(), *, coverage='projection-coverage116.json'):
         need(model in extra and receipt,'BINDING_MODEL')
         extra[model].append(receipt)
     return assemble(folder,prior='causal-inputs.json',coverage=coverage,extra=extra,
-                    review='variant-decisions.json')
+                    review='variant-decisions.json',judgments=judgments)
 
 
 def with_artifact(folder, additional, wheel, build_name, install_name, *,
-                  coverage='projection-coverage116.json'):
+                  coverage='projection-coverage116.json', judgments=None):
     """Join an explicitly selected installation. Leave older reports immutable."""
     from .implementation_map import source_map
-    result=audit(folder, additional,coverage=coverage)
+    result=audit(folder,additional,coverage=coverage,judgments=judgments)
     docs=[]
     for name in (build_name,install_name):
         need(name and Path(name).name==name, 'INSTALL_REPORT')
@@ -483,14 +528,15 @@ def main():
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--wheel',type=Path)
     parser.add_argument('--coverage',default='projection-coverage116.json')
+    parser.add_argument('--judgments',help='Explicit artifact-scoped review file in the reports folder')
     parser.add_argument('--build')
     parser.add_argument('--installed')
     args=parser.parse_args()
     identity=args.wheel,args.build,args.installed
     if any(identity) and not all(identity):
         parser.error('use --wheel, --build and --installed together')
-    bundle=(with_artifact(args.folder,args.receipt,*identity,coverage=args.coverage) if args.wheel
-            else audit(args.folder,args.receipt,coverage=args.coverage))
+    bundle=(with_artifact(args.folder,args.receipt,*identity,coverage=args.coverage,judgments=args.judgments) if args.wheel
+            else audit(args.folder,args.receipt,coverage=args.coverage,judgments=args.judgments))
     # Emit a fresh snapshot. Do not silently invalidate existing ledger hashes.
     args.output.mkdir(parents=True,exist_ok=False)
     (args.output/'variant-trace.json').write_text(
