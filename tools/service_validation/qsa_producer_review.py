@@ -111,9 +111,45 @@ def classify_reads(report, paths, shared_scale, prior):
             for k in sizes}
 
 
-def cycle(doc, apis, permit, contract, cfe, *, boundary=False):
+def v41_reads(report,dispatch,previous):
+    """Account for one real QMM per module, including the nested CV fallback."""
+    routes=report['actual_routes']
+    fallback=report['cv_fallbacks']
+    expected={}
+    for row in dispatch['readers']:
+        expected[row['weight']]=row['main_route']
+        if row['is_index_source']:
+            expected[row['index_weight']]='module'
+    steps=report['steps']
+    require(amount(steps) and steps>0 and set(expected)==set(routes)==set(report['physical_reads'])
+            and set(fallback)=={p for p,k in expected.items() if k=='cv_module'}
+            and report['routes']=={'local':len(expected)*steps}
+            and report['producer_members']=={'1':len(expected)*steps},'V41_QUERY_DOMAIN')
+    counts={}
+    for path,kind in expected.items():
+        actual=routes[path]
+        require(set(actual)=={'module','quantize','matmul'} and
+                all(amount(x) for x in actual.values()),'V41_QUERY_ROUTE_COUNTERS')
+        nested=fallback.get(path,0)
+        require(amount(nested) and nested<=actual['module']
+                and kind in ('module','cv_module','cv_quantize_matmul')
+                and actual['quantize']==actual['matmul']
+                and (kind=='cv_quantize_matmul' or actual['matmul']==0)
+                and actual['module']+actual['matmul']==report['physical_reads'][path]==steps,
+                'V41_QUERY_ROUTE')
+        counts[path]=dict(module=actual['module']-nested,cv_module=nested,
+                          cv_quantize_matmul=actual['matmul'])
+        require(all(n>=previous.get(path,{}).get(k,0) for k,n in counts[path].items()),
+                'V41_QUERY_ROUTE_REGRESSION')
+    return counts
+
+
+def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False):
     from dcatpfi_tools.records import section
-    from fault_injection.b3.service_qsa_prebound import FILTER, verify_group
+    if v41:
+        from fault_injection.b3.service_v41_prebound import FILTER, verify_group
+    else:
+        from fault_injection.b3.service_qsa_prebound import FILTER, verify_group
     name, public = contract['name'], contract['public']
     shared = contract['mode'] == 'shared_int8'
     label = ('cfe-' if cfe else 'dcat-') + public.split('.')[-1]
@@ -128,8 +164,13 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False):
     require(dispatch['variant']==contract['version'] and dispatch['filter']==FILTER and
             all(r['witness']==permit['targets'][name][str(r['rank'])] and
                 r['site']==opened['site']==clean['site'] for r in sites),'TARGETS')
-    paths={r[k] for r in dispatch['readers'] for k in ('qkv','index')}
-    require(len(paths)==2*len(dispatch['geometry']['layers']), 'SHARED_CLOSURE')
+    if v41:
+        paths={r[k] for r in dispatch['readers'] for k in ('weight','index_weight') if k in r}
+        require(not shared and not boundary and len(paths)==sum(len(dispatch['geometry'][k])
+                for k in ('layers','indices')),'QUERY_CLOSURE')
+    else:
+        paths={r[k] for r in dispatch['readers'] for k in ('qkv','index')}
+        require(len(paths)==2*len(dispatch['geometry']['layers']), 'SHARED_CLOSURE')
     proofs = [r['unmodified'] for r in opened['drained']]
     require(proofs[0]['index_sha256']==proofs[1]['index_sha256'] and
             all(p['count']>=2*len(paths) and p['bytes'] and len(p['sha256'])==64
@@ -146,6 +187,9 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False):
             rep=item['value']['report']
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
             proof = production(rep,paths,shared)
+            if v41:
+                proof['query_routes']=v41_reads(rep,dispatch,prior.get((r,'queries'),{}))
+                prior[r,'queries']=proof['query_routes']
             if boundary:
                 proof['branches']=classify_reads(rep,paths,shared,prior.get((r,'branches'),{}))
                 prior[r,'branches']=rep['reader_routes']
@@ -159,6 +203,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False):
             observed.append(proof)
         require(all(observed[0][k]==observed[1][k] for k in
                     ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
+        if v41:
+            require(observed[0]['query_routes']==observed[1]['query_routes'],'V41_QUERY_PEER_ROUTES')
         if boundary:
             requests=doc(label+'-wave-'+str(i))
             lengths=[]
@@ -496,7 +542,8 @@ def review(folder):
         wheel=read('in/'+build['wheel'])
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
-                         'q4-grouped-reference'),'TASK')
+                         'q4-grouped-reference','v41-queries'),'TASK')
+        v41=task=='v41-queries'
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
         grouped=activation or reference or task=='q4-grouped-scale'
@@ -510,9 +557,13 @@ def review(folder):
                 NAMES,units=ACTIVATIONS,('producer','borrowed_input')
             else:
                 units=('consumer_scale',)
+        if v41:
+            from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
+            units=(*ReaderStep.units,'producer')
         require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
                 build['clean_builds']==2 and json.loads(read('in/profile.json'))==
-                dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task),
+                (dict(model='v41',operation='dedicated-visual',protocol=task) if v41 else
+                 dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task)),
                 'BUILD')
         with zipfile.ZipFile(io.BytesIO(wheel)) as z:
             require(len(z.namelist())==len(set(z.namelist())),'WHEEL_DUPLICATE')
@@ -524,6 +575,14 @@ def review(folder):
         capture=json.loads(read('check/producer-scope.json'))
         defs=json.loads(plan)
         contracts=[v for v in defs['contracts'] if v['unit'] in units]
+        if v41:
+            excluded=[v for v in contracts if v['mode']=='shared_int8']
+            expected_limit=dict(reason='SERVICE_SINGLE_SEQUENCE',excluded=excluded,
+                                plan_scope=defs['development']['v41_dummy']['scope'],
+                                devices_used=False,qualification_granted=False)
+            require(len(excluded)==1 and json.loads(read('check/query-limit.json'))==expected_limit,
+                    'V41_CAPACITY')
+            contracts=[v for v in contracts if v not in excluded]
         require(sha(plan)==capture['manifest'] and capture['filter']==FILTER and
                 contracts==capture['contracts'] and set(NAMES)==set(pre['variants']) and
                 pre['variants']=={c['name']:c['public'] for c in contracts} and
@@ -536,7 +595,12 @@ def review(folder):
                 and api['scheduler_sources']==pre['sources'] and api['dedicated'] and
                 not api['plugin'] and not api['bindings'] and api['frontend']['engines']==[0]
                 and api['members']==[0,1] and api['tp_groups']=={'0':[0,1]} and
-                '--enable-expert-parallel' not in args and api['frontend']['api_count']==1,'SERVICE')
+                ('--enable-expert-parallel' in args)==v41 and api['frontend']['api_count']==1,'SERVICE')
+        if v41:
+            require('--load-format' in args and args[args.index('--load-format')+1]=='dummy'
+                    and '--no-enable-prefix-caching' in args and '--no-async-scheduling' in args
+                    and all(actual['model'][k]==h for k,h in
+                            defs['development']['v41_dummy']['metadata'].items()),'V41_DEVELOPMENT')
         run=api['frontend']['run']
         if reference:
             ack=doc('exit-ack-0')
@@ -559,9 +623,11 @@ def review(folder):
         for rank,x in enumerate(api['identity']):
             software=x['software']
             require(x['rank']==rank and x['boot']==boots[str(rank)] and
-                    x['tp']==[0,1] and x['ep'] is None and x['profile']=='q4-tp2' and
-                    x['runtime']['runner']=='v2' and x['prefix'] and x['async_scheduling'] and
-                    x['eager'] and not x['plugin'] and not x['measure'] and x['capacity']==8 and
+                    x['tp']==[0,1] and x['ep']==([0,1] if v41 else None) and
+                    x['profile']==('v41-tp2-ep2' if v41 else 'q4-tp2') and
+                    x['runtime']['runner']==('v1' if v41 else 'v2') and
+                    x['prefix'] is (not v41) and x['async_scheduling'] is (not v41) and
+                    x['eager'] and not x['plugin'] and not x['measure'] and x['capacity']==(1 if v41 else 8) and
                     software['sha256']==expected and 'dcatpfi_tools/service_dedicated_worker.py' in software['loaded']
                     and all(files[k]==v for k,v in software['loaded'].items()),'WORKER')
         if reference:
@@ -604,7 +670,7 @@ def review(folder):
                 if grouped:
                     cycles.append(grouped_cycle(doc,apis,permit,contract,cfe))
                 else:
-                    cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary))
+                    cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41))
         cycles.sort(key=lambda c:c['generation'])
         release=doc('release')
         require(len(doc('completed')['results'])==release['completed']==len(cycles)==2*len(NAMES) and
