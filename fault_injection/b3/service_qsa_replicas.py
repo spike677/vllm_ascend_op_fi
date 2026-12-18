@@ -41,10 +41,11 @@ def local_group(identity):
 
 
 def runner_signature(runner):
-    import importlib
+    from vllm_ascend.worker.v2 import model_runner as ascend_runner
+    from vllm.v1.worker.gpu import model_runner as base_runner
     classes = []
-    for module, name, digest in RUNNERS:
-        obj = importlib.import_module(module)
+    for obj, (module, name, digest) in zip((ascend_runner, base_runner), RUNNERS, strict=True):
+        require(obj.__name__ == module, 'QSA_REPLICA_MODULE')
         cls = getattr(obj, name)
         require(_digest(obj) == digest and cls.execute_model.__module__ == module,
                 'QSA_REPLICA_SOURCE')
