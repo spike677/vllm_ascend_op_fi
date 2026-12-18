@@ -1,0 +1,291 @@
+{
+  "archive": "6064c535d11e29d26a1429cac6c7a10e3a2500b1ea8c7d014c3bd3f387e724fa",
+  "audits": [
+    "initial",
+    "pre-observation",
+    "post-observation",
+    "ending"
+  ],
+  "injections": 0,
+  "input_sha256": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+    "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+    "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+  },
+  "original_operands": true,
+  "qualification_granted": false,
+  "ranks": [
+    {
+      "boot": "e8aa53d11b1e9b785e2b23e1ad3fc3c0",
+      "complete": true,
+      "failure": null,
+      "injections": 0,
+      "pins": 0,
+      "qualification_granted": false,
+      "rank": 0,
+      "reads": [
+        {
+          "consumed": true,
+          "dequant_scale": "fp32_swiglu",
+          "down_scale": "bf16_qmm",
+          "executed": 201,
+          "gate_scale": "bf16_qmm",
+          "injections": 0,
+          "join": "torch._foreach_add[0][0]",
+          "logical": 0,
+          "mapping": "direct",
+          "member": 0,
+          "members": [
+            0,
+            1
+          ],
+          "mode": "TENSOR_PARALLEL",
+          "path": "A8_INT_FUSED",
+          "physical": 0,
+          "rows": 201,
+          "start": 0,
+          "valid": 201
+        },
+        {
+          "consumed": true,
+          "dequant_scale": "fp32_swiglu",
+          "down_scale": "bf16_qmm",
+          "executed": 201,
+          "gate_scale": "bf16_qmm",
+          "injections": 0,
+          "join": "torch._foreach_add[0][0]",
+          "logical": 1,
+          "mapping": "direct",
+          "member": 0,
+          "members": [
+            0,
+            1
+          ],
+          "mode": "TENSOR_PARALLEL",
+          "path": "A8_INT_FUSED",
+          "physical": 1,
+          "rows": 201,
+          "start": 0,
+          "valid": 201
+        },
+        {
+          "consumed": true,
+          "dequant_scale": "fp32_swiglu",
+          "down_scale": "bf16_qmm",
+          "executed": 201,
+          "gate_scale": "bf16_qmm",
+          "injections": 0,
+          "join": "torch._foreach_add[0][0]",
+          "logical": 2,
+          "mapping": "direct",
+          "member": 0,
+          "members": [
+            0,
+            1
+          ],
+          "mode": "TENSOR_PARALLEL",
+          "path": "A8_INT_FUSED",
+          "physical": 2,
+          "rows": 201,
+          "start": 0,
+          "valid": 201
+        },
+        {
+          "consumed": true,
+          "dequant_scale": "fp32_swiglu",
+          "down_scale": "bf16_qmm",
+          "executed": 128,
+          "gate_scale": "bf16_qmm",
+          "injections": 0,
+          "join": "torch._foreach_add[0][0]",
+          "logical": 3,
+          "mapping": "replay_cursor",
+          "member": 0,
+          "members": [
+            0,
+            1
+          ],
+          "mode": "TENSOR_PARALLEL",
+          "path": "A8_INT_FUSED",
+          "physical": 0,
+          "rows": 128,
+          "start": 0,
+          "valid": 128
+        }
+      ],
+      "rows": {
+        "counts": {
+          "compacted_reads": 1,
+          "compacted_rows": 128,
+          "compacted_steps": 1,
+          "excluded_rows": 73,
+          "full_reads": 3,
+          "full_rows": 603
+        },
+        "sample": {
+          "layer": 3,
+          "retained": 128,
+          "scheduled": 201,
+          "suffixes": [
+            [
+              201,
+              0,
+              128
+            ]
+          ]
+        }
+      },
+      "scheduled": 201
+    },
+    {
+      "boot": "724dcb59594c73dcdc1f5364f46ac51a",
+      "complete": true,
+      "failure": null,
+      "injections": 0,
+      "pins": 0,
+      "qualification_granted": false,
+      "rank": 1,
+      "reads": [
+        {
+          "consumed": true,
+          "dequant_scale": "fp32_swiglu",
+          "down_scale": "bf16_qmm",
+          "executed": 201,
+          "gate_scale": "bf16_qmm",
+          "injections": 0,
+          "join": "torch._foreach_add[0][0]",
+          "logical": 0,
+          "mapping": "direct",
+          "member": 1,
+          "members": [
+            0,
+            1
+          ],
+          "mode": "TENSOR_PARALLEL",
+          "path": "A8_INT_FUSED",
+          "physical": 0,
+          "rows": 201,
+          "start": 0,
+          "valid": 201
+        },
+        {
+          "consumed": true,
+          "dequant_scale": "fp32_swiglu",
+          "down_scale": "bf16_qmm",
+          "executed": 201,
+          "gate_scale": "bf16_qmm",
+          "injections": 0,
+          "join": "torch._foreach_add[0][0]",
+          "logical": 1,
+          "mapping": "direct",
+          "member": 1,
+          "members": [
+            0,
+            1
+          ],
+          "mode": "TENSOR_PARALLEL",
+          "path": "A8_INT_FUSED",
+          "physical": 1,
+          "rows": 201,
+          "start": 0,
+          "valid": 201
+        },
+        {
+          "consumed": true,
+          "dequant_scale": "fp32_swiglu",
+          "down_scale": "bf16_qmm",
+          "executed": 201,
+          "gate_scale": "bf16_qmm",
+          "injections": 0,
+          "join": "torch._foreach_add[0][0]",
+          "logical": 2,
+          "mapping": "direct",
+          "member": 1,
+          "members": [
+            0,
+            1
+          ],
+          "mode": "TENSOR_PARALLEL",
+          "path": "A8_INT_FUSED",
+          "physical": 2,
+          "rows": 201,
+          "start": 0,
+          "valid": 201
+        },
+        {
+          "consumed": true,
+          "dequant_scale": "fp32_swiglu",
+          "down_scale": "bf16_qmm",
+          "executed": 128,
+          "gate_scale": "bf16_qmm",
+          "injections": 0,
+          "join": "torch._foreach_add[0][0]",
+          "logical": 3,
+          "mapping": "replay_cursor",
+          "member": 1,
+          "members": [
+            0,
+            1
+          ],
+          "mode": "TENSOR_PARALLEL",
+          "path": "A8_INT_FUSED",
+          "physical": 0,
+          "rows": 128,
+          "start": 0,
+          "valid": 128
+        }
+      ],
+      "rows": {
+        "counts": {
+          "compacted_reads": 1,
+          "compacted_rows": 128,
+          "compacted_steps": 1,
+          "excluded_rows": 73,
+          "full_reads": 3,
+          "full_rows": 603
+        },
+        "sample": {
+          "layer": 3,
+          "retained": 128,
+          "scheduled": 201,
+          "suffixes": [
+            [
+              201,
+              0,
+              128
+            ]
+          ]
+        }
+      },
+      "scheduled": 201
+    }
+  ],
+  "reader": "gate_qmm.dequant_swiglu.down_qmm._foreach_add",
+  "release": {
+    "completed": 1,
+    "elapsed": 159.0410236309981,
+    "exit": 0,
+    "removed": true
+  },
+  "reviewer": "2b2e5d63ef93f3e2af9ddb949fb4a42f37b74ada89e1e23435c8440df700ee9a",
+  "run": "8b1710977a2d29e1392602b40003d065",
+  "same_tokens": true,
+  "software": "befb6879d768c337eccc37ef7d4062522b3f46a6a03e8a80437adae9db3e0c10",
+  "tokens": [
+    [
+      22259,
+      33442,
+      22259,
+      33442
+    ],
+    [
+      22259,
+      33442,
+      22259,
+      33442
+    ]
+  ],
+  "wheel": "2472fa855413f3ed7b9052eeeff7dbd04aefa7428b7901675b90d4c869e011d4"
+}
