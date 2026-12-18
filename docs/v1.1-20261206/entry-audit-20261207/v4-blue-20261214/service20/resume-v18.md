@@ -261,3 +261,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 17 时 06 分 · qprod75 已归档
 
 守卫 922856 从 16 时 48 分 35 秒运行至 17 时 02 分 37 秒。实例退出 0，卡 2、5 健康且空闲、无句柄，未停 ATK。原件 `.codex-tmp/dcat-blue-1215-service-qprod75/evidence.tar.gz` 的 SHA256 为 95739f66106251744dabe95bca44fc5943e11d77b728028364f0829f081e449c。见[双入口与读边](qprod75-review.json)和[同题首差](qprod75-contrast.json)。后续 qprod75p 是同序原生无扩展对照。先核 [queue-state.json](queue-state.json) 和实际守卫，不得重复启动。第 31 行分组专家仍在开发，尚未试写。第 2、21 行保留 qreload72 限制。
+
+### 12 月 18 日 17 时 22 分 · qprod75p 无扩展对照结束
+
+17 时 07 分 47 秒至 17 时 21 分 08 秒，守卫 1104516 已结束，14 组完成、退出 0、容器已移除。卡 2/5 健康、无设备句柄和计算进程，隔离撤销，未停 ATK。原件 `.codex-tmp/dcat-blue-1215-service-qprod75p/evidence.tar.gz`，SHA256 为 c4222120b10c015fc55bcab3d08e235db537cdbecd6c08f26254c2da1826defe。见[同序对照](qprod75p-review.json)。dev76 已按 9e97c759 构建，下一项第 31 行 W4 专家分组读边。启动前须核对 [queue-state.json](queue-state.json) 与守卫，不自动接续。持久写未开放。
