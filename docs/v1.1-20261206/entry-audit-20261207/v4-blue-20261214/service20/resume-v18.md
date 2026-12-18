@@ -289,3 +289,7 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 ### 12 月 18 日 19 时 21 分 · qreload82 失败后隔离退出
 
 守卫 2188824，19 时 09 分 33 秒至 19 时 21 分 24 秒。原件 `.codex-tmp/dcat-blue-1215-service-qreload82/evidence.tar.gz`，SHA256 b98b1e843adf07ed4a8a5306d756bfc881645117f0faf0d86a5a87776736903b。两秩设备同步错误 507001，详见[回放](qreload82-review.json)。故障写入 0，完成 0，隔离后移除实例，释放退出码 0，未停 ATK。复查双卡 OK、无计算进程和句柄，/home 余 76 GiB。禁止按原样重开。后续先核 [queue-state.json](queue-state.json) 中的 vprod83，按实际状态监看或核预检。持久权重另查最后一次成功同步后的区间。
+
+### 12 月 18 日 19 时 28 分 · vprod83 已隔离并释放
+
+守卫 2302330，19 时 25 分 09 秒至 19 时 28 分 20 秒。原件 `.codex-tmp/dcat-blue-1215-service-vprod83/evidence.tar.gz`，SHA256 1d904fd1a33bec0f7a20345f2cc2d5f565ee418b174cd0cc0136548455c52da3。两个 Worker 同报 D032_V1_LOCAL_MAP，清理回执不足。隔离退出 -15，完成 0，实例已移除，守卫结束，未停 ATK。2/5 健康空闲，/home 余 76 GiB。下一步验证解码子批与调度轴的映射，过负例后以新制品按影响范围补测。重载持久写继续冻结。

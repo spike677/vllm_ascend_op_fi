@@ -125,3 +125,7 @@ dev75 的安装版代码在 Qwen4 A2、W4A8 实权重、单 API TP2 的分离投
 ### dev82 · Qwen4 重载的首个失败同步
 
 [构建](build-dev82.json)、[离库安装](cpu-dev82-installed.json)、[双秩逐事件复算](qreload82-review.json)。加载前两秩分别核对 60 个引用及其可读内容。每秩 242 次受监测复制均有完成同步。之后的执行顺序为层处理序号 553 的 linear_attn.in_proj_qkvz 后续处理、554 的 mlp.experts.routed_experts、555 的 mlp.shared_expert.gate_up_proj 物化。该层待回放 2 项，已回放 0 项。同步能限定报错区间，无法区分该区间中异步提交的任务，也不能据此认定权重或量化格式不兼容。监测同步改变时序，未取得重载后参考请求和逐位比对。
+
+### dev83 · V4.1 局部查询窗口首败
+
+[构建](build-dev83.json)、[安装](cpu-dev83-installed.json)与[双秩首错](vprod83-review.json)。单前端 V1、TP2/EP2 四层样板，六个临时变体共用 4 个主查询和 2 个复制索引投影。容量 1 排除跨请求共享。第 9 行基线完成，dcat 开启返回 0，两秩均已绑定。业务前向拒绝子批映射，控制连接随后丢失，clean 退出 5。CFE 尚未执行，0 项闭环。该结果仅用于适配修复。
