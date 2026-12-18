@@ -87,6 +87,12 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                 path='fault_injection/b3/'+filename
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('SNAPSHOT_DRIFT_'+path)
+        if shared_reference:
+            for path in ('dcatpfi_tools/service_ep_reference.py','dcatpfi_tools/service_ep_scale.py',
+                         'fault_injection/b3/service_expert_storage.py','fault_injection/b3/service_dispatch_ops.py',
+                         'fault_injection/b3/service_projection_grouped.py'):
+                if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
+                    raise ValueError('V41_ROUTED_DRIFT_'+path)
         if shared_reference or shared_snapshots:
             extra=('service_shared_prebound.py',) if shared_snapshots else ()
             for filename in ('service_shared_projection.py','service_shared_reference.py','service_v41_rows.py',*extra):

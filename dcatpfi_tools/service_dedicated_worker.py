@@ -184,8 +184,8 @@ class DedicatedWorker:
                                 self._dcat_group_obs=GroupReference(self._dcat_producers,environment())
                                 self._dcat_group_obs.attach()
                             elif os.environ.get('DCAT_DEDICATED_TASK')=='v41-shared-reference':
-                                from fault_injection.b3.service_shared_reference import SharedReference
-                                self._dcat_shared_obs=SharedReference(self._dcat_producers,environment())
+                                from .service_ep_reference import RoutedReference
+                                self._dcat_shared_obs=RoutedReference(self._dcat_producers,environment())
                                 self._dcat_shared_obs.attach()
                     if stage=='resolve':
                         if producers():

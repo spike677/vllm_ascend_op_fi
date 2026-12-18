@@ -108,3 +108,27 @@ def bound_footprint(cache):
                                           'fused_'+op+'_scale'}):
                 issues.append(dict(layer=i,reason='NO_DECLARED_SCALE_'+side))
     return dict(footprint(records),layers=layers,unresolved=issues,empty_bias_markers=dict(markers))
+
+def split_inventory(cache, fmt):
+    """Physical descriptors of declared routed fields, with Worker-local alias numbers.
+
+    This observation reads metadata only. A budget for one field is not permission
+    to select it independently of tied fields or a second consumer.
+    """
+    result=bound_footprint(cache)
+    aliases={}
+    entries=[]
+    for layer in result['layers']:
+        pin=cache.pins['experts',layer]
+        pin.check_live(cache.model,cache.prefix)
+        fields={}
+        for key,value,info in pin.pointers:
+            if not info[2]:
+                continue
+            kind=field_kind(key)
+            ix=aliases.setdefault(info[:2],len(aliases))
+            fields[key]=dict(storage=ix,bytes=info[2],offset=info[3],shape=list(info[4]),
+                             stride=list(info[5]),dtype=info[6],format=int(fmt(value)),kind=kind,
+                             exceeds_object=kind in OBJECT and info[2]>OBJECT[kind])
+        entries.append(dict(layer=layer,path=pin.path,fields=fields))
+    return dict(result,layout=entries)

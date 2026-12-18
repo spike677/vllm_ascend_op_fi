@@ -27,7 +27,75 @@ MAX_STEPS=96
 MAX_ROWS=4096
 
 
-class ExpertScaleSession(SqueezeV2):
+class GatherReads:
+    """Read edges shared by the reference trace and EP persistent lease.
+
+    The caller has to establish its actual dispatch and valid source rows.
+    These checks do not by themselves establish a business hit.
+    """
+    def dispatch(self,args,kw,out):
+        t=self.call
+        inp=kw['token_dispatch_input']
+        md=out.combine_metadata
+        require('rows' not in t and inp.routing.expert_map is self.site.module.ascend_expert_map
+                and not inp.routing.apply_router_weight_on_input and not inp.routing.global_redundant_expert_num
+                and out.group_list_type==1 and out.dynamic_scale is not None,'EP_DISPATCH')
+        original=inp.topk_weights.detach().cpu()
+        ids=inp.topk_ids.detach().cpu()
+        require(bits(original,t['weights']) and torch.equal(ids,t['ids']),'EP_SELECTOR_REWRITE')
+        counts=out.group_list
+        signed=md.expanded_row_idx.detach().cpu()
+        sizes=counts.detach().cpu()
+        # Check physical permutation for the complete allocation. None of
+        # these positions counts as a business hit before the two-way join.
+        plan=checked_dispatch(t['ids'],ids,signed,sizes,[Span('physical',0,len(ids))],
+                              experts=self.site.experts,local_start=self.local[0])
+        require(plan.local_end==self.local[-1]+1 and len(out.hidden_states)==ids.numel(),
+                'EP_PHYSICAL_ROWS')
+        masked=md.topk_weights.detach().cpu()
+        local=(ids>=plan.local_start)&(ids<plan.local_end)
+        require(torch.allclose(masked,original*local,rtol=0,atol=0,equal_nan=True),'EP_MASK')
+        t.update(rows=RoutedRows(counts,counts.clone(),(),(),0,ids.numel()),md=md,signed=signed,
+                 sizes=sizes.tolist(),packet=(out.hidden_states,out.dynamic_scale),masked=masked,
+                 local=local, plan=plan)
+
+    def gmm(self,fused,args,kw,out):
+        t=self.call
+        role='w13' if fused else 'w2'
+        require(not args and 'projected' not in t and fused==('first' not in t),'EP_GMM_ORDER')
+        # The W4A8 projection may overwrite its transient codes in place.
+        # Check actual scale, weight, bias, group and packet references only.
+        read=ScaleRead(t['rows'],self.spec,self.site.module,role,t['packet'],None)
+        read.arguments(kw,fused)
+        if fused:
+            code,scale=out
+            require(tuple(code.shape)==(t['rows'].total,self.site.local),'EP_W13_OUTPUT')
+            t.update(first=True,packet=(code,scale))
+        else:
+            result,=out
+            require(result.shape==(t['rows'].total,self.site.hidden) and result.dtype==torch.bfloat16,
+                    'EP_W2_OUTPUT')
+            t.update(projected=result)
+
+    def unpermute(self,args,kw,out):
+        t=self.call
+        require(not args and 'back' not in t and same(kw['permuted_tokens'],t['projected'])
+                and torch.equal(kw['sorted_indices'].detach().cpu(),t['signed'].abs()),
+                'EP_RETURN_INDEX')
+        probs=kw['probs'].detach().cpu()
+        ref=t['masked'].to(torch.bfloat16)
+        require(probs.shape==ref.shape and probs.dtype==ref.dtype,'EP_READ_WEIGHTS')
+        bad=(~torch.isfinite(probs))|(probs!=ref)|((probs!=0)!=t['local'])
+        t.update(back=out,bad_prob=bad.any(-1).nonzero().flatten().tolist())
+
+    def combine(self,args,kw,out):
+        t=self.call
+        require(not args and kw['combine_metadata'] is t['md'] and same(kw['hidden_states'],t['projected'])
+                and same(out,t['back']) and out.shape==(len(t['ids']),self.site.hidden),'EP_COMBINE')
+        t.update(combined=out)
+
+
+class ExpertScaleSession(GatherReads,SqueezeV2):
     def __init__(self,runner,target,ops,spec,*,measure):
         inv=target.inventory
         require(inv.runner is runner and inv.ops is ops and not measure and spec.mode=='weight_scale'
@@ -146,67 +214,6 @@ class ExpertScaleSession(SqueezeV2):
         weights,ids=out
         require(ids.shape==weights.shape==(2*t['extent'],self.site.k),'EP_SELECTED')
         t.update(ids=ids.detach().cpu(),weights=weights.detach().cpu())
-
-    def dispatch(self,args,kw,out):
-        t=self.call
-        inp=kw['token_dispatch_input']
-        md=out.combine_metadata
-        require('rows' not in t and inp.routing.expert_map is self.site.module.ascend_expert_map
-                and not inp.routing.apply_router_weight_on_input and not inp.routing.global_redundant_expert_num
-                and out.group_list_type==1 and out.dynamic_scale is not None,'EP_DISPATCH')
-        original=inp.topk_weights.detach().cpu()
-        ids=inp.topk_ids.detach().cpu()
-        require(bits(original,t['weights']) and torch.equal(ids,t['ids']),'EP_SELECTOR_REWRITE')
-        counts=out.group_list
-        signed=md.expanded_row_idx.detach().cpu()
-        sizes=counts.detach().cpu()
-        # Check physical permutation for the complete allocation. None of
-        # these positions counts as a business hit before the two-way join.
-        plan=checked_dispatch(t['ids'],ids,signed,sizes,[Span('physical',0,len(ids))],
-                              experts=self.site.experts,local_start=self.local[0])
-        require(plan.local_end==self.local[-1]+1 and len(out.hidden_states)==ids.numel(),
-                'EP_PHYSICAL_ROWS')
-        masked=md.topk_weights.detach().cpu()
-        local=(ids>=plan.local_start)&(ids<plan.local_end)
-        require(torch.allclose(masked,original*local,rtol=0,atol=0,equal_nan=True),'EP_MASK')
-        t.update(rows=RoutedRows(counts,counts.clone(),(),(),0,ids.numel()),md=md,signed=signed,
-                 sizes=sizes.tolist(),packet=(out.hidden_states,out.dynamic_scale),masked=masked,
-                 local=local, plan=plan)
-
-    def gmm(self,fused,args,kw,out):
-        t=self.call
-        role='w13' if fused else 'w2'
-        require(not args and 'projected' not in t and fused==('first' not in t),'EP_GMM_ORDER')
-        # The W4A8 projection may overwrite its transient codes in place.
-        # Check actual scale, weight, bias, group and packet references only.
-        read=ScaleRead(t['rows'],self.spec,self.site.module,role,t['packet'],None)
-        read.arguments(kw,fused)
-        if fused:
-            code,scale=out
-            require(tuple(code.shape)==(t['rows'].total,self.site.local),'EP_W13_OUTPUT')
-            t.update(first=True,packet=(code,scale))
-        else:
-            result,=out
-            require(result.shape==(t['rows'].total,self.site.hidden) and result.dtype==torch.bfloat16,
-                    'EP_W2_OUTPUT')
-            t.update(projected=result)
-
-    def unpermute(self,args,kw,out):
-        t=self.call
-        require(not args and 'back' not in t and same(kw['permuted_tokens'],t['projected'])
-                and torch.equal(kw['sorted_indices'].detach().cpu(),t['signed'].abs()),
-                'EP_RETURN_INDEX')
-        probs=kw['probs'].detach().cpu()
-        ref=t['masked'].to(torch.bfloat16)
-        require(probs.shape==ref.shape and probs.dtype==ref.dtype,'EP_READ_WEIGHTS')
-        bad=(~torch.isfinite(probs))|(probs!=ref)|((probs!=0)!=t['local'])
-        t.update(back=out,bad_prob=bad.any(-1).nonzero().flatten().tolist())
-
-    def combine(self,args,kw,out):
-        t=self.call
-        require(not args and kw['combine_metadata'] is t['md'] and same(kw['hidden_states'],t['projected'])
-                and same(out,t['back']) and out.shape==(len(t['ids']),self.site.hidden),'EP_COMBINE')
-        t.update(combined=out)
 
     def scatter(self,args,kw,out):
         t=self.call

@@ -157,8 +157,9 @@ def check():
         if GROUPED:
             units=('producer','borrowed_input') if ACTIVATION else ('consumer_scale',)
         if SHARED_REFERENCE:
-            from fault_injection.b3.service_shared_reference import SharedReference
-            require(callable(SharedReference.activation),'MISSING_SHARED_CONTROL')
+            from dcatpfi_tools.service_ep_reference import RoutedReference
+            require(callable(RoutedReference.activation) and callable(RoutedReference.evidence),
+                    'MISSING_SHARED_CONTROL')
         if GROUP_REFERENCE:
             from fault_injection.b3.service_group_reference import GroupReference
             require(callable(GroupReference.read),'MISSING_READ_CONTROL')

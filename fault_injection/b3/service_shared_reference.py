@@ -203,6 +203,9 @@ class SharedReference(SharedReaders):
                 'SHARED_OBSERVER_ALREADY_ATTACHED')
         self._bind(self.runner,'execute_model',self.execute)
 
+    def evidence(self):
+        return {}
+
     def execute(self,base,scheduler_output,*args,**kw):
         if not (self.root/'observe-next').exists() or not scheduler_output.total_num_scheduled_tokens:
             return base(scheduler_output,*args,**kw)
@@ -221,7 +224,7 @@ class SharedReference(SharedReaders):
                     scheduled=int(scheduler_output.total_num_scheduled_tokens),reads=self.records,
                     rows=self.rows.report(),pins=len(self.pins),failure=self.failure,
                     complete=self.failure is None and done==list(self.pairs) and bool(done),
-                    injections=0,qualification_granted=False)
+                    injections=0,qualification_granted=False,**self.evidence())
         with (self.root/('shared-read-'+str(self.rank))).open('x',encoding='utf8') as f:
             json.dump(report,f)
         return out
