@@ -406,3 +406,9 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 
 - 北京时间 06:11:57 守卫退出，完成 4/4，退出码 0，实例已撤，卡 2/5 均 OK 且无计算占用，未停 ATK，/home 余 72 GiB。原件 `.codex-tmp/dcat-blue-1215-service-qprod119/evidence.tar.gz`，SHA256 `502f842865fd94b75adbc499a26715f08cb2dcaf62097b278f29b5226889a2aa`。见[逐项复核](qprod119-review.json)。
 - 按 §4.4 及 §7 接续核查 show 对多目标的实际计数、query 的服务级完成量与逐成员计数。先回放原件，无需因展示重启实机。单 API 的 4/16 Worker [离库 CPU 对照](installed-paired119.json)不授予现场写入权限。双卡已释放，自动开窗关闭。
+
+## 12-19 06:29 · dev121 离库复核
+
+- 分支 `codex/blue-v11-contracts-20261207`，制品提交 `4c58d546af455487f6e32b03b02a48a85c97e440`，证据提交 `24f32349`。制品 `.codex-tmp/artifact-dev121/`，wheel `c94f126acc3f2373092e1e9ce67cb14a38d5f096b42fd04e9b1560c668ff6705`，安装实现 `b7404a7e65b3806ed538a21851b1280b9bc79044b3e55b6ce7f256f52763e856`。见[离库安装](cpu-dev121-installed.json)、[回放](display-replay121.json)、[当前两表索引](variant-trace-dev121.json)。
+- [四栈无设备核对](image-review-dev121.json)已完成。124 与本地均在任务根目录 `dcat-dev121a-check` 下留有输入和日志。输入清单 `659a54aa577f6ad91520742d453b20a48529842f17339f12fd40f801e8f768d8`。四个临时容器已撤，/home 余 72 GiB，未占用设备。上次有卡窗口仍是已释放的 qprod119。未自动续窗。
+- §4.4 接续检查单 API、双引擎实际控制与用户入口。核对可诊断、可试验和可正式使用的边界，按作用范围关联现有实测。必须另行核对现场的 DP2×TP2/EP4 与 DP2×TP8/EP16、.88 实际 0.34 及 1214。新窗须由本方逐个复核并手动管理。未冻结，未发包。
