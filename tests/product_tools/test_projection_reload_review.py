@@ -84,3 +84,16 @@ class IndependentReview(unittest.TestCase):
         symbols['loader_method']['module']='s.d'
         with self.assertRaisesRegex(ValueError,'SOURCE_loader_method'):
             source_attestation(symbols,files)
+
+    def test_invalid_packed_unit_and_bound(self):
+        from tools.service_validation.reload_review import device_extent
+        name='0.experts.w13_weight'
+        valid=dict(storage_units=134217728,element_bytes=4,backing_bytes=134217728,
+                   shape=[256,2048,64],nbytes=134217728,packed_nz_int32=True,
+                   format=29,dtype='torch.int32')
+        device_extent(name,valid)
+        for change in (dict(nbytes=536870912),dict(shape=[256,2048,63]),
+                       dict(storage_units=134217727),dict(backing_bytes=134217727),
+                       dict(packed_nz_int32=False)):
+            with self.assertRaises(ValueError):
+                device_extent(name,valid|change)

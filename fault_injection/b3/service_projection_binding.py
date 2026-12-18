@@ -228,16 +228,20 @@ class BoundInventory:
         self.aliases.clear()
         self.model=None
 
+    def check_generation(self,runner,identity,epoch):
+        check(not self.revoked,'REVOKED')
+        check(runner.model is self.model and self.identity==stamp(identity) and type(self.epoch) is type(epoch)
+              and self.epoch==epoch
+              and self.model_source==str(getattr(runner.vllm_config.model_config,'model',''))
+              and getattr(runner.vllm_config.model_config.hf_text_config,'model_type',None)==self.text_type
+              and fingerprint(geometry(self.profile,runner.vllm_config.model_config.hf_text_config))
+              ==self.config_digest,
+              'GENERATION_DRIFT')
+
     def view(self,runner,identity,epoch,*,layers=None,module_glob=None):
         check(not self.revoked,'REVOKED')
         try:
-            check(runner.model is self.model and self.identity==stamp(identity) and type(self.epoch) is type(epoch)
-                  and self.epoch==epoch
-                  and self.model_source==str(getattr(runner.vllm_config.model_config,'model',''))
-                  and getattr(runner.vllm_config.model_config.hf_text_config,'model_type',None)==self.text_type
-                  and fingerprint(geometry(self.profile,runner.vllm_config.model_config.hf_text_config))
-                  ==self.config_digest,
-                  'GENERATION_DRIFT')
+            self.check_generation(runner,identity,epoch)
             for item in self.pins.values():
                 item.check_live(self.model,self.prefix)
         except Exception:

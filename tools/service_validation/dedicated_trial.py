@@ -108,9 +108,13 @@ def check():
     if RELOAD:
         from fault_injection.b3 import service_projection_plan as plan, service_reload_evidence
         from dcatpfi_tools import service_reload_control
+        from vllm.config import get_current_vllm_config_or_none, set_current_vllm_config
         from vllm.model_executor.model_loader import get_model_loader_cls
         from vllm.model_executor.model_loader.base_loader import get_bound_model_loader
         from vllm.model_executor.model_loader.reload.direct import reloads_directly
+        context=service_reload_evidence.symbol(set_current_vllm_config)
+        require(callable(get_current_vllm_config_or_none) and context['name']=='set_current_vllm_config'
+                and context['module']=='vllm.config.vllm','RELOAD_CONFIG_API')
         digest,document=plan.installed()
         require(len(dp.scope())==len(document['contracts'])==9 and not document['executable']
                 and callable(service_reload_control.command) and callable(service_reload_evidence.observe)
@@ -125,7 +129,7 @@ def check():
         require((parsed.model_type,text.model_type)==('qwen4_exp','qwen4_exp_text') and
                 'Qwen4MoeForConditionalGeneration' in parsed.architectures,'RELOAD_MODEL')
         actual=verify_geometry('q4',spec['geometry'],text)
-        save('rehearsal',dict(manifest=digest,rows=sorted({x['row'] for x in document['contracts']}),
+        save('rehearsal',dict(manifest=digest,context=context,rows=sorted({x['row'] for x in document['contracts']}),
                               text_type=text.model_type,geometry=actual,config=spec['metadata']['config.json'],
                               devices_used=False,qualification_granted=False))
     if TP2:

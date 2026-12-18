@@ -13,6 +13,23 @@ def canonical(value):
     return sha256(json.dumps(value,allow_nan=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
 
+def device_extent(name, value):
+    import math
+    units=value['storage_units']
+    size=value['element_bytes']
+    backing=value['backing_bytes']
+    logical=math.prod(value['shape'])
+    check(all(type(z) is int and z>0 for z in (size,units,backing,logical)), 'EXTENT')
+    packed=(name.endswith(('.experts.w13_weight','.experts.w2_weight')) and
+            value['format']==29 and value['dtype']=='torch.int32')
+    check(value['packed_nz_int32'] is packed, 'PACKING')
+    if packed:
+        check(size==4 and len(value['shape'])==3 and units in (logical,logical*4)
+              and value['nbytes']==backing==4*logical,'PACKED_BYTES')
+    else:
+        check(logical*size<=value['nbytes']==units*size<=backing, 'STORAGE')
+
+
 def field_integrity(entries):
     check(entries, 'EMPTY')
     for name, value in entries.items():
@@ -20,6 +37,8 @@ def field_integrity(entries):
             check(set(value)=={'alias'} and value['alias'] in entries and 'alias' not in entries[value['alias']],
                   'UNOWNED_ALIAS')
         else:
+            if str(value.get('device','')).startswith('npu:'):
+                device_extent(name,value)
             check(type(value['nbytes']) is int and value['nbytes']>0 and value['offset']==0
                   and len(bytes.fromhex(value['sha256']))==32 and value['dtype']
                   and len(value['shape'])==len(value['stride']),'TENSOR')
@@ -148,8 +167,15 @@ def report(read,plan_bytes,expected_software):
               and item['accepted']==item['complete']==ev['begin']['0']['accepted']>0
               and item['unfinished']==item['inflight']==0 and not item['failed'],'TRAFFIC')
     timing=verify_flow(ev['calls'])
+    check(len(ev['native'])==len(ranks)==2 and control['context']['module']=='vllm.config.vllm'
+          and control['context']['name']=='set_current_vllm_config','CONTEXT')
     parts=[]
     for i,rank in enumerate(ranks):
+        native=ev['native'][i]
+        check(native['result'] is None and native['synchronized'] is native['context_restored'] is True
+              and native['context']==control['context'] and native['prior'] in ('empty','own')
+              and native['run']==run and native['operation']==ev['operation'] and native['rank']==i
+              and native['boot']==rank['boot'],'CONTEXT_RETURN')
         site=start['sites'][i]
         inventory=site['projection_inventory']
         check(rank['tp']==[0,1] and rank['profile']=='q4-tp2' and rank['software']['sha256']==expected_software
@@ -185,6 +211,6 @@ def report(read,plan_bytes,expected_software):
     release=doc('device/release')
     check(release['exit']==0 and release['removed'] and release['completed']==1,'RELEASE')
     return dict(indexed_layers=layers,service=run,software=expected_software,manifest=manifest,model=state['model'],image=state['image'],
-                ranks=parts,source=ev['before'][0]['source'],observation_s=[timing[0],timing[2]],reload_s=timing[1],
+                ranks=parts,source=ev['before'][0]['source'],native=ev['native'],observation_s=[timing[0],timing[2]],reload_s=timing[1],
                 same_tokens=first['tokens']==second['tokens'],same_text=first['text']==second['text'],
                 no_fault=True,raw=raw,qualification_granted=False,damaged_weight_recovery_proven=False)

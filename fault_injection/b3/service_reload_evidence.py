@@ -43,15 +43,19 @@ def source(worker):
                 loader_method=symbol(loader.reload_model),model=symbol(model.load_weights))
 
 
-def bytes_of(tensor):
+def bytes_of(tensor, *, expert_weight=False):
     """Use the existing allocation witness. No raw payload leaves this process."""
     import torch
     if tensor.device.type=='cpu':
         data=tensor.detach().contiguous().reshape(-1).view(torch.uint8).numpy()
         return dict(nbytes=data.nbytes, sha256=hashlib.sha256(data).hexdigest(), format='cpu')
     from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageWitness
-    record = PhysicalStorageWitness(tensor,maximum_bytes=512<<20)
-    return dict(nbytes=record.size,sha256=record.before_sha256,format=record.format)
+    import torch_npu
+    packed=expert_weight and tensor.dtype==torch.int32 and int(torch_npu.get_npu_format(tensor))==29
+    record = PhysicalStorageWitness(tensor,maximum_bytes=512<<20,packed_nz_int32=packed)
+    return dict(nbytes=record.size,sha256=record.before_sha256,format=record.format,
+                backing_bytes=record.storage.nbytes(),storage_units=int(torch_npu.get_storage_size(tensor)),
+                element_bytes=tensor.element_size(),packed_nz_int32=packed)
 
 
 def snapshot(cache, runner, identity, generation):
@@ -67,7 +71,7 @@ def snapshot(cache, runner, identity, generation):
                 entries[name]=dict(alias=seen[physical])
                 continue
             try:
-                detail=bytes_of(value)
+                detail=bytes_of(value,expert_weight=role=='experts' and label in ('w13_weight','w2_weight'))
             except (ValueError, RuntimeError) as exc:
                 missing[name]=str(exc)[:130]
                 continue
@@ -82,6 +86,34 @@ def snapshot(cache, runner, identity, generation):
                 methods={f'{layer}.{role}':type(p.methods[2]).__module__+'.'+type(p.methods[2]).__qualname__
                          for (role,layer),p in cache.pins.items()},
                 read_bytes=sum(item.get('nbytes',0) for item in entries.values()))
+
+
+def configuration(worker):
+    from vllm.config import get_current_vllm_config_or_none
+    cfg=worker.model_runner.vllm_config
+    prior=get_current_vllm_config_or_none()
+    require(worker.vllm_config is cfg and (prior is None or prior is cfg),'RELOAD_CONFIG_OWNER')
+    return cfg,prior
+
+
+def native_reload(worker, operation):
+    """One original Worker call using its own cold-load config scope."""
+    from vllm.config import get_current_vllm_config_or_none, set_current_vllm_config
+    require(worker._dcat_reload_stage==('prepared',operation), 'RELOAD_NOT_PREPARED')
+    cfg,prior=configuration(worker)
+    # Consume the operation before calling vLLM. Exceptions are terminal, even
+    # when the framework restores its ambient configuration successfully.
+    worker._dcat_reload_stage=('entered',operation)
+    with set_current_vllm_config(cfg):
+        require(get_current_vllm_config_or_none() is cfg, 'RELOAD_CONFIG_ENTER')
+        result=worker.reload_weights()
+        require(result is None and get_current_vllm_config_or_none() is cfg,
+                'RELOAD_CONFIG_CALL')
+    require(get_current_vllm_config_or_none() is prior and
+            cfg is worker.model_runner.vllm_config is worker.vllm_config, 'RELOAD_CONFIG_EXIT')
+    worker._dcat_reload_stage=('returned',operation)
+    return dict(result=result,context_restored=True,prior='own' if prior is cfg else 'empty',
+                context=symbol(set_current_vllm_config))
 
 
 def observe(worker, phase, data, run):
@@ -102,16 +134,27 @@ def observe(worker, phase, data, run):
     op=data['operation']
     stage=getattr(worker,'_dcat_reload_stage',None)
     start=monotonic()
+    if phase=='native':
+        require(not error and old.revoked and not old.pins and
+                worker._dcat_reload_source==source(worker),'RELOAD_CHANGED')
+        torch.npu.synchronize()
+        result=native_reload(worker,op)
+        torch.npu.synchronize()
+        return dict(result,rank=rank,boot=ident['boot'],operation=op,run=run,
+                    synchronized=True,elapsed=monotonic()-start)
     with torch.inference_mode():
         torch.npu.synchronize()
         evidence=source(worker)
         if phase=='before':
             require(stage is None and old is not None and not error,'RELOAD_NO_CACHE '+str(error)[:150])
+            configuration(worker)
             facts=snapshot(old,runner,ident,ident['boot'])
             old.invalidate()
-            worker._dcat_reload_stage=op
+            worker._dcat_reload_stage=('prepared',op)
+            worker._dcat_reload_source=evidence
         else:
-            require(phase=='after' and stage==op and old.revoked and not old.pins,'RELOAD_EPOCH')
+            require(phase=='after' and stage==('returned',op) and old.revoked and not old.pins,
+                    'RELOAD_EPOCH')
             new=bind(runner,ident,op)
             facts=snapshot(new,runner,ident,op)
             worker._dcat_projection_cache=(new,None)

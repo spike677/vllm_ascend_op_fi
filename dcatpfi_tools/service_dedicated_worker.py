@@ -114,7 +114,7 @@ class DedicatedWorker:
     def dcat_reload_evidence(self, stage, data):
         from .service_dedicated_gate import read_record
         from fault_injection.b3.service_reload_evidence import observe as inspect_reload
-        require(rehearsal() and stage in ('before','after') and set(data)=={'operation','boots'},
+        require(rehearsal() and stage in ('before','native','after') and set(data)=={'operation','boots'},
                 'RELOAD_ONLY')
         directory=environment()
         run=launch()

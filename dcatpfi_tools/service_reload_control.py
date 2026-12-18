@@ -77,10 +77,17 @@ async def run(control,evidence):
     await capture('before')
     await quiet(True)
     save(root/'hold',dict(hold,stage='native'))
-    replies=await call('collective_rpc','reload_weights',220,(),None)
-    evidence['native_returns']=replies
-    require(type(replies) in (tuple,list) and len(replies)==len(control.members)
-            and all(x is None for x in replies),'RELOAD_RETURNS')
+    replies=await call('collective_rpc','dcat_reload_evidence',220,
+                       ('native',dict(operation=op,boots=control.boots)),None)
+    evidence['native']=replies
+    require(type(replies) in (tuple,list) and len(replies)==len(control.members),'RELOAD_RETURNS')
+    for rank,row in zip(control.members,replies,strict=True):
+        require(type(row['rank']) is int and row['rank']==rank and row['run']==control.service
+                and row['operation']==op and row['boot']==control.boots[str(rank)]
+                and row['result'] is None and row['synchronized'] is row['context_restored'] is True
+                and row['prior'] in ('own','empty') and row['context']==replies[0]['context']
+                and row['context']['name']=='set_current_vllm_config','RELOAD_NATIVE_RECEIPT')
+    evidence['native_returns']=[row['result'] for row in replies]
     require(await call('reset_prefix_cache',False,False) is True,'RELOAD_PREFIX')
     require(await call('reset_encoder_cache') is None,'RELOAD_ENCODER')
     await quiet(True,True)

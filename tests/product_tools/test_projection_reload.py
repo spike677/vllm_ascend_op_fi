@@ -104,13 +104,23 @@ class MockEngine:
         assert method=='collective_rpc' and self.paused
         name,timeout,params,kw=args
         self.commands.append(name)
-        if name=='reload_weights':
-            assert params==() and kw is None
-            if self.error=='timeout':
-                raise TimeoutError()
-            return [[None] if self.error=='partial' else [None,None]]
         assert name=='dcat_reload_evidence'
         phase,data=params
+        if phase=='native':
+            self.commands.append('reload_weights')
+            assert timeout==220 and set(data)=={'operation','boots'} and kw is None
+            if self.error=='timeout':
+                raise TimeoutError()
+            replies=[dict(rank=i,boot=self.boots[str(i)],run=self.service,operation=data['operation'],
+                          result=None,prior='empty',synchronized=True,context_restored=True,
+                          context=dict(name='set_current_vllm_config')) for i in self.members]
+            if self.error=='stale':
+                replies[1]['operation']='prior'
+            if self.error=='ambient':
+                replies[1]['context_restored']=False
+            if self.error=='duplicate':
+                replies[1]=replies[0]
+            return [replies[:1] if self.error=='partial' else replies]
         rows=[]
         for r in self.members:
             bad=r==1 and phase=='after'
@@ -156,6 +166,69 @@ class Control(IsolatedAsyncioTestCase):
 
     async def test_refuse_and_isolate(self):
         for error in ('existing','partial','bytes','rank','boot','generation','missing','prefix','reader',
-                      'timeout','resume'):
+                      'timeout','resume','ambient','duplicate','stale'):
             with self.subTest(error=error):
                 await self.exercise(error)
+
+class ConfigScope(TestCase):
+    def exercise(self,failure):
+        import sys
+        cfg=object()
+        prior=cfg if failure=='owned' else object() if failure=='foreign' else None
+        state=NS(calls=0,active=prior)
+        @contextmanager
+        def current(value):
+            self.assertIs(value,cfg)
+            state.active=cfg
+            try:
+                yield
+            finally:
+                if failure!='leak':
+                    state.active=prior
+        def reload():
+            state.calls+=1
+            self.assertIs(state.active,cfg)
+            if failure=='native':
+                raise RuntimeError('loader failed')
+            if failure=='switch':
+                state.active=object()
+        worker=NS(_dcat_reload_stage=('prepared','op'),vllm_config=cfg,
+                  model_runner=NS(vllm_config=object() if failure=='mismatch' else cfg),
+                  reload_weights=reload)
+        fake=NS(get_current_vllm_config_or_none=lambda:state.active,set_current_vllm_config=current)
+        with patch.dict(sys.modules,{'vllm':NS(config=fake),'vllm.config':fake}):
+            if failure in (None,'owned'):
+                result=evidence.native_reload(worker,'op')
+                self.assertTrue(result['context_restored'])
+                self.assertIsNone(result['result'])
+                self.assertEqual(worker._dcat_reload_stage,('returned','op'))
+            else:
+                with self.assertRaises((RuntimeError,ValueError)):
+                    evidence.native_reload(worker,'op')
+            if failure!='leak':
+                self.assertIs(state.active,prior)
+            if failure not in ('foreign','mismatch'):
+                with self.assertRaisesRegex(ValueError,'NOT_PREPARED'):
+                    evidence.native_reload(worker,'op')
+                self.assertEqual(state.calls,1)
+            else:
+                self.assertEqual(state.calls,0)
+
+    def test_restore_without_replay(self):
+        for failure in (None,'owned','foreign','mismatch','leak','native','switch'):
+            with self.subTest(failure=failure):
+                self.exercise(failure)
+
+    def test_packed_extent_is_checked_against_owning_bytes(self):
+        from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import checked_extent
+        for n in (256*2048*64,256*2048*32):
+            raw=dict(element_size=4,count=n,backing=n*4)
+            with self.assertRaisesRegex(ValueError,'STORAGE_BOUND'):
+                checked_extent(units=4*n,**raw)
+            for units in (n,4*n):
+                self.assertEqual(checked_extent(units=units,packed_nz_int32=True,**raw),4*n)
+            for bad in (dict(units=n-1),dict(units=8*n),dict(backing=4*n-1),
+                        dict(backing=4*n+1),dict(element_size=2)):
+                with self.assertRaisesRegex(ValueError,'PACKED_EXTENT'):
+                    checked_extent(**(dict(raw,units=4*n,packed_nz_int32=True)|bad))
+        self.assertEqual(checked_extent(units=64,element_size=2,count=57,backing=128),128)
