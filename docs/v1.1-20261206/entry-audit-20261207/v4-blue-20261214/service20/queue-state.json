@@ -3647,8 +3647,8 @@
     "scheduled": false,
     "active": null,
     "latest": "vtp66m",
-    "next_action": "独立构建 dev67，离库复验双引擎发现和分组数值。按 §4.4 开始量化八行全位置的目标清单与绑定核验。",
-    "updated_at": "2026-12-18T14:27:06+08:00",
+    "next_action": "§4.4 开发侧逐项对账两个模型的量化元数据、拓扑、八行九变体、独立写者与读者。编制安装清单和启动绑定，2、21 优先无写入重载。",
+    "updated_at": "2026-12-18T14:28:43+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -3668,7 +3668,7 @@
     },
     "device_hold": "RESUMED",
     "primitive_architecture": {
-      "state": "queued",
+      "state": "quantization_review",
       "after": [
         "5a",
         "5b",
@@ -5110,12 +5110,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T14:27:06+08:00",
-    "head_at_check": "fcbcb48c82349afb0e36700f51a11b0554655945",
+    "at": "2026-12-18T14:28:43+08:00",
+    "head_at_check": "4d2dc604e18ab02bff6ea9ffd3cf4342f62898e8",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "独立构建 dev67，离库复验双引擎发现和分组数值。按 §4.4 开始量化八行全位置的目标清单与绑定核验。",
-    "status": "第38行开发 TP2 证据已推送。DP2 的实际成员与组内步号按组校验，CPU 反例通过。实际 .88 软件栈、DP2 写入和 SP/RS 仍未证。",
+    "action": "§4.4 开发侧逐项对账两个模型的量化元数据、拓扑、八行九变体、独立写者与读者。编制安装清单和启动绑定，2、21 优先无写入重载。",
+    "status": "dev67 两次干净构建一致，离库 9 项通过。分组数值为 CPU，.88 安装源码、实际组及 SP、Native 符号等留待相应分支核准，未授予资格。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -5838,7 +5838,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "a45050fee068efb31c191cfcac46bf8f41058cab47301c07d69f36219755bc47",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "a4295aa20e45f53b33fbb577ef9929c7a12f816f921101cfc14db03c42d5c9b2",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -6095,7 +6095,9 @@
       "tools/service_validation/tp_replica_review.py": "c1bea390c3c3b41fde89a6296fadc08f0a597f7c5b9387782ffc01189022435e",
       "tests/product_tools/test_tp_replica.py": "a5fdf95448bc1d02c7e52402f671e30b0ebd5986dfdf1094933045855d0cbb37",
       "tests/product_tools/test_tp_replica_review.py": "03a064055d8e2a937ef430bbe9b9aa7a53db3e4ded7491b5ea6a025000446f17",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev67-final.json": "e9444ff7436d0116e66e9a4682f0cedf70e0e4fe443752f1acaea16d1b5c7806"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev67-final.json": "e9444ff7436d0116e66e9a4682f0cedf70e0e4fe443752f1acaea16d1b5c7806",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev67.json": "0ae098fe5d2a3ca50ef7f17ddae4782f2bbda854f01ae64ce245e7219e5ad6d8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev67-installed.json": "703024790000eecae5a21113c540097a94cde2e075de5a90a0aa7eabbf00f3c7"
     },
     "preflight_only": [
       "qkl12",
@@ -7036,7 +7038,7 @@
       "raw_join": "每代每秩首步 8/8，HCCL BF16 完成与首读已核。RECORD 警告，实际 ELF 符号和 Native 资格未证。"
     },
     "dev67": {
-      "stage": "DP2_TP_DISCOVERY_CPU",
+      "stage": "INSTALLED_CPU_REVIEWED",
       "version": "0.5.0.dev2026121813",
       "cpu": "e9444ff7436d0116e66e9a4682f0cedf70e0e4fe443752f1acaea16d1b5c7806",
       "passed": 961,
@@ -7047,7 +7049,10 @@
       ],
       "source_and_groups_simulated": true,
       "activation": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "commit": "4d2dc604e18ab02bff6ea9ffd3cf4342f62898e8",
+      "wheel": "3e36f624767805b5d4d7cd8b650b3c99c62322e66fc04bbbd9b40b5e38cee4e2",
+      "installed": "703024790000eecae5a21113c540097a94cde2e075de5a90a0aa7eabbf00f3c7"
     }
   },
   "device_hold": {
