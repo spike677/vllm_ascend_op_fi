@@ -3647,8 +3647,8 @@
     "scheduled": false,
     "active": null,
     "latest": "vtp66m",
-    "next_action": "dev69 双构建、离库核对 RECORD、实际资源字节、启动绑定与引用失效，接原生无故障重载。",
-    "updated_at": "2026-12-18T14:42:08+08:00",
+    "next_action": "核 Qwen4 实际原生 loader 路径、排空与缓存，准备无故障原生重载的绑定、读回和资源对照。",
+    "updated_at": "2026-12-18T14:43:44+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -3668,7 +3668,7 @@
     },
     "device_hold": "RESUMED",
     "primitive_architecture": {
-      "state": "quantization_inventory_install",
+      "state": "quantization_native_reload_preparation",
       "after": [
         "5a",
         "5b",
@@ -5110,12 +5110,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T14:42:08+08:00",
-    "head_at_check": "abe9fcc3a60564806aa2ffda6447b19f6e2ce9b5",
+    "at": "2026-12-18T14:43:44+08:00",
+    "head_at_check": "61c3a128d329a15b0840aa974975dc2c6b42c0aa",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "dev69 双构建、离库核对 RECORD、实际资源字节、启动绑定与引用失效，接原生无故障重载。",
-    "status": "dev68 缺少清单数据，已拒绝该 wheel。dev69 改用 pyproject.toml 实际配置并在 build_py 检查资源一致性。没有新开设备窗。",
+    "action": "核 Qwen4 实际原生 loader 路径、排空与缓存，准备无故障原生重载的绑定、读回和资源对照。",
+    "status": "dev69 干净构建两次一致、离库 9 项通过，真实元数据和 CPU 夹具，只读目录未授予写许可。原镜像和 124 仍需针对新版本验证。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -5815,7 +5815,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "b1982ea42888c4996751245e49ad98f2efe967441edeca4120a18aa2420beb2c",
+      "docs/PLAN-v1.md": "f9f82f17fd9761b1160002056a7380f96f6597e9dd2dcb28e93ea4558490472d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -5838,7 +5838,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "a4295aa20e45f53b33fbb577ef9929c7a12f816f921101cfc14db03c42d5c9b2",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "f456b33849131544b641b596c5cfe66c3a0d727b3ba3f3dee31779d77e9e04c5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -6107,7 +6107,10 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev68-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev68.json": "27f6a3cbf8120e26eb818e4b5e9cd53eea3db8b16ed38bdd1480405c7667a7b7",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "fcb43a21dc89bf886861553e8033c0194fde5f4d0d30c4b896adcb6a6b4b12d1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev69.json": "20946f71b1ae942a2d417ae15519dbe2f56737fd1944a196191d6863a8572ddb",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-installed.json": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe"
     },
     "preflight_only": [
       "qkl12",
@@ -7085,14 +7088,18 @@
       "wheel": "e422f4527f6449a413177c8c46ab996c2411dc5f8f27da2de565d4040d2b460e"
     },
     "dev69": {
-      "stage": "SOURCE_CPU_REVIEWED",
+      "stage": "INSTALLED_CPU_REVIEWED",
       "version": "0.5.0.dev2026121815",
       "manifest": "b983c4277ee5f855156599110d3511a5f9f11461b0796b3da4ee96fe85575128",
       "cpu": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "passed": 970,
       "skipped": 2,
       "activation": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "commit": "61c3a128d329a15b0840aa974975dc2c6b42c0aa",
+      "wheel": "b37fe3038c35b1576e8bd9ac6ea5ff3ff0e3e3750d303c440942e62e191becbb",
+      "installed": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe",
+      "summary": "fcb43a21dc89bf886861553e8033c0194fde5f4d0d30c4b896adcb6a6b4b12d1"
     }
   },
   "device_hold": {
