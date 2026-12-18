@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qprod94b",
+    "name": "qprod95",
     "manual": true,
-    "scope": "第 4.4 节 Qwen4 TP2 真实权重，显式限定主干第 0 层路由专家 W13 尺度。第 21 行双入口，核每专家每投影 TP 峰值、真实消费、未触及字段、快照恢复及缓存审计。",
-    "wheel": "4ca1c6ee1613fb393e4ab0ebfef03fab8c7717f045f8d8972e43e5144d4358f7",
-    "inputs": "9572088dd41d646c854310b30bf1335d0f63a58c28d3ffb5d93e5999a318ccfa",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod94b",
+    "scope": "第 4.4 节 Qwen4 DP2×TP1/EP2 真实权重，显式限定主干第 0 层路由专家 W13 尺度。第 21 行双入口，核每专家每投影 独立 EP 持有者峰值、真实消费、未触及字段、快照恢复及缓存审计。",
+    "wheel": "098962c88da8c6109f004720ee8386e158b436fc63d1545684d7aacd473b58d2",
+    "inputs": "3cedd43c8506fcc3720cab3217ff3dbad54151a0098fa3da256cef37b4f4731c",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod95",
     "cards": [
       2,
       5
@@ -37,31 +37,31 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "W13_LOCAL_RESTORED",
-    "check": "1a0a57322cd43c0b0d2408bf1f3add69bb7e51765d0fa3004f91f9dbd89428d9",
-    "controller": 3708652,
-    "guard": 1797603309.0097408,
-    "deadline": 1797606909.0097408,
+    "status": "W13_EP_RESTORED",
+    "check": "d07c031e4e7ff40dbaf8914b241f5ad0652f7156e8803f58d2b41bada5639126",
+    "controller": 4072393,
+    "guard": 1797605276.0680246,
+    "deadline": 1797608876.0680246,
     "checkpoint": "RELEASED",
-    "last_observed": "2026-12-18T22:26:37+08:00",
+    "last_observed": "2026-12-18T23:02:00+08:00",
     "checkpoint_shards": 14,
     "guard_ended": true,
-    "ended": 1797604033.2657657,
-    "archive": "5258854305dfcd6126e19079be03e9ed838424228ce6c139971fd9b0558a5392",
+    "ended": 1797605992.3341177,
+    "archive": "9214a842ebe623aa4da82a8eeadb243be8cc0d72c62314ed5edc3b88a3474783",
     "release": {
       "completed": 2,
-      "elapsed": 662.4251215780387,
+      "elapsed": 659.7629515429726,
       "exit": 0,
       "removed": true
     },
-    "guard_stops": 2,
-    "summary": "qprod94b 两入口逐秩快照、实收、恢复与审计通过。W13 层 0，实见专家分别 206 和 214，清后各一题 token 差异待分列，未授资格。",
+    "guard_stops": 0,
+    "summary": "Qwen4 实权重 DP2×TP1 EP2 第0层 W13 尺度双入口各 5824 有效读，原件独立重建及逐字节恢复通过。LAST_READ 离线核实纯空载尾步 1/3。",
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
-    "report": "qprod94b-review.json",
+    "report": "qprod95-review.json",
     "after_home_gib": 75
   },
   "waiting_for_bulk_review": false,
@@ -5098,6 +5098,47 @@
       ],
       "ended": 1797603099.8273351,
       "no_process_after": true
+    },
+    {
+      "name": "qprod94b",
+      "manual": true,
+      "scope": "第 4.4 节 Qwen4 TP2 真实权重，显式限定主干第 0 层路由专家 W13 尺度。第 21 行双入口，核每专家每投影 TP 峰值、真实消费、未触及字段、快照恢复及缓存审计。",
+      "wheel": "4ca1c6ee1613fb393e4ab0ebfef03fab8c7717f045f8d8972e43e5144d4358f7",
+      "inputs": "9572088dd41d646c854310b30bf1335d0f63a58c28d3ffb5d93e5999a318ccfa",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod94b",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "W13_LOCAL_RESTORED",
+      "check": "1a0a57322cd43c0b0d2408bf1f3add69bb7e51765d0fa3004f91f9dbd89428d9",
+      "controller": 3708652,
+      "guard": 1797603309.0097408,
+      "deadline": 1797606909.0097408,
+      "checkpoint": "RELEASED",
+      "last_observed": "2026-12-18T22:26:37+08:00",
+      "checkpoint_shards": 14,
+      "guard_ended": true,
+      "ended": 1797604033.2657657,
+      "archive": "5258854305dfcd6126e19079be03e9ed838424228ce6c139971fd9b0558a5392",
+      "release": {
+        "completed": 2,
+        "elapsed": 662.4251215780387,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 2,
+      "summary": "qprod94b 两入口逐秩快照、实收、恢复与审计通过。W13 层 0，实见专家分别 206 和 214，清后各一题 token 差异待分列，未授资格。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "report": "qprod94b-review.json",
+      "after_home_gib": 75
     }
   ],
   "preflight_refusals": [
@@ -5151,7 +5192,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "4ca1c6ee1613fb393e4ab0ebfef03fab8c7717f045f8d8972e43e5144d4358f7",
+    "wheel": "098962c88da8c6109f004720ee8386e158b436fc63d1545684d7aacd473b58d2",
     "rows": [
       2,
       21
@@ -5159,9 +5200,9 @@
     "stage": "P2_4_4_PROJECTION_SNAPSHOT",
     "scheduled": false,
     "active": null,
-    "latest": "qprod94b",
-    "next_action": "复用 qdpc54 和 qapi59b，按原位快照与实际 EP 归属设计 DP2×TP1/EP2 W13 验证，检查全组准备、读者和回滚。",
-    "updated_at": "2026-12-18T22:28:53+08:00",
+    "latest": "qprod95",
+    "next_action": "先核对 V4.1 W4/W8 专家实存、作用字段与容量，再按差异推进第 2、21 行。",
+    "updated_at": "2026-12-18T23:03:38+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6645,12 +6686,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T22:28:53+08:00",
+    "at": "2026-12-18T23:03:38+08:00",
     "head_at_check": "72b51298ad5765a0fb5f85eae66352295c617470",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "复用 qdpc54 和 qapi59b，按原位快照与实际 EP 归属设计 DP2×TP1/EP2 W13 验证，检查全组准备、读者和回滚。",
-    "status": "qprod94b 两入口限定范围通过。清理后第三位 purple→blue 在独立无扩展 14 组中有 4 组同向记录，保留差异，不作归因。双卡已释放。",
+    "action": "先核对 V4.1 W4/W8 专家实存、作用字段与容量，再按差异推进第 2、21 行。",
+    "status": "Qwen4 实权重 DP2×TP1 EP2 第0层 W13 尺度双入口各 5824 有效读，原件独立重建及逐字节恢复通过。LAST_READ 离线核实纯空载尾步 1/3。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -7365,7 +7406,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "5b080aa0ed60acc0c9bc5840ae6029550e57bac324bd23065e69a7593db50a8e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "8d25d74dc59ba9769076ee106c6e56cf26ac68a86b70f972abbf0586c8108752",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -7373,7 +7414,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "f1d4b1924f591b127d51ed2c5335e44af2d9e984b0dafa32b2485a406fb72c8c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "4f5e48a6cc7a2f001baf046beb86f03f5a42cc21e738bbb54653049f191630a2",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -7513,7 +7554,7 @@
       "tools/service_validation/build_dedicated.py": "9e25d12c25b0d70e3661b46baac452c06cb316c0041fa8187f894b812ceb14e7",
       "tools/service_validation/check_atk18.py": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
       "tools/service_validation/dedicated_entry.sh": "68f04e957d51c9e66b87cc803eb7505dacdb2edc806d991ba5ae2433c624762c",
-      "tools/service_validation/dedicated_review.py": "0a16aa52eff5b5fb6b8b8fcc59a9fa4c9bba1a0611074ff6432c9e4d5e4c2ea3",
+      "tools/service_validation/dedicated_review.py": "423fdbc67b6d55b32491a193a159029d50156adae69f3c730e1439d738307317",
       "tools/service_validation/dedicated_trial.py": "88fdd7433d8a570f935bf8f77c1c72914064711d54bbc3f17dfa3285f0c2f798",
       "tools/service_validation/dedicated_effects.py": "d17e90b473ed7ab4272fb2d563e9294f5baf8f79bb91bef83147fef4960ae413",
       "tests/product_tools/test_active_atk.py": "69f945317721635dbc335b56dd737056099731c4ca48d6aa2185086e5b09dc0a",
@@ -7643,7 +7684,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev68.json": "27f6a3cbf8120e26eb818e4b5e9cd53eea3db8b16ed38bdd1480405c7667a7b7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "530d8967fdfc358ac2ae33325a50f866b024b8dbeecf77437672175427ee223c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "14b7d3db187bdf61cdcbaa5c6fd4295125ac0b0b8e439a91230bb147173e77e6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev69.json": "20946f71b1ae942a2d417ae15519dbe2f56737fd1944a196191d6863a8572ddb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-installed.json": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe",
       "fault_injection/b3/service_reload_evidence.py": "6ee509ca1a3b5c30d2d58cc0fb169ee00f14b53ea032cc165f46c000f3f60aca",
@@ -7676,7 +7717,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qreload72-first-error.json": "3f4a825d0353f5236259cf83174f3f24dbaacf4a2439649d52d99167d17c232f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev73-installed.json": "9ca0a0cece994c2932f0e3cd001deb0a0899cc8370b28311edb576e9197027e0",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev73.json": "08c1bc0ce7d51ec22b1fd7ff96cc973d6f9a09dcbff9f82e16f40d6cfa0a90f1",
-      "tools/service_validation/qsa_producer_review.py": "9aa372f4eb90b4086504c1919a5dcf2c4e0c2f57d053f8107f5886f3214867b6",
+      "tools/service_validation/qsa_producer_review.py": "37f69e723f725582e87e5905c477472957e0d33a813aaa347b0b8999232b8b73",
       "tests/product_tools/test_qsa_producer_review.py": "af382fdc2bdd9566a8fc42cadf9f72b7ed3ccc51dd10c3f1919fc03dac65dac1",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod73-review.json": "1fe2a111ce83f5ab36047bcbc3a382a1ba06c627f4b3bbaf0775dbd04592fa9f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod73-control.json": "b2bc4079efa16770a10efb066af49fd75fb5b3af1386036edb96fd487df3c7cd",
@@ -7800,7 +7841,16 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-offsets94.json": "f2f0b3d229eac7814109476c6d41628df7ced1afaf03a624d4b1960efef4ad76",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qdpc54-owners94.json": "f2d301b5384c35a0c070cd7fdacc877cb61fcc6aa03f5aedb4d7aca9a43289bf",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod94b-w13-reference.json": "2d313255865545ce4b496f779c66249506ca3c3a31282696cb3edfca538efb14",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod94b-off.json": "d4541fa3d28cf1e55cdd0df96f8f70c68e9cc24c3393aae5c566b8661990b462"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod94b-off.json": "d4541fa3d28cf1e55cdd0df96f8f70c68e9cc24c3393aae5c566b8661990b462",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev95.json": "45b64705a4a6180178ae77a02e5dd72c7e5db9146c2a65bfc0a94c028a1ce33a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev95-installed.json": "2bc356fcdb355017e24d8cd9f57ee0e395f5a2e21f19828ce97276f709d5dad9",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod95-review.json": "c11ed648b4fdb72573993dee52fb057282426b995ffb231fe819d0ef5b4b286e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qapi59b-owners95.json": "ffb2f385678f553f215577fdfefd94cb17dde5ba6585eb7333b5f7735792f78c",
+      "tools/service_validation/ep_scale_review.py": "319e789abb09e94c8259f47379e21e55d384bb547e4e65b6058222b5810835f3",
+      "tools/service_validation/ep_checkpoint.py": "082411ad0b8bd6c96734e9f6fb54710ffe358918745373aa25289bffe85dd8f0",
+      "tests/product_tools/test_ep_scale_review.py": "9f23ef816f67e54e72ad939b1f496f7ab691bf3ef9cc26e3696dc2b10138162d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod95-w13-reference.json": "f43b3e308b755f9970891b93b10d69c33aacf053db466628d18559beea243604",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-ep-w13-reference95.json": "87bdf75cab58814059ff8d59b7a9eed22094a0e85f5f50e0789b29fa1961d811"
     },
     "preflight_only": [
       "qkl12",
@@ -10874,14 +10924,98 @@
       "unique_experts": 222
     },
     "dev95": {
-      "stage": "OFFLINE",
-      "focus": "DP2 whole expert placement and consumer proof",
-      "working_files": [
-        "fault_injection/b3/service_snapshot_ownership.py",
-        "tests/product_tools/test_snapshot_ownership.py",
-        "tools/service_validation/dedicated_review.py"
+      "previous": {
+        "stage": "WHEEL_CHECK",
+        "focus": "DP2 whole expert placement and consumer proof",
+        "working_files": [
+          "fault_injection/b3/service_snapshot_ownership.py",
+          "tests/product_tools/test_snapshot_ownership.py",
+          "tools/service_validation/dedicated_review.py",
+          "fault_injection/b3/service_expert_w13.py",
+          "fault_injection/b3/service_projection_snapshots.py",
+          "fault_injection/b3/service_snapshot_ballot.py",
+          "fault_injection/b3/service_expert_ownership.py",
+          "fault_injection/b3/service_expert_binding.py",
+          "tests/product_tools/test_expert_w13.py",
+          "fault_injection/b3/service_expert_replica.py",
+          "dcatpfi_tools/service_dedicated_worker.py",
+          "dcatpfi_tools/service_dedicated.py",
+          "fault_injection/b3/service_projection_grouped.py",
+          "dcatpfi_tools/service_ep_scale.py",
+          "fault_injection/b3/service_expert_join.py",
+          "tools/service_validation/build_dedicated.py",
+          "tools/service_validation/dedicated_entry.sh",
+          "tools/service_validation/dedicated_trial.py",
+          "pyproject.toml"
+        ],
+        "qualification_granted": false,
+        "build_failure": {
+          "commit": "546ddce5",
+          "reason": "MISSING_SERVICE_MODULE:dcatpfi_tools.service_dedicated_worker -> dcatpfi_tools.service_ep_scale",
+          "devices_used": false
+        },
+        "cpu_passed": 1162
+      },
+      "stage": "W13_EP_RESTORED",
+      "wheel": "098962c88da8c6109f004720ee8386e158b436fc63d1545684d7aacd473b58d2",
+      "installed": "b3fe20c6c3e6f6f1e39254967839ee8a900076ceb43ef72f427cd64e6b1fb654",
+      "commit": "202a2fa0d94370f1c9c73584dbfa917d44c9d2a5",
+      "job": "qprod95",
+      "scope": "第 21 行显式选第 0 层 W13。DP2×TP1、EP2 每秩 128 位本地专家，分别核 gate 和 up 完整峰值，核 x64 与逐字节恢复。无 W2 及权重改写。",
+      "qualification_granted": false,
+      "inputs": "3cedd43c8506fcc3720cab3217ff3dbad54151a0098fa3da256cef37b4f4731c",
+      "check_state": "b441d37d79a80dde2f18bf32c6df26d3f58a996f396ec83cd751c8bcdf5c0a2a",
+      "precheck": "d07c031e4e7ff40dbaf8914b241f5ad0652f7156e8803f58d2b41bada5639126",
+      "window": {
+        "name": "qprod95",
+        "manual": true,
+        "scope": "第 4.4 节 Qwen4 DP2×TP1/EP2 真实权重，显式限定主干第 0 层路由专家 W13 尺度。第 21 行双入口，核每专家每投影 独立 EP 持有者峰值、真实消费、未触及字段、快照恢复及缓存审计。",
+        "wheel": "098962c88da8c6109f004720ee8386e158b436fc63d1545684d7aacd473b58d2",
+        "inputs": "3cedd43c8506fcc3720cab3217ff3dbad54151a0098fa3da256cef37b4f4731c",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod95",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "W13_EP_RESTORED",
+        "check": "d07c031e4e7ff40dbaf8914b241f5ad0652f7156e8803f58d2b41bada5639126",
+        "controller": 4072393,
+        "guard": 1797605276.0680246,
+        "deadline": 1797608876.0680246,
+        "checkpoint": "RELEASED",
+        "last_observed": "2026-12-18T23:02:00+08:00",
+        "checkpoint_shards": 14,
+        "guard_ended": true,
+        "ended": 1797605992.3341177,
+        "archive": "9214a842ebe623aa4da82a8eeadb243be8cc0d72c62314ed5edc3b88a3474783",
+        "release": {
+          "completed": 2,
+          "elapsed": 659.7629515429726,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "Qwen4 实权重 DP2×TP1 EP2 第0层 W13 尺度双入口各 5824 有效读，原件独立重建及逐字节恢复通过。LAST_READ 离线核实纯空载尾步 1/3。",
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "report": "qprod95-review.json",
+        "after_home_gib": 75
+      },
+      "first_review_error": "LAST_READ",
+      "replay": "query-3 → clean，双侧纯占位步 1/3，业务记录不变，核对完整重算及负例",
+      "evidence": [
+        "q4-ep-w13-reference95.json",
+        "qprod95-w13-reference.json",
+        "qapi59b-owners95.json"
       ],
-      "qualification_granted": false
+      "cpu_review_passed": 48,
+      "hardware_scope": "A2 DP2 TP1 EP2 / layer 0 / W13 scale"
     }
   },
   "device_hold": {

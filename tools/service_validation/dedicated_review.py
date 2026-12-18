@@ -149,7 +149,7 @@ def switch(record, key, apis, action, permit):
     return totals
 
 
-def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False):
+def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None):
     boots=[x['boot'] for x in apis[0]['identity']]
     run=apis[0]['frontend']['run']
     def command(phase, action):
@@ -174,7 +174,10 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     require(key[0]==run and key[3]==name==active['name'] and active['owner']==key[1],'OWNER')
     samples=[[0],[1],[2]] if apis[0]['frontend']['engines']==[0] else [[0,1],[2,3],[4,5,6]]
     tp=name=='b3.row38.communication_quant.entry'
-    if (tp or producers) and apis[0]['identity'][0]['profile']=='q4-tp2':
+    if ep_layout is not None:
+        require(producers and apis[0]['identity'][0]['profile']=='q4'
+                and apis[0]['frontend']['engines']==[0,1],'EP_READ_DEPLOYMENT')
+    if ((tp or producers) and apis[0]['identity'][0]['profile']=='q4-tp2') or ep_layout is not None:
         samples=[[0],[1],[2,3],[4,5,6]]
     if boundary:
         from tools.service_validation.visual_cases import boundary_samples
@@ -210,8 +213,14 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     clean=command('clean','disable' if cfe else 'clean')
     end=switch(clean,key,apis,'disable',permit)
     require(sum(end)-sum(before)==sum(map(len,samples)) and all(b>=a for a,b in zip(before,end)),'TRAFFIC_ACCOUNTING')
-    for j,row in enumerate(clean['evidence']['applied']):
-        require(row['final']==reply['ranks'][j]['value']['report'],'LAST_READ')
+    previous=[r['value']['report'] for r in reply['ranks']]
+    final=[r['final'] for r in clean['evidence']['applied']]
+    if ep_layout is None:
+        require(final==previous,'LAST_READ')
+    else:
+        from tools.service_validation.ep_scale_review import last_read
+        extra=last_read(previous,final,tuple(apis[0]['members']),ep_layout,
+                        opened['evidence']['discovery']['0']['dispatch']['k'])
     for phase in ('idle','final'):
         audit=doc(label+'-'+phase)
         require(audit['service']==run and audit['active_key'] is None and audit['inflight']==0,'ACTIVE')
@@ -230,6 +239,8 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                 text_changed=[a['text']!=b['text'] for a,b in zip(base,injected)],
                 restored_equal=[a['tokens']==b['tokens'] for a,b in zip(base,restored)],
                 counts_before=before,counts_after=end,states_restored=True,qualification_granted=False)
+    if ep_layout is not None:
+        result['tail_dummy_steps']=extra
     if tp:
         from tools.service_validation.tp_entry_review import review_steps
         result['sum']=review_steps(apis,opened,clean,doc,label,samples)

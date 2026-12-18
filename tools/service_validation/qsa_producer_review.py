@@ -294,10 +294,10 @@ def shared_edges(report,dispatch,work,member,prior):
                 first=samples,axis=axis,reads=sum(reads.values()))
 
 
-def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barriers):
+def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barriers,*,placement=None):
     from fault_injection.b3.service_projection_snapshots import check_group, STRATEGY
     require(contract['recovery']==STRATEGY,'RECOVERY_METHOD')
-    check_group(contract['mode'],sites,opened['drained'],opened['applied'])
+    check_group(contract['mode'],sites,opened['drained'],opened['applied'],placement=placement)
     if capacity:
         from fault_injection.b3.service_projection_snapshots import check_capacity
         pools=check_capacity(contract['mode'],sites,opened['drained'],apis[0]['members'])
@@ -306,7 +306,7 @@ def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barr
     require(barriers==('allocation_budget' in opened),'SNAPSHOT_EPOCH')
     if barriers:
         from fault_injection.b3.service_snapshot_ballot import verify_barriers
-        verify_barriers(contract['mode'],sites,apis[0]['members'],opened)
+        verify_barriers(contract['mode'],sites,apis[0]['members'],opened,placement=placement)
         require(opened['allocation_budget']['usage']==pools,'SNAPSHOT_PRE_COST')
         result.update(pre_copy=opened['allocation_budget'],post_copy=opened['remaining_budget'])
     result['snapshots']=[]
@@ -565,7 +565,7 @@ def activation_report(rep,dispatch,stats,prior):
                  omitted=rep['omitted'],altered_codes=sum(codes.values()),altered_scales=sum(scales.values()))
 
 
-def grouped_cycle(doc,apis,permit,contract,cfe):
+def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_expert_binding import FILTER,verify_record as verify_group,prepared_shards
     w13=contract['unit']=='persistent_scale'
@@ -578,10 +578,19 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
     activating=contract['unit'] in ('producer','borrowed_input')
     require(doc(label+'-open-command')['argv']==cmd and
             (activating or w13 or contract['mode']=='transfer'),'GROUP_SELECTOR')
-    result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True)
     opened,clean=[doc(label+'-'+tag)['evidence']for tag in ('open','clean')]
     sites=[opened['discovery'][str(i)]for i in (0,1)]
-    verify_group(sites,[0,1])
+    layout=None
+    if owners is None:
+        verify_group(sites,[0,1])
+    else:
+        from fault_injection.b3.service_expert_replica import verify
+        from fault_injection.b3.service_expert_w13 import check_agreement
+        layout=verify(sites,owners)
+        require(w13 and not activating,'EP_READ_SCOPE')
+        owners.clean(opened['drained'],clean['applied'])
+        check_agreement(opened['operation'],opened['drained'],opened['reserved'],owners.members,placement=layout)
+    result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True,ep_layout=layout)
     dispatch=sites[0]['dispatch']
     if activating:
         require(dispatch['mode']==contract['mode'] and dispatch['unit']==contract['unit']
@@ -594,10 +603,11 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
     if w13:
         require(dispatch['unit']==contract['unit'] and dispatch['mode']==contract['mode']
                 and dispatch['reader_kind']=='w13_channel_pair','W13_SCOPE')
-        verify_snapshots(result,contract,sites,opened,clean,apis,dispatch['paths'],True,True)
+        verify_snapshots(result,contract,sites,opened,clean,apis,dispatch['paths'],True,True,placement=layout)
         result['domains']=[]
         for ready,vote,applied in zip(opened['drained'],opened['reserved'],opened['applied'],strict=True):
-            require('_local_maxima' not in ready and vote['domains']==2*dispatch['experts']
+            count=dispatch['experts'] if layout is None else len(layout.slots[layout.members.index(ready['rank'])])
+            require('_local_maxima' not in ready and vote['domains']==2*count
                     and vote['target_sha256']==applied['written']['target_sha256'],'W13_AGREEMENT')
             result['domains'].append(dict(rank=ready['rank'],groups=vote['domains'],
                                           peaks=ready['peak_sha256'],target=vote['target_sha256']))
@@ -605,6 +615,9 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
     for stage in ('applied','verify'):
         require([r['operands']for r in clean[stage]]==proofs and
                 [r['scope']for r in clean[stage]]==[s['ticket']for s in sites],'GROUP_READBACK')
+    if layout is not None:
+        from tools.service_validation.ep_scale_review import consumption
+        return consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout)
     prior=[{},{}]
     for i,wave in enumerate(result['waves']):
         observed=[]
@@ -844,14 +857,15 @@ def review(folder):
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','q4-w13-snapshots'),'TASK')
+                         'v41-shared-snapshots','q4-w13-snapshots','q4-ep-w13-snapshots'),'TASK')
         shared=task=='v41-shared-reference'
         shared_ffn=task=='v41-shared-snapshots'
         v41=shared or shared_ffn or task in ('v41-queries','v41-snapshots')
         snapshots=shared_ffn or task in ('qsa-snapshots','v41-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
-        w13=task=='q4-w13-snapshots'
+        ep=task=='q4-ep-w13-snapshots'
+        w13=ep or task=='q4-w13-snapshots'
         grouped=w13 or activation or reference or task=='q4-grouped-scale'
         is_reader=task=='qsa-readers'
         boundary=task=='qsa-boundary'
@@ -908,9 +922,19 @@ def review(folder):
         args=pre['argv']
         require(args==doc('starting')['argv'] and args[:2]==['vllm','serve']
                 and api['scheduler_sources']==pre['sources'] and api['dedicated'] and
-                not api['plugin'] and not api['bindings'] and api['frontend']['engines']==[0]
-                and api['members']==[0,1] and api['tp_groups']=={'0':[0,1]} and
-                ('--enable-expert-parallel' in args)==v41 and api['frontend']['api_count']==1,'SERVICE')
+                not api['plugin'] and not api['bindings'] and api['frontend']['engines']==([0,1] if ep else [0])
+                and api['members']==[0,1] and api['tp_groups']==({'0':[0],'1':[1]} if ep else {'0':[0,1]}) and
+                ('--enable-expert-parallel' in args)==(ep or v41) and api['frontend']['api_count']==1,'SERVICE')
+        owners=None
+        if ep:
+            from dcatpfi_tools.service_replicas import merge_views
+            from fault_injection.b3.service_snapshot_ownership import Owners
+            owners=Owners.bind(merge_views(apis),api['identity'])
+            require(owners.tp==((0,),(1,)) and '--enable-prefix-caching' in args and
+                    '--async-scheduling' in args and '--enforce-eager' in args and
+                    all(args.count(k)==1 and args[args.index(k)+1]==v for k,v in (
+                        ('--api-server-count','1'),('--tensor-parallel-size','1'),
+                        ('--data-parallel-size','2'),('--data-parallel-size-local','2'))),'EP_SERVICE')
         if v41:
             require('--load-format' in args and args[args.index('--load-format')+1]=='dummy'
                     and '--no-enable-prefix-caching' in args and '--no-async-scheduling' in args
@@ -938,8 +962,8 @@ def review(folder):
         for rank,x in enumerate(api['identity']):
             software=x['software']
             require(x['rank']==rank and x['boot']==boots[str(rank)] and
-                    x['tp']==[0,1] and x['ep']==([0,1] if v41 else None) and
-                    x['profile']==('v41-tp2-ep2' if v41 else 'q4-tp2') and
+                    x['tp']==([rank] if ep else [0,1]) and x['ep']==([0,1] if v41 or ep else None) and
+                    x['profile']==('q4' if ep else 'v41-tp2-ep2' if v41 else 'q4-tp2') and
                     x['runtime']['runner']==('v1' if v41 else 'v2') and
                     x['prefix'] is (not v41) and x['async_scheduling'] is (not v41) and
                     x['eager'] and not x['plugin'] and not x['measure'] and x['capacity']==(1 if v41 else 8) and
@@ -978,13 +1002,17 @@ def review(folder):
         for contract in contracts:
             name=contract['name']
             sites=[side['sites'][name] for side in api['sites']]
-            verify_group(sites,[0,1])
+            if ep:
+                from fault_injection.b3.service_expert_replica import verify
+                verify(sites,owners)
+            else:
+                verify_group(sites,[0,1])
             require(all(site['dispatch']['manifest']==sha(plan) and site['reason']=='ValueError SERVICE_READ_ONLY'
                         and site['witness']==permit['targets'][name][str(site['rank'])] for site in sites),
                     'BOOT_SELECTION')
             for cfe in (False,True):
                 if grouped:
-                    cycles.append(grouped_cycle(doc,apis,permit,contract,cfe))
+                    cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
                                         shared_ffn=shared_ffn,

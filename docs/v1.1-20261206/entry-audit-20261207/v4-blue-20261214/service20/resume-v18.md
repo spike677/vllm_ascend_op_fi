@@ -325,3 +325,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - qprod93 已结束，守卫 3474660，原件 .codex-tmp/dcat-blue-1215-service-qprod93/evidence.tar.gz，SHA256 19220060d0425e052f6dfc925c65f24f9e41022e72001bad400b54c437669d53。按授权核实后停止卡 2、5 各一个 ATK 容器。首错见 [回执](qprod93-review.json)，完成 0 项，启动失败退出 3，未注入，容器移除，守卫结束。设备复查健康，无句柄和计算进程，/home 余 75 GiB。其后出现的 PTQ 映射须再次核实。下一步校验 W4 额外保护字段和限定范围读回。
 
 - qprod94 和 qprod94b 均已结束。qprod94b 守卫 3708652，原件 .codex-tmp/dcat-blue-1215-service-qprod94b/evidence.tar.gz，SHA256 5258854305dfcd6126e19079be03e9ed838424228ce6c139971fd9b0558a5392。两次守卫分别按实占处理卡 2、5 各一个 ATK。后一次双入口完成 2/2，退出 0，容器和本窗隔离释放，卡 2、5 均 OK，复查无计算进程和设备句柄，/home 余 75 GiB。见[独立计算](qprod94b-w13-reference.json)和[清理后第三位差异](qprod94b-off.json)。续接单 API 双引擎实际专家归属与快照，保留各自 TP、DP、EP 顺序。不开 SDMA 诊断窗。
+
+- qprod95 已结束。守卫 4072393，原件 .codex-tmp/dcat-blue-1215-service-qprod95/evidence.tar.gz，SHA256 9214a842ebe623aa4da82a8eeadb243be8cc0d72c62314ed5edc3b88a3474783。第 21 行显式 W13 尺度双入口 2/2，退出 0，服务及本窗隔离均释放，未停 ATK。复查卡 2、5 均 OK 且无本任务计算进程，/home 余 75 GiB。后续 PTQ 占用按开窗前实况再核。[末次读取复核](qprod95-review.json)和[专家分布](projection-inventory.md)已归档。按 §4.4 核 V4.1 对应专家的编码、尺度、消费和快照预算，保留超限拒绝。
