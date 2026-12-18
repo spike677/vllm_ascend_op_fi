@@ -143,13 +143,16 @@ def ep_shared_samples():
 # without changing the service's replay settings. The installed catalogue and
 # discovery remain intact. The isolated grant and transactions are narrower.
 DIRECT = 'v41-shared-direct-v1'
+ROUTED_DIRECT = 'v41-routed-direct-v1'
 DIRECT_NAMES = ('b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruption')
 
 
-def direct_targets(task, names):
-    require(task == 'v41-batched-shared' and len(names) == len(set(names))
-            and all(name in names for name in DIRECT_NAMES), 'DIRECT_SELECTOR')
-    return list(DIRECT_NAMES)
+def direct_targets(task, names, exercise):
+    subset = {('v41-batched-shared', DIRECT): DIRECT_NAMES,
+              ('v41-batched-routed', ROUTED_DIRECT): DIRECT_NAMES[:1]}.get((task, exercise))
+    require(subset and len(names) == len(set(names)) and
+            all(name in names for name in subset), 'DIRECT_SELECTOR')
+    return list(subset)
 
 
 def direct_request(index):

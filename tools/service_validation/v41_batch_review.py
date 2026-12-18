@@ -160,22 +160,22 @@ def direct_selection(profile, contracts):
     """Allow only the sealed direct-FFN order, never infer a subset from successes."""
     if 'exercise' not in profile:
         return contracts
-    from tools.service_validation.visual_cases import DIRECT, direct_targets
-    require(profile['model']=='v41' and profile['exercise']==DIRECT,'DIRECT_TASK')
-    order=direct_targets(profile['protocol'],[x['name'] for x in contracts])
+    from tools.service_validation.visual_cases import direct_targets
+    require(profile['model']=='v41' and type(profile['exercise']) is str,'DIRECT_TASK')
+    order=direct_targets(profile['protocol'],[x['name'] for x in contracts],profile['exercise'])
     items={x['name']:x for x in contracts}
     return [items[k] for k in order]
 
 
-def check_direct(doc,inputs,contracts):
-    from tools.service_validation.visual_cases import direct_request,ep_shared_samples
+def check_direct(doc,inputs,contracts,*,routed=False):
+    from tools.service_validation.visual_cases import direct_request,ep_shared_samples,routed_samples
     require(len(inputs)==7 and len({tuple(v['ids']) for v in inputs})==7,'DIRECT_PREFLIGHT')
     for i,row in enumerate(inputs):
         raw=json.dumps(direct_request(i),sort_keys=True).encode()
         require(hashlib.sha256(raw).hexdigest()==row['input_sha256']
                 and 2<=len(row['ids'])<=128 and all(type(k) is int and k>=0 for k in row['ids']),
                 'DIRECT_INPUTS')
-    trials=ep_shared_samples()
+    trials=routed_samples() if routed else ep_shared_samples()
     sets={'base':trials[0],'restored':trials[0],**{'wave-'+str(i):v for i,v in enumerate(trials)}}
     for contract in contracts:
         for program in ('dcat','cfe'):

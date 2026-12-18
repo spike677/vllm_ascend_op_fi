@@ -34,6 +34,21 @@ class Direct(unittest.TestCase):
             with self.assertRaises(ValueError):
                 direct_selection(self.profile,bad)
 
+    def test_routed_limited_to_previous(self):
+        from tools.service_validation.visual_cases import ROUTED_DIRECT
+        spec=dict(self.profile,protocol='v41-batched-routed',exercise=ROUTED_DIRECT)
+        self.assertEqual(direct_selection(spec,self.catalogue),self.items[:1])
+        with self.assertRaises(ValueError):
+            direct_selection(dict(spec,protocol='v41-batched-shared'),self.catalogue)
+        def doc(k):
+            i=int(k[-1]) if '-wave-' in k else 0
+            return [dict(index=x,input_sha256=self.requests[x]['input_sha256'],
+                         response=dict(prompt_token_ids=self.requests[x]['ids'],usage=dict(prompt_tokens=45)))
+                    for x in cases.routed_samples()[i]]
+        check_direct(doc,self.requests,self.items[:1],routed=True)
+        with self.assertRaises(ValueError):
+            check_direct(doc,self.requests,self.items[:1])
+
     def test_tokenizer(self):
         for n in (1,129):
             with self.assertRaises(ValueError):

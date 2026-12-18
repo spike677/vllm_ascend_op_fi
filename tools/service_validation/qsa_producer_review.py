@@ -1053,7 +1053,7 @@ def review(folder):
             from tools.service_validation.v41_batch_review import direct_selection,check_direct
             contracts=direct_selection(profile,contracts)
             NAMES=[x['name'] for x in contracts]
-            check_direct(doc,json.loads(read('check/direct-inputs.json')),contracts)
+            check_direct(doc,json.loads(read('check/direct-inputs.json')),contracts,routed=routed)
         apis=doc('startup')
         api,=apis
         args=pre['argv']
