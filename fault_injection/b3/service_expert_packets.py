@@ -103,8 +103,13 @@ class RoutedBatch:
 class Emission:
     """Proof of one real producer output, live only through its GMM call."""
 
-    def __init__(self, batch, spec, source, raw, *, before_dispatch):
-        pair, metrics = batch.encode(spec, source, raw, before_dispatch=before_dispatch)
+    def __init__(self, batch, spec, source, raw, *, before_dispatch, sources=None):
+        if sources is None:
+            pair, metrics = batch.encode(spec, source, raw, before_dispatch=before_dispatch)
+        else:
+            from .service_expert_shared import shared_packet
+            require(before_dispatch and spec.mode=='shared_int8','EP_SOURCE_REQUIRED')
+            pair,metrics=shared_packet(spec,source,raw,batch,*sources)
         self.pair, self.metrics = pair, metrics
         self.reference = tuple(t.clone() for t in pair)
         self.consumed = False

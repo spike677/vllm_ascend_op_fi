@@ -116,7 +116,7 @@ def packets(reports,placement,group,*,k,epoch,mode):
     from .service_expert_packets import RoutedBatch
     from .service_projection_plan import UNITS
     unit=UNITS[mode]
-    require(unit in ('producer','consumer_scale','borrowed_input') and mode!='shared_int8'
+    require(unit in ('producer','consumer_scale','borrowed_input')
             and len(epoch)==64 and all(r['epoch']==epoch and r['recovery_required'] is False
                                       for r in reports),'EP_PACKET_SESSION')
     base=summarize(reports,placement,group,k=k)
@@ -125,6 +125,8 @@ def packets(reports,placement,group,*,k,epoch,mode):
         extent=records[0]['extent']
         digest=fingerprint([r['frame'] for r in records])
         origins,spans=roster(records,group,extent)
+        if mode=='shared_int8':
+            shared_read(records)
         for member,rec,counts in zip(group,records,totals,strict=True):
             require(rec['frame_hash']==digest,'EP_PACKET_SOURCES')
             ids=torch.tensor(rec['ids'])
@@ -143,6 +145,10 @@ def packets(reports,placement,group,*,k,epoch,mode):
                     and rec['previous']==fingerprint(previous) and rec['adjacent']==len(previous)
                     and len(rec['reads'])==2,'EP_PACKET_DESTINATION')
             counts.update(active=n,adjacent=len(previous))
+            if mode=='shared_int8':
+                local=Counter(origins[i][0] for i,_,_ in owners)
+                require(all(local[d['engine']]==d['local'] for d in rec['reads'][0]['domains']),
+                        'EP_SHARED_OWNER')
             changed=0
             for role,e in zip(('w13','w2'),rec['reads'],strict=True):
                 delta=e['changed']
@@ -170,3 +176,27 @@ def packets(reports,placement,group,*,k,epoch,mode):
                       changed={role:c[role] for role in ('w13','w2')},adjacent=c['adjacent'],
                       dispatch_steps=len(result['active_steps']))
     return base
+
+def shared_read(records):
+    """Count a hit only within one source scheduler with distinct members."""
+    for report in records:
+        require(len(report['reads'])==2,'EP_SHARED_READERS')
+        reads=report['reads'][0]
+        domains=reads['domains']
+        active=[i for i,r in enumerate(records) if not r['frame']['dummy']]
+        require([d['engine'] for d in domains]==active,'EP_SHARED_ORIGIN')
+        for d in domains:
+            i=d['engine']
+            f=records[i]['frame']
+            eligible=len(f['requests'])>=2
+            val=d['scale_bits']
+            require(d['members']==len(f['requests']) and d['tokens']==f['total'] and
+                    ((eligible and natural(val) and 0<val<0x7f800000) or
+                     (not eligible and val is None and d['changed']==0)),'EP_SHARED_BATCH')
+            require(all(natural(d[x]) for x in ('local','codes','scales','changed')) and
+                    max(d['codes'],d['scales'])<=d['changed']<=min(d['local'],d['codes']+d['scales']),
+                    'EP_SHARED_COUNTS')
+        require(all(sum(e[key] for e in domains)==reads[key] for key in ('codes','scales','changed')),
+                'EP_SHARED_TOTAL')
+    for ds in zip(*(r['reads'][0]['domains'] for r in records),strict=True):
+        require(len({d['scale_bits'] for d in ds})==1,'EP_SHARED_SCALE')

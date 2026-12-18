@@ -179,6 +179,9 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                 and apis[0]['frontend']['engines']==[0,1],'EP_READ_DEPLOYMENT')
     if ((tp or producers) and apis[0]['identity'][0]['profile']=='q4-tp2') or ep_layout is not None:
         samples=[[0],[1],[2,3],[4,5,6]]
+    if ep_layout is not None and opened['evidence']['discovery']['0']['dispatch'].get('scale_domain'):
+        from tools.service_validation.visual_cases import ep_shared_samples
+        samples=ep_shared_samples()
     if boundary:
         from tools.service_validation.visual_cases import boundary_samples
         require(producers and apis[0]['identity'][0]['profile']=='q4-tp2','BOUNDARY_SCOPE')
@@ -219,8 +222,13 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         require(final==previous,'LAST_READ')
     else:
         from tools.service_validation.ep_scale_review import last_read
-        extra=last_read(previous,final,tuple(apis[0]['members']),ep_layout,
-                        opened['evidence']['discovery']['0']['dispatch']['k'])
+        dispatch=opened['evidence']['discovery']['0']['dispatch']
+        packet=None
+        if dispatch['domain']=='allgather_source_to_local_slot.1':
+            from fault_injection.b3.environment import fingerprint
+            packet=dict(epoch=fingerprint([key,opened['evidence']['operation'],ep_layout.identity]),
+                        mode=dispatch['mode'])
+        extra=last_read(previous,final,tuple(apis[0]['members']),ep_layout,dispatch['k'],packet=packet)
     for phase in ('idle','final'):
         audit=doc(label+'-'+phase)
         require(audit['service']==run and audit['active_key'] is None and audit['inflight']==0,'ACTIVE')

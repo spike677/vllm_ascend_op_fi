@@ -25,7 +25,7 @@ def ep_w13():
 
 
 def ep_packets():
-    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-inputs'
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-ep-inputs','q4-ep-shared')
 
 
 def w13_trial():
@@ -77,7 +77,7 @@ def scope():
         else:
             require(single_engine() and v41()==v41_queries(),'PRODUCER_SCOPE')
         if ep_packets():
-            return projection_adapter().EP_INPUTS
+            return projection_adapter().EP_SHARED if task=='q4-ep-shared' else projection_adapter().EP_INPUTS
         if snapshot_task():
             return projection_adapter().PERSISTENT
         if v41_queries():

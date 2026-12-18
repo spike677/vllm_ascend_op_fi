@@ -26,7 +26,7 @@ class RoutedInput:
     """One dispatcher to its corresponding fused gate and terminal down GMM."""
     def __init__(self, spec, site, proof, token, out, stream, protected, *, domain=None):
         require(UNITS[spec.mode] in ('producer','borrowed_input','consumer_scale')
-                and spec.mode!='shared_int8','EP_TEMP_MODE')
+                and (spec.mode!='shared_int8' or domain is not None),'EP_TEMP_MODE')
         self.stream=stream
         self.site,self.spec=site,spec
         self.protected=protected
@@ -67,7 +67,8 @@ class RoutedInput:
         self.packet=(out.hidden_states,out.dynamic_scale)
         exclusive(self.packet,protected|{storage(x)})
         if self.producer:
-            self.emission=Emission(self.batch,spec,x,self.packet,before_dispatch=True)
+            sources=(spans,origins) if spec.mode=='shared_int8' else None
+            self.emission=Emission(self.batch,spec,x,self.packet,before_dispatch=True,sources=sources)
             self.packet=self.emission.pair
             out=replace(out,hidden_states=self.packet[0],dynamic_scale=self.packet[1])
         self.out=out

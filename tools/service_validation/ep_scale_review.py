@@ -45,14 +45,19 @@ def count_routes(items,group,placement,k):
     return tokens,traffic,idle,seen
 
 
-def last_read(previous,final,group,layout,k):
+def last_read(previous,final,group,layout,k,*,packet=None):
     """Replay both boundaries. Only a suffix of paired, empty DP steps may differ."""
     def canonical(value):
         # per_engine keys cross a JSON boundary in the archived replies.
         return json.dumps(json.loads(json.dumps(value,allow_nan=False)),sort_keys=True)
     require(len(previous)==len(final)==len(group)==2,'EP_LAST_GROUP')
     for side in (previous,final):
-        checked=summarize([dict(r,pending_join=True) for r in side],layout,group,k=k)
+        args=[dict(r,pending_join=True) for r in side]
+        if packet is None:
+            checked=summarize(args,layout,group,k=k)
+        else:
+            from fault_injection.b3.service_expert_join import packets
+            checked=packets(args,layout,group,k=k,**packet)
         require(canonical(checked)==canonical(side),'EP_LAST_JOIN')
     delta=final[0]['steps']-previous[0]['steps']
     require(delta>=0,'EP_LAST_TRUNCATED')

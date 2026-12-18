@@ -80,13 +80,13 @@ def verify(records,owners):
 
 
 def verify_inputs(records,owners,name):
-    from .service_expert_binding import ADAPTER,EP_FILTER,EP_INPUTS,W13_MODULE,ACT_METHOD,METHOD,W13_LAYER
+    from .service_expert_binding import ADAPTER,EP_FILTER,EP_INPUTS,EP_SHARED,W13_MODULE,ACT_METHOD,METHOD,W13_LAYER
     from .service_expert_storage import OFFSETS
     from .service_catalogue import CONTRACTS
     from .service_projection_plan import UNITS
     from .service_reader_bindings import grouped_readers
     table=owners.expert_placement(records)
-    require(name in EP_INPUTS,'EP_INPUT_NAME')
+    require(name in EP_INPUTS+EP_SHARED,'EP_INPUT_NAME')
     spec=CONTRACTS[name]
     info=records[0]['dispatch']
     unit=UNITS[spec.mode]
@@ -95,7 +95,8 @@ def verify_inputs(records,owners,name):
     require(info['adapter']==ADAPTER and info['required']=='AllGather/count'
             and info['domain']=='allgather_source_to_local_slot.1'
             and info['filter']==EP_FILTER and info['partial_scope'] is True
-            and info['recovery']=='temporary_packet' and not spec.persistent and spec.mode!='shared_int8'
+            and info['recovery']=='temporary_packet' and not spec.persistent
+            and info.get('scale_domain')==('source_engine_valid_batch.1' if name in EP_SHARED else None)
             and info['unit']==unit and info['mode']==spec.mode and info['variant']==spec.version
             and info['fused']==[True] and len(info['paths'])==1 and site.endswith('.'+W13_MODULE)
             and site.replace('*.', '')==info['paths'][0] and info['map_element_bytes'] in (4,8)

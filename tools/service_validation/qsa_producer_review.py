@@ -616,6 +616,9 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_expert_binding import FILTER,verify_record as verify_group,prepared_shards
     w13=contract['unit']=='persistent_scale'
+    packets=owners is not None and not w13
+    if packets:
+        from fault_injection.b3.service_expert_binding import EP_FILTER as FILTER
     if w13:
         from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER
     name,public=contract['name'],contract['public']
@@ -630,6 +633,10 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None):
     layout=None
     if owners is None:
         verify_group(sites,[0,1])
+    elif packets:
+        from fault_injection.b3.service_expert_replica import verify_inputs
+        layout=verify_inputs(sites,owners,name)
+        require(opened['placement']==layout.identity and 'allocation_budget' not in opened,'EP_PACKET_SCOPE')
     else:
         from fault_injection.b3.service_expert_replica import verify
         from fault_injection.b3.service_expert_w13 import check_agreement
@@ -662,6 +669,9 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None):
     for stage in ('applied','verify'):
         require([r['operands']for r in clean[stage]]==proofs and
                 [r['scope']for r in clean[stage]]==[s['ticket']for s in sites],'GROUP_READBACK')
+    if packets:
+        from tools.service_validation.ep_packet_review import consumption
+        return consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout)
     if layout is not None:
         from tools.service_validation.ep_scale_review import consumption
         return consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout)
@@ -904,7 +914,7 @@ def review(folder):
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task=='v41-shared-inputs'
         shared_ffn=inputs or task=='v41-shared-snapshots'
@@ -913,16 +923,23 @@ def review(folder):
         snapshots=task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
-        ep=task=='q4-ep-w13-snapshots'
-        w13=ep or task=='q4-w13-snapshots'
-        grouped=w13 or activation or reference or task=='q4-grouped-scale'
+        shared_packets=task=='q4-ep-shared'
+        packets=shared_packets or task=='q4-ep-inputs'
+        ep=packets or task=='q4-ep-w13-snapshots'
+        w13=task in ('q4-ep-w13-snapshots','q4-w13-snapshots')
+        grouped=packets or w13 or activation or reference or task=='q4-grouped-scale'
         is_reader=task=='qsa-readers'
         boundary=task=='qsa-boundary'
         units=(*ReaderStep.units,'producer') if boundary else ReaderStep.units if is_reader else ('producer',)
         NAMES=PRODUCER_NAMES+READERS if boundary else READERS if is_reader else PRODUCER_NAMES
         if grouped:
             from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_record as verify_group
-            if w13:
+            if packets:
+                from fault_injection.b3.service_expert_binding import EP_INPUTS as NAMES, EP_FILTER as FILTER
+                if shared_packets:
+                    from fault_injection.b3.service_expert_binding import EP_SHARED as NAMES
+                units=(*ReaderStep.units,'producer')
+            elif w13:
                 from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER, PERSISTENT as NAMES
                 units=('persistent_scale',)
             elif activation:
@@ -958,6 +975,8 @@ def review(folder):
         capture=json.loads(read('check/producer-scope.json'))
         defs=json.loads(plan)
         contracts=[v for v in defs['contracts'] if v['unit'] in units]
+        if packets:
+            contracts=[v for v in contracts if (v['mode']=='shared_int8')==shared_packets]
         if v41 and not snapshots:
             excluded=[v for v in contracts if v['mode']=='shared_int8']
             expected_limit=dict(reason='SERVICE_SINGLE_SEQUENCE',excluded=excluded,
@@ -1056,7 +1075,10 @@ def review(folder):
         for contract in contracts:
             name=contract['name']
             sites=[side['sites'][name] for side in api['sites']]
-            if ep:
+            if packets:
+                from fault_injection.b3.service_expert_replica import verify_inputs
+                verify_inputs(sites,owners,name)
+            elif ep:
                 from fault_injection.b3.service_expert_replica import verify
                 verify(sites,owners)
             else:
@@ -1094,4 +1116,5 @@ def review(folder):
                                                       for x in cycles if x['variant']==n)],
                     reviewer={p.name:sha(p.read_bytes()) for p in
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
-                               *((Path(ep_input_review.__file__),) if routed else ()))})
+                               *((Path(ep_input_review.__file__),) if routed else ()),
+                               *((Path(__file__).with_name('ep_packet_review.py'),) if packets else ()))})

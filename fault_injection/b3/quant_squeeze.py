@@ -65,6 +65,17 @@ def _layout(x, q, scale):
         raise ValueError('D032_NONCONTIGUOUS')
 
 
+def shared_codes(x,spec):
+    """Produce one batch scale and corresponding INT8 rows from the valid source."""
+    if not isinstance(spec,Squeeze) or spec.mode!='shared_int8' or x.ndim!=2 or not x.numel():
+        raise ValueError('D032_SHARED_SOURCE')
+    xf=x.float()
+    peak=xf.abs().amax()/127
+    if not (torch.isfinite(peak)&(peak>0)).item():
+        raise ValueError('D032_INVALID_RESULT_SCALE')
+    return torch.round(xf/peak.expand(len(xf),1).contiguous()).clamp(-128,127).to(torch.int8),peak
+
+
 def _encode(x, q, scale, spec):
     xf = x.float()
     if not torch.isfinite(xf).all().item() or not (torch.isfinite(scale) & (scale > 0)).all().item():
@@ -76,7 +87,8 @@ def _encode(x, q, scale, spec):
         nq, ns = activation_quant(x, scale, 'batch')
     else:
         if spec.mode == 'shared_int8':
-            ns = (xf.abs().amax() / 127).expand_as(scale).contiguous()
+            codes,peak=shared_codes(xf,spec)
+            return codes,peak.expand_as(scale).contiguous()
         elif spec.mode == 'outlier':
             # One controlled extremum per valid token. All other input values stay intact.
             index = xf.abs().argmax(dim=1, keepdim=True)

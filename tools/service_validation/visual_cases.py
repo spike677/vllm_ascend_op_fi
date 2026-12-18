@@ -110,3 +110,8 @@ def run(trial, label, indices, n):
                   overlap=max(r['started'] for r in rows)<min(r['ended'] for r in rows))
     trial.save(label,result)
     return result
+
+def ep_shared_samples():
+    # Single-request controls, then multiple waves larger than the number
+    # of engines. Actual eligibility still comes from each scheduler.
+    return [[0],[1],[2,3,4,5],[3,5,1,4,0,6],[4,5,6]]

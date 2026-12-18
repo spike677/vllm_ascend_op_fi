@@ -8,7 +8,7 @@ from pathlib import Path
 import threading
 
 from fault_injection.b3.environment import fingerprint
-from fault_injection.b3.service_expert_binding import EP_INPUTS
+from fault_injection.b3.service_expert_binding import EP_INPUTS,EP_SHARED
 from fault_injection.b3.service_projection_events import storage,require
 from fault_injection.b3.service_routed_inputs import RoutedInput
 from fault_injection.b3.service_v41_prebound import stream
@@ -20,7 +20,7 @@ class PacketSession(ExpertScaleSession):
     def __init__(self,runner,target,ops,spec,*,measure):
         inv=target.inventory
         require(inv.runner is runner and inv.ops is ops and not measure and inv.placement
-                and inv.targets[target.scope.name] is target and target.scope.name in EP_INPUTS
+                and inv.targets[target.scope.name] is target and target.scope.name in EP_INPUTS+EP_SHARED
                 and target.facts['dispatch']['mode']==spec.mode,'EP_INPUT_SCOPE')
         self.setup(runner,target,ops,spec,measure)
         self.protected={storage(t) for pin in inv.cache.pins.values() for _,t,_ in pin.pointers}
