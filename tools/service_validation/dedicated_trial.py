@@ -22,6 +22,7 @@ from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME, ADDRESS_N
 
 require=cases.require
 PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
+NUMERIC=PROFILE.get('measurement')=='projection-numeric-v1'
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
 ADDRESS=PROFILE.get('protocol')=='kv-address'
 require(ADDRESS==(os.environ.get('DCAT_DEDICATED_TASK')=='kv-address'),'ADDRESS_TASK')
@@ -102,6 +103,8 @@ if PRODUCERS:
     if 'exercise' in PROFILE:
         require(EP_STACK or V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
         expected['exercise']=PROFILE['exercise']
+    if NUMERIC:
+        expected['measurement']='projection-numeric-v1'
     require(V41==V41_QUERIES and PROFILE==expected,'PRODUCER_PROFILE')
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
 if RELOAD:
@@ -122,6 +125,11 @@ PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
 # The focused EP run changes the permission set, not the Qwen request sequence.
 DIRECT='exercise' in PROFILE and not EP_STACK
 EXERCISES=cases.direct_targets(PROFILE['protocol'],ORDER,PROFILE['exercise']) if 'exercise' in PROFILE else ORDER
+if NUMERIC:
+    from dcatpfi_tools.service_projection_measurement import select
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    EXERCISES=select(PROFILE,os.environ['DCAT_DEDICATED_TASK'],CONTRACTS)
+    require(set(EXERCISES)<=set(ORDER),'MEASURE_SCOPE')
 RUN=secrets.token_hex(16)
 ROOT=Path('/tmp')/RUN
 SOCKET=ROOT/'control.sock'
@@ -154,7 +162,10 @@ def paired_control():
 
 
 def initialize():
-    require(not os.environ.get('DCAT_TP_PROFILE'),'INHERITED_PROFILE')
+    require(not os.environ.get('DCAT_TP_PROFILE') and not os.environ.get('DCAT_QUANT_SAMPLE'),
+            'INHERITED_PROFILE')
+    if NUMERIC:
+        os.environ['DCAT_QUANT_SAMPLE']='isolated'
     if TRACE:
         os.environ['DCAT_TP_PROFILE']='isolated'
     ROOT.mkdir(mode=0o700)
@@ -350,7 +361,7 @@ def check():
             activities=[profiler.ProfilerActivity.CPU,profiler.ProfilerActivity.NPU],
             record_shapes=False,profile_memory=False,with_stack=False,
             on_trace_ready=None,experimental_config=None)
-    save('precheck',dict(argv=COMMAND,tp_profile=TRACE,paired_control=paired_control(),software=software(),sources=sources,variants=PUBLIC,trial=False,
+    save('precheck',dict(argv=COMMAND,tp_profile=TRACE,numeric_sample=NUMERIC,paired_control=paired_control(),software=software(),sources=sources,variants=PUBLIC,trial=False,
                           preprocessing=image_span() if V41 else None,
                           devices_used=False,control=False,plugin=False,qualification_granted=False))
 
@@ -675,7 +686,7 @@ def control_wave(index):
 
 def run():
     start=time.monotonic()
-    save('starting',dict(argv=COMMAND,tp_profile=TRACE,run=RUN,plugin=False,qualification_granted=False))
+    save('starting',dict(argv=COMMAND,tp_profile=TRACE,numeric_sample=NUMERIC,run=RUN,plugin=False,qualification_granted=False))
     proc=sp.Popen(COMMAND)
     done=[]
     try:
@@ -755,7 +766,7 @@ def run():
             if not READ_EDGES:
                 infer('warmup',[6])
             for name in EXERCISES:
-                for registry in (False,True):
+                for registry in ((False,) if NUMERIC else (False,True)):
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))
         idle('ending')

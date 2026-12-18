@@ -139,6 +139,7 @@ class BoundDispatch:
         self.members=Counter()
         self.changed_multi=Counter()
         self.measure=measure
+        self.observer=None
         self.step=None
         self.failure=None
 
@@ -199,6 +200,8 @@ class BoundDispatch:
             require(prefix is None,'UNEXPECTED_PREFIX')
         spans=tuple(spans)
         result=self.step.produce(source,pair,spans,edges,stream)
+        if self.observer is not None:
+            self.observer.observe(source,pair,spans,edges,result,self.events['steps']+1)
         route='shared' if prepared else 'local'
         size=len(source)
         band=str(size) if size in (1,255,256,257) else ('2-254' if size<255 else '258+')
@@ -238,6 +241,8 @@ class BoundDispatch:
                 self.multiple[path]+=1
                 self.changed_multi[path]+=item['changed']
         require(not self.step_routes,'UNJOINED_ROUTE')
+        if self.observer is not None:
+            self.observer.close(self.step.readbacks)
         self.step=None
         self.events.update(outcome['events'])
         self.events['steps']+=1
@@ -256,6 +261,8 @@ class BoundDispatch:
 
     def report(self):
         extra={} if self.lease is None else dict(snapshot=self.lease.evidence())
+        if self.observer is not None:
+            extra['numeric_sample']=self.observer.report()
         return dict(**extra,ticket=self.scope.ticket,events=dict(self.events),routes=dict(self.routes),
                     changed_rows=dict(self.changed),valid_rows=dict(self.valid),physical_rows=dict(self.rows),
                     multi_reads=dict(self.multiple),route_sizes=dict(self.bands),

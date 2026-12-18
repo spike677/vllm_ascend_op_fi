@@ -361,7 +361,7 @@ def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barr
 
 
 def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
-          shared_ffn=False,batched=False,replica_owners=None,weight_layers=None):
+          shared_ffn=False,batched=False,replica_owners=None,weight_layers=None,numeric=False):
     from dcatpfi_tools.records import section
     inputs=shared_ffn and contract['unit'] in ('producer','borrowed_input','consumer_scale')
     if inputs:
@@ -436,6 +436,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                         and paths.isdisjoint(protected['untouched'])
                         and all(v['operands']['protected']==protected for v in clean['verify']),
                         'DP_PROTECTED_OPERANDS')
+    require(all(row.get('measurement_only',False) is numeric for row in opened['applied']),
+            'NUMERIC_APPLIED')
     proofs = [r['unmodified'] for r in opened['drained']]
     replica='down_scale_sha256' if shared_ffn else 'index_sha256'
     require(proofs[0][replica]==proofs[1][replica] and
@@ -458,6 +460,11 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
         for r,item in enumerate(query['ranks']):
             rep=item['value']['report']
             require(rep['ticket']==sites[r]['ticket'], 'TICKET')
+            require(('numeric_sample' in rep) is numeric,'NUMERIC_REPORT')
+            if numeric and i==len(result['waves'])-1:
+                from .projection_numeric import validate
+                result.setdefault('numeric',[]).append(dict(rank=item['rank'],
+                    **validate(rep,paths,result['generation'],contract['mode'])))
             if replicated:
                 keys,axis=check_axis(rep,r,paths,shared,prior.get((r,'axis'),{}))
                 axis_steps=rep['replica_axis']['steps'][len(prior.get((r,'axis'),{}).get('steps',())):]
@@ -1058,6 +1065,10 @@ def review(folder, *, interrupted=False):
         task=profile['protocol']
         require(not interrupted or task=='q4-ep-stack','INTERRUPTED_TASK')
         focus='exercise' in profile
+        numeric=profile.get('measurement')=='projection-numeric-v1'
+        if numeric:
+            from . import projection_numeric
+            require(not focus and not interrupted,'NUMERIC_ONLY')
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
                          'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent'),'TASK')
@@ -1133,7 +1144,8 @@ def review(folder, *, interrupted=False):
                 from fault_injection.b3.service_qsa_replicas import SCALES as NAMES
                 units=('persistent_scale',)
         require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
-                build['clean_builds']==2 and json.loads(read('in/profile.json'))==
+                build['clean_builds']==2 and {k:v for k,v in profile.items()
+                if not numeric or k!='measurement'}==
                 (dict(model='v41',operation='dedicated-visual',protocol=task,
                       **({'exercise':profile['exercise']} if focus else {})) if v41 else
                  dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task,
@@ -1172,6 +1184,12 @@ def review(folder, *, interrupted=False):
                 pre['variants']=={c['name']:c['public'] for c in contracts} and
                 pre['software']['sha256']==expected and pre['devices_used'] is pre['plugin'] is False,
                 'INSTALL')
+        require(pre.get('numeric_sample',False) is numeric and
+                doc('starting').get('numeric_sample',False) is numeric, 'NUMERIC_LAUNCH')
+        if numeric:
+            NAMES=projection_numeric.scope(profile,NAMES)
+            contracts=[v for v in contracts if v['name'] in NAMES]
+            require(len(contracts)==len(NAMES)==3,'NUMERIC_SCOPE')
         if focus:
             from tools.service_validation.v41_batch_review import direct_selection,check_direct
             contracts=direct_selection(profile,contracts)
@@ -1285,7 +1303,7 @@ def review(folder, *, interrupted=False):
             require(all(site['dispatch']['manifest']==sha(plan) and site['reason']=='ValueError SERVICE_READ_ONLY'
                         and site['witness']==permit['targets'][name][str(site['rank'])] for site in sites),
                     'BOOT_SELECTION')
-            for cfe in (False,True):
+            for cfe in ((False,) if numeric else (False,True)):
                 if routed:
                     cycles.append(ep_input_review.cycle(doc,apis,permit,contract,cfe,batched=batched))
                 elif grouped:
@@ -1296,7 +1314,8 @@ def review(folder, *, interrupted=False):
                                         replica_owners=owners if replicated else None,weight_layers=subset,
                                         shared_ffn=shared_ffn,batched=batched,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
-                                        barriers='fault_injection/b3/service_snapshot_ballot.py' in files))
+                                        barriers='fault_injection/b3/service_snapshot_ballot.py' in files,
+                                        numeric=numeric))
         if combined_packets or previous_packets:
             require(all(w.get('samples') for c in cycles for w in c['waves']),'EP_MISSING_SAMPLES')
         cycles.sort(key=lambda c:c['generation'])
@@ -1304,7 +1323,7 @@ def review(folder, *, interrupted=False):
         if not interrupted:
             require(len(doc('completed')['results'])==release['completed'] and
                     doc('ending')['active_key'] is None and doc('completed')['run']==run,'FINAL')
-        require(release['completed']==len(cycles)==2*len(NAMES) and
+        require(release['completed']==len(cycles)==(1 if numeric else 2)*len(NAMES) and
                 len({v for c in cycles for v in c['operation']})==2*len(cycles) and
                 [c['generation'] for c in cycles]==list(range(1,len(cycles)+1)) and
                 release['removed'],
@@ -1320,10 +1339,12 @@ def review(folder, *, interrupted=False):
                         len(c['observed_boundaries'])==3 and c['locally_quantized_change']
                         and c['persistent'] and c['both'] and c['change_on_all_paths']
                         for c in cycles if c['variant']==n)],
-                    dual_pass=[n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
+                    **({'measurement_only':True} if numeric else {}),
+                    dual_pass=[] if numeric else [n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
                                                       for x in cycles if x['variant']==n)],
                     reviewer={p.name:sha(p.read_bytes()) for p in
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
+                               *((Path(projection_numeric.__file__),) if numeric else ()),
                                *((Path(ep_input_review.__file__),) if routed else ()),
                                *((Path(__file__).with_name('replica_projection_review.py'),
                                   Path(__file__).with_name('visual_cases.py')) if replicated else ()),
