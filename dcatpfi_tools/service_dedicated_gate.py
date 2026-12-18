@@ -1,0 +1,155 @@
+"""Admission for a single-host, isolated DP2 test instance. No public control route."""
+import asyncio
+from contextlib import contextmanager
+import hmac
+import json
+import os
+import secrets
+import time
+
+from .service_replicas import require, launch
+
+
+def read_record(path):
+    return json.loads(path.read_bytes())
+
+
+def save(path, value):
+    tmp = path.with_name('.'+path.name+'-'+secrets.token_hex(8))
+    with tmp.open('xb') as stream:
+        stream.write(json.dumps(value,allow_nan=False,sort_keys=True).encode())
+    tmp.replace(path)
+
+
+@contextmanager
+def lease(folder, exclusive):
+    import fcntl
+    with (folder/'lease').open('rb') as stream:
+        try:
+            fcntl.flock(stream, (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)|fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        yield True
+
+
+class PairGate:
+    """Exclusive test traffic. Both ASGI processes hold the same kernel lease for the entire call."""
+    def __init__(self, folder, discovery):
+        self.root, self.local = folder, discovery
+        self.index = discovery.front['api_index']
+        self.failed = self.quarantined = False
+        self.accepted = self.completed = self.inflight = 0
+        self.listener = None
+        self.epoch = launch()
+        self.reader = None
+
+    def abort(self, reason):
+        self.failed = self.quarantined = True
+        save(self.root/'isolated',dict(reason=str(reason)[:190],api=self.index))
+
+    async def respond(self):
+        last = None
+        while True:
+            marker = self.root/'review'
+            if marker.exists():
+                query = read_record(marker)
+                if last != query:
+                    n = self.local.engine.get_num_unfinished_requests()
+                    save(self.root/f'ack-{self.index}', dict(run=self.epoch,query=query,
+                        pid=os.getpid(),boot=self.local.api_boot,api=self.index,
+                        unfinished=n,inflight=self.inflight,accepted=self.accepted,
+                        complete=self.completed,failed=self.failed))
+                    last=query
+            await asyncio.sleep(.05)
+
+    async def confirm(self, census, operation):
+        marker = dict(run=self.epoch, operation=operation, nonce=secrets.token_hex(16))
+        save(self.root/'review',marker)
+        data = {}
+        end = time.monotonic()+10
+        while len(data)<2:
+            require(time.monotonic()<end,'API_BARRIER_TIMEOUT')
+            require(not (self.root/'isolated').exists(),'API_ISOLATED')
+            for i in (0,1):
+                path = self.root/f'ack-{i}'
+                if not path.exists():
+                    continue
+                x = read_record(path)
+                if x['query'] != marker:
+                    continue
+                require(x['run']==self.epoch and x['api']==i and
+                        dict(boot=x['boot'],pid=x['pid'])==census['api_roster'][i]
+                        and not x['failed'] and x['inflight']==x['unfinished']==0
+                        and x['accepted']==x['complete'], 'API_BUSY_OR_DRIFT')
+                data[i]=x
+            if len(data)<2:
+                await asyncio.sleep(.04)
+        return data
+
+    async def close(self):
+        if self.listener:
+            await self.listener.close()
+        if self.reader:
+            self.reader.cancel()
+            await asyncio.gather(self.reader,return_exceptions=True)
+
+
+class Middleware:
+    """Explicitly opted-in private service. Only the local tester may submit chat work."""
+    def __init__(self,app):
+        self.app,self.gate=app,None
+
+    async def __call__(self,scope,receive,send):
+        if scope['type']=='lifespan':
+            async def startup(message):
+                if message['type']=='lifespan.startup.complete':
+                    try:
+                        from .service_dedicated import start
+                        self.gate = await start(scope['app'])
+                    except Exception as exc:
+                        await send(dict(type='lifespan.startup.failed',message=str(exc)[:300]))
+                        raise
+                await send(message)
+            try:
+                return await self.app(scope,receive,startup)
+            finally:
+                if self.gate:
+                    await self.gate.close()
+        if scope['type']=='websocket':
+            return await send(dict(type='websocket.close',code=1008))
+        if scope['type']!='http':
+            return await self.app(scope,receive,send)
+        if scope['method']=='GET' and scope['path'] in ('/health','/metrics','/v1/models'):
+            return await self.app(scope,receive,send)
+        from starlette.responses import Response
+        g = self.gate
+        key = dict(scope['headers']).get(b'x-dcat-test',b'')
+        if (not g or scope['method']!='POST' or scope['path']!='/v1/chat/completions'
+                or not hmac.compare_digest(key,os.environ['DCAT_TESTER_KEY'].encode())):
+            return await Response(status_code=403)(scope,receive,send)
+        # Never wait here while a control command is outstanding. The exclusive
+        # driver closes its wave before switching and accounts for every reply.
+        with lease(g.root,False) as acquired:
+            if (not acquired or not (g.root/'open').exists() or (g.root/'isolated').exists()
+                    or (g.root/'hold').exists() or read_record(g.root/'open')['run']!=g.epoch):
+                return await Response(status_code=503)(scope,receive,send)
+            g.inflight+=1
+            g.accepted+=1
+            ok=done=False
+            async def delivered(message):
+                nonlocal ok,done
+                await send(message)
+                if message['type']=='http.response.start':
+                    ok=message['status']==200
+                if message['type']=='http.response.body' and not message.get('more_body',False):
+                    done=True
+            try:
+                await self.app(scope,receive,delivered)
+                require(ok and done,'DELIVERY')
+                g.completed+=1
+            except BaseException as exc:
+                g.abort(exc)
+                raise
+            finally:
+                g.inflight-=1

@@ -1,0 +1,155 @@
+"""Installed visual Worker Extension for an exclusive, local Qwen4 development pair."""
+import os
+from pathlib import Path
+
+from fault_injection.b3 import service_worker as sw
+from fault_injection.b3.service_visual_cache import local_only, worker
+from fault_injection.b3.service_catalogue import PATCH_NAMES, PATCH
+from .service_replicas import launch, observe, observed_groups, require
+
+
+def environment():
+    from .service_socket import address
+    run = launch()
+    path = address().parent
+    plugins = os.environ.get('VLLM_PLUGINS', '').split(',')
+    require(os.environ.get('DCAT_DEDICATED_DP') == 'isolated-q4-2x1' and
+            os.environ.get('DCAT_SERVICE_PROFILE') == 'q4' and path.name == run
+            and path.parent == Path('/tmp') and len(os.environ.get('DCAT_TESTER_KEY','')) == 64
+            and os.environ.get('DCAT_SERVICE_TRIAL_FILE') == str(path/'permit.json')
+            and all(plugins) and 'dcatpfi_service' not in [s.strip() for s in plugins]
+            and not any(os.environ.get(k) for k in (
+                'DCAT_SERVICE_ENABLED','DCAT_SERVICE_MEASURE','DCAT_B3_URL','DCAT_DISCOVERY_EP',
+                'VLLM_SERVER_DEV_MODE','LD_PRELOAD','DCAT_SERVICE_INDEX_TRACE','DCAT_SERVICE_PROJECTION_SURVEY')),
+            'NOT_DEDICATED')
+    return path
+
+
+def ready(binding, runner):
+    if binding is None:
+        return dict(idle=True, pins=0)
+    require(binding.owns_target(runner), 'TARGET_REPLACED')
+    if binding.live is None:
+        binding.audit()
+    else:
+        obj = binding.live
+        require(binding.matches() and obj.pending is None and obj.frame is None
+                and obj.thread is None, 'VISUAL_READER')
+    return binding.snapshot()
+
+
+def trial(runner, identity, name, data, members):
+    """Read the participant grant for the whole service, never for just one TP group."""
+    facts, module, adapter = sw.candidate(runner, identity, PATCH)
+    rank = identity['rank']
+    require(facts['witness'] == data['witnesses'][str(rank)] and facts['site'] == data['site']
+            and adapter is not None, 'VISUAL_SELECTION_CHANGED')
+    sw.check_local_variant(runner, sw.PROFILES['q4'], name, module, identity['runtime'], facts)
+    require(sw.permit(name, facts['witness'], rank, members, data['boots']) == data['permit'],
+            'TRIAL_CHANGED')
+    return facts, module, adapter
+
+
+class DedicatedWorker:
+    """Single visual binding. No new lifecycle, scheduler or general RPC executor."""
+    def dcat_service(self, stage, data):
+        import torch
+        from .service_discovery import ALLOWED
+        environment()
+        require(stage in ALLOWED and set(data)==ALLOWED[stage], 'READ_STAGE')
+        obj = getattr(self,'_dcat_binding',None)
+        if stage != 'status':
+            require(obj is None or obj.key is None, 'ACTIVE')
+        with torch.inference_mode():
+            row = observe(self,stage,data)
+            if stage == 'status':
+                torch.npu.synchronize()
+                row.update(binding=obj.key if obj else None, report=ready(obj,self.model_runner),
+                           encoder=worker(self.model_runner,'q4'), synchronized=True)
+            return row
+
+    def dcat_visual_step(self, stage, data):
+        import torch
+        import torch_npu
+        from vllm.distributed.parallel_state import get_world_group, get_tp_group, get_dp_group, get_ep_group
+        from .service_dedicated_gate import read_record
+        directory = environment()
+        runner = self.model_runner
+        x = self._dcat_service_identity
+        pc = runner.vllm_config.parallel_config
+        group = observed_groups(self.rank,pc,get_world_group(),get_tp_group(),get_dp_group(),get_ep_group())
+        rank, members = group['rank'], group['world']
+        stamp, name = data['stamp'], data['name']
+        key = (stamp['service'], stamp['owner'], stamp['generation'], name)
+        hold = read_record(directory/'hold')
+        require(group == x['replica'] and len(members)==2 and rank == x['rank']
+                and data['boots'][str(rank)] == x['boot'] and set(data['boots']) == set(map(str,members))
+                and x['runtime'] == sw.deployment(runner) and not x['plugin'] and not x['measure']
+                and name in PATCH_NAMES and stamp['service']==group['run']==hold['service']
+                and stamp['action'] in ('enable','disable') and data['operation']==hold['operation']
+                and hold['key']==list(key) and hold['action']==stamp['action'] and hold['stage']==stage
+                and not (directory/'open').exists(), 'HOLD_OR_IDENTITY')
+        local_only(runner.vllm_config)
+        obj = getattr(self,'_dcat_binding',None)
+        enabling = stamp['action']=='enable'
+        row = dict(**stamp,rank=rank,engine=group['engine'],boot=x['boot'],stage=stage,
+                   operation=data['operation'],name=name,site=data['site'],ok=True)
+        with torch.inference_mode():
+            torch.npu.synchronize()
+            require(stage in ('drained','applied','rolled_back','no_write','verify'), 'STEP')
+            previous = getattr(self, '_dcat_dp_sequence', None)
+            if stage=='drained':
+                require(previous is None or previous[1]=='verify', 'UNFINISHED_GENERATION')
+                self._dcat_dp_sequence=(data['operation'],stage)
+            else:
+                require(previous is not None and previous[0]==data['operation'] and
+                        previous[1] in {'applied':('drained',),'no_write':('drained',),
+                                        'rolled_back':('applied',),'verify':('applied','rolled_back','no_write')}[stage],
+                        'DUPLICATE_OR_STALE_STEP')
+                self._dcat_dp_sequence=(data['operation'],stage)
+            if stage in ('drained','applied'):
+                if enabling:
+                    # A returned admission refusal is definite. Transport errors
+                    # and identity loss propagate without a second dispatch.
+                    try:
+                        facts,module,adapter = trial(runner,x,name,data,members)
+                        if stage == 'drained':
+                            if obj is not None:
+                                obj.audit()
+                            if obj is None or obj.target is not module or obj.adapter is not adapter:
+                                obj = sw.Binding(runner,module,adapter,torch_npu,role=PATCH)
+                                obj.site = facts['site']
+                                self._dcat_binding=obj
+                        require(obj is not None and obj.target is module and obj.adapter is adapter,
+                                'BINDING_CHANGED')
+                        row.update(permit=data['permit'], witness=facts['witness'])
+                    except Exception as exc:
+                        row.update(ok=False, error=str(exc)[:200],refused=True)
+                if row['ok']:
+                    require(obj is not None and obj.site==data['site'] and obj.owns_target(runner),
+                            'TARGET_NOT_PINNED')
+                    try:
+                        row.update(obj.step(stage,stamp,name))
+                    except Exception as exc:
+                        if not enabling:
+                            raise
+                        row.update(ok=False, error=str(exc)[:200],refused=True)
+            elif stage=='rolled_back':
+                require(enabling and obj is not None and obj.owns_target(runner), 'ROLLBACK_TARGET')
+                row.update(obj.step(stage,stamp,name))
+            elif stage=='no_write':
+                require(enabling and (obj is None or obj.key is None), 'NOT_IDLE')
+                if obj is not None:
+                    row.update(obj.audit())
+                row.update(no_write_proven=True)
+            else:
+                row.update(report=ready(obj,runner))
+                if obj is not None and obj.key is None:
+                    row.update(obj.audit())
+                elif obj is not None:
+                    row.update(binding_verified=obj.matches())
+                else:
+                    require(data['outcome']=='no_write', 'MISSING_BINDING')
+            torch.npu.synchronize()
+            return dict(row, binding=list(obj.key) if obj is not None and obj.key is not None else None,
+                        synchronized=True, encoder=worker(runner,'q4'))

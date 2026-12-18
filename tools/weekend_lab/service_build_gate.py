@@ -20,7 +20,10 @@ BOUND = ('dcatpfi_tools.service_native:Middleware', 'fault_injection.b3.service_
          'dcatpfi_tools.service_socket:LocalControl', 'dcatpfi_tools.service_discovery:Discovery',
          'dcatpfi_tools.service_discovery:ReadOnlyWorker', 'dcatpfi_tools.service_ep_observer:ObserverWorker',
          'dcatpfi_tools.service_replica_checks:NativeReceipts',
-         'dcatpfi_tools.service_replica_switch:DedicatedSwitch')
+         'dcatpfi_tools.service_replica_switch:DedicatedSwitch',
+         'dcatpfi_tools.service_dedicated:PairedControl',
+         'dcatpfi_tools.service_dedicated_worker:DedicatedWorker',
+         'dcatpfi_tools.service_dedicated_gate:Middleware')
 
 
 def require(cond, why):

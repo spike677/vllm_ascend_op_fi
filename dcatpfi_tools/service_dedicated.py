@@ -1,0 +1,289 @@
+"""Native paired control in an exclusive, single-host validation instance.
+
+No EngineCore replacement. Every engine phase uses one call_utility_all_async.
+A reply timeout is terminal for this process generation, even after local resume.
+"""
+import asyncio
+import hashlib
+import os
+from pathlib import Path
+import secrets
+import time
+
+from .service_control import Controller
+from .service_dedicated_gate import Middleware, PairGate, lease, read_record, save
+from .service_dedicated_worker import environment
+from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
+from .service_replica_target import visual_target
+from .service_socket import LocalControl
+from fault_injection.b3.service_admission import permit
+from fault_injection.b3.service_catalogue import PATCH_NAMES
+
+
+def verified_stack():
+    import vllm
+    from vllm.v1.engine.core import EngineCoreProc
+    from . import service_native
+    root=Path(vllm.__file__).resolve().parent
+    require(service_native._registered is None and not hasattr(EngineCoreProc,'dcat_service_boundary'),
+            'ENGINE_PATCH')
+    expected=STACK
+    for name,digest in expected.items():
+        require(hashlib.sha256((root/name).read_bytes()).hexdigest()==digest,'SOURCE_DRIFT_'+name)
+    return expected
+
+
+def validate(args):
+    require(args.host=='127.0.0.1' and args.port==19729 and args.enforce_eager and
+            args.worker_extension_cls=='dcatpfi_tools.service_dedicated_worker.DedicatedWorker'
+            and list(args.middleware)==[__name__+'.Middleware']
+            and args.enable_expert_parallel and args.tensor_parallel_size==1
+            and args.data_parallel_size==args.data_parallel_size_local==2
+            and not any(getattr(args,n,False) for n in (
+                'enable_sleep_mode','enable_elastic_ep','enable_fault_tolerance','enable_dbo',
+                'data_parallel_external_lb','data_parallel_hybrid_lb','uds','enable_lora')),
+            'PRIVATE_LOCAL_PAIR')
+    return verified_stack()
+
+
+def require_idle(row):
+    require(row['idle_audit'] is row['restored'] is row['bytes_verified'] is True
+            and all(type(row[k]) is int and row[k]==0 for k in ('hooks','owners','bindings','leases')),
+            'IDLE_AUDIT')
+
+
+class PairedControl:
+    # Keep CLI status, selection, generation, owner and compare-and-clean semantics identical.
+    command=Controller.command
+    inspect=Controller.inspect
+    environment=Controller.environment
+    metadata=Controller.metadata
+
+    def __init__(self,gate,census):
+        self.gate, self.census, self.d = gate,census,gate.local
+        self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
+        self.service,self.prefix=census['run'],census['prefix']
+        self.lock,self.timeout=asyncio.Lock(),150
+        self.current=self.failure=self.pinned=None
+        self.completed=self.generation=0
+        require(gate.index==0 and census['apis']==[0,1] and census['api_count']==2
+                and census['lb']=='internal' and census['development_only'] is True
+                and census['profile']=='q4' and census['width']==1 and self.prefix is True
+                and census['async_scheduling'] is True and self.d.front['engines']==(0,1)
+                and all(x['runtime']['dp']==2 and x['capacity']==8 for x in self.identity),
+                'UNSUPPORTED_CONTROL_TOPOLOGY')
+
+    async def rpc(self,stage,**payload):
+        return await self.d.rpc(stage,**payload)
+
+    async def resolve(self,names):
+        sites={name:dict(reason='DEDICATED_VISUAL_ONLY') for name in names}
+        active=[n for n in names if n in PATCH_NAMES]
+        if not active or self.current:
+            return sites
+        rows=await self.rpc('resolve',names=active)
+        ids={x['rank']:x for x in self.identity}
+        for name in active:
+            records={r['rank']:r['sites'][name] for r in rows}
+            try:
+                require(all(x.get('candidate_only') is True for x in records.values()),'NO_CANDIDATE')
+                target=visual_target(self.census,ids,records,name,software=self.identity[0]['software']['sha256'])
+                grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
+                require(len(grants)==1,'TRIAL_DRIFT')
+                sites[name]=dict(site=target.site,permit=grants.pop(),
+                                 discovery={str(r):v for r,v in records.items()},target=target.digest)
+            except (KeyError,ValueError,RuntimeError) as exc:
+                sites[name]=dict(reason=str(exc)[:180])
+        return sites
+
+    async def switch(self,ctx,name,evidence,start):
+        # A shared file lease covers calls from both API processes, including
+        # cancellation and final delivery. Only API 0 can enter this socket.
+        root=self.gate.root
+        try:
+            with lease(root,True) as exclusive:
+                require(exclusive and not (root/'isolated').exists() and
+                        read_record(root/'open')['run']==self.service,'NOT_QUIESCENT')
+                (root/'open').unlink()
+                decision=await self._transition(ctx,name,evidence)
+                (root/'hold').unlink()
+                save(root/'open',dict(run=self.service,generation=self.generation))
+                return decision
+        except BaseException as exc:
+            self.failure=dict(exit_code=5,code=type(exc).__name__+':'+str(exc)[:220],
+                              recovery_required=True,qualification_granted=False,evidence=evidence)
+            self.gate.abort(exc)
+            if not isinstance(exc,Exception):
+                raise
+            return self.failure
+
+    async def _transition(self,ctx,name,ev):
+        g=self.gate
+        key=[ctx.service,ctx.owner,ctx.generation,name]
+        op=secrets.token_hex(16)
+        enable=ctx.action=='enable'
+        require(name in PATCH_NAMES and self.service==ctx.service and ctx.ranks==self.members,
+                'CONTROL_SCOPE')
+        ev.update(operation=op,profile='exclusive-q4',calls=[],engines=list(self.d.front['engines']))
+        hold=dict(operation=op,service=ctx.service,action=ctx.action,key=key)
+        site=ev['site']
+        if enable:
+            witnesses={r:x['witness'] for r,x in ev['discovery'].items()}
+            pinned=dict(site=site,witnesses=witnesses,permit=ev['permit'])
+        else:
+            require(self.current['key']==key and self.pinned['site']==site,'STALE_CLEAN')
+            pinned=self.pinned
+        data=dict(operation=op,stamp=ctx.stamp(),name=name,boots=self.boots,**pinned)
+        save(g.root/'hold',dict(hold,stage='prepare'))
+
+        async def call(method,*args):
+            require(not (g.root/'isolated').exists() and self.d.client is self.d.engine.engine_core
+                    and self.d.front==frontend(self.d.engine,self.d.args),'COORDINATOR_CHANGED')
+            entry=dict(method=method,start=time.monotonic())
+            ev['calls'].append(entry)
+            out=await self.d.client.call_utility_all_async(method,*args)
+            require(type(out) in (tuple,list) and len(out)==2,'BOTH_REPLIES_REQUIRED')
+            entry['end']=time.monotonic()
+            if method!='collective_rpc':
+                entry['results']=list(out)
+            return out
+
+        async def state(expected):
+            paused=await call('is_scheduler_paused')
+            require(all(p is expected for p in paused),'PAUSE_DIVERGENCE')
+            require(all(v is True for v in await call('is_running')),'ENGINE_STOPPING')
+            busy=await call('has_work')
+            require(all(v is False for v in busy),'ENGINE_BUSY')
+
+        async def work(stage,*,outcome=None):
+            save(g.root/'hold',dict(hold,stage=stage))
+            responses=await call('collective_rpc','dcat_visual_step',50,
+                                 (stage,dict(data,outcome=outcome)),None)
+            rows=[]
+            ev[stage]=rows
+            for i,group in enumerate(responses):
+                require(isinstance(group,(tuple,list)) and len(group)==1,'WORKER_COUNT')
+                row=group[0]
+                rows.append(row)
+                rank=self.members[i]
+                require(type(row) is dict and row['operation']==op and row['stage']==stage
+                        and type(row['rank']) is int and row['rank']==rank
+                        and type(row['engine']) is int and row['engine']==i
+                        and row['boot']==self.boots[str(rank)] and row['name']==name
+                        and row['site']==site and row['synchronized'] is True
+                        and all(row[k]==v and type(row[k]) is type(v) for k,v in ctx.stamp().items())
+                        and type(row['ok']) is bool,'WORKER_IDENTITY')
+                if not row['ok']:
+                    require(enable and stage in ('drained','applied') and row['refused'] is True
+                            and row['binding'] in (None,key),'UNCERTAIN_REFUSAL')
+                    ev.setdefault('first_refusal',row)
+                elif enable and stage in ('drained','applied'):
+                    require(row['permit']==data['permit'] and row['witness']==data['witnesses'][str(rank)],
+                            'WORKER_GRANT_DRIFT')
+            return rows
+
+        ev['before']=await g.confirm(self.census,op)
+        require(all(r['binding']==(None if enable else key) and
+                    r['encoder']['request_inputs']==0 for r in await self.rpc('status')),'STALE_BINDING')
+        await state(False)
+        require(all(v is None for v in await call('pause_generation','wait',False)),'WAIT_UNPROVEN')
+        await state(True)
+        ev['drained_apis']=await g.confirm(self.census,op)
+        prepared=await work('drained')
+        require(all(r['encoder']['request_inputs']==0 and r['binding']==(None if enable else key)
+                and (not r['ok'] or r['ready'] is True) for r in prepared),'READER_OR_BINDING')
+        if not all(r['ok'] for r in prepared):
+            outcome='no_write'
+            require(all(r['no_write_proven'] is True for r in await work(outcome)),'NO_WRITE')
+        else:
+            applied=await work('applied')
+            if not all(r['ok'] for r in applied):
+                outcome='rolled_back'
+                for r in await work(outcome):
+                    require_idle(r)
+            else:
+                outcome='applied'
+                for r in applied:
+                    if enable:
+                        require(r['binding']==key and r['binding_verified'] is r['armed'] is True,
+                                'INSTALL_UNPROVEN')
+                    else:
+                        require_idle(r)
+            # Even a failed prefix reset may have modified some pools. Never
+            # retry a reset or infer that old caches survived the failure.
+            require(all(v is True for v in await call('reset_prefix_cache',False,False)),'PARTIAL_PREFIX')
+            require(all(v is None for v in await call('reset_encoder_cache')),'PARTIAL_ENCODER')
+        verified=await work('verify',outcome=outcome)
+        armed=enable and outcome=='applied'
+        for r in verified:
+            require(r['binding']==(key if armed else None) and r['encoder']['request_inputs']==0,
+                    'OWNER_OR_READER')
+            if outcome!='no_write':
+                require(r['encoder']['caches']==dict(encoder_outputs=0),'STALE_ENCODER')
+            if armed:
+                require(r['binding_verified'] is True,'NOT_BOUND')
+            elif outcome!='no_write':
+                require_idle(r)
+        ev['release_apis']=await g.confirm(self.census,op)
+        await state(True)
+        require(all(v is None for v in await call('resume_scheduler')),'RESUME_UNPROVEN')
+        await state(False)
+        after=ev['after']=await g.confirm(self.census,op)
+        for i in (0,1):
+            require(ev['before'][i]['accepted']==after[i]['accepted'],'TRAFFIC_CHANGED')
+        for r in await self.rpc('status'):
+            require(r['binding']==(key if armed else None) and r['synchronized'] is True,'POST_STATUS')
+        self.pinned=pinned if armed else None
+        self.current=dict(name=name,owner=ctx.owner,key=key,site=site) if armed else None
+        self.completed=0
+        return dict(exit_code=0 if outcome=='applied' else 4,outcome=outcome,ranks=verified,
+                    active_key=self.current,recovery_proven=not armed,qualification_granted=False)
+
+
+async def start(app):
+    from .service_discovery import snapshot
+    directory=environment()
+    sources=validate(app.state.args)
+    require(not hasattr(app.state,'dcat_control') and not any(
+            getattr(r,'path','')=='/b3/control' for r in app.routes),'OTHER_CONTROL')
+    discovery=ReplicaDiscovery(app.state.engine_client,app.state.args)
+    await discovery.start()
+    gate=PairGate(directory,discovery)
+    try:
+        view=await snapshot(discovery,sorted(PATCH_NAMES),phase='startup')
+        view['scheduler_sources']=sources
+        view['dedicated']=True
+        path=directory/('start-'+str(gate.index))
+        require(not path.exists(),'API_RESTART')
+        save(path,view)
+        gate.reader=asyncio.create_task(gate.respond())
+        if gate.index==0:
+            async def peer():
+                while not (directory/'start-1').exists():
+                    await asyncio.sleep(.1)
+            await asyncio.wait_for(peer(),90)
+            other=read_record(directory/'start-1')
+            require(other['scheduler_sources']==sources and other['dedicated'] is True,'PEER_SOURCES')
+            census=merge_views([read_record(path),other])
+            control=PairedControl(gate,census)
+            await gate.confirm(census,'startup')
+            gate.listener=LocalControl(control)
+            await gate.listener.start()
+            save(directory/'open',dict(run=gate.epoch,generation=0))
+        return gate
+    except BaseException as exc:
+        gate.abort(exc)
+        await gate.close()
+        raise
+
+
+STACK = {
+    "v1/engine/core.py": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+    "v1/engine/core_client.py": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc",
+    "v1/core/sched/scheduler.py": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+    "v1/core/block_pool.py": "6ce9df56a0b90c9859a32820b2097528ff1c1aca1c371b0142886933c1413872",
+    "v1/core/kv_cache_coordinator.py": "bd5781f9b400568f36f055a01bd3ce7c91deb014a3c194c9a49a23c1faa9aeb9",
+    "v1/core/encoder_cache_manager.py": "b4fec408059ab6d8ca19ccc8f93fe33ce599ec76e1cde50b836af4518cf2b634",
+    "config/parallel.py": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c",
+    "v1/engine/async_llm.py": "daf66e476d8879f09625807f24e7250a042feb42042e2fe04ce39023e57de4a6"
+}
