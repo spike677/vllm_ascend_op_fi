@@ -349,3 +349,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - 12 月 19 日 01:33 两份无设备预检通过。[dev106](build-dev106.json) 先行，[dev107](build-dev107.json) 后续，封存输入、预检 SHA 见 queue-state 的 handoff.dev106、dev107。卡 5 暂由非 ATK 使用。未开窗，未自动入队。接续时先查卡 2/5、端口、守卫、剩余空间和归档，仍用原封装。
 
 - vprod106 和 vprod107 的预检摘要已复查。qprod108 的只读预检亦已完成，限定第 20 行，前缀与物理槽证据见[定点依据](qprod105b-terminal.json)。卡 5 的非 ATK 占用保持，守卫未启动。接续以 queue-state.json 当前窗口和首次占用检查为准。
+
+- 12 月 19 日 01:54 [vprod106 首错](vprod106-first-error.json)已核实释放，归档 SHA256 0eb0681af2d4d641287bd6df0ad2406aabf585c613d6e7621ae8448eb559102c。vprod106b 与原输入、wheel 及预检内容完全一致。vprod107、qprod108、vprod109 均有各自无设备预检，查 queue-state 的 handoff.dev106 至 dev109。复核双卡、进程、非 ATK 映射、端口和守卫后，优先手动核 vprod106b，禁止自动续窗。

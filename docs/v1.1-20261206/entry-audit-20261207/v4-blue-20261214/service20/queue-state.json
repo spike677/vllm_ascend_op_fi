@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qprod105b",
+    "name": "vprod106",
     "manual": true,
-    "scope": "第 4.4 节 Qwen4 DP2×TP1/EP2 真实权重。首层路由专家 W4A8 临时输入 9、10 逐行与共享、11、20、31、37 双入口，核真实有效路由、首读和跨组回传、逐位恢复与审计。",
-    "wheel": "d6a4d0c270dcb66d12a200521a61b231da00b570fa6ae765297e13d6206f2bc2",
-    "inputs": "50032431d9ed83e7501626d01e30056d94577f4d6c646f5bd65cb04865359f09",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod105b",
+    "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，显式局部 *.self_attn.*，4 个主查询和 2 个索引查询。7 个临时变体，逐请求压缩和同批尺度需独立实证，第20行需原址恢复。",
+    "wheel": "809844a010f94e340e8dc2c296bacd5e1cb2bbe16d364826369ab289f54cd56a",
+    "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod106",
     "cards": [
       2,
       5
@@ -37,32 +37,39 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "REVIEWED_EP_INPUTS",
-    "check": "cb9ab8e2ee43be1ecf8c48f8baad7be144462833273745c8f6007e5c3c58758b",
-    "controller": 1155701,
-    "guard": 1797613444.5731401,
-    "deadline": 1797617044.5731401,
-    "checkpoint": "RELEASED",
-    "window_runner": 1164460,
-    "checkpoint_shards": 14,
+    "status": "FAILED_WORKER_INIT_RELEASED",
+    "check": "66c480efb68c6143f7f964a2d144c6150b56b2d1f60419744fc6dad666c18d14",
+    "controller": 1583335,
+    "guard": 1797615867.1081533,
+    "deadline": 1797619467.1081533,
+    "development_layers": 4,
     "guard_ended": true,
-    "ended": 1797614438.5423992,
-    "archive": "2ce46f16d5bcb28fc28950bb7b928d025649f319a982cd20524013c21d1b6664",
+    "ended": 1797615966.225505,
+    "archive": "0eb0681af2d4d641287bd6df0ad2406aabf585c613d6e7621ae8448eb559102c",
     "release": {
-      "completed": 14,
-      "elapsed": 890.8533994300524,
-      "exit": 0,
+      "completed": 0,
+      "elapsed": 85.01300117303617,
+      "exit": 1,
       "removed": true
     },
     "guard_stops": 0,
-    "summary": "Qwen4 7 变体 14 次双入口全状态恢复。6 个选中范围通过，20 仅秩 0 有真实相邻对改写，未列双端通过。58 次 query 中一次全组补读 40/39 到 41/41，两步均占位，14 开启与清理无重发。未停 ATK。",
-    "no_process_after": true,
+    "summary": "两 Worker 在 rfork 注册之后、扩展注册日志之前报 basic_string::_S_construct null not valid。外层 IMAGE_SERVICE_EXIT。未发业务、未开启注入。卡5有非 ATK 容器后到，时间重叠，因果待核。",
     "health_after": [
       "OK",
       "OK"
     ],
-    "report": "qprod105b-review.json",
-    "after_home_gib": 74
+    "no_process_after": true,
+    "after_home_gib": 73,
+    "checkpoint": "RELEASED",
+    "concurrent_mapping": {
+      "observed": "2026-12-18T17:47:11Z",
+      "id": "37ac626411a755703a76bb080f1f2abf89d389c2ef83506e83ae9916823b5256",
+      "started": "2026-12-18T17:44:34.947162017Z",
+      "card": 5,
+      "source": "docker inspect /sync01_v55_npu5_323176",
+      "action": "unchanged",
+      "causal": false
+    }
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -5492,6 +5499,47 @@
       },
       "report": "qprod103-review.json",
       "restore_checks": 5
+    },
+    {
+      "name": "qprod105b",
+      "manual": true,
+      "scope": "第 4.4 节 Qwen4 DP2×TP1/EP2 真实权重。首层路由专家 W4A8 临时输入 9、10 逐行与共享、11、20、31、37 双入口，核真实有效路由、首读和跨组回传、逐位恢复与审计。",
+      "wheel": "d6a4d0c270dcb66d12a200521a61b231da00b570fa6ae765297e13d6206f2bc2",
+      "inputs": "50032431d9ed83e7501626d01e30056d94577f4d6c646f5bd65cb04865359f09",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod105b",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "REVIEWED_EP_INPUTS",
+      "check": "cb9ab8e2ee43be1ecf8c48f8baad7be144462833273745c8f6007e5c3c58758b",
+      "controller": 1155701,
+      "guard": 1797613444.5731401,
+      "deadline": 1797617044.5731401,
+      "checkpoint": "RELEASED",
+      "window_runner": 1164460,
+      "checkpoint_shards": 14,
+      "guard_ended": true,
+      "ended": 1797614438.5423992,
+      "archive": "2ce46f16d5bcb28fc28950bb7b928d025649f319a982cd20524013c21d1b6664",
+      "release": {
+        "completed": 14,
+        "elapsed": 890.8533994300524,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "Qwen4 7 变体 14 次双入口全状态恢复。6 个选中范围通过，20 仅秩 0 有真实相邻对改写，未列双端通过。58 次 query 中一次全组补读 40/39 到 41/41，两步均占位，14 开启与清理无重发。未停 ATK。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "report": "qprod105b-review.json",
+      "after_home_gib": 74
     }
   ],
   "preflight_refusals": [
@@ -5557,9 +5605,9 @@
     "stage": "P2_4_4_V1_BATCHED_QUERIES",
     "scheduled": false,
     "active": null,
-    "latest": "qprod105b",
-    "next_action": "vprod106 → vprod107 → qprod108。先查守卫、端口、归属和设备；无自动开窗。独立核 V1 路由专家的同批与有效区间。",
-    "updated_at": "2026-12-19T01:42:27+08:00",
+    "latest": "vprod106",
+    "next_action": "先复核 2/5 可用，手工比较 vprod106b。随后 107、108、109，按首错影响定位，绝不自动续窗。",
+    "updated_at": "2026-12-19T01:54:20+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -7043,12 +7091,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T01:42:27+08:00",
+    "at": "2026-12-19T01:54:20+08:00",
     "head_at_check": "72b51298ad5765a0fb5f85eae66352295c617470",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "vprod106 → vprod107 → qprod108。先查守卫、端口、归属和设备；无自动开窗。独立核 V1 路由专家的同批与有效区间。",
-    "status": "三份独立预检通过。卡 5 非 ATK 仍占用，未开窗。dev108 只有一个变体，实际末行及读证待验。",
+    "action": "先复核 2/5 可用，手工比较 vprod106b。随后 107、108、109，按首错影响定位，绝不自动续窗。",
+    "status": "vprod106 首次启动未进入任何故障，已核回执和释放。106b、107、108 和 109 均已核无设备预检。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -7763,7 +7811,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "52bd5fc6303997a8bcce1c9d2e81ee168355c9d104618fafdcb093521e5e2622",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "000073e613397cd86af659d030d3b14b92140546e2e83c18b696e72ebfb77959",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -7771,7 +7819,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "94a72ee592905bf3703cd1a46097ecc76274ef0cfc0a7b93464d6bdfe5598d31",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "cdd93a5d03588f468dd0231a34fc1d3c4b3cbdc4bdce06f4f2db74bb3ff4dc08",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -8264,7 +8312,10 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev107-installed.json": "ef7979e2b729c3b135c669eff0798d9348d7b00c3a7df2d0f214ecefa499ca5d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev108.json": "0ec85ee68d93391fa0207f2bf9adfa3cf4bb456668ec890b36f8b1c0a52d0fe5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev108-installed.json": "58fe00f87a9931d593f1a254e6b4a7abffc45331fda78621e66509f8663f6632",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod105b-terminal.json": "d4ab95a8c6792879079779a324ec7b84e6651b1a5e78e1fdf6725045151d0248"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod105b-terminal.json": "d4ab95a8c6792879079779a324ec7b84e6651b1a5e78e1fdf6725045151d0248",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod106-first-error.json": "9c6c03b5575382b8a2deb2297d1ac48385ca8a0ba97d9b8f8107d6c7495af9a1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev109.json": "75f39b389ed18b06a5b6942f351b6ce0a412e2dfc05b8e2fe2034525f7571d0a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev109-installed.json": "81276275f7626174ae90df5bedd12794adb8598321e73f56f31200b559455fbf"
     },
     "preflight_only": [
       "qkl12",
@@ -11996,79 +12047,142 @@
       "qualification_granted": false
     },
     "dev106": {
-      "previous": null,
-      "stage": "SEALED_FOR_IMAGE_CHECK",
-      "wheel": "809844a010f94e340e8dc2c296bacd5e1cb2bbe16d364826369ab289f54cd56a",
-      "installed": "e6ea76777787844d2bfcaace46280b6d6ca7270eb8de1c4058f33cd2b7dbab2a",
-      "commit": "024ba07b4b4ce8f49cdc10a4931eafa24e1f1f72",
-      "job": "vprod106",
-      "scope": "V4.1 四层样板单 API TP2 EP2 的 6 个主查询与索引查询位置。验证单题与多请求，7 变体双入口，按各次实收行及尾段审查。",
-      "qualification_granted": false,
-      "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84",
-      "check_state": "d729ddb71fceec5e8dff9dd3854675f0a976554dba6825cfd299b7a1230c7a82",
-      "precheck": "66c480efb68c6143f7f964a2d144c6150b56b2d1f60419744fc6dad666c18d14",
-      "guards_before_open": [
-        {
-          "time": 1797614577,
-          "cards": [
-            2,
-            5
-          ],
-          "home_gib": 74,
-          "occupant": "baaaa59598b5 /d75mla_261218115610_full32_5",
-          "process": 1371508,
-          "comm": "python3",
-          "card": 5,
-          "atk": false,
-          "action": "no_start"
-        },
-        {
-          "time": 1797614637,
-          "occupants": [
-            "cbb2a64ead23 /d75mla_261218115610_full90_2",
-            "baaaa59598b5 /d75mla_261218115610_full32_5"
-          ],
-          "pids": [
-            1384931,
-            1371508
-          ],
-          "action": "no_start",
-          "cards": [
-            2,
-            5
-          ],
-          "atk": false
-        },
-        {
-          "checked_at": "2026-12-19T01:30:02+08:00",
-          "preparation": {
-            "name": "vprod106",
-            "manual": true,
-            "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，显式局部 *.self_attn.*，4 个主查询和 2 个索引查询。7 个临时变体，逐请求压缩和同批尺度需独立实证，第20行需原址恢复。",
-            "wheel": "809844a010f94e340e8dc2c296bacd5e1cb2bbe16d364826369ab289f54cd56a",
-            "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84",
-            "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod106",
+      "previous": {
+        "previous": null,
+        "stage": "FAILED_WORKER_INIT_RELEASED",
+        "wheel": "809844a010f94e340e8dc2c296bacd5e1cb2bbe16d364826369ab289f54cd56a",
+        "installed": "e6ea76777787844d2bfcaace46280b6d6ca7270eb8de1c4058f33cd2b7dbab2a",
+        "commit": "024ba07b4b4ce8f49cdc10a4931eafa24e1f1f72",
+        "job": "vprod106",
+        "scope": "V4.1 四层样板单 API TP2 EP2 的 6 个主查询与索引查询位置。验证单题与多请求，7 变体双入口，按各次实收行及尾段审查。",
+        "qualification_granted": false,
+        "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84",
+        "check_state": "d729ddb71fceec5e8dff9dd3854675f0a976554dba6825cfd299b7a1230c7a82",
+        "precheck": "66c480efb68c6143f7f964a2d144c6150b56b2d1f60419744fc6dad666c18d14",
+        "guards_before_open": [
+          {
+            "time": 1797614577,
             "cards": [
               2,
               5
             ],
-            "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-            "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-            "qualification_granted": false,
-            "status": "PRELAUNCH",
-            "check": "66c480efb68c6143f7f964a2d144c6150b56b2d1f60419744fc6dad666c18d14"
+            "home_gib": 74,
+            "occupant": "baaaa59598b5 /d75mla_261218115610_full32_5",
+            "process": 1371508,
+            "comm": "python3",
+            "card": 5,
+            "atk": false,
+            "action": "no_start"
           },
-          "action": "no_start",
-          "card": 5,
-          "process": 1457841,
-          "comm": "python3",
-          "guard": false,
-          "device": false,
-          "receipt": "01:29:53 无 launch.log、bounded.jsonl、device、守卫或本任务服务"
+          {
+            "time": 1797614637,
+            "occupants": [
+              "cbb2a64ead23 /d75mla_261218115610_full90_2",
+              "baaaa59598b5 /d75mla_261218115610_full32_5"
+            ],
+            "pids": [
+              1384931,
+              1371508
+            ],
+            "action": "no_start",
+            "cards": [
+              2,
+              5
+            ],
+            "atk": false
+          },
+          {
+            "checked_at": "2026-12-19T01:30:02+08:00",
+            "preparation": {
+              "name": "vprod106",
+              "manual": true,
+              "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，显式局部 *.self_attn.*，4 个主查询和 2 个索引查询。7 个临时变体，逐请求压缩和同批尺度需独立实证，第20行需原址恢复。",
+              "wheel": "809844a010f94e340e8dc2c296bacd5e1cb2bbe16d364826369ab289f54cd56a",
+              "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84",
+              "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod106",
+              "cards": [
+                2,
+                5
+              ],
+              "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+              "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+              "qualification_granted": false,
+              "status": "PRELAUNCH",
+              "check": "66c480efb68c6143f7f964a2d144c6150b56b2d1f60419744fc6dad666c18d14"
+            },
+            "action": "no_start",
+            "card": 5,
+            "process": 1457841,
+            "comm": "python3",
+            "guard": false,
+            "device": false,
+            "receipt": "01:29:53 无 launch.log、bounded.jsonl、device、守卫或本任务服务"
+          }
+        ],
+        "verified_preflight": true,
+        "devices_used": false,
+        "window": {
+          "name": "vprod106",
+          "manual": true,
+          "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，显式局部 *.self_attn.*，4 个主查询和 2 个索引查询。7 个临时变体，逐请求压缩和同批尺度需独立实证，第20行需原址恢复。",
+          "wheel": "809844a010f94e340e8dc2c296bacd5e1cb2bbe16d364826369ab289f54cd56a",
+          "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84",
+          "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod106",
+          "cards": [
+            2,
+            5
+          ],
+          "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+          "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+          "qualification_granted": false,
+          "status": "FAILED_WORKER_INIT_RELEASED",
+          "check": "66c480efb68c6143f7f964a2d144c6150b56b2d1f60419744fc6dad666c18d14",
+          "controller": 1583335,
+          "guard": 1797615867.1081533,
+          "deadline": 1797619467.1081533,
+          "development_layers": 4,
+          "guard_ended": true,
+          "ended": 1797615966.225505,
+          "archive": "0eb0681af2d4d641287bd6df0ad2406aabf585c613d6e7621ae8448eb559102c",
+          "release": {
+            "completed": 0,
+            "elapsed": 85.01300117303617,
+            "exit": 1,
+            "removed": true
+          },
+          "guard_stops": 0,
+          "summary": "两 Worker 在 rfork 注册之后、扩展注册日志之前报 basic_string::_S_construct null not valid。外层 IMAGE_SERVICE_EXIT。未发业务、未开启注入。卡5有非 ATK 容器后到，时间重叠，因果待核。",
+          "health_after": [
+            "OK",
+            "OK"
+          ],
+          "no_process_after": true,
+          "after_home_gib": 73,
+          "checkpoint": "RELEASED",
+          "concurrent_mapping": {
+            "observed": "2026-12-18T17:47:11Z",
+            "id": "37ac626411a755703a76bb080f1f2abf89d389c2ef83506e83ae9916823b5256",
+            "started": "2026-12-18T17:44:34.947162017Z",
+            "card": 5,
+            "source": "docker inspect /sync01_v55_npu5_323176",
+            "action": "unchanged",
+            "causal": false
+          }
         }
-      ],
+      },
+      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "job": "vprod106b",
+      "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84",
+      "wheel": "809844a010f94e340e8dc2c296bacd5e1cb2bbe16d364826369ab289f54cd56a",
+      "installed": "e6ea76777787844d2bfcaace46280b6d6ca7270eb8de1c4058f33cd2b7dbab2a",
+      "qualification_granted": false,
+      "commit": "024ba07b4b4ce8f49cdc10a4931eafa24e1f1f72",
+      "scope": "V4.1 四层样板单 API TP2 EP2 的 6 个主查询与索引查询位置。验证单题与多请求，7 变体双入口，按各次实收行及尾段审查。",
+      "guards_before_open": [],
       "verified_preflight": true,
-      "devices_used": false
+      "devices_used": false,
+      "check_state": "cf1c9d53a1fa7a87849e1f53514b896cfa3cd41217a50308843f27ba054d78b6",
+      "precheck": "66c480efb68c6143f7f964a2d144c6150b56b2d1f60419744fc6dad666c18d14"
     },
     "dev107": {
       "previous": null,
@@ -12100,6 +12214,20 @@
       "check_state": "bc4e710692681a0b0d02997a95b971fc0839bb982b578fa761599614a0586a61",
       "precheck": "5aa5fbb3946179d3b902ab271256a3d1c5b819acac207907d26f0d624c78b439",
       "devices_used": false
+    },
+    "dev109": {
+      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "job": "vprod109",
+      "inputs": "2250ec12be6053bab9251e57896ba2ecdd197560bf3cf974ec735d9ed51551e8",
+      "wheel": "890c185d2ad1e0601b2b6ebbbe5b9401644961c0499017861db7bdc6adc3a412",
+      "installed": "ce1656d434b206cf6ea6ab8e9714a2f9c120d84de2eded6ed000b546f1ca50f2",
+      "commit": "2084cd82492520070a18ff2a8d0dc8d9d452b071",
+      "scope": "V4.1 0.32 四层 TP2 EP2，路由专家 W4A8 单题和多请求，7 项临时变体。按来源和有效后缀验真实派发及返回。",
+      "qualification_granted": false,
+      "verified_preflight": true,
+      "devices_used": false,
+      "check_state": "609b271c1d211b993ac5b80c9b13a28c6020aa433d0b38d6c88afb889f85e09b",
+      "precheck": "683f73609709bc2fbdda8384fc71c822076c368780798b6f59dcd06856f88dc8"
     }
   },
   "device_hold": {
