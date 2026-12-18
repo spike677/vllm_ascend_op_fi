@@ -32,12 +32,18 @@ class ProductSources(build_py):
 
     def find_package_modules(self, package, package_dir):
         modules = super().find_package_modules(package, package_dir)
-        allow = {'dcatpfi_tools': HOST, WITNESS: {'__init__', 'physical_storage_witness'}}.get(package)
+        # The optional strategy bridge needs a separate Native distribution.
+        if package == 'fault_injection':
+            modules = [m for m in modules if m[1] != 'strategy']
+        allow = {'dcatpfi_tools': HOST, WITNESS: {'__init__', 'physical_storage_witness', 'lm_head_sources'}}.get(package)
         return [m for m in modules if allow is None or m[1] in allow]
 
 
 setup(cmdclass={'build_py': ProductSources}, include_package_data=False,
       packages=['dcatpfi_tools', WITNESS] + find_namespace_packages(
           include=['fault_injection', 'fault_injection.*'],
-          exclude=['*.tests', '*.tests.*', '*.__pycache__']),
+          exclude=['*.tests', '*.tests.*', '*.__pycache__',
+                   'fault_injection.native_build', 'fault_injection.native_build.*',
+                   'fault_injection.native_adapters.attention28',
+                   'fault_injection.native_adapters.attention28.*']),
       package_dir={WITNESS: 'src/' + WITNESS.replace('.', '/')})

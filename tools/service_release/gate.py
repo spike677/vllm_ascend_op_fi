@@ -19,6 +19,8 @@ DYNAMIC=('fault_injection.b3.service_worker:ServiceExtension',
          'dcatpfi_tools.service_dedicated_single:SingleDiscovery',
          'dcatpfi_tools.service_dedicated_worker:DedicatedWorker',
          'dcatpfi_tools.service_dedicated_gate:Middleware')
+BUILD_ONLY=('fault_injection.native_build', 'fault_injection.native_adapters.attention28',
+            'fault_injection.strategy')
 DEVELOPMENT={'tools','weekend_lab','experiments','reference_host','engineering_closure',
              'dcatpfi_field','tests','native_execution_strategy'}
 PACKAGES={'dcatpfi_tools','fault_injection'}
@@ -108,6 +110,7 @@ def dependencies(paths,trees,rows):
     graph={k:set() for k in paths}
     dynamic={}
     for mod,path in paths.items():
+        check(not any(mod==key or mod.startswith(key+'.') for key in BUILD_ONLY),'BUILD_ONLY:'+mod)
         check(mod not in blocked and not DEVELOPMENT.intersection(mod.split('.')),'DEV_MODULE:'+mod)
         base=mod if path.endswith('/__init__.py') else mod.rpartition('.')[0]
         for name,required,late in references(base,trees[mod]):

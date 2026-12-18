@@ -287,8 +287,8 @@ class Runtime:
                 if definition['handler'] == 'vocabulary_zero':
                     from .weights import vocabulary_rows
                     if self.model_device.type != 'cpu':
-                        from demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_provider import audit_sources
-                        try:audit_sources()
+                        from demoncat.runtime.vllm_ascend.worker_extension.qwen38.lm_head_sources import audit_sources
+                        try:audit_sources(require)
                         except Exception as error:
                             from .daily_policy import enabled, warn
                             if not enabled(self) or 'LM_HEAD_SOURCE_CHANGED' not in str(error):raise
