@@ -424,3 +424,8 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 - `192ed40b` 安装制品，归档 `.codex-tmp/dcat-blue-1215-service-qprod122/evidence.tar.gz`，SHA256 `8c9fbb5c0bfded3a4ca1a959a766898ba29251bd4c1b4dcab7b9b546270f9d6e`。四个周期均成功，06:53:22 守卫 3639971 结束，容器移除。撤窗后两卡 OK、无进程或设备占用，未停 ATK，/home 余 72 GiB。无自动开窗。
 - 先查[回执](qprod122-review.json)、[实际 CLI](discovery-live122.json)、[量化 24 窗](projection-coverage122.json)及[两表索引](variant-trace-dev122.json)。恢复和回答比较分列。两次权重选择相互独立，不可据此开全量。保留 qreload85 的首错，不再重跑 SDMA。
 - 本地代码 `f21f806f`。离库四镜像核验在 `/home/dcat-q38-full-20261201/dcat-dev122a-check`，输入清单 `57a7638fb5502b2a190599ec36c588dc3dae02d89ad597a30db0954cce35163c`。重连先查各自离线日志与容器状态。下一项按 §4.4 复核其余量化变体的实际生产和消费范围、差异和未覆盖项。
+
+## 12-19 06:56 · dev122 镜像复核
+
+- 证据提交 `4a76b905` 后，[四镜像无设备复核](image-review-dev122.json)通过。124 目录 `dcat-dev122a-check` 和本地 `.codex-tmp/dcat-dev122a-check/review/` 日志一致，四个容器均退出，/home 余 72 GiB。无活动设备窗。
+- 继续核对第 9、10、11、20、31、37 行每个具体选点的实际计算与证据差异。当前两表引用 [dev122 索引](variant-trace-dev122.json)，持久写入的判定单列。不因同一公开名称沿用其他选点的结论。
