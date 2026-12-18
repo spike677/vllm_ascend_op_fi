@@ -110,6 +110,62 @@ class Dual(unittest.TestCase):
             self.assertEqual(b.audit()['operands'],self.ev['drained'][r]['unmodified'])
             self.assertTrue(torch.equal(self.modules[r].w13_weight_scale,scale_words(self.base[r])))
 
+    def with_offsets(self):
+        from fault_injection.b3.service_expert_binding import ADAPTER, dimensions
+        from fault_injection.b3.service_expert_storage import OFFSETS
+        for b,m in zip(self.bindings,self.modules,strict=True):
+            inv=b.target.inventory
+            m.w13_weight_offset=torch.zeros(2,8,1)
+            m.w2_weight_offset=torch.zeros(2,8,1)
+            record=pin(inv.cache.model,'layers',0,'experts')
+            dimensions(record,2,8,4,lambda x:29 if x.dtype==torch.int32 else 2)
+            inv.cache.pins['experts',0]=record
+            b.target.facts['dispatch']=dict(SCOPE,adapter=ADAPTER,protected_offsets=list(OFFSETS))
+
+    def test_offsets_counted_not_written(self):
+        self.with_offsets()
+        self.test_shards_global_maxima_gate_up_and_exact_recovery()
+        for r,b in enumerate(self.bindings):
+            proof=self.ev['drained'][r]['unmodified']
+            self.assertEqual(proof['count'],8)
+            self.assertNotEqual(proof['sha256'],proof['quant_sha256'])
+            self.assertEqual(self.ev['drained'][r]['undo']['bytes'],128)
+            self.assertEqual(set(proof['offsets']),{PATH+'.w13_weight_offset',PATH+'.w2_weight_offset'})
+            self.assertEqual(b.audit()['operands'],proof)
+
+    def test_offset_pair_missing_alias_or_replaced(self):
+        from fault_injection.b3.service_expert_binding import dimensions
+        for fault in ('missing','reshaped','alias','extra'):
+            self.setUp()
+            self.with_offsets()
+            b,m=self.bindings[0],self.modules[0]
+            if fault=='missing':
+                del m.w2_weight_offset
+            elif fault=='reshaped':
+                m.w13_weight_offset=m.w13_weight_offset.squeeze(-1)
+            elif fault=='extra':
+                m.fused_w2_scale=m.w2_weight_scale
+            else:
+                m.w2_weight_offset=m.w13_weight_offset
+            record=pin(b.target.inventory.cache.model,'layers',0,'experts')
+            b.target.inventory.cache.pins['experts',0]=record
+            with self.assertRaisesRegex(ValueError,'FIELDS|LAYOUT|ALIAS'):
+                dimensions(record,2,8,4,lambda x:29 if x.dtype==torch.int32 else 2)
+                self.stage('budget')
+            self.assertTrue(torch.equal(m.w13_weight_scale,scale_words(self.base[0])))
+
+    def test_offset_bytes_drift_blocks_clean_audit(self):
+        self.with_offsets()
+        self.approve()
+        b=self.bindings[0]
+        b._journal.install()
+        b._journal.reader(PATH,self.modules[0])
+        b._journal.restore()
+        # Bypass the version counter to check the independent byte proof.
+        self.modules[0].w2_weight_offset.data.fill_(1)
+        with self.assertRaisesRegex(ValueError,'QSA_OPERAND_CHANGE'):
+            b.audit()
+
     def test_vote_failure_zero_write_and_release(self):
         for defect in ('op','missing','duplicate','rank','scope','boot','local','nan'):
             self.setUp()

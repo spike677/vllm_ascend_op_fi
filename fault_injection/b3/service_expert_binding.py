@@ -14,6 +14,7 @@ from .service_admission import deployment, location_identity
 from .service_catalogue import CONTRACTS, PROJECTION
 from .service_projection_plan import UNITS
 from .service_expert_reads import GroupedSession
+from .service_expert_storage import LEAVES, OFFSETS
 from .service_reader_bindings import grouped_readers
 from .service_expert_w13 import FIELD, KIND, DOMAIN, Journal
 from .service_mlp import unsharded
@@ -33,6 +34,7 @@ W13_FILTER={'module_glob':W13_MODULE+'.'+FIELD}
 W13_METHOD='W4GroupedW13Scale'
 ACTIVATIONS=tuple(n for n,c in CONTRACTS.items() if c.role==PROJECTION
                   and UNITS.get(c.mode) in ('producer','borrowed_input'))
+ADAPTER='w4a8_grouped.4'
 METHOD='W4GroupedScaleRead'
 ACT_METHOD='W4GroupedActivation'
 SOURCES={
@@ -85,8 +87,14 @@ def dimensions(pin,experts,hidden,local,fmt):
         'w2_weight':((experts,local,hidden//8),torch.int32,29),
         'w2_weight_scale':((experts,1,hidden),torch.int64,2),
         'w2_scale_bias':((experts,hidden),torch.float32,2),
+        # ModelSlim creates both offsets and retains them after NZ repacking.
+        # Neither is a target or a replaceable alias of the quantization scales.
+        'w13_weight_offset':((experts,2*local,1),torch.float32,2),
+        'w2_weight_offset':((experts,hidden,1),torch.float32,2),
     }
-    require({k for k,_,_ in pin.pointers}==expected.keys(),'GROUP_FIELDS')
+    labels={k for k,_,_ in pin.pointers}
+    require(len(pin.pointers)==len(expected) and labels==expected.keys(),
+            'GROUP_FIELDS '+str(sorted(labels^expected.keys())[:4]))
     for key,t,_ in pin.pointers:
         require((tuple(t.shape),t.dtype,int(fmt(t)))==expected[key] and
                 t.is_contiguous() and not t.requires_grad and not t.storage_offset() and
@@ -167,7 +175,7 @@ class Inventory(LinearInventory):
                       sources=source,filter=selected,partial_scope=True,paths=[x.path for x in layers],
                       fused=[x.fused for x in layers],experts=experts,k=k,
                       intermediate=cfg.moe_intermediate_size,hidden=hidden,
-                      required='AllGather/count',adapter='w4a8_grouped.3',
+                      required='AllGather/count',adapter=ADAPTER,protected_offsets=list(OFFSETS),
                       readers=grouped_readers([x.fused for x in layers]))
         physical=()
         if persistent:
@@ -205,7 +213,7 @@ class Inventory(LinearInventory):
 
 
 def verify_group(records,members):
-    require(records and records[0]['dispatch'].get('adapter')=='w4a8_grouped.3',
+    require(records and records[0]['dispatch'].get('adapter')==ADAPTER,
             'GROUP_READER_VERSION')
     verify_record(records,members)
 
@@ -219,14 +227,18 @@ def verify_record(records,members):
             and all(len({r[k]for r in records})==len(records) for k in ('ticket','witness')),
             'GROUP_PARTIES')
     info=records[0]['dispatch']
-    if info.get('adapter')=='w4a8_grouped.3':
+    if info.get('adapter')==ADAPTER:
+        require(info.get('protected_offsets')==list(OFFSETS),'GROUP_OFFSET_SCOPE')
+    else:
+        require('protected_offsets' not in info,'GROUP_READER_VERSION')
+    if info.get('adapter') in ('w4a8_grouped.3',ADAPTER):
         require(info['readers']==grouped_readers(info['fused']), 'GROUP_READER_SET')
     else:
         # Pinned historical development receipts predate the reader table.
         require(info.get('adapter') in ('w4a8_grouped.1','w4a8_grouped.2')
                 and 'readers' not in info, 'GROUP_READER_VERSION')
     if records[0]['method']==ACT_METHOD:
-        require(info['adapter'] in ('w4a8_grouped.2','w4a8_grouped.3')
+        require(info['adapter'] in ('w4a8_grouped.2','w4a8_grouped.3',ADAPTER)
                 and info['unit'] in ('producer','borrowed_input')
                 and UNITS.get(info['mode'])==info['unit']
                 and info['opaque_activation_layers']==[i for i,v in enumerate(info['fused'])
@@ -234,7 +246,7 @@ def verify_record(records,members):
     persistent=records[0]['method']==W13_METHOD
     if persistent:
         require(info.get('reader_kind')==KIND and info.get('domain')==DOMAIN
-                and info.get('field')==FIELD and info['adapter']=='w4a8_grouped.3'
+                and info.get('field')==FIELD and info['adapter'] in ('w4a8_grouped.3',ADAPTER)
                 and info['mode']=='weight_scale' and info['unit']=='persistent_scale'
                 and len(info['paths'])==1 and info['paths'][0].endswith(W13_MODULE[1:])
                 and info['recovery']=='snapshot_with_readback' and not info['opaque_activation_layers'],
@@ -297,8 +309,16 @@ class GroupedBinding(ProducerBinding):
                 fields[site.path+'.'+key]=proof
                 if originals is not None and key==FIELD:
                     originals[site.path+'.'+key]={k:proof[k] for k in ('nbytes','sha256')}
-        require(len(fields)==6*len(inv.layers),'GROUP_FIELD_COUNT')
-        return dict(sha256=fingerprint(fields),count=len(fields),
+        paths=[s.path for s in inv.layers]
+        dispatch=self.target.facts['dispatch']
+        extra=tuple(dispatch.get('protected_offsets',()))
+        require(extra==(OFFSETS if dispatch.get('adapter')==ADAPTER else ()) and
+                set(fields)=={p+'.'+k for p in paths for k in LEAVES+extra},'GROUP_FIELD_COUNT')
+        protected={p+'.'+k:fields[p+'.'+k]['sha256']for p in paths for k in extra}
+        # Retain comparability to six-field cold-load references, while the
+        # full digest and exact clean audit also cover the protected offsets.
+        core=fingerprint({k:v for k,v in fields.items() if k not in protected})
+        return dict(sha256=fingerprint(fields),count=len(fields),quant_sha256=core,offsets=protected,
                     bytes=sum(x['nbytes']for x in fields.values()),rank=inv.identity['rank'],
                     ticket=self.target.scope.ticket)
 
@@ -309,8 +329,17 @@ def prepared_shards(rows,discovery,members):
     for row,rank in zip(rows,members):
         proof=row.get('unmodified') or {}
         site=discovery[str(rank)]
+        dispatch=site['dispatch']
+        protected=dispatch.get('adapter')==ADAPTER
+        expected={p+'.'+k for p in dispatch['paths'] for k in OFFSETS} if protected else set()
+        offsets=proof.get('offsets',{})
+        if (not isinstance(offsets,dict) or offsets.keys()!=expected
+                or any(not isinstance(v,str) or len(v)!=64 for v in offsets.values())
+                or (protected and (dispatch.get('protected_offsets')!=list(OFFSETS)
+                                   or len(proof.get('quant_sha256',''))!=64))):
+            return False
         if (proof.get('rank')!=rank or proof.get('ticket')!=site['ticket'] or
-                proof.get('count')!=6*len(site['dispatch']['paths']) or
+                proof.get('count')!=len(LEAVES)*len(dispatch['paths'])+len(expected) or
                 not isinstance(proof.get('bytes'),int) or proof['bytes']<=0 or
                 type(proof.get('sha256')) is not str or len(proof['sha256'])!=64):
             return False

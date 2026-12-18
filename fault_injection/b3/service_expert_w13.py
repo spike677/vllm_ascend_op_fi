@@ -27,6 +27,10 @@ def check_sizes(dispatch,readback,tp):
     sizes={'w13_weight':e*h*c,'w2_weight':e*c*h//2,
            FIELD:e*2*c*8,'w2_weight_scale':e*h*8,
            'w13_scale_bias':e*2*c*4,'w2_scale_bias':e*h*4}
+    if 'protected_offsets' in dispatch:
+        from .service_expert_storage import OFFSETS
+        require(dispatch['protected_offsets']==list(OFFSETS),'GROUP_W13_OFFSETS')
+        sizes.update(w13_weight_offset=e*2*c*4,w2_weight_offset=e*h*4)
     expected={path+'.'+k:v for k,v in sizes.items()}
     require(readback==expected,'GROUP_W13_READBACK')
     return set(expected)

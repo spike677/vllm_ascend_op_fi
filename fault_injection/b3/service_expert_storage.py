@@ -16,7 +16,8 @@ LEAVES = ('w13_weight','w2_weight','w13_weight_scale','w2_weight_scale',
 FUSED = ('fused_w1_scale','fused_w2_scale')
 MARKERS = ('fused_w1_scale_bias','fused_w2_scale_bias')
 LISTED = LEAVES + ('w13_weight_scale_fp32',) + FUSED
-FIELDS = (LEAVES + ('w13_weight_scale_fp32','w13_weight_offset','w2_weight_offset')
+OFFSETS = ('w13_weight_offset','w2_weight_offset')
+FIELDS = (LEAVES + ('w13_weight_scale_fp32',) + OFFSETS
           + FUSED + MARKERS + tuple(k+'_list' for k in LISTED)
           + tuple('cann_mega_moe_'+k+'_list' for k in LEAVES+FUSED))
 KIND = {key: 'weight' if key.endswith('_weight') else 'weight_scale'

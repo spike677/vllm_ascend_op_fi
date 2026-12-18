@@ -480,7 +480,7 @@ def grouped_report(rep,dispatch,prior):
             and sum(rep['changed_rows'].values())==ev['changed']<=ev['valid']
             and ev['valid']>=total*dispatch['k'] and ev['valid']%(len(edges)*dispatch['k'])==0,
             'GROUP_ROWS')
-    if dispatch.get('adapter')=='w4a8_grouped.3':
+    if dispatch.get('adapter') in ('w4a8_grouped.3','w4a8_grouped.4'):
         terminal=sum(dispatch['fused'])*steps
         physical=ev['valid']+ev['skipped_slots']
         copied=ev.get('private_codes',0)
@@ -585,7 +585,7 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
     dispatch=sites[0]['dispatch']
     if activating:
         require(dispatch['mode']==contract['mode'] and dispatch['unit']==contract['unit']
-                and dispatch['adapter'] in ('w4a8_grouped.2','w4a8_grouped.3'),'GROUP_UNIT')
+                and dispatch['adapter'] in ('w4a8_grouped.2','w4a8_grouped.3','w4a8_grouped.4'),'GROUP_UNIT')
     initial=apis[0]['sites']
     require(contracts_match(sites,initial,name) and dispatch['variant']==contract['version']
             and all(r['witness']==permit['targets'][name][str(r['rank'])] and
@@ -611,7 +611,7 @@ def grouped_cycle(doc,apis,permit,contract,cfe):
         for r,x in enumerate(doc(label+'-query-'+str(i))['ranks']):
             rep=x['value']['report']
             require(rep['ticket']==sites[r]['ticket'],'GROUP_TICKET')
-            if dispatch['adapter']=='w4a8_grouped.3':
+            if dispatch['adapter'] in ('w4a8_grouped.3','w4a8_grouped.4'):
                 recipe=x['value']['recipe']
                 plan=dispatch['readers']
                 require(recipe['reader_bindings']==plan and recipe['consumer_role']=='quantized_product'

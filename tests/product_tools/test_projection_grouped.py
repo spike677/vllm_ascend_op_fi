@@ -279,7 +279,8 @@ class GroupOrder(unittest.TestCase):
         from copy import deepcopy
         from fault_injection.b3.service_reader_bindings import grouped_readers
         dispatch=dict(filter=FILTER,partial_scope=True,required='AllGather/count',
-                      adapter='w4a8_grouped.3',readers=grouped_readers([False,True]),
+                      adapter='w4a8_grouped.4',readers=grouped_readers([False,True]),
+                      protected_offsets=['w13_weight_offset','w2_weight_offset'],
                       paths=['e1','e2'],experts=3,intermediate=32,fused=[False,True])
         rows=[dict(site='test',method=METHOD,dispatch=deepcopy(dispatch),tp=[0,1],rank=i,
                    ownership=dict(layout='intermediate_shard',first=16*i,stop=16*(i+1),experts=[0,3]),
@@ -295,7 +296,9 @@ class GroupOrder(unittest.TestCase):
                     del b['dispatch']['readers']
             with self.assertRaisesRegex(ValueError,'GROUP_READER_'):
                 verify_group(broken,[0,1])
-        prepared=[dict(unmodified=dict(count=12,rank=i,ticket=str(i),sha256=str(i)*64,bytes=1024))
+        prepared=[dict(unmodified=dict(count=16,rank=i,ticket=str(i),sha256=str(i)*64,bytes=1024,
+                  quant_sha256='a'*64,offsets={p+'.'+k:'b'*64 for p in dispatch['paths']
+                                              for k in dispatch['protected_offsets']}))
                   for i in (0,1)]
         discovery={str(i):row for i,row in enumerate(rows)}
         self.assertTrue(prepared_shards(prepared,discovery,[0,1]))
@@ -414,6 +417,7 @@ class InstalledGroup(unittest.TestCase):
                 scale=torch.ones((3,width),dtype=torch.int64)
                 setattr(layer,role+'_weight_scale',scale if role=='w13' else scale.unsqueeze(-2))
                 setattr(layer,role+'_scale_bias',torch.ones((3,width)))
+                setattr(layer,role+'_weight_offset',torch.zeros(3,width,1))
         def execute(batch):
             runner.prepare_inputs(batch)
             for layer in layers:

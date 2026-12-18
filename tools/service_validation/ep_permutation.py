@@ -69,7 +69,7 @@ def trace(rows, step, owners):
     return _trace(rows, step, owners, strict=True)
 
 
-def _trace(rows, step, owners, *, strict):
+def _trace(rows, step, owners, *, strict, destinations=None):
     spans,tags=classes(rows,step)
     scores=check_data(rows,step)
     n=len(tags)
@@ -131,6 +131,8 @@ def _trace(rows, step, owners, *, strict):
         plan=checked_dispatch(source,ids,signed.flatten(),torch.tensor(fused['counts']),spans,
                               experts=256,local_start=local[0])
         check(len(plan.valid)==sum(step['valid']),'EP_VALID')
+        if destinations is not None:
+            destinations.append(plan)
         if first is None:
             first=(plan.logical,plan.valid)
         check(first==(plan.logical,plan.valid), 'EP_DIFFERENT_DOMAIN')
