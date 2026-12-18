@@ -1,0 +1,253 @@
+"""Join archived, independently reviewed projection trials by exact scope.
+
+This is an offline evidence index. A pair is local to a run, selection,
+contract version and installation. No merge grants product or field status.
+"""
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import tarfile
+
+from fault_injection.b3.service_projection_plan import contract_rows
+
+PROGRAMS = ('dcat', 'dcatpfi-registry')
+
+
+def require(ok, label):
+    if not ok:
+        raise ValueError('PROJECTION_INDEX_' + label)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def compare(first, on, restored):
+    """The driver deliberately changes later prompts to exercise continuity."""
+    def index(records):
+        by_key = {(r['input_sha256'], r['index']): r for r in records}
+        require(len(by_key) == len(records) > 0, 'CHOICE')
+        return by_key
+
+    base, work, off = map(index, (first, on, restored))
+    require(base.keys() == work.keys() == off.keys(), 'PROMPT')
+    out = []
+    for key, b in base.items():
+        w, end = work[key], off[key]
+        require(all(isinstance(x['tokens'], list) and x['tokens'] for x in (b, w, end)), 'TOKENS')
+        def text_delta(x):
+            if all(isinstance(v.get('text'), str) and v['text'] for v in (b, x)):
+                return b['text'] != x['text']
+            return None
+        out.append(dict(input=key[0], index=key[1],
+                        on_token_changed=b['tokens'] != w['tokens'],
+                        off_token_changed=b['tokens'] != end['tokens'],
+                        on_text_changed=text_delta(w),
+                        off_text_changed=text_delta(end)))
+    return out
+
+
+def check_pair(cycles, contract):
+    require(len(cycles) == 2 and {c['program'] for c in cycles} == set(PROGRAMS), 'ENTRIES')
+    require(len({c['scope'] for c in cycles}) == 1, 'SCOPE')
+    for c in cycles:
+        require(c['variant'] == contract['name'] and c['public'] == contract['public']
+                and c['version'] == contract['version'] and not c['qualification_granted'], 'VARIANT')
+        require(c['states_restored'] is True and c['waves'], 'RESTORE')
+        ranks = len(c['calls'])
+        require(ranks > 0 and len(c['distribution']) == ranks, 'MEMBERS')
+        for key in ('hits', 'readers', 'calls'):
+            increments = [w[key] for w in c['waves']]
+            require(all(len(row) == ranks and all(type(n) is int and n >= 0 for n in row)
+                        for row in increments), 'INCREMENTS')
+            require([sum(col) for col in zip(*increments)] == c[key], 'TOTAL')
+        require(all(h <= used <= reads for h, used, reads in
+                    zip(c['hits'], c['calls'], c['readers'], strict=True)), 'READER')
+        require(c['both'] == all(c['hits']), 'MEMBER_HITS')
+    return all(c['both'] and c['persistent'] and c['change_on_all_paths'] for c in cycles)
+
+
+def worker_checks(clean, workers, generation, run, name):
+    require([row['rank'] for row in clean] == [w['rank'] for w in workers] and clean, 'CLEAN_GROUP')
+    for rec, w in zip(clean, workers, strict=True):
+        require(rec['boot'] == w['boot'] and rec['generation'] == generation
+                and rec['name'] == name and rec['service'] == run, 'WORKER')
+        require(all(rec[k] is True for k in ('ok','bytes_verified','idle_audit','restored','synchronized'))
+                and all(rec[k] == 0 for k in ('hooks','leases','bindings','owners'))
+                and rec['binding'] is None and rec['report'] == dict(idle=True, pins=0), 'AUDIT')
+
+
+def entry(doc, r, c, workers):
+    prefix = ('dcat-' if c['program'] == 'dcat' else 'cfe-') + c['public'].split('.')[-1] + '-'
+    def read(name):
+        return doc('device/' + prefix + name)
+    opened = read('open')
+    cleaned = read('clean')
+    result = read('result')
+    require(all(x['outcome'] == 'applied' and x['exit_code'] == 0 for x in (opened, cleaned))
+            and cleaned['recovery_proven'] and cleaned['active_key'] is None, 'RESULT')
+    require([x['evidence']['operation'] for x in (opened, cleaned)] == c['operation']
+            and result['audit'] and result['entry'] == c['program'] and result['name'] == c['variant']
+            and result['selection'] == r['scope'] and not result['qualification_granted'], 'CHAIN')
+    require(result['owner'] == opened['active_key'], 'OWNER')
+    key = [r['run'],result['owner']['owner'],c['generation'],c['variant']]
+    require(opened['active_key']['key'] == key, 'LEASE')
+    sites = opened['evidence']['discovery']
+    require(len(sites) == len(workers) == len(c['calls']), 'WORKERS')
+    for w in workers:
+        s = sites[str(w['rank'])]
+        require(s['dispatch']['selection'] == c['scope']
+                and s['dispatch']['manifest'] == r['manifest'], 'SELECTION')
+    worker_checks(cleaned['evidence']['verify'], workers, c['generation'], r['run'], c['variant'])
+    observed = set()
+    routed = set()
+    delta = {k:[0]*len(workers) for k in ('hits','calls','readers')}
+    for index, wave in enumerate(c['waves']):
+        response = read('query-' + str(index))
+        require(response['exit_code'] == 0 and response['identity'] == workers
+                and response['service'] == r['run'] and response['active_key'] == opened['active_key']
+                and len(response['ranks']) == len(workers), 'QUERY')
+        for j, (row, worker) in enumerate(zip(response['ranks'], workers, strict=True)):
+            value = row['value']
+            require(row['ok'] and row['rank'] == worker['rank']
+                    and value['owner'] == key[1] and value['recipe']['name'] == key[3], 'QUERY_OWNER')
+            observed.add(value['recipe']['consumer'])
+            report = value['report']
+            counts = report['attempts']
+            for rec in report.get('routes', ()):
+                if isinstance(rec, dict) and 'consumers' in rec:
+                    routed.update(rec['consumers'])
+            require(not counts.get('failed') and not report.get('first_failure'), 'FAILED_READ')
+            for field, total in [('hits', counts['hits']), ('calls', counts['consumed']),
+                                 ('readers', report['readers'])]:
+                delta[field][j] += wave[field][j]
+                require(delta[field][j] == total, 'STEP_TOTAL')
+    require(len(observed) == 1, 'READER_DRIFT')
+    effects = compare(read('base'), read('wave-0'), read('restored'))
+    require(c['changed'] == [x['on_token_changed'] for x in effects] and
+            c['restored_equal'] == [not x['off_token_changed'] for x in effects], 'EFFECT')
+    return dict(program=c['program'], generation=c['generation'], operations=c['operation'],
+                selection=c['scope'], reported_consumer=observed.pop(),
+                routed_consumer_chain_members=sorted(routed),
+                changes=c['hits'], consumed=c['calls'], readers=c['readers'],
+                repeated=c['persistent'], all_paths_changed=c['change_on_all_paths'],
+                state_restored=True, choices=effects)
+
+
+def window(folder, source):
+    """Use the reviewed per-window verdict. Verify joins against its sealed records."""
+    folder, source = Path(folder), Path(source)
+    raw = source.read_bytes()
+    r = json.loads(raw)
+    arc = folder / 'evidence.tar.gz'
+    with arc.open('rb') as f:
+        sha = hashlib.file_digest(f, 'sha256').hexdigest()
+    require(sha == r['archive'] and r['partial_scope'] and r['dedicated']
+            and not r['yellow_elf'] and not r['qualification_granted'], 'ARCHIVE')
+    # Read the compressed archive forward once. Store only JSON receipts.
+    with tarfile.open(arc, 'r|gz') as tar:
+        blobs = {}
+        for m in tar:
+            if not m.isfile() or not m.name.endswith('.json'):
+                continue
+            require(m.name not in blobs, 'DUPLICATE')
+            blobs[m.name] = tar.extractfile(m).read()
+
+    def doc(name):
+        return json.loads(blobs[name + '.json'])
+
+    for prefix in ('device/', 'check/'):
+        files = doc(prefix + 'files')
+        require(all(files.get(k[len(prefix):]) == digest(v) for k, v in blobs.items()
+                    if k.startswith(prefix) and k != prefix+'files.json'), 'RECEIPT')
+    state = doc('device/state')
+    build, profile = doc('in/build'), doc('in/profile')
+    pre, capture = doc('check/precheck'), doc('check/producer-scope')
+    require(build['sha256'] == r['wheel'] and profile['protocol'] == r['protocol']
+            and pre['software']['sha256'] == r['implementation'] and state['model'] == r['model']
+            and state['image'] == r['image'] and state['phase'] == 'FINISHED' and state['devices_used']
+            and not state['qualification_granted'] and r['manifest'] == capture['manifest']
+            and r['scope'] == capture['filter'], 'INSTALL')
+    apis = doc('device/startup')
+    require(len(apis) == profile.get('api_count', len(apis)) == 1, 'FRONTEND')
+    api, = apis
+    workers = api['identity']
+    require([w['rank'] for w in workers] == api['members']
+            and len({w['boot'] for w in workers}) == len(workers)
+            and len(set(api['members'])) == len(workers) and workers, 'BOOT')
+    release = doc('device/release')
+    cycles = r['cycles']
+    require(release == r['release'] and release['removed'] and release['exit'] == 0
+            and len(cycles) == release['completed'] == 2 * len(capture['contracts'])
+            and [c['generation'] for c in cycles] == list(range(1, len(cycles) + 1))
+            and len({op for c in cycles for op in c['operation']}) == 2*len(cycles), 'CYCLES')
+    expected = {c['name']: c for c in contract_rows()}
+    declared = {c['name']: c['public'] for c in capture['contracts']}
+    require(declared == pre['variants'] and len(declared) == len(capture['contracts'])
+            and set(declared) == {c['variant'] for c in cycles}, 'DECLARED')
+    pairs = []
+    for contract in capture['contracts']:
+        name = contract['name']
+        pair = [c for c in cycles if c['variant'] == name]
+        complete = check_pair(pair, contract)
+        meta = expected.get(name)
+        equal = meta is not None and all(type(contract[k]) is type(v) and contract[k] == v
+                                         for k, v in meta.items())
+        pairs.append(dict(contract=contract, matches_current_contract=equal,
+                          reviewed_selected_paths=complete,
+                          entries=[entry(doc, r, c, workers) for c in pair]))
+    require(sorted(r['dual_pass']) == sorted(p['contract']['name'] for p in pairs
+                                             if p['reviewed_selected_paths']), 'REVIEW')
+    fields = ('rank','boot','hardware','tp','ep','replica','profile','eager',
+              'prefix','async_scheduling','capacity')
+    return dict(source=source.name, review_sha=digest(raw), archive_sha=sha, run=r['run'],
+                software=r['implementation'], wheel=r['wheel'], commit=build['commit'],
+                model=profile['model'], model_identity=r['model'], image=r['image'],
+                api_count=len(apis), tp_groups=api['tp_groups'],
+                workers=[{k:w[k] for k in fields if k in w} for w in workers],
+                protocol=r['protocol'], selection=r['scope'], manifest=r['manifest'], pairs=pairs)
+
+
+def combine(windows):
+    require(len({w['run'] for w in windows}) == len({w['archive_sha'] for w in windows})
+            == len(windows) > 0, 'DUPLICATE_WINDOW')
+    stats = {}
+    for model in sorted({w['model'] for w in windows}):
+        counts = Counter()
+        for w in windows:
+            if w['model'] != model:
+                continue
+            for pair in w['pairs']:
+                counts['scoped_pairs'] += 1
+                counts['selected_paths_pairs'] += int(pair['reviewed_selected_paths'])
+                for c in pair['entries']:
+                    counts['cycles'] += 1
+                    counts['state_restored'] += int(c['state_restored'])
+                    for x in c['choices']:
+                        counts['choices'] += 1
+                        for field in ('on_token_changed','off_token_changed','on_text_changed','off_text_changed'):
+                            if x[field] is None:
+                                counts[field+'_unavailable'] += 1
+                            else:
+                                counts[field] += int(x[field])
+        stats[model] = dict(counts)
+    return dict(schema=1, scope='historical_selected_paths_by_run',
+                qualification_granted=False, yellow_elf=False,
+                stats=stats, windows=windows)
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--reports', type=Path, required=True)
+    parser.add_argument('folders', nargs='+', type=Path)
+    options = parser.parse_args()
+    trials = []
+    for folder in options.folders:
+        tag = folder.name.rsplit('-', 1)[-1]
+        trials.append(window(folder, options.reports / (tag + '-review.json')))
+    print(json.dumps(combine(trials), ensure_ascii=False, indent=2, sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()

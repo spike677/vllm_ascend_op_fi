@@ -339,3 +339,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - vprod100b 守卫 657543 已结束，原件 .codex-tmp/dcat-blue-1215-service-vprod100b/evidence.tar.gz SHA256 bf394cb919775f5aa226b1d5ee78ed2ae260ff2a25bf8dae643a19b89bf0beaa。仅停止实占卡 5 的 ATK 5caf1271c4be。第 9 行挂接报 inv 未定义，[两秩已回滚](vprod100b-review.json)，退出前两个正常请求完成。退场出现 EngineDeadError、强制回收和 4 个共享内存告警。专用容器已撤，卡 2/5 OK 无句柄和计算进程，/home 74 GiB。修复绑定依赖的来源后按影响范围复验。
 
 - vprod101 已完成，守卫 754889。归档 .codex-tmp/dcat-blue-1215-service-vprod101/evidence.tar.gz SHA256 efeb38f39b66e8bb6be32ec33fa00d69f34a948b52584c4eae4546a891325fa6。卡 5 的 ATK 在开窗前退出，守卫未停容器。12 次同代恢复通过，[5 个变体双入口选中路径有改变](vprod101-review.json)，20 仅 W13 部分改变。60 个请求完成，关停告警见决策记录。守卫与服务已退出，双卡 OK 且无句柄，/home 74 GiB，后到 PTQ 留原状。接量化按变体与制品的范围对账及 Qwen4 双引擎路由，维持无自动接续。
+
+- dev102 e4415d69 完成[显示勘误回放](vprod101-readers-replay.json)及[11 窗按范围对账](projection-coverage102.json)。80 次状态恢复，保留 21 次清理后同题 token 差异。无新增设备验证和资格。继续 Qwen4 双引擎按来源和专家归属处理临时操作数，先核真实分派及无效行，不用两个 B1 合成同批。

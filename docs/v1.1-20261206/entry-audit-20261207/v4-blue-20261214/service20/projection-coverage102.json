@@ -1,0 +1,4500 @@
+{
+  "qualification_granted": false,
+  "schema": 1,
+  "scope": "historical_selected_paths_by_run",
+  "stats": {
+    "q4": {
+      "choices": 36,
+      "cycles": 36,
+      "off_text_changed": 21,
+      "off_token_changed": 21,
+      "on_text_changed": 31,
+      "on_token_changed": 31,
+      "scoped_pairs": 18,
+      "selected_paths_pairs": 13,
+      "state_restored": 36
+    },
+    "v41": {
+      "choices": 44,
+      "cycles": 44,
+      "off_text_changed": 0,
+      "off_token_changed": 0,
+      "on_text_changed": 2,
+      "on_text_changed_unavailable": 2,
+      "on_token_changed": 4,
+      "scoped_pairs": 22,
+      "selected_paths_pairs": 19,
+      "state_restored": 44
+    }
+  },
+  "windows": [
+    {
+      "api_count": 1,
+      "archive_sha": "95739f66106251744dabe95bca44fc5943e11d77b728028364f0829f081e449c",
+      "commit": "8530f46e12ffb80cc54dfed210576a411fc8ea1e",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "manifest": "b983c4277ee5f855156599110d3511a5f9f11461b0796b3da4ee96fe85575128",
+      "model": "q4",
+      "model_identity": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "不改权重和输入原件",
+            "mode": "saturation",
+            "name": "b3.row9.quant_saturation",
+            "public": "quant.saturation",
+            "recovery": "release_private",
+            "relation": "逐行尺度缩小到 1/256 并重算整数",
+            "row": 9,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                460,
+                460
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                460,
+                460
+              ],
+              "generation": 1,
+              "operations": [
+                "a1307fbe4376cf37815aa0f4dd17ed75",
+                "f661f8394699c9e37c20b2d646600d9c"
+              ],
+              "program": "dcat",
+              "readers": [
+                460,
+                460
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                440,
+                440
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 2,
+              "operations": [
+                "2803c8a8a368c97ebf217fa30e135785",
+                "fa4cb17f1bf476e843e027b1cdec6c76"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "保留 INT8 码域，排除填充和单序列",
+            "mode": "shared_int8",
+            "name": "b3.row10.batch_scale_crowding",
+            "public": "quant.batch_scale_crowding",
+            "recovery": "release_private",
+            "relation": "真实同批有效行共享最大绝对值除以 127 的尺度",
+            "row": 10,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                120,
+                120
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 3,
+              "operations": [
+                "4d987002f8640acae0baceae9e2a5382",
+                "c1f5f58e903b284ea95f3d5d789afa4f"
+              ],
+              "program": "dcat",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                120,
+                120
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 4,
+              "operations": [
+                "aac89348e99a0914529ecf99b29047f6",
+                "dffa64f0a700f80b7bf3fc6a436a8301"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改输入原件，不保留旧整数冒充重量化",
+            "mode": "requant_scale",
+            "name": "b3.row10.scale_overestimate",
+            "public": "quant.scale_overestimate",
+            "recovery": "release_private",
+            "relation": "逐行尺度放大 64 倍后重新量化",
+            "row": 10,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                440,
+                440
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 5,
+              "operations": [
+                "763684e747deddafcaa5f2c47b94f8a8",
+                "5c7437f1d8fa312e0dfad7e48d793c8e"
+              ],
+              "program": "dcat",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                440,
+                440
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 6,
+              "operations": [
+                "eb600129f3d8095a47341a69b05694c9",
+                "9c795a5f9a1c529c9ac8ace9c47ba3d0"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 256,
+            "invariant": "传递原尺度",
+            "mode": "requant",
+            "name": "b3.row11.activation_requant",
+            "public": "quant.activation_requant",
+            "recovery": "release_private",
+            "relation": "量化前输入放大 256 倍再编码",
+            "row": 11,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                440,
+                440
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 7,
+              "operations": [
+                "0870ac9e24db999ff2c780eb79f7e50e",
+                "42ba9def21ee16fad3eaa12a48568f0c"
+              ],
+              "program": "dcat",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                440,
+                440
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 8,
+              "operations": [
+                "27d951a3a8f2ed5c269dff0738bb6b6d",
+                "d38f1592a5266e2ac0d836a5bad746db"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "不跨请求，不改尺度，短区间跳过",
+            "mode": "previous",
+            "name": "b3.row20.input_buffer_swap",
+            "public": "projection.input_buffer_swap",
+            "recovery": "restore_borrowed_codes",
+            "relation": "每个有效区间末行编码使用同序列前一行",
+            "row": 20,
+            "unit": "borrowed_input",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                140,
+                140
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 11,
+              "operations": [
+                "c714ab62a1736866862d494fcde5dcfb",
+                "adc630bde7804133c95013892dd4466c"
+              ],
+              "program": "dcat",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                140,
+                140
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                460,
+                460
+              ],
+              "generation": 12,
+              "operations": [
+                "b56b787ff7b6df42ede1c52bf92bd049",
+                "844a71ce9e64791373190d2295426c9d"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                460,
+                460
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "保留整数编码和生产侧尺度",
+            "mode": "transfer",
+            "name": "b3.row31.scale_transfer_corruption",
+            "public": "quant.scale_transfer_corruption",
+            "recovery": "release_private",
+            "relation": "送入矩阵乘的激活尺度缩小到 1/256",
+            "row": 31,
+            "unit": "consumer_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                440,
+                440
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 13,
+              "operations": [
+                "b9fdaab4bcaecd475c4f561027352993",
+                "b06006def05f0f6d1d0c4381f9431d85"
+              ],
+              "program": "dcat",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                440,
+                440
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 14,
+              "operations": [
+                "14b0deba3b20afd8d0309b24575d659b",
+                "621c412caeb45358f71b1c824ae4090e"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "尺度不变，不将向下取整等同向零截断",
+            "mode": "floor_fixed",
+            "name": "b3.row37.rounding_bias",
+            "public": "quant.rounding_bias",
+            "recovery": "release_private",
+            "relation": "仅将可复算为最近舍入的元素改为向下取整",
+            "row": 37,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                440,
+                440
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 9,
+              "operations": [
+                "3fc33fb0e5e2f78f415eea1bd3412be2",
+                "38931df513e6d3c64cf81ef593bcfa76"
+              ],
+              "program": "dcat",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                440,
+                440
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "46c83e460d708152225df9bce5e007aaab6103713c19288cfcef34512df461a0",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                440,
+                440
+              ],
+              "generation": 10,
+              "operations": [
+                "345a5f2bcbdbb07f619750126d29f674",
+                "c8dc4f07c32e958c2767a8911d20b3a2"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                440,
+                440
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "89b57cc1939b056ddb4a69c9302dc1c48c88ae37993a1d7741040fbdbd793c75",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "qsa-boundary",
+      "review_sha": "ad99fa35a645571d1ce9db8e97b6ecd82680a0cb0fe7efb7f2717153353507bc",
+      "run": "857806ffe8e713d46c1d5d09df117f77",
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "software": "283af1d1e45c50cfd1be8565eb8e3186e58a378b89bfe3fd420e704d34cdeb6c",
+      "source": "qprod75-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "6555f64ce7233fc6c700c4ad1fd7213c7dedd44e81c14edd18b6f5ab1620397f",
+      "workers": [
+        {
+          "async_scheduling": true,
+          "boot": "89a6fa6b077a02820fed8d8a01c937bd",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "boot": "32700dc7217f3da75a064a5ccaa16a0b",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "ec2199b4eaadc3ee7cd0de903bf44905d18c8fcb4675fc5feada560d80f0d4fd",
+      "commit": "f31e8538df1253176d8505cfae292afa74bbd858",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "manifest": "b983c4277ee5f855156599110d3511a5f9f11461b0796b3da4ee96fe85575128",
+      "model": "q4",
+      "model_identity": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "保留整数编码和生产侧尺度",
+            "mode": "transfer",
+            "name": "b3.row31.scale_transfer_corruption",
+            "public": "quant.scale_transfer_corruption",
+            "recovery": "release_private",
+            "relation": "送入矩阵乘的激活尺度缩小到 1/256",
+            "row": 31,
+            "unit": "consumer_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                1600,
+                1600
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1600,
+                1600
+              ],
+              "generation": 1,
+              "operations": [
+                "5851cd13319bae69bd40e2cd8f752b41",
+                "0d8fb73ba1ccf7e91e54c294cef03d84"
+              ],
+              "program": "dcat",
+              "readers": [
+                1600,
+                1600
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                1520,
+                1520
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 2,
+              "operations": [
+                "452c55979430d75a51ef984ed16674f7",
+                "5283386c40c7768cbce359308c5ca806"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "q4-grouped-scale",
+      "review_sha": "ae5062d1c392457d538cb40a8f80ac6d1745abc8801503b7be76359006868db1",
+      "run": "1d6490db76175117b606e8967220a104",
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "software": "37d5b5a6921f6c99ae4f7150b429784a2bfd5c5da329fc5a1994f7826f9975e6",
+      "source": "qprod78b-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "29944401506df97361a5b91deca87c24e943d86babbec38f280ef14da131872c",
+      "workers": [
+        {
+          "async_scheduling": true,
+          "boot": "f87b4b12fbf8178ffaafaf63a5c22808",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "boot": "8ff536537984aa1d25b4a0cc4127f0b0",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "481a1d888e151e01f8908b3895c7dcb16913e94f314e8a3b4a5499599ad17df5",
+      "commit": "72b51298ad5765a0fb5f85eae66352295c617470",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "manifest": "b983c4277ee5f855156599110d3511a5f9f11461b0796b3da4ee96fe85575128",
+      "model": "q4",
+      "model_identity": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "不改权重和输入原件",
+            "mode": "saturation",
+            "name": "b3.row9.quant_saturation",
+            "public": "quant.saturation",
+            "recovery": "release_private",
+            "relation": "逐行尺度缩小到 1/256 并重算整数",
+            "row": 9,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": false,
+              "changes": [
+                800,
+                800
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1600,
+                1600
+              ],
+              "generation": 1,
+              "operations": [
+                "60b9b1613c4055eb9e98edb1ddfa52bf",
+                "6799dcbf2919345ff2df1ba1620ea97e"
+              ],
+              "program": "dcat",
+              "readers": [
+                1600,
+                1600
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": false,
+              "changes": [
+                760,
+                760
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 2,
+              "operations": [
+                "d08ca0da69c26c741b47ed0c5c6cba1f",
+                "2a022b8a078083c4ab38f0914fca1da3"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": false
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "保留 INT8 码域，排除填充和单序列",
+            "mode": "shared_int8",
+            "name": "b3.row10.batch_scale_crowding",
+            "public": "quant.batch_scale_crowding",
+            "recovery": "release_private",
+            "relation": "真实同批有效行共享最大绝对值除以 127 的尺度",
+            "row": 10,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": false,
+              "changes": [
+                275,
+                275
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 3,
+              "operations": [
+                "1dd6b3f79ae6c1ffe50b68615cd2be83",
+                "1d3c83c1c6843b593666fe40fe049632"
+              ],
+              "program": "dcat",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": false,
+              "changes": [
+                276,
+                276
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 4,
+              "operations": [
+                "17f46ea1f7f2468c0a21a2e0cf41bb79",
+                "97fef0f076b19c1136141ecb11497808"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": false
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改输入原件，不保留旧整数冒充重量化",
+            "mode": "requant_scale",
+            "name": "b3.row10.scale_overestimate",
+            "public": "quant.scale_overestimate",
+            "recovery": "release_private",
+            "relation": "逐行尺度放大 64 倍后重新量化",
+            "row": 10,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": false,
+              "changes": [
+                760,
+                760
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 5,
+              "operations": [
+                "ed17b88c44d9662bff90d59302ce379f",
+                "e8876a398f9f1cba9137e3a9d344e1e4"
+              ],
+              "program": "dcat",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": false,
+              "changes": [
+                760,
+                760
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 6,
+              "operations": [
+                "9259fa346cba951fb1011e06e1f1cf7f",
+                "8a16fd2cdd5ab73e46650d035c2dc501"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": false
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 256,
+            "invariant": "传递原尺度",
+            "mode": "requant",
+            "name": "b3.row11.activation_requant",
+            "public": "quant.activation_requant",
+            "recovery": "release_private",
+            "relation": "量化前输入放大 256 倍再编码",
+            "row": 11,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": false,
+              "changes": [
+                760,
+                760
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 7,
+              "operations": [
+                "948d477dabf50eab5ab75b31b8fed0f5",
+                "7e4c6681e48d1146ffeac017cc5d516f"
+              ],
+              "program": "dcat",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": false,
+              "changes": [
+                760,
+                760
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 8,
+              "operations": [
+                "f364f7d003bdc6965072e43b78b8006b",
+                "1a4b6be5a4209fccebb5c8dcdf1dbac8"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": false
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "不跨请求，不改尺度，短区间跳过",
+            "mode": "previous",
+            "name": "b3.row20.input_buffer_swap",
+            "public": "projection.input_buffer_swap",
+            "recovery": "restore_borrowed_codes",
+            "relation": "每个有效区间末行编码使用同序列前一行",
+            "row": 20,
+            "unit": "borrowed_input",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                477,
+                477
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 9,
+              "operations": [
+                "b2d60e0b6b2f67f52ab0bb7b1eb35c97",
+                "3f19f3f35c1cf2744df08b1ac2fd821c"
+              ],
+              "program": "dcat",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                555,
+                556
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 10,
+              "operations": [
+                "4217b2a918135b836d5775ac6a206507",
+                "99a8d8b4d1645497d458f17358be9bb0"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "尺度不变，不将向下取整等同向零截断",
+            "mode": "floor_fixed",
+            "name": "b3.row37.rounding_bias",
+            "public": "quant.rounding_bias",
+            "recovery": "release_private",
+            "relation": "仅将可复算为最近舍入的元素改为向下取整",
+            "row": 37,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": false,
+              "changes": [
+                760,
+                760
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 11,
+              "operations": [
+                "31585ab726c0d210b0becc4265e363f4",
+                "9c4baa7d10e3ccc4325be2fd921b8361"
+              ],
+              "program": "dcat",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": false,
+              "changes": [
+                760,
+                760
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                1520,
+                1520
+              ],
+              "generation": 12,
+              "operations": [
+                "7140e17d16aa104fba98973dc551b0fd",
+                "e0e19a34e43d3f0896a5977fc645cbfc"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                1520,
+                1520
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "6a35b2199a5baa6cab55eac9236c8fb3638ccc2c0827c5575596e2ac1a311086",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": false
+        }
+      ],
+      "protocol": "q4-grouped-activation",
+      "review_sha": "2b9b7933c5d83b8fa6a0c24cfe95d2d5fd2d61d60ad7d34b084fb01a00fecad8",
+      "run": "1fbdfe03941b43ac108249d044fcd157",
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "software": "f29ebd9826b7c36dc15ffb9a82dca0ca2aab79809b4ade3e98e5b09bcfdee212",
+      "source": "qprod79-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "5db63ab1fb7ec26b6d32d95742882b932d8128f9db2256c93fb2183c84ecaded",
+      "workers": [
+        {
+          "async_scheduling": true,
+          "boot": "f8c96684851d0428357024072ae77f84",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "boot": "e0269a4001f03bc1c946a368f653b7ad",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "6d1a22c8f535086c399b0f1592bb34b2d6133d87586d11ddabcf19d4719ae7b1",
+      "commit": "4dfaaf3056a8ae1af08c3611638b6d3e30399308",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "model": "q4",
+      "model_identity": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 96,
+            "invariant": "不改权重尺度、物理地址和其他分片",
+            "mode": "weight",
+            "name": "b3.row2.weight_requant",
+            "public": "weight.requant_bias",
+            "recovery": "snapshot_with_readback",
+            "relation": "整数权重加 96 并饱和到 INT8",
+            "row": 2,
+            "unit": "persistent_weight",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                400,
+                400
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                400,
+                400
+              ],
+              "generation": 1,
+              "operations": [
+                "d8a85c9154e53eebea41a142b08edae6",
+                "12aec879d8e77dbb140b307007ff642e"
+              ],
+              "program": "dcat",
+              "readers": [
+                400,
+                400
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "81936a1e05979a666fed7f97e3f87079c5ec3bc1f0f00cbd080d88849a9aee6e",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                380,
+                380
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                380,
+                380
+              ],
+              "generation": 2,
+              "operations": [
+                "810d2156b94166c29782128d9802a407",
+                "d64db6bfa99a819e247ba546f1a1e9b2"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                380,
+                380
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "81936a1e05979a666fed7f97e3f87079c5ec3bc1f0f00cbd080d88849a9aee6e",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改权重，派生 FP32 尺度同步恢复",
+            "mode": "weight_scale",
+            "name": "b3.row21.weight_scale_corruption",
+            "public": "weight.scale_corruption",
+            "recovery": "snapshot_with_readback",
+            "relation": "权重尺度全换为最大绝对值的 64 倍",
+            "row": 21,
+            "unit": "persistent_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                380,
+                380
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                380,
+                380
+              ],
+              "generation": 3,
+              "operations": [
+                "32368a0bb90d4af67d977789b22e453e",
+                "d677f2e6a4ad83d94549d5f80b36a44d"
+              ],
+              "program": "dcat",
+              "readers": [
+                380,
+                380
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "81936a1e05979a666fed7f97e3f87079c5ec3bc1f0f00cbd080d88849a9aee6e",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                380,
+                380
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                380,
+                380
+              ],
+              "generation": 4,
+              "operations": [
+                "19f9c6ebd473b30c96805f99fddbc981",
+                "ad42d45d4ea9be6070c7498f1c7cf2db"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                380,
+                380
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "81936a1e05979a666fed7f97e3f87079c5ec3bc1f0f00cbd080d88849a9aee6e",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "qsa-snapshots",
+      "review_sha": "acfe0c6c594d9f6749919b4ce95655e43eeb8fd3c45e64fd321a6b15cd7f3ae9",
+      "run": "70939e711338bbb4cf45c18e4e320916",
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "software": "e03ad6cd2215c2678da1fb5c1889557f8cdcd32c9698096adaf37ae8d3d84a23",
+      "source": "qprod90-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "99fb57d2df671445b0f80e829c4a42b14976ae2d684f3dfae179a473b7cd3008",
+      "workers": [
+        {
+          "async_scheduling": true,
+          "boot": "8ec25c3761742c5ed7ce21b098cec42b",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "boot": "dd614692643cc85a2b64061809b623b7",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "5258854305dfcd6126e19079be03e9ed838424228ce6c139971fd9b0558a5392",
+      "commit": "b46ea58715cfa23cf3d6fdbf080216f6597d66cb",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "model": "q4",
+      "model_identity": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改权重，派生 FP32 尺度同步恢复",
+            "mode": "weight_scale",
+            "name": "b3.row21.weight_scale_corruption",
+            "public": "weight.scale_corruption",
+            "recovery": "snapshot_with_readback",
+            "relation": "权重尺度全换为最大绝对值的 64 倍",
+            "row": 21,
+            "unit": "persistent_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                20,
+                20
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                40,
+                40
+              ],
+              "generation": 1,
+              "operations": [
+                "62ec0a39fdeb1f7f341b773d7fd590d3",
+                "6f723912575749eb49c288137293e57c"
+              ],
+              "program": "dcat",
+              "readers": [
+                40,
+                40
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "f52900457f8ab41d0b752995982ba74bf846c7d799d08782ee2b33c91f3d6a3c",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                19,
+                19
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": true,
+                  "off_token_changed": true,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                38,
+                38
+              ],
+              "generation": 2,
+              "operations": [
+                "a42b9f6b0ed63680e500788af2afa958",
+                "1fba3f582c744ca2eefa8581fd205cd6"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                38,
+                38
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "f52900457f8ab41d0b752995982ba74bf846c7d799d08782ee2b33c91f3d6a3c",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "q4-w13-snapshots",
+      "review_sha": "4fa5911300069915e69ebaaa3ff8fadec80bcede1192fed9a05855f26e87f441",
+      "run": "b09897676d4c908bea5cd1f524437ef3",
+      "selection": {
+        "module_glob": "*.0.mlp.experts.routed_experts.w13_weight_scale"
+      },
+      "software": "abd38889c81088050d87527d3e46a578ed15f0d378f81e6a3151f66685b3eadc",
+      "source": "qprod94b-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "4ca1c6ee1613fb393e4ab0ebfef03fab8c7717f045f8d8972e43e5144d4358f7",
+      "workers": [
+        {
+          "async_scheduling": true,
+          "boot": "815c7d6a0bd214460565492f2090b212",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "boot": "520179605d6d3bc0dac7e1c5cdf6dac8",
+          "capacity": 8,
+          "eager": true,
+          "ep": null,
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4-tp2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "9214a842ebe623aa4da82a8eeadb243be8cc0d72c62314ed5edc3b88a3474783",
+      "commit": "202a2fa0d94370f1c9c73584dbfa917d44c9d2a5",
+      "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+      "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "model": "q4",
+      "model_identity": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改权重，派生 FP32 尺度同步恢复",
+            "mode": "weight_scale",
+            "name": "b3.row21.weight_scale_corruption",
+            "public": "weight.scale_corruption",
+            "recovery": "snapshot_with_readback",
+            "relation": "权重尺度全换为最大绝对值的 64 倍",
+            "row": 21,
+            "unit": "persistent_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                17,
+                17
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                17,
+                17
+              ],
+              "generation": 1,
+              "operations": [
+                "10909a4f3fd60880a749e5ea3fcd4a6c",
+                "145f4bf90bf7eb00d57505d4247aaa78"
+              ],
+              "program": "dcat",
+              "readers": [
+                34,
+                34
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "f52900457f8ab41d0b752995982ba74bf846c7d799d08782ee2b33c91f3d6a3c",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                16,
+                16
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                16,
+                16
+              ],
+              "generation": 2,
+              "operations": [
+                "67fb23cfeab16c052e8c8f16a6f54775",
+                "2f4872c088b2ec28b87bbb36e1ad30ec"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                32,
+                32
+              ],
+              "repeated": true,
+              "reported_consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "f52900457f8ab41d0b752995982ba74bf846c7d799d08782ee2b33c91f3d6a3c",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "q4-ep-w13-snapshots",
+      "review_sha": "c11ed648b4fdb72573993dee52fb057282426b995ffb231fe819d0ef5b4b286e",
+      "run": "5d9222581f1c11e3a83779a0a67c176d",
+      "selection": {
+        "module_glob": "*.0.mlp.experts.routed_experts.w13_weight_scale"
+      },
+      "software": "b3fe20c6c3e6f6f1e39254967839ee8a900076ceb43ef72f427cd64e6b1fb654",
+      "source": "qprod95-review.json",
+      "tp_groups": {
+        "0": [
+          0
+        ],
+        "1": [
+          1
+        ]
+      },
+      "wheel": "098962c88da8c6109f004720ee8386e158b436fc63d1545684d7aacd473b58d2",
+      "workers": [
+        {
+          "async_scheduling": true,
+          "boot": "072777e46c99845c821eb86fcda0e2a0",
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4",
+          "rank": 0,
+          "replica": {
+            "dp": [
+              0,
+              1
+            ],
+            "engine": 0,
+            "ep": [
+              0,
+              1
+            ],
+            "profile": "q4",
+            "rank": 0,
+            "run": "5d9222581f1c11e3a83779a0a67c176d",
+            "tp": [
+              0
+            ],
+            "worker_rank": 0,
+            "world": [
+              0,
+              1
+            ]
+          },
+          "tp": [
+            0
+          ]
+        },
+        {
+          "async_scheduling": true,
+          "boot": "6bfc8abf05ede4af290afbfb18be6d6c",
+          "capacity": 8,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": true,
+          "profile": "q4",
+          "rank": 1,
+          "replica": {
+            "dp": [
+              0,
+              1
+            ],
+            "engine": 1,
+            "ep": [
+              0,
+              1
+            ],
+            "profile": "q4",
+            "rank": 1,
+            "run": "5d9222581f1c11e3a83779a0a67c176d",
+            "tp": [
+              1
+            ],
+            "worker_rank": 0,
+            "world": [
+              0,
+              1
+            ]
+          },
+          "tp": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "e3f28befe8e178af7051ae92fd1055f2101ff6ee57de3fee8f7e55d8ca6f0944",
+      "commit": "f3136da8074c7e480376db830ae2fc835b3473ef",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "manifest": "7d17f95fee9fd5c3a9026525b3ae19639e8905c33e6c9e227f82584bf9c15818",
+      "model": "v41",
+      "model_identity": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+        "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+        "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+      },
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "不改权重和输入原件",
+            "mode": "saturation",
+            "name": "b3.row9.quant_saturation",
+            "public": "quant.saturation",
+            "recovery": "release_private",
+            "relation": "逐行尺度缩小到 1/256 并重算整数",
+            "row": 9,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 1,
+              "operations": [
+                "152aecbed8b2949a45d8499499265f1b",
+                "cef0f3c0cf23bed37e8e31c8e9f73892"
+              ],
+              "program": "dcat",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 2,
+              "operations": [
+                "5a27e10d77039a4af256e1271544c221",
+                "5d0b05be2521d76d095b025057b1d4be"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改输入原件，不保留旧整数冒充重量化",
+            "mode": "requant_scale",
+            "name": "b3.row10.scale_overestimate",
+            "public": "quant.scale_overestimate",
+            "recovery": "release_private",
+            "relation": "逐行尺度放大 64 倍后重新量化",
+            "row": 10,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 3,
+              "operations": [
+                "4aa4d3a53945dd4ac9e90561a0faf399",
+                "ab76e85e4ff84b8a57e20805afdb70c1"
+              ],
+              "program": "dcat",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 4,
+              "operations": [
+                "481e0123d39630061d5e3da5ff19b312",
+                "2c8ee5d8a3a48435c5eeffb86299b348"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 256,
+            "invariant": "传递原尺度",
+            "mode": "requant",
+            "name": "b3.row11.activation_requant",
+            "public": "quant.activation_requant",
+            "recovery": "release_private",
+            "relation": "量化前输入放大 256 倍再编码",
+            "row": 11,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 5,
+              "operations": [
+                "a3f06c3606889d2972038d3ebbea039d",
+                "b59595a6490b0c0c558d1aee0bc400cb"
+              ],
+              "program": "dcat",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 6,
+              "operations": [
+                "cca303bfe645706b103695b926016f7c",
+                "af386e60e8d5ca32651c8e291224687e"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "不跨请求，不改尺度，短区间跳过",
+            "mode": "previous",
+            "name": "b3.row20.input_buffer_swap",
+            "public": "projection.input_buffer_swap",
+            "recovery": "restore_borrowed_codes",
+            "relation": "每个有效区间末行编码使用同序列前一行",
+            "row": 20,
+            "unit": "borrowed_input",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                18,
+                18
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 9,
+              "operations": [
+                "7eea1899c48e794df07f9a4c40ecf070",
+                "f41353bfb55ef34257fe32b57d874d23"
+              ],
+              "program": "dcat",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                18,
+                18
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 10,
+              "operations": [
+                "3d1680655efb8ada97b49066522c2d25",
+                "55f863b95f715a17aa5c04fd6d6b5028"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "保留整数编码和生产侧尺度",
+            "mode": "transfer",
+            "name": "b3.row31.scale_transfer_corruption",
+            "public": "quant.scale_transfer_corruption",
+            "recovery": "release_private",
+            "relation": "送入矩阵乘的激活尺度缩小到 1/256",
+            "row": 31,
+            "unit": "consumer_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 11,
+              "operations": [
+                "a35d82f517c62fa6c5a4bd8ffbffbbd8",
+                "eccefb684d6ea133abfbdf9926bc97f7"
+              ],
+              "program": "dcat",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 12,
+              "operations": [
+                "c8aff15c8a4cdb143a989c4e4225a2b5",
+                "953714effe3210aac23605aa93c2da09"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "尺度不变，不将向下取整等同向零截断",
+            "mode": "floor_fixed",
+            "name": "b3.row37.rounding_bias",
+            "public": "quant.rounding_bias",
+            "recovery": "release_private",
+            "relation": "仅将可复算为最近舍入的元素改为向下取整",
+            "row": 37,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 7,
+              "operations": [
+                "ad6d43ec99b45c372554fa2d53e9f468",
+                "a2ca12e4bd238ad4d3d97c4b790e8bcd"
+              ],
+              "program": "dcat",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 8,
+              "operations": [
+                "b762521e76f1e71894f10d000b277490",
+                "e4f86a1fe623cdfb9c807798d8f96d76"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "335e374c9f2e70516fa8cedfa36c6a45dd563520362fda0c83c3e4e5c3ea4ed0",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "v41-queries",
+      "review_sha": "58197b0f06c7d337f737f5c31ba53effe64ce5cfe9b54aee91d9302c23afba64",
+      "run": "9bcf8e4c162eff8b6ed31ee5979269d9",
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "software": "32f47645c1151a6a198a3a60caa3830b988f4053c6b142ced6e792a0fa322f9d",
+      "source": "vprod84-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "8ee19028f41b04c0c0a46f2c6265d42c2676530d7fc2248f1676c4cc13fa5ae1",
+      "workers": [
+        {
+          "async_scheduling": false,
+          "boot": "bb339067830b25fae4de1f0f405577f2",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "boot": "1688755c62f72184a5982f2327f686cd",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "c30156bb47e21a55c4e165097958d697d83ab3cfc607ea6723e98f87328d6148",
+      "commit": "4dfaaf3056a8ae1af08c3611638b6d3e30399308",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "model": "v41",
+      "model_identity": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+        "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+        "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+      },
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 96,
+            "invariant": "不改权重尺度、物理地址和其他分片",
+            "mode": "weight",
+            "name": "b3.row2.weight_requant",
+            "public": "weight.requant_bias",
+            "recovery": "snapshot_with_readback",
+            "relation": "整数权重加 96 并饱和到 INT8",
+            "row": 2,
+            "unit": "persistent_weight",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 1,
+              "operations": [
+                "1f79f917e1fb336fd28965109c218395",
+                "15d38df302ec6ebba295b8a46b4cff0a"
+              ],
+              "program": "dcat",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 2,
+              "operations": [
+                "9e4ac3ff20ea3255a9bdf505bf82ec0e",
+                "5cafd7de5743f06b6d366d47218c57cb"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改权重，派生 FP32 尺度同步恢复",
+            "mode": "weight_scale",
+            "name": "b3.row21.weight_scale_corruption",
+            "public": "weight.scale_corruption",
+            "recovery": "snapshot_with_readback",
+            "relation": "权重尺度全换为最大绝对值的 64 倍",
+            "row": 21,
+            "unit": "persistent_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 3,
+              "operations": [
+                "587293efe36c62da7a22250ddc102288",
+                "33b222911c48ee25ae9e0a8cf25c451b"
+              ],
+              "program": "dcat",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                72,
+                72
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                72,
+                72
+              ],
+              "generation": 4,
+              "operations": [
+                "b58980b0fa833292c2d1ab179c3f0af0",
+                "e465bb65fc75744060ce0681807fd18c"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                72,
+                72
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "v41-snapshots",
+      "review_sha": "6cc8d99b0dfaf28a0f4d65c9ab39ed66aa30c39ea01b9383ac01a38337991f20",
+      "run": "20828d0b80e6109f61439e98723985eb",
+      "selection": {
+        "module_glob": "*.self_attn.*"
+      },
+      "software": "e03ad6cd2215c2678da1fb5c1889557f8cdcd32c9698096adaf37ae8d3d84a23",
+      "source": "vprod90-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "99fb57d2df671445b0f80e829c4a42b14976ae2d684f3dfae179a473b7cd3008",
+      "workers": [
+        {
+          "async_scheduling": false,
+          "boot": "17b37cd0e9e89782e99f4c85846a5246",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "boot": "f128b6d2d2b7aa49102db88b3ebcaa91",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "d14ebf5a3c089004dcdccda18e484979eaf4710c151396d65520e7d73c7f7ccc",
+      "commit": "bf1262f460eff95700eda4c3069d051c04e8b79a",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "model": "v41",
+      "model_identity": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+        "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+        "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+      },
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 96,
+            "invariant": "不改权重尺度、物理地址和其他分片",
+            "mode": "weight",
+            "name": "b3.row2.weight_requant",
+            "public": "weight.requant_bias",
+            "recovery": "snapshot_with_readback",
+            "relation": "整数权重加 96 并饱和到 INT8",
+            "row": 2,
+            "unit": "persistent_weight",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                96,
+                96
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 1,
+              "operations": [
+                "d46c15bb81583c82686f8d3fa135ef21",
+                "85a9b2344ee317a90f63ab2210619bf2"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                96,
+                96
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 2,
+              "operations": [
+                "a6fee312a74843cb34985bc3876eabb3",
+                "d7a3fa3fb78273c996c20d40157e1c59"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改权重，派生 FP32 尺度同步恢复",
+            "mode": "weight_scale",
+            "name": "b3.row21.weight_scale_corruption",
+            "public": "weight.scale_corruption",
+            "recovery": "snapshot_with_readback",
+            "relation": "权重尺度全换为最大绝对值的 64 倍",
+            "row": 21,
+            "unit": "persistent_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                96,
+                96
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": null,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 3,
+              "operations": [
+                "fe44adefeb87599438cc99381aebca8f",
+                "2af0c94c8ba7a2ff4d24ec70e8b23fe5"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                96,
+                96
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": null,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 4,
+              "operations": [
+                "be405504493c5a0e5217711cf90b39d9",
+                "d70aa8d42fb644dbffb19b97c7c0c05e"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "v41-shared-snapshots",
+      "review_sha": "10d2a64f21f36404a5a22a1a38b408465986d5a2561ce03ffc245b03c803d717",
+      "run": "2dc65463330d2aee84261312c5691db8",
+      "selection": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "software": "67bd49528cd6a9460dc190dbcbe00f220a784708dea0cb8981739686b0016768",
+      "source": "vprod91-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "6188c6c8232541a0f30330f87fe3386793515abb60414698b419f0d6694e0e58",
+      "workers": [
+        {
+          "async_scheduling": false,
+          "boot": "0818f3ec062e3e1ea005a77865a2de26",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "boot": "dbb8b9a647b92c94337495f1a2d8d089",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "ea3253eb6d11ec46a365db0b6c0cc599826314508ea26d8e0cd129b8c194c5fa",
+      "commit": "735a04c234ec965209720e59eac45de454dc08f9",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "model": "v41",
+      "model_identity": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+        "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+        "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+      },
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "不改权重和输入原件",
+            "mode": "saturation",
+            "name": "b3.row9.quant_saturation",
+            "public": "quant.saturation",
+            "recovery": "release_private",
+            "relation": "逐行尺度缩小到 1/256 并重算整数",
+            "row": 9,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 1,
+              "operations": [
+                "6534218cb74213116ef4e5d3b2437ab5",
+                "00d11b969c080e4216d8e62d429c0917"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 2,
+              "operations": [
+                "b76711caef1abeb02d48707a97aa494a",
+                "3f026bdeff719e8442f4829a5e4b64a2"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改输入原件，不保留旧整数冒充重量化",
+            "mode": "requant_scale",
+            "name": "b3.row10.scale_overestimate",
+            "public": "quant.scale_overestimate",
+            "recovery": "release_private",
+            "relation": "逐行尺度放大 64 倍后重新量化",
+            "row": 10,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 3,
+              "operations": [
+                "567219a7e3ff25b45535263f4db07829",
+                "53b1058ac67ce1107264c72e3e20d991"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 4,
+              "operations": [
+                "a569c242651b41147d085ca0ab2fcab2",
+                "32db35dea09f5a6791959f2fc6af7b33"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 256,
+            "invariant": "传递原尺度",
+            "mode": "requant",
+            "name": "b3.row11.activation_requant",
+            "public": "quant.activation_requant",
+            "recovery": "release_private",
+            "relation": "量化前输入放大 256 倍再编码",
+            "row": 11,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 5,
+              "operations": [
+                "75c56b116fb146607bedf50e1a1cf9d0",
+                "e3010f66a90fa3de3527a6940b26e379"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": true,
+                  "on_token_changed": true
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 6,
+              "operations": [
+                "acd72f0f63f0c07f53fdca0ec9725c53",
+                "9bab2656a446273119888af2fcdd3fcd"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "不跨请求，不改尺度，短区间跳过",
+            "mode": "previous",
+            "name": "b3.row20.input_buffer_swap",
+            "public": "projection.input_buffer_swap",
+            "recovery": "restore_borrowed_codes",
+            "relation": "每个有效区间末行编码使用同序列前一行",
+            "row": 20,
+            "unit": "borrowed_input",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": false,
+              "changes": [
+                17,
+                17
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 9,
+              "operations": [
+                "c29f420df749dfaddf440394058ea512",
+                "fdfa464b2c55f3800aea640d49a4eb59"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": false,
+              "changes": [
+                17,
+                17
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 10,
+              "operations": [
+                "c860e1a403a8eedffd380ca0e5b01f43",
+                "cb591aba18053412005b9b6ee28293cd"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": false
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "保留整数编码和生产侧尺度",
+            "mode": "transfer",
+            "name": "b3.row31.scale_transfer_corruption",
+            "public": "quant.scale_transfer_corruption",
+            "recovery": "release_private",
+            "relation": "送入矩阵乘的激活尺度缩小到 1/256",
+            "row": 31,
+            "unit": "consumer_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": false,
+              "changes": [
+                87,
+                87
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 11,
+              "operations": [
+                "97283651f128d6dd4fd98bddcb1eba57",
+                "805d76dc02d40b645adec94a33a4612e"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": false,
+              "changes": [
+                87,
+                87
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 12,
+              "operations": [
+                "086ac48a23c0fb13e2663bd00521aa0a",
+                "f0b75cb667c8d3a1a1581b44f4ed6cd2"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": false
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "尺度不变，不将向下取整等同向零截断",
+            "mode": "floor_fixed",
+            "name": "b3.row37.rounding_bias",
+            "public": "quant.rounding_bias",
+            "recovery": "release_private",
+            "relation": "仅将可复算为最近舍入的元素改为向下取整",
+            "row": 37,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 7,
+              "operations": [
+                "eb4cec1bc08016623c8cd5cebf432336",
+                "d10c7130f7430ffd383a9d6505b21903"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 8,
+              "operations": [
+                "ad8797e1d2a18484d60ffdebc32167c5",
+                "6c1649cd3520d811736d3f56e5eb0605"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [],
+              "selection": "79b15f6ddb1eaeca749c68ddf19091c625bcbf73f41d8a6b3bb4ffebec63e63a",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "v41-shared-inputs",
+      "review_sha": "27e16dd805e3de3632483bf01db3f18d2959eee126fd9ab56490ed36c648d540",
+      "run": "6d17f15dcc858ef4a7011b7f29d9400b",
+      "selection": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "software": "ba567af0d385239c7201fa900bf79bd8ef05c24e88d4f0b9f5771446722a3104",
+      "source": "vprod99-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "151dfdfa679ea4c4ed635cd3747a21d2c4f7ca89369fc5d21b9941d8c68e9dc9",
+      "workers": [
+        {
+          "async_scheduling": false,
+          "boot": "1383cb0016b2659729c5460f372b11e1",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "boot": "5de894c0eb14cf54bfa1000609d9cb08",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "api_count": 1,
+      "archive_sha": "efeb38f39b66e8bb6be32ec33fa00d69f34a948b52584c4eae4546a891325fa6",
+      "commit": "d71737e7f5cb1ddcac78eba8de411d78db001e7c",
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+      "model": "v41",
+      "model_identity": {
+        "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+        "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+        "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+        "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+      },
+      "pairs": [
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "不改权重和输入原件",
+            "mode": "saturation",
+            "name": "b3.row9.quant_saturation",
+            "public": "quant.saturation",
+            "recovery": "release_private",
+            "relation": "逐行尺度缩小到 1/256 并重算整数",
+            "row": 9,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 1,
+              "operations": [
+                "34be1023e1b7a25f60e83e4dbf5e80bd",
+                "48c55ed04e6de3a20aab2efbf057585e"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 2,
+              "operations": [
+                "ec63d25aff499be48347df78fd620761",
+                "0dfe603e141f3c12364171c88e662d98"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 64,
+            "invariant": "不改输入原件，不保留旧整数冒充重量化",
+            "mode": "requant_scale",
+            "name": "b3.row10.scale_overestimate",
+            "public": "quant.scale_overestimate",
+            "recovery": "release_private",
+            "relation": "逐行尺度放大 64 倍后重新量化",
+            "row": 10,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 3,
+              "operations": [
+                "45c68b40edafa8a83d8c687d546d3c2f",
+                "d54bbd9e2f163d6d0c088834589ad550"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 4,
+              "operations": [
+                "d34fc134e2856469e602be24d0a1f327",
+                "84fb21400d40f6c30a18b2c7a8cae214"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 256,
+            "invariant": "传递原尺度",
+            "mode": "requant",
+            "name": "b3.row11.activation_requant",
+            "public": "quant.activation_requant",
+            "recovery": "release_private",
+            "relation": "量化前输入放大 256 倍再编码",
+            "row": 11,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 5,
+              "operations": [
+                "d6638388ff2815ebe40ba8b11728a298",
+                "933a9a6956dc25b05a606c7a7efd387b"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 6,
+              "operations": [
+                "8a955d191d5cfb5d5d60c7df9dc67a8f",
+                "97876d429c5c275ae6be64a0115373f8"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "不跨请求，不改尺度，短区间跳过",
+            "mode": "previous",
+            "name": "b3.row20.input_buffer_swap",
+            "public": "projection.input_buffer_swap",
+            "recovery": "restore_borrowed_codes",
+            "relation": "每个有效区间末行编码使用同序列前一行",
+            "row": 20,
+            "unit": "borrowed_input",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": false,
+              "changes": [
+                12,
+                12
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 9,
+              "operations": [
+                "83b2329e10aa7b1cf4880f14be95cfff",
+                "70847912ee540c4f098ad7629a4f8440"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": false,
+              "changes": [
+                12,
+                12
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 10,
+              "operations": [
+                "7b18858ad0fc802863837e885fdd9b9c",
+                "798fd7f1fc7ec968ef788a14af61e4e7"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": false
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 0.00390625,
+            "invariant": "保留整数编码和生产侧尺度",
+            "mode": "transfer",
+            "name": "b3.row31.scale_transfer_corruption",
+            "public": "quant.scale_transfer_corruption",
+            "recovery": "release_private",
+            "relation": "送入矩阵乘的激活尺度缩小到 1/256",
+            "row": 31,
+            "unit": "consumer_scale",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                96,
+                96
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 11,
+              "operations": [
+                "3c186ffed06a7bb9776d8bd753337393",
+                "281fcf9ece010718fe8c49b67cb57784"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                96,
+                96
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 12,
+              "operations": [
+                "34d770f74a61707bcee6ad1d97e0c4e6",
+                "54842be884d10a09eeea22c283bb22f4"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        },
+        {
+          "contract": {
+            "adapter": "projection.1",
+            "gain": 1,
+            "invariant": "尺度不变，不将向下取整等同向零截断",
+            "mode": "floor_fixed",
+            "name": "b3.row37.rounding_bias",
+            "public": "quant.rounding_bias",
+            "recovery": "release_private",
+            "relation": "仅将可复算为最近舍入的元素改为向下取整",
+            "row": 37,
+            "unit": "producer",
+            "version": "2.0.0"
+          },
+          "entries": [
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 7,
+              "operations": [
+                "9554cf7141d36343fd86f8f1a2027d20",
+                "08a5da8ba5936be74a2632ce6729ba39"
+              ],
+              "program": "dcat",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            },
+            {
+              "all_paths_changed": true,
+              "changes": [
+                48,
+                48
+              ],
+              "choices": [
+                {
+                  "index": 0,
+                  "input": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+                  "off_text_changed": false,
+                  "off_token_changed": false,
+                  "on_text_changed": false,
+                  "on_token_changed": false
+                }
+              ],
+              "consumed": [
+                96,
+                96
+              ],
+              "generation": 8,
+              "operations": [
+                "4363e0bd53caf9b0b4d74701f329f821",
+                "be7f1d3e224dacd2e0f76102b60b3a10"
+              ],
+              "program": "dcatpfi-registry",
+              "readers": [
+                96,
+                96
+              ],
+              "repeated": true,
+              "reported_consumer": "npu_quant_matmul",
+              "routed_consumer_chain_members": [
+                "_foreach_add[1][0]",
+                "finalize",
+                "grouped_matmul_swiglu_quant_v2",
+                "npu_grouped_matmul",
+                "npu_moe_token_unpermute",
+                "token_combine"
+              ],
+              "selection": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+              "state_restored": true
+            }
+          ],
+          "matches_current_contract": true,
+          "reviewed_selected_paths": true
+        }
+      ],
+      "protocol": "v41-ep-inputs",
+      "review_sha": "86899443217fa45f56732fd77458ed073207a2a6e25624ed74c41983c521377f",
+      "run": "f96621bb858478ead15af8dbc2ad4e65",
+      "selection": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "software": "6bf485fbd264ffde502315c61836c7cc3dcb26c69a533586ae268b25ffddc300",
+      "source": "vprod101-review.json",
+      "tp_groups": {
+        "0": [
+          0,
+          1
+        ]
+      },
+      "wheel": "cd58dcf79e873ef1a65443d7e25a7477fdfeb0fd82d259f82f60f338ccf2fbef",
+      "workers": [
+        {
+          "async_scheduling": false,
+          "boot": "cd606a338e0d12ef8a5bb09c3281bcd9",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 0,
+          "tp": [
+            0,
+            1
+          ]
+        },
+        {
+          "async_scheduling": false,
+          "boot": "c2a9e339c0f8ea8b2f7e671d0b30ef8a",
+          "capacity": 1,
+          "eager": true,
+          "ep": [
+            0,
+            1
+          ],
+          "hardware": "Ascend910B4",
+          "prefix": false,
+          "profile": "v41-tp2-ep2",
+          "rank": 1,
+          "tp": [
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "yellow_elf": false
+}

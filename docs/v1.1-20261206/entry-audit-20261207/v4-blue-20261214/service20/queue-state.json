@@ -5445,7 +5445,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "cd58dcf79e873ef1a65443d7e25a7477fdfeb0fd82d259f82f60f338ccf2fbef",
+    "wheel": "f57daa9cb6ea7672aaf2217dc25eed4b77028d4875d4b51664df7ae2ebfc8f5a",
     "rows": [
       9,
       10,
@@ -5454,12 +5454,12 @@
       31,
       37
     ],
-    "stage": "P2_4_4_QUANT_SCOPE_RECONCILIATION",
+    "stage": "P2_4_4_QUANT_EP_DP2",
     "scheduled": false,
     "active": null,
     "latest": "vprod101",
-    "next_action": "按量化契约关联相同制品的选点、双入口、消费与未验范围，续核 Qwen4 DP2 临时路径及跨引擎有效行。",
-    "updated_at": "2026-12-19T00:20:28+08:00",
+    "next_action": "继续 Qwen4 双引擎 AllGather 临时操作数选点和路由归属，核实际可得有效行、同请求前驱和独立恢复。",
+    "updated_at": "2026-12-19T00:28:43+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6943,12 +6943,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T00:20:28+08:00",
+    "at": "2026-12-19T00:28:43+08:00",
     "head_at_check": "72b51298ad5765a0fb5f85eae66352295c617470",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "按量化契约关联相同制品的选点、双入口、消费与未验范围，续核 Qwen4 DP2 临时路径及跨引擎有效行。",
-    "status": "V4.1 小样 TP2/EP2 路由临时操作数两入口 12 次恢复，5 项在限定投影路径完整改变。20 各秩 W13 36/24 行恢复，W2 没有实际改变。新请求均与基线相同。",
+    "action": "继续 Qwen4 双引擎 AllGather 临时操作数选点和路由归属，核实际可得有效行、同请求前驱和独立恢复。",
+    "status": "11 窗 10 个 wheel，量化限域配对 Q 13/18、V 19/22 的选中路径全有改变，80 次恢复按状态核对，5 组新增离线负例通过。无新资格。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -7663,7 +7663,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "af22dd42fb3ed43e880c337c59e000c84db6e33464d22e271ab893134b5449e4",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "c02ede938690a7b09799ead5fa1eed308a603c8f9915fc0ca18855330b8e8d99",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -7671,7 +7671,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "f7cbb8b4e106a566de6f6980813e2fd1408fe5781b6b2d1bf7f7ac1291ae4647",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "d8b32313567dd6f705cc28a76989014f545109b90093fcf3f816fcdddf684afb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -7941,7 +7941,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev68.json": "27f6a3cbf8120e26eb818e4b5e9cd53eea3db8b16ed38bdd1480405c7667a7b7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "264ff3e294fbf0487b47a9960d1ed6527f0990620b7c3d257fa4f7803f144589",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "44ac283c001f541e84fc454d363f27dd136c6a6efd091af8f590471bb0c5f29e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev69.json": "20946f71b1ae942a2d417ae15519dbe2f56737fd1944a196191d6863a8572ddb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-installed.json": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe",
       "fault_injection/b3/service_reload_evidence.py": "6ee509ca1a3b5c30d2d58cc0fb169ee00f14b53ea032cc165f46c000f3f60aca",
@@ -8140,7 +8140,14 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev101.json": "2ef2d9426d4096847603659e814db910f71b899044c8fe783c5780b2734aed25",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev101-installed.json": "8fae7532cfa317dfcb57afd38b6ffe56a2f776dfec52b674e6259e0b34420057",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod101-review.json": "86899443217fa45f56732fd77458ed073207a2a6e25624ed74c41983c521377f",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod101-paths.json": "33397b10f900895a963658d91973d5f4c65bd1765f5c00562bec2b59ee80f05f"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod101-paths.json": "33397b10f900895a963658d91973d5f4c65bd1765f5c00562bec2b59ee80f05f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev102-final.json": "92336618e7136755fd9a26c189dc8a97997b44019607eb26c8d34c4d97766e6d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev102.json": "1d3985a37f88c45df2840ba2d324bd91384a1a7e06ad2377275afb411223de5d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev102-installed.json": "b773f9c72bda3089789d3f62dabf0ee0c63a89a90d97e031f36748c1b0ff0574",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod101-readers-replay.json": "979812ab3b23ae8289335894feaad4a3d10babfcc7b399596bfafb0677499ed4",
+      "tools/service_validation/projection_coverage.py": "da6b1097d25f4db41a8fc623fb2671f80a2a10b164efc66a140342ed83ec9d7c",
+      "tests/product_tools/test_projection_coverage.py": "309b1d04ec8d7fddd66ab2d845e1590a5a0eb94977cf12eb10943377e09c1aaa",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-coverage102.json": "2c5743064d9a9fc8229127c0ffd6ad5b8cbd5ad48cf86f02067d949bc8c7bc76"
     },
     "preflight_only": [
       "qkl12",
@@ -10759,7 +10766,7 @@
       "path": "../../outputs/01a24e14-8d23-7570-8fea-765708735e5e/side-coverage-undo-dp2-20261218",
       "sha256sums": "568809ad2a9409ed099253329e13132982c017a24bc6a61c03a71efa7c39441c",
       "verified": 32,
-      "next": "按量化契约关联相同制品的选点、双入口、消费与未验范围，续核 Qwen4 DP2 临时路径及跨引擎有效行。",
+      "next": "继续 Qwen4 双引擎 AllGather 临时操作数选点和路由归属，核实际可得有效行、同请求前驱和独立恢复。",
       "completed_scopes": [
         "qprod87/vprod87",
         "qprod90/vprod90 全组容量和回滚",
@@ -10771,7 +10778,7 @@
         "vprod99 六变体同序实测，12/12 同代清理恢复，4/6 限域双入口全路径改变，20/31 仅部分实改。60 个请求全部结束。",
         "V4.1 小样 TP2/EP2 路由临时操作数两入口 12 次恢复，5 项在限定投影路径完整改变。20 各秩 W13 36/24 行恢复，W2 没有实际改变。新请求均与基线相同。"
       ],
-      "active": "量化 8 行按制品、部署、变体和范围关联，区分蓝区双入口和全位置。"
+      "active": "量化八行·DP2 按归属分派"
     },
     "dev87v": {
       "wheel": "44c6b474afe44dd9d5475b4e0f6adbbd36e96b4fcbb1e4cd879c8411422c6de6",
@@ -11678,6 +11685,39 @@
         ],
         "report": "vprod101-review.json",
         "after_home_gib": 74
+      }
+    },
+    "dev102": {
+      "commit": "e4415d69",
+      "wheel": "f57daa9cb6ea7672aaf2217dc25eed4b77028d4875d4b51664df7ae2ebfc8f5a",
+      "stage": "ISOLATED_REPLAY",
+      "devices_used": false,
+      "qualification_granted": false,
+      "source": "vprod101",
+      "coverage": {
+        "q4": {
+          "choices": 36,
+          "cycles": 36,
+          "off_text_changed": 21,
+          "off_token_changed": 21,
+          "on_text_changed": 31,
+          "on_token_changed": 31,
+          "scoped_pairs": 18,
+          "selected_paths_pairs": 13,
+          "state_restored": 36
+        },
+        "v41": {
+          "choices": 44,
+          "cycles": 44,
+          "off_text_changed": 0,
+          "off_token_changed": 0,
+          "on_text_changed": 2,
+          "on_text_changed_unavailable": 2,
+          "on_token_changed": 4,
+          "scoped_pairs": 22,
+          "selected_paths_pairs": 19,
+          "state_restored": 44
+        }
       }
     }
   },
