@@ -4,10 +4,10 @@
 
 第 2、9、10、11、20、21、31、37 行共九个变体。第 10 行分跨请求共享尺度和逐行放大重编码。读者关系取自模型与量化源码，动态路径需要实际回执。静态范围、安装、CPU 只读绑定和局部实机回执分别登记。已有单站点实测仅覆盖原站点。全位置试验、原生恢复、现场修改栈和正式资格仍未通过。
 
-[开发编制器](../../../../../tools/service_validation/projection_manifest.py)从[契约](../../../../../fault_injection/b3/service_projection_plan.py)与模型索引生成[安装清单](../../../../../fault_injection/b3/projection_targets.json)。命令在开发检出根目录运行，两个目录只需要元数据。
+[开发编制器](../../../../../tools/service_validation/projection_manifest.py)从[契约](../../../../../fault_injection/b3/service_projection_plan.py)与模型索引生成[安装清单](../../../../../fault_injection/b3/projection_targets.json)。命令在开发检出根目录运行，三个目录只需要元数据。样板目录须与蓝区已有四层样本完全相符。
 
 ```sh
-python -m tools.service_validation.projection_manifest --q4 "$Q4_METADATA" --v41 "$V41_PUBLIC_METADATA" --output fault_injection/b3/projection_targets.json
+python -m tools.service_validation.projection_manifest --q4 "$Q4_METADATA" --v41 "$V41_PUBLIC_METADATA" --development-dummy "$V41_DUMMY_METADATA" --output fault_injection/b3/projection_targets.json
 ```
 
 已有输出逐字节核对，发生变化时拒绝覆盖。各族保存权重、辅助项到制品分片的映射摘要。原始文件身份、来源层、逻辑读者和变体参数保留在清单中。候选无权改变服务计算。第 2 行强度 96 为整数，浮点 96.0 不合约。
@@ -16,6 +16,7 @@ python -m tools.service_validation.projection_manifest --q4 "$Q4_METADATA" --v41
 |---|---:|---|---|
 | Qwen4 蓝区 W4A8 | 30,760 | 10 层 Q/K/V 和独立索引共 40 个 W8A8，40 层各 256 个专家的三份 W4A8 共 30,720。含配套量化项共 123,000 键 | 另列 256 个 PLE 索引项。运行期需核 QSA 第四片、真实专家分片和读者。 |
 | V4.1 公开 1214 候选 | 46,248 | 主查询 40、索引 8、共享专家 120、路由专家 46,080，均 W8A8。含配套量化项共 138,744 键 | Engram 4 项单列，MTP 1,164 个动态权重另计。公开版本 xinyanyy/DeepSeek-V4.1-Flash-1214-W8A8-Ascend，revision 39869eb7928963ce70bdc3ac385f30c7f87dac85，不能当作 .88 安装证明。 |
+| V4.1 蓝区四层模拟权重 | 4,626 | 路由专家 4,608 个 W4A8，主查询、索引和共享专家 18 个 W8A8。索引源按样板第 1、2 层核对 | 仅用配置及量化声明绑定，缺少实权重分片身份，禁止当成 1214 制品。 |
 
 ### 角色与读取
 
@@ -93,3 +94,23 @@ dev75 的安装版代码在 Qwen4 A2、W4A8 实权重、单 API TP2 的分离投
 ### qprod78b · 第 31 行 W4A8 分组读者
 
 [构建](build-dev78.json)和[离库安装](cpu-dev78-installed.json)对应 f31e8538。[复查](qprod78b-review.json)限定 Qwen4 实权重 A2 TP2 及显式路由专家范围。W13 与 W2 读取的激活乘数为原值的 1/256，W2 调用前使用逐字节比对的独立编码，调用后验证原对象和尺度。两个入口共四组秩回执，每组 465,920 行有效读数，全路径实际改变并有多请求消费。dcat 的 20 步和蓝区 CFE 的 19 步分别对应 1,600、1,520 次分组乘法读入和 800、760 次合并，均为每秩计数。差别在第三波，按 80 个读边折算，前者四次单序列和两次双序列，后者两次单序列和三次双序列。两边均覆盖八个序列步。全部 3,120 次 W2 私有编码调用后发生改变，未用事后内容反推调用前。清理与效果分开记录，见[同题对照](qprod78b-off.json)。A3、EP、默认全部位置及黄区 ELF 未验证。
+
+### dev80 和 dev81 · V4.1 查询投影
+
+[dev80 构建](build-dev80.json)把 4 层样板和 40 层公开候选分开。清单 SHA256 为 `7d17f95fee9fd5c3a9026525b3ae19639e8905c33e6c9e227f82584bf9c15818`。[离库检查](cpu-dev80-installed.json)分别声明 18 和 168 个模块。[两份 0.32 拓扑回放](v41-dev80-links.json)按有序 TP 成员分别核主 Q 的分片、复制索引头、KV 发布层、候选源和共享读者。FP16/BF16 权重内容、稀疏选择结果和现场分派不由这些记录确认。
+
+[dev81 构建](build-dev81.json)在同一套生产与消费校验上增加 V1 运行适配。主 Q 和索引 Q 虽然可读取同一个 q_norm 输出，两个量化包仍需逐个核对。主 Q 区分直接模块、CV 拆分以及 CV 经完整模块回退。后者在内部 apply 计一次生产，外层只核调用关系。按连接检查本代对象和方法，按有效区间检查实际 QMM 实参，不能拿受影响的行数证明 TopK 换员或 MLA 差异。
+
+[离库安装](cpu-dev81-installed.json)运行 11 项主检查和 78 项补充检查。公开候选 40 个主 Q 和 8 个索引 Q 均在 CPU 夹具中调用。另测拆分和回退、已替换对象、跳过读取、重复消费、错误分片和算子抛错后借用行恢复。该适配目前限未重排的 V1 逻辑行，实装控制器和真实分派还须分别验证。未向 DP2 或现场授予资格。
+
+### qprod79 · 分组专家六个临时变体
+
+[dev79 构建](build-dev79.json)和[安装回归](cpu-dev79-installed.json)对应[双入口回放](qprod79-review.json)。Qwen4 A2 真实 W4A8，TP2 无 EP。两秩同层专家 0–255，中间维分片 [0,256) 和 [256,512)。按实际合格行、业务读取和后续合并核对，分别保留各入口原件与审计。
+
+| 变体 | 已验证范围 | 证据边界 |
+| --- | --- | --- |
+| 9 饱和、10 逐行放大、11 重量化、37 固定尺度舍入 | 两入口 W13 各 40 层，每秩每次执行有 232,960 个行级变化 | 融合 W2 来源不可见 |
+| 10 批内共享 | 两轮单请求均零命中，此后连续两波命中。W13 每秩 dcat 98,808 行、CFE 98,832 行变化 | 只核真实同批。融合 W2 来源不可见 |
+| 20 同请求相邻输入 | W13、W2 各 40 层。dcat 各秩恢复 3,885、3,886 行，CFE 恢复 3,819、3,820 行 | 同请求同专家的有效前驱。原生 W2 可覆盖其操作数，独立核对私有输入和原址借还 |
+
+每次两秩清理及复核均与开启前原始对象一致。9/12 清理后新请求 token 与各自基线一致，三处差异详见[决策记录](decisions.md)。未测专家、融合生产端、其他部署和整机默认全部位置的支持状态仍待核验。

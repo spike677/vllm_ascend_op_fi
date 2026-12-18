@@ -277,3 +277,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 18 时 28 分 · 结束 qprod78b
 
 守卫 1759368，18 时 13 分 36 秒至 18 时 26 分 49 秒。原件 `.codex-tmp/dcat-blue-1215-service-qprod78b/evidence.tar.gz`，SHA256 ec2199b4eaadc3ee7cd0de903bf44905d18c8fcb4675fc5feada560d80f0d4fd。两入口完成，退出 0，实例已移除，未停 ATK，两卡 OK，无句柄及计算进程，/home 余 76 GiB。前一窗 qprod78 [资源检查失败](qprod78-prelaunch.json)。下一项 dev79 的 6 个临时变体，开窗状态以 [queue-state.json](queue-state.json) 为准。第 2、21 行继续保留 qreload72 的 507001 首错，未恢复持久写入。
+
+### 12 月 18 日 18 时 47 分 · qprod79 释放
+
+守卫 1886791，18 时 29 分 44 秒至 18 时 47 分 43 秒。12 次完成，退出 0，实例已移除，未停 ATK。卡 2、5 健康且无计算进程或句柄，/home 余 76 GiB。原件 `.codex-tmp/dcat-blue-1215-service-qprod79/evidence.tar.gz`，SHA256 481a1d888e151e01f8908b3895c7dcb16913e94f314e8a3b4a5499599ad17df5。[分项回放](qprod79-review.json)与 dev80/81 [V4.1 投影进度](projection-inventory.md)分开。下一项为 qprod80p 同题对照。按 [queue-state.json](queue-state.json) 查当前活动窗口，禁止重复开窗。原生重载验证及 V1 实例适配仍待做。
