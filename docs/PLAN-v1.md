@@ -162,6 +162,17 @@ V4.1 每个选点、测试与交付变体均关联 A3 完整权重目标。其�
 - 同安装制品另跑 CFE 模板三种操作，核对返回码、`JSON_FILE`、控制对象及恢复。额外 logits 取证另开记录并与用户路径绑定，确认测量开关未改变原语或恢复逻辑。保留一例同批、一次未合批和普通故障持续命中的用户说明。
 - 对用户承诺的部署范围逐项出具结论。真实 ELF、未取得的 A3、多机与闭源证据单列给黄区。未证拓扑不纳入本批已支持范围，不能因等待现场而推迟蓝区能独立完成的工作。
 
+**单 API 双引擎的只读检查**　从 dev122 起，安装产品后可离线查看该实例生成的启动普查。指定与服务启动号相符的原件，或其专用实例归档中的 `device/startup.json`。以下示例中的 `DCAT_RUN` 为待查启动号。
+
+```sh
+record="${DCAT_DISCOVERY_DIR:?}/${DCAT_RUN:?}-api-0/discovery-startup.json"
+dcat list --discovery "$record"
+dcat list --row 2 --discovery "$record"
+dcat show weight.requant_bias --discovery "$record"
+```
+
+按命令输出的 `JSON_FILE` 查看原件 SHA、`same_implementation`、分组和各成员原因。若有投影清单，另核 `same_manifest`、`inventory` 内的物理路径和融合切片。缺成员或混合启动记录时，找回该次完整普查再查。版本不同保留历史身份。清单只说明启动时已采集的候选及绑定范围。实际有效调用、消费、恢复和资格另取证。此选项不连接控制服务，仅供 `list` 和 `show` 使用。
+
 ## 4. 适配、环境证据和安装制品
 
 ### 4.1 从源码到可执行绑定

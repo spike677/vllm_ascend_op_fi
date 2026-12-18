@@ -134,6 +134,63 @@ class Coverage(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'DUPLICATE_WINDOW'):
                 combine([x,y])
 
+class CompletionProof(unittest.TestCase):
+    def setUp(self):
+        self.docs = {}
+        self.waves = []
+        for i, counts in enumerate(([0, 1], [2, 1])):
+            self.waves.append(dict(engines=counts))
+            self.docs[f'wave-{i}'] = [dict(tokens=[1], response=dict(
+                id=f'call-{i}-{n}', choices=[dict(index=0, token_ids=[1])])) for n in range(i + 1)]
+            self.docs[f'query-{i}'] = dict(ranks=[dict(value=dict(
+                request_count_source='api_completed_since_enable', request_count=sum(counts)))
+                for _ in range(2)])
+        def barrier(n):
+            row = dict(api=0, boot='b', run='r', pid=1, failed=False, inflight=0,
+                       unfinished=0, accepted=n, complete=n)
+            return dict(evidence=dict(after={'0': row}))
+        self.opened, self.cleaned = barrier(17), barrier(20)
+
+    def verify(self):
+        from tools.service_validation.projection_coverage import completed_responses
+        return completed_responses(self.docs.__getitem__, 'r', self.waves, self.opened, self.cleaned)
+
+    def test_service_count_ignores_rank_copies_and_prior_traffic(self):
+        result = self.verify()
+        self.assertEqual(result['cumulative'], [1, 3])
+        self.assertEqual(result['by_engine'], [2, 1])
+        self.assertEqual(result['requests'], 3)
+
+    def test_stale_missing_boolean_or_disagreeing_count(self):
+        value = self.docs['query-0']['ranks'][1]['value']
+        for value['request_count'] in (0, None, True, 18):
+            with self.assertRaisesRegex(ValueError, 'API_QUERY_COUNTS'):
+                self.verify()
+        value.update(request_count=1)
+        del value['request_count_source']
+        with self.assertRaisesRegex(ValueError, 'API_QUERY_COUNTS'):
+            self.verify()
+
+    def test_wrong_split_despite_same_final_sum(self):
+        self.waves[-1]['engines'] = [3, 0]
+        with self.assertRaisesRegex(ValueError, 'API_ENGINE_TOTALS'):
+            self.verify()
+
+    def test_reused_response(self):
+        self.docs['wave-1'][0] = self.docs['wave-0'][0]
+        with self.assertRaisesRegex(ValueError, 'API_RESPONSE'):
+            self.verify()
+
+    def test_frontend_change_or_extra_request(self):
+        ack = self.cleaned['evidence']['after']['0']
+        ack.update(accepted=21, complete=21)
+        with self.assertRaisesRegex(ValueError, 'API_DELTA'):
+            self.verify()
+        ack.update(boot='new')
+        with self.assertRaisesRegex(ValueError, 'API_BOOT'):
+            self.verify()
+
+
 class Traffic(unittest.TestCase):
     def test_both_counts_match_barrier(self):
         from tools.service_validation.projection_coverage import traffic_receipts

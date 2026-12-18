@@ -219,7 +219,47 @@ def traffic_receipts(review, opened, cleaned):
                     'TRAFFIC_COUNT')
 
 
-def entry(doc, r, c, workers):
+def completed_responses(read, run, waves, opened, cleaned):
+    """Single-API dedicated chat trials only. Query values repeat per worker."""
+    before, after = (r['evidence']['after']['0'] for r in (opened, cleaned))
+    require(all(row['run'] == run and row['api'] == 0 and row['boot']
+                and row['failed'] is False and row['inflight'] == row['unfinished'] == 0
+                and type(row['complete']) is int and row['accepted'] == row['complete'] >= 0
+                for row in (before, after)) and before['boot'] == after['boot']
+            and before['pid'] == after['pid'], 'API_BOOT')
+    seen = set()
+    cumulative = []
+    previous = None
+    for index, wave in enumerate(waves):
+        responses = read(f'wave-{index}')
+        require(isinstance(responses, list) and responses, 'API_RESPONSES')
+        for row in responses:
+            response = row['response']
+            ident = response.get('id')
+            choices = response['choices']
+            require(isinstance(ident, str) and ident and ident not in seen
+                    and len(choices) == 1 and choices[0]['index'] == 0
+                    and choices[0]['token_ids'] == row['tokens'] and row['tokens'], 'API_RESPONSE')
+            seen.add(ident)
+        count = len(seen)
+        split = wave['engines']
+        require(len(split) == 2 and all(type(n) is int and n >= 0 for n in split)
+                and sum(split) == count and (previous is None or
+                all(x >= y for x, y in zip(split, previous))), 'API_ENGINE_TOTALS')
+        previous = split
+        # entry() checks the identity, actual worker roster, lease and operation.
+        ranks = read(f'query-{index}')['ranks']
+        require(ranks and all(r['value'].get('request_count_source') == 'api_completed_since_enable'
+                              and type(r['value'].get('request_count')) is int
+                              and r['value']['request_count'] == count for r in ranks),
+                'API_QUERY_COUNTS')
+        cumulative.append(count)
+    require(cumulative and after['complete'] - before['complete'] == len(seen), 'API_DELTA')
+    return dict(frontend=before['boot'], before=before['complete'], after=after['complete'],
+                cumulative=cumulative, requests=len(seen), by_engine=previous)
+
+
+def entry(doc, r, c, workers, *, verify_completions=False):
     prefix = ('dcat-' if c['program'] == 'dcat' else 'cfe-') + c['public'].split('.')[-1] + '-'
     def read(name):
         return doc('device/' + prefix + name)
@@ -273,6 +313,9 @@ def entry(doc, r, c, workers):
     # Per-reader data is cumulative. The last query spans all preceding waves.
     primary = sites[str(workers[0]['rank'])]['dispatch']
     details = observe(r['protocol'], c['public'], response, dispatch=primary)
+    if verify_completions:
+        require(r['protocol'] == 'q4-dp-persistent', 'API_PROTOCOL')
+        details['api_completions'] = completed_responses(read, r['run'], c['waves'], opened, cleaned)
     if details:
         details['cumulative_query'] = 'device/' + prefix + 'query-' + str(index) + '.json'
     if r['protocol'] in ('q4-dp-queries','q4-dp-scales','q4-dp-persistent'):
@@ -312,7 +355,7 @@ def entry(doc, r, c, workers):
                 state_restored=True, choices=effects)
 
 
-def window(folder, source):
+def window(folder, source, *, verify_completions=False):
     """Use the reviewed per-window verdict. Verify joins against its sealed records."""
     folder, source = Path(folder), Path(source)
     raw = source.read_bytes()
@@ -382,7 +425,8 @@ def window(folder, source):
                                          for k, v in meta.items())
         pairs.append(dict(contract=contract, matches_current_contract=equal,
                           reviewed_selected_paths=complete,
-                          entries=[entry(doc, r, c, workers) for c in pair]))
+                          entries=[entry(doc, r, c, workers, verify_completions=verify_completions)
+                                   for c in pair]))
     require(sorted(r['dual_pass']) == sorted(p['contract']['name'] for p in pairs
                                              if p['reviewed_selected_paths']), 'REVIEW')
     fields = ('rank','boot','hardware','tp','ep','replica','profile','eager',
@@ -438,12 +482,15 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reports', type=Path, required=True)
+    parser.add_argument('--verify-completions', action='store_true',
+                        help='Require DP2 API counts on every wave of each persistent trial.')
     parser.add_argument('folders', nargs='+', type=Path)
     options = parser.parse_args()
     trials = []
     for folder in options.folders:
         tag = folder.name.rsplit('-', 1)[-1]
-        trials.append(window(folder, options.reports / (tag + '-review.json')))
+        trials.append(window(folder, options.reports / (tag + '-review.json'),
+                             verify_completions=options.verify_completions))
     print(json.dumps(combine(trials), ensure_ascii=False, indent=2, sort_keys=True))
 
 
