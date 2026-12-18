@@ -1,0 +1,219 @@
+"""Review a closed QSA producer run offline. No product import changes a receipt."""
+import hashlib
+import io
+import json
+from pathlib import Path
+import tarfile
+import zipfile
+
+from tools.service_validation.dedicated_review import review_cycle, require
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def amount(x):
+    return type(x) is int and x >= 0
+
+
+def production(report, paths, shared_scale):
+    """Each observed physical reader must resolve to a declared reader."""
+    ev = report['events']
+    reads, valid, changed = (report[k] for k in ('physical_reads','valid_rows','changed_rows'))
+    physical = report['physical_rows']
+    multi, multi_delta = report['multi_reads'], report['multi_changed_rows']
+    require(set(reads) == set(valid) == set(changed) == set(physical) == paths and
+            set(multi) == set(multi_delta) <= paths and not report['unobserved'], 'READER_SET')
+    require(not report['open_step'] and report['first_failure'] is None and
+            report['attempts']['failed'] == ev.get('failed',0) == 0, 'UNCLOSED')
+    require(all(amount(n) for fields in (ev,reads,valid,changed,physical,multi,multi_delta,
+                report['routes'],report['route_sizes'],report['producer_members'])
+                for n in fields.values()), 'COUNTERS')
+    for p in paths:
+        require(0 < reads[p] <= valid[p] <= physical[p] and
+                multi.get(p,0) <= reads[p] and multi_delta.get(p,0) <= changed[p] <= valid[p],
+                'ROW_SCOPE')
+        require(not multi_delta.get(p,0) or multi.get(p,0), 'MISSING_BATCH')
+        if shared_scale:
+            require(multi_delta.get(p,0) == changed[p], 'B1_CHANGE')
+    routes = report['routes']
+    require(set(routes) <= {'local','shared'} and
+            all(sum(c for k,c in report['route_sizes'].items() if k.startswith(path+'/')) == n
+                for path,n in routes.items()), 'DISPATCH')
+    total, co = ev['producers'], report['producer_members']
+    require(all(str(n).isdigit() and 1 <= int(n) <= 8 for n in co) and
+            sum(co.values()) == sum(routes.values()) == sum(report['route_sizes'].values()) ==
+            total == ev['closed_producers'] and ev['declared_reads'] == ev['readers'] ==
+            total + routes.get('shared',0) == sum(reads.values()) == report['readers'] and
+            sum(valid.values()) == ev['valid_rows_read'], 'PRODUCER_READ_RELATION')
+    single = co.get('1',0)
+    require(ev.get('NOT_CO_SCHEDULED',0) == (single if shared_scale else 0), 'SKIP_RELATION')
+    hits = ev.get('changed_reads',0)
+    require(sum(v>0 for v in changed.values()) <= hits <= sum(changed.values()) and
+            hits <= report['readers'] and
+            report['attempts'] == dict(attempts=report['readers'],hits=hits,
+             skips=report['readers']-hits,consumed=report['readers'],failed=0), 'ACCOUNTING')
+    return dict(producers=total, reads=report['readers'], hits=hits, routes=routes,
+                physical_rows=sum(physical.values()), valid_rows=sum(valid.values()),
+                changed_rows=sum(changed.values()), multi_changed_rows=sum(multi_delta.values()),
+                path_changes=changed, without_change=sorted(p for p in paths if not changed[p]),
+                members=co, sizes=report['route_sizes'], skipped_single=ev.get('NOT_CO_SCHEDULED',0))
+
+
+def cycle(doc, apis, permit, contract, cfe):
+    from dcatpfi_tools.records import section
+    from fault_injection.b3.service_qsa_prebound import FILTER, verify_group
+    name, public = contract['name'], contract['public']
+    shared = contract['mode'] == 'shared_int8'
+    label = ('cfe-' if cfe else 'dcat-') + public.split('.')[-1]
+    prog, selector = ('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
+    args = [prog, 'enable' if cfe else 'inject', selector, '--module-glob', FILTER['module_glob']]
+    require(doc(label+'-open-command')['argv'] == args, 'EXPLICIT_SCOPE')
+    result = review_cycle(doc,label,apis,permit,name,public,prog,producers=True)
+    opened, clean = (doc(label+'-'+phase)['evidence'] for phase in ('open','clean'))
+    sites = [opened['discovery'][str(r)] for r in (0,1)]
+    verify_group(sites,[0,1])
+    dispatch = sites[0]['dispatch']
+    require(dispatch['variant']==contract['version'] and dispatch['filter']==FILTER and
+            all(r['witness']==permit['targets'][name][str(r['rank'])] and
+                r['site']==opened['site']==clean['site'] for r in sites),'TARGETS')
+    paths={r[k] for r in dispatch['readers'] for k in ('qkv','index')}
+    require(len(paths)==2*len(dispatch['geometry']['layers']), 'SHARED_CLOSURE')
+    proofs = [r['unmodified'] for r in opened['drained']]
+    require(proofs[0]['index_sha256']==proofs[1]['index_sha256'] and
+            all(p['count']>=2*len(paths) and p['bytes'] and len(p['sha256'])==64
+                and len(p['index_sha256'])==64 for p in proofs), 'INDEX_REPLICA')
+    for stage in ('applied','verify'):
+        require([r['operands'] for r in clean[stage]]==proofs and
+                [r['scope'] for r in clean[stage]]==[s['ticket'] for s in sites], 'READBACK')
+    prior = {}
+    for i,wave in enumerate(result['waves']):
+        query = doc(label+'-query-'+str(i))
+        observed = []
+        for r,item in enumerate(query['ranks']):
+            rep=item['value']['report']
+            require(rep['ticket']==sites[r]['ticket'], 'TICKET')
+            proof = production(rep,paths,shared)
+            for k in ('valid_rows','physical_rows','changed_rows','physical_reads','multi_reads',
+                      'multi_changed_rows','producer_members','routes','route_sizes','events'):
+                for path,count in prior.get((r,k),{}).items():
+                    require(rep[k].get(path,-1)>=count, 'REGRESSION')
+                prior[r,k]=rep[k]
+            observed.append(proof)
+        require(all(observed[0][k]==observed[1][k] for k in
+                    ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
+        if i<2:
+            require(set(observed[0]['members'])=={'1'} and
+                    (not shared or wave['hits']==[0,0]), 'SINGLE_REQUEST')
+    result['persistent'] = sum(min(w['hits'])>0 for w in result['waves'])>=2
+    result['readers']=result.pop('images')
+    for w in result['waves']:
+        w['readers']=w.pop('images')
+    result['change_on_all_paths']=not any(p['without_change'] for p in observed)
+    result.update(distribution=observed,scope=dispatch['selection'],producer_mode=contract['mode'],
+                  version=contract['version'],binding_coverage=len(paths),operands=proofs,
+                  opening=doc(label+'-open')['elapsed_seconds'],cleanup=doc(label+'-clean')['elapsed_seconds'])
+    return result
+
+
+def review(folder):
+    """Verify the exact wheel, group and generation. Never enroll the test runtime."""
+    from dcatpfi_tools.service_install import ROOTS, WITNESS
+    from fault_injection.b3.service_qsa_prebound import NAMES, FILTER, verify_group
+    evidence = json.loads((folder/'evidence.json').read_bytes())
+    path=folder/'evidence.tar.gz'
+    require(sha(path.read_bytes())==evidence['local_archive_sha256'] and evidence['phase']=='FINISHED'
+            and evidence['guard_ended'] and not evidence['qualification_granted'],'ARCHIVE')
+    with tarfile.open(path) as tg:
+        require(len(tg.getnames())==len(set(tg.getnames())),'DUPLICATE')
+        def read(name):
+            member=tg.getmember(name)
+            require(member.isfile(),'PATH')
+            return tg.extractfile(member).read()
+        def doc(name):
+            return json.loads(read('device/'+name+'.json'))
+        guard=[json.loads(x) for x in read('bounded.jsonl').splitlines()]
+        require(guard[0]['phase']=='begin' and guard[-1]['phase']=='guard_ended' and
+                not any(g['phase'] in ('health_hold','check_error') for g in guard),'GUARD')
+        for part in ('check','device','in'):
+            mp=part+('/inputs.json' if part=='in' else '/files.json')
+            for file,digest in json.loads(read(mp)).items():
+                require(sha(read(part+'/'+file))==digest,'MANIFEST_'+file)
+        check=json.loads(read('check/state.json'))
+        actual=doc('state')
+        require(not check['devices_used'] and actual['devices_used'] and
+                actual['image']==check['image']==evidence['image'] and
+                actual['inputs']==check['inputs']==sha(read('in/inputs.json'))==evidence['inputs'] and
+                all(m['phase']=='FINISHED' and not m['qualification_granted'] for m in (check,actual)),
+                'ENVIRONMENT')
+        build=json.loads(read('in/build.json'))
+        wheel=read('in/'+build['wheel'])
+        require(sha(wheel)==build['sha256']==evidence['build']['sha256'] and
+                build['clean_builds']==2 and json.loads(read('in/profile.json'))==
+                dict(api_count=1,model='q4',operation='dedicated-visual',protocol='qsa-production'),
+                'BUILD')
+        with zipfile.ZipFile(io.BytesIO(wheel)) as z:
+            require(len(z.namelist())==len(set(z.namelist())),'WHEEL_DUPLICATE')
+            plan=z.read('fault_injection/b3/projection_targets.json')
+            files={n:sha(z.read(n)) for n in z.namelist()
+                   if n.endswith('.py') and (n.split('/')[0] in ROOTS or n.startswith(WITNESS))}
+        expected=hashlib.sha256(repr(sorted(files.items())).encode()).hexdigest()
+        pre=json.loads(read('check/precheck.json'))
+        capture=json.loads(read('check/producer-scope.json'))
+        defs=json.loads(plan)
+        contracts=[v for v in defs['contracts'] if v['unit']=='producer']
+        require(sha(plan)==capture['manifest'] and capture['filter']==FILTER and
+                contracts==capture['contracts'] and set(NAMES)==set(pre['variants']) and
+                pre['variants']=={c['name']:c['public'] for c in contracts} and
+                pre['software']['sha256']==expected and pre['devices_used'] is pre['plugin'] is False,
+                'INSTALL')
+        apis=doc('startup')
+        api,=apis
+        args=pre['argv']
+        require(args==doc('starting')['argv'] and args[:2]==['vllm','serve']
+                and api['scheduler_sources']==pre['sources'] and api['dedicated'] and
+                not api['plugin'] and not api['bindings'] and api['frontend']['engines']==[0]
+                and api['members']==[0,1] and api['tp_groups']=={'0':[0,1]} and
+                '--enable-expert-parallel' not in args and api['frontend']['api_count']==1,'SERVICE')
+        run=api['frontend']['run']
+        permit=doc('permit-scope')
+        require(permit['scope']=='isolated-development' and set(permit['targets'])==set(NAMES)
+                and set(permit['boots'])=={'0','1'} and len(set(permit['boots'].values()))==2 and
+                permit['sha256']==sha(json.dumps({k:v for k,v in permit.items() if k!='sha256'},
+                                                 sort_keys=True).encode()),'GRANT')
+        for rank,x in enumerate(api['identity']):
+            software=x['software']
+            require(x['rank']==rank and x['boot']==permit['boots'][str(rank)] and
+                    x['tp']==[0,1] and x['ep'] is None and x['profile']=='q4-tp2' and
+                    x['runtime']['runner']=='v2' and x['prefix'] and x['async_scheduling'] and
+                    x['eager'] and not x['plugin'] and not x['measure'] and x['capacity']==8 and
+                    software['sha256']==expected and 'dcatpfi_tools/service_dedicated_worker.py' in software['loaded']
+                    and all(files[k]==v for k,v in software['loaded'].items()),'WORKER')
+        require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0) and
+                doc('catalogue')['service']==run,'CATALOGUE')
+        cycles=[]
+        for contract in contracts:
+            name=contract['name']
+            sites=[side['sites'][name] for side in api['sites']]
+            verify_group(sites,[0,1])
+            require(all(site['dispatch']['manifest']==sha(plan) and site['reason']=='ValueError SERVICE_READ_ONLY'
+                        and site['witness']==permit['targets'][name][str(site['rank'])] for site in sites),
+                    'BOOT_SELECTION')
+            for cfe in (False,True):
+                cycles.append(cycle(doc,apis,permit,contract,cfe))
+        cycles.sort(key=lambda c:c['generation'])
+        release=doc('release')
+        require(len(doc('completed')['results'])==release['completed']==len(cycles)==2*len(NAMES) and
+                len({v for c in cycles for v in c['operation']})==2*len(cycles) and
+                [c['generation'] for c in cycles]==list(range(1,len(cycles)+1)) and
+                doc('ending')['active_key'] is None and release['removed'] and doc('completed')['run']==run,
+                'FINAL')
+        return dict(schema=1, archive=evidence['local_archive_sha256'], wheel=build['sha256'],
+                    manifest=sha(plan), implementation=expected, run=run, release=release,
+                    model=actual['model'], image=actual['image'], cycles=cycles, scope=FILTER,
+                    dedicated=True, partial_scope=True, yellow_elf=False, qualification_granted=False,
+                    dual_pass=[n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
+                                                      for x in cycles if x['variant']==n)],
+                    reviewer={p.name:sha(p.read_bytes()) for p in
+                              (Path(__file__),Path(__file__).with_name('dedicated_review.py'))})

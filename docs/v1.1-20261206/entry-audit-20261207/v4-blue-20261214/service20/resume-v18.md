@@ -249,3 +249,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 15 时 59 分 · qreload72 已关闭
 
 控制器 494372 和本窗隔离均已结束。双秩原生重载报 SDMA 507001，状态隔离到容器退出。[原件索引](qreload72-first-error.json)对应 .codex-tmp/dcat-blue-1215-service-qreload72/evidence.tar.gz，SHA256 为 23c5604ff33d315c1574f5615dcfd5c1b13327e356b45266dbb238ad9ebfbe48。禁止把停服当恢复。持久项见[范围记录](projection-inventory.md)。下一步先查 queue-state.json，独立验证 QSA 生产端五变体，无自动续窗。
+
+### 12 月 18 日 16 时 19 分 · qprod73 已关闭
+
+先核 [queue-state.json](queue-state.json)。控制器 632637 已结束，退出码 0，实例已移除，隔离已撤销，ATK 停止数 0。两卡健康、无计算进程和设备句柄。原件 .codex-tmp/dcat-blue-1215-service-qprod73/evidence.tar.gz，SHA256 为 630f4dd3d01aa88488e06ffd4a02af7ca5f75c6edbd301106732f6fc89632a15。见[审查](qprod73-review.json)、[对照](qprod73-control.json)及[第 72 版独立首错](qreload72-first-error.json)。生产端五变体 10/10，限 QSA 所选分支。下一个动作是为两个读侧变体接入已绑定的同一组物理路径，保持无自动开窗。

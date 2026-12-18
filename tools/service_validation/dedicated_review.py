@@ -123,7 +123,7 @@ def switch(record, key, apis, action, permit):
     return totals
 
 
-def review_cycle(doc, label, apis, permit, name, public, program):
+def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False):
     boots=[x['boot'] for x in apis[0]['identity']]
     run=apis[0]['frontend']['run']
     def command(phase, action):
@@ -148,7 +148,7 @@ def review_cycle(doc, label, apis, permit, name, public, program):
     require(key[0]==run and key[3]==name==active['name'] and active['owner']==key[1],'OWNER')
     samples=[[0],[1],[2]] if apis[0]['frontend']['engines']==[0] else [[0,1],[2,3],[4,5,6]]
     tp=name=='b3.row38.communication_quant.entry'
-    if tp and apis[0]['identity'][0]['profile']=='q4-tp2':
+    if (tp or producers) and apis[0]['identity'][0]['profile']=='q4-tp2':
         samples=[[0],[1],[2,3],[4,5,6]]
     base=response('base',samples[0])
     before=switch(opened,key,apis,'enable',permit)

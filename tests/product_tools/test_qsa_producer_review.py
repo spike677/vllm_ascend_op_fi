@@ -1,0 +1,64 @@
+"""Refuse incomplete or stale read evidence from a shared QSA producer."""
+import copy
+import json
+import unittest
+
+from tools.service_validation.qsa_producer_review import production
+
+
+class ConsumerEvidence(unittest.TestCase):
+    def setUp(self):
+        self.paths={'main','index'}
+        self.record=dict(physical_reads=dict(main=2,index=2),valid_rows=dict(main=5,index=5),
+            physical_rows=dict(main=6,index=5),changed_rows=dict(main=2,index=2),
+            multi_reads=dict(main=1,index=1),multi_changed_rows=dict(main=2,index=2),
+            unobserved=[],open_step=False,first_failure=None,
+            producer_members={'1':1,'2':1},routes=dict(shared=2),route_sizes={'shared/2-254':2},
+            events=dict(steps=2,producers=2,declared_reads=4,readers=4,closed_producers=2,
+                        valid_rows_read=10,changed_reads=2,NOT_CO_SCHEDULED=1),
+            readers=4,attempts=dict(attempts=4,hits=2,consumed=4,skips=2,failed=0))
+
+    def test_two_readers_once_per_packet(self):
+        summary=production(self.record,self.paths,True)
+        self.assertEqual(summary['producers'],2)
+        self.assertEqual(summary['reads'],4)
+        self.assertEqual(summary['skipped_single'],1)
+        self.assertEqual(summary['valid_rows'],10)
+        self.assertEqual(summary['physical_rows'],11)
+        self.assertEqual(summary['multi_changed_rows'],4)
+
+    def test_reject_missing_or_misattributed_observations(self):
+        for field,key,value in [('multi_changed_rows','index',1),('physical_rows','main',4),
+            ('producer_members','1',0),('events','NOT_CO_SCHEDULED',0),('events','closed_producers',1),
+            ('events','valid_rows_read',11),('routes','shared',1),('multi_reads','main',0),
+            ('attempts','hits',3),('physical_reads','unrelated',1),('changed_rows','main',True)]:
+            bad=copy.deepcopy(self.record)
+            bad[field][key]=value
+            with self.subTest(field=field,key=key),self.assertRaises(ValueError):
+                production(bad,self.paths,True)
+        with self.assertRaises(ValueError):
+            production(self.record,{'main'},True)
+        with self.assertRaises(ValueError):
+            production(self.record,self.paths,False)
+
+    def test_replay_real_adapter(self):
+        from test_qsa_prebound import Prebound
+        from fault_injection.b3 import service_qsa_prebound as q
+        rig_case=Prebound()
+        rig_case.setUp()
+        self.addCleanup(rig_case.doCleanups)
+        for n in q.NAMES:
+            rig,inv=rig_case.build(0)
+            target=inv.targets[n]
+            session=q.Session(rig.runner,target,rig.ops,q.RECIPES[n],measure=False)
+            session.attach()
+            try:
+                rig.run(7)
+                rig.shared=False
+                rig.run(9)
+                x=production(json.loads(json.dumps(session.report())),set(session.dispatch.modules),
+                    q.RECIPES[n].mode=='shared_int8')
+                self.assertEqual(x['routes'],dict(shared=10,local=20))
+                self.assertEqual(x['reads'],40)
+            finally:
+                session.detach()
