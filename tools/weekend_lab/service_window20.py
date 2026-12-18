@@ -82,7 +82,8 @@ def run(device, inputs):
     profile = json.loads((HERE/'profile.json').read_bytes())
     variant = profile['model']
     operation = profile['operation']
-    require(operation=='image-discovery' and variant in ('q4','v41') or
+    require(operation=='dedicated-visual' and variant in ('q4','v41') or
+            operation=='image-discovery' and variant in ('q4','v41') or
             operation in ('roles','roles-measure','roles-load') and variant in ('q4','v41') or
             operation in ('roles-long','roles-long-measure','roles-long-load') and variant=='v41' or
             operation in ('plain','sweep') or operation=='admission' and variant in ('q4','v41') or operation in ('load','admission-load') and variant=='q4' or
@@ -98,12 +99,12 @@ def run(device, inputs):
         require(state['free'] >= 10*1024**3, 'SPACE')
         actual = sp.check_output(['docker', 'image', 'inspect', pin, '--format', '{{.Id}}'])
         require(actual.decode().strip() == pin, 'IMAGE')
-        model = micro(images=operation=='image-discovery') if is_v41 else MODEL
+        model = micro(images=operation in ('image-discovery','dedicated-visual')) if is_v41 else MODEL
         if device:
             check = json.loads((ROOT/'check/state.json').read_bytes())
             require(check['phase'] == 'FINISHED' and check['inputs'] == inputs, 'PREFLIGHT')
             files = model_files(model)
-            state['model'] = dict(V41_CONFIG, **(V41_TOKENIZER if operation=='image-discovery' else {})) if is_v41 else artifacts(model)
+            state['model'] = dict(V41_CONFIG, **(V41_TOKENIZER if operation in ('image-discovery','dedicated-visual') else {})) if is_v41 else artifacts(model)
             require(is_v41 or state['model'] == BLUE_MODEL, 'MODEL_DRIFT')
             wait_for_cards(out,state)
             require(model_files(model)==files,'MODEL_CHANGED_WHILE_WAITING')
@@ -117,11 +118,15 @@ def run(device, inputs):
             with socket.socket() as sock:
                 sock.bind(('127.0.0.1', 19731 if is_v41 else 19729))
         args = cmd(device, out)
-        if operation == 'image-discovery' and 'replica_cold.py' in json.loads(description):
+        if not is_v41 and operation in ('image-discovery','dedicated-visual') and 'replica_cold.py' in json.loads(description):
             from replica_resources import private_shm
             state['shm_bytes'] = private_shm(args, variant)
         require(args[-2] == '/trial/d032_trial19.sh', 'CONTAINER_TEMPLATE')
-        if operation == 'image-discovery':
+        if operation == 'dedicated-visual':
+            require({'replica_cold.py','dedicated_trial.py','dedicated_entry.sh'} <= set(json.loads(description))
+                    and not (HERE/'ep-observation').exists() and variant in ('q4','v41'),'DEDICATED_INPUTS')
+            args[-2] = '/trial/dedicated_entry.sh'
+        elif operation == 'image-discovery':
             require('discovery_entry.sh' in json.loads(description)
                     and not (HERE/'service_trial20.sh').exists(), 'DISCOVERY_ISOLATION')
             args[-2] = '/trial/discovery_entry.sh'

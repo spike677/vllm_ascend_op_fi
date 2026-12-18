@@ -209,3 +209,11 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 源码提交 `8de72088a2b76078abaa4c8f6c66235a19b8242e`。[构建身份](build-dev55.json)、[四镜像索引](dp2-stacks-dev55.json)、[控制与选点](dp2-switch-dev55.md)已保留。轮包位于 `.codex-tmp/artifact-dev55/`，四份静态日志位于 `.codex-tmp/review21/`。最近一次实机仍为 qdpc54，实装 dev54，已释放。09:52:55 北京时间确认 124 无本任务控制器、静态容器和验证窗口，/home 余 79 GiB，2、5 健康，卡 2 有 ATK，卡 5 空闲。未停止其他业务，未自动续跑。
 
 接续点为 5c 专用 DP2 双引擎控制。按[接口差距](engine-review-dev55.json)先核可用的调度线程凭据与双侧完成，若需新增引擎接口先报负责人。全组许可和局部身份核对须同时保留。然后检查卡位、资源和新窗口身份，走原生启动、视觉正式双入口、全组恢复与缓存证明。不得重开已归档的 qdpc54 或将 CPU 回放登记为实机。继续保持 Qwen4、V4.1 视觉和多成员 TP 第 38 行顺序。
+
+## 12 月 18 日 10:21 北京时间 · 5c 专用 DP2
+
+原生双引擎正式路径首窗 `qdpi56` 已启动，限 3600 秒。制品提交 `f00af664675dc0aa1a920347470e0cafee10ff10`，校验见 [dev56 构建记录](build-dev56.json)。实况及截止时间按 [queue-state.json](queue-state.json) 查。远端目录为 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qdpi56`。启动时守卫 765950，窗口进程 801585。在 `bounded.jsonl`、`device/trial.log`、`device/state.json` 和各操作回执中核对。卡 5 ATK 人工复核回执另存 `manual-atk-9b1e8a90fb29.jsonl`。收尾先取证、核对各侧空闲和缓存、守卫退出、临时实例及端口释放情况。任何不明状态只对账和隔离，禁止重复启动、单边重发或以停服代替恢复证明。
+
+## 12 月 18 日 · 5c 视觉与配对对照
+
+按[专用实例的逐项结果](dp2-dedicated56.md)续接。qdpi56 未写入，qdpi57 已验证两引擎。vdpi58 未占设备，vdpi58b 已验证 V4.1 小样。各窗口证据在本地 `.codex-tmp/dcat-blue-1215-service-<窗口>/evidence.tar.gz`，同目录 evidence.json 保存校验摘要。先核 queue-state 的当前窗口和远端租期，再看远端同名窗口目录的 bounded.jsonl 和 device。qdpn57 仅复用 qdpi57 的真实制品做 8 组配对无写入对照，未发许可。开启和结束记录按 queue-state 核实，禁止重发。新守卫核对**实际上传文件**的相对路径和摘要，保留旧副本摘要作历史依据。后续在相容窗口验证现场单 API 双引擎的控制，TP1 不替代第 38 行。

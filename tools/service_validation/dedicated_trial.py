@@ -1,0 +1,277 @@
+"""Exercise installed dcat and registry on one isolated image workload."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import secrets
+import subprocess as sp
+import sys
+import time
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+import replica_cold as cold
+import visual_cases as cases
+from visual_discovery import BASE, OUT, save, COMMAND as SINGLE, V41, image_span
+from replica_resources import attest
+from dcatpfi_tools.service_socket import call
+from dcatpfi_tools.b3_public_names import service_public_names
+from dcatpfi_tools.records import section
+from fault_injection.b3.service_catalogue import PATCH_NAMES
+
+require=cases.require
+COMMAND=(SINGLE if V41 else cold.COMMAND)[:-4]+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
+                          '--middleware','dcatpfi_tools.service_dedicated.Middleware']
+PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in PATCH_NAMES}
+ORDER=[PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
+PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
+RUN=secrets.token_hex(16)
+ROOT=Path('/tmp')/RUN
+SOCKET=ROOT/'control.sock'
+
+
+def paired_control():
+    profile=json.loads(Path('/trial/profile.json').read_bytes())
+    require(profile.get('protocol') in (None,'paired-control'),'PROTOCOL')
+    if 'protocol' not in profile:
+        return False
+    require(not V41 and profile==dict(model='q4',operation='dedicated-visual',
+                                    protocol='paired-control'),'CONTROL_SCOPE')
+    return True
+
+
+def initialize():
+    ROOT.mkdir(mode=0o700)
+    (ROOT/'lease').touch(exist_ok=False)
+    os.environ.update(DCAT_DISCOVERY_RUN_ID=RUN,DCAT_TESTER_KEY=secrets.token_hex(32),
+                      DCAT_SERVICE_SOCKET=str(SOCKET),DCAT_SERVICE_TRIAL_FILE=str(ROOT/'permit.json'),
+                      DCAT_B3_OPERATIONS=str(OUT/'operations'))
+    if not V41:
+        save('shared-memory',attest(os.statvfs('/dev/shm')))
+    require(not os.environ.get('PYTHONHOME') and not os.environ.get('DCAT_SERVICE_ENABLED')
+            and not os.environ.get('DCAT_SERVICE_MEASURE') and not os.environ.get('LD_PRELOAD')
+            and len(PUBLIC)==len(ORDER)==(2 if V41 else 4),'RUNTIME')
+
+
+def check():
+    from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser
+    from vllm.engine.arg_utils import AsyncEngineArgs
+    from vllm.entrypoints.openai.chat_completion.protocol import ChatCompletionRequest
+    from dcatpfi_tools import service_dedicated as dp
+    from dcatpfi_tools.service_dedicated_worker import DedicatedWorker
+    from dcatpfi_tools.service_dedicated_gate import lease
+    from fault_injection.b3.service_worker import software
+    require(not list(Path('/dev').glob('davinci*')), 'PREFLIGHT_DEVICE')
+    parser=FlexibleArgumentParser()
+    cli=ServeSubcommand()
+    cli.subparser_init(parser.add_subparsers())
+    args=parser.parse_args(COMMAND[1:])
+    cli.validate(args)
+    args.model=args.model_tag
+    cfg=AsyncEngineArgs.from_cli_args(args)
+    require(dp.environment()==ROOT and not SOCKET.exists(),'ISOLATION')
+    require(cfg.async_scheduling is (not V41) and cfg.enable_prefix_caching is (not V41)
+            and cfg.max_num_seqs==(1 if V41 else 8) and cfg.enable_expert_parallel
+            and cfg.tensor_parallel_size==(2 if V41 else 1) and cfg.enforce_eager
+            and not cfg.skip_tokenizer_init and not cfg.language_model_only,'CONFIG')
+    sources=dp.validate(args)
+    cases.verify(ChatCompletionRequest)
+    with lease(ROOT,True) as held:
+        with lease(ROOT,False) as admitted:
+            require(held and not admitted,'LEASE')
+    require(callable(DedicatedWorker.dcat_visual_step),'WORKER')
+    export=OUT/'registry.cfe'
+    sp.run(['dcatpfi-registry','export-cfe','--output',str(export)],check=True,timeout=90)
+    require(all('mechanism = '+n+'\n' in export.read_text() for n in PUBLIC.values()),'CFE')
+    save('precheck',dict(argv=COMMAND,paired_control=paired_control(),software=software(),sources=sources,variants=PUBLIC,trial=False,
+                          preprocessing=image_span() if V41 else None,
+                          devices_used=False,control=False,plugin=False,qualification_granted=False))
+
+
+def command(label,argv):
+    result=sp.run(argv,capture_output=True,text=True,timeout=235)
+    save(label+'-command',dict(argv=argv,exit=result.returncode))
+    (OUT/(label+'.log')).write_text(result.stdout+result.stderr)
+    files=[s[10:] for s in result.stdout.splitlines() if s.startswith('JSON_FILE=')]
+    require(len(files)==1,label+' NO_RESULT '+result.stderr[-180:])
+    record=json.loads(Path(files[0]).read_bytes())
+    save(label,record)
+    require(result.returncode==record['exit_code']==0,label+' '+str(record.get('code','EXIT')))
+    return record
+
+
+def idle(label):
+    r=call('status',{})
+    save(label,r)
+    require(r['exit_code']==0 and r['active_key'] is None and r['service']==RUN and
+            [v['rank'] for v in r['ranks']]==[0,1] and all(
+            v['ok'] and v['value']['owner'] is None and v['value']['report']==dict(idle=True,pins=0)
+            for v in r['ranks']), 'AUDIT')
+
+
+def infer(label,indices):
+    images=cases.images()
+    def one(index):
+        payload=cases.request(images[index],4)
+        raw=json.dumps(payload,sort_keys=True).encode()
+        req=urllib.request.Request(BASE+cases.ENDPOINT,data=raw,
+                headers={'Content-Type':'application/json','X-Dcat-Test':os.environ['DCAT_TESTER_KEY']})
+        with urllib.request.urlopen(req,timeout=140) as res:
+            data=json.load(res)
+        ids,text,reason=cases.choice(data,4)
+        return dict(input_sha256=hashlib.sha256(raw).hexdigest(),index=index,tokens=ids,text=text,
+                    reasoning=reason,response=data)
+    with ThreadPoolExecutor(max_workers=len(indices)) as pool:
+        results=list(pool.map(one,indices))
+    save(label,results)
+    return results
+
+
+def authorize():
+    from dcatpfi_tools.service_replicas import merge_views
+    snapshots=[json.loads((ROOT/f'start-{i}').read_bytes()) for i in range(1 if V41 else 2)]
+    save('startup',snapshots)
+    if V41:
+        x=snapshots[0]
+        require(x['frontend']['run']==RUN and x['members']==[0,1] and x['tp_groups']=={'0':[0,1]}
+                and all(v['tp']==v['ep']==[0,1] and v['runtime']['dp']==1
+                        and v['profile']=='v41-tp2-ep2' for v in x['identity']),'V41_TOPOLOGY')
+        census=dict(boots={v['rank']:v['boot'] for v in x['identity']})
+    else:
+        census=merge_views(snapshots)
+        require(census['run']==RUN and census['tp']=={0:[0],1:[1]} and census['ep']==[0,1],'TOPOLOGY')
+    targets={}
+    for n in ORDER:
+        records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
+        require(set(records)=={'0','1'},'TARGET_MEMBERS')
+        if V41:
+            require(all(x['reason']=='ValueError SERVICE_READ_ONLY' and x['method']=='V41Visual'
+                        and x['dispatch']['operation']=='linear' for x in records.values()),'NO_LINEAR_TARGET')
+        else:
+            require(all(x.get('candidate_only') and x['reason']=='DP2_READ_ONLY' for x in records.values()),
+                    'NO_VISUAL_TARGET')
+        targets[n]={r:x['witness'] for r,x in records.items()}
+    grant=dict(scope='isolated-development',expires=int(time.time())+2950,
+               boots={str(k):v for k,v in census['boots'].items()},targets=targets)
+    raw=json.dumps(grant,sort_keys=True).encode()
+    file=ROOT/'permit.json'
+    with file.open('xb') as f:
+        f.write(raw)
+    file.chmod(0o400)
+    save('permit-scope',dict(sha256=hashlib.sha256(raw).hexdigest(),**grant))
+
+
+def exercise(n,registry):
+    name=PUBLIC[n]
+    label=('cfe-' if registry else 'dcat-')+name.split('.')[-1]
+    prog='dcatpfi-registry' if registry else 'dcat'
+    selector=section(name) if registry else name
+    switch,query,off=('enable','status','disable') if registry else ('inject','query','clean')
+    command(label+'-show',[prog,'show',selector])
+    samples=cases.cases(True) if V41 else [[0,1],[2,3],[4,5,6]]
+    base=infer(label+'-base',samples[0])
+    opened=command(label+'-open',[prog,switch,selector])
+    try:
+        waves=[]
+        for i,inputs in enumerate(samples):
+            responses=infer(label+'-wave-'+str(i),inputs)
+            q=command(label+'-query-'+str(i),[prog,query,selector])
+            require(q['active_key']==opened['active_key'] and len(q['ranks'])==2,'ACTIVE')
+            reports=[r['value']['report'] for r in q['ranks']]
+            waves.append(dict(hits=[r['attempts'].get('hits',0) for r in reports],
+                              readers=[r['readers'] for r in reports],
+                              failures=[r['first_failure'] for r in reports],
+                              tokens=[x['tokens'] for x in responses]))
+    finally:
+        # Never reissue an uncertain command. The CLI independently verifies
+        # the current binding before clean. A lost response isolates this run.
+        if not (ROOT/'isolated').exists():
+            after=command(label+'-clean',[prog,off,selector])
+    idle(label+'-idle')
+    restored=infer(label+'-restored',samples[0])
+    idle(label+'-final')
+    require(after['recovery_proven'] and all(r['idle_audit'] and r['bytes_verified']
+            for r in after['ranks']) and len(after['ranks'])==2,'RECOVERY')
+    require([x['input_sha256'] for x in restored]==[x['input_sha256'] for x in base],'PAIR')
+    multiple=all(sum(b['hits'])>sum(a['hits']) and sum(b['readers'])>sum(a['readers'])
+                 for a,b in zip(waves,waves[1:]))
+    result=dict(name=n,public=name,entry=prog,waves=waves,owner=opened['active_key'],
+                both=all(x>0 for x in waves[-1]['hits']+waves[-1]['readers']),
+                continued=multiple,baseline=[x['tokens'] for x in base],
+                restored=[x['tokens'] for x in restored],audit=True,qualification_granted=False)
+    save(label+'-result',result)
+    require(not any(x for w in waves for x in w['failures']),'BUSINESS_CALL')
+    return result
+
+
+def control_wave(index):
+    """Same warmup, images, request order and client concurrency. No permit or switching."""
+    label='control-'+str(index)
+    empty=lambda: not (ROOT/'permit.json').exists() and not (ROOT/'isolated').exists()
+    require(empty(),'CONTROL_NOT_IDLE')
+    times=[]
+    for name,items in [('base',[0,1]),('wave-0',[0,1]),('wave-1',[2,3]),
+                       ('wave-2',[4,5,6]),('restored',[0,1])]:
+        start=time.monotonic()
+        infer(label+'-'+name,items)
+        times.append([start,time.monotonic()])
+        idle(label+'-'+name+'-idle')
+        require(empty(),'CONTROL_STATE')
+    return dict(cycle=index,intervals=times,authorized=False)
+
+
+def run():
+    start=time.monotonic()
+    save('starting',dict(argv=COMMAND,run=RUN,plugin=False,qualification_granted=False))
+    proc=sp.Popen(COMMAND)
+    done=[]
+    try:
+        while time.monotonic()-start<1560:
+            require(proc.poll() is None,'SERVICE_EXIT')
+            if SOCKET.exists() and (ROOT/'open').exists():
+                try:
+                    with urllib.request.urlopen(BASE+'/health',timeout=4) as res:
+                        if res.status==200:
+                            break
+                except OSError:
+                    pass
+            time.sleep(1)
+        else:
+            raise TimeoutError('STARTUP')
+        idle('initial')
+        if paired_control():
+            from dcatpfi_tools.service_replicas import merge_views
+            views=[json.loads((ROOT/f'start-{i}').read_bytes()) for i in range(2)]
+            save('startup',views)
+            census=merge_views(views)
+            require(census['run']==RUN and census['tp']=={0:[0],1:[1]}
+                    and census['ep']==[0,1],'CONTROL_GROUP')
+            infer('warmup',[6])
+            for i in range(8):
+                require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
+                done.append(control_wave(i))
+        else:
+            authorize()
+            command('catalogue',['dcat','list'])
+            infer('warmup',[6])
+            for name in ORDER:
+                for registry in (False,True):
+                    require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
+                    done.append(exercise(name,registry))
+        idle('ending')
+        save('completed',dict(run=RUN,results=done,plugin=False,qualification_granted=False))
+    finally:
+        for marker in ('hold','isolated','open','ack-0','ack-1'):
+            if (ROOT/marker).exists():
+                save('exit-'+marker,json.loads((ROOT/marker).read_bytes()))
+        if proc.poll() is None:
+            proc.terminate()
+            proc.wait(100)
+        save('release',dict(exit=proc.returncode,elapsed=time.monotonic()-start,
+                             removed=not SOCKET.exists(),completed=len(done)))
+
+
+if __name__=='__main__':
+    initialize()
+    require(sys.argv[1:] in (['--imports'],['--offline']),'MODE')
+    check() if sys.argv[1]=='--imports' else run()

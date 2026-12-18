@@ -1,0 +1,252 @@
+"""Independent replay of an isolated 2 x TP1 visual trial. Never sends an RPC."""
+import hashlib
+import json
+import tarfile
+from pathlib import Path
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def check_pair(rows, boots):
+    require(isinstance(rows,list) and len(rows)==len(boots)==2,'PAIR_LENGTH')
+    for rank,row in enumerate(rows):
+        require(type(row['rank']) is int and row['rank']==rank and row['ok'] is True,'RANK')
+        if 'boot' in row:
+            require(row['boot']==boots[rank],'BOOT')
+
+
+def review_calls(calls, *, single=False):
+    """The order below belongs to the pinned implementation, not an engine ABI."""
+    state = [('is_scheduler_paused',False),('is_running',True),('has_work',False)]
+    paused = [('is_scheduler_paused',True),*state[1:]]
+    step = [('collective_rpc',None)]
+    engines = 1 if single else 2
+    prefix = [] if single else [('reset_prefix_cache',True)]
+    pause = 'pause_scheduler' if single else 'pause_generation'
+    plan = [*state,(pause,None),*paused,*step,*step,*prefix,
+            ('reset_encoder_cache',None),*step,*paused,('resume_scheduler',None),*state]
+    extra = len(calls)-len(plan)
+    require(0<=extra<=63*3 and not extra%3,'MISSING_CALL')
+    prev = 0
+    for step in range(0,extra,3):
+        for j,(label,expected) in enumerate(state):
+            call=calls[step+j]
+            require(call['method']==label and prev<=call['start']<=call['end'],'RETRY_NOT_READ_ONLY')
+            vals=call['results']
+            require(type(vals) is list and len(vals)==engines and all(type(x) is bool for x in vals)
+                    and (any(vals) if j==2 else all(x is expected for x in vals)),'RETRY_NOT_BUSY')
+            prev=call['end']
+    calls=calls[extra:]
+    for call, (label,expected) in zip(calls,plan):
+        require(call['method']==label and prev <= call['start'] <= call['end'],'CALL_SEQUENCE')
+        if label!='collective_rpc':
+            got = call['results']
+            require(isinstance(got,list) and len(got)==engines and all(x is expected for x in got),'ENGINE_RESULT')
+        prev = call['end']
+
+
+def check_apis(ev, apis, run):
+    require(len(apis) in (1,2) and ev['engines']==list(range(len(apis))),'API_COUNT')
+    accepted = []
+    nonces = set()
+    for stage in ('before','drained_apis','release_apis','after'):
+        require(set(ev[stage])=={str(i) for i in range(len(apis))},'API_SET')
+        receipts=[ev[stage][str(i)] for i in range(len(apis))]
+        marker=receipts[0]['query']
+        require(all(marker==r['query'] for r in receipts) and marker['operation']==ev['operation'] and
+                marker['run']==run and marker['nonce'] not in nonces,'API_BARRIER')
+        nonces.add(marker['nonce'])
+        for i, (r, api) in enumerate(zip(receipts,apis)):
+            require(r['api']==i==api['frontend']['api_index'] and api['api_pid']==r['pid']
+                    and api['api_boot']==r['boot'] and r['run']==run and r['failed'] is False
+                    and r['inflight']==r['unfinished']==0 and r['accepted']==r['complete'],'API_REPLY')
+        accepted.append([r['accepted'] for r in receipts])
+    require(all(x==accepted[0] for x in accepted),'DURING_SWITCH')
+    return accepted[0]
+
+
+def switch(record, key, apis, action, permit):
+    run,owner,generation,name=key
+    stamp=dict(service=run,owner=owner,generation=generation,action=action)
+    ev=record['evidence']
+    boots=[x['boot'] for x in apis[0]['identity']]
+    enabled=action=='enable'
+    require(record['exit_code']==0 and record['outcome']=='applied' and
+            record['qualification_granted'] is False and record['recovery_proven'] is (not enabled)
+            and ev['name']==name and ev['stamp']==stamp and ev['started_inflight']==0,'SWITCH')
+    single=len(apis)==1
+    require(ev['profile']==('exclusive-v41' if single else 'exclusive-q4') and
+            ev.get('prefix_disabled',False) is single, 'PROFILE')
+    review_calls(ev['calls'],single=single)
+    check_pair(ev['prepared_workers'],boots)
+    for i,row in enumerate(ev['prepared_workers']):
+        require(row['boot']==boots[i] and row['synchronized'] is True
+                and row['binding']==(None if enabled else key),'PREPARE_OWNER')
+    totals=check_apis(ev,apis,run)
+    for stage in ('drained','applied','verify'):
+        check_pair(ev[stage],boots)
+        for i,row in enumerate(ev[stage]):
+            require(row['stage']==stage and row['operation']==ev['operation'] and
+                    all(row[k]==v for k,v in stamp.items()) and row['site']==ev['site']
+                    and row['name']==name and row['engine']==(0 if single else i) and row['boot']==boots[i]
+                    and row['synchronized'] is True and
+                    (row['encoder']['caches']['_pending_encoder_cache_copies']==0 if single else
+                     row['encoder']['request_inputs']==0),'WORKER_STEP')
+            armed=enabled != (stage=='drained')
+            require(row['binding']==(key if armed else None),'BINDING')
+            if enabled and stage!='verify':
+                require(row['permit']==permit['sha256'] and
+                        row['witness']==permit['targets'][name][str(i)],'TRIAL_IDENTITY')
+            if stage=='verify':
+                cleared=(dict(encoder_cache=0,tmp_encoder_cache=0,cpu_encoder_cache=0,cached=0,
+                              _pending_encoder_cache_copies=0) if single else dict(encoder_outputs=0))
+                require(row['encoder']['caches']==cleared,'ENCODER_CACHE')
+            if stage=='drained':
+                require(row['ready'] is True,'DRAIN')
+            elif enabled:
+                require(row['binding_verified'] is True,'INSTALL')
+            else:
+                require(row['idle_audit'] is row['restored'] is row['bytes_verified'] is True
+                        and all(type(row[k]) is int and row[k]==0 for k in ('hooks','owners','leases','bindings')),
+                        'NOT_RESTORED')
+    require(record['ranks']==ev['verify'],'FINAL_SWITCH')
+    return totals
+
+
+def review_cycle(doc, label, apis, permit, name, public, program):
+    boots=[x['boot'] for x in apis[0]['identity']]
+    run=apis[0]['frontend']['run']
+    def command(phase, action):
+        record=doc(label+'-'+phase)
+        cmd=doc(label+'-'+phase+'-command')
+        require(cmd['argv'][:2]==[program,action] and cmd['exit']==record['exit_code']==0,'CLI')
+        return record
+    def response(phase, indices):
+        rows=doc(label+'-'+phase)
+        require([x['index'] for x in rows]==indices,'REQUEST_SET')
+        for row in rows:
+            choice,=row['response']['choices']
+            require(choice['index']==0 and choice['token_ids']==row['tokens'] and len(row['tokens'])==4,
+                    'RESPONSE')
+        return rows
+    cfe=program=='dcatpfi-registry'
+    for item in command('show','show')['ranks']:
+        require(item['value']['supported'] is True,'TARGET')
+    opened=command('open','enable' if cfe else 'inject')
+    active=opened['active_key']
+    key=active['key']
+    require(key[0]==run and key[3]==name==active['name'] and active['owner']==key[1],'OWNER')
+    samples=[[0],[1],[2]] if len(apis)==1 else [[0,1],[2,3],[4,5,6]]
+    base=response('base',samples[0])
+    before=switch(opened,key,apis,'enable',permit)
+    hits, readers, consumed = [0,0],[0,0],[0,0]
+    waves=[]
+    for i,indices in enumerate(samples):
+        wave=response('wave-'+str(i),indices)
+        if i==0:
+            injected=wave
+        reply=command('query-'+str(i),'status' if cfe else 'query')
+        require(reply['service']==run and reply['active_key']==active and
+                reply['identity']==apis[0]['identity'],'PINNED_BINDING')
+        check_pair(reply['ranks'],boots)
+        delta=[[],[],[]]
+        for j,r in enumerate(reply['ranks']):
+            value=r['value']
+            report=value['report']
+            counts=report['attempts']
+            require(value['owner']==key[1] and not report['idle'] and report['pins']>0
+                    and report['first_failure'] is None and not report['rejected']
+                    and not counts.get('failed',0),'QUERY_FAILURE')
+            for seq,totals,v in zip(delta,(hits,readers,consumed),
+                                     (counts.get('hits',0),report['readers'],counts.get('consumed',0))):
+                require(type(v) is int and totals[j]<=v,'COUNTER_REGRESSION')
+                seq.append(v-totals[j])
+                totals[j]=v
+            require(delta[0][j]<=delta[2][j]<=delta[1][j],'UNCONSUMED_WRITE')
+        waves.append(dict(hits=delta[0],images=delta[1],calls=delta[2]))
+    clean=command('clean','disable' if cfe else 'clean')
+    end=switch(clean,key,apis,'disable',permit)
+    require(sum(end)-sum(before)==sum(map(len,samples)) and all(b>=a for a,b in zip(before,end)),'TRAFFIC_ACCOUNTING')
+    for j,row in enumerate(clean['evidence']['applied']):
+        require(row['final']==reply['ranks'][j]['value']['report'],'LAST_READ')
+    for phase in ('idle','final'):
+        audit=doc(label+'-'+phase)
+        require(audit['service']==run and audit['active_key'] is None and audit['inflight']==0,'ACTIVE')
+        check_pair(audit['ranks'],boots)
+        for r in audit['ranks']:
+            v=r['value']
+            require(v['owner'] is None and v['report']==dict(idle=True,pins=0),'NOT_IDLE')
+    restored=response('restored',samples[0])
+    require(all(a['input_sha256']==b['input_sha256']==c['input_sha256']
+                for a,b,c in zip(base,injected,restored)),'INPUT_DRIFT')
+    return dict(variant=name,public=public,program=program,generation=key[2],
+                operation=[r['evidence']['operation'] for r in (opened,clean)],
+                hits=hits,images=readers,calls=consumed,waves=waves,
+                persistent=all(sum(w['hits'])>0 for w in waves),both=all(hits),
+                changed=[a['tokens']!=b['tokens'] for a,b in zip(base,injected)],
+                text_changed=[a['text']!=b['text'] for a,b in zip(base,injected)],
+                restored_equal=[a['tokens']==b['tokens'] for a,b in zip(base,restored)],
+                counts_before=before,counts_after=end,states_restored=True,qualification_granted=False)
+
+
+def review(archive):
+    from dcatpfi_tools.service_replicas import merge_views
+    def sha(raw):
+        return hashlib.sha256(raw).hexdigest()
+    with tarfile.open(archive) as tg:
+        require(len(tg.getnames())==len(set(tg.getnames())),'DUPLICATE_FILE')
+        def read(member):
+            info=tg.getmember(member)
+            require(info.isfile(),'FILE')
+            return tg.extractfile(info).read()
+        def doc(name):
+            return json.loads(read('device/'+name+'.json'))
+        inputs=read('in/inputs.json')
+        refs=json.loads(inputs)
+        for part,files in [('in',refs),('check',json.loads(read('check/files.json'))),('device',doc('files'))]:
+            for path,digest in files.items():
+                require(sha(read(part+'/'+path))==digest,'SHA_'+path)
+        manifest=json.loads(read('in/build.json'))
+        wheel=manifest['sha256']
+        require(refs[manifest['wheel']]==wheel and manifest['clean_builds']==2,'BUILD')
+        for state in (doc('state'),json.loads(read('check/state.json'))):
+            require(state['inputs']==sha(inputs) and state['phase']=='FINISHED'
+                    and state['qualification_granted'] is False,'INCOMPLETE')
+        guard=[json.loads(l) for l in read('bounded.jsonl').splitlines()]
+        require(guard[0]['phase']=='begin' and guard[-1]['phase']=='guard_ended'
+                and not any(x['phase']=='check_error' for x in guard),'GUARD')
+        apis=doc('startup')
+        single=doc('starting')['argv'][doc('starting')['argv'].index('--port')+1]=='19731'
+        if single:
+            view,=apis
+            require(view['frontend']['engines']==[0] and view['frontend']['api_count']==1
+                    and view['tp_groups']=={'0':[0,1]} and view['members']==[0,1]
+                    and all(x['profile']=='v41-tp2-ep2' and x['tp']==x['ep']==[0,1]
+                            and x['capacity']==1 and x['runtime']['runner']=='v1'
+                            and x['prefix'] is x['async_scheduling'] is False for x in view['identity']),
+                    'V41_TOPOLOGY')
+        else:
+            census=merge_views(apis)
+            require(census['tp']=={0:[0],1:[1]} and census['ep']==[0,1] and
+                    census['async_scheduling'] is census['prefix'] is True,'Q4_TOPOLOGY')
+        permit=doc('permit-scope')
+        pre=json.loads(read('check/precheck.json'))
+        require(pre['argv']==doc('starting')['argv'] and pre['devices_used'] is False
+                and all(x['dedicated'] and x['scheduler_sources']==pre['sources'] for x in apis),'START')
+        results=[]
+        for name,public in pre['variants'].items():
+            for program,prefix in [('dcat','dcat-'),('dcatpfi-registry','cfe-')]:
+                label=prefix+public.split('.')[-1]
+                results.append(review_cycle(doc,label,apis,permit,name,public,program))
+        results.sort(key=lambda x:x['generation'])
+        require(len(results)==len(doc('completed')['results'])==doc('release')['completed']==(4 if single else 8) and
+                len(set(x for r in results for x in r['operation']))==2*len(results) and
+                [r['generation'] for r in results]==list(range(1,len(results)+1)),'GENERATIONS')
+        require(doc('ending')['active_key'] is None and doc('release')['removed'] is True,'RELEASE')
+        return dict(wheel=wheel,inputs=sha(inputs),manifest=sha(read('device/files.json')),
+                    archive=sha(Path(archive).read_bytes()),cycles=results,
+                    both_and_persistent=sum(r['persistent'] and r['both'] for r in results),
+                    qualification_granted=False)

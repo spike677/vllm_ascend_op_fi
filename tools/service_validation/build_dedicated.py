@@ -1,0 +1,50 @@
+"""Seal the dual-engine validation separately from the read-only discovery inputs."""
+from pathlib import Path
+from zipfile import ZipFile
+import json
+from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, tokenizer
+
+
+def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False):
+    if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
+        raise ValueError('DEDICATED_PROFILE')
+    if paired_control and model!='q4':
+        raise ValueError('CONTROL_SCOPE')
+    build=json.loads((artifact/'build.json').read_bytes())
+    wheel=artifact/build['wheel']
+    if (wheel.parent!=artifact or build['clean_builds']!=2 or build['qualification_granted']
+            or digest(wheel.read_bytes())!=build['sha256']):
+        raise ValueError('DEDICATED_BUILD')
+    with ZipFile(wheel) as z:
+        for module in ('service_dedicated','service_dedicated_worker','service_dedicated_gate'):
+            if 'dcatpfi_tools/'+module+'.py' not in z.namelist():
+                raise ValueError('DEDICATED_MODULE')
+        if model=='v41':
+            module='service_dedicated_single'
+            if 'dcatpfi_tools/'+module+'.py' not in z.namelist():
+                raise ValueError('DEDICATED_MODULE')
+    tokens=tokenizer(tokenizer_root) if tokenizer_root is not None else {}
+    dest.mkdir(parents=True,exist_ok=False)
+    for name,data in tokens.items():
+        write(dest/name,data)
+    for p in (D/'service_window20.py',D/'d032_window19.py',D/'q4_field17.py',
+              TOOLS/'card_scan.py',TOOLS/'p3_docker_inventory.py',HERE/'visual_cases.py',
+              HERE/'visual_discovery.py', HERE/'replica_resources.py', HERE/'replica_cold.py',
+              HERE/'dedicated_entry.sh',HERE/'dedicated_trial.py',wheel,artifact/'build.json'):
+        data=p.read_bytes()
+        if p.suffix=='.py':
+            compile(data,p.name,'exec')
+        if p.suffix=='.sh' and b'\r' in data:
+            raise ValueError('SHELL_FORMAT')
+        write(dest/p.name,data)
+    profile=dict(model=model,operation='dedicated-visual')
+    if paired_control:
+        profile['protocol']='paired-control'
+    write(dest/'profile.json',pack(profile))
+    write(dest/'images.json',pack(fixtures()))
+    files={p.name:digest(p.read_bytes()) for p in sorted(dest.iterdir())}
+    raw=pack(files)
+    write(dest/'inputs.json',raw)
+    files['inputs.json']=digest(raw)
+    write(dest/'SHA256SUMS',''.join(h+'  '+f+'\n' for f,h in sorted(files.items())).encode())
+    print(build['sha256'],digest(raw))
