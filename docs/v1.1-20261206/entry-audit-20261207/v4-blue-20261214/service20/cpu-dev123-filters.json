@@ -1,0 +1,938 @@
+{
+  "accepted_scope_only": 92,
+  "cases": 460,
+  "devices_used": false,
+  "installed_only": true,
+  "interpretation": "Selector only. The controller transaction was intercepted on the positive path.",
+  "module": "1b77cc91153d49830400191a5c1d88b81f7d7cb2fd4593df6545c5d0e27f9cf5",
+  "qualification_granted": false,
+  "rows": [
+    {
+      "protocol": "qsa-boundary",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod75-review.json"
+    },
+    {
+      "protocol": "qsa-boundary",
+      "public": "quant.batch_scale_crowding",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod75-review.json"
+    },
+    {
+      "protocol": "qsa-boundary",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod75-review.json"
+    },
+    {
+      "protocol": "qsa-boundary",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod75-review.json"
+    },
+    {
+      "protocol": "qsa-boundary",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod75-review.json"
+    },
+    {
+      "protocol": "qsa-boundary",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod75-review.json"
+    },
+    {
+      "protocol": "qsa-boundary",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod75-review.json"
+    },
+    {
+      "protocol": "q4-grouped-scale",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod78b-review.json"
+    },
+    {
+      "protocol": "q4-grouped-activation",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod79-review.json"
+    },
+    {
+      "protocol": "q4-grouped-activation",
+      "public": "quant.batch_scale_crowding",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod79-review.json"
+    },
+    {
+      "protocol": "q4-grouped-activation",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod79-review.json"
+    },
+    {
+      "protocol": "q4-grouped-activation",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod79-review.json"
+    },
+    {
+      "protocol": "q4-grouped-activation",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod79-review.json"
+    },
+    {
+      "protocol": "q4-grouped-activation",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod79-review.json"
+    },
+    {
+      "protocol": "qsa-snapshots",
+      "public": "weight.requant_bias",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod90-review.json"
+    },
+    {
+      "protocol": "qsa-snapshots",
+      "public": "weight.scale_corruption",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod90-review.json"
+    },
+    {
+      "protocol": "q4-w13-snapshots",
+      "public": "weight.scale_corruption",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts.w13_weight_scale"
+      },
+      "source": "qprod94b-review.json"
+    },
+    {
+      "protocol": "q4-ep-w13-snapshots",
+      "public": "weight.scale_corruption",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts.w13_weight_scale"
+      },
+      "source": "qprod95-review.json"
+    },
+    {
+      "protocol": "q4-ep-all",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "source": "qprod105b-review.json"
+    },
+    {
+      "protocol": "q4-ep-all",
+      "public": "quant.batch_scale_crowding",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "source": "qprod105b-review.json"
+    },
+    {
+      "protocol": "q4-ep-all",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "source": "qprod105b-review.json"
+    },
+    {
+      "protocol": "q4-ep-all",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "source": "qprod105b-review.json"
+    },
+    {
+      "protocol": "q4-ep-all",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "source": "qprod105b-review.json"
+    },
+    {
+      "protocol": "q4-ep-all",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "source": "qprod105b-review.json"
+    },
+    {
+      "protocol": "q4-ep-all",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "source": "qprod105b-review.json"
+    },
+    {
+      "protocol": "v41-queries",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod84-review.json"
+    },
+    {
+      "protocol": "v41-queries",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod84-review.json"
+    },
+    {
+      "protocol": "v41-queries",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod84-review.json"
+    },
+    {
+      "protocol": "v41-queries",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod84-review.json"
+    },
+    {
+      "protocol": "v41-queries",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod84-review.json"
+    },
+    {
+      "protocol": "v41-queries",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod84-review.json"
+    },
+    {
+      "protocol": "v41-snapshots",
+      "public": "weight.requant_bias",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod90-review.json"
+    },
+    {
+      "protocol": "v41-snapshots",
+      "public": "weight.scale_corruption",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod90-review.json"
+    },
+    {
+      "protocol": "v41-shared-snapshots",
+      "public": "weight.requant_bias",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod91-review.json"
+    },
+    {
+      "protocol": "v41-shared-snapshots",
+      "public": "weight.scale_corruption",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod91-review.json"
+    },
+    {
+      "protocol": "v41-shared-inputs",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod99-review.json"
+    },
+    {
+      "protocol": "v41-shared-inputs",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod99-review.json"
+    },
+    {
+      "protocol": "v41-shared-inputs",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod99-review.json"
+    },
+    {
+      "protocol": "v41-shared-inputs",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod99-review.json"
+    },
+    {
+      "protocol": "v41-shared-inputs",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod99-review.json"
+    },
+    {
+      "protocol": "v41-shared-inputs",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod99-review.json"
+    },
+    {
+      "protocol": "v41-ep-inputs",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod101-review.json"
+    },
+    {
+      "protocol": "v41-ep-inputs",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod101-review.json"
+    },
+    {
+      "protocol": "v41-ep-inputs",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod101-review.json"
+    },
+    {
+      "protocol": "v41-ep-inputs",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod101-review.json"
+    },
+    {
+      "protocol": "v41-ep-inputs",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod101-review.json"
+    },
+    {
+      "protocol": "v41-ep-inputs",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod101-review.json"
+    },
+    {
+      "protocol": "v41-batched-queries",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod106c-review.json"
+    },
+    {
+      "protocol": "v41-batched-queries",
+      "public": "quant.batch_scale_crowding",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod106c-review.json"
+    },
+    {
+      "protocol": "v41-batched-queries",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod106c-review.json"
+    },
+    {
+      "protocol": "v41-batched-queries",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod106c-review.json"
+    },
+    {
+      "protocol": "v41-batched-queries",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod106c-review.json"
+    },
+    {
+      "protocol": "v41-batched-queries",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod106c-review.json"
+    },
+    {
+      "protocol": "v41-batched-queries",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_QUERY_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "vprod106c-review.json"
+    },
+    {
+      "protocol": "v41-batched-shared",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod107-review.json"
+    },
+    {
+      "protocol": "v41-batched-shared",
+      "public": "quant.batch_scale_crowding",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod107-review.json"
+    },
+    {
+      "protocol": "v41-batched-shared",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod107-review.json"
+    },
+    {
+      "protocol": "v41-batched-shared",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod107-review.json"
+    },
+    {
+      "protocol": "v41-batched-shared",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod107-review.json"
+    },
+    {
+      "protocol": "v41-batched-shared",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod107-review.json"
+    },
+    {
+      "protocol": "v41-batched-shared",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod107-review.json"
+    },
+    {
+      "protocol": "v41-batched-routed",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod109-review.json"
+    },
+    {
+      "protocol": "v41-batched-routed",
+      "public": "quant.batch_scale_crowding",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod109-review.json"
+    },
+    {
+      "protocol": "v41-batched-routed",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod109-review.json"
+    },
+    {
+      "protocol": "v41-batched-routed",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod109-review.json"
+    },
+    {
+      "protocol": "v41-batched-routed",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod109-review.json"
+    },
+    {
+      "protocol": "v41-batched-routed",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod109-review.json"
+    },
+    {
+      "protocol": "v41-batched-routed",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod109-review.json"
+    },
+    {
+      "protocol": "q4-ep-previous",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "source": "qprod108b-review.json"
+    },
+    {
+      "protocol": "v41-batched-shared",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod107d-review.json"
+    },
+    {
+      "protocol": "v41-batched-shared",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_SHARED_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.shared_experts.*"
+      },
+      "source": "vprod107d-review.json"
+    },
+    {
+      "protocol": "v41-batched-routed",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "vprod109d-review.json"
+    },
+    {
+      "protocol": "q4-dp-queries",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod112-review.json"
+    },
+    {
+      "protocol": "q4-dp-queries",
+      "public": "quant.batch_scale_crowding",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod112-review.json"
+    },
+    {
+      "protocol": "q4-dp-queries",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod112-review.json"
+    },
+    {
+      "protocol": "q4-dp-queries",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod112-review.json"
+    },
+    {
+      "protocol": "q4-dp-queries",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod112-review.json"
+    },
+    {
+      "protocol": "q4-dp-queries",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod112-review.json"
+    },
+    {
+      "protocol": "q4-dp-queries",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod112-review.json"
+    },
+    {
+      "protocol": "q4-ep-stack",
+      "public": "quant.saturation",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod113-review.json"
+    },
+    {
+      "protocol": "q4-ep-stack",
+      "public": "quant.scale_overestimate",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod113-review.json"
+    },
+    {
+      "protocol": "q4-ep-stack",
+      "public": "quant.activation_requant",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod113-review.json"
+    },
+    {
+      "protocol": "q4-ep-stack",
+      "public": "projection.input_buffer_swap",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod113-review.json"
+    },
+    {
+      "protocol": "q4-ep-stack",
+      "public": "quant.scale_transfer_corruption",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod113-review.json"
+    },
+    {
+      "protocol": "q4-ep-stack",
+      "public": "quant.rounding_bias",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod113-review.json"
+    },
+    {
+      "protocol": "q4-dp-persistent",
+      "public": "weight.requant_bias",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "layers": "3,11,19,27,39",
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod115-review.json"
+    },
+    {
+      "protocol": "q4-dp-persistent",
+      "public": "weight.scale_corruption",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod115-review.json"
+    },
+    {
+      "protocol": "q4-ep-stack",
+      "public": "quant.batch_scale_crowding",
+      "reason": "EXPLICIT_EXPERT_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "source": "qprod116-review.json"
+    },
+    {
+      "protocol": "q4-dp-persistent",
+      "public": "weight.requant_bias",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "layers": "3,11,19,27,39",
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod119-review.json"
+    },
+    {
+      "protocol": "q4-dp-persistent",
+      "public": "weight.scale_corruption",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod119-review.json"
+    },
+    {
+      "protocol": "q4-dp-persistent",
+      "public": "weight.requant_bias",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "layers": "7,15,23,31,35",
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod122-review.json"
+    },
+    {
+      "protocol": "q4-dp-persistent",
+      "public": "weight.scale_corruption",
+      "reason": "EXPLICIT_QSA_SCOPE_REQUIRED",
+      "rejected": 5,
+      "selected": {
+        "module_glob": "*.self_attn.*"
+      },
+      "source": "qprod122-review.json"
+    }
+  ],
+  "source": "12b7fba00643077fde6318c9dcb67a6a5469e3973640b1a6488f86d86c24a2c4",
+  "source_file": "projection-coverage122.json",
+  "transaction_executed": false,
+  "wheel": "9cdd8ef9d41182e9fef180f4b752ad2cf6a5c704e29fbae2c204ec6deae0ce9b"
+}
