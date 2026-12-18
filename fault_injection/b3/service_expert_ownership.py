@@ -35,6 +35,19 @@ class Placement:
     identity: str
 
     @classmethod
+    def contiguous(cls, *, epoch, members, experts):
+        """Expected table from the reviewed nonredundant layout, not a census."""
+        members=tuple(members)
+        require(type(epoch) is str and epoch and members and all(map(natural,members))
+                and len(set(members))==len(members) and natural(experts)
+                and experts>0 and not experts%len(members),'EP_EXPECTED_GROUP')
+        size=experts//len(members)
+        slots=tuple(tuple(range(i,i+size)) for i in range(0,experts,size))
+        physical=tuple(range(experts))
+        return cls(members,slots,physical,
+                   fingerprint(dict(epoch=epoch,ep=members,slots=slots,physical=physical)))
+
+    @classmethod
     def verify(cls, *, epoch, members, placements, observations, physical_to_logical, experts):
         """Check independent placement and actual local maps, without inferring EP from TP.
 

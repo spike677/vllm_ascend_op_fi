@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -72,6 +72,7 @@ class PairedControl:
         if os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-reference','v41-shared-reference') and action!='status':
             from .service_control import reject
             return reject('REFERENCE_ONLY')
+        require(getattr(self,'ep_snapshots',False)==ep_w13(),'DEDICATED_EP_DRIFT')
         if producers():
             require(v41_queries() is getattr(self,'v41',False),'QUERY_PROFILE_DRIFT')
         if producers() and action=='enable':
@@ -96,6 +97,8 @@ class PairedControl:
         self.rehearsal=rehearsal()
         self.producers=producers()
         self.grouped=grouped()
+        self.ep_snapshots=ep_w13()
+        self.held=None
         self.gate, self.census, self.d = gate,census,gate.local
         self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
         self.service,self.prefix=census['run'],census['prefix']
@@ -123,9 +126,35 @@ class PairedControl:
                 and census['async_scheduling'] is True and self.d.front['engines']==(0,1)
                 and all(x['runtime']['dp']==2 and x['capacity']==8 for x in self.identity),
                 'UNSUPPORTED_CONTROL_TOPOLOGY')
+        if self.ep_snapshots:
+            from fault_injection.b3.service_snapshot_ownership import Owners
+            self.owners=Owners.bind(census,self.identity)
+            require(self.owners.members==self.members,'EP_CONTROL_MEMBERS')
+
+    def join_ep(self,rows,key):
+        """Missing read evidence never takes the cleanup path away."""
+        from fault_injection.b3.service_expert_join import summarize
+        reports=[r[key] for r in rows]
+        try:
+            require([r['rank'] for r in rows]==list(self.members) and
+                    [r['boot'] for r in rows]==list(self.owners.boots)
+                    and all(report['ticket']==held['undo']['scope']
+                            for report,held in zip(reports,self.held,strict=True)), 'EP_RECEIPT_SCOPE')
+            joined=summarize(reports,self.layout,self.members,k=self.topk)
+        except (ValueError,RuntimeError,TypeError,KeyError,IndexError,OverflowError) as exc:
+            for report in reports:
+                report['first_failure']=report.get('first_failure') or type(exc).__name__+' '+str(exc)[:135]
+                report.update(readers=0,attempts=dict(attempts=1,consumed=0,hits=0,skips=0,failed=1))
+        else:
+            for row,report in zip(rows,joined,strict=True):
+                row[key]=report
 
     async def rpc(self,stage,**payload):
-        return await self.d.rpc(stage,**payload)
+        rows=await self.d.rpc(stage,**payload)
+        if (stage=='status' and getattr(self,'ep_snapshots',False) and self.current
+                and all(r['binding']==self.current['key'] for r in rows)):
+            self.join_ep(rows,'report')
+        return rows
 
     async def resolve(self,names):
         sites={name:dict(reason='DEDICATED_TASK_ONLY') for name in names}
@@ -149,6 +178,16 @@ class PairedControl:
         for name in active:
             records={r['rank']:r['sites'][name] for r in rows}
             try:
+                if getattr(self,'ep_snapshots',False):
+                    from fault_injection.b3.service_expert_replica import verify
+                    ordered=[records[r] for r in self.members]
+                    layout=verify(ordered,self.owners)
+                    grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
+                    require(len(grants)==1 and all(x['permit'] in grants for x in ordered),'EP_TRIAL_DRIFT')
+                    sites[name]=dict(site=ordered[0]['site'],permit=grants.pop(),
+                                     discovery={str(r):v for r,v in records.items()},
+                                     target=layout.identity,readers=ordered[0]['dispatch']['readers'])
+                    continue
                 require(all(x.get('candidate_only') is True for x in records.values()),'NO_CANDIDATE')
                 target=visual_target(self.census,ids,records,name,software=self.identity[0]['software']['sha256'])
                 grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
@@ -301,6 +340,8 @@ class PairedControl:
         await state(True)
         ev['drained_apis']=await g.confirm(self.census,op)
         snapshots=enable and snapshot_task()
+        ep=getattr(self,'ep_snapshots',False)
+        placement=None
         async def barrier(phase,label,*,prepared=None):
             start=time.monotonic_ns()
             rows=await work(phase)
@@ -313,7 +354,7 @@ class PairedControl:
                 ev[label]=verify_measurement(rows,self.members,sites,mode,phase,[start,stop],op,
                                              prepared=prepared)
                 if prepared is not None:
-                    verify_barriers(mode,sites,self.members,ev)
+                    verify_barriers(mode,sites,self.members,ev,placement=placement)
                 return True
             except (ValueError,KeyError,TypeError) as exc:
                 ev['first_refusal']=dict(error='SNAPSHOT_'+phase.upper()+' '+str(exc)[:120])
@@ -326,6 +367,10 @@ class PairedControl:
             from fault_injection.b3.service_snapshot_ballot import verify_barriers, verify_measurement
             sites=[ev['discovery'][str(rank)] for rank in self.members]
             mode=CONTRACTS[name].mode
+            if ep:
+                from fault_injection.b3.service_expert_replica import verify
+                placement=verify(sites,self.owners)
+                ev['placement']=placement.identity
             admitted=await barrier('budget','allocation_budget')
         if admitted:
             prepared=await work('drained')
@@ -346,7 +391,7 @@ class PairedControl:
                                          else 'V41_INDEX_REPLICA_DRIFT' if v41_queries() else 'QSA_REPLICA_DRIFT')
         if admitted and snapshots:
             try:
-                check_group(CONTRACTS[name].mode,sites,prepared)
+                check_group(CONTRACTS[name].mode,sites,prepared,placement=placement)
                 if w13_trial():
                     from fault_injection.b3.service_expert_w13 import collect
                     domain=collect(prepared,self.members,op,blocks)
@@ -365,7 +410,7 @@ class PairedControl:
             committed=all(r['ok'] for r in applied)
             if committed and snapshots:
                 try:
-                    check_group(CONTRACTS[name].mode,sites,prepared,applied)
+                    check_group(CONTRACTS[name].mode,sites,prepared,applied,placement=placement)
                     if w13_trial():
                         if not all(a['written']['target_sha256']==r['target_sha256']
                                    for a,r in zip(applied,ev['reserved'],strict=True)):
@@ -379,6 +424,9 @@ class PairedControl:
                     require_idle(r)
             else:
                 outcome='applied'
+                if ep and not enable:
+                    self.owners.clean(self.held,applied)
+                    self.join_ep(applied,'final')
                 for r in applied:
                     if enable:
                         require(r['binding']==key and r['binding_verified'] is r['armed'] is True,
@@ -413,6 +461,10 @@ class PairedControl:
             require(ev['before'][i]['accepted']==after[i]['accepted'],'TRAFFIC_CHANGED')
         for r in await self.rpc('status'):
             require(r['binding']==(key if armed else None) and r['synchronized'] is True,'POST_STATUS')
+        if ep:
+            self.held=prepared if armed else None
+            self.layout=placement if armed else None
+            self.topk=sites[0]['dispatch']['k'] if armed else None
         self.pinned=pinned if armed else None
         self.current=dict(name=name,owner=ctx.owner,key=key,site=site) if armed else None
         self.completed=0

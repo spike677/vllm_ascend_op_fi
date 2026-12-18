@@ -246,3 +246,73 @@ class Dual(unittest.TestCase):
             self.assertTrue(torch.equal(edge.s.view(torch.int32),source))
             self.assertEqual(report['changed'],len(edge.rows.indices) if role=='w13' else 0)
             self.assertEqual(report['valid'],4)
+
+
+class ExpertOwners(unittest.TestCase):
+    stage=Dual.stage
+
+    def setUp(self):
+        from fault_injection.b3.service_expert_binding import ADAPTER
+        from fault_injection.b3.service_expert_ownership import Placement
+        from fault_injection.b3.service_expert_w13 import WHOLE
+        Dual.setUp(self)
+        Dual.with_offsets(self)
+        self.place=Placement.contiguous(epoch='run',members=(1,0),experts=4)
+        for r,(b,m) in enumerate(zip(self.bindings,self.modules,strict=True)):
+            inv=b.target.inventory
+            inv.placement=self.place
+            slot=self.place.slots[1-r]
+            m.ascend_expert_map=torch.tensor([slot.index(i) if i in slot else -1
+                                             for i in range(4)],dtype=torch.int32)
+            inv.cache.pins['experts',0]=pin(inv.cache.model,'layers',0,'experts')
+            inv.identity.update(replica=dict(world=MEMBERS),tp=[r])
+            b.target.facts['dispatch'].update(domain=WHOLE,experts=4,intermediate=4,
+                placement=dict(logical_count=4,slots=[[0,1],[2,3]],physical_to_logical=[0,1,2,3],
+                               ep=[1,0]),map_element_bytes=4)
+            b.target.facts['ownership']=dict(placement=self.place.identity)
+
+    def prepare(self):
+        self.stage('budget')
+        rows=self.stage('drained')
+        check_group('weight_scale',self.sites,rows,placement=self.place)
+        check_capacity('weight_scale',self.sites,rows,MEMBERS)
+        self.stage('reserved',packet=collect(rows,MEMBERS,'op',self.blocks))
+        verify_barriers('weight_scale',self.sites,MEMBERS,self.ev,placement=self.place)
+
+    def test_no_cross_expert_peak_merge(self):
+        from fault_injection.b3.service_expert_binding import prepared_shards
+        self.prepare()
+        held=self.ev['drained']
+        self.assertTrue(prepared_shards(held,{str(r):s for r,s in enumerate(self.sites)},MEMBERS))
+        applied=[]
+        originals=[]
+        for rank,b in enumerate(self.bindings):
+            m=self.modules[rank]
+            originals.append(m.w13_weight_scale.clone())
+            journal=b._journal
+            journal.approve('applied','op',self.ev['remaining_budget']['votes'][str(rank)])
+            journal.install()
+            journal.reader(PATH,m)
+            actual=scale_floats(m.w13_weight_scale).view(2,2,4)
+            expected=self.base[rank].view(2,2,4).amax(-1)*RECIPES[NAME].gain
+            self.assertTrue(torch.equal(actual,expected[:,:,None].expand_as(actual)))
+            applied.append(dict(rank=rank,written=journal.evidence()))
+        check_group('weight_scale',self.sites,held,applied,placement=self.place)
+        self.assertNotEqual(*[x['written']['target_sha256'] for x in applied])
+        for r,b in enumerate(self.bindings):
+            b._journal.restore()
+            self.assertEqual(b.audit()['operands'],held[r]['unmodified'])
+            self.assertTrue(torch.equal(self.modules[r].w13_weight_scale,originals[r]))
+
+    def test_bad_placement_does_not_commit(self):
+        self.prepare()
+        for key in ('placement','local_peak_sha256'):
+            changed=deepcopy(self.ev)
+            changed['reserved'][1][key]='f'*64
+            with self.assertRaisesRegex(ValueError,'LOCAL_DOMAIN'):
+                verify_barriers('weight_scale',self.sites,MEMBERS,changed,placement=self.place)
+        with self.assertRaises(ValueError):
+            check_group('weight_scale',self.sites,self.ev['drained'])
+        for r,b in enumerate(self.bindings):
+            b.audit()
+            self.assertTrue(torch.equal(self.modules[r].w13_weight_scale,scale_words(self.base[r])))

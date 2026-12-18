@@ -78,7 +78,7 @@ def shard(module, rank, width):
     return cfg
 
 
-def dimensions(pin,experts,hidden,local,fmt):
+def dimensions(pin,experts,hidden,local,fmt,*,mapping=None):
     require(local>0 and local%4==0 and hidden%8==0,'GROUP_GEOMETRY')
     expected={
         'w13_weight':((experts,hidden,local//4),torch.int32,29),
@@ -92,6 +92,10 @@ def dimensions(pin,experts,hidden,local,fmt):
         'w13_weight_offset':((experts,2*local,1),torch.float32,2),
         'w2_weight_offset':((experts,hidden,1),torch.float32,2),
     }
+    if mapping is not None:
+        require(mapping.dtype in (torch.int32,torch.int64) and mapping.ndim==1
+                and mapping.numel()>experts,'GROUP_EXPERT_MAP')
+        expected['ascend_expert_map']=((mapping.numel(),),mapping.dtype,2)
     labels={k for k,_,_ in pin.pointers}
     require(len(pin.pointers)==len(expected) and labels==expected.keys(),
             'GROUP_FIELDS '+str(sorted(labels^expected.keys())[:4]))
@@ -103,13 +107,19 @@ def dimensions(pin,experts,hidden,local,fmt):
 
 class Inventory(LinearInventory):
     """Local reference generation. Revalidate on use without looking for new targets."""
-    def __init__(self,runner,identity,cache,ops,*,names):
+    def __init__(self,runner,identity,cache,ops,*,names,ep_reader=None):
         self.runner,self.identity,self.ops,self.cache=runner,identity,ops,cache
         self.epoch=identity['boot']
-        self.adapter=GroupedSession
         persistent=names==PERSISTENT
-        require(names in (NAMES,ACTIVATIONS,PERSISTENT) and cache.profile=='q4' and identity['profile']=='q4-tp2'
-                and identity['tp']==[0,1] and identity['ep'] is None and not identity['plugin']
+        self.placement=None
+        self.adapter=GroupedSession if ep_reader is None else ep_reader
+        if ep_reader is not None:
+            from .service_expert_replica import validate, describe
+            require(persistent and validate(runner,identity),'GROUP_EP_TASK')
+        else:
+            require(identity['profile']=='q4-tp2' and identity['tp']==[0,1]
+                    and identity['ep'] is None,'GROUP_PROFILE')
+        require(names in (NAMES,ACTIVATIONS,PERSISTENT) and cache.profile=='q4' and not identity['plugin']
                 and not identity['measure'] and runner.batch_sharder is None and
                 identity['runtime']==deployment(runner) and identity['runtime']['runner']=='v2',
                 'GROUP_PROFILE')
@@ -141,8 +151,15 @@ class Inventory(LinearInventory):
             require(decoder.layer_idx==i and module is mlp.experts.routed_experts
                     and unsharded(decoder,True) and shape(mlp)==(experts,0,hidden),
                     'GROUP_BLOCK')
-            shard(module,rank,width)
-            dimensions(pin,experts,hidden,local,ops.get_npu_format)
+            if ep_reader is None:
+                shard(module,rank,width)
+                owned=experts
+                mapping=None
+            else:
+                self.placement,layout,observed=describe(runner,identity,module,experts)
+                owned=observed['slots']
+                mapping=module.ascend_expert_map
+            dimensions(pin,owned,hidden,local,ops.get_npu_format,mapping=mapping)
             for key,_,info in pin.pointers:
                 require(info[:2] not in stores,'GROUP_ALIAS')
                 stores.add(info[:2])
@@ -159,7 +176,7 @@ class Inventory(LinearInventory):
                     and getattr(module.activation,'value',module.activation)=='silu',
                     'GROUP_METHOD')
             comm=inspect_path(mlp,'q4')
-            require(comm.token_dispatcher.top_k==k and comm.token_dispatcher.num_experts_local==experts,
+            require(comm.token_dispatcher.top_k==k and comm.token_dispatcher.num_experts_local==owned,
                     'GROUP_TOPOLOGY')
             fused=bool(scheme.supports_fused_activation(module.activation))
             layers.append(Site(i,pin.path,module,scheme,comm,k,experts,hidden,local,fused))
@@ -183,6 +200,10 @@ class Inventory(LinearInventory):
             physical=tuple((x.path,(('experts',x.layer,None),)) for x in layers)
         owner=dict(layout='intermediate_shard',first=rank*local,stop=(rank+1)*local,
                    experts=[0,experts])
+        if ep_reader is not None:
+            from .service_expert_w13 import WHOLE
+            common.update(domain=WHOLE,placement=layout,map_element_bytes=mapping.element_size())
+            owner=observed
         self.targets={}
         for name in names:
             spec=CONTRACTS[name]
@@ -206,10 +227,30 @@ class Inventory(LinearInventory):
             pin=self.cache.pins['experts',site.layer]
             pin.check_live(self.cache.model,self.cache.prefix)
             scheme=site.scheme
-            shard(site.module,self.identity['rank'],len(self.identity['tp']))
+            if self.placement is None:
+                shard(site.module,self.identity['rank'],len(self.identity['tp']))
+            else:
+                from .service_expert_replica import describe
+                table,plan,local=describe(self.runner,self.identity,site.module,site.experts)
+                facts=self.targets[scope.name].facts
+                require(table==self.placement and facts['ownership']==local
+                        and facts['dispatch']['placement']==plan,'GROUP_EP_REBOUND')
             require(gather_for(site.module) is site.comm and
                     methods==(scheme.apply_gmm1_act_quant if site.fused else scheme.apply_gmm1,
                               scheme.apply_gmm2),'GROUP_REBOUND')
+
+    def resolve(self,name,boots):
+        if self.placement is None:
+            return super().resolve(name,boots)
+        from .service_admission import permit
+        from .service_profiles import PROFILES
+        from .service_worker import check_local_variant
+        target=self.targets[name]
+        facts=dict(target.facts)
+        ident=self.identity
+        check_local_variant(self.runner,PROFILES['q4'],name,target,ident['runtime'],facts)
+        facts['permit']=permit(name,facts['witness'],ident['rank'],ident['replica']['world'],boots)
+        return facts,target,self.adapter
 
 
 def verify_group(records,members):
@@ -266,7 +307,7 @@ def verify_record(records,members):
 class GroupedBinding(ProducerBinding):
     def __init__(self,runner,target,ops):
         super().__init__(runner,target,ops)
-        self.adapter=GroupedSession
+        self.adapter=getattr(target.inventory,'adapter',GroupedSession)
 
     def matches(self):
         live=self.live
@@ -312,7 +353,11 @@ class GroupedBinding(ProducerBinding):
         paths=[s.path for s in inv.layers]
         dispatch=self.target.facts['dispatch']
         extra=tuple(dispatch.get('protected_offsets',()))
-        require(extra==(OFFSETS if dispatch.get('adapter')==ADAPTER else ()) and
+        if 'placement' in dispatch:
+            require(getattr(inv,'placement',None) is not None,'GROUP_EP_BINDING')
+            extra=extra+('ascend_expert_map',)
+        protected_keys=OFFSETS+(('ascend_expert_map',) if 'placement' in dispatch else ())
+        require(extra==(protected_keys if dispatch.get('adapter')==ADAPTER else ()) and
                 set(fields)=={p+'.'+k for p in paths for k in LEAVES+extra},'GROUP_FIELD_COUNT')
         protected={p+'.'+k:fields[p+'.'+k]['sha256']for p in paths for k in extra}
         # Retain comparability to six-field cold-load references, while the
@@ -331,7 +376,8 @@ def prepared_shards(rows,discovery,members):
         site=discovery[str(rank)]
         dispatch=site['dispatch']
         protected=dispatch.get('adapter')==ADAPTER
-        expected={p+'.'+k for p in dispatch['paths'] for k in OFFSETS} if protected else set()
+        extras=OFFSETS+(('ascend_expert_map',) if 'placement' in dispatch else ())
+        expected={p+'.'+k for p in dispatch['paths'] for k in extras} if protected else set()
         offsets=proof.get('offsets',{})
         if (not isinstance(offsets,dict) or offsets.keys()!=expected
                 or any(not isinstance(v,str) or len(v)!=64 for v in offsets.values())

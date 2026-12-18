@@ -20,8 +20,12 @@ def rehearsal():
     return os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'
 
 
+def ep_w13():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-w13-snapshots'
+
+
 def w13_trial():
-    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-w13-snapshots'
+    return ep_w13() or os.environ.get('DCAT_DEDICATED_TASK')=='q4-w13-snapshots'
 
 
 def grouped():
@@ -56,7 +60,10 @@ def producers():
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     if producers():
-        require(single_engine() and v41()==v41_queries(),'PRODUCER_SCOPE')
+        if ep_w13():
+            require(os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','EP_PRODUCER_SCOPE')
+        else:
+            require(single_engine() and v41()==v41_queries(),'PRODUCER_SCOPE')
         if snapshot_task():
             return projection_adapter().PERSISTENT
         if v41_queries():
@@ -185,6 +192,22 @@ class DedicatedWorker:
                             row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
                         else:
                             projection_sites(self,data['names'],row)
+            elif ep_w13():
+                if stage=='resolve':
+                    require(data['names'] and set(data['names'])<=set(scope()),'EP_CATALOGUE')
+                row=observe(self,stage,dict(data,names=[]) if stage=='resolve' else data)
+                if stage=='identity' and not hasattr(self,'_dcat_producers'):
+                    import torch_npu
+                    from .service_discovery import projection_start
+                    from .service_ep_scale import ExpertScaleSession
+                    projection_start(self,row['identity'])
+                    cache,error=self._dcat_projection_cache
+                    require(cache is not None and not error,'EP_INVENTORY '+str(error)[:120])
+                    self._dcat_producers=projection_adapter().Inventory(
+                        self.model_runner,row['identity'],cache,torch_npu,names=scope(),
+                        ep_reader=ExpertScaleSession)
+                if stage=='resolve':
+                    row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
             else:
                 row = observe(self,stage,data)
             if stage == 'status':
@@ -246,7 +269,7 @@ class DedicatedWorker:
                 and hold['key']==list(key) and hold['action']==stamp['action'] and hold['stage']==stage
                 and not (directory/'open').exists(), 'HOLD_OR_IDENTITY')
         local_only(runner.vllm_config)
-        if single_engine():
+        if single_engine() or ep_w13():
             require(getattr(runner,'execute_model_state',None) is None,'INCOMPLETE_STEP')
         obj = getattr(self,'_dcat_binding',None)
         enabling = stamp['action']=='enable'

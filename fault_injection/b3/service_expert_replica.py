@@ -1,0 +1,79 @@
+"""Deployment checks for Qwen4 DP2, unsplit local experts, AllGather.
+
+Selection is explicit and unchanged by capacity. The expected table is a
+constraint. Every replica reports its own observed map for reconciliation.
+"""
+from .environment import fingerprint
+from .service_admission import deployment, identify
+from .service_expert_ownership import Placement, local_experts
+from .service_expert_w13 import WHOLE
+from .service_profiles import Q4
+from .service_projection import require
+
+
+def validate(runner,identity):
+    c=deployment(runner)
+    g=identity['replica']
+    rank=identity['rank']
+    require(identity['profile']==g['profile']=='q4' and identify(runner) is Q4
+            and c==identity['runtime'] and c['tp_size']==c['pp']==c['dcp']==c['pcp']==1
+            and c['dp']==2 and c['ep_enabled'] and c['runner']=='v2' and c['eager']
+            and not any(c[key] for key in ('dbo','external_kv','lora','speculative'))
+            and callable(runner.execute_model)
+            and g['tp']==identity['tp']==[rank] and g['ep']==identity['ep']
+            and g['rank']==rank and g['engine'] in (0,1) and g['dp'][g['engine']]==rank
+            and set(g['world'])==set(g['ep'])==set(g['dp']) and g['world']==[0,1]
+            and len(g['ep'])==len(g['dp'])==2 and g['run'],'GROUP_EP_PROFILE')
+    return g
+
+
+def describe(runner,identity,module,experts):
+    group=validate(runner,identity)
+    rank=identity['rank']
+    ep=group['ep']
+    mine=ep.index(rank)
+    cfg=module.moe_config
+    require(cfg.tp_rank==0 and cfg.tp_size==cfg.sp_size==cfg.pcp_size==1
+            and cfg.dp_size==cfg.ep_size==2 and cfg.ep_rank==mine
+            and cfg.dp_rank==group['engine'] and not cfg.is_sequence_parallel
+            and not module.global_redundant_expert_num and not module.apply_router_weight_on_input
+            and not getattr(module,'mix_placement',False)
+            and getattr(module,'log2phy',None) is None,'GROUP_EP_TOPOLOGY')
+    epoch=fingerprint(dict(run=group['run'],ep=ep,policy='dense-static',count=experts))
+    table=Placement.contiguous(epoch=epoch,members=ep,experts=experts)
+    mapping=module.ascend_expert_map
+    slots=cfg.num_local_experts
+    require(mapping is not None and tuple(mapping.shape)==(experts,)
+            and slots==len(table.slots[mine]),'GROUP_EP_MAP')
+    observed=mapping.detach().cpu().tolist()
+    require(local_experts(observed,experts,slots)==table.slots[mine],'GROUP_EP_OBJECT')
+    plan=dict(epoch=epoch,service=group['run'],ep=ep,slots=list(map(list,table.slots)),
+              physical_to_logical=list(table.physical_to_logical),logical_count=experts)
+    record=dict(layout='whole_expert',split_intermediate=False,epoch=epoch,ep=ep,
+                placement=table.identity,mapping=observed,slots=slots,rank=rank,
+                boot=identity['boot'])
+    return table,plan,record
+
+
+def verify(records,owners):
+    from .service_expert_binding import ADAPTER,W13_FILTER,W13_METHOD,W13_MODULE,PERSISTENT
+    from .service_expert_storage import OFFSETS
+    from .service_expert_w13 import KIND,FIELD,ownership
+    from .service_catalogue import CONTRACTS
+    from .service_reader_bindings import grouped_readers
+    table=owners.expert_placement(records)
+    info=records[0]['dispatch']
+    require(ownership(info,owners.members) is not None and info['adapter']==ADAPTER
+            and info['required']=='AllGather/count' and info['domain']==WHOLE
+            and info['field']==FIELD and info['reader_kind']==KIND and info['mode']=='weight_scale'
+            and info['filter']==W13_FILTER and info['partial_scope'] is True
+            and info['recovery']=='snapshot_with_readback' and info['unit']=='persistent_scale'
+            and info['variant']==CONTRACTS[PERSISTENT[0]].version
+            and len(info['paths'])==len(info['fused'])==1 and info['paths'][0].endswith(W13_MODULE[1:])
+            and info['readers']==grouped_readers(info['fused']) and info['protected_offsets']==list(OFFSETS)
+            and not info['opaque_activation_layers'] and info['map_element_bytes'] in (4,8)
+            and all(x['method']==W13_METHOD and x['dispatch']==info and x['site']==records[0]['site']
+                    for x in records)
+            and all(len({r[k] for r in records})==len(records) for k in ('ticket','witness')),
+            'GROUP_EP_SELECTION')
+    return table

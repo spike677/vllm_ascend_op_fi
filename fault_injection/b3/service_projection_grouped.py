@@ -89,10 +89,7 @@ class ScaleRead:
         self.q, self.s = q, s
         self.started = self.completed = self.unverified = False
 
-    def invoke(self, op, args, kwargs, *, fused, current_stream):
-        require(not self.started and not args and current_stream() == self.stream,
-                'GROUP_CALL')
-        self.started = True
+    def arguments(self,kwargs,fused):
         a = kwargs
         self.rows.check(a['group_list'])
         require(a['group_list_type'] == 1 and same(_one(a['weight']), self.weight),
@@ -110,6 +107,14 @@ class ScaleRead:
                     and same(_one(a['scale']), expected), 'GROUP_FORMAT')
             q, s = _one(a['x']), _one(a[key])
         require(same(q, self.q) and same(s, self.s), 'GROUP_PRODUCER_DRIFT')
+        return key,q,s
+
+    def invoke(self, op, args, kwargs, *, fused, current_stream):
+        require(not self.started and not args and current_stream() == self.stream,
+                'GROUP_CALL')
+        self.started = True
+        key,q,s=self.arguments(kwargs,fused)
+        a=kwargs
         initial_q, initial_s = q.clone(), s.clone()
         rows = self.rows.indices
         passed = s

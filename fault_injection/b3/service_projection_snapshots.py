@@ -297,7 +297,7 @@ class PersistentStep(ProductionStep):
         # No dynamic packet bytes changed. This is a separate hit counter.
         return sum(counts),0
 
-def check_group(mode,sites,prepared,applied=None):
+def check_group(mode,sites,prepared,applied=None,*,placement=None):
     """Compare originals and modified replicas before allowing any request."""
     require(len(sites)==len(prepared)>1,'QMM_SET_MEMBERS')
     if applied is not None:
@@ -307,6 +307,17 @@ def check_group(mode,sites,prepared,applied=None):
         dispatch=site['dispatch']
         paths,indices,fields,optional=snapshot_fields(dispatch,mode)
         grouped=dispatch.get('reader_kind')=='w13_channel_pair'
+        if grouped:
+            from .service_expert_w13 import ownership
+            whole=ownership(dispatch,[s['rank'] for s in sites])
+            require((whole is None)==(placement is None),'GROUP_W13_PLAN')
+            if whole is not None:
+                require(not placement.replicas() and tuple(whole['ep'])==placement.members
+                        and tuple(map(tuple,whole['slots']))==placement.slots
+                        and row['placement']==site['ownership']['placement']==placement.identity,
+                        'GROUP_W13_LOCATION')
+        else:
+            require(placement is None,'GROUP_W13_UNEXPECTED')
         shared=dispatch.get('reader_kind')=='shared_a8_tp'
         undo=row['undo']
         before=undo['before']
@@ -335,7 +346,12 @@ def check_group(mode,sites,prepared,applied=None):
                 require(all(v['elements']*8==before[k]['nbytes'] for k,v in after.items())
                         and proof['target_sha256']==next(iter(after.values()))['sha256'],
                         'GROUP_W13_APPLY')
-            vote.append(proof[tag])
+            # A whole-expert owner holds a different set of rows. Verify
+            # its own reserved target and local placement, never TP equality.
+            if placement is None:
+                vote.append(proof[tag])
+            else:
+                require(proof['placement']==placement.identity,'GROUP_W13_COMMIT_OWNER')
         votes.append(vote)
     require(all(vote==votes[0] for vote in votes),'QMM_SET_REPLICA')
 

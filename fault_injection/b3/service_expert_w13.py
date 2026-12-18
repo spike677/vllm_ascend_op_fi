@@ -15,14 +15,38 @@ from .service_projection_snapshots import SnapshotSet
 FIELD='w13_weight_scale'
 KIND='w13_channel_pair'
 DOMAIN='per_expert_per_projection_across_tp'
+WHOLE='per_expert_per_projection_at_owner'
+
+
+def ownership(dispatch, members):
+    """Whole experts have complete channel domains. No TP peak merge."""
+    if dispatch['domain']==DOMAIN:
+        require('placement' not in dispatch,'GROUP_W13_TOPOLOGY')
+        return None
+    plan=dispatch['placement']
+    order=tuple(plan['ep'])
+    slots=plan['slots']
+    n=dispatch['experts']
+    require(dispatch['domain']==WHOLE and plan['logical_count']==n
+            and len(order)==len(set(order))==len(slots)==len(members)>1
+            and set(order)==set(members) and n>0 and n%len(order)==0
+            and plan['physical_to_logical']==list(range(n))
+            and all(block==list(range(i*n//len(order),(i+1)*n//len(order)))
+                    for i,block in enumerate(slots)), 'GROUP_W13_OWNERS')
+    return plan
 
 
 def check_sizes(dispatch,readback,tp):
     e=dispatch['experts']
     h=dispatch['hidden']
-    c,rem=divmod(dispatch['intermediate'],tp)
+    whole=dispatch['domain']==WHOLE
+    if whole:
+        plan=dispatch['placement']
+        require(len(plan['ep'])==tp and e%tp==0,'GROUP_W13_EP_SIZE')
+        e//=tp
+    c,rem=divmod(dispatch['intermediate'],1 if whole else tp)
     path,=dispatch['paths']
-    require(dispatch['field']==FIELD and dispatch['domain']==DOMAIN and
+    require(dispatch['field']==FIELD and dispatch['domain'] in (DOMAIN,WHOLE) and
             c>0 and e>0 and h>0 and not rem and c%4==h%8==0,'GROUP_W13_LAYOUT')
     sizes={'w13_weight':e*h*c,'w2_weight':e*c*h//2,
            FIELD:e*2*c*8,'w2_weight_scale':e*h*8,
@@ -31,6 +55,10 @@ def check_sizes(dispatch,readback,tp):
         from .service_expert_storage import OFFSETS
         require(dispatch['protected_offsets']==list(OFFSETS),'GROUP_W13_OFFSETS')
         sizes.update(w13_weight_offset=e*2*c*4,w2_weight_offset=e*h*4)
+    if whole:
+        unit=dispatch['map_element_bytes']
+        require(type(unit) is int and unit in (4,8),'GROUP_W13_MAP_SIZE')
+        sizes['ascend_expert_map']=unit*dispatch['experts']
     expected={path+'.'+k:v for k,v in sizes.items()}
     require(readback==expected,'GROUP_W13_READBACK')
     return set(expected)
@@ -70,7 +98,7 @@ def basis(op,parties):
                                                    r['peak_sha256']) for r in parties]))
 
 
-def check_agreement(op,held,reserved,members):
+def check_agreement(op,held,reserved,members,*,placement=None):
     require(len(held)==len(reserved)==len(members)>1,'GROUP_W13_VOTES')
     inputs=[]
     for r,rank in zip(held,members,strict=True):
@@ -79,10 +107,20 @@ def check_agreement(op,held,reserved,members):
         inputs.append(dict(rank=rank,boot=r['boot'],scope=r['undo']['scope'],
                            peak_sha256=r['peak_sha256']))
     key=basis(op,inputs)
-    for r,rank in zip(reserved,members,strict=True):
+    if placement is not None:
+        require(set(placement.members)==set(members) and not placement.replicas(),
+                'GROUP_W13_REPLICA')
+    for r,prev,rank in zip(reserved,held,members,strict=True):
+        if placement is not None:
+            slots=placement.slots[placement.members.index(rank)]
+            require(r['placement']==prev['placement']==placement.identity
+                    and prev['domains']==2*len(slots) and r['local_peak_sha256']==prev['peak_sha256'],
+                    'GROUP_W13_LOCAL_DOMAIN')
+        else:
+            require('placement' not in prev and 'placement' not in r
+                    and r['target_sha256']==reserved[0]['target_sha256'],'GROUP_W13_AGREEMENT')
         require(r['rank']==rank and r['operation']==op and r['stage']=='reserved'
                 and r['basis']==key and r['domains']==held[0]['domains']
-                and r['target_sha256']==reserved[0]['target_sha256']
                 and len(r['target_sha256'])==64,'GROUP_W13_AGREEMENT')
 
 
@@ -97,7 +135,7 @@ class PairScale(PersistentOperands):
         snap,=self.prepared
         return peaks(snap.saved.detach().cpu())
 
-    def bind_domain(self,packet,members,rank,op,boot,ticket):
+    def bind_domain(self,packet,members,rank,op,boot,ticket,*,placement=None):
         self.before_write()
         parts=packet['packets']
         require(packet['operation']==op and len(members)>1 and len(set(members))==len(members)
@@ -114,7 +152,13 @@ class PairScale(PersistentOperands):
                 require(torch.equal(t,local) and r['boot']==boot and r['scope']==ticket,
                         'GROUP_W13_LOCAL')
             vectors.append(t)
-        self.reference=torch.stack(vectors).amax(0)
+        if placement is None:
+            self.reference=torch.stack(vectors).amax(0)
+        else:
+            require(set(members)==set(placement.members) and not placement.replicas()
+                    and len(local)==len(placement.slots[placement.members.index(rank)]),
+                    'GROUP_W13_LOCAL_DOMAIN')
+            self.reference=local
         self.expected=digest(self._scale_target())
         return dict(basis=basis(op,parts),domains=local.numel(),target_sha256=self.expected)
 
@@ -145,20 +189,35 @@ class Journal(SnapshotSet):
         require(spec.mode=='weight_scale' and target.facts['dispatch'].get('reader_kind')==KIND,
                 'GROUP_W13_CONTRACT')
         super().__init__(target,spec,None)
-        self.members=tuple(target.inventory.identity['tp'])
+        dispatch=target.facts['dispatch']
+        self.placement=getattr(target.inventory,'placement',None)
+        if self.placement is not None:
+            self.members=tuple(target.inventory.identity['replica']['world'])
+            require(ownership(dispatch,self.members) and target.facts['ownership']['placement']==self.placement.identity,
+                    'GROUP_W13_LOCAL_OWNER')
+        else:
+            self.members=tuple(target.inventory.identity['tp'])
+            require(ownership(dispatch,self.members) is None,'GROUP_W13_EXPECTED_SHARDS')
         check_sizes(target.facts['dispatch'],self.budget['readback_bytes'],len(self.members))
         (_,self.pair),=self.entries.values()
 
     def proposal(self):
         local=self.pair.local()
-        return dict(peak_sha256=digest(local),domains=local.numel(),
+        extra={} if self.placement is None else dict(placement=self.placement.identity)
+        return dict(**extra,peak_sha256=digest(local),domains=local.numel(),
                     _local_maxima=local.view(torch.int32).flatten().tolist())
 
     def agree(self,packet):
         require(not self.closed and self.copy_end and not self.reserved,'GROUP_W13_PHASE')
-        return self.pair.bind_domain(packet,self.members,self.rank,self.operation,self.boot,self.scope.ticket)
+        result=self.pair.bind_domain(packet,self.members,self.rank,self.operation,self.boot,self.scope.ticket,
+                                     placement=self.placement)
+        if self.placement is not None:
+            result.update(placement=self.placement.identity,local_peak_sha256=digest(self.pair.reference))
+        return result
 
     def evidence(self):
         proof=super().evidence()
         del proof['index_sha256']
+        if self.placement is not None:
+            proof.update(placement=self.placement.identity)
         return dict(proof,w13_scale_sha256=fingerprint(self.during),target_sha256=self.pair.expected)

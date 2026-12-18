@@ -87,7 +87,7 @@ def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepa
     return dict(votes=votes,usage=result,interval=list(interval))
 
 
-def verify_barriers(mode,sites,members,evidence):
+def verify_barriers(mode,sites,members,evidence,*,placement=None):
     before=evidence['allocation_budget']
     after=evidence['remaining_budget']
     holding=evidence['drained']
@@ -97,7 +97,7 @@ def verify_barriers(mode,sites,members,evidence):
                                    op,prepared=holding)==after,'QMM_BARRIER_RECORD')
     if sites[0]['dispatch'].get('reader_kind')=='w13_channel_pair':
         from .service_expert_w13 import check_agreement
-        check_agreement(op,holding,evidence['reserved'],members)
+        check_agreement(op,holding,evidence['reserved'],members,placement=placement)
     for rank,proposal,ready,reserved in zip(members,evidence['budget'],holding,evidence['reserved'],strict=True):
         snap=ready['undo']
         require(proposal['demand']['capacity']==snap['capacity']

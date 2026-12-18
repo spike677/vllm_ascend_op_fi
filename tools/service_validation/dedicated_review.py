@@ -74,6 +74,26 @@ def check_apis(ev, apis, run):
     return accepted[0]
 
 
+def replica_stages(apis,ev):
+    """Check the startup census against every engine for a successful switch.
+
+    This is only the service/worker identity portion of the review. Its
+    coverage is independent of task-specific reader, cache and byte proofs.
+    """
+    from dcatpfi_tools.service_replicas import merge_views
+    from fault_injection.b3.service_snapshot_ownership import Owners
+    owners=Owners.bind(merge_views(apis),apis[0]['identity'])
+    stages=['drained','applied','verify']
+    if 'allocation_budget' in ev:
+        require(ev['stamp']['action']=='enable' and 'remaining_budget' in ev,'SNAPSHOT_STAGES')
+        stages=['budget','drained','reserved','applied','verify']
+    else:
+        require(not {'budget','reserved','remaining_budget'}.intersection(ev),'UNEXPECTED_STAGE')
+    require(ev['engines']==list(apis[0]['frontend']['engines']) and len(owners.tp)==len(ev['engines']),
+            'ENGINE_COVERAGE')
+    return {k:owners.phase(ev[k],stage=k,operation=ev['operation'],stamp=ev['stamp']) for k in stages}
+
+
 def switch(record, key, apis, action, permit):
     run,owner,generation,name=key
     stamp=dict(service=run,owner=owner,generation=generation,action=action)
@@ -91,6 +111,8 @@ def switch(record, key, apis, action, permit):
     budget='allocation_budget' in ev
     require(not budget or enabled,'UNEXPECTED_BUDGET')
     review_calls(ev['calls'],single=single,q4_tp=q4_tp,budget=budget)
+    if not single and len(apis)==1:
+        replica_stages(apis,ev)
     check_pair(ev['prepared_workers'],boots)
     for i,row in enumerate(ev['prepared_workers']):
         require(row['boot']==boots[i] and row['synchronized'] is True

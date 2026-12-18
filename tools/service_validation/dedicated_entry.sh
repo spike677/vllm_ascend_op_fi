@@ -31,6 +31,10 @@ if [[ "$protocol" == qsa-plain || "$protocol" == q4-grouped-plain ]]; then
   export VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS=22
   exec timeout -k 45s 3350s python -B /trial/qsa_plain.py "$1"
 fi
+if [[ "$protocol" == q4-ep-w13-snapshots ]]; then
+  [[ "$2" == q4 ]]
+  export DCAT_DEDICATED_TASK="$protocol"
+fi
 if [[ "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" == qsa-snapshots || "$protocol" == qsa-production || "$protocol" == qsa-readers || "$protocol" == qsa-boundary || "$protocol" == q4-w13-snapshots || "$protocol" == q4-grouped-scale || "$protocol" == q4-grouped-activation || "$protocol" == q4-grouped-reference ]]; then
   [[ "$protocol" == tp-sum || "$2" == q4 ]]
   export DCAT_DEDICATED_TASK="$protocol" DCAT_SERVICE_PROFILE=q4-tp2 DCAT_DEDICATED_DP=isolated-q4-1x2

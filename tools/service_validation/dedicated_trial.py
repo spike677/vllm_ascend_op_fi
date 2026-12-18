@@ -27,16 +27,17 @@ READ_EDGES=PROFILE.get('protocol')=='qsa-readers'
 BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
 ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
 GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
-W13=PROFILE.get('protocol')=='q4-w13-snapshots'
+EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
+W13=EP_W13 or PROFILE.get('protocol')=='q4-w13-snapshots'
 GROUPED=W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
 SHARED_SNAPSHOTS=PROFILE.get('protocol')=='v41-shared-snapshots'
 SNAPSHOTS=W13 or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
 SHARED_REFERENCE=PROFILE.get('protocol')=='v41-shared-reference'
 V41_QUERIES=SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
 PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
-TP2=TP_SUM or RELOAD or PRODUCERS
+TP2=TP_SUM or RELOAD or (PRODUCERS and not EP_W13)
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots')),'PRODUCER_ENV')
 if PRODUCERS:
     if W13:
         from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER, verify_group, PERSISTENT
@@ -141,6 +142,13 @@ def check():
             and cfg.tensor_parallel_size==(2 if V41 or TP2 else 1) and cfg.enforce_eager
             and not cfg.skip_tokenizer_init and not cfg.language_model_only,'CONFIG')
     sources=dp.validate(args)
+    if EP_W13:
+        from dcatpfi_tools.service_ep_scale import ExpertScaleSession
+        from fault_injection.b3.service_expert_join import summarize
+        from fault_injection.b3.service_expert_replica import verify
+        require(cfg.data_parallel_size==cfg.data_parallel_size_local==2 and API_COUNT==1
+                and callable(ExpertScaleSession.attach) and callable(summarize)
+                and callable(verify),'EP_PREFLIGHT')
     if PRODUCERS:
         from fault_injection.b3.service_projection_plan import installed
         digest,plan=installed()
@@ -305,7 +313,7 @@ def authorize():
     from dcatpfi_tools.service_replicas import merge_views
     snapshots=startup_views()
     save('startup',snapshots)
-    if V41 or TP_SUM or PRODUCERS:
+    if V41 or TP_SUM or (PRODUCERS and not EP_W13):
         require(len(snapshots)==1,'API_COUNT')
         x=snapshots[0]
         require(x['frontend']['run']==RUN and x['members']==[0,1] and x['tp_groups']=={'0':[0,1]}
@@ -333,7 +341,13 @@ def authorize():
         if PRODUCERS:
             require(all(item.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in item
                         for item in records.values()),'NO_PROJECTION_TARGET '+str([x.get('reason') for x in records.values()]))
-            verify_group([records['0'],records['1']],[0,1])
+            if EP_W13:
+                from fault_injection.b3.service_expert_replica import verify
+                from fault_injection.b3.service_snapshot_ownership import Owners
+                roster=Owners.bind(census,snapshots[0]['identity'])
+                verify([records[str(r)] for r in roster.members],roster)
+            else:
+                verify_group([records['0'],records['1']],[0,1])
         elif TP_SUM:
             from fault_injection.b3.service_tp_site import validate_group
             from fault_injection.b3.service_catalogue import CONTRACTS
@@ -416,7 +430,14 @@ def exercise(n,registry):
     if PRODUCERS:
         result.update(changed_read_deltas=triggers,selection=FILTER,partial_scope=True)
     save(label+'-result',result)
-    if GROUPED:
+    if EP_W13:
+        require(result['both'] and result['continued'] and all(
+                r['attempts']['failed']==0 and not r['pending_join'] and
+                not r['open_step'] and not r['recovery_required']
+                and r['completed_steps']==r['steps']==len(r['records'])>0
+                and r['attempts']['hits']*2==r['readers'] and r['active_pairs']>0
+                and r['experts_seen'] for r in reports),'EP_GROUPED_READS')
+    elif GROUPED:
         require(all(r['attempts']['failed']==0 and not r['open_step'] and not r['unobserved']
                     and r['completed_steps']==r['steps']>0 and not r['recovery_required']
                     and r['events']['combined']*2==r['events']['intact_pairs']==r['readers']>0
@@ -435,7 +456,9 @@ def exercise(n,registry):
                     r['events']['closed_producers']==r['events']['producers'] and
                     r['events']['declared_reads']==r['readers']>0 for r in reports),
                 'PRODUCER_READS')
-    if W13:
+    if EP_W13:
+        require(sum(r['from_peer'] for r in reports)>0,'EP_NO_PEER')
+    elif W13:
         require(result['both'] and result['continued'] and all(
             r['events']['combined']==r['attempts']['hits']>0
             and 2*r['events']['changed']==r['events']['valid']>0
