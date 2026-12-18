@@ -357,3 +357,6 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - 12 月 19 日 vprod107 守卫 1811551 结束，14/14 恢复与审计已核，退出 0，容器已撤，无 ATK 停止，原件 SHA256 bb46ad4af15bcfbc12a610ae35b169af068fefd520c78d09bc78925dd18e9e5c。02:15:19 qprod108 守卫 1855278 接续，卡 2、5，时限一小时。接手先核 queue-state 和对应 bounded.jsonl。vprod109 已封存，不自动启动。dev111 只修复新 V2 工具入包，当前两个 A2 制品不变。
 
 - 12 月 19 日 qprod108 归档 a5279805b2fb330a446b448e254c70b3a0d02609241843864ab7cd8a994c674f，基线 HTTP 400，未注入，已撤窗。vprod109 归档 fb38dc274bd9bd2cdda1f4c1e0c4f9c8bab67370ca1b37756197a8178ed81ae6，守卫 1950133 已结束，14 次清理和恢复已核，0 次 ATK 停止。02:37:08 qprod108b 守卫 2011841 手动接续，时限 3600 秒。vprod107d 独立预检完成，禁止并发开窗。逐窗先核 queue-state 和 bounded.jsonl。
+
+- 12 月 19 日 02:59，qprod108b、vprod107d、vprod109d 分别在 02:48:22、02:53:24、02:58:25 结束。守卫 2011841、2103693、2145581 均已退出，退出码 0，各完成 2、4、2 次恢复与审计，实例已撤。三窗未停 ATK。124 卡 2、5 结束复核 OK、无任务，/home 余 73 GiB。无自动接续。下一步按 §4.4 核对双引擎上的全位置覆盖，现有回执只支持各自选择范围。
+- qprod108b 归档 9ade6ec1188f7e8e7c0e94c3e27c7fcfc3d2ad4feb3ef3900e84ddbcd4f4989b，vprod107d 归档 a8793fc04d9f11d5c0ed76733f735da41128be23b8b9d75660e630cb85f543bc，vprod109d 归档 ac9ff2149e4acb433429370f64f7eeaeaffec8a353bf96a5e2329c18f4173bd1。各在 .codex-tmp/dcat-blue-1215-service-<窗口>/evidence.tar.gz，关联[局部范围索引](projection-coverage111.json)。
