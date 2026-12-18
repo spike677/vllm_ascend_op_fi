@@ -22,7 +22,8 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
+  "current_window": null,
+  "last_window": {
     "name": "vtp61",
     "manual": true,
     "scope": "dev61 V4.1 四层小样 TP2 EP2，Python TP 通信和首位 HC 读者观察。无插件，无故障许可，无故障写入。",
@@ -38,45 +39,27 @@
     ],
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false
-  },
-  "last_window": {
-    "name": "qtp61",
-    "manual": true,
-    "scope": "dev61 Qwen4 W4A8 实权重 TP2，Python TP 通信和首位 HC 读者观察。无插件，无故障许可，无故障写入。",
-    "wheel": "88022de12e6e0ccc8e5befb7a513e1d0415db650fb2fa8f575473e9fb24ec7b4",
-    "guard": 1797566284.093824,
-    "deadline": 1797569884.093824,
-    "controller": 2104184,
-    "child": 2104975,
-    "inputs": "bbb40f2f4b8e8d4037da752623e7cccd8417e4303f2f25b0e4452390d6102ec0",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qtp61",
-    "cards": [
-      2,
-      5
-    ],
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "Qwen4 两秩已通过启动身份、日志见融合位置信息和 LightningIndexerV2。尚待通信回执。dev62 CPU 双栈两秩和八秩通过。",
+    "child": 2255422,
+    "status": "V1 TP2 EP2 两个 Worker 已起，等待 TP 组及实际业务。",
     "result": "FINISHED",
-    "ended": 1797566941.4589715,
-    "archive": "37ca04567a08fac4d6697088caee904d90933ca63c27148174d9f95653b3377e",
+    "ended": 1797567264.4423375,
+    "archive": "77e78a7120e9f2ef265bdce7da3a21548825fdaff6cf3c408eb508969166bfe7",
     "guard_ended": true,
     "release": {
-      "elapsed": 609.0060139530106,
+      "elapsed": 178.29196708102245,
       "exit": 0,
       "reason": "completed",
       "removed": true
     },
     "guard_stops": 0,
     "guard_manual_stops": 0,
-    "summary": "Qwen4 TP2 实权重无注入 10 题。第 3 层 o_proj 至同层 HC 两秩各 20 次同步 BF16 SUM。1280 个取样全部符合，1277 处输入有别。退出时资源跟踪器提醒清理 2 信号量和 4 共享内存，容器和守卫已撤销，未授予 Native 资格。",
+    "summary": "V4.1 TP2/EP2 小样 wo_b 4 请求，双秩各 16 步同步 BF16 SUM，1024 位置复核相符。16 步原输入双秩全量摘要均相同，不能凭数值排除同值错组。回拷与 hc_post 读取已核，零秒退出及资源跟踪器提示保留。两卡健康、无进程。",
     "no_process_after": [
       2,
       5
     ],
-    "next_action": "V4.1 四层 TP2 EP2 首层 wo_b 只读确认。"
+    "next_action": "将已审 TP2 BF16 求和与专用实例同一控制、全组表决及原语接线。先 CPU 拒绝、恢复及实际版本预检，后正式 dcat 与 CFE，Native 和现场另证。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -3654,10 +3637,10 @@
     ],
     "stage": "P2_5c",
     "scheduled": false,
-    "active": "vtp61",
-    "latest": "qtp61",
-    "next_action": "监看 vtp61 并查TP2 无注入通信观察、实际归约和 HC 读取，复核卸载和空闲。仅已核实释放后安排下一项。",
-    "updated_at": "2026-12-18T12:11:21+08:00",
+    "active": null,
+    "latest": "vtp61",
+    "next_action": "接通专用实例第 38 行正式入口，先核两组有序成员和控制回滚。/127 往返和 Native 分级登记。",
+    "updated_at": "2026-12-18T12:16:21+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -5108,12 +5091,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T12:11:21+08:00",
+    "at": "2026-12-18T12:16:21+08:00",
     "head_at_check": "c3b868627d695877b242cdfc1a79037bfa2e1584",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "监看 vtp61 并查TP2 无注入通信观察、实际归约和 HC 读取，复核卸载和空闲。仅已核实释放后安排下一项。",
-    "status": "vtp61 已通过目标镜像无设备检查。专用 TP2 只读无注入手动单窗，禁止叠加控制器或重复写入。",
+    "action": "接通专用实例第 38 行正式入口，先核两组有序成员和控制回滚。/127 往返和 Native 分级登记。",
+    "status": "V4.1 TP2/EP2 小样 wo_b 4 请求，双秩各 16 步同步 BF16 SUM，1024 位置复核相符。16 步原输入双秩全量摘要均相同，不能凭数值排除同值错组。回拷与 hc_post 读取已核，零秒退出及资源跟踪器提示保留。两卡健康、无进程。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -5998,7 +5981,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qdpn57-paired.json": "6356384a308d0d698520df6254ae44c7b4c29364bcf4e40fa496e0628af2934e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev60.json": "7ea98b918c6fada33259a884e9ae60c7982429403e1d3aaaee0133d6ca0346be",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev60-final.json": "9be8330707e53255fef37506f2288f77df2b62ae5b65e6b4ed6cf8631ab2c726",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/communication38.md": "d2e635ed222cd1e27baf3cf37fdc84343fef6ab7634e7a8a5da8223ff484fd1e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/communication38.md": "84673c4de1bf1668a9a0fdcb27060dfa9d6e044573cd25e47afdbfdff1f4cd2c",
       "dcatpfi_tools/service_tp_observer.py": "e989edacfc746dc5721cf492af487b43037db23fb6d1d3feaea5b1c96d725fdf",
       "dcatpfi_tools/service_discovery.py": "5c5f27c5f61eed8d18d63eb0bfdec6f9c529d367b433d93d78a3e09119766573",
       "tools/service_validation/visual_discovery.py": "277d4b18848cfd78e5ab544a7a4accd10cb1b936c0a1b554d562f812aedb7966",
@@ -6018,7 +6001,9 @@
       "tests/product_tools/test_tp_operand.py": "d66e6352675478e212a6c99f7b09cd8262c25df749aaeb8e5214715efb6cc44c",
       "tests/product_tools/tp_operand_group.py": "4a886d7d76e1f60368ab01f43e851e09a338eea98ae29ccec08193d495d8e5d6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qtp61-tp.json": "1cf312b8d647b0c58c517820ba26b6fb1552e4f7ed95078712ab80da09ab7398",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qtp61-loaded-mapped.json": "886c722b45265ddf6c51913c1e4ca570407dcbe84f7bff239fcc84d500f9ba08"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qtp61-loaded-mapped.json": "886c722b45265ddf6c51913c1e4ca570407dcbe84f7bff239fcc84d500f9ba08",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtp61-tp.json": "d51eec422dcc5555a96784f22316c7d3896ee4f0d98016bf88d76d5ffb9d81f4",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtp61-loaded-mapped.json": "5227fc3ecad0234afeff25b9c0485a12b211e306e519df64d358a1b7ec0441a9"
     },
     "preflight_only": [
       "qkl12",
@@ -6544,7 +6529,7 @@
       }
     },
     "dev61": {
-      "stage": "Qwen4 TP2 实权重无注入 10 题。第 3 层 o_proj 至同层 HC 两秩各 20 次同步 BF16 SUM。1280 个取样全部符合，1277 处输入有别。退出时资源跟踪器提醒清理 2 信号量和 4 共享内存，容器和守卫已撤销，未授予 Native 资格。",
+      "stage": "V4.1 TP2/EP2 小样 wo_b 4 请求，双秩各 16 步同步 BF16 SUM，1024 位置复核相符。16 步原输入双秩全量摘要均相同，不能凭数值排除同值错组。回拷与 hc_post 读取已核，零秒退出及资源跟踪器提示保留。两卡健康、无进程。",
       "commit": "a65b7685f6bf16ad5525b183d0a81b61ce3698ab",
       "wheel": "88022de12e6e0ccc8e5befb7a513e1d0415db650fb2fa8f575473e9fb24ec7b4",
       "cpu": "f1b6268c1f1f87869210cdcace90377c055eab9235c5a3813807e84eae375fd7",
@@ -6571,6 +6556,20 @@
           17
         ],
         "shutdown": "观察器已撤销。原生退出 abort timeout=0s，强停 EngineCore 及 Worker，保留资源跟踪器警告。"
+      },
+      "vtp61": {
+        "archive": "77e78a7120e9f2ef265bdce7da3a21548825fdaff6cf3c408eb508969166bfe7",
+        "mapped": "5227fc3ecad0234afeff25b9c0485a12b211e306e519df64d358a1b7ec0441a9",
+        "review": "d51eec422dcc5555a96784f22316c7d3896ee4f0d98016bf88d76d5ffb9d81f4",
+        "counts": {
+          "tp_bf16_sum": 16
+        },
+        "summary": "V4.1 TP2/EP2 小样 wo_b 4 请求，双秩各 16 步同步 BF16 SUM，1024 位置复核相符。16 步原输入双秩全量摘要均相同，不能凭数值排除同值错组。回拷与 hc_post 读取已核，零秒退出及资源跟踪器提示保留。两卡健康、无进程。",
+        "qualification_granted": false,
+        "rows": 816,
+        "same_local_inputs": 16,
+        "nonzero_samples": 1024,
+        "shutdown": "abort 0s, 4 shared memory tracker warnings"
       }
     },
     "dev62": {
