@@ -21,19 +21,20 @@ from fault_injection.b3.service_qsa_prebound import (
 from fault_injection.b3.service_routed_inputs import RoutedInput
 from fault_injection.b3.service_shared_prebound import Session as SharedSession, current_pair
 from fault_injection.b3.service_shared_reference import SharedReaders, physical_index
-from fault_injection.b3.service_v41_prebound import NAMES, stream
-from fault_injection.b3.service_v41_rows import bind_decoder
+from fault_injection.b3.service_v41_prebound import BATCHED, NAMES, stream
+from fault_injection.b3.service_v41_rows import BatchAxis, bind_decoder
 from .service_ep_reference import Trace
 
 METHOD='V1RoutedPacket'
 ADAPTER='v1_w4a8_ep_inputs.1'
 CALL_LIMIT=128
 PAIR_LIMIT=24576
+BATCH_SCHEMA='v1_routed_suffix.1'
 
 
-def contract(name):
+def contract(name,*,batched=False):
     spec=CONTRACTS[name]
-    require(name in NAMES and not spec.persistent,'EP_TEMPORARY_ONLY')
+    require(name in (BATCHED if batched else NAMES) and not spec.persistent,'EP_TEMPORARY_ONLY')
     return dict(temporary=name,mode=spec.mode,version=spec.version,
                 affected=['w13','w2'] if spec.mode in ('previous','transfer') else ['w13'],
                 recovery='restore_borrowed_codes' if spec.mode=='previous' else 'release_private')
@@ -54,7 +55,10 @@ def reader_plan(dispatch):
 def verify_group(rows,members):
     require(tuple(members)==(0,1) and len(rows)==len(members),'EP_MEMBERS')
     d=rows[0]['dispatch']
-    spec=contract(d['temporary'])
+    batched='batch_axis' in d
+    if batched:
+        require(d['batch_axis']==BATCH_SCHEMA and d['replay'] and d['replay']['window']>0,'EP_REPLAY_AXIS')
+    spec=contract(d['temporary'],batched=batched)
     suffix='.'+FILTER['module_glob']
     stem=rows[0]['site'].removesuffix(suffix)
     n=d['experts']
@@ -76,16 +80,19 @@ def verify_group(rows,members):
 class Inventory(BaseInventory):
     def __init__(self,runner,identity,cache,ops,*,names,links):
         cfg=identity['runtime']
-        require(names==NAMES and identity['profile']=='v41-tp2-ep2'
+        self.batched=names==BATCHED
+        self.names=names
+        require(names in (NAMES,BATCHED) and identity['profile']=='v41-tp2-ep2'
                 and identity['ep']==identity['tp']==[0,1] and not identity['plugin']
                 and not identity['measure'] and cfg==deployment(runner)
-                and cfg['runner']=='v1' and cfg['capacity']==1 and cache.profile=='v41'
+                and cfg['runner']=='v1' and cfg['capacity']==(8 if self.batched else 1) and cache.profile=='v41'
                 and cache.load_format=='dummy' and cache.scope=='development_dummy'
                 and links.cache is cache and links.rank==identity['rank'],'EP_LOCAL_PROFILE')
         self.runner,self.identity,self.cache,self.ops=runner,identity,cache,ops
         self.epoch=identity['boot']
         self.site=cache.prefix+'.'+FILTER['module_glob']
         self.replay_plan=bind_decoder(runner,cache.geometry)
+        require(not self.batched or self.replay_plan,'EP_MISSING_REPLAY_PLAN')
         self.replay=getattr(runner,'decoder_replay',None)
         self.adapter=Session
         view=SharedReaders(self,None)
@@ -129,7 +136,9 @@ class Inventory(BaseInventory):
                    paths=[p for p,_ in physical],layers=size,filter=FILTER,partial_scope=True,
                    experts=first.experts,k=first.k,hidden=first.hidden,width=first.local,
                    sources=proof.versions,required='AllGather/count',replay=self.replay_plan,
-                   artifact=cache.scope,**contract(name))
+                   artifact=cache.scope,**contract(name,batched=self.batched))
+            if self.batched:
+                d['batch_axis']=BATCH_SCHEMA
             witness=location_identity(identity,self.site,METHOD,owner,dict(ticket=scope.ticket,dispatch=d))
             self.targets[name]=Target(self,scope,dict(site=self.site,role='projection',method=METHOD,
                 dispatch=d,tp=identity['tp'],ep=identity['ep'],rank=identity['rank'],
@@ -180,8 +189,15 @@ class InputTrace(Trace):
     def change(self,dispatcher,args,kw,out):
         self.observed_dispatch(dispatcher,args,kw,out)
         t=self.call
+        domain=None
+        if self.spec.mode=='shared_int8':
+            # V1's one unsharded scheduler supplies a complete ordered input
+            # on each TP member. The experts differ, the source domain does
+            # not. Spans already exclude rows dropped by decoder replay.
+            require(self.parent.batch_axis is not None,'EP_BATCH_REQUIRED')
+            domain=(self.site.start,self.site.stop,[(0,i) for i in range(len(t['ids']))])
         t['input']=RoutedInput(self.spec,self.site,t,kw['token_dispatch_input'],
-                               out,stream(),self.parent.inv.protected)
+                               out,stream(),self.parent.inv.protected,domain=domain)
         return t['input'].out
 
     def intercept(self,fn,base,*args,**kw):
@@ -216,6 +232,14 @@ class InputTrace(Trace):
         require(shared['logical']==p.logical and shared['physical']==self.index and
                 shared['mapping']==t['mapping'] and shared['valid']==len(t['ids'])
                 and same(args[1][0],t['return_value']) and not t['bad_prob'],'EP_JOIN_SOURCE')
+        if p.batch_axis is not None:
+            spans=t['spans']
+            require([s.sequence for s in spans]==list(p.frame[0]['request_ids']),'EP_BATCH_IDS')
+            if self.rows.mapped is None:
+                require([s.stop-s.start for s in spans]==[p.frame[1][s.sequence] for s in spans],
+                        'EP_BATCH_ORIGIN')
+            else:
+                require(spans==self.rows.mapped==p.rows.mapped,'EP_BATCH_REPLAY')
         op=t['input']
         require(op.pending is None and [e['role'] for e in op.events]==['w13','w2']
                 and op.packet is None and op.emission is None,'EP_PAIR')
@@ -239,9 +263,10 @@ class Session(SharedSession):
         super().__init__(*args,**kw)
         self.trace=InputTrace(self)
         self.proofs=[]
+        self.batch_axis=BatchAxis() if getattr(self.inv,'batched',False) else None
 
     def attach(self):
-        require(self.persistent is None and not self.pins and self.module.scope.name in NAMES,
+        require(self.persistent is None and not self.pins and self.module.scope.name in self.inv.targets,
                 'EP_ATTACH')
         try:
             self._bind(self.runner,'execute_model',self.execute)
@@ -299,6 +324,11 @@ class Session(SharedSession):
                 d.events.update(readers=1,changed_reads=int(event['changed']>0),
                                 local_pairs_read=proof['local'],restored=event.get('restored',0))
             d.events.update(joins=1,gate_activations=1)
+        if self.batch_axis is not None:
+            require(self.rows.mapped==self.trace.rows.mapped,'EP_SHARED_REPLAY_AXIS')
+            reads=[[r['route'][key] for key in ('layer','physical','rows','assignment')]
+                   for r in self.records]
+            self.batch_axis.capture(self.frame,self.trace.rows.mapped,reads)
         d.events['steps']+=1
 
     def detach(self):
@@ -308,6 +338,8 @@ class Session(SharedSession):
     def report(self):
         d=self.dispatch
         data=d.report()
+        if self.batch_axis is not None:
+            data['batch_axis']=self.batch_axis.evidence()
         reason=self.trace.failure or self.failure or d.failure
         data['events']['failed']=int(bool(reason))
         data.update(routes=self.proofs.copy(),axis=self.trace.rows.report(),first_failure=reason,
@@ -329,7 +361,7 @@ class ProducerBinding(BaseBinding):
         # physical copy. Record the distinction in both drained receipts.
         from fault_injection.b3.service_reload_evidence import bytes_of
         inv=self.target.inventory
-        require(originals is None and self.target.scope.name in NAMES,'EP_NO_SNAPSHOT')
+        require(originals is None and self.target.scope.name in inv.names,'EP_NO_SNAPSHOT')
         inv.current(self.target.scope)
         packed,aux={},{}
         for i in inv.sites:

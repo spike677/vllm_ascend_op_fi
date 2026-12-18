@@ -143,6 +143,62 @@ class TwoProjectionCalls(unittest.TestCase):
             else:
                 self.assertEqual((b['reason'],b['changed']),('FUSED_SOURCE_UNEXPOSED',0))
 
+    def test_scale_uses_full_source_and_not_the_local_expert_count(self):
+        from tools.service_validation.ep_input_review import shared_gate,peers
+        from copy import deepcopy
+        for single in (False, True):
+            site,proof,token,out=operands()
+            bounds=[1,2]
+            if single:
+                proof['spans']=(Span('a',0,3),)
+                bounds=[3]
+            q,s=out.hidden_states,out.dynamic_scale
+            before=q.clone()
+            domain=site.start,site.stop,[(0,i) for i in range(3)]
+            packet=RoutedInput(spec('shared_int8'),site,proof,token,out,42,set(),domain=domain)
+            m=site.module
+            def read(**kw):
+                self.assertTrue(torch.equal(kw['x'][3:],before[3:]))
+                self.assertTrue(torch.equal(kw['x_scale'][3:].view(torch.int32),s[3:].view(torch.int32)))
+                if single:
+                    self.assertIs(kw['x'],q)
+                else:
+                    self.assertTrue(torch.equal(kw['x_scale'][:3],torch.full((3,),8/127)))
+                return q.clone(),s.clone()
+            packet.apply(read,(),dict(x=packet.out.hidden_states,x_scale=packet.out.dynamic_scale,
+                    group_list=out.group_list,group_list_type=1,dequant_mode=0,
+                    weight=[m.w13_weight],weight_scale=[m.w13_weight_scale],
+                    weight_assist_matrix=[m.w13_scale_bias]),True,lambda:42)
+            e,=packet.events
+            self.assertEqual(shared_gate(e,3,bounds),not single)
+            self.assertTrue(torch.equal(q,before))
+            r=dict(step=1,layer=0,physical=0,rows=3,mapping='direct',k=2,allocation=6,
+                   ids=token.topk_ids.tolist(),local=3,reads=[e])
+            peers([r],[deepcopy(r)],shared=True)
+            wrong=deepcopy(r)
+            wrong['reads'][0]['domains'][0]['scale_bits']=42
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_PEER'):
+                peers([r],[wrong],shared=True)
+            with self.assertRaisesRegex(ValueError,'EP_SOURCE_BATCH'):
+                shared_gate(e,3,[1,1,1])
+
+    def test_multi_request_profile_has_separate_scope(self):
+        from unittest.mock import patch
+        import os
+        from dcatpfi_tools.service_dedicated_worker import ep_inputs,scope
+        from dcatpfi_tools.service_dedicated_single import trial_capacity
+        from dcatpfi_tools.service_ep_inputs import BATCHED
+        with patch.dict(os.environ,DCAT_DEDICATED_TASK='v41-batched-routed',
+                        DCAT_DEDICATED_DP='isolated-v41-1x2'):
+            self.assertTrue(ep_inputs())
+            self.assertEqual((trial_capacity(False),scope()),(8,BATCHED))
+            name,=set(BATCHED)-set(NAMES)
+            self.assertEqual(contract(name,batched=True)['mode'],'shared_int8')
+            with self.assertRaisesRegex(ValueError,'EP_TEMPORARY_ONLY'):
+                contract(name)
+            os.environ['DCAT_DEDICATED_TASK']='v41-ep-inputs'
+            self.assertEqual((trial_capacity(False),scope()),(1,NAMES))
+
     def test_prequantized_alias_wrong_dispatch(self):
         site,proof,token,out=operands()
         packet=lambda protected: RoutedInput(spec('transfer'),site,proof,token,out,42,protected)
@@ -186,6 +242,12 @@ class Review(unittest.TestCase):
             rows=3,assignment=fingerprint(ids),local=3,mapping='replay_cursor',adjacent=1,
             order=fingerprint(((2,1),(1,0),(0,1))),return_index=fingerprint(order),counts=[2,1])
         self.assertEqual(local_rows(r,2,4,4),3)
+        self.assertEqual(local_rows(r,2,4,4,[1,2]),3)
+        self.assertEqual(local_rows(dict(r,adjacent=0),2,4,4,[2,1]),3)
+        with self.assertRaisesRegex(ValueError,'EP_PREVIOUS'):
+            local_rows(r,2,4,4,[2,1])
+        with self.assertRaisesRegex(ValueError,'EP_WIDTHS'):
+            local_rows(r,2,4,4,[1,1])
         wrong=[0,2,0,1,0,1]
         with self.assertRaisesRegex(ValueError,'EP_ORDER'):
             local_rows(dict(r,expanded=wrong,return_index=fingerprint(wrong)),2,4,4)

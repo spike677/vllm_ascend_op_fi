@@ -12,7 +12,7 @@ def q4_tp():
 
 def trial_capacity(q4):
     """The multi-request V1 extension is restricted to the explicit multi-request fixtures."""
-    if os.environ.get('DCAT_DEDICATED_TASK') in ('v41-batched-queries','v41-batched-shared'):
+    if os.environ.get('DCAT_DEDICATED_TASK') in ('v41-batched-queries','v41-batched-shared','v41-batched-routed'):
         require(not q4 and os.environ.get('DCAT_DEDICATED_DP')=='isolated-v41-1x2','BATCH_TOPOLOGY')
         return 8
     return 8 if q4 else 1

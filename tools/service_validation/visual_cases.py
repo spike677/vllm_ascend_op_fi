@@ -129,6 +129,12 @@ def run(trial, label, indices, n):
     trial.save(label,result)
     return result
 
+def routed_samples():
+    # Five 201-position pictures plus their decode steps fit the dedicated
+    # routed trace limit. Both later waves are candidates, never presumed B2.
+    return [[0],[1,2],[3,4]]
+
+
 def ep_shared_samples():
     # Single-request controls, then multiple waves larger than the number
     # of engines. Actual eligibility still comes from each scheduler.

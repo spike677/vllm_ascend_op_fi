@@ -180,12 +180,15 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     if ((tp or producers) and apis[0]['identity'][0]['profile']=='q4-tp2') or ep_layout is not None:
         samples=[[0],[1],[2,3],[4,5,6]]
     if producers and opened['evidence']['discovery']['0']['dispatch'].get('batch_axis') in (
-            'v1_request_suffix.1','v1_shared_suffix.1'):
+            'v1_request_suffix.1','v1_shared_suffix.1','v1_routed_suffix.1'):
         from tools.service_validation.visual_cases import ep_shared_samples
         require(apis[0]['frontend']['engines']==[0] and all(
                 w['capacity']==8 and w['profile']=='v41-tp2-ep2' for w in apis[0]['identity']),
                 'V1_BATCH_PROFILE')
         samples=ep_shared_samples()
+        if opened['evidence']['discovery']['0']['dispatch']['batch_axis']=='v1_routed_suffix.1':
+            from tools.service_validation.visual_cases import routed_samples
+            samples=routed_samples()
     if ep_layout is not None and opened['evidence']['discovery']['0']['dispatch'].get('scale_domain'):
         from tools.service_validation.visual_cases import ep_shared_samples
         samples=ep_shared_samples()

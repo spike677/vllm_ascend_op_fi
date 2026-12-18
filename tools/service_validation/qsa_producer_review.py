@@ -951,12 +951,12 @@ def review(folder):
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task in ('v41-shared-inputs','v41-batched-shared')
         shared_ffn=inputs or task=='v41-shared-snapshots'
-        routed=task=='v41-ep-inputs'
-        batched=task in ('v41-batched-queries','v41-batched-shared')
+        routed=task in ('v41-ep-inputs','v41-batched-routed')
+        batched=task in ('v41-batched-queries','v41-batched-shared','v41-batched-routed')
         v41=batched or routed or shared or shared_ffn or task in ('v41-queries','v41-snapshots')
         snapshots=task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
         activation=task=='q4-grouped-activation'
@@ -996,7 +996,9 @@ def review(folder):
                 NAMES=BATCHED
             units=(*ReaderStep.units,'producer')
         if routed:
-            from dcatpfi_tools.service_ep_inputs import NAMES,FILTER,verify_group
+            from dcatpfi_tools.service_ep_inputs import BATCHED,NAMES,FILTER,verify_group
+            if batched:
+                NAMES=BATCHED
             from . import ep_input_review
         elif inputs:
             from fault_injection.b3.service_shared_inputs import BATCHED,NAMES,FILTER,verify_group
@@ -1143,7 +1145,7 @@ def review(folder):
                     'BOOT_SELECTION')
             for cfe in (False,True):
                 if routed:
-                    cycles.append(ep_input_review.cycle(doc,apis,permit,contract,cfe))
+                    cycles.append(ep_input_review.cycle(doc,apis,permit,contract,cfe,batched=batched))
                 elif grouped:
                     cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners,
                                           previous_images=json.loads(read('in/images.json')) if previous_packets else None))
@@ -1175,4 +1177,7 @@ def review(folder):
                     reviewer={p.name:sha(p.read_bytes()) for p in
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
                                *((Path(ep_input_review.__file__),) if routed else ()),
+                               *((Path(__file__).with_name('v41_batch_review.py'),) if batched else ()),
+                               *((Path(__file__).with_name('ep_terminal_review.py'),
+                                  Path(__file__).with_name('visual_cases.py')) if previous_packets else ()),
                                *((Path(__file__).with_name('ep_packet_review.py'),) if packets else ()))})

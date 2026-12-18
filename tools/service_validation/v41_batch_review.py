@@ -12,9 +12,10 @@ def _schedule(report, dispatch, responses, work, previous, *, schema, field, lay
     from fault_injection.b3.service_nonfinite_shared import REPLAY, REPLAY_SHA
 
     plan=dispatch['replay']
+    layer_count=dispatch['layers'] if schema=='v1_routed_suffix.1' else len(dispatch['readers'])
     require(dispatch.get('batch_axis')==schema and plan
             and plan['sources']=={**SOURCES,REPLAY:REPLAY_SHA}
-            and 0<plan['start']<len(dispatch['readers']) and plan['window']>0,'BATCH_REPLAY')
+            and 0<plan['start']<layer_count and plan['window']>0,'BATCH_REPLAY')
     axis=report['batch_axis']
     steps=axis['steps']
     require(axis['truncated'] is False and len(previous)<len(steps)<=64

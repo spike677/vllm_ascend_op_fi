@@ -6,11 +6,11 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
-    protocols = dict(zip(('v41-snapshots' if model=='v41' else 'qsa-snapshots','qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','v41-ep-inputs','q4-ep-inputs','q4-ep-shared','q4-ep-all','v41-batched-queries','v41-batched-shared','q4-ep-previous'),
-                         (snapshots,qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference,grouped_plain,v41_queries,shared_reference,shared_snapshots,shared_inputs,w13_snapshots,ep_w13,ep_inputs,ep_packets,ep_shared,ep_all,v41_batched,shared_batched,ep_previous),strict=True))
+    protocols = dict(zip(('v41-snapshots' if model=='v41' else 'qsa-snapshots','qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','q4-w13-snapshots','q4-ep-w13-snapshots','v41-ep-inputs','q4-ep-inputs','q4-ep-shared','q4-ep-all','v41-batched-queries','v41-batched-shared','q4-ep-previous','v41-batched-routed'),
+                         (snapshots,qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference,grouped_plain,v41_queries,shared_reference,shared_snapshots,shared_inputs,w13_snapshots,ep_w13,ep_inputs,ep_packets,ep_shared,ep_all,v41_batched,shared_batched,ep_previous,routed_batched),strict=True))
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
@@ -21,11 +21,12 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         expected='"$protocol" == '+projection+' '
         if not any(expected in line and 'q4-ep-w13-snapshots' in line for line in source.splitlines()):
             raise ValueError('EP_TASK_NOT_EXPORTED')
-    if v41_batched or shared_batched:
+    if v41_batched or shared_batched or routed_batched:
         if '"$protocol" == '+projection+' ' not in (HERE/'dedicated_entry.sh').read_text(encoding='utf-8'):
             raise ValueError('BATCH_TASK_NOT_EXPORTED')
         v41_queries=v41_queries or v41_batched
         shared_inputs=shared_inputs or shared_batched
+        ep_inputs=ep_inputs or routed_batched
     w13_snapshots=w13_snapshots or ep_w13
     if w13_snapshots and model!='q4':
         raise ValueError('W13_PROFILE')
