@@ -24,6 +24,7 @@ class BuildGateTests(unittest.TestCase):
             'dcatpfi_tools/service_discovery.py':'class Discovery: pass\nclass ReadOnlyWorker: pass\n',
             'dcatpfi_tools/service_ep_observer.py':'class ObserverWorker: pass\n',
             'dcatpfi_tools/service_replica_checks.py':'class NativeReceipts: pass\n',
+            'dcatpfi_tools/service_replica_switch.py':'class DedicatedSwitch: pass\n',
         }
 
     def run_check(self):
@@ -35,6 +36,11 @@ class BuildGateTests(unittest.TestCase):
     def test_missing_read_only_class(self):
         self.files['dcatpfi_tools/service_discovery.py']='class Discovery: pass\n'
         with self.assertRaisesRegex(ValueError, 'MISSING_ENTRY:.*:ReadOnlyWorker'):
+            self.run_check()
+
+    def test_missing_replica_switch(self):
+        del self.files['dcatpfi_tools/service_replica_switch.py']
+        with self.assertRaisesRegex(ValueError, 'MISSING_ENTRY:.*:DedicatedSwitch'):
             self.run_check()
 
     def test_current_deny_policy(self):

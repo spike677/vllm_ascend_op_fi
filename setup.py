@@ -9,7 +9,7 @@ HOST = frozenset("""
     effect_recovery equivalence frozen_identity hidden_rows measured_registration
     records release_chain service_baseline service_api service_control service_engine service_encoder
     service_transition_evidence service_entry service_install service_native service_socket service_discovery service_replicas service_ep_observer
-    service_replica_checks
+    service_replica_checks service_replica_cache service_replica_switch service_replica_target
 """.split())
 
 
