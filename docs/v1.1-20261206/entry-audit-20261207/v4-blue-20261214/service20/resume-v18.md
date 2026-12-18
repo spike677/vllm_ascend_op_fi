@@ -311,3 +311,7 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - vprod87 守卫 2847043 已结束，归档 SHA256 d0e26155db9d62100cae0b095934eba6e4bb7bbd3351413995dbe1f8163983aa。两卡 OK 且空闲，/home 余 76 GiB，无 ATK 停止。卡 5 上其他任务自行退出后才开窗。[退出告警](vprod87-shutdown.json)在业务验收及退出确认后单列。保持下个共享专家观察为无试验许可，所有后续持久扩围须先核全组分配顺序。
 
 - vprod88 只读已结束。守卫 2890971，原件 .codex-tmp/dcat-blue-1215-service-vprod88/evidence.tar.gz，SHA256 6064c535d11e29d26a1429cac6c7a10e3a2500b1ea8c7d014c3bd3f387e724fa。卡 2/5 退出后无句柄或计算进程，健康正常，/home 余 76 GiB，未停止 ATK。[回放归属](vprod88-review.json)与[关停日志](vprod88-shutdown.json)已保存。续接同代全组容量检查，参见 queue-state.json。
+
+- qprod89 停在无设备预检。实际输入、check/state.json 及 check/precheck.json 摘要保存在 queue-state.json 的 handoff.dev89。未启动实例。使用修正只读回传成本的 dev90，先 Qwen4 再 V4.1，手工开窗。qreload85 首错保持关闭诊断。
+
+- qprod90 已结束。守卫 2985798，原件 .codex-tmp/dcat-blue-1215-service-qprod90/evidence.tar.gz，SHA256 6d1a22c8f535086c399b0f1592bb34b2d6133d87586d11ddabcf19d4719ae7b1。2/5 均 OK、无句柄、无进程，未停止 ATK，/home 余 76 GiB。当前进度查 queue-state.json，vprod90 复用 dev90，dev91 共享专家为独立后继改动。
