@@ -985,3 +985,9 @@ python -m tools.service_validation.contract_trace "$u" \
   --wheel .codex-tmp/artifact-dev117/*.whl --build build-dev117.json \
   --installed cpu-dev117-installed.json --output .codex-tmp/trace117-recheck
 ```
+
+## 12-19 05:40 · §4.4 第 40 行对照与安装边界
+
+- [qprod117c](qprod117c-review.json) 采用相同镜像、模型、参数和 7 份逐字节相同的业务请求。原生未安装服务做了 14 组无注入对照。前后 8 token 相同 2 组，首次不同出现在第 3 位 8 组、第 5 位 4 组。全部 42 条返回的 top-5 有限。dcat、蓝区 CFE 清理后的首题完整序列各在末次请求中出现 2/14 次。同前缀下基线到清理后的具体变化分别复现 0/1、0/6，未控制清缓存和设备实际调度差异。保留首差，不据此认定或排除残留。两入口的状态及审计结论保持原范围。
+- dev118 构建在 10c29943 拒绝漏装 position_diagnostics。90486a2b 继续拒绝历史策略对独立 Native 构建包的引用，离线追踪也检出旧词表提供方未随包。383de4f1 将原三项源码校验独立供两条路径调用，保留旧实现的错误处理；排除独立 Native 策略及构建文件。两次从相同提交构建的 wheel 完全一致。实际产品入口只注册 dcat 与 dcatpfi-registry，不再注册历史启动器与通用插件。原插件源码保留历史和未注册校验，不在新环境启用。
+- [构建报告](build-dev118.json)、[模块归属](modules-dev118.tsv)、[本地差异](working-copy-dev118.json)、[安装后测试](cpu-dev118-installed.json)、[安装及回退](lifecycle-dev118.json)。在无开发路径的单独虚拟环境实做卸载、升级和回退。升级及新装的 528 份文件逐项等同，两个入口拒绝旧部署覆盖，导出 35 名称。回退仅验证制品及入口恢复，未运行旧插件。dev117 的两模型设备结论只关联原制品。旧模块清单、旧命令回执与资格保持原记录。

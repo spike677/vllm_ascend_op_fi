@@ -386,3 +386,8 @@ qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项�
 - vprod117 守卫 3068574 于 05:12:03 结束。归档 `.codex-tmp/dcat-blue-1215-service-vprod117/evidence.tar.gz`，SHA256 `c4e0eb1b22d052280ee7bac150da386d82785be182fae9d91ec6975c852448c4`。退出时 Python 资源跟踪器报告 4 个共享内存对象待清理。容器使用 --rm、独立 8 GiB shm 设置，未配置宿主 IPC。未见逐对象回收证明。复查容器已撤。
 - 两窗各完成 2 项，退出 0，守卫没有停止 ATK，释放后 2、5 卡均 OK 无计算进程，/home 均余 72 GiB。见 [双入口和因果判读](decisions.md)。
 - qprod117c 于 05:14:28 开始，守卫 3109716，硬上限 3600 秒。只用原生服务，无扩展和注入。按 [queue-state.json](queue-state.json) 的实时记录监看，核 14 组同题同顺序的 8 token 对照。后续按 §4.4 继续检查模块归属与依赖。
+
+## 12-19 05:40 · qprod117c 已释放，dev118 离库检查
+
+- 无扩展对照 qprod117c 守卫 3109716 于 05:29:16 正常结束，退出 0，归档 `.codex-tmp/dcat-blue-1215-service-qprod117c/evidence.tar.gz`，SHA256 `7292e32b51025f6b4a0bb69ffece294a30d1c4b3bb009e3f28da6a6dbcd256f0`。没有停止其他任务。05:36 复核无活动守卫，卡 2、5 健康空闲，/home 余 72 GiB。
+- 蓝区分支 codex/blue-v11-contracts-20261207，制品提交 383de4f14afcb8ffa50f15555bc1c051de365d1a。dev118 目录 `.codex-tmp/artifact-dev118/`，wheel SHA256 `76dec7e9d436edac783e6135443b6d5dcde82bd53b875590fde4e32e34f57d83`。安装代码 SHA256 `9cf8b1d3177c6b02aecdaa5f59f81c8e9a0a725011875bbbefa342b5f9e944f9`。构建和卸载回退已过，待四栈无设备安装、成员与接口复核。仅手工检查，禁止设备自动接续。

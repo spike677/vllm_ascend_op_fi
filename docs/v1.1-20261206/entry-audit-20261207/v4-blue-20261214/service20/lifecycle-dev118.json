@@ -1,0 +1,136 @@
+{
+  "added": [
+    "dcatpfi_tools/position_adapter.py",
+    "dcatpfi_tools/position_diagnostics.py",
+    "dcatpfi_tools/position_groups.py",
+    "dcatpfi_tools/position_matcher.py",
+    "dcatpfi_tools/position_view.py",
+    "demoncat/runtime/vllm_ascend/worker_extension/qwen38/lm_head_sources.py"
+  ],
+  "changed": [
+    "fault_injection/b3/runtime.py"
+  ],
+  "checks": [
+    {
+      "entries": {},
+      "files": 0,
+      "stage": "empty",
+      "version": null
+    },
+    {
+      "cfe": "dcdc820599c90b01f2e3b2b8c2cf8e4d2c9e7cebbdeb418692424d126bc9f53f",
+      "cli_help": true,
+      "entries": {
+        "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+        "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+      },
+      "files": 528,
+      "implementation": "9cf8b1d3177c6b02aecdaa5f59f81c8e9a0a725011875bbbefa342b5f9e944f9",
+      "legacy_denied_by_both": true,
+      "recipes": 35,
+      "stage": "clean",
+      "version": "0.5.0.dev2026121918"
+    },
+    {
+      "entries": {},
+      "files": 0,
+      "stage": "uninstalled",
+      "version": null
+    },
+    {
+      "entries": {
+        "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+        "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry",
+        "console_scripts/dcatpfi-service": "dcatpfi_tools.service_entry:host",
+        "vllm.general_plugins/dcatpfi_service": "dcatpfi_tools.service_native:register"
+      },
+      "files": 565,
+      "implementation": "bd8077cb6a1fd6a42982960b63b1fb44e338759415b7b6a0ea4f87c607b6e663",
+      "stage": "prior",
+      "version": "0.5.0.dev2026121917"
+    },
+    {
+      "cfe": "dcdc820599c90b01f2e3b2b8c2cf8e4d2c9e7cebbdeb418692424d126bc9f53f",
+      "cli_help": true,
+      "entries": {
+        "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+        "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+      },
+      "files": 528,
+      "implementation": "9cf8b1d3177c6b02aecdaa5f59f81c8e9a0a725011875bbbefa342b5f9e944f9",
+      "legacy_denied_by_both": true,
+      "recipes": 35,
+      "stage": "upgrade",
+      "version": "0.5.0.dev2026121918"
+    },
+    {
+      "entries": {
+        "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+        "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry",
+        "console_scripts/dcatpfi-service": "dcatpfi_tools.service_entry:host",
+        "vllm.general_plugins/dcatpfi_service": "dcatpfi_tools.service_native:register"
+      },
+      "files": 565,
+      "implementation": "bd8077cb6a1fd6a42982960b63b1fb44e338759415b7b6a0ea4f87c607b6e663",
+      "stage": "rollback",
+      "version": "0.5.0.dev2026121917"
+    },
+    {
+      "entries": {},
+      "files": 0,
+      "stage": "removed",
+      "version": null
+    }
+  ],
+  "current": "76dec7e9d436edac783e6135443b6d5dcde82bd53b875590fde4e32e34f57d83",
+  "devices_used": false,
+  "historical_launcher_invoked": false,
+  "previous": "6a6d8ba932422c1f792fd3512dfd4f00a5232eec4ffcfd2ca7d51ffc6deffa2d",
+  "qualification_granted": false,
+  "removed": [
+    "fault_injection/native_adapters/attention28/fa/binary_registration.py",
+    "fault_injection/native_adapters/attention28/fa/build_fresh.py",
+    "fault_injection/native_adapters/attention28/fa/launch.py",
+    "fault_injection/native_adapters/attention28/fia/apply_policy.py",
+    "fault_injection/native_adapters/attention28/fia/apply_tnd28_denominator.py",
+    "fault_injection/native_adapters/attention28/fia/apply_tnd28_prefill_normal.py",
+    "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_all_normal.py",
+    "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_bridge.py",
+    "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_group_s2.py",
+    "fault_injection/native_adapters/attention28/fia/apply_tnd33_arch22_s2.py",
+    "fault_injection/native_adapters/attention28/fia/apply_tnd33_fai_fd_policy.py",
+    "fault_injection/native_adapters/attention28/fia/apply_tnd33_fai_policy.py",
+    "fault_injection/native_adapters/attention28/fia/apply_tnd33_policy.py",
+    "fault_injection/native_adapters/attention28/fia/arch22_s2_build_evidence.py",
+    "fault_injection/native_adapters/attention28/fia/arch22_s2_geometry.py",
+    "fault_injection/native_adapters/attention28/fia/base_policy.py",
+    "fault_injection/native_adapters/attention28/fia/binary_registration.py",
+    "fault_injection/native_adapters/attention28/fia/build_contract.json",
+    "fault_injection/native_adapters/attention28/fia/build_fresh.py",
+    "fault_injection/native_adapters/attention28/fia/compile_arch22_s2_matrix.py",
+    "fault_injection/native_adapters/attention28/fia/compile_public_schema.py",
+    "fault_injection/native_adapters/attention28/fia/compile_tnd28_denominator_matrix.py",
+    "fault_injection/native_adapters/attention28/fia/compile_tnd33_fai_fd_schema.py",
+    "fault_injection/native_adapters/attention28/fia/compile_tnd33_fai_schema.py",
+    "fault_injection/native_adapters/attention28/fia/derive_registered_vendor.py",
+    "fault_injection/native_adapters/attention28/fia/fai_fd_geometry.py",
+    "fault_injection/native_adapters/attention28/fia/fia_abi_decoder.provenance.json",
+    "fault_injection/native_adapters/attention28/fia/opdef_compat.py",
+    "fault_injection/native_adapters/attention28/fia/test_recurrence.py",
+    "fault_injection/native_adapters/attention28/fia/tnd28_denominator_build.py",
+    "fault_injection/native_adapters/attention28/fia/tnd28_denominator_geometry.py",
+    "fault_injection/native_adapters/attention28/fia/tnd28_input_compile.py",
+    "fault_injection/native_adapters/attention28/fia/tnd28_prefill_geometry.py",
+    "fault_injection/native_adapters/attention28/group_resource_budget.py",
+    "fault_injection/native_adapters/attention28/launch.py",
+    "fault_injection/native_adapters/attention28/runtime_log_index.py",
+    "fault_injection/native_adapters/attention28/source_import.json",
+    "fault_injection/native_build/__init__.py",
+    "fault_injection/native_build/__main__.py",
+    "fault_injection/native_build/manager.py",
+    "fault_injection/native_build/metadata26.py",
+    "fault_injection/native_build/recipes.py",
+    "fault_injection/strategy.py"
+  ],
+  "verifier": "fd2b7ad91c9f457daf93f9685ec1371908a2deb6c30a896072cd05844d2e2233"
+}
