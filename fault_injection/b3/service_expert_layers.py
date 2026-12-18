@@ -12,8 +12,8 @@ import zlib
 from .service_projection import require
 
 
-# A clean includes both the pre-clean and final report for each of two
-# Workers. Leave 4 MiB of the 16 MiB control channel for the other fields.
+# Two final frame streams share the 8 MiB socket with metadata. On overflow
+# a verified pre-clean prefix can refer to the same rank's final stream.
 WIRE_PER_WORKER = 3 * 1024 * 1024
 RAW_PER_LAYER = 2 * 1024 * 1024
 RAW_PER_WORKER = 48 * 1024 * 1024
@@ -133,3 +133,54 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths):
             orders_sha256=fingerprint([v['orders_sha256'] for v in by_path.values()]),
             changed=counts('changed'), adjacent=total('adjacent'), dispatch_steps=total('dispatch_steps')))
     return result
+
+PREFIX_SOURCE = 'applied.final.prefix.v1'
+
+
+def check_prefix(before, final, rank, *, referenced):
+    """Check the original raw layer digests using the final report of this rank.
+
+    Compression is only a wire format. Never depend on a particular zlib
+    stream, or reuse a query result from a different operation.
+    """
+    count = before['steps']
+    paths = final['paths']
+    require(all(before[k] == final[k] for k in (
+        'epoch', 'ticket', 'paths', 'readers', 'active_pairs', 'changed',
+        'per_engine', 'from_peer', 'remote_to_idle', 'adjacent', 'experts_seen',
+        'dispatch_steps', 'pins')) and not before['first_failure'] and not final['first_failure']
+        and _natural(count) and count == before['completed_steps'] == len(before['records'])
+        and count <= final['steps'] and before['records'] == final['records'][:count]
+        and len(before['frames']) == len(paths), 'EP_CLEAN_PREFIX')
+    if referenced:
+        require(before['frame_source'] == PREFIX_SOURCE and
+                all(set(x) == {'size','sha256'} for x in before['frames']), 'EP_CLEAN_REFERENCE')
+    else:
+        require('frame_source' not in before and
+                all(set(x) == {'size','sha256','data'} for x in before['frames']), 'EP_CLEAN_SOURCE')
+        decode_layers(before, rank, paths)
+    require('frame_source' not in final, 'EP_CLEAN_SOURCE')
+    layers = decode_layers(final, rank, paths)
+    for path, visits, receipt in zip(paths, layers, before['frames'], strict=True):
+        raw = _payload(before['epoch'], rank, path, visits[:count])
+        require(receipt['size'] == len(raw) and receipt['sha256'] == hashlib.sha256(raw).hexdigest()
+                and all(item['frame']['dummy'] is True for item in visits[count:]), 'EP_CLEAN_LAYER')
+
+
+def reference_clean(evidence):
+    """Copy the response without duplicating the verified data in its prefix."""
+    prepared = []
+    ranks = set()
+    for row, end in zip(evidence['prepared_workers'], evidence['applied'], strict=True):
+        rank = row['rank']
+        require(rank not in ranks and all(row[k] == end[k] for k in ('rank', 'boot', 'engine'))
+                and row['run'] == end['service'] and row['ok'] and end['ok'] and end['binding'] is None
+                and list(row['binding']) == [end['service'], end['owner'], end['generation'], end['name']],
+                'EP_CLEAN_IDENTITY')
+        ranks.add(rank)
+        report = row['report']
+        check_prefix(report, end['final'], rank, referenced=False)
+        refs = [dict(size=x['size'], sha256=x['sha256']) for x in report['frames']]
+        prepared.append(dict(row, report=dict(report, frames=refs, frame_source=PREFIX_SOURCE)))
+    require(len(ranks) == 2, 'EP_STACK_MEMBERS')
+    return dict(evidence, prepared_workers=prepared)

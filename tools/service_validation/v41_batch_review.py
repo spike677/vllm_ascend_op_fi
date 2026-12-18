@@ -157,11 +157,12 @@ def shared_axis(report,dispatch,responses,work,previous,mode):
     return actual,axis,dict(single_skips=skips,eligible=cohorts,both_fields_changed=effective)
 
 def direct_selection(profile, contracts):
-    """Allow only the sealed direct-FFN order, never infer a subset from successes."""
+    """Allow only the sealed exercise, never infer a subset from successes."""
     if 'exercise' not in profile:
         return contracts
     from tools.service_validation.visual_cases import direct_targets
-    require(profile['model']=='v41' and type(profile['exercise']) is str,'DIRECT_TASK')
+    require(profile['model']==('q4' if profile['protocol']=='q4-ep-stack' else 'v41')
+            and type(profile['exercise']) is str,'DIRECT_TASK')
     order=direct_targets(profile['protocol'],[x['name'] for x in contracts],profile['exercise'])
     items={x['name']:x for x in contracts}
     return [items[k] for k in order]

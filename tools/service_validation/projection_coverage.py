@@ -327,7 +327,8 @@ def window(folder, source):
     pre, capture = doc('check/precheck'), doc('check/producer-scope')
     require(build['sha256'] == r['wheel'] and profile['protocol'] == r['protocol']
             and pre['software']['sha256'] == r['implementation'] and state['model'] == r['model']
-            and state['image'] == r['image'] and state['phase'] == 'FINISHED' and state['devices_used']
+            and state['image'] == r['image'] and state['phase'] == ('FAILED' if 'interrupted' in r else 'FINISHED')
+            and state['devices_used']
             and not state['qualification_granted'] and r['manifest'] == capture['manifest']
             and r['scope'] == capture['filter'], 'INSTALL')
     apis = doc('device/startup')
@@ -341,6 +342,11 @@ def window(folder, source):
     cycles = r['cycles']
     from tools.service_validation.v41_batch_review import direct_selection
     selected = direct_selection(profile, capture['contracts'])
+    if 'interrupted' in r:
+        from tools.service_validation.qsa_producer_review import interrupted_stack
+        selected, failure = interrupted_stack(lambda key: doc('device/'+key), blobs, api,
+                                             state, profile, selected)
+        require(failure == r['interrupted'], 'INCOMPLETE')
     require(profile.get('exercise') == r.get('exercise'), 'EXERCISE')
     require(release == r['release'] and release['removed'] and release['exit'] == 0
             and len(cycles) == release['completed'] == 2 * len(selected)
@@ -370,6 +376,7 @@ def window(folder, source):
                 model=profile['model'], model_identity=r['model'], image=r['image'],
                 **({'exercise':profile['exercise']} if 'exercise' in profile else {}),
                 api_count=len(apis), tp_groups=api['tp_groups'],
+                **({'interrupted':r['interrupted']} if 'interrupted' in r else {}),
                 workers=[{k:w[k] for k in fields if k in w} for w in workers],
                 protocol=r['protocol'], selection=r['scope'], manifest=r['manifest'], pairs=pairs)
 

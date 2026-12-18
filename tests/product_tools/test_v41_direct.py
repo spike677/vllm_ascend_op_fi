@@ -77,3 +77,58 @@ class Direct(unittest.TestCase):
         swapped.reverse()
         with self.assertRaises(ValueError):
             check_direct(doc,swapped,self.items)
+
+class StackSubset(unittest.TestCase):
+    def setUp(self):
+        from fault_injection.b3.service_expert_binding import EP_ALL
+        self.contracts=[dict(name=name) for name in EP_ALL]
+        self.spec=dict(model='q4',protocol='q4-ep-stack',exercise=cases.STACK_SHARED)
+        self.name='b3.row10.batch_scale_crowding'
+
+    def test_fixed_target_and_original_cases(self):
+        self.assertEqual(direct_selection(self.spec,self.contracts),[dict(name=self.name)])
+        self.assertEqual(direct_selection({},self.contracts),self.contracts)
+        for profile in (dict(self.spec,model='v41'),dict(self.spec,exercise=cases.DIRECT),
+                        dict(self.spec,protocol='q4-ep-all')):
+            with self.assertRaises(ValueError):
+                direct_selection(profile,self.contracts)
+        for contracts in (self.contracts*2,[c for c in self.contracts if c['name']!=self.name]):
+            with self.assertRaises(ValueError):
+                direct_selection(self.spec,contracts)
+
+    def test_interrupted_only_after_six_complete_pairs(self):
+        from tools.service_validation.qsa_producer_review import interrupted_stack
+        codes='SERVICE_RESPONSE_LIMIT_CHECK_STATUS'
+        api=dict(frontend=dict(run='run'),api_boot='boot',api_pid=8,members=[0,1])
+        state=dict(phase='FAILED',error='SERVICE_PROBE_FAILED',exit=1)
+        contracts=[dict(c,mode='shared_int8' if c['name']==self.name else 'other',
+                        public='quant.batch_scale_crowding') for c in self.contracts]
+        controls={'exit-open':dict(run='run',generation=13),
+                  'exit-ack-0':dict(query=dict(run='run'),run='run',api=0,boot='boot',
+                                    pid=8,failed=False,unfinished=0,inflight=0,accepted=12,complete=12),
+                  'release':dict(removed=True,completed=12,exit=0),
+                  'dcat-batch_scale_crowding-query-4':dict(exit_code=0,service='run',ranks=[
+                      dict(rank=i,ok=True) for i in api['members']],
+                      active_key=dict(owner='u',key=['run','u',13,self.name])),
+                  'dcat-batch_scale_crowding-clean':dict(exit_code=5,code=codes,
+                      public_name='quant.batch_scale_crowding',command=dict(verb='clean')),
+                  'dcat-batch_scale_crowding-clean-command':dict(
+                      argv=['dcat','clean','quant.batch_scale_crowding'],exit=5)}
+        def select(data,files=(),profile=None):
+            return interrupted_stack(data.__getitem__,files,api,state,
+                                     profile or dict(protocol='q4-ep-stack'),contracts)
+        selected,failed=select(controls)
+        self.assertEqual(len(selected),6)
+        self.assertNotIn(self.name,[c['name'] for c in selected])
+        self.assertFalse(failed['recovery_proven'])
+        for field,k,v in [('release','completed',11),('exit-open','generation',12),
+                          ('release','removed',False),('exit-ack-0','unfinished',1),
+                          ('dcat-batch_scale_crowding-clean','code','OTHER')]:
+            copy=deepcopy(controls)
+            copy[field][k]=v
+            with self.assertRaises(ValueError):
+                select(copy)
+        with self.assertRaises(ValueError):
+            select(controls,['device/cfe-batch_scale_crowding-open.json'])
+        with self.assertRaises(ValueError):
+            select(controls,profile=self.spec)

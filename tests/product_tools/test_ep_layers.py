@@ -196,3 +196,91 @@ class StackScope(unittest.TestCase):
             self.assertEqual(obj.failures,1)
             self.assertIn('EP_LAYER_ORDER',obj.first_failure)
             self.assertEqual(obj.tracks,[[1,2],[1,2]])
+
+class CleanPrefix(unittest.TestCase):
+    def history(self, rank, count, *, tail=True):
+        paths=['a','b']
+        visits=[[dict(step=i+1, frame=dict(dummy=tail and i>0), extent=1,
+                      frame_hash='a'*64, returned=1, value=rank+j)
+                 for i in range(count)] for j in range(len(paths))]
+        return dict(ticket='scope', paths=paths, epoch='b'*64, steps=count, completed_steps=count,
+                    readers=2, active_pairs=2, changed={'w13':1}, per_engine=[1,1],
+                    from_peer=1, remote_to_idle=0, adjacent=0, experts_seen=[rank],
+                    dispatch_steps=1, pins=0, first_failure=None,
+                    **layers.encode_layers('b'*64,rank,paths,visits))
+
+    def reply(self):
+        prepared=[]
+        applied=[]
+        for rank in (0,1):
+            row=dict(rank=rank,engine=rank,boot='boot'+str(rank),ok=True)
+            prepared.append(dict(row,run='s',binding=['s','owner',7,'n'],report=self.history(rank,1)))
+            applied.append(dict(row,service='s',generation=7,owner='owner',name='n',binding=None,
+                                final=self.history(rank,2)))
+        return dict(exit_code=0,recovery_proven=True,outcome='applied',
+                    evidence=dict(prepared_workers=prepared,applied=applied))
+
+    def test_wire_limit_and_lossless_prefix(self):
+        from dcatpfi_tools.service_dedicated import stack_clean_response
+        from dcatpfi_tools import service_socket
+        import json
+        raw=self.reply()
+        original=deepcopy(raw)
+        self.assertIs(stack_clean_response(raw),raw)
+        size=len(json.dumps(raw,separators=(',',':')))
+        with patch.object(service_socket,'MAX_RESPONSE',size+1):
+            self.assertIs(stack_clean_response(raw),raw)
+        with patch.object(service_socket,'MAX_RESPONSE',size):
+            saved=stack_clean_response(raw)
+        self.assertLess(len(json.dumps(saved,separators=(',',':'))),size)
+        self.assertEqual(raw,original)
+        ev=saved['evidence']
+        self.assertEqual(raw['evidence']['applied'],ev['applied'])
+        for i,(pre,end) in enumerate(zip(ev['prepared_workers'],ev['applied'],strict=True)):
+            layers.check_prefix(pre['report'],end['final'],i,referenced=True)
+            for field,value in [('size',1),('sha256','f'*64),('data','')]:
+                ref=deepcopy(pre['report'])
+                ref['frames'][0][field]=value
+                with self.assertRaises(ValueError):
+                    layers.check_prefix(ref,end['final'],i,referenced=True)
+
+    def test_never_reference_other_generations_or_late_work(self):
+        from dcatpfi_tools.service_dedicated import stack_clean_response
+        with patch('dcatpfi_tools.service_socket.MAX_RESPONSE',1):
+            for key in ('owner','epoch','extra','steps','digest','frame','readers',
+                        'missing','duplicate','boot','rank','failed','error','truncated'):
+                with self.subTest(key=key):
+                    raw=self.reply()
+                    ev=raw['evidence']
+                    pre=ev['prepared_workers'][1]['report']
+                    end=ev['applied'][1]
+                    if key=='owner':
+                        end['generation']+=1
+                    elif key=='epoch':
+                        pre['epoch']='a'*64
+                    elif key=='extra':
+                        end['final']=self.history(1,2,tail=False)
+                    elif key=='steps':
+                        pre['steps']=0
+                    elif key=='digest':
+                        pre['records'][0]='d'*64
+                    elif key=='frame':
+                        pre['frames'][0]['data']='!'
+                    elif key=='readers':
+                        end['final']['readers']+=1
+                    elif key=='missing':
+                        ev['applied'].pop()
+                    elif key=='duplicate':
+                        for a in ev.values():
+                            a[1]=a[0]
+                    elif key=='boot':
+                        end['boot']='other'
+                    elif key=='rank':
+                        end['final']=self.history(0,2)
+                    elif key=='failed':
+                        end['final']['first_failure']='unproven'
+                    elif key=='error':
+                        raw['exit_code']=5
+                    else:
+                        pre['frames'].pop()
+                    self.assertIs(stack_clean_response(raw),raw)

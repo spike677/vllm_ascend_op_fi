@@ -255,6 +255,14 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
             if dispatch.get('layer_axis')=='ep_stack.1':
                 from tools.service_validation.ep_layer_review import last_read
                 packet['paths']=dispatch['paths']
+                from fault_injection.b3.service_expert_layers import check_prefix
+                prepared=clean['evidence']['prepared_workers']
+                refs=['frame_source' in row['report'] for row in prepared]
+                require(all(refs) or not any(refs),'EP_PARTIAL_REFERENCE')
+                for row,end,prior in zip(prepared,final,previous,strict=True):
+                    report=row['report']
+                    require(report['records'][:prior['steps']]==prior['records'],'EP_BEFORE_CLEAN')
+                    check_prefix(report,end,row['rank'],referenced=all(refs))
         extra=last_read(previous,final,tuple(apis[0]['members']),ep_layout,dispatch['k'],packet=packet)
     for phase in ('idle','final'):
         audit=doc(label+'-'+phase)

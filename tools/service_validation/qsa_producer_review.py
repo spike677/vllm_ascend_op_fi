@@ -980,7 +980,45 @@ def _archive(raw,limit=512*1024*1024):
     return tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')
 
 
-def review(folder):
+def interrupted_stack(doc, members, api, state, profile, contracts):
+    """Recover only the fully audited prefix of a failed expert-stack run.
+
+    A truncated clean has no recovery verdict. Never infer one from the exit
+    acknowledgement, a health check or the next instance.
+    """
+    require(profile['protocol']=='q4-ep-stack' and 'exercise' not in profile and
+            state['phase']=='FAILED' and state['error']=='SERVICE_PROBE_FAILED' and state['exit']==1 and
+            len(contracts)==7 and len({c['name'] for c in contracts})==7, 'INTERRUPTED_SCOPE')
+    missing=[c for c in contracts if c['mode']=='shared_int8']
+    require(len(missing)==1 and missing[0]['public']=='quant.batch_scale_crowding', 'INTERRUPTED_TARGET')
+    excluded=missing[0]
+    run=api['frontend']['run']
+    release=doc('release')
+    ack=doc('exit-ack-0')
+    generation=2*(len(contracts)-1)+1
+    name='dcat-batch_scale_crowding-'
+    query=doc(name+'query-4')
+    clean=doc(name+'clean')
+    require(doc('exit-open')==dict(run=run,generation=generation) and
+            ack['query']['run']==ack['run']==run and ack['boot']==api['api_boot'] and ack['pid']==api['api_pid']
+            and not ack['failed'] and ack['api']==ack['unfinished']==ack['inflight']==0
+            and ack['accepted']==ack['complete']>0 and release['completed']==generation-1
+            and release['removed'] and release['exit']==0, 'INTERRUPTED_EXIT')
+    require(query['exit_code']==0 and query['service']==run and
+            query['active_key']['key']==[run,query['active_key']['owner'],generation,excluded['name']]
+            and [r['rank'] for r in query['ranks'] if r['ok']]==api['members'] and
+            clean['exit_code']==5 and clean['code']=='SERVICE_RESPONSE_LIMIT_CHECK_STATUS' and
+            clean['public_name']==excluded['public'] and clean['command']['verb']=='clean' and
+            doc(name+'clean-command')==dict(argv=['dcat','clean',excluded['public']],exit=5) and
+            not any(k.startswith('device/cfe-batch_scale_crowding-') or
+                    k in ('device/completed.json','device/ending.json','device/'+name+'result.json')
+                    for k in members), 'INTERRUPTED_RECEIPTS')
+    return [c for c in contracts if c!=excluded],dict(
+        phase=state['phase'],generation=generation,excluded=excluded['name'],first_error=clean['code'],
+        command='dcat clean',recovery_proven=False,cfe_started=False)
+
+
+def review(folder, *, interrupted=False):
     """Verify the exact wheel, group and generation. Never enroll the test runtime."""
     from dcatpfi_tools.service_install import ROOTS, WITNESS
     from fault_injection.b3.service_qsa_prebound import NAMES as PRODUCER_NAMES, READERS, FILTER, verify_group
@@ -988,7 +1026,8 @@ def review(folder):
     evidence = json.loads((folder/'evidence.json').read_bytes())
     path=folder/'evidence.tar.gz'
     raw=path.read_bytes()
-    require(sha(raw)==evidence['local_archive_sha256'] and evidence['phase']=='FINISHED'
+    phase='FAILED' if interrupted else 'FINISHED'
+    require(sha(raw)==evidence['local_archive_sha256'] and evidence['phase']==phase
             and evidence['guard_ended'] and not evidence['qualification_granted'],'ARCHIVE')
     with _archive(raw) as tg:
         require(len(tg.getnames())==len(set(tg.getnames())),'DUPLICATE')
@@ -1010,12 +1049,14 @@ def review(folder):
         require(not check['devices_used'] and actual['devices_used'] and
                 actual['image']==check['image']==evidence['image'] and
                 actual['inputs']==check['inputs']==sha(read('in/inputs.json'))==evidence['inputs'] and
-                all(m['phase']=='FINISHED' and not m['qualification_granted'] for m in (check,actual)),
+                check['phase']=='FINISHED' and actual['phase']==phase and
+                not any(m['qualification_granted'] for m in (check,actual)),
                 'ENVIRONMENT')
         build=json.loads(read('in/build.json'))
         wheel=read('in/'+build['wheel'])
         profile=json.loads(read('in/profile.json'))
         task=profile['protocol']
+        require(not interrupted or task=='q4-ep-stack','INTERRUPTED_TASK')
         focus='exercise' in profile
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
@@ -1096,6 +1137,7 @@ def review(folder):
                 (dict(model='v41',operation='dedicated-visual',protocol=task,
                       **({'exercise':profile['exercise']} if focus else {})) if v41 else
                  dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task,
+                      **({'exercise':profile['exercise']} if focus and layered else {}),
                       **({'weight_layers':profile['weight_layers']} if limited else {}))),
                 'BUILD')
         with zipfile.ZipFile(io.BytesIO(wheel)) as z:
@@ -1134,7 +1176,8 @@ def review(folder):
             from tools.service_validation.v41_batch_review import direct_selection,check_direct
             contracts=direct_selection(profile,contracts)
             NAMES=[x['name'] for x in contracts]
-            check_direct(doc,json.loads(read('check/direct-inputs.json')),contracts,routed=routed)
+            if not layered:
+                check_direct(doc,json.loads(read('check/direct-inputs.json')),contracts,routed=routed)
         apis=doc('startup')
         api,=apis
         args=pre['argv']
@@ -1221,6 +1264,9 @@ def review(folder):
                 controls.append(dict(tokens=x['tokens'],input_sha256=x['input_sha256'],
                                      sha256=sha(read('device/'+label+'.json'))))
         cycles=[]
+        if interrupted:
+            contracts,failed=interrupted_stack(doc,tg.getnames(),api,actual,profile,contracts)
+            NAMES=[c['name'] for c in contracts]
         for contract in contracts:
             name=contract['name']
             subset=weight_layers if contract['mode']=='weight' else None
@@ -1255,15 +1301,19 @@ def review(folder):
             require(all(w.get('samples') for c in cycles for w in c['waves']),'EP_MISSING_SAMPLES')
         cycles.sort(key=lambda c:c['generation'])
         release=doc('release')
-        require(len(doc('completed')['results'])==release['completed']==len(cycles)==2*len(NAMES) and
+        if not interrupted:
+            require(len(doc('completed')['results'])==release['completed'] and
+                    doc('ending')['active_key'] is None and doc('completed')['run']==run,'FINAL')
+        require(release['completed']==len(cycles)==2*len(NAMES) and
                 len({v for c in cycles for v in c['operation']})==2*len(cycles) and
                 [c['generation'] for c in cycles]==list(range(1,len(cycles)+1)) and
-                doc('ending')['active_key'] is None and release['removed'] and doc('completed')['run']==run,
+                release['removed'],
                 'FINAL')
         return dict(schema=1, archive=evidence['local_archive_sha256'], wheel=build['sha256'],
                     manifest=sha(plan), implementation=expected, run=run, release=release,
                     model=actual['model'], image=actual['image'], cycles=cycles, scope=FILTER,
                     pre_grant=controls, protocol=task,
+                    **({'interrupted':failed} if interrupted else {}),
                     **({'exercise':profile['exercise']} if focus else {}),
                     dedicated=True, partial_scope=True, yellow_elf=False, qualification_granted=False,
                     boundary_pass=[n for n in NAMES if boundary and all(

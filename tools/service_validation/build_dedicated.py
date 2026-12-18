@@ -6,7 +6,9 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,dp_scales=False,dp_weight_layers=None):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False):
+    if type(stack_shared_only) is not bool or stack_shared_only and not (model=='q4' and ep_stack is True):
+        raise ValueError('STACK_SHARED_SCOPE')
     if type(routed_direct) is not bool or routed_direct and not (model=='v41' and routed_batched):
         raise ValueError('ROUTED_DIRECT_SCOPE')
     if type(shared_direct) is not bool or shared_direct and not (model=='v41' and shared_batched):
@@ -206,6 +208,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if routed_direct:
         from .visual_cases import ROUTED_DIRECT
         profile['exercise']=ROUTED_DIRECT
+    if stack_shared_only:
+        from .visual_cases import STACK_SHARED
+        profile['exercise']=STACK_SHARED
     write(dest/'profile.json',pack(profile))
     write(dest/'images.json',pack(fixtures()))
     files={p.name:digest(p.read_bytes()) for p in sorted(dest.iterdir())}

@@ -98,7 +98,7 @@ if PRODUCERS:
         WEIGHT_LAYERS=weight_subset(PROFILE['weight_layers'])
         expected['weight_layers']=os.environ['DCAT_DP_WEIGHT_LAYERS']
     if 'exercise' in PROFILE:
-        require(V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
+        require(EP_STACK or V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
         expected['exercise']=PROFILE['exercise']
     require(V41==V41_QUERIES and PROFILE==expected,'PRODUCER_PROFILE')
 require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
@@ -117,8 +117,9 @@ COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+['--worker-extens
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,*PRODUCTION_NAMES)}
 ORDER=list(PRODUCTION_NAMES) if PRODUCERS else [] if RELOAD else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
 PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
-DIRECT='exercise' in PROFILE
-EXERCISES=cases.direct_targets(PROFILE['protocol'],ORDER,PROFILE['exercise']) if DIRECT else ORDER
+# The focused EP run changes the permission set, not the Qwen request sequence.
+DIRECT='exercise' in PROFILE and not EP_STACK
+EXERCISES=cases.direct_targets(PROFILE['protocol'],ORDER,PROFILE['exercise']) if 'exercise' in PROFILE else ORDER
 RUN=secrets.token_hex(16)
 ROOT=Path('/tmp')/RUN
 SOCKET=ROOT/'control.sock'

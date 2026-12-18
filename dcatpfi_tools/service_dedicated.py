@@ -63,6 +63,22 @@ def require_idle(row):
             'IDLE_AUDIT')
 
 
+def stack_clean_response(reply):
+    """Use a reference only on a successful stack clean exceeding the socket budget."""
+    import json
+    from .service_socket import MAX_RESPONSE
+    from fault_injection.b3.service_expert_layers import reference_clean
+    if (reply.get('exit_code') != 0 or reply.get('recovery_proven') is not True or
+            reply.get('outcome') != 'applied' or
+            len(json.dumps(reply, allow_nan=False, separators=(',', ':'))) + 1 <= MAX_RESPONSE):
+        return reply
+    # Keep the original socket limit and failure behavior if proof is incomplete.
+    try:
+        return dict(reply, evidence=reference_clean(reply['evidence']))
+    except (KeyError, TypeError, IndexError, ValueError, OverflowError):
+        return reply
+
+
 class PairedControl:
     # Keep CLI status, selection, generation, owner and compare-and-clean semantics identical.
     async def command(self,action,payload):
@@ -96,7 +112,10 @@ class PairedControl:
         if self.rehearsal:
             from .service_reload_control import command as reference
             return await reference(self,action,payload)
-        return await Controller.command(self,action,payload)
+        reply=await Controller.command(self,action,payload)
+        if action=='clean' and getattr(self,'ep_layers',False):
+            return stack_clean_response(reply)
+        return reply
 
     async def inspect(self,action,payload):
         # Controller.command serializes operations, including this complete read.
