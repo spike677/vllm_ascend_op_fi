@@ -24,7 +24,7 @@ def exclusive(pair, protected):
 
 class RoutedInput:
     """One dispatcher to its corresponding fused gate and terminal down GMM."""
-    def __init__(self, spec, site, proof, token, out, stream, protected):
+    def __init__(self, spec, site, proof, token, out, stream, protected, *, domain=None):
         require(UNITS[spec.mode] in ('producer','borrowed_input','consumer_scale')
                 and spec.mode!='shared_int8','EP_TEMP_MODE')
         self.stream=stream
@@ -41,14 +41,29 @@ class RoutedInput:
                 and x.shape==(len(ids),site.hidden) and out.dynamic_scale is not None
                 and proof['md'] is out.combine_metadata and out.group_list_type==1,
                 'EP_INPUT_SOURCE')
-        self.rows=RoutedRows.from_dispatch(ids,ids,out.combine_metadata.expanded_row_idx,
-                out.group_list,proof['spans'],experts=site.experts,local_start=site.start,
-                allocation=len(out.hidden_states))
-        require(self.rows.indices==tuple(range(len(proof['plan'].local_order)))
-                and self.rows.source_rows==len(ids)
+        spans=proof['spans']
+        valid=set(range(len(ids)))
+        start,stop=(site.start,site.stop) if domain is None else domain[:2]
+        if domain is not None:
+            origins=domain[2]
+            valid={i for i,origin in enumerate(origins) if origin is not None}
+            require(len(origins)==len(ids) and valid=={i for s in spans for i in range(s.start,s.stop)},
+                    'EP_ORIGIN_DOMAIN')
+        plan=proof['plan']
+        if spans:
+            self.rows=RoutedRows.from_dispatch(ids,ids,out.combine_metadata.expanded_row_idx,
+                    out.group_list,spans,experts=site.experts,local_start=start,
+                    allocation=len(out.hidden_states))
+            self.batch=RoutedBatch.from_rows(self.rows,spans,len(ids))
+        else:
+            require(not valid,'EP_EMPTY_SCHEDULE')
+            counts=out.group_list
+            self.rows=RoutedRows(counts,counts.clone(),(),(),0,ids.numel())
+            self.batch=RoutedBatch((),(),(),(),(),ids.numel(),len(ids))
+        expected=tuple(i for i,(row,_) in enumerate(plan.local_order) if row in valid)
+        require(self.rows.indices==expected and self.rows.source_rows==len(valid)
                 and out.hidden_states.shape==(ids.numel(),site.hidden)
-                and len(out.group_list)==site.stop-site.start,'EP_COUNT_DOMAIN')
-        self.batch=RoutedBatch.from_rows(self.rows,proof['spans'],len(ids))
+                and len(out.group_list)==stop-start,'EP_COUNT_DOMAIN')
         self.packet=(out.hidden_states,out.dynamic_scale)
         exclusive(self.packet,protected|{storage(x)})
         if self.producer:

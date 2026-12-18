@@ -104,6 +104,10 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         inv=target.inventory
         require(inv.runner is runner and inv.ops is ops and not measure and spec.mode=='weight_scale'
                 and inv.placement and inv.targets[target.scope.name] is target,'EP_SCALE_SCOPE')
+        self.setup(runner,target,ops,spec,measure)
+
+    def setup(self,runner,target,ops,spec,measure):
+        inv=target.inventory
         self._init_schedule(runner,target,ops,spec,measure)
         self.inv=inv
         self.site,=inv.layers
@@ -123,7 +127,7 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
                 all(_digest(sys.modules.get(k))==MODULES[k] for k in (GROUP,RUNNER,'vllm.v1.worker.gpu.model_runner')),
                 'EP_READER_STACK')
         self.inv.current(self.module.scope)
-        self.persistent.pair.verify()
+        self.check_pair()
         expert=self.site.module
         layer=self.inv.cache.model.get_submodule(self.inv.cache.prefix+'.'+str(self.site.layer))
         d=self.site.comm.token_dispatcher
@@ -165,6 +169,16 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
                 self.fail(exc)
         return result
 
+    def check_pair(self):
+        self.persistent.pair.verify()
+
+    def source(self,frame):
+        return widths(frame,self.runner)
+
+    def begin(self):
+        self.persistent.reader(self.site.path,self.site.module)
+        self.check_pair()
+
     def run(self,base,*args,**kw):
         if self.first_failure:
             return base(*args,**kw)
@@ -177,12 +191,11 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         self.call={}
         try:
             try:
-                frame=widths(sys._getframe(1),self.runner)
+                frame=self.source(sys._getframe(1))
                 require(self.steps<=MAX_STEPS and frame and not frame['profile']
                         and not self.extra.in_profile_run,'EP_SCHEDULE')
                 self.call['frame']=frame
-                self.persistent.reader(self.site.path,self.site.module)
-                self.persistent.pair.verify()
+                self.begin()
             except Exception as exc:
                 self.fail(exc)
             out=base(*args,**kw)
@@ -238,7 +251,7 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
 
     def finish(self,out):
         t=self.call
-        self.persistent.pair.verify()
+        self.check_pair()
         require(tuple(out.shape)==tuple(t['final'].shape) and
                 self.extra.moe_comm_method is self.site.comm,'EP_LOCAL_MLP')
         data={key:t[key] for key in ('frame','extent','part','parts','sizes','bad_scores',
@@ -252,7 +265,7 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
     def report(self):
         return dict(ticket=self.module.scope.ticket,placement=self.inv.placement.identity,
                     first_failure=self.first_failure,steps=self.steps,completed_steps=self.completed,
-                    open_step=self.active,recovery_required=False,pins=len(self.pins),rejected=0,
+                    open_step=self.active,recovery_required=self.recovery_required,pins=len(self.pins),rejected=0,
                     idle=not self.pins and not self.active and self.call is None and self.thread is None,
                     attempts=dict(attempts=self.failures,hits=0,consumed=0,skips=0,failed=self.failures),
                     pending_join=True,records=list(self.records))

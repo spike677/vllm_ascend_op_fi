@@ -77,3 +77,31 @@ def verify(records,owners):
             and all(len({r[k] for r in records})==len(records) for k in ('ticket','witness')),
             'GROUP_EP_SELECTION')
     return table
+
+
+def verify_inputs(records,owners,name):
+    from .service_expert_binding import ADAPTER,EP_FILTER,EP_INPUTS,W13_MODULE,ACT_METHOD,METHOD,W13_LAYER
+    from .service_expert_storage import OFFSETS
+    from .service_catalogue import CONTRACTS
+    from .service_projection_plan import UNITS
+    from .service_reader_bindings import grouped_readers
+    table=owners.expert_placement(records)
+    require(name in EP_INPUTS,'EP_INPUT_NAME')
+    spec=CONTRACTS[name]
+    info=records[0]['dispatch']
+    unit=UNITS[spec.mode]
+    method=METHOD if unit=='consumer_scale' else ACT_METHOD
+    site=records[0]['site']
+    require(info['adapter']==ADAPTER and info['required']=='AllGather/count'
+            and info['domain']=='allgather_source_to_local_slot.1'
+            and info['filter']==EP_FILTER and info['partial_scope'] is True
+            and info['recovery']=='temporary_packet' and not spec.persistent and spec.mode!='shared_int8'
+            and info['unit']==unit and info['mode']==spec.mode and info['variant']==spec.version
+            and info['fused']==[True] and len(info['paths'])==1 and site.endswith('.'+W13_MODULE)
+            and site.replace('*.', '')==info['paths'][0] and info['map_element_bytes'] in (4,8)
+            and info['readers']==grouped_readers(info['fused']) and info['protected_offsets']==list(OFFSETS)
+            and info['opaque_activation_layers']==([W13_LAYER] if unit=='producer' else [])
+            and all(x['method']==method and x['dispatch']==info and x['site']==site for x in records)
+            and all(len({r[k] for r in records})==len(records) for k in ('ticket','witness')),
+            'GROUP_EP_INPUT_SELECTION')
+    return table

@@ -103,3 +103,70 @@ def summarize(reports,placement,group,*,k):
             experts_seen=sorted({a for f in facts for a in f['seen'][member]}),
             orders_sha256=fingerprint([f['order_sha256']for f in facts])))
     return result
+
+
+def packets(reports,placement,group,*,k,epoch,mode):
+    """Reconcile transient changes with both producers and the signed inverse.
+
+    A dispatch alone, a dormant local rank or a matching number of slots
+    is insufficient. Reconstruct the exact eligible destinations at the
+    controller from the source intervals and each rank's actual order.
+    """
+    from .service_projection_grouped import RoutedRows
+    from .service_expert_packets import RoutedBatch
+    from .service_projection_plan import UNITS
+    unit=UNITS[mode]
+    require(unit in ('producer','consumer_scale','borrowed_input') and mode!='shared_int8'
+            and len(epoch)==64 and all(r['epoch']==epoch and r['recovery_required'] is False
+                                      for r in reports),'EP_PACKET_SESSION')
+    base=summarize(reports,placement,group,k=k)
+    totals=[Counter() for _ in group]
+    for records in zip(*(r['records'] for r in reports),strict=True):
+        extent=records[0]['extent']
+        digest=fingerprint([r['frame'] for r in records])
+        origins,spans=roster(records,group,extent)
+        for member,rec,counts in zip(group,records,totals,strict=True):
+            require(rec['frame_hash']==digest,'EP_PACKET_SOURCES')
+            ids=torch.tensor(rec['ids'])
+            first=placement.slots[placement.members.index(member)][0]
+            alloc=ids.numel()
+            if spans:
+                rows=RoutedRows.from_dispatch(ids,ids,torch.tensor(rec['expanded']),
+                        torch.tensor(rec['sizes']),spans,experts=len(placement.physical_to_logical),
+                        local_start=first,allocation=alloc)
+                batch=RoutedBatch.from_rows(rows,spans,len(origins))
+                slots,owners,previous=rows.indices,rows.owners,batch.previous
+            else:
+                slots=owners=previous=()
+            n=len(slots)
+            require(rec['slots']==fingerprint(slots) and rec['owners']==fingerprint(owners)
+                    and rec['previous']==fingerprint(previous) and rec['adjacent']==len(previous)
+                    and len(rec['reads'])==2,'EP_PACKET_DESTINATION')
+            counts.update(active=n,adjacent=len(previous))
+            changed=0
+            for role,e in zip(('w13','w2'),rec['reads'],strict=True):
+                delta=e['changed']
+                require(e['role']==role and e['consumer_reads']==1 and e['source_intact'] is True
+                        and e['valid']==n and e['skipped']==alloc-n and natural(delta) and delta<=n
+                        and e['fused'] is (role=='w13'),'EP_PACKET_READER')
+                if unit=='producer':
+                    if role=='w13':
+                        require(natural(e['codes']) and natural(e['scales'])
+                                and max(e['codes'],e['scales'])<=delta<=e['codes']+e['scales'],
+                                'EP_PACKET_ENCODING')
+                    else:
+                        require(e['reason']=='FUSED_SOURCE_UNEXPOSED' and delta==0,'EP_OPAQUE_SOURCE')
+                if mode=='previous':
+                    require(e['eligible']==len(previous) and delta<=len(previous)
+                            and e['restored']==delta,'EP_PACKET_RESTORE')
+                counts[role]+=delta
+                changed+=delta
+            counts['hits']+=int(changed>0)
+    for result,c in zip(base,totals,strict=True):
+        require(c['active']==result['active_pairs'],'EP_PACKET_TOTAL')
+        n=result['steps']
+        hits=c['hits']
+        result.update(attempts=dict(attempts=n,hits=hits,consumed=hits,skips=n-hits,failed=0),
+                      changed={role:c[role] for role in ('w13','w2')},adjacent=c['adjacent'],
+                      dispatch_steps=len(result['active_steps']))
+    return base

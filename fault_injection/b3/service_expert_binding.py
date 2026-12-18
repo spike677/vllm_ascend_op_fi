@@ -34,6 +34,8 @@ W13_FILTER={'module_glob':W13_MODULE+'.'+FIELD}
 W13_METHOD='W4GroupedW13Scale'
 ACTIVATIONS=tuple(n for n,c in CONTRACTS.items() if c.role==PROJECTION
                   and UNITS.get(c.mode) in ('producer','borrowed_input'))
+EP_INPUTS=tuple(n for n in ACTIVATIONS+NAMES if CONTRACTS[n].mode!='shared_int8')
+EP_FILTER={'module_glob':W13_MODULE}
 ADAPTER='w4a8_grouped.4'
 METHOD='W4GroupedScaleRead'
 ACT_METHOD='W4GroupedActivation'
@@ -115,19 +117,20 @@ class Inventory(LinearInventory):
         self.adapter=GroupedSession if ep_reader is None else ep_reader
         if ep_reader is not None:
             from .service_expert_replica import validate, describe
-            require(persistent and validate(runner,identity),'GROUP_EP_TASK')
+            require((persistent or names==EP_INPUTS) and validate(runner,identity),'GROUP_EP_TASK')
         else:
             require(identity['profile']=='q4-tp2' and identity['tp']==[0,1]
                     and identity['ep'] is None,'GROUP_PROFILE')
-        require(names in (NAMES,ACTIVATIONS,PERSISTENT) and cache.profile=='q4' and not identity['plugin']
+        require((names in (NAMES,ACTIVATIONS,PERSISTENT) or (names==EP_INPUTS and ep_reader is not None)) and cache.profile=='q4' and not identity['plugin']
                 and not identity['measure'] and runner.batch_sharder is None and
                 identity['runtime']==deployment(runner) and identity['runtime']['runner']=='v2',
                 'GROUP_PROFILE')
-        selected=W13_FILTER if persistent else FILTER
+        ep_input=ep_reader is not None and not persistent
+        selected=W13_FILTER if persistent else EP_FILTER if ep_input else FILTER
         self.site=cache.prefix+'.'+selected['module_glob']
-        plan=cache.view(runner,identity,self.epoch,module_glob=W13_MODULE if persistent else FILTER['module_glob'])
+        plan=cache.view(runner,identity,self.epoch,module_glob=W13_MODULE if persistent or ep_input else FILTER['module_glob'])
         cfg=runner.vllm_config.model_config.hf_text_config
-        ids=(W13_LAYER,) if persistent else range(cfg.num_hidden_layers)
+        ids=(W13_LAYER,) if persistent or ep_input else range(cfg.num_hidden_layers)
         n=len(ids)
         k=cfg.num_experts_per_tok
         hidden=cfg.hidden_size
@@ -204,10 +207,15 @@ class Inventory(LinearInventory):
             from .service_expert_w13 import WHOLE
             common.update(domain=WHOLE,placement=layout,map_element_bytes=mapping.element_size())
             owner=observed
+            if ep_input:
+                require(common['fused']==[True],'GROUP_EP_FUSION')
+                common.update(domain='allgather_source_to_local_slot.1',recovery='temporary_packet')
         self.targets={}
         for name in names:
             spec=CONTRACTS[name]
             unit=UNITS[spec.mode]
+            if ep_input:
+                method=METHOD if unit=='consumer_scale' else ACT_METHOD
             require((unit=='persistent_scale' and spec.persistent) if persistent else
                     (unit in ('consumer_scale','producer','borrowed_input') and not spec.persistent),
                     'GROUP_RECIPE')

@@ -28,8 +28,10 @@ BOUNDARY=PROFILE.get('protocol')=='qsa-boundary'
 ACTIVATION=PROFILE.get('protocol')=='q4-grouped-activation'
 GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
+EP_PACKETS=PROFILE.get('protocol')=='q4-ep-inputs'
+DP_EXPERT=EP_PACKETS or EP_W13
 W13=EP_W13 or PROFILE.get('protocol')=='q4-w13-snapshots'
-GROUPED=W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
+GROUPED=EP_PACKETS or W13 or GROUP_REFERENCE or ACTIVATION or PROFILE.get('protocol')=='q4-grouped-scale'
 SHARED_SNAPSHOTS=PROFILE.get('protocol')=='v41-shared-snapshots'
 SNAPSHOTS=W13 or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('qsa-snapshots','v41-snapshots')
 SHARED_REFERENCE=PROFILE.get('protocol')=='v41-shared-reference'
@@ -37,11 +39,13 @@ SHARED_INPUTS=PROFILE.get('protocol')=='v41-shared-inputs'
 EP_INPUTS=PROFILE.get('protocol')=='v41-ep-inputs'
 V41_QUERIES=EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARED_SNAPSHOTS or PROFILE.get('protocol') in ('v41-queries','v41-snapshots')
 PRODUCERS=SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
-TP2=TP_SUM or RELOAD or (PRODUCERS and not EP_W13)
+TP2=TP_SUM or RELOAD or (PRODUCERS and not DP_EXPERT)
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs')),'PRODUCER_ENV')
 if PRODUCERS:
-    if W13:
+    if EP_PACKETS:
+        from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
+    elif W13:
         from fault_injection.b3.service_expert_binding import W13_FILTER as FILTER, verify_group, PERSISTENT
         PRODUCTION_NAMES=PERSISTENT
     elif EP_INPUTS:
@@ -150,7 +154,11 @@ def check():
             and cfg.tensor_parallel_size==(2 if V41 or TP2 else 1) and cfg.enforce_eager
             and not cfg.skip_tokenizer_init and not cfg.language_model_only,'CONFIG')
     sources=dp.validate(args)
-    if EP_W13:
+    if EP_PACKETS:
+        from dcatpfi_tools.service_ep_temporary import PacketSession
+        from fault_injection.b3.service_expert_join import packets
+        require(callable(PacketSession.attach) and callable(packets),'EP_PACKET_PREFLIGHT')
+    if DP_EXPERT:
         from dcatpfi_tools.service_ep_scale import ExpertScaleSession
         from fault_injection.b3.service_expert_join import summarize
         from fault_injection.b3.service_expert_replica import verify
@@ -164,6 +172,8 @@ def check():
         units=(*ReaderStep.units,'producer') if BOUNDARY or V41_QUERIES else ReaderStep.units if READ_EDGES else ('producer',)
         if GROUPED:
             units=('producer','borrowed_input') if ACTIVATION else ('consumer_scale',)
+        if EP_PACKETS:
+            units=(*ReaderStep.units,'producer')
         if SHARED_REFERENCE:
             from dcatpfi_tools.service_ep_reference import RoutedReference
             require(callable(RoutedReference.activation) and callable(RoutedReference.evidence),
@@ -177,6 +187,9 @@ def check():
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         if SNAPSHOTS:
             require(all(r['recovery']==STRATEGY for r in reviewed),'SNAPSHOT_STRATEGY')
+        if EP_PACKETS:
+            from fault_injection.b3.service_catalogue import CONTRACTS
+            reviewed=[r for r in reviewed if CONTRACTS[r['name']].mode!='shared_int8']
         if V41_QUERIES and not SNAPSHOTS:
             from fault_injection.b3.service_catalogue import CONTRACTS
             excluded=[r for r in reviewed if CONTRACTS[r['name']].mode=='shared_int8']
@@ -187,6 +200,7 @@ def check():
                                     devices_used=False,qualification_granted=False))
         require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
+                                           '*.0.mlp.experts.routed_experts' if EP_PACKETS else
                                            '*.mlp.experts.routed_experts' if GROUPED or EP_INPUTS else
                                            '*.mlp.shared_experts.*' if SHARED_SNAPSHOTS or SHARED_INPUTS else '*.self_attn.*')
                 and not plan['executable'],
@@ -322,7 +336,7 @@ def authorize():
     from dcatpfi_tools.service_replicas import merge_views
     snapshots=startup_views()
     save('startup',snapshots)
-    if V41 or TP_SUM or (PRODUCERS and not EP_W13):
+    if V41 or TP_SUM or (PRODUCERS and not DP_EXPERT):
         require(len(snapshots)==1,'API_COUNT')
         x=snapshots[0]
         require(x['frontend']['run']==RUN and x['members']==[0,1] and x['tp_groups']=={'0':[0,1]}
@@ -350,11 +364,15 @@ def authorize():
         if PRODUCERS:
             require(all(item.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in item
                         for item in records.values()),'NO_PROJECTION_TARGET '+str([x.get('reason') for x in records.values()]))
-            if EP_W13:
-                from fault_injection.b3.service_expert_replica import verify
+            if DP_EXPERT:
+                from fault_injection.b3.service_expert_replica import verify,verify_inputs
                 from fault_injection.b3.service_snapshot_ownership import Owners
                 roster=Owners.bind(census,snapshots[0]['identity'])
-                verify([records[str(r)] for r in roster.members],roster)
+                sites=[records[str(r)] for r in roster.members]
+                if EP_PACKETS:
+                    verify_inputs(sites,roster,n)
+                else:
+                    verify(sites,roster)
             else:
                 verify_group([records['0'],records['1']],[0,1])
                 if SHARED_INPUTS or EP_INPUTS:
@@ -441,7 +459,13 @@ def exercise(n,registry):
     if PRODUCERS:
         result.update(changed_read_deltas=triggers,selection=FILTER,partial_scope=True)
     save(label+'-result',result)
-    if EP_W13:
+    if EP_PACKETS:
+        require(all(r['attempts']['failed']==0 and not r['pending_join']
+                    and not r['open_step'] and not r['recovery_required']
+                    and r['completed_steps']==r['steps']==len(r['records'])>0
+                    and r['dispatch_steps']*2==r['readers'] and r['active_pairs']>0
+                    and r['experts_seen'] for r in reports),'EP_PACKET_READS')
+    elif EP_W13:
         require(result['both'] and result['continued'] and all(
                 r['attempts']['failed']==0 and not r['pending_join'] and
                 not r['open_step'] and not r['recovery_required']
@@ -467,7 +491,7 @@ def exercise(n,registry):
                     r['events']['closed_producers']==r['events']['producers'] and
                     r['events']['declared_reads']==r['readers']>0 for r in reports),
                 'PRODUCER_READS')
-    if EP_W13:
+    if DP_EXPERT:
         require(sum(r['from_peer'] for r in reports)>0,'EP_NO_PEER')
     elif W13:
         require(result['both'] and result['continued'] and all(

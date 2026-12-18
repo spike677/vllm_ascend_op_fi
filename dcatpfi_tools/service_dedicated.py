@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -73,11 +73,13 @@ class PairedControl:
         if os.environ.get('DCAT_DEDICATED_TASK') in ('q4-grouped-reference','v41-shared-reference') and action!='status':
             from .service_control import reject
             return reject('REFERENCE_ONLY')
+        require(getattr(self,'ep_temporary',False)==ep_packets(),'EP_INPUT_DRIFT')
         require(getattr(self,'ep_snapshots',False)==ep_w13(),'DEDICATED_EP_DRIFT')
         if producers():
             require(v41_queries() is getattr(self,'v41',False),'QUERY_PROFILE_DRIFT')
         if producers() and action=='enable':
-            FILTER=projection_adapter().W13_FILTER if w13_trial() else projection_adapter().FILTER
+            impl=projection_adapter()
+            FILTER=impl.W13_FILTER if w13_trial() else impl.EP_FILTER if ep_packets() else impl.FILTER
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
                 from .service_control import reject
                 return reject('EXPLICIT_SHARED_SCOPE_REQUIRED' if v41_queries() and
@@ -100,6 +102,7 @@ class PairedControl:
         self.grouped=grouped()
         self.routed_inputs=ep_inputs()
         self.ep_snapshots=ep_w13()
+        self.ep_temporary=ep_packets()
         self.held=None
         self.gate, self.census, self.d = gate,census,gate.local
         self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
@@ -128,7 +131,7 @@ class PairedControl:
                 and census['async_scheduling'] is True and self.d.front['engines']==(0,1)
                 and all(x['runtime']['dp']==2 and x['capacity']==8 for x in self.identity),
                 'UNSUPPORTED_CONTROL_TOPOLOGY')
-        if self.ep_snapshots:
+        if self.ep_snapshots or self.ep_temporary:
             from fault_injection.b3.service_snapshot_ownership import Owners
             self.owners=Owners.bind(census,self.identity)
             require(self.owners.members==self.members,'EP_CONTROL_MEMBERS')
@@ -140,9 +143,19 @@ class PairedControl:
         try:
             require([r['rank'] for r in rows]==list(self.members) and
                     [r['boot'] for r in rows]==list(self.owners.boots)
-                    and all(report['ticket']==held['undo']['scope']
+                    and all(report['ticket']==held['unmodified']['ticket']
                             for report,held in zip(reports,self.held,strict=True)), 'EP_RECEIPT_SCOPE')
-            joined=summarize(reports,self.layout,self.members,k=self.topk)
+            if getattr(self,'ep_temporary',False):
+                from fault_injection.b3.service_catalogue import CONTRACTS
+                from fault_injection.b3.service_expert_join import packets
+                from fault_injection.b3.environment import fingerprint
+                epoch=fingerprint([self.current['key'],self.held[0]['operation'],self.layout.identity])
+                joined=packets(reports,self.layout,self.members,k=self.topk,epoch=epoch,
+                               mode=CONTRACTS[self.current['name']].mode)
+            else:
+                require(all(report['ticket']==held['undo']['scope']
+                            for report,held in zip(reports,self.held,strict=True)), 'EP_UNDO_SCOPE')
+                joined=summarize(reports,self.layout,self.members,k=self.topk)
         except (ValueError,RuntimeError,TypeError,KeyError,IndexError,OverflowError) as exc:
             for report in reports:
                 report['first_failure']=report.get('first_failure') or type(exc).__name__+' '+str(exc)[:135]
@@ -153,7 +166,7 @@ class PairedControl:
 
     async def rpc(self,stage,**payload):
         rows=await self.d.rpc(stage,**payload)
-        if (stage=='status' and getattr(self,'ep_snapshots',False) and self.current
+        if (stage=='status' and (getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False)) and self.current
                 and all(r['binding']==self.current['key'] for r in rows)):
             self.join_ep(rows,'report')
         return rows
@@ -183,10 +196,10 @@ class PairedControl:
         for name in active:
             records={r['rank']:r['sites'][name] for r in rows}
             try:
-                if getattr(self,'ep_snapshots',False):
-                    from fault_injection.b3.service_expert_replica import verify
+                if getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False):
+                    from fault_injection.b3.service_expert_replica import verify, verify_inputs
                     ordered=[records[r] for r in self.members]
-                    layout=verify(ordered,self.owners)
+                    layout=verify_inputs(ordered,self.owners,name) if ep_packets() else verify(ordered,self.owners)
                     grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
                     require(len(grants)==1 and all(x['permit'] in grants for x in ordered),'EP_TRIAL_DRIFT')
                     sites[name]=dict(site=ordered[0]['site'],permit=grants.pop(),
@@ -352,6 +365,12 @@ class PairedControl:
         snapshots=enable and snapshot_task()
         ep=getattr(self,'ep_snapshots',False)
         placement=None
+        transient=getattr(self,'ep_temporary',False)
+        if transient and enable:
+            from fault_injection.b3.service_expert_replica import verify_inputs
+            sites=[ev['discovery'][str(rank)] for rank in self.members]
+            placement=verify_inputs(sites,self.owners,name)
+            ev['placement']=placement.identity
         async def barrier(phase,label,*,prepared=None):
             start=time.monotonic_ns()
             rows=await work(phase)
@@ -438,8 +457,12 @@ class PairedControl:
                     require_idle(r)
             else:
                 outcome='applied'
-                if ep and not enable:
-                    self.owners.clean(self.held,applied)
+                if (ep or transient) and not enable:
+                    if ep:
+                        self.owners.clean(self.held,applied)
+                    else:
+                        require(all(a['operands']==b['unmodified'] for a,b in
+                                    zip(applied,self.held,strict=True)),'EP_INPUT_CLEAN')
                     self.join_ep(applied,'final')
                 for r in applied:
                     if enable:
@@ -475,7 +498,7 @@ class PairedControl:
             require(ev['before'][i]['accepted']==after[i]['accepted'],'TRAFFIC_CHANGED')
         for r in await self.rpc('status'):
             require(r['binding']==(key if armed else None) and r['synchronized'] is True,'POST_STATUS')
-        if ep:
+        if ep or transient:
             self.held=prepared if armed else None
             self.layout=placement if armed else None
             self.topk=sites[0]['dispatch']['k'] if armed else None
