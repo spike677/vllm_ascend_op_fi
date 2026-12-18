@@ -333,3 +333,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - dev97 在 c5f396f3 完成 [W8 路由专家离线回放](v41-w8-reference97.json)、[构建](build-dev97.json)和[离库安装](cpu-dev97-installed.json)，无设备窗口。最近设备窗仍为 vprod96。下一步按 §4.4 核 V4.1 共享专家的临时操作数，区分动态量化生产、INT32 门控、去量化激活和下投影的真实读者，不把融合激活的输出当作可见的浮点生产源。
 
 - vprod98 已结束，守卫 384440，停止经核实的卡 5 ATK 3cd842896c05，未删除。原件 .codex-tmp/dcat-blue-1215-service-vprod98/evidence.tar.gz，SHA256 774b4c0e02597bf9abd260dfb5f707ee6b593a59d9adcf4dea8b8bbb7ff6f88b。[首败](vprod98-review.json)保留，完成 0/12。双秩 clean 已审计，独立实例和隔离释放，卡 2/5 OK，无占用或计算进程，/home 余 75 GiB。后续核临时操作数的具体失败条件，不重开同版。
+
+- vprod99 已收尾。dev99 提交 735a04c2，守卫 469587。仅停止经核实卡 2 的 ATK 5db6832997a6，无删除。原件 `.codex-tmp/dcat-blue-1215-service-vprod99/evidence.tar.gz`，SHA256 ea3253eb6d11ec46a365db0b6c0cc599826314508ea26d8e0cd129b8c194c5fa。退出码 0，隔离解除，双卡 OK，本任务无进程，/home 余 74 GiB。后续出现新 PTQ 映射，每次开窗重新查占用。见[实测范围](projection-inventory.md)及[路径核对](vprod99-paths.json)。下一步核 V4.1 W4 路由专家临时操作数和真实读者，按 §4.4 顺序。
