@@ -18,15 +18,29 @@ def check_pair(rows, boots):
             require(row['boot']==boots[rank],'BOOT')
 
 
-def review_calls(calls, *, single=False, q4_tp=False, budget=False):
+def check_members(rows, members, boots, *, worker=False):
+    """The persisted order is engine then measured TP slot, never numeric rank."""
+    require(type(rows) is list and len(rows)==len(members)==len(boots)>0,'MEMBER_COUNT')
+    for row,rank,boot in zip(rows,members,boots,strict=True):
+        require(type(row['rank']) is int and row['rank']==rank and row['ok'] is True,'RANK')
+        if worker or 'boot' in row:
+            require(row.get('boot')==boot,'BOOT')
+
+
+def review_calls(calls, *, single=False, q4_tp=False, budget=False, profile=None, prefix_enabled=None):
     """The order below belongs to the pinned implementation, not an engine ABI."""
     state = [('is_scheduler_paused',False),('is_running',True),('has_work',False)]
     paused = [('is_scheduler_paused',True),*state[1:]]
     step = [('collective_rpc',None)]
     engines = 1 if single else 2
     require(not q4_tp or single,'TP_PROFILE')
-    prefix = [] if single and not q4_tp else [('reset_prefix_cache',True)]
-    pause = 'pause_scheduler' if single and not q4_tp else 'pause_generation'
+    if profile is None:  # historical two-worker captures
+        profile = 'v41' if single and not q4_tp else 'q4'
+    if prefix_enabled is None:
+        prefix_enabled = profile=='q4'
+    require(profile in ('q4','v41') and type(prefix_enabled) is bool,'CALL_PROFILE')
+    prefix = [('reset_prefix_cache',True)] if prefix_enabled else []
+    pause = 'pause_scheduler' if profile=='v41' else 'pause_generation'
     work=step*(4 if budget else 2)
     plan = [*state,(pause,None),*paused,*work,*prefix,
             ('reset_encoder_cache',None),*step,*paused,('resume_scheduler',None),*state]
@@ -51,9 +65,13 @@ def review_calls(calls, *, single=False, q4_tp=False, budget=False):
 
 
 def check_apis(ev, apis, run):
-    require(len(apis) in (1,2) and ev['engines'] in ([0], [0,1])
-            and all(a['frontend']['api_count']==len(apis) and a['frontend']['engines']==ev['engines']
-                    and a['frontend']['api_index']==i for i,a in enumerate(apis)), 'API_COUNT')
+    require(len(apis) in (1,2) and ev['engines'] in ([0], [0,1], [1,0])
+            and all(type(e) is int for e in ev['engines'])
+            and all(type(a['frontend']['api_count']) is int and a['frontend']['api_count']==len(apis)
+                    and a['frontend']['engines']==ev['engines']
+                    and all(type(e) is int for e in a['frontend']['engines'])
+                    and type(a['frontend']['api_index']) is int and a['frontend']['api_index']==i
+                    for i,a in enumerate(apis)), 'API_COUNT')
     for field in ('api_pid','api_boot'):
         require(len({a[field] for a in apis})==len(apis), 'DUPLICATE_CLIENT')
     accepted = []
@@ -66,7 +84,8 @@ def check_apis(ev, apis, run):
                 marker['run']==run and marker['nonce'] not in nonces,'API_BARRIER')
         nonces.add(marker['nonce'])
         for i, (r, api) in enumerate(zip(receipts,apis)):
-            require(r['api']==i==api['frontend']['api_index'] and api['api_pid']==r['pid']
+            require(all(type(r[k]) is int and r[k]>=0 for k in ('api','pid','inflight','unfinished','accepted','complete'))
+                    and r['api']==i==api['frontend']['api_index'] and api['api_pid']==r['pid']
                     and api['api_boot']==r['boot'] and r['run']==run and r['failed'] is False
                     and r['inflight']==r['unfinished']==0 and r['accepted']==r['complete'],'API_REPLY')
         accepted.append([r['accepted'] for r in receipts])
@@ -74,7 +93,7 @@ def check_apis(ev, apis, run):
     return accepted[0]
 
 
-def replica_stages(apis,ev):
+def replica_stages(apis,ev,*,census=None):
     """Check the startup census against every engine for a successful switch.
 
     This is only the service/worker identity portion of the review. Its
@@ -82,7 +101,7 @@ def replica_stages(apis,ev):
     """
     from dcatpfi_tools.service_replicas import merge_views
     from fault_injection.b3.service_snapshot_ownership import Owners
-    owners=Owners.bind(merge_views(apis),apis[0]['identity'])
+    owners=Owners.bind(merge_views(apis) if census is None else census,apis[0]['identity'])
     stages=['drained','applied','verify']
     if 'allocation_budget' in ev:
         require(ev['stamp']['action']=='enable' and 'remaining_budget' in ev,'SNAPSHOT_STAGES')
@@ -104,39 +123,69 @@ def switch(record, key, apis, action, permit):
             record['qualification_granted'] is False and record['recovery_proven'] is (not enabled)
             and ev['name']==name and ev['stamp']==stamp and ev['started_inflight']==0,'SWITCH')
     single=apis[0]['frontend']['engines']==[0]
-    q4_tp=single and apis[0]['identity'][0]['profile']=='q4-tp2'
-    v41=single and not q4_tp
+    front=apis[0]['frontend']
+    profile=front['profile']
+    v41=profile=='v41'
+    require(profile in ('q4','v41') and front['run']==run and type(generation) is int and generation>0
+            and type(ev['stamp']['generation']) is int and type(ev['operation']) is str and ev['operation'],
+            'CONTROL_IDENTITY')
+    if single:
+        require(len(apis)==1 and apis[0]['members']==[0,1] and len(boots)==2
+                and all(x['profile']==('v41-tp2-ep2' if v41 else 'q4-tp2')
+                        and type(x['rank']) is int and x['rank']==i and x['prefix'] is (not v41)
+                        for i,x in enumerate(apis[0]['identity'])),'SINGLE_LAYOUT')
+        layout=[(0,0),(0,1)]
+        prefix=not v41
+    else:
+        from dcatpfi_tools.service_replicas import merge_views
+        census=merge_views(apis)
+        require(census['phase']=='startup' and census['lb']=='internal','REPLICA_SCOPE')
+        if len(apis)==1:
+            replica_stages(apis,ev,census=census)
+        else:  # retain only the historic two-frontend development case
+            require(census['development_only'] and census['tp']=={0:[0],1:[1]},'LEGACY_FRONTENDS')
+        layout=[(e,r) for e in range(2) for r in census['tp'][e]]
+        prefix=census['prefix']
+    members=[rank for _,rank in layout]
+    require(len(set(boots))==len(members) and all(type(b) is str and b for b in boots),'WORKER_BOOTS')
+    if enabled:
+        require(permit['boots']==dict(zip(map(str,members),boots,strict=True))
+                and set(permit['targets'][name])==set(permit['boots']),'PERMIT_MEMBERS')
     require(ev['profile']==('exclusive-v41' if v41 else 'exclusive-q4') and
-            ev.get('prefix_disabled',False) is v41, 'PROFILE')
+            ev.get('prefix_disabled',False) is (not prefix), 'PROFILE')
     budget='allocation_budget' in ev
     require(not budget or enabled,'UNEXPECTED_BUDGET')
-    review_calls(ev['calls'],single=single,q4_tp=q4_tp,budget=budget)
-    if not single and len(apis)==1:
-        replica_stages(apis,ev)
-    check_pair(ev['prepared_workers'],boots)
-    for i,row in enumerate(ev['prepared_workers']):
-        require(row['boot']==boots[i] and row['synchronized'] is True
+    review_calls(ev['calls'],single=single,budget=budget,profile=profile,prefix_enabled=prefix)
+    check_members(ev['prepared_workers'],members,boots,worker=True)
+    for (engine,rank),row in zip(layout,ev['prepared_workers'],strict=True):
+        if not single:
+            require(type(row['engine']) is int and row['engine']==engine
+                    and row['stage']=='status' and row['run']==run,'PREPARE_ENGINE')
+        pending=(row['encoder']['caches']['_pending_encoder_cache_copies'] if v41 else row['encoder']['request_inputs'])
+        require(type(pending) is int and pending==0 and row['synchronized'] is True
                 and row['binding']==(None if enabled else key),'PREPARE_OWNER')
     totals=check_apis(ev,apis,run)
     stages=('budget','drained','reserved','applied','verify') if budget else ('drained','applied','verify')
     for stage in stages:
-        check_pair(ev[stage],boots)
-        for i,row in enumerate(ev[stage]):
+        check_members(ev[stage],members,boots,worker=True)
+        for (engine,rank),row in zip(layout,ev[stage],strict=True):
             require(row['stage']==stage and row['operation']==ev['operation'] and
-                    all(row[k]==v for k,v in stamp.items()) and row['site']==ev['site']
-                    and row['name']==name and row['engine']==(0 if single else i) and row['boot']==boots[i]
+                    all(type(row[k]) is type(v) and row[k]==v for k,v in stamp.items()) and row['site']==ev['site']
+                    and row['name']==name and type(row['engine']) is int and row['engine']==engine
                     and row['synchronized'] is True and
                     (row['encoder']['caches']['_pending_encoder_cache_copies']==0 if v41 else
                      row['encoder']['request_inputs']==0),'WORKER_STEP')
             armed=enabled != (stage in ('budget','drained','reserved'))
-            require(row['binding']==(key if armed else None),'BINDING')
+            require(row['binding']==(key if armed else None) and
+                    (not armed or type(row['binding'][2]) is int),'BINDING')
             if enabled and stage!='verify':
                 require(row['permit']==permit['sha256'] and
-                        row['witness']==permit['targets'][name][str(i)],'TRIAL_IDENTITY')
+                        row['witness']==permit['targets'][name][str(rank)],'TRIAL_IDENTITY')
             if stage=='verify':
                 cleared=(dict(encoder_cache=0,tmp_encoder_cache=0,cpu_encoder_cache=0,cached=0,
                               _pending_encoder_cache_copies=0) if v41 else dict(encoder_outputs=0))
-                require(row['encoder']['caches']==cleared,'ENCODER_CACHE')
+                require(row['encoder']['caches']==cleared and
+                        all(type(n) is int for n in row['encoder']['caches'].values()),'ENCODER_CACHE')
             if stage in ('budget','drained','reserved'):
                 require(row['ready'] is True,'DRAIN')
             elif enabled:
@@ -145,7 +194,8 @@ def switch(record, key, apis, action, permit):
                 require(row['idle_audit'] is row['restored'] is row['bytes_verified'] is True
                         and all(type(row[k]) is int and row[k]==0 for k in ('hooks','owners','leases','bindings')),
                         'NOT_RESTORED')
-    require(record['ranks']==ev['verify'],'FINAL_SWITCH')
+    require(json.dumps(record['ranks'],sort_keys=True)==json.dumps(ev['verify'],sort_keys=True),
+            'FINAL_SWITCH')
     return totals
 
 
@@ -201,7 +251,11 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                     'RESPONSE')
         return rows
     cfe=program=='dcatpfi-registry'
-    for item in command('show','show')['ranks']:
+    members=apis[0]['members']
+    shown=command('show','show')
+    require(shown['service']==run and shown['identity']==apis[0]['identity'],'SHOW_IDENTITY')
+    check_members(shown['ranks'],members,boots)
+    for item in shown['ranks']:
         require(item['value']['supported'] is True,'TARGET')
     opened=command('open','enable' if cfe else 'inject')
     active=opened['active_key']
@@ -244,7 +298,7 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         samples=previous_samples()
     base=response('base',samples[0])
     before=switch(opened,key,apis,'enable',permit)
-    hits, readers, consumed = [0,0],[0,0],[0,0]
+    hits, readers, consumed = ([0]*len(members) for _ in range(3))
     waves=[]
     for i,indices in enumerate(samples):
         wave=response('wave-'+str(i),indices)
@@ -253,7 +307,7 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         reply=command('query-'+str(i),'status' if cfe else 'query')
         require(reply['service']==run and reply['active_key']==active and
                 reply['identity']==apis[0]['identity'],'PINNED_BINDING')
-        check_pair(reply['ranks'],boots)
+        check_members(reply['ranks'],members,boots)
         delta=[[],[],[]]
         for j,r in enumerate(reply['ranks']):
             value=r['value']
@@ -281,7 +335,7 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         require(final==previous,'LAST_READ')
     else:
         from tools.service_validation.ep_scale_review import last_read
-        dispatch=opened['evidence']['discovery']['0']['dispatch']
+        dispatch=opened['evidence']['discovery'][str(members[0])]['dispatch']
         packet=None
         if dispatch['domain']=='allgather_source_to_local_slot.1':
             from fault_injection.b3.environment import fingerprint
@@ -302,7 +356,8 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     for phase in ('idle','final'):
         audit=doc(label+'-'+phase)
         require(audit['service']==run and audit['active_key'] is None and audit['inflight']==0,'ACTIVE')
-        check_pair(audit['ranks'],boots)
+        require(audit['identity']==apis[0]['identity'],'AUDIT_IDENTITY')
+        check_members(audit['ranks'],members,boots)
         for r in audit['ranks']:
             v=r['value']
             require(v['owner'] is None and v['report']==dict(idle=True,pins=0),'NOT_IDLE')

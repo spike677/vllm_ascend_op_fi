@@ -93,8 +93,9 @@ def frontend(engine, args):
             and tuple(client.core_engines) == tuple(i.to_bytes(2, 'little') for i in ids)
             and callable(getattr(client, 'call_utility_all_async', None)), 'ENGINE_SET')
     count, index = client.client_count, client.client_index
+    configured = getattr(args, 'api_server_count', None)
     require(natural(count) and natural(index) and index < count and
-            getattr(args, 'api_server_count', None) in (None, count)
+            (configured is None or natural(configured) and configured == count)
             and args.tensor_parallel_size == width and args.enable_expert_parallel is True
             and natural(args.port) and 0 < args.port < 65536, 'FRONTEND')
     flags = pc.data_parallel_external_lb, pc.data_parallel_hybrid_lb
@@ -110,6 +111,8 @@ def verify_identity(front, by_engine, package):
     require(replica_shape(front.get('profile'), size), 'UNREVIEWED_GROUP')
     ids = {}
     groups = {}
+    require(set(by_engine) == {0, 1} and all(natural(e) and len(rows) == size
+            for e, rows in by_engine.items()), 'ENGINE_SET')
     first = by_engine[0][0]['identity']
     for engine, rows in by_engine.items():
         tp = rows[0]['identity']['tp']
@@ -120,7 +123,8 @@ def verify_identity(front, by_engine, package):
             rank = row['rank']
             x = row['identity']
             r = x['replica']
-            require(natural(x['rank']) and natural(r['rank']) and rank == x['rank'] == r['rank']
+            require(natural(rank) and type(row['boot']) is str and row['boot']
+                    and natural(x['rank']) and natural(r['rank']) and rank == x['rank'] == r['rank']
                     and x['boot'] == row['boot'] and rank not in ids
                     and r['run'] == front['run'] and natural(r['engine']) and r['engine'] == engine
                     and natural(r['worker_rank']) and r['worker_rank'] not in labels, 'WORKER_ID')
@@ -133,6 +137,7 @@ def verify_identity(front, by_engine, package):
                     and x['profile'] == r['profile'] == front['profile'] and x['eager'] is True
                     and type(x['prefix']) is bool and type(x['async_scheduling']) is bool
                     and x['runtime']['model_role'] == {'q4':'qkv', 'v41':'index_query'}[x['profile']]
+                    and natural(x['runtime']['dp']) and natural(x['runtime']['tp_size'])
                     and x['runtime']['dp'] == 2 and x['runtime']['tp_size'] == size
                     and x['runtime']['ep_enabled'] is True and all(x[k] == first[k] for k in
                     ('runtime', 'versions', 'hardware', 'capacity', 'prefix', 'async_scheduling')),
@@ -144,6 +149,35 @@ def verify_identity(front, by_engine, package):
     for pair in zip(groups[0], groups[1]):
         require(all(ids[i]['replica']['dp'] == list(pair) for i in pair), 'DP_COLUMN')
     return groups
+
+
+def ordered_workers(by_engine, groups, boots):
+    """Validate a complete RPC result against the captured DP and TP rosters.
+
+    Utility results are indexed by the client's engine order. Within one
+    engine the executor's arrival order is independent of the TP group order.
+    Never move a reply to another engine, or use a local worker number as rank.
+    Negative acknowledgements must reach the caller for rollback.
+    """
+    require(len(groups) == len(by_engine) == 2 and set(by_engine) == {0, 1}
+            and all(map(natural, by_engine)) and len(groups[0]) == len(groups[1]) > 0,
+            'ENGINE_SET')
+    members = tuple(groups[0]) + tuple(groups[1])
+    require(all(map(natural, members)) and len(set(members)) == len(members)
+            and set(boots) == set(map(str, members)) and all(type(b) is str and b for b in boots.values())
+            and len(set(boots.values())) == len(members), 'MEMBERS_OR_BOOT')
+    ordered = []
+    for engine, group in enumerate(groups):
+        rows = by_engine[engine]
+        require(type(rows) in (tuple, list) and len(rows) == len(group), 'WORKER_COUNT')
+        seen = {}
+        for row in rows:
+            require(type(row) is dict and natural(row.get('engine')) and row['engine'] == engine
+                    and natural(row.get('rank')) and row['rank'] in group and row['rank'] not in seen
+                    and row.get('boot') == boots[str(row['rank'])], 'MEMBERS_OR_BOOT')
+            seen[row['rank']] = row
+        ordered.extend((engine, r, seen[r]) for r in group)
+    return ordered
 
 
 class ReplicaDiscovery:
@@ -189,11 +223,8 @@ class ReplicaDiscovery:
         require(self.groups is not None and stage in ('resolve', 'status')
                 and set(payload) == ({'names'} if stage == 'resolve' else set()), 'OPERATION')
         rows = await self._collect(stage, dict(payload, boots=self.boots))
-        for e, group in rows.items():
-            require({x['rank'] for x in group} == set(self.groups[e]) and
-                    all(x['boot'] == self.boots[str(x['rank'])] for x in group), 'MEMBERS_OR_BOOT')
-        by_rank = {x['rank']: x for group in rows.values() for x in group}
-        return [by_rank[i] for i in self.members]
+        groups = (self.groups[0], self.groups[1])
+        return [row for _, _, row in ordered_workers(rows, groups, self.boots)]
 
 def capture_id(front, phase):
     """One discovery per service launch and phase, shared by all visible APIs."""
@@ -248,17 +279,20 @@ def merge_views(records, *, startup=None):
                 all(record[k] == first[k] for k in ('members', 'identity', 'tp_groups')),
                 'API_DRIFT')
         members = list(first['members'])
-        require(len(members) == len(first['identity']) == 2 * front['width']
+        require(all(map(natural, record['members'])) and all(natural(x['rank']) for x in record['identity'])
+                and len(members) == len(first['identity']) == 2 * front['width']
                 and [x['rank'] for x in first['identity']] == members, 'API_WORKERS')
         for stage, key in (('status', 'status'), ('resolve', 'sites')):
             require([row['rank'] for row in record[key]] == members, 'API_WORKERS')
             for x, row in zip(first['identity'], record[key]):
-                require(row['ok'] is True and row['boot'] == x['boot'] and row['stage'] == stage
+                require(natural(row['rank']) and natural(row['engine'])
+                        and row['ok'] is True and row['boot'] == x['boot'] and row['stage'] == stage
                         and row['run'] == front['run'] and row['engine'] == x['replica']['engine'],
                         'API_RECEIPT')
                 if stage == 'status':
                     require(row['binding'] is row['trace'] is None and
-                            row['report'] == dict(idle=True, pins=0), 'WORKER_BUSY')
+                            row['report'] == dict(idle=True, pins=0) and row['report']['idle'] is True
+                            and natural(row['report']['pins']), 'WORKER_BUSY')
                 else:
                     require(row['sites'] and all(site.get('reason') and 'permit' not in site
                             for site in row['sites'].values()), 'API_AUTHORITY')
@@ -268,7 +302,8 @@ def merge_views(records, *, startup=None):
             dict(identity=x, rank=x['rank'], boot=x['boot']))
     require(set(by_engine) == {0, 1}, 'ENGINE_SET')
     groups = verify_identity(front, by_engine, first['identity'][0]['software']['sha256'])
-    require({str(k):v for k,v in first['tp_groups'].items()} == {str(k):v for k,v in groups.items()}
+    require(len(first['tp_groups']) == 2 and all(all(map(natural,g)) for g in first['tp_groups'].values())
+            and {str(k):v for k,v in first['tp_groups'].items()} == {str(k):v for k,v in groups.items()}
             and members == groups[0]+groups[1], 'TP_ORDER')
     result = dict(run=front['run'], port=front['port'], apis=sorted(indexes), tp=groups,
                 api_roster=roster, phase=phase, operation=operation, api_count=count,

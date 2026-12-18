@@ -15,7 +15,7 @@ from .service_dedicated_gate import (Middleware, PairGate, check_registrations, 
                                      read_record, registered_apis, save)
 from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries, ep_layers, dp_scales, dp_layers, dp_persistent
 from . import service_dedicated_single as single
-from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
+from .service_replicas import ReplicaDiscovery, merge_views, ordered_workers, require, frontend
 from .service_replica_target import visual_target
 from .service_socket import LocalControl
 from fault_injection.b3.service_admission import permit
@@ -203,13 +203,13 @@ class PairedControl:
                     'UNSUPPORTED_SINGLE_TOPOLOGY')
             self.groups=((0,1),)
             return
-        self.groups=tuple((r,) for r in self.members)
         require(gate.index==0 and self.members==(0,1) and census['tp']=={0:[0],1:[1]}
                 and census['lb']=='internal' and census['development_only'] is True
                 and census['profile']=='q4' and census['width']==1 and self.prefix is True
                 and census['async_scheduling'] is True and self.d.front['engines']==(0,1)
                 and all(x['runtime']['dp']==2 and x['capacity']==8 for x in self.identity),
                 'UNSUPPORTED_CONTROL_TOPOLOGY')
+        self.groups=tuple(tuple(census['tp'][e]) for e in range(2))
         if self.ep_snapshots or self.ep_temporary or self.replicated_queries:
             from fault_injection.b3.service_snapshot_ownership import Owners
             self.owners=Owners.bind(census,self.identity)
@@ -426,7 +426,7 @@ class PairedControl:
                                  (stage,dict(data,outcome=outcome,**extra)),None)
             rows=[]
             ev[stage]=rows
-            for i,rank,row in worker_rows(responses,self.groups):
+            for i,rank,row in worker_rows(responses,self.groups,self.d.front['engines'],self.boots):
                 if isinstance(row,dict):
                     block=row.pop('_local_maxima',None)
                     if enable and w13_trial() and stage=='drained':
@@ -627,8 +627,13 @@ class PairedControl:
                     active_key=self.current,recovery_proven=not armed,qualification_granted=False)
 
 
-def worker_rows(responses,groups):
-    require(len(responses)==len(groups),'ENGINE_COUNT')
+def worker_rows(responses,groups,engines,boots):
+    require(len(responses)==len(groups)==len(engines),'ENGINE_COUNT')
+    if len(groups)==2:
+        require(all(type(e) is int for e in engines) and set(engines)=={0,1},'ENGINE_SET')
+        yield from ordered_workers(dict(zip(engines,responses,strict=True)),groups,boots)
+        return
+    require(len(groups)==1 and engines==(0,),'SINGLE_ENGINE')
     for i,(group,ranks) in enumerate(zip(responses,groups)):
         require(isinstance(group,(tuple,list)) and len(group)==len(ranks),'WORKER_COUNT')
         for rank,row in zip(ranks,group):
