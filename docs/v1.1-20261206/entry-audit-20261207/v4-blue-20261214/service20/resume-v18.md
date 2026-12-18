@@ -221,3 +221,7 @@ V4.1 A3 只在 PC 续传，监护 34040 在 .codex-tmp/v41-rc1-a3-parts/monitor.
 ## 12 月 18 日 · 单 API 验证
 
 qdpn57 无写入对照已结束。[配对结果](qdpn57-paired.json)与 [dev59 首次守卫记录](dp2-dedicated56.md)已留存。qapi59 无设备目录。续接时以 [queue-state](queue-state.json) 的 current_window 为准，先核 124 占用和守卫。仅当其他验证释放后手动续接原输入，保留首阻。输入 SHA256 为 `a489733b3f9bbf09b4f181d91e97a8f936cbbba6fca360d77964de8c93500934`。并行准备第 38 行真实 TP 成员的调用与消费取证。
+
+## 12 月 18 日 · 单 API 收尾及 TP2 通信
+
+qapi59b 已完成，见[归档索引](dp2-dedicated56.md)。检查第 38 行时使用 [dev60](build-dev60.json) 的专用只读诊断，按 qtp60、vtp60 顺序分别复核实际收发及读者。首先读 queue-state 的 current_window，核同名远端目录的 bounded.jsonl、device 下的 discovery-startup、discovery-final、release 和 state。结束后查 files.json、端口、容器、守卫和卡位。无当前窗才可手动安排下一项。通信数值、Native 符号与注入资格分列。冻结前量化八行的目标清单及重载证据按 PLAN §4.4。
