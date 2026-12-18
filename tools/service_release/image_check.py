@@ -38,6 +38,32 @@ def inspect_sources(previous):
     return files
 
 
+def installed_readers(profile):
+    """Read the deployed semantic specialization, not the unbound default."""
+    from dcatpfi_tools.b3_public_names import service_public_names
+    from fault_injection.b3.service_catalogue import CONTRACTS, describe, model_contract
+    require(profile in ('q4', 'v41'), 'PROFILE')
+    public = {k:v['internal_name'] for k,v in service_public_names().items()
+              if v['internal_name'] in CONTRACTS}
+    require(len(public)==len(CONTRACTS) and set(public.values())==set(CONTRACTS), 'PUBLIC_ROUTES')
+    readers = {}
+    for name, key in public.items():
+        base = CONTRACTS[key]
+        contract = model_contract(base, profile)
+        view = describe(key, profile)
+        require(contract.version == view['semantic_version'] and contract.mode == view['mode']
+                and contract.role.reader(profile) == view['consumer'], 'ROLE_CONTRACT')
+        readers[name] = dict(internal=key, version=contract.version, role=contract.role.key,
+                             expected_reader=view['consumer'], base_version=base.version)
+    return readers
+
+
+def report_catalogue():
+    from dcatpfi_tools.service_install import installed_files
+    roles = {name:installed_readers(name) for name in ('q4','v41')}
+    print(json.dumps(dict(implementation=installed_files()['sha256'], roles=roles), sort_keys=True))
+
+
 def run_checks():
     require(sys.flags.isolated and not os.environ.get('PYTHONPATH'), 'IMPORT_PATH')
     require(not list(Path('/dev').glob('davinci*')) and 'vllm' not in sys.modules, 'DEVICE')
@@ -68,7 +94,6 @@ def run_checks():
     from vllm.v1.engine import core_client
     from vllm.distributed import parallel_state
     from dcatpfi_tools import service_discovery
-    from dcatpfi_tools.b3_public_names import service_public_names
     from fault_injection.b3 import service_worker, service_projection_plan, service_admission
     from fault_injection.b3.service_catalogue import CONTRACTS
     import torch
@@ -113,21 +138,15 @@ def run_checks():
         api[entry] = sha(Path(obj.__file__))
     manifest, plan = service_projection_plan.installed()
     require(manifest == target['plan'], 'PROJECTION_PLAN')
-    public = {k:v['internal_name'] for k,v in service_public_names().items()
-              if v['internal_name'] in CONTRACTS}
-    require(len(public)==len(CONTRACTS) and set(public.values())==set(CONTRACTS)==set(service_worker.RECIPES),
-            'PUBLIC_ROUTES')
-    readers = {}
-    for name, key_name in public.items():
-        contract = CONTRACTS[key_name]
+    readers = installed_readers(profile)
+    require(set(service_worker.RECIPES) == set(CONTRACTS), 'WORKER_ROUTES')
+    for key_name in CONTRACTS:
         try:
             service_admission.permit(key_name,None,0,(),{})
         except ValueError as exc:
             require(str(exc)=='SERVICE_READ_ONLY', 'NO_AUTHORITY')
         else:
             raise ValueError('UNEXPECTED_AUTHORITY')
-        readers[name] = dict(internal=key_name, version=contract.version, role=contract.role.key,
-                             expected_reader=contract.role.reader(profile))
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp)/'registry.cfe'
         subprocess.run(['dcatpfi-registry','export-cfe','--output',str(path)],check=True)
@@ -166,7 +185,9 @@ def posix():
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['--posix']:
+    if sys.argv[1:] == ['--catalogue']:
+        report_catalogue()
+    elif sys.argv[1:] == ['--posix']:
         posix()
     else:
         print('CHECKED_IMAGE ' + json.dumps(run_checks(), sort_keys=True, allow_nan=False))

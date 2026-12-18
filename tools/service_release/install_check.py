@@ -25,12 +25,15 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+PLATFORMS = ('dcatpfi_tools', 'fault_injection', 'demoncat', 'engineering_closure', 'native_execution_strategy')
+
+
 def contents(wheel):
     with zipfile.ZipFile(wheel) as z:
         files = {name: digest(z.read(name)) for name in z.namelist()
                  if '.dist-info/' not in name}
         need(len(z.namelist()) == len(set(z.namelist())), 'DUPLICATE_MEMBER')
-    need(files and all(k.split('/')[0] in ('dcatpfi_tools', 'fault_injection', 'demoncat')
+    need(files and all(k.split('/')[0] in PLATFORMS
                        and '..' not in k.split('/') for k in files), 'UNEXPECTED_PAYLOAD')
     return files
 
@@ -45,7 +48,7 @@ def probe():
     dists = list(metadata.distributions(name='demoncatpfi'))
     need(len(dists) <= 1, 'MULTIPLE_INSTALLATIONS')
     result = dict(files={}, entries={}, version=None)
-    for name in ('fault_injection', 'dcatpfi_tools', 'demoncat'):
+    for name in PLATFORMS:
         for path in (root / name).rglob('*'):
             if path.is_file() and '__pycache__' not in path.parts:
                 need(path.resolve().is_relative_to(root), 'SHADOW_FILE')
@@ -55,11 +58,12 @@ def probe():
         need(root == Path(dist.locate_file('')).resolve(), 'OTHER_DISTRIBUTION')
         result.update(version=dist.version, entries={k.group+'/'+k.name:k.value for k in dist.entry_points})
         need(len(result['entries']) == len(dist.entry_points), 'DUPLICATE_ENTRY')
-        from dcatpfi_tools.service_install import installed_files
-        info = installed_files()
-        need(info['version'] == dist.version and Path(info['root']) == root, 'MIXED_VERSION')
-        result['implementation'] = info['sha256']
-        if 'console_scripts/dcatpfi-service' not in result['entries']:
+        if 'dcatpfi_tools/service_install.py' in result['files']:
+            from dcatpfi_tools.service_install import installed_files
+            info = installed_files()
+            need(info['version'] == dist.version and Path(info['root']) == root, 'MIXED_VERSION')
+            result['implementation'] = info['sha256']
+        if 'console_scripts/dcat' in result['entries'] and 'console_scripts/dcatpfi-service' not in result['entries']:
             from dcatpfi_tools import position_diagnostics, position_view
             from fault_injection.b3.service_catalogue import CONTRACTS
             from dcatpfi_tools.b3_public_names import service_public_names
@@ -70,7 +74,7 @@ def probe():
     print(json.dumps(result, sort_keys=True))
 
 
-def exercise(current, previous):
+def exercise(current, previous, *, overlay=None):
     env = {k:v for k,v in os.environ.items()
            if not k.upper().startswith(('PYTHON','PIP_','DCAT','VLLM','VIRTUAL_ENV'))}
     env.update(PIP_NO_INDEX='1', PIP_DISABLE_PIP_VERSION_CHECK='1', PYTHONDONTWRITEBYTECODE='1')
@@ -113,7 +117,8 @@ def exercise(current, previous):
             state = json.loads(run([python, '-B', '-I', Path(__file__).resolve(), '--probe']).stdout)
             need(state.pop('files') == expected, 'INVENTORY:'+stage)
             actual = {k.split('/', 1)[1] for k in state['entries'] if k.startswith('console_scripts/')}
-            for name in ('dcat', 'dcatpfi-registry', 'dcatpfi-service'):
+            for name in ('dcat', 'dcatpfi-registry', 'dcatpfi-service', 'dcat-compat', 'dcatpfi-host',
+                         'dcatpfi-product', 'dcat-b3', 'dcatpfi-b3-registry', 'dcatpfi-b3-serve', 'dcatpfi-b3-effect'):
                 need(launcher(name).is_file() == (name in actual), 'SCRIPT:'+stage+':'+name)
             if expected is new:
                 need(state['entries'] == {
@@ -151,6 +156,19 @@ def exercise(current, previous):
         previous_state = observe('prior', old)
         install(current)
         need(clean == observe('upgrade', new), 'UPGRADE_DRIFT')
+        if overlay is not None:
+            # Reproduce stale legacy files in this disposable environment only.
+            report['residue'] = dict(sha256=digest(overlay.read_bytes()), entries={})
+            install(overlay)
+            for name in ('dcat', 'dcatpfi-registry'):
+                rejected = run([launcher(name), 'list'], 4)
+                need(not rejected.stdout and rejected.stderr.strip()==b'SERVICE_OVERLAY_PRESENT',
+                     'OVERLAY_NOT_REJECTED:'+name)
+                report['residue']['entries'][name] = dict(code=rejected.returncode,
+                                                          reason=rejected.stderr.decode().strip())
+            pip('uninstall','-y','dcatpfi-b3-candidate')
+            pip('install','--no-index','--no-compile','--no-cache-dir','--no-deps','--force-reinstall',current)
+            need(clean == observe('reinstalled',new), 'REINSTALL_DRIFT')
         install(previous)
         need(previous_state == observe('rollback', old), 'ROLLBACK_DRIFT')
         pip('uninstall', '-y', 'demoncatpfi')
