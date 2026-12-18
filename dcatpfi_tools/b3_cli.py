@@ -43,7 +43,12 @@ def parse(argv):
     parser.add_argument('--row',type=int)
     parser.add_argument('--layers')
     parser.add_argument('--module-glob')
+    parser.add_argument('--discovery',metavar='JSON',default=argparse.SUPPRESS,
+                        help='离线查看单 API 双引擎启动普查，限 list 和 show')
     values=parser.parse_args(words)
+    if hasattr(values,'discovery') and (not values.discovery or values.verb not in ('list','show')
+                                       or values.verb=='list' and values.name is not None):
+        parser.error('--discovery 只用于 list 或 show 读取启动普查 JSON')
     if values.verb in ('show','inject','clean') and not values.name:parser.error('此命令需要机制名')
     if values.row is not None and values.verb!='list':parser.error("--row 只用于 list")
     if (values.layers is not None or values.module_glob is not None) and values.verb != 'inject':parser.error('目标筛选只用于 inject')
@@ -200,6 +205,7 @@ def _render(values,result):
 
 def main(argv=None, *, transport=None, names=None):
     values=parse(sys.argv[1:] if argv is None else argv)
+    discovery=getattr(values,'discovery',None)
     base=os.environ.get('DCAT_B3_URL','http://127.0.0.1:18949')
     try:
         catalogue=PUBLIC
@@ -213,12 +219,20 @@ def main(argv=None, *, transport=None, names=None):
     else:
         config=os.environ.get('DCAT_CAPABILITY_DEPLOYMENT')
         try:
-            if config and values.verb in ('list','show'):
+            if discovery is not None:
+                from .service_discovery_report import inspect
+                result=inspect(discovery,catalogue,values.name,values.row)
+            elif config and values.verb in ('list','show'):
                 from .position_view import view
                 result=view(config,values.name,values.row)
             else:result=execute(routed,transport or (lambda action,payload:call(base,action,payload)))
-        except (KeyError,ValueError,OSError) as error:
-            if config and values.verb in ('list','show'):
+        except (KeyError,ValueError,OSError,IndexError,AttributeError,TypeError) as error:
+            if discovery is not None:
+                result=dict(exit_code=4,code='DISCOVERY_INVALID',state_unchanged=True,
+                            qualification_granted=False,control_enabled=False,
+                            ledger_view=['无法核实普查记录，请检查同一服务单 API 的完整启动回执',
+                                         str(error)[:180]])
+            elif config and values.verb in ('list','show'):
                 result=dict(exit_code=4,code=str(error))
             else:result=dict(exit_code=5,code=str(error),control_transport_error=True)
         except Exception as error:result=dict(exit_code=5,code=str(error),control_transport_error=True)
@@ -226,7 +240,7 @@ def main(argv=None, *, transport=None, names=None):
         result['source_metadata']=catalogue.get(values.name)
         if values.verb=='list':result['public_catalogue']={n:e for n,e in catalogue.items() if values.row is None or values.row in e['source_rows']}
     try:
-        if not (os.environ.get('DCAT_CAPABILITY_DEPLOYMENT') and values.verb in ('list','show')):
+        if discovery is None and not (os.environ.get('DCAT_CAPABILITY_DEPLOYMENT') and values.verb in ('list','show')):
             result['ledger_view']=record_result(values,result)
     except (OSError,KeyError,TypeError,ValueError) as exc:
         result['ledger_error']=str(exc)
