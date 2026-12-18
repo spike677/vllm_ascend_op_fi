@@ -67,6 +67,10 @@ class GatherReads:
         # Check actual scale, weight, bias, group and packet references only.
         read=ScaleRead(t['rows'],self.spec,self.site.module,role,t['packet'],None)
         read.arguments(kw,fused)
+        self.projected(fused,out)
+
+    def projected(self,fused,out):
+        t=self.call
         if fused:
             code,scale=out
             require(tuple(code.shape)==(t['rows'].total,self.site.local),'EP_W13_OUTPUT')

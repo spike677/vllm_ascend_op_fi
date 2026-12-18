@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -81,7 +81,7 @@ class PairedControl:
                 from .service_control import reject
                 return reject('EXPLICIT_SHARED_SCOPE_REQUIRED' if v41_queries() and
                               projection_adapter().ProducerBinding.replica_field=='down_scale_sha256' else
-                              'EXPLICIT_EXPERT_SCOPE_REQUIRED' if grouped() else
+                              'EXPLICIT_EXPERT_SCOPE_REQUIRED' if grouped() or ep_inputs() else
                               'EXPLICIT_QUERY_SCOPE_REQUIRED' if v41_queries() else 'EXPLICIT_QSA_SCOPE_REQUIRED',
                               required_filter=FILTER)
         if self.rehearsal:
@@ -377,7 +377,11 @@ class PairedControl:
             require(all(self.cache_ready(r) and r['binding']==(None if enable else key)
                     and (not r['ok'] or r['ready'] is True) for r in prepared),'READER_OR_BINDING')
             admitted=all(r['ok'] for r in prepared)
-        if admitted and enable and getattr(self,'grouped',False):
+        if admitted and enable and getattr(self,'producers',False) and ep_inputs():
+            if not projection_adapter().prepared_shards(prepared,ev['discovery'],self.members):
+                admitted=False
+                ev['first_refusal']=dict(error='EP_INPUT_SHARD_DRIFT')
+        elif admitted and enable and getattr(self,'grouped',False):
             from fault_injection.b3.service_expert_binding import prepared_shards
             if not prepared_shards(prepared,ev['discovery'],self.members):
                 admitted=False

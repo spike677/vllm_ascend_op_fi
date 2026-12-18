@@ -904,11 +904,12 @@ def review(folder):
         task=json.loads(read('in/profile.json'))['protocol']
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','q4-w13-snapshots','q4-ep-w13-snapshots'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','q4-w13-snapshots','q4-ep-w13-snapshots'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task=='v41-shared-inputs'
         shared_ffn=inputs or task=='v41-shared-snapshots'
-        v41=shared or shared_ffn or task in ('v41-queries','v41-snapshots')
+        routed=task=='v41-ep-inputs'
+        v41=routed or shared or shared_ffn or task in ('v41-queries','v41-snapshots')
         snapshots=task in ('qsa-snapshots','v41-snapshots','v41-shared-snapshots')
         activation=task=='q4-grouped-activation'
         reference=task=='q4-grouped-reference'
@@ -931,7 +932,10 @@ def review(folder):
         if v41:
             from fault_injection.b3.service_v41_prebound import NAMES,FILTER,verify_group
             units=(*ReaderStep.units,'producer')
-        if inputs:
+        if routed:
+            from dcatpfi_tools.service_ep_inputs import NAMES,FILTER,verify_group
+            from . import ep_input_review
+        elif inputs:
             from fault_injection.b3.service_shared_inputs import NAMES,FILTER,verify_group
         elif shared_ffn:
             from fault_injection.b3.service_shared_prebound import FILTER,verify_group
@@ -1061,7 +1065,9 @@ def review(folder):
                         and site['witness']==permit['targets'][name][str(site['rank'])] for site in sites),
                     'BOOT_SELECTION')
             for cfe in (False,True):
-                if grouped:
+                if routed:
+                    cycles.append(ep_input_review.cycle(doc,apis,permit,contract,cfe))
+                elif grouped:
                     cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
@@ -1087,4 +1093,5 @@ def review(folder):
                     dual_pass=[n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
                                                       for x in cycles if x['variant']==n)],
                     reviewer={p.name:sha(p.read_bytes()) for p in
-                              (Path(__file__),Path(__file__).with_name('dedicated_review.py'))})
+                              (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
+                               *((Path(ep_input_review.__file__),) if routed else ()))})

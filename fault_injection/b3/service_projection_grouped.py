@@ -27,10 +27,18 @@ class RoutedRows:
 
     @classmethod
     def from_dispatch(cls, logical, physical, expanded, counts, spans, *, experts,
-                      local_start, shared=0, log2phy=None):
+                      local_start, shared=0, log2phy=None, allocation=None):
         plan = checked_dispatch(logical, physical, expanded, counts, spans,
                                 experts=experts, local_start=local_start,
                                 shared=shared, log2phy=log2phy)
+        # An EP AllGather dispatcher can keep the physical all-route
+        # allocation while the local expert counts own only its prefix.
+        # Padding and remote owners must never become update destinations.
+        total = len(plan.local_order)
+        if allocation is not None:
+            require(type(allocation) is int and allocation == physical.numel()
+                    and total <= allocation, 'GROUP_ALLOCATION')
+            total = allocation
         valid = set(plan.valid)
         slots, owners = [], []
         for slot, (row, choice) in enumerate(plan.local_order):
@@ -38,7 +46,7 @@ class RoutedRows:
                 slots.append(slot)
                 owners.append((row, choice, plan.logical[row][choice]))
         return cls(counts, counts.clone(), tuple(slots), tuple(owners),
-                   len(valid), len(plan.local_order))
+                   len(valid), total)
 
     def check(self, counts):
         require(same(counts, self.counts) and torch.equal(counts, self.reference),

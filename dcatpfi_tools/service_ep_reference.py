@@ -49,6 +49,9 @@ class Trace(GatherReads):
                               else type(exc).__name__)
 
     def stage(self):
+        self.install(self.resolve())
+
+    def resolve(self):
         p=self.parent
         inv=p.inv
         cache=inv.cache
@@ -76,6 +79,10 @@ class Trace(GatherReads):
             self.modules[id(expert)]=i
             dispatchers[id(d)]=d
         require(len(self.modules)==len(self.sites)==len(p.experts)>0,'V1_EP_ALIAS')
+        return dispatchers
+
+    def install(self,dispatchers):
+        p=self.parent
         def bind(obj,name,fn,*args):
             p._bind(obj,name,partial(self.intercept,partial(fn,*args)))
         for i,site in self.sites.items():
@@ -106,7 +113,7 @@ class Trace(GatherReads):
         require(spans[0].start==0 and spans[-1].stop==len(ids)
                 and all(a.stop==b.start for a,b in zip(spans,spans[1:])),'V1_EP_VALID_ROWS')
         self.index=i
-        self.call=dict(ids=ids.detach().cpu(),weights=weights.detach().cpu())
+        self.call=dict(ids=ids.detach().cpu(),weights=weights.detach().cpu(),spans=spans)
 
     def observed_dispatch(self,dispatcher,args,kw,out):
         require(dispatcher is self.site.comm.token_dispatcher and
