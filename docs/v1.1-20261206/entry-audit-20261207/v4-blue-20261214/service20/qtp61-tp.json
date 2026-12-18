@@ -1,0 +1,282 @@
+{
+  "steps": [
+    {
+      "step": 1,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        101
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 2,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 3,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 4,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 5,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        101
+      ],
+      "different_input_words": 63,
+      "sample_count": 64
+    },
+    {
+      "step": 6,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1
+      ],
+      "different_input_words": 63,
+      "sample_count": 64
+    },
+    {
+      "step": 7,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 8,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 9,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        101,
+        101
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 10,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1,
+        1
+      ],
+      "different_input_words": 63,
+      "sample_count": 64
+    },
+    {
+      "step": 11,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1,
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 12,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1,
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 13,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        101,
+        101,
+        101
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 14,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1,
+        1,
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 15,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1,
+        1,
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 16,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1,
+        1,
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 17,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        101,
+        101,
+        101
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 18,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1,
+        1,
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 19,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1,
+        1,
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    },
+    {
+      "step": 20,
+      "branch": "tp_bf16_sum",
+      "scheduled": [
+        1,
+        1,
+        1
+      ],
+      "different_input_words": 64,
+      "sample_count": 64
+    }
+  ],
+  "counts": {
+    "tp_bf16_sum": 20
+  },
+  "truncated": false,
+  "members": [
+    0,
+    1
+  ],
+  "site": "language_model.model.layers.3.self_attn.o_proj",
+  "reader": "combine_and_mix.prev_block_output",
+  "native_proven": false,
+  "injection_tested": false,
+  "qualification_granted": false,
+  "scheduled_lengths": [
+    104,
+    104,
+    104,
+    104,
+    104,
+    104,
+    104,
+    104,
+    104,
+    104
+  ],
+  "response_lengths": [
+    104,
+    104,
+    104,
+    104,
+    104,
+    104,
+    104,
+    104,
+    104,
+    104
+  ],
+  "same_lengths": true,
+  "request_order_proven": false,
+  "archive": "37ca04567a08fac4d6697088caee904d90933ca63c27148174d9f95653b3377e",
+  "wheel": "88022de12e6e0ccc8e5befb7a513e1d0415db650fb2fa8f575473e9fb24ec7b4",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "libraries": {
+    "paths": {
+      "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libascendcl.so": "585d758c37b6523b15af273add626d25293076a5491e031feeb44bfbc5878c53",
+      "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libhccl.so": "5e6358c993749f9cc0a2c7fd28ec13d842a2603d3a0746dd59fd54abc08b580f",
+      "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/_C.cpython-312-aarch64-linux-gnu.so": "b962f628c9cb2169ea141450e26d713946f00979772bc688dd57f6b6d2c7c80f",
+      "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so": "65e6be1984c686d91d064d252d030f4d73384e4c623eb38172e233b8aa294ab0"
+    },
+    "checked_pids": 2,
+    "native_call_proven": false
+  },
+  "backend": "hccl",
+  "communicator": "NPUCommunicator",
+  "waves": [
+    1,
+    1,
+    2,
+    3,
+    3
+  ],
+  "source_hashes": {
+    "dist": "31155344233ae77360a630bbeacf1b43cfa18f1923cf2103cd5b3142db39ec5c",
+    "dist_scatter": "31155344233ae77360a630bbeacf1b43cfa18f1923cf2103cd5b3142db39ec5c",
+    "group": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+    "project": "41dcfe193e562b4b2f93b2f93ea14e6d396322a93ee71281c7b0f583d9f4179f",
+    "reader": "ab26d8f3c0a3bdc68358ff683c7a84f090320118698324e259f8bf0322487c24",
+    "scatter": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+    "vllm.distributed.device_communicators.base_device_communicator": "396ed5e6bedf9ded2b5737923708ff6bee84e9a5fa5aa625e2ef279b3085a7d8",
+    "vllm.distributed.parallel_state": "1d963c4d94126e4e1ecb42585af20f320650b8692a0c491a426e683f3e2f192e",
+    "vllm_ascend.distributed.device_communicators.npu_communicator": "3601589d5568683831d2539db1113b7d4a7ca517af509f0ea752d48134528547"
+  },
+  "reader_scope": "Python consumer argument and return",
+  "devices_used": true,
+  "release": "completed",
+  "schema": 1,
+  "mapping_digest": "886c722b45265ddf6c51913c1e4ca570407dcbe84f7bff239fcc84d500f9ba08",
+  "reviewer": "34cfd4f841af3c470ff05d731788b280d0414a28df71f9efce3c435c72ee2b92"
+}

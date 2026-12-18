@@ -67,3 +67,19 @@ Qwen4 A2 的默认 INT8 门槛以元素数计。宽 2048 时，TP2 的 4095 / 40
 12 月 18 日 11:54:10，`qtp60` 两个 Worker 都在只读身份阶段报告 `AttributeError: 'AscendQSAImpl' object has no attribute 'o_proj'`。14 个权重分片已加载，观察尚未启用，无业务、绑定或故障写入。失败归档 SHA256 为 `71acc8322ff512cf23b7d8d1572fbb12cb60e19c148a2d8e7416534129ea95a8`。[同窗动态库映射](qtp60-loaded-mapped.json)仅作加载记录。11:54:17 守卫结束，容器、端口、卡位均已核实释放。启动日志中的 torchcodec 缺失发生在装载前，退出时另有资源跟踪器清理提示，均保留原件。
 
 [对应 A2 源码索引](comm38-paths.json)中 `models/qwen4_exp/qsa.py` 第 861 行是内层注意力实现，第 1369–1406 行由外层模块选择共享或回退前向，在门控后调用自己的 `o_proj`。dev61 绑定外层及其子投影，核对内层归属和真实模型路径。V4.1 的 `_forward_o_proj` 保持在嵌套 DSA 实现上，复核该对象和外层的 `wo_b` 是同一子模块。新增同名内层干扰、错误归属和替换对象反例，原件及 [dev60 离线复核](cpu-dev60-audit.json)保留。
+
+### 第 38 行组内准入的 CPU 对照
+
+[dev62](build-dev62.json) 复用已核过的 INT8 原语。每个秩独立计算峰值、FP32 步长和私有 BF16 输入，零值成员仍参加。按业务代际、步骤、形状和**有序 TP 组**生成固定长度的确认消息。完整同代拒绝与回执缺失分别处理。前者不替换输入，后者不能断言全组未改动。此阶段未注册新入口。
+
+[Qwen4 A2 镜像](cpu-dev62-gloo-q2.json)和 [V4.1 A2 镜像](cpu-dev62-gloo-v2.json)分别在无设备、无外网、只读根文件系统中从 wheel 安装。两种镜像各实跑 CPU Gloo 两进程和八进程。每组按序为正常、末秩明确拒绝、末秩非有限、再次正常。两次同意均核对原输入保持和 CPU 浮点求和，两次拒绝全体均未提交替换。另见[单元对照](cpu-dev62-final.json)中的乱序、错代、缺员、工序超时和非连续成员。CPU 测试未调用 HCCL，未证明 NPU 流完成或业务实收。
+
+[测试入口](../../../../../tests/product_tools/tp_operand_group.py)用参数 2 或 8 运行。Windows 本地首次需补 VC 运行库目录，随后 Gloo 返回 unsupported gloo device。124 旧 Docker 不接受 pull 选项，改为先 inspect 已有完整配置 ID。首次 CPU 容器尝试自动加载设备扩展失败，仅在 CPU 子进程使用 TORCH_DEVICE_BACKEND_AUTOLOAD=0，保留真实设备窗设置。每份结果核实实际加载模块文件在独立安装目录内、摘要与 wheel 条目相符。
+
+### Qwen4 实权重 TP2 只读复验
+
+[qtp61](qtp61-tp.json)使用 [dev61](build-dev61.json)，已比对[同窗两个 Worker 的库和 PID](qtp61-loaded-mapped.json)。12 月 18 日 11:58:04–12:09:01，开窗前卡位空闲。保留异步、前缀缓存和容量 8。10 个图文请求分五轮，批大小依次为 1、1、2、3、3。实收 20 步，预填充 101、202、303 行，解码 1、2、3 行，合计 1,040 行。请求长度集合相符，未据此认定逐题顺序。
+
+每个秩各有 20 次第 3 层同组同步 BF16 求和和 HC 消费。每步 64 个位置复算均吻合，1,280 个采样中有 1,277 处秩间输入不同。两秩接收值全量 SHA 相同。实参到 `combine_and_mix.prev_block_output` 的内容和地址核对通过。第 13、17 步各 303 行，实际经过 `qsa.py` 第 1380 行调用父类，父类 `vllm/models/qwen4_exp/amd/qsa.py` 第 657 行使用同一 `o_proj`。其余 18 步走第 1405 行。均为 `AscendRowParallelLinear.forward` 417 → `RowParallelLinear.forward` 1888 → TP 组 → `NPUCommunicator.all_reduce` 173 → 基类 254 → 分布式 SUM。未执行框架内建 INT8 分支。
+
+最终观察器已撤回，无绑定，回执空闲。之后原生 API 以 abort 和 0 秒超时关闭，日志显示终止 EngineCore 和两个子进程，资源跟踪器提示清理 2 个信号量和 4 个共享内存。专用容器已移除，端口、守卫和卡 2、5 均释放。保留该退出行为，不能作为正常进程自行排空的证明。此窗未注入，未获得 HCCL 原生符号和通信流完成事件。
