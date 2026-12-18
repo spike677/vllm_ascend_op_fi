@@ -163,6 +163,12 @@ class DedicatedWorker:
                             'TARGET_NOT_PINNED')
                     try:
                         row.update(obj.step(stage,stamp,name))
+                        if stage=='applied' and enabling and os.environ.get('DCAT_TP_PROFILE'):
+                            require(name==TP_NAME and os.environ['DCAT_TP_PROFILE']=='isolated',
+                                    'TP_PROFILE_SCOPE')
+                            from .measurement_tp import create
+                            obj.live.watch.probe=create(x, obj.generation, obj.live.operation)
+                            row['measurement_only']=True
                     except Exception as exc:
                         if not enabling:
                             raise

@@ -26,6 +26,7 @@ class Prepared:
     send_sha256: str
     step_fp32: str
     changed: int
+    source_sample: dict | None = None
 
     def verify_source(self, original):
         require(original.data_ptr() != self.tensor.data_ptr()
@@ -35,7 +36,7 @@ class Prepared:
                 and _hash(original) == self.original_sha256, 'TP_SOURCE_CHANGED')
 
 
-def prepare(original, rows, width):
+def prepare(original, rows, width, *, capture=None):
     """Apply the existing primitive to the entire, unpadded physical operand."""
     require(type(rows) is int and type(width) is int and min(rows, width) > 0
             and rows * width <= MAX_ELEMENTS, 'TP_BUFFER_BUDGET')
@@ -55,7 +56,9 @@ def prepare(original, rows, width):
     digest = _hash(projected)
     require(private.is_contiguous() and private.data_ptr() != original.data_ptr()
             and _hash(private) == digest, 'TP_PRIVATE_SEND')
-    return Prepared(private, _hash(host), digest, struct.pack('>f', step).hex(), bits_changed)
+    source_sha = _hash(host)
+    evidence = None if capture is None else capture(host, original.data_ptr())
+    return Prepared(private, source_sha, digest, struct.pack('>f', step).hex(), bits_changed, evidence)
 
 
 def ballot(members, rank, key, step, shape, ready):
@@ -104,7 +107,7 @@ def cpu_exchange(group, record):
     return [bytes(v.tolist()) for v in peers]
 
 
-def decide(source, group, key, step, rows, width, eligible, *, exchange=cpu_exchange):
+def decide(source, group, key, step, rows, width, eligible, *, exchange=cpu_exchange, capture=None):
     """Return a private input only after unanimous agreement.
 
     Local data errors become a negative vote. A transport error or a stale
@@ -116,7 +119,7 @@ def decide(source, group, key, step, rows, width, eligible, *, exchange=cpu_exch
     item, failure = None, None
     if eligible is True:
         try:
-            item = prepare(source, rows, width)
+            item = prepare(source, rows, width, capture=capture)
             item.verify_source(source)
         except Exception as exc:
             item = None

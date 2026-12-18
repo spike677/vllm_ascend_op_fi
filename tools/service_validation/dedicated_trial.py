@@ -22,6 +22,8 @@ from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME
 require=cases.require
 PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
+TRACE=PROFILE.get('measurement')=='tp-profiler'
+require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
 API_COUNT=PROFILE.get('api_count')
 require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT in (1,2)),
@@ -43,6 +45,8 @@ def paired_control():
         expected=dict(model='v41' if V41 else 'q4',operation='dedicated-visual',protocol='tp-sum')
         if not V41:
             expected['api_count']=1
+        if TRACE:
+            expected['measurement']='tp-profiler'
         require(profile==expected,'TP_PROFILE')
         return False
     require(profile.get('protocol') in (None,'paired-control'),'PROTOCOL')
@@ -54,6 +58,9 @@ def paired_control():
 
 
 def initialize():
+    require(not os.environ.get('DCAT_TP_PROFILE'),'INHERITED_PROFILE')
+    if TRACE:
+        os.environ['DCAT_TP_PROFILE']='isolated'
     ROOT.mkdir(mode=0o700)
     (ROOT/'lease').touch(exist_ok=False)
     os.environ.update(DCAT_DISCOVERY_RUN_ID=RUN,DCAT_TESTER_KEY=secrets.token_hex(32),
@@ -105,7 +112,19 @@ def check():
     export=OUT/'registry.cfe'
     sp.run(['dcatpfi-registry','export-cfe','--output',str(export)],check=True,timeout=90)
     require(all('mechanism = '+n+'\n' in export.read_text() for n in PUBLIC.values()),'CFE')
-    save('precheck',dict(argv=COMMAND,paired_control=paired_control(),software=software(),sources=sources,variants=PUBLIC,trial=False,
+    if TRACE:
+        from dcatpfi_tools import measurement_tp
+        import inspect
+        from torch_npu import profiler
+        require(callable(measurement_tp.create),'PROFILE_INSTALL')
+        inspect.signature(profiler.tensorboard_trace_handler).bind(
+            '/evidence/tp-check',worker_name='tp-check',analyse_flag=False)
+        inspect.signature(profiler._ExperimentalConfig).bind(profiler_level=profiler.ProfilerLevel.Level1)
+        inspect.signature(profiler.profile).bind(
+            activities=[profiler.ProfilerActivity.CPU,profiler.ProfilerActivity.NPU],
+            record_shapes=False,profile_memory=False,with_stack=False,
+            on_trace_ready=None,experimental_config=None)
+    save('precheck',dict(argv=COMMAND,tp_profile=TRACE,paired_control=paired_control(),software=software(),sources=sources,variants=PUBLIC,trial=False,
                           preprocessing=image_span() if V41 else None,
                           devices_used=False,control=False,plugin=False,qualification_granted=False))
 
@@ -276,7 +295,7 @@ def control_wave(index):
 
 def run():
     start=time.monotonic()
-    save('starting',dict(argv=COMMAND,run=RUN,plugin=False,qualification_granted=False))
+    save('starting',dict(argv=COMMAND,tp_profile=TRACE,run=RUN,plugin=False,qualification_granted=False))
     proc=sp.Popen(COMMAND)
     done=[]
     try:

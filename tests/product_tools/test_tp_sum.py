@@ -117,8 +117,8 @@ class SumRun(unittest.TestCase):
         models=NS(get_tp_group=lambda:group)
         stamp=dict(service='s',owner='o',generation=2,action='enable')
         comm.async_op=mode=='async'
-        def vote(src,tp,key,step,rows,width,eligible):
-            return decide(src,tp,key,step,rows,width,eligible,exchange=lambda g,r:
+        def vote(src,tp,key,step,rows,width,eligible,*,capture=None):
+            return decide(src,tp,key,step,rows,width,eligible,capture=capture,exchange=lambda g,r:
                           [r,ballot(g.ranks,6,key,step,src.shape,mode!='peer')])
         with ExitStack() as ctx:
             ctx.enter_context(patch.dict(sys.modules,{'vllm.distributed.parallel_state':models}))

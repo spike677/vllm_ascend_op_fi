@@ -14,7 +14,7 @@ class SumReceipt(CallMonitor):
     label = 'demoncat-tp-sum'
 
     def __init__(self, target):
-        self.slot = self.active = None
+        self.slot = self.active = self.probe = None
         self.codes = (inspect.unwrap(target).__code__,)
         self.enter, self.leave = self.starting, self.returning
 
@@ -45,11 +45,16 @@ class SumReceipt(CallMonitor):
     def invoke(self, base, operand, device, *args, **kwargs):
         state = dict(thread=threading.get_ident(), device=device, ptr=operand.data_ptr(),
                      shape=list(operand.shape), events=[])
+        recording = self.probe is not None and self.probe.begin(device, operand)
+        returned = False
         self.active = state
         try:
             out = base(operand, *args, **kwargs)
+            returned = True
         finally:
             self.active = None
+            if recording:
+                self.probe.finish(device, operand, returned)
         return out, state
 
     def bound(self):

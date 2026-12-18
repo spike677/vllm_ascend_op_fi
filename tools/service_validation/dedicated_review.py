@@ -210,7 +210,7 @@ def review_cycle(doc, label, apis, permit, name, public, program):
     return result
 
 
-def review(archive):
+def review(archive, *, tp_profile=False):
     from dcatpfi_tools.service_replicas import merge_views
     def sha(raw):
         return hashlib.sha256(raw).hexdigest()
@@ -242,7 +242,11 @@ def review(archive):
         if '--api-server-count' in argv:
             require(argv[argv.index('--api-server-count')+1]==str(len(apis)),'COUNT_DRIFT')
         single=apis[0]['frontend']['engines']==[0]
-        tp=json.loads(read('in/profile.json')).get('protocol')=='tp-sum'
+        profile=json.loads(read('in/profile.json'))
+        tp=profile.get('protocol')=='tp-sum'
+        require(type(tp_profile) is bool and
+                (profile.get('measurement')=='tp-profiler' and tp if tp_profile
+                 else 'measurement' not in profile), 'MEASUREMENT_SCOPE')
         port=argv[argv.index('--port')+1]
         q4_tp=tp and port=='19729'
         require(not tp or single, 'TP_REQUIRES_TWO_MEMBERS')
@@ -272,6 +276,8 @@ def review(archive):
         pre=json.loads(read('check/precheck.json'))
         require(pre['argv']==doc('starting')['argv'] and pre['devices_used'] is False
                 and all(x['dedicated'] and x['scheduler_sources']==pre['sources'] for x in apis),'START')
+        require(pre.get('tp_profile',False) is tp_profile
+                and doc('starting').get('tp_profile',False) is tp_profile, 'MEASUREMENT_START')
         if tp:
             require(pre['variants']=={'b3.row38.communication_quant.entry':'comm.allreduce_quant.entry'},
                     'TP_SCOPE')
@@ -279,13 +285,20 @@ def review(archive):
         for name,public in pre['variants'].items():
             for program,prefix in [('dcat','dcat-'),('dcatpfi-registry','cfe-')]:
                 label=prefix+public.split('.')[-1]
-                results.append(review_cycle(doc,label,apis,permit,name,public,program))
+                cycle=review_cycle(doc,label,apis,permit,name,public,program)
+                if tp:
+                    for i in range(len(cycle['waves'])):
+                        reports=[r['value']['report'] for r in doc(label+'-query-'+str(i))['ranks']]
+                        require(all(('tp_profile' in r) is tp_profile for r in reports),
+                                'MEASUREMENT_REPORT')
+                results.append(cycle)
         results.sort(key=lambda x:x['generation'])
         require(len(results)==len(doc('completed')['results'])==doc('release')['completed']==(2 if tp else 4 if single else 8) and
                 len(set(x for r in results for x in r['operation']))==2*len(results) and
                 [r['generation'] for r in results]==list(range(1,len(results)+1)),'GENERATIONS')
         require(doc('ending')['active_key'] is None and doc('release')['removed'] is True,'RELEASE')
         return dict(wheel=wheel,inputs=sha(inputs),manifest=sha(read('device/files.json')),
+                    **({'measurement_only':True} if tp_profile else {}),
                     archive=sha(Path(archive).read_bytes()),cycles=results,
                     both_and_persistent=sum(r['persistent'] and r['both'] for r in results),
                     qualification_granted=False)

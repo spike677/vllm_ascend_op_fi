@@ -88,7 +88,7 @@ def review_steps(apis, opened, clean, doc, label, samples):
                 rows=sum(x['rows'] for x in steps), sampled=64*len(steps),
                 different=sum(x['different'] for x in steps), native_proven=False)
 
-def review(folder, mapped, abi):
+def review(folder, mapped, abi, *, tp_profile=False):
     from io import BytesIO
     import json
     from pathlib import Path
@@ -99,7 +99,7 @@ def review(folder, mapped, abi):
     from tools.service_validation.collective_observation_review import mapping
     proof=json.loads((folder/'evidence.json').read_bytes())
     archive=folder/'evidence.tar.gz'
-    result=review_service(archive)
+    result=review_service(archive, tp_profile=tp_profile)
     check(proof['phase']=='FINISHED' and proof['guard_ended'] and proof['image']==abi['image']
           and result['wheel']==proof['build']['sha256'] and proof['inputs']==result['inputs']
           and result['manifest']==proof['device_manifest'] and result['archive']==proof['local_archive_sha256']
@@ -131,6 +131,8 @@ def review(folder, mapped, abi):
               and doc('device/state')['image']==doc('check/state')['image']==abi['image'],'TARGET')
         modules=[module,'dcatpfi_tools/service_dedicated.py','fault_injection/b3/service_worker.py',
                  'fault_injection/engines/collective_quant_error.py']
+        if tp_profile:
+            modules.append('dcatpfi_tools/measurement_tp.py')
         modules.extend('fault_injection/b3/service_tp_'+n+'.py' for n in ('sum','site','operand','receipt','trace'))
         result.update(image=abi['image'], libraries=libraries, application_sources={k:files[k] for k in modules},
                       software=software, runtime=workers[0]['runtime'], members=workers[0]['tp'],

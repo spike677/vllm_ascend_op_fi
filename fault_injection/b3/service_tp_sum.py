@@ -159,7 +159,9 @@ class TPSum:
         self.seen = True
         # A lost or conflicting generation is indeterminate. Never replace its
         # missing peer with an unchanged local call or reissue the original SUM.
-        item,reason = decide(input_,self.tp,self.operation+request,max(self.steps,1),rows,width,eligible)
+        capture = self.watch.probe.source if self.watch.probe is not None and len(self.receipts)<32 else None
+        item,reason = decide(input_,self.tp,self.operation+request,max(self.steps,1),rows,width,
+                             eligible,capture=capture)
         if item is None:
             self.refusals += 1
             self.reject(reason)
@@ -174,6 +176,8 @@ class TPSum:
             self.pending=dict(step=self.steps,request=request,members=count,source=item.original_sha256,
                               rows=rows,scale_bits=item.step_fp32,changed=item.changed,
                               send=send,received=received,source_unchanged=True)
+            if item.source_sample is not None:
+                self.pending['source_sample']=item.source_sample
         except Exception as exc:
             self.reject(exc)
         return out
@@ -214,6 +218,9 @@ class TPSum:
                       native_proven=False,monitor_active=self.watch.slot is not None)
         report['idle'] &= (self.watch.slot is None and self.watch.active is None
                            and not self.projecting and not self.linear)
+        if self.watch.probe is not None:
+            report['tp_profile'] = dict(self.watch.probe.record)
+            report['idle'] &= self.watch.probe.profiler is None
         return report
 
 
