@@ -28,7 +28,11 @@ def validate_operand(report,mode):
                 <=ev['valid_rows_read']//2, 'RESTORE_COUNT')
     else:
         require(mode=='transfer' and not ev.get('borrowed_rows',0) and
-                ev['scaled_rows']==changed==ev['valid_rows_read'], 'TRANSFER_COUNT')
+                ev['scaled_rows']==changed and amount(ev.get('zero_multipliers',0)) and
+                changed+ev.get('zero_multipliers',0)==ev['valid_rows_read'] and
+                (not ev.get('zero_multipliers') or
+                 report.get('affected')==['gate','down'] and 'zero_down' in report.get('packet_facts',{})),
+                'TRANSFER_COUNT')
     return {k:ev[k] for k in ('intact_pairs','borrowed_rows','eligible_pairs','restored_rows','scaled_rows')
             if k in ev}
 
@@ -317,6 +321,7 @@ def shared_edges(report,dispatch,work,member,prior):
     if temporary:
         extra=dict(without_change=sorted(p for p in selected if not changed.get(p,0)),
                    target_reads=expected['target_reads'],target_slots=sorted(selected),
+                   packet_facts=report.get('packet_facts',{}),zero_multipliers=expected.get('zero_multipliers',0),
                    fused_source_unavailable=expected.get('fused_source_unavailable',0))
     return dict(**extra,members={'1':f},routes=calls,sizes=rows,valid_rows=dict(valid),
                 physical_rows=dict(valid),missing=sorted(all_paths-set(reads)),work=work,

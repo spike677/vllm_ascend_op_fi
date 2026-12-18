@@ -166,6 +166,56 @@ class SharedInputs(TestCase):
             finally:
                 close()
 
+    def test_padded_read_and_zero_fused_factor(self):
+        a=self.simulated()
+        def swiglu(**kw):
+            n=len(kw['x'])
+            q=torch.arange((n+1)*3,dtype=torch.int8).view(n+1,3)[:n]
+            s=torch.ones(n+2)[1:n+1]
+            s[-1]=0
+            return q,s
+        with patch.object(torch.ops._C_ascend,'npu_dequant_swiglu_quant',swiglu):
+            b,close=self.arm(a,'transfer')
+            try:
+                a.runner.execute_model(a.schedule)
+                r=b.snapshot()
+                self.assertIsNone(r['first_failure'])
+                self.assertEqual(set(r['packet_facts']),{'zero_down','view_code','view_scale'})
+                self.assertEqual(r['events']['scaled_rows'],20)
+                self.assertEqual(r['events']['zero_multipliers'],4)
+                self.assertTrue(all(s[-1]==0 for role,_,_,s in a.seen if role=='down'))
+            finally:
+                close()
+            b,close=self.arm(a,'previous')
+            try:
+                a.runner.execute_model(a.schedule)
+                self.assertIn('BORROW_VIEW',b.snapshot()['first_failure']['reason'])
+                self.assertEqual(b.snapshot()['readers'],0)
+            finally:
+                close()
+
+    def test_singleton_no_borrow_and_invalid_factors(self):
+        from types import SimpleNamespace as NS
+        q=torch.zeros((2,3),dtype=torch.int8)[1:]
+        c=NS(local=NS(previous=()),role=3,physical=NS(layer=3),rows=1,
+             q=q,s=torch.tensor([0.]),phase='down')
+        info={}
+        spec=NS(mode='previous')
+        impl.packet(c,set(),spec,info)
+        self.assertFalse(info['view_code']['borrow'])
+        self.assertEqual(info['zero_down']['count'],1)
+        c.phase='gate'
+        with self.assertRaisesRegex(ValueError,'ZERO_GATE'):
+            impl.packet(c,set(),spec,{})
+        c.phase='down'
+        for scale in (float('inf'),float('nan'),-1.0):
+            c.s.fill_(scale)
+            with self.assertRaisesRegex(ValueError,'FACTOR'):
+                impl.packet(c,set(),spec,{})
+        c.s.fill_(1.)
+        with self.assertRaisesRegex(ValueError,'PROTECTED'):
+            impl.packet(c,{impl.storage(c.q)},spec,{})
+
     def test_peer_scope(self):
         peers=[self.simulated(i) for i in range(2)]
         for name in impl.NAMES:

@@ -33,13 +33,31 @@ class LocalRows:
         return cls(c.rows,range(c.rows),pairs)
 
 
-def packet(c, protected):
+def packet(c, protected, spec, facts):
+    """Observe both real operands, require exclusive ownership before any borrow."""
     q,s=c.q,c.s
-    require(q.device==s.device and storage(q)!=storage(s) and
-            all(x.is_contiguous() and not x.requires_grad and not x.storage_offset()
-                and x.untyped_storage().nbytes()==x.numel()*x.element_size()
-                and storage(x) not in protected for x in (q,s))
-            and bool((torch.isfinite(s)&(s>0)).all().item()),'SHARED_PACKET')
+    borrow=spec.mode=='previous' and bool(c.local.previous)
+    require(q.device==s.device and storage(q)!=storage(s),'SHARED_PAIR_ALIAS')
+    note=dict(logical=c.role,physical=c.physical.layer,role=c.phase,rows=c.rows,borrow=borrow)
+    for name,x in (('code',q),('scale',s)):
+        field=dict(offset=x.storage_offset(),bytes=x.numel()*x.element_size(),
+                   backing=x.untyped_storage().nbytes(),shape=list(x.shape))
+        note[name]=field
+        require(storage(x) not in protected,'SHARED_PROTECTED_'+name)
+        require(x.is_contiguous() and not x.requires_grad and
+                field['offset']*x.element_size()+field['bytes']<=field['backing'],
+                'SHARED_SPAN_'+name)
+        if field['offset'] or field['bytes']!=field['backing']:
+            facts.setdefault('view_'+name,note)
+            require(not (name=='code' and borrow),'SHARED_BORROW_VIEW')
+    require(bool(torch.isfinite(s).all().item()),'SHARED_NONFINITE_FACTOR')
+    require(not bool((s<0).any().item()),'SHARED_NEGATIVE_FACTOR')
+    zero=int((s==0).sum().item())
+    if zero:
+        # A fused zero row has no transfer effect. It cannot be used as
+        # a divisor for re-encoding. Floating producers keep validate_pair.
+        facts.setdefault('zero_'+c.phase,dict(note,count=zero))
+        require(c.phase=='down','SHARED_ZERO_GATE')
     return q.clone(),s.clone()
 
 
@@ -54,6 +72,7 @@ class Session(shared.Session):
         super().__init__(*args,**kwargs)
         self.protected={storage(x) for p in self.inv.cache.pins.values() if p.role in shared.ROLES
                         for _,x,_ in p.pointers}
+        self.packet_facts={}
         self.affected=self.module.facts['dispatch']['affected']
         self.active_pair=None
 
@@ -103,7 +122,7 @@ class Session(shared.Session):
                 require(skip is None,'SHARED_GATE_PRODUCER')
                 c.changes['gate']=int(((q!=c.q).any(1)|(s!=c.s).view(-1)).sum().item())
                 c.q,c.s=q,s
-            self.active_pair=packet(c,self.protected)
+            self.active_pair=packet(c,self.protected,self.spec,self.packet_facts)
         self.check(arm)
         return (c.q,c.s) if self._live() else out
 
@@ -116,6 +135,7 @@ class Session(shared.Session):
         replacement=transfer_scale(original,gain=self.spec.gain)
         require(storage(replacement)!=storage(original) and replacement.shape==original.shape
                 and torch.equal(replacement,before[1]*self.spec.gain)
+                and torch.equal(replacement>0,original>0)
                 and torch.equal(c.q,before[0]),'SHARED_TRANSFER')
         c.changes[role]=int((replacement!=original).sum().item())
         c.s=kw[key]=replacement
@@ -140,7 +160,10 @@ class Session(shared.Session):
         if self.spec.mode=='previous':
             # The native operation and byte restoration use the same stream.
             self.dispatch.uncertain=True
-            out,delta=previous_call(call,c.local,c.q,before[0],stream=c.stream,current_stream=trace.stream)
+            if c.local.previous:
+                out,delta=previous_call(call,c.local,c.q,before[0],stream=c.stream,current_stream=trace.stream)
+            else:
+                out,delta=call(),0
             exact(c,before)
             self.dispatch.uncertain=False
             c.changes[role]=delta
@@ -177,7 +200,7 @@ class Session(shared.Session):
         def capture():
             require(torch.equal(original,saved) and c.phase=='down','SHARED_GATE_ORIGINAL')
             c.scale_received=True
-            self.active_pair=packet(c,self.protected)
+            self.active_pair=packet(c,self.protected,self.spec,self.packet_facts)
         self.check(capture)
         return out
 
@@ -221,7 +244,7 @@ class Session(shared.Session):
                     d.events.update(eligible_pairs=r['adjacent'],borrowed_rows=changed,
                                     restored_rows=changed,intact_pairs=1)
                 elif self.spec.mode=='transfer':
-                    d.events.update(scaled_rows=changed,intact_pairs=1)
+                    d.events.update(scaled_rows=changed,zero_multipliers=r['valid']-changed,intact_pairs=1)
             d.events.update(gate_activations=1,joins=1)
         d.events['steps']+=1
 
@@ -229,7 +252,7 @@ class Session(shared.Session):
         data=super().report()
         data['events']['failed']=int(bool(self.failure or self.dispatch.failure))
         data.update(first_failure=self.failure or self.dispatch.failure,
-                    affected=self.affected,unobserved_targets=[
+                    affected=self.affected,packet_facts=dict(self.packet_facts),unobserved_targets=[
                         p for p in data['unobserved'] if any(row[s]==p
                         for row in self.module.facts['dispatch']['readers'] for s in self.affected)])
         return producer_report(data,self.dispatch.uncertain)
