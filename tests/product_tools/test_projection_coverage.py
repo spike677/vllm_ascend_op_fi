@@ -2,7 +2,7 @@
 from copy import deepcopy
 import unittest
 
-from tools.service_validation.projection_coverage import check_pair, worker_checks, compare, combine
+from tools.service_validation.projection_coverage import check_pair, worker_checks, compare, combine, traffic_summary
 
 
 class Coverage(unittest.TestCase):
@@ -57,6 +57,31 @@ class Coverage(unittest.TestCase):
         for bad in (clean[:-1], clean[::-1]):
             with self.assertRaises(ValueError):
                 worker_checks(bad,group,7,'server','test')
+
+    def test_expert_routes_have_two_axes(self):
+        workers = [dict(rank=r, tp=[r], replica=dict(dp=[5,3],engine=i))
+                   for i,r in enumerate((5,3))]
+        cycle = dict(source_tokens=[2,1], cross_engine=3, remote_to_idle=2,
+                     all_experts_observed=False, distribution=[
+                         dict(rank=5, active_pairs=3, from_engine=[2,1],
+                              remote_to_idle=1, experts_seen=[0,1], experts_unseen=[]),
+                         dict(rank=3, active_pairs=3, from_engine=[2,1],
+                              remote_to_idle=1, experts_seen=[2], experts_unseen=[3])])
+        facts = traffic_summary(cycle,workers,2,4)
+        self.assertEqual(facts['active_pairs'],6)
+        self.assertEqual(facts['experts_seen'],3)
+        for overrides in (dict(source_tokens=[1,2]),dict(remote_to_idle=4),
+                          dict(cross_engine=1),dict(all_experts_observed=True)):
+            with self.assertRaisesRegex(ValueError,'ROUTE'):
+                traffic_summary(dict(cycle,**overrides),workers,2,4)
+        for changes in (dict(experts_seen=[0]), dict(from_engine=[1,2]),
+                        dict(remote_to_idle=3), dict(active_pairs=4)):
+            bad = deepcopy(cycle)
+            bad['distribution'][1].update(changes)
+            with self.assertRaisesRegex(ValueError,'ROUTE'):
+                traffic_summary(bad,workers,2,4)
+        with self.assertRaisesRegex(ValueError,'ROUTE'):
+            traffic_summary(cycle,workers[::-1],2,4)
 
     def test_window_reuse_does_not_double_count(self):
         x = dict(run='run-0',archive_sha='sealed')

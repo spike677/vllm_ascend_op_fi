@@ -78,6 +78,47 @@ def worker_checks(clean, workers, generation, run, name):
                 and rec['binding'] is None and rec['report'] == dict(idle=True, pins=0), 'AUDIT')
 
 
+def traffic_summary(cycle, workers, topk, experts):
+    """Account by actual DP source and destination. Only valid expert slots count."""
+    rows = cycle['distribution']
+    origins = cycle.get('source_tokens')
+    if origins is None:
+        origins = cycle['waves'][-1]['tokens']  # W13 snapshot receipts store cumulative totals.
+    require(type(topk) is int and topk > 0 and type(experts) is int and experts >= topk,
+            'ROUTE_GEOMETRY')
+    require([r['rank'] for r in rows] == [w['rank'] for w in workers]
+            and len(rows) == len(origins) and len(rows) > 1
+            and all(type(v) is int and v >= 0 for v in origins), 'ROUTE_GROUP')
+    # This receipt type is specific to one ordered TP1 worker per DP source.
+    require(all(w['tp'] == [w['rank']] and w['replica']['engine'] == i
+                and w['replica']['dp'] == [m['rank'] for m in workers]
+                for i, w in enumerate(workers)), 'ROUTE_TP')
+    assigned, seen = set(), set()
+    remote = idle = 0
+    for i, record in enumerate(rows):
+        vector = record['from_engine']
+        require(len(vector) == len(origins) and all(type(v) is int and v >= 0 for v in vector)
+                and sum(vector) == record['active_pairs'], 'ROUTE_DESTINATION')
+        crossed = sum(vector) - vector[i]
+        require(0 <= record['remote_to_idle'] <= crossed, 'ROUTE_IDLE')
+        remote += crossed
+        idle += record['remote_to_idle']
+        active, unseen = record['experts_seen'], record['experts_unseen']
+        owned = set(active + unseen)
+        require(not assigned.intersection(owned) and len(owned) == len(active) + len(unseen)
+                and len(active) <= sum(vector), 'ROUTE_PLACEMENT')
+        assigned.update(owned)
+        seen.update(active)
+    require(assigned == set(range(experts)) and cycle['all_experts_observed'] is (seen == assigned),
+            'ROUTE_EXPERTS')
+    require([sum(v) for v in zip(*(r['from_engine'] for r in rows), strict=True)]
+            == [n * topk for n in origins] and remote == cycle['cross_engine']
+            and idle == cycle['remote_to_idle'], 'ROUTE_SOURCE')
+    return dict(source_tokens=origins, active_pairs=sum(origins)*topk,
+                from_other_engine=remote, to_idle_engine=idle, experts_seen=len(seen),
+                experts_total=experts, by_destination=[r['from_engine'] for r in rows])
+
+
 def entry(doc, r, c, workers):
     prefix = ('dcat-' if c['program'] == 'dcat' else 'cfe-') + c['public'].split('.')[-1] + '-'
     def read(name):
@@ -127,7 +168,14 @@ def entry(doc, r, c, workers):
     effects = compare(read('base'), read('wave-0'), read('restored'))
     require(c['changed'] == [x['on_token_changed'] for x in effects] and
             c['restored_equal'] == [not x['off_token_changed'] for x in effects], 'EFFECT')
+    details = {}
+    if 'cross_engine' in c:
+        targets = [item['dispatch'] for item in sites.values()]
+        first = targets[0]
+        require(all(x == first for x in targets), 'ROUTE_DISPATCH')
+        details['traffic'] = traffic_summary(c, workers, first['k'], first['experts'])
     return dict(program=c['program'], generation=c['generation'], operations=c['operation'],
+                first_wave_hits=c['waves'][0]['hits'], **details,
                 selection=c['scope'], reported_consumer=observed.pop(),
                 routed_consumer_chain_members=sorted(routed),
                 changes=c['hits'], consumed=c['calls'], readers=c['readers'],
@@ -224,6 +272,8 @@ def combine(windows):
                 for c in pair['entries']:
                     counts['cycles'] += 1
                     counts['state_restored'] += int(c['state_restored'])
+                    if not any(c['first_wave_hits']):
+                        counts['first_wave_without_hit'] += 1
                     for x in c['choices']:
                         counts['choices'] += 1
                         for field in ('on_token_changed','off_token_changed','on_text_changed','off_text_changed'):
@@ -231,8 +281,10 @@ def combine(windows):
                                 counts[field+'_unavailable'] += 1
                             else:
                                 counts[field] += int(x[field])
+                                if field == 'on_token_changed' and not any(c['first_wave_hits']):
+                                    counts['on_token_changed_without_first_wave_hit'] += int(x[field])
         stats[model] = dict(counts)
-    return dict(schema=1, scope='historical_selected_paths_by_run',
+    return dict(schema=2, scope='historical_selected_paths_by_run',
                 qualification_granted=False, yellow_elf=False,
                 stats=stats, windows=windows)
 
