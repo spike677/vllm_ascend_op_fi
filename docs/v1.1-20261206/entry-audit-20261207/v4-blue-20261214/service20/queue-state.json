@@ -24,15 +24,15 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qtp64",
+    "name": "qtp64b",
     "manual": true,
     "scope": "dev64 Qwen4 W4A8 实权重 TP2，本秩 /127 往返后普通 BF16 SUM 与 HC 消费。专用单 API，保留业务配置，未启用旧插件。",
     "wheel": "cdf278704996076e7a0367d089f108aadfb21254cd6897de1ffd4563bc9bfe45",
-    "guard": 1797568997.1911054,
-    "deadline": 1797572597.1911054,
-    "controller": 2630393,
+    "guard": 1797569487.5804944,
+    "deadline": 1797573087.5804944,
+    "controller": 2761412,
     "inputs": "b3cedf4f859f200485c238351c638fd5c1efd38463ab531d897612ead3e5c5fb",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qtp64",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qtp64b",
     "cards": [
       2,
       5
@@ -40,25 +40,29 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "occupancy": {
-      "scans": 24,
-      "seconds": 60.0
+    "mapping": {
+      "sha256": "5bac04f03ff77c5c3b8ee7252b735db8748522be27069471a1c530907ed214c1",
+      "file": "qtp64b-loaded-mapped.json"
     },
-    "device_started": false,
-    "created_binding": false,
-    "writes": 0,
-    "reason": "MAPPING_WAIT_TIMEOUT",
     "result": "FAILED",
-    "ended": 1797569341.9140236,
-    "archive": "5232661f44015486781b238f67b57e66311f0d30c20987ba3c470c90e5cd2468",
+    "ended": 1797570154.1303859,
+    "archive": "e215127e774247b4be26b6ca8089b453382d2dbd147ba5eb4bbef8bb740888db",
     "guard_ended": true,
-    "release": null,
-    "guard_stops": 4,
+    "release": {
+      "completed": 0,
+      "elapsed": 611.5284479230177,
+      "exit": 0,
+      "removed": true
+    },
+    "guard_stops": 2,
     "guard_manual_stops": 0,
-    "summary": "qtp64 环境阻塞。核验完权重后 60 秒 24 次映射复查超时，卡 5 有独立任务。仅停止卡 2 经双次确证的 4 个 ATK 容器。无试验进程、绑定、注入或业务。守卫结束且端口空闲。",
+    "summary": "qtp64b 已通过 API 与双秩身份，list 及初始空闲正常，第一张图冷编译期间预热请求 140 秒超时。无开启、绑定或注入，代际 0，服务已退出，守卫撤销，端口释放。保留资源跟踪器的 1 项共享内存清理提示。",
     "no_process_after": true,
-    "status": "PRE_SERVICE_RESOURCE_CONFLICT",
-    "next_action": "核实非 ATK 占用结束、卡位和映射恢复后，手动按同制品同输入先 qtp64b 后 vtp64。不得自动重试。"
+    "status": "NO_FAULT_WARMUP_TIMEOUT",
+    "writes": 0,
+    "created_binding": false,
+    "first_error": "TimeoutError: timed out",
+    "next_action": "复核映射，使用同一 dev64 wheel 和 300 秒冷预热手动验证 qtp64c，然后 vtp64。仅限 2、5，保留其他任务。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -3637,9 +3641,9 @@
     "stage": "P2_5c",
     "scheduled": false,
     "active": null,
-    "latest": "qtp64",
-    "next_action": "核实非 ATK 占用结束、卡位和映射恢复后，手动按同制品同输入先 qtp64b 后 vtp64。不得自动重试。",
-    "updated_at": "2026-12-18T12:50:44+08:00",
+    "latest": "qtp64b",
+    "next_action": "复核映射，使用同一 dev64 wheel 和 300 秒冷预热手动验证 qtp64c，然后 vtp64。仅限 2、5，保留其他任务。",
+    "updated_at": "2026-12-18T13:05:59+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -5101,12 +5105,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T12:50:44+08:00",
+    "at": "2026-12-18T13:05:59+08:00",
     "head_at_check": "c3b868627d695877b242cdfc1a79037bfa2e1584",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "核实非 ATK 占用结束、卡位和映射恢复后，手动按同制品同输入先 qtp64b 后 vtp64。不得自动重试。",
-    "status": "qtp64 环境阻塞。核验完权重后 60 秒 24 次映射复查超时，卡 5 有独立任务。仅停止卡 2 经双次确证的 4 个 ATK 容器。无试验进程、绑定、注入或业务。守卫结束且端口空闲。",
+    "action": "复核映射，使用同一 dev64 wheel 和 300 秒冷预热手动验证 qtp64c，然后 vtp64。仅限 2、5，保留其他任务。",
+    "status": "qtp64b 已通过 API 与双秩身份，list 及初始空闲正常，第一张图冷编译期间预热请求 140 秒超时。无开启、绑定或注入，代际 0，服务已退出，守卫撤销，端口释放。保留资源跟踪器的 1 项共享内存清理提示。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -5970,7 +5974,7 @@
       "tools/service_validation/check_atk18.py": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
       "tools/service_validation/dedicated_entry.sh": "43903685a57dee6706f0991e0ecd1604747a466393d5b810fce5cc8408fb887a",
       "tools/service_validation/dedicated_review.py": "2ad0b9be7eea23e9383c8ff0daf5c34c8a4d01622f144d5f6c16c09f36438ae9",
-      "tools/service_validation/dedicated_trial.py": "5ea957ca6a8f11f6893f5dd1d178c6eac3c395c51636217ec7aca3ccd341fe87",
+      "tools/service_validation/dedicated_trial.py": "92af20f25462e12fa2b3fb5ae1d268b19da7080b4fbcad735a5f8d1b36c349a1",
       "tools/service_validation/dedicated_effects.py": "d17e90b473ed7ab4272fb2d563e9294f5baf8f79bb91bef83147fef4960ae413",
       "tests/product_tools/test_active_atk.py": "69f945317721635dbc335b56dd737056099731c4ca48d6aa2185086e5b09dc0a",
       "tests/product_tools/test_dedicated_review.py": "01f4ee28721165e6e1496576c9a88b26552858dfd17adf8971c87744eab1f572",
@@ -5991,7 +5995,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qdpn57-paired.json": "6356384a308d0d698520df6254ae44c7b4c29364bcf4e40fa496e0628af2934e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev60.json": "7ea98b918c6fada33259a884e9ae60c7982429403e1d3aaaee0133d6ca0346be",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev60-final.json": "9be8330707e53255fef37506f2288f77df2b62ae5b65e6b4ed6cf8631ab2c726",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/communication38.md": "a8da40fcbfa87e472e98345e3170dbf29c8bbbe948d6880222e52011e4c35d02",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/communication38.md": "69ad5e4da152c84f0f4bf86294ac709db0af97523f0d92a5c40cd1db97b197b0",
       "dcatpfi_tools/service_tp_observer.py": "623deee5ded9ab297ae4131aed62ce483d0da8ed9e1217b0763fa107460bd65a",
       "dcatpfi_tools/service_discovery.py": "5c5f27c5f61eed8d18d63eb0bfdec6f9c529d367b433d93d78a3e09119766573",
       "tools/service_validation/visual_discovery.py": "277d4b18848cfd78e5ab544a7a4accd10cb1b936c0a1b554d562f812aedb7966",
@@ -6034,7 +6038,15 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev63-review.json": "dc32ac5b91a6fb7a7aae3ba1d2e53365091e3026927d8cfb91a1123b2f242174",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev64-final.json": "ec8df4e56e14d0f0a0aa2d2579b885ec97b82c16437ae45b6a4d912db39baaa5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qtp63-loaded-mapped.json": "c21c3ca291cb9a5fe23d66a08d92352f058c53a7f7b9900876265652f84ace07",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev64.json": "62ac453cb6f0b23d23dc29d28b28882c264ea3a59fdc3aae25b14a017583ae94"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev64.json": "62ac453cb6f0b23d23dc29d28b28882c264ea3a59fdc3aae25b14a017583ae94",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qtp64b-loaded-mapped.json": "5bac04f03ff77c5c3b8ee7252b735db8748522be27069471a1c530907ed214c1",
+      "tools/service_validation/tp_reference.py": "2910f01bb6e3ba39a826409b7bb329f7dae8594ced2e49546712a5ddf33ac9db",
+      "tests/product_tools/test_tp_reference.py": "48dfc449600faf8c2be92c082da8ea4fd45d20b3f621f9ad3efdba892722ade1",
+      "tools/service_validation/tp_profiler_surface.py": "76706ea0ca15ea9b14779f72a01d20c6f5afbbf0177e07af0b772cbd64d0e168",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/comm38-profiler-q2.json": "90c0d7f7a30e3534c58f72918fe22d98a42f495096eaf1e2aeef235739faa044",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/comm38-profiler-q3.json": "e4f04a617446b73f7d02ce2337ecfe1c6b3199cbc36d712f7cca0de9fe6abada",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/comm38-profiler-v2.json": "d56cb0204e449b8d7031ed0fa46121cabac397830ba288e5b09d3b5a02786d01",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/comm38-profiler-v3.json": "2e590dd2d94cd9c37921982a74d55d3a90f9f6394a63aebc98ad2c6ec3bfefb0"
     },
     "preflight_only": [
       "qkl12",
@@ -6536,7 +6548,7 @@
       "cycles": "fd4236a1e2593ecb2a62f34c0cd737ee55ed3bf2f4bad51c0e38d28270f29d27",
       "effects": "5b53e1b690aea6b3e8b6d5503077f1622243e369bac0d26e8019f462987eaae5"
     },
-    "last_remote": "841b98aad63051f92c7a6c131c56692f3bc42bbf",
+    "last_remote": "7d88f2fb1d9c0ca9a33b3c785f9b29551613f899",
     "dev60": {
       "stage": "qtp60 已释放。两卡健康空闲，本次观察器开发错误。",
       "commit": "c3b868627d695877b242cdfc1a79037bfa2e1584",
@@ -6641,7 +6653,8 @@
       "inputs": {
         "qtp64": "b3cedf4f859f200485c238351c638fd5c1efd38463ab531d897612ead3e5c5fb",
         "vtp64": "207cc15799880ed0192f80d881a3f39df259ff71fabdf6220cc4aa19e44cdb51",
-        "qtp64b": "b3cedf4f859f200485c238351c638fd5c1efd38463ab531d897612ead3e5c5fb"
+        "qtp64b": "b3cedf4f859f200485c238351c638fd5c1efd38463ab531d897612ead3e5c5fb",
+        "qtp64c": "61fff8f8b3b9d9f029145580f53cda743510577dcdf6b13fecfa3e7883ac81bf"
       },
       "first_failure": "qtp63 DP2_Q4_TP_LAYOUT",
       "qualification_granted": false,
@@ -6685,7 +6698,56 @@
       "static_checks": [
         "qtp64",
         "qtp64b",
-        "vtp64"
+        "vtp64",
+        "qtp64c"
+      ],
+      "first_warmup": {
+        "name": "qtp64b",
+        "manual": true,
+        "scope": "dev64 Qwen4 W4A8 实权重 TP2，本秩 /127 往返后普通 BF16 SUM 与 HC 消费。专用单 API，保留业务配置，未启用旧插件。",
+        "wheel": "cdf278704996076e7a0367d089f108aadfb21254cd6897de1ffd4563bc9bfe45",
+        "guard": 1797569487.5804944,
+        "deadline": 1797573087.5804944,
+        "controller": 2761412,
+        "inputs": "b3cedf4f859f200485c238351c638fd5c1efd38463ab531d897612ead3e5c5fb",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qtp64b",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "mapping": {
+          "sha256": "5bac04f03ff77c5c3b8ee7252b735db8748522be27069471a1c530907ed214c1",
+          "file": "qtp64b-loaded-mapped.json"
+        },
+        "result": "FAILED",
+        "ended": 1797570154.1303859,
+        "archive": "e215127e774247b4be26b6ca8089b453382d2dbd147ba5eb4bbef8bb740888db",
+        "guard_ended": true,
+        "release": {
+          "completed": 0,
+          "elapsed": 611.5284479230177,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 2,
+        "guard_manual_stops": 0,
+        "summary": "qtp64b 已通过 API 与双秩身份，list 及初始空闲正常，第一张图冷编译期间预热请求 140 秒超时。无开启、绑定或注入，代际 0，服务已退出，守卫撤销，端口释放。保留资源跟踪器的 1 项共享内存清理提示。",
+        "no_process_after": true,
+        "status": "NO_FAULT_WARMUP_TIMEOUT",
+        "writes": 0,
+        "created_binding": false,
+        "first_error": "TimeoutError: timed out",
+        "next_action": "复核映射，使用同一 dev64 wheel 和 300 秒冷预热手动验证 qtp64c，然后 vtp64。仅限 2、5，保留其他任务。"
+      },
+      "driver_delta": "qtp64c 与 qtp64b 相比仅 dedicated_trial.py 变化，首次请求 300 秒，普通请求 140 秒，双端命令及守护时限不变。",
+      "profiler_surface": [
+        "q2",
+        "q3",
+        "v2",
+        "v3"
       ]
     },
     "prebound_review": {

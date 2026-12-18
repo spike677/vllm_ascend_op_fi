@@ -1,0 +1,85 @@
+{
+  "actual_call": false,
+  "cann": "/usr/local/Ascend/cann-9.2.1",
+  "devices_used": false,
+  "fields": [
+    [
+      73,
+      "\"a.is_master as is_master, a.stream_id as stream_id, a.task_id as task_id, \""
+    ],
+    [
+      106,
+      "\"SELECT model_id, index_id, op_name, task_type, op_type, connection_id, thread_id, \"  # nosec B608"
+    ],
+    [
+      107,
+      "\"relay, retry, data_type, alg_type, count, group_name, kfc_connection_ids from {0} \""
+    ],
+    [
+      133,
+      "sql = f\"select model_id, op_name, relay, retry, data_type, alg_type, count, group_name, connection_id, rank_size, start, end from {table_name}\"  # nosec B608"
+    ]
+  ],
+  "flags": [
+    [
+      26,
+      "#define ACL_PROF_ACL_API 0x0001ULL"
+    ],
+    [
+      31,
+      "#define ACL_PROF_HCCL_TRACE 0x0020ULL"
+    ]
+  ],
+  "group_created": false,
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "methods": {
+    "_get_stream_id": [
+      "_get_stream_id(self: torch_npu._C._distributed_c10d.ProcessGroupHCCL, p2p: bool = False, peer: typing.SupportsInt = -1) -> int"
+    ],
+    "get_coll_stream_id": [
+      "get_coll_stream_id(self: torch_npu._C._distributed_c10d.ProcessGroupHCCL, device: torch.device) -> int"
+    ],
+    "get_hccl_comm_name": [
+      "get_hccl_comm_name(self: torch_npu._C._distributed_c10d.ProcessGroupHCCL, arg0: typing.SupportsInt, *args, **kwargs) -> str"
+    ]
+  },
+  "probe": "76706ea0ca15ea9b14779f72a01d20c6f5afbbf0177e07af0b772cbd64d0e168",
+  "profiler": [
+    [
+      382,
+      "comm_name = hccl_group.get_hccl_comm_name("
+    ],
+    [
+      383,
+      "global_rank, init_comm=False"
+    ],
+    [
+      400,
+      ").get_hccl_comm_name(global_rank, init_comm=False)"
+    ]
+  ],
+  "qualification_granted": false,
+  "schema": 1,
+  "sources": {
+    "/usr/local/Ascend/cann-9.2.1/include/acl/acl_prof.h": "aafd4db8466c5448409c202505c7ece5f4d736fb0ea121be4eb3a67c8556befb",
+    "/usr/local/Ascend/cann-9.2.1/tools/profiler/profiler_tool/analysis/common_func/db_name_constant.py": "ee41807e12c3afcb293caa396d54b2ea6c087debe9e4ac0a4e8798b6e8de1630",
+    "/usr/local/Ascend/cann-9.2.1/tools/profiler/profiler_tool/analysis/mscalculate/hccl/hccl_task.py": "fa924d98164f53301f61b377926c56f59736339c3c584877c7baebc0055ae094",
+    "/usr/local/Ascend/cann-9.2.1/tools/profiler/profiler_tool/analysis/msmodel/hccl/hccl_model.py": "e785554c6c6248c66801b1f1ee7d652bdeb7f5829d3a5ca479119890f76d257a",
+    "/usr/local/python3.12.16/lib/python3.12/site-packages/torch_npu/profiler/profiler_interface.py": "8183b6470d552c33907784252f4009050aa7066955371c460232bc60b8e0af65"
+  },
+  "table_names": [
+    [
+      67,
+      "DB_HCCL = \"hccl.db\""
+    ],
+    [
+      355,
+      "TABLE_HCCL_OP = \"HCCLOP\""
+    ],
+    [
+      356,
+      "TABLE_HCCL_TASK = \"HCCLTask\""
+    ]
+  ],
+  "torch_npu": "2.10.0.post7"
+}

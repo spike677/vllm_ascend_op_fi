@@ -113,3 +113,17 @@ Qwen4 A2 的默认 INT8 门槛以元素数计。宽 2048 时，TP2 的 4095 / 40
 [制品](build-dev64.json)来自 841b98aad，两次构建摘要相同。Qwen4 和 V4.1 均通过本机型的 A2 镜像无设备预检。Qwen4 的 `qtp64` 于 12:43:17 进入限时守卫，12:47:15 开始设备前检查。核验模型后在 60 秒内完成 24 次映射检查，卡 5 仍有其他任务，报 `MAPPING_WAIT_TIMEOUT`。卡 2 共 4 个 ATK 容器在核对占卡进程后停止。未停止卡 5 的其他工作。12:49:01 守卫结束。原件未生成服务启动记录和试验日志，没有进入安装绑定或故障操作。复核本任务容器、控制进程和端口均已释放。按 §6.3 记资源冲突，保留原始失败，不消耗实现修复次数。
 
 原件 `dcat-blue-1215-service-qtp64/evidence.tar.gz` 的 SHA256 为 `5232661f44015486781b238f67b57e66311f0d30c20987ba3c470c90e5cd2468`。后续手动窗口先检查卡和容器归属，排除未获授权的冲突，再由原服务脚本独立执行全部复查。
+
+### qtp64b 服务启动和首次图像预热
+
+12 月 18 日 12:51:27–13:02:34。两次核对后停止目标卡各一个 ATK，独立映射检查 1 次、0.519 秒。14 份分片用时 42.89 秒。单进程 API、两名 Worker、TP 组、两个 Q4Sum 候选、初始空闲和 list 均通过。两名 [Worker 库摘要](qtp64b-loaded-mapped.json)与 A2 栈一致。首次图像处理编译期间可见 `qsa.py` 第 455 行融合 RMSNorm 与 MRoPE、第 785 行请求合批 LightningIndexerV2，日志中的 32 是索引页长。
+
+测试器等待图像响应 140 秒后在读取 HTTP 状态行时超时。回执 `exit-open` 的代际仍为 0，只有 list 命令，未发送 inject 或 enable。未取得该图像的完整响应。服务返回 0，测试器失败，守护撤销，端口及容器释放。退出时 Python 提示清理 1 项共享内存。启动回执不能证明超时请求自然排空。原件 `dcat-blue-1215-service-qtp64b/evidence.tar.gz` 的 SHA256 为 `e215127e774247b4be26b6ca8089b453382d2dbd147ba5eb4bbef8bb740888db`。
+
+前次只读 qtp61 从启动快照到首轮回执约 156 秒。改动限定为 Qwen4 专用 TP 求和第一张预热图像，使用 [图像发现协议](../../../../../tools/service_validation/visual_cases.py) 已有的 300 秒等待。其余业务请求仍为 140 秒。切换和整窗预算未改，客户端不重发。qtp64c 逐文件对比仅 `dedicated_trial.py` 改变，wheel、推理配置及题目保持。
+
+### 通信记录可用接口
+
+[Qwen4 A2](comm38-profiler-q2.json)、[Qwen4 A3](comm38-profiler-q3.json)、[V4.1 A2](comm38-profiler-v2.json)、[V4.1 A3](comm38-profiler-v3.json) 分别按原镜像 ID 做只读无设备检查。初次使用只读根文件系统时 Python 缺临时目录，其后缺 libascend_hal.so。补 32 MiB 临时内存盘和只读驱动库映射后，[接口检查](../../../../../tools/service_validation/tp_profiler_surface.py)通过。没有创建通信组或执行通信。
+
+四份 torch_npu 均暴露 get_coll_stream_id 和 get_hccl_comm_name。官方 profiler 在后者传入全局秩与 init_comm=False，避免凭探测新建组。CANN 两版本的 acl_prof.h 与解析源码不同，均提供 ACL_PROF_HCCL_TRACE 和通信记录的组名、计数、数据类型、连接、流、任务等字段。后续只按同次实收记录核对，框架流编号、算子名称或同一元素数不足以证明底层符号和流完成。

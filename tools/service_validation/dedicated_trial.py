@@ -133,12 +133,15 @@ def idle(label):
 
 def infer(label,indices):
     images=cases.images()
+    # The first image compiles the QSA kernels before any binding is armed.
+    # Reuse the cold image protocol only here. Never retry a timed out call.
+    timeout=300 if TP_SUM and not V41 and label=='warmup' else 140
     def one(index):
         payload=cases.request(images[index],4)
         raw=json.dumps(payload,sort_keys=True).encode()
         req=urllib.request.Request(BASE+cases.ENDPOINT,data=raw,
                 headers={'Content-Type':'application/json','X-Dcat-Test':os.environ['DCAT_TESTER_KEY']})
-        with urllib.request.urlopen(req,timeout=140) as res:
+        with urllib.request.urlopen(req,timeout=timeout) as res:
             data=json.load(res)
         ids,text,reason=cases.choice(data,4)
         return dict(input_sha256=hashlib.sha256(raw).hexdigest(),index=index,tokens=ids,text=text,
