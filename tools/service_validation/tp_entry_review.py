@@ -13,12 +13,15 @@ def digest(value):
     return isinstance(value,str) and re.fullmatch('[0-9a-f]{64}',value) is not None
 
 
-def replay(rows, q4, step):
+def checked_operands(rows, q4, step, participants):
+    """Same input and consumer checks for each actual TP participant."""
     import torch
-    check(len(rows)==2 and all(x['step']==step for x in rows),'STEP')
-    a,b=rows
-    check(a['request']==b['request'] and digest(a['request']) and
-          0<a['members']==b['members']<=a['rows']==b['rows'],'SCHEDULE')
+    check(type(step) is int and step > 0 and participants in (2,8) and len(rows)==participants
+          and all(type(x['step']) is int and x['step']==step for x in rows),'STEP')
+    a=rows[0]
+    check(digest(a['request']) and all(x['request']==a['request'] and
+          type(x['members']) is type(x['rows']) is int and
+          0<a['members']==x['members']<=x['rows']==a['rows'] for x in rows),'SCHEDULE')
     width = 2048 if q4 else 5120
     operands=[]
     returns=[]
@@ -44,6 +47,16 @@ def replay(rows, q4, step):
         check(bool(torch.isin(send,levels).all()),'CODEBOOK')
         operands.append(send)
         returns.append(torch.tensor(recv['words'],dtype=torch.int16).view(torch.bfloat16))
+    check(all(bool(torch.isfinite(v).all()) and torch.equal(v.view(torch.int16),returns[0].view(torch.int16))
+              and x['received']['sha256']==a['received']['sha256']
+              for x,v in zip(rows,returns,strict=True)),'SUM')
+    return operands,returns
+
+
+def replay(rows, q4, step):
+    import torch
+    operands,returns=checked_operands(rows,q4,step,2)
+    a,b=rows
     expected=(operands[0]+operands[1]).bfloat16()
     check(bool(torch.isfinite(expected).all()) and all(torch.equal(v,expected) for v in returns)
           and a['received']['sha256']==b['received']['sha256'],'SUM')

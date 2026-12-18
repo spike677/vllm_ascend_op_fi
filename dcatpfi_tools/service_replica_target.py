@@ -1,4 +1,4 @@
-"""Cross-check replicated visual targets in a measured DP2 census.
+"""Cross-check replicated visual and communication targets in a measured DP2 census.
 
 Read-only matching never supplies an activation grant. The complete launch and
 ordered memberships must still agree at activation and on the pinned binding.
@@ -77,3 +77,66 @@ def visual_target(census, identity, sites, name, *, software):
     digest = fingerprint(dict(launch=launch, workers=workers, witnesses=witnesses,
                               name=name, version=spec.version, gain=spec.gain, mode=spec.mode))
     return VisualTarget(name, site, model, launch, tuple(workers), tuple(census['ep']), software, digest)
+
+def tp_inventory(census, identities, rows):
+    """Validate each ordinary TP group after collecting the complete DP census.
+
+    No activation adapter, operation ballot, cross-engine reduction or trial
+    grant is created here. An idle engine must still report its full roster.
+    """
+    from fault_injection.b3.service_catalogue import TP_NAME
+    from fault_injection.b3.service_tp_site import ordered_projection, validate_group
+    spec = CONTRACTS[TP_NAME]
+    model = census['profile']
+    groups = census['tp']
+    order = list(groups[0]) + list(groups[1])
+    ids = {x['rank']: x for x in identities}
+    require(len(ids) == len(identities) == len(order) and set(order) == set(ids)
+            and [r['rank'] for r in rows] == order and set(census['boots']) == set(order),
+            'TP_WORKERS')
+    workers = {r['rank']:r for r in rows}
+    software = ids[order[0]]['software']['sha256']
+    require(verify_identity(census, {e:[dict(identity=ids[r],rank=r,boot=census['boots'][r])
+                                       for r in groups[e]] for e in (0,1)}, software) == groups
+            and ids[order[0]]['ep'] == census['ep'], 'TP_CENSUS')
+    records, rejected = {}, []
+    for r in order:
+        row = workers[r]
+        x = ids[r]
+        require(row['engine'] == x['replica']['engine'] and row['run'] == census['run']
+                and row['boot'] == x['boot'] and row['ok'] is True and row['stage'] == 'resolve',
+                'TP_RESOLVE')
+        record = row['sites'][TP_NAME]
+        require('permit' not in record, 'TP_PERMISSION')
+        if record.get('candidate_only') is not True:
+            rejected.append(dict(engine=row['engine'],rank=r,reason=record['reason']))
+        else:
+            require(record['reason'] == 'DP2_READ_ONLY', 'TP_CANDIDATE')
+            records[r] = record
+    result = dict(engines=[dict(engine=e, members=groups[e]) for e in (0,1)],
+                  rejected=rejected, control_enabled=False, calls_observed=False,
+                  qualification_granted=False, candidate_only=False)
+    if rejected:
+        return result
+    first = records[order[0]]
+    witness = []
+    for engine in (0,1):
+        members = groups[engine]
+        validate_group([records[r] for r in members], members, spec, discovery_model=model)
+        for r in members:
+            x, record = ids[r], records[r]
+            route = record['dispatch']
+            require(ordered_projection(x, model) == census['width']
+                    and record['site'] == first['site'] and record['operands'] == first['operands']
+                    and dict(route,group=[],group_name='') == dict(first['dispatch'],group=[],group_name=''),
+                    'TP_REPLICA_DRIFT')
+            expected = location_identity(x, record['site'], record['method'], record['ownership'],
+                                         dict(operands=record['operands'],role=spec.role.version,
+                                              dispatch=route))
+            require(record['witness'] == expected, 'TP_WITNESS')
+            witness.append([engine,r,x['boot'],expected])
+        result['engines'][engine]['group_name'] = records[members[0]]['dispatch']['group_name']
+    return dict(result, candidate_only=True, site=first['site'], target=fingerprint(dict(
+        run=census['run'], profile=model, api_count=census['api_count'], ep=census['ep'],
+        groups=[groups[0],groups[1]], witnesses=witness, name=TP_NAME, version=spec.version,
+        mode=spec.mode, gain=spec.gain)))

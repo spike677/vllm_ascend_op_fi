@@ -270,10 +270,22 @@ def merge_views(records, *, startup=None):
     groups = verify_identity(front, by_engine, first['identity'][0]['software']['sha256'])
     require({str(k):v for k,v in first['tp_groups'].items()} == {str(k):v for k,v in groups.items()}
             and members == groups[0]+groups[1], 'TP_ORDER')
-    return dict(run=front['run'], port=front['port'], apis=sorted(indexes), tp=groups,
+    result = dict(run=front['run'], port=front['port'], apis=sorted(indexes), tp=groups,
                 api_roster=roster, phase=phase, operation=operation, api_count=count,
                 profile=front['profile'], width=front['width'], lb=front['lb'],
                 development_only=front['width']==1,
                 ep=first['identity'][0]['ep'], boots={x['rank']:x['boot'] for x in first['identity']},
                 async_scheduling=first['identity'][0]['async_scheduling'], prefix=first['identity'][0]['prefix'],
                 qualification_granted=False, control_enabled=False)
+    from fault_injection.b3.service_catalogue import TP_NAME
+    if any(TP_NAME in row['sites'] for row in first['sites']):
+        from .service_replica_target import tp_inventory
+        try:
+            result['tp_inventory'] = tp_inventory(result, first['identity'], first['sites'])
+        except (KeyError, ValueError, TypeError, IndexError, RuntimeError) as exc:
+            # A failed route proof is local to this role. The full roster,
+            # launch, and idle checks above still apply to every role.
+            result['tp_inventory'] = dict(candidate_only=False, control_enabled=False,
+                                          qualification_granted=False, calls_observed=False,
+                                          reason=type(exc).__name__ + ' ' + str(exc)[:160])
+    return result

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .service_tp_trace import check as require
 from .service_admission import identify, location_identity, runner_api
-from .service_profiles import Q4, V41
+from .service_profiles import Q4, V41, replica_shape
 
 # Reviewed on qtp61 and vtp61. The source of a bound callable matters: a
 # communicator subclass can inherit the base method, or delegate to it.
@@ -60,6 +60,51 @@ def local_objects(runner, q4):
     return site, layer, projection, linear, reader
 
 
+def ordered_projection(identity, model):
+    """Admit a discovery topology only. Never infer TP from world/EP labels."""
+    tp = identity['tp']
+    width = len(tp)
+    cfg = identity['runtime']
+    rank = identity['rank']
+    require(type(tp) is list and type(rank) is int and rank in tp and len(set(tp)) == width
+            and all(type(r) is int and r >= 0 for r in tp)
+            and type(cfg['tp_size']) is int and cfg['tp_size'] == width, 'TP_MEMBERS')
+    require(width > 1, 'TP1_NO_BUSINESS_SUM')
+    if 'replica' not in identity:
+        require(type(cfg['dp']) is int and cfg['dp'] == 1 and width == 2, 'TP_DEDICATED_ONLY')
+        return width
+    r = identity['replica']
+    eng = r['engine']
+    require(type(cfg['dp']) is int and cfg['dp'] == 2 and cfg['ep_enabled'] is True
+            and replica_shape(model, width) and identity['profile'] == r['profile'] == model
+            and type(eng) is int and eng in (0, 1) and r['rank'] == rank and r['tp'] == tp
+            and r['ep'] == identity['ep'] and len(r['ep']) == len(r['world']) == 2 * width
+            and set(r['ep']) == set(r['world']) and len(set(r['ep'])) == 2 * width
+            and set(tp) <= set(r['world']) and len(r['dp']) == 2 and r['dp'][eng] == rank
+            and r['dp'][1-eng] in set(r['world']) - set(tp), 'TP_REPLICA_MEMBERS')
+    return width
+
+
+def ordinary_projection(layer, module, comm, q4, width, ordinal):
+    """Only ordinary row-parallel all-reduce has the reviewed operand and reader."""
+    sp = getattr(layer, 'use_hc_sequence_parallel' if q4 else 'use_sequence_parallel', None)
+    require(sp is False, 'TP_SEQUENCE_PARALLEL_OR_UNKNOWN')
+    require(getattr(comm, 'quantized_ar', None) is None, 'TP_QUANTIZED_DISPATCH_UNPROVEN')
+    require(type(module.tp_size) is type(module.tp_rank) is int and module.tp_size == width
+            and module.tp_rank == ordinal and module.input_is_parallel
+            and module.reduce_results and module.bias is None and module.custom_op is None,
+            'TP_NOT_ORDINARY')
+
+
+def expected_sources(model):
+    result = dict(SOURCES[model])
+    # The 0.32 V4.1 communicator inherits the reviewed implementation.
+    # A subclass override (including patched 0.34) needs its own source review.
+    if model == 'v41':
+        result['transport'] = result['base']
+    return result
+
+
 def candidate(runner, identity, spec):
     import torch.distributed as dist
     from vllm.distributed.parallel_state import get_tp_group
@@ -70,13 +115,15 @@ def candidate(runner, identity, spec):
     model = 'q4' if q4 else 'v41'
     adapter = Q4Sum if q4 else V41Sum
     require((q4 or profile is V41) and runner_api(runner) == ('v2' if q4 else 'v1')
-            and identity['runtime']['dp']==1 and not identity['plugin']
+            and not identity['plugin']
             and not identity['measure'] and identity['eager'], 'TP_DEDICATED_ONLY')
+    size = ordered_projection(identity, model)
     group = get_tp_group()
     comm = group.device_communicator
     members = list(group.ranks)
     i = group.rank_in_group
-    require(len(members)==group.world_size==2 and members==identity['tp']
+    require(len(members)==group.world_size==size and members==identity['tp']
+            and type(i) is int and 0<=i<size
             and identity['rank']==members[i]==dist.get_rank()
             and dist.get_process_group_ranks(group.device_group)==members
             and dist.get_process_group_ranks(group.cpu_group)==members
@@ -85,17 +132,12 @@ def candidate(runner, identity, spec):
             and comm.device_group is group.device_group and group.use_custom_op_call,
             'TP_ORDERED_GROUP')
     site,layer,projector,module,reader = local_objects(runner,q4)
-    require(not getattr(layer, 'use_hc_sequence_parallel' if q4 else 'use_sequence_parallel')
-            and module.tp_size==2 and module.tp_rank==i and module.input_is_parallel
-            and module.reduce_results and module.bias is None and module.custom_op is None
-            and getattr(comm,'quantized_ar',None) is None, 'TP_NOT_ORDINARY')
+    ordinary_projection(layer,module,comm,q4,size,i)
     methods = dict(projection=projector.forward if q4 else projector._forward_o_proj,
                    reader=reader.combine_and_mix if q4 else reader.hc_post,
                    group=group.all_reduce, linear=module.forward,
                    base=DeviceCommunicatorBase.all_reduce, transport=comm.all_reduce)
-    expected = dict(SOURCES[model])
-    if not q4:
-        expected['transport']=expected['base']
+    expected = expected_sources(model)
     checked = {name:source(fn) for name,fn in methods.items()}
     require(checked==expected and source(dist.all_reduce)==DIST, 'TP_SOURCE_DRIFT')
     require(type(comm).__name__=='NPUCommunicator'
@@ -105,7 +147,10 @@ def candidate(runner, identity, spec):
     state = adapter.operands(module)
     part = module.input_size_per_partition
     width = runner.vllm_config.model_config.hf_text_config.hidden_size
-    require(part > 0 and width == module.output_size and module.input_size == 2*part, 'TP_SHARD')
+    require(type(part) is type(width) is type(module.input_size) is int and part > 0
+            and width == module.output_size and module.input_size == size*part, 'TP_SHARD')
+    if 'replica' in identity:
+        state['global_input_width'] = module.input_size
     ownership = dict(rank=members[i], input_columns=[i*part,(i+1)*part], output_width=width)
     plan = dict(model=model, group=members, group_name=group.unique_name,
                 sources=dict(checked, dist=DIST), step='local_absmax', dtype='bf16',
@@ -113,24 +158,31 @@ def candidate(runner, identity, spec):
     proof = location_identity(identity,site,adapter.__name__,ownership,
                               dict(operands=state,role=spec.role.version,dispatch=plan))
     return (dict(site=site,method=adapter.__name__,role=spec.role.key,dispatch=plan,
-                 ownership=ownership,operands=state,replica=None,witness=proof),module,adapter)
+                 ownership=ownership,operands=state,replica=None,witness=proof),module,
+            None if 'replica' in identity else adapter)
 
 
-def validate_group(sites,members,spec):
-    require(len(sites)==len(members)==2 and len(set(members))==2, 'TP_GROUP_SIZE')
+def validate_group(sites,members,spec, *, discovery_model=None):
+    size = len(members)
+    allowed = size == 2 if discovery_model is None else size > 1 and replica_shape(discovery_model,size)
+    require(allowed and len(sites)==size and len(set(members))==size
+            and all(type(r) is int and r>=0 for r in members), 'TP_GROUP_SIZE')
     plan=sites[0]['dispatch']
     model=plan['model']
     require(model in SOURCES and plan['group']==list(members) and plan['group_name']
             and plan['op']=='SUM' and plan['dtype']=='bf16' and plan['bits']==spec.gain==8
             and plan['step']=='local_absmax' and plan['unsharded_tokens'] is True
             and plan['consumer']==spec.role.reader(model), 'TP_DECISION')
-    expect=dict(SOURCES[model],dist=DIST)
-    if model=='v41':
-        expect['transport']=expect['base']
+    expect=dict(expected_sources(model),dist=DIST)
     require(plan['sources']==expect,'TP_GROUP_SOURCE')
     part=sites[0]['operands']['input_width']
     width=sites[0]['operands']['output_width']
     require(type(part) is int and part>0 and type(width) is int and width>0,'TP_WIDTH')
+    if discovery_model is not None:
+        operands=sites[0]['operands']
+        require(model==discovery_model and operands['global_input_width']==size*part
+                and operands['parallel'] is operands['reduce'] is True and operands['gather'] is False,
+                'TP_DISCOVERY_SHARD')
     for i,item in enumerate(sites):
         require(item['role']==spec.role.key and item['dispatch']==plan and item['site']==sites[0]['site']
                 and item['site'].endswith('.self_attn.o_proj' if model=='q4' else '.self_attn.wo_b')
