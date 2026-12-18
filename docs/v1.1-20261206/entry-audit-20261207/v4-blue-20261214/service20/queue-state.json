@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "vprod99",
+    "name": "vprod100b",
     "manual": true,
-    "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，明确局部 *.mlp.shared_experts.* 8 处独立物理投影。共享专家 9、10 逐行、11、20、31、37 的动态门控与实际激活读者，20、31 另核下投影。临时操作数，20 必须原址恢复。",
-    "wheel": "151dfdfa679ea4c4ed635cd3747a21d2c4f7ca89369fc5d21b9941d8c68e9dc9",
-    "inputs": "22ee79a941f9132c109fd75dc1e60b3fcb504f94bfd47604f1b267e67bb8e0ae",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod99",
+    "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，明确局部 *.mlp.experts.routed_experts 4 处路由投影。路由专家 9、10 逐行、11、20、31、37 的动态门控与实际激活读者，20、31 另核下投影。临时操作数，20 必须原址恢复。",
+    "wheel": "f1e4ed5e95bd667571d9837407b55b1ec8db3857a6e5f75ba29a901ccc7eef0f",
+    "inputs": "325e4b5ac05a506a10c0ca390a40db92bf3f46296ff2445137112e0f7ba8a33f",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod100b",
     "cards": [
       2,
       5
@@ -37,8 +37,8 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "RELEASED_REVIEWED",
-    "check": "623f36296ab307ff5eaaf0be0d9f250020f7a37bac220eccd2b06c81098320de",
+    "status": "RELEASED_ATTACH_ROLLED_BACK",
+    "check": "324409e191be4e8d734031844e434d88fadfb06fc9c0ce6b090f13d7492e9e82",
     "rows": [
       9,
       10,
@@ -47,30 +47,30 @@
       31,
       37
     ],
-    "preflight_note": "无活跃守卫或同名实例，端口空闲，卡 2/5 OK，卡 2 ATK PID 457540 属单卡容器 5db6832997a6，卡 5 空闲。仅由现有守卫再核，/home 74 GiB。",
-    "controller": 469587,
-    "guard": 1797608651.031176,
-    "deadline": 1797612251.031176,
+    "preflight_note": "守卫、端口、设备空闲，卡2/5 OK，ATK 识别器为空，/home 74 GiB。无设备预检回执通过，复核 17 件仅入口脚本修正。",
+    "controller": 657543,
+    "guard": 1797609876.933354,
+    "deadline": 1797613476.933354,
     "checkpoint": "RELEASED",
-    "last_observed": "2026-12-18T23:47:38+08:00",
+    "last_observed": "2026-12-19T00:07:10+08:00",
     "sample_layers": 4,
     "guard_ended": true,
-    "ended": 1797608876.319434,
-    "archive": "ea3253eb6d11ec46a365db0b6c0cc599826314508ea26d8e0cd129b8c194c5fa",
+    "ended": 1797610060.2098844,
+    "archive": "bf394cb919775f5aa226b1d5ee78ed2ae260ff2a25bf8dae643a19b89bf0beaa",
     "release": {
-      "completed": 12,
-      "elapsed": 208.57557129999623,
+      "completed": 0,
+      "elapsed": 168.93409570399672,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 1,
-    "summary": "V4.1 局部共享专家 12/12 两入口流程及状态恢复通过。9、10 逐行、11、37 的门控生产范围 4/6 双入口通过。20、31 仍有未改变路径。确认逻辑 3 解码下投影零倍率。两秩每次各 96 消费。保留退出后强制回收及共享内存告警。",
+    "summary": "vprod100b 挂接期两秩均报 inv 未定义，第 9 行故障期 0 请求。全组回滚、空闲及字节复核通过，退出后框架强制回收，卡 2/5 健康空闲。",
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
-    "report": "vprod99-review.json",
+    "report": "vprod100b-review.json",
     "after_home_gib": 74
   },
   "waiting_for_bulk_review": false,
@@ -5292,6 +5292,56 @@
       ],
       "report": "vprod98-review.json",
       "after_home_gib": 75
+    },
+    {
+      "name": "vprod99",
+      "manual": true,
+      "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，明确局部 *.mlp.shared_experts.* 8 处独立物理投影。共享专家 9、10 逐行、11、20、31、37 的动态门控与实际激活读者，20、31 另核下投影。临时操作数，20 必须原址恢复。",
+      "wheel": "151dfdfa679ea4c4ed635cd3747a21d2c4f7ca89369fc5d21b9941d8c68e9dc9",
+      "inputs": "22ee79a941f9132c109fd75dc1e60b3fcb504f94bfd47604f1b267e67bb8e0ae",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod99",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "RELEASED_REVIEWED",
+      "check": "623f36296ab307ff5eaaf0be0d9f250020f7a37bac220eccd2b06c81098320de",
+      "rows": [
+        9,
+        10,
+        11,
+        20,
+        31,
+        37
+      ],
+      "preflight_note": "无活跃守卫或同名实例，端口空闲，卡 2/5 OK，卡 2 ATK PID 457540 属单卡容器 5db6832997a6，卡 5 空闲。仅由现有守卫再核，/home 74 GiB。",
+      "controller": 469587,
+      "guard": 1797608651.031176,
+      "deadline": 1797612251.031176,
+      "checkpoint": "RELEASED",
+      "last_observed": "2026-12-18T23:47:38+08:00",
+      "sample_layers": 4,
+      "guard_ended": true,
+      "ended": 1797608876.319434,
+      "archive": "ea3253eb6d11ec46a365db0b6c0cc599826314508ea26d8e0cd129b8c194c5fa",
+      "release": {
+        "completed": 12,
+        "elapsed": 208.57557129999623,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 1,
+      "summary": "V4.1 局部共享专家 12/12 两入口流程及状态恢复通过。9、10 逐行、11、37 的门控生产范围 4/6 双入口通过。20、31 仍有未改变路径。确认逻辑 3 解码下投影零倍率。两秩每次各 96 消费。保留退出后强制回收及共享内存告警。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "report": "vprod99-review.json",
+      "after_home_gib": 74
     }
   ],
   "preflight_refusals": [
@@ -5345,7 +5395,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "151dfdfa679ea4c4ed635cd3747a21d2c4f7ca89369fc5d21b9941d8c68e9dc9",
+    "wheel": "f1e4ed5e95bd667571d9837407b55b1ec8db3857a6e5f75ba29a901ccc7eef0f",
     "rows": [
       9,
       10,
@@ -5354,12 +5404,12 @@
       31,
       37
     ],
-    "stage": "P2_4_4_SHARED_TEMPORARY",
+    "stage": "P2_4_4_ROUTED_TEMPORARY",
     "scheduled": false,
     "active": null,
-    "latest": "vprod99",
-    "next_action": "基于 vprod96 的 4386 条路由核对真实 W4 读者，冷启新实例前先验证分派、保护和回收。",
-    "updated_at": "2026-12-18T23:50:11+08:00",
+    "latest": "vprod100b",
+    "next_action": "修正 Trace.install 在分离绑定阶段引用不存在的局部变量，补真实挂接与撤销 CPU 对照，后续只在新制品验证未执行项。",
+    "updated_at": "2026-12-19T00:09:16+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6843,12 +6893,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-18T23:50:11+08:00",
+    "at": "2026-12-19T00:09:16+08:00",
     "head_at_check": "72b51298ad5765a0fb5f85eae66352295c617470",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "基于 vprod96 的 4386 条路由核对真实 W4 读者，冷启新实例前先验证分派、保护和回收。",
-    "status": "vprod99 六变体同序实测，12/12 同代清理恢复，4/6 限域双入口全路径改变，20/31 仅部分实改。60 个请求全部结束。",
+    "action": "修正 Trace.install 在分离绑定阶段引用不存在的局部变量，补真实挂接与撤销 CPU 对照，后续只在新制品验证未执行项。",
+    "status": "vprod100b 挂接期两秩均报 inv 未定义，第 9 行故障期 0 请求。全组回滚、空闲及字节复核通过，退出后框架强制回收，卡 2/5 健康空闲。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -7563,7 +7613,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "fabd2c8665a416c5436b2272e7a0d7d4f2274d3ecc2744fd3a0ccea0bb749dc3",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "4808ffe257d735338601749117d3d494c0bf83a118e513a878602fa3381cccc6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -7571,7 +7621,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "fcaea1ebf80fbe22e42716466251206a46cc25844965b64cd8c526acacf9bc56",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "050858f9b9c8cf732df318888b08b8b2ebe961c334b02e5b7dbdecd5ffef8d66",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -7581,7 +7631,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/visual-readers50.md": "b7d4629c2f0084fc3e44f28f1b94c200260fc3074523d63fc75749be38473be4",
       "fault_injection/b3/service_moe.py": "16bc258bb4afa857e70cc01af723b601a32622610843e2c73d0f07f3f1a395a4",
       "fault_injection/b3/service_visual_cache.py": "30e2efc73643e94d4e36fa3f0fa9e5c56b401fd4b12c73bef6a06b508b5402c0",
-      "pyproject.toml": "c2f7ad5aeb371297762d11b9ba764d9520955e09098242d5c22c3af9f60f8a05",
+      "pyproject.toml": "9ac1475ea586ba19b778a76ab40cac5a2e6b667494f8e5f6c73856c0881e0015",
       "tests/product_tools/replay_dp2_edges.py": "f4e58c7f967267440bc96a9279bee6b85321612c2c1e544e5f6cf8ce6c7b8fcb",
       "tests/product_tools/replay_moe_config.py": "1213d5b7e77e5254035b3bad2e8c5cce37160f02337c457f511f08a888a9331c",
       "tests/product_tools/replay_replica_gather.py": "689936381140993218c6106dbdaf552c021cf65f557907a3c9f3b104a3497b0e",
@@ -7649,7 +7699,7 @@
       "tests/product_tools/test_ep_permutation.py": "45e7a454d45bc9771f2aec761614174ef16581e942c8d3e7b2aadb3029ff674a",
       "tools/service_validation/ep_permutation.py": "b49ad6a911d2b8b8b31f61e38155cf1e3a2a3fded2100628f060d47ccba49dff",
       "dcatpfi_tools/service_replica_checks.py": "4d91f674d94ebd46b03f803274185752ef92a3ae50fbe3229f9b60c92bfc502b",
-      "setup.py": "8c3d3d79f1840f48c32ec89fc0f7694077b6409a210c6352eb07c049200955c2",
+      "setup.py": "ae9587c9f688a3dc5f4ffd62bd4c7f2510b4243e051b862e01f321e9678d5be4",
       "tools/weekend_lab/service_build_gate.py": "92e370d06873452accd544f8b19750f5ab0a08649ff1f6a05041b7eefa2a6055",
       "tools/weekend_lab/test_service_build_gate.py": "e97b75bb055be2153d838eb7759e126e4960a109af16f130710b930b64538827",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/rejected-build-dev53.json": "a068ebc56f065b29a9ea96d5cf25436bc61ebe54a891c2b2b198263975ff2755",
@@ -7708,11 +7758,11 @@
       "tests/product_tools/test_replica_permit.py": "30561c7ca3778a4c071cea1fd993aec5db47edef5ab369f4b1bd6ab266c8a2db",
       "tests/product_tools/test_replica_switch_cli.py": "af183a125cc84dc851e3b9cfb33c620435337bcf29fab00c3cad4d930653a295",
       "tools/service_validation/replica_visual_review.py": "fbcf3496d7bf14af96ebb3550515b2801148812781dd4d2407a2c4d60222eec8",
-      "tools/service_validation/build_dedicated.py": "9e25d12c25b0d70e3661b46baac452c06cb316c0041fa8187f894b812ceb14e7",
+      "tools/service_validation/build_dedicated.py": "8649186310e0629da2c94e3138573d7c7601198b2e90a46b9ae197b8ed81e45a",
       "tools/service_validation/check_atk18.py": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-      "tools/service_validation/dedicated_entry.sh": "68f04e957d51c9e66b87cc803eb7505dacdb2edc806d991ba5ae2433c624762c",
+      "tools/service_validation/dedicated_entry.sh": "0808f5a56edbb3272dcb2d4e3f9cb09604e22df3a55d1113d1dd3cadea396548",
       "tools/service_validation/dedicated_review.py": "423fdbc67b6d55b32491a193a159029d50156adae69f3c730e1439d738307317",
-      "tools/service_validation/dedicated_trial.py": "88fdd7433d8a570f935bf8f77c1c72914064711d54bbc3f17dfa3285f0c2f798",
+      "tools/service_validation/dedicated_trial.py": "c8e749266a87e307cc56cdf32ffb35cd5ea3b6b71e5a1345c5e2f74cb72aefe9",
       "tools/service_validation/dedicated_effects.py": "d17e90b473ed7ab4272fb2d563e9294f5baf8f79bb91bef83147fef4960ae413",
       "tests/product_tools/test_active_atk.py": "69f945317721635dbc335b56dd737056099731c4ca48d6aa2185086e5b09dc0a",
       "tests/product_tools/test_dedicated_review.py": "01f4ee28721165e6e1496576c9a88b26552858dfd17adf8971c87744eab1f572",
@@ -7758,9 +7808,9 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtp61-loaded-mapped.json": "5227fc3ecad0234afeff25b9c0485a12b211e306e519df64d358a1b7ec0441a9",
       "dcatpfi_tools/b3_display.py": "4a0ae485f75b93bd90560be053a1cf6339260d4a9d181895d606f564d6e764b4",
       "dcatpfi_tools/service_control.py": "182c0437da2fc6e317b671ac9ed66432e707a5b7d26fed855c7a1b9d054897fe",
-      "dcatpfi_tools/service_dedicated.py": "95da2e6e4aed366291cac53372e053598ed978aa957c8001d26819c8be0b33a8",
+      "dcatpfi_tools/service_dedicated.py": "60755bc407186134b2c98423e89fe2c0191cde6f841fb69fac355aba846e96f4",
       "dcatpfi_tools/service_dedicated_single.py": "f37a608e5c03e7b911eb3868112656d5374e6343a1f4a8e1342f176d8edb291a",
-      "dcatpfi_tools/service_dedicated_worker.py": "78e70e6cd89766311ddc7c2b8665c30cbba436539e3758a4efe13d7b9a6c12ec",
+      "dcatpfi_tools/service_dedicated_worker.py": "11ffcbd1de846ef83fe62dc147862eec60d052f6170be49efb4352bcd32d79fd",
       "fault_injection/b3/service_catalogue.py": "c1ff062ae46836c0a6358016323f8c478431fbd2a453747ed9d362c49ca33dbb",
       "fault_injection/b3/service_worker.py": "555055cc2c06c72f0b0818c4a73c9daf55fb41e459aaafcc19465c54165194be",
       "fault_injection/b3/service_tp_receipt.py": "b3c78af5eb87f95924c944e768c0541460059be492dbf632cf773db97651c287",
@@ -7841,7 +7891,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev68.json": "27f6a3cbf8120e26eb818e4b5e9cd53eea3db8b16ed38bdd1480405c7667a7b7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "e590778235b1c45a7f7b14eb2e993cd300047882134af15166dc3f4ecfb54de1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "ea40ff3aa458314d4740807fa8b1b9fd8afe1f561155db46bfce27fe89a427c3",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev69.json": "20946f71b1ae942a2d417ae15519dbe2f56737fd1944a196191d6863a8572ddb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-installed.json": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe",
       "fault_injection/b3/service_reload_evidence.py": "6ee509ca1a3b5c30d2d58cc0fb169ee00f14b53ea032cc165f46c000f3f60aca",
@@ -7897,7 +7947,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev76.json": "3c5b0edcce4aa5d8cfd3c37228017051ad4ea4b1374d6488f7d6913c094e2c9c",
       "fault_injection/b3/primitives.py": "2829084db1d417e47cfe18e5825c2a1d08d559ea991f6353551cc8dad389dae0",
       "fault_injection/b3/service_projection.py": "247f7f084006536786136ef5ad2e5d4b2b853e3d9f2910fe1f4f016b72f66371",
-      "fault_injection/b3/service_projection_grouped.py": "42e7ca122287c090ea549d3f29cdb9d9d6c66399b15fde5dd182889bcd245681",
+      "fault_injection/b3/service_projection_grouped.py": "a8d69a401f839769b3998aa0d8d604c9ff2a26a27fc300f1421c11449470eba8",
       "tests/product_tools/test_projection_grouped.py": "8a0aefe7d213f617a933bfd9c756fe190f08d46f625e9458af919549ca8ecebd",
       "fault_injection/b3/service_expert_reads.py": "27b90378f1163827c32a09bcd377aeb737db819a7b042617cb7940ec92e766db",
       "fault_injection/b3/service_expert_binding.py": "2673cca4874381714f79c1d68f5a89683f98af99c9e7c23f4ea99ef27a42ffb9",
@@ -8025,7 +8075,17 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev99-installed.json": "ed26e94133981caf9247bf701c7faa278ec85ed865398b7210140544526c8c01",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev99-audit.json": "23aa9947eec50bef18373d0274d80d488524134397ad728a39e145944cdda4e3",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod99-review.json": "27e16dd805e3de3632483bf01db3f18d2959eee126fd9ab56490ed36c648d540",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod99-paths.json": "346e7ff92f1247a2464cc60cc37f6f82c7597d06b8e5471fac35595069f9f4c6"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod99-paths.json": "346e7ff92f1247a2464cc60cc37f6f82c7597d06b8e5471fac35595069f9f4c6",
+      "tests/product_tools/test_v1_routed_packets.py": "5a00ad343ca9619b64dd11435dcb471fe1b0f7aba0b98943e2713d3fbdcdf47a",
+      "dcatpfi_tools/service_ep_reference.py": "62f76d54963c03d61501e36affb803b18dc29295afc4d8fca80668773afbc572",
+      "dcatpfi_tools/service_ep_scale.py": "3d63efb75fb6881d6fde7223e975b803a3652850cf9a163ee09751194b49ad01",
+      "fault_injection/b3/service_routed_inputs.py": "bda9be0e29f542bd10a108717bc83062dbc8c8c11696b46d85a88ce2a3dd7f8e",
+      "dcatpfi_tools/service_ep_inputs.py": "f2065322d7b16730884fa0660c01580200cd2ccd9d1ae129b8dca7d5f80e716b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev100-final.json": "d9bfdc4b96705e8d1a179e5fcbc09b0694a4b2c735ccd9dd8052f66f77af3766",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev100-audit.json": "2b5b1427596cc736d1d168df9fa4ec05da694108e04d7ac667d327e08c3933ee",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev100.json": "0cd5040d242f4f95554268776f1f350284dfe0fc92aff8e704102cba3c0854dc",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev100-installed.json": "917194262d47ce0f3f11d99c5bc0c78d35bea51e86dadeb28eba666e70fd0b58",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod100b-review.json": "d21e61cda5bc18acc227dd3c51e99920ecd96cef256319a17ad7154bf7600576"
     },
     "preflight_only": [
       "qkl12",
@@ -10644,7 +10704,7 @@
       "path": "../../outputs/01a24e14-8d23-7570-8fea-765708735e5e/side-coverage-undo-dp2-20261218",
       "sha256sums": "568809ad2a9409ed099253329e13132982c017a24bc6a61c03a71efa7c39441c",
       "verified": 32,
-      "next": "基于 vprod96 的 4386 条路由核对真实 W4 读者，冷启新实例前先验证分派、保护和回收。",
+      "next": "修正 Trace.install 在分离绑定阶段引用不存在的局部变量，补真实挂接与撤销 CPU 对照，后续只在新制品验证未执行项。",
       "completed_scopes": [
         "qprod87/vprod87",
         "qprod90/vprod90 全组容量和回滚",
@@ -11412,6 +11472,94 @@
         "after_home_gib": 74
       },
       "path_audit": "346e7ff92f1247a2464cc60cc37f6f82c7597d06b8e5471fac35595069f9f4c6"
+    },
+    "dev100_pack_first_error": {
+      "commit": "86baa1de",
+      "error": "MISSING_SERVICE_MODULE:dcatpfi_tools.service_dedicated_worker -> dcatpfi_tools.service_ep_inputs",
+      "wheel_created": false,
+      "devices_used": false
+    },
+    "dev100v": {
+      "previous": {
+        "previous": null,
+        "stage": "PREFLIGHT_FAILED",
+        "wheel": "f1e4ed5e95bd667571d9837407b55b1ec8db3857a6e5f75ba29a901ccc7eef0f",
+        "installed": "cf58c1c00a5877cb3c6d91d827ca7afeeec89948f14942d4984d493ef3b71020",
+        "commit": "96fb2a48cea9aad196e5b38bd9585ec4888f3cb3",
+        "job": "vprod100",
+        "scope": "V4.1 四层小样 TP2/EP2 显式路由专家 W4A8 六个变体 dcat 与蓝区 CFE 两入口，按生产端可见性及真实读者分别审查，20 临时原址借用需逐字节回滚。",
+        "qualification_granted": false,
+        "inputs": "244952e002489652f9d02090fd33f3a754d6d00608e1330fdddd8627edbbdcab",
+        "error": "IMAGE_PRODUCER_ENV",
+        "devices_used": false,
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod100",
+        "hashes": {
+          "check/state.json": "77093f0615b9bbda2fd3a88fee376dcf86c359b26b01f1580b8295cd59a51bc0",
+          "check/trial.log": "c1d839fbbad31e74ddc8247f8ccc35dda950f1fddd4055504e0c0450a39ba299",
+          "check/files.json": "664d205c270ad47aed3fd8937842d86a580524327dfec0eeb3b134d2991d6973",
+          "in/inputs.json": "244952e002489652f9d02090fd33f3a754d6d00608e1330fdddd8627edbbdcab"
+        }
+      },
+      "stage": "RELEASED_ATTACH_ROLLED_BACK",
+      "wheel": "f1e4ed5e95bd667571d9837407b55b1ec8db3857a6e5f75ba29a901ccc7eef0f",
+      "installed": "cf58c1c00a5877cb3c6d91d827ca7afeeec89948f14942d4984d493ef3b71020",
+      "commit": "96fb2a48cea9aad196e5b38bd9585ec4888f3cb3",
+      "job": "vprod100b",
+      "scope": "V4.1 四层小样 TP2/EP2 显式路由专家 W4A8 六个变体 dcat 与蓝区 CFE 两入口，按生产端可见性及真实读者分别审查，20 临时原址借用需逐字节回滚。",
+      "qualification_granted": false,
+      "inputs": "325e4b5ac05a506a10c0ca390a40db92bf3f46296ff2445137112e0f7ba8a33f",
+      "check_state": "dddf2b25492aeeba7c0488399324c95cc3a5c81060b8cdbfc206df50b8db9444",
+      "precheck": "324409e191be4e8d734031844e434d88fadfb06fc9c0ce6b090f13d7492e9e82",
+      "window": {
+        "name": "vprod100b",
+        "manual": true,
+        "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，明确局部 *.mlp.experts.routed_experts 4 处路由投影。路由专家 9、10 逐行、11、20、31、37 的动态门控与实际激活读者，20、31 另核下投影。临时操作数，20 必须原址恢复。",
+        "wheel": "f1e4ed5e95bd667571d9837407b55b1ec8db3857a6e5f75ba29a901ccc7eef0f",
+        "inputs": "325e4b5ac05a506a10c0ca390a40db92bf3f46296ff2445137112e0f7ba8a33f",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod100b",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "RELEASED_ATTACH_ROLLED_BACK",
+        "check": "324409e191be4e8d734031844e434d88fadfb06fc9c0ce6b090f13d7492e9e82",
+        "rows": [
+          9,
+          10,
+          11,
+          20,
+          31,
+          37
+        ],
+        "preflight_note": "守卫、端口、设备空闲，卡2/5 OK，ATK 识别器为空，/home 74 GiB。无设备预检回执通过，复核 17 件仅入口脚本修正。",
+        "controller": 657543,
+        "guard": 1797609876.933354,
+        "deadline": 1797613476.933354,
+        "checkpoint": "RELEASED",
+        "last_observed": "2026-12-19T00:07:10+08:00",
+        "sample_layers": 4,
+        "guard_ended": true,
+        "ended": 1797610060.2098844,
+        "archive": "bf394cb919775f5aa226b1d5ee78ed2ae260ff2a25bf8dae643a19b89bf0beaa",
+        "release": {
+          "completed": 0,
+          "elapsed": 168.93409570399672,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 1,
+        "summary": "vprod100b 挂接期两秩均报 inv 未定义，第 9 行故障期 0 请求。全组回滚、空闲及字节复核通过，退出后框架强制回收，卡 2/5 健康空闲。",
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "report": "vprod100b-review.json",
+        "after_home_gib": 74
+      }
     }
   },
   "device_hold": {

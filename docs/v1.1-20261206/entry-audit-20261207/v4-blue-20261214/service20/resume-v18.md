@@ -335,3 +335,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - vprod98 已结束，守卫 384440，停止经核实的卡 5 ATK 3cd842896c05，未删除。原件 .codex-tmp/dcat-blue-1215-service-vprod98/evidence.tar.gz，SHA256 774b4c0e02597bf9abd260dfb5f707ee6b593a59d9adcf4dea8b8bbb7ff6f88b。[首败](vprod98-review.json)保留，完成 0/12。双秩 clean 已审计，独立实例和隔离释放，卡 2/5 OK，无占用或计算进程，/home 余 75 GiB。后续核临时操作数的具体失败条件，不重开同版。
 
 - vprod99 已收尾。dev99 提交 735a04c2，守卫 469587。仅停止经核实卡 2 的 ATK 5db6832997a6，无删除。原件 `.codex-tmp/dcat-blue-1215-service-vprod99/evidence.tar.gz`，SHA256 ea3253eb6d11ec46a365db0b6c0cc599826314508ea26d8e0cd129b8c194c5fa。退出码 0，隔离解除，双卡 OK，本任务无进程，/home 余 74 GiB。后续出现新 PTQ 映射，每次开窗重新查占用。见[实测范围](projection-inventory.md)及[路径核对](vprod99-paths.json)。下一步核 V4.1 W4 路由专家临时操作数和真实读者，按 §4.4 顺序。
+
+- vprod100b 守卫 657543 已结束，原件 .codex-tmp/dcat-blue-1215-service-vprod100b/evidence.tar.gz SHA256 bf394cb919775f5aa226b1d5ee78ed2ae260ff2a25bf8dae643a19b89bf0beaa。仅停止实占卡 5 的 ATK 5caf1271c4be。第 9 行挂接报 inv 未定义，[两秩已回滚](vprod100b-review.json)，退出前两个正常请求完成。退场出现 EngineDeadError、强制回收和 4 个共享内存告警。专用容器已撤，卡 2/5 OK 无句柄和计算进程，/home 74 GiB。修复绑定依赖的来源后按影响范围复验。
