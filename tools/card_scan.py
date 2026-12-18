@@ -6,20 +6,33 @@ from pathlib import Path
 from p3_docker_inventory import inspect_listed
 
 
+def ended(cid, invoke):
+    """Require a second daemon observation of this exact container's exit."""
+    found,gone=inspect_listed([cid],invoke)
+    if gone:
+        return gone==[cid]
+    item,=found
+    state=item['State']
+    return item['Id']==cid and state['Status'] in ('exited','dead') and state['Running'] is False
+
+
 def top(item, invoke=subprocess.run):
     cid=item['Id']
     if item['State']['Status'] in ('exited','dead') and not item['State']['Running']:
         return None
     result=invoke(['docker','top',cid,'-eo','pid'],capture_output=True,text=True,timeout=12)
     if result.returncode:
-        found,gone=inspect_listed([cid],invoke)
-        if gone or (found[0]['State']['Status'] in ('exited','dead') and not found[0]['State']['Running']):
+        if ended(cid,invoke):
             return None
         raise RuntimeError('LIVE_TOP_FAILED:'+cid+':'+result.stderr[:240])
     lines=result.stdout.split()
     if not lines or lines[0]!='PID' or not all(x.isdigit() for x in lines[1:]):
         raise ValueError('INVALID_PID_TABLE:'+cid)
     pids={int(x) for x in lines[1:]}
+    # Docker may return a successful, header-only table during --rm.
+    # Never interpret a missing live init PID or a changed PID as idle.
+    if not pids and item['State']['Running'] is True and item['State']['Pid']>0 and ended(cid,invoke):
+        return None
     if item['State']['Pid'] not in pids or 0 in pids:
         raise ValueError('INCOMPLETE_PID_TABLE:'+cid)
     return pids

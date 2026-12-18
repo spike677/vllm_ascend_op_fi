@@ -26,10 +26,27 @@ class TestScan(unittest.TestCase):
         for fresh in (state('exited'), Resp([],1,'[]','Error: No such object: '+CID)):
             r=scan(state(),Resp([],1,'','conflict'),fresh)
             self.assertEqual(inventory(r),([],[CID]))
+    def test_empty_table_needs_fresh_exit(self):
+        for fresh in (state('exited'), state('dead'), Resp([],1,'[]','Error: No such container: '+CID)):
+            r=scan(state('running',[5]),Resp([],0,'PID\n',''),fresh)
+            self.assertEqual(inventory(r),([],[CID]))
+            self.assertEqual(r.call_args_list[-1].args[0],['docker','inspect',CID])
+
+    def test_gone_is_not_an_idle_device_proof(self):
+        r=scan(state('running',[5]),Resp([],0,'PID\n',''),state('exited'),
+               Resp([],1,'',''),Resp([],0,'101',''))
+        with tempfile.TemporaryDirectory() as dst, contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaisesRegex(RuntimeError,'OPEN_DEVICE_OR_SCAN_ERROR:5'):
+                preflight(dst,r)
+
     def test_invalid_must_alert(self):
         for seq in ([state(),Resp([],1,'','failure'),state()],
                     [state(),TimeoutExpired('top',12)],
                     [state(),Resp([],0,'PID\n72','')],
+                    [state(),Resp([],0,'PID\n',''),state('running',[2])],
+                    [state(),Resp([],0,'PID\n',''),state('restarting')],
+                    [state(),Resp([],0,'PID\n',''),Resp([],1,'','daemon down')],
+                    [state(),Resp([],0,'PID\n',''),Resp([],1,'','Error: No such object: '+'b'*64)],
                     [state(),Resp([],0,'','')],
                     [state(),Resp([],1,'','gone'),Resp([],1,'','daemon down')],
                     [state('running',[2,4]),Resp([],0,'PID\n73','')]):
