@@ -26,7 +26,7 @@ class FakeTransport(Engines):
     """Use a single native return containing both real CPU bindings."""
     def __init__(self,path,error):
         super().__init__(path,error)
-        self.front={'engines':(0,)}
+        self.front={'engines':(0,), 'api_count':1}
         self.identity=[dict(rank=i,capacity=1,runtime=dict(dp=1,model_role='index_query'),
                             boot=self.boots[str(i)]) for i in self.members]
         self.pair.site='vision.patch_embed.proj'
@@ -72,7 +72,8 @@ class DedicatedSingleTest(unittest.IsolatedAsyncioTestCase):
                 f.gate.local=d
                 cx=f.pair.ctx
                 ctx=Transition(cx.service,cx.generation,cx.owner,(0,1),False,True,False,'enable')
-                census=dict(run=ctx.service,apis=[0],api_count=1,tp={0:[0,1]},ep=[0,1],
+                census=dict(run=ctx.service,apis=[0],api_count=1,
+                            api_roster={0:dict(pid=1,boot='b')},tp={0:[0,1]},ep=[0,1],
                             prefix=False,async_scheduling=False,profile='v41',width=2,development_only=True)
                 c=dp.PairedControl(f.gate,census)
                 ev=dict(site=f.pair.site,discovery={'0':dict(witness='x'),'1':dict(witness='y')},permit='p')

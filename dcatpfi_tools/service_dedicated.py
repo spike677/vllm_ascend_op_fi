@@ -11,7 +11,8 @@ import secrets
 import time
 
 from .service_control import Controller
-from .service_dedicated_gate import Middleware, PairGate, lease, read_record, save
+from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
+                                     read_record, registered_apis, save)
 from .service_dedicated_worker import environment, single_engine
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
@@ -72,6 +73,7 @@ class PairedControl:
         self.lock,self.timeout=asyncio.Lock(),150
         self.current=self.failure=self.pinned=None
         self.completed=self.generation=0
+        registered_apis(self.d.front,census)
         self.single=isinstance(self.d,single.SingleDiscovery)
         if self.single:
             require(gate.index==0 and census['apis']==[0] and census['api_count']==1
@@ -84,7 +86,7 @@ class PairedControl:
             self.groups=((0,1),)
             return
         self.groups=tuple((r,) for r in self.members)
-        require(gate.index==0 and census['apis']==[0,1] and census['api_count']==2
+        require(gate.index==0 and self.members==(0,1) and census['tp']=={0:[0],1:[1]}
                 and census['lb']=='internal' and census['development_only'] is True
                 and census['profile']=='q4' and census['width']==1 and self.prefix is True
                 and census['async_scheduling'] is True and self.d.front['engines']==(0,1)
@@ -130,7 +132,7 @@ class PairedControl:
                 (not empty or encoder['caches']==dict(encoder_outputs=0)))
 
     async def switch(self,ctx,name,evidence,start):
-        # A shared file lease covers calls from both API processes, including
+        # A shared file lease covers calls from every API process, including
         # cancellation and final delivery. Only API 0 can enter this socket.
         root=self.gate.root
         try:
@@ -315,21 +317,33 @@ async def start(app):
         view=await snapshot(discovery,sorted(PATCH_NAMES),phase='startup')
         view['scheduler_sources']=sources
         view['dedicated']=True
+        count=discovery.front['api_count']
+        require(type(count) is int and count in (1,2) and type(gate.index) is int
+                and 0<=gate.index<count,'API_LAYOUT')
         path=directory/('start-'+str(gate.index))
+        # The run directory is private and never reused. Duplicate processes
+        # must not overwrite the original registration during startup.
+        (directory/('registration-'+str(gate.index))).touch(exist_ok=False)
         require(not path.exists(),'API_RESTART')
         save(path,view)
         gate.reader=asyncio.create_task(gate.respond())
         if gate.index==0:
-            async def peer():
-                while not (directory/'start-1').exists():
+            indexes=range(count)
+            paths=[directory/('start-'+str(i)) for i in indexes]
+            async def peers():
+                while not all(p.is_file() for p in paths):
+                    require(not (directory/'isolated').exists(),'PEER_FAILED')
                     await asyncio.sleep(.1)
+            await asyncio.wait_for(peers(),90)
+            check_registrations(directory,indexes)
+            records=[read_record(p) for p in paths]
+            require(all(r['scheduler_sources']==sources and r['dedicated'] is True
+                        and r['frontend']['api_index']==i for i,r in enumerate(records)),
+                    'PEER_SOURCES')
             if single_engine():
-                census=discovery.census(read_record(path))
+                census=discovery.census(records[0])
             else:
-                await asyncio.wait_for(peer(),90)
-                other=read_record(directory/'start-1')
-                require(other['scheduler_sources']==sources and other['dedicated'] is True,'PEER_SOURCES')
-                census=merge_views([read_record(path),other])
+                census=merge_views(records)
             control=PairedControl(gate,census)
             await gate.confirm(census,'startup')
             gate.listener=LocalControl(control)

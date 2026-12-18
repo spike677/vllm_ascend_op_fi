@@ -25,7 +25,7 @@ class Engines:
         self.error=error
         self.paused=False
         self.calls=[]
-        self.front={'engines':(0,1)}
+        self.front={'engines':(0,1), 'api_count':2}
         self.client=self
         self.engine=NS(engine_core=self)
         self.args=None
@@ -37,7 +37,7 @@ class Engines:
                      inflight=0,quarantined=False)
 
     async def confirm(self,*a):
-        return {i:dict(accepted=7) for i in self.members}
+        return {i:dict(accepted=7) for i in self.pair.census['apis']}
 
     def abort(self,why):
         self.gate.quarantined=True
@@ -99,8 +99,12 @@ class Engines:
 
 
 class DedicatedTests(unittest.IsolatedAsyncioTestCase):
-    async def attempt(self,root,error):
+    async def attempt(self,root,error,api_count=2):
         e=Engines(root,error)
+        e.front['api_count']=api_count
+        if api_count==1:
+            e.pair.census.update(apis=[0],api_count=1)
+            del e.pair.census['api_roster'][1]
         c=dp.PairedControl(e.gate,e.pair.census)
         with patch.object(dp,'lease',locked),patch.object(dp,'frontend',return_value=e.front):
             ev=dict(site=e.pair.site,discovery={str(r):dict(witness='w') for r in (0,1)},permit='x')
@@ -111,6 +115,36 @@ class DedicatedTests(unittest.IsolatedAsyncioTestCase):
                 c.generation=e.pair.ctx.generation
                 reply=await c.command('clean',dict(expected=c.current))
         return e,c,reply
+
+    async def test_one_api_still_requires_two_engines(self):
+        for err in (None,'missing','applied','foreign','late_max'):
+            with self.subTest(error=err), tempfile.TemporaryDirectory() as folder:
+                e,c,r=await self.attempt(Path(folder),err,1)
+                self.assertEqual(r['exit_code'],0 if err is None else 4 if err=='applied' else 5)
+                self.assertEqual(e.gate.quarantined,err in ('foreign','late_max','missing'))
+                if err is None:
+                    self.assertTrue(r['recovery_proven'])
+                    self.assertEqual(len(r['ranks']),2)
+                    self.assertEqual(e.calls.count('pause_generation'),2)
+                    self.assertEqual(e.calls.count('resume_scheduler'),2)
+
+    def test_invalid_api_roster(self):
+        from copy import deepcopy
+        with tempfile.TemporaryDirectory() as folder:
+            e=Engines(Path(folder),None)
+            for change in ({'api_count':1},{'apis':[0,0]}, {'apis':[0]},
+                           {'api_roster':{0:{}}}, {'api_roster':dict.fromkeys([0,1],dict(pid=1,boot='s'))}):
+                with self.subTest(change=change),self.assertRaises(ValueError):
+                    dp.PairedControl(e.gate,dict(deepcopy(e.pair.census),**change))
+            p=Path(folder)
+            (p/'start-0').touch()
+            dp.check_registrations(p,[0])
+            with self.assertRaisesRegex(ValueError,'API_REGISTRATION_DRIFT'):
+                dp.check_registrations(p,[0,1])
+            (p/'start-1').touch()
+            dp.check_registrations(p,[0,1])
+            with self.assertRaisesRegex(ValueError,'API_REGISTRATION_DRIFT'):
+                dp.check_registrations(p,[0])
 
     async def test_clean_and_rollback(self):
         for err in (None,'drained','applied'):

@@ -33,6 +33,26 @@ def lease(folder, exclusive):
         yield True
 
 
+def registered_apis(front, census):
+    """Validate the runtime client roster independently of engine/Worker groups."""
+    count = front['api_count']
+    require(type(count) is int and count in (1, 2) and type(census['api_count']) is int
+            and census['api_count'] == count, 'CLIENT_COUNT')
+    roster = census['api_roster']
+    expected = list(range(count))
+    require(census['apis'] == expected and all(type(i) is int for i in census['apis'])
+            and type(roster) is dict and all(type(i) is int for i in roster)
+            and set(roster) == set(expected), 'INCOMPLETE_API_ROSTER')
+    for field in ('pid', 'boot'):
+        require(len({roster[i][field] for i in expected}) == count, 'DUPLICATE_API')
+    return expected
+
+
+def check_registrations(folder, indexes):
+    require({x.name for x in folder.glob('start-*')} == {'start-'+str(i) for i in indexes},
+            'API_REGISTRATION_DRIFT')
+
+
 class PairGate:
     """Exclusive test traffic. All ASGI processes hold the same kernel lease for the entire call."""
     def __init__(self, folder, discovery):
@@ -68,8 +88,8 @@ class PairGate:
         save(self.root/'review',marker)
         data = {}
         end = time.monotonic()+10
-        apis=census['apis']
-        require(apis in ([0],[0,1]) and set(census['api_roster'])==set(apis),'INCOMPLETE_API_ROSTER')
+        apis=registered_apis(self.local.front,census)
+        check_registrations(self.root,apis)
         while len(data)<len(apis):
             require(time.monotonic()<end,'API_BARRIER_TIMEOUT')
             require(not (self.root/'isolated').exists(),'API_ISOLATED')
@@ -87,6 +107,7 @@ class PairGate:
                 data[i]=x
             if len(data)<len(apis):
                 await asyncio.sleep(.04)
+        check_registrations(self.root,apis)
         return data
 
     async def close(self):
