@@ -5558,8 +5558,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod105b",
-    "next_action": "仅做 vprod106 同镜像无设备预检，确认符号及哈希、卡 2/5、空间和独占后手工开窗。",
-    "updated_at": "2026-12-19T01:22:32+08:00",
+    "next_action": "先复核卡 2/5、控制器、端口与磁盘。具备条件先 vprod106，再 vprod107。并行用 105b 末两行路由设计第 20 行定点输入。",
+    "updated_at": "2026-12-19T01:33:50+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -7043,12 +7043,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T01:22:32+08:00",
+    "at": "2026-12-19T01:33:50+08:00",
     "head_at_check": "72b51298ad5765a0fb5f85eae66352295c617470",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "仅做 vprod106 同镜像无设备预检，确认符号及哈希、卡 2/5、空间和独占后手工开窗。",
-    "status": "vprod106 已封装，未占卡。",
+    "action": "先复核卡 2/5、控制器、端口与磁盘。具备条件先 vprod106，再 vprod107。并行用 105b 末两行路由设计第 20 行定点输入。",
+    "status": "vprod106、107 的独立预检及输入摘要已核，两卡健康，/home 74 GiB，5 仍有非 ATK 任务。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -7763,7 +7763,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "a33520bb833167c82d689205f1047be0aa8fa1f861bff257daa5a744f9e5c057",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "db33e468704164b706f8c8dc641d27523d6dd89c36a90f77f1314bbf11b34d20",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -7771,7 +7771,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "83f184e72746962453b2c0692b7a448f233bbbdf21228489977f567eba5f931a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "ba698a780ca19e13fa38fac91adf9a02cad127b52038732c95f40a3b3a6c6c53",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -8259,7 +8259,9 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev106.json": "7d8a172034cc36f84a9aba7c4fab983c5da02a73b28218a5ae3638992a4bfd71",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev106-installed.json": "83fbcf2c644f83fe632595e3db83724c48a8d40ca1177b45c8bda15fca6b597a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-coverage105.json": "730a9203db04b5a1b41d9f8cb2d20f95bf7121e19f0de24cc449732b9c437eed",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod105b-samples.json": "bec21eb7176c1dea14b653ed7c425832cb245954bbc486f3fa93161447f0591e"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod105b-samples.json": "bec21eb7176c1dea14b653ed7c425832cb245954bbc486f3fa93161447f0591e",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev107.json": "0e78695ec4a8cb522dd327110eeeb69b3c2c22b22b03ceddafba979f5b5833be",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev107-installed.json": "ef7979e2b729c3b135c669eff0798d9348d7b00c3a7df2d0f214ecefa499ca5d"
     },
     "preflight_only": [
       "qkl12",
@@ -11999,7 +12001,86 @@
       "job": "vprod106",
       "scope": "V4.1 四层样板单 API TP2 EP2 的 6 个主查询与索引查询位置。验证单题与多请求，7 变体双入口，按各次实收行及尾段审查。",
       "qualification_granted": false,
-      "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84"
+      "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84",
+      "check_state": "d729ddb71fceec5e8dff9dd3854675f0a976554dba6825cfd299b7a1230c7a82",
+      "precheck": "66c480efb68c6143f7f964a2d144c6150b56b2d1f60419744fc6dad666c18d14",
+      "guards_before_open": [
+        {
+          "time": 1797614577,
+          "cards": [
+            2,
+            5
+          ],
+          "home_gib": 74,
+          "occupant": "baaaa59598b5 /d75mla_261218115610_full32_5",
+          "process": 1371508,
+          "comm": "python3",
+          "card": 5,
+          "atk": false,
+          "action": "no_start"
+        },
+        {
+          "time": 1797614637,
+          "occupants": [
+            "cbb2a64ead23 /d75mla_261218115610_full90_2",
+            "baaaa59598b5 /d75mla_261218115610_full32_5"
+          ],
+          "pids": [
+            1384931,
+            1371508
+          ],
+          "action": "no_start",
+          "cards": [
+            2,
+            5
+          ],
+          "atk": false
+        },
+        {
+          "checked_at": "2026-12-19T01:30:02+08:00",
+          "preparation": {
+            "name": "vprod106",
+            "manual": true,
+            "scope": "第 4.4 节 V4.1 TP2 EP2 四层小样，显式局部 *.self_attn.*，4 个主查询和 2 个索引查询。7 个临时变体，逐请求压缩和同批尺度需独立实证，第20行需原址恢复。",
+            "wheel": "809844a010f94e340e8dc2c296bacd5e1cb2bbe16d364826369ab289f54cd56a",
+            "inputs": "50aa988e78838d8fd39d596060e3e797157de7420986591496a06e9e603bad84",
+            "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod106",
+            "cards": [
+              2,
+              5
+            ],
+            "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+            "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+            "qualification_granted": false,
+            "status": "PRELAUNCH",
+            "check": "66c480efb68c6143f7f964a2d144c6150b56b2d1f60419744fc6dad666c18d14"
+          },
+          "action": "no_start",
+          "card": 5,
+          "process": 1457841,
+          "comm": "python3",
+          "guard": false,
+          "device": false,
+          "receipt": "01:29:53 无 launch.log、bounded.jsonl、device、守卫或本任务服务"
+        }
+      ],
+      "verified_preflight": true,
+      "devices_used": false
+    },
+    "dev107": {
+      "previous": null,
+      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "wheel": "1754e10e10c3d2997d0be391185491009456beeaef085bdf97bf7bc0c158f2dc",
+      "installed": "9814e396d9979f90f78184e5b3b3900019419cd9a51539d25340ceb438e997bb",
+      "commit": "07cbd1e6771d85d02e9c49d8fbcfecab1f1f5972",
+      "job": "vprod107",
+      "scope": "V4.1 四层样板单 API TP2 EP2 的 4 对共享专家门控和下投影。验证单题与多请求，7 变体双入口，按各次实收行及尾段审查。",
+      "qualification_granted": false,
+      "inputs": "8c6ab681e47e16681cb40edc3e1616b48e1ab6b8a0a80acea75e0b27d0331f50",
+      "check_state": "8d546d3c0d121f5e821071543237b841e78e703eace9a9056f94a20f8db42f89",
+      "precheck": "6028b2cef9938022160414c4b61756d0575f80292223b9df85b1261da017bcb7",
+      "verified_preflight": true,
+      "devices_used": false
     }
   },
   "device_hold": {

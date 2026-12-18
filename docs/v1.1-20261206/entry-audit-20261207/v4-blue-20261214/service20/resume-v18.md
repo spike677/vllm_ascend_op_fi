@@ -345,3 +345,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - qprod103 守卫 959383 已于 00:54:52 结束。归档 .codex-tmp/dcat-blue-1215-service-qprod103/evidence.tar.gz SHA256 8982b240e80f907eae6807c410ef2e329862897100b98c538f7394a1af8e0756。4 项完成，第 5 项查询错步，5 次状态恢复，见[复核](qprod103-review.json)。未停 ATK，容器已撤，卡 2/5 健康无占用，/home 74 GiB。下一制品 4656fc54 限同一显式选点，核原生双入口 7 项，保留单次读数不一致，自动接续关闭。
 
 - 12 月 19 日 01:20:38 qprod105b 守卫 1155701 正常结束。原件 .codex-tmp/dcat-blue-1215-service-qprod105b/evidence.tar.gz SHA256 2ce46f16d5bcb28fc28950bb7b928d025649f319a982cd20524013c21d1b6664。14 次恢复及审计通过，[6/7 选中范围通过](qprod105b-review.json)。第 20 行第 1 秩没有相邻候选。[1 次补采](qprod105b-samples.json)对齐，无故障写重发。未停 ATK，容器已撤，退出前在途和未决均为 0。复查两卡 OK，无句柄，/home 74 GiB。dev106 在独立目录准备 V4.1 四层样板 V1、TP2/EP2 六个查询投影的混批验证。
+
+- 12 月 19 日 01:33 两份无设备预检通过。[dev106](build-dev106.json) 先行，[dev107](build-dev107.json) 后续，封存输入、预检 SHA 见 queue-state 的 handoff.dev106、dev107。卡 5 暂由非 ATK 使用。未开窗，未自动入队。接续时先查卡 2/5、端口、守卫、剩余空间和归档，仍用原封装。
