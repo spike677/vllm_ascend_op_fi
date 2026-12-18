@@ -225,3 +225,7 @@ qdpn57 无写入对照已结束。[配对结果](qdpn57-paired.json)与 [dev59 �
 ## 12 月 18 日 · 单 API 收尾及 TP2 通信
 
 qapi59b 已完成，见[归档索引](dp2-dedicated56.md)。检查第 38 行时使用 [dev60](build-dev60.json) 的专用只读诊断，按 qtp60、vtp60 顺序分别复核实际收发及读者。首先读 queue-state 的 current_window，核同名远端目录的 bounded.jsonl、device 下的 discovery-startup、discovery-final、release 和 state。结束后查 files.json、端口、容器、守卫和卡位。无当前窗才可手动安排下一项。通信数值、Native 符号与注入资格分列。冻结前量化八行的目标清单及重载证据按 PLAN §4.4。
+
+## 12 月 18 日 · 第 38 行 TP2 复核
+
+qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守卫已撤销，无在途请求和设备续跑。见[原件及证据边界](communication38.md)。先看 [queue-state](queue-state.json) 的 current_window 和 handoff.dev66。8 份首步 HCCL 设备操作已与收发指针、原调用、消费对齐，不需重开相同测量。接续先核双引擎、各自 TP 组和分散归约的适用性，保留真实符号与 Native 变体缺口。随后按 PLAN §4.4 做全位置清单、同代绑定和原生重载对照。未取得现场或正式资格。
