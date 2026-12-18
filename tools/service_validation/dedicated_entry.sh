@@ -23,8 +23,10 @@ IFS=: read -ra paths <<< "$PYTHONPATH"
 for path in "${paths[@]}"; do
   [[ "$path" == /usr/local/Ascend/* && "$path" != *..* ]] || exit 3
 done
-if [[ "$(python -I -c "import json;print(json.load(open('/trial/profile.json')).get('protocol','visual'))")" == tp-sum ]]; then
-  export DCAT_DEDICATED_TASK=tp-sum DCAT_SERVICE_PROFILE=q4-tp2 DCAT_DEDICATED_DP=isolated-q4-1x2
+protocol="$(python -I -c "import json;print(json.load(open('/trial/profile.json')).get('protocol','visual'))")"
+if [[ "$protocol" == tp-sum || "$protocol" == projection-reload ]]; then
+  [[ "$protocol" != projection-reload || "$2" == q4 ]]
+  export DCAT_DEDICATED_TASK="$protocol" DCAT_SERVICE_PROFILE=q4-tp2 DCAT_DEDICATED_DP=isolated-q4-1x2
 fi
 if [[ "$2" == v41 ]]; then
   export DCAT_SERVICE_PROFILE=v41-tp2-ep2 VLLM_USE_V2_MODEL_RUNNER=0 DCAT_DEDICATED_DP=isolated-v41-1x2

@@ -16,8 +16,16 @@ def v41():
     return os.environ.get('DCAT_DEDICATED_DP') == 'isolated-v41-1x2'
 
 
+def rehearsal():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'
+
+
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
+    if rehearsal():
+        from fault_injection.b3.service_catalogue import PROJECTION
+        require(single_engine() and not v41(), 'RELOAD_TP2_Q4_ONLY')
+        return tuple(n for n,c in CONTRACTS.items() if c.role==PROJECTION)
     if task == 'tp-sum':
         require(single_engine(), 'TP_SUM_REQUIRES_TP2')
         return (TP_NAME,)
@@ -83,8 +91,18 @@ class DedicatedWorker:
             require(obj is None or obj.key is None, 'ACTIVE')
         with torch.inference_mode():
             if single_engine():
-                row = sw.ServiceExtension.dcat_service(self,stage,data)
+                if rehearsal() and stage=='resolve':
+                    require(data['names'] and set(data['names'])<=set(scope()),'RELOAD_CATALOGUE')
+                    row=sw.ServiceExtension.dcat_service(self,stage,dict(data,names=[]))
+                else:
+                    row=sw.ServiceExtension.dcat_service(self,stage,data)
                 require(row.get('ok') is True, 'SINGLE_WORKER_READ')
+                if rehearsal():
+                    from .service_discovery import projection_start, projection_sites
+                    if stage=='identity':
+                        projection_start(self,row['identity'])
+                    if stage=='resolve':
+                        projection_sites(self,data['names'],row)
             else:
                 row = observe(self,stage,data)
             if stage == 'status':
@@ -93,7 +111,20 @@ class DedicatedWorker:
                            encoder=worker(self.model_runner,'v41' if v41() else 'q4'), synchronized=True)
             return row
 
+    def dcat_reload_evidence(self, stage, data):
+        from .service_dedicated_gate import read_record
+        from fault_injection.b3.service_reload_evidence import observe as inspect_reload
+        require(rehearsal() and stage in ('before','after') and set(data)=={'operation','boots'},
+                'RELOAD_ONLY')
+        directory=environment()
+        run=launch()
+        require(read_record(directory/'hold')==dict(service=run,operation=data['operation'],
+                action='reference-reload',stage=stage) and
+                not any((directory/k).exists() for k in ('open','isolated','permit.json')), 'RELOAD_HOLD')
+        return inspect_reload(self,stage,data,run)
+
     def dcat_visual_step(self, stage, data):
+        require(not rehearsal(),'RELOAD_FORBIDS_BINDING')
         import torch
         import torch_npu
         from vllm.distributed.parallel_state import get_world_group, get_tp_group, get_dp_group, get_ep_group

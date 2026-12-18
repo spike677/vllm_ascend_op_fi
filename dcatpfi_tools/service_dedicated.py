@@ -13,7 +13,7 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope
+from .service_dedicated_worker import environment, single_engine, scope, rehearsal
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, require, frontend
 from .service_replica_target import visual_target
@@ -39,7 +39,7 @@ def validate(args):
     if single.q4_tp():
         require(args.port==19729 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format!='dummy' and single.single_api_arg(args)
-                and scope()==(TP_NAME,), 'Q4_TP_LAYOUT')
+                and (scope()==(TP_NAME,) or rehearsal()), 'Q4_TP_LAYOUT')
     elif single_engine():
         require(args.port==19731 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format=='dummy' and single.single_api_arg(args),'SINGLE_LAYOUT')
@@ -65,12 +65,19 @@ def require_idle(row):
 
 class PairedControl:
     # Keep CLI status, selection, generation, owner and compare-and-clean semantics identical.
-    command=Controller.command
+    async def command(self,action,payload):
+        require(self.rehearsal==rehearsal(),'DEDICATED_TASK_DRIFT')
+        if self.rehearsal:
+            from .service_reload_control import command as reference
+            return await reference(self,action,payload)
+        return await Controller.command(self,action,payload)
+
     inspect=Controller.inspect
     environment=Controller.environment
     metadata=Controller.metadata
 
     def __init__(self,gate,census):
+        self.rehearsal=rehearsal()
         self.gate, self.census, self.d = gate,census,gate.local
         self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
         self.service,self.prefix=census['run'],census['prefix']

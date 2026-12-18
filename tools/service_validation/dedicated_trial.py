@@ -22,6 +22,12 @@ from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME
 require=cases.require
 PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
+RELOAD=PROFILE.get('protocol')=='projection-reload'
+TP2=TP_SUM or RELOAD
+require(RELOAD==(os.environ.get('DCAT_DEDICATED_TASK')=='projection-reload'),'RELOAD_ENV')
+if RELOAD:
+    require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
+                                     protocol='projection-reload',api_count=1),'RELOAD_PROFILE')
 TRACE=PROFILE.get('measurement')=='tp-profiler'
 require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
@@ -29,10 +35,10 @@ API_COUNT=PROFILE.get('api_count')
 require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT in (1,2)),
         'SEALED_API_COUNT')
 API_ARGS=[] if API_COUNT is None else ['--api-server-count',str(API_COUNT)]
-COMMAND=(SINGLE if V41 or TP_SUM else cold.COMMAND)[:-4]+API_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
+COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME)}
-ORDER=[TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
+ORDER=[] if RELOAD else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
 PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
 RUN=secrets.token_hex(16)
 ROOT=Path('/tmp')/RUN
@@ -40,6 +46,8 @@ SOCKET=ROOT/'control.sock'
 
 
 def paired_control():
+    if RELOAD:
+        return False
     profile=json.loads(Path('/trial/profile.json').read_bytes())
     if TP_SUM:
         expected=dict(model='v41' if V41 else 'q4',operation='dedicated-visual',protocol='tp-sum')
@@ -70,7 +78,7 @@ def initialize():
         save('shared-memory',attest(os.statvfs('/dev/shm')))
     require(not os.environ.get('PYTHONHOME') and not os.environ.get('DCAT_SERVICE_ENABLED')
             and not os.environ.get('DCAT_SERVICE_MEASURE') and not os.environ.get('LD_PRELOAD')
-            and len(PUBLIC)==len(ORDER)==(1 if TP_SUM else 2 if V41 else 4),'RUNTIME')
+            and len(PUBLIC)==len(ORDER)==(0 if RELOAD else 1 if TP_SUM else 2 if V41 else 4),'RUNTIME')
 
 
 def check():
@@ -93,11 +101,23 @@ def check():
     cfg=AsyncEngineArgs.from_cli_args(args)
     require(dp.environment()==ROOT and not SOCKET.exists(),'ISOLATION')
     require(cfg.async_scheduling is (not V41) and cfg.enable_prefix_caching is (not V41)
-            and cfg.max_num_seqs==(1 if V41 else 8) and cfg.enable_expert_parallel is (V41 or not TP_SUM)
-            and cfg.tensor_parallel_size==(2 if V41 or TP_SUM else 1) and cfg.enforce_eager
+            and cfg.max_num_seqs==(1 if V41 else 8) and cfg.enable_expert_parallel is (V41 or not TP2)
+            and cfg.tensor_parallel_size==(2 if V41 or TP2 else 1) and cfg.enforce_eager
             and not cfg.skip_tokenizer_init and not cfg.language_model_only,'CONFIG')
     sources=dp.validate(args)
-    if TP_SUM:
+    if RELOAD:
+        from fault_injection.b3 import service_projection_plan as plan, service_reload_evidence
+        from dcatpfi_tools import service_reload_control
+        from vllm.model_executor.model_loader import get_model_loader_cls
+        from vllm.model_executor.model_loader.base_loader import get_bound_model_loader
+        from vllm.model_executor.model_loader.reload.direct import reloads_directly
+        digest,document=plan.installed()
+        require(len(dp.scope())==len(document['contracts'])==9 and not document['executable']
+                and callable(service_reload_control.command) and callable(service_reload_evidence.observe)
+                and callable(DedicatedWorker.dcat_reload_evidence),'RELOAD_INSTALL')
+        save('rehearsal',dict(manifest=digest,rows=sorted({x['row'] for x in document['contracts']}),
+                              devices_used=False,qualification_granted=False))
+    if TP2:
         # Validate both the user CLI and what the one-process serve dispatch
         # passes to the application. The device run still checks the live client.
         from copy import copy
@@ -154,7 +174,7 @@ def infer(label,indices):
     images=cases.images()
     # The first image compiles the QSA kernels before any binding is armed.
     # Reuse the cold image protocol only here. Never retry a timed out call.
-    timeout=300 if TP_SUM and not V41 and label=='warmup' else 140
+    timeout=300 if TP2 and not V41 and label=='warmup' else 140
     def one(index):
         payload=cases.request(images[index],4)
         raw=json.dumps(payload,sort_keys=True).encode()
@@ -312,7 +332,23 @@ def run():
         else:
             raise TimeoutError('STARTUP')
         idle('initial')
-        if paired_control():
+        if RELOAD:
+            save('startup',startup_views())
+            infer('warmup',[6])
+            first=infer('before-reference',[0])
+            idle('pre-reference')
+            require(time.monotonic()-start<2250,'RELOAD_TIME')
+            proof=call('reference-reload',dict(run=RUN))
+            save('reload',proof)
+            require(proof['exit_code']==0 and proof['rehearsal'] and not proof['qualification_granted'],
+                    'RELOAD_REFUSED '+str(proof.get('code'))[:175])
+            idle('post-reference')
+            second=infer('after-reference',[0])
+            require(first[0]['input_sha256']==second[0]['input_sha256'],'REFERENCE_INPUT')
+            done.append(dict(run=RUN,same_tokens=first[0]['tokens']==second[0]['tokens'],
+                             same_text=first[0]['text']==second[0]['text'],injections=0,
+                             qualification_granted=False))
+        elif paired_control():
             from dcatpfi_tools.service_replicas import merge_views
             views=startup_views()
             save('startup',views)
