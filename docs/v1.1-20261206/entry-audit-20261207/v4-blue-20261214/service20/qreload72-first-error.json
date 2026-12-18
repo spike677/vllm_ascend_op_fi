@@ -1,0 +1,119 @@
+{
+  "accepted": 2,
+  "actual": {
+    "bound": true,
+    "direct": false,
+    "load_format": "auto",
+    "loader": "vllm.model_executor.model_loader.default_loader.DefaultModelLoader",
+    "loader_method": {
+      "module": "vllm.model_executor.model_loader.base_loader",
+      "name": "BaseModelLoader.reload_model",
+      "sha256": "3139ad5e6e5b0acdc0e0e789fe9a6198af7832d6f165cba6a160fc62f630e394"
+    },
+    "model": {
+      "module": "vllm.models.qwen4_exp.amd.model",
+      "name": "Qwen4ExpForConditionalGeneration.load_weights",
+      "sha256": "4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e"
+    },
+    "override": false,
+    "reuse_bound": false,
+    "runner": {
+      "module": "vllm.v1.worker.gpu.model_runner",
+      "name": "GPUModelRunner.reload_weights",
+      "sha256": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72"
+    },
+    "worker": {
+      "module": "vllm_ascend.worker.worker",
+      "name": "NPUWorker.reload_weights",
+      "sha256": "2423d20b51821b99096fb814f13cf7d300a6fc81136de316601636b370feda03"
+    }
+  },
+  "affected": "Before-only packed extents verified. Both ranks reported SDMA errors in native reload. Failing operand unconfirmed. No write or recovery approval for persistent variants.",
+  "after_audits": 0,
+  "archive": "23c5604ff33d315c1574f5615dcfd5c1b13327e356b45266dbb238ad9ebfbe48",
+  "before_audits": 3,
+  "complete": 2,
+  "control": "4201ada94fb95373d0309fb5ca2319fc",
+  "device_manifest": "8feb6ab90b5613a76be8079643ded4fc43195f59b5ef4ec078daa27fedd67c1e",
+  "error": "Exception:Call to collective_rpc method failed: Worker failed with error 'ACL stream synchronize failed, error code:507001', please check the stack trace above for the root cause",
+  "fault_injected": false,
+  "first_sdmas": [
+    "EE9999[PID: 119] 2026-12-18-07:57:18.519.078 (EE9999):  The error from device(chipId:3, dieId:0), serial number is 34. there is a sdma error, sdma channel is 5, sdmaBlkFsmState=0x7, dfxSdmaBlkFsmOstCnt=0x0, sdmaChFree=0x0, irqStatus=0x620000, cqeStatus=0x3 [FUNC:RecordSdmaErrorInfo][FILE:device_error_proc.cc][LINE:1336]",
+    "EE9999[PID: 120] 2026-12-18-07:57:23.277.782 (EE9999):  The error from device(chipId:3, dieId:0), serial number is 116. there is a sdma error, sdma channel is 22, sdmaBlkFsmState=0x7, dfxSdmaBlkFsmOstCnt=0x0, sdmaChFree=0x0, irqStatus=0x620000, cqeStatus=0x3 [FUNC:RecordSdmaErrorInfo][FILE:device_error_proc.cc][LINE:1336]"
+  ],
+  "guard_ended": 1797580659.6645808,
+  "guard_stops": 0,
+  "indexed_layers": [
+    3,
+    7,
+    11,
+    15,
+    19,
+    23,
+    27,
+    31,
+    35,
+    39
+  ],
+  "input_sha256": "380c86afbe01b813164c9d3e2aefd1539294135efa5e97c23bf1f221ad77f395",
+  "last_shards": 6,
+  "on_failure": "held at native, isolated until container removed, no resume or repeat",
+  "precheck": "beedb4cd640983160dbbdcc2162aa4c5a30e01e7b0f59ddd6c646de09be90bab",
+  "qualification_granted": false,
+  "ranks": [
+    {
+      "baseline_hash": "db4c4afd98c82dd9fd2516de9b74c75957bbc336134a837a23aec31c8299c668",
+      "before_only": true,
+      "binding_ns": 6789509,
+      "boot": "866dba7b0b6b267a03d86b8911cd1509",
+      "declared": 60,
+      "fields": 320,
+      "matched": 60,
+      "modules": 60,
+      "packed_fields": 80,
+      "rank": 0,
+      "read_bytes": 8475535360
+    },
+    {
+      "baseline_hash": "4114e3583bc7fa09388c8dbb76dadaaa8954a32f61e755e0cbcff079ec340c25",
+      "before_only": true,
+      "binding_ns": 7301559,
+      "boot": "2deb3a17b381dd3b0eac89396cc6f9b4",
+      "declared": 60,
+      "fields": 320,
+      "matched": 60,
+      "modules": 60,
+      "packed_fields": 80,
+      "rank": 1,
+      "read_bytes": 8475535360
+    }
+  ],
+  "raw": {
+    "before-reference.json": "4ea42db8ec8121263577ecb89f29ab612d9058e1b50e5d3c122c4e9ff5794434",
+    "exit-ack-0.json": "6761059b5172a9e065e9e9d6d247ddd6328510148f4ca825ae4e5fe3ac223b13",
+    "exit-hold.json": "224c5930afdc438f9f544faeca55d401698fb07b2c9ebd8a682f536aa572cc55",
+    "exit-isolated.json": "9674d31bb77aa7dbd16ce7f4bfdb5193cce6e6f57731df56d2840fd540a4b347",
+    "initial.json": "c9792af91fcd268800ef2a89639f64cfd50c4d1ef9499b0d546ddad041069d6c",
+    "release.json": "64bd9150ce7dc6324f5b9d8583037bd10f002a0983ffa2ceb545f90644c75c24",
+    "reload.json": "96a9b9045b2c8664f8a256d123d70ea2526f707fe79555fc30fea36945f2f609",
+    "startup.json": "2ad7250c1749712ab4e12f05ee7c7211acf7f61c2dfdb92544a2f021002c5db0",
+    "state.json": "3d490aa4510aef053875a55935c34c0fefbb7eb18c94b2e7a8d0e951d7f2e931",
+    "trial.log": "94406e26bdd11fecfc35ee3ab48088cddc5743a139936bd6c0cf3327c064ab59"
+  },
+  "recovery_proven": false,
+  "release": {
+    "completed": 0,
+    "elapsed": 666.4457173160044,
+    "exit": 0,
+    "removed": true
+  },
+  "sdma_errors": 2,
+  "trace": "NPUWorker.reload_weights:1499 → linear.py:1082 → layerwise.py:239,409 → linear.py:961 → utils.py:118 dst.copy_ → ACL stream synchronize 507001",
+  "verified": {
+    "loader_method": "vllm/model_executor/model_loader/base_loader.py",
+    "model": "vllm/models/qwen4_exp/amd/model.py",
+    "runner": "vllm/v1/worker/gpu/model_runner.py",
+    "worker": "vllm_ascend/worker/worker.py"
+  },
+  "wheel": "d3ed9bae555a7338b62bf9d46a2a1c663c61fc11e81ea4e8227086f9e68c2b11"
+}

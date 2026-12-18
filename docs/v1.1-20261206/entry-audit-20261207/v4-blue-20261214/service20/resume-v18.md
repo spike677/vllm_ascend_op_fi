@@ -245,3 +245,7 @@ qtp64c、vtp64 正式双入口及 qtp66m、vtp66m 独立测量均已结束，守
 ### 12 月 18 日 15 时 39 分 · qreload71b
 
 本次原生重载对照[首错](qreload71b-first-error.json)及[决策](decisions.md)已存。原件在本工作树 .codex-tmp/dcat-blue-1215-service-qreload71b/evidence.tar.gz，SHA256 为 c1e25a5a78ed97c77530f25a7c8d26a1ee2020c59ffc04b92c603b8ae882606c。守卫结束，控制器与专用容器退出，两卡无进程。下次按 queue-state.json 核实活动窗口。dev72 定点核有效配置、W4 实际存储范围、无故障重载、再绑定与恢复。旧实例不重发。生产端多读者适配在隔离的开发代码中验证，未给普通用户开放。
+
+### 12 月 18 日 15 时 59 分 · qreload72 已关闭
+
+控制器 494372 和本窗隔离均已结束。双秩原生重载报 SDMA 507001，状态隔离到容器退出。[原件索引](qreload72-first-error.json)对应 .codex-tmp/dcat-blue-1215-service-qreload72/evidence.tar.gz，SHA256 为 23c5604ff33d315c1574f5615dcfd5c1b13327e356b45266dbb238ad9ebfbe48。禁止把停服当恢复。持久项见[范围记录](projection-inventory.md)。下一步先查 queue-state.json，独立验证 QSA 生产端五变体，无自动续窗。

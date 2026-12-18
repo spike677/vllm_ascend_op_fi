@@ -50,3 +50,9 @@ python -m tools.service_validation.projection_manifest --q4 "$Q4_METADATA" --v41
 在该栈中，W4A8 NZ 先把每字节两个 INT4 的张量转格式，再按四字节一组 view 成 INT32。针对已核实的三维专家张量，先要求无偏移基址、格式 29、底层存储字节数等于逻辑个数乘四，再核描述符计数只能为视图元素数或原字节数。其他布局不允许越过底层存储；所有读取仍受原预算限制。这一守卫影响复用该见证的其他路径，冻结前按实际依赖核对。第 2、21 行需另有受控损坏后的读回才能判定持久恢复。
 
 [CPU 测试](cpu-dev72-final.json)另含第 9、10（两种）、11、37 行的生产端适配。一次动态量化产生的参数只变换一次，主投影和索引前缀读取各自核实。切换融合布局、来源、方法、权重或借用其他输入时拒绝。真实多位置接线仍需实际分派、读者和调度证据。此版未开放全位置写入，分组专家和跨流路径仍需独立适配。
+
+### dev72 真实权重对照
+
+[构建](build-dev72.json)和[离库安装](cpu-dev72-installed.json)已核。两秩运行期绑定 60/60，分别耗时 6.790、7.302 毫秒。仅重载前的 320 项实存摘要可用，未获重载后数据。见[首错](qreload72-first-error.json)与[队列决策](decisions.md)。
+
+按 Qwen4 A2 镜像归档，vllm/model_executor/model_loader/reload/layerwise.py 的 238–239、399–411 行先物化本层，再依次调用缓冲的原加载器，最后处理和回拷。SHA256 为 `26f64310af2a20855b6842fa7f361039edc61357345effee531ee0077478ef76`。栈位于 409 行。vllm/model_executor/layers/linear.py 的 915–961 行依据分片、输出维和打包属性取视图，形状断言通过后调用 copy_weight_，文件摘要 `086d7846cbe362d96f90276641462bde294f5c4af19c3f20fc3a79a8503cace0`。vllm/model_executor/utils.py 的 118 行 dst.copy_ 报同步错误，文件摘要 `93c3330a4e24f3518b974922f0d66d45d2f7a8c691deb235c01c84a9a247a1af`。该帧早于本层的 456 行回拷，但不能排除前层未同步的任务。没有具体张量名、设备任务与拷贝对应证据，保留原因未明。
