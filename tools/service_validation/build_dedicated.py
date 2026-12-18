@@ -6,11 +6,11 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False):
     if model not in ('q4','v41') or (model=='v41') != (tokenizer_root is not None):
         raise ValueError('DEDICATED_PROFILE')
-    protocols = dict(zip(('qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference'),
-                         (qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference)))
+    protocols = dict(zip(('qsa-production','qsa-readers','qsa-boundary','qsa-plain','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-grouped-plain'),
+                         (qsa_production,qsa_readers,qsa_boundary,qsa_plain,grouped_scale,grouped_activation,grouped_reference,grouped_plain)))
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
@@ -94,7 +94,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         profile['protocol']=projection
     if paired_control:
         profile['protocol']='paired-control'
-    if qsa_plain:
+    if qsa_plain or grouped_plain:
         data=(HERE/'qsa_plain.py').read_bytes()
         compile(data,'qsa_plain.py','exec')
         write(dest/'qsa_plain.py',data)

@@ -11,6 +11,14 @@ class Review(unittest.TestCase):
             with self.subTest(model=model), self.assertRaisesRegex(ValueError, 'DEDICATED_PROFILE'):
                 stage(Path('unused'), Path('missing'), model=model, tokenizer_root=root)
 
+    def test_plain_scope(self):
+        from tools.service_validation.build_dedicated import stage
+        for options in ({'qsa_plain':True}, {'grouped_activation':True}, {'grouped_scale':True},
+                        {'api_count':2}, {'tp_sum':True}, {'paired_control':True},
+                        {'model':'v41','tokenizer_root':Path('unused')}):
+            with self.subTest(options=options), self.assertRaisesRegex(ValueError, 'QSA_'):
+                stage(Path('unused'), Path('missing'), **dict({'api_count':1},grouped_plain=True,**options))
+
     def test_common_prefix(self):
         from tools.service_validation.dedicated_effects import compare
         b=dict(image=0, request='abc', prompt='def', tokens=[12, 7, 9, 13],

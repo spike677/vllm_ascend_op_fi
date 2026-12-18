@@ -1,4 +1,4 @@
-"""No-extension comparison on the identical QSA boundary workload.
+"""No-extension comparison on the QSA boundary or short routed-expert workload.
 
 A fresh native vLLM process with no dcat install or control calls. The two
 flanking observations have the original order and inputs, not cache resets.
@@ -25,9 +25,11 @@ ARGS = COMMAND[:-4]+['--api-server-count','1']
 
 
 def protocol():
-    require(json.loads(Path('/trial/profile.json').read_bytes()) ==
+    profile=json.loads(Path('/trial/profile.json').read_bytes())
+    name=profile.get('protocol')
+    require(name in ('qsa-plain','q4-grouped-plain') and profile ==
             dict(model='q4', operation='dedicated-visual', api_count=1,
-                 protocol='qsa-plain'), 'PLAIN_PROFILE')
+                 protocol=name), 'PLAIN_PROFILE')
     require(COMMAND[-4]=='--worker-extension-cls' and COMMAND[-2]=='--middleware'
             and not set(ARGS) & {'--middleware','--worker-extension-cls'} and
             not any(x.startswith('DCAT_') for x in os.environ) and
@@ -35,13 +37,13 @@ def protocol():
             all(importlib.util.find_spec(k) is None for k in ('dcatpfi_tools','fault_injection')),
             'PLAIN_NO_EXTENSION')
     save('shared-memory',attest(os.statvfs('/dev/shm')))
-    return dict(argv=ARGS,cycles=CYCLES,worker_extension=False,middleware=False,
+    return dict(protocol=name,argv=ARGS,cycles=CYCLES,worker_extension=False,middleware=False,
                 plugin=False,installed=False,injections=0,qualification_granted=False)
 
 
-def payload(label,index):
+def payload(label,index,short):
     image=cases.images()[index]
-    body=cases.request(image,4) if label=='warmup' else cases.boundary_request(image,index)
+    body=cases.request(image,4) if label=='warmup' or short else cases.boundary_request(image,index)
     return json.dumps(body,sort_keys=True).encode()
 
 
@@ -64,7 +66,7 @@ def check(facts):
             'PLAIN_CONFIG')
     hashes=[]
     for i in range(7):
-        data=payload('body',i)
+        data=payload('body',i,facts['protocol']=='q4-grouped-plain')
         request=ChatCompletionRequest.model_validate_json(data)
         require(request.temperature==0 and request.seed==42 and request.logprobs
                 and request.top_logprobs==5 and request.return_token_ids and request.max_tokens==4,
@@ -73,16 +75,16 @@ def check(facts):
     save('precheck',dict(facts,devices_used=False,requests=hashes))
 
 
-def infer(label,indices):
+def infer(label,indices,short):
     def one(i):
-        data=payload(label,i)
+        data=payload(label,i,short)
         req=urllib.request.Request(BASE+cases.ENDPOINT,data=data,
                                    headers={'Content-Type':'application/json'})
         with urllib.request.urlopen(req,timeout=300 if label=='warmup' else 140) as res:
             answer=json.load(res)
         tokens,text,reason=cases.choice(answer,4)
         require(answer['choices'][0]['index']==0 and answer['usage']['prompt_tokens']==
-                (101 if label=='warmup' else cases.BOUNDARY[i]),'PLAIN_PROMPT')
+                (101 if label=='warmup' or short else cases.BOUNDARY[i]),'PLAIN_PROMPT')
         return dict(input_sha256=hashlib.sha256(data).hexdigest(),index=i,tokens=tokens,text=text,
                     reasoning=reason,response=answer)
     with ThreadPoolExecutor(max_workers=len(indices)) as pool:
@@ -106,14 +108,15 @@ def run(facts):
             time.sleep(1)
         else:
             raise TimeoutError('PLAIN_STARTUP')
-        infer('warmup',[6])
-        samples=cases.boundary_samples()
+        short=facts['protocol']=='q4-grouped-plain'
+        infer('warmup',[6],short)
+        samples=cases.cases(False) if short else cases.boundary_samples()
         for cycle in range(CYCLES):
             prefix='pair-'+str(cycle)+'-'
             for label,indices in [('base',samples[0]), *[('wave-'+str(j),x)
                                   for j,x in enumerate(samples)], ('after',samples[0])]:
                 require(time.monotonic()-start<2940 and proc.poll() is None, 'PLAIN_WINDOW')
-                infer(prefix+label,indices)
+                infer(prefix+label,indices,short)
             done+=1
         save('completed',dict(facts,completed=done))
     finally:
