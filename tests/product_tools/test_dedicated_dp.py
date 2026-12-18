@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 from types import SimpleNamespace as NS
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from dcatpfi_tools import service_dedicated as dp
 from dcatpfi_tools.service_dedicated_gate import save
@@ -54,6 +54,12 @@ class Engines:
         if method=='is_running':
             return [True,True]
         if method=='has_work':
+            if self.error=='unknown_busy':
+                return [False,None]
+            if self.error=='busy':
+                return [True,True]
+            if self.error=='finishing':
+                return [self.calls.count(method)==1,self.calls.count(method)<3]
             return [False,False]
         if method=='pause_generation':
             assert args==('wait',False)
@@ -117,6 +123,25 @@ class DedicatedTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(e.calls.count('resume_scheduler'),1 if err else 2)
                 self.assertEqual(e.calls.count('reset_encoder_cache'),{None:2,'drained':0,'applied':1}[err])
                 self.assertTrue(all(b.audit()['bytes_verified'] for b in e.pair.modules.values()))
+
+    async def test_wait_for_peer_without_double_submit(self):
+        with tempfile.TemporaryDirectory() as path:
+            e,c,r=await self.attempt(Path(path),'finishing')
+            self.assertEqual(r['exit_code'],0,r)
+            self.assertEqual(e.calls[:9],['is_scheduler_paused','is_running','has_work']*3)
+            self.assertEqual(e.calls.count('pause_generation'),1)
+            self.assertEqual(e.calls.count('resume_scheduler'),1)
+            self.assertTrue(all(b.matches() for b in e.pair.modules.values()))
+            self.assertFalse(e.gate.quarantined)
+
+    async def test_uncertain_or_stuck_before_pause(self):
+        for err in ('busy','unknown_busy'):
+            with tempfile.TemporaryDirectory() as path, patch.object(asyncio,'sleep',new=AsyncMock()):
+                e,c,r=await self.attempt(Path(path),err)
+                self.assertEqual(r['exit_code'],5)
+                self.assertTrue(e.gate.quarantined)
+                self.assertFalse(set(e.calls)&{'pause_generation','resume_scheduler','applied'})
+                self.assertEqual(e.calls.count('has_work'),64 if err=='busy' else 1)
 
     async def test_isolate(self):
         for err in ('foreign','missing','cache','prefix','late_max'):

@@ -148,12 +148,27 @@ class PairedControl:
                 entry['results']=list(out)
             return out
 
-        async def state(expected):
-            paused=await call('is_scheduler_paused')
-            require(all(p is expected for p in paused),'PAUSE_DIVERGENCE')
-            require(all(v is True for v in await call('is_running')),'ENGINE_STOPPING')
-            busy=await call('has_work')
-            require(all(v is False for v in busy),'ENGINE_BUSY')
+        async def state(expected, *, settle=False):
+            # After final API delivery the DP loop can still be stepping dummy
+            # batches until its next global vote. Never replay a mutating utility.
+            async def sample():
+                paused=await call('is_scheduler_paused')
+                require(all(p is expected for p in paused),'PAUSE_DIVERGENCE')
+                require(all(v is True for v in await call('is_running')),'ENGINE_STOPPING')
+                busy=await call('has_work')
+                require(all(type(v) is bool for v in busy),'ENGINE_STATE_UNKNOWN')
+                return any(busy)
+
+            async def observe():
+                for _ in range(64):
+                    if not await sample():
+                        return
+                    require(settle and not expected,'ENGINE_BUSY')
+                    await asyncio.sleep(.1)
+                raise ValueError('DP2_ENGINE_BUSY')
+
+            await asyncio.wait_for(observe(),30)
+
 
         async def work(stage,*,outcome=None):
             save(g.root/'hold',dict(hold,stage=stage))
@@ -183,9 +198,10 @@ class PairedControl:
             return rows
 
         ev['before']=await g.confirm(self.census,op)
-        require(all(r['binding']==(None if enable else key) and
-                    r['encoder']['request_inputs']==0 for r in await self.rpc('status')),'STALE_BINDING')
-        await state(False)
+        await state(False,settle=True)
+        ev['prepared_workers']=await self.rpc('status')
+        require(all(r['binding']==(None if enable else key) and r['synchronized'] is True
+                    and r['encoder']['request_inputs']==0 for r in ev['prepared_workers']),'STALE_BINDING')
         require(all(v is None for v in await call('pause_generation','wait',False)),'WAIT_UNPROVEN')
         await state(True)
         ev['drained_apis']=await g.confirm(self.census,op)
