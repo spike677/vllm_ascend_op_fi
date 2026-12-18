@@ -317,3 +317,5 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 - qprod90 已结束。守卫 2985798，原件 .codex-tmp/dcat-blue-1215-service-qprod90/evidence.tar.gz，SHA256 6d1a22c8f535086c399b0f1592bb34b2d6133d87586d11ddabcf19d4719ae7b1。2/5 均 OK、无句柄、无进程，未停止 ATK，/home 余 76 GiB。当前进度查 queue-state.json，vprod90 复用 dev90，dev91 共享专家为独立后继改动。
 
 - vprod90 已收尾，守卫 3113535，原件 .codex-tmp/dcat-blue-1215-service-vprod90/evidence.tar.gz，SHA256 c30156bb47e21a55c4e165097958d697d83ab3cfc607ea6723e98f87328d6148。20/20 请求完成，零在途，逐秩 idle。退出码 0，容器移除后两卡无句柄和计算进程，健康正常，/home 余 76 GiB，未停止 ATK。引擎退出后出现 resource_tracker 的 4 对象警告，无 EngineDeadError。下一步 dev91 局部共享专家，检查实际逻辑与物理读者，未读项分别记录。
+
+- vprod91 已收尾。守卫 3185311，原件 .codex-tmp/dcat-blue-1215-service-vprod91/evidence.tar.gz，SHA256 d14ebf5a3c089004dcdccda18e484979eaf4710c151396d65520e7d73c7f7ccc。预检时卡 5 的 ATK 在启动前已退出，无守卫停止记录。20/20 请求完成，双秩 idle。见[关停审查](vprod91-shutdown.json)，管理器停止后共享内存回收警告保留。容器移除，卡 2/5 均 OK，释放检查时无计算进程及句柄，/home 余 76 GiB。未干预其后出现的 PTQ 映射。续接 W4/W8 路由专家持久操作数及实际可恢复边界。
