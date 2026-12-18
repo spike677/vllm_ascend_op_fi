@@ -207,6 +207,7 @@ class BoundInventory:
         self.epoch=epoch
         self.identity=stamp(identity)
         self.geometry=plan['geometry']
+        self.expert_formats=frozenset(f['format'] for f in plan['families'] if f['role']=='experts')
         self.text_type=getattr(runner.vllm_config.model_config.hf_text_config,'model_type',None)
         self.config_digest=fingerprint(effective_geometry(self.profile,self.geometry,self.text_type))
         self.model_source=str(getattr(runner.vllm_config.model_config,'model',''))

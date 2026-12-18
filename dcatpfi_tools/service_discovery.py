@@ -74,6 +74,9 @@ def projection_sites(worker, names, row):
             row['projection_inventory'] = report
             from fault_injection.b3.service_expert_storage import bound_footprint
             report['expert_storage'] = bound_footprint(cache)
+            if cache.expert_formats=={'W8A8_DYNAMIC'}:
+                from fault_injection.b3.service_expert_w8 import scope
+                report['expert_storage']['w8']=scope(cache)
             if cache.profile=='v41':
                 links,reason = worker._dcat_projection_attention
                 if links is not None:
