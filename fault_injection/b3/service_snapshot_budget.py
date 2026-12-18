@@ -150,7 +150,7 @@ def host_available(meminfo, cgroup):
         return None
 
 
-def transient(mode,largest):
+def transient(mode,largest,readback=0):
     """Headroom for one serial edit and byte-for-byte verification.
 
     Weight edits live on host. Account for the raw source, signed expansion,
@@ -158,11 +158,23 @@ def transient(mode,largest):
     Scale edits use contiguous BF16/FP32 device buffers with host byte reads.
     This is the journal's work budget, not a guarantee against external OOM.
     """
-    if mode not in ('weight','weight_scale') or not _count(largest):
+    if (mode not in ('weight','weight_scale') or not _count(largest)
+            or type(readback) is not int or not 0<=readback<=512<<20):
         raise ValueError('QMM_BUDGET_TRANSIENT')
+    # PhysicalStorageWitness.read() materializes buffer.raw while its ACL
+    # destination is still live. This also covers unmodified weights in a
+    # scale trial. Fields are read serially, outside the edit scratch phase.
+    witness=2*readback
     if mode=='weight':
-        return dict(host=16*largest,device=0)
-    return dict(host=4*largest,device=12*largest)
+        return dict(host=max(16*largest,witness),device=0)
+    return dict(host=max(4*largest,witness),device=12*largest)
+
+
+def workspace(inv):
+    sizes=inv.get('readback_bytes')
+    if not isinstance(sizes,dict) or not sizes or not all(_count(n) and n>0 for n in sizes.values()):
+        raise ValueError('QMM_READBACK_SIZES')
+    return transient(inv['mode'],inv['largest_bytes'],max(sizes.values()))
 
 
 def sample(inv,device):
@@ -180,4 +192,4 @@ def sample(inv,device):
         raise ValueError('QMM_BUDGET_HOST')
     return dict(inventory=inv,host='local-instance',device=str(device),
                 available=dict(host=available,device=free),
-                temporary=transient(inv['mode'],inv['largest_bytes']))
+                temporary=workspace(inv))

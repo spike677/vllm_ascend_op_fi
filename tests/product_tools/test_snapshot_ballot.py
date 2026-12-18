@@ -21,7 +21,7 @@ from dcatpfi_tools.service_dedicated_gate import save
 from fault_injection.b3 import service_qsa_prebound as q, service_v41_prebound as v
 from fault_injection.b3.service_projection import PersistentOperands
 from fault_injection.b3.service_snapshot_ballot import verify_barriers
-from fault_injection.b3.service_snapshot_budget import transient, fleet
+from fault_injection.b3.service_snapshot_budget import transient, fleet, workspace
 from fault_injection.b3.service_worker import RECIPES
 from test_v41_prebound import configured
 
@@ -75,10 +75,12 @@ class Transport(ctrl.single.SingleDiscovery):
                 for w in self.workers]
 
     def capacity(self,inv,device):
-        extra=transient(inv['mode'],inv['largest_bytes'])
+        extra=workspace(inv)
         available=dict(host=10**10,device=10**10)
         if self.stage=='budget' and self.failure=='total':
             available['host']=inv['resident_bytes']+2*extra['host']
+        elif self.stage=='budget' and self.failure=='reader':
+            available['host']=2*extra['host']-1
         elif self.stage=='reserved':
             available['host']=2*extra['host']-int(self.failure=='late')
             available['device']=extra['device']
@@ -219,6 +221,17 @@ class SnapshotBallotTests(TestCase):
                 broken[which][1]['generation']+=1
                 with self.assertRaises(ValueError):
                     verify_barriers(RECIPES[name].mode,f.sites,f.members,broken)
+
+    def test_scale_trial_budgets_unchanged_weights_before_readback(self):
+        scale=next(n for n in q.PERSISTENT if RECIPES[n].mode=='weight_scale')
+        f,ev,reply=self.attempt('reader',scale)
+        self.assertEqual((f.allocation_calls,f.writes),(0,0))
+        self.assertEqual(reply['outcome'],'no_write')
+        self.assertIn('QMM_SET_CAPACITY',ev['first_refusal']['error'])
+        inv=dict(mode='weight_scale',largest_bytes=8192,
+                 readback_bytes={'p.weight':32<<20,'p.weight_scale':8192})
+        self.assertEqual(workspace(inv),dict(host=64<<20,device=12*8192))
+        self.assertEqual(transient('weight',32<<20),dict(host=512<<20,device=0))
 
     def test_16_local_votes_cannot_reserve_a_shared_host(self):
         members=list(range(7,39,2))

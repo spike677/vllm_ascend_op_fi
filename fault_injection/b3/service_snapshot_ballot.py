@@ -4,7 +4,7 @@ One local container supplies a common monotonic clock and device namespace.
 Successful checks are observations, not reservations against external clients.
 """
 from .environment import fingerprint
-from .service_snapshot_budget import OBJECT, fleet, transient
+from .service_snapshot_budget import OBJECT, fleet, workspace
 from .service_projection import require
 
 
@@ -56,15 +56,21 @@ def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepa
             require(field['encoding']==expected and type(field['bytes']) is int and field['bytes']>0,
                     'QMM_BARRIER_FIELD')
             sizes.append(field['bytes'])
+        readback=inv['readback_bytes']
+        fixed={p+'.'+suffix for p in paths for suffix in ('weight','weight_scale')}
+        require(fixed<=readback.keys()
+                and all(readback.get(k)==v['bytes'] for k,v in fields.items()),'QMM_BARRIER_READBACK')
         require(sum(sizes)==inv['resident_bytes']<=inv['rank_limit']==BUDGET[mode]
                 and max(sizes)==inv['largest_bytes']<=inv['object_limit']==OBJECT[mode]
-                and cap['temporary']==transient(mode,max(sizes)),'QMM_BARRIER_COST')
+                and cap['temporary']==workspace(inv),'QMM_BARRIER_COST')
         if pre:
             require(row['allocated']==0,'QMM_BARRIER_EARLY_COPY')
         else:
             prev=prepared[i]
             undo=prev['undo']
             before=undo['capacity']
+            require(prev['unmodified']['bytes']==sum(readback.values())
+                    and prev['unmodified']['count']==len(readback),'QMM_BARRIER_READBACK_TOTAL')
             require(prev['operation']==op and prev['stage']=='drained' and prev['ok'] is True
                     and prev['rank']==rank and prev['boot']==cap['boot'] and site['ticket']==undo['scope']
                     and row['allocated']==undo['bytes']==inv['resident_bytes']

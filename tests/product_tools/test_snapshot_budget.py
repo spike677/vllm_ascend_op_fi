@@ -143,6 +143,9 @@ class CapacityInputs(unittest.TestCase):
         mock=SimpleNamespace(current_device=lambda:2,mem_get_info=lambda:(10*M,80*M))
         inv=inventory([weight()],'weight',W)
         with patch.object(torch,'npu',mock,create=True),patch.object(b,'host_available',return_value=512*M) as host:
+            with self.assertRaisesRegex(ValueError,'QMM_READBACK_SIZES'):
+                b.sample(inv,device)
+            inv['readback_bytes']={'p.weight':inv['largest_bytes']}
             receipt=b.sample(inv,device)
             self.assertEqual(receipt['device'],'npu:2')
             self.assertEqual(receipt['available'],dict(host=512*M,device=10*M))

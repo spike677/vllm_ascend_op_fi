@@ -34,6 +34,7 @@ class SnapshotSet:
         self.attempted=[]
         inv.current(self.scope)
         seen=set()
+        readback={}
         regions=[]
         devices=set()
         for path,owners in self.scope.physical:
@@ -52,6 +53,7 @@ class SnapshotSet:
             for label,t,desc in pin.pointers:
                 require(desc==layout(t) and desc[:2] not in seen,'QMM_SET_ALIAS')
                 seen.add(desc[:2])
+                readback[path+'.'+label]=desc[2]
                 if label in fields:
                     require(fields.pop(label) is t and not t.requires_grad and t.is_contiguous()
                             and t.storage_offset()==0 and desc[2]==t.numel()*t.element_size(),
@@ -67,6 +69,7 @@ class SnapshotSet:
         self.budget=inventory(regions,spec.mode,(OBJECT[spec.mode],self.limit))
         require(self.budget['within_scope'] and self.total==self.budget['resident_bytes'],
                 'QMM_SET_BUDGET '+str(self.budget['gaps'][:1]))
+        self.budget['readback_bytes']=readback
         self.device,=devices
         self.rank=inv.identity['rank']
         self.boot=inv.epoch
@@ -289,7 +292,7 @@ def check_group(mode,sites,prepared,applied=None):
 
 def check_capacity(mode,sites,prepared,members):
     """The controller calls this after check_group, before the only commit."""
-    from .service_snapshot_budget import transient
+    from .service_snapshot_budget import transient, workspace
     require([r['rank'] for r in prepared]==[r['rank'] for r in sites]==list(members)
             and len(set(members))==len(members)>1,'QMM_BUDGET_ROSTER')
     receipts=[]
@@ -303,7 +306,7 @@ def check_capacity(mode,sites,prepared,members):
                 and inv['logical']==inv['allocations']==len(sizes)
                 and max(sizes)==inv['largest_bytes']<=inv['object_limit']==OBJECT[mode]
                 and sum(sizes)==inv['resident_bytes']==undo['bytes']<=inv['rank_limit']==BUDGET[mode]
-                and cap['temporary']==transient(mode,max(sizes))
+                and cap['temporary']==(workspace(inv) if 'readback_bytes' in inv else transient(mode,max(sizes)))
                 and cap['host']=='local-instance' and isinstance(device,str)
                 and device.startswith('npu:') and device[4:].isdecimal() and device=='npu:'+str(int(device[4:]))
                 and row['boot']==cap['boot'] and row['rank']==cap['rank']

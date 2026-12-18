@@ -20,12 +20,12 @@ def stamp(g=1):
 def local_step(binding,stage,ctx,name):
     """One Worker fixture. The separate ballot tests drive whole groups."""
     from fault_injection.b3.environment import fingerprint
-    from fault_injection.b3.service_snapshot_budget import transient
+    from fault_injection.b3.service_snapshot_budget import workspace
     rank=binding.target.inventory.identity['rank']
     def capacity(inv,device):
         return dict(host='local-instance',device='npu:'+str(rank),inventory=inv,
                     available=dict(host=10**9,device=10**9),
-                    temporary=transient(inv['mode'],inv['largest_bytes']))
+                    temporary=workspace(inv))
     op='unit-'+str(ctx['generation'])
     with patch('fault_injection.b3.service_projection_snapshots.sample',capacity):
         if stage=='drained':
@@ -233,7 +233,7 @@ class SnapshotTests(unittest.TestCase):
     def test_capacity_approval_must_cover_exact_group_before_commit(self):
         from copy import deepcopy
         from fault_injection.b3.service_projection_snapshots import check_group, check_capacity
-        from fault_injection.b3.service_snapshot_budget import transient
+        from fault_injection.b3.service_snapshot_budget import workspace
         pairs=[self.build(i,q.PERSISTENT) for i in range(2)]
         for name in q.PERSISTENT:
             mode=RECIPES[name].mode
@@ -244,7 +244,7 @@ class SnapshotTests(unittest.TestCase):
                 inv=b._journal.budget
                 cap=dict(host='local-instance',device='npu:'+str(i),boot='b'+str(i),rank=i,
                          inventory=inv,available=dict(host=10**9,device=10**9),
-                         temporary=transient(mode,inv['largest_bytes']))
+                         temporary=workspace(inv))
                 row['undo']['capacity']=cap
                 return dict(rank=i,operation='same',boot=cap['boot'],**row)
             rows=[prepare(i,b) for i,b in enumerate(bindings)]
