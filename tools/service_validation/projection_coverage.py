@@ -204,6 +204,21 @@ def replica_readers(cycle, workers, dispatch, response):
     return rows
 
 
+def traffic_receipts(review, opened, cleaned):
+    """The exported request counts must be those of the original API barriers."""
+    for field, record in (('counts_before', opened), ('counts_after', cleaned)):
+        evidence = record['evidence']
+        rows = evidence['after']
+        counts = review[field]
+        require(type(counts) is list and bool(counts) and
+                set(rows) == {str(i) for i in range(len(counts))}, 'TRAFFIC_COUNT')
+        for i, count in enumerate(counts):
+            row = rows[str(i)]
+            require(type(count) is int and 0 <= count == row['accepted'] == row['complete']
+                    and row['api'] == i and row['query']['operation'] == evidence['operation'],
+                    'TRAFFIC_COUNT')
+
+
 def entry(doc, r, c, workers):
     prefix = ('dcat-' if c['program'] == 'dcat' else 'cfe-') + c['public'].split('.')[-1] + '-'
     def read(name):
@@ -211,6 +226,7 @@ def entry(doc, r, c, workers):
     opened = read('open')
     cleaned = read('clean')
     result = read('result')
+    traffic_receipts(c, opened, cleaned)
     require(all(x['outcome'] == 'applied' and x['exit_code'] == 0 for x in (opened, cleaned))
             and cleaned['recovery_proven'] and cleaned['active_key'] is None, 'RESULT')
     require([x['evidence']['operation'] for x in (opened, cleaned)] == c['operation']

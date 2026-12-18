@@ -364,3 +364,13 @@ qprod80b 守卫 2073135，18 时 54 分 32 秒至 19 时 07 分 22 秒，完成 
 ## 12-19 03:34 · qprod112 已释放
 
 控制器 03:33:00 正常退出，14 项已复核，释放记录 completed=14、removed=true、exit=0。卡 2/5 健康且无占用，未停 ATK，/home 73 GiB。详见 [回执](qprod112-review.json)。继续 §4.4 路由专家逐层真实路径和跨引擎消费，先检查逐层证据的容量与清理，再按条件手动开窗。保留 qprod105b、qprod108b 的局部证据。
+
+## 12-19 04:24 · qprod113 已归档，qprod115 在途
+
+qprod113 04:13:39 守卫 2436402 结束。实例已撤，release 完成 12 项，卡 2/5 均 OK 无占用，未停 ATK，/home 73 GiB。原件 .codex-tmp/dcat-blue-1215-service-qprod113/evidence.tar.gz，SHA256 d0dc69333dd2058ff5a97b317563a89a33d863bc6ccf4e6b9c4c30fc8e65164a。第 13 次清理回复超限，保持失败，[首错](qprod113-first-error.json)和[前六对](qprod113-review.json)单列。不对旧实例重发请求。
+
+04:17:50 手工开启 qprod115，守卫 2697492，单窗 3600 秒，卡 2/5，目录 /home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod115。只监看已封存 dev115 新实例，第 2 行显式 3、11、19、27、39 层和第 21 行十层 QSA 投影分别核双入口。后续以 [queue-state](queue-state.json) 为准，先核控制器与释放，禁止重复开窗。dev116 为共享尺度的定点补验预备，不自动接续。
+
+## 12-19 04:31 · qprod115 已释放
+
+04:30:21 守卫 2697492 结束。release 完成 4 项，退出码 0，实例已撤，无 ATK 停止。卡 2/5 OK 且无进程，/home 余 72 GiB。归档 .codex-tmp/dcat-blue-1215-service-qprod115/evidence.tar.gz，SHA256 7094bdb6f4b739179d4e0afb7435418b4ee44e24c436cc45440ec4dae636a501。见[双入口实测](qprod115-review.json)。下一项仅 qprod116，沿用 qprod113 的跨请求共享尺度取样，单 API 双引擎，不重复此前六对。

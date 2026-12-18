@@ -259,10 +259,10 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                 prepared=clean['evidence']['prepared_workers']
                 refs=['frame_source' in row['report'] for row in prepared]
                 require(all(refs) or not any(refs),'EP_PARTIAL_REFERENCE')
-                for row,end,prior in zip(prepared,final,previous,strict=True):
+                for row,final_report,prior in zip(prepared,final,previous,strict=True):
                     report=row['report']
                     require(report['records'][:prior['steps']]==prior['records'],'EP_BEFORE_CLEAN')
-                    check_prefix(report,end,row['rank'],referenced=all(refs))
+                    check_prefix(report,final_report,row['rank'],referenced=all(refs))
         extra=last_read(previous,final,tuple(apis[0]['members']),ep_layout,dispatch['k'],packet=packet)
     for phase in ('idle','final'):
         audit=doc(label+'-'+phase)

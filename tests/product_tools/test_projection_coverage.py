@@ -133,3 +133,19 @@ class Coverage(unittest.TestCase):
         for y in (x,dict(x,run='other'),dict(x,archive_sha='other')):
             with self.assertRaisesRegex(ValueError, 'DUPLICATE_WINDOW'):
                 combine([x,y])
+
+class Traffic(unittest.TestCase):
+    def test_both_counts_match_barrier(self):
+        from tools.service_validation.projection_coverage import traffic_receipts
+        def record(op, n):
+            ack = dict(api=0, accepted=n, complete=n, query=dict(operation=op))
+            return dict(evidence=dict(operation=op, after={'0': ack}))
+        sample = dict(counts_before=[1], counts_after=[9])
+        a,b = record('enable', 1),record('disable', 9)
+        traffic_receipts(sample, a, b)
+        for value in ({'steps': 1}, [True], [8], [9, 0], []):
+            with self.assertRaisesRegex(ValueError, 'TRAFFIC_COUNT'):
+                traffic_receipts(dict(sample, counts_after=value), a, b)
+        a['evidence']['after']['0']['query']['operation']='old'
+        with self.assertRaisesRegex(ValueError, 'TRAFFIC_COUNT'):
+            traffic_receipts(sample, a, b)
