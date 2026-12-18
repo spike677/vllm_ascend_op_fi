@@ -225,20 +225,35 @@ def grouped_report(rep,dispatch,prior):
             and sum(rep['changed_rows'].values())==ev['changed']<=ev['valid']
             and ev['valid']>=total*dispatch['k'] and ev['valid']%(len(edges)*dispatch['k'])==0,
             'GROUP_ROWS')
-    if dispatch.get('adapter')=='w4a8_grouped.3' and dispatch['mode']=='transfer':
-        copied=sum(dispatch['fused'])*steps
+    if dispatch.get('adapter')=='w4a8_grouped.3':
+        terminal=sum(dispatch['fused'])*steps
         physical=ev['valid']+ev['skipped_slots']
-        require(ev.get('private_codes',0)==copied and
-                ev.get('private_post_changed',0)<=copied and
-                ev.get('private_code_bytes',0)*len(edges)==
+        copied=ev.get('private_codes',0)
+        borrowed=ev.get('borrowed_w2',0)
+        restored=ev.get('restored_w2_rows',0)
+        restored_bytes=ev.get('restored_w2_bytes',0)
+        copied_bytes=ev.get('private_code_bytes',0)
+        require(copied+borrowed==terminal and ev.get('private_post_changed',0)<=copied
+                and (borrowed==0)==(restored==0)==(restored_bytes==0)
+                and (copied==0)==(copied_bytes==0)
+                and (copied_bytes+restored_bytes)*len(edges)==
                     physical*sum(dispatch['fused'])*(dispatch['intermediate']//2),
                 'GROUP_PRIVATE_COVERAGE')
+        if dispatch['mode']=='previous':
+            changed=sum(rep['changed_rows'][path+'.w2'] for path,fused in
+                        zip(dispatch['paths'],dispatch['fused'],strict=True) if fused)
+            require(changed==restored>=borrowed and
+                    restored_bytes>=restored*(dispatch['intermediate']//2),'GROUP_TERMINAL_BORROW')
+        else:
+            require(not borrowed,'GROUP_UNEXPECTED_BORROW')
     for key in ('events','members','physical_reads','changed_rows','multi_changed_rows'):
         prior[key]=rep[key].copy()
     prior['steps']=steps
     return dict(hits=a['hits'],reads=total,steps=steps,changed_rows=ev['changed'],
                 private_codes=ev.get('private_codes',0),private_code_bytes=ev.get('private_code_bytes',0),
                 private_post_changed=ev.get('private_post_changed',0),
+                borrowed_w2=ev.get('borrowed_w2',0), restored_w2_rows=ev.get('restored_w2_rows',0),
+                restored_w2_bytes=ev.get('restored_w2_bytes',0),
                 valid_rows=ev['valid'],skipped_slots=ev['skipped_slots'],members=rep['members'],
                 combined=ev['combined'],without_change=sorted(k for k,v in rep['changed_rows'].items() if not v),
                 without_multi=sorted(k for k in edges if not rep['multi_changed_rows'].get(k,0)))

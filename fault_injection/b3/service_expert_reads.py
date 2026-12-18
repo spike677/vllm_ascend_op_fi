@@ -267,6 +267,10 @@ class GroupedSession(SqueezeV2):
                 if len(spans)>1:
                     self.multi[name]+=event['changed']
                 self.sizes[len(spans)]+=1
+                if 'restored_packet_bytes' in event:
+                    self.events['borrowed_w2']+=1
+                    self.events['restored_w2_bytes']+=event['restored_packet_bytes']
+                    self.events['restored_w2_rows']+=event['restored']
                 if 'private_code_bytes' in event:
                     self.events['private_codes']+=1
                     self.events['private_code_bytes']+=event['private_code_bytes']

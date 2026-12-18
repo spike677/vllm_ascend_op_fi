@@ -146,8 +146,10 @@ class ScaleRead:
         # destructively. Compare the actual private operand *before* the
         # single call, then recheck the producer and the passed scale.
         # Borrowing the real input address is a distinct operation.
-        isolated = self.terminal and self.spec.mode == 'transfer'
-        if isolated:
+        code = None
+        def private_call():
+            nonlocal code
+            require(code is None and current_stream()==self.stream,'GROUP_PRIVATE_CALL')
             code = q.clone()
             require(code.is_contiguous() and code.stride()==q.stride()
                     and type(code) is type(q) and code.dtype==q.dtype
@@ -156,14 +158,25 @@ class ScaleRead:
                     'GROUP_PRIVATE_CODES')
             actual['x']=[code]
             details['private_code_bytes']=code.numel()
+            return op(**actual)
+
         # Leave this bit set if the operator or any postcondition raises,
         # including an asynchronous device error in a comparison itself.
         self.unverified = True
         try:
             if self.spec.mode == 'previous':
                 result, changed = previous_call(lambda: op(**actual), self.batch, q, initial_q,
-                                                stream=self.stream, current_stream=current_stream)
+                                                stream=self.stream, current_stream=current_stream,
+                                                terminal_skip=private_call if self.terminal else None)
                 details['restored'] = changed
+                if self.terminal and changed:
+                    require(code is None and same(_one(actual['x']),q),'GROUP_BORROW_ADDRESS')
+                    details['restored_packet_bytes']=q.numel()
+            elif self.terminal:
+                # On this fused path the secondary activation producer is
+                # opaque. An identical copy protects its result during use.
+                require(self.spec.mode=='transfer' or self.opaque,'GROUP_TERMINAL_MODE')
+                result = private_call()
             else:
                 result = op(**actual)
         finally:
@@ -173,7 +186,7 @@ class ScaleRead:
             self.rows.check(a['group_list'])
         if rows and self.spec.mode == 'transfer':
             require(_same_words(passed, ref), 'GROUP_OPERAND_CHANGED')
-        if isolated:
+        if code is not None:
             output=_one(result)
             require(storage(output) not in {storage(t) for t in (q,code,s,passed)},
                     'GROUP_OUTPUT_ALIAS')

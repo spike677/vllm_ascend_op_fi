@@ -133,6 +133,15 @@ class GroupedAudit(unittest.TestCase):
         current=copy.deepcopy(row)
         current['events'].update(private_codes=1,private_code_bytes=6*8,private_post_changed=1)
         self.assertEqual(grouped_report(current,bound,{})['private_codes'],1)
+        swap=dict(bound,mode='previous')
+        borrowed=copy.deepcopy(row)
+        borrowed['events'].update(borrowed_w2=1,restored_w2_rows=4,restored_w2_bytes=48)
+        self.assertEqual(grouped_report(borrowed,swap,{})['restored_w2_rows'],4)
+        with self.assertRaisesRegex(ValueError,'UNEXPECTED_BORROW'):
+            grouped_report(borrowed,bound,{})
+        borrowed['events']['restored_w2_rows']=3
+        with self.assertRaisesRegex(ValueError,'TERMINAL_BORROW'):
+            grouped_report(borrowed,swap,{})
         for k,v in [('private_codes',0),('private_code_bytes',32),('private_post_changed',2)]:
             altered=copy.deepcopy(current)
             altered['events'][k]=v

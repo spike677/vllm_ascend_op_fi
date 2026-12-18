@@ -120,16 +120,25 @@ class Emission:
         return self.metrics
 
 
-def previous_call(op, batch, q, reference, *, stream, current_stream):
+def previous_call(op, batch, q, reference, *, stream, current_stream, terminal_skip=None):
     """Use only proved predecessor slots. Restore before dispatch can dispose q."""
     require(current_stream() == stream and q.ndim == 2 and q.dtype == torch.int8
             and q.is_contiguous() and not q.requires_grad and q.storage_offset() == 0
             and q.untyped_storage().nbytes() == q.numel()
             and storage(q) != storage(reference) and torch.equal(q, reference)
             and len(q) == batch.total, 'ROUTED_BUFFER')
+    # The only destructive reader currently reviewed is the terminal W4A8
+    # down projection. Ineligible calls issue a private identical input.
+    # The address-sensitive mutation must still target the original object.
+    terminal = terminal_skip is not None
+    skip = terminal_skip if terminal else op
+    def extent():
+        return (storage(q),tuple(q.shape),q.stride(),q.storage_offset(),q.dtype,
+                q.untyped_storage().nbytes())
+    identity = extent()
     pairs = batch.previous
     if not pairs:
-        return op(), 0
+        return skip(), 0
     dest, source = zip(*pairs, strict=True)
     require(len(set(dest)) == len(dest) and not set(dest).intersection(source)
             and set(dest+source).issubset(batch.slots), 'ROUTED_BORROW')
@@ -140,19 +149,29 @@ def previous_call(op, batch, q, reference, *, stream, current_stream):
     values = reference.index_select(0, indices)
     delta = int((saved != values).any(dim=1).sum().item())
     if not delta:
-        return op(), 0
+        return skip(), 0
     expected = reference.clone()
     expected.index_copy_(0, target, values)
     try:
         q.index_copy_(0, target, values)
         require(torch.equal(q, expected) and current_stream() == stream, 'ROUTED_PUBLISH')
         result = op()
-        require(torch.equal(q, expected), 'ROUTED_OVERRUN')
+        if terminal:
+            require(isinstance(result,(tuple,list)) and len(result)==1
+                    and storage(result[0])!=storage(q),'ROUTED_OUTPUT_ALIAS')
+        else:
+            require(torch.equal(q, expected), 'ROUTED_OVERRUN')
     finally:
         # Never queue a copy on a different stream or claim a failed undo.
         try:
             require(current_stream() == stream, 'ROUTED_STREAM')
-            q.index_copy_(0, target, saved)
+            require(extent()==identity, 'ROUTED_STORAGE_DRIFT')
+            if terminal:
+                # qprod77r: GMM2 itself overwrites even non-target bytes.
+                # This local packet has no remaining framework reader.
+                q.copy_(reference)
+            else:
+                q.index_copy_(0, target, saved)
             require(torch.equal(q, reference), 'ROUTED_BYTES')
         except Exception as exc:
             raise RuntimeError('GROUP_INPUT_CHANGED') from exc

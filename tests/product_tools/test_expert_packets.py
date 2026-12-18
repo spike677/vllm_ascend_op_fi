@@ -125,6 +125,58 @@ class Packets(unittest.TestCase):
             previous_call(consumer,self.batch,q[1:],ref[1:],stream=3,current_stream=lambda:3)
         self.assertEqual(len(seen),1)
 
+    def test_terminal_scratch_overwrite_and_exception(self):
+        from fault_injection.b3.service_expert_packets import previous_call
+        for scenario in ('ok','raise','alias','stream','moved','normal_reader'):
+            with self.subTest(scenario=scenario):
+                q=torch.arange(80,dtype=torch.int8).reshape(10,8)
+                ref=q.clone()
+                expected=q.clone()
+                expected[[0,3]]=ref[[1,4]]
+                address=q.data_ptr()
+                stream=[2]
+                calls=[]
+                def consume():
+                    self.assertEqual(address,q.data_ptr())
+                    self.assertTrue(torch.equal(q,expected))
+                    calls.append(True)
+                    q.fill_(-77)
+                    if scenario=='raise':
+                        raise LookupError('failed')
+                    if scenario=='moved':
+                        q.set_(torch.full_like(q,11))
+                    if scenario=='stream':
+                        stream[0]=3
+                    return [q if scenario=='alias' else q.float()]
+                def invoke():
+                    return previous_call(consume,self.batch,q,ref,stream=2,
+                                         current_stream=lambda:stream[0],
+                                         terminal_skip=None if scenario=='normal_reader' else
+                                         (lambda:self.fail('must use original address')))
+                if scenario=='ok':
+                    self.assertEqual(invoke()[1],2)
+                elif scenario in ('stream','moved','normal_reader'):
+                    with self.assertRaises(RuntimeError):
+                        invoke()
+                    self.assertFalse(torch.equal(q,ref))
+                else:
+                    with self.assertRaises(ValueError if scenario=='alias' else LookupError):
+                        invoke()
+                if scenario in ('ok','raise','alias'):
+                    self.assertEqual(address,q.data_ptr())
+                    self.assertTrue(torch.equal(q,ref))
+                self.assertEqual(calls,[True])
+
+    def test_terminal_skip_cannot_borrow_any_row(self):
+        from fault_injection.b3.service_expert_packets import previous_call
+        for batch in (self.batch,replace(self.batch,previous=())):
+            q=torch.zeros((10,8),dtype=torch.int8)
+            v=q._version
+            result,changed=previous_call(lambda:self.fail('unexpected original read'),
+                              batch,q,q.clone(),stream=1,current_stream=lambda:1,
+                              terminal_skip=lambda:'same bytes')
+            self.assertEqual((result,changed,q._version),('same bytes',0,v))
+
     def test_issued_pair_must_be_consumed_once_at_the_same_storage(self):
         from fault_injection.b3.service_expert_packets import Emission
         entry=Emission(self.batch,recipe('requant_scale'),self.x,(self.raw,self.s),before_dispatch=True)
@@ -180,6 +232,8 @@ class Packets(unittest.TestCase):
                 q,s=step.read(w13,(),kw,True,lambda:3)
                 def w2(**kwargs):
                     seen.append((kwargs['x'][0].clone(),kwargs['per_token_scale'][0].clone()))
+                    self.assertEqual(kwargs['x'][0].data_ptr()==q.data_ptr(),spec.mode=='previous')
+                    kwargs['x'][0].fill_(-77)
                     return [torch.ones((10,8),dtype=torch.bfloat16)]
                 kw=dict(x=[q],per_token_scale=[s],weight=[cfg.w2_weight],scale=[cfg.w2_weight_scale],
                         bias=[cfg.w2_scale_bias],split_item=2,group_type=0,output_dtype=torch.bfloat16,
@@ -190,6 +244,12 @@ class Packets(unittest.TestCase):
                 final=result[:5]
                 step.combined(final)
                 e1,e2=step.finish(NS(routed_out=final))
+                if spec.mode=='previous':
+                    self.assertEqual(e2['restored_packet_bytes'],q.numel())
+                else:
+                    self.assertEqual(e2['private_code_bytes'],q.numel())
+                    self.assertTrue(e2['private_code_changed'])
+
                 self.assertTrue(torch.equal(init,raw.hidden_states) and torch.equal(init,q))
                 self.assertTrue(torch.equal(self.s.view(torch.int32),raw.dynamic_scale.view(torch.int32)))
                 if spec.mode=='previous':
