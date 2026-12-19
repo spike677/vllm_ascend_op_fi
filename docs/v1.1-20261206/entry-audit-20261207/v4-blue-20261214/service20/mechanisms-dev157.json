@@ -1,0 +1,3628 @@
+{
+  "expert_links": {
+    "actual_dispatch": null,
+    "common": [
+      "fault_injection.b3.service_expert_domain.proposal_spec",
+      "fault_injection.b3.service_expert_domain.inspect_owner",
+      "fault_injection.b3.service_expert_scale_write.OwnerWrites.install",
+      "fault_injection.b3.service_expert_scale_write.OwnerWrites.verify",
+      "fault_injection.b3.service_expert_scale_write.OwnerWrites.observe",
+      "fault_injection.b3.service_expert_ownership.operand_slots",
+      "fault_injection.b3.service_expert_exchange.step",
+      "dcatpfi_tools.service_replica_target.ExpertWriteGroup.reconcile_step"
+    ],
+    "consumption": null,
+    "non_sp_w4_observer": [
+      "dcatpfi_tools.service_ep_gather_step.from_v2",
+      "dcatpfi_tools.service_ep_gather_step.schedule",
+      "dcatpfi_tools.service_ep_gather_step.GatherStep.selection",
+      "dcatpfi_tools.service_ep_scale.GatherReads.dispatch",
+      "dcatpfi_tools.service_ep_gather_step.GatherStep.before_projection",
+      "dcatpfi_tools.service_ep_scale.GatherReads.gmm",
+      "dcatpfi_tools.service_ep_scale.GatherReads.unpermute",
+      "dcatpfi_tools.service_ep_scale.GatherReads.combine",
+      "dcatpfi_tools.service_ep_gather_return.GatherReturn.before_scatter",
+      "dcatpfi_tools.service_ep_gather_return.GatherReturn.after_scatter",
+      "dcatpfi_tools.service_ep_gather_return.GatherReturn.before_tp_sum",
+      "dcatpfi_tools.service_ep_gather_return.GatherReturn.after_tp_sum",
+      "dcatpfi_tools.service_ep_gather_step.GatherStep.returned",
+      "dcatpfi_tools.service_ep_gather_step._checked_columns",
+      "dcatpfi_tools.service_ep_gather_return.check_sum",
+      "dcatpfi_tools.service_ep_gather_return.check_returns",
+      "dcatpfi_tools.service_replica_target.ExpertWriteGroup.reconcile_gather_calls",
+      "dcatpfi_tools.service_ep_gather_step.review"
+    ],
+    "packed_code": {
+      "computation": [
+        "fault_injection.b3.primitives.offset_signed_codes",
+        "fault_injection.b3.service_expert_encoding.packed_i4_offset",
+        "fault_injection.b3.service_persistent_write.Offset.target",
+        "fault_injection.b3.service_persistent_write.translate_codes"
+      ],
+      "public": null,
+      "semantic": {
+        "computation": "有符号 INT4 各码独立加 6，饱和到 [−8,7]",
+        "encoding_bits": 4,
+        "first_error": "持久有符号码饱和偏移",
+        "invariant": "保持权重尺度、偏置、映射、打包顺序和非目标分片",
+        "limit": "保留原尺度。不能证明错误参数重量化，原码已饱和时可能没有变化",
+        "metric": "实际半字节总数、拟改变码数及前后字节摘要",
+        "parameter": {
+          "type": "int",
+          "value": 6
+        },
+        "primitive": "signed_code_offset",
+        "producer": "量化权重装载与打包",
+        "reader": "读取该码的投影",
+        "trigger": "已有可验证的有符号码域、打包顺序与物理写者",
+        "unit": "persistent_weight",
+        "version": "1.0.0"
+      },
+      "writer": [
+        "fault_injection.b3.service_expert_scale_write.CodeWrite._apply",
+        "fault_injection.b3.service_expert_code_write.install"
+      ]
+    },
+    "recovery": null,
+    "replicated_shared_routed_first": [
+      "dcatpfi_tools.service_ep_gather_return.GatherReturn.before_shared_gather",
+      "dcatpfi_tools.service_ep_gather_return.GatherReturn.after_shared_gather",
+      "dcatpfi_tools.service_ep_gather_return.GatherReturn.before_routed_sum",
+      "dcatpfi_tools.service_ep_gather_return.GatherReturn.after_routed_sum",
+      "dcatpfi_tools.service_ep_gather_return.GatherReturn.shared_join",
+      "dcatpfi_tools.service_ep_gather_return.check_shared_gather"
+    ],
+    "weight_scale": {
+      "calculation": [
+        "fault_injection.b3.primitives.expand_peak",
+        "fault_injection.b3.service_expert_encoding.peak_target"
+      ],
+      "placement": [
+        "fault_injection.b3.service_expert_domain.Domain.scale_targets",
+        "fault_injection.b3.service_expert_domain.Domain.scale_parts",
+        "fault_injection.b3.service_expert_w8.targets",
+        "fault_injection.b3.service_expert_encoding.scale_floats",
+        "fault_injection.b3.service_expert_encoding.scale_words"
+      ],
+      "writer": [
+        "fault_injection.b3.service_expert_scale_write.ScaleWrite._apply"
+      ]
+    },
+    "whole_expert_columns": [
+      "fault_injection.b3.service_expert_binding.Inventory.__init__",
+      "fault_injection.b3.service_expert_replica.whole_expert",
+      "fault_injection.b3.service_expert_replica.describe",
+      "dcatpfi_tools.service_replica_target.ExpertWriteGroup.column_placement",
+      "dcatpfi_tools.service_ep_gather_step.ColumnReaders.__init__",
+      "dcatpfi_tools.service_ep_gather_step.ColumnReaders.applied",
+      "dcatpfi_tools.service_ep_gather_step.ColumnReaders.begin",
+      "dcatpfi_tools.service_ep_gather_step.ColumnReaders.complete",
+      "dcatpfi_tools.service_ep_gather_step.ColumnReaders.stop",
+      "dcatpfi_tools.service_replica_target.ExpertWriteGroup.stopped"
+    ],
+    "write_authorized": false
+  },
+  "functions": {
+    "dcatpfi_tools.service_ep_gather_return.GatherReturn.after_routed_sum": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 117,
+      "last": 123,
+      "sha256": "bd28532d307cec6cb10d1d6e911c27a26e381926acbcf3f18e0524f68fdd8fb4"
+    },
+    "dcatpfi_tools.service_ep_gather_return.GatherReturn.after_scatter": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 57,
+      "last": 64,
+      "sha256": "766a1bea4a87052cb848bc851a9727e5f163aad8dd2fd91dafdb679407ac7023"
+    },
+    "dcatpfi_tools.service_ep_gather_return.GatherReturn.after_shared_gather": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 89,
+      "last": 101,
+      "sha256": "f0a4cd4e6af8fd5b869e0451e0180068a5fc3712026d82402c9b792cecfe64ce"
+    },
+    "dcatpfi_tools.service_ep_gather_return.GatherReturn.after_tp_sum": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 174,
+      "last": 182,
+      "sha256": "87740ce1f1e74899b0a4a24549f630192b07324887eeca5a749344bb879d908d"
+    },
+    "dcatpfi_tools.service_ep_gather_return.GatherReturn.before_routed_sum": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 103,
+      "last": 115,
+      "sha256": "884b1cfae85205b6ab630f29e8f3980738727d8c0986efb136d3b068a61fa038"
+    },
+    "dcatpfi_tools.service_ep_gather_return.GatherReturn.before_scatter": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 49,
+      "last": 55,
+      "sha256": "7bc3bf26241a2c983820f4783448ad84b87d7a034d099fb4c821c66683fc2946"
+    },
+    "dcatpfi_tools.service_ep_gather_return.GatherReturn.before_shared_gather": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 66,
+      "last": 87,
+      "sha256": "e8306a500f3b2303d7e8ae86a96478d7f7262c2ec5232e2161ffb16eb63c0ec9"
+    },
+    "dcatpfi_tools.service_ep_gather_return.GatherReturn.before_tp_sum": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 150,
+      "last": 172,
+      "sha256": "07c0c26113435dc3051a53c489bb759d81660415c69cb2d031464e81e4aab590"
+    },
+    "dcatpfi_tools.service_ep_gather_return.GatherReturn.shared_join": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 125,
+      "last": 148,
+      "sha256": "b270bfd7aee880dddcd3dd571bc01e55843856e20e64608b08cb00002f4c2402"
+    },
+    "dcatpfi_tools.service_ep_gather_return.check_returns": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 216,
+      "last": 258,
+      "sha256": "a9976411b9377e24f857848c693a189417c2a7b4e9b4bafc4578a31bf223e456"
+    },
+    "dcatpfi_tools.service_ep_gather_return.check_shared_gather": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 185,
+      "last": 213,
+      "sha256": "5c6bf2997cb26514c22c5a1907a7885647226cb9dbbe0ddb529bc5658a84d616"
+    },
+    "dcatpfi_tools.service_ep_gather_return.check_sum": {
+      "file": "dcatpfi_tools/service_ep_gather_return.py",
+      "first": 21,
+      "last": 39,
+      "sha256": "d4d8fb7d50ff3fce35bfbd65ea1fc53efaca87287a7bb0af929f30ede19af93f"
+    },
+    "dcatpfi_tools.service_ep_gather_step.ColumnReaders.__init__": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 74,
+      "last": 96,
+      "sha256": "da2f624cf63f750ff4335e07b63f1cd1fc6a6284283994f5b0e0e27a0b10b038"
+    },
+    "dcatpfi_tools.service_ep_gather_step.ColumnReaders.applied": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 98,
+      "last": 105,
+      "sha256": "7fc30dc16162cae366dc7e20a971442a02363e526e21bca60e41c965704f1a88"
+    },
+    "dcatpfi_tools.service_ep_gather_step.ColumnReaders.begin": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 107,
+      "last": 121,
+      "sha256": "bd7956264e0b8eb2f144f823949d9f8278384368f5656a74bf35e27f0f4dd362"
+    },
+    "dcatpfi_tools.service_ep_gather_step.ColumnReaders.complete": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 123,
+      "last": 130,
+      "sha256": "fe27ea685cef9304613c102b3919ffcf47f4fa2913df8e782033d4ea3c355835"
+    },
+    "dcatpfi_tools.service_ep_gather_step.ColumnReaders.stop": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 132,
+      "last": 149,
+      "sha256": "b42a720c701451614da7ca3d1c0673df0e8003b59ef0527dcb8d6043c19a5d6a"
+    },
+    "dcatpfi_tools.service_ep_gather_step.GatherStep.before_projection": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 252,
+      "last": 260,
+      "sha256": "d2bc7b9be14675e3df6ddeb0eb11487dddf0b9ef5aa6f151ee18ced9b3ebce94"
+    },
+    "dcatpfi_tools.service_ep_gather_step.GatherStep.returned": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 287,
+      "last": 316,
+      "sha256": "2dcd2d8e38f80163a6051c959857438ed707c9a01bb6605eee7778ab56963d4e"
+    },
+    "dcatpfi_tools.service_ep_gather_step.GatherStep.selection": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 221,
+      "last": 242,
+      "sha256": "f0445dc643547e01c55acdc1c961baeb00b9997d839dd78c808a39a91cd0aafe"
+    },
+    "dcatpfi_tools.service_ep_gather_step._checked_columns": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 319,
+      "last": 375,
+      "sha256": "0c36e94300b9c79cf8a8b55e19b09e39b5b7d311595f61d584994e99a13b07a8"
+    },
+    "dcatpfi_tools.service_ep_gather_step.from_v2": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 31,
+      "last": 33,
+      "sha256": "81634727e41d38d7f146ddddcba0cd547e71ac28770728716cbf3885d23a9a73"
+    },
+    "dcatpfi_tools.service_ep_gather_step.review": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 378,
+      "last": 383,
+      "sha256": "a6da68a665ea501b85d2d6daa845880d4591e6763026717a5bef27a2a021de4f"
+    },
+    "dcatpfi_tools.service_ep_gather_step.schedule": {
+      "file": "dcatpfi_tools/service_ep_gather_step.py",
+      "first": 36,
+      "last": 62,
+      "sha256": "55656bf462b9c331a5ba1d735595d06c0543fecaaa80a3181d9dcce3fc5c43da"
+    },
+    "dcatpfi_tools.service_ep_scale.GatherReads.combine": {
+      "file": "dcatpfi_tools/service_ep_scale.py",
+      "first": 107,
+      "last": 111,
+      "sha256": "1864a42d380ab0f15c6421f31828adf05dcd4244495322cadcd2126fd622250f"
+    },
+    "dcatpfi_tools.service_ep_scale.GatherReads.dispatch": {
+      "file": "dcatpfi_tools/service_ep_scale.py",
+      "first": 36,
+      "last": 60,
+      "sha256": "28aa7c653d416b6d878141d05762603491d7c08ca506b7d6f4527d04e469def9"
+    },
+    "dcatpfi_tools.service_ep_scale.GatherReads.gmm": {
+      "file": "dcatpfi_tools/service_ep_scale.py",
+      "first": 62,
+      "last": 82,
+      "sha256": "62b051c873644df580d4a9f74b477641e24b0d029845dd2d2e66026cc7a65b5e"
+    },
+    "dcatpfi_tools.service_ep_scale.GatherReads.unpermute": {
+      "file": "dcatpfi_tools/service_ep_scale.py",
+      "first": 96,
+      "last": 105,
+      "sha256": "bae7546551fad2bb9c63634d195e7e735f4f66a55852950d79d6fb1dc36454f8"
+    },
+    "dcatpfi_tools.service_replica_target.ExpertWriteGroup.column_placement": {
+      "file": "dcatpfi_tools/service_replica_target.py",
+      "first": 851,
+      "last": 868,
+      "sha256": "814a8eae1b2a211bb4b5c49c777979c88a4c9e4129a4f3e80f57a4be3ba88990"
+    },
+    "dcatpfi_tools.service_replica_target.ExpertWriteGroup.reconcile_gather_calls": {
+      "file": "dcatpfi_tools/service_replica_target.py",
+      "first": 721,
+      "last": 724,
+      "sha256": "4bec028e7b92f2a42be76d2d04ad17aac8ff4631505c54169b8bba841eceb204"
+    },
+    "dcatpfi_tools.service_replica_target.ExpertWriteGroup.reconcile_step": {
+      "file": "dcatpfi_tools/service_replica_target.py",
+      "first": 726,
+      "last": 729,
+      "sha256": "e3d0e2b7109e9abdde46821e32f7fca949119d9679352baf64c5bf18090980df"
+    },
+    "dcatpfi_tools.service_replica_target.ExpertWriteGroup.stopped": {
+      "file": "dcatpfi_tools/service_replica_target.py",
+      "first": 820,
+      "last": 841,
+      "sha256": "7a1f9b2b46868cd596bccb0a7892f4eee7abb1fb69a9f626c6705455dd307861"
+    },
+    "fault_injection.b3.primitives.activation_quant": {
+      "file": "fault_injection/b3/primitives.py",
+      "first": 171,
+      "last": 199,
+      "sha256": "8c3169bd4ab1d6be64e9d0689727754a50ab235ada38504d2ccf44e0800e3ad6"
+    },
+    "fault_injection.b3.primitives.expand_peak": {
+      "file": "fault_injection/b3/primitives.py",
+      "first": 133,
+      "last": 144,
+      "sha256": "0ac95ed34ed84a7ad0dd020914d1e98f3df9b849e03f7a34615fbb53b5c00258"
+    },
+    "fault_injection.b3.primitives.fixed_floor": {
+      "file": "fault_injection/b3/primitives.py",
+      "first": 147,
+      "last": 160,
+      "sha256": "6685ef3bba4cc1ab394997c308c568334ce3583e3f9f95f5e97f5ad5ff263ee4"
+    },
+    "fault_injection.b3.primitives.key_quant": {
+      "file": "fault_injection/b3/primitives.py",
+      "first": 99,
+      "last": 130,
+      "sha256": "cdbf901b1423e4dac6dc9048964365e27213dacd3ed1e3634498597de51dbaa2"
+    },
+    "fault_injection.b3.primitives.mantissa": {
+      "file": "fault_injection/b3/primitives.py",
+      "first": 84,
+      "last": 96,
+      "sha256": "a88e43a84ec6de004ee0bf710d4b0563d235d35de24f5c07ee342882d1b6b7b0"
+    },
+    "fault_injection.b3.primitives.norm_output": {
+      "file": "fault_injection/b3/primitives.py",
+      "first": 11,
+      "last": 16,
+      "sha256": "eb2e8bf8a2a9b2538fdca0b52f38c0a45c78a97a7275c4dbd2a7a5ebb445e896"
+    },
+    "fault_injection.b3.primitives.offset_signed_codes": {
+      "file": "fault_injection/b3/primitives.py",
+      "first": 37,
+      "last": 47,
+      "sha256": "fd9239f2f6fbea0c36872a6111e109e3ac6188b0999b2138fece60206b8098ca"
+    },
+    "fault_injection.b3.primitives.transfer_scale": {
+      "file": "fault_injection/b3/primitives.py",
+      "first": 163,
+      "last": 168,
+      "sha256": "39419dc517c895f18f3e4e106a1bea715794e35cf7ab6cd71a0eb12e8ff2bd8d"
+    },
+    "fault_injection.b3.primitives.weight_requant": {
+      "file": "fault_injection/b3/primitives.py",
+      "first": 29,
+      "last": 34,
+      "sha256": "00ee757e5dc2d83c65e0325ba3037723240ea269e6bc88dd7f520404f6cd4bc7"
+    },
+    "fault_injection.b3.quant_squeeze._encode": {
+      "file": "fault_injection/b3/quant_squeeze.py",
+      "first": 79,
+      "last": 107,
+      "sha256": "29020b9a76ae0e68268e71f3a10ffd3d4758977658bc8c6856a20a0431a3a76a"
+    },
+    "fault_injection.b3.quant_squeeze.shared_codes": {
+      "file": "fault_injection/b3/quant_squeeze.py",
+      "first": 68,
+      "last": 76,
+      "sha256": "cd6994e029ad4720846765ea50dbfccd5f0b459013a519bcb4b84c3e69343bf0"
+    },
+    "fault_injection.b3.quant_squeeze.transform": {
+      "file": "fault_injection/b3/quant_squeeze.py",
+      "first": 110,
+      "last": 137,
+      "sha256": "61850967e42b3401732bbb0bb6425794f25359de5e41784fa532a019129ce241"
+    },
+    "fault_injection.b3.service_alias.confirm_shift": {
+      "file": "fault_injection/b3/service_alias.py",
+      "first": 98,
+      "last": 104,
+      "sha256": "b24e0b6286057de6edf9e175a2f39588695cefb9a0440c21de9b9e15e69c5ac6"
+    },
+    "fault_injection.b3.service_alias.equal_bits": {
+      "file": "fault_injection/b3/service_alias.py",
+      "first": 13,
+      "last": 14,
+      "sha256": "6929d8dbd2f68be0971eae33198408e43d9237cdec02aa990fc14d1844341e47"
+    },
+    "fault_injection.b3.service_alias.private_window": {
+      "file": "fault_injection/b3/service_alias.py",
+      "first": 77,
+      "last": 95,
+      "sha256": "d9b2b0b222bf70bdf5a3ee48f8f39560f042d2c4872c0c664c745ea44748b94c"
+    },
+    "fault_injection.b3.service_destination.Q4Destination.attention": {
+      "file": "fault_injection/b3/service_destination.py",
+      "first": 95,
+      "last": 112,
+      "sha256": "911a612a774a38f4557793287fd19ed90dc1de81b7099282d44fed52a28459f5"
+    },
+    "fault_injection.b3.service_destination.V41Destination.attention": {
+      "file": "fault_injection/b3/service_destination.py",
+      "first": 118,
+      "last": 133,
+      "sha256": "03125fe8282daf1e41402f2336cff91297c026dfe0a6ad8f8f7105eb67d330fa"
+    },
+    "fault_injection.b3.service_destination_ops.Captured.operand": {
+      "file": "fault_injection/b3/service_destination_ops.py",
+      "first": 37,
+      "last": 76,
+      "sha256": "0b975ffb69702a4df755319bbb496a955b0cc45164767191d478a8e4c256e589"
+    },
+    "fault_injection.b3.service_destination_read.ResidualRead.reader": {
+      "file": "fault_injection/b3/service_destination_read.py",
+      "first": 90,
+      "last": 142,
+      "sha256": "fe7c4e1447c2345fca27a4a18ce2c386bd99be76bb3ab167acef33d6f7b6646d"
+    },
+    "fault_injection.b3.service_dispatch_ops.checked_dispatch": {
+      "file": "fault_injection/b3/service_dispatch_ops.py",
+      "first": 50,
+      "last": 95,
+      "sha256": "fa38e6b992ec78316ef24a8305d3d89f5f67b001dd1fd911a991db192cbaaaea"
+    },
+    "fault_injection.b3.service_dispatch_ops.overflow_weights": {
+      "file": "fault_injection/b3/service_dispatch_ops.py",
+      "first": 97,
+      "last": 137,
+      "sha256": "c7667e000ccb47fb16e30f38a24ce8c7dfaf75c5139d2181d20a662983003551"
+    },
+    "fault_injection.b3.service_dispatch_ops.quantize_scores": {
+      "file": "fault_injection/b3/service_dispatch_ops.py",
+      "first": 15,
+      "last": 35,
+      "sha256": "f0d97f8dd3e73c81317fb073cb1d17ccc501d4f00905b220a967b64687b94d26"
+    },
+    "fault_injection.b3.service_expert_binding.Inventory.__init__": {
+      "file": "fault_injection/b3/service_expert_binding.py",
+      "first": 115,
+      "last": 257,
+      "sha256": "b736f85f54bb1629717dcd4616b4fe4113305c38b61ef9f156fad1e66965f6d2"
+    },
+    "fault_injection.b3.service_expert_code_write.install": {
+      "file": "fault_injection/b3/service_expert_code_write.py",
+      "first": 92,
+      "last": 135,
+      "sha256": "87367e7d15444c21e0552cd3717b8cc740b4fd0ec12e507a562db29dd74348b5"
+    },
+    "fault_injection.b3.service_expert_domain.Domain.scale_parts": {
+      "file": "fault_injection/b3/service_expert_domain.py",
+      "first": 105,
+      "last": 113,
+      "sha256": "ec7575d58581c0134c9effea1c72bb9486ca5f3fa2358269b4df2129f5d0402f"
+    },
+    "fault_injection.b3.service_expert_domain.Domain.scale_targets": {
+      "file": "fault_injection/b3/service_expert_domain.py",
+      "first": 35,
+      "last": 47,
+      "sha256": "3dffc810b041588f564573cec3b04bad7e83d220e60f54873c685f7110f3eb3c"
+    },
+    "fault_injection.b3.service_expert_domain.inspect_owner": {
+      "file": "fault_injection/b3/service_expert_domain.py",
+      "first": 257,
+      "last": 337,
+      "sha256": "e173fe036830013fe1b3e58867c624f484203548451389a4784a128e2a18926f"
+    },
+    "fault_injection.b3.service_expert_domain.proposal_spec": {
+      "file": "fault_injection/b3/service_expert_domain.py",
+      "first": 243,
+      "last": 254,
+      "sha256": "dc0772f4e1ed760c107ac3913452b2fbc9f41e731521b54c58f1b6dd1783e41a"
+    },
+    "fault_injection.b3.service_expert_encoding.packed_i4_offset": {
+      "file": "fault_injection/b3/service_expert_encoding.py",
+      "first": 12,
+      "last": 31,
+      "sha256": "1749b3271709031be65cab1203222c7b9db2ec41914dd2459c8a1a379c99335b"
+    },
+    "fault_injection.b3.service_expert_encoding.peak_target": {
+      "file": "fault_injection/b3/service_expert_encoding.py",
+      "first": 68,
+      "last": 77,
+      "sha256": "3a45a24c328d07a8d15af1c494e7e6c9ae594493b57bc4bd79679571bb33bbe7"
+    },
+    "fault_injection.b3.service_expert_encoding.scale_floats": {
+      "file": "fault_injection/b3/service_expert_encoding.py",
+      "first": 34,
+      "last": 42,
+      "sha256": "7bbac44b6beb0903e0ceacb39513d61ddcf5dc2aec0a61574c25ee587f21e37f"
+    },
+    "fault_injection.b3.service_expert_encoding.scale_words": {
+      "file": "fault_injection/b3/service_expert_encoding.py",
+      "first": 45,
+      "last": 52,
+      "sha256": "86bc2aab776b6c99ae2b5f27ffc2940478ce29dee77d48f832ee1885e00d5040"
+    },
+    "fault_injection.b3.service_expert_exchange.step": {
+      "file": "fault_injection/b3/service_expert_exchange.py",
+      "first": 208,
+      "last": 316,
+      "sha256": "ac640ba357b1088fffd7554037b662e267d5bf0986c96439588d1214f63b5a82"
+    },
+    "fault_injection.b3.service_expert_ops.mlp_rows": {
+      "file": "fault_injection/b3/service_expert_ops.py",
+      "first": 8,
+      "last": 50,
+      "sha256": "d9c24138dd9a0f32ef47660aa2e14c39fac4143a253f182d20d366ba696ba7e4"
+    },
+    "fault_injection.b3.service_expert_ownership.operand_slots": {
+      "file": "fault_injection/b3/service_expert_ownership.py",
+      "first": 191,
+      "last": 209,
+      "sha256": "4aaffb4ea4a46a3c8d2231bc30d4dd68f734999b866ff1d7af0763b898ca4654"
+    },
+    "fault_injection.b3.service_expert_packets.RoutedBatch.encode": {
+      "file": "fault_injection/b3/service_expert_packets.py",
+      "first": 61,
+      "last": 101,
+      "sha256": "69a3264b928d57ce197e964974d8e024dab600aab685004d470beead096c60f1"
+    },
+    "fault_injection.b3.service_expert_packets.previous_call": {
+      "file": "fault_injection/b3/service_expert_packets.py",
+      "first": 128,
+      "last": 183,
+      "sha256": "2698e4e9b5f9a4533caf335f86039887341425a51d3bab2a7cb25e2cc619e1b0"
+    },
+    "fault_injection.b3.service_expert_replica.describe": {
+      "file": "fault_injection/b3/service_expert_replica.py",
+      "first": 73,
+      "last": 104,
+      "sha256": "96cdef52a7ee8cb660a5eaeda760db6721fc6fceb8a8caccdf83041ecffeb42b"
+    },
+    "fault_injection.b3.service_expert_replica.whole_expert": {
+      "file": "fault_injection/b3/service_expert_replica.py",
+      "first": 14,
+      "last": 39,
+      "sha256": "d9d3fc2eb3a29e2a90d40b411f6dfe9158288d37ac9ca3138ea78c92f2f12336"
+    },
+    "fault_injection.b3.service_expert_scale_write.CodeWrite._apply": {
+      "file": "fault_injection/b3/service_expert_scale_write.py",
+      "first": 185,
+      "last": 187,
+      "sha256": "5ba483e3ffdaeb1087b81a8807f50461953a282c10ac9f14675aec6f4e27508c"
+    },
+    "fault_injection.b3.service_expert_scale_write.OwnerWrites.install": {
+      "file": "fault_injection/b3/service_expert_scale_write.py",
+      "first": 331,
+      "last": 363,
+      "sha256": "f24248185c44eded64ccadc8e9f7c16bca36959c17d3da0e05db7be67939d16a"
+    },
+    "fault_injection.b3.service_expert_scale_write.OwnerWrites.observe": {
+      "file": "fault_injection/b3/service_expert_scale_write.py",
+      "first": 247,
+      "last": 295,
+      "sha256": "38c4d02c671b8eaf1f91d2ce83b68f7508783bd07304b025bcee372062ec565a"
+    },
+    "fault_injection.b3.service_expert_scale_write.OwnerWrites.verify": {
+      "file": "fault_injection/b3/service_expert_scale_write.py",
+      "first": 365,
+      "last": 374,
+      "sha256": "faf1e64f18da37e30d8f5f39fe041d3b4ce122fc5f5daef957ea3fce4dd96b42"
+    },
+    "fault_injection.b3.service_expert_scale_write.ScaleWrite._apply": {
+      "file": "fault_injection/b3/service_expert_scale_write.py",
+      "first": 144,
+      "last": 164,
+      "sha256": "d902ce0bd57f910261e7eb32e8599115b2202dbec280a7e59dec783387040eab"
+    },
+    "fault_injection.b3.service_expert_shared.shared_packet": {
+      "file": "fault_injection/b3/service_expert_shared.py",
+      "first": 35,
+      "last": 87,
+      "sha256": "8fce809d3cd03aa3bbc8bd2b9b94292b625e156fbc7bb6cdb1ecc60149e52979"
+    },
+    "fault_injection.b3.service_expert_w13.PairScale._scale_target": {
+      "file": "fault_injection/b3/service_expert_w13.py",
+      "first": 168,
+      "last": 178,
+      "sha256": "b463549b25aa95d57a6c7874f8bb273157d6f8141d65709e011ec546f3e94229"
+    },
+    "fault_injection.b3.service_expert_w8.targets": {
+      "file": "fault_injection/b3/service_expert_w8.py",
+      "first": 176,
+      "last": 208,
+      "sha256": "4c7418e4fd26a601f5fff5adc49e295651c621f40eab4f0a3bbe2a022041bc70"
+    },
+    "fault_injection.b3.service_gate_call.GateCall.down_qmm": {
+      "file": "fault_injection/b3/service_gate_call.py",
+      "first": 171,
+      "last": 195,
+      "sha256": "968d027915b5a502d202c81306d13da19e7efa198e295a3361e5b56f0044775e"
+    },
+    "fault_injection.b3.service_gate_call.GateCall.operand": {
+      "file": "fault_injection/b3/service_gate_call.py",
+      "first": 114,
+      "last": 126,
+      "sha256": "a6d85100aeb236eefdbaa16155ad9a7dab4fe3796b88b46f6aa7f7ac7d1938ab"
+    },
+    "fault_injection.b3.service_gate_ops.reduce_gate": {
+      "file": "fault_injection/b3/service_gate_ops.py",
+      "first": 24,
+      "last": 61,
+      "sha256": "f0530b22311e115d2cbad3c8cf584beb39a7203092e9cf5faf70f93eabf23ead"
+    },
+    "fault_injection.b3.service_gdn.Q4Alias.update": {
+      "file": "fault_injection/b3/service_gdn.py",
+      "first": 283,
+      "last": 320,
+      "sha256": "134274ce6f0be1453df7db41a12ef0b5d64fc1e5b85b27b25c372b27df9c16d7"
+    },
+    "fault_injection.b3.service_kv_address.adjacent_write": {
+      "file": "fault_injection/b3/service_kv_address.py",
+      "first": 11,
+      "last": 27,
+      "sha256": "1aa54484c509274a9fdc0bb4a9e5ee56bb7e44a72ef9a51ecafcf75ebe06f2e2"
+    },
+    "fault_injection.b3.service_matmul_call.OperandCall.confirm": {
+      "file": "fault_injection/b3/service_matmul_call.py",
+      "first": 90,
+      "last": 101,
+      "sha256": "8cacf4a7106f2ef0978b017a2007cb05c7c79673dd5fca9f4e4197421b48ff91"
+    },
+    "fault_injection.b3.service_matmul_call.OperandCall.prepare": {
+      "file": "fault_injection/b3/service_matmul_call.py",
+      "first": 61,
+      "last": 75,
+      "sha256": "89617cbe9475b363e81fbf0f11f3eef5fe7ccc0d442db60d5f43674b725217bd"
+    },
+    "fault_injection.b3.service_matmul_head.RangeRead.gather": {
+      "file": "fault_injection/b3/service_matmul_head.py",
+      "first": 20,
+      "last": 31,
+      "sha256": "ae273a6a52a860f18564dff7f23fafcdd6c4660055d89f40cba6fa6577b6b734"
+    },
+    "fault_injection.b3.service_matmul_head.RangeRead.review": {
+      "file": "fault_injection/b3/service_matmul_head.py",
+      "first": 33,
+      "last": 51,
+      "sha256": "a3297122952cbd77d8145d757190ddfcfe293a447a4795802f9b0a4c2352069b"
+    },
+    "fault_injection.b3.service_matmul_ops.cancellation": {
+      "file": "fault_injection/b3/service_matmul_ops.py",
+      "first": 51,
+      "last": 60,
+      "sha256": "43e0f02e49b9c4908cc50e37f87a2a600193f3bbd2b6120f2fbe7435ad6910a6"
+    },
+    "fault_injection.b3.service_matmul_ops.cancellation_vectors": {
+      "file": "fault_injection/b3/service_matmul_ops.py",
+      "first": 73,
+      "last": 80,
+      "sha256": "c92a3ec959f941157d8cb57f6a4dabf22aa1a5761ff171da7b5b145f21a1b962"
+    },
+    "fault_injection.b3.service_matmul_v41.V41Range.post": {
+      "file": "fault_injection/b3/service_matmul_v41.py",
+      "first": 136,
+      "last": 165,
+      "sha256": "cfaad5024a94075d3c826ffa6ab7fcfe400de0a2b252134f753271fdd5fe90a5"
+    },
+    "fault_injection.b3.service_matmul_v41.V41Range.project": {
+      "file": "fault_injection/b3/service_matmul_v41.py",
+      "first": 98,
+      "last": 117,
+      "sha256": "f6c412aca219296f3b10c81482bfe53cc00b57b457db2192a6a8c1ccf0510bf6"
+    },
+    "fault_injection.b3.service_mlp.MLPOperand.reader": {
+      "file": "fault_injection/b3/service_mlp.py",
+      "first": 128,
+      "last": 174,
+      "sha256": "f25e8e2a9219c4c984fa860248bf038bf9d4a1e7d1b823194a80401eade0c212"
+    },
+    "fault_injection.b3.service_moe_call.Forward.combine": {
+      "file": "fault_injection/b3/service_moe_call.py",
+      "first": 241,
+      "last": 262,
+      "sha256": "ba1193a81430f99af8f37107376d2a21bf2cca928d1cc2390d831a6669be5316"
+    },
+    "fault_injection.b3.service_moe_call.Forward.dispatch": {
+      "file": "fault_injection/b3/service_moe_call.py",
+      "first": 197,
+      "last": 239,
+      "sha256": "6df332faf65ff339c0d9cf22014c915e02bc69d64def9f66b7c1c2736f4f7764"
+    },
+    "fault_injection.b3.service_moe_call.Forward.finalize": {
+      "file": "fault_injection/b3/service_moe_call.py",
+      "first": 290,
+      "last": 310,
+      "sha256": "88495c048e96d933571e1e25960c8a9067e937a1144f6b72ebd1f1b4cf63c7db"
+    },
+    "fault_injection.b3.service_moe_call.Forward.route": {
+      "file": "fault_injection/b3/service_moe_call.py",
+      "first": 153,
+      "last": 195,
+      "sha256": "b2ba4cbdd6b2271e315750386351c60e115a9e7a37947a45065a7b51e14228e4"
+    },
+    "fault_injection.b3.service_moe_call.Forward.unpermute": {
+      "file": "fault_injection/b3/service_moe_call.py",
+      "first": 264,
+      "last": 288,
+      "sha256": "1123c3b9394b338224d168443ac5f6e328ee0adbf268e14d9e9c0c90c44d7a2d"
+    },
+    "fault_injection.b3.service_nonfinite_call.SharedRead.add": {
+      "file": "fault_injection/b3/service_nonfinite_call.py",
+      "first": 147,
+      "last": 179,
+      "sha256": "c785efb25e82f2f01ac5d47736539b2a5caae24493b3231124c7555fc4b9dd1b"
+    },
+    "fault_injection.b3.service_nonfinite_call.SharedRead.qmm": {
+      "file": "fault_injection/b3/service_nonfinite_call.py",
+      "first": 66,
+      "last": 86,
+      "sha256": "c8e98323ccb2f96829e19dc4eb317eb924da63f0046015e9b50c405c9cd9f35c"
+    },
+    "fault_injection.b3.service_nonfinite_head.NonfiniteRead.gather": {
+      "file": "fault_injection/b3/service_nonfinite_head.py",
+      "first": 18,
+      "last": 33,
+      "sha256": "75ac6aab5a885db0953de20458294796419d65ba9d541c0ef2ad05096af74363"
+    },
+    "fault_injection.b3.service_nonfinite_head.NonfiniteRead.review": {
+      "file": "fault_injection/b3/service_nonfinite_head.py",
+      "first": 35,
+      "last": 57,
+      "sha256": "5815a00321b23605d4ad0309f1ee3d8637ad6fa06260c5cf786fb9729b133471"
+    },
+    "fault_injection.b3.service_nonfinite_ops.confirm": {
+      "file": "fault_injection/b3/service_nonfinite_ops.py",
+      "first": 30,
+      "last": 51,
+      "sha256": "073a9f1a6c3633355ca1451864907fd29175cf24f65ceca8e38ba6aad662774a"
+    },
+    "fault_injection.b3.service_nonfinite_ops.substitute": {
+      "file": "fault_injection/b3/service_nonfinite_ops.py",
+      "first": 15,
+      "last": 27,
+      "sha256": "47cfae213e5c900748e9597953cbafebe34853f58b686c26e3febf679419da3e"
+    },
+    "fault_injection.b3.service_persistent_write.Offset.target": {
+      "file": "fault_injection/b3/service_persistent_write.py",
+      "first": 45,
+      "last": 52,
+      "sha256": "ab4ee0b167e352fd3495b36970c8d5e72da0d270810b370d1b438dbf7b68cd62"
+    },
+    "fault_injection.b3.service_persistent_write.linear_target": {
+      "file": "fault_injection/b3/service_persistent_write.py",
+      "first": 20,
+      "last": 32,
+      "sha256": "dc8a961a4f75d61a12132fc33fdfd29944e939684468a35ecb9f5d6693a39ea7"
+    },
+    "fault_injection.b3.service_persistent_write.translate_codes": {
+      "file": "fault_injection/b3/service_persistent_write.py",
+      "first": 125,
+      "last": 138,
+      "sha256": "e29c5855d516846955ab184d7003064d21366f988cae7ad46098334ffdd3993b"
+    },
+    "fault_injection.b3.service_position_ops.logical_rows": {
+      "file": "fault_injection/b3/service_position_ops.py",
+      "first": 22,
+      "last": 44,
+      "sha256": "dca854650c2fc04fc0c5090beb798929599331c10aedaa8c1c41b4842d82a078"
+    },
+    "fault_injection.b3.service_position_ops.normalized_operand": {
+      "file": "fault_injection/b3/service_position_ops.py",
+      "first": 63,
+      "last": 82,
+      "sha256": "4bdf3b163d9d4b41ffdba6634331cbd477fa6d3d99f2a0acf46ddf3afeb88f28"
+    },
+    "fault_injection.b3.service_position_ops.rotary_operand": {
+      "file": "fault_injection/b3/service_position_ops.py",
+      "first": 47,
+      "last": 60,
+      "sha256": "2d4acf84c00f31d3eb61e2c834a42f3ad2680e217affb5c3dd8ea0832c28d74a"
+    },
+    "fault_injection.b3.service_prepared_text.PreparedText.read_normalized": {
+      "file": "fault_injection/b3/service_prepared_text.py",
+      "first": 151,
+      "last": 169,
+      "sha256": "75e1392622fbdbb829bc5188386537483b53d78890622aadf7a2a2d08e09e290"
+    },
+    "fault_injection.b3.service_prepared_text.PreparedText.rotate": {
+      "file": "fault_injection/b3/service_prepared_text.py",
+      "first": 171,
+      "last": 211,
+      "sha256": "17052f44b75627d7b48047b72b4efb18bda196852220d98fb4b3b76d1cf771b9"
+    },
+    "fault_injection.b3.service_prepared_text.TextOperand.normalize": {
+      "file": "fault_injection/b3/service_prepared_text.py",
+      "first": 112,
+      "last": 133,
+      "sha256": "46fae684c4e674bca56c2b88c9d5b66b25e5d056a0662715045c2d5db951ba9f"
+    },
+    "fault_injection.b3.service_projection.PersistentOperands._scale_target": {
+      "file": "fault_injection/b3/service_projection.py",
+      "first": 138,
+      "last": 140,
+      "sha256": "a6ce788bef29f3d0f2aca4325a1bb42ee0aad9897b095f049a90daa52e63504a"
+    },
+    "fault_injection.b3.service_projection.PersistentOperands.before_write": {
+      "file": "fault_injection/b3/service_projection.py",
+      "first": 156,
+      "last": 160,
+      "sha256": "498e239ea8ac5311ac06c47b570134e92600af530f273719811daa34dac51d18"
+    },
+    "fault_injection.b3.service_projection.PersistentOperands.install": {
+      "file": "fault_injection/b3/service_projection.py",
+      "first": 167,
+      "last": 216,
+      "sha256": "4f0756c0611fb72e79c4d0e4f9a798bf9473383322080ca95159b501ece70022"
+    },
+    "fault_injection.b3.service_projection.PersistentOperands.verify_undo": {
+      "file": "fault_injection/b3/service_projection.py",
+      "first": 142,
+      "last": 154,
+      "sha256": "b7a6c6a76d9c8b6c878020debd24efada8aa9009b77fb8c6b0d9681073f414a5"
+    },
+    "fault_injection.b3.service_projection.transform_projection": {
+      "file": "fault_injection/b3/service_projection.py",
+      "first": 48,
+      "last": 75,
+      "sha256": "4b291f0a6379c9c8616c024cc617a2997a52304d7d8991cc4db1c5d727176ee2"
+    },
+    "fault_injection.b3.service_projection_events.ProductionStep.consume": {
+      "file": "fault_injection/b3/service_projection_events.py",
+      "first": 170,
+      "last": 218,
+      "sha256": "89d6a4215d49e336a1a0669557aac0cf0871ac3c1816a96a8f800ac584c66c6d"
+    },
+    "fault_injection.b3.service_projection_events.encode": {
+      "file": "fault_injection/b3/service_projection_events.py",
+      "first": 67,
+      "last": 72,
+      "sha256": "12e32f0170099bd308d629ec198f80c40786a0f1357b6922934e52e8387a8d62"
+    },
+    "fault_injection.b3.service_projection_grouped.ScaleRead.invoke": {
+      "file": "fault_injection/b3/service_projection_grouped.py",
+      "first": 122,
+      "last": 216,
+      "sha256": "fc247e0e6a219e77cd7b9696e33332348e7e361806ad94b6783dcc8bd0de98c8"
+    },
+    "fault_injection.b3.service_projection_snapshots.SnapshotSet.capture": {
+      "file": "fault_injection/b3/service_projection_snapshots.py",
+      "first": 169,
+      "last": 183,
+      "sha256": "6d73802d56c4f490aa618d323ab65037f062285bc3fbcf0d4969b1af97cc4fd7"
+    },
+    "fault_injection.b3.service_projection_snapshots.SnapshotSet.install": {
+      "file": "fault_injection/b3/service_projection_snapshots.py",
+      "first": 207,
+      "last": 227,
+      "sha256": "b3e0a3b9c448e8503b3d03ff192d1261030aefc248f77a874d7932030747e77a"
+    },
+    "fault_injection.b3.service_projection_snapshots.SnapshotSet.measure": {
+      "file": "fault_injection/b3/service_projection_snapshots.py",
+      "first": 126,
+      "last": 148,
+      "sha256": "cc19a4c7174ea8b33455411b2479d817bf8bbcb1905f5549487b8a8c609e6211"
+    },
+    "fault_injection.b3.service_projection_snapshots.SnapshotSet.restore": {
+      "file": "fault_injection/b3/service_projection_snapshots.py",
+      "first": 249,
+      "last": 269,
+      "sha256": "05fcedf00e1e4a4761b550f9a081fd293afaf0db5b68f12a4eccf3ed09ed18dd"
+    },
+    "fault_injection.b3.service_qsa_cache.QsaCache.read": {
+      "file": "fault_injection/b3/service_qsa_cache.py",
+      "first": 213,
+      "last": 260,
+      "sha256": "bcbfa99a20b8c1dc8257c76ccd9f8cf585106ba0a754f59bfa15a004951ce875"
+    },
+    "fault_injection.b3.service_qsa_input.QsaInputSwap._guarded_pair": {
+      "file": "fault_injection/b3/service_qsa_input.py",
+      "first": 222,
+      "last": 255,
+      "sha256": "842aaa70788f1602ff97c2920b6806e0ea6ff7f93b1268dd1f155f80f2e1676a"
+    },
+    "fault_injection.b3.service_qsa_production.QsaProduction.dq": {
+      "file": "fault_injection/b3/service_qsa_production.py",
+      "first": 71,
+      "last": 85,
+      "sha256": "0abf04cfb889dbfefe09d50df104fb561eb71620cd7da27950b979c94da4ead5"
+    },
+    "fault_injection.b3.service_qsa_production.QsaProduction.qmm": {
+      "file": "fault_injection/b3/service_qsa_production.py",
+      "first": 87,
+      "last": 99,
+      "sha256": "1121374968afd5df57865642930f0f2eb6290473b077874ef24bd452427c212c"
+    },
+    "fault_injection.b3.service_qsa_state.MainWrite.__init__": {
+      "file": "fault_injection/b3/service_qsa_state.py",
+      "first": 51,
+      "last": 140,
+      "sha256": "cb754f1368a5ac11d778856a57263f877534bf68f80f05f7be1d7f50855e85fa"
+    },
+    "fault_injection.b3.service_qsa_state.MainWrite.route_pair": {
+      "file": "fault_injection/b3/service_qsa_state.py",
+      "first": 142,
+      "last": 173,
+      "sha256": "994f2cfdb82a71a0406c533c455315f92e450ebb2715b008254f08e31c1ccd55"
+    },
+    "fault_injection.b3.service_qsa_state.MainWrite.seed": {
+      "file": "fault_injection/b3/service_qsa_state.py",
+      "first": 175,
+      "last": 180,
+      "sha256": "4e7f880a414ed3c271e9c2c57f8a70b6cca420f2894e87eaca6a64c6f890d4d8"
+    },
+    "fault_injection.b3.service_reduction_ops.orders": {
+      "file": "fault_injection/b3/service_reduction_ops.py",
+      "first": 12,
+      "last": 26,
+      "sha256": "f0bc1fe3ccc3a7496f8fa45d4b6570c8f2a0c8d03a92322b5d8fbe04fd19e2c0"
+    },
+    "fault_injection.b3.service_reduction_ops.reduce_vocab": {
+      "file": "fault_injection/b3/service_reduction_ops.py",
+      "first": 29,
+      "last": 50,
+      "sha256": "3555e048640e592d3ef4bd5579e0d880f7db824156ecae8d7877bab83ba44e2e"
+    },
+    "fault_injection.b3.service_reduction_read.OrderRead.compute": {
+      "file": "fault_injection/b3/service_reduction_read.py",
+      "first": 18,
+      "last": 36,
+      "sha256": "428763116c90fb1cc74e114a50e2be435ee047345d81f320bb144fd208a79041"
+    },
+    "fault_injection.b3.service_reduction_read.OrderRead.gather": {
+      "file": "fault_injection/b3/service_reduction_read.py",
+      "first": 38,
+      "last": 46,
+      "sha256": "4521369bdb4090512201a883dabd75c3de5f44e306b0c15ac56736344bc47a4d"
+    },
+    "fault_injection.b3.service_replay.Q4Replay.gbsa": {
+      "file": "fault_injection/b3/service_replay.py",
+      "first": 185,
+      "last": 203,
+      "sha256": "bfe813fa8976ffde2cfefc26cf0df91518dd63d77625523b24087f7dbd8d3bde"
+    },
+    "fault_injection.b3.service_replay.V41Replay.mla": {
+      "file": "fault_injection/b3/service_replay.py",
+      "first": 247,
+      "last": 270,
+      "sha256": "70b6f92a4bf820888da37162a60c607c22feccbe3317e5523e89f75bf1d4c79e"
+    },
+    "fault_injection.b3.service_replay_ops.replay_row": {
+      "file": "fault_injection/b3/service_replay_ops.py",
+      "first": 10,
+      "last": 31,
+      "sha256": "dadba2081080aee0cb8b4363e146c81dfc0e2e573b3743e8ce37f74c3912b3fe"
+    },
+    "fault_injection.b3.service_replay_step.ReplayStep.project": {
+      "file": "fault_injection/b3/service_replay_step.py",
+      "first": 133,
+      "last": 143,
+      "sha256": "a4e424edd59d68bd0127cbb09d6d89410a8d5d168f60426c703a1afee653312a"
+    },
+    "fault_injection.b3.service_replay_step.ReplayStep.stage": {
+      "file": "fault_injection/b3/service_replay_step.py",
+      "first": 54,
+      "last": 85,
+      "sha256": "a70f35e9c0d142039736366d5c9f64636a8b8d10758fc40135535f8daef16479"
+    },
+    "fault_injection.b3.service_sampling.Q4Sampling.consume": {
+      "file": "fault_injection/b3/service_sampling.py",
+      "first": 92,
+      "last": 95,
+      "sha256": "9152403d3f67100bb439827b4d4699d03123317c4e18dcb30d13ecf75ed1925c"
+    },
+    "fault_injection.b3.service_sampling.V41Sampling.consume": {
+      "file": "fault_injection/b3/service_sampling.py",
+      "first": 129,
+      "last": 137,
+      "sha256": "6cf43c4bbcc3c3b8550844c4658800428cf687b8e1f6aa358c66a8b10a76c3cc"
+    },
+    "fault_injection.b3.service_sampling_cdf.CategoricalRead.call": {
+      "file": "fault_injection/b3/service_sampling_cdf.py",
+      "first": 28,
+      "last": 59,
+      "sha256": "9a08f0a3a25bf3edb804d92880ef84396f78902378e0b4131e9197ee36171230"
+    },
+    "fault_injection.b3.service_sampling_noise.DivisionRead.prepare": {
+      "file": "fault_injection/b3/service_sampling_noise.py",
+      "first": 23,
+      "last": 55,
+      "sha256": "0fb793727c14594b4f8a52d91d4eaab64e36d4d99c94940ebb9f714e253a4b4d"
+    },
+    "fault_injection.b3.service_sampling_noise.SelectionRead.review": {
+      "file": "fault_injection/b3/service_sampling_noise.py",
+      "first": 108,
+      "last": 115,
+      "sha256": "04e0f8c5a22eca83c82ef37465e1e3b31ac72a7946e00248a6d5573899c38716"
+    },
+    "fault_injection.b3.service_sampling_ops.repeat_counter": {
+      "file": "fault_injection/b3/service_sampling_ops.py",
+      "first": 33,
+      "last": 49,
+      "sha256": "67fdf11c86cd3edc00afc012c21821294de5956e3f9ff4dca601985b6c2df13d"
+    },
+    "fault_injection.b3.service_sampling_ops.scale_exponentials": {
+      "file": "fault_injection/b3/service_sampling_ops.py",
+      "first": 16,
+      "last": 30,
+      "sha256": "e4d7f545e9a5f9b1bbb9a9dd325662e1bcb66c847f23b918e8f6ffd1c8b4a25d"
+    },
+    "fault_injection.b3.service_shared_inputs.Session._scale": {
+      "file": "fault_injection/b3/service_shared_inputs.py",
+      "first": 140,
+      "last": 153,
+      "sha256": "85c1697c2e798497bccab4ed622f2131c85d99f3130d6e784c425d8e9e79dfe8"
+    },
+    "fault_injection.b3.service_swa_map.operands": {
+      "file": "fault_injection/b3/service_swa_map.py",
+      "first": 101,
+      "last": 114,
+      "sha256": "6ad476390487e4120a7ad48dfd98e7558ae33ef9140d8144e248d356464ce0c6"
+    },
+    "fault_injection.b3.service_swa_write.JointWrite.__init__": {
+      "file": "fault_injection/b3/service_swa_write.py",
+      "first": 42,
+      "last": 128,
+      "sha256": "a388dd0dbb8b27692eef8c7e92f327dc082d2697502ff2d7608b28f8505bb2b9"
+    },
+    "fault_injection.b3.service_swa_write.JointWrite.route_joint": {
+      "file": "fault_injection/b3/service_swa_write.py",
+      "first": 130,
+      "last": 159,
+      "sha256": "34f028c6f2b9f56b2258cb749941307aff9b0f899c4636614c7a26ba1f617d56"
+    },
+    "fault_injection.b3.service_swa_write.JointWrite.seed": {
+      "file": "fault_injection/b3/service_swa_write.py",
+      "first": 161,
+      "last": 166,
+      "sha256": "aab82e476f5696dd33619a82879bdcd7fb2d47b3ca5d78e66128c4625f62ed4c"
+    },
+    "fault_injection.b3.service_tail.TailLease.__init__": {
+      "file": "fault_injection/b3/service_tail.py",
+      "first": 33,
+      "last": 82,
+      "sha256": "72fd5105e0c85d1a73dbb52732b42b10d410bc2fa282bbbbfd27f503de1416fc"
+    },
+    "fault_injection.b3.service_tail.TailLease.call": {
+      "file": "fault_injection/b3/service_tail.py",
+      "first": 90,
+      "last": 135,
+      "sha256": "408b3615e3603daba021804197123655ecb81f906f8f5b079653430436b83fd1"
+    },
+    "fault_injection.b3.service_tp_operand.decide": {
+      "file": "fault_injection/b3/service_tp_operand.py",
+      "first": 110,
+      "last": 133,
+      "sha256": "6e8a0ab1876238d49972295615eba6256c9684174b585be326076fc4c6366e6a"
+    },
+    "fault_injection.b3.service_tp_operand.prepare": {
+      "file": "fault_injection/b3/service_tp_operand.py",
+      "first": 39,
+      "last": 61,
+      "sha256": "a55b6ee04951e77e148329b5e667a3bc538095dbf877042064d04949db510fbf"
+    },
+    "fault_injection.b3.service_tp_sum.TPSum.collective": {
+      "file": "fault_injection/b3/service_tp_sum.py",
+      "first": 145,
+      "last": 183,
+      "sha256": "838e8da323bc618e716af33e8795fb9e95f19ed9d9ba7f83b2339354ef199034"
+    },
+    "fault_injection.b3.service_tp_sum.TPSum.read": {
+      "file": "fault_injection/b3/service_tp_sum.py",
+      "first": 185,
+      "last": 210,
+      "sha256": "6bf95ab4c9bb71acb59ce272ea0512cd8a2dd24d5755f4427ff4397c7f8bf5b4"
+    },
+    "fault_injection.b3.service_v41_alias.AliasReader.rotate": {
+      "file": "fault_injection/b3/service_v41_alias.py",
+      "first": 56,
+      "last": 87,
+      "sha256": "b3ef1b4586c95c76fb3fa085d2465a967ca4067cedfe4f2ff07f6f8116093718"
+    },
+    "fault_injection.b3.service_v41_alias.AliasReader.scatter": {
+      "file": "fault_injection/b3/service_v41_alias.py",
+      "first": 89,
+      "last": 99,
+      "sha256": "1ca50689eb9755065a9003580bfde787bada9f6083e40d4622c4335ffe5ba8ee"
+    },
+    "fault_injection.b3.service_v41_cache.JointReader.consume": {
+      "file": "fault_injection/b3/service_v41_cache.py",
+      "first": 96,
+      "last": 120,
+      "sha256": "384f72a1a1f0c6732f95f71c59a76b0c1fe8fa7a9aef9d37d58fd1b88890ecff"
+    },
+    "fault_injection.b3.service_v41_production.V41Production.dq": {
+      "file": "fault_injection/b3/service_v41_production.py",
+      "first": 171,
+      "last": 183,
+      "sha256": "f0b8fab5b1e4854e4b5b468a888cc3ca914f8e0fc78fab753b2a32626f24692f"
+    },
+    "fault_injection.b3.service_v41_production.V41Production.qmm": {
+      "file": "fault_injection/b3/service_v41_production.py",
+      "first": 185,
+      "last": 197,
+      "sha256": "83d6bd320f10405bac3eda97ce395535f94bc7e53697e955822d55b570b38c57"
+    },
+    "fault_injection.b3.service_v41_rotary.SWAReader.consume": {
+      "file": "fault_injection/b3/service_v41_rotary.py",
+      "first": 134,
+      "last": 173,
+      "sha256": "5ef1094aac8cfb8f845e245736a2eb5c42a3d65c00a0536778c30b9ac8577e7d"
+    },
+    "fault_injection.b3.service_v41_rotary.SWAReader.rotate": {
+      "file": "fault_injection/b3/service_v41_rotary.py",
+      "first": 95,
+      "last": 116,
+      "sha256": "de84e87e5ae6f70d97eb046801f9401b50027b6b142d94b5d2d11b3c40b5a7b3"
+    },
+    "fault_injection.b3.service_v41_text.DecoderNorm.reader": {
+      "file": "fault_injection/b3/service_v41_text.py",
+      "first": 82,
+      "last": 96,
+      "sha256": "9b100685ea37fd692fd89a9bbb464df0444b05cc36d7c26fc33486be48ddfe84"
+    },
+    "fault_injection.b3.service_visual_ops.e4m3fn_inputs": {
+      "file": "fault_injection/b3/service_visual_ops.py",
+      "first": 28,
+      "last": 32,
+      "sha256": "d42f7b7b42082d88a2ca6ba0f2e269c0bea10654b7c277f5c9c9cf33d1cd9ed0"
+    },
+    "fault_injection.b3.service_visual_ops.patch_operands": {
+      "file": "fault_injection/b3/service_visual_ops.py",
+      "first": 47,
+      "last": 83,
+      "sha256": "c4f5db15e86bff3a879cbc6228a1e7c8e2a2207c4eb8801b01639134a627a994"
+    },
+    "fault_injection.b3.service_visual_ops.previous_patches": {
+      "file": "fault_injection/b3/service_visual_ops.py",
+      "first": 35,
+      "last": 44,
+      "sha256": "56f7da9f17cc32c5b6f70dd06946ed9ecdb4f72467dd645191dfa35f1eb4bfb5"
+    },
+    "fault_injection.b3.service_visual_read.PatchCall.project": {
+      "file": "fault_injection/b3/service_visual_read.py",
+      "first": 28,
+      "last": 63,
+      "sha256": "9e2c9c7de9b7b36ba47878f22f2169ed222c19a1c612486d4054a175740e963c"
+    },
+    "fault_injection.b3.service_visual_read.PatchCall.read": {
+      "file": "fault_injection/b3/service_visual_read.py",
+      "first": 65,
+      "last": 78,
+      "sha256": "762603ba54a555d30568cf09fdc26af6ee1f6caa2241d0bc9b34df4b37a1aa15"
+    },
+    "fault_injection.b3.service_vocabulary.HeadProjection.apply": {
+      "file": "fault_injection/b3/service_vocabulary.py",
+      "first": 46,
+      "last": 50,
+      "sha256": "9c5a61f56756a92bc7f8a6a6db6e4ac5629a7879231d7b0763759f1e43fbc5ec"
+    },
+    "fault_injection.b3.service_vocabulary.HeadProjection.gather": {
+      "file": "fault_injection/b3/service_vocabulary.py",
+      "first": 52,
+      "last": 55,
+      "sha256": "8fd50badeee8e96d29dd56fdf76c6d0bd09a12d23c98ab0d76bfad06ba276052"
+    },
+    "fault_injection.b3.service_vocabulary_ops.VocabularyPatch.install": {
+      "file": "fault_injection/b3/service_vocabulary_ops.py",
+      "first": 94,
+      "last": 109,
+      "sha256": "2104680de4ad356c6cb15abe8e774bb05fa1d0cbcdce0e871469a2c363ce69c8"
+    },
+    "fault_injection.b3.service_vocabulary_ops.VocabularyPatch.restore": {
+      "file": "fault_injection/b3/service_vocabulary_ops.py",
+      "first": 116,
+      "last": 122,
+      "sha256": "39d4696ca30fc90912799cc3135879e768f40b04ed1f3593fed488408c4f9603"
+    },
+    "fault_injection.b3.service_vocabulary_ops.quantized_rows": {
+      "file": "fault_injection/b3/service_vocabulary_ops.py",
+      "first": 19,
+      "last": 61,
+      "sha256": "933ef501b6afb8daf03c0e349a8e0ef51af85cef12fda7b4a4c9193a8c790399"
+    },
+    "fault_injection.b3.vision.asymmetric_patch_padding": {
+      "file": "fault_injection/b3/vision.py",
+      "first": 28,
+      "last": 31,
+      "sha256": "01a85ad75418d31f999c158ddeca79954a80d419731d95f75ab135933728c032"
+    },
+    "fault_injection.engines.attention._online_row": {
+      "file": "fault_injection/engines/attention.py",
+      "first": 45,
+      "last": 110,
+      "sha256": "319b5d7423929b6985ee2033efef880f5ebe7f0016e1e8065e6c287c7707f065"
+    },
+    "fault_injection.engines.attention.replay_first_key_group": {
+      "file": "fault_injection/engines/attention.py",
+      "first": 35,
+      "last": 42,
+      "sha256": "e788d8201a3d69fa187523d8ea16909b71dd99a9b6dc3b80346061efc44076cd"
+    },
+    "fault_injection.engines.collective_quant_error.quantize_dequantize": {
+      "file": "fault_injection/engines/collective_quant_error.py",
+      "first": 4,
+      "last": 21,
+      "sha256": "d1f9384e2ebf212ad60c68da012837f5008e708b7f1c9c836aeda64af07005d8"
+    }
+  },
+  "inputs": "8fdd538133a4e3e3fb534e0ea21885b349ee73864ab5709aa3ea4751a96f5e50",
+  "models": {
+    "q4": [
+      {
+        "historical_binding": "697b21495bb90185def0d3d49d893f0dd356a3f71116119fd153dc27e8547612",
+        "original": "2767c4683662510abdd46a92d47b19ed65acf314613d1d804007f41aba5400b4",
+        "principle": "04a3ed941cfa5b7a54b6dd6c442ae0665fc1194358204ceb0e3ac374592fd77b",
+        "row": 1,
+        "semantic_site": "4fde3fa4596a5641e3893d7ba88cc089b845fdaa799ce17b573b0706a2a9535b",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "a9a410ac3de9478699f0a7b3bc7b917358aa86ba4698c83fc1860d55e2d3fb96",
+        "original": "c2c08ae09dfe4e557b28266d995c6aefd922463486cd09f007935a957aa114a7",
+        "principle": "1f712c0927caa834fbc14982816d1a1bc5f3bff55535e4213299628139ab7e07",
+        "row": 2,
+        "semantic_site": "441a2b2b8e1bced41cd8639fbdfcabcbc7db32250d58e6ceb7e774ce174530dd",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.offset_signed_codes",
+              "fault_injection.b3.primitives.weight_requant",
+              "fault_injection.b3.service_persistent_write.Offset.target"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "9385b30ff9e5a1d0e4fd3ff01bb38e65ac14b405e2c30f09dc933109bc2c2975",
+            "edge": "b0e49146a7d3a62cba73dffe671da4bcf293b65932e67915cbf921925a09b7dc",
+            "mode": "weight",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+              "fault_injection.b3.service_qsa_production.QsaProduction.qmm"
+            ],
+            "name": "b3.row2.weight_requant",
+            "public": "weight.requant_bias",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection.PersistentOperands.install",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.measure",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.capture",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.install",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.restore",
+              "fault_injection.b3.service_projection.PersistentOperands.before_write",
+              "fault_injection.b3.service_projection.PersistentOperands.verify_undo"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "7612b858473441f51c5b3550d301ca30c32ea249f7f2b0e0b28cd43f75c98b1f",
+        "original": "2d69e54d6f60493aaa27516a0a55aa48703a3dabc3995427595bdd5d72eb182d",
+        "principle": "7d2b8a39d0a3c1e25dfc5166b0d8787e0814c28777b3a6e3c04dae95b7955944",
+        "row": 3,
+        "semantic_site": "18ef2a9dc43373299e70ad9410676e27b1c386258062a3eb7614c7c51f201ca1",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_gate_ops.reduce_gate"
+            ],
+            "consumer_role": "read_gate_up",
+            "declared_reader": "npu_swiglu",
+            "descriptor": "ef26f1309a82a7098d93743b0f46605ae61059195f223c539a5e869f347084e7",
+            "mode": "gate_precision",
+            "model_adapter": [],
+            "name": "b3.row3.activation_precision",
+            "public": "activation.swiglu_precision",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_gate_call.GateCall.operand",
+              "fault_injection.b3.service_gate_call.GateCall.down_qmm"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "eebbbc8879bd828db58adc39121b470ac2cb4d1ae64ebddaa6589c50088c1592",
+        "original": "7571fd9b7c32a97e8edaaf5b7b85bb66880a083269a3b37e692efa3b01a6141b",
+        "principle": "be0679f6e443fe81fbdfc269db8fdfcb229bb101ca61cf9cf7d912314b7e0a0d",
+        "row": 4,
+        "semantic_site": "169c83e453978a81e7fdd63567f30d4c41e548dd05f420c3c4224b8e2d63a990",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "f88b2018c54cc09e0b897238a4a4d75c15364c94d939a65d8a8f9c8a9852785b",
+        "original": "96e98bbc25daa47e77291a85f70c949f7feb2e1491431260095cd2425afa9003",
+        "principle": "2eb04430ed24779d6837dddd110eab8a17dc4ffef46c0a41d451461046dcdc7b",
+        "row": 5,
+        "semantic_site": "5622abf991cec73e8830e1f6b439a2c85648438fa21823365a62613721dcee39",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "1e986b2cee1b5871f36da33a1b576cc5e752b68332c0c822d718384255e18b1d",
+        "original": "79f88f46f3e8b351773eb9a8268618053244937981da82ef35b2e886ce0c0507",
+        "principle": "0f9daaea2c6dad9f157390b3bfc738a4d91191d82d17d358fc3439e180659a42",
+        "row": 6,
+        "semantic_site": "99a76dc83bd012f9469caef5d9a1797944b5a7e163012fb81cd73295078661b5",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_position_ops.logical_rows"
+            ],
+            "consumer_role": "read_rotated_positions",
+            "declared_reader": "_forward_prepared",
+            "descriptor": "e2c97119b438460863595b6ff2a9d5ab7a2fd78aa899790bb79fcdcfac907272",
+            "mode": "position_clip",
+            "model_adapter": [
+              "fault_injection.b3.service_position_ops.rotary_operand",
+              "fault_injection.b3.service_prepared_text.PreparedText.rotate"
+            ],
+            "name": "b3.row6.position_clip",
+            "public": "rope.position_clip",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "c068815c9fff5fac25ed593b596b2e470aaa21a277b381072abb1fef05a6630e",
+        "original": "336b80fc9a4d4d847752a1a97866414503b46542543fdf61c433d0b2fd7bd64d",
+        "principle": "8dff3fb9820714d1d977a1b3a9561e936b8be69b794f46d16410cb792ee2374b",
+        "row": 7,
+        "semantic_site": "b998ee77b1f9b584c6431533ad4634daa887ac2a8131e96540aecd65b6e9725d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_expert_ops.mlp_rows"
+            ],
+            "consumer_role": "read_expert_output",
+            "declared_reader": "attn_hyper_connection",
+            "descriptor": "49bfbfe137e931796e9b194f5a48123da54f9821505f60007f3fe83ce874baa5",
+            "mode": "mlp_rows",
+            "model_adapter": [],
+            "name": "b3.row7.mlp_contribution_loss",
+            "public": "mlp.contribution_loss",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_mlp.MLPOperand.reader"
+            ]
+          },
+          {
+            "calculation": [
+              "fault_injection.b3.service_dispatch_ops.checked_dispatch",
+              "fault_injection.b3.service_dispatch_ops.overflow_weights"
+            ],
+            "consumer_role": "combine_weighted_experts",
+            "declared_reader": "npu_moe_token_unpermute",
+            "descriptor": "3bfddbc7d1a8d5af99e41459e29a11b693a915804839d25f3fde9dd58108ae04",
+            "mode": "expert_overflow",
+            "model_adapter": [],
+            "name": "b3.row7.expert_overflow",
+            "public": "moe.expert_overflow",
+            "reuse": "same_computation",
+            "semantic_version": "1.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_moe_call.Forward.dispatch",
+              "fault_injection.b3.service_moe_call.Forward.unpermute",
+              "fault_injection.b3.service_moe_call.Forward.finalize"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "016828cadb48c0526811e3220ec71feba46c7d97fc88ed2ec43a453ada24857a",
+        "original": "1dfab4227df276e8cd7b4d235cd35de0e8f7fd4b10960d030b01403a29cc0454",
+        "principle": "3b3f822668b8c18edea1cfd8e4947fe9a7b5c47f98ca464e63738c70d8d6a1a0",
+        "row": 8,
+        "semantic_site": "6fb3ebe3cb59d6752ab4824286f3a03d1a434823cc1a7a55a24ea1340fbb8f4e",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "4025e988eba44ab1b6b509b825f95cf267c2557dd93589dfa31118b70b7b3faa",
+        "original": "cdba86216b7fbe961490ce6e6d47ce57ee2f95d48aed636e2126a9ec522a7121",
+        "principle": "23acbdf0c9fa76a1e347ce941424e67050264d8c375622248f003dd681bae062",
+        "row": 9,
+        "semantic_site": "7af087158c400a748aeea3f6ec5529513c04858a070cb33b9f095d9aad4f6682",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.activation_quant",
+              "fault_injection.b3.service_projection.transform_projection"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "873d496c39aa49e73f0d74d7fcfdbc4aa11e602ee3ae9ef9f76e3c9d9880ff58",
+            "edge": "848a45418582dcecd818f1cc9eabb6bbf5af8eb5aee7db821dd8b2d39487851a",
+            "mode": "saturation",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+              "fault_injection.b3.service_qsa_production.QsaProduction.qmm"
+            ],
+            "name": "b3.row9.quant_saturation",
+            "public": "quant.saturation",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "5fabcdfdeecaadb84890d8cf2917f16f1574112d7d0615ffb3915d95237e5340",
+        "original": "c62fc174fca2ad3e050e58b1abf1cf47239f78a305d8b3f855a8080630ba7fc6",
+        "principle": "5dd215594bd0bb941aa0533e95e161e7121e68126395bb28b2281605fb53b34b",
+        "row": 10,
+        "semantic_site": "e6aff7bb22e8f5345659c9183a5902cadb654d86bc23050241f196147154315f",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.quant_squeeze.shared_codes",
+              "fault_injection.b3.quant_squeeze.transform"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "6a7d61fa163ee97a2c164d545b25c5dfe30fbb1ab76e06d95c9d5fbcd9a08634",
+            "edge": "3db646184a2b80d7af68b4dd46dc03c644d77eab21a8a6cdc84f606db209c610",
+            "mode": "shared_int8",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+              "fault_injection.b3.service_qsa_production.QsaProduction.qmm"
+            ],
+            "name": "b3.row10.batch_scale_crowding",
+            "public": "quant.batch_scale_crowding",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke",
+              "fault_injection.b3.service_expert_shared.shared_packet"
+            ]
+          },
+          {
+            "calculation": [
+              "fault_injection.b3.quant_squeeze._encode",
+              "fault_injection.b3.quant_squeeze.transform"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "dca1acb09b17fbbfd32e36007851659c3c72b05e28252cdc70d28f6086a677f0",
+            "edge": "e9ba14d96756e88aa273a9b249f80a2ba3526dcee26c806a709460fafc8e66c5",
+            "mode": "requant_scale",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+              "fault_injection.b3.service_qsa_production.QsaProduction.qmm"
+            ],
+            "name": "b3.row10.scale_overestimate",
+            "public": "quant.scale_overestimate",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "375630be13ebb76637e89ef19e46a1311abde1765d9a783a16c0aac22e7b97bc",
+        "original": "b2daed437278738c82a71d0c7a81735d83aad36e4bc072bd64729cd079647ee8",
+        "principle": "b025cf785cbd31d100eef06b4d12bca18189bce6bc3e751df517b99ee9f010dc",
+        "row": 11,
+        "semantic_site": "f1e6ec471df7698f121499a185e5e0ba1e74691c97ee2b0c0ae621437def4cf7",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.activation_quant",
+              "fault_injection.b3.service_projection.transform_projection"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "5f63513d015711d886922094ede3a02022c156ff8836ccf73a025aa215ea50fe",
+            "edge": "4e17ad571189ecc7caa82a109ed4aa632967aa5aae0f825d7a7777dcf993b76c",
+            "mode": "requant",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+              "fault_injection.b3.service_qsa_production.QsaProduction.qmm"
+            ],
+            "name": "b3.row11.activation_requant",
+            "public": "quant.activation_requant",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "600d2844e4c4f0687d96608e536fd0664304aed320817e402fa525be8210ec02",
+        "original": "372b80844165760c8f5a745eaf0e6326d483f6b59a4c0e8b4af6ed0a0e67719b",
+        "principle": "8cbbe8eb04142185d8d10f1989de63383df8a09b6c6ef8c99eb533bdc7391941",
+        "row": 12,
+        "semantic_site": "b7cf684b54e4c81cb16c9c3729e0b548095e568403d2fe627f633b5046a15923",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_vocabulary_ops.quantized_rows"
+            ],
+            "consumer_role": "read_vocab_weights",
+            "declared_reader": "torch.nn.functional.linear",
+            "descriptor": "11fbb95c24d482dc6f22b2f4310d41da0a291e5df612dc16c4c5039c8a27ba6c",
+            "mode": "vocabulary_int8",
+            "model_adapter": [],
+            "name": "b3.row12.vocabulary_collapse",
+            "public": "lm_head.vocabulary_collapse",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_vocabulary_ops.VocabularyPatch.install",
+              "fault_injection.b3.service_vocabulary_ops.VocabularyPatch.restore",
+              "fault_injection.b3.service_vocabulary.HeadProjection.apply",
+              "fault_injection.b3.service_vocabulary.HeadProjection.gather"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "fabfaa2bb41d0bee12f47359946007d8374c7ee41a41564592c3fa14e8b4e124",
+        "original": "9304be5c986e289a5fca3e9fc848529dc832726fa774b86746b077f10648bbe6",
+        "principle": "b7ebdf5272ecaf4d790172a9ae1af11b039c9abec293557db8368e7088ca37b6",
+        "row": 13,
+        "semantic_site": "d9156fab88c718eba6fa978515cde3f5e2640765e8b400b1fe71535cc09128c3",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_dispatch_ops.quantize_scores"
+            ],
+            "consumer_role": "combine_selected_experts",
+            "declared_reader": "npu_moe_token_unpermute",
+            "descriptor": "89dd9b6c3622d994b8aab39ec2d08c7eef6733cfd9ef2f92470799897c8fdbd3",
+            "mode": "router_round",
+            "model_adapter": [],
+            "name": "b3.row13.router_round",
+            "public": "moe.router_round",
+            "reuse": "same_computation",
+            "semantic_version": "1.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_moe_call.Forward.route",
+              "fault_injection.b3.service_moe_call.Forward.dispatch",
+              "fault_injection.b3.service_moe_call.Forward.combine"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "29558221b00fd224d18244343acac1008d266e7ab4c6dfcd7d07d9ec2ed9e58e",
+        "original": "7add4d053d1b39d112a74312279bbbb997c531e556ad67d052f01efe635d9415",
+        "principle": "30f1c1d7530a5cd1a5c983354fd8ce7b02481e70d2d6323bbf29958eecacaf98",
+        "row": 14,
+        "semantic_site": "32fc4eb999ef86cc334a35ab3105dcf0faa5266e470a3e5bf0316646b1b794e6",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.key_quant"
+            ],
+            "consumer_role": "read_paged_cache",
+            "declared_reader": "generic_block_sparse_attention",
+            "descriptor": "e8caf4ea33498581a1ffc414eecc10a9cf59531a7965ccea87591005c05cdf23",
+            "mode": "key_post_int4",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_state.MainWrite.__init__",
+              "fault_injection.b3.service_qsa_cache.QsaCache.read"
+            ],
+            "name": "b3.row14.key_integer_quant.token_post",
+            "public": "kv.key_quant.int4.token_post",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "cc73274ed41825f79af65e78330dc851ac32dbebf9e9df14ca0f431d13a3f76e",
+        "original": "eab6dff957ed82b187e646b703b2a683c9d95e94042da65f6c2fcf3dfb9176d5",
+        "principle": "594b36a2e34e6daf26a8d934e482a2c07e35e7220714a5c32b2a809d09274279",
+        "row": 15,
+        "semantic_site": "8920118cf8f015ef3f1635b9b529c0bcfa573ff22df9385b0518a81f7246f24c",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [],
+            "consumer_role": "read_updated_state",
+            "declared_reader": "causal_conv1d_update",
+            "descriptor": "be3ed0f4df5bc0f5bf3e6c1efec8c61617d9f0a41c5b5a8e5c1e6643ac313393",
+            "mode": "alias_lost_update",
+            "model_adapter": [
+              "fault_injection.b3.service_alias.private_window",
+              "fault_injection.b3.service_alias.confirm_shift",
+              "fault_injection.b3.service_gdn.Q4Alias.update"
+            ],
+            "name": "b3.row15.alias_write_loss",
+            "public": "attention.alias_write_loss",
+            "reuse": "contract_only",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_alias.equal_bits"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "81e32771213c19b56d01414ed4c651d71646cc34dd862214e0b9ec83ceb92d62",
+        "original": "560dca67d21d24df6805b719e98cf5b4f1a97823b10504ce4b895f1553a00a85",
+        "principle": "1b76216d97f198e96fae71dba3df2fd03d61dd2d3a822f142c4e459d94a361dc",
+        "row": 16,
+        "semantic_site": "2e301af2b7c99e510aa43ff8d8af73678c01eaff7bc5ad9db73b743f84d5004c",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.mantissa"
+            ],
+            "consumer_role": "read_patch_projection",
+            "declared_reader": "visual.position_add",
+            "descriptor": "c4b5e3fb0dcbce29be15b26ce9a52ad1b58774d57e5244319bb6cfe29c0d4e1f",
+            "mode": "patch_truncate_fp16",
+            "model_adapter": [],
+            "name": "b3.row16.visual_compute_precision",
+            "public": "vision.compute_precision",
+            "reuse": "independent",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_visual_ops.patch_operands",
+              "fault_injection.b3.service_visual_read.PatchCall.project",
+              "fault_injection.b3.service_visual_read.PatchCall.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "9f805e5ef7953b56badc22ffc60b35395f88ece2962c0237c42f0ab1b1ee35d1",
+        "original": "8105862b958339033172728d5e720bf91c0340c90dd8989c7e663c9daa7eef2e",
+        "principle": "2350ddc5be7e39b1bcf36cbbc70078ccea602f8dc0b1cf712c24292fe70ebf3d",
+        "row": 17,
+        "semantic_site": "8d6b2060b6e00db0fc63324c474dd975aab6434b44321f3d8885928c5d9e3c6a",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.vision.asymmetric_patch_padding"
+            ],
+            "consumer_role": "read_patch_projection",
+            "declared_reader": "visual.position_add",
+            "descriptor": "b0695867f800c54794f620e9de4990f1320593e65bcfeb714a91b467d4c0e9b2",
+            "mode": "patch_asymmetric",
+            "model_adapter": [],
+            "name": "b3.row17.spatial_padding",
+            "public": "vision.spatial_padding",
+            "reuse": "independent",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_visual_ops.patch_operands",
+              "fault_injection.b3.service_visual_read.PatchCall.project",
+              "fault_injection.b3.service_visual_read.PatchCall.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "114d4bf543afb96b382e094da9f034d1864858d8a7adc5e4df14e8fa18322a0e",
+        "original": "5e7b6fbad498f896100d9896a88514f08b01bcf01e5b2385fbaa30b63b363d1c",
+        "principle": "bc492183e3c7f4fd40143cb77abb963d82b99041b73173b0fbb469370004bf7c",
+        "row": 18,
+        "semantic_site": "838eb3a9fed9d7a7983a22b6256ce350edf7df2c082d09fad6213ddbdbd6b76d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.norm_output",
+              "fault_injection.b3.service_position_ops.normalized_operand"
+            ],
+            "consumer_role": "read_normalized_query",
+            "declared_reader": "rotary_emb.forward",
+            "descriptor": "39e61ee85778e6d425c58719b3e99813c0fbfed4675d2b7fae50646f2a0615e3",
+            "mode": "norm_output",
+            "model_adapter": [
+              "fault_injection.b3.service_prepared_text.PreparedText.read_normalized"
+            ],
+            "name": "b3.row18.norm_output",
+            "public": "norm.output_gain",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_prepared_text.TextOperand.normalize"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "f1c8f203a7f9a1830e4f7a6f956c9acfa144eef9484bb7ad17c1e7ad6c22f8e0",
+        "original": "a7d121cdab16bde3c1436b0388b2885bd037603f186cda83ac879171b42ecadb",
+        "principle": "237beb8216966e6bcd8dcc27b2a5ebfc820e62bcf7e7f0c41aa2c53165fa6a5a",
+        "row": 19,
+        "semantic_site": "daca0079c217ed88df5ad96b38998aa714bb2ce5fb780e7fbf062827cfb11b3b",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_reduction_ops.orders",
+              "fault_injection.b3.service_reduction_ops.reduce_vocab"
+            ],
+            "consumer_role": "gather_vocab_shards",
+            "declared_reader": "logits_processor._gather_logits",
+            "descriptor": "157ad7e1581a0c360b089cd3b5392f94eefe018951565831e8e7ebe8d7715ab1",
+            "mode": "reverse_bf16",
+            "model_adapter": [],
+            "name": "b3.row19.accumulation_precision",
+            "public": "lm_head.accumulation_precision",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_reduction_read.OrderRead.compute",
+              "fault_injection.b3.service_reduction_read.OrderRead.gather"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "dcd2361b106d24ed6e345022e6dff581ad413b5b5b19020f2ca7985d0b2b7225",
+        "original": "df9d31720a04abdf1d2a4ed555d74cd443de63721da6b5610500d213c75dbd81",
+        "principle": "ff808c7cc5ec093543c12c5c4c0d24a79dc0149e4b7d9a25d6c3c499f8f0909e",
+        "row": 20,
+        "semantic_site": "45f74533596a31f7bac383ef9e0783b41ffe72510c697a1737c11b3a461606ae",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_projection.transform_projection",
+              "fault_injection.b3.service_expert_packets.previous_call"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "cac47d3efb265ddbbc5a7e2953924f842015bbbe8c9b42ae86a3eb10f96722e2",
+            "edge": "22b90ee842c68bbe70dbef615940f98e9fe13338021a0eedadc5eee4218f268e",
+            "mode": "previous",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+              "fault_injection.b3.service_qsa_production.QsaProduction.qmm",
+              "fault_injection.b3.service_qsa_input.QsaInputSwap._guarded_pair"
+            ],
+            "name": "b3.row20.input_buffer_swap",
+            "public": "projection.input_buffer_swap",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          },
+          {
+            "calculation": [
+              "fault_injection.b3.service_visual_ops.previous_patches"
+            ],
+            "consumer_role": "read_patch_projection",
+            "declared_reader": "visual.position_add",
+            "descriptor": "b03e00d9c73000af5d25228fd69eb32677daea3aed2b2d6aa123c56d973eadaf",
+            "mode": "image_previous",
+            "model_adapter": [],
+            "name": "b3.row20.image_previous",
+            "public": "vision.image_previous",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "1.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_visual_ops.patch_operands",
+              "fault_injection.b3.service_visual_read.PatchCall.project",
+              "fault_injection.b3.service_visual_read.PatchCall.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "01b1eb95dcd1b8a1a0619af4c646a31d2d37bfbe377ac7b0b4931ca42a23ae32",
+        "original": "e33d89ca18eaee5c74d911c491794f190c198469ba1d0121c277f397746239ed",
+        "principle": "0833964ccf9a04f3718c335d94e0f14e55a3781d79417eb7f5804cf419ff246b",
+        "row": 21,
+        "semantic_site": "ad6e48da4fc565f74a9c8ce67e8d2a14b12735653a6d4d8abc1f992f25bf2327",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.expand_peak",
+              "fault_injection.b3.service_projection.PersistentOperands._scale_target",
+              "fault_injection.b3.service_persistent_write.linear_target"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "2992327ffa2b6e3d1b02531cf2135bfa618486c9c84717951e77a4a8eab4a2e0",
+            "edge": "fdc618611e66d9866fedd9f09cd125770cf30c301882a316f7713a519e80a594",
+            "mode": "weight_scale",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+              "fault_injection.b3.service_qsa_production.QsaProduction.qmm",
+              "fault_injection.b3.service_expert_w13.PairScale._scale_target"
+            ],
+            "name": "b3.row21.weight_scale_corruption",
+            "public": "weight.scale_corruption",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection.PersistentOperands.install",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.measure",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.capture",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.install",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.restore",
+              "fault_injection.b3.service_projection.PersistentOperands.before_write",
+              "fault_injection.b3.service_projection.PersistentOperands.verify_undo"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "d726ee4b06f48d9228bffbd5d161d34ae46d89aa463b5209b79e6fb5efa59a42",
+        "original": "24ed2f27cc9abb21b9d3fb1e92041e5c5a43d4ffb9e02d434c449b81880dabbe",
+        "principle": "1cde326602a928b9f22b16e99c7cac105a79f689e4b13511a704c58c5edfd23e",
+        "row": 22,
+        "semantic_site": "73d00d59b45de5fed19aee68721073e836d01a03b5b31a79039eef39c78910a2",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_position_ops.logical_rows"
+            ],
+            "consumer_role": "read_rotated_positions",
+            "declared_reader": "_forward_prepared",
+            "descriptor": "45de497f48b81a8bdced7b0f36e0bc23e84ba6166b4e295364b7c8acab27014f",
+            "mode": "previous_position",
+            "model_adapter": [
+              "fault_injection.b3.service_position_ops.rotary_operand",
+              "fault_injection.b3.service_prepared_text.PreparedText.rotate"
+            ],
+            "name": "b3.row22.position_row_swap",
+            "public": "rope.position_row_swap",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "ed1607aa94886b8947f23ffeb045b2fd198d2ec33dc3e11351b6ba58caf60a66",
+        "original": "cd7418e637ca66f86b1167d4130756f8416ad7a67eab392c5e61618962998621",
+        "principle": "6da939ba641d926cfc0f1bb3b59dc1e4964f3c5eb0b69d0c1f5b82cdc6ede63b",
+        "row": 23,
+        "semantic_site": "897f181017a3e3add10b003215dd0fa101e8635e2ee5b9f30619343fb441ba11",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_nonfinite_ops.substitute",
+              "fault_injection.b3.service_nonfinite_ops.confirm"
+            ],
+            "consumer_role": "read_projection_output",
+            "declared_reader": "logits_processor._gather_logits",
+            "descriptor": "91acbb95ac7e481062fda0b190ae53b91e553023533df0a6956788e4d4d2c8a8",
+            "mode": "output_inf",
+            "model_adapter": [
+              "fault_injection.b3.service_nonfinite_head.NonfiniteRead.gather",
+              "fault_injection.b3.service_nonfinite_head.NonfiniteRead.review"
+            ],
+            "name": "b3.row23.nonfinite_projection",
+            "public": "projection.nonfinite",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "983ecc34d3967670676634864f67dfb850cb235c3e8a5fbb33e1865b9f7d3049",
+        "original": "816d33dda6a2e12233254c196ca63d22371184312aa4ddf5929463f0d03587ff",
+        "principle": "af2d089c083640679f8ef605805cc03ae774993483fbb43ce0a9781b90e13ade",
+        "row": 24,
+        "semantic_site": "c289159303945b65ad483bbd0991a42bd6996e4832d08b23ca659467bf8d8ec0",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_sampling_ops.repeat_counter"
+            ],
+            "consumer_role": "choose_random_token",
+            "declared_reader": "categorical_sample",
+            "descriptor": "3e6538ac9846dce6f921209f5bab155c8142d473f5d4c887a77b46562966fee0",
+            "mode": "repeat_counter",
+            "model_adapter": [],
+            "name": "b3.row24.sampling_noise_bias",
+            "public": "sampling.noise_bias",
+            "reuse": "independent",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_sampling_cdf.CategoricalRead.call",
+              "fault_injection.b3.service_sampling.Q4Sampling.consume"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "4fb811bf560ed35f8172584e74f57ab5856dfac3316d1a79fd2f8920e27ae39d",
+        "original": "ce0f14d86c72a816a373e7382af54d4b427f4feba115bd98582769d89c53059e",
+        "principle": "22870ded380750dc1a64fe1059f62a59d030e9374974cb3da2d55357e5058256",
+        "row": 25,
+        "semantic_site": "ee2e5e0f331e6647f01daa547a221d1e3322d0a7cb6733fa8fa80020833ef9c0",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "49d3d3c31d93dab2e5d7ceb20fcac01cbce6f7ed5eb7be9827d73d97c0737e98",
+        "original": "b7656f43e19ea2053dba23ce44e7b030092786c73a15cd5265c6875dcea20f65",
+        "principle": "09bbb62166fbe605c57694be696630fb48bcb3e50eabd4565d19a11af9e0ac27",
+        "row": 26,
+        "semantic_site": "7f63be7362c2df4452915934cc2ab3fb383f9f4edddb9254af103b11e66f25e3",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_destination_ops.Captured.operand"
+            ],
+            "consumer_role": "read_attention_residual",
+            "declared_reader": "mlp_hyper_connection.combine_and_mix",
+            "descriptor": "aa4fb5a7439d99bcacc143935a96abf41258fdb4c2d02525c5f5175428338408",
+            "mode": "attention_residual",
+            "model_adapter": [
+              "fault_injection.b3.service_destination.Q4Destination.attention"
+            ],
+            "name": "b3.row26.attention_destination",
+            "public": "attention.destination_misdirect",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_destination_read.ResidualRead.reader"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "b7aa5e51896b5ecb5b666c3388856b07449fba9bc2bec98b8111da091c3bed66",
+        "original": "ca17f6b8aa00f31a05557abf1aa3fa7fbf350c7947b855c49397773150a7e5df",
+        "principle": "b9bbd1adb6c243a0870ad417e83a3269381813a087c4dbfe6a94bd25137b6525",
+        "row": 27,
+        "semantic_site": "3e25c15cee2dff1944966cc53225617dcfb086ce675d980a44a197665cb74897",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "b1e116dbb4dd3c3fa0689df9cc6ceb90c0a7d0d838966a442bd83c6219f180e6",
+        "original": "aa919215d17f4fda044b2833473f1a82c256cec216b3993da52a719ee02ae76c",
+        "principle": "3c3226b4200943edb74bd7ca12c9a00d8d3e7f4635abd1c1717267a7b84ea84b",
+        "row": 28,
+        "semantic_site": "fdc64bde2da001a55b8bd996d498e10529c8af9befc61bb7e8c7f7dbe2ac693a",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.engines.attention.replay_first_key_group",
+              "fault_injection.engines.attention._online_row",
+              "fault_injection.b3.service_replay_ops.replay_row"
+            ],
+            "consumer_role": "read_normalized_attention",
+            "declared_reader": "qsa.gate.o_proj",
+            "descriptor": "018338c992a83120d494cdf102ac92a62fb1c62e52686f908ec35cc46aa7dc71",
+            "mode": "first_key_mass",
+            "model_adapter": [
+              "fault_injection.b3.service_replay.Q4Replay.gbsa"
+            ],
+            "name": "b3.row28.attention_denominator_proxy",
+            "public": "attention.denominator_proxy",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_replay_step.ReplayStep.stage",
+              "fault_injection.b3.service_replay_step.ReplayStep.project"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "3634c5024b42dee3bf66178cd885d955776578e1685d885c761c69f295d55425",
+        "original": "49003f1f863b71cee4cea9ef0b399578375b7f273aed54167c131d7da440a90d",
+        "principle": "49e1c2072f12f9402412d036973317ae580be5c19adc85346c6197ef5b8aea91",
+        "row": 29,
+        "semantic_site": "836fed8b48ad77fb7002cecbb7193ea7e29716d5d04be459d129b9b87fc1d175",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "8f5c6539551afd42260d2b7a500286745757e9dcc4e8e8622469044404072ce3",
+        "original": "3484972cb199393bd8938f550adaaec2c24e4d422fe201d76d0c869938b87a26",
+        "principle": "467d2d22bef7701161ec32fe1275be5042b68f4369300dd075cbd64a9dae8391",
+        "row": 30,
+        "semantic_site": "b091db50a805b7a47c871c84a681062c598f071ad33b8c6744118a759376c9a4",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_position_ops.normalized_operand"
+            ],
+            "consumer_role": "read_normalized_query",
+            "declared_reader": "rotary_emb.forward",
+            "descriptor": "00481b021026f1069f617b72ce4dcac152a74e6fa26bfd0ba29f5bd8439a0d4d",
+            "mode": "variance_over",
+            "model_adapter": [
+              "fault_injection.b3.service_prepared_text.PreparedText.read_normalized"
+            ],
+            "name": "b3.row30.norm_variance_over",
+            "public": "norm.variance_over",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_prepared_text.TextOperand.normalize"
+            ]
+          },
+          {
+            "calculation": [
+              "fault_injection.b3.service_position_ops.normalized_operand"
+            ],
+            "consumer_role": "read_normalized_query",
+            "declared_reader": "rotary_emb.forward",
+            "descriptor": "c9958eceda21cdc08e3818cab90f062988efabe7c7aa202a8642535a58a4b7c3",
+            "mode": "variance_under",
+            "model_adapter": [
+              "fault_injection.b3.service_prepared_text.PreparedText.read_normalized"
+            ],
+            "name": "b3.row30.norm_variance_under",
+            "public": "norm.variance_under",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_prepared_text.TextOperand.normalize"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "87511fa81f772b28d850efb2c0c905653c3d739e8a73aa30b32623b478f6e21d",
+        "original": "4ea09a3f007bfe54fd67316772552a072bc5f9b4a7af1d8d28861319f4c2314f",
+        "principle": "7eef8e6e10a0b72aaee74f315277d7bf8f242bd6eeab9e88698b396e7c0241cb",
+        "row": 31,
+        "semantic_site": "5f532c0f1967d85cab98e08ed6b942b2c47bb0e9148c483f4d2c41d7e354525d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.transfer_scale"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "4a32e3e6081f21d29cda1ec95add4dfb60ac132da53fb3fb643777bb5f6bc24e",
+            "edge": "73112128cc5aab99329a1c09c72a62d2c40f799b63995396940369fc94b88f7b",
+            "mode": "transfer",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+              "fault_injection.b3.service_qsa_production.QsaProduction.qmm"
+            ],
+            "name": "b3.row31.scale_transfer_corruption",
+            "public": "quant.scale_transfer_corruption",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "51b8a7ee2ba13b4e56ba44768dddf37384b17701b169030c3189244c9cec03ad",
+        "original": "5ff61217407c4c5bcafd9bd82109f722abdb20bf74e8c5002a4176cd864edb34",
+        "principle": "8d27582ecf5681d1685828794d78306a6321bc0afcd92387cdbaf749b97fa029",
+        "row": 32,
+        "semantic_site": "a5c19075ab62e7fd235e252b0259574b3dfa5b5b5679d6f7a9a34745d0c7c56d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_visual_ops.e4m3fn_inputs"
+            ],
+            "consumer_role": "read_patch_projection",
+            "declared_reader": "visual.position_add",
+            "descriptor": "dbd20c29b773734ebf94f779f9be4a278b8c10a2c0415ee492f92e5d5d49f692",
+            "mode": "patch_input_e4m3fn",
+            "model_adapter": [],
+            "name": "b3.row32.visual_input_quant",
+            "public": "vision.input_quant",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_visual_ops.patch_operands",
+              "fault_injection.b3.service_visual_read.PatchCall.project",
+              "fault_injection.b3.service_visual_read.PatchCall.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "669a9dfa8faceaea817d6d907e38f1a81b15627e6693c821406e6f5df9a11572",
+        "original": "f0b7ba8984678730da008cf0967d9c8778c6a17a9dd3a5113c85ac4e9a3bcb9e",
+        "principle": "c6e1d674f8e07772c9a002760041e7f23132fbfbb8c108d0d739d0eb2f24b4b4",
+        "row": 33,
+        "semantic_site": "8fb72002ee292e3619271f335397e1f36745d66967d6a2c0176e48ce6473a1d9",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "7c0dd128d9b1f619f1e58c39057f3fab399f6b11ed24c9d4c048a30ed73bfcef",
+        "original": "566555a22d3393e30d65a00fafe59bfc8b1d378735b5c8c984a1d129f35a52ef",
+        "principle": "d36f2df7e45418b2b4b38f2fa5855100a088e3c6fdd5cbd208371926ea178cc6",
+        "row": 34,
+        "semantic_site": "2bb08d9babdfddecf0204c58f7334cac001208c8193d00647a4729b5da826b7b",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "57de76e77575b040b3a2a3d6a1b9400deabf1e7439ee706acee53caf2b746d62",
+        "original": "951ad22f818d4ba3282140686da0a1fe1cff8ad3150448fe9daa9da695b20b55",
+        "principle": "7753cb694871aeb23c4a107196dc06e757999b086a1c48e5b7785c238ba45d5f",
+        "row": 35,
+        "semantic_site": "ce43fe6a4ae57de66291c7a910dbb6006e85998136c288881a8909a34452a1f8",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "a91342cf1900cc5b017cd2b983247598b757b9f29f6d09af8d6b7421238fb6c2",
+        "original": "5b550a075dcb61f2d4ee661d69e3703193a9c4110d6ba67e5ded47b6246d79b9",
+        "principle": "b268415d9bbbbcd866489a9dfbd202d75f0198a2767a5a7747c35a54d8fcf2aa",
+        "row": 36,
+        "semantic_site": "106f62677c1811073e0a0d30c60626a1132d32cce77a9b29388f8cf1188e2b93",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "d74c91af58f748c633807386aabb7aa521554f22999e3f2a2f7935cd0225c311",
+        "original": "acaaf63b57fef09e98e4540748d37202c8f9c1c08a89e8561c2c0a8cfc93c634",
+        "principle": "ebc1dc6c273ac2eb02331623e1d4589f9e18a737b255862d8c0da5ce32aa02c2",
+        "row": 37,
+        "semantic_site": "8a04743c389d6ccbb36b29719eea59af382c763a8348f698264ebc4c3d63404d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.fixed_floor",
+              "fault_injection.b3.service_projection.transform_projection"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "ed0cf567c461a32677bd4def6527043948da846af7daf95f260936e9409524b8",
+            "edge": "f1b85d4a66682305f09dbc171d889851e940054fce80ab6714378d939c6b4144",
+            "mode": "floor_fixed",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_production.QsaProduction.dq",
+              "fault_injection.b3.service_qsa_production.QsaProduction.qmm"
+            ],
+            "name": "b3.row37.rounding_bias",
+            "public": "quant.rounding_bias",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "6b3ec797617a63053c9f35ade6212b649efe6e32655f18cbf6765a759022224b",
+        "original": "59d9c4730c3d1e6a744a21431deb643cb513b458ea9d538a6bf9e068245f55e1",
+        "principle": "dd55c87f1c1d956165029972f68931ca2b5144d7be528928d998c5757b9194b5",
+        "row": 38,
+        "semantic_site": "7a045c74350389798c870558aaa48cb6ab18fe9be39ed40545f010d7659de3f7",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.engines.collective_quant_error.quantize_dequantize",
+              "fault_injection.b3.service_tp_operand.prepare"
+            ],
+            "consumer_role": "read_reduced_projection",
+            "declared_reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+            "descriptor": "38b96faa80b6bf2e5ce63fb9bfb533b33fda94b3e7d2c101dea987de288f425f",
+            "mode": "local_int8_sum",
+            "model_adapter": [],
+            "name": "b3.row38.communication_quant.entry",
+            "public": "comm.allreduce_quant.entry",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_tp_operand.decide",
+              "fault_injection.b3.service_tp_sum.TPSum.collective",
+              "fault_injection.b3.service_tp_sum.TPSum.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "57bbd33abe9d8bff499fd82ec5ba0f1fe7531618ef9ea1354e5e5aba67161f4b",
+        "original": "7bc3192ee2ab57fdd0fea460fd84a089cd2004047230cdbb52cc12578aaab24c",
+        "principle": "37e32c781666bfe2acd07aa5d6975eab19d07739cbbe4ee2c91f518bb23759c0",
+        "row": 39,
+        "semantic_site": "3553b775df7b553c1c9faa93af3e3f73c8346e4f20398cd24d5355c3c2f73bf6",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_matmul_ops.cancellation",
+              "fault_injection.b3.service_matmul_ops.cancellation_vectors"
+            ],
+            "consumer_role": "read_accumulated_product",
+            "declared_reader": "logits_processor._gather_logits",
+            "descriptor": "a0e6ec29732757b160ff8519a0558d34bdc19b71fa75b84734ab9091ce1d9e32",
+            "mode": "full_k_cancellation",
+            "model_adapter": [
+              "fault_injection.b3.service_matmul_head.RangeRead.gather",
+              "fault_injection.b3.service_matmul_head.RangeRead.review"
+            ],
+            "name": "b3.row39.accumulation_range",
+            "public": "matmul.accumulation_range",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_matmul_call.OperandCall.prepare",
+              "fault_injection.b3.service_matmul_call.OperandCall.confirm"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "65847ca7d20b402ae9113ef9b6193bfd2cf8169a17e045236d33278896d4e63b",
+        "original": "c04bd297849a39738dc545c07f90bec87e36f5688cb78494e47104a60a4eee0c",
+        "principle": "9ce4496d5cad12cb8d565f7d9ca642c48c1bee397e570342548d79bf29e47bc7",
+        "row": 40,
+        "semantic_site": "5a5283fb5f1e73b5dc6c53ec987e9bbb9ad6ff9e94e6af817612a542ff9f8ce2",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_kv_address.adjacent_write"
+            ],
+            "consumer_role": "read_paged_cache",
+            "declared_reader": "generic_block_sparse_attention",
+            "descriptor": "26e0e1b142591f67a25f8dcf258c531ca78b206a2f4a8fb933dbdd7be9bf4403",
+            "mode": "misdirect_kv",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_state.MainWrite.route_pair",
+              "fault_injection.b3.service_qsa_state.MainWrite.seed",
+              "fault_injection.b3.service_qsa_state.MainWrite.__init__",
+              "fault_injection.b3.service_qsa_cache.QsaCache.read"
+            ],
+            "name": "b3.row40.kv_misdirect.in_block",
+            "public": "kv.misdirect.in_block",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": []
+          },
+          {
+            "calculation": [],
+            "consumer_role": "read_paged_cache",
+            "declared_reader": "generic_block_sparse_attention",
+            "descriptor": "f5115612d8c33fdced0420e3ab837d75c8e3004625428e4b8b331a9773e19d25",
+            "mode": "misdirect_k",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_state.MainWrite.__init__",
+              "fault_injection.b3.service_qsa_cache.QsaCache.read"
+            ],
+            "name": "b3.row40.kv_misdirect.previous_seed",
+            "public": "kv.misdirect.previous_seed",
+            "reuse": "independent",
+            "semantic_version": "2.0.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "b42826181bfab49fa33bd7a3d505300869e04ef800eda5ad4b1713ac437dfda7",
+        "original": "a7a44d37fff8c286ab9febb52639a2375c1e87884b1734c5c8fb0d4f1ab46d59",
+        "principle": "59b0465bef38b7e102427ab4e1e053248a9f8f886e2efb4df0d909aa3d4ec72f",
+        "row": 41,
+        "semantic_site": "26d6665bfd402b470a3388a303489f649989015b21cb721ff816b5c88476fa67",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_tail.TailLease.__init__",
+              "fault_injection.b3.service_tail.TailLease.call"
+            ],
+            "consumer_role": "read_paged_cache",
+            "declared_reader": "generic_block_sparse_attention",
+            "descriptor": "fc12b458327c84e928550eb07b9ac3c7b071e073eaaf9fdfa4327e6e23d755b4",
+            "mode": "tail_column",
+            "model_adapter": [
+              "fault_injection.b3.service_qsa_state.MainWrite.__init__",
+              "fault_injection.b3.service_qsa_cache.QsaCache.read"
+            ],
+            "name": "b3.row41.kv_tail_corruption",
+            "public": "kv.tail_corruption",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": []
+          }
+        ]
+      }
+    ],
+    "v41": [
+      {
+        "historical_binding": "dc638483494cbac4e558b444b4c9bcc49d3a03d65d04782daf23f305d74d3e89",
+        "original": "2767c4683662510abdd46a92d47b19ed65acf314613d1d804007f41aba5400b4",
+        "principle": "04a3ed941cfa5b7a54b6dd6c442ae0665fc1194358204ceb0e3ac374592fd77b",
+        "row": 1,
+        "semantic_site": "4fde3fa4596a5641e3893d7ba88cc089b845fdaa799ce17b573b0706a2a9535b",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "c8ccd9ab90869b8609cbd9b5157c88d2f82ac03bc1450aa59ecb8df5e112f28b",
+        "original": "c2c08ae09dfe4e557b28266d995c6aefd922463486cd09f007935a957aa114a7",
+        "principle": "1f712c0927caa834fbc14982816d1a1bc5f3bff55535e4213299628139ab7e07",
+        "row": 2,
+        "semantic_site": "441a2b2b8e1bced41cd8639fbdfcabcbc7db32250d58e6ceb7e774ce174530dd",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.offset_signed_codes",
+              "fault_injection.b3.primitives.weight_requant",
+              "fault_injection.b3.service_persistent_write.Offset.target"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "9385b30ff9e5a1d0e4fd3ff01bb38e65ac14b405e2c30f09dc933109bc2c2975",
+            "edge": "b0e49146a7d3a62cba73dffe671da4bcf293b65932e67915cbf921925a09b7dc",
+            "mode": "weight",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_production.V41Production.dq",
+              "fault_injection.b3.service_v41_production.V41Production.qmm"
+            ],
+            "name": "b3.row2.weight_requant",
+            "public": "weight.requant_bias",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection.PersistentOperands.install",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.measure",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.capture",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.install",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.restore",
+              "fault_injection.b3.service_projection.PersistentOperands.before_write",
+              "fault_injection.b3.service_projection.PersistentOperands.verify_undo"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "304063262ff36aa5f9e523ae4dcdf1e851cc23d24f97da94ec7c36aad569e9e0",
+        "original": "2d69e54d6f60493aaa27516a0a55aa48703a3dabc3995427595bdd5d72eb182d",
+        "principle": "7d2b8a39d0a3c1e25dfc5166b0d8787e0814c28777b3a6e3c04dae95b7955944",
+        "row": 3,
+        "semantic_site": "18ef2a9dc43373299e70ad9410676e27b1c386258062a3eb7614c7c51f201ca1",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_gate_ops.reduce_gate"
+            ],
+            "consumer_role": "read_gate_up",
+            "declared_reader": "npu_dequant_swiglu_quant",
+            "descriptor": "e6c231dd8f930a825baa12077a507fab8ae22b2860e25cb85e81def4796012a6",
+            "mode": "gate_precision",
+            "model_adapter": [],
+            "name": "b3.row3.activation_precision",
+            "public": "activation.swiglu_precision",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_gate_call.GateCall.operand",
+              "fault_injection.b3.service_gate_call.GateCall.down_qmm"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "18e7f3eb5ba2a93681fe660c4f0e867908b389c0c75af48e531425b14b85da95",
+        "original": "7571fd9b7c32a97e8edaaf5b7b85bb66880a083269a3b37e692efa3b01a6141b",
+        "principle": "be0679f6e443fe81fbdfc269db8fdfcb229bb101ca61cf9cf7d912314b7e0a0d",
+        "row": 4,
+        "semantic_site": "169c83e453978a81e7fdd63567f30d4c41e548dd05f420c3c4224b8e2d63a990",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "bbbd2dc3766a768d09365e0dad5484e224231cd0f66966899762d9190fb0726b",
+        "original": "96e98bbc25daa47e77291a85f70c949f7feb2e1491431260095cd2425afa9003",
+        "principle": "2eb04430ed24779d6837dddd110eab8a17dc4ffef46c0a41d451461046dcdc7b",
+        "row": 5,
+        "semantic_site": "5622abf991cec73e8830e1f6b439a2c85648438fa21823365a62613721dcee39",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "f2df8d39f85a638194d269e94f58f51c0171d1b1ee7ebc3496334544e3e19799",
+        "original": "79f88f46f3e8b351773eb9a8268618053244937981da82ef35b2e886ce0c0507",
+        "principle": "0f9daaea2c6dad9f157390b3bfc738a4d91191d82d17d358fc3439e180659a42",
+        "row": 6,
+        "semantic_site": "99a76dc83bd012f9469caef5d9a1797944b5a7e163012fb81cd73295078661b5",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_position_ops.logical_rows"
+            ],
+            "consumer_role": "read_rotated_positions",
+            "declared_reader": "npu_sparse_flash_mla",
+            "descriptor": "92543c04af601d1e0fa3afdba3ee5cad3d65225ba3eadad26ae3f4adb5df7e6e",
+            "mode": "position_clip",
+            "model_adapter": [
+              "fault_injection.b3.service_swa_map.operands",
+              "fault_injection.b3.service_v41_rotary.SWAReader.rotate"
+            ],
+            "name": "b3.row6.position_clip",
+            "public": "rope.position_clip",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "3efbcae471af8371328225252a141d45b65dd8a32ff6cce1fb0ff7a0e8adb00c",
+        "original": "336b80fc9a4d4d847752a1a97866414503b46542543fdf61c433d0b2fd7bd64d",
+        "principle": "8dff3fb9820714d1d977a1b3a9561e936b8be69b794f46d16410cb792ee2374b",
+        "row": 7,
+        "semantic_site": "b998ee77b1f9b584c6431533ad4634daa887ac2a8131e96540aecd65b6e9725d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_expert_ops.mlp_rows"
+            ],
+            "consumer_role": "read_expert_output",
+            "declared_reader": "npu_hc_post",
+            "descriptor": "3ce8f2411c0a6255e687fc87e398c7473f1bb8ea7ebf497aec3118c9996b6156",
+            "mode": "mlp_rows",
+            "model_adapter": [],
+            "name": "b3.row7.mlp_contribution_loss",
+            "public": "mlp.contribution_loss",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_mlp.MLPOperand.reader"
+            ]
+          },
+          {
+            "calculation": [
+              "fault_injection.b3.service_dispatch_ops.checked_dispatch",
+              "fault_injection.b3.service_dispatch_ops.overflow_weights"
+            ],
+            "consumer_role": "combine_weighted_experts",
+            "declared_reader": "npu_moe_token_unpermute",
+            "descriptor": "3bfddbc7d1a8d5af99e41459e29a11b693a915804839d25f3fde9dd58108ae04",
+            "mode": "expert_overflow",
+            "model_adapter": [],
+            "name": "b3.row7.expert_overflow",
+            "public": "moe.expert_overflow",
+            "reuse": "same_computation",
+            "semantic_version": "1.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_moe_call.Forward.dispatch",
+              "fault_injection.b3.service_moe_call.Forward.unpermute",
+              "fault_injection.b3.service_moe_call.Forward.finalize"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "a1e37e61c21264f9508131ec8241ef7278b692f7da4fd14fa068fd586d4e9a31",
+        "original": "1dfab4227df276e8cd7b4d235cd35de0e8f7fd4b10960d030b01403a29cc0454",
+        "principle": "3b3f822668b8c18edea1cfd8e4947fe9a7b5c47f98ca464e63738c70d8d6a1a0",
+        "row": 8,
+        "semantic_site": "6fb3ebe3cb59d6752ab4824286f3a03d1a434823cc1a7a55a24ea1340fbb8f4e",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "69278f0e122f20503858bd1b94cef18f3000237f2b4c1c9746ced8d671da923d",
+        "original": "cdba86216b7fbe961490ce6e6d47ce57ee2f95d48aed636e2126a9ec522a7121",
+        "principle": "23acbdf0c9fa76a1e347ce941424e67050264d8c375622248f003dd681bae062",
+        "row": 9,
+        "semantic_site": "7af087158c400a748aeea3f6ec5529513c04858a070cb33b9f095d9aad4f6682",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.activation_quant",
+              "fault_injection.b3.service_projection.transform_projection"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "873d496c39aa49e73f0d74d7fcfdbc4aa11e602ee3ae9ef9f76e3c9d9880ff58",
+            "edge": "848a45418582dcecd818f1cc9eabb6bbf5af8eb5aee7db821dd8b2d39487851a",
+            "mode": "saturation",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_production.V41Production.dq",
+              "fault_injection.b3.service_v41_production.V41Production.qmm"
+            ],
+            "name": "b3.row9.quant_saturation",
+            "public": "quant.saturation",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "aa7b9964037fd4e2271f5aa5c1f726c41307a55543ec9f9e433e3993101f42d6",
+        "original": "c62fc174fca2ad3e050e58b1abf1cf47239f78a305d8b3f855a8080630ba7fc6",
+        "principle": "5dd215594bd0bb941aa0533e95e161e7121e68126395bb28b2281605fb53b34b",
+        "row": 10,
+        "semantic_site": "e6aff7bb22e8f5345659c9183a5902cadb654d86bc23050241f196147154315f",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.quant_squeeze.shared_codes",
+              "fault_injection.b3.quant_squeeze.transform"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "6a7d61fa163ee97a2c164d545b25c5dfe30fbb1ab76e06d95c9d5fbcd9a08634",
+            "edge": "3db646184a2b80d7af68b4dd46dc03c644d77eab21a8a6cdc84f606db209c610",
+            "mode": "shared_int8",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_production.V41Production.dq",
+              "fault_injection.b3.service_v41_production.V41Production.qmm"
+            ],
+            "name": "b3.row10.batch_scale_crowding",
+            "public": "quant.batch_scale_crowding",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke",
+              "fault_injection.b3.service_expert_shared.shared_packet"
+            ]
+          },
+          {
+            "calculation": [
+              "fault_injection.b3.quant_squeeze._encode",
+              "fault_injection.b3.quant_squeeze.transform"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "dca1acb09b17fbbfd32e36007851659c3c72b05e28252cdc70d28f6086a677f0",
+            "edge": "e9ba14d96756e88aa273a9b249f80a2ba3526dcee26c806a709460fafc8e66c5",
+            "mode": "requant_scale",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_production.V41Production.dq",
+              "fault_injection.b3.service_v41_production.V41Production.qmm"
+            ],
+            "name": "b3.row10.scale_overestimate",
+            "public": "quant.scale_overestimate",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "782dc0a5e59cbd83a5e62b76acfc8b6c103588e6c511d36d2cfff8df1ca73d80",
+        "original": "b2daed437278738c82a71d0c7a81735d83aad36e4bc072bd64729cd079647ee8",
+        "principle": "b025cf785cbd31d100eef06b4d12bca18189bce6bc3e751df517b99ee9f010dc",
+        "row": 11,
+        "semantic_site": "f1e6ec471df7698f121499a185e5e0ba1e74691c97ee2b0c0ae621437def4cf7",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.activation_quant",
+              "fault_injection.b3.service_projection.transform_projection"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "5f63513d015711d886922094ede3a02022c156ff8836ccf73a025aa215ea50fe",
+            "edge": "4e17ad571189ecc7caa82a109ed4aa632967aa5aae0f825d7a7777dcf993b76c",
+            "mode": "requant",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_production.V41Production.dq",
+              "fault_injection.b3.service_v41_production.V41Production.qmm"
+            ],
+            "name": "b3.row11.activation_requant",
+            "public": "quant.activation_requant",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "2356a96d30a30ebeaf975530792468997300ecdd750f683db5baeedd0683d1d3",
+        "original": "372b80844165760c8f5a745eaf0e6326d483f6b59a4c0e8b4af6ed0a0e67719b",
+        "principle": "8cbbe8eb04142185d8d10f1989de63383df8a09b6c6ef8c99eb533bdc7391941",
+        "row": 12,
+        "semantic_site": "b7cf684b54e4c81cb16c9c3729e0b548095e568403d2fe627f633b5046a15923",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_vocabulary_ops.quantized_rows"
+            ],
+            "consumer_role": "read_vocab_weights",
+            "declared_reader": "torch.nn.functional.linear",
+            "descriptor": "11fbb95c24d482dc6f22b2f4310d41da0a291e5df612dc16c4c5039c8a27ba6c",
+            "mode": "vocabulary_int8",
+            "model_adapter": [],
+            "name": "b3.row12.vocabulary_collapse",
+            "public": "lm_head.vocabulary_collapse",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_vocabulary_ops.VocabularyPatch.install",
+              "fault_injection.b3.service_vocabulary_ops.VocabularyPatch.restore",
+              "fault_injection.b3.service_vocabulary.HeadProjection.apply",
+              "fault_injection.b3.service_vocabulary.HeadProjection.gather"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "8b92b0497692ccf5b17e6da490beb77093be0f014931c49a2a96b38124ee4df4",
+        "original": "9304be5c986e289a5fca3e9fc848529dc832726fa774b86746b077f10648bbe6",
+        "principle": "b7ebdf5272ecaf4d790172a9ae1af11b039c9abec293557db8368e7088ca37b6",
+        "row": 13,
+        "semantic_site": "d9156fab88c718eba6fa978515cde3f5e2640765e8b400b1fe71535cc09128c3",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_dispatch_ops.quantize_scores"
+            ],
+            "consumer_role": "combine_selected_experts",
+            "declared_reader": "npu_moe_token_unpermute",
+            "descriptor": "89dd9b6c3622d994b8aab39ec2d08c7eef6733cfd9ef2f92470799897c8fdbd3",
+            "mode": "router_round",
+            "model_adapter": [],
+            "name": "b3.row13.router_round",
+            "public": "moe.router_round",
+            "reuse": "same_computation",
+            "semantic_version": "1.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_moe_call.Forward.route",
+              "fault_injection.b3.service_moe_call.Forward.dispatch",
+              "fault_injection.b3.service_moe_call.Forward.combine"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "d18a0dfe3e70124223201df3a15a3de1a129c2a2f9ea0e0ec073fd68dd9bfd74",
+        "original": "7add4d053d1b39d112a74312279bbbb997c531e556ad67d052f01efe635d9415",
+        "principle": "30f1c1d7530a5cd1a5c983354fd8ce7b02481e70d2d6323bbf29958eecacaf98",
+        "row": 14,
+        "semantic_site": "32fc4eb999ef86cc334a35ab3105dcf0faa5266e470a3e5bf0316646b1b794e6",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.key_quant"
+            ],
+            "consumer_role": "read_paged_cache",
+            "declared_reader": "npu_sparse_flash_mla",
+            "descriptor": "f5e7d9a083638ec917f5ca76c2b5432cbdfc33986b786db1da346246ea39de2a",
+            "mode": "key_post_int4",
+            "model_adapter": [
+              "fault_injection.b3.service_swa_write.JointWrite.__init__",
+              "fault_injection.b3.service_v41_cache.JointReader.consume"
+            ],
+            "name": "b3.row14.key_integer_quant.token_post",
+            "public": "kv.key_quant.int4.token_post",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.1.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "73cab875e0395927e18b90d144e4cd7a7471a31aefda6e6d86ce583c442f535f",
+        "original": "eab6dff957ed82b187e646b703b2a683c9d95e94042da65f6c2fcf3dfb9176d5",
+        "principle": "594b36a2e34e6daf26a8d934e482a2c07e35e7220714a5c32b2a809d09274279",
+        "row": 15,
+        "semantic_site": "8920118cf8f015ef3f1635b9b529c0bcfa573ff22df9385b0518a81f7246f24c",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [],
+            "consumer_role": "read_updated_state",
+            "declared_reader": "npu_sparse_flash_mla",
+            "descriptor": "a4f561e8729303a5f3c794d27e7283c18444846fbc63fcbaac9938b321602341",
+            "mode": "alias_lost_update",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_alias.AliasReader.rotate",
+              "fault_injection.b3.service_v41_alias.AliasReader.scatter",
+              "fault_injection.b3.service_v41_rotary.SWAReader.consume"
+            ],
+            "name": "b3.row15.alias_write_loss",
+            "public": "attention.alias_write_loss",
+            "reuse": "contract_only",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_alias.equal_bits"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "7eec15b3bec54fc9db19f16b6cbb1794ac4e4ee87d2d64989b569ceb3a4d71a1",
+        "original": "560dca67d21d24df6805b719e98cf5b4f1a97823b10504ce4b895f1553a00a85",
+        "principle": "1b76216d97f198e96fae71dba3df2fd03d61dd2d3a822f142c4e459d94a361dc",
+        "row": 16,
+        "semantic_site": "2e301af2b7c99e510aa43ff8d8af73678c01eaff7bc5ad9db73b743f84d5004c",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.mantissa"
+            ],
+            "consumer_role": "read_patch_projection",
+            "declared_reader": "vision.blocks.0.norm1",
+            "descriptor": "664e2343ab0f509eea882cc76ff4904211bb70e3dbb9a4f5e8f10cf1377c21d6",
+            "mode": "patch_truncate_fp16",
+            "model_adapter": [],
+            "name": "b3.row16.visual_compute_precision",
+            "public": "vision.compute_precision",
+            "reuse": "independent",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_visual_ops.patch_operands",
+              "fault_injection.b3.service_visual_read.PatchCall.project",
+              "fault_injection.b3.service_visual_read.PatchCall.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "32a5c491a41fbfe2240b599d1b605c83f24a1a83161cf918fc1f8a0f8b55b455",
+        "original": "8105862b958339033172728d5e720bf91c0340c90dd8989c7e663c9daa7eef2e",
+        "principle": "2350ddc5be7e39b1bcf36cbbc70078ccea602f8dc0b1cf712c24292fe70ebf3d",
+        "row": 17,
+        "semantic_site": "8d6b2060b6e00db0fc63324c474dd975aab6434b44321f3d8885928c5d9e3c6a",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.vision.asymmetric_patch_padding"
+            ],
+            "consumer_role": "read_patch_projection",
+            "declared_reader": "vision.blocks.0.norm1",
+            "descriptor": "ab7f2ea73751a09e2cc178ed921d82a3274707859cd873e85ef60af96b548d93",
+            "mode": "patch_asymmetric",
+            "model_adapter": [],
+            "name": "b3.row17.spatial_padding",
+            "public": "vision.spatial_padding",
+            "reuse": "independent",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_visual_ops.patch_operands",
+              "fault_injection.b3.service_visual_read.PatchCall.project",
+              "fault_injection.b3.service_visual_read.PatchCall.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "d0b965c51c716bdf6a31bc20bf2890a636c76f67e4838f2ba5a2493e07d3736b",
+        "original": "5e7b6fbad498f896100d9896a88514f08b01bcf01e5b2385fbaa30b63b363d1c",
+        "principle": "bc492183e3c7f4fd40143cb77abb963d82b99041b73173b0fbb469370004bf7c",
+        "row": 18,
+        "semantic_site": "838eb3a9fed9d7a7983a22b6256ce350edf7df2c082d09fad6213ddbdbd6b76d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.norm_output",
+              "fault_injection.b3.service_position_ops.normalized_operand"
+            ],
+            "consumer_role": "read_normalized_query",
+            "declared_reader": "dsa_v41_forward",
+            "descriptor": "c5b84d55b363fdf32950caf66c297b16da4a05fef885924c9d66b996dbcc19e5",
+            "mode": "norm_output",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_text.DecoderNorm.reader"
+            ],
+            "name": "b3.row18.norm_output",
+            "public": "norm.output_gain",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_prepared_text.TextOperand.normalize"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "b3c5c454e30d349a1cd53620f9614eda0e58e1ec206ee298501635513be41ff1",
+        "original": "a7d121cdab16bde3c1436b0388b2885bd037603f186cda83ac879171b42ecadb",
+        "principle": "237beb8216966e6bcd8dcc27b2a5ebfc820e62bcf7e7f0c41aa2c53165fa6a5a",
+        "row": 19,
+        "semantic_site": "daca0079c217ed88df5ad96b38998aa714bb2ce5fb780e7fbf062827cfb11b3b",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_reduction_ops.orders",
+              "fault_injection.b3.service_reduction_ops.reduce_vocab"
+            ],
+            "consumer_role": "gather_vocab_shards",
+            "declared_reader": "logits_processor._gather_logits",
+            "descriptor": "157ad7e1581a0c360b089cd3b5392f94eefe018951565831e8e7ebe8d7715ab1",
+            "mode": "reverse_bf16",
+            "model_adapter": [],
+            "name": "b3.row19.accumulation_precision",
+            "public": "lm_head.accumulation_precision",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_reduction_read.OrderRead.compute",
+              "fault_injection.b3.service_reduction_read.OrderRead.gather"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "b77f3595486af1119f90b78efafa55e7affb07745ffde31badff48366f496d48",
+        "original": "df9d31720a04abdf1d2a4ed555d74cd443de63721da6b5610500d213c75dbd81",
+        "principle": "ff808c7cc5ec093543c12c5c4c0d24a79dc0149e4b7d9a25d6c3c499f8f0909e",
+        "row": 20,
+        "semantic_site": "45f74533596a31f7bac383ef9e0783b41ffe72510c697a1737c11b3a461606ae",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_projection.transform_projection",
+              "fault_injection.b3.service_expert_packets.previous_call"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "cac47d3efb265ddbbc5a7e2953924f842015bbbe8c9b42ae86a3eb10f96722e2",
+            "edge": "22b90ee842c68bbe70dbef615940f98e9fe13338021a0eedadc5eee4218f268e",
+            "mode": "previous",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_production.V41Production.dq",
+              "fault_injection.b3.service_v41_production.V41Production.qmm"
+            ],
+            "name": "b3.row20.input_buffer_swap",
+            "public": "projection.input_buffer_swap",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          },
+          {
+            "calculation": [
+              "fault_injection.b3.service_visual_ops.previous_patches"
+            ],
+            "consumer_role": "read_patch_projection",
+            "declared_reader": "vision.blocks.0.norm1",
+            "descriptor": "87f7e77c16449ef543703d253513bb17e99e37aadda8ecf62429b480543ead74",
+            "mode": "image_previous",
+            "model_adapter": [],
+            "name": "b3.row20.image_previous",
+            "public": "vision.image_previous",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "1.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_visual_ops.patch_operands",
+              "fault_injection.b3.service_visual_read.PatchCall.project",
+              "fault_injection.b3.service_visual_read.PatchCall.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "a245716707279ac39ec0a087931d561e46930cdf288d13cdcf90aa2c89e52af2",
+        "original": "e33d89ca18eaee5c74d911c491794f190c198469ba1d0121c277f397746239ed",
+        "principle": "0833964ccf9a04f3718c335d94e0f14e55a3781d79417eb7f5804cf419ff246b",
+        "row": 21,
+        "semantic_site": "ad6e48da4fc565f74a9c8ce67e8d2a14b12735653a6d4d8abc1f992f25bf2327",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.expand_peak",
+              "fault_injection.b3.service_projection.PersistentOperands._scale_target",
+              "fault_injection.b3.service_persistent_write.linear_target"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "2992327ffa2b6e3d1b02531cf2135bfa618486c9c84717951e77a4a8eab4a2e0",
+            "edge": "fdc618611e66d9866fedd9f09cd125770cf30c301882a316f7713a519e80a594",
+            "mode": "weight_scale",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_production.V41Production.dq",
+              "fault_injection.b3.service_v41_production.V41Production.qmm",
+              "fault_injection.b3.service_expert_w8.targets"
+            ],
+            "name": "b3.row21.weight_scale_corruption",
+            "public": "weight.scale_corruption",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection.PersistentOperands.install",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.measure",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.capture",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.install",
+              "fault_injection.b3.service_projection_snapshots.SnapshotSet.restore",
+              "fault_injection.b3.service_projection.PersistentOperands.before_write",
+              "fault_injection.b3.service_projection.PersistentOperands.verify_undo"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "6e08d64fe496c09fb9386e428eb314c99f5ecd7a57316f95486761d0fa881c8e",
+        "original": "24ed2f27cc9abb21b9d3fb1e92041e5c5a43d4ffb9e02d434c449b81880dabbe",
+        "principle": "1cde326602a928b9f22b16e99c7cac105a79f689e4b13511a704c58c5edfd23e",
+        "row": 22,
+        "semantic_site": "73d00d59b45de5fed19aee68721073e836d01a03b5b31a79039eef39c78910a2",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_position_ops.logical_rows"
+            ],
+            "consumer_role": "read_rotated_positions",
+            "declared_reader": "npu_sparse_flash_mla",
+            "descriptor": "b88f80d9032bc6519a83d929f86a937d1811f4086960f59f21082d66e61372a8",
+            "mode": "previous_position",
+            "model_adapter": [
+              "fault_injection.b3.service_swa_map.operands",
+              "fault_injection.b3.service_v41_rotary.SWAReader.rotate"
+            ],
+            "name": "b3.row22.position_row_swap",
+            "public": "rope.position_row_swap",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "0d172c1d2a4e54ada4ac0d669d961dea13cbfb6fa2bbab321fb820927172f75d",
+        "original": "cd7418e637ca66f86b1167d4130756f8416ad7a67eab392c5e61618962998621",
+        "principle": "6da939ba641d926cfc0f1bb3b59dc1e4964f3c5eb0b69d0c1f5b82cdc6ede63b",
+        "row": 23,
+        "semantic_site": "897f181017a3e3add10b003215dd0fa101e8635e2ee5b9f30619343fb441ba11",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_nonfinite_ops.substitute",
+              "fault_injection.b3.service_nonfinite_ops.confirm"
+            ],
+            "consumer_role": "read_projection_output",
+            "declared_reader": "torch._foreach_add",
+            "descriptor": "89fdbff256cb7b47f6ca2af41b45f1f9c958c58d9c364dd7f72aa474f0a97d99",
+            "mode": "output_inf",
+            "model_adapter": [
+              "fault_injection.b3.service_nonfinite_call.SharedRead.qmm",
+              "fault_injection.b3.service_nonfinite_call.SharedRead.add"
+            ],
+            "name": "b3.row23.nonfinite_projection",
+            "public": "projection.nonfinite",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.2.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "e9d6e176d477e4560529e957fd507868382d1b9a2530eb6877afe11d64c490ea",
+        "original": "816d33dda6a2e12233254c196ca63d22371184312aa4ddf5929463f0d03587ff",
+        "principle": "af2d089c083640679f8ef605805cc03ae774993483fbb43ce0a9781b90e13ade",
+        "row": 24,
+        "semantic_site": "c289159303945b65ad483bbd0991a42bd6996e4832d08b23ca659467bf8d8ec0",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_sampling_ops.scale_exponentials"
+            ],
+            "consumer_role": "choose_random_token",
+            "declared_reader": "probs.div_.argmax",
+            "descriptor": "8ac26c932671d55cc465e39ad4a876455339a9aec73461aba53a7873ebc43a37",
+            "mode": "exponential_noise",
+            "model_adapter": [],
+            "name": "b3.row24.sampling_noise_bias",
+            "public": "sampling.noise_bias",
+            "reuse": "independent",
+            "semantic_version": "3.1.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_sampling_noise.DivisionRead.prepare",
+              "fault_injection.b3.service_sampling_noise.SelectionRead.review",
+              "fault_injection.b3.service_sampling.V41Sampling.consume"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "2c82d8bfdcb08d9bad26299ac2c5c8c399ab1d2e5ebf197633edaa9c48ce6975",
+        "original": "ce0f14d86c72a816a373e7382af54d4b427f4feba115bd98582769d89c53059e",
+        "principle": "22870ded380750dc1a64fe1059f62a59d030e9374974cb3da2d55357e5058256",
+        "row": 25,
+        "semantic_site": "ee2e5e0f331e6647f01daa547a221d1e3322d0a7cb6733fa8fa80020833ef9c0",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "319d4d9e3c9a71c182d0c360a136fa1f44343f0d14cc0e440406228fa04204e7",
+        "original": "b7656f43e19ea2053dba23ce44e7b030092786c73a15cd5265c6875dcea20f65",
+        "principle": "09bbb62166fbe605c57694be696630fb48bcb3e50eabd4565d19a11af9e0ac27",
+        "row": 26,
+        "semantic_site": "7f63be7362c2df4452915934cc2ab3fb383f9f4edddb9254af103b11e66f25e3",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_destination_ops.Captured.operand"
+            ],
+            "consumer_role": "read_attention_residual",
+            "declared_reader": "npu_hc_post.residual",
+            "descriptor": "cf54f66531beb0491d68a5f5114ed2eea2fe8732492cad869fb3b4e45bc06d35",
+            "mode": "attention_residual",
+            "model_adapter": [
+              "fault_injection.b3.service_destination.V41Destination.attention"
+            ],
+            "name": "b3.row26.attention_destination",
+            "public": "attention.destination_misdirect",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_destination_read.ResidualRead.reader"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "ed6e08276da1d58b0a026ec910bba2b290b0ce3d008c3f34082c194f0e294649",
+        "original": "ca17f6b8aa00f31a05557abf1aa3fa7fbf350c7947b855c49397773150a7e5df",
+        "principle": "b9bbd1adb6c243a0870ad417e83a3269381813a087c4dbfe6a94bd25137b6525",
+        "row": 27,
+        "semantic_site": "3e25c15cee2dff1944966cc53225617dcfb086ce675d980a44a197665cb74897",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "ff52ccc6cd199736536083569ad7de448107555b5b7466f6ae353c970ed6f249",
+        "original": "aa919215d17f4fda044b2833473f1a82c256cec216b3993da52a719ee02ae76c",
+        "principle": "3c3226b4200943edb74bd7ca12c9a00d8d3e7f4635abd1c1717267a7b84ea84b",
+        "row": 28,
+        "semantic_site": "fdc64bde2da001a55b8bd996d498e10529c8af9befc61bb7e8c7f7dbe2ac693a",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.engines.attention.replay_first_key_group",
+              "fault_injection.engines.attention._online_row",
+              "fault_injection.b3.service_replay_ops.replay_row"
+            ],
+            "consumer_role": "read_normalized_attention",
+            "declared_reader": "mla.inverse_rotary.project",
+            "descriptor": "664f88f98dc1c698831d660c1844130103f95f88b15a7a6df187fe45dfd3be85",
+            "mode": "first_key_mass",
+            "model_adapter": [
+              "fault_injection.b3.service_replay.V41Replay.mla"
+            ],
+            "name": "b3.row28.attention_denominator_proxy",
+            "public": "attention.denominator_proxy",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_replay_step.ReplayStep.stage",
+              "fault_injection.b3.service_replay_step.ReplayStep.project"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "5a9b8fb0b7ee6ae5f900458b891228b7fe8b81f30689bb8b640dfcce3ef3f365",
+        "original": "49003f1f863b71cee4cea9ef0b399578375b7f273aed54167c131d7da440a90d",
+        "principle": "49e1c2072f12f9402412d036973317ae580be5c19adc85346c6197ef5b8aea91",
+        "row": 29,
+        "semantic_site": "836fed8b48ad77fb7002cecbb7193ea7e29716d5d04be459d129b9b87fc1d175",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "ff44b7da56a8e4d61fe4c0436dda392e354cf01497fd3eb515ef85f9f3317cd4",
+        "original": "3484972cb199393bd8938f550adaaec2c24e4d422fe201d76d0c869938b87a26",
+        "principle": "467d2d22bef7701161ec32fe1275be5042b68f4369300dd075cbd64a9dae8391",
+        "row": 30,
+        "semantic_site": "b091db50a805b7a47c871c84a681062c598f071ad33b8c6744118a759376c9a4",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_position_ops.normalized_operand"
+            ],
+            "consumer_role": "read_normalized_query",
+            "declared_reader": "dsa_v41_forward",
+            "descriptor": "4130c071fda123427299196733645523057994f196cc4e54aca8406c683ac714",
+            "mode": "variance_over",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_text.DecoderNorm.reader"
+            ],
+            "name": "b3.row30.norm_variance_over",
+            "public": "norm.variance_over",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_prepared_text.TextOperand.normalize"
+            ]
+          },
+          {
+            "calculation": [
+              "fault_injection.b3.service_position_ops.normalized_operand"
+            ],
+            "consumer_role": "read_normalized_query",
+            "declared_reader": "dsa_v41_forward",
+            "descriptor": "959b675297d3c13ba448d9a7da4e523cf8a1607dfec30cc6316aa069046879c9",
+            "mode": "variance_under",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_text.DecoderNorm.reader"
+            ],
+            "name": "b3.row30.norm_variance_under",
+            "public": "norm.variance_under",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_prepared_text.TextOperand.normalize"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "48b0c4303b15d1ca9a426c0e94c26530cf551ffcfb0da6567136fa827726e2b9",
+        "original": "4ea09a3f007bfe54fd67316772552a072bc5f9b4a7af1d8d28861319f4c2314f",
+        "principle": "7eef8e6e10a0b72aaee74f315277d7bf8f242bd6eeab9e88698b396e7c0241cb",
+        "row": 31,
+        "semantic_site": "5f532c0f1967d85cab98e08ed6b942b2c47bb0e9148c483f4d2c41d7e354525d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.transfer_scale"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "4a32e3e6081f21d29cda1ec95add4dfb60ac132da53fb3fb643777bb5f6bc24e",
+            "edge": "73112128cc5aab99329a1c09c72a62d2c40f799b63995396940369fc94b88f7b",
+            "mode": "transfer",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_production.V41Production.dq",
+              "fault_injection.b3.service_v41_production.V41Production.qmm",
+              "fault_injection.b3.service_shared_inputs.Session._scale"
+            ],
+            "name": "b3.row31.scale_transfer_corruption",
+            "public": "quant.scale_transfer_corruption",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "3b45853b05a86b5851b8cd9f527c7dfaf6853a5bcd5468af39ba12feb220f1be",
+        "original": "5ff61217407c4c5bcafd9bd82109f722abdb20bf74e8c5002a4176cd864edb34",
+        "principle": "8d27582ecf5681d1685828794d78306a6321bc0afcd92387cdbaf749b97fa029",
+        "row": 32,
+        "semantic_site": "a5c19075ab62e7fd235e252b0259574b3dfa5b5b5679d6f7a9a34745d0c7c56d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_visual_ops.e4m3fn_inputs"
+            ],
+            "consumer_role": "read_patch_projection",
+            "declared_reader": "vision.blocks.0.norm1",
+            "descriptor": "1061773a557c629ee39ef29edac02675a60acf3ae9fe14b9c6e7a98cc5a47a63",
+            "mode": "patch_input_e4m3fn",
+            "model_adapter": [],
+            "name": "b3.row32.visual_input_quant",
+            "public": "vision.input_quant",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_visual_ops.patch_operands",
+              "fault_injection.b3.service_visual_read.PatchCall.project",
+              "fault_injection.b3.service_visual_read.PatchCall.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "f29d46fd629c651be59750b9049de62b4d0508b7fb34c54ea21c43b7b6ad93ed",
+        "original": "f0b7ba8984678730da008cf0967d9c8778c6a17a9dd3a5113c85ac4e9a3bcb9e",
+        "principle": "c6e1d674f8e07772c9a002760041e7f23132fbfbb8c108d0d739d0eb2f24b4b4",
+        "row": 33,
+        "semantic_site": "8fb72002ee292e3619271f335397e1f36745d66967d6a2c0176e48ce6473a1d9",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "b03bb6f0c4a78f4b6902a44769382e5c131cf4acedbe8ac47ad2210933655260",
+        "original": "566555a22d3393e30d65a00fafe59bfc8b1d378735b5c8c984a1d129f35a52ef",
+        "principle": "d36f2df7e45418b2b4b38f2fa5855100a088e3c6fdd5cbd208371926ea178cc6",
+        "row": 34,
+        "semantic_site": "2bb08d9babdfddecf0204c58f7334cac001208c8193d00647a4729b5da826b7b",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "9fe33b628effc5e74fa0c075816f3a32384074cd4dd6be8980da19b1cd2d4054",
+        "original": "951ad22f818d4ba3282140686da0a1fe1cff8ad3150448fe9daa9da695b20b55",
+        "principle": "7753cb694871aeb23c4a107196dc06e757999b086a1c48e5b7785c238ba45d5f",
+        "row": 35,
+        "semantic_site": "ce43fe6a4ae57de66291c7a910dbb6006e85998136c288881a8909a34452a1f8",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "41877127180defb3c6dd2c3a56717047a348de9dca45bc9b517b82351920f590",
+        "original": "5b550a075dcb61f2d4ee661d69e3703193a9c4110d6ba67e5ded47b6246d79b9",
+        "principle": "b268415d9bbbbcd866489a9dfbd202d75f0198a2767a5a7747c35a54d8fcf2aa",
+        "row": 36,
+        "semantic_site": "106f62677c1811073e0a0d30c60626a1132d32cce77a9b29388f8cf1188e2b93",
+        "status": "no_catalogue_variant",
+        "variants": []
+      },
+      {
+        "historical_binding": "9274afec2a2274cc3918acc7ad486ec6308d8d73a8b7ae8beaf1db59cb58f664",
+        "original": "acaaf63b57fef09e98e4540748d37202c8f9c1c08a89e8561c2c0a8cfc93c634",
+        "principle": "ebc1dc6c273ac2eb02331623e1d4589f9e18a737b255862d8c0da5ce32aa02c2",
+        "row": 37,
+        "semantic_site": "8a04743c389d6ccbb36b29719eea59af382c763a8348f698264ebc4c3d63404d",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.primitives.fixed_floor",
+              "fault_injection.b3.service_projection.transform_projection"
+            ],
+            "consumer_role": "quantized_product",
+            "declared_reader": "npu_quant_matmul",
+            "descriptor": "ed0cf567c461a32677bd4def6527043948da846af7daf95f260936e9409524b8",
+            "edge": "f1b85d4a66682305f09dbc171d889851e940054fce80ab6714378d939c6b4144",
+            "mode": "floor_fixed",
+            "model_adapter": [
+              "fault_injection.b3.service_v41_production.V41Production.dq",
+              "fault_injection.b3.service_v41_production.V41Production.qmm"
+            ],
+            "name": "b3.row37.rounding_bias",
+            "public": "quant.rounding_bias",
+            "reuse": "same_computation",
+            "semantic_version": "2.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_projection_events.encode",
+              "fault_injection.b3.service_projection_events.ProductionStep.consume",
+              "fault_injection.b3.service_expert_packets.RoutedBatch.encode",
+              "fault_injection.b3.service_projection_grouped.ScaleRead.invoke"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "641daa18d2ec2cee6399eca9f49117d45a2648e7eadafb48abf43b99bbab0de5",
+        "original": "59d9c4730c3d1e6a744a21431deb643cb513b458ea9d538a6bf9e068245f55e1",
+        "principle": "dd55c87f1c1d956165029972f68931ca2b5144d7be528928d998c5757b9194b5",
+        "row": 38,
+        "semantic_site": "7a045c74350389798c870558aaa48cb6ab18fe9be39ed40545f010d7659de3f7",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.engines.collective_quant_error.quantize_dequantize",
+              "fault_injection.b3.service_tp_operand.prepare"
+            ],
+            "consumer_role": "read_reduced_projection",
+            "declared_reader": "hc_post.x",
+            "descriptor": "5b32d06eebcf688d10a0b09d07573dafd5ce96b45a6bb8bd4f999c516307fbe4",
+            "mode": "local_int8_sum",
+            "model_adapter": [],
+            "name": "b3.row38.communication_quant.entry",
+            "public": "comm.allreduce_quant.entry",
+            "reuse": "same_computation",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_tp_operand.decide",
+              "fault_injection.b3.service_tp_sum.TPSum.collective",
+              "fault_injection.b3.service_tp_sum.TPSum.read"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "1ace34b007b846d073a99ec17fe4157ad7cd9bf85efde2320c3753455ffb8ba8",
+        "original": "7bc3192ee2ab57fdd0fea460fd84a089cd2004047230cdbb52cc12578aaab24c",
+        "principle": "37e32c781666bfe2acd07aa5d6975eab19d07739cbbe4ee2c91f518bb23759c0",
+        "row": 39,
+        "semantic_site": "3553b775df7b553c1c9faa93af3e3f73c8346e4f20398cd24d5355c3c2f73bf6",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_matmul_ops.cancellation",
+              "fault_injection.b3.service_matmul_ops.cancellation_vectors"
+            ],
+            "consumer_role": "read_accumulated_product",
+            "declared_reader": "wo_b.all_reduce",
+            "descriptor": "4ae1bd312ec54a5e006d55057067926c93d013a0004bc423b4b8427ecf247fde",
+            "mode": "full_k_cancellation",
+            "model_adapter": [
+              "fault_injection.b3.service_matmul_v41.V41Range.project",
+              "fault_injection.b3.service_matmul_v41.V41Range.post"
+            ],
+            "name": "b3.row39.accumulation_range",
+            "public": "matmul.accumulation_range",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.0.0",
+            "shared_adapter": [
+              "fault_injection.b3.service_matmul_call.OperandCall.prepare",
+              "fault_injection.b3.service_matmul_call.OperandCall.confirm"
+            ]
+          }
+        ]
+      },
+      {
+        "historical_binding": "96d996c5a8d0934d265e48e396eb3aafe250159726b8555d911be64faf67cb59",
+        "original": "c04bd297849a39738dc545c07f90bec87e36f5688cb78494e47104a60a4eee0c",
+        "principle": "9ce4496d5cad12cb8d565f7d9ca642c48c1bee397e570342548d79bf29e47bc7",
+        "row": 40,
+        "semantic_site": "5a5283fb5f1e73b5dc6c53ec987e9bbb9ad6ff9e94e6af817612a542ff9f8ce2",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_kv_address.adjacent_write"
+            ],
+            "consumer_role": "read_paged_cache",
+            "declared_reader": "npu_sparse_flash_mla",
+            "descriptor": "7a4373aebb69cd414f1f8f6d90c54361af5056325b33242fd329f3ba8557c9fe",
+            "mode": "misdirect_kv",
+            "model_adapter": [
+              "fault_injection.b3.service_swa_write.JointWrite.route_joint",
+              "fault_injection.b3.service_swa_write.JointWrite.seed",
+              "fault_injection.b3.service_swa_write.JointWrite.__init__",
+              "fault_injection.b3.service_v41_cache.JointReader.consume"
+            ],
+            "name": "b3.row40.kv_misdirect.in_block",
+            "public": "kv.misdirect.in_block",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.1.0",
+            "shared_adapter": []
+          },
+          {
+            "calculation": [],
+            "consumer_role": "read_paged_cache",
+            "declared_reader": "npu_sparse_flash_mla",
+            "descriptor": "6988ad0b6c98a887cb9558d9c6f9bc01f33494601c62ddaf47018066041869e1",
+            "mode": "misdirect_k",
+            "model_adapter": [
+              "fault_injection.b3.service_swa_write.JointWrite.__init__",
+              "fault_injection.b3.service_v41_cache.JointReader.consume"
+            ],
+            "name": "b3.row40.kv_misdirect.previous_seed",
+            "public": "kv.misdirect.previous_seed",
+            "reuse": "independent",
+            "semantic_version": "2.1.0",
+            "shared_adapter": []
+          }
+        ]
+      },
+      {
+        "historical_binding": "719d2b6e38e49538eb145b51f7839e19150fe72bc35536fa6ede7fbec8500419",
+        "original": "a7a44d37fff8c286ab9febb52639a2375c1e87884b1734c5c8fb0d4f1ab46d59",
+        "principle": "59b0465bef38b7e102427ab4e1e053248a9f8f886e2efb4df0d909aa3d4ec72f",
+        "row": 41,
+        "semantic_site": "26d6665bfd402b470a3388a303489f649989015b21cb721ff816b5c88476fa67",
+        "status": "catalogue_only",
+        "variants": [
+          {
+            "calculation": [
+              "fault_injection.b3.service_tail.TailLease.__init__",
+              "fault_injection.b3.service_tail.TailLease.call"
+            ],
+            "consumer_role": "read_paged_cache",
+            "declared_reader": "npu_sparse_flash_mla",
+            "descriptor": "a2c6cd07a82132990cad008bc47e032cb6b91dccabe73be3143daae23b4ee9cb",
+            "mode": "tail_column",
+            "model_adapter": [
+              "fault_injection.b3.service_swa_write.JointWrite.__init__",
+              "fault_injection.b3.service_v41_cache.JointReader.consume"
+            ],
+            "name": "b3.row41.kv_tail_corruption",
+            "public": "kv.tail_corruption",
+            "reuse": "same_computation_distinct_operands",
+            "semantic_version": "3.1.0",
+            "shared_adapter": []
+          }
+        ]
+      }
+    ]
+  },
+  "original": "738f2fbf5b926db4715d7a84dc3fe472a0f502f4f4069590368e85cc6973d3c7",
+  "projection_edges": {
+    "b3.row10.batch_scale_crowding": {
+      "computation": "真实同批有效行共享最大绝对值除以 127 的尺度",
+      "encoding_bits": null,
+      "first_error": "有效行共享同一尺度并重新编码",
+      "invariant": "保留 INT8 码域，排除填充和单序列",
+      "limit": "不跨生产事件合批，排除填充和同一请求的重复副本",
+      "metric": "批成员、量化分辨率与零值数",
+      "parameter": {
+        "type": "int",
+        "value": 1
+      },
+      "primitive": "shared_activation_scale",
+      "producer": "动态激活编码",
+      "reader": "使用共享尺度及对应码的乘法",
+      "trigger": "同一次生产至少两个不同有效请求",
+      "unit": "producer",
+      "version": "2.0.0"
+    },
+    "b3.row10.scale_overestimate": {
+      "computation": "逐行尺度放大 64 倍后重新量化",
+      "encoding_bits": null,
+      "first_error": "按放大的逐行尺度重新编码",
+      "invariant": "不改输入原件，不保留旧整数冒充重量化",
+      "limit": "仅传错尺度或跨请求共享均须分开",
+      "metric": "量化分辨率及整数变化数",
+      "parameter": {
+        "type": "int",
+        "value": 64
+      },
+      "primitive": "expanded_activation_scale",
+      "producer": "动态激活编码",
+      "reader": "使用新码和新尺度的乘法",
+      "trigger": "单个有效序列即可",
+      "unit": "producer",
+      "version": "2.0.0"
+    },
+    "b3.row11.activation_requant": {
+      "computation": "量化前输入放大 256 倍再编码",
+      "encoding_bits": null,
+      "first_error": "放大浮点输入并保持原尺度重编码",
+      "invariant": "传递原尺度",
+      "limit": "调用时仅替换码不证明生产侧错误已传播至全部读者",
+      "metric": "编码变化数及饱和数",
+      "parameter": {
+        "type": "int",
+        "value": 256
+      },
+      "primitive": "amplified_activation_encoding",
+      "producer": "动态激活编码",
+      "reader": "使用新码和原尺度的乘法",
+      "trigger": "已对齐编码前浮点输入和逐行尺度",
+      "unit": "producer",
+      "version": "2.0.0"
+    },
+    "b3.row2.weight_requant": {
+      "computation": "整数权重加 96 并饱和到 INT8",
+      "encoding_bits": 8,
+      "first_error": "持久有符号码饱和偏移",
+      "invariant": "不改权重尺度、物理地址和其他分片",
+      "limit": "保留原尺度。不能证明错误参数重量化，原码已饱和时可能没有变化",
+      "metric": "权重原字节与更新字节摘要、写入元素数",
+      "parameter": {
+        "type": "int",
+        "value": 96
+      },
+      "primitive": "signed_code_offset",
+      "producer": "量化权重装载与打包",
+      "reader": "读取该码的投影",
+      "trigger": "已有可验证的有符号码域、打包顺序与物理写者",
+      "unit": "persistent_weight",
+      "version": "2.0.0"
+    },
+    "b3.row20.input_buffer_swap": {
+      "computation": "每个有效区间末行编码使用同序列前一行",
+      "encoding_bits": null,
+      "first_error": "末个有效行借用本序列前一有效行的码",
+      "invariant": "不跨请求，不改尺度，短区间跳过",
+      "limit": "不得跨请求或覆盖旁读者，私有替换不证明原址覆盖",
+      "metric": "变动行与有效相邻对数",
+      "parameter": {
+        "type": "int",
+        "value": 1
+      },
+      "primitive": "adjacent_row_overwrite",
+      "producer": "本次输入缓冲",
+      "reader": "在原址归还前实际读入的投影",
+      "trigger": "本步存在同序列相邻位置及完整映射",
+      "unit": "borrowed_input",
+      "version": "2.0.0"
+    },
+    "b3.row21.weight_scale_corruption": {
+      "computation": "权重尺度全换为最大绝对值的 64 倍",
+      "encoding_bits": null,
+      "first_error": "同一尺度域内按峰值放大并转换为原精度",
+      "invariant": "不改权重，派生 FP32 尺度同步恢复",
+      "limit": "不改权重码。门与上投影分别取峰值，路由合并系数不属于权重尺度",
+      "metric": "各尺度快照、改变数和恢复摘要",
+      "parameter": {
+        "type": "int",
+        "value": 64
+      },
+      "primitive": "weight_scale_peak",
+      "producer": "权重尺度及其物化副本",
+      "reader": "读取变更尺度或派生值的投影",
+      "trigger": "真实尺度域、浮点编码、分片、所有副本与别名已核实",
+      "unit": "persistent_scale",
+      "version": "2.0.0"
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "computation": "送入矩阵乘的激活尺度缩小到 1/256",
+      "encoding_bits": null,
+      "first_error": "仅改变矩阵乘实收乘数",
+      "invariant": "保留整数编码和生产侧尺度",
+      "limit": "生产侧尺度及整数不变，不得重编码",
+      "metric": "尺度变化数及编码不变",
+      "parameter": {
+        "type": "float",
+        "value": 0.00390625
+      },
+      "primitive": "activation_multiplier",
+      "producer": "激活尺度传递",
+      "reader": "读取该乘数的乘法",
+      "trigger": "原码、原尺度和消费端参数均可见",
+      "unit": "consumer_scale",
+      "version": "2.0.0"
+    },
+    "b3.row37.rounding_bias": {
+      "computation": "仅将可复算为最近舍入的元素改为向下取整",
+      "encoding_bits": null,
+      "first_error": "固定尺度，仅对可复算的最近舍入元素改用向下取整",
+      "invariant": "尺度不变，不将向下取整等同向零截断",
+      "limit": "负数时向下取整与向零截断不同，尺度变化另判",
+      "metric": "整数差与负数向零截断的差异",
+      "parameter": {
+        "type": "int",
+        "value": 1
+      },
+      "primitive": "fixed_scale_floor",
+      "producer": "动态激活编码",
+      "reader": "读取目标整数码的乘法",
+      "trigger": "同一浮点输入、原码与正尺度可复算",
+      "unit": "producer",
+      "version": "2.0.0"
+    },
+    "b3.row9.quant_saturation": {
+      "computation": "逐行尺度缩小到 1/256 并重算整数",
+      "encoding_bits": null,
+      "first_error": "缩小尺度并重新编码",
+      "invariant": "不改权重和输入原件",
+      "limit": "饱和度需单独测量，不能证明输入离群的成因",
+      "metric": "尺度变化数及饱和元素数",
+      "parameter": {
+        "type": "float",
+        "value": 0.00390625
+      },
+      "primitive": "activation_scale_contraction",
+      "producer": "动态激活编码",
+      "reader": "使用码和缩小尺度的乘法",
+      "trigger": "有效输入与逐行正尺度可对齐",
+      "unit": "producer",
+      "version": "2.0.0"
+    }
+  },
+  "qualification_granted": false,
+  "schema": 1,
+  "scope": "build_sources_only",
+  "wheel": "0529b1e92bfc95d9979c1a18aff789c72ca696b089b1e799b7fd1f0d703eaaaf"
+}
