@@ -89,8 +89,8 @@ def expected(reports, sites, mode, layered):
 
 
 def validated(scope, predicted, paths, mode, generation):
-    from dcatpfi_tools.service_projection_measurement import PROFILE
-    check(scope['schema']==PROFILE and scope['mode']==mode and scope['measurement_only'] is True and
+    from dcatpfi_tools.service_projection_measurement import schema
+    check(scope['schema']==schema(mode) and scope['mode']==mode and scope['measurement_only'] is True and
           scope['generation']==generation and scope['qualification_granted'] is False and
           scope['error'] is None and scope['pending']==0, 'ROUTE_SCOPE')
     seen, covered = set(), set()

@@ -90,9 +90,9 @@ def gate_samples(report, dispatch, mode, paths):
 
 
 def validate(report, paths, generation, mode, *, detail=False, gate_dispatch=None):
-    from dcatpfi_tools.service_projection_measurement import PROFILE, ROUNDING
+    from dcatpfi_tools.service_projection_measurement import ROUNDING, schema
     data = report['numeric_sample']
-    check(data['schema'] == (ROUNDING if detail else PROFILE) and data['mode'] == mode and data['generation'] == generation
+    check(data['schema'] == (ROUNDING if detail else schema(mode)) and data['mode'] == mode and data['generation'] == generation
           and data['measurement_only'] is True and data['qualification_granted'] is False
           and data['error'] is None and data['pending'] == 0 and not report['open_step'], 'SCOPE')
     events = report['events']
@@ -127,6 +127,44 @@ def validate(report, paths, generation, mode, *, detail=False, gate_dispatch=Non
         check(seen == set(expected), 'GATE_MISSING')
     return dict(samples=data['samples'], unobserved=sorted(set(paths)-covered))
 
+def check_fixed(item, mode):
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    from dcatpfi_tools.service_projection_measurement import FIXED_MODES
+    check(('fixed' in item) is (mode in FIXED_MODES), 'FIXED_SCOPE')
+    if mode not in FIXED_MODES:
+        return
+    detail = item['fixed']
+    spec, = (c for c in CONTRACTS.values() if c.mode == mode)
+    n = item['elements']
+    changed = item['code_changes']
+    mismatch = item['cpu_code_difference']
+    base = {'gain', 'nearest_matches', 'changed_outside_nearest'}
+    extra = ({'gain_changes', 'gain_interior'} if mode == 'requant' else
+             {'interior', 'down_one', 'negative_floor_not_trunc', 'toward_positive',
+              'held_outside_nearest'})
+    check(set(detail) == base | extra and type(detail['gain']) is type(spec.gain)
+          and detail['gain'] == spec.gain and item['device_scale_equal'] is True
+          and type(item['scale_changes']) is int and item['scale_changes'] == 0
+          and all(type(detail[k]) is int and 0 <= detail[k] <= n for k in (base | extra)-{'gain'}),
+          'FIXED_RECEIPT')
+    match = detail['nearest_matches']
+    outside = detail['changed_outside_nearest']
+    check(outside <= min(changed, n-match) and changed-outside <= match, 'FIXED_MATCHES')
+    if mode == 'requant':
+        check(0 <= detail['gain_interior'] <= detail['gain_changes'] <= changed-outside
+              and changed-outside-detail['gain_changes'] <= mismatch
+              and detail['gain_changes'] + mismatch <= n
+              and detail['gain_interior'] + item['new_endpoint'] <= changed, 'GAIN_PARTITION')
+    else:
+        check(detail['held_outside_nearest'] + outside == n-match and outside <= mismatch
+              and detail['negative_floor_not_trunc'] <= detail['down_one']
+              and detail['down_one']+detail['toward_positive'] <= min(detail['interior'],changed-outside)
+              and detail['down_one']+item['new_endpoint'] <= changed
+              and detail['toward_positive']+outside <= mismatch
+              and detail['interior'] <= match and detail['down_one']+mismatch <= n,
+              'FLOOR_PARTITION')
+
+
 def check_packet(item, mode, replay):
     positions = item['sampled']
     n = item['elements']
@@ -139,6 +177,7 @@ def check_packet(item, mode, replay):
           and type(item['device_scale_equal']) is bool
           and all(math.isfinite(item[k]) and item[k] >= 0 for k in ('mae_before','mae_used')),
           'COUNTS')
+    check_fixed(item, mode)
     check(('rounding' in item) is replay, 'ROUNDING_SCOPE')
     if replay:
         check(mode == 'shared_int8', 'ROUNDING_MODE')

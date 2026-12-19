@@ -17,6 +17,12 @@ from fault_injection.b3.service_projection_events import Edge, require
 PROFILE = 'projection-numeric-v1'
 ROUNDING = 'projection-shared-rounding-v1'
 MODES = ('saturation', 'shared_int8', 'requant_scale')
+FIXED = 'projection-fixed-scale-v1'
+FIXED_MODES = ('requant', 'floor_fixed')
+
+
+def schema(mode):
+    return FIXED if mode in FIXED_MODES else PROFILE
 
 
 def select(profile, task, contracts):
@@ -24,13 +30,15 @@ def select(profile, task, contracts):
              'v41-batched-queries':'v41', 'v41-batched-shared':'v41'}.get(task)
     detail = profile.get('measurement') == ROUNDING
     require(not detail or task == 'v41-batched-queries', 'MEASURE_PROTOCOL')
+    fixed = profile.get('measurement') == FIXED
+    modes = FIXED_MODES if fixed else MODES
     wanted = dict(model=model, protocol=task, operation='dedicated-visual',
-                  measurement=ROUNDING if detail else PROFILE)
+                  measurement=ROUNDING if detail else FIXED if fixed else PROFILE)
     if model == 'q4':
         wanted['api_count'] = 1
     require(model and profile == wanted, 'MEASURE_PROTOCOL')
-    names = [k for mode in MODES for k, c in contracts.items() if c.mode == mode]
-    require(len(names) == len(MODES) and {contracts[n].mode for n in names} == set(MODES),
+    names = [k for mode in modes for k, c in contracts.items() if c.mode == mode]
+    require(len(names) == len(modes) and {contracts[n].mode for n in names} == set(modes),
             'MEASURE_NAMES')
     return [k for k in names if contracts[k].mode == 'shared_int8'] if detail else names
 
@@ -64,7 +72,7 @@ def install(dispatch, generation):
     require(task not in ('q4-ep-stack','v41-batched-routed'), 'MEASURE_DISPATCH_ONLY')
     allowed = select(profile, task, CONTRACTS)
     require(os.environ.get('DCAT_QUANT_SAMPLE') == 'isolated' and
-            dispatch.scope.name in allowed and dispatch.spec.mode in MODES
+            dispatch.scope.name in allowed and dispatch.spec.mode == CONTRACTS[dispatch.scope.name].mode
             and not dispatch.identity['plugin'] and not dispatch.identity['measure']
             and dispatch.step is None and not dispatch.events and not dispatch.measure
             and dispatch.observer is None and type(generation) is int and generation > 0,
@@ -80,7 +88,46 @@ def install(dispatch, generation):
     dispatch.observer = observer
 
 
-def numbers(source, q, scale, codes, used, spans):
+def fixed_reference(x, original, scale, codes, used, mode, gain):
+    """CPU counterfactuals on sampled positions only. Never export model values."""
+    require(mode in FIXED_MODES and scale.dtype == used.dtype and scale.shape == used.shape
+            and x.ndim == 2 and len(x) == scale.numel() and torch.equal(scale, used) and x.shape == original.shape == codes.shape
+            and original.dtype == codes.dtype == torch.int8
+            and bool(torch.isfinite(x).all()) and bool(torch.isfinite(scale).all())
+            and bool((scale > 0).all()), 'MEASURE_FIXED_INPUT')
+    s = scale.float().reshape(-1, 1)
+    raw = x / s
+    require(bool(torch.isfinite(raw).all()), 'MEASURE_FIXED_NONFINITE')
+    nearest = raw.round().clamp(-128, 127)
+    matched = original == nearest
+    changed = original != codes
+    def count(mask):
+        return int(mask.sum().item())
+    proof = dict(gain=gain, nearest_matches=count(matched),
+                 changed_outside_nearest=count(changed & ~matched))
+    if mode == 'requant':
+        before_clip = (x * gain / s).round()
+        require(bool(torch.isfinite(before_clip).all()), 'MEASURE_FIXED_GAIN')
+        expected = before_clip.clamp(-128, 127)
+        gain_only = matched & changed & (expected == codes)
+        strict = (before_clip > -128) & (before_clip < 127)
+        proof.update(gain_changes=count(gain_only), gain_interior=count(gain_only & strict))
+    else:
+        before_clip = raw.floor()
+        expected = torch.where(matched, before_clip.clamp(-128, 127), original.float())
+        # Both codes must be strictly internal. Retain CPU/device divergence
+        # separately. A clipped result is never evidence for a rounding rule.
+        interior = matched & (nearest > -128) & (nearest < 127) & (before_clip > -128) & (before_clip < 127)
+        down = interior & changed & (codes == before_clip) & (codes.float() == nearest - 1)
+        negative = down & (raw < 0) & (codes != raw.trunc())
+        proof.update(interior=count(interior), down_one=count(down),
+                     negative_floor_not_trunc=count(negative),
+                     toward_positive=count(interior & (codes > original)),
+                     held_outside_nearest=count(~matched & ~changed))
+    return expected.to(torch.int8), before_clip, proof
+
+
+def numbers(source, q, scale, codes, used, spans, *, mode=None, gain=None):
     """First valid row per request. Pair counts stay inside that row."""
     def sample(tensor):
         return torch.cat([tensor[r.start:r.start+1] for r in spans]).detach().cpu()
@@ -90,16 +137,21 @@ def numbers(source, q, scale, codes, used, spans):
     before_end = (a == -128) | (a == 127)
     after_end = (b == -128) | (b == 127)
     require(bool((torch.isfinite(t) & (t > 0)).all()), 'MEASURE_SCALE')
-    rounded = (x / t.view(-1,1)).round()
+    extra = {}
+    if mode in FIXED_MODES:
+        expected, rounded, proof = fixed_reference(x, a, s, b, t, mode, gain)
+        extra['fixed'] = proof
+    else:
+        rounded = (x / t.view(-1,1)).round()
+        expected = rounded.clamp(-128,127).to(torch.int8)
     clipped = (rounded < -128) | (rounded > 127)
-    expected = rounded.clamp(-128,127).to(torch.int8)
     return dict(elements=a.numel(), code_changes=metrics['code_changes'],
                 scale_changes=metrics['scale_changes'], merged_pairs=metrics['merged_normal_pairs'],
                 new_zero=int(((a != 0) & (b == 0)).sum()),
                 new_endpoint=int((~before_end & after_end).sum()),
-                new_clipped=int((~before_end & clipped & (b == expected)).sum()),
+                new_clipped=int((~before_end & after_end & clipped & (b == expected)).sum()),
                 cpu_code_difference=int((b != expected).sum()),
-                mae_before=metrics['mae_before'], mae_used=metrics['mae_used'])
+                mae_before=metrics['mae_before'], mae_used=metrics['mae_used'], **extra)
 
 
 def analyse(reference, device, rounded, used, expected, codes):
@@ -204,7 +256,7 @@ class ProducerSamples:
                 return
             q, s = pair
             b, t = result
-            sample = numbers(source, q, s, b, t, visible)
+            sample = numbers(source, q, s, b, t, visible, mode=self.spec.mode, gain=self.spec.gain)
             if self.spec.mode == 'shared_int8':
                 # Keep the whole valid source domain in the scale check even
                 # when one physical consumer sees only a prefix.
@@ -217,7 +269,7 @@ class ProducerSamples:
                     width = 1280 if gate is None else gate['width']
                     sample['rounding'] = replay_division(source, b, t, spans, width=width)
             else:
-                expected = s * self.spec.gain
+                expected = s if self.spec.mode in FIXED_MODES else s * self.spec.gain
             same = [(t[r.start:r.stop] == (expected if expected.ndim == 0 else
                                          expected[r.start:r.stop])).all() for r in spans]
             sample['device_scale_equal'] = bool(torch.stack(same).all().item())
@@ -238,7 +290,7 @@ class ProducerSamples:
         self.pending.clear()
 
     def report(self):
-        return dict(schema=ROUNDING if self.detail else PROFILE, mode=self.spec.mode, generation=self.generation,
+        return dict(schema=ROUNDING if self.detail else schema(self.spec.mode), mode=self.spec.mode, generation=self.generation,
                     samples=list(self.closed.values()), error=self.error, pending=len(self.pending),
                     measurement_only=True, qualification_granted=False)
 

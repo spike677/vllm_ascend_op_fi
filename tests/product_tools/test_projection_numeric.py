@@ -107,6 +107,76 @@ class Diagnostic(TestCase):
         with self.assertRaisesRegex(ValueError,'SCOPE'):
             validate(d.report(),set(d.modules),4,'saturation')
 
+    def fixed_packet(self, mode, values, old=None):
+        from fault_injection.b3.service_projection_events import encode
+        from tools.service_validation.projection_numeric import check_packet
+        spec, = (s for s in RECIPES.values() if getattr(s, 'mode', None) == mode)
+        spans = (Span('req',0,1),)
+        x = torch.tensor([values], dtype=torch.float32)
+        scale = torch.ones(1)
+        q = x.round().clamp(-128,127).to(torch.int8) if old is None else torch.tensor([old], dtype=torch.int8)
+        raw = (q,scale)
+        result = encode(spec,x,raw,spans)[:2]
+        self.assertIs(result[1], scale)
+        obs = sample.ProducerSamples(spec,9)
+        obs.observe(x,raw,spans,(NS(path='main',rows=1),),result,1)
+        self.assertEqual(obs.report()['samples'],[])
+        obs.close({'main':dict(physical=1)})
+        self.assertEqual(obs.report()['schema'],sample.FIXED)
+        row, = obs.report()['samples']
+        check_packet(row,mode,False)
+        return row
+
+    def test_direction_excludes_endpoints_and_unmatched_original(self):
+        m='floor_fixed'
+        r=self.fixed_packet(m,[-.25,-.75,.75,-127.25,127.25,-.25],[0,-1,1,-127,127,7])
+        d=r['fixed']
+        self.assertEqual((d['nearest_matches'],d['held_outside_nearest'],d['interior']),(5,1,3))
+        self.assertEqual((d['down_one'],d['negative_floor_not_trunc'],d['toward_positive']),(2,1,0))
+        self.assertEqual((r['code_changes'],r['new_endpoint'],r['new_clipped']),(3,1,0))
+        self.assertEqual(r['cpu_code_difference'],0)
+        other=self.fixed_packet(m,[1.,-127.25,-129.])
+        self.assertEqual(other['fixed']['down_one'],0)
+        self.assertGreater(other['code_changes'],0)
+        # An unmatched old code is held even if floor of the raw quotient
+        # exceeds range. No endpoint appeared at the actual reader.
+        held=self.fixed_packet(m,[-192.,150.],[0,3])
+        self.assertEqual((held['code_changes'],held['new_clipped'],held['new_endpoint']),(0,0,0))
+
+    def test_gain_at_fixed_scale_distinguishes_endpoint_and_clip(self):
+        r=self.fixed_packet('requant',[1/256,-.125,127/256,1.,-1.,0.])
+        self.assertEqual((r['new_clipped'],r['new_endpoint'],r['scale_changes']),(2,3,0))
+        self.assertEqual((r['fixed']['gain_interior'],r['fixed']['gain_changes']),(2,5))
+        self.assertEqual(r['cpu_code_difference'],0)
+        x=torch.tensor([[.25]])
+        with self.assertRaisesRegex(ValueError,'FIXED_INPUT'):
+            sample.fixed_reference(x,x.to(torch.int8),torch.ones(1),x.to(torch.int8),
+                                   torch.tensor([2.]),'requant',256)
+
+    def test_fixed_bad_scale_gain_rule_and_receipt_rejected(self):
+        from tools.service_validation.projection_numeric import check_packet
+        for mode in sample.FIXED_MODES:
+            r=self.fixed_packet(mode,[-.25, .25])
+            for change in (dict(device_scale_equal=False),dict(scale_changes=1),dict(fixed={}),
+                           dict(fixed=dict(r['fixed'],gain=1.0))):
+                with self.assertRaises(ValueError):
+                    check_packet({**r,**change},mode,False)
+            with self.assertRaises(ValueError):
+                check_packet(r,'saturation',False)
+        for item in (dict(negative_floor_not_trunc=2),dict(toward_positive=1),dict(held_outside_nearest=1)):
+            with self.assertRaises(ValueError):
+                check_packet(dict(r,fixed=dict(r['fixed'],**item)),'floor_fixed',False)
+
+    def test_fixed_selection_excludes_other_profiles(self):
+        task='q4-dp-queries'
+        profile=dict(protocol=task,model='q4',api_count=1,measurement=sample.FIXED,
+                     operation='dedicated-visual')
+        self.assertEqual([CONTRACTS[k].mode for k in sample.select(profile,task,CONTRACTS)],
+                         list(sample.FIXED_MODES))
+        for change in (dict(api_count=2),dict(measurement='unknown'),dict(exercise='scale')):
+            with self.assertRaisesRegex(ValueError,'PROTOCOL'):
+                sample.select({**profile,**change},task,CONTRACTS)
+
     def test_installed_selection_requires_exact_seal(self):
         task='q4-dp-queries'
         profile=dict(protocol=task,model='q4',api_count=1,measurement=sample.PROFILE,

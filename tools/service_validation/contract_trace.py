@@ -496,6 +496,8 @@ def measured_cycles(coverage, report, numeric):
             measures['packets_with_lower_peak_request']=observations['packets_with_lower_peak_request']
             measures['lower_peak_and_new_merge']=sum(
                 p['requests_below_peak']>0 and p['merged_pairs']>0 for p in packets)
+        if 'fixed' in observations:
+            measures['fixed']=observations['fixed']
         if replay:
             measures['arithmetic_replay']=observations['arithmetic_replay']
         yield w['model'],row,dict(public=c['public'],version=c['version'],variant=c['variant'],
@@ -608,6 +610,14 @@ def render(bundle,model,*,index='variant-trace.json'):
             sample=entry['samples']
             effect=(f"新增裁剪 {sample['new_clipped']} 个元素" if entry['mode']=='saturation' else
                     f"{sample['packets_with_new_merges']}/{sample['worker_packets']} 份样本出现合码")
+            if entry['mode']=='floor_fixed':
+                d=sample['fixed']
+                effect=(f"两码均在内部且降低一码 {d['down_one']} 个，其中负值可区分向下和向零 {d['negative_floor_not_trunc']} 个")
+            elif entry['mode']=='requant':
+                d=sample['fixed']
+                effect=(f"原码与最近舍入相符且增益后实收变化 {d['gain_changes']} 个，其中非端点 {d['gain_interior']} 个")
+            if 'fixed' in sample:
+                effect+=f"，固定尺度，实收与 CPU 复算有 {sample['cpu_code_difference']} 个差异"
             if 'lower_peak_and_new_merge' in sample:
                 effect+=f"，其中 {sample['lower_peak_and_new_merge']} 份同时有请求峰值差异"
             label=entry['numeric'].removesuffix('-numeric.json')

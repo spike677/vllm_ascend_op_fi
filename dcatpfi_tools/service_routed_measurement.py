@@ -5,7 +5,7 @@ import torch
 
 from fault_injection.b3.quant_squeeze import Span
 from fault_injection.b3.service_projection_events import require
-from .service_projection_measurement import MODES, PROFILE, analyse, numbers
+from .service_projection_measurement import FIXED_MODES, MODES, analyse, numbers, schema
 
 
 def picks(batch, spans, origins):
@@ -45,7 +45,7 @@ def _record(mode, gain, x, original, emission, domain, link, step):
     src = _take(x, rows)
     q, s, b, t = (_take(tensor, slots) for tensor in (*original, *emission.pair))
     indices = tuple(Span(str(k),i,i+1) for i,k in enumerate(members))
-    data = numbers(src, q, s, b, t, indices)
+    data = numbers(src, q, s, b, t, indices, mode=mode, gain=gain)
     positions = [i-start for i in rows]
     if mode == 'shared_int8':
         require(2 <= len(segments) <= 8 and end-start <= 2048 and 0 < x.shape[1] <= 5120,
@@ -65,7 +65,7 @@ def _record(mode, gain, x, original, emission, domain, link, step):
             **analyse(ref, _take(value,positions).cpu(), _take(rounded,positions).cpu(),
                       _take(cast,positions).cpu(), ref.round().clamp(-128,127).to(torch.int8), b.cpu()))
     else:
-        expected = s * gain
+        expected = s if mode in FIXED_MODES else s * gain
     data['device_scale_equal'] = bool((t == expected).all().item())
     return dict(step=step, consumers=[link['path']], rows=[end-start], members=len(segments),
                 sampled=positions, routed=dict(**link, engine=engine, members=list(members),
@@ -76,7 +76,7 @@ def _record(mode, gain, x, original, emission, domain, link, step):
 class RoutedSamples:
     """One observation per worker, path, source engine and actual replay route."""
     def __init__(self, spec, generation):
-        require(spec.mode in MODES and type(generation) is int and generation > 0,
+        require(spec.mode in MODES + FIXED_MODES and type(generation) is int and generation > 0,
                 'ROUTED_SAMPLE_MODE')
         self.spec, self.generation = spec, generation
         self.pending, self.closed, self.error = {}, {}, None
@@ -127,6 +127,6 @@ class RoutedSamples:
             self.error = type(exc).__name__ + ':' + str(exc)[:100]
 
     def report(self):
-        return dict(schema=PROFILE, mode=self.spec.mode, generation=self.generation,
+        return dict(schema=schema(self.spec.mode), mode=self.spec.mode, generation=self.generation,
                     samples=list(self.closed.values()), error=self.error, pending=len(self.pending),
                     measurement_only=True, qualification_granted=False)

@@ -63,6 +63,18 @@ class ActualSlots(TestCase):
         validated(scope, predicted, ['experts0'],mode,5)
         return scope, predicted
 
+    def test_fixed_scale_route_uses_physical_codes_and_logical_input(self):
+        from dcatpfi_tools.service_projection_measurement import FIXED_MODES, FIXED
+        for mode in FIXED_MODES:
+            for split in (False,True):
+                scope, _ = self.sample(mode,split)
+                self.assertEqual(scope['schema'],FIXED)
+                self.assertTrue(scope['samples'])
+                for v in scope['samples']:
+                    self.assertEqual(v['scale_changes'],0)
+                    self.assertEqual(v['cpu_code_difference'],0)
+                    self.assertIn('fixed',v)
+
     def test_slot_inverse_and_dual_grouped_reads(self):
         for mode in MODES:
             scope,_ = self.sample(mode)

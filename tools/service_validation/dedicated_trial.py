@@ -23,7 +23,8 @@ from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME, ADDRESS_N
 require=cases.require
 PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
 ROUNDING=PROFILE.get('measurement')=='projection-shared-rounding-v1'
-NUMERIC=ROUNDING or PROFILE.get('measurement')=='projection-numeric-v1'
+FIXED=PROFILE.get('measurement')=='projection-fixed-scale-v1'
+NUMERIC=ROUNDING or FIXED or PROFILE.get('measurement')=='projection-numeric-v1'
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
 ADDRESS=PROFILE.get('protocol')=='kv-address'
 require(ADDRESS==(os.environ.get('DCAT_DEDICATED_TASK')=='kv-address'),'ADDRESS_TASK')
@@ -121,7 +122,8 @@ API_ARGS=[] if API_COUNT is None else ['--api-server-count',str(API_COUNT)]
 # The dedicated V1 diagnostic must leave time for both Workers to exit.
 # The outer guard and the tester's 100 second exit wait remain unchanged.
 FFN_SAMPLE=NUMERIC and PROFILE.get('protocol') in ('v41-batched-shared','v41-batched-routed')
-EXIT_ARGS=['--shutdown-timeout','40'] if ROUNDING or FFN_SAMPLE else []
+WAIT_V1=ROUNDING or FFN_SAMPLE or (FIXED and V41)
+EXIT_ARGS=['--shutdown-timeout','40'] if WAIT_V1 else []
 COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+EXIT_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,ADDRESS_NAME,*PRODUCTION_NAMES)}
@@ -203,8 +205,8 @@ def check():
         require(args.api_server_count==API_COUNT,'CLI_API_COUNT')
     args.model=args.model_tag
     cfg=AsyncEngineArgs.from_cli_args(args)
-    if ROUNDING or FFN_SAMPLE:
-        require(V41 and V41_BATCH and cfg.shutdown_timeout==40 and len(EXERCISES)==(1 if ROUNDING else 3),
+    if WAIT_V1:
+        require(V41 and V41_BATCH and cfg.shutdown_timeout==40 and len(EXERCISES)==(1 if ROUNDING else 2 if FIXED else 3),
                 'MEASUREMENT_EXIT_PROFILE')
     require(dp.environment()==ROOT and not SOCKET.exists(),'ISOLATION')
     require(cfg.async_scheduling is (not V41) and cfg.enable_prefix_caching is (not V41)

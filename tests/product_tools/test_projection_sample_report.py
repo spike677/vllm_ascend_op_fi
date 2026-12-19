@@ -24,6 +24,32 @@ def review_fixture():
 
 
 class Samples(TestCase):
+    def test_fixed_modes_cannot_be_mixed_or_counted_twice(self):
+        import test_projection_numeric
+        from dcatpfi_tools.service_projection_measurement import FIXED_MODES
+        fact = test_projection_numeric.Diagnostic()
+        report = review_fixture()
+        report.update(fixed_scale=True,cycles=report['cycles'][:2])
+        for cycle,mode in zip(report['cycles'],FIXED_MODES,strict=True):
+            p=fact.fixed_packet(mode,[-.25,1/256])
+            cycle.update(public=mode,producer_mode=mode)
+            cycle['numeric'][0]['samples']=[dict(p,consumers=['main','index'])]
+        result=aggregate(report)
+        gain,down=(c['sampled'] for c in result['cycles'])
+        self.assertTrue(result['fixed_scale'])
+        self.assertEqual(gain['fixed']['gain_interior'],2)
+        self.assertEqual(down['fixed']['negative_floor_not_trunc'],1)
+        self.assertEqual(down['reader_edges'],2)
+        self.assertEqual(down['elements'],2)
+        with self.assertRaises(ValueError):
+            aggregate(dict(report,fixed_scale=False))
+        with self.assertRaises(ValueError):
+            aggregate(dict(report,division_replay=True))
+        with self.assertRaises(ValueError):
+            aggregate(dict(report,cycles=report['cycles'][::-1]))
+        with self.assertRaises(ValueError):
+            counts([r['numeric'][0]['samples'][0] for r in report['cycles']])
+
     def test_weighted_errors_and_replicated_observations(self):
         report = counts([packet(), dict(packet(12, 0.75), device_scale_equal=False,
                                        cpu_code_difference=2)])

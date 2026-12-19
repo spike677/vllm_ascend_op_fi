@@ -34,6 +34,15 @@ def counts(samples):
         packets_with_clipping=sum(p['new_clipped'] > 0 for p in samples),
         packets_with_new_merges=sum(p['merged_pairs'] > 0 for p in samples),
     )
+    if any('fixed' in p for p in samples):
+        check(all('fixed' in p for p in samples), 'MIXED_FIXED_SCOPE')
+        evidence = [p['fixed'] for p in samples]
+        keys = set(evidence[0])
+        gain = evidence[0]['gain']
+        check(all(set(v) == keys and type(v['gain']) is type(gain)
+                  and v['gain'] == gain for v in evidence), 'MIXED_FIXED_RULE')
+        metrics['fixed'] = dict(gain=gain, **{k: sum(v[k] for v in evidence)
+                                             for k in sorted(keys-{'gain'})})
     if any('requests_below_peak' in p for p in samples):
         check(all('requests_below_peak' in p for p in samples), 'MIXED_PEAK_DOMAIN')
         metrics['packets_with_lower_peak_request'] = sum(
@@ -59,7 +68,7 @@ def counts(samples):
 
 def aggregate(report):
     """Input is the output of qsa_producer_review, not a raw query snapshot."""
-    from dcatpfi_tools.service_projection_measurement import MODES
+    from dcatpfi_tools.service_projection_measurement import FIXED_MODES, MODES
     check(report['measurement_only'] is True and report['qualification_granted'] is False
           and report['dual_pass'] == [] and report['partial_scope'] is True, 'ISOLATED')
     cycles = report['cycles']
@@ -68,7 +77,10 @@ def aggregate(report):
     detail = report.get('division_replay', False)
     check(type(detail) is bool and (not detail or report['protocol'] == 'v41-batched-queries'),
           'REPLAY_PROTOCOL')
-    check([c['producer_mode'] for c in cycles] == (['shared_int8'] if detail else list(MODES))
+    fixed = report.get('fixed_scale', False)
+    check(type(fixed) is bool and not (fixed and detail), 'FIXED_PROFILE')
+    modes = FIXED_MODES if fixed else ('shared_int8',) if detail else MODES
+    check([c['producer_mode'] for c in cycles] == list(modes)
           and len({c['public'] for c in cycles}) == len(cycles), 'MODES')
     out = []
     for cycle in cycles:
@@ -88,6 +100,11 @@ def aggregate(report):
             replay = detail or (gate or routed) and cycle['producer_mode'] == 'shared_int8'
             check(all(('rounding' in p) is replay and ('shared_gate' in p) is gate and ('routed' in p) is routed
                       for p in samples), 'ROUNDING_COVERAGE')
+            check(all(('fixed' in p) is fixed for p in samples), 'FIXED_COVERAGE')
+            if fixed:
+                from .projection_numeric import check_packet
+                for p in samples:
+                    check_packet(p, cycle['producer_mode'], False)
             routes = [tuple(p['consumers']) for p in samples]
             readers = set().union(*routes)
             missing = worker['unobserved']
@@ -120,7 +137,8 @@ def aggregate(report):
                 sample=('first local row and lowest destination slot per available source request'
                         if routed else 'first valid row of each request visible to every reader'),
                 collisions='pairs of elements with different old codes in a single sampled row',
-                **({'division_replay': True} if detail else {}), cycles=out)
+                **({'division_replay': True} if detail else {}),
+                **({'fixed_scale': True} if fixed else {}), cycles=out)
 
 
 def replay(job, reviewed):

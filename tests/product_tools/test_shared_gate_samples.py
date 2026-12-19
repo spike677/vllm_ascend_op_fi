@@ -23,6 +23,14 @@ class GateEvidence(TestCase):
         self.enterContext(mock.patch.dict(os.environ, DCAT_DEDICATED_TASK=TASK,
                                           DCAT_QUANT_SAMPLE='isolated'))
 
+    def test_fixed_gate_samples_and_hidden_downstream(self):
+        for mode in sample.FIXED_MODES:
+            with mock.patch.dict(PROFILE,measurement=sample.FIXED):
+                report, paths, dispatch = self.recorded(mode)
+            packets = validate(report,paths,1,mode,gate_dispatch=dispatch)['samples']
+            self.assertGreater(len(packets),0)
+            self.assertTrue(all('shared_gate' in p and 'fixed' in p and p['scale_changes']==0 for p in packets))
+
     def recorded(self, mode, *, measured=True):
         a = self.fixture.simulated(capacity=8)
         binding, close = self.fixture.arm(a, mode)
