@@ -919,3 +919,11 @@ Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共�
 [开发构建](build-dev166.json) SHA256 `75b7afe96f472c3f61f3b9134ff2015036f9fc4ea196c1ed510d4b6d68303311`。[源码](cpu-dev166-final.json) 1635 项通过，两项 Windows 跳过已在 Linux 单独通过。[离库安装](cpu-dev166-installed.json) 11 项与补充 522 项、[专用工具](paired-stack-dev166.json) 59 项通过。[前版生命周期](lifecycle-dev166.json)、[Q4](q4-upgrade-dev166.json) 和 [V4.1](v41-upgrade-dev166.json) 升级回退通过。各测试集有重合。
 
 [机理定义](mechanisms-dev166.json)、[两表索引](variant-trace-dev166.json)、[Q4](q4-trace-dev166.md)、[V4.1](v41-trace-dev166.md) 与[历史差异](receipt-impact-dev166.json)已重核。两表各 41 行、35 个具名变体，198 对旧入口记录保留原适用范围。下一步接第 2、21 行持久写者的四成员准备、核对与终态隔离。全量需重启路径未授权启动，先在新代实例夹具验证，不对现场写入或重启，不重复 qprod163。
+
+## 2026-12-19 · dev167 写后读回和停用隔离
+
+四成员 W4 第 2、21 行的写前表决、逐个写后读回、挂接和隔离检查已在 CPU 验证。设备末窗 qprod163，未新增实机、发布、重启或现场授权。
+
+[构建](build-dev167.json) SHA256 `a13477eb1111501813e84d6d0ae542aa3e6391c95af81394b4e759b797b90017`。[源码](cpu-dev167-final.json) 1640 项，Windows 另跳过两项 POSIX 检查。[离库安装](cpu-dev167-installed.json) 11 和 527 项，[专用工具](paired-stack-dev167.json) 59 项。各集合有重叠。[dev166 生命周期](lifecycle-dev167.json)、[Qwen4](q4-upgrade-dev167.json)及 [V4.1](v41-upgrade-dev167.json) 旧包升级回退通过。
+
+接入已固化的 W4 实际持有者范围与授权，覆盖 40 层及失败，不扩大快照。dev168 夹具初次将按引擎索引的映射传给有序表，报 EP_COMMIT_IDENTITY，已改用 Owners.bind 的原生顺序。现场仍待验。
