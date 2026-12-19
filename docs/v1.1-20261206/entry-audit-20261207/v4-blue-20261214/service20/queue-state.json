@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qprod162",
+    "name": "qprod163",
     "manual": true,
-    "scope": "沿 qprod161 单 API、DP2×TP1、EP2、首层 AllGather 第 7/13 行，核失败步与不明状态隔离。核业务帧、有效路由、双入口、真实消费和恢复。",
-    "wheel": "c64836ff752957dab9eee6621850c08a0f719b999868e99eaedbc2cf3a811d54",
-    "inputs": "d7500e30e2b7452516f51bec88b70449be1826132a3df17382253ebf182b1017",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod162",
+    "scope": "延续 qprod162 Qwen4 单 API DP2×TP1 EP2，首层 AllGather 核第 7/13 行实际有效归属、反排列参数、回传消费及清理回执。核业务帧、有效路由、双入口、真实消费和恢复。",
+    "wheel": "bcf936d10184595ca3df19b7b9273a6c9dfc47708f691aa856944052886aff0f",
+    "inputs": "e69d674307b181341d116a56568babfeae6d6fd17dd65efed83a2e5186e7fc0f",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod163",
     "cards": [
       2,
       5
@@ -37,34 +37,34 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "FAILED",
-    "check": "794904d9032a55537407422247a510a32e515d62eec7fc2afbf6ced99e585b5a",
-    "check_state": "5c99537e63735ce413c9f5f3c84e79d98068534e9d5547f1677d03670f6d4bef",
-    "controller": 315028,
-    "guard": 1797682170.2770128,
-    "deadline": 1797685770.2770128,
-    "window_pid": 315570,
-    "checkpoint": "RELEASED_NOT_RECOVERED",
+    "status": "REVIEWED",
+    "check": "5107bd65d6c672bd0442e83af6341f8287f070ece3de5b7f26803a1f003b907d",
+    "check_state": "1ad67a6937cfce31bf57823b6fb92a7fd3c8ec7d9207a2962b68958776185f2a",
+    "controller": 453920,
+    "guard": 1797683434.8678353,
+    "deadline": 1797687034.8678353,
+    "checkpoint": "RELEASED",
+    "window_pid": 454489,
     "guard_ended": true,
-    "ended": 1797682802.2821357,
-    "archive": "62c7ee603a35221c7cef4a95d81a132d4c4a154a370f4c3a3a6dc0228147db1f",
-    "manifest": "f3dcfb2e3764a154645e8c2ebee5ce7969e663c0281524aadb7b3a92bd1bab68",
+    "archive": "0e7d4f276760ecca7e63f687f8d7350f3bfeee0e02f16bc2724899f8be4d163f",
+    "manifest": "75ccb800de8e96f86b3b09d0614406b15cf17b379de8fae1251734bc44ecd258",
+    "no_process_after": true,
+    "review_first_error": "ep_route_review.last_read EP_ROUTE_STATUS",
+    "after_home_gib": 70,
+    "ended": 1797684180.3406713,
     "release": {
-      "completed": 0,
-      "elapsed": 579.0670957959956,
+      "completed": 4,
+      "elapsed": 690.9469168470241,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 0,
-    "first_error": "EP_ROUTE_UNPERMUTE",
-    "summary": "qprod162 首次 query 成功取回两侧首错，第一步反排合并前均拒绝 EP_ROUTE_UNPERMUTE，尚未调用改写，零命中。清理另报 SERVICE_ROUTE_BINDING，客户端退出 5，不授予在线恢复。",
-    "no_process_after": true,
+    "summary": "Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共四个周期、每周期四波，均有重复实改、双侧消费、clean 后同题 token 相同和空闲审计。第 7 行实际取消 363/357 个超额贡献，第 13 行各改变 728 个有效评分行。原始审查首错 EP_ROUTE_STATUS，经 d2ae516e 依照实际已聚合回执离线重放通过。",
     "health_after": [
       "OK",
       "OK"
     ],
-    "report": "qprod162-review.json",
-    "after_home_gib": 70
+    "report": "qprod163-review.json"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7523,6 +7523,49 @@
       ],
       "report": "qprod161-review.json",
       "after_home_gib": 70
+    },
+    {
+      "name": "qprod162",
+      "manual": true,
+      "scope": "沿 qprod161 单 API、DP2×TP1、EP2、首层 AllGather 第 7/13 行，核失败步与不明状态隔离。核业务帧、有效路由、双入口、真实消费和恢复。",
+      "wheel": "c64836ff752957dab9eee6621850c08a0f719b999868e99eaedbc2cf3a811d54",
+      "inputs": "d7500e30e2b7452516f51bec88b70449be1826132a3df17382253ebf182b1017",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod162",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "FAILED",
+      "check": "794904d9032a55537407422247a510a32e515d62eec7fc2afbf6ced99e585b5a",
+      "check_state": "5c99537e63735ce413c9f5f3c84e79d98068534e9d5547f1677d03670f6d4bef",
+      "controller": 315028,
+      "guard": 1797682170.2770128,
+      "deadline": 1797685770.2770128,
+      "window_pid": 315570,
+      "checkpoint": "RELEASED_NOT_RECOVERED",
+      "guard_ended": true,
+      "ended": 1797682802.2821357,
+      "archive": "62c7ee603a35221c7cef4a95d81a132d4c4a154a370f4c3a3a6dc0228147db1f",
+      "manifest": "f3dcfb2e3764a154645e8c2ebee5ce7969e663c0281524aadb7b3a92bd1bab68",
+      "release": {
+        "completed": 0,
+        "elapsed": 579.0670957959956,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "first_error": "EP_ROUTE_UNPERMUTE",
+      "summary": "qprod162 首次 query 成功取回两侧首错，第一步反排合并前均拒绝 EP_ROUTE_UNPERMUTE，尚未调用改写，零命中。清理另报 SERVICE_ROUTE_BINDING，客户端退出 5，不授予在线恢复。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "report": "qprod162-review.json",
+      "after_home_gib": 70
     }
   ],
   "preflight_refusals": [
@@ -7576,7 +7619,7 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "c64836ff752957dab9eee6621850c08a0f719b999868e99eaedbc2cf3a811d54",
+    "wheel": "bcf936d10184595ca3df19b7b9273a6c9dfc47708f691aa856944052886aff0f",
     "rows": [
       7,
       13
@@ -7584,9 +7627,9 @@
     "stage": "P2_4_4_Q4_EP_ROUTES",
     "scheduled": false,
     "active": null,
-    "latest": "qprod162",
-    "next_action": "只读核实 qprod163 预检、卡位和控制器，在现有授权及资源范围按同一程序定点验证第 7/13 行。",
-    "updated_at": "2026-12-19T20:28:48+08:00",
+    "latest": "qprod163",
+    "next_action": "继续 8181 四成员第 2、21 行实际 W4 码及尺度读者与回程绑定，补错代和部分失败。首层双成员不外推全层、EP4 或现场 ELF。",
+    "updated_at": "2026-12-19T20:45:04+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -9206,12 +9249,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T20:28:48+08:00",
+    "at": "2026-12-19T20:45:04+08:00",
     "head_at_check": "02b131efb52037eba87d93b607db2c686675054d",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "只读核实 qprod163 预检、卡位和控制器，在现有授权及资源范围按同一程序定点验证第 7/13 行。",
-    "status": "dev163 已核验安装与回退，沿用 qprod162 的样本、入口和几何。反排列首错及清理回执异常独立保留。",
+    "action": "继续 8181 四成员第 2、21 行实际 W4 码及尺度读者与回程绑定，补错代和部分失败。首层双成员不外推全层、EP4 或现场 ELF。",
+    "status": "Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共四个周期、每周期四波，均有重复实改、双侧消费、clean 后同题 token 相同和空闲审计。第 7 行实际取消 363/357 个超额贡献，第 13 行各改变 728 个有效评分行。原始审查首错 EP_ROUTE_STATUS，经 d2ae516e 依照实际已聚合回执离线重放通过。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9926,7 +9969,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "b0bfb26eb3fe523683a1094af9edae1d396b45ae18a7dae3c8357c7a92b809ad",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "cc6a0ad84deba87b72bc20f8f54ff0916dc0b69a12cc0b42fd8ac0655a9f950d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9934,7 +9977,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "fe9fa81d483aa805a076e24b96c5f06d6fea033c9c2754efb520b0fd6bb3d896",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "a07d2bf6cc4fe7e1fc9ffafcb4f5c6c15cc5ab099b8cc4c79b8f38c0dc50e463",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -11046,7 +11089,10 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev163.json": "84fe5a04264f9dc08d482aca0f01faeffde97bd9f3e30f107a8bb5caac0cbd93",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/mechanisms-dev163.json": "27325688181a7896ff0f3093a1703294478dce86c0bc2c05793d50bc0d3aad7d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/merge-replay-dev163.json": "5723ef1bfa9f7a5bce42b92a34e90cd50730801cb764765ce2c15d45912c0271",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-requests-dev163.json": "9cd2e18a587ef1165f56425c7f25c6ae4e82dde2758f98e011e8b3b0b989413f"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-requests-dev163.json": "9cd2e18a587ef1165f56425c7f25c6ae4e82dde2758f98e011e8b3b0b989413f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod163-review.json": "47bb96f2c86843e01f45068827799e7cf47cbf894c97f2fa58f43d8eca92923f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod163-padding.json": "9026b67976f4778f5665fe920feffca01036f0b02298a7757a6d5c125284ec47",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod163-contrast.json": "bf55c6e5557d8819030d1faedc3d6f44c81cf1b51804d81d37d4789bf31fc596"
     },
     "preflight_only": [
       "qkl12",
@@ -19034,18 +19080,76 @@
         11,
         505
       ],
-      "devices_used": false,
+      "devices_used": [
+        2,
+        5
+      ],
       "qualification_granted": false,
-      "stage": "SEALED",
+      "stage": "REVIEWED",
       "scope": "dev163 已核验安装与回退，沿用 qprod162 的样本、入口和几何。反排列首错及清理回执异常独立保留。",
       "report": "mechanisms-dev163.json",
       "prior": "qprod162-review.json",
-      "device_regression_required": true,
+      "device_regression_required": false,
       "manual_inputs": {
         "qprod163": "e69d674307b181341d116a56568babfeae6d6fd17dd65efed83a2e5186e7fc0f"
       },
       "replay": "merge-replay-dev163.json",
-      "paired": "paired-requests-dev163.json"
+      "paired": "paired-requests-dev163.json",
+      "job": "qprod163",
+      "inputs": "e69d674307b181341d116a56568babfeae6d6fd17dd65efed83a2e5186e7fc0f",
+      "check_state": "1ad67a6937cfce31bf57823b6fb92a7fd3c8ec7d9207a2962b68958776185f2a",
+      "precheck": "5107bd65d6c672bd0442e83af6341f8287f070ece3de5b7f26803a1f003b907d",
+      "completed_jobs": {
+        "qprod163": {
+          "name": "qprod163",
+          "manual": true,
+          "scope": "延续 qprod162 Qwen4 单 API DP2×TP1 EP2，首层 AllGather 核第 7/13 行实际有效归属、反排列参数、回传消费及清理回执。核业务帧、有效路由、双入口、真实消费和恢复。",
+          "wheel": "bcf936d10184595ca3df19b7b9273a6c9dfc47708f691aa856944052886aff0f",
+          "inputs": "e69d674307b181341d116a56568babfeae6d6fd17dd65efed83a2e5186e7fc0f",
+          "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod163",
+          "cards": [
+            2,
+            5
+          ],
+          "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+          "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+          "qualification_granted": false,
+          "status": "REVIEWED",
+          "check": "5107bd65d6c672bd0442e83af6341f8287f070ece3de5b7f26803a1f003b907d",
+          "check_state": "1ad67a6937cfce31bf57823b6fb92a7fd3c8ec7d9207a2962b68958776185f2a",
+          "controller": 453920,
+          "guard": 1797683434.8678353,
+          "deadline": 1797687034.8678353,
+          "checkpoint": "RELEASED",
+          "window_pid": 454489,
+          "guard_ended": true,
+          "archive": "0e7d4f276760ecca7e63f687f8d7350f3bfeee0e02f16bc2724899f8be4d163f",
+          "manifest": "75ccb800de8e96f86b3b09d0614406b15cf17b379de8fae1251734bc44ecd258",
+          "no_process_after": true,
+          "review_first_error": "ep_route_review.last_read EP_ROUTE_STATUS",
+          "after_home_gib": 70,
+          "ended": 1797684180.3406713,
+          "release": {
+            "completed": 4,
+            "elapsed": 690.9469168470241,
+            "exit": 0,
+            "removed": true
+          },
+          "guard_stops": 0,
+          "summary": "Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共四个周期、每周期四波，均有重复实改、双侧消费、clean 后同题 token 相同和空闲审计。第 7 行实际取消 363/357 个超额贡献，第 13 行各改变 728 个有效评分行。原始审查首错 EP_ROUTE_STATUS，经 d2ae516e 依照实际已聚合回执离线重放通过。",
+          "health_after": [
+            "OK",
+            "OK"
+          ],
+          "report": "qprod163-review.json"
+        }
+      },
+      "review_commit": "d2ae516e",
+      "partial_scope": true,
+      "contrast": "qprod163-contrast.json",
+      "padding": "qprod163-padding.json",
+      "audit_first_error": "EP_ROUTE_STATUS",
+      "manual_scope": "Qwen4 AllGather first layer EP2. No EP4, no real ELF."
     }
   },
   "device_hold": {
