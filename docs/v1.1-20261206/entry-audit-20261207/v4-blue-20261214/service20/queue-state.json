@@ -6821,8 +6821,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod130",
-    "next_action": "按原文、实际读者和物理恢复将 qprod130 按版本纳入两表，复核多成员适配与证据范围。",
-    "updated_at": "2026-12-19T11:15:44+08:00",
+    "next_action": "V4.1 分片、索引与共享位置的双引擎恢复适配差异复核，区分 .88 与参考栈。",
+    "updated_at": "2026-12-19T11:17:55+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6842,7 +6842,7 @@
     },
     "device_hold": "RESUMED",
     "primitive_architecture": {
-      "state": "dev130_paired_review",
+      "state": "dev130_paired_review_complete",
       "after": [
         "5a",
         "5b",
@@ -6956,6 +6956,9 @@
       ],
       "transition": "第 40 行默认完整错址，对照版本各自留证。仅补差异，量化作用范围未外推。",
       "current_evidence": [
+        "projection-coverage130.json",
+        "projection-judgments130.json",
+        "qprod130-review.json",
         "qprod117-review.json",
         "vprod117-review.json",
         "projection-coverage116.json",
@@ -6970,9 +6973,9 @@
         "vprod117-review.json"
       ],
       "review_snapshot": {
-        "file": "variant-trace-dev130.json",
-        "sha256": "f6ecf3c0ae9e309aa298257cffea81fcc4ecea4902b90a195ad5e834ba734091",
-        "scope": "两模型各 41 行，原件与版本差异、量化测量、TP 取证。现场实测单列。",
+        "file": "variant-trace-dev130b.json",
+        "sha256": "ee72bee64575b96a3c484d9d90aa3b88a98dbd02e3dc6f37cc380d060ba47dca",
+        "scope": "蓝区历史 175 对，45 份制品。94 对量化。",
         "release": false
       },
       "measurements": [
@@ -6991,7 +6994,7 @@
         "vprod128-numeric.json"
       ],
       "selector_guard": "cpu-dev123-filters.json",
-      "impact_review": "receipt-impact-dev130.json"
+      "impact_review": "receipt-impact-dev130b.json"
     },
     "post_delivery_tools": {
       "plan": "PLAN-v1.md §8",
@@ -8387,12 +8390,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T11:15:44+08:00",
+    "at": "2026-12-19T11:17:55+08:00",
     "head_at_check": "14d168dd",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "按原文、实际读者和物理恢复将 qprod130 按版本纳入两表，复核多成员适配与证据范围。",
-    "status": "qprod130 已闭窗。54 项定向测试通过，8 窗 49 个执行周期复核一致。",
+    "action": "V4.1 分片、索引与共享位置的双引擎恢复适配差异复核，区分 .88 与参考栈。",
+    "status": "qprod130 已关，8 窗回放通过，175 对蓝区双入口分别关联读者及版本。未冻结。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9107,7 +9110,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "420a78997b347065bd6d887fac9ab4274d111ae876f64abfa8fab1acbc48727b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "e13c9502dc796fb3f96eecffd4cc546f0aa1ee475e27e6e64154aca6cf53f51f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9115,7 +9118,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "ecb8d4e542c7ce8af16e22342fd4a979c7f31da6b769a93e35e1f0b5c236f37f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "2cb9b982be0bb93c8e67b717b50742a9263536e33b1734f40fb13f0e9a39aaf7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -9853,7 +9856,13 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev130.json": "280ef0ef9ddc90742f7f580200d4f4a276765fe6c3b84514a970feac116fd194",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod130-review.json": "432f402c42b5856885bef910923d16034ffdc4f6fb5633bf414776ae97b6e301",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod130-paired-replay130.json": "738f81fd2462ce4c2f29d493ccbadec3c4fa127bad035df5586e26d4b41bff33",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replay-after-qprod130.json": "c1616b1ea7c476f36e366e60a4ec0e8c9e52858f3f0f2eef4e19ed5591fdde8f"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replay-after-qprod130.json": "c1616b1ea7c476f36e366e60a4ec0e8c9e52858f3f0f2eef4e19ed5591fdde8f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-coverage130.json": "cbe264cb5c6c4dea9c6c90e10ded2766b07e94bbdbb88d5e07b32076bcdd0a5b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-judgments130.json": "0e88af612811cd479cab00a5c46e8f0f64cc713506d3f671113d26d56407fa2b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev130b.json": "ee72bee64575b96a3c484d9d90aa3b88a98dbd02e3dc6f37cc380d060ba47dca",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev130b.md": "d7f7c57d00f4d4e4f79633fc295b98b3f7e7261fd8f5fc55820ea1d38e46cd3a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev130b.md": "8b1431c69e1a15374c422209857588b88e67d0a0a258daf665e89f21f46fba75",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev130b.json": "5a475562873089028560e220e3b096f63e64435bc4624e2616ae1423bd403b3e"
     },
     "preflight_only": [
       "qkl12",
