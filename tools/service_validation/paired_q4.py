@@ -78,6 +78,20 @@ def startup(apis,*,run,installed,expected):
     return census
 
 
+def stack_scope(apis,name):
+    """Shared CLI names exist for both projections and experts. Check every real binding."""
+    from fault_injection.b3.service_expert_binding import EP_ALL
+    if name not in EP_ALL:
+        return False
+    targets=[row['sites'].get(name,{}).get('dispatch',{}) for row in apis[0]['sites']]
+    stack=[x for x in targets if 'column_return' in x or 'layer_axis' in x]
+    if not stack:
+        return False
+    require(len(stack)==len(targets)==4 and all(x.get('column_return')=='dp_tp.1' and
+            x.get('layer_axis')=='ep_stack.1' for x in stack),'PAIRED_STACK_PARTIAL')
+    return True
+
+
 def route_scope(apis,census,selected):
     """Derive the expected *read-only* scope. Creates no permit or service binding."""
     from fault_injection.b3.service_snapshot_ownership import Owners
@@ -87,7 +101,9 @@ def route_scope(apis,census,selected):
     from fault_injection.b3.service_projection_plan import installed
     from dcatpfi_tools.service_replicas import merge_views
     names=tuple(selected)
-    require(names and len(names)==len(set(names)) and set(names)<=set(ROUTE_NAMES)
+    require(names and len(names)==len(set(names)) and len(apis)==1,'PAIRED_ROUTE_SCOPE')
+    layered=all(stack_scope(apis,name) for name in names)
+    require((layered or set(names)<=set(ROUTE_NAMES))
             and len(apis)==1 and census==merge_views(apis)
             and census['phase']=='startup' and census['profile']=='q4'
             and census['width']==2 and census['api_count']==1 and not census['development_only'],
@@ -105,7 +121,7 @@ def route_scope(apis,census,selected):
                     and site.get('dispatch',{}).get('manifest')==manifest
                     and type(site.get('witness')) is str and len(site['witness'])==64
                     for site in sites),'PAIRED_ROUTE_TARGET')
-        verify_inputs(sites,owners,name)
+        verify_inputs(sites,owners,name,layered=layered)
         require(all(s['witness']==location_identity(ident,s['site'],s['method'],s['ownership'],
                                    dict(ticket=s['ticket'],dispatch=s['dispatch']))
                     for ident,s in zip(view['identity'],sites,strict=True)), 'PAIRED_ROUTE_WITNESS')
@@ -151,18 +167,24 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
     contract=next((item for item in plan()[1]['contracts'] if item['name']==variant),None)
     tag='dcat-' if program=='dcat' else 'cfe-'
     label=tag+public.split('.')[-1]
-    if variant in ROUTE_NAMES:
-        from .ep_route_review import descriptions
-        require(contract is None and weight_layers is None and len(owners.members)==4
+    layered=stack_scope(apis,variant)
+    if variant in ROUTE_NAMES or layered:
+        require(weight_layers is None and len(owners.members)==4
                 and tuple(map(len,owners.tp))==(2,2),'PAIRED_ROUTE_SCOPE')
-        _,routes=descriptions()
-        target,=[c for c in routes if c['name']==variant and c['public']==public]
+        if layered:
+            require(contract is not None and contract['public']==public,'PAIRED_STACK_CONTRACT')
+            target=contract
+        else:
+            from .ep_route_review import descriptions
+            require(contract is None,'PAIRED_ROUTE_SCOPE')
+            _,routes=descriptions()
+            target,=[c for c in routes if c['name']==variant and c['public']==public]
         from .paired_routes import replay_entry,check_requests,check_active
-        result=grouped_cycle(doc,apis,permit,target,program=='dcatpfi-registry',owners=owners)
+        result=grouped_cycle(doc,apis,permit,target,program=='dcatpfi-registry',owners=owners,layered=layered)
         for phase in ('before','after-base'):
             audit(doc(label+'-'+phase),apis)
         check_active(doc(label+'-before-clean'),apis[0],doc(label+'-open')['active_key'])
-        result['requests']=check_requests(doc,label)
+        result['requests']=check_requests(doc,label,name=variant)
         result['commands']=replay_entry(doc,apis[0],permit,variant,public,program,len(result['waves']))
     elif contract is not None:
         require(contract['public']==public and bool(weight_layers)==(contract['mode']=='weight'),
@@ -193,12 +215,13 @@ def review(doc,*,run,installed,expected,public,variant,weight_layers=None):
     owners=Owners.bind(census,apis[0]['identity'])
     permit=doc('permit-scope')
     from fault_injection.b3.service_expert_binding import ROUTE_NAMES
-    if variant in ROUTE_NAMES:
+    expert=variant in ROUTE_NAMES or stack_scope(apis,variant)
+    if expert:
         check_route_permit(apis,census,variant,permit)
     cycles=[cycle(doc,apis,permit,variant=variant,public=public,program=program,
                   owners=owners,weight_layers=weight_layers)
             for program in ('dcat','dcatpfi-registry')]
-    if variant in ROUTE_NAMES:
+    if expert:
         first,second=(step['requests'] for step in cycles)
         require(first['request_sha256']==second['request_sha256'] and not
                 set(first['response_ids']).intersection(second['response_ids']),'PAIRED_REUSED_RESPONSE')

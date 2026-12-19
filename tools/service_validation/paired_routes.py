@@ -8,17 +8,29 @@ from .dedicated_review import require, check_members
 from . import paired_q4 as paired
 
 
-def request_bytes(fixtures):
+def _waves(name):
+    from .visual_cases import cases,previous_samples,ep_shared_samples
+    from fault_injection.b3.service_expert_binding import EP_PREVIOUS,EP_SHARED
+    if name in EP_PREVIOUS:
+        return previous_samples()
+    if name in EP_SHARED:
+        return ep_shared_samples()
+    return cases(False)
+
+
+def request_bytes(fixtures,*,name=None):
     """Use the deployed alias, keeping the original blue protocol untouched."""
     import base64,hashlib,json
-    from .visual_cases import request
+    from .visual_cases import request,previous_request
+    from fault_injection.b3.service_expert_binding import EP_PREVIOUS
     require(len(fixtures)==7 and len({x['sha256'] for x in fixtures})==7,'ROUTE_IMAGES')
     bodies=[]
     for image in fixtures:
         raw=base64.b64decode(image['base64'],validate=True)
         require(raw.startswith(b'\x89PNG\r\n\x1a\n') and
                 hashlib.sha256(raw).hexdigest()==image['sha256'],'ROUTE_IMAGE_SHA')
-        payload=dict(request(image,4),model=paired.SERVED)
+        body=previous_request(image,len(bodies)) if name in EP_PREVIOUS else request(image,4)
+        payload=dict(body,model=paired.SERVED)
         bodies.append(json.dumps(payload,sort_keys=True).encode())
     return tuple(bodies)
 
@@ -42,11 +54,10 @@ def check_responses(rows,indices,bodies,seen):
         seen.add(uid)
 
 
-def check_requests(doc,label,*,seen=None):
-    from .visual_cases import cases
+def check_requests(doc,label,*,seen=None,name=None):
     from hashlib import sha256
-    samples=cases(False)
-    bodies=request_bytes(doc('route-images'))
+    samples=_waves(name)
+    bodies=request_bytes(doc('route-images'),name=name)
     used=set() if seen is None else seen
     names=['base']+['wave-'+str(n) for n in range(len(samples))]+['restored']
     ids=[]
@@ -66,15 +77,16 @@ def route_label(public, program):
 def commands(name,public,program):
     from dcatpfi_tools.records import section
     from dcatpfi_tools.b3_public_names import service_public_names
-    from fault_injection.b3.service_expert_binding import EP_FILTER,ROUTE_NAMES
-    require(name in ROUTE_NAMES and service_public_names()[public]['internal_name']==name,
+    from fault_injection.b3.service_expert_binding import EP_FILTER,ROUTE_NAMES,EP_ALL,FILTER
+    target=FILTER if name in EP_ALL else EP_FILTER
+    require(name in ROUTE_NAMES+EP_ALL and service_public_names()[public]['internal_name']==name,
             'ROUTE_PUBLIC')
     label=route_label(public,program)
     registry=program=='dcatpfi-registry'
     selector=section(public) if registry else public
     return label,dict(show=[program,'show',selector],
             open=[program,'enable' if registry else 'inject',selector,
-                  '--module-glob',EP_FILTER['module_glob']],
+                  '--module-glob',target['module_glob']],
             query=[program,'status' if registry else 'query',selector],
             clean=[program,'disable' if registry else 'clean',selector])
 
@@ -82,7 +94,7 @@ def commands(name,public,program):
 def verify_listing(reply,api,grant,name,public,*,phase='list',active=None):
     """The catalogue and both CLIs must resolve the same installed role."""
     from fault_injection.b3.service_catalogue import CONTRACTS
-    from fault_injection.b3.service_expert_binding import routing_reader
+    from fault_injection.b3.service_expert_binding import routing_reader,ROUTE_NAMES
     spec=CONTRACTS[name]
     listing=phase=='list'
     require(reply.get('exit_code')==0 and not reply.get('status_unknown')
@@ -116,9 +128,15 @@ def verify_listing(reply,api,grant,name,public,*,phase='list',active=None):
         recipe=info['recipe']
         require(recipe['name']==name and recipe['role']==spec.role.key
                 and recipe['semantic_version']==spec.version
-                and recipe['reader_bindings']==dispatch['readers']
-                and recipe['routing_reader']==dispatch['routing_reader']==routing_reader(spec),
-                'ROUTE_RECIPE')
+                and recipe['reader_bindings']==dispatch['readers'],'ROUTE_RECIPE')
+        if name in ROUTE_NAMES:
+            require(recipe['routing_reader']==dispatch['routing_reader']==routing_reader(spec),'ROUTE_RECIPE')
+        else:
+            readers=dispatch['readers']
+            require(paired.stack_scope([api],name) and 'routing_reader' not in recipe
+                    and recipe['consumer_role']==spec.role.consumer=='quantized_product'
+                    and recipe['consumer']==','.join(sorted(set(readers['w13'])|{readers['w2']})),
+                    'PAIRED_STACK_RECIPE')
 
 
 def check_catalogue(doc,api,permit,name,public):
@@ -176,7 +194,6 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     import time
     from fault_injection.b3.service_snapshot_ownership import Owners
     from .dedicated_review import switch
-    from .visual_cases import cases
     doc=io.doc
     apis=doc('startup')
     census=paired.startup(apis,run=run,installed=installed,expected=expected)
@@ -186,11 +203,11 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     require(permit['expires']>time.time(),'ROUTE_PERMIT_EXPIRED')
     label,argv=commands(variant,public,program)
     check_catalogue(doc,apis[0],permit,variant,public)
-    samples=cases(False)
+    samples=_waves(variant)
     require(not io.started(label),'ROUTE_CHECKPOINT_EXISTS')
 
     from .visual_cases import ENDPOINT
-    bodies=request_bytes(doc('route-images'))
+    bodies=request_bytes(doc('route-images'),name=variant)
     seen=set()
 
     def infer(tag,indices):

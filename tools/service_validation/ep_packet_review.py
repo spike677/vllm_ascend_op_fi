@@ -10,13 +10,20 @@ from .dedicated_review import require
 from .ep_scale_review import count_routes
 
 
-def routes(records,group,layout,k):
+def routes(records,group,layout,k,*,columns=None):
     """Enumerate by source, then check against physical destination addresses.
 
     This does not use the product dispatcher or the count sorter. Adjacent
     means the same request's last two rows routed to the same logical expert.
     """
-    frames=[r['frame'] for r in records]
+    # The four writers consume two source batches. Each TP peer receives
+    # the two local slot tables of its own DP column.
+    local={r:rec['frame'] for r,rec in zip(group,records,strict=True)}
+    if columns is None:
+        frames=list(local.values())
+    else:
+        sources,_,_=columns.sources(records,group)
+        frames=[r['frame'] for r in sources]
     extent=records[0]['extent']
     active={}
     for engine,frame in enumerate(frames):
@@ -33,8 +40,10 @@ def routes(records,group,layout,k):
             origin+=count
         require(origin==engine*extent+frame['total'] and frame['total']<=extent,'EP_EXTENT')
     shared=[]
+    observed={}
     for rank,r in zip(group,records,strict=True):
-        require(r['frame_hash']==fingerprint(frames),'EP_FRAME_LINK')
+        actual=frames if columns is None else [local[p] for p in columns.column[rank]]
+        require(r['frame_hash']==fingerprint(actual),'EP_FRAME_LINK')
         owned=layout.slots[layout.members.index(rank)]
         by_slot={}
         previous=[]
@@ -56,6 +65,9 @@ def routes(records,group,layout,k):
                 and fingerprint([by_slot[i] for i in sorted(by_slot)])==r['owners']
                 and fingerprint(previous)==r['previous'] and len(previous)==r['adjacent'],
                 'EP_SLOT_LINK')
+        if columns is not None:
+            observed[rank]=dict(traffic=Counter(row//extent for row,_,_ in by_slot.values()),
+                                seen={expert for _,_,expert in by_slot.values()})
         read=r['reads'][0] if 'reads' in r else {}
         if 'domains' in read:
             shared.append(read['domains'])
@@ -74,6 +86,8 @@ def routes(records,group,layout,k):
             require(sum(d['local'] for d in domains)==frames[i]['total']*k and
                     all(d['engine']==i and d['scale_bits']==domains[0]['scale_bits'] for d in domains),
                     'EP_SHARED_COVERAGE')
+    if columns is not None:
+        return frames,observed
 
 
 def canonical(value):

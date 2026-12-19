@@ -350,6 +350,13 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
             if dispatch.get('layer_axis')=='ep_stack.1':
                 from tools.service_validation.ep_layer_review import last_read
                 packet['paths']=dispatch['paths']
+                if len(members)>2:
+                    from dcatpfi_tools.service_replicas import merge_views
+                    from fault_injection.b3.service_snapshot_ownership import Owners
+                    from fault_injection.b3.service_expert_join import GatherColumns
+                    roster=Owners.bind(merge_views(apis),apis[0]['identity'])
+                    require(dispatch.get('column_return')=='dp_tp.1','EP_COLUMN_RETURN')
+                    packet.update(owners=roster,name=name,columns=GatherColumns(roster,apis[0]['identity']))
                 from fault_injection.b3.service_expert_layers import check_prefix
                 prepared=clean['evidence']['prepared_workers']
                 refs=['frame_source' in row['report'] for row in prepared]

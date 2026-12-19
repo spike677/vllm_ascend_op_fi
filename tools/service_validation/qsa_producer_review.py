@@ -734,7 +734,13 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
                 and len(apis)==1 and tuple(apis[0]['members'])==owners.members
                 and len(owners.tp)==2 and all(len(x)==len(owners.tp[0]) for x in owners.tp)
                 and len(owners.tp[0]) in (1,2),'EP_ROUTE_TOPOLOGY')
-    members=owners.members if route else (0,1)
+    columns=None
+    if layered and owners is not None and len(owners.members)>2:
+        from fault_injection.b3.service_expert_join import GatherColumns
+        require(packets and not route and len(apis)==1 and previous_images is None
+                and tuple(apis[0]['members'])==owners.members,'EP_COLUMN_TOPOLOGY')
+        columns=GatherColumns(owners,apis[0]['identity'])
+    members=owners.members if route or columns is not None else (0,1)
     sites=[opened['discovery'][str(i)]for i in members]
     layout=None
     if owners is None:
@@ -761,7 +767,8 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
             and all(r['witness']==permit['targets'][name][str(r['rank'])] and
                     r['site']==opened['site']==clean['site'] for r in sites)
             and prepared_shards(opened['drained'],opened['discovery'],list(members),
-                                route_owners=owners if route else None),'GROUP_PREPARED')
+                                route_owners=owners if route or columns is not None else None,
+                                column_name=name if columns is not None else None),'GROUP_PREPARED')
     if w13:
         require(dispatch['unit']==contract['unit'] and dispatch['mode']==contract['mode']
                 and dispatch['reader_kind']=='w13_channel_pair','W13_SCOPE')
@@ -784,7 +791,8 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
             from tools.service_validation.ep_layer_review import consumption
         else:
             from tools.service_validation.ep_packet_review import consumption
-        result=consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout)
+        opts={} if columns is None else dict(columns=columns)
+        result=consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout,**opts)
         if previous_images is not None:
             from tools.service_validation.ep_terminal_review import check
             result['terminal_routes']=check(doc,label,previous_images,layout,owners.members)
