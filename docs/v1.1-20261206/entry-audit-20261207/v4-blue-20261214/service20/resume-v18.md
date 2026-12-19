@@ -891,3 +891,9 @@ Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共�
 [四组选择器对照](qprod163-contrast.json)均为同层同输入、同引擎、101 个位置，原始 gate 逐行一致。以第 7 行中未改动的上游选择器为对照，每组 99 个位置发生集合变化、2 个只有顺序变化。这个对照不属于 OFF。[占位行复核](qprod163-padding.json)逐秩仅无效行发生 BF16 NaN 位型差异，四次末 query 每秩分别 320、312、304、320 处。该事实不能还原 qprod162 未保留的操作数。
 
 首份离线检查错误地期待清理准备中仍保留未汇总回执。`PairedControl.rpc('status')` 实际先调用 `join_ep`，再由调用者登记 `prepared_workers`。审查改为逐秩复算并要求已汇总的每项结果一致，含重复路由、错计远端、待合并及错摘要反例。26 项工具测试通过。已按同一份 SHA 离线复核，未另开窗。
+
+## 12 月 19 日 dev164 · 四成员已写区的 W4 读者
+
+产品 `6f9f35fd` 复用 AllGather 派发和回程，按两引擎的有序 TP 列校验专家持有者、有效槽、实参和本地读者。保留空载侧接收远端任务。支持对已声明需重启的写区做消费核对，未开启服务写入或重启。首次构建漏装 `service_ep_column_call` 被依赖检查拦下，`332be1f7` 补齐清单后[双构建](build-dev164.json)一致。
+
+[源码 CPU](cpu-dev164-final.json) 1615 项通过，Linux 专项 2 项未跑。[离库安装](cpu-dev164-installed.json) 11 项及补充 511 项、[双入口回放](paired-requests-dev164.json) 50 项通过。完成[前版升级回退](lifecycle-dev164.json)、[Q4](q4-upgrade-dev164.json) 和 [V4.1](v41-upgrade-dev164.json) 旧包隔离检查。四 Worker 仍限 CPU。下一步将 qprod163 两项按实际有消费的成员和波次接入机理表，再接四成员临时量化读者。保留单 API 及现有业务中间件，未获准的现场操作、重启和发布不执行。
