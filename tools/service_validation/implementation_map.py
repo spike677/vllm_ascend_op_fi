@@ -51,7 +51,7 @@ def locations():
     return {
         'weight':Sources('!primitives:offset_signed_codes !primitives:weight_requant persistent_write:Offset.target',
                          'projection:PersistentOperands.install '+persistent,q,v),
-        'weight_scale':Sources('projection:PersistentOperands._scale_target persistent_write:linear_target',
+        'weight_scale':Sources('!primitives:expand_peak projection:PersistentOperands._scale_target persistent_write:linear_target',
                                'projection:PersistentOperands.install '+persistent,
                                q+' expert_w13:PairScale._scale_target',
                                v+' expert_w8:targets','same_computation_distinct_operands'),
@@ -62,7 +62,7 @@ def locations():
         'previous':Sources('projection:transform_projection expert_packets:previous_call',
                            linear+' '+grouped,q+' qsa_input:QsaInputSwap._guarded_pair',v),
         'transfer':Sources('!primitives:transfer_scale',linear+' '+grouped,q,v+' shared_inputs:Session._scale'),
-        'floor_fixed':Sources('projection:transform_projection',linear+' '+grouped,q,v),
+        'floor_fixed':Sources('!primitives:fixed_floor projection:transform_projection',linear+' '+grouped,q,v),
         'norm_output':Sources('!primitives:norm_output '+norm.compute,norm.shared,norm.q4,norm.v41,norm.reuse),
         'variance_over':norm,'variance_under':norm,'previous_position':position,'position_clip':position,
         'key_post_int4':Sources('!primitives:key_quant','',state_q,state_v,'same_computation_distinct_operands'),

@@ -6,15 +6,10 @@ import json
 from pathlib import Path
 
 from .service_catalogue import CONTRACTS, PROJECTION, describe
+from .service_quant_roles import UNITS
 
 
 RESOURCE = 'projection_targets.json'
-UNITS = {
-    'weight':'persistent_weight', 'weight_scale':'persistent_scale',
-    'saturation':'producer', 'shared_int8':'producer', 'requant_scale':'producer',
-    'requant':'producer', 'floor_fixed':'producer',
-    'previous':'borrowed_input', 'transfer':'consumer_scale',
-}
 FIELDS = {
     'q4': ('layer_types','num_experts','indexer_head_dim','indexer_n_heads','indexer_kv_heads',
            'indexer_compress_ratio','indexer_budget'),

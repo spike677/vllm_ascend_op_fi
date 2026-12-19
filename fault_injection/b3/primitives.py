@@ -1,9 +1,4 @@
-"""Four fixed B.3 pilot transforms, not yet wired into a product or Worker.
-
-No RPC, target selection, writes to shared storage, host tensor copies or
-data-dependent Python branches. Lifecycle/admission remain caller duties.
-The kernels are CPU-checked candidates; this does not claim NPU support.
-"""
+"""Shared numerical operations. Binding, admission and recovery belong to callers."""
 import torch
 
 
@@ -133,6 +128,36 @@ def key_quant(value, *, granularity, format, pre_rope=None, gain=16, witness=Non
     changed = (encoded * scale).to(value.dtype)
     valid = torch.isfinite(value).all() & torch.isfinite(source).all()
     return torch.where(valid, changed, value), valid
+
+
+def expand_peak(peak, *, gain, dtype):
+    """Amplify one or many *already established* floating-point domain peaks.
+
+    The adapter supplies domain boundaries and handles the storage encoding.
+    No reduction across experts, feature halves, ranks or clients happens here.
+    """
+    _tensor(peak, torch.float32)
+    if type(gain) not in (int, float) or not 1 < gain < float('inf'):
+        raise ValueError('B3_PEAK_GAIN')
+    if not dtype.is_floating_point:
+        raise ValueError('B3_PEAK_FORMAT')
+    return (peak * gain).to(dtype)
+
+
+def fixed_floor(value, codes, scale):
+    """Keep scale fixed. Only replace independently reproducible nearest codes."""
+    _tensor(codes, torch.int8, 2)
+    if value.shape != codes.shape or scale.numel() != len(codes):
+        raise ValueError('QMM_SCALE_LAYOUT')
+    s = scale.float().reshape(-1, 1)
+    if not (torch.isfinite(s) & (s > 0)).all().item():
+        raise ValueError('QMM_SCALE')
+    raw = value.float()/s
+    if not torch.isfinite(raw).all().item():
+        raise ValueError('QMM_NONFINITE')
+    nearest = raw.round().clamp(-128, 127).to(codes.dtype)
+    floor = raw.floor().clamp(-128, 127).to(codes.dtype)
+    return torch.where(nearest == codes, floor, codes)
 
 
 def transfer_scale(scale, *, gain):

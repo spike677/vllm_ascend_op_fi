@@ -7,6 +7,7 @@ No tensor data, address or recovery authority is carried in the report.
 from dataclasses import dataclass
 
 from .service_expert_ownership import natural, require
+from .service_quant_roles import W4_CODE, signed_offset
 
 
 @dataclass(frozen=True)
@@ -238,25 +239,19 @@ def verify_sizes(fact, *, extents=None):
                 extents['weight_scale'][size]+=count
     return {k:sum(row[k] for row in data.values()) for k in expected}
 
-# This variant is only available for a preflight. Do not register it as a
-# public command until the deployed reader and recovery path have passed.
-W4_CODE = 'b3.row2.expert_i4_code_offset'
-
 
 def proposal_spec(name, encoding):
     """Keep the signed INT4 offset distinct from INT8 and from requantization."""
-    from .service_catalogue import CONTRACTS, Contract
+    from .service_catalogue import CONTRACTS
     require(encoding in ('W4A8_DYNAMIC','W8A8_DYNAMIC'),'EP_SCOPE_ENCODING')
     if name=='b3.row21.weight_scale_corruption':
         return CONTRACTS[name],None
     if name==W4_CODE:
         require(encoding=='W4A8_DYNAMIC','EP_NOT_PACKED_W4')
-        return Contract('weight',6,'1.0.0','有符号 INT4 各码独立加 {gain}，饱和到 [−8,7]',
-                        '保持权重尺度、偏置、映射、打包顺序和非目标分片',
-                        '实际半字节总数、拟改变码数及前后字节摘要'),4
+        return signed_offset(name)
     require(name=='b3.row2.weight_requant','EP_OPERATION')
     require(encoding=='W8A8_DYNAMIC','EP_W4_SEPARATE_CONTRACT')
-    return CONTRACTS[name],8
+    return signed_offset(name)
 
 
 def inspect_owner(cache,runner,identity,epoch,*,expected,name,operation,payload_limit,layers=None):

@@ -9,7 +9,7 @@ import math
 
 import torch
 
-from .primitives import weight_requant
+from .primitives import weight_requant, expand_peak
 
 
 def _need(ok, reason):
@@ -26,7 +26,7 @@ def linear_target(scale, derived, *, gain):
     if derived is not None:
         _need(derived.dtype == torch.float32 and torch.equal(derived, scale.float()),
               'QMM_SCALE_FP32')
-    target = (scale.float().abs().amax() * gain).expand_as(scale).to(scale).contiguous()
+    target = expand_peak(scale.float().abs().amax(), gain=gain, dtype=scale.dtype).expand_as(scale).contiguous()
     _need(torch.all(torch.isfinite(target) & (target > 0)).item()
           and not torch.equal(target, scale), 'QMM_SCALE_REPLACEMENT')
     return target

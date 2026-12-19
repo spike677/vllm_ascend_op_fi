@@ -4,7 +4,7 @@ import math
 
 import torch
 
-from .primitives import activation_quant, transfer_scale
+from .primitives import activation_quant, transfer_scale, fixed_floor
 from .service_persistent_write import Offset, linear_target
 from .quant_squeeze import _layout, validate_spans
 from .storage import DenseRegionSnapshot, Snapshot
@@ -68,13 +68,7 @@ def transform_projection(x, q, scale, spans, spec):
         elif mode == 'transfer':
             ns[part] = transfer_scale(scale[part], gain=spec.gain)
         elif mode == 'floor_fixed':
-            s = scale[part].float().reshape(-1, 1)
-            require(torch.all(torch.isfinite(s) & (s > 0)).item(), 'QMM_SCALE')
-            raw = x[part].float()/s
-            require(torch.isfinite(raw).all().item(), 'QMM_NONFINITE')
-            nearest = raw.round().clamp(-128, 127).to(q.dtype)
-            floor = raw.floor().clamp(-128, 127).to(q.dtype)
-            nq[part] = torch.where(nearest == q[part], floor, q[part])
+            nq[part] = fixed_floor(x[part], q[part], scale[part])
         else:
             raise ValueError('QMM_UNKNOWN_RECIPE')
         eligible += 1

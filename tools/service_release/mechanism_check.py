@@ -1,0 +1,142 @@
+"""Build-time provenance for the shipping wheel. No model imports or grants."""
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+from zipfile import ZipFile
+
+
+def require(ok,reason):
+    if not ok:
+        raise ValueError('MECHANISM_'+reason)
+
+
+def digest(value):
+    return sha256(json.dumps(value,sort_keys=True,separators=(',',':'),
+                             allow_nan=False).encode()).hexdigest()
+
+
+def original_rows(causal,source):
+    """Keep the reviewed distinction between original, missing and conflicting facts."""
+    require(sha256(source).hexdigest()==causal['source_sha256'],'SOURCE_DRIFT')
+    def ordered(rows):
+        require([r['row'] for r in rows]==list(range(1,42))
+                and all(type(r['row']) is int for r in rows),'ROW_SET')
+        return rows
+    rows=ordered(causal['rows'])
+    for ref,row in zip(ordered(json.loads(source)['contracts']),rows,strict=True):
+        require(row['source']=={k:ref[k] for k in ('reference_fault','reference_status',
+                'reference_excerpt','historical_related_rows')},'REFERENCE')
+        for key,fields in (
+            ('principle',('trigger','prior_normal','prior_rule','fault_edge','prior_invariants',
+                          'named_parameters_and_limits','prior_limit')),
+            ('semantic_site',('producer','first_and_later_consumers','natural_scope',
+                              'admission_and_checks','historical_difference'))):
+            require(all(isinstance(row[key].get(k),str) and row[key][k].strip()
+                        for k in fields),'MISSING_'+key)
+        require(set(row['prior_bindings'])=={'q4','v41'} and
+                all(row['prior_bindings'][m]['limits'] for m in ('q4','v41')),'BINDING_SCOPE')
+    return rows
+
+
+def edge_map(model,rows,descriptors,plans,trace,quant):
+    """Join by public variant, never by the best historical result for a row."""
+    seen=set()
+    by_row={r['row']:[] for r in rows}
+    for name,desc in descriptors.items():
+        public=desc['public']
+        row=desc['row']
+        mode=desc['mode']
+        require(public not in seen and name==desc['name'] and type(row) is int and
+                row in by_row and mode in plans,'COMMAND_IDENTITY')
+        seen.add(public)
+        plan=plans[mode]
+        funcs=trace.references(plan.compute)
+        common=trace.references(plan.shared)
+        local=trace.references(getattr(plan,model))
+        require((funcs or local) and (common or local) and desc['consumer'] and
+                desc['consumer_role'] and desc['semantic_version'],'UNRESOLVED_SITE')
+        stage=dict(name=name,public=public,semantic_version=desc['semantic_version'],
+                   mode=mode,descriptor=digest(desc),calculation=funcs,shared_adapter=common,
+                   model_adapter=local,consumer_role=desc['consumer_role'],
+                   declared_reader=desc['consumer'],reuse=plan.reuse)
+        if name in quant:
+            entry,edge=quant[name]
+            require(public==entry['public'] and entry['row']==row and mode==entry['mode'] and
+                    entry['unit']==edge['unit'] and edge['version']==stage['semantic_version']
+                    and edge['computation']==desc['relation'] and edge['invariant']==desc['invariant']
+                    and edge['parameter']==dict(value=desc['gain'],type=type(desc['gain']).__name__),
+                    'QUANT_RELATION')
+            stage['edge']=digest(edge)
+        by_row[row].append(stage)
+    require(set(quant)<=descriptors.keys(),'QUANT_COMMANDS')
+    return [dict(row=r['row'],original=digest(r['source']),principle=digest(r['principle']),
+                 semantic_site=digest(r['semantic_site']),historical_binding=digest(r['prior_bindings'][model]),
+                 variants=by_row[r['row']],status='catalogue_only' if by_row[r['row']] else 'no_catalogue_variant')
+            for r in rows]
+
+
+def expert_links(trace,packed):
+    # Separate the source calculation, packing, writer, observer and group review.
+    # This is not a proof that the caller has obtained an operational permit.
+    common=trace.references('expert_domain:proposal_spec expert_domain:inspect_owner '
+        'expert_scale_write:OwnerWrites.install expert_scale_write:OwnerWrites.verify '
+        'expert_scale_write:OwnerWrites.observe expert_ownership:operand_slots '
+        'expert_exchange:step ~replica_target:ExpertWriteGroup.reconcile_step')
+    return dict(common=common,packed_code=dict(public=None,semantic=packed,
+        computation=trace.references('!primitives:offset_signed_codes expert_encoding:packed_i4_offset '
+            'persistent_write:Offset.target persistent_write:translate_codes'),
+        writer=trace.references('expert_scale_write:CodeWrite._apply expert_code_write:install')),
+        weight_scale=dict(calculation=trace.references('!primitives:expand_peak expert_encoding:peak_target'),
+            placement=trace.references('expert_domain:Domain.scale_targets expert_domain:Domain.scale_parts '
+                'expert_w8:targets expert_encoding:scale_floats expert_encoding:scale_words'),
+            writer=trace.references('expert_scale_write:ScaleWrite._apply')),
+        actual_dispatch=None,consumption=None,recovery=None,write_authorized=False)
+
+
+def inspect(wheel,causal,source):
+    # The parent passes a verified, reproducible archive in a fresh interpreter.
+    # Neither the checkout nor its environment may supply a runtime dependency.
+    from contract_trace import product
+    from implementation_map import Index,locations
+    from fault_injection.b3 import service_catalogue,service_projection_plan as plan
+    from fault_injection.b3.service_quant_roles import W4_CODE,EDGES,semantics
+    from dcatpfi_tools.b3_public_names import service_public_names
+    rows=original_rows(json.loads(causal),source)
+    catalogue=product()
+    commands=service_public_names()
+    plans=locations()
+    require(set(plans)=={x['mode'] for model in catalogue.values() for x in model.values()},'MODE_SET')
+    with ZipFile(wheel) as archive:
+        root=wheel.parent.parent
+        index=Index(root,archive)
+        manifest=plan.validate(json.loads(archive.read('fault_injection/b3/projection_targets.json')))
+        quant={x['name']:(x,semantics(x['name'])) for x in manifest['contracts']}
+        require(len(quant)==len(EDGES)==len(manifest['contracts']) and
+                len({e['primitive'] for _,e in quant.values()})==len(quant),'QUANT_SET')
+        require(W4_CODE not in service_catalogue.CONTRACTS and
+                all(c['internal_name']!=W4_CODE for c in commands.values()),'PACKED_PUBLIC')
+        report={}
+        for model,descriptors in catalogue.items():
+            require(all(d['row'] in commands[d['public']]['source_rows'] for d in descriptors.values()),
+                    'PUBLIC_ROW')
+            report[model]=edge_map(model,rows,descriptors,plans,index,quant)
+        expert=expert_links(index,semantics(W4_CODE))
+        require(expert['packed_code']['semantic']['encoding_bits']==4 and
+                [e['encoding_bits'] for _,e in quant.values() if e['unit']=='persistent_weight']==[8],
+                'QUANT_CODE_WIDTH')
+        for name,module in tuple(sys.modules.items()):
+            if name.split('.')[0] in ('fault_injection','dcatpfi_tools'):
+                require(Path(module.__file__).is_relative_to(wheel),'FOREIGN_MODULE')
+        return dict(schema=1,scope='build_sources_only',qualification_granted=False,
+                    wheel=sha256(wheel.read_bytes()).hexdigest(),inputs=sha256(causal).hexdigest(),
+                    original=sha256(source).hexdigest(),functions=index.functions,
+                    projection_edges={n:v for n,(_,v) in quant.items()},
+                    expert_links=expert,models=report)
+
+
+if __name__=='__main__':
+    archive,inputs,contracts=map(lambda s:Path(s).resolve(strict=True),sys.argv[1:])
+    require(sys.flags.isolated and sys.flags.no_site,'ISOLATION')
+    sys.path[:0]=[str(archive),str(Path(__file__).resolve().parents[1]/'service_validation')]
+    print(json.dumps(inspect(archive,inputs.read_bytes(),contracts.read_bytes()),sort_keys=True))

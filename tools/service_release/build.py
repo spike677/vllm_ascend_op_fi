@@ -42,6 +42,28 @@ def json_bytes(payload):
     return (json.dumps(payload,ensure_ascii=False,sort_keys=True,indent=2)+'\n').encode()
 
 
+def check_mechanisms(root,commit,artifact):
+    """Only reviewed, commit-bound provenance inputs. No device or experiment archives."""
+    for path in ('tools/service_release/mechanism_check.py','tools/service_validation/implementation_map.py',
+                 'tools/service_validation/contract_trace.py'):
+        check((root/path).read_bytes()==inventory.git(root,'show',commit+':'+path),
+              'UNCOMMITTED_AUDIT:'+path)
+    folder='docs/v1.1-20261206/entry-audit-20261207/'
+    inputs=inventory.git(root,'show',commit+':'+folder+'v4-blue-20261214/service20/causal-inputs.json')
+    check(sha(inputs)=='8fdd538133a4e3e3fb534e0ea21885b349ee73864ab5709aa3ea4751a96f5e50','UNREVIEWED_CAUSAL_INPUTS')
+    source=inventory.git(root,'show',commit+':'+folder+'fault-contracts-41.source.json')
+    tmp=artifact.parent.parent
+    (tmp/'audit-inputs.json').write_bytes(inputs)
+    (tmp/'source.json').write_bytes(source)
+    process=subprocess.run([sys.executable,'-B','-I','-S',str(root/'tools/service_release/mechanism_check.py'),
+                            str(artifact),'audit-inputs.json','source.json'],cwd=tmp,
+                           stdout=subprocess.PIPE,check=True,timeout=90)
+    result=json.loads(process.stdout)
+    check(result['wheel']==sha(artifact.read_bytes()) and result['inputs']==sha(inputs)
+          and result['qualification_granted'] is False,'MECHANISM_ARCHIVE')
+    return result
+
+
 def wheel(root,ref,dest,baseline):
     commit=inventory.commit(root,ref)
     check(not dest.exists(),'OUTPUT_EXISTS')
@@ -57,9 +79,15 @@ def wheel(root,ref,dest,baseline):
         first=compile_wheel(tree,Path(tmp)/'a')
         second=compile_wheel(tree,Path(tmp)/'b')
         check(first==second,'BUILD_MISMATCH')
-    name,raw=first
-    with ZipFile(io.BytesIO(raw)) as archive:
-        rows,proof=verify(archive,blobs,prior)
+        name,raw=first
+        with ZipFile(io.BytesIO(raw)) as archive:
+            rows,proof=verify(archive,blobs,prior)
+        provenance=check_mechanisms(root,commit,Path(tmp)/'a'/'dist'/name)
+        proof['mechanisms']=dict(sha256=sha(json_bytes(provenance)),source=provenance['original'],
+            inputs=provenance['inputs'],functions=len(provenance['functions']),models={
+                model:dict(rows=len(rows_),with_variants=sum(bool(x['variants']) for x in rows_),
+                           variants=sum(len(x['variants']) for x in rows_))
+                for model,rows_ in provenance['models'].items()})
     checkout=inventory.changes(root,commit)
     work=dict(commit=commit,files=checkout,build_input='commit_only',
               scope_counts=dict(Counter(x['disposition'] for x in rows)),
@@ -72,6 +100,7 @@ def wheel(root,ref,dest,baseline):
     # All checks precede publication into this fresh local output directory.
     dest.mkdir(parents=True,exist_ok=False)
     (dest/name).write_bytes(raw)
+    (dest/'mechanisms.json').write_bytes(json_bytes(provenance))
     (dest/'modules.tsv').write_bytes(inventory.tsv(rows))
     (dest/'working-copy.json').write_bytes(json_bytes(work))
     (dest/'build.json').write_bytes(json_bytes(result))

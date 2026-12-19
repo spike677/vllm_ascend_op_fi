@@ -5,7 +5,7 @@ different semantics. Adapters must supply the verified layout and grouping.
 """
 import torch
 
-from .primitives import offset_signed_codes
+from .primitives import offset_signed_codes, expand_peak
 from .service_projection import require
 
 
@@ -72,6 +72,6 @@ def peak_target(scale, peak, *, gate_up, gain):
             and peak.dtype==torch.float32 and peak.device.type=='cpu'
             and peak.shape==groups.shape[:2] and (peak>=groups.amax(-1).float()).all().item(),
             'EXPERT_DOMAIN')
-    rounded=(peak*gain).to(scale.dtype)
+    rounded=expand_peak(peak,gain=gain,dtype=scale.dtype)
     require((torch.isfinite(rounded)&(rounded>groups.amax(-1))).all().item(),'EXPERT_RANGE')
     return rounded.unsqueeze(-1).expand_as(groups).contiguous().view_as(scale)
