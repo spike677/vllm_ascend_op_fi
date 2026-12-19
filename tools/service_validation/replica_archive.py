@@ -160,6 +160,11 @@ def audit(folder, archive, *, wheel, image, model, names, guards, worker_timeout
                            observe='ep-observation' in inputs)
     if 'ep-scales' in inputs:
         from dcatpfi_tools.service_ep_scale_preflight import reconcile
+        if 'exit_budget' in result:
+            stop=single_api_shutdown(log,census,result['exit_budget'])
+            stop['clean_shutdown_proven']=(stop['paired_teardown_observed']
+                    and result['release']['exit']==0 and result['release']['reason']=='completed')
+            result['shutdown']=stop
         result['numerical'] = {}
         for i,label in enumerate(('startup','final')):
             single, = phases[i]
@@ -333,3 +338,41 @@ def shutdown(log):
                 forced=[dict(name=name, pid=int(pid)) for name,pid in forced],
                 resource_warnings=[dict(count=int(count), kind=k) for count,k in warnings],
                 clean_shutdown_proven=False)
+
+def single_api_shutdown(log, census, budget):
+    """Match the in-process API client to its measured frontend and both cores.
+
+    The direct single-server launcher logs the drain deadline on the client.
+    It has no parent multiprocess frontend manager or numbered API loggers.
+    """
+    check(census['apis']==[0] and census['api_count']==1 and set(census['api_roster'])=={0},
+          'SINGLE_API_ROSTER')
+    pid=census['api_roster'][0]['pid']
+    check(type(pid) is int and pid>0,'SINGLE_API_PID')
+    result=shutdown(log)
+    # Refuse a mixed trace, another client, reordered events, duplicate
+    # acknowledgements, or a timeout observed only on the launcher.
+    steps=re.findall(r'\(APIServer pid=(\d+)\)[^\n]*?\[shutdown\] '
+                     r'(API server: stopping engine client[^\n]*|MPClient: start timeout=[^\n]*|'
+                     r'MPClient: engine manager stopped|MPClient: complete|API server: engine client stopped)'
+                     r'(?=\n|$)',log)
+    timeout=str(budget['service_seconds'])+'s'
+    expected=['API server: stopping engine client mode=drain timeout='+timeout,
+              'MPClient: start timeout='+timeout,'MPClient: engine manager stopped',
+              'MPClient: complete','API server: engine client stopped']
+    pair=[0,1]
+    core_budget=re.findall(r'\(EngineCore_DP(\d+) pid=\d+\)[^\n]*?\[shutdown\] '
+                           r'EngineCore: start mode=drain timeout=(\d+)s',log)
+    ok=(not result['api_clients_stopped'] and not result['grace_seconds'] and
+        re.findall(r'Started server process \[(\d+)\]',log)==[str(pid)] and
+        steps==[(str(pid),event) for event in expected] and
+        sorted(core_budget)==[(str(i),str(budget['service_seconds'])) for i in pair] and
+        log.count('Application shutdown complete.')==1 and
+        log.index('Application shutdown complete.')>log.index('API server: engine client stopped'))
+    result.update(api_pid=pid, single_client_drain_observed=ok,
+                  api_clients_stopped=[0] if ok else [],
+                  paired_teardown_observed=ok and
+                  all(sorted(result[k])==pair for k in ('worker_exit_by_engine','ple_released_by_engine',
+                                                        'drained_engines')) and
+                  not any(result[k] for k in ('worker_signals','forced','resource_warnings')))
+    return result

@@ -174,3 +174,34 @@ class GracefulShutdown(unittest.TestCase):
         for bad in (rows[1], rows[0]*2, full.replace('DP1_EP1','DP0_EP0'),
                     full + 'force killing remaining process EngineCore_DP0 pid 40'):
             self.assertFalse(shutdown(bad)['paired_teardown_observed'])
+
+    def test_one_direct_client_requires_two_complete_cores(self):
+        from replica_archive import single_api_shutdown
+        scope=dict(apis=[0],api_count=1,api_roster={0:dict(pid=13)})
+        def review(log):
+            return single_api_shutdown(log,scope,dict(service_seconds=40))
+        prefix='(APIServer pid=13) INFO [shutdown] '
+        core=''.join(
+            f'(EngineCore_DP{i} pid=2) [shutdown] EngineCore: start mode=drain timeout=40s\n'
+            f'(EngineCore_DP{i} pid=2) [shutdown] EngineCore: request processing complete; starting resource teardown\n'
+            f'(Worker_DP{i}_EP{i} pid=3) PLE registered host table released\n'
+            f'(EngineCore_DP{i} pid=2) [shutdown] Executor: all workers exited gracefully\n'
+            for i in (0,1))
+        full=('INFO: Started server process [13]\n'
+              +prefix+'API server: stopping engine client mode=drain timeout=40s\n'
+              +prefix+'MPClient: start timeout=40s\n'+core+prefix+'MPClient: engine manager stopped\n'
+              +prefix+'MPClient: complete\n'+prefix+'API server: engine client stopped\n'
+              +'INFO: Application shutdown complete.\n')
+        self.assertTrue(review(full)['paired_teardown_observed'])
+        self.assertFalse(review(full)['clean_shutdown_proven'])
+        for bad in (full.replace('pid=13','pid=33',1),full.replace('timeout=40s','timeout=5s',1),
+                    full.replace('DP1_EP1','DP0_EP0'),full.replace('EngineCore_DP1','EngineCore_DP0'),
+                    full.replace('MPClient: complete','stalled'),full.replace('mode=drain','mode=abort'),
+                    full+prefix+'API server: engine client stopped\n',full.replace('process [13]','process [2]'),
+                    full+'(ApiServer_1 pid=2) [shutdown] API server: engine client stopped\n',
+                    full+'resource_tracker: There appear to be 4 leaked shared_memory objects',
+                    full+'force killing remaining process EngineCore_DP0 pid 40'):
+            self.assertFalse(review(bad)['paired_teardown_observed'],bad)
+        scope['api_count']=2
+        with self.assertRaisesRegex(ValueError,'SINGLE_API_ROSTER'):
+            review(full)
