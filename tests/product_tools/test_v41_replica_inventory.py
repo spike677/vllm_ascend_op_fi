@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from dcatpfi_tools import service_discovery as discovery
+from dcatpfi_tools.service_v41_replay import ReplayObserver, QueryReplayReview
 from dcatpfi_tools.service_replicas import capture_id, merge_views
 from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_projection_binding import BoundInventory, stamp
@@ -17,7 +18,7 @@ from test_discovery_report import CAT, NAME, SHA, startup
 from test_v41_links import fixture
 
 
-def prepare(*, dense=False):
+def prepare(*, dense=False, observe=None):
     digest, doc = release()
     result = asyncio.run(startup(8))
     runner, _, _, layers = fixture()
@@ -33,13 +34,67 @@ def prepare(*, dense=False):
                 mod.weight_scale = torch.empty(width,dtype=torch.bfloat16)
                 mod.weight_scale_fp32 = torch.empty(width,dtype=torch.float32)
     for identity, row in zip(result['identity'], result['sites'], strict=True):
+        if observe:
+            identity['runtime']['runner'] = 'v2'
         cache = BoundInventory(runner,identity,identity['boot'],digest,doc['models']['v41'])
         links = AttentionLinks(cache,runner,identity)
         worker = SimpleNamespace(model_runner=runner, _dcat_service_identity=identity,
                                  _dcat_projection_cache=(cache,None),
                                  _dcat_projection_attention=(links,None))
         discovery.projection_sites(worker,[NAME],row)
+        if observe:
+            observe(worker)
     return json.loads(json.dumps(result)), (digest,doc)
+
+
+def observe_step(worker, *, compact=True, trim_cut=True):
+    """One 137-row local prefill (134 retained), one all-dummy peer."""
+    import torch
+    from test_v41_v2_rows import sample
+    from fault_injection.b3 import service_v41_v2_rows
+    runner = worker.model_runner
+    engine = worker._dcat_service_identity['replica']['engine']
+    owner, body, batch, context = sample(trim_cut=trim_cut,peer=bool(engine),dummy=bool(engine))
+    cfg = runner.vllm_config.model_config.hf_text_config
+    cut = max(cfg.kv_source_layer_ids)
+    layers = runner.model.language_model.model.layers
+    layers[cut].write_kv = body.layers[4].write_kv
+    layers[cut].self_attn.v41_impl.swa_prefix = 'first.swa'
+    body.layers = layers
+    body.config = cfg
+    body.decoder_replay_start = cut + int(not trim_cut)
+    body.end_layer = len(layers)
+    runner.model_state = owner
+    state = owner.decoder_replay_state
+    state.layers.window = cfg.sliding_window
+    state.dp_tokens = torch.tensor([134,12] if compact else [144,12])
+    context.dp_metadata.num_tokens_across_dp_cpu = state.dp_tokens.clone()
+    if not engine:
+        batch.num_tokens = 137
+        batch.num_tokens_after_padding = 144
+        batch.query_start_loc = torch.tensor([0,131,136,137])
+        batch.query_start_loc_np = batch.query_start_loc.numpy()
+        batch.positions = torch.tensor(list(range(6,137))+[3,4,5,6,7,11]+[0]*7)
+        batch.seq_lens = torch.tensor([137,8,12])
+        batch.is_padding = torch.tensor([False]*137+[True]*7)
+        state.num_actual_tokens = state.num_tokens = state.layers.num_actual_rows = 134
+        state.rows = state.layers.rows = torch.arange(3,137)
+        state.offsets = torch.tensor([0,128,133,134])
+        state.dropped_before.gpu = torch.tensor([0,3,3,3])
+        state.dropped_before.np = state.dropped_before.gpu.numpy()
+        state.positions = batch.positions[3:137]
+        context.is_padding = state.padding = torch.zeros(134,dtype=torch.bool)
+        state.replay_start = torch.tensor([9,2,0])
+    if not compact:
+        state.layers.context_factory = state.layers.rows = None
+        context.is_padding = batch.is_padding
+    # Only vendor module identity is unavailable in this CPU fixture.
+    with patch.object(service_v41_v2_rows,'_stack'):
+        observer = ReplayObserver(worker,owner,body)
+    item = observer.observe(batch,original_execution=torch.tensor([144,12]),
+                            context=context,generation=3,ordinal=12)
+    assert observer.finish()==item['projection']
+    return item, observer
 
 
 def rebind_links(record, pos):
@@ -67,6 +122,60 @@ class ReplicaReaderTests(unittest.TestCase):
         view = summary['query_inventory']
         self.assertFalse(view['control_enabled'] or view['calls_observed'] or view['qualification_granted'])
         return view
+
+    def test_replay_bound_to_startup_owners(self):
+        records = []
+        def capture(worker):
+            row, obs = observe_step(worker)
+            records.append(row)
+            with patch.object(worker.model_runner, 'model_state', object()):
+                with self.assertRaisesRegex(Exception,'REPLAY_REPLACED'):
+                    obs.finish()
+        raw, _ = prepare(observe=capture)
+        bound = QueryReplayReview(raw,SHA)
+        def run(rows):
+            return bound.step(rows,generation=3,ordinal=12)
+        out = run(records[::-1])
+        local, peer = (out['engines'][k] for k in (0,1))
+        self.assertTrue(local['separate_full_kv_write_expected'])
+        self.assertEqual(local['cut_kv_axis'],'original')
+        self.assertEqual([local[k]['valid'] for k in ('original','first_swa','replay')],[137,134,134])
+        self.assertNotEqual(local['first_swa']['floor_sha256'],local['replay']['floor_sha256'])
+        self.assertEqual([local['index_axes'][k] for k in ('14','20','24')],
+                         ['original','first_swa','replay'])
+        self.assertEqual(peer['mode'],'peer_only')
+        self.assertFalse(peer['separate_full_kv_write_expected'])
+        self.assertEqual(peer['cut_kv_axis'],'replay')
+        self.assertEqual(peer['replay']['valid'],0)
+        self.assertFalse(out['qualification_granted'] or out['operator_consumption_proven']
+                         or out['control_enabled'] or out['activation_granted'])
+        for k, v, reason in (('projection',records[0]['projection'],'REPLAY_PROJECTION'),
+                             ('generation',2,'REPLAY_STEP'),('boot','stale','REPLAY_STEP')):
+            with self.assertRaisesRegex(Exception,reason):
+                run(records[:-1]+[dict(records[-1],**{k:v})])
+        with self.assertRaisesRegex(Exception,'REPLAY_MEMBERS'):
+            run(records[:-1])
+        with self.assertRaisesRegex(Exception,'REPLAY_CUT_LAYER'):
+            run([dict(row,plan=[4,4,8]) for row in records])
+        with self.assertRaisesRegex(Exception,'REPLAY_STARTUP_OWNER'):
+            QueryReplayReview(raw,'a'*64)
+        raw['identity'][-1]['boot'] = 'old'
+        with self.assertRaisesRegex(Exception,'REPLAY_ROSTER_DRIFT'):
+            run(records)
+
+    def test_next_layer_or_no_replay(self):
+        for compact in (True,False):
+            rows = []
+            def capture(worker):
+                rows.append(observe_step(worker,compact=compact,trim_cut=False)[0])
+            raw, _ = prepare(observe=capture)
+            proof = QueryReplayReview(raw,SHA).step(rows,generation=3,ordinal=12)
+            for item in proof['engines'].values():
+                self.assertFalse(item['separate_full_kv_write_expected'])
+                self.assertEqual(item['cut_kv_axis'],'original')
+                self.assertEqual(item['index_axes']['20'],'original')
+                self.assertEqual(item['index_axes']['24'],'replay' if compact else 'original')
+                self.assertIsNone(item['first_swa'])
 
     def test_two_engines_use_tp_order_not_rank_number(self):
         v = self.read()

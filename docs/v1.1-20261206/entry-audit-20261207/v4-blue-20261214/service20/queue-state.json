@@ -6821,8 +6821,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod130",
-    "next_action": "在现有 0.34 双引擎回放中核行来源、首次 SWA 及有效执行向量，复核已复现的反例。",
-    "updated_at": "2026-12-19T11:34:26+08:00",
+    "next_action": "全量主机回归、离库验证并复核版本影响，保留 qprod130 设备断点，不新增 SDMA 排查。",
+    "updated_at": "2026-12-19T11:41:18+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8390,12 +8390,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T11:34:26+08:00",
+    "at": "2026-12-19T11:41:18+08:00",
     "head_at_check": "14d168dd",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "在现有 0.34 双引擎回放中核行来源、首次 SWA 及有效执行向量，复核已复现的反例。",
-    "status": "dev131 四镜像检查通过，容器释放。仍未证明 .88 安装栈的实际分派与写入。",
+    "action": "全量主机回归、离库验证并复核版本影响，保留 qprod130 设备断点，不新增 SDMA 排查。",
+    "status": "dev132 按单 API 启动身份、清单、本代绑定与有序成员关联原行、首次 SWA 和重放。16 Worker 合成测试通过，待离库核对。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9128,7 +9128,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/visual-readers50.md": "b7d4629c2f0084fc3e44f28f1b94c200260fc3074523d63fc75749be38473be4",
       "fault_injection/b3/service_moe.py": "16bc258bb4afa857e70cc01af723b601a32622610843e2c73d0f07f3f1a395a4",
       "fault_injection/b3/service_visual_cache.py": "30e2efc73643e94d4e36fa3f0fa9e5c56b401fd4b12c73bef6a06b508b5402c0",
-      "pyproject.toml": "5ef71f0f0524e9cc4b754fd605c6c2a4282efde39346d30cb33569ca0a4d3d1c",
+      "pyproject.toml": "cfdcd70f65ded81475411ebbca798ea05caaa1f9401c06fbd0947d498250faaa",
       "tests/product_tools/replay_dp2_edges.py": "f4e58c7f967267440bc96a9279bee6b85321612c2c1e544e5f6cf8ce6c7b8fcb",
       "tests/product_tools/replay_moe_config.py": "1213d5b7e77e5254035b3bad2e8c5cce37160f02337c457f511f08a888a9331c",
       "tests/product_tools/replay_replica_gather.py": "689936381140993218c6106dbdaf552c021cf65f557907a3c9f3b104a3497b0e",
@@ -9863,7 +9863,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev130b.md": "d7f7c57d00f4d4e4f79633fc295b98b3f7e7261fd8f5fc55820ea1d38e46cd3a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev130b.md": "8b1431c69e1a15374c422209857588b88e67d0a0a258daf665e89f21f46fba75",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev130b.json": "2685a8153e35e6458a6efaf4fbcdcbd9b5a9fa52e15f8119b67b393e0585a8f3",
-      "tests/product_tools/test_v41_replica_inventory.py": "2f718156650bef857ca1def63ba460debdd91a39657f080898480707abcc4cb0",
+      "tests/product_tools/test_v41_replica_inventory.py": "80891593cbd9e285aca2c09684d769aebbf57a7f92b2a422a34317ec02a4fe86",
       "fault_injection/b3/service_v41_links.py": "06033b27df95debc61ccd7f0d18b542cc71d691293928e0a33fbb51f83754eae",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev131.json": "339855e4086a426e3162dd057087a20cf36a2a84d364246d217baa8e2414c6c3",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev131-installed.json": "525cd65640f939b4d6fa76e34401b6c030ef8d798c46424795b9de9a5af4393f",
@@ -9874,7 +9874,9 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev131.json": "4b40065d98ab63a5eb060ae4eab7020ebfaf4b2f58491d54cfa019ec274a399d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev131.md": "915d35182ca4313b1fbd6fc1e1a3206ec4c66151c5f39035b55574838d16eeca",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev131.md": "246ba490d658c28d547d2b4573aedc4a68e8873f6760758dbed3b78958b8811e",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev131.json": "b2d4f5cf0303ca5e0244e331a7e605ee020cfaaf2ee9284a9bf8d324ddecb574"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev131.json": "b2d4f5cf0303ca5e0244e331a7e605ee020cfaaf2ee9284a9bf8d324ddecb574",
+      "dcatpfi_tools/service_v41_replay.py": "939944a5281b218b4634a19741242fc37e1614de314241a3fb2a94544c608674",
+      "tests/product_tools/test_v41_v2_rows.py": "02f19c09a811beb0ebe0de819eeb5c27e6f9d6dc3b9201a15043be97d26ed552"
     },
     "preflight_only": [
       "qkl12",
@@ -16270,6 +16272,23 @@
       "after_gib": 71,
       "extra_tests": 336,
       "replay_first": "同组同时替换重放或首次 SWA 摘要、布尔引擎号均可过旧审查器，仅 CPU。"
+    },
+    "dev132": {
+      "scope": "V4.1 0.34 MRv2 双引擎重放只读核验",
+      "reference_only": true,
+      "previous": "dev131",
+      "first_errors": [
+        "同 TP 一起替换首次 SWA 或仅对端压缩映射摘要可能通过",
+        "布尔引擎号与编号 0 等值"
+      ],
+      "now_rejected": [
+        "DP2_REPLAY_AXIS_DIGEST",
+        "DP2_REPLAY_RECEIPT",
+        "DP2_REPLAY_COUNTS"
+      ],
+      "targeted_tests": 33,
+      "devices_used": false,
+      "qualification_granted": false
     }
   },
   "device_hold": {

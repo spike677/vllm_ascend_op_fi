@@ -196,6 +196,56 @@ class ReplayV2(unittest.TestCase):
             item['replay']['execution'][0] = 8
         with self.assertRaisesRegex(ValueError,'REPLAY_DP'):
             check(damaged)
+        # A coherent change on the whole TP group used to bypass the
+        # equality check. The first window has its own floor but the same
+        # row mapping. An idle partner can change execution, never its rows.
+        from fault_injection.b3.environment import fingerprint
+        for engine, phase, failure in ((0,'first_swa','FIRST_SWA'),
+                                       (1,'replay','NO_LOCAL_CHANGE')):
+            for recompute in (False,True):
+                damaged = copy.deepcopy(rows)
+                for item in damaged:
+                    if item['engine'] == engine:
+                        axis = item[phase]
+                        axis['rows_sha256'] = 'a'*64
+                        if recompute:
+                            axis['digest'] = fingerprint({k:v for k,v in axis.items() if k!='digest'})
+                with self.assertRaisesRegex(ValueError,failure if recompute else 'AXIS_DIGEST'):
+                    check(damaged)
+        for key, value in (('rank',False), ('engine',False),('schema',1),('generation',True)):
+            invalid = copy.deepcopy(rows)
+            next(x for x in invalid if x['rank']==0)[key]=value
+            with self.assertRaisesRegex(ValueError,'REPLAY_RECEIPT'):
+                check(invalid)
+        self.assertNotIn('positions',str(rows))
+        self.assertNotIn('sequence',str(rows))
+        self.assertNotIn('source_rows',str(rows))
         members[1][3]['identity']['replica']['dp'].reverse()
         with self.assertRaisesRegex(ValueError,'DP_COLUMN'):
             check(rows)
+
+    def test_source_positions_and_owner_must_match_even_when_counts_agree(self):
+        from dataclasses import replace
+        from dcatpfi_tools.service_v41_replay import receipt
+        worker = dict(boot='abc',rank=1,replica=dict(run='sample',engine=0))
+        def emit(step):
+            return receipt(worker,step,generation=1,ordinal=1)
+        step = self.bind()()
+        emit(step)
+        axis = step.replay
+        for wrong in (replace(axis,positions=(99,*axis.positions[1:])),
+                      replace(axis,source_rows=(0,*axis.source_rows[1:])),
+                      replace(axis,spans=(replace(axis.spans[0],sequence='b'),*axis.spans[1:]))):
+            with self.assertRaisesRegex(ValueError,'SOURCE_ROW'):
+                emit(replace(step,replay=wrong))
+        with self.assertRaisesRegex(ValueError,'FIRST_SOURCE'):
+            emit(replace(step,first_swa=replace(step.first_swa,floor=(8,9,10))))
+        peer = self.bind(peer=True)()
+        self.assertNotEqual(peer.original.execution,peer.replay.execution)
+        emit(peer)
+        wrong = replace(peer.replay,positions=(99,*peer.replay.positions[1:]))
+        with self.assertRaisesRegex(ValueError,'PEER_ROWS'):
+            emit(replace(peer,replay=wrong))
+        read = self.bind()
+        self.batch.is_padding[3] = self.s.padding[1] = True
+        emit(read())
