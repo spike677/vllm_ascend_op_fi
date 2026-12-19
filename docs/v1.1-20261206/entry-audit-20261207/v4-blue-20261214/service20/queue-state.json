@@ -22,7 +22,26 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "qprod127r",
+    "manual": true,
+    "scope": "Qwen4 A2 真实权重 DP2×TP1/EP2。独立 dcat 第 11、37 行，双引擎 40 层 W13，保留空载接收侧和源侧映射，融合 W2 不外推。",
+    "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+    "inputs": "fa1385d909669ed8b1a14e2158858986791686b7750ca1419be70a85a7367c0f",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod127r",
+    "cards": [
+      2,
+      5
+    ],
+    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+    "qualification_granted": false,
+    "status": "GUARDED",
+    "check": "136793f4846366337a9d62ed7881316db391633477ddb39087ae976be9007b13",
+    "controller": 602031,
+    "guard": 1797644290.4148483,
+    "deadline": 1797647890.4148483
+  },
   "last_window": {
     "name": "vprod127r",
     "manual": true,
@@ -6698,10 +6717,10 @@
     ],
     "stage": "P2_4_4_Q_FIXED_NUMERIC",
     "scheduled": false,
-    "active": null,
+    "active": "qprod127r",
     "latest": "vprod127r",
-    "next_action": "qprod127r 先核镜像安装、当前两卡和控制器，手工且有界。只补 qprod113 第 11、37 行的定尺度数值。",
-    "updated_at": "2026-12-19T09:36:42+08:00",
+    "next_action": "只监看 qprod127r，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "updated_at": "2026-12-19T09:38:11+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8258,12 +8277,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T09:36:42+08:00",
+    "at": "2026-12-19T09:38:11+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "qprod127r 先核镜像安装、当前两卡和控制器，手工且有界。只补 qprod113 第 11、37 行的定尺度数值。",
-    "status": "vprod127r 已释放并核验，qprod127r 输入已封。",
+    "action": "只监看 qprod127r，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "status": "qprod127r 守卫 602031，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -15563,7 +15582,7 @@
     "dev127qr": {
       "job": "qprod127r",
       "scope": "Qwen4 A2 真实权重 DP2×TP1/EP2。独立 dcat 第 11、37 行，双引擎 40 层 W13，保留空载接收侧和源侧映射，融合 W2 不外推。",
-      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "stage": "GUARDED",
       "inputs": "fa1385d909669ed8b1a14e2158858986791686b7750ca1419be70a85a7367c0f",
       "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
       "commit": "fccbdb278d1e4ee830d0f8c0f54810d6914789cc",
@@ -15571,7 +15590,9 @@
       "baseline": [
         "qprod113-review.json"
       ],
-      "qualification_granted": false
+      "qualification_granted": false,
+      "check_state": "fa56a609cefe0dee49d3dc7e5024f015e12bb8331e9c035b59fa2dfb285cf02d",
+      "precheck": "136793f4846366337a9d62ed7881316db391633477ddb39087ae976be9007b13"
     }
   },
   "device_hold": {
