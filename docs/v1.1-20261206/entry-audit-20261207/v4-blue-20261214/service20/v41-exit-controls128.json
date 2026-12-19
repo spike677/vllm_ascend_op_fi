@@ -1,0 +1,208 @@
+{
+  "archive": "3f9402c8734a6d3916dba435702b0df17cbc5eacf0b0586d0a1de89b6de34c53",
+  "controls": {
+    "before": [
+      "format_OSError"
+    ],
+    "cancel_handler_first": [
+      "log_complete",
+      "close_sockets",
+      "raise_CancelledError",
+      "enqueue_EngineDeadError"
+    ],
+    "cancel_socket": [
+      "log_complete",
+      "close_sockets",
+      "raise_CancelledError",
+      "enqueue_EngineDeadError",
+      "logger_exception",
+      "propagate_EngineDeadError"
+    ],
+    "io_error": [
+      "log_complete",
+      "close_sockets",
+      "raise_OSError",
+      "enqueue_OSError",
+      "logger_exception",
+      "propagate_EngineDeadError"
+    ]
+  },
+  "evidence": {
+    "vprod124-exit.json": {
+      "ack": {
+        "accepted": 17,
+        "api": 0,
+        "complete": 17,
+        "failed": false,
+        "inflight": 0,
+        "unfinished": 0
+      },
+      "archive": "cf46107e0e8456b8e4d8146fd52cc208a795d68f71377af93b3942d9cad9de81",
+      "error_lines": [
+        379,
+        380,
+        381,
+        382,
+        383,
+        384,
+        385,
+        386
+      ],
+      "sha256": "be06a96cfb70403ecc8ddf3881439cbe98d875d1d15a70758cb0f850c41978ae"
+    },
+    "vprod125-exit.json": {
+      "ack": {
+        "accepted": 51,
+        "api": 0,
+        "complete": 51,
+        "failed": false,
+        "inflight": 0,
+        "unfinished": 0
+      },
+      "archive": "3058c5f6778ee8f1d08056ca04a2ac4040feccb3fe44087cb2eb2a3465752ecd",
+      "error_lines": [
+        474,
+        475,
+        476,
+        477,
+        478,
+        479,
+        480,
+        481
+      ],
+      "sha256": "bc971d7771412fd9415826c75eaf6c1c34818b75b58bab671cde6db8d07b2830"
+    },
+    "vprod126-exit.json": {
+      "ack": {
+        "accepted": 21,
+        "api": 0,
+        "complete": 21,
+        "failed": false,
+        "inflight": 0,
+        "unfinished": 0
+      },
+      "archive": "c60b84ae5b64c35d3a8b45e5649a1a0e04e8c6e8c1d01eccdf2937e63e4cf9cb",
+      "error_lines": [
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        401
+      ],
+      "sha256": "aaff2827b1578da0c5062686081dc4f2cc4fa15ecc80f81df3c0f94029209798"
+    },
+    "vprod127-exit.json": {
+      "ack": {
+        "accepted": 34,
+        "api": 0,
+        "complete": 34,
+        "failed": false,
+        "inflight": 0,
+        "unfinished": 0
+      },
+      "archive": "7c98968f2b5bb324438784fa4758e4c1d2b83470713d4af6636f690e588ff744",
+      "error_lines": [
+        459,
+        460,
+        461,
+        462,
+        463,
+        464,
+        465,
+        466
+      ],
+      "sha256": "7dcea8c9139f6752e92eb78d7ec1a56dc2bd7a7f80da35b5bbd335018ec5adb0"
+    },
+    "vprod127r-exit.json": {
+      "ack": {
+        "accepted": 14,
+        "api": 0,
+        "complete": 14,
+        "failed": false,
+        "inflight": 0,
+        "unfinished": 0
+      },
+      "archive": "622633a47d0f33270d601639fa5a3eaac48452d9431ef50758cff9f8f8bf040d",
+      "error_lines": [
+        362,
+        363,
+        364,
+        365,
+        366,
+        367,
+        368,
+        369
+      ],
+      "sha256": "81aa0bc82a81eb5fbc2688e36095f01716b007b2efbe401943bc1edb2ae812fc"
+    },
+    "vprod127s-exit.json": {
+      "ack": {
+        "accepted": 34,
+        "api": 0,
+        "complete": 34,
+        "failed": false,
+        "inflight": 0,
+        "unfinished": 0
+      },
+      "archive": "26fec0b31fb6bc14671d5fb795dae1759b77920bed215243ab2230e9b9e7c5d2",
+      "error_lines": [
+        426,
+        427,
+        428,
+        429,
+        430,
+        431,
+        432,
+        433
+      ],
+      "sha256": "e3a8af2203ad142e701b23ca60d05afc4dc81b80821c93fb65cc4ecc72bc2d22"
+    }
+  },
+  "kind": "CPU_ARCHIVED_METHODS_CONSTRUCTED_INTERLEAVINGS",
+  "launch_semantics": "entrypoints/launchers/launcher.py L263-279. Shutdown runs on executor. This test directly runs engine client shutdown via executor.",
+  "limits": "This demonstrates ambiguous public output under a controlled order. Does not recover the hidden exception or prove the original order. No cleanup status changes. No adaptation to field code.",
+  "matched_precheck_sources": [
+    "v1/engine/async_llm.py",
+    "v1/engine/core.py",
+    "v1/engine/core_client.py"
+  ],
+  "methods": {
+    "utils/async_utils.py": [
+      22,
+      70,
+      77
+    ],
+    "v1/engine/async_llm.py": [
+      296,
+      845
+    ],
+    "v1/engine/core_client.py": [
+      509,
+      766,
+      779,
+      1150,
+      1227
+    ]
+  },
+  "qualification_granted": false,
+  "sources": {
+    "entrypoints/launchers/launcher.py": "17060e357c846cf6b9d94ae8b60e3edee42dcffda9b6199de8986f03756b1709",
+    "entrypoints/openai/api_server.py": "470ff555bdc19f8e17edf4ee7b6ec3f49ff5af0f773e2a7f91bab536e2239109",
+    "utils/async_utils.py": "7ffa1d38eb9a7e692805df5761441c92c49815722e9da47eb80038627a9c1605",
+    "v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+    "v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+    "v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+  },
+  "stack": "v0.32.0rc1 2bb711fb505c",
+  "substitutes": [
+    "no hardware, process group or real model",
+    "socket waits for cancellation. io_error substitutes an OSError on cancel",
+    "no engine manager, empty finalizer, logging and output processor stubs",
+    "executor logging barrier holds handler cancellation until controlled propagation in cancel_socket and io_error",
+    "early explicit handler cancellation during socket close for cancel_handler_first",
+    "before calls the exception formatter alone before cleanup"
+  ]
+}

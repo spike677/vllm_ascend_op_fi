@@ -40,7 +40,8 @@
     "check": "136793f4846366337a9d62ed7881316db391633477ddb39087ae976be9007b13",
     "controller": 602031,
     "guard": 1797644290.4148483,
-    "deadline": 1797647890.4148483
+    "deadline": 1797647890.4148483,
+    "checkpoint": "NATIVE_API_STARTED"
   },
   "last_window": {
     "name": "vprod127r",
@@ -6720,7 +6721,7 @@
     "active": "qprod127r",
     "latest": "vprod127r",
     "next_action": "只监看 qprod127r，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "updated_at": "2026-12-19T09:38:11+08:00",
+    "updated_at": "2026-12-19T09:47:53+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8277,12 +8278,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T09:38:11+08:00",
+    "at": "2026-12-19T09:47:53+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
     "action": "只监看 qprod127r，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "status": "qprod127r 守卫 602031，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
+    "status": "qprod127r 14 个分片加载，两侧 KV 分配，原生 API 健康检查通过。独立 dev128 仅封存离线构建。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -8997,7 +8998,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "f6a81c796eba84c8e3a03cbab3c4f9ec1b7da9b5b791afce816bf62806e4812f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "b8ceb65f5213f35b2b73c126bee9bebe0034f6a00a90a5d3c70f85051147e801",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9690,7 +9691,10 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127r-review.json": "8613e854a918d94e671fc085ee412ced0773110d156f3474705d6d89d442e06a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127r-impact.json": "e359b27e6fe08ddffebcf148afcdfb692cd046fdc4046bf368a3af0a711c9139",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127r-numeric.json": "86579934c3ca41343d096aa61fa40a1df1ff81bab3e956a8cec775b6ff143eaa",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127r-exit.json": "81aa0bc82a81eb5fbc2688e36095f01716b007b2efbe401943bc1edb2ae812fc"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127r-exit.json": "81aa0bc82a81eb5fbc2688e36095f01716b007b2efbe401943bc1edb2ae812fc",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev128.json": "ad36299cac68b5951211d0ecc1bcddeceacb6253019aee9cbbd761617d694d93",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev128-installed.json": "8b904151480d749a679e2b12822cf964877f178a0565047118dc1c20548cede3",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-exit-controls128.json": "3f0a116f0fc0a8feeeb839eb8293cd679f7549397fb48a6ce6444bbdd3502d0b"
     },
     "preflight_only": [
       "qkl12",
@@ -15593,6 +15597,13 @@
       "qualification_granted": false,
       "check_state": "fa56a609cefe0dee49d3dc7e5024f015e12bb8331e9c035b59fa2dfb285cf02d",
       "precheck": "136793f4846366337a9d62ed7881316db391633477ddb39087ae976be9007b13"
+    },
+    "v41_shutdown_controls": {
+      "artifact": "v41-exit-controls128.json",
+      "witnesses": 6,
+      "complete": 171,
+      "inner_error_determined": false,
+      "status": "CHECK_EACH_WINDOW"
     }
   },
   "device_hold": {
