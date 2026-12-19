@@ -71,15 +71,21 @@ class ColumnReaders:
     """
     layer_scope=True
 
-    def __init__(self,owner,ops):
+    def __init__(self,owner,ops,*,inventory=None):
         from fault_injection.b3.service_expert_binding import Inventory
         require(isinstance(owner,OwnerWrites) and owner.phase=='ready' and owner.prepared is None
                 and owner._review.restart_key is not None,'EP_COLUMN_PREPARE')
         group=owner._review
         group.check(owner.identity,owner.operation,owner.proposal)
         layout=group.column_placement()
-        inventory=Inventory(owner.runner,owner.identity,owner.cache,ops,
-                            names=(),ep_reader=type(self),ep_layers=True)
+        if inventory is None:
+            inventory=Inventory(owner.runner,owner.identity,owner.cache,ops,
+                                names=(),ep_reader=type(self),ep_layers=True)
+        else:
+            require(isinstance(inventory,Inventory) and inventory.identity is owner.identity
+                    and inventory.runner is owner.runner and inventory.cache is owner.cache
+                    and inventory.ops is ops and inventory.adapter is type(self),'EP_COLUMN_PIN')
+            inventory.check_observer()
         require(inventory.columns and not inventory.targets and inventory.placement==layout,
                 'EP_COLUMN_BINDING')
         self.owner=owner

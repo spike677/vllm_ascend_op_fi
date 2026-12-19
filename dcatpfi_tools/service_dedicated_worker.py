@@ -67,6 +67,10 @@ def ep_w13():
     return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-w13-snapshots'
 
 
+def ep_resident():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-resident-scales'
+
+
 def ep_layers():
     return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-stack'
 
@@ -144,6 +148,11 @@ def producers():
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     pair=paired_layout()
+    if ep_resident():
+        from .service_ep_resident import POLICY, SCALE_NAME
+        require(pair==('q4',2) and os.environ.get('DCAT_DEDICATED_RECOVERY')==POLICY,
+                'EP_RESTART_DECLARATION_REQUIRED')
+        return (SCALE_NAME,)
     if pair:
         require(task=='visual' or (pair==('q4',2) and (dp_queries() or ep_routes() or ep_layers())),'PAIRED_TASK_SCOPE')
     if producers():
@@ -306,6 +315,25 @@ class DedicatedWorker:
                             row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
                         else:
                             projection_sites(self,data['names'],row)
+            elif ep_resident():
+                if stage=='resolve':
+                    require(data['names'] and set(data['names'])<=set(scope()),'EP_RESIDENT_SCOPE')
+                row=observe(self,stage,dict(data,names=[]) if stage=='resolve' else data)
+                if stage=='identity' and not hasattr(self,'_dcat_resident'):
+                    import torch_npu
+                    from .service_discovery import projection_start,projection_sites
+                    from .service_ep_resident import Resident
+                    x=row['identity']
+                    projection_start(self,x)
+                    cache,error=self._dcat_projection_cache
+                    require(cache is not None and not error,'EP_RESIDENT_BINDING')
+                    inventory={}
+                    projection_sites(self,(),inventory)
+                    self._dcat_resident=Resident(cache,self.model_runner,x,torch_npu,
+                                                 inventory['projection_inventory'])
+                if stage=='resolve':
+                    row['sites']=self._dcat_resident.sites(data['names'])
+                    row['projection_inventory']=self._dcat_resident.report
             elif dp_queries() or ep_w13() or ep_packets():
                 if stage=='resolve':
                     require(data['names'] and set(data['names'])<=set(scope()),'EP_CATALOGUE')
@@ -339,8 +367,12 @@ class DedicatedWorker:
                 checked_replica(self._dcat_service_identity, paired_layout())
             if stage == 'status':
                 torch.npu.synchronize()
-                row.update(binding=list(obj.key) if obj is not None and obj.key is not None else None,
-                           report=ready(obj,self.model_runner),
+                if ep_resident():
+                    binding,report=self._dcat_resident.status()
+                else:
+                    binding=list(obj.key) if obj is not None and obj.key is not None else None
+                    report=ready(obj,self.model_runner)
+                row.update(binding=binding,report=report,
                            encoder=worker(self.model_runner,'v41' if v41() else 'q4'), synchronized=True)
             return row
 
@@ -408,6 +440,15 @@ class DedicatedWorker:
                    operation=data['operation'],name=name,site=data['site'],ok=True)
         with torch.inference_mode():
             torch.npu.synchronize()
+            if ep_resident():
+                check_paired_mode()
+                resident=self._dcat_resident
+                require(obj is None and resident.args[1] is runner and resident.args[2] is x and
+                        getattr(runner,'execute_model_state',None) is None and
+                        not (directory/'isolated').exists(),'EP_RESIDENT_WORKER')
+                row.update(resident.step(stage,data,hold))
+                torch.npu.synchronize()
+                return dict(row,synchronized=True,encoder=worker(runner,'q4'))
             journal=enabling and snapshot_task()
             previous=getattr(self,'_dcat_dp_sequence',None)
             self._dcat_dp_sequence=transition(previous,stage,data['operation'],journal)

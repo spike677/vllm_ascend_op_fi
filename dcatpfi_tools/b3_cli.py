@@ -144,6 +144,13 @@ def _drained_unchanged(result):
 def _render(values,result):
     code=result['exit_code'];name=values.name or 'B.3'
     if code:
+        if result.get('code')=='RESTART_REQUIRED' and result.get('restart_required') is True:
+            confirmed=(result.get('stop_proven') is True and result.get('traffic_released') is False
+                       and result.get('recovery_proven') is False and result.get('release_allowed') is False
+                       and result.get('counts_as_online_clean') is False)
+            return [f'[待重启] {name}',
+                    '全组已停止改写，当前权重仍有改动。' if confirmed else '全组停用状态未证实，请保留现场核对。',
+                    '保持隔离。需单独授权重启专用实例，核验新实例与双引擎恢复后再放流。']
         error = result.get('code','部分 rank 拒绝，请查看详情')
         reason = str(result.get('reason',''))
         if 'SERVICE_READ_ONLY' in reason:
@@ -174,6 +181,8 @@ def _render(values,result):
                 variant=variant_label([r['value'] for r in selected])
                 if variant is None:label='各秩原语或版本不一致'
                 elif variant:label+=' · '+variant
+                if any(r['value'].get('recipe',{}).get('recovery')=='RESTART_REQUIRED' for r in selected):
+                    label+=' · 清理后需整服重启'
                 if not environment['allowed']:label+='；'+refusal_reasons(selected,environment.get('reason'))
                 warnings=any(r['value'].get('warnings') or r['value'].get('environment',{}).get('warnings') for r in selected)
                 lines.append(name+'  '+label+('；源码身份警告（见 show）' if warnings else ''))
@@ -195,15 +204,31 @@ def _render(values,result):
         sources=metadata.get('source_rows',[])
         suffix=('（库行 '+','.join(map(str,sources))+'）') if sources else ('（通用能力）' if metadata else '')
         if metadata.get('limits'):effect+='；最多 '+str(metadata['limits']['max_actual_token_rows'])+' 个有效 token 行，超出整次拒绝'
-        return [name+' · '+title+suffix,'作用：'+effect,'位置：'+location(first['recipe'],rows),state]
+        lines=[name+' · '+title+suffix,'作用：'+effect,'位置：'+location(first['recipe'],rows),state]
+        if first['recipe'].get('recovery')=='RESTART_REQUIRED':
+            lines.append(first['recipe']['restore'])
+        return lines
     if values.verb=='query':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
         if result.get('service') and any(r.get('owner') for r in rows):
-            return service_query(name,result)
+            lines=service_query(name,result)
+            if any(r.get('recipe',{}).get('recovery')=='RESTART_REQUIRED' for r in rows):
+                reports=[row['report'] for row in rows]
+                if all(r.get('joined') is True for r in reports):
+                    lines.append('命中按实际读到变更操作数的持有者、层和步计数。最终输出影响需另核。')
+                elif all(r.get('reason')=='NO_DISPATCH' for r in reports):
+                    lines.append('还没有实际派发，暂未确认消费。')
+                else:
+                    lines.append('各成员步次未对齐，暂未确认消费。')
+                lines.append('清理后服务将保持隔离，恢复需另行授权重启和核验。')
+            return lines
         return [name+' · '+('已开启' if first.get('owner') else '未开启'),
                 '请求 '+str(first.get('request_count',0))+'；调度帧 '+str(first.get('frame_count',0)),
                 '算子调用 '+str(sum(t['applied'] for t in first.get('targets',[])))+
                 '；失败 '+str(sum(t['failed'] for r in rows for t in r.get('targets',[])))]
+    if values.verb=='inject' and result.get('recovery')=='RESTART_REQUIRED':
+        return [f'[已开启] {name}', '仅覆盖声明的路由专家，实际消费请用 query 核实。',
+                '清理会停止改写并隔离实例。恢复服务仍需单独授权重启及新实例核验。']
     elapsed=result.get('elapsed_seconds',0)
     return [f'[已完成] {name} · {elapsed:.3f} 秒',
             '已恢复，可以继续服务' if values.verb=='clean' else

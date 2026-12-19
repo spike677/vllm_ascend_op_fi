@@ -18,7 +18,7 @@ from .service_dedicated_worker import (
     check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine,
     scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task,
     w13_trial, ep_w13, ep_inputs, ep_packets, ep_routes, dp_queries, ep_layers, dp_scales, dp_layers,
-    dp_persistent,
+    dp_persistent, ep_resident,
 )
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, ordered_workers, require, frontend
@@ -188,6 +188,13 @@ class PairedControl:
                 and getattr(self,'weight_layers',None)==dp_layers(),'DP_SNAPSHOT_TASK_DRIFT')
         require(getattr(self,'replicated_queries',False)==dp_queries(),'DP_QUERY_TASK_DRIFT')
         require(getattr(self,'ep_layers',False)==ep_layers(),'DEDICATED_LAYER_DRIFT')
+        require(getattr(self,'resident',False)==ep_resident(),'EP_RESIDENT_DRIFT')
+        if ep_resident():
+            from .service_ep_resident import FILTER
+            require(self.pair==('q4',2) and scope(),'EP_RESIDENT_CONTROL')
+            if action=='enable' and (type(payload) is not dict or payload.get('target_filter')!=FILTER):
+                from .service_control import reject
+                return reject('EXPLICIT_RESTART_SCOPE_REQUIRED',required_filter=FILTER)
         require(getattr(self,'ep_temporary',False)==ep_packets(),'EP_INPUT_DRIFT')
         require(getattr(self,'ep_routing',False)==ep_routes(),'EP_ROUTE_DRIFT')
         require(getattr(self,'ep_snapshots',False)==ep_w13(),'DEDICATED_EP_DRIFT')
@@ -234,14 +241,14 @@ class PairedControl:
                     request_count_source='api_completed_since_enable' if known else 'unknown')
             return reply
         except Exception as exc:
-            if not getattr(self,'ep_routing',False):
+            if not (getattr(self,'ep_routing',False) or getattr(self,'resident',False)):
                 raise
             # A missing rank or uncertain binding is not an aborted observer
             # step. Keep this generation closed. Do not repeat the status RPC.
             self.failure=dict(exit_code=5,code=str(exc)[:256],status_unknown=True,
                               service=self.service, recovery_required=True,
                               traffic_released=False, qualification_granted=False,
-                              recovery_proven=False, ep_status_samples=self._ep_samples,
+                              recovery_proven=False, ep_status_samples=getattr(self,'_ep_samples',None),
                               route_status=getattr(self,'_route_status',[]))
             self.gate.abort(exc)
             return self.failure
@@ -330,6 +337,7 @@ class PairedControl:
         self.ep_temporary=ep_packets()
         self.ep_routing=ep_routes()
         self.ep_layers=ep_layers()
+        self.resident=ep_resident()
         self.replicated_queries=dp_queries()
         self.replicated_snapshots=dp_persistent() or dp_scales()
         self.weight_layers=dp_layers()
@@ -436,6 +444,11 @@ class PairedControl:
 
     async def rpc(self,stage,**payload):
         rows=await self.d.rpc(stage,**payload)
+        if stage=='status' and self.current and getattr(self,'resident',False):
+            from .service_ep_resident import summarize
+            require(tuple(r['rank'] for r in rows)==self.members and
+                    all(r['binding']==self.current['key'] for r in rows),'EP_RESIDENT_STATUS')
+            summarize(self.column_commit,rows)
         if (stage=='status' and (getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False)) and self.current
                 and all(r['binding']==self.current['key'] for r in rows)):
             if getattr(self,'_ep_samples',None) is not None:
@@ -468,6 +481,17 @@ class PairedControl:
         for name in active:
             records={r['rank']:r['sites'][name] for r in rows}
             try:
+                if getattr(self,'resident',False):
+                    from .service_ep_resident import review_sites
+                    result=review_sites(self.census,self.identity,rows,name)
+                    grants={permit(name,item['witness'],rank,self.members,self.boots)
+                            for rank,item in records.items()}
+                    require(len(grants)==1,'EP_RESIDENT_GRANT')
+                    self._resident_sites=rows
+                    sites[name]=dict(result,permit=grants.pop(),
+                                     physical_readers=records[self.members[0]]['dispatch']['readers'],
+                                     bound_paths=rows[0]['sites'][name]['dispatch']['paths'])
+                    continue
                 if getattr(self,'replicated_queries',False):
                     ordered = [records[r] for r in self.members]
                     adapter=projection_adapter()
@@ -594,6 +618,8 @@ class PairedControl:
         if enable:
             witnesses={r:x['witness'] for r,x in ev['discovery'].items()}
             pinned=dict(site=site,witnesses=witnesses,permit=ev['permit'])
+            if getattr(self,'resident',False):
+                pinned['physical_readers']=ev['discovery'][str(self.members[0])]['dispatch']['readers']
             if self.grouped:
                 pinned['readers']=ev['discovery'][str(self.members[0])]['dispatch']['readers']
         else:
@@ -643,7 +669,8 @@ class PairedControl:
 
         domain=None
         blocks=[]
-        async def work(stage,*,outcome=None):
+        resident=getattr(self,'resident',False)
+        async def work(stage,*,outcome=None,column=None):
             extra={}
             if snapshots and stage in ('drained','applied'):
                 budget='allocation_budget' if stage=='drained' else 'remaining_budget'
@@ -653,6 +680,13 @@ class PairedControl:
                 from fault_injection.b3.environment import fingerprint
                 save(g.root/'hold',dict(hold,stage=stage,domain_digest=fingerprint(domain)))
                 extra['domain']=domain
+            elif resident:
+                marker=dict(hold,stage=stage)
+                if column is not None:
+                    from fault_injection.b3.environment import fingerprint
+                    marker['column_commitment']=fingerprint((self.members,column))
+                save(g.root/'hold',marker)
+                extra.update(column=column,ordered=list(self.members))
             else:
                 save(g.root/'hold',dict(hold,stage=stage,**extra))
             responses=await call('collective_rpc','dcat_visual_step',50,
@@ -691,7 +725,7 @@ class PairedControl:
                     require(enable and stage in ('budget','drained','reserved','applied') and row['refused'] is True
                             and row['binding'] in (None,key),'UNCERTAIN_REFUSAL')
                     ev.setdefault('first_refusal',row)
-                elif enable and stage in ('budget','drained','reserved','applied'):
+                elif enable and stage in ('budget','drained','reserved','applied','prepared','attached'):
                     require(row['permit']==data['permit'] and row['witness']==data['witnesses'][str(rank)],
                             'WORKER_GRANT_DRIFT')
             return rows
@@ -793,12 +827,19 @@ class PairedControl:
         if admitted and snapshots:
             admitted=await barrier('reserved','remaining_budget',prepared=prepared)
         if not admitted:
+            require(not resident,'EP_RESIDENT_DECLINED')
             outcome='no_write'
             require(all(r['no_write_proven'] is True and (not snapshots or r['snapshot_bytes_held']==0)
                         for r in await work(outcome)),'NO_WRITE')
         else:
-            applied=await work('applied')
+            if resident and enable:
+                from .service_ep_resident import commit_columns
+                applied=await commit_columns(self,ctx,name,op,prepared,work,ev)
+                pinned['column_decision']=self.column_commit.attachments
+            else:
+                applied=await work('applied')
             committed=all(r['ok'] for r in applied)
+            require(not resident or enable and committed,'EP_RESIDENT_NO_RELEASE')
             if committed and snapshots:
                 try:
                     check_group(CONTRACTS[name].mode,sites,prepared,applied,placement=placement)
@@ -880,7 +921,8 @@ class PairedControl:
         self.completed=0
         self.completed_at_enable=after[0].get('complete') if armed and self.census['api_count']==1 else None
         return dict(exit_code=0 if outcome=='applied' else 4,outcome=outcome,ranks=verified,
-                    active_key=self.current,recovery_proven=not armed,qualification_granted=False)
+                    active_key=self.current,recovery_proven=not armed,qualification_granted=False,
+                    **(dict(recovery='RESTART_REQUIRED',counts_as_online_clean=False) if resident else {}))
 
 
 def worker_rows(responses,groups,engines,boots):

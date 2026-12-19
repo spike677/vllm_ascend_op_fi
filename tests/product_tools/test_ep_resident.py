@@ -1,0 +1,336 @@
+"""Installed W4 restart policy, ordered TP pairs, no physical cards."""
+import asyncio
+from contextlib import ExitStack
+from dataclasses import replace
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import time
+import unittest
+from unittest.mock import patch
+
+import test_expert_slots as slots
+from test_ep_column_call import Replay
+# Load before any patch.dict(sys.modules) fixture. Restoring a snapshot
+# without this module can leave a stale package attribute from another test.
+from dcatpfi_tools import service_ep_column_call as calls
+from dcatpfi_tools.service_ep_commit import ColumnCommit
+from dcatpfi_tools import service_ep_resident as ep
+from dcatpfi_tools.service_replica_target import ExpertWriteGroup
+from dcatpfi_tools.service_transition_evidence import Transition
+
+
+def wire(value):
+    return json.loads(json.dumps(value,allow_nan=False))
+
+
+class ResidentCases(unittest.TestCase):
+    def setUp(self):
+        case=slots.ExpertScaleReview('test_ep4_gather_tensor_receipts')
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.column_env()
+        self.view=view=asyncio.run(slots.startup(2))
+        self.owners=[]
+        self.blocks=[]
+        self.rows=view['sites']
+        for i,row in enumerate(self.rows):
+            (cache,runner,identity,boot),_,blocks=slots.owner_fixture(
+                2,i,view=view,sp=False,columns=True)
+            resident=ep.Resident(cache,runner,identity,sys.modules['torch_npu'],row['projection_inventory'])
+            self.owners.append(resident)
+            self.blocks.append(blocks)
+            row['sites']=resident.sites(ep.NAMES)
+        self.census=slots.merge_views([view])
+        self.ranks=tuple(r['rank'] for r in self.rows)
+        self.boots={str(r['rank']):r['boot'] for r in self.rows}
+        self.ctx=Transition(self.census['run'],3,'dcat-'+'e'*32,self.ranks,True,True,False,'enable')
+        self.op='first'
+        self.file=Path(self.enterContext(TemporaryDirectory())).resolve()/'permit.json'
+        self.enterContext(patch.dict(os.environ,DCAT_SERVICE_TRIAL_FILE=str(self.file)))
+        self.addCleanup(lambda:self.file.chmod(0o600) if self.file.exists() else None)
+
+    def grant(self,name):
+        import hashlib
+        proof=ep.review_sites(self.census,self.view['identity'],self.rows,name)
+        witnesses={r:t['witness'] for r,t in proof['discovery'].items()}
+        record=dict(boots=self.boots,expires=int(time.time())+1440,
+                    scope='isolated-development',targets={name:witnesses})
+        self.file.write_text(json.dumps(record),encoding='utf-8')
+        self.file.chmod(0o400)
+        return dict(site=proof['site'],witnesses=witnesses,boots=self.boots,
+                    permit=hashlib.sha256(self.file.read_bytes()).hexdigest())
+
+    def test_read_only_rejects_other_variant_or_stale_permission(self):
+        data=self.grant(ep.W4_CODE)
+        first,second=self.owners[:2]
+        self.assertNotEqual(first.records[ep.W4_CODE]['witness'],first.records[ep.SCALE_NAME]['witness'])
+        self.assertEqual(first.records[ep.W4_CODE]['dispatch']['primitive']['encoding_bits'],4)
+        with self.assertRaisesRegex(ValueError,'EP_RESIDENT_GRANT'):
+            first.enable('proposal',self.ctx,ep.SCALE_NAME,self.op,data)
+        self.assertFalse(first.reader)
+        self.file.chmod(0o600)
+        self.file.unlink()
+        with self.assertRaisesRegex(ValueError,'SERVICE_READ_ONLY'):
+            second.enable('proposal',self.ctx,ep.W4_CODE,self.op,data)
+        self.assertTrue(all(not worker.binding and not worker.reader for worker in self.owners))
+
+    def test_no_default_grant_no_topology_fallback(self):
+        from dcatpfi_tools.service_dedicated_worker import scope
+        with patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-ep-resident-scales',
+                        DCAT_DEDICATED_DP='isolated-q4-2x2',DCAT_DEDICATED_RECOVERY=''):
+            self.assertRaisesRegex(ValueError,'EP_RESTART_DECLARATION_REQUIRED',scope)
+            os.environ['DCAT_DEDICATED_RECOVERY']=ep.POLICY
+            self.assertEqual(scope(),(ep.SCALE_NAME,))
+            for layout in ('isolated-q4-2x1','isolated-q4-1x2','isolated-v41-2x8'):
+                os.environ['DCAT_DEDICATED_DP']=layout
+                self.assertRaisesRegex(ValueError,'EP_RESTART_DECLARATION_REQUIRED',scope)
+
+    def test_all_declared_w4_code_layers(self):
+        self.run_scope(ep.W4_CODE)
+
+    def test_all_declared_layers_through_both_engines(self):
+        self.run_scope(ep.SCALE_NAME)
+
+    def run_scope(self,name):
+        data=self.grant(name)
+        def stage(stage,**kw):
+            return wire([w.enable(stage,self.ctx,name,self.op,dict(data,**kw)) for w in self.owners])
+        proposals=stage('proposal')
+        group=ExpertWriteGroup.review(self.census,self.view['identity'],self.rows,proposals,
+                                      operation=self.op,name=name)
+        from fault_injection.b3.service_snapshot_ownership import Owners
+        groups=Owners.bind(self.census,self.view['identity']).tp
+        tx=ColumnCommit(group,self.ctx,groups=groups,boots=self.boots)
+        record=wire(ep.as_group(tx.group))
+        altered=wire(record)
+        altered['body']['restart_key'][1]='not-the-owner'
+        self.assertRaises(ValueError,ep.from_group,altered,self.ctx,name,self.op)
+        votes=stage('prepared',review=record)
+        self.assertTrue(all(w.reader.inventory is w.inventory for w in self.owners))
+        self.assertEqual(tx.prepare(votes)['actual_copies'],0)
+        applied=stage('applied',votes=votes)
+        counts=tx.wrote(applied)
+        layers=tuple(s.layer for s in self.owners[0].inventory.layers)
+        self.assertEqual(layers,tuple(range(40)))
+        self.assertEqual(counts['logical_projections'],len(layers)*256*3)
+        self.assertGreater(counts['actual_copies'],0)
+        acks,observed,stops=[],[],[]
+        off=replace(self.ctx,action='disable')
+        for i,w in enumerate(self.owners):
+            with ExitStack() as stack:
+                replay=Replay(w.reader,stack)
+                acks.append(w.enable('attached',self.ctx,name,self.op,dict(data,readbacks=applied)))
+                if i==3:
+                    # Cleanup remains possible when the original permit has expired.
+                    self.file.chmod(0o600)
+                    self.file.unlink()
+                for layer in replay.layers:
+                    layer.forward()
+                observed.append(w.observe())
+                self.assertEqual(len(observed[-1]),len(layers))
+                stops.append(w.stop(off,name,'stop'))
+                self.assertFalse(w.binding)
+                self.assertEqual(w.phase,'restart_pending')
+                self.assertRaises(ValueError,w.enable,'proposal',self.ctx,name,'late',data)
+        tx.attached(wire(acks))
+        evidence=tx.consumed(wire(observed))
+        self.assertEqual(evidence['layer_pairs'],len(layers)*24)
+        self.assertEqual(evidence['remote_to_idle'],len(layers)*12)
+        hold=tx.stopped(off,'stop',wire(stops))
+        self.assertEqual((hold['stop_proven'],hold['traffic_released'],hold['recovery_proven']),
+                         (True,False,False))
+
+    def test_stages_through_the_exclusive_controller(self):
+        self.through_cli(False)
+
+    def test_registry_through_the_exclusive_controller(self):
+        self.through_cli(True)
+
+    def through_cli(self,registry):
+        from types import SimpleNamespace as NS
+        from copy import copy
+        from test_dedicated_wide import in_process
+        from dcatpfi_tools import service_dedicated as dp
+        self.assertIs(calls,sys.modules[calls.__name__])
+        from dcatpfi_tools import b3_cli, b3_registry
+        from contextlib import redirect_stdout
+        from io import StringIO
+        import torch
+        name=ep.SCALE_NAME
+        self.grant(name)
+        root=self.file.parent
+        paused=False
+        log=[]
+        local=self.view['frontend']
+        by_rank={w.rank:w for w in self.owners}
+        frames={}
+        tp=self.census['tp']
+        # Separate native operator objects on each CPU owner.
+        for w in self.owners:
+            w.inventory.ops=copy(w.inventory.ops)
+        def encoder():
+            return dict(request_inputs=0,caches=dict(encoder_outputs=0))
+
+        from dcatpfi_tools import service_dedicated_worker as worker
+        def rpc(w,method,stage,data):
+            cache,runner,x,_=w.args
+            replica=x['replica']
+            def group(axis):
+                ids=replica[axis]
+                if axis=='dp':
+                    actual=w.inventory.layers[0].module.moe_config.dp_group
+                    self.assertEqual(actual.ranks,ids)
+                    actual.rank,actual.world_size,actual.rank_in_group=w.rank,len(ids),ids.index(w.rank)
+                    return actual
+                return NS(rank=w.rank,ranks=ids,world_size=len(ids),rank_in_group=ids.index(w.rank))
+            world=NS(**{'get_'+k+'_group':(lambda axis=k:group(axis)) for k in ('world','tp','dp','ep')})
+            config=runner.vllm_config.parallel_config
+            config.data_parallel_rank=replica['engine']
+            config.enable_elastic_ep=config.enable_dbo=False
+            config.prefill_context_parallel_size=config.decode_context_parallel_size=1
+            host=worker.DedicatedWorker()
+            host.rank=replica['worker_rank']
+            host.model_runner=runner
+            host._dcat_projection_cache=(cache,None)
+            host._dcat_service_identity=x
+            host._dcat_resident=w
+            with patch.object(worker,'environment',return_value=root), \
+                    patch.object(worker,'worker',return_value=encoder()), \
+                    patch.dict(sys.modules,{'vllm.distributed.parallel_state':world}), \
+                    patch.object(torch,'npu',NS(synchronize=lambda:None),create=True):
+                return getattr(host,method)(stage,wire(data))
+
+        async def status(stage,**payload):
+            return [rpc(w,'dcat_service',stage,dict(boots=self.boots,**payload)) for w in self.owners]
+
+        async def utility(method,*args):
+            nonlocal paused
+            log.append(method)
+            if method=='is_scheduler_paused':
+                return [paused,paused]
+            if method=='has_work':
+                return [False,False]
+            if method=='is_running':
+                return [True,True]
+            if method=='pause_generation':
+                self.assertTrue(not paused and not (root/'open').exists() and args==('wait',False))
+                paused=True
+            elif method=='resume_scheduler':
+                self.assertTrue(paused)
+                paused=False
+            elif method=='reset_prefix_cache':
+                self.assertTrue(paused)
+                return [True,True]
+            elif method=='collective_rpc':
+                stage,data=args[2]
+                self.assertTrue(paused and not (root/'open').exists())
+                log.append(stage)
+                hold=dp.read_record(root/'hold')
+                result=[]
+                for e in local['engines']:
+                    rows=[]
+                    for r in reversed(tp[e]):
+                        w=by_rank[r]
+                        if stage=='attached':
+                            replay=Replay(w.reader,self.enterContext(ExitStack()))
+                            frames[r]=replay,torch.ops._C_ascend,calls.local_schedule
+                            self.assertEqual(calls.local_schedule.__module__,Replay.__module__)
+                        item=rpc(w,'dcat_visual_step',stage,data)
+                        rows.append(wire(item))
+                    result.append(rows)
+                return result
+            else:
+                self.assertEqual(method,'reset_encoder_cache')
+            return [None,None]
+
+        async def barrier(*args):
+            return [dict(accepted=5,complete=5)]
+        client=NS(call_utility_all_async=utility)
+        discovery=NS(front=local,groups=tp,members=self.ranks,identity=self.view['identity'],
+                     client=client,engine=NS(engine_core=client),rpc=status,args=None,boots=self.boots)
+        gate=NS(root=root,index=0,local=discovery,inflight=0,completed=0,confirm=barrier,quarantined=False)
+        gate.abort=lambda reason:dp.PairGate.abort(gate,reason)
+        dp.save(root/'open',dict(run=self.ctx.service))
+        self.enterContext(patch.dict(os.environ,DCAT_SERVICE_PROFILE='q4',DCAT_DISCOVERY_RUN_ID=self.ctx.service,
+                                    DCAT_DEDICATED_TASK='q4-ep-resident-scales',
+                                    DCAT_DEDICATED_RECOVERY=ep.POLICY,DCAT_DEDICATED_DP='isolated-q4-2x2'))
+        self.enterContext(patch.object(dp,'lease',in_process))
+        self.enterContext(patch.object(dp,'frontend',return_value=local))
+        controller=dp.PairedControl(gate,self.census)
+        def run(action,**kw):
+            return asyncio.run(controller.command(action,kw))
+        request=dict(name=name,owner=self.ctx.owner)
+        public='weight.scale_corruption'
+        self.enterContext(patch.dict(os.environ,DCAT_B3_OPERATIONS=str(root/'ops')))
+        os.environ.pop('DCAT_CAPABILITY_DEPLOYMENT',None)
+        def command(cli,verb,*args):
+            captured=StringIO()
+            with redirect_stdout(captured):
+                code=cli.main([verb,public,*args],names={public},
+                              transport=lambda action,payload:run(action,**payload))
+            out=captured.getvalue()
+            receipt=Path(out.split('JSON_FILE=')[-1].strip())
+            self.assertEqual(receipt.parent,(root/'ops'))
+            result=json.loads(receipt.read_text(encoding='utf8'))
+            self.assertEqual(code,result['exit_code'])
+            if code in (0,5):
+                self.assertIn('重启',out)
+            return result
+        cli=b3_registry if registry else b3_cli
+        shown=command(cli,'show')
+        self.assertEqual(shown['exit_code'],0,shown.get('code'))
+        recipe=shown['ranks'][0]['value']['recipe']
+        self.assertEqual((recipe['execution_scope'],recipe['recovery']),('all_routed_w4_only',ep.POLICY))
+        self.assertIn('重启',recipe['restore'])
+        self.assertEqual(len(shown['ranks'][0]['value']['targets']),40)
+        self.assertEqual(run('enable',**request)['exit_code'],4)
+        self.assertFalse(log)
+        reply=command(cli,'enable' if registry else 'inject','--module-glob',ep.FILTER['module_glob'])
+        self.assertEqual(reply['exit_code'],0,reply.get('code',reply.get('reason')))
+        self.assertLess(len(json.dumps(reply,allow_nan=False).encode()),8*1024*1024)
+        self.assertTrue((root/'open').exists() and not paused)
+        self.assertEqual(log.count('attached'),1)
+        self.assertEqual(run('enable',target_filter=ep.FILTER,**request)['exit_code'],4)
+        self.assertEqual(log.count('applied'),1)
+        status0=run('status')
+        self.assertEqual(status0['exit_code'],0,status0.get('code'))
+        self.assertEqual(status0['ranks'][0]['value']['report']['reason'],'NO_DISPATCH')
+        no_calls=asyncio.run(status('status'))
+        no_calls[-1]['report']['columns'][0]['boot']='old'
+        self.assertRaisesRegex(ValueError,'EP_RESIDENT_STATUS',ep.summarize,controller.column_commit,no_calls)
+        for r,(replay,ops,schedule) in frames.items():
+            with patch.object(torch.ops,'_C_ascend',ops),patch.object(calls,'local_schedule',schedule):
+                for layer in replay.layers:
+                    layer.forward()
+            self.assertIsNone(by_rank[r].reader.session.first_failure)
+        observed=command(cli,'status' if registry else 'query')
+        self.assertEqual(observed['exit_code'],0,observed.get('code'))
+        summary=observed['ranks'][0]['value']['report']['service_totals']
+        self.assertEqual((summary['steps'],summary['tokens'],summary['remote_to_idle']),(1,3,480))
+        traffic=[r['value']['report'] for r in observed['ranks']]
+        self.assertEqual(sum(r['owner_pairs']['actual_pairs'] for r in traffic),960)
+        self.assertEqual(sum(r['owner_pairs']['remote_idle'] for r in traffic),480)
+        self.assertTrue(all(r['attempts']['hits']==40 for r in traffic))
+        self.assertTrue(all(r['actual_consumption'] and r['changed_operand_read']
+                            and not r['final_contribution_proven'] for r in traffic))
+        self.assertTrue(all(len(r['layer_reads'])==40 for r in traffic))
+        self.assertTrue(all(len(set(x['orders'] for x in r['layer_reads']))==1 for r in traffic))
+        self.assertTrue(all(r['value']['targets'][0]['applied']==40 for r in observed['ranks']))
+        self.file.chmod(0o600)
+        self.file.unlink()
+        key=wire(controller.current)
+        self.assertEqual(run('clean',expected=dict(key,owner='stale'))['exit_code'],4)
+        end=command(cli,'disable' if registry else 'clean')
+        self.assertEqual(end['code'],ep.POLICY,end['code'])
+        self.assertTrue(end['stop_proven'] and gate.quarantined and paused)
+        disclosure=b3_cli.render(NS(name=public,verb='clean'),end)
+        self.assertIn('全组已停止改写',disclosure[1])
+        unresolved=b3_cli.render(NS(name=public,verb='clean'),dict(end,stop_proven=False))
+        self.assertIn('未证实',unresolved[1])
+        self.assertFalse((root/'open').exists() or end['traffic_released'] or end['recovery_proven'])
+        self.assertEqual((log.count('applied'),log.count('resume_scheduler')),(2,1))
+        self.assertEqual(run('clean',expected=key)['code'],ep.POLICY)
+        self.assertEqual(log.count('applied'),2)

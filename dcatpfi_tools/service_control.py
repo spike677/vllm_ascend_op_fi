@@ -33,6 +33,20 @@ def site_recipe(controller, name, identity, selected):
     """Report the resolved reader plan. A generic name alone is not a dispatch."""
     site=selected.get('site')
     result=recipe(name,identity,site)
+    if getattr(controller,'resident',False):
+        from .service_ep_resident import SCALE_NAME, POLICY, METHOD
+        if name==SCALE_NAME:
+            result.update(restore='停用后保持整服隔离，需单独授权重启并核验新实例。不能在线恢复。',
+                          recovery=POLICY,requires_restart_authorization=True,
+                          execution_scope='all_routed_w4_only', counts_as_online_clean=False,
+                          consumer=None)
+            if site:
+                descriptor=controller.pinned if selected is controller.current else selected
+                check(descriptor and descriptor['site']==site,'EP_RESIDENT_SITE')
+                readers=descriptor['physical_readers']
+                result.update(consumer=','.join(sorted(set(readers['w13']) | {readers['w2']})),
+                              reader_bindings=readers,physical_binding=METHOD)
+        return result
     if not grouped_recipe(controller) or not site:
         return result
     from fault_injection.b3.service_catalogue import CONTRACTS, PROJECTION
@@ -288,7 +302,7 @@ class Controller:
             # belongs to the live owner, which switch releases on success.
             # Resolve it before the transition, while holding the same lock.
             route_environment=None
-            if getattr(self,'ep_routing',False):
+            if getattr(self,'ep_routing',False) or getattr(self,'resident',False):
                 route_environment=self.environment(name,selected if enable else self.current)
             start = time.monotonic()
             try:
