@@ -30,11 +30,83 @@ def device_extent(name, value):
         check(logical*size<=value['nbytes']==units*size<=backing, 'STORAGE')
 
 
-def field_integrity(entries):
+def expert_fields(root, fact, entries):
+    """Independently reconstruct the expected representation from slot geometry.
+
+    A retained FP32 table, a private list and a list of views have distinct
+    evidence. Do not accept an alias in place of a physical table.
+    """
+    from fault_injection.b3.service_expert_domain import verify_sizes
+    sizes=verify_sizes(fact)
+    form=fact['storage_form']
+    check(form in ('stacked','listed','mega_views'),'W8_FORM')
+    n,h,m=fact['slots'],fact['hidden'],fact['intermediate']
+    prefix=root+'.'
+    check(root.endswith('.experts') and root.split('.')[0].isdigit(), 'W8_LAYER')
+    present={k[len(prefix):] for k in entries if k.startswith(prefix)}
+    physical=set()
+    sidecars=set()
+
+    def strides(shape):
+        result=[]
+        size=1
+        for d in reversed(shape):
+            result.append(size)
+            size*=d
+        return list(reversed(result)),size
+
+    def table(name,shape,kind,unit,*,flat=False,aliases=False):
+        listed=form=='listed'
+        for i in range(n if listed else 1):
+            label=name+'_list.'+str(i) if listed else name
+            key=prefix+label
+            dims=shape if listed else [n*shape[0]] if flat else [n]+shape
+            stride,count=strides(dims)
+            value=entries.get(key,{})
+            check(value.get('shape')==dims and value.get('stride')==stride
+                  and value.get('dtype')==kind and value.get('nbytes')==count*unit
+                  and value.get('offset')==0 and not {'alias','view','empty_bias'}.intersection(value),
+                  'W8_TABLE_'+label)
+            physical.add(label)
+        if aliases and form=='mega_views':
+            view_stride,step=strides(shape)
+            for i in range(n):
+                key=prefix+'cann_mega_moe_'+name+'_list.'+str(i)
+                expected=dict(view=prefix+name,slot=i,offset=i*step,shape=shape,stride=view_stride,dtype=kind)
+                check(canonical(entries.get(key))==canonical(expected),'W8_VIEW')
+                sidecars.add(key)
+
+    for role,short,k,c in (('w13','w1',h,2*m),('w2','w2',m,h)):
+        row=fact['operands'][role]
+        table(role+'_weight',[k,c],'torch.int8',1,aliases=True)
+        if form!='listed' or role=='w2':
+            table(role+'_weight_scale',[c],'torch.bfloat16',2)
+        if row['fp32']:
+            table(role+'_weight_scale_fp32',[c],'torch.float32',4)
+        if row['fused']:
+            table('fused_'+short+'_scale',[c],'torch.int64',8,flat=True,aliases=True)
+        marker=prefix+'fused_'+short+'_scale_bias.0'
+        if marker in entries:
+            check(row['fused'] and canonical(entries[marker])==canonical(dict(empty_bias=True)),
+                  'W8_BIAS_MARKER')
+            sidecars.add(marker)
+    extra=present-physical-{k[len(prefix):] for k in sidecars}
+    check(extra<={'ascend_expert_map','w13_weight_offset','w2_weight_offset'}
+          and all('alias' not in entries[prefix+k] for k in extra),'W8_UNDECLARED')
+    check(len(physical)==sizes['weight_objects']+sizes['scale_objects'] and
+          sum(entries[prefix+k]['nbytes'] for k in physical)==sizes['weight_bytes']+sizes['scale_bytes'],
+          'W8_PHYSICAL')
+    return sidecars
+
+
+def field_integrity(entries, *, sidecars=()):
     check(entries, 'EMPTY')
     for name, value in entries.items():
+        if name in sidecars:
+            continue
+        check('view' not in value and 'empty_bias' not in value,'UNKNOWN_VIEW')
         if 'alias' in value:
-            check(set(value)=={'alias'} and value['alias'] in entries and 'alias' not in entries[value['alias']],
+            check(set(value)=={'alias'} and value['alias'] in entries and value['alias'] not in sidecars and 'alias' not in entries[value['alias']],
                   'UNOWNED_ALIAS')
         else:
             if str(value.get('device','')).startswith('npu:'):
@@ -59,24 +131,33 @@ def compare(before,after,expected):
               and not record['missing'] and not record['rejected']
               and set(record['methods'])==expected and record['entries_sha256']==canonical(record['entries']),
               'INCOMPLETE_REFERENCE')
-        check(record['read_bytes']==field_integrity(record['entries']),'BYTE_COUNT')
+        layouts=record.get('expert_layouts',{})
+        check(not layouts or set(layouts)=={r for r in expected if r.endswith('.experts')},
+              'W8_DECLARATIONS')
+        sidecars=set()
+        for key,info in layouts.items():
+            sidecars.update(expert_fields(key,info,record['entries']))
+        check(record['read_bytes']==field_integrity(record['entries'],sidecars=sidecars),'BYTE_COUNT')
         names={key: set() for key in expected}
         for name in record['entries']:
             layer,role,part=name.split('.',2)
             names[layer+'.'+role].add(part.split('.')[0])
         for key,fields in names.items():
+            if key in layouts:
+                continue
             if key.endswith('.experts'):
                 check(all(({w+'_weight',w+'_weight_list'} & fields) and w+'_weight_scale' in fields
                           for w in ('w13','w2')),'EXPERT_COMPANIONS')
             else:
                 check({'weight','weight_scale'}<=fields,'WEIGHT_OR_SCALE')
     check(before['binding']!=after['binding'],'STALE')
+    check(canonical(before.get('expert_layouts'))==canonical(after.get('expert_layouts')),'W8_LAYOUT_CHANGE')
     check(all(after[k]==before[k] for k in ('manifest','methods','modules','selection')),'ROLE_DRIFT')
     check(set(before['entries'])==set(after['entries']),'OBJECT_SET')
     changes=[k for k,v in before['entries'].items() if after['entries'][k]!=v]
     return dict(changes=changes,matched=not changes,keys=len(before['entries']),
                 byte_count=before['read_bytes'],sha256=before['entries_sha256'],
-                physical=sum('alias' not in v for v in before['entries'].values()),
+                physical=sum('nbytes' in v for v in before['entries'].values()),
                 quantities=dict(Counter(k.split('.',2)[-1].split('.')[0] for k in before['entries'])))
 
 
@@ -214,3 +295,56 @@ def report(read,plan_bytes,expected_software):
                 ranks=parts,source=ev['before'][0]['source'],native=ev['native'],observation_s=[timing[0],timing[2]],reload_s=timing[1],
                 same_tokens=first['tokens']==second['tokens'],same_text=first['text']==second['text'],
                 no_fault=True,raw=raw,qualification_granted=False,damaged_weight_recovery_proven=False)
+
+def replacement_identity(startup, initial):
+    """Read the verified API/DP2 roster and idle receipts, without sending RPCs."""
+    import re
+    from dcatpfi_tools.service_replicas import merge_views
+    from fault_injection.b3.service_snapshot_ownership import Owners
+    census=merge_views(startup)
+    api=startup[0]
+    rows=api['identity']
+    owners=Owners.bind(census,rows)
+    check(api.get('dedicated') is True and api['frontend']['api_index']==0
+          and initial['service']==owners.service and type(initial['exit_code']) is int
+          and initial['exit_code']==0 and initial['active_key'] is None
+          and initial['qualification_granted'] is False and type(initial['inflight']) is int
+          and initial['inflight']==0 and not initial['sites']
+          and canonical(initial['identity'])==canonical(rows),'REPLACEMENT_INITIAL')
+    check(len(initial['ranks'])==len(owners.members),'REPLACEMENT_COUNT')
+    stable=[]
+    for row,r,status in zip(rows,owners.members,initial['ranks'],strict=True):
+        idle=dict(frame_count=0,owner=None,recipe={},report=dict(idle=True,pins=0),
+                  request_count=0,targets=[],trace=None)
+        check(status['ok'] is True and type(status['rank']) is int and status['rank']==r
+              and canonical(status['value'])==canonical(idle),'REPLACEMENT_BUSY')
+        code=row['software']['sha256']
+        check(type(code) is str and re.fullmatch('[0-9a-f]{64}',code)
+              and code==rows[0]['software']['sha256'] and row['eager'] is True
+              and row['plugin'] is False,'REPLACEMENT_SOFTWARE')
+        stable.append(dict(rank=r,replica={k:v for k,v in row['replica'].items() if k!='run'},
+                  software=code,worker={k:row[k] for k in ('profile','versions','runtime','hardware',
+                      'capacity','prefix','async_scheduling','measure')}))
+    check(api['api_boot'] not in owners.boots,'REPLACEMENT_DUPLICATE')
+    scope=dict(frontend={k:v for k,v in api['frontend'].items() if k!='run'},
+               scheduler=api['scheduler_sources'],workers=stable)
+    check(scope['scheduler'],'REPLACEMENT_SCHEDULER')
+    return owners,api['api_boot'],canonical(scope)
+
+
+def replacement_pair(old, new):
+    """Necessary conditions only. Different workers do not prove a new EngineCore.
+
+    Inputs are (startup.json, initial.json) pairs. Matching these reports
+    never lifts isolation or substitutes for the original loader/field proof.
+    """
+    a,api_a,scope_a=replacement_identity(*old)
+    b,api_b,scope_b=replacement_identity(*new)
+    check(a.service!=b.service and not {api_a,*a.boots}.intersection({api_b,*b.boots}),
+          'REPLACEMENT_STALE')
+    check(scope_a==scope_b,'REPLACEMENT_SCOPE')
+    return dict(old=a.service,new=b.service,workers=len(b.members),tp=b.tp,ep=b.ep,
+                scope=scope_b,api_workers_changed=True,release_allowed=False,
+                recovery_proven=False,qualification_granted=False,
+                missing=['authorized_operation','engine_generations','original_loading_source',
+                         'fields_and_rebind','cache_isolation','fresh_requests_and_final_audit'])

@@ -10,8 +10,15 @@ from fault_injection.b3.environment import fingerprint
 
 
 def review(control, rows, stage, operation, before=None):
-    require(isinstance(rows,(tuple,list)) and len(rows)==len(control.members),'RELOAD_COUNT')
-    for rank,row in zip(control.members,rows,strict=True):
+    require(stage in ('before','after') and (before is None)==(stage=='before')
+            and isinstance(rows,(tuple,list)) and len(rows)==len(control.members)>0
+            and len(set(control.members))==len(control.members)
+            and all(type(r) is int and r>=0 for r in control.members),'RELOAD_COUNT')
+    if before is not None:
+        # Disallow stale, partial or reordered references even when the tensor
+        # contents of two replicas happen to be identical.
+        review(control,before,'before',operation)
+    for i,(rank,row) in enumerate(zip(control.members,rows,strict=True)):
         require(row['run']==control.service and row['operation']==operation and row['phase']==stage
                 and type(row['rank']) is int and row['rank']==rank and row['boot']==control.boots[str(rank)]
                 and row['synchronized'] is True and row['writes_by_tester']==0
@@ -24,9 +31,10 @@ def review(control, rows, stage, operation, before=None):
         require(row['source']==rows[0]['source'] and all(slots[k]==rows[0]['slots'][k]
                 for k in ('manifest','selection','methods')),'RELOAD_PEERS')
         if before is not None:
-            initial=before[rank]
+            initial=before[i]
             prior=initial['slots']
             require(row['source']==initial['source'] and slots['binding']!=prior['binding']
+                    and prior.get('expert_layouts')==slots.get('expert_layouts')
                     and all(prior[k]==slots[k] for k in ('methods','manifest','selection','entries',
                             'modules','declared','read_bytes')),'RELOAD_BYTES_OR_BINDINGS')
 

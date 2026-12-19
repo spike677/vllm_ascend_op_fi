@@ -58,13 +58,51 @@ def bytes_of(tensor, *, expert_weight=False):
                 element_bytes=tensor.element_size(),packed_nz_int32=packed)
 
 
+def _expert_reference(item, prefix):
+    """Validate the actual W8 fields. Describe aliases without reading the same allocation twice."""
+    from .service_expert_w8 import describe
+    from .service_expert_domain import owner_domains, storage_proof, verify_sizes
+    from .service_expert_storage import MARKERS
+    pair=describe(item)
+    gate,down=pair
+    form='mega_views' if gate.aliases else 'stacked' if gate.base else 'listed'
+    n,h,m=gate.slots,down.channels,gate.channels//2
+    groups=owner_domains(form,n,h,m,pair)
+    fields={k:v for k,v,_ in item.pointers}
+    layout=dict(storage_form=form,slots=n,hidden=h,intermediate=m,
+                operands=storage_proof(groups,fields))
+    verify_sizes(layout)
+    views={}
+    for g in pair:
+        if not g.aliases:
+            continue
+        for names,parent in zip(g.aliases,(g.weight[0],g.fused[0]),strict=True):
+            for slot,label in enumerate(names):
+                value=fields[label]
+                views[label]=dict(view=prefix+parent,slot=slot,offset=value.storage_offset(),
+                                  shape=list(value.shape),stride=list(value.stride()),dtype=str(value.dtype))
+    for marker in MARKERS:
+        key=marker+'.0'
+        if key in fields:
+            require(fields[key].numel()==0,'RELOAD_W8_BIAS')
+            views[key]=dict(empty_bias=True)
+    return layout,views
+
+
 def snapshot(cache, runner, identity, generation):
     selected = cache.view(runner,identity,generation)
-    entries, seen, missing = {}, {}, {}
+    entries, seen, missing, layouts = {}, {}, {}, {}
     for (role,layer),item in sorted(cache.pins.items()):
+        prefix=f'{layer}.{role}.'
+        views={}
+        if role=='experts' and getattr(cache,'expert_formats',None)=={'W8A8_DYNAMIC'}:
+            layouts[prefix[:-1]],views=_expert_reference(item,prefix)
         for label,value,layout in item.pointers:
-            name=f'{layer}.{role}.{label}'
+            name=prefix+label
             require(name not in entries,'RELOAD_DUPLICATE')
+            if label in views:
+                entries[name]=views[label]
+                continue
             device, base, size, offset, shape, stride, dtype, _ = layout
             physical=(device,base,size,offset,shape,stride,dtype)
             if physical in seen:
@@ -79,6 +117,7 @@ def snapshot(cache, runner, identity, generation):
                                dtype=dtype,offset=offset)
             seen[physical]=name
     return dict(manifest=selected['manifest'],selection=selected['selection'],
+                **(dict(expert_layouts=layouts) if layouts else {}),
                 binding=selected['binding'],modules=selected['modules'],declared=selected['declared'],
                 referenced=selected['referenced'],missing=missing,
                 rejected={f'{layer}.{role}':reason for (role,layer),reason in cache.rejected.items()},
