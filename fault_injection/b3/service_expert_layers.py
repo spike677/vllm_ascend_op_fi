@@ -10,11 +10,13 @@ import json
 import zlib
 
 from .service_projection import require
+from .service_expert_pages import PAGE_BYTES, partition
 
 
-# Two final frame streams share the 8 MiB socket with metadata. On overflow
-# a verified pre-clean prefix can refer to the same rank's final stream.
-WIRE_PER_WORKER = 3 * 1024 * 1024
+# Old two-worker replies have one page per rank. A verified clean prefix
+# may refer to the same rank's final stream. The four-worker adapter can
+# page the signed layers, preserving raw limits and one transaction.
+WIRE_PER_WORKER = PAGE_BYTES
 RAW_PER_LAYER = 2 * 1024 * 1024
 RAW_PER_WORKER = 48 * 1024 * 1024
 STEP_LIMIT = 96
@@ -43,7 +45,7 @@ def step_digest(epoch, rank, paths, rows, step):
     return hashlib.sha256(_payload(epoch, rank, paths, rows)).hexdigest()
 
 
-def encode_layers(epoch, rank, paths, layers):
+def encode_layers(epoch, rank, paths, layers, *, columns=False):
     """Use one compression stream per module. A late dummy only extends step hashes."""
     require(0 < len(paths) == len(layers) and len(layers[0]) <= STEP_LIMIT, 'EP_LAYER_COUNT')
     records = [step_digest(epoch, rank, paths, rows, i)
@@ -54,20 +56,30 @@ def encode_layers(epoch, rank, paths, layers):
         require(len(raw) <= RAW_PER_LAYER, 'EP_LAYER_RAW')
         packed = base64.b64encode(zlib.compress(raw, 6)).decode('ascii')
         frames.append(dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest(), data=packed))
-    bounds(frames)
-    return dict(records=records, frames=frames)
+    extra = {}
+    if columns and sum(len(r['data']) for r in frames) > WIRE_PER_WORKER:
+        require(all(visits and all('edges' in visit for visit in visits) for visits in layers),
+                'EP_PAGE_SCOPE')
+        extra['column_pages'] = partition(frames)
+    bounds(frames, **extra)
+    return dict(records=records, frames=frames, **extra)
 
 
-def bounds(frames):
+def bounds(frames, *, column_pages=None):
     require(all(type(r['data']) is str and _natural(r['size']) and
             0 < r['size'] <= RAW_PER_LAYER for r in frames)
-            and sum(len(r['data']) for r in frames) <= WIRE_PER_WORKER
             and sum(r['size'] for r in frames) <= RAW_PER_WORKER, 'EP_LAYER_BUDGET')
+    if column_pages is None:
+        require(sum(len(r['data']) for r in frames) <= WIRE_PER_WORKER, 'EP_LAYER_BUDGET')
+    else:
+        require(type(column_pages) is list and len(column_pages)>1
+                and all(type(i) is int for i in column_pages)
+                and column_pages == partition(frames), 'EP_PAGE_ORDER')
 
 
 def decode_layers(report, rank, paths):
     frames = report['frames']
-    bounds(frames)
+    bounds(frames, column_pages=report.get('column_pages'))
     require(len(frames) == len(paths) > 0 and
             len(report['records']) == report['steps'] == report['completed_steps'] <= STEP_LIMIT,
             'EP_LAYER_COMPLETION')
@@ -85,6 +97,8 @@ def decode_layers(report, rank, paths):
         epoch, contributor, target, visits = json.loads(raw)
         require(epoch == report['epoch'] and contributor == rank and target == path and
                 len(visits) == report['steps'], 'EP_LAYER_BINDING')
+        if 'column_pages' in report:
+            require(visits and all('edges' in visit for visit in visits), 'EP_PAGE_SCOPE')
         out.append(visits)
     for i, rows in enumerate(zip(*out, strict=True), 1):
         require(step_digest(report['epoch'], rank, paths, rows, i) == report['records'][i-1],
@@ -104,6 +118,8 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=N
     require(all(r['pending_join'] is True and r['epoch'] == epoch and not r['first_failure']
                 and not r['open_step'] and not r['recovery_required'] and r['paths'] == list(paths)
                 and r['steps'] == reports[0]['steps'] for r in reports), 'EP_STACK_SEQUENCE')
+    if any('column_pages' in r for r in reports):
+        require(columns is not None and len(group)==4 and review_edges is not None, 'EP_PAGE_SCOPE')
     decoded = [decode_layers(r, rank, paths) for r, rank in zip(reports, group, strict=True)]
     summaries = [{} for _ in reports]
     edge_proofs = {}

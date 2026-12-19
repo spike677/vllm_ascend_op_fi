@@ -222,7 +222,8 @@ class LayerSession(LayerHooks,PacketSession):
         if not self.first_failure:
             try:
                 require(not self.active and self.cursor == 0, 'EP_LAYER_SHORT_STEP')
-                row.update(encode_layers(self.epoch, self.inv.identity['rank'], self.paths, self.tracks))
+                row.update(encode_layers(self.epoch, self.inv.identity['rank'], self.paths, self.tracks,
+                                         columns=getattr(self,'column_packets',False)))
             except (ValueError, KeyError, TypeError, IndexError) as exc:
                 self.fail(exc)
                 row['first_failure'] = self.first_failure

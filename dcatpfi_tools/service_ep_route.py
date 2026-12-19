@@ -320,6 +320,24 @@ def _verify_omissions(plan,row,spec):
     return len(changed)
 
 
+def verify_selector(row,origins,active,set_active,k,local):
+    """Reconcile logical TopK, ordering and masked probabilities on one owner."""
+    cast=row['weight_cast']
+    payload=cast['nan_payload_rows']
+    count=cast['nan_payload_count']
+    require(_digest(cast['reference']) and natural(count) and
+            payload==sorted(set(payload)) and len(payload)<=count<=len(payload)*k and
+            all(natural(i) and i<len(origins) and i not in set_active and
+                i in row['bad_prob'] for i in payload) and
+            ((count==0)==(cast['reference']==row['before_weights'])),
+            'EP_ROUTE_PROB_REFERENCE')
+    ids=torch.tensor(row['ids'])
+    require(ids.shape==(len(origins),k) and len(row['sizes'])==len(local)
+            and _hash(ids[list(active)])==row['logical']
+            and _hash(ids[list(active)].sort(1).values)==row['logical_sets'],'EP_ROUTE_TOPK')
+    return ids
+
+
 def review_routes(owners,placement,records,*,operation,layer,step,name,k):
     """Validate the whole step. No cross-rank RPC or provider re-execution."""
     members=owners.members
@@ -353,19 +371,7 @@ def review_routes(owners,placement,records,*,operation,layer,step,name,k):
                 and all(_digest(row[key]) for key in ('merge_weights','before_weights','unpermuted'))
                 and all(_digest(row[role][key]) for role in ('w13','w2')
                         for key in ('codes','scales','output')),'EP_ROUTE_OPERANDS')
-        cast=row['weight_cast']
-        payload=cast['nan_payload_rows']
-        count=cast['nan_payload_count']
-        require(_digest(cast['reference']) and natural(count) and
-                payload==sorted(set(payload)) and len(payload)<=count<=len(payload)*k and
-                all(natural(i) and i<len(origins) and i not in set_active and
-                    i in row['bad_prob'] for i in payload) and
-                ((count==0)==(cast['reference']==row['before_weights'])),
-                'EP_ROUTE_PROB_REFERENCE')
-        ids=torch.tensor(row['ids'])
-        require(ids.shape==(len(origins),k) and len(row['sizes'])==len(local)
-                and _hash(ids[list(active)])==row['logical']
-                and _hash(ids[list(active)].sort(1).values)==row['logical_sets'],'EP_ROUTE_TOPK')
+        ids=verify_selector(row,origins,active,set_active,k,local)
         plan=checked_dispatch(ids,ids,torch.tensor(row['expanded']),torch.tensor(row['sizes']),
                 [Span('physical',0,len(origins))],experts=len(placement.physical_to_logical),
                 local_start=local[0])

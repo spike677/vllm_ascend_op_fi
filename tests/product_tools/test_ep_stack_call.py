@@ -249,6 +249,25 @@ class Stack(unittest.TestCase):
             self.assertTrue(all(r['report']['first_failure'] and not r['report']['readers']
                                 for r in bad),fault)
 
+    def test_resigned_selector(self):
+        name=next(n for n in binding.EP_ALL if CONTRACTS[n].mode=='transfer')
+        rows,ctl=self.cycle(name)
+        data=[decode_layers(r['report'],r['rank'],ctl.layer_paths)[0][0] for r in rows]
+        for key,change,reason in (('logical_sets',fingerprint('reordered'),'EP_ROUTE_TOPK'),
+                                  ('valid_local_pairs',5,'EP_STACK_LOCAL'),
+                                  ('valid_by_engine',[0,3],'EP_STACK_LOCAL')):
+            stale=deepcopy(data)
+            for row in stale:
+                fact=row['edges']
+                fact[key]=change
+                fact.pop('observation')
+                fact['observation']=fingerprint(dict(fact,**{k:row[k] for k in (
+                    'step','extent','part','parts','ids','sizes','expanded',
+                    'bad_scores','bad_prob','bad_input','bad_output')}))
+            with self.assertRaisesRegex(ValueError,reason):
+                stack_call.review_step(ctl.owners,ctl.layout,stale,path=ctl.layer_paths[0],
+                      layer=0,step=1,epoch=rows[0]['report']['epoch'],name=name,k=8)
+
     def test_clean_preserves_each_ordered_prefix(self):
         from fault_injection.b3.service_expert_layers import reference_clean,check_prefix
         rows,ctl=self.cycle(binding.EP_SHARED[0],early=True,shared=True)

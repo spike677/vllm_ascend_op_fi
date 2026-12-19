@@ -40,6 +40,9 @@ def call(action, payload):
             result = json.loads(raw)
             if not isinstance(result, dict) or type(result.get('exit_code')) is not int:
                 raise ValueError('SERVICE_UNKNOWN_REPLY_CHECK_STATUS')
+            if result.get('code')=='SERVICE_EP_PAGES_V1':
+                from .service_ep_wire import read_pages
+                return read_pages(reply,action,result,MAX_RESPONSE)
             return result
 
 
@@ -108,10 +111,22 @@ class LocalControl:
                     # A client disconnect must not cancel a switch mid-transaction.
                     reply = await self.controller.command(body['action'], body['payload'])
             wire = json.dumps(reply, allow_nan=False, separators=(',', ':')).encode()+b'\n'
+            chunks = [wire]
             if len(wire)>MAX_RESPONSE:
-                wire = b'{"exit_code":5,"code":"SERVICE_RESPONSE_LIMIT_CHECK_STATUS"}\n'
-            writer.write(wire)
-            await asyncio.wait_for(writer.drain(), 10)
+                chunks = [b'{"exit_code":5,"code":"SERVICE_RESPONSE_LIMIT_CHECK_STATUS"}\n']
+                if (getattr(self.controller,'ep_layers',False) is True
+                        and getattr(self.controller,'pair',None)==('q4',2)
+                        and body['action'] in ('status','clean') and reply.get('exit_code')==0):
+                    from .service_ep_wire import segments
+                    try:
+                        chunks = segments(body['action'],wire,MAX_RESPONSE)
+                    except (ValueError,KeyError,TypeError,IndexError,OverflowError):
+                        pass  # preserve the existing limit response on incomplete evidence
+            async def send():
+                for chunk in chunks:
+                    writer.write(chunk)
+                    await writer.drain()
+            await asyncio.wait_for(send(), 10)
         except (OSError, asyncio.TimeoutError):
             pass
         finally:

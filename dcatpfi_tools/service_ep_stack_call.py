@@ -12,7 +12,7 @@ from fault_injection.b3.service_expert_binding import EP_ALL
 from fault_injection.b3.service_expert_ownership import require
 from .service_ep_gather_return import capture
 from .service_ep_gather_step import _hash
-from .service_ep_route import GatherRoute
+from .service_ep_route import GatherRoute, verify_selector
 from .service_ep_route_call import GatherEdges, local_schedule
 from .service_ep_scale import MAX_ROWS
 from .service_ep_temporary import LayerSession
@@ -209,9 +209,20 @@ def review_step(owners,placement,sites,*,path,layer,step,epoch,name,k):
                 and all(_digest(edge[key]['output']) for key in ('w13','w2'))
                 and _digest(edge['unpermuted']), 'EP_STACK_NEXT_READER')
         edges.append(edge)
-    check_column_steps(owners.tp,tuple(zip(owners.members,owners.boots,strict=True)),edges,layer,step)
-    for key in ('before_scores','logical','logical_sets','selected_weights','valid_by_engine','active'):
-        require(all(e[key]==edges[0][key] for e in edges),'EP_STACK_SELECTOR')
+    checked,_=check_column_steps(owners.tp,tuple(zip(owners.members,owners.boots,strict=True)),edges,layer,step)
+    origins=tuple(None if x is None else tuple(x[:2]) for x in checked[0]['prepared'])
+    active=tuple(i for i,pos in enumerate(origins) if pos is not None)
+    by_dp=[sum(pos is not None and pos[0]==e for pos in origins) for e in range(2)]
+    for edge,site in zip(edges,sites,strict=True):
+        rank=edge['rank']
+        team=next(team for team in owners.tp if rank in team)
+        require(tuple(edge['tp'])==team and edge['valid_rows']==len(active)
+                and edge['active']==fingerprint(origins) and edge['valid_by_engine']==by_dp
+                and edge['valid_local_pairs']==site['reads'][0]['valid']==site['reads'][1]['valid']
+                and _digest(edge['merge_weights']), 'EP_STACK_LOCAL')
+        verify_selector(edge,origins,active,set(active),k,edge['local'])
+    for key in ('before_scores','logical','logical_sets','selected_weights'):
+        require(_digest(edges[0][key]) and all(e[key]==edges[0][key] for e in edges),'EP_STACK_SELECTOR')
     proof=check_returns(owners.tp,edges)
     require(proof['tp_reduction_observed'] and proof['shared_join_observed'],'EP_STACK_TAIL')
     return dict(proof,step=step,observations=fingerprint([e['observation'] for e in edges]))
