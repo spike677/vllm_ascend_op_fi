@@ -634,6 +634,29 @@ def attach_tp_profiles(folder,bundle,archives):
         ('contract_trace.py','tp_hccl_review.py','tp_profile_review.py','tp_local_review.py','dedicated_effects.py')})
 
 
+def replay_text(sample):
+    """Summarise only the replay carried by this measurement, without inferring a root cause."""
+    if 'fixed_replay' in sample:
+        fixed=sample['fixed_replay']
+        if not fixed['packets_with_replay']:
+            return '，没有差异包需要回放'
+        counts=fixed['counts']
+        division,guard,rounding,cast,mixed,unknown=(counts[k] for k in
+            ('division','guard','rounding','conversion','mixed','unresolved'))
+        label=f"对 {fixed['packets_with_replay']} 份差异包回放"
+    elif 'arithmetic_replay' in sample:
+        counts=sample['arithmetic_replay']
+        division,rounding,cast,mixed,unknown=(counts[k] for k in
+            ('reproduced_division','reproduced_round','reproduced_cast','mixed_stage','unresolved'))
+        guard=None
+        label='分段回放'
+    else:
+        return ''
+    gate='' if guard is None else f'、保护条件 {guard}'
+    return (f'，{label}后按差异码统计，商 {division}{gate}、舍入 {rounding}、转码 {cast}、'
+            f"多阶段 {mixed}、未解释 {unknown}。回放码和实收码共 {counts['replay_code_delta']} 个差异")
+
+
 def render(bundle,model,*,index='variant-trace.json'):
     need(Path(index).name==index and index.endswith('.json'),'INDEX_PATH')
     m=bundle['scope_by_model'][model]
@@ -713,6 +736,7 @@ def render(bundle,model,*,index='variant-trace.json'):
                 effect=(f"原码与最近舍入相符且增益后实收变化 {d['gain_changes']} 个，其中非端点 {d['gain_interior']} 个")
             if 'fixed' in sample:
                 effect+=f"，固定尺度，实收与 CPU 复算有 {sample['cpu_code_difference']} 个差异"
+            effect+=replay_text(sample)
             if 'lower_peak_and_new_merge' in sample:
                 effect+=f"，其中 {sample['lower_peak_and_new_merge']} 份同时有请求峰值差异"
             label=entry['numeric'].removesuffix('-numeric.json')

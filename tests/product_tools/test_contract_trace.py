@@ -349,3 +349,23 @@ class IndependentTPProfile(unittest.TestCase):
         self.entry['sum']['steps'][0].update(same_scale=True,scale=['x','x'])
         observed=self.verify()
         self.assertEqual((observed['equal_peak'],observed['distinct']),(1,0))
+
+
+class NumericAttribution(unittest.TestCase):
+    def test_keep_unobserved_separate_from_zero(self):
+        from tools.service_validation.contract_trace import replay_text
+        self.assertEqual(replay_text({}), '')
+        self.assertIn('没有差异包',replay_text(dict(fixed_replay=dict(packets_with_replay=0,counts={}))))
+
+    def test_guard_is_only_in_routed_replay(self):
+        from tools.service_validation.contract_trace import replay_text
+        routed=dict(division=2,guard=1,rounding=0,conversion=0,mixed=1,unresolved=1,replay_code_delta=2)
+        observed=replay_text(dict(fixed_replay=dict(packets_with_replay=3,counts=routed)))
+        self.assertIn('商 2、保护条件 1',observed)
+        self.assertIn('多阶段 1、未解释 1',observed)
+        self.assertIn('实收码共 2 个差异',observed)
+        plain=dict(reproduced_division=4,reproduced_round=0,reproduced_cast=0,mixed_stage=0,
+                   unresolved=0,replay_code_delta=0)
+        observation=replay_text(dict(arithmetic_replay=plain))
+        self.assertIn('商 4',observation)
+        self.assertNotIn('保护条件',observation)
