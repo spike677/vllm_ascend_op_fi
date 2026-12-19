@@ -231,6 +231,26 @@ class NumericLinks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'MEASURE_SOURCE_SCOPE'):
             self.collect()
 
+    def test_repeat_scope_uses_only_the_original_verified_receipt_per_generation(self):
+        from tools.service_validation.contract_trace import measured_cycles
+        previous={c['generation']:c for _,_,c in self.collect()}
+        original,=self.coverage['windows']
+        later=dict(original,source='later.json',review_sha='different',archive_sha='new',run='next')
+        self.coverage['windows']=[later,original]
+        def replay():
+            return list(measured_cycles(self.coverage,self.report,self.summary,previous=previous))
+        self.assertEqual([c['comparison'] for _,_,c in replay()],['paired-review.json']*3)
+        original['review_sha']='mutated'
+        with self.assertRaisesRegex(ValueError,'MEASURE_SOURCE_SCOPE'):
+            replay()
+        original['review_sha']='paired'
+        previous[2]['run']='different'
+        with self.assertRaisesRegex(ValueError,'MEASURE_LINEAGE_IDENTITY'):
+            replay()
+        previous.pop(2)
+        with self.assertRaisesRegex(ValueError,'MEASURE_LINEAGE_GENERATIONS'):
+            replay()
+
     def test_no_stale_value_or_reused_archive(self):
         self.coverage['windows'][0]['archive_sha']='raw-m'
         with self.assertRaisesRegex(ValueError,'MEASURE_CONTEXT'):
@@ -278,6 +298,17 @@ class NumericLinks(unittest.TestCase):
             self.assertEqual(rows[9]['selection_reviews'][0]['recorded_grade'],'historical')
             with self.assertRaisesRegex(ValueError,'MEASURE_REPEATED'):
                 attach('sample')
+            trace=save('prior.json',bundle)
+            def repeat(expected):
+                renewed=dict(files={'coverage.json':prior},scope_by_model=dict(q4=dict(rows=rows)))
+                attach_measurements(folder,renewed,'coverage.json',['sample'],prior_trace=('prior.json',expected))
+                return renewed
+            with self.assertRaisesRegex(ValueError,'MEASURE_LINEAGE_SHA'):
+                repeat('wrong')
+            self.assertEqual(repeat(trace)['measurement_lineage']['sha256'],trace)
+            save('sample-numeric.json',dict(self.summary,reporter_sha256='different'))
+            with self.assertRaisesRegex(ValueError,'MEASURE_LINEAGE_FILES'):
+                repeat(trace)
             save('sample-review.json',dict(self.report,wheel='other'))
             with self.assertRaisesRegex(ValueError,'MEASURE_REVIEW_SHA'):
                 attach('sample')

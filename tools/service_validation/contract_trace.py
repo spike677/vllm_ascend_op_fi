@@ -452,7 +452,7 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None, independ
                 candidate_frozen=False,scope_by_model=models,files=files)
 
 
-def measured_cycles(coverage, report, numeric):
+def measured_cycles(coverage, report, numeric, *, previous=None):
     """Link separate measurements to a historical comparison, never to its grade or counters."""
     from .projection_sample_report import aggregate
     from .projection_numeric import check_packet
@@ -465,6 +465,8 @@ def measured_cycles(coverage, report, numeric):
          'MEASURE_RECOUNT')
     seen=unique(report['cycles'],lambda c:c['generation'],'MEASURE_GENERATION')
     need(set(seen)==set(range(1,len(seen)+1)), 'MEASURE_SEQUENCE')
+    if previous is not None:
+        need(previous.keys()==seen.keys(),'MEASURE_LINEAGE_GENERATIONS')
     for c,summary in zip(report['cycles'],computed['cycles'],strict=True):
         candidates=[]
         for w in coverage['windows']:
@@ -476,6 +478,13 @@ def measured_cycles(coverage, report, numeric):
                 if (contract['public'],contract['version'],contract['name'],contract['mode'])==(
                         c['public'],c['version'],c['variant'],c['producer_mode']):
                     candidates.append((w,contract['row']))
+        if previous is not None:
+            old=previous[c['generation']]
+            need((old['run'],old['archive'],old['public'],old['version'],old['variant'],old['mode'])==
+                 (report['run'],report['archive'],c['public'],c['version'],c['variant'],c['producer_mode']),
+                 'MEASURE_LINEAGE_IDENTITY')
+            candidates=[(window,n) for window,n in candidates
+                        if (window['source'],window['review_sha'])==(old['comparison'],old['comparison_sha'])]
         need(len(candidates)==1,'MEASURE_SOURCE_SCOPE')
         w,row=candidates[0]
         need(w['archive_sha']!=report['archive'] and w['run']!=report['run'] and
@@ -515,11 +524,23 @@ def measured_cycles(coverage, report, numeric):
              measurement_only=True,grade=None,qualification_granted=False)
 
 
-def attach_measurements(folder,bundle,coverage,measurements):
+def attach_measurements(folder,bundle,coverage,measurements,*,prior_trace=None):
     """Explicit reviewed inputs only. Count a run once, even if it has more than one reader."""
     need(coverage in bundle['files'] and digest(folder/coverage)==bundle['files'][coverage],
          'MEASURE_COVERAGE')
     index=json.loads((folder/coverage).read_bytes())
+    # A later paired run can have the same semantic scope. Never move a
+    # measurement to it, or choose the first candidate in file order.
+    history=defaultdict(list)
+    if prior_trace is not None:
+        trace,expected=prior_trace
+        need(Path(trace).name==trace and trace.endswith('.json') and
+             digest(folder/trace)==expected, 'MEASURE_LINEAGE_SHA')
+        prior=json.loads((folder/trace).read_bytes())
+        for model in prior['scope_by_model'].values():
+            for row in model['rows']:
+                for old in row.get('measurements',[]):
+                    history[old['receipt']].append(old)
     links=[]
     archives=set()
     runs=set()
@@ -535,7 +556,11 @@ def attach_measurements(folder,bundle,coverage,measurements):
         archives.add(report['archive'])
         runs.add(report['run'])
         added.update({source:summary['review_sha256'],name:digest(folder/name)})
-        for model,row,entry in measured_cycles(index,report,summary):
+        previous=None
+        if source in history:
+            need(all(prior['files'].get(k)==added[k] for k in (source,name)), 'MEASURE_LINEAGE_FILES')
+            previous=unique(history[source],lambda old:old['generation'],'MEASURE_LINEAGE')
+        for model,row,entry in measured_cycles(index,report,summary,previous=previous):
             target=exact_rows(bundle['scope_by_model'][model]['rows'],'NUMERIC_ROWS')[row]
             need(any((old['source'],old['review_sha'],old['public'],old['version'])==
                      (entry['comparison'],entry['comparison_sha'],entry['public'],entry['version'])
@@ -545,6 +570,8 @@ def attach_measurements(folder,bundle,coverage,measurements):
     for target,item in links:
         target.setdefault('measurements',[]).append(item)
     bundle['files'].update(added)
+    if prior_trace is not None:
+        bundle['measurement_lineage']=dict(source=trace,sha256=expected)
     bundle.setdefault('review_tools',{}).update(
         {name:digest(Path(__file__).with_name(name)) for name in
          ('contract_trace.py','projection_numeric.py','projection_sample_report.py')})
