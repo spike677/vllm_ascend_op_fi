@@ -150,6 +150,57 @@ class DedicatedTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(await c.command('clean',dict(expected=c.current)),reply)
                     self.assertEqual(e.calls,calls)
 
+    async def test_both_pending_orders_are_accounted_before_isolation(self):
+        for restart in (0,1):
+            with self.subTest(restart=restart),tempfile.TemporaryDirectory() as folder:
+                root=Path(folder)
+                e=Engines(root,None)
+                e.front['api_count']=1
+                e.pair.census.update(apis=[0],api_count=1)
+                del e.pair.census['api_roster'][1]
+                c=dp.PairedControl(e.gate,e.pair.census)
+                call=e.call_utility_all_async
+                async def mixed(method,*args):
+                    rows=await call(method,*args)
+                    if method=='collective_rpc' and args[2][0]=='applied':
+                        rows[restart][0].update(restart_required=True,ok=False)
+                        rows[1-restart][0].update(partial_write=True,ok=False)
+                    return rows
+                with patch.object(dp,'lease',locked),patch.object(dp,'frontend',return_value=e.front), \
+                     patch.object(e,'call_utility_all_async',mixed):
+                    ev=dict(site=e.pair.site,discovery={str(r):dict(witness='w') for r in (0,1)},permit='x')
+                    reply=await c.switch(e.pair.ctx,PATCH_CAST,ev,0)
+                self.assertEqual(reply['code'],'RESTART_REQUIRED')
+                self.assertFalse(reply['stop_proven'] or reply['recovery_proven'] or reply['traffic_released'])
+                proof=reply['evidence']['recovery_hold']
+                self.assertEqual(proof['verified_members'],[0,1])
+                self.assertEqual(proof['operation'],dp.read_record(root/'hold')['operation'])
+                self.assertEqual([r['engine'] for r in proof['affected'] if r['partial']],[1-restart])
+                self.assertEqual([r['rank'] for r in proof['affected'] if r['restart']],[restart])
+                self.assertEqual(e.calls.count('applied'),1)
+                self.assertFalse(set(e.calls).intersection(('resume_scheduler','rolled_back','verify')))
+                self.assertTrue(e.gate.quarantined and e.paused and not (root/'open').exists())
+
+    def test_recovery_roster_order_and_missing_or_stale_member(self):
+        for width in (1,2,8):
+            groups=[list(range(2*width-1,-1,-2)),list(range(2*width-2,-1,-2))]
+            ranks=groups[0]+groups[1]
+            boots={str(r):'boot'+str(r) for r in ranks}
+            reports=[dict(rank=r,engine=i,boot=boots[str(r)]) for i,g in enumerate(groups) for r in g]
+            ev=dict(operation='current')
+            dp.check_recovery_group(reports,groups,boots,'applied',ev)
+            for bad in (reports[:-1],reports[::-1],reports+[reports[-1]],
+                        reports[:-1]+[dict(reports[-1],boot='stale')]):
+                with self.assertRaisesRegex(ValueError,'RECOVERY_MEMBER'):
+                    dp.check_recovery_group(bad,groups,boots,'applied',ev)
+                self.assertNotIn('recovery_hold',ev)
+            reports[-1]['partial_write']=1
+            with self.assertRaisesRegex(ValueError,'RECOVERY_UNRESOLVED'):
+                dp.check_recovery_group(reports,groups,boots,'applied',ev)
+            terminal,=ev['recovery_hold']['affected']
+            self.assertEqual(terminal['invalid'],['partial_write'])
+            self.assertEqual(terminal['rank'],ranks[-1])
+
     async def test_stale_marker_keeps_native_scheduler_paused(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

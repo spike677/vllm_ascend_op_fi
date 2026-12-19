@@ -362,6 +362,7 @@ class PhysicalSession(LayerHooks,ExpertScaleSession):
         self.local=inventory.placement.slots[inventory.placement.members.index(owner.rank)]
         self.persistent=owner
         self.decision=proof['ballot']
+        self._installed_hooks=None
         self.call=None
         self.active=False
         self.first_failure=None
@@ -376,6 +377,7 @@ class PhysicalSession(LayerHooks,ExpertScaleSession):
                 'EP_LINK_SITE')
 
     def check_scope(self):
+        require(self.persistent._review.restart_key is not None,'EP_STOP_NOT_DECLARED')
         self.inv.check_observer()
         require(not self.first_failure and not any(self.tracks),'EP_READER_REUSE')
 
@@ -392,6 +394,41 @@ class PhysicalSession(LayerHooks,ExpertScaleSession):
         require(self.site is site and self.site.module is
                 self.persistent.by_layer[site.layer].pin.methods[0],'EP_LINK_SELECTOR')
         self.selection(args,kw,out)
+
+    def attach(self):
+        require(self._installed_hooks is None,'EP_READER_REUSE')
+        super().attach()
+        self._installed_hooks=tuple(self.pins)
+
+    def stop(self,ctx,operation):
+        """Called only after the controller has gated and drained the service.
+
+        Remove our own observers, then re-read the in-scope fields and
+        protected siblings. Never release traffic or claim byte recovery.
+        """
+        owner=self.persistent
+        group=owner._review
+        group.check_stop(ctx,operation)
+        require(owner.phase=='applied' and self.decision==owner.ballot
+                and self.pins and not self.active and self.call is None,'EP_STOP_BUSY')
+        try:
+            require(self._installed_hooks and len(self.pins)==len(self._installed_hooks)
+                    and all(a is b for a,b in zip(self.pins,self._installed_hooks,strict=True)),
+                    'EP_STOP_HOOK_ROSTER')
+            torch.npu.synchronize()
+            self.detach()
+            require(not self.pins,'EP_STOP_HOOKS')
+            # Re-read actual storage, never substitute the earlier proposal
+            # or initial post-write observation for the terminal measurement.
+            measured=owner.verify()
+            torch.npu.synchronize()
+            receipt=group.stop_record(measured,ctx=ctx,operation=operation)
+            self._installed_hooks=()
+            owner.phase='restart_pending'
+            return receipt
+        except BaseException:
+            owner.phase='uncertain'
+            raise
 
     def report(self):
         owner=self.persistent

@@ -615,10 +615,14 @@ class ExpertWriteGroup:
     logical_projections: int
     name: str
     gather: tuple | None = None
+    restart_key: tuple | None = None
 
     @property
     def digest(self):
-        return fingerprint((self.operation,self.service,self.bindings,self.logical_projections,self.name,self.gather))
+        value=(self.operation,self.service,self.bindings,self.logical_projections,self.name,self.gather)
+        if self.restart_key is not None:
+            value+=('RESTART_REQUIRED',self.restart_key)
+        return fingerprint(value)
 
     @classmethod
     def review(cls,census,identities,rows,proposals,*,operation,layers=None,name=None):
@@ -729,6 +733,60 @@ class ExpertWriteGroup:
         return dict(group=self.digest,phase=phase,ballot=ballot,logical_projections=self.logical_projections,
                     bytes_verified=total,actual_copies=writes,recovery_required=bool(writes),write_authorized=False,
                     recovery_proven=False,actual_consumption=None)
+
+    def with_restart(self,ctx):
+        """Bind a terminal recovery policy before the first preparation vote.
+
+        This creates no permission to write, restart or reopen the service.
+        Existing ballots cannot be converted to a different policy.
+        """
+        from dataclasses import replace
+        from .service_transition_evidence import Transition
+        require(type(ctx) is Transition and ctx.action=='enable' and ctx.affects_cache
+                and not ctx.external and ctx.ranks==tuple(x[0] for x in self.bindings)
+                and ctx.service==self.service and self.restart_key is None,
+                'EP_RESTART_SCOPE')
+        self.gather_placement()
+        return replace(self,restart_key=(ctx.service,ctx.owner,ctx.generation,self.name,ctx.prefix))
+
+    def check_stop(self,ctx,operation):
+        from .service_transition_evidence import Transition
+        require(type(ctx) is Transition and ctx.action=='disable' and ctx.affects_cache
+                and not ctx.external and ctx.ranks==tuple(x[0] for x in self.bindings)
+                and self.restart_key==(ctx.service,ctx.owner,ctx.generation,self.name,ctx.prefix)
+                and type(operation) is str and operation and operation!=self.operation,
+                'EP_STOP_GENERATION')
+
+    def stopped(self,applied,receipts,*,ctx,operation):
+        """Require a second readback for every owner after reader removal.
+
+        This accounts for the old generation only. Successful stop always
+        leaves the service isolated with its mutated weights still resident.
+        """
+        self.check_stop(ctx,operation)
+        installed=self.reconcile(applied,phase='applied')
+        require(type(receipts) in (tuple,list) and len(receipts)==len(self.bindings),
+                'EP_STOP_INCOMPLETE')
+        members=[]
+        for old,row in zip(applied,receipts,strict=True):
+            expected=self.stop_record(old,ctx=ctx,operation=operation)
+            require(type(row) is dict and fingerprint(row)==fingerprint(expected),
+                    'EP_STOP_RECEIPT')
+            members.append((row['rank'],row['boot']))
+        return dict(code='RESTART_REQUIRED',exit_code=5,operation=operation,
+                    service=self.service,generation=ctx.generation,group=self.digest,
+                    ballot=installed['ballot'],members=members,receipts=fingerprint(receipts),
+                    restart_required=True,stop_proven=True,recovery_required=True,
+                    recovery_proven=False,traffic_released=False,qualification_granted=False,
+                    counts_as_online_clean=False)
+
+    def stop_record(self,readback,*,ctx,operation):
+        self.check_stop(ctx,operation)
+        return dict(rank=readback['rank'],boot=readback['boot'],group=self.digest,
+                    decision=readback['ballot'],operation=operation,enable=self.operation,
+                    readback=fingerprint(readback),hooks=0,synchronized=True,
+                    restart_required=True,recovery_required=True,recovery_proven=False,
+                    release_allowed=False)
 
     def gather_placement(self):
         from fault_injection.b3.service_expert_ownership import Placement

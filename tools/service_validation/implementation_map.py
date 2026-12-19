@@ -146,7 +146,7 @@ def selection_sources(model, protocol, mode):
     # These protocol receipts use the dedicated switch. A change in the
     # release conditions affects the lifecycle independently of the arithmetic.
     common = ['~dedicated:PairedControl.switch','~dedicated:PairedControl._transition',
-              '~dedicated:require_releasable','~dedicated:release_decision']
+              '~dedicated:require_releasable','~dedicated:check_recovery_group','~dedicated:release_decision']
     if snapshots:
         common += ['projection_snapshots:SnapshotSet.' + name for name in
                    ('measure','approve','capture','install','reader','restore')]

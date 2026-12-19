@@ -528,7 +528,7 @@ class ExpertScaleReview(unittest.TestCase):
         self.enterContext(patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)))
         self.enterContext(patch('fault_injection.b3.service_projection_plan.installed',return_value=release()))
 
-    def fixture(self,width,layers,*,name=None,alter=None,sp=True):
+    def fixture(self,width,layers,*,name=None,alter=None,sp=True,restart=False):
         from dcatpfi_tools.service_replica_target import ExpertWriteGroup
         from fault_injection.b3.service_expert_scale_write import SCALE_NAME, OwnerWrites
         from fault_injection.b3.service_expert_domain import inspect_owner
@@ -552,6 +552,10 @@ class ExpertScaleReview(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'EP_PROPOSAL_IDENTITY'):
             review(proposals[::-1])
         group=review(proposals)
+        if restart:
+            from dcatpfi_tools.service_transition_evidence import Transition
+            group=group.with_restart(Transition(group.service,3,'tester',tuple(x[0] for x in group.bindings),
+                                               True,True,False,'enable'))
         with self.assertRaisesRegex(ValueError,'EP_SCALE_MEMBER'):
             group.check(view['identity'][0],'ops-a',proposals[-1]['sha256'])
         with self.assertRaisesRegex(ValueError,'EP_SCALE_MEMBER'):
@@ -721,6 +725,138 @@ class ExpertScaleReview(unittest.TestCase):
             edge.gmm(first,(),args,result)
         return edge.call['physical_reads']
 
+    @staticmethod
+    def session(group,owner,modules,applied):
+        from dcatpfi_tools.service_ep_scale import PhysicalSession
+        from fault_injection.b3.service_expert_binding import Inventory,Site
+        # Narrow CPU tensors and a model-free transport stand-in. The
+        # device-facing Inventory checks are deliberately not qualified.
+        inv=object.__new__(Inventory)
+        inv.cache=owner.cache
+        inv.identity=owner.identity
+        inv.runner=owner.runner
+        inv.ops=object()
+        inv.adapter=PhysicalSession
+        inv.targets={}
+        inv.placement=group.gather_placement()
+        comm=NS()
+        dp=NS(ranks=owner.identity['replica']['dp'])
+        inv.layers=[]
+        for layer in owner.by_layer:
+            mod=modules[layer]
+            mod.moe_config.dp_group=dp
+            inv.layers.append(Site(layer,'L'+str(layer),mod,None,comm,8,256,2048,4,True))
+        return PhysicalSession(owner,inv,applied)
+
+    @staticmethod
+    def hook_reader(reader):
+        """Use the product attachment loop over CPU-only framework objects."""
+        from dcatpfi_tools import service_ep_scale as api
+        def original(*args,**kw):return None
+        reader.dp.all_gather=reader.dp.reduce_scatter=original
+        hooks={api.GMM:original,'npu_moe_token_unpermute':original}
+        reader.ops=reader.inv.ops=NS(**hooks)
+        for site in reader.sites:
+            layer=reader.inv.cache.model.get_submodule(reader.inv.cache.prefix+'.'+str(site.layer))
+            layer.mlp.forward=site.module._select_experts=original
+        comm=reader.site.comm
+        comm.token_dispatcher=NS(token_dispatch=original,token_combine=original)
+        comm.finalize=original
+        modules={k:NS(test_sha=api.MODULES[k]) for k in
+                 (api.GROUP,api.RUNNER,'vllm.v1.worker.gpu.model_runner')}
+        modules[api.GROUP].get_dp_group=lambda:reader.dp
+        modules[api.PREFIX+'moe_comm_method']=NS(_EXTRA_CTX=NS(moe_comm_method=comm))
+        with patch.dict(sys.modules,modules),patch.object(torch.ops,'_C_ascend',NS(**{api.GMM_GATE:original})), \
+             patch.object(reader.inv,'check_observer'), \
+             patch('fault_injection.b3.service_qsa_input._digest',side_effect=lambda m:m.test_sha):
+            reader.attach()
+        return original
+
+    def test_stopped_is_not_cleaned(self):
+        from dataclasses import replace
+        from dcatpfi_tools.service_transition_evidence import Transition
+        from dcatpfi_tools.service_dedicated import require_releasable,RestartPending
+        from fault_injection.b3.service_expert_domain import W4_CODE
+        for variant in (None,W4_CODE):
+            group,owners,blocks=self.fixture(1,[0],name=variant,sp=False,restart=True)
+            ready=[o.precommit() for o in owners]
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_RECEIPT'):
+                replace(group,restart_key=None).reconcile(ready,phase='ready')
+            applied=[o.install(ready) for o in owners]
+            sessions=[self.session(group,o,modules,applied) for o,modules in zip(owners,blocks,strict=True)]
+            ctx=Transition(group.service,3,'tester',(7,11),True,True,False,'disable')
+            measured=[]
+            def retire(reader):
+                saved=self.hook_reader(reader)
+                self.assertIsNot(reader.dp.all_gather,saved)
+                with patch.object(torch,'npu',create=True) as npu:
+                    for key in (replace(ctx,prefix=False),replace(ctx,owner='other'),
+                                replace(ctx,generation=4),replace(ctx,ranks=(11,7))):
+                        with self.assertRaisesRegex(ValueError,'EP_STOP_GENERATION'):
+                            reader.stop(key,'stop')
+                    npu.synchronize.assert_not_called()
+                    result=reader.stop(ctx,'stop')
+                    self.assertEqual(npu.synchronize.call_count,2)
+                self.assertIs(reader.dp.all_gather,saved)
+                self.assertEqual(reader.persistent.phase,'restart_pending')
+                with self.assertRaisesRegex(ValueError,'EP_STOP_BUSY'):
+                    reader.stop(ctx,'stop')
+                with self.assertRaisesRegex(ValueError,'EP_LINK_GENERATION'):
+                    reader.check_pair()
+                return result
+            measured.append(retire(sessions[0]))
+            def stop(rows):
+                return group.stopped(applied,rows,ctx=ctx,operation='stop')
+            with self.assertRaisesRegex(ValueError,'EP_STOP_INCOMPLETE'):
+                stop(measured)
+            measured.append(retire(sessions[1]))
+            for k,bad in [('readback','0'*64),('operation','earlier'),('hooks',False),
+                          ('boot','stale'),('recovery_proven',True),('decision','0'*64)]:
+                with self.assertRaisesRegex(ValueError,'EP_STOP_RECEIPT'):
+                    stop([measured[0],dict(measured[1],**{k:bad})])
+            held=stop(measured)
+            self.assertTrue(held['stop_proven'] and held['recovery_required'])
+            self.assertFalse(held['recovery_proven'] or held['traffic_released']
+                             or held['counts_as_online_clean'] or held['qualification_granted'])
+            with self.assertRaises(RestartPending):
+                require_releasable(held)
+
+    def test_stop_rejects_lost_hook_entry_before_detaching_the_rest(self):
+        from dcatpfi_tools.service_transition_evidence import Transition
+        group,owners,blocks=self.fixture(1,[0],sp=False,restart=True)
+        ready=[o.precommit() for o in owners]
+        applied=[o.install(ready) for o in owners]
+        ctx=Transition(group.service,3,'tester',(7,11),True,True,False,'disable')
+        reader=self.session(group,owners[0],blocks[0],applied)
+        self.hook_reader(reader)
+        hidden=reader.pins.pop()
+        try:
+            with self.assertRaisesRegex(ValueError,'EP_STOP_HOOK_ROSTER'):
+                reader.stop(ctx,'stop')
+            self.assertEqual(owners[0].phase,'uncertain')
+        finally:
+            reader.pins.append(hidden)
+            reader.detach()
+
+    def test_stop_preserves_foreign_hook_and_rejects_rewritten_field(self):
+        from dcatpfi_tools.service_transition_evidence import Transition
+        group,owners,blocks=self.fixture(1,[0],sp=False,restart=True)
+        ready=[o.precommit() for o in owners]
+        applied=[o.install(ready) for o in owners]
+        ctx=Transition(group.service,3,'tester',(7,11),True,True,False,'disable')
+        for i,owner in enumerate(owners):
+            reader=self.session(group,owner,blocks[i],applied)
+            self.hook_reader(reader)
+            if i:
+                blocks[i][0].w2_weight_scale.fill_(0)
+            else:
+                foreign=reader.dp.all_gather=lambda:2
+            with patch.object(torch,'npu',create=True), self.assertRaises((ValueError,RuntimeError)):
+                reader.stop(ctx,'stop')
+            self.assertEqual(owner.phase,'uncertain')
+            if not i:
+                self.assertIs(reader.dp.all_gather,foreign)
+
     def test_persistent_dispatch_links_real_owners_and_ignores_dummy(self):
         from fault_injection.b3.service_expert_domain import W4_CODE
         from fault_injection.b3.service_expert_join import read_link
@@ -763,29 +899,7 @@ class ExpertScaleReview(unittest.TestCase):
             reports=[[proof(layer,i,bool(i)) for i in range(2)] for layer in layers]
             def join(rows):
                 return group.reconcile_gather(applied,rows)
-            from dcatpfi_tools.service_ep_scale import PhysicalSession
-            from fault_injection.b3.service_expert_binding import Inventory,Site
-            # Narrow CPU tensors and a model-free transport stand-in. The
-            # device-facing Inventory checks are deliberately not qualified.
-            def session(i):
-                owner=owners[i]
-                inv=object.__new__(Inventory)
-                inv.cache=owner.cache
-                inv.identity=owner.identity
-                inv.runner=owner.runner
-                inv.ops=object()
-                inv.adapter=PhysicalSession
-                inv.targets={}
-                inv.placement=table
-                comm=object()
-                dp=NS(ranks=owner.identity['replica']['dp'])
-                inv.layers=[]
-                for layer in layers:
-                    mod=blocks[i][layer]
-                    mod.moe_config.dp_group=dp
-                    inv.layers.append(Site(layer,'L'+str(layer),mod,None,comm,8,256,2048,4,True))
-                return PhysicalSession(owner,inv,applied)
-            observers=[session(i) for i in range(2)]
+            observers=[self.session(group,o,modules,applied) for o,modules in zip(owners,blocks,strict=True)]
             for i,observer in enumerate(observers):
                 observer.check_pair()
                 self.assertTrue(all(not r['steps'] for r in observer.report()))

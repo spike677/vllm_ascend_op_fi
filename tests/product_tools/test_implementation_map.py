@@ -74,6 +74,7 @@ class SelectedReaderTests(unittest.TestCase):
         for scope in (wp,w,b):
             self.assertIn('PersistentOperands.verify_undo',scope[1])
             self.assertIn('~dedicated:release_decision',scope[1])
+            self.assertIn('~dedicated:check_recovery_group',scope[1])
         self.assertNotIn('PairScale',w[0])
         self.assertIn('SnapshotSet.restore',wp[1])
         self.assertIn('GatherReads.gmm',wp[2])

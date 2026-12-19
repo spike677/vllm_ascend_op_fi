@@ -92,6 +92,41 @@ def require_releasable(record):
             and record.get('partial_write',False) is False, 'RECOVERY_UNRESOLVED')
 
 
+def check_recovery_group(rows, groups, boots, stage, evidence):
+    """Record *all* terminal responses before raising, without another RPC.
+
+    Use the verified service/TP order. This is a diagnostic only, never a
+    release ticket. A restart indication from one worker cannot establish
+    that all affected hooks have stopped, or hide a peer's partial write.
+    """
+    members=[(engine,r) for engine,group in enumerate(groups) for r in group]
+    require(len(rows)==len(members) and members,'RECOVERY_MEMBER_COUNT')
+    pending=[]
+    for (engine,rank),row in zip(members,rows,strict=True):
+        # The transport has already checked group membership. Some single
+        # engine status calls do not repeat the engine number.
+        require(type(row) is dict and all(type(row.get(k,v)) is type(v) and row.get(k,v)==v
+                for k,v in (('rank',rank),('engine',engine),('boot',boots[str(rank)]))),
+                'RECOVERY_MEMBER_DRIFT')
+        try:
+            require_releasable(row)
+        except (RestartPending,ValueError) as exc:
+            flags=('restart_required','recovery_required','partial_write')
+            pending.append(dict(engine=engine,rank=rank,boot=boots[str(rank)],
+                                restart=isinstance(exc,RestartPending),
+                                partial=row.get('partial_write') is True,
+                                unresolved=row.get('recovery_required') is True,
+                                invalid=[k for k in flags if k in row and type(row[k]) is not bool],
+                                reason=str(exc)))
+    if pending:
+        evidence['recovery_hold']=dict(stage=stage,operation=evidence['operation'],
+                verified_members=[r for _,r in members],affected=pending,
+                stop_proven=False,recovery_proven=False,release_allowed=False)
+        if any(r['restart'] for r in pending):
+            raise RestartPending('RESTART_REQUIRED')
+        raise ValueError(pending[0]['reason'])
+
+
 def release_decision(ctx, name, decision, evidence, current, marker):
     """Only a verified transition of the exact held operation can restore ingress."""
     require_releasable(decision)
@@ -433,6 +468,10 @@ class PairedControl:
             self.failure=dict(exit_code=5,code=type(exc).__name__+':'+str(exc)[:220],
                               recovery_required=True,traffic_released=False,
                               qualification_granted=False,evidence=evidence)
+            if 'recovery_hold' in evidence:
+                self.failure.update(recovery_proven=False,stop_proven=False,
+                                    operation=evidence['operation'],service=ctx.service,
+                                    generation=ctx.generation)
             if isinstance(exc,RestartPending):
                 self.failure.update(code='RESTART_REQUIRED',restart_required=True,recovery_proven=False,
                                     outcome='restart_required',service=ctx.service,
@@ -545,8 +584,8 @@ class PairedControl:
             del ev['unverified_replies']
             # Validate the full ordered group before interpreting any refusal.
             # Never issue a rollback RPC on an unknown/partial write declaration.
+            check_recovery_group(rows,self.groups,self.boots,stage,ev)
             for row in rows:
-                require_releasable(row)
                 rank=row['rank']
                 if not row['ok']:
                     require(enable and stage in ('budget','drained','reserved','applied') and row['refused'] is True
@@ -560,8 +599,7 @@ class PairedControl:
         ev['before']=await g.confirm(self.census,op)
         await state(False,settle=True)
         ev['prepared_workers']=await self.rpc('status')
-        for row in ev['prepared_workers']:
-            require_releasable(row)
+        check_recovery_group(ev['prepared_workers'],self.groups,self.boots,'before_pause',ev)
         require(all(r['binding']==(None if enable else key) and r['synchronized'] is True
                     and self.cache_ready(r) for r in ev['prepared_workers']),'STALE_BINDING')
         pause='pause_scheduler' if self.v41 else 'pause_generation'
@@ -722,8 +760,9 @@ class PairedControl:
         after=ev['after']=await g.confirm(self.census,op)
         for i in self.census['apis']:
             require(ev['before'][i]['accepted']==after[i]['accepted'],'TRAFFIC_CHANGED')
-        for r in await self.rpc('status'):
-            require_releasable(r)
+        confirmed=await self.rpc('status')
+        check_recovery_group(confirmed,self.groups,self.boots,'after_resume',ev)
+        for r in confirmed:
             require(r['binding']==(key if armed else None) and r['synchronized'] is True,'POST_STATUS')
         if scaled:
             self.held=prepared if armed else None
