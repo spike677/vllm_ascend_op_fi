@@ -6821,8 +6821,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod130",
-    "next_action": "按 §6.2 先核 dev133 离库、镜像和手工开窗条件，线性持久范围先核 Qwen4，再核 V4.1。",
-    "updated_at": "2026-12-19T11:52:01+08:00",
+    "next_action": "核对 qprod133 启动参数、制品与设备状态。按 §6.1 手工执行单窗。",
+    "updated_at": "2026-12-19T11:57:44+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6842,7 +6842,7 @@
     },
     "device_hold": "RESUMED",
     "primitive_architecture": {
-      "state": "dev132_replay_read_only",
+      "state": "dev133_preallocation_guard",
       "after": [
         "5a",
         "5b",
@@ -8390,12 +8390,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T11:52:01+08:00",
-    "head_at_check": "14d168dd",
+    "at": "2026-12-19T11:57:44+08:00",
+    "head_at_check": "e84e4fa0b6a661c336552d46a1c433bbb17c1a16",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "按 §6.2 先核 dev133 离库、镜像和手工开窗条件，线性持久范围先核 Qwen4，再核 V4.1。",
-    "status": "dev133 修正派生快照字段闭包，部分不一致在分配前拒绝。复核 9 个历史归档，业务字段 32/32 一致。qprod95 两项仅复核脚本摘要发生变化。",
+    "action": "核对 qprod133 启动参数、制品与设备状态。按 §6.1 手工执行单窗。",
+    "status": "dev133 四镜像均通过并退出，qprod133 无设备预检中，未开启设备窗。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9110,7 +9110,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "6bd5f18c25f7432fe023fecef46b457c7c197db17842ad1b822df930ff01864f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "07b80b34d493c7fc955713f6078171ecd5d05830aa5a6e94ce0372d791854c9c",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9118,7 +9118,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "8bbb5ac8134e293b04449055ba8850ef8d6c35d45832a8554ecda540b17b0e93",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "398929b940368029eae0dba569473f116e3ac9fbb7bbb7f812f908652a28853c",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -9887,7 +9887,17 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev132.json": "6d313588d569d4ad999b5626a2a7bda857fbca0dfc4db8671b525d67c8842ebb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev132.json": "050f79c9abfc0d4b6fd72cd11532015ebf6b34244bc21891d7d3b73361d70601",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev132.json": "2b36954f3d3f928e51dcf446d4c5ca8aff191f0b73953bfd5888df26c7c95408",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/snapshot-replay133.json": "3d33c46ce547bcee2390f11e82deee2f1b730d86fba12f3c852032892ba818be"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/snapshot-replay133.json": "3d33c46ce547bcee2390f11e82deee2f1b730d86fba12f3c852032892ba818be",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev133.json": "6e298cc4a18b03653aba04674236d71fe86793c8b58cf0688395b43b2f5d6bad",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev133-installed.json": "898fcdf7c59eac78b7010b44f015c03b1c550448e10d42408059dc98c0d76fe5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev133.json": "60ccb77606d3bd65c69002de828f2b9853a814c8842d0843d879c391420d720f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev133.md": "b445e1d11aae19826ddc66b1492f2a82965908f8d85db378b910063fb09b9ae5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-upgrade-dev133.json": "eab4a656dcc299657621e6163a0109178a6f57ac0042179a446e60b7c706203f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev133.json": "5d2aec75ae7074151ccd065f12c6fb751d0357442db50c6edb5c6af6402520c5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev133.md": "6d9589c6d58ad058906fa98675886d17edcf5aaf66876f3f3637370ae7361df4",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev133.json": "f71669aae9d8da36ecb0ca99a8b58d62dd102dd62540493b44d66c3f40274925",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev133.json": "7b9ec8aee3c06b07e6e3542ebeab17baf890d9f228028fbc1e4e7e1662b7e79b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev133.json": "3adb0a1a189e2b8732eb7c7b259a11a15ea6e8532aeb855350d8b8af8c900752"
     },
     "preflight_only": [
       "qkl12",
@@ -16315,7 +16325,7 @@
       "history_matches": 175
     },
     "dev133": {
-      "stage": "cpu_preflight",
+      "stage": "SEALED_FOR_IMAGE_CHECK",
       "affected_scope": "第 2、21 行线性持久操作数，W13 独立校验。V4.1 0.34 双引擎只读报告。",
       "prior": "dev132",
       "history_review": "snapshot-replay133.json",
@@ -16325,7 +16335,30 @@
       ],
       "affected_tests": 78,
       "qualification_granted": false,
-      "devices_used": false
+      "devices_used": false,
+      "job": "qprod133",
+      "inputs": "09e088724d6f63eb01dabc9971e6fe7671b895b18fdd1cc114cdfc92cd1d8f9a",
+      "manual_inputs": {
+        "qprod133": "09e088724d6f63eb01dabc9971e6fe7671b895b18fdd1cc114cdfc92cd1d8f9a",
+        "qprod133t": "733e5726cb917006848ec8df61a35708a26f41cf78e66be39b46631833b4162d",
+        "vprod133": "f6053f4d268f54753e28560d3aa1d831a5a7edd253a093c24efa59af40ca02d5",
+        "vprod133s": "3c19c58ebf61ad7e6d69237f4280ae5f3f928ef6094f15be9790cd09eb5b33e8"
+      },
+      "compared_with": {
+        "qprod133": "qprod130",
+        "qprod133t": "qprod90",
+        "vprod133": "vprod90",
+        "vprod133s": "vprod91"
+      },
+      "wheel": "69f782ccf0c25727dd4eef0e664a8dd24f27bee60ef494a8ebc6e8bda9f34509",
+      "commit": "e84e4fa0b6a661c336552d46a1c433bbb17c1a16",
+      "installed": "57822a304acf6a7096883fbfee53eb9508b006e316f826c94e5389e9087a2e4f",
+      "tests": 1455,
+      "extra": 350,
+      "offline_dir": "/home/dcat-q38-full-20261201/dcat-dev133a-check",
+      "offline_sha": "8260bf735e803841030704371549125ae45b12973907e4f14ac281f640d78562",
+      "image_release": "2026-12-19T11:57:13+08:00",
+      "images": "3adb0a1a189e2b8732eb7c7b259a11a15ea6e8532aeb855350d8b8af8c900752"
     }
   },
   "device_hold": {

@@ -609,3 +609,7 @@ Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度
 提交 `d9d02cbc`，[制品](build-dev132.json) SHA256 `423e35c988d1fa6a221ebe7e53cb3ae5c78b014936f471622c8ef2fabfd517c5`。124 和本地沿用各自的 `dcat-dev132a-check` 目录，分别在 `/home/dcat-q38-full-20261201/` 和 `.codex-tmp/` 下。[四份日志](image-review-dev132.json)核对一致，四个临时容器均释放，/home 余 71 GiB。本次只做离库验证和回放。最后设备窗口仍为 qprod130，未安排自动接续。
 
 下一项处理 V4.1 备份容量只读报告。原 dev132 的同组总量核验会漏过派生对象数、存放域和别名矛盾。保留现场写入禁用和完整查询范围超预算的结论。继续核对逐字段、真实分片、不同 DP 副本与重放影响，保留 qreload85 结论。
+
+## 12-19 11:57:13 · dev133 安装和受影响范围
+
+提交 `e84e4fa0`、[wheel](build-dev133.json) SHA256 `69f782ccf0c25727dd4eef0e664a8dd24f27bee60ef494a8ebc6e8bda9f34509`。[四栈](image-review-dev133.json)输入 `8260bf735e803841030704371549125ae45b12973907e4f14ac281f640d78562`，124 目录 `/home/dcat-q38-full-20261201/dcat-dev133a-check`，均退出 0 且释放，/home 余 71 GiB。[旧回执和变体关联](variant-trace-dev133.json)截至 qprod130。第 2、21 行的下一组回归按 qprod133、qprod133t、vprod133、vprod133s 核实对应原配置。四份输入已分别封存，见队列 dev133.manual_inputs。每次只手工启动一个窗口，必须先核前窗和预检，不自动接续。qprod133 正在做实例专用无设备预检。
