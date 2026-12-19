@@ -6731,17 +6731,17 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+    "wheel": "3da64941135955b74721a76036eb7774667cdf6b1d39956e06074575c92a2c16",
     "rows": [
       11,
       37
     ],
-    "stage": "P2_4_4_Q_FIXED_NUMERIC",
+    "stage": "P2_4_4_V_GATE_GAIN",
     "scheduled": false,
     "active": null,
     "latest": "qprod127r",
-    "next_action": "§4.4 V4.1 vprod128 第 11 行共享门投影独立算术复核，随后 Qwen4 W13 秩间对照。",
-    "updated_at": "2026-12-19T09:55:19+08:00",
+    "next_action": "vprod128 先核镜像安装、当前两卡和控制器，手工且有界。只补门投影增益中间运算。",
+    "updated_at": "2026-12-19T09:55:53+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6761,7 +6761,7 @@
     },
     "device_hold": "RESUMED",
     "primitive_architecture": {
-      "state": "dev127_qsa_fixed_scale_measurement",
+      "state": "dev128_shared_gate_arithmetic",
       "after": [
         "5a",
         "5b",
@@ -6889,20 +6889,26 @@
         "vprod117-review.json"
       ],
       "review_snapshot": {
-        "file": "variant-trace-dev126.json",
-        "sha256": "331b5a70bde32db2a31ae98519e9e7fc3a48cb50c7635f91596135103283232a",
-        "scope": "历史双入口按同一版本保留各自边界。16 条实机独立测量只关联，不改判。",
+        "file": "variant-trace-dev127.json",
+        "sha256": "cf5c671ee0344e4aa9ed621ef31997593c11f764cb05402a8e5cb58038b8d35a",
+        "scope": "既往双入口各自保留。独立 dcat 测量 26 条，未提升资格。",
         "release": false
       },
       "measurements": [
         "qprod123-numeric.json",
+        "qprod126-numeric.json",
+        "qprod127-numeric.json",
+        "qprod127r-numeric.json",
         "vprod123-numeric.json",
         "vprod124-numeric.json",
         "vprod125-numeric.json",
         "vprod126-numeric.json",
-        "qprod126-numeric.json"
+        "vprod127-numeric.json",
+        "vprod127r-numeric.json",
+        "vprod127s-numeric.json"
       ],
-      "selector_guard": "cpu-dev123-filters.json"
+      "selector_guard": "cpu-dev123-filters.json",
+      "impact_review": "receipt-impact-dev127.json"
     },
     "post_delivery_tools": {
       "plan": "PLAN-v1.md §8",
@@ -8298,12 +8304,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T09:55:19+08:00",
+    "at": "2026-12-19T09:55:53+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "§4.4 V4.1 vprod128 第 11 行共享门投影独立算术复核，随后 Qwen4 W13 秩间对照。",
-    "status": "Qwen4 第 11、37 行 W13 各 160 个取样，双秩每项 4/327680 处 CPU 编码差异，分别见物理层 5、13。另 11 行物理层 28 原码差异。尺度不变，18/18 完成，消费与恢复通过。原件保留，差异不作零。",
+    "action": "vprod128 先核镜像安装、当前两卡和控制器，手工且有界。只补门投影增益中间运算。",
+    "status": "qprod127r 已释放，vprod128 输入已封。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9018,7 +9024,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "b8ceb65f5213f35b2b73c126bee9bebe0034f6a00a90a5d3c70f85051147e801",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "ff96b0fb522a3a3e913b4ab6a33c517fea13dfe8a9f8b6b022afe535e135536d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9717,7 +9723,11 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-exit-controls128.json": "3f0a116f0fc0a8feeeb839eb8293cd679f7549397fb48a6ce6444bbdd3502d0b",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod127r-review.json": "de9576349a9d8e0cbb38ee45e8f2ed24811d782115afa5d26222dc73915d2613",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod127r-impact.json": "c231191e0f5830538cdf7935363c99054eee809ef39da885ae80d542f969e240",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod127r-numeric.json": "cd4dcb4aaa9cbf3388146f8e879725f3fb7c3e3f9f4ec05512f34c978d046f70"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod127r-numeric.json": "cd4dcb4aaa9cbf3388146f8e879725f3fb7c3e3f9f4ec05512f34c978d046f70",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev127.json": "cf5c671ee0344e4aa9ed621ef31997593c11f764cb05402a8e5cb58038b8d35a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev127.md": "90ba1bbfb6f2d58e7a85d642cbd63585adedd79ac2fd4fd0523b700fdd7ced56",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev127.md": "6aa3764278de00d5b5bbb7d0dba33933f38d29ad0f243c5e4613ed0d3b58fc66",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev127.json": "ec77e7d9b1fbeadf1c860dc1b4fb6b549d53bb0b8c31ff188f5b41af512d5655"
     },
     "preflight_only": [
       "qkl12",
@@ -9968,7 +9978,7 @@
       "business_ready_only": true
     },
     "engine_source": "engine-source52.json",
-    "stage": "P2_4_4_Q_FIXED_NUMERIC",
+    "stage": "P2_4_4_V_GATE_GAIN",
     "dev53": {
       "build": "rejected-build-dev53.json",
       "status": "blocked_before_install",
@@ -15674,6 +15684,20 @@
       "complete": 171,
       "inner_error_determined": false,
       "status": "CHECK_EACH_WINDOW"
+    },
+    "dev128": {
+      "job": "vprod128",
+      "scope": "V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。仅第 11 行共享门投影定尺度增益独立 dcat 算术回放。",
+      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "inputs": "75b0c1cfed2e705ecfbcc0ea626e4d4cbe7a0d60c8d7d1d226233a9580e79ed6",
+      "wheel": "3da64941135955b74721a76036eb7774667cdf6b1d39956e06074575c92a2c16",
+      "commit": "325c3cc2d9416743934dc158219f19837ec09ae4",
+      "installed": "f6488b04aa3e8e4675ba2d53d3b3b4998d53bebe34e05b715d0ed21770f3e66f",
+      "baseline": [
+        "vprod107-review.json",
+        "vprod127s-review.json"
+      ],
+      "qualification_granted": false
     }
   },
   "device_hold": {
