@@ -781,3 +781,7 @@ CLI 按顺序追加 `--middleware anomaly_middleware.AnomalyMiddleware --middlew
 [配对核验](paired-review-dev153.json)将每入口的签名、具名变体及实际层范围交给已有投影验收器。校验四 Worker 的实收、真实读者、快照恢复、缓存与空闲。源码 22 项和离库 19 项通过，包含 dcat 与 CFE 记录串用及错代拒绝。离库为 CPU 夹具，只覆盖所列组合，未执行 .84 现场命令。验收后处理变化不影响已测 ASGI 启动和产品 wheel。
 
 124 的上次守卫 qcode144 已结束。qprod153 复用 qprod136 的单 API、DP2×TP1/EP2 配置，针对已变更的入口及计算补验。封存输入 `4cae863aefc7c6c0a2bd9cf29e5e2954cbd5c73e787b6b5b345560aafe7ef249`。第 2 行显式五层，第 21 行十层分离投影。仅局部快照，不做整服重启。
+
+### dev153 逐读者汇总修正
+
+`projection_coverage.replica_readers` 与四卡 `paired_q4.cycle` 采用同一份逐步检查。先核全部 Worker、同代组成员与实际容量，再核 TP 组内请求及有效行，跨 DP 仅按引擎判重复。各物理读者单独计数。旧两卡档案仍限每侧一名。四卡缺成员表、重复、旧代、错行、跨组重复与越界均拒绝。[离库 36 项](paired-readers-dev153.json)与[七个历史双引擎窗口 38 周期](reader-replay-dev153.json)已核。此改动仅在回执审查工具，未替换运行中 wheel 或脚本。qprod153 原守卫开始于 17:30:25，截止 18:30:25，启停以队列和原件为准。

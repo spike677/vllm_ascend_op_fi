@@ -169,39 +169,9 @@ def layer_traffic(cycle, workers, dispatch, response):
                 by_layer=by_layer)
 
 
-def replica_readers(cycle, workers, dispatch, response):
-    """Keep local schedules disjoint, including idle peers and persistent writes."""
-    from tools.service_validation.replica_projection_review import check_axis
-    paths={p[k]:(p['layer'],k) for p in dispatch['readers'] for k in ('qkv','index')}
-    require(len(paths)==cycle['binding_coverage']==2*len(dispatch['geometry']['layers']),
-            'REPLICA_PATHS')
-    resident=cycle.get('change_domain')=='persistent_operand'
-    queries=set()
-    rows=[]
-    for w,reply,checked in zip(workers,response['ranks'],cycle['distribution'],strict=True):
-        engine=w['replica']['engine']
-        report=reply['value']['report']
-        keys,axis=check_axis(report,engine,set(paths),cycle['producer_mode']=='shared_int8',{})
-        require(reply['rank']==w['rank'] and keys.isdisjoint(queries)
-                and checked['replica_axis']==axis, 'REPLICA_DOMAIN')
-        queries.update(keys)
-        reads=report['physical_reads']
-        if resident:
-            require(checked.get('reads_by_modified_path',{})==reads, 'PERSISTENT_READER')
-        require(checked.get('path_changes',{})==report['changed_rows']
-                and set(reads).issubset(paths), 'REPLICA_CHANGES')
-        details=[]
-        for path,(layer,role) in sorted(paths.items()):
-            changed=report['changed_rows'].get(path,0)
-            calls=reads.get(path,0)
-            require(calls==axis['steps'] and (not resident or changed==0), 'REPLICA_STEPS')
-            details.append(dict(path=path,layer=layer,role=role,calls=calls,
-                                valid=report['valid_rows'].get(path,0),changed_input_rows=changed,
-                                reads_of_modified_storage=calls if resident else 0))
-        rows.append(dict(rank=w['rank'],engine=engine,steps=axis['steps'],
-                         dummy=axis['dummy'],no_forward=axis['no_forward'],
-                         valid=axis['valid'],batch_counts=axis['batch_counts'],physical=details))
-    return rows
+def replica_readers(cycle, workers, dispatch, response, *, owners=None):
+    from tools.service_validation.replica_projection_review import replica_readers as review
+    return review(cycle,workers,dispatch,response,owners=owners)
 
 
 def traffic_receipts(review, opened, cleaned):
@@ -319,7 +289,12 @@ def entry(doc, r, c, workers, *, verify_completions=False):
     if details:
         details['cumulative_query'] = 'device/' + prefix + 'query-' + str(index) + '.json'
     if r['protocol'] in ('q4-dp-queries','q4-dp-scales','q4-dp-persistent'):
-        details['replica_readers']=replica_readers(c,workers,primary,response)
+        owners=None
+        if len(workers)>2:
+            from dcatpfi_tools.service_replicas import merge_views
+            from fault_injection.b3.service_snapshot_ownership import Owners
+            owners=Owners.bind(merge_views(doc('device/startup')),workers)
+        details['replica_readers']=replica_readers(c,workers,primary,response,owners=owners)
     if r['protocol']=='q4-dp-persistent':
         from fault_injection.b3.service_qsa_replicas import weight_subset,weight_filter,weight_paths
         layers=weight_subset(doc('in/profile')['weight_layers'])

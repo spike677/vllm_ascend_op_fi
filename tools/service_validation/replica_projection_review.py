@@ -90,6 +90,66 @@ def engine_rows(owners, rank_keys, axes):
     return first
 
 
+def replica_readers(cycle, workers, dispatch, response, *, owners=None):
+    """One business schedule per engine, one receipt per physical reader."""
+    ranks=[w['rank'] for w in workers]
+    require(len(workers)==len(response['ranks'])==len(cycle['distribution']) and
+            all(map(natural,ranks)) and len(set(ranks))==len(ranks),'REPLICA_ROSTER')
+    if owners is None:
+        # Legacy two-card archives have one reader per engine. Do not infer a
+        # TP group from the number of replies or from consecutive ranks.
+        require([w['replica']['engine'] for w in workers]==[0,1],'REPLICA_OWNERS_REQUIRED')
+    else:
+        from .dedicated_review import check_members
+        owners.verify_identities(workers)
+        require(response['identity']==workers and response['service']==owners.service,
+                'REPLICA_READER_IDENTITY')
+        check_members(response['ranks'],owners.members,owners.boots)
+    capacity=workers[0]['capacity']
+    require(natural(capacity) and capacity>0 and all(
+        natural(w['capacity']) and w['capacity']==capacity and
+        (owners is None or (natural(w['runtime']['capacity']) and
+                            w['runtime']['capacity']==capacity)) for w in workers),
+        'REPLICA_CAPACITY')
+    paths={p[k]:(p['layer'],k) for p in dispatch['readers'] for k in ('qkv','index')}
+    require(len(paths)==cycle['binding_coverage']==2*len(dispatch['geometry']['layers']),
+            'REPLICA_PATHS')
+    resident=cycle.get('change_domain')=='persistent_operand'
+    domains,axes=[],[]
+    rows=[]
+    for w,reply,checked in zip(workers,response['ranks'],cycle['distribution'],strict=True):
+        engine=w['replica']['engine']
+        report=reply['value']['report']
+        keys,axis=check_axis(report,engine,set(paths),cycle['producer_mode']=='shared_int8',{},
+                             capacity=capacity)
+        require(natural(reply['rank']) and reply['rank']==w['rank']
+                and checked['replica_axis']==axis, 'REPLICA_DOMAIN')
+        domains.append(keys)
+        axes.append(report['replica_axis'])
+        reads=report['physical_reads']
+        if resident:
+            require(checked.get('reads_by_modified_path',{})==reads, 'PERSISTENT_READER')
+        require(checked.get('path_changes',{})==report['changed_rows']
+                and set(reads).issubset(paths), 'REPLICA_CHANGES')
+        details=[]
+        for path,(layer,role) in sorted(paths.items()):
+            changed=report['changed_rows'].get(path,0)
+            calls=reads.get(path,0)
+            require(calls==axis['steps'] and (not resident or changed==0), 'REPLICA_STEPS')
+            details.append(dict(path=path,layer=layer,role=role,calls=calls,
+                                valid=report['valid_rows'].get(path,0),changed_input_rows=changed,
+                                reads_of_modified_storage=calls if resident else 0))
+        rows.append(dict(rank=w['rank'],engine=engine,steps=axis['steps'],
+                         dummy=axis['dummy'],no_forward=axis['no_forward'],
+                         valid=axis['valid'],batch_counts=axis['batch_counts'],physical=details))
+    if owners is None:
+        require(domains[0].isdisjoint(domains[1]),'REPLICA_DOMAIN')
+    else:
+        distinct=engine_rows(owners,domains,axes)
+        require(cycle['waves'][-1]['engines']==[len(x) for x in distinct],'REPLICA_QUERY_COUNT')
+    return rows
+
+
 def last_read(previous, prepared, final, *, engines=(0,1)):
     """A query is sampled before the drain. Dummy V2 calls can finish later."""
     require(len(previous) == len(prepared) == len(final) == len(engines) and set(engines)=={0,1},

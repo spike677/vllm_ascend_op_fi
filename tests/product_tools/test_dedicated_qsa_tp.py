@@ -315,7 +315,52 @@ class FourWorkers(IsolatedAsyncioTestCase):
         from contextlib import nullcontext
         source=Path(plan.__file__).resolve().parents[2]/'pyproject.toml'
         with (patch.object(plan,'installed',release) if source.is_file() else nullcontext()):
-            self.assertEqual(evidence,evaluate(reader))
+            reviewed=evaluate(reader)
+            rows=reviewed.pop('replica_readers')
+            self.assertEqual([x['rank'] for x in rows],list(control.owners.members))
+            self.assertEqual([x['engine'] for x in rows],[0,0,1,1])
+            self.assertEqual([x['valid'] for x in rows[::2]],[x['valid'] for x in rows[1::2]])
+            self.assertEqual(sum(x['valid'] for x in rows[::2]),sim.delivered*2)
+            self.assertEqual(evidence,reviewed)
+            from tools.service_validation.replica_projection_review import replica_readers
+            dispatch=opened['evidence']['discovery'][str(control.owners.members[0])]['dispatch']
+            workers=apis[0]['identity']
+            last=docs['query-'+str(len(samples)-1)]
+            def summarize(reply,owners=control.owners):
+                return replica_readers(evidence,workers,dispatch,reply,owners=owners)
+            self.assertEqual(summarize(last),rows)
+            # Slot 31 is a valid local slot. Losing the owner table cannot
+            # silently switch this four-member ledger back to a TP1 proof.
+            axis=lambda reply,i:reply['ranks'][i]['value']['report']['replica_axis']['steps']
+            self.assertIn(31,axis(last,0)[0]['slots'])
+            with self.assertRaisesRegex(ValueError,'REPLICA_OWNERS_REQUIRED'):
+                summarize(last,None)
+            drift=deepcopy(last)
+            drift['ranks'][1]['rank']=drift['ranks'][0]['rank']
+            with self.assertRaisesRegex(ValueError,'RANK'):
+                summarize(drift)
+            drift=deepcopy(last)
+            drift['ranks'].pop()
+            with self.assertRaisesRegex(ValueError,'REPLICA_ROSTER'):
+                summarize(drift)
+            drift=deepcopy(last)
+            drift['identity'][1]['boot']='stale'
+            with self.assertRaisesRegex(ValueError,'REPLICA_READER_IDENTITY'):
+                summarize(drift)
+            drift=deepcopy(last)
+            axis(drift,1)[0]['slots'][0]=32
+            with self.assertRaisesRegex(ValueError,'DP_QUERY_ROWS'):
+                summarize(drift)
+            drift=deepcopy(last)
+            axis(drift,1)[0]['requests'][0]='b'*64
+            with self.assertRaisesRegex(ValueError,'DP_TP_REQUEST_ROWS'):
+                summarize(drift)
+            if not idle:
+                drift=deepcopy(last)
+                for i in (2,3):
+                    axis(drift,i)[0]['requests'][0]=axis(drift,0)[0]['requests'][0]
+                with self.assertRaisesRegex(ValueError,'DP_QUERY_TRAFFIC'):
+                    summarize(drift)
             with self.assertRaisesRegex(ValueError,'EXPLICIT_SCOPE'):
                 other=label.replace('cfe-','dcat-') if cfe else label.replace('dcat-','cfe-')
                 paired_cycle(lambda s:docs[s.removeprefix(other)],apis,permit,variant=name,public=public,

@@ -102,6 +102,12 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
         result=projection_cycle(doc,apis,permit,contract,program=='dcatpfi-registry',
                                 capacity=True,barriers=True,replica_owners=owners,
                                 weight_layers=weight_layers)
+        from .replica_projection_review import replica_readers
+        workers=apis[0]['identity']
+        sites=doc(label+'-open')['evidence']['discovery']
+        dispatch=sites[str(owners.members[0])]['dispatch']
+        last=doc(label+'-query-'+str(len(result['waves'])-1))
+        result['replica_readers']=replica_readers(result,workers,dispatch,last,owners=owners)
     else:
         from fault_injection.b3.service_catalogue import PATCH_NAMES
         require(variant in PATCH_NAMES and weight_layers is None,'PAIRED_REVIEW_SCOPE')

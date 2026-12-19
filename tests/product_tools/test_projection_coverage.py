@@ -103,7 +103,7 @@ class Coverage(unittest.TestCase):
     def test_dual_engine_reads_exclude_dummy_and_preserve_weight_evidence(self):
         from tools.service_validation.projection_coverage import replica_readers
         from tools.service_validation.replica_projection_review import check_axis
-        workers=[dict(rank=i,replica=dict(engine=i)) for i in (0,1)]
+        workers=[dict(rank=i,replica=dict(engine=i),capacity=8) for i in (0,1)]
         sites=dict(readers=[dict(qkv='a',index='b',layer=3)],geometry=dict(layers=[3]))
         cycle=dict(binding_coverage=2,producer_mode='weight',change_domain='persistent_operand',distribution=[])
         response=dict(ranks=[])
