@@ -11,7 +11,8 @@ import secrets
 import time
 
 from .service_control import Controller
-from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
+from .service_dedicated_gate import (Middleware, PairGate, bind_ingress, declared_middlewares,
+                                     check_registrations, lease,
                                      read_record, registered_apis, save)
 from .service_dedicated_worker import (
     check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine,
@@ -67,9 +68,9 @@ def validate(args):
     else:
         require(args.port==19729 and args.tensor_parallel_size==1
                 and args.data_parallel_size==args.data_parallel_size_local==2,'PAIR_LAYOUT')
+    declared_middlewares(args,pair)
     require(args.host=='127.0.0.1' and args.enforce_eager and
             args.worker_extension_cls=='dcatpfi_tools.service_dedicated_worker.DedicatedWorker'
-            and list(args.middleware)==[__name__+'.Middleware']
             and args.enable_expert_parallel is (not single.q4_tp())
             and not any(getattr(args,n,False) for n in (
                 'enable_sleep_mode','enable_elastic_ep','enable_fault_tolerance','enable_dbo',
@@ -799,20 +800,26 @@ def worker_rows(responses,groups,engines,boots):
             yield i,rank,row
 
 
-async def start(app):
+async def start(app,*,entry=None):
     from .service_discovery import snapshot
     directory=environment()
     sources=validate(app.state.args)
+    ingress=bind_ingress(app,entry,paired_layout())
     require(not hasattr(app.state,'dcat_control') and not any(
             getattr(r,'path','')=='/b3/control' for r in app.routes),'OTHER_CONTROL')
     discover=single.SingleDiscovery if single_engine() else ReplicaDiscovery
     discovery=discover(app.state.engine_client,app.state.args)
     await discovery.start()
     gate=PairGate(directory,discovery)
+    gate.check_ingress=ingress
     try:
         view=await snapshot(discovery,sorted(scope()),phase='startup')
         view['scheduler_sources']=sources
         view['dedicated']=True
+        if ingress is not None:
+            ingress()
+            view['dedicated_ingress']=dict(cli=list(app.state.args.middleware),
+                outer_to_inner=list(reversed(app.state.args.middleware)),runtime_checked=True)
         count=discovery.front['api_count']
         require(type(count) is int and count in ((1,) if paired_layout() else (1,2)) and type(gate.index) is int
                 and 0<=gate.index<count,'API_LAYOUT')

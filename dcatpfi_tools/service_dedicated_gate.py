@@ -53,6 +53,52 @@ def check_registrations(folder, indexes):
             'API_REGISTRATION_DRIFT')
 
 
+ENTRY='dcatpfi_tools.service_dedicated.Middleware'
+ANOMALY='anomaly_middleware.AnomalyMiddleware'
+
+
+def declared_middlewares(args,pair):
+    """Only the Qwen4 paired dedicated layout has a reviewed companion."""
+    given=tuple(args.middleware)
+    require(given==(ENTRY,) or pair==('q4',2) and given==(ANOMALY,ENTRY),
+            'PRIVATE_LOCAL_PAIR')
+    return given
+
+
+def bind_ingress(app,entry,pair):
+    """Starlette installs the last CLI middleware outside earlier ones.
+
+    Check the *built* chain before any controller starts. Pin the instances
+    as well as the declarations until the lifespan ends. Site-specific
+    behavior and the identity of the deployed artifact still need validation.
+    """
+    given=declared_middlewares(app.state.args,pair)
+    if given==(ENTRY,):
+        return None
+    import sys
+    from starlette.middleware.errors import ServerErrorMiddleware
+
+    outer=app.middleware_stack
+    business=getattr(entry,'app',None)
+    module=sys.modules.get('anomaly_middleware')
+    cls=getattr(module,'AnomalyMiddleware',None)
+    require(type(outer) is ServerErrorMiddleware and type(entry) is Middleware
+            and isinstance(cls,type) and cls.__module__=='anomaly_middleware'
+            and cls.__name__=='AnomalyMiddleware' and type(business) is cls,
+            'INGRESS_IMPLEMENTATION')
+
+    def recheck():
+        entries=[item.cls for item in app.user_middleware]
+        require(tuple(app.state.args.middleware)==given and entries[:2]==[Middleware,cls]
+                and entries.count(Middleware)==entries.count(cls)==1
+                and app.middleware_stack is outer and outer.app is entry
+                and entry.app is business and type(business) is cls
+                and sys.modules.get('anomaly_middleware') is module
+                and getattr(module,'AnomalyMiddleware',None) is cls,'INGRESS_ORDER')
+    recheck()
+    return recheck
+
+
 class PairGate:
     """Exclusive test traffic. All ASGI processes hold the same kernel lease for the entire call."""
     def __init__(self, folder, discovery):
@@ -61,6 +107,7 @@ class PairGate:
         self.failed = self.quarantined = False
         self.accepted = self.completed = self.inflight = 0
         self.listener = None
+        self.check_ingress = None
         self.epoch = launch()
         self.reader = None
 
@@ -84,6 +131,8 @@ class PairGate:
             await asyncio.sleep(.05)
 
     async def confirm(self, census, operation):
+        if self.check_ingress is not None:
+            self.check_ingress()
         marker = dict(run=self.epoch, operation=operation, nonce=secrets.token_hex(16))
         save(self.root/'review',marker)
         data = {}
@@ -108,6 +157,8 @@ class PairGate:
             if len(data)<len(apis):
                 await asyncio.sleep(.04)
         check_registrations(self.root,apis)
+        if self.check_ingress is not None:
+            self.check_ingress()
         return data
 
     async def close(self):
@@ -122,14 +173,18 @@ class Middleware:
     """Explicitly opted-in private service. Only the local tester may submit chat work."""
     def __init__(self,app):
         self.app,self.gate=app,None
+        self.lifespan_seen=False
 
     async def __call__(self,scope,receive,send):
         if scope['type']=='lifespan':
+            require(not self.lifespan_seen,'API_RESTART')
+            self.lifespan_seen=True
             async def startup(message):
                 if message['type']=='lifespan.startup.complete':
                     try:
                         from .service_dedicated import start
-                        self.gate = await start(scope['app'])
+                        require(self.gate is None,'API_RESTART')
+                        self.gate = await start(scope['app'],entry=self)
                     except Exception as exc:
                         await send(dict(type='lifespan.startup.failed',message=str(exc)[:300]))
                         raise
@@ -137,8 +192,9 @@ class Middleware:
             try:
                 return await self.app(scope,receive,startup)
             finally:
-                if self.gate:
-                    await self.gate.close()
+                closing,self.gate=self.gate,None
+                if closing is not None:
+                    await closing.close()
         if scope['type']=='websocket':
             return await send(dict(type='websocket.close',code=1008))
         if scope['type']!='http':
@@ -154,7 +210,8 @@ class Middleware:
         # Never wait here while a control command is outstanding. The exclusive
         # driver closes its wave before switching and accounts for every reply.
         with lease(g.root,False) as acquired:
-            if (not acquired or not (g.root/'open').exists() or (g.root/'isolated').exists()
+            if (not acquired or g.failed or g.quarantined or not (g.root/'open').exists()
+                    or (g.root/'isolated').exists()
                     or (g.root/'hold').exists() or read_record(g.root/'open')['run']!=g.epoch):
                 return await Response(status_code=503)(scope,receive,send)
             g.inflight+=1
@@ -168,6 +225,8 @@ class Middleware:
                 if message['type']=='http.response.body' and not message.get('more_body',False):
                     done=True
             try:
+                if g.check_ingress is not None:
+                    g.check_ingress()
                 await self.app(scope,receive,delivered)
                 require(ok and done,'DELIVERY')
                 g.completed+=1
