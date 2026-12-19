@@ -22,7 +22,8 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
+  "current_window": null,
+  "last_window": {
     "name": "vprod126",
     "manual": true,
     "scope": "V4.1 A2 TP2 EP2 V1 四层独立数值测量，原真实 W13 读取位置。第 9、10 行三种参数，dcat 入口，融合 W2 仍不外推。",
@@ -36,51 +37,31 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "GUARDED",
+    "status": "MEASURED_ROUTED_RELEASED",
     "check": "a8fa8736986060881cbed098dc85b087024006ee785ae25176acb3c07ab0bd06",
     "controller": 97399,
     "guard": 1797639880.3056166,
-    "deadline": 1797643480.3056166
-  },
-  "last_window": {
-    "name": "vprod125",
-    "manual": true,
-    "scope": "V4.1 A2 四层 TP2/EP2，共享专家门控第 9 行及第 10 行两变体，dcat 数值抽样和双秩完整读者复核。无双入口升级。",
-    "wheel": "a88515d70343ca335018aa81135d29f11691f499d9150bbaf95812111591183b",
-    "inputs": "ec9d54e57f92fc0d8766b0c82a4c6cc1106802d9ac9b5ac4fc75662bb0fd0e95",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod125",
-    "cards": [
-      2,
-      5
-    ],
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false,
-    "status": "MEASURED_SHARED_GATE_RELEASED",
-    "check": "1347e887d0bf4d35efbec5293b1f5288ab450a0ca43d67e4716b2b081a8eb67f",
-    "controller": 4186337,
-    "guard": 1797638856.309837,
-    "deadline": 1797642456.309837,
-    "checkpoint_shards": 0,
+    "deadline": 1797643480.3056166,
+    "checkpoint": "RELEASED",
     "guard_ended": true,
-    "ended": 1797639082.6725662,
-    "archive": "3058c5f6778ee8f1d08056ca04a2ac4040feccb3fe44087cb2eb2a3465752ecd",
-    "release": {
-      "completed": 3,
-      "elapsed": 212.32368579797912,
-      "exit": 0,
-      "removed": true
-    },
-    "guard_stops": 0,
-    "summary": "vprod125 三次 dcat 均恢复，51/51 完成，两个秩各 4 个门控、5 条实际路径。共享尺度抽样商差 6670，编码差 0。两 Worker 正常退出，MPClient 关闭后同型退出异常单列。",
+    "ended": 1797640102.9077659,
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
-    "report": "vprod125-review.json",
     "after_home_gib": 72,
-    "checkpoint": "RELEASED"
+    "checkpoint_shards": 0,
+    "archive": "c60b84ae5b64c35d3a8b45e5649a1a0e04e8c6e8c1d01eccdf2937e63e4cf9cb",
+    "release": {
+      "completed": 3,
+      "elapsed": 207.23928908107337,
+      "exit": 0,
+      "removed": true
+    },
+    "guard_stops": 0,
+    "summary": "vprod126 三次 dcat 的双秩 W13 独立观察通过，21/21 完成。每秩饱和新增裁剪 22882，批内共享与逐行放大各 5/5 路径真实合码，清理和空闲审计通过。MPClient 完成后输出任务异常单列。",
+    "report": "vprod126-review.json"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -6407,6 +6388,46 @@
       "report": "vprod124-review.json",
       "after_home_gib": 72,
       "checkpoint": "RELEASED"
+    },
+    {
+      "name": "vprod125",
+      "manual": true,
+      "scope": "V4.1 A2 四层 TP2/EP2，共享专家门控第 9 行及第 10 行两变体，dcat 数值抽样和双秩完整读者复核。无双入口升级。",
+      "wheel": "a88515d70343ca335018aa81135d29f11691f499d9150bbaf95812111591183b",
+      "inputs": "ec9d54e57f92fc0d8766b0c82a4c6cc1106802d9ac9b5ac4fc75662bb0fd0e95",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod125",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "MEASURED_SHARED_GATE_RELEASED",
+      "check": "1347e887d0bf4d35efbec5293b1f5288ab450a0ca43d67e4716b2b081a8eb67f",
+      "controller": 4186337,
+      "guard": 1797638856.309837,
+      "deadline": 1797642456.309837,
+      "checkpoint_shards": 0,
+      "guard_ended": true,
+      "ended": 1797639082.6725662,
+      "archive": "3058c5f6778ee8f1d08056ca04a2ac4040feccb3fe44087cb2eb2a3465752ecd",
+      "release": {
+        "completed": 3,
+        "elapsed": 212.32368579797912,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "vprod125 三次 dcat 均恢复，51/51 完成，两个秩各 4 个门控、5 条实际路径。共享尺度抽样商差 6670，编码差 0。两 Worker 正常退出，MPClient 关闭后同型退出异常单列。",
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "report": "vprod125-review.json",
+      "after_home_gib": 72,
+      "checkpoint": "RELEASED"
     }
   ],
   "preflight_refusals": [
@@ -6467,10 +6488,10 @@
     ],
     "stage": "P2_4_4_V_ROUTED_NUMERIC",
     "scheduled": false,
-    "active": "vprod126",
-    "latest": "vprod125",
-    "next_action": "只监看 vprod126，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "updated_at": "2026-12-19T08:24:59+08:00",
+    "active": null,
+    "latest": "vprod126",
+    "next_action": "qprod126 无设备预检，手工核实空闲、健康与所有权后再开专用窗。",
+    "updated_at": "2026-12-19T08:29:53+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8025,12 +8046,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T08:24:59+08:00",
+    "at": "2026-12-19T08:29:53+08:00",
     "head_at_check": "9d66879c",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "只监看 vprod126，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "status": "vprod126 守卫 97399，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
+    "action": "qprod126 无设备预检，手工核实空闲、健康与所有权后再开专用窗。",
+    "status": "vprod126 三次 dcat 的双秩 W13 独立观察通过，21/21 完成。每秩饱和新增裁剪 22882，批内共享与逐行放大各 5/5 路径真实合码，清理和空闲审计通过。MPClient 完成后输出任务异常单列。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -8745,7 +8766,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "e1936b69ed23fa1f09bba4236f1e50340ab9e5ae5e44f9509f368b75f4489470",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "26eafd4faefe31da1c17370a2dbe5280242f8f46e94806106feeb2b11c56e629",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -8753,7 +8774,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "25e8567e614b3860ba0278b0fdfb6a712fc5699ed097cb01f222c736390345e8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "3b662f17b6631f6973bd30ada072c1f21c4a349331bb7ccd08c6ded34584efe9",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -9023,7 +9044,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-final.json": "994a4931afebb4812999534b2ca818439ea774cb00c9103c73074e92f22330f5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev68.json": "27f6a3cbf8120e26eb818e4b5e9cd53eea3db8b16ed38bdd1480405c7667a7b7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dev68-first-error.json": "4c4d8319fe67ed5220170ae92efbdc072ab99e607be4dbe6d5ebd8b878fb90df",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "f2443844195b086d47f441ca06b5513f35343b93859d6e1f1516946daeba88f6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-inventory.md": "2840261de96301a5ddec42d80618c3586be92d0096473dd1615d8c54b818876c",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev69.json": "20946f71b1ae942a2d417ae15519dbe2f56737fd1944a196191d6863a8572ddb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev69-installed.json": "3fff0246ec283ba9b36cd3949563ce579ba9166397af4dc4e246f7eac88b5ffe",
       "fault_injection/b3/service_reload_evidence.py": "6ee509ca1a3b5c30d2d58cc0fb169ee00f14b53ea032cc165f46c000f3f60aca",
@@ -9407,7 +9428,12 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod113-w13-sources126.json": "b15805d6119d55785778db046640bee129f7f75646e2b5215569def56ef3042b",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod116-w13-sources126.json": "4f7c8df3cbccdbaca3e13f1de4dec678ce07fa3d736d801e02725cf9f7000c00",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev126.json": "137d9b50353ed2c575d4da20684aa8ab49bb85722801cdb25d4564ba25f2e5f5",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev126-installed.json": "f0ce8c3b810c8e9f92d8e6740bff37c6a2fc579a5ebde5a37d5e13d5e855d7aa"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev126-installed.json": "f0ce8c3b810c8e9f92d8e6740bff37c6a2fc579a5ebde5a37d5e13d5e855d7aa",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod126-review.json": "715f79049dcde48264dfbf5700be640f909010f8bc8bb30b390614afd59ba028",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod126-numeric.json": "dad6be8e32a4c692c434f5d813a655cbbd075aa3d3cac6f0d1155c1caaf58b1b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod126-impact.json": "05421b7e734e7750bae97507b66c4e647c14d04bc69dafe996a8f2186c92d5a9",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod126-exit.json": "aaff2827b1578da0c5062686081dc4f2cc4fa15ecc80f81df3c0f94029209798",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod116-w13-wire126.json": "e3c15edc2d845f4f15c290f5d26d15125b6e24ba74b3c04e742d2ad4f68dd469"
     },
     "preflight_only": [
       "qkl12",
@@ -14929,7 +14955,7 @@
     "dev126": {
       "job": "vprod126",
       "scope": "V4.1 A2 TP2 EP2 V1 四层独立数值测量，原真实 W13 读取位置。第 9、10 行三种参数，dcat 入口，融合 W2 仍不外推。",
-      "stage": "GUARDED",
+      "stage": "MEASURED_ROUTED_RELEASED",
       "inputs": "405066faa31b83684ea53506b87d87031fbf2a7d362799eb12486bca6778b92a",
       "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
       "commit": "d5695f783804e0fe90361d898bb2783b0429e7d7",
@@ -14942,7 +14968,65 @@
         "vprod109-w13-sources126.json",
         "qprod113-w13-sources126.json",
         "qprod116-w13-sources126.json"
-      ]
+      ],
+      "window": {
+        "name": "vprod126",
+        "manual": true,
+        "scope": "V4.1 A2 TP2 EP2 V1 四层独立数值测量，原真实 W13 读取位置。第 9、10 行三种参数，dcat 入口，融合 W2 仍不外推。",
+        "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
+        "inputs": "405066faa31b83684ea53506b87d87031fbf2a7d362799eb12486bca6778b92a",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod126",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "MEASURED_ROUTED_RELEASED",
+        "check": "a8fa8736986060881cbed098dc85b087024006ee785ae25176acb3c07ab0bd06",
+        "controller": 97399,
+        "guard": 1797639880.3056166,
+        "deadline": 1797643480.3056166,
+        "checkpoint": "RELEASED",
+        "guard_ended": true,
+        "ended": 1797640102.9077659,
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "after_home_gib": 72,
+        "checkpoint_shards": 0,
+        "archive": "c60b84ae5b64c35d3a8b45e5649a1a0e04e8c6e8c1d01eccdf2937e63e4cf9cb",
+        "release": {
+          "completed": 3,
+          "elapsed": 207.23928908107337,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "vprod126 三次 dcat 的双秩 W13 独立观察通过，21/21 完成。每秩饱和新增裁剪 22882，批内共享与逐行放大各 5/5 路径真实合码，清理和空闲审计通过。MPClient 完成后输出任务异常单列。",
+        "report": "vprod126-review.json"
+      },
+      "numeric": "vprod126-numeric.json",
+      "exit_report": "vprod126-exit.json",
+      "cross_run": "vprod126-impact.json"
+    },
+    "dev126q": {
+      "job": "qprod126",
+      "scope": "Qwen4 A2 DP2×TP1 EP2 实权重。第 9、10 行三种 W13 数值补证，dcat 独立，分 DP 查来源与真实槽，保持前缀与异步。",
+      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "inputs": "4df8a711d3bb386f43f9e5f38ea8fe551dcc45b01fb07dbc8e8068f27ad59229",
+      "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
+      "commit": "d5695f783804e0fe90361d898bb2783b0429e7d7",
+      "installed": "2293a452b9876143b40234a57bddaa340efa20159ebe9d22bed17dd93dc99373",
+      "baseline": [
+        "qprod113-review.json",
+        "qprod116-review.json"
+      ],
+      "size_replay": "qprod116-w13-wire126.json",
+      "qualification_granted": false
     }
   },
   "device_hold": {

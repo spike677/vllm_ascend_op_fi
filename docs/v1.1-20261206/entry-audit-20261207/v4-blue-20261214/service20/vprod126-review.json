@@ -1,0 +1,2284 @@
+{
+  "archive": "c60b84ae5b64c35d3a8b45e5649a1a0e04e8c6e8c1d01eccdf2937e63e4cf9cb",
+  "boundary_pass": [],
+  "cycles": [
+    {
+      "affected": [
+        "w13"
+      ],
+      "binding_coverage": 4,
+      "both": true,
+      "calls": [
+        136,
+        136
+      ],
+      "change_domain": "routed_temporary",
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "counts_after": [
+        7
+      ],
+      "counts_before": [
+        2
+      ],
+      "distribution": [
+        {
+          "batch_axis": {
+            "counts": {
+              "compacted_reads": 5,
+              "compacted_rows": 642,
+              "compacted_steps": 5,
+              "excluded_rows": 365,
+              "full_reads": 63,
+              "full_rows": 3073
+            },
+            "members": {
+              "1": 14,
+              "2": 3
+            },
+            "requests": 5,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "f578d28910d1497f9a18cb810b31f228fd82974ddc6ac53cc7ed5ff3f07176b2"
+          },
+          "local": 13000,
+          "rank": 0,
+          "restored": 0,
+          "steps": 17,
+          "target_reads": 68,
+          "totals": {
+            "language_model.model.layers.0.mlp.experts.routed_experts.w13": 6289,
+            "language_model.model.layers.0.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w13": 3325,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w13": 3325,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w13": 61,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w2": 0
+          },
+          "without_change": []
+        },
+        {
+          "batch_axis": {
+            "counts": {
+              "compacted_reads": 5,
+              "compacted_rows": 642,
+              "compacted_steps": 5,
+              "excluded_rows": 365,
+              "full_reads": 63,
+              "full_rows": 3073
+            },
+            "members": {
+              "1": 14,
+              "2": 3
+            },
+            "requests": 5,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "f578d28910d1497f9a18cb810b31f228fd82974ddc6ac53cc7ed5ff3f07176b2"
+          },
+          "local": 9290,
+          "rank": 1,
+          "restored": 0,
+          "steps": 17,
+          "target_reads": 68,
+          "totals": {
+            "language_model.model.layers.0.mlp.experts.routed_experts.w13": 3683,
+            "language_model.model.layers.0.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w13": 2795,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w13": 2795,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w13": 17,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w2": 0
+          },
+          "without_change": []
+        }
+      ],
+      "generation": 1,
+      "hits": [
+        68,
+        68
+      ],
+      "numeric": [
+        {
+          "rank": 0,
+          "samples": [
+            {
+              "code_changes": 5029,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 3.0561354833480436e-06,
+              "mae_used": 0.0005675633437931538,
+              "members": 1,
+              "merged_pairs": 11090433,
+              "new_clipped": 4706,
+              "new_endpoint": 4706,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 0,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  3
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 5063,
+              "consumers": [
+                "language_model.model.layers.1.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.461153927579289e-06,
+              "mae_used": 0.0004803139599971473,
+              "members": 1,
+              "merged_pairs": 8508493,
+              "new_clipped": 4441,
+              "new_endpoint": 4443,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 1,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.1.mlp.experts.routed_experts",
+                "physical": 1,
+                "slots": [
+                  2
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 5065,
+              "consumers": [
+                "language_model.model.layers.2.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.473622190445894e-06,
+              "mae_used": 0.000471737323096022,
+              "members": 1,
+              "merged_pairs": 7857516,
+              "new_clipped": 4382,
+              "new_endpoint": 4385,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 2,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.2.mlp.experts.routed_experts",
+                "physical": 2,
+                "slots": [
+                  2
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 5063,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.616552466060966e-06,
+              "mae_used": 0.00047170609468594193,
+              "members": 1,
+              "merged_pairs": 7802078,
+              "new_clipped": 4382,
+              "new_endpoint": 4384,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 3,
+                "mapping": "replay_cursor",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  3
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                128
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 5073,
+              "consumers": [
+                "language_model.model.layers.3.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 3.3071501093218103e-06,
+              "mae_used": 0.00042380235390737653,
+              "members": 1,
+              "merged_pairs": 6095855,
+              "new_clipped": 4971,
+              "new_endpoint": 4972,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 3,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.3.mlp.experts.routed_experts",
+                "physical": 3,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                1
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 2
+            }
+          ],
+          "unobserved": []
+        },
+        {
+          "rank": 1,
+          "samples": [
+            {
+              "code_changes": 5029,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 3.0561354833480436e-06,
+              "mae_used": 0.0005675633437931538,
+              "members": 1,
+              "merged_pairs": 11090433,
+              "new_clipped": 4706,
+              "new_endpoint": 4706,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  300
+                ],
+                "logical": 0,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  2
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 5063,
+              "consumers": [
+                "language_model.model.layers.1.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.461153927579289e-06,
+              "mae_used": 0.0004803139599971473,
+              "members": 1,
+              "merged_pairs": 8508493,
+              "new_clipped": 4441,
+              "new_endpoint": 4443,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  272
+                ],
+                "logical": 1,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.1.mlp.experts.routed_experts",
+                "physical": 1,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 5065,
+              "consumers": [
+                "language_model.model.layers.2.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.473622190445894e-06,
+              "mae_used": 0.000471737323096022,
+              "members": 1,
+              "merged_pairs": 7857516,
+              "new_clipped": 4382,
+              "new_endpoint": 4385,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  272
+                ],
+                "logical": 2,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.2.mlp.experts.routed_experts",
+                "physical": 2,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 5063,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.616552466060966e-06,
+              "mae_used": 0.00047170609468594193,
+              "members": 1,
+              "merged_pairs": 7802078,
+              "new_clipped": 4382,
+              "new_endpoint": 4384,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  272
+                ],
+                "logical": 3,
+                "mapping": "replay_cursor",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                128
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 5073,
+              "consumers": [
+                "language_model.model.layers.3.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 3.3071501093218103e-06,
+              "mae_used": 0.00042380235390737653,
+              "members": 1,
+              "merged_pairs": 6095855,
+              "new_clipped": 4971,
+              "new_endpoint": 4972,
+              "new_zero": 0,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  300
+                ],
+                "logical": 3,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.3.mlp.experts.routed_experts",
+                "physical": 3,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                1
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 2
+            }
+          ],
+          "unobserved": []
+        }
+      ],
+      "operands": [
+        {
+          "bytes": 119543808,
+          "count": 28,
+          "owner": {
+            "order": "contiguous",
+            "start": 0,
+            "stop": 192
+          },
+          "packed_byte_check": false,
+          "packed_count": 8,
+          "packed_layout": "72594622088e6ae41b155b61c9089f3f8d47787d0b4e6d9a53ab11df5724103a",
+          "rank": 0,
+          "sha256": "ff7a40ea0cf984277df788488756da45906431c3968102a7903b694d9ee3f419",
+          "ticket": "0fca426cd74193eaf732b690f4d27af579a2efe31b16c33c1efaf53d8d517739"
+        },
+        {
+          "bytes": 119543808,
+          "count": 28,
+          "owner": {
+            "order": "contiguous",
+            "start": 192,
+            "stop": 384
+          },
+          "packed_byte_check": false,
+          "packed_count": 8,
+          "packed_layout": "899bacd18808ad2dcf7c7ba64bf7d1bcfdbf6269f7338ea9e1af0fe53e75c34f",
+          "rank": 1,
+          "sha256": "13c66a618821ac42dab6d3527baa914b243f9e9e4ad143169a2122b95ad9c47d",
+          "ticket": "265ecc4f8fa4ad8a94d97a48cb5ee6fdbc3d9865332c46c108a7aa78eb18f3d9"
+        }
+      ],
+      "operation": [
+        "8f76a9f3bd794f62c089ddb3d02ec5e7",
+        "a6addf5ddada946af1598b67f6ad5892"
+      ],
+      "persistent": true,
+      "producer_mode": "saturation",
+      "program": "dcat",
+      "public": "quant.saturation",
+      "qualification_granted": false,
+      "readers": [
+        136,
+        136
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "unavailable": [
+        "w2"
+      ],
+      "variant": "b3.row9.quant_saturation",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            32,
+            32
+          ],
+          "hits": [
+            16,
+            16
+          ],
+          "readers": [
+            32,
+            32
+          ]
+        },
+        {
+          "calls": [
+            48,
+            48
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            48,
+            48
+          ]
+        },
+        {
+          "calls": [
+            56,
+            56
+          ],
+          "hits": [
+            28,
+            28
+          ],
+          "readers": [
+            56,
+            56
+          ]
+        }
+      ]
+    },
+    {
+      "affected": [
+        "w13"
+      ],
+      "binding_coverage": 4,
+      "both": true,
+      "calls": [
+        112,
+        112
+      ],
+      "change_domain": "routed_temporary",
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "counts_after": [
+        14
+      ],
+      "counts_before": [
+        9
+      ],
+      "distribution": [
+        {
+          "batch_axis": {
+            "counts": {
+              "compacted_reads": 5,
+              "compacted_rows": 642,
+              "compacted_steps": 5,
+              "excluded_rows": 365,
+              "full_reads": 51,
+              "full_rows": 3073
+            },
+            "members": {
+              "1": 8,
+              "2": 6
+            },
+            "requests": 5,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "a0b5f5bddd6acbd9867f34e54c93219f611ed6a4e19b9d52d4a85395cf91bc64"
+          },
+          "local": 13000,
+          "rank": 0,
+          "restored": 0,
+          "shared_scale": {
+            "both_fields_changed": 24,
+            "eligible": 24,
+            "single_skips": 32
+          },
+          "steps": 14,
+          "target_reads": 56,
+          "totals": {
+            "language_model.model.layers.0.mlp.experts.routed_experts.w13": 872,
+            "language_model.model.layers.0.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w13": 1272,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w13": 1302,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w13": 20,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w2": 0
+          },
+          "without_change": []
+        },
+        {
+          "batch_axis": {
+            "counts": {
+              "compacted_reads": 5,
+              "compacted_rows": 642,
+              "compacted_steps": 5,
+              "excluded_rows": 365,
+              "full_reads": 51,
+              "full_rows": 3073
+            },
+            "members": {
+              "1": 8,
+              "2": 6
+            },
+            "requests": 5,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "a0b5f5bddd6acbd9867f34e54c93219f611ed6a4e19b9d52d4a85395cf91bc64"
+          },
+          "local": 9290,
+          "rank": 1,
+          "restored": 0,
+          "shared_scale": {
+            "both_fields_changed": 24,
+            "eligible": 24,
+            "single_skips": 32
+          },
+          "steps": 14,
+          "target_reads": 56,
+          "totals": {
+            "language_model.model.layers.0.mlp.experts.routed_experts.w13": 496,
+            "language_model.model.layers.0.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w13": 1056,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w13": 1086,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w13": 4,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w2": 0
+          },
+          "without_change": []
+        }
+      ],
+      "generation": 2,
+      "hits": [
+        24,
+        24
+      ],
+      "numeric": [
+        {
+          "rank": 0,
+          "samples": [
+            {
+              "code_changes": 6594,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 3.1609008601662936e-06,
+              "mae_used": 3.4793949907907518e-06,
+              "members": 2,
+              "merged_pairs": 44420,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 1,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 12,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 29,
+                "reference_ties": 12,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 202,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7,
+                  7
+                ],
+                "logical": 0,
+                "mapping": "direct",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  3,
+                  4
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 6
+            },
+            {
+              "code_changes": 5511,
+              "consumers": [
+                "language_model.model.layers.1.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 5.376920398703078e-06,
+              "mae_used": 7.657144124095794e-06,
+              "members": 2,
+              "merged_pairs": 179266,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 137,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 6,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 609,
+                "reference_ties": 6,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 202,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7,
+                  7
+                ],
+                "logical": 1,
+                "mapping": "direct",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.1.mlp.experts.routed_experts",
+                "physical": 1,
+                "slots": [
+                  2,
+                  3
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 6
+            },
+            {
+              "code_changes": 4906,
+              "consumers": [
+                "language_model.model.layers.2.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 5.3979902077117e-06,
+              "mae_used": 7.6000092121830676e-06,
+              "members": 2,
+              "merged_pairs": 146278,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 129,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 5,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 1527,
+                "reference_ties": 5,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 202,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7,
+                  7
+                ],
+                "logical": 2,
+                "mapping": "direct",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.2.mlp.experts.routed_experts",
+                "physical": 2,
+                "slots": [
+                  2,
+                  3
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 1,
+              "step": 6
+            },
+            {
+              "code_changes": 4911,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 5.469081770570483e-06,
+              "mae_used": 7.784944500599522e-06,
+              "members": 2,
+              "merged_pairs": 153754,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 133,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 8,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 243,
+                "reference_ties": 8,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 129,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7,
+                  7
+                ],
+                "logical": 3,
+                "mapping": "replay_cursor",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  3,
+                  4
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                129
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 1,
+              "step": 6
+            },
+            {
+              "code_changes": 1467,
+              "consumers": [
+                "language_model.model.layers.3.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 3.324857289044303e-06,
+              "mae_used": 3.3403098314011004e-06,
+              "members": 2,
+              "merged_pairs": 19823,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 0,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 14,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 594,
+                "reference_ties": 14,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 2,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7,
+                  7
+                ],
+                "logical": 3,
+                "mapping": "direct",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.3.mlp.experts.routed_experts",
+                "physical": 3,
+                "slots": [
+                  0,
+                  1
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                2
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 1,
+              "step": 7
+            }
+          ],
+          "unobserved": []
+        },
+        {
+          "rank": 1,
+          "samples": [
+            {
+              "code_changes": 6594,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 3.1609008601662936e-06,
+              "mae_used": 3.4793949907907518e-06,
+              "members": 2,
+              "merged_pairs": 44420,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 1,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 12,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 29,
+                "reference_ties": 12,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 202,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  300,
+                  300
+                ],
+                "logical": 0,
+                "mapping": "direct",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  2,
+                  3
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 6
+            },
+            {
+              "code_changes": 5511,
+              "consumers": [
+                "language_model.model.layers.1.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 5.376920398703078e-06,
+              "mae_used": 7.657144124095794e-06,
+              "members": 2,
+              "merged_pairs": 179266,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 137,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 6,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 609,
+                "reference_ties": 6,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 202,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  300,
+                  272
+                ],
+                "logical": 1,
+                "mapping": "direct",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.1.mlp.experts.routed_experts",
+                "physical": 1,
+                "slots": [
+                  172,
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 2,
+              "step": 6
+            },
+            {
+              "code_changes": 4906,
+              "consumers": [
+                "language_model.model.layers.2.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 5.3979902077117e-06,
+              "mae_used": 7.6000092121830676e-06,
+              "members": 2,
+              "merged_pairs": 146278,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 129,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 5,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 1527,
+                "reference_ties": 5,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 202,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  300,
+                  272
+                ],
+                "logical": 2,
+                "mapping": "direct",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.2.mlp.experts.routed_experts",
+                "physical": 2,
+                "slots": [
+                  173,
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                202
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 1,
+              "step": 6
+            },
+            {
+              "code_changes": 4911,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 5.469081770570483e-06,
+              "mae_used": 7.784944500599522e-06,
+              "members": 2,
+              "merged_pairs": 153754,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 133,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 8,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 243,
+                "reference_ties": 8,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 129,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  300,
+                  272
+                ],
+                "logical": 3,
+                "mapping": "replay_cursor",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  106,
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                129
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 1,
+              "step": 6
+            },
+            {
+              "code_changes": 1467,
+              "consumers": [
+                "language_model.model.layers.3.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 10240,
+              "mae_before": 3.324857289044303e-06,
+              "mae_used": 3.3403098314011004e-06,
+              "members": 2,
+              "merged_pairs": 19823,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 0,
+              "requests_below_peak": 1,
+              "rounding": {
+                "cast_code_delta": 0,
+                "device_round_code_delta": 0,
+                "device_round_delta_at_tie": 0,
+                "device_ties": 14,
+                "differing_at_device_tie": 0,
+                "differing_at_reference_tie": 0,
+                "max_abs_quotient_delta": 7.62939453125e-06,
+                "max_half_distance": null,
+                "mixed_stage": 0,
+                "quotient_code_delta": 0,
+                "quotient_fp32_delta": 594,
+                "reference_ties": 14,
+                "replay_code_delta": 0,
+                "reproduced_cast": 0,
+                "reproduced_division": 0,
+                "reproduced_round": 0,
+                "unresolved": 0,
+                "valid_rows": 2,
+                "width": 5120
+              },
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  272,
+                  300
+                ],
+                "logical": 3,
+                "mapping": "direct",
+                "members": [
+                  0,
+                  1
+                ],
+                "path": "language_model.model.layers.3.mlp.experts.routed_experts",
+                "physical": 3,
+                "slots": [
+                  0,
+                  2
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                2
+              ],
+              "sampled": [
+                0,
+                1
+              ],
+              "scale_changes": 1,
+              "step": 7
+            }
+          ],
+          "unobserved": []
+        }
+      ],
+      "operands": [
+        {
+          "bytes": 119543808,
+          "count": 28,
+          "owner": {
+            "order": "contiguous",
+            "start": 0,
+            "stop": 192
+          },
+          "packed_byte_check": false,
+          "packed_count": 8,
+          "packed_layout": "72594622088e6ae41b155b61c9089f3f8d47787d0b4e6d9a53ab11df5724103a",
+          "rank": 0,
+          "sha256": "ff7a40ea0cf984277df788488756da45906431c3968102a7903b694d9ee3f419",
+          "ticket": "41f8dd6bd614edce0a0404eeb1aa2b43282649b7bc2aa9d701948d0e60879400"
+        },
+        {
+          "bytes": 119543808,
+          "count": 28,
+          "owner": {
+            "order": "contiguous",
+            "start": 192,
+            "stop": 384
+          },
+          "packed_byte_check": false,
+          "packed_count": 8,
+          "packed_layout": "899bacd18808ad2dcf7c7ba64bf7d1bcfdbf6269f7338ea9e1af0fe53e75c34f",
+          "rank": 1,
+          "sha256": "13c66a618821ac42dab6d3527baa914b243f9e9e4ad143169a2122b95ad9c47d",
+          "ticket": "19b8a8d740cf8e3197ed86ab9c10584c4ca09101d0b83650efdbc654d1e825d6"
+        }
+      ],
+      "operation": [
+        "02b99f75287c97159028c87fc325f219",
+        "b77090ce32d688be4ad834bef2d393c0"
+      ],
+      "persistent": true,
+      "producer_mode": "shared_int8",
+      "program": "dcat",
+      "public": "quant.batch_scale_crowding",
+      "qualification_granted": false,
+      "readers": [
+        112,
+        112
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "unavailable": [
+        "w2"
+      ],
+      "variant": "b3.row10.batch_scale_crowding",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            32,
+            32
+          ],
+          "hits": [
+            0,
+            0
+          ],
+          "readers": [
+            32,
+            32
+          ]
+        },
+        {
+          "calls": [
+            40,
+            40
+          ],
+          "hits": [
+            12,
+            12
+          ],
+          "readers": [
+            40,
+            40
+          ]
+        },
+        {
+          "calls": [
+            40,
+            40
+          ],
+          "hits": [
+            12,
+            12
+          ],
+          "readers": [
+            40,
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "affected": [
+        "w13"
+      ],
+      "binding_coverage": 4,
+      "both": true,
+      "calls": [
+        112,
+        112
+      ],
+      "change_domain": "routed_temporary",
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "counts_after": [
+        21
+      ],
+      "counts_before": [
+        16
+      ],
+      "distribution": [
+        {
+          "batch_axis": {
+            "counts": {
+              "compacted_reads": 5,
+              "compacted_rows": 642,
+              "compacted_steps": 5,
+              "excluded_rows": 365,
+              "full_reads": 51,
+              "full_rows": 3073
+            },
+            "members": {
+              "1": 8,
+              "2": 6
+            },
+            "requests": 5,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "61ba3d7dc739009b7bdfddc5481833365e8b1b5798a68b0a27a26d5bcd361f3e"
+          },
+          "local": 13000,
+          "rank": 0,
+          "restored": 0,
+          "steps": 14,
+          "target_reads": 56,
+          "totals": {
+            "language_model.model.layers.0.mlp.experts.routed_experts.w13": 6290,
+            "language_model.model.layers.0.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w13": 3325,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w13": 3325,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w13": 60,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w2": 0
+          },
+          "without_change": []
+        },
+        {
+          "batch_axis": {
+            "counts": {
+              "compacted_reads": 5,
+              "compacted_rows": 642,
+              "compacted_steps": 5,
+              "excluded_rows": 365,
+              "full_reads": 51,
+              "full_rows": 3073
+            },
+            "members": {
+              "1": 8,
+              "2": 6
+            },
+            "requests": 5,
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            },
+            "schedule_sha256": "61ba3d7dc739009b7bdfddc5481833365e8b1b5798a68b0a27a26d5bcd361f3e"
+          },
+          "local": 9290,
+          "rank": 1,
+          "restored": 0,
+          "steps": 14,
+          "target_reads": 56,
+          "totals": {
+            "language_model.model.layers.0.mlp.experts.routed_experts.w13": 3682,
+            "language_model.model.layers.0.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w13": 2795,
+            "language_model.model.layers.1.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w13": 2795,
+            "language_model.model.layers.2.mlp.experts.routed_experts.w2": 0,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w13": 18,
+            "language_model.model.layers.3.mlp.experts.routed_experts.w2": 0
+          },
+          "without_change": []
+        }
+      ],
+      "generation": 3,
+      "hits": [
+        56,
+        56
+      ],
+      "numeric": [
+        {
+          "rank": 0,
+          "samples": [
+            {
+              "code_changes": 4751,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 3.0561354833480436e-06,
+              "mae_used": 0.00018342088151257485,
+              "members": 1,
+              "merged_pairs": 5077708,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 2285,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 0,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  3
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 4439,
+              "consumers": [
+                "language_model.model.layers.1.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.461153927579289e-06,
+              "mae_used": 0.0003137964813504368,
+              "members": 1,
+              "merged_pairs": 8843758,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 3567,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 1,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.1.mlp.experts.routed_experts",
+                "physical": 1,
+                "slots": [
+                  2
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 4382,
+              "consumers": [
+                "language_model.model.layers.2.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.473622190445894e-06,
+              "mae_used": 0.00030508366762660444,
+              "members": 1,
+              "merged_pairs": 8921763,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 3541,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 2,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.2.mlp.experts.routed_experts",
+                "physical": 2,
+                "slots": [
+                  2
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 4379,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.616552466060966e-06,
+              "mae_used": 0.00031201151432469487,
+              "members": 1,
+              "merged_pairs": 9014423,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 3563,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 3,
+                "mapping": "replay_cursor",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  3
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                128
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 4971,
+              "consumers": [
+                "language_model.model.layers.3.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 3.3071501093218103e-06,
+              "mae_used": 0.00019411617540754378,
+              "members": 1,
+              "merged_pairs": 5440912,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 2893,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  7
+                ],
+                "logical": 3,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.3.mlp.experts.routed_experts",
+                "physical": 3,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                1
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 2
+            }
+          ],
+          "unobserved": []
+        },
+        {
+          "rank": 1,
+          "samples": [
+            {
+              "code_changes": 4751,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 3.0561354833480436e-06,
+              "mae_used": 0.00018342088151257485,
+              "members": 1,
+              "merged_pairs": 5077708,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 2285,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  300
+                ],
+                "logical": 0,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  2
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 4439,
+              "consumers": [
+                "language_model.model.layers.1.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.461153927579289e-06,
+              "mae_used": 0.0003137964813504368,
+              "members": 1,
+              "merged_pairs": 8843758,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 3567,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  272
+                ],
+                "logical": 1,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.1.mlp.experts.routed_experts",
+                "physical": 1,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 4382,
+              "consumers": [
+                "language_model.model.layers.2.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.473622190445894e-06,
+              "mae_used": 0.00030508366762660444,
+              "members": 1,
+              "merged_pairs": 8921763,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 3541,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  272
+                ],
+                "logical": 2,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.2.mlp.experts.routed_experts",
+                "physical": 2,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                201
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 4379,
+              "consumers": [
+                "language_model.model.layers.0.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 7.616552466060966e-06,
+              "mae_used": 0.00031201151432469487,
+              "members": 1,
+              "merged_pairs": 9014423,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 3563,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  272
+                ],
+                "logical": 3,
+                "mapping": "replay_cursor",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.0.mlp.experts.routed_experts",
+                "physical": 0,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                128
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 1
+            },
+            {
+              "code_changes": 4971,
+              "consumers": [
+                "language_model.model.layers.3.mlp.experts.routed_experts"
+              ],
+              "cpu_code_difference": 0,
+              "device_scale_equal": true,
+              "elements": 5120,
+              "mae_before": 3.3071501093218103e-06,
+              "mae_used": 0.00019411617540754378,
+              "members": 1,
+              "merged_pairs": 5440912,
+              "new_clipped": 0,
+              "new_endpoint": 0,
+              "new_zero": 2893,
+              "routed": {
+                "engine": 0,
+                "experts": [
+                  300
+                ],
+                "logical": 3,
+                "mapping": "direct",
+                "members": [
+                  0
+                ],
+                "path": "language_model.model.layers.3.mlp.experts.routed_experts",
+                "physical": 3,
+                "slots": [
+                  0
+                ],
+                "start": 0,
+                "width": 5120
+              },
+              "rows": [
+                1
+              ],
+              "sampled": [
+                0
+              ],
+              "scale_changes": 1,
+              "step": 2
+            }
+          ],
+          "unobserved": []
+        }
+      ],
+      "operands": [
+        {
+          "bytes": 119543808,
+          "count": 28,
+          "owner": {
+            "order": "contiguous",
+            "start": 0,
+            "stop": 192
+          },
+          "packed_byte_check": false,
+          "packed_count": 8,
+          "packed_layout": "72594622088e6ae41b155b61c9089f3f8d47787d0b4e6d9a53ab11df5724103a",
+          "rank": 0,
+          "sha256": "ff7a40ea0cf984277df788488756da45906431c3968102a7903b694d9ee3f419",
+          "ticket": "fc19dcd4357ae83fbcdefabb4583014f653546eda0ecb961315bb7d3ed0d7d02"
+        },
+        {
+          "bytes": 119543808,
+          "count": 28,
+          "owner": {
+            "order": "contiguous",
+            "start": 192,
+            "stop": 384
+          },
+          "packed_byte_check": false,
+          "packed_count": 8,
+          "packed_layout": "899bacd18808ad2dcf7c7ba64bf7d1bcfdbf6269f7338ea9e1af0fe53e75c34f",
+          "rank": 1,
+          "sha256": "13c66a618821ac42dab6d3527baa914b243f9e9e4ad143169a2122b95ad9c47d",
+          "ticket": "9a55f8d1a4103fd757a02dba740ecb5377cd440a111125394bf35619157cfecc"
+        }
+      ],
+      "operation": [
+        "c22dc0b9eb0ed858c176bcb45d49f35c",
+        "978c1ca7beff71acd5598f12aca119e7"
+      ],
+      "persistent": true,
+      "producer_mode": "requant_scale",
+      "program": "dcat",
+      "public": "quant.scale_overestimate",
+      "qualification_granted": false,
+      "readers": [
+        112,
+        112
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "392f78bbeb0cb8a5fc4162430ad3a49ec04622566d340fc03407ee69b80804e8",
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "unavailable": [
+        "w2"
+      ],
+      "variant": "b3.row10.scale_overestimate",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            32,
+            32
+          ],
+          "hits": [
+            16,
+            16
+          ],
+          "readers": [
+            32,
+            32
+          ]
+        },
+        {
+          "calls": [
+            40,
+            40
+          ],
+          "hits": [
+            20,
+            20
+          ],
+          "readers": [
+            40,
+            40
+          ]
+        },
+        {
+          "calls": [
+            40,
+            40
+          ],
+          "hits": [
+            20,
+            20
+          ],
+          "readers": [
+            40,
+            40
+          ]
+        }
+      ]
+    }
+  ],
+  "dedicated": true,
+  "dual_pass": [],
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "implementation": "2293a452b9876143b40234a57bddaa340efa20159ebe9d22bed17dd93dc99373",
+  "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+  "measurement_only": true,
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+    "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+    "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+  },
+  "partial_scope": true,
+  "pre_grant": [],
+  "protocol": "v41-batched-routed",
+  "qualification_granted": false,
+  "release": {
+    "completed": 3,
+    "elapsed": 207.23928908107337,
+    "exit": 0,
+    "removed": true
+  },
+  "reviewer": {
+    "dedicated_review.py": "30c16edee02438afb5033a1716105c6928d6f496349d0fbeff7fba5f25f877da",
+    "ep_input_review.py": "93ff52ccf31fdd781f504b2b626d77f443fc61f48aa28286e5dd6e2b95533f53",
+    "projection_numeric.py": "3702c98d436fa43ae4027d8d521a3a2b21c556eac99f112093f58ee3215e5d6e",
+    "qsa_producer_review.py": "0038b5987c1ffff43c0b3a3254a7fb2eeefd9b95cd45f45729d37eb52d5794b0",
+    "routed_numeric.py": "6be80ef19b743ad9146a26d319c4063849a11588e88d8616ab314ff5f7d36b0e",
+    "v41_batch_review.py": "d29b82898955aaab43c478991a5db5f5c6420a7328edca91cdba8cc7651611b2"
+  },
+  "run": "4ea8b3954c1f53f087d507d1eb185a20",
+  "schema": 1,
+  "scope": {
+    "module_glob": "*.mlp.experts.routed_experts"
+  },
+  "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
+  "yellow_elf": false
+}

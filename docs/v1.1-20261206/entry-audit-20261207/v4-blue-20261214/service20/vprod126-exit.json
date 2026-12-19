@@ -1,0 +1,57 @@
+{
+  "ack": {
+    "accepted": 21,
+    "api": 0,
+    "complete": 21,
+    "failed": false,
+    "inflight": 0,
+    "unfinished": 0
+  },
+  "archive": "c60b84ae5b64c35d3a8b45e5649a1a0e04e8c6e8c1d01eccdf2937e63e4cf9cb",
+  "classification": "POST_CLIENT_SHUTDOWN_OUTPUT_HANDLER_EXCEPTION",
+  "client_shutdown": [
+    "async_llm.py:296-307",
+    "core_client.py:766-783",
+    "core_client.py:509-515"
+  ],
+  "error_lines": [
+    394,
+    395,
+    396,
+    397,
+    398,
+    399,
+    400,
+    401
+  ],
+  "forced_kill_observed": false,
+  "leaked_shared_memory_warning": false,
+  "limits": "Client cleanup sets engine_dead. Task cancellation can enqueue EngineDeadError. The formatter also maps other exceptions after cleanup. The traceback does not identify the inner exception. Ordering applies only to this log. Do not suppress shutdown errors.",
+  "log_lines": {
+    "API server: shutdown triggered": 375,
+    "API server: stopping engine client mode=drain timeout=40s": 376,
+    "Application shutdown complete.": 407,
+    "AsyncLLM output_handler failed.": 394,
+    "EngineCore: request processing complete": 382,
+    "MPClient: complete": 393,
+    "MPClient: engine manager stopped": 391,
+    "all workers exited gracefully": 388,
+    "exceptions.EngineDeadError:": 401,
+    "exit-ack-0": 374,
+    "line 1235, in get_output_async": 399
+  },
+  "output_paths": [
+    "core_client.py:1218-1221",
+    "core_client.py:1233-1235",
+    "async_llm.py:849,905-907"
+  ],
+  "precheck_sha256": "a8fa8736986060881cbed098dc85b087024006ee785ae25176acb3c07ab0bd06",
+  "qualification_granted": false,
+  "run": "vprod126",
+  "sources": {
+    "v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+    "v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+    "v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+  },
+  "trial_log_sha256": "46a7ca59e9257919f4c790de9e9d8cf61c4b4fe5bb535bfc03911608e4dec147"
+}

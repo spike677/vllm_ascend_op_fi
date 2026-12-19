@@ -487,3 +487,9 @@ qprod123 证据已提交 `772e1286`。V4.1 同一 dev123 wheel，输入清单 `d
 `dev126` 对应 `d5695f783804e0fe90361d898bb2783b0429e7d7`，wheel `4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1`，安装实现 `2293a452b9876143b40234a57bddaa340efa20159ebe9d22bed17dd93dc99373`。输入清单 `405066faa31b83684ea53506b87d87031fbf2a7d362799eb12486bca6778b92a`，无设备预检 `a8fa8736986060881cbed098dc85b087024006ee785ae25176acb3c07ab0bd06`。[构建](build-dev126.json)、[CPU 回归](cpu-dev126-final.json)、[离库安装](cpu-dev126-installed.json)分别留档。V4.1 A2 TP2/EP2 四层样板的 W13 三项独立数值补证。单 API、原生 eager、容量 8、仅 dcat。窗口不增加 CFE 或黄区资格。
 
 124 的 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod126` 守卫 97399，2/5 健康空闲，/home 72 GiB。09:24:40 前由原 3600 秒守卫管理。接手先按 queue-state.json 查实际控制器、bounded.jsonl、device/state.json 和 release.json。状态不明隔离，不叠加开启。正常清理和收据完成后核退出、两卡、监听、全文件 SHA 和双秩消费，随后轮到 Qwen4 的同版独立测量。
+
+## 12-19 08:28:22 · vprod126 结束
+
+124 守卫 97399 管理 222.60 秒。容器移除、退出 0，卡 2、5 健康且空闲，无 ATK 停止、无服务或端口占用，/home 72 GiB。[原件复核](vprod126-review.json)与[数值](vprod126-numeric.json)已和 `.codex-tmp/dcat-blue-1215-service-vprod126/evidence.tar.gz`、输入、预检、逐文件 SHA 关联，归档 `c60b84ae5b64c35d3a8b45e5649a1a0e04e8c6e8c1d01eccdf2937e63e4cf9cb`。第 9、10 行三项独立测量均清理、恢复、空闲审计通过。退出日志仍有一处收尾异常，见[时序](vprod126-exit.json)。
+
+下一项 qprod126，轮到真实 Qwen4 DP2×TP1/EP2。沿用同一 wheel，输入清单 `4df8a711d3bb386f43f9e5f38ea8fe551dcc45b01fb07dbc8e8068f27ad59229`。开窗前重核设备与所有权。旧 qprod113 的首次大回复失败保留，qprod116 的[长度回放](qprod116-w13-wire126.json)仅作风险检查。
