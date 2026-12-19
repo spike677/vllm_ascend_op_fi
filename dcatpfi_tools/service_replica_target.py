@@ -600,3 +600,86 @@ def expert_proposals(census, identities, rows, reports, *, operation, name, laye
                 all_expert_layers=layers is None,logical_projections=3*len(seen),
                 group_sha256=fingerprint(stamps),write_authorized=False,recovery_proven=False,
                 qualification_granted=False,actual_consumption=None)
+
+@dataclass(frozen=True)
+class ExpertScaleGroup:
+    """Ordered, same-generation agreement on the proposed physical writes.
+
+    This is immutable scope evidence only. It has no activation, traffic,
+    recovery or release interface. Membership is in service receipt order,
+    not a sorting of the EP group or a list of local executor ordinals.
+    """
+    operation: str
+    service: str
+    bindings: tuple
+    logical_projections: int
+
+    @property
+    def digest(self):
+        return fingerprint((self.operation,self.service,self.bindings,self.logical_projections))
+
+    @classmethod
+    def review(cls,census,identities,rows,proposals,*,operation,layers=None):
+        from fault_injection.b3.service_projection_binding import stamp
+        from fault_injection.b3.service_expert_scale_write import SCALE_NAME
+        report=expert_proposals(census,identities,rows,proposals,operation=operation,
+                                name=SCALE_NAME,layers=layers)
+        owners=[]
+        for identity,party,count,site in zip(identities,proposals,report['by_rank'],rows,strict=True):
+            facts=site['projection_inventory']['expert_slots']
+            slots={r['layer']:r for r in facts['layers']}
+            extents=[]
+            for entry in party['records']:
+                fact=slots[entry['layer']]
+                operands=fact['operands'].values()
+                size=sum(p['scale_bytes'] for p in operands)
+                # A listed operand is already one slot. Dense fields have
+                # one physical writer but are copied in expert-sized pieces.
+                copies=sum(p['scale_objects'] for p in operands)
+                if fact['storage_form']!='listed':
+                    copies*=fact['slots']
+                extents.append((entry['layer'],fingerprint(entry['fields']),size,copies))
+            owners.append((identity['rank'],identity['boot'],stamp(identity),party['sha256'],
+                           party['binding'],count['bytes'],tuple(extents)))
+        return cls(operation,proposals[0]['run'],tuple(owners),report['logical_projections'])
+
+    def check(self,identity,operation,proposal):
+        from fault_injection.b3.service_projection_binding import stamp
+        key=(identity['rank'],identity['boot'],stamp(identity),proposal)
+        require(self.operation==operation and self.service==identity['replica']['run'] and
+                sum(row[:4]==key for row in self.bindings)==1,'EP_SCALE_MEMBER')
+
+    def reconcile(self,receipts,*,phase):
+        """Check the entire set, including idle owners. Preserve unknown outcomes."""
+        from fault_injection.b3.service_expert_ownership import natural
+        installed=phase=='applied'
+        require(phase in ('ready','applied') and len(receipts)==len(self.bindings),'EP_SCALE_GROUP')
+        from string import hexdigits
+        def digest(value):
+            return type(value) is str and len(value)==64 and all(c in hexdigits[:16] for c in value)
+        total=0
+        group=self.digest
+        for entry,r in zip(self.bindings,receipts,strict=True):
+            rank,boot,_,proposal,binding,size,layers=entry
+            require(r['phase']==phase and r['group']==group and r['operation']==self.operation
+                    and r['boot']==boot and natural(r['rank']) and r['rank']==rank
+                    and r['proposal']==proposal and r['binding']==binding
+                    and natural(r['copies']) and natural(r['attempted']) and r['attempted']==r['copies']
+                    and (r['copies']>0)==installed and r['recovery_required'] is installed
+                    and r['actual_consumption'] is None and r['recovery_proven'] is False,
+                    'EP_SCALE_RECEIPT')
+            if installed:
+                proof=r['layers']
+                require(digest(r.get('applied_binding')) and
+                        tuple((p['layer'],p['proposal'],p['bytes_verified'],p['slot_copies'])
+                              for p in proof)==layers
+                        and all(natural(p['layer']) and natural(p['bytes_verified'])
+                                and natural(p['slot_copies']) and digest(p.get('protected'))
+                                and p['recovery_proven'] is False and p['actual_consumption'] is None
+                                for p in proof)
+                        and sum(p['slot_copies'] for p in proof)==r['copies']
+                        and sum(p['bytes_verified'] for p in proof)==size,'EP_SCALE_GROUP_EXTENT')
+                total+=size
+        return dict(group=self.digest,phase=phase,logical_projections=self.logical_projections,
+                    bytes_verified=total,recovery_required=installed,write_authorized=False,
+                    recovery_proven=False,actual_consumption=None)

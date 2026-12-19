@@ -484,3 +484,93 @@ class PackedCodeProposal(unittest.TestCase):
                     party['sha256']=fingerprint({k:v for k,v in party.items() if k!='sha256'})
                     with self.assertRaisesRegex(ValueError,'EP_PROPOSAL_CODE'):
                         join(damaged)
+
+class ExpertScaleReview(unittest.TestCase):
+    def setUp(self):
+        def fmt(t):
+            return 29 if t.dtype==torch.int32 and t.ndim==3 else 2
+        self.enterContext(patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)))
+        self.enterContext(patch('fault_injection.b3.service_projection_plan.installed',return_value=release()))
+
+    def fixture(self,width,layers):
+        from dcatpfi_tools.service_replica_target import ExpertScaleGroup
+        from fault_injection.b3.service_expert_scale_write import SCALE_NAME, OwnerScales
+        from fault_injection.b3.service_expert_domain import inspect_owner
+        view=asyncio.run(startup(width))
+        req=dict(operation='ops-a',payload_limit=65536,layers=layers)
+        parts=[]
+        for i in range(2*width):
+            args,facts,objs=owner_fixture(width,i,view=view)
+            report=inspect_owner(*args,expected=facts,name=SCALE_NAME,**req)
+            parts.append((args,facts,objs,report))
+        census=merge_views([view])
+        proposals=[p[-1] for p in parts]
+        def review(reports):
+            return ExpertScaleGroup.review(census,view['identity'],view['sites'],reports,
+                                           operation=req['operation'],layers=layers)
+        with self.assertRaisesRegex(ValueError,'EP_PROPOSALS'):
+            review(proposals[:-1])
+        with self.assertRaisesRegex(ValueError,'EP_PROPOSAL_IDENTITY'):
+            review(proposals[::-1])
+        group=review(proposals)
+        with self.assertRaisesRegex(ValueError,'EP_SCALE_MEMBER'):
+            group.check(view['identity'][0],'ops-a',proposals[-1]['sha256'])
+        with self.assertRaisesRegex(ValueError,'EP_SCALE_MEMBER'):
+            group.check(dict(view['identity'][0],boot='new'),'ops-a',proposals[0]['sha256'])
+        owners=[OwnerScales(*a,expected=e,proposal=p,group=group,**req) for a,e,_,p in parts]
+        return group,owners,[p[2] for p in parts]
+
+    def run_group(self,width,layers):
+        group,owners,objs=self.fixture(width,layers)
+        ready=[w.precommit() for w in owners]
+        self.assertFalse(group.reconcile(ready,phase='ready')['write_authorized'])
+        applied=[w.install() for w in owners]
+        proof=group.reconcile(applied,phase='applied')
+        self.assertEqual(proof['logical_projections'],(384 if width==8 else 256)*3*(len(layers) if layers else 40))
+        self.assertFalse(proof['recovery_proven'])
+        self.assertTrue(proof['recovery_required'])
+        for w,fields in zip(owners,objs,strict=True):
+            self.assertTrue(all(torch.all(l.w13_weight==7) for l in fields))
+            if layers:
+                self.assertTrue(torch.all(fields[1].w2_weight_scale==(1 if width==8 else 0x3f800000)))
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_OWNER_STATE'):
+                w.install()
+        for responses in (applied[:-1],applied[::-1],applied[:-1]+[ready[-1]]):
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_'):
+                group.reconcile(responses,phase='applied')
+        bad=deepcopy(applied)
+        bad[-1]['layers'][-1]['bytes_verified']-=1
+        bad[-1]['layers'][0]['bytes_verified']+=1
+        with self.assertRaisesRegex(ValueError,'EP_SCALE_GROUP_EXTENT'):
+            group.reconcile(bad,phase='applied')
+
+    def test_both_engines_all_expert_layers(self):
+        self.run_group(1,None)
+
+    def test_two_and_eight_shards_local_selection(self):
+        self.run_group(2,[0,20,39])
+        self.run_group(8,[0,20,39])
+
+    def test_late_placement_and_content_change_block_all_writes(self):
+        with torch.inference_mode():
+            _,owners,objs=self.fixture(1,[0,39])
+            objs[-1][-1].ascend_expert_map.fill_(-1)
+            objs[0][-1].w2_weight_scale[0,0,0]+=1
+            for w,fields in zip(owners,objs,strict=True):
+                with self.assertRaisesRegex(ValueError,'EP_SCALE_(STALE|PLACEMENT)'):
+                    w.install()
+                self.assertEqual((w.status()['attempted'],w.phase),(0,'rejected'))
+                self.assertTrue(torch.all(fields[0].w13_weight_scale==0x3f800000))
+
+    def test_uncertain_tail_is_not_an_idle_owner(self):
+        group,owners,_=self.fixture(1,[0,39])
+        group.reconcile([w.precommit() for w in owners],phase='ready')
+        first,last=owners
+        with patch.object(last.work[-1],'install',side_effect=RuntimeError('LOST_ACK')):
+            with self.assertRaisesRegex(RuntimeError,'LOST_ACK'):
+                last.install()
+        self.assertEqual((last.phase,last.status()['recovery_required']),('uncertain',True))
+        with self.assertRaisesRegex(ValueError,'EP_SCALE_OWNER_STATE'):
+            last.install()
+        with self.assertRaisesRegex(ValueError,'EP_SCALE_RECEIPT'):
+            group.reconcile([first.status(),last.status()],phase='ready')

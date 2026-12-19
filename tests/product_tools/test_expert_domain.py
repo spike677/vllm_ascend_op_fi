@@ -190,3 +190,80 @@ class ResidentDomains(unittest.TestCase):
         fields['w2_weight_scale']=fields['w2_weight_scale'].view(2,-1)
         with self.assertRaisesRegex(ValueError,'EP_SCALE_SHAPE'):
             domains[1].inspect_scales(fields,gain=GAIN,payload_limit=112)
+
+    def write_fixture(self, form, fused=True):
+        from fault_injection.b3.service_projection_binding import Pinned,slot_layout
+        from fault_injection.b3.service_expert_scale_write import ScaleWrite
+        if form=='packed_w4':
+            domains,active=self.packed()
+            encoding,inner='W4A8_DYNAMIC',4
+        else:
+            x=fixture({'stacked':'stack','listed':'list','mega_views':'mega'}[form],fused)
+            domains=owner_domains(form,2,8,3,describe(pin(x)))
+            active=dict(tensors(x,True))
+            encoding,inner='W8A8_DYNAMIC',3
+        slot=dict(layer=9,slots=2,hidden=8,intermediate=inner,physical_ids=[4,2],
+                  storage_form=form,operands=storage_proof(domains,active))
+        proposal=dict(layer=9,physical_ids=[4,2],fields={
+            d.projection:d.inspect_scales(active,gain=GAIN,payload_limit=112) for d in domains})
+        obj=Pinned('experts',9,'experts',None,(),tuple(
+            (k,t,slot_layout(k,t)) for k,t in active.items()))
+        op=ScaleWrite(obj,slot,encoding=encoding,payload_limit=112,proposal=proposal)
+        return op,active,domains
+
+    def test_separate_writers_real_derived_bytes_and_no_scale_replay(self):
+        for form,flag in [('packed_w4',False),('stacked',False),('stacked',True),
+                          ('listed',False),('listed',True),('mega_views',True)]:
+            with self.subTest(form=form,fused=flag):
+                op,fields,domains=self.write_fixture(form,flag)
+                old={k:v.clone() for k,v in fields.items()}
+                gold={k:v for d in domains for k,v in d.scale_targets(fields,gain=GAIN).items()}
+                self.assertFalse(op.attempted)
+                report=op.install()
+                self.assertEqual(report,op.verify())
+                self.assertEqual(report['bytes_verified'],sum(t.numel()*t.element_size() for t in gold.values()))
+                self.assertFalse(report['recovery_proven'])
+                self.assertIsNone(report['actual_consumption'])
+                for k,t in fields.items():
+                    if k.startswith('cann_mega_moe_fused_'):
+                        base,slot=k.removeprefix('cann_mega_moe_').split('_list.')
+                        expected=gold[base].view(2,-1)[int(slot)]
+                    else:
+                        expected=gold.get(k,old[k])
+                    self.assertTrue(torch.equal(expected,t),k)
+                with self.assertRaisesRegex(ValueError,'EP_SCALE_STATE'):
+                    op.install()
+
+    def test_no_version_counter_stale_sources_are_not_trusted(self):
+        with torch.inference_mode():
+            for field in ('w2_weight','w2_scale_bias','w2_weight_scale'):
+                op,fields,_=self.write_fixture('packed_w4')
+                fields[field].flatten()[-1]+=1
+                before={k:t.clone() for k,t in fields.items()}
+                with self.assertRaisesRegex(ValueError,'EP_SCALE_(PROTECTED|STALE)'):
+                    op.install()
+                self.assertEqual(op.attempted,0)
+                self.assertTrue(all(torch.equal(t,before[k]) for k,t in fields.items()))
+
+    def test_partial_copy_and_late_corruption_are_terminal(self):
+        from unittest.mock import patch
+        op,fields,_=self.write_fixture('packed_w4')
+        real=torch.Tensor.copy_
+        def fail(t,value):
+            real(t,value)
+            if op.attempted==3:
+                raise RuntimeError('TRANSFER_FAILED')
+        with patch.object(torch.Tensor,'copy_',fail):
+            with self.assertRaisesRegex(RuntimeError,'TRANSFER_FAILED'):
+                op.install()
+        self.assertEqual((op.phase,op.attempted,op.written),('uncertain',3,2))
+        for fn in (op.install,op.verify):
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_STATE'):
+                fn()
+        with torch.inference_mode():
+            op,fields,_=self.write_fixture('mega_views')
+            op.install()
+            fields['cann_mega_moe_fused_w2_scale_list.1'][-1]+=1
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_READBACK'):
+                op.verify()
+            self.assertEqual(op.phase,'uncertain')

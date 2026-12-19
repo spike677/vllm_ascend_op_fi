@@ -62,8 +62,8 @@ class Domain:
                     fused=local(group.fused))
         return replace(self,slots=1,scales=one.scales(),group=one)
 
-    def scale_parts(self, active, *, gain, payload_limit):
-        """Yield one whole expert's changed scales, never a retained host backup.
+    def scale_views(self, active, *, payload_limit):
+        """Yield exact scale slices for one expert, including all writer copies.
 
         Use only after checking the pinned owner, its full field closure and
         dense scale storage. The limit is the original payload for a single
@@ -99,6 +99,11 @@ class Domain:
                            else (self.slots,self.channels))
                     require(tuple(value.shape)==shape, 'EP_SCALE_SHAPE')
                     views[key]=value.narrow(0,i,1)
+            yield i,one,views
+
+    def scale_parts(self, active, *, gain, payload_limit):
+        """Reconstruct the proposed values from a complete live slot."""
+        for i,one,views in self.scale_views(active,payload_limit=payload_limit):
             original={k:v.detach().cpu() for k,v in views.items()}
             target=one.scale_targets(original,gain=gain)
             require(set(target)==set(original) and all(target[k].dtype==v.dtype and
