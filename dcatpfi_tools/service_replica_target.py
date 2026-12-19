@@ -506,12 +506,11 @@ def expert_proposals(census, identities, rows, reports, *, operation, name, laye
     from string import hexdigits
     owners=Owners.bind(census,identities)
     scope=expert_inventory(census,identities,rows)
-    require(type(operation) is str and operation and len(reports)==len(owners.members)
-            and name in ('b3.row2.weight_requant','b3.row21.weight_scale_corruption'),'EP_PROPOSALS')
-    contract=CONTRACTS[name]
+    from fault_injection.b3.service_expert_domain import proposal_spec
+    require(type(operation) is str and operation and len(reports)==len(owners.members),'EP_PROPOSALS')
+    contract,bits=proposal_spec(name,scope['encoding'])
     weight=contract.mode=='weight'
     kind='weight' if weight else 'scale'
-    require(not weight or scope['encoding']=='W8A8_DYNAMIC','EP_W4_SEPARATE_CONTRACT')
     known=scope['operands']['layers']
     selected=known if layers is None else layers
     require(type(selected) in (tuple,list) and selected and all(map(natural,selected))
@@ -555,7 +554,9 @@ def expert_proposals(census, identities, rows, reports, *, operation, name, laye
                 sizes={}
                 c=2*fact['intermediate'] if role=='w13' else fact['hidden']
                 if weight:
-                    sizes[base]=c*(fact['hidden'] if role=='w13' else fact['intermediate'])
+                    require((bits==4)==(fact['storage_form']=='packed_w4'),'EP_PROPOSAL_ENCODING')
+                    codes=c*(fact['hidden'] if role=='w13' else fact['intermediate'])
+                    sizes[base]=codes*bits//8
                 elif fact['storage_form']=='packed_w4':
                     sizes[base+'_scale']=c*8
                 else:
@@ -576,12 +577,15 @@ def expert_proposals(census, identities, rows, reports, *, operation, name, laye
                             and len(item[k])==64 and all(d in hexdigits[:16] for d in item[k])
                             for k in ('before','target')),'EP_PROPOSAL_DIGEST')
                     if weight:
-                        require(item['bits']==8 and type(item['gain']) is int and item['gain']==contract.gain
-                                and item['eligible']==length and natural(item['changed'])
-                                and item['changed']<=length and item['selected']=='all'
+                        require(natural(item['bits']) and item['bits']==bits
+                                and type(item['gain']) is int and item['gain']==contract.gain
+                                and natural(item['eligible']) and item['eligible']==length*(8//bits)
+                                and natural(item['changed']) and item['changed']<=item['eligible']
+                                and item['selected']=='all'
                                 and (item['before']==item['target'])==(item['changed']==0)
                                 and natural(item['largest_block']) and 0<item['largest_block']<=65536,
                                 'EP_PROPOSAL_CODE')
+                        counts['eligible_codes']+=item['eligible']
                         counts['changed_codes']+=item['changed']
                     else:
                         require(item['before']!=item['target'] and natural(item['elements'])

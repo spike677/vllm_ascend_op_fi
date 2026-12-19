@@ -227,6 +227,27 @@ def verify_sizes(fact):
                 all(natural(row[k]) and row[k]==n for k,n in expected.items()), 'EP_FIELD_SIZE')
     return {k:sum(row[k] for row in data.values()) for k in expected}
 
+# This variant is only available for a preflight. Do not register it as a
+# public command until the deployed reader and recovery path have passed.
+W4_CODE = 'b3.row2.expert_i4_code_offset'
+
+
+def proposal_spec(name, encoding):
+    """Keep the signed INT4 offset distinct from INT8 and from requantization."""
+    from .service_catalogue import CONTRACTS, Contract
+    require(encoding in ('W4A8_DYNAMIC','W8A8_DYNAMIC'),'EP_SCOPE_ENCODING')
+    if name=='b3.row21.weight_scale_corruption':
+        return CONTRACTS[name],None
+    if name==W4_CODE:
+        require(encoding=='W4A8_DYNAMIC','EP_NOT_PACKED_W4')
+        return Contract('weight',6,'1.0.0','有符号 INT4 各码独立加 {gain}，饱和到 [−8,7]',
+                        '保持权重尺度、偏置、映射、打包顺序和非目标分片',
+                        '实际半字节总数、拟改变码数及前后字节摘要'),4
+    require(name=='b3.row2.weight_requant','EP_OPERATION')
+    require(encoding=='W8A8_DYNAMIC','EP_W4_SEPARATE_CONTRACT')
+    return CONTRACTS[name],8
+
+
 def inspect_owner(cache,runner,identity,epoch,*,expected,name,operation,payload_limit,layers=None):
     """Numerical preflight of an entire EP owner's portion of the selected layers.
 
@@ -236,17 +257,14 @@ def inspect_owner(cache,runner,identity,epoch,*,expected,name,operation,payload_
     """
     from dataclasses import asdict
     from .environment import fingerprint
-    from .service_catalogue import CONTRACTS
     from .service_expert_storage import _slot_fact
     from .service_persistent_write import Offset
 
-    require(type(operation) is str and operation and type(payload_limit) is int and payload_limit>0
-            and name in ('b3.row2.weight_requant','b3.row21.weight_scale_corruption'),'EP_OPERATION')
-    spec=CONTRACTS[name]
+    require(type(operation) is str and operation and type(payload_limit) is int and payload_limit>0,
+            'EP_OPERATION')
     encoding,=cache.expert_formats
+    spec,bits=proposal_spec(name,encoding)
     weight=spec.mode=='weight'
-    require(not weight or encoding=='W8A8_DYNAMIC','EP_W4_SEPARATE_CONTRACT')
-    require(encoding in ('W8A8_DYNAMIC','W4A8_DYNAMIC'),'EP_SCOPE_ENCODING')
     # Bind to the phase's approved all-role inventory. No fallback to whichever
     # subset happened to match the current model on this particular Worker.
     current=cache.view(runner,identity,epoch)
@@ -291,7 +309,7 @@ def inspect_owner(cache,runner,identity,epoch,*,expected,name,operation,payload_
         for domain in domains:
             part=slot['operands'][domain.projection]
             if weight:
-                offset=Offset(8,spec.gain)
+                offset=Offset(bits,spec.gain)
                 require(payload_limit>=min(65536,part['weight_bytes']//part['weight_objects']),
                         'EP_CODE_PAYLOAD')
                 fields={k:asdict(v) for k,v in domain.inspect_weights(active,offset,

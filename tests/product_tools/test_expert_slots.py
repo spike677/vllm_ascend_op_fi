@@ -411,3 +411,58 @@ class ColdScalePreflight(unittest.TestCase):
             workers[0].model_runner.execute_model_state=object()
             with self.assertRaisesRegex(ValueError,'EP_SCALE_WORKER'):
                 sample(workers[0],after['sites'][0],'before_stop')
+
+class PackedCodeProposal(unittest.TestCase):
+    def test_routed_codes_count_lanes_and_require_the_declared_encoding(self):
+        from dcatpfi_tools.service_replica_target import expert_proposals
+        from fault_injection.b3.service_catalogue import CONTRACTS
+        from fault_injection.b3.service_expert_domain import W4_CODE, inspect_owner, proposal_spec
+        self.assertNotIn(W4_CODE,CONTRACTS)
+        contract,bits=proposal_spec(W4_CODE,'W4A8_DYNAMIC')
+        self.assertEqual((contract.gain,bits),(6,4))
+        with self.assertRaisesRegex(ValueError,'EP_NOT_PACKED_W4'):
+            proposal_spec(W4_CODE,'W8A8_DYNAMIC')
+        with self.assertRaisesRegex(ValueError,'EP_W4_SEPARATE_CONTRACT'):
+            proposal_spec(NAME,'W4A8_DYNAMIC')
+        def fmt(t):
+            return 29 if t.dtype==torch.int32 and t.ndim==3 else 2
+        with patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)), \
+                patch('fault_injection.b3.service_projection_plan.installed',return_value=release()):
+            for width in (1,2):
+                view=asyncio.run(startup(width))
+                group=[]
+                layers=[0,39]
+                for i in range(len(view['identity'])):
+                    args,facts,experts=owner_fixture(width,i,view=view)
+                    report=inspect_owner(*args,expected=facts,name=W4_CODE,layers=layers,
+                                         payload_limit=65536,operation='code')
+                    # Each int32 is 0x00000007. Only the low nibble is saturated.
+                    for record in report['records']:
+                        for fields in record['fields'].values():
+                            value,=fields.values()
+                            size=value['nbytes']
+                            self.assertEqual((value['bits'],value['eligible'],value['changed']),
+                                             (4,2*size,7*size//4))
+                            import hashlib
+                            self.assertEqual(value['target'], hashlib.sha256(
+                                bytes.fromhex('67666666')*(size//4)).hexdigest())
+                    group.append(report)
+                    self.assertTrue(torch.all(experts[0].w13_weight==7).item())
+                    args[0].invalidate()
+                census=merge_views([view])
+                def join(values):
+                    return expert_proposals(census,view['identity'],view['sites'],values,
+                                            operation='code',name=W4_CODE,layers=layers)
+                facts=join(group)
+                self.assertEqual(facts['logical_projections'],256*3*len(layers))
+                self.assertFalse(facts['write_authorized'] or facts['recovery_proven'])
+                for r in facts['by_rank']:
+                    self.assertEqual(r['eligible_codes'],r['bytes']*2)
+                    self.assertEqual(r['changed_codes'],7*r['bytes']//4)
+                for attr,wrong in (('eligible',1),('changed',1<<40),('gain',96),('bits',8),('bits',4.0)):
+                    damaged=deepcopy(group)
+                    party=damaged[-1]
+                    party['records'][1]['fields']['w2']['w2_weight'][attr]=wrong
+                    party['sha256']=fingerprint({k:v for k,v in party.items() if k!='sha256'})
+                    with self.assertRaisesRegex(ValueError,'EP_PROPOSAL_CODE'):
+                        join(damaged)
