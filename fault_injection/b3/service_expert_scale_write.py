@@ -211,7 +211,7 @@ class OwnerWrites:
         self.proposal=proposal['sha256']
         self.group=group.digest
         self._review=group
-        self.prepared=self.ballot=None
+        self.prepared=self.ballot=self.readback=None
         group.check(identity,self.operation,self.proposal)
         require(fingerprint({k:v for k,v in proposal.items() if k!='sha256'})==self.proposal
                 and fingerprint({k:v for k,v in expected.items() if k!='sha256'})==self.inventory,
@@ -357,10 +357,21 @@ class OwnerWrites:
                 change.install()
                 self.cache.pins[key]=change.pin
             self.phase='applied'
-            return self.verify()
+            result=self.verify()
+            self.readback=fingerprint(result)
+            return result
         except BaseException:
             self.phase='uncertain'
             raise
+
+    def confirm(self, receipts):
+        """A shared ballot covers intent. Match this owner's actual stored result too."""
+        proof=self._review.reconcile(receipts,phase='applied')
+        require(self.phase=='applied' and self.ballot is not None and self.ballot==proof['ballot']
+                and self.readback is not None and
+                [fingerprint(r) for r in receipts if r['rank']==self.rank]==[self.readback],
+                'EP_COMMIT_LOCAL_READBACK')
+        return proof
 
     def verify(self):
         require(self.phase=='applied','EP_SCALE_OWNER_STATE')

@@ -346,7 +346,7 @@ class PhysicalSession(LayerHooks,ExpertScaleSession):
                 and inventory.identity is owner.identity and inventory.cache is owner.cache
                 and inventory.adapter is type(self) and not inventory.targets,'EP_LINK_SCOPE')
         group=owner._review
-        proof=group.reconcile(applied,phase='applied')
+        proof=owner.confirm(applied)
         require(inventory.placement==group.gather_placement() and owner.ballot==proof['ballot']
                 and len(set(inventory.identity['ep']))==2 and
                 inventory.identity['replica']['dp']==[x[0] for x in group.bindings],

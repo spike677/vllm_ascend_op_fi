@@ -100,10 +100,11 @@ class ColumnReaders:
         owner=self.owner
         require(self.decision is None and owner.phase=='applied' and self.group==owner.group
                 and owner._review.digest==self.group,'EP_COLUMN_PHASE')
-        proof=owner._review.reconcile(receipts,phase='applied')
+        proof=owner.confirm(receipts)
         require(owner.ballot==proof['ballot'] and owner.ballot is not None,'EP_COLUMN_BALLOT')
         self.inventory.check_observer()
         self.decision=owner.ballot
+        self.readbacks=fingerprint(receipts)
 
     def begin(self,layer,*,step,dispatch,frame):
         owner=self.owner
@@ -143,6 +144,22 @@ class ColumnReaders:
         except BaseException:
             # The writer already changed memory. Do not retry another reader
             # or infer rollback from removal of a partial set of hooks.
+            self.owner.phase='uncertain'
+            raise
+
+    def activate(self,receipts):
+        """Under the current hold, confirm all readbacks and bind this owner's readers once."""
+        from .service_ep_commit import attached_record
+        self.applied(receipts)
+        session=self.attach()
+        try:
+            report=session.report()
+            require(report and all(row['steps']==0 for row in report),'EP_COLUMN_UNDRAINED')
+            own,=(row for row in receipts if row['rank']==self.owner.rank)
+            require(self.owner.readback==fingerprint(own) and fingerprint(receipts)==self.readbacks,
+                    'EP_COMMIT_READBACK')
+            return attached_record(own,self.readbacks)
+        except BaseException:
             self.owner.phase='uncertain'
             raise
 

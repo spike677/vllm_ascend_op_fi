@@ -334,6 +334,7 @@ class PairedControl:
         self.replicated_snapshots=dp_persistent() or dp_scales()
         self.weight_layers=dp_layers()
         self.held=None
+        self.column_commit=None
         self.gate, self.census, self.d = gate,census,gate.local
         self.members,self.identity,self.boots=self.d.members,self.d.identity,self.d.boots
         self.service,self.prefix=census['run'],census['prefix']
@@ -511,6 +512,38 @@ class PairedControl:
         return (type(encoder['request_inputs']) is int and encoder['request_inputs']==0 and
                 (not empty or encoder['caches']==dict(encoder_outputs=0)))
 
+    def terminal_columns(self, ctx, name, operation, rows, evidence):
+        """Check a pinned stop under the existing hold. This method never returns a release."""
+        from .service_ep_commit import ColumnCommit
+        transaction=self.column_commit
+        key=[ctx.service,ctx.owner,ctx.generation,name]
+        require(type(transaction) is ColumnCommit and self.pair==('q4',2)
+                and name==transaction.group.name and self.current['key']==key
+                and transaction.groups==tuple(tuple(g) for g in self.groups)
+                and self.boots=={str(r):boot for r,boot in transaction.members}
+                and self.pinned['column_decision']==transaction.attachments
+                and ctx.action=='disable' and evidence['operation']==operation,
+                'EP_STOP_OWNER')
+        marker=read_record(self.gate.root/'hold')
+        require(marker==dict(service=ctx.service,operation=operation,key=key,
+                             action='disable',stage='applied')
+                and not any((self.gate.root/k).exists() for k in ('open','isolated'))
+                and not self.gate.quarantined,'EP_STOP_HOLD')
+        require(len(rows)==len(transaction.members),'EP_STOP_INCOMPLETE')
+        for (rank,boot),r in zip(transaction.members,rows,strict=True):
+            require(r['rank']==rank and r['boot']==boot and r['ok'] is r['synchronized'] is True
+                    and r['binding'] is None and r['restart_required'] is r['recovery_required'] is True
+                    and r['recovery_proven'] is False and r.get('partial_write',False) is False
+                    and r.get('release_allowed') is False and self.cache_ready(r),
+                    'EP_STOP_UNCERTAIN')
+        proof=transaction.stopped(ctx,operation,[r['column_stop'] for r in rows])
+        evidence['recovery_hold']=proof
+        # Only this local exception carries a reconciled receipt. Never infer a
+        # complete stop from a Worker-provided flag or arbitrary exception.
+        pending=RestartPending('RESTART_REQUIRED')
+        pending.stop=proof
+        raise pending
+
     async def switch(self,ctx,name,evidence,start):
         # A shared file lease covers calls from every API process, including
         # cancellation and final delivery. Only API 0 can enter this socket.
@@ -538,6 +571,9 @@ class PairedControl:
                 self.failure.update(code='RESTART_REQUIRED',restart_required=True,recovery_proven=False,
                                     outcome='restart_required',service=ctx.service,
                                     generation=ctx.generation,operation=evidence.get('operation'))
+                proof=getattr(exc,'stop',None)
+                if proof is not None and proof is evidence.get('recovery_hold'):
+                    self.failure.update(proof)
             self.gate.abort(exc)
             if not isinstance(exc,Exception):
                 raise
@@ -646,6 +682,8 @@ class PairedControl:
             del ev['unverified_replies']
             # Validate the full ordered group before interpreting any refusal.
             # Never issue a rollback RPC on an unknown/partial write declaration.
+            if not enable and stage=='applied' and getattr(self,'column_commit',None) is not None:
+                self.terminal_columns(ctx,name,op,rows,ev)
             check_recovery_group(rows,self.groups,self.boots,stage,ev)
             for row in rows:
                 rank=row['rank']
