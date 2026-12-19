@@ -22,7 +22,26 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "vprod127r",
+    "manual": true,
+    "scope": "V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，按真实 EP 派发的 W13，融合 W2 不外推。",
+    "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+    "inputs": "92b68f4623b63b64fe8578bd1219ca5547ae9fbadc7e625b8736f660916e760c",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod127r",
+    "cards": [
+      2,
+      5
+    ],
+    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+    "qualification_granted": false,
+    "status": "GUARDED",
+    "check": "195aeaa692b8564a49e44a88b5c1e9ebdd9c162dcc020f317d6ecb77b4c20c64",
+    "controller": 557854,
+    "guard": 1797643918.1045127,
+    "deadline": 1797647518.1045127
+  },
   "last_window": {
     "name": "vprod127s",
     "manual": true,
@@ -6658,10 +6677,10 @@
     ],
     "stage": "P2_4_4_V_FIXED_NUMERIC",
     "scheduled": false,
-    "active": null,
+    "active": "vprod127r",
     "latest": "vprod127s",
-    "next_action": "vprod127r 先核镜像安装、当前两卡和控制器，手工且有界。只补 vprod109 第 11、37 行的定尺度数值。",
-    "updated_at": "2026-12-19T09:30:41+08:00",
+    "next_action": "只监看 vprod127r，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "updated_at": "2026-12-19T09:31:59+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8218,12 +8237,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T09:30:41+08:00",
+    "at": "2026-12-19T09:31:59+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "vprod127r 先核镜像安装、当前两卡和控制器，手工且有界。只补 vprod109 第 11、37 行的定尺度数值。",
-    "status": "vprod127s 已释放并核验，vprod127r 输入已封。",
+    "action": "只监看 vprod127r，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "status": "vprod127r 守卫 557854，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -15460,7 +15479,7 @@
     "dev127r": {
       "job": "vprod127r",
       "scope": "V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，按真实 EP 派发的 W13，融合 W2 不外推。",
-      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "stage": "GUARDED",
       "inputs": "92b68f4623b63b64fe8578bd1219ca5547ae9fbadc7e625b8736f660916e760c",
       "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
       "commit": "fccbdb278d1e4ee830d0f8c0f54810d6914789cc",
@@ -15468,7 +15487,9 @@
       "baseline": [
         "vprod109-review.json"
       ],
-      "qualification_granted": false
+      "qualification_granted": false,
+      "check_state": "90a3c93dd004e68a280ff5c3f5b4f2550768e85eff9e3deb64d624c5eeb96f67",
+      "precheck": "195aeaa692b8564a49e44a88b5c1e9ebdd9c162dcc020f317d6ecb77b4c20c64"
     }
   },
   "device_hold": {
