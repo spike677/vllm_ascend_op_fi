@@ -35,7 +35,7 @@ class Deployment(unittest.IsolatedAsyncioTestCase):
             ctl=ReplicaDiscovery(engine,engine.args)
             await ctl.start()
             view=await snapshot(ctl,['projection'],phase='startup')
-        self.entry=NS(host='127.0.0.1',port=19789,api_server_count=1,middleware=[ANOMALY,ENTRY])
+        self.entry=NS(served_model_name=[trial.SERVED],host='127.0.0.1',port=19789,api_server_count=1,middleware=[ANOMALY,ENTRY])
         self.cfg=NS(enforce_eager=True,enable_prefix_caching=True,enable_expert_parallel=True,
                     tensor_parallel_size=2,data_parallel_size=2,data_parallel_size_local=2,
                     pipeline_parallel_size=1,decode_context_parallel_size=1,
@@ -50,6 +50,14 @@ class Deployment(unittest.IsolatedAsyncioTestCase):
 
     def check(self,apis):
         return trial.startup(apis,run=self.run_id,installed='b'*64,expected=self.expected)
+
+    def test_deployment_name(self):
+        for alias in ('acceptance',['acceptance'],[trial.SERVED,'acceptance'],None):
+            self.entry.served_model_name=alias
+            with self.subTest(alias=alias),self.assertRaisesRegex(ValueError,'PAIRED_INGRESS'):
+                trial.configuration(self.entry,self.cfg)
+        self.entry.served_model_name=trial.SERVED
+        self.assertEqual(trial.configuration(self.entry,self.cfg),self.expected)
 
     def test_paired(self):
         seen=self.check(self.apis)

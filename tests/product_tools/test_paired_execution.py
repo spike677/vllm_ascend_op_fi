@@ -25,6 +25,10 @@ class Field(unittest.TestCase):
         self.docs={'startup':[self.api],'permit-scope':self.permit,
                    'catalogue-command':dict(exit=0,argv=['dcat','list'])}
         self.docs['catalogue']=self.listing('list')
+        import base64,hashlib
+        images=[b'\x89PNG\r\n\x1a\n'+bytes([i]) for i in range(7)]
+        self.docs['route-images']=[dict(base64=base64.b64encode(b).decode(),
+                                      sha256=hashlib.sha256(b).hexdigest()) for b in images]
 
     def listing(self,verb):
         from fault_injection.b3.service_catalogue import CONTRACTS
@@ -112,6 +116,48 @@ class Field(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'ROUTE_COMMAND'):
                 replay()
 
+    def infer(self,label,endpoint,payloads):
+        import hashlib,json
+        self.assertEqual(endpoint,'/v1/chat/completions')
+        results=[]
+        for i,raw in payloads:
+            data=json.loads(raw)
+            self.assertEqual(data['model'],'Qwen4-35B-A3B')
+            response=dict(id=label+'-'+str(i),object='chat.completion',model=data['model'],
+                    usage=dict(prompt_tokens=101,completion_tokens=4,total_tokens=105),
+                    choices=[dict(index=0,token_ids=[1,2,3,4],message=dict(content='ok'))])
+            results.append(dict(input_sha256=hashlib.sha256(raw).hexdigest(),index=i,
+                                tokens=[1,2,3,4],text='ok',reasoning='',response=response))
+        self.docs[label]=results
+
+    def test_deployment_inputs(self):
+        from tools.service_validation.visual_cases import cases
+        bodies=routes.request_bytes(self.docs['route-images'])
+        waves=cases(False)
+        tags=['base','wave-0','wave-1','wave-2','wave-3','restored']
+        for tag,indices in zip(tags,[waves[0],*waves,waves[0]],strict=True):
+            self.infer('run-'+tag,'/v1/chat/completions',[(i,bodies[i]) for i in indices])
+        def proof():
+            return routes.check_requests(self.docs.__getitem__,'run')
+        self.assertEqual(len(proof()['response_ids']),9)
+        old=deepcopy(self.docs['run-restored'][0])
+        for fault in ('alias','replay','answer','input','usage'):
+            bad=deepcopy(old)
+            self.docs['run-restored'][0]=bad
+            reply=bad['response']
+            if fault=='alias':
+                reply['model']='acceptance'
+            elif fault=='replay':
+                reply['id']='run-base-0'
+            elif fault=='answer':
+                bad['text']='changed'
+            elif fault=='input':
+                bad['input_sha256']='a'*64
+            else:
+                reply['usage']['total_tokens']=17
+            with self.subTest(fault=fault),self.assertRaisesRegex(ValueError,'ROUTE_COMPLETION'):
+                proof()
+
     def transport(self):
         history=[]
         def invoke(tag,argv):
@@ -129,7 +175,7 @@ class Field(unittest.TestCase):
         def status(tag):
             self.docs[tag]=self.listing('query')
         return SimpleNamespace(command=invoke,history=history,doc=self.docs.__getitem__,
-            idle=idle,started=Mock(return_value=False),status=status,isolate=Mock(),infer=Mock())
+            idle=idle,started=Mock(return_value=False),status=status,isolate=Mock(),infer=Mock(side_effect=self.infer))
 
     def test_no_command_retry_or_foreign_clean(self):
         self.permit['expires']=2**40
@@ -137,7 +183,11 @@ class Field(unittest.TestCase):
             ops=self.transport()
             record=ops.command
             if fault=='failed_request':
-                ops.infer.side_effect=[None,ValueError('REQUEST')]
+                def failure(tag,path,payload):
+                    if tag.endswith('-base'):
+                        return self.infer(tag,path,payload)
+                    raise ValueError('REQUEST')
+                ops.infer.side_effect=failure
             if fault=='expired':
                 self.permit['expires']=1
             else:

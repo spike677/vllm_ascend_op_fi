@@ -7,12 +7,15 @@ TP, DP and EP groups and replays each CLI's receipts separately.
 from .dedicated_review import check_members, require, review_cycle
 
 
+SERVED = 'Qwen4-35B-A3B'
+
+
 def arguments(model,port):
     """Arguments for parsing inside a reference image, without any model load."""
     from dcatpfi_tools.service_dedicated_gate import ANOMALY,ENTRY
     require(type(port) is int and 0<port<65536 and port not in (8181,8182),'PRIVATE_PORT')
     return ['serve',model,'--host','127.0.0.1','--port',str(port),
-            '--served-model-name','Qwen4-35B-A3B','--api-server-count','1',
+            '--served-model-name',SERVED,'--api-server-count','1',
             '--trust-remote-code','--enable-prefix-caching','--enable-expert-parallel',
             '--max-num-seqs','32','--max-model-len','1048576','--max-num-batched-tokens','4096',
             '--gpu-memory-utilization','0.90','--enforce-eager',
@@ -29,6 +32,7 @@ def configuration(options,cfg):
     require(options.host=='127.0.0.1' and type(options.port) is int
             and 0<options.port<65536 and options.port not in (8181,8182)
             and options.api_server_count==1 and type(options.api_server_count) is int
+            and options.served_model_name in (SERVED,[SERVED])
             and options.middleware==[ANOMALY,ENTRY],'PAIRED_INGRESS')
     require(cfg.enforce_eager is cfg.enable_prefix_caching is cfg.enable_expert_parallel is True
             and cfg.tensor_parallel_size==cfg.data_parallel_size==cfg.data_parallel_size_local==2
@@ -128,6 +132,7 @@ def audit(status,apis):
     view=apis[0]
     boots=[x['boot'] for x in view['identity']]
     require(status['exit_code']==0 and status['active_key'] is None
+            and not status.get('status_unknown') and not status.get('recovery_required')
             and status['service']==view['frontend']['run'] and status['inflight']==0
             and status['identity']==view['identity'],'PAIRED_BUSY')
     check_members(status['ranks'],view['members'],boots)
@@ -152,8 +157,12 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
                 and tuple(map(len,owners.tp))==(2,2),'PAIRED_ROUTE_SCOPE')
         _,routes=descriptions()
         target,=[c for c in routes if c['name']==variant and c['public']==public]
-        from .paired_routes import replay_entry
+        from .paired_routes import replay_entry,check_requests,check_active
         result=grouped_cycle(doc,apis,permit,target,program=='dcatpfi-registry',owners=owners)
+        for phase in ('before','after-base'):
+            audit(doc(label+'-'+phase),apis)
+        check_active(doc(label+'-before-clean'),apis[0],doc(label+'-open')['active_key'])
+        result['requests']=check_requests(doc,label)
         result['commands']=replay_entry(doc,apis[0],permit,variant,public,program,len(result['waves']))
     elif contract is not None:
         require(contract['public']==public and bool(weight_layers)==(contract['mode']=='weight'),
@@ -189,6 +198,10 @@ def review(doc,*,run,installed,expected,public,variant,weight_layers=None):
     cycles=[cycle(doc,apis,permit,variant=variant,public=public,program=program,
                   owners=owners,weight_layers=weight_layers)
             for program in ('dcat','dcatpfi-registry')]
+    if variant in ROUTE_NAMES:
+        first,second=(step['requests'] for step in cycles)
+        require(first['request_sha256']==second['request_sha256'] and not
+                set(first['response_ids']).intersection(second['response_ids']),'PAIRED_REUSED_RESPONSE')
     require(len({x['generation'] for x in cycles})==2
             and len({op for x in cycles for op in x['operation']})==4,'PAIRED_REUSED_OPERATION')
     return dict(run=run,implementation=installed,tp=census['tp'],ep=census['ep'],cycles=cycles,

@@ -8,6 +8,56 @@ from .dedicated_review import require, check_members
 from . import paired_q4 as paired
 
 
+def request_bytes(fixtures):
+    """Use the deployed alias, keeping the original blue protocol untouched."""
+    import base64,hashlib,json
+    from .visual_cases import request
+    require(len(fixtures)==7 and len({x['sha256'] for x in fixtures})==7,'ROUTE_IMAGES')
+    bodies=[]
+    for image in fixtures:
+        raw=base64.b64decode(image['base64'],validate=True)
+        require(raw.startswith(b'\x89PNG\r\n\x1a\n') and
+                hashlib.sha256(raw).hexdigest()==image['sha256'],'ROUTE_IMAGE_SHA')
+        payload=dict(request(image,4),model=paired.SERVED)
+        bodies.append(json.dumps(payload,sort_keys=True).encode())
+    return tuple(bodies)
+
+
+def check_responses(rows,indices,bodies,seen):
+    """A valid API completion is a prerequisite. Consumption is checked separately."""
+    from hashlib import sha256
+    from .visual_cases import choice
+    require([row['index'] for row in rows]==indices,'ROUTE_WAVE')
+    for i,row in zip(indices,rows,strict=True):
+        data=row['response']
+        usage=data['usage']
+        uid=data['id']
+        require(type(row['index']) is int and 0<=i<len(bodies)
+                and row['input_sha256']==sha256(bodies[i]).hexdigest()
+                and data['object']=='chat.completion' and data['model']==paired.SERVED
+                and type(uid) is str and uid.strip() and uid not in seen
+                and type(usage['prompt_tokens']) is int and usage['prompt_tokens']>0
+                and usage['completion_tokens']==4 and usage['total_tokens']==usage['prompt_tokens']+4
+                and choice(data,4)==(row['tokens'],row['text'],row['reasoning']),'ROUTE_COMPLETION')
+        seen.add(uid)
+
+
+def check_requests(doc,label,*,seen=None):
+    from .visual_cases import cases
+    from hashlib import sha256
+    samples=cases(False)
+    bodies=request_bytes(doc('route-images'))
+    used=set() if seen is None else seen
+    names=['base']+['wave-'+str(n) for n in range(len(samples))]+['restored']
+    ids=[]
+    for suffix,indices in zip(names,[samples[0],*samples,samples[0]],strict=True):
+        rows=doc(label+'-'+suffix)
+        check_responses(rows,indices,bodies,used)
+        ids.extend(row['response']['id'] for row in rows)
+    return dict(alias=paired.SERVED,request_sha256=[sha256(v).hexdigest() for v in bodies],
+                response_ids=ids)
+
+
 def route_label(public, program):
     require(program in ('dcat','dcatpfi-registry'),'ROUTE_PROGRAM')
     return ('dcat-' if program=='dcat' else 'cfe-')+public.split('.')[-1]
@@ -139,6 +189,14 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     samples=cases(False)
     require(not io.started(label),'ROUTE_CHECKPOINT_EXISTS')
 
+    from .visual_cases import ENDPOINT
+    bodies=request_bytes(doc('route-images'))
+    seen=set()
+
+    def infer(tag,indices):
+        io.infer(tag,ENDPOINT,tuple((i,bodies[i]) for i in indices))
+        check_responses(doc(tag),indices,bodies,seen)
+
     def command(phase,action):
         tag=label+'-'+phase
         io.command(tag,argv[action])
@@ -153,7 +211,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     idle('before')
     shown=command('show','show')
     verify_listing(shown,apis[0],permit,variant,public,phase='show')
-    io.infer(label+'-base',samples[0])
+    infer(label+'-base',samples[0])
     idle('after-base')
     # Once issued, the operation is never replayed by this driver.
     opened=command('open','open')
@@ -165,7 +223,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     first_error=None
     try:
         for i,indices in enumerate(samples):
-            io.infer(label+'-wave-'+str(i),indices)
+            infer(label+'-wave-'+str(i),indices)
             reply=command('query-'+str(i),'query')
             verify_listing(reply,apis[0],permit,variant,public,phase='query',active=active)
             for row in reply['ranks']:
@@ -186,7 +244,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
             if first_error is not None:
                 raise first_error from cleanup
             raise
-    io.infer(label+'-restored',samples[0])
+    infer(label+'-restored',samples[0])
     idle('final')
     return paired.cycle(doc,apis,permit,variant=variant,program=program,public=public,
                         owners=members)
