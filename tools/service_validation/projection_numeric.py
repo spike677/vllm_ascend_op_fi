@@ -19,10 +19,13 @@ def check_rounding(item):
     d = item['rounding']
     n = item['elements']
     m = item['cpu_code_difference']
-    check(len(item['sampled']) == item['members'] >= 2 and len(item['consumers']) == 1
+    routed = item.get('routed')
+    check((len(item['sampled']) == item['members'] if routed is None else
+           0 < len(item['sampled']) <= item['members']) and item['members'] >= 2 and len(item['consumers']) == 1
           and type(d['valid_rows']) is int and item['members'] <= d['valid_rows'] <= min(item['rows'][0],2048)
-          and d['width'] == (item['shared_gate']['width'] if 'shared_gate' in item else 1280)
-          and 0 < d['width'] <= 5120 and n == d['width'] * item['members'], 'DIVISION_DOMAIN')
+          and d['width'] == (routed['width'] if routed is not None else
+                             item['shared_gate']['width'] if 'shared_gate' in item else 1280)
+          and 0 < d['width'] <= 5120 and n == d['width'] * len(item['sampled']), 'DIVISION_DOMAIN')
     stages = ('reproduced_division','reproduced_round','reproduced_cast','mixed_stage','unresolved')
     counters = ('quotient_fp32_delta','quotient_code_delta','device_round_code_delta',
                 'cast_code_delta','device_ties','device_round_delta_at_tie','replay_code_delta',
@@ -106,7 +109,7 @@ def validate(report, paths, generation, mode, *, detail=False, gate_dispatch=Non
         readers = tuple(item['consumers'])
         positions = item['sampled']
         key = readers
-        check(('shared_gate' in item) is gate, 'GATE_PROTOCOL')
+        check('routed' not in item and ('shared_gate' in item) is gate, 'GATE_PROTOCOL')
         if gate:
             link = item['shared_gate']
             key = link['logical'],link['physical'],link['mapping']
@@ -119,27 +122,30 @@ def validate(report, paths, generation, mode, *, detail=False, gate_dispatch=Non
         check(1 <= item['step'] <= events['steps'] and 1 <= len(positions) <= item['members'] <= 8
               and sorted(set(positions)) == positions and 0 <= positions[0]
               and positions[-1] < min(item['rows']), 'ACTIVE_PREFIX')
-        n = item['elements']
-        check(type(n) is int and n > 0 and n % len(positions) == 0, 'SHAPE')
-        check(all(type(item[k]) is int and 0 <= item[k] <= n for k in
-                  ('code_changes','new_zero','new_endpoint','new_clipped','cpu_code_difference'))
-              and item['new_clipped'] <= item['new_endpoint'] <= item['code_changes']
-              and item['new_zero'] <= item['code_changes']
-              and 0 <= item['scale_changes'] <= len(positions)
-              and type(item['device_scale_equal']) is bool
-              and all(math.isfinite(item[k]) and item[k] >= 0 for k in ('mae_before','mae_used')),
-              'COUNTS')
-        replay = detail or gate and mode == 'shared_int8'
-        check(('rounding' in item) is replay, 'ROUNDING_SCOPE')
-        if replay:
-            check(mode == 'shared_int8', 'ROUNDING_MODE')
-            check_rounding(item)
-        if mode == 'shared_int8':
-            check(item['members'] > 1 and 0 <= item['requests_below_peak'] < item['members'],
-                  'SHARED_DOMAIN')
-        width = n // len(positions)
-        check(type(item['merged_pairs']) is int and
-              0 <= item['merged_pairs'] <= len(positions) * width * (width - 1) // 2, 'PAIRS')
+        check_packet(item, mode, detail or gate and mode == 'shared_int8')
     if gate:
         check(seen == set(expected), 'GATE_MISSING')
     return dict(samples=data['samples'], unobserved=sorted(set(paths)-covered))
+
+def check_packet(item, mode, replay):
+    positions = item['sampled']
+    n = item['elements']
+    check(type(n) is int and n > 0 and n % len(positions) == 0, 'SHAPE')
+    check(all(type(item[k]) is int and 0 <= item[k] <= n for k in
+              ('code_changes','new_zero','new_endpoint','new_clipped','cpu_code_difference'))
+          and item['new_clipped'] <= item['new_endpoint'] <= item['code_changes']
+          and item['new_zero'] <= item['code_changes']
+          and 0 <= item['scale_changes'] <= len(positions)
+          and type(item['device_scale_equal']) is bool
+          and all(math.isfinite(item[k]) and item[k] >= 0 for k in ('mae_before','mae_used')),
+          'COUNTS')
+    check(('rounding' in item) is replay, 'ROUNDING_SCOPE')
+    if replay:
+        check(mode == 'shared_int8', 'ROUNDING_MODE')
+        check_rounding(item)
+    if mode == 'shared_int8':
+        check(item['members'] > 1 and 0 <= item['requests_below_peak'] < item['members'],
+              'SHARED_DOMAIN')
+    width = n // len(positions)
+    check(type(item['merged_pairs']) is int and
+          0 <= item['merged_pairs'] <= len(positions) * width * (width - 1) // 2, 'PAIRS')

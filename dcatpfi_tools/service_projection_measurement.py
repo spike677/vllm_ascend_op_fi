@@ -20,7 +20,8 @@ MODES = ('saturation', 'shared_int8', 'requant_scale')
 
 
 def select(profile, task, contracts):
-    model = {'q4-dp-queries':'q4', 'v41-batched-queries':'v41', 'v41-batched-shared':'v41'}.get(task)
+    model = {'q4-dp-queries':'q4', 'q4-ep-stack':'q4', 'v41-batched-routed':'v41',
+             'v41-batched-queries':'v41', 'v41-batched-shared':'v41'}.get(task)
     detail = profile.get('measurement') == ROUNDING
     require(not detail or task == 'v41-batched-queries', 'MEASURE_PROTOCOL')
     wanted = dict(model=model, protocol=task, operation='dedicated-visual',
@@ -34,10 +35,33 @@ def select(profile, task, contracts):
     return [k for k in names if contracts[k].mode == 'shared_int8'] if detail else names
 
 
+def install_session(session, generation):
+    task = os.environ.get('DCAT_DEDICATED_TASK')
+    if task not in ('q4-ep-stack','v41-batched-routed'):
+        return install(session.dispatch, generation)
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    from .service_routed_measurement import RoutedSamples
+    from .service_ep_inputs import Session
+    from .service_ep_temporary import LayerSession
+    profile = json.loads(Path('/trial/profile.json').read_bytes())
+    names = select(profile, task, CONTRACTS)
+    q4 = task == 'q4-ep-stack'
+    require(os.environ.get('DCAT_QUANT_SAMPLE') == 'isolated' and
+            type(session) is (LayerSession if q4 else Session) and
+            session.route_observer is None and session.module.scope.name in names and
+            session.spec.mode == CONTRACTS[session.module.scope.name].mode and
+            not session.inv.identity['plugin'] and not session.inv.identity['measure'] and
+            (not session.steps and not session.active if q4 else
+             not session.proofs and session.batch_axis is not None and not session.dispatch.events),
+            'MEASURE_ROUTED_ISOLATION')
+    session.route_observer = RoutedSamples(session.spec, generation)
+
+
 def install(dispatch, generation):
     from fault_injection.b3.service_catalogue import CONTRACTS
     task = os.environ.get('DCAT_DEDICATED_TASK')
     profile = json.loads(Path('/trial/profile.json').read_bytes())
+    require(task not in ('q4-ep-stack','v41-batched-routed'), 'MEASURE_DISPATCH_ONLY')
     allowed = select(profile, task, CONTRACTS)
     require(os.environ.get('DCAT_QUANT_SAMPLE') == 'isolated' and
             dispatch.scope.name in allowed and dispatch.spec.mode in MODES

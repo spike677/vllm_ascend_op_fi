@@ -1192,8 +1192,8 @@ def review(folder, *, interrupted=False):
             NAMES=projection_numeric.scope(profile,NAMES)
             contracts=[v for v in contracts if v['name'] in NAMES]
             require(len(contracts)==len(NAMES)==(1 if rounding else 3),'NUMERIC_SCOPE')
-            if rounding or inputs:
-                require((task=='v41-batched-shared' and not rounding or
+            if rounding or inputs or routed:
+                require((task in ('v41-batched-shared','v41-batched-routed') and not rounding or
                          task=='v41-batched-queries' and rounding and contracts[0]['mode']=='shared_int8')
                         and pre['argv'].count('--shutdown-timeout')==1
                         and pre['argv'][pre['argv'].index('--shutdown-timeout')+1]=='40',
@@ -1324,6 +1324,10 @@ def review(folder, *, interrupted=False):
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files,
                                         numeric=numeric,rounding=rounding))
+        if numeric and (layered or routed):
+            from . import routed_numeric
+            for result, contract in zip(cycles, contracts, strict=True):
+                routed_numeric.attach(doc, result, contract, layered)
         if combined_packets or previous_packets:
             require(all(w.get('samples') for c in cycles for w in c['waves']),'EP_MISSING_SAMPLES')
         cycles.sort(key=lambda c:c['generation'])
@@ -1355,6 +1359,7 @@ def review(folder, *, interrupted=False):
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
                                *((Path(projection_numeric.__file__),) if numeric else ()),
                                *((Path(ep_input_review.__file__),) if routed else ()),
+                               *((Path(routed_numeric.__file__),) if numeric and (layered or routed) else ()),
                                *((Path(__file__).with_name('replica_projection_review.py'),
                                   Path(__file__).with_name('visual_cases.py')) if replicated else ()),
                                *((Path(__file__).with_name('visual_cases.py'),) if focus else ()),

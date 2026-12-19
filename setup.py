@@ -11,7 +11,7 @@ HOST = frozenset("""
     position_adapter position_diagnostics position_groups position_matcher position_view
     records release_chain service_baseline service_api service_control service_engine service_encoder
     service_transition_evidence service_entry service_install service_native service_socket service_discovery service_discovery_report service_replicas service_v41_replay service_ep_observer service_ep_scale service_ep_frames service_ep_temporary service_ep_reference service_ep_inputs service_tp_observer service_tp_measurement
-    service_projection_measurement
+    service_projection_measurement service_routed_measurement
     service_replica_checks service_replica_cache service_replica_switch service_replica_target
     service_dedicated service_dedicated_worker service_dedicated_gate service_dedicated_single service_reload_control service_reload_probe
 """.split())

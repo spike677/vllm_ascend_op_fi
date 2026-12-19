@@ -64,6 +64,7 @@ def aggregate(report):
           and report['dual_pass'] == [] and report['partial_scope'] is True, 'ISOLATED')
     cycles = report['cycles']
     gate = report.get('protocol') == 'v41-batched-shared'
+    routed = report.get('protocol') in ('v41-batched-routed', 'q4-ep-stack')
     detail = report.get('division_replay', False)
     check(type(detail) is bool and (not detail or report['protocol'] == 'v41-batched-queries'),
           'REPLAY_PROTOCOL')
@@ -78,12 +79,14 @@ def aggregate(report):
         if gate:
             check(cycle['affected'] == ['gate'] and cycle['unavailable'] == ['down']
                   and cycle['binding_coverage'] % 2 == 0, 'GATE_TARGET')
+        if routed:
+            check(cycle['affected'] == ['w13'] and cycle['unavailable'] == ['w2'], 'ROUTED_TARGET')
         targets = cycle['binding_coverage'] // 2 if gate else cycle['binding_coverage']
         worker_counts, packets = [], []
         for worker in workers:
             samples = worker['samples']
-            replay = detail or gate and cycle['producer_mode'] == 'shared_int8'
-            check(all(('rounding' in p) is replay and ('shared_gate' in p) is gate
+            replay = detail or (gate or routed) and cycle['producer_mode'] == 'shared_int8'
+            check(all(('rounding' in p) is replay and ('shared_gate' in p) is gate and ('routed' in p) is routed
                       for p in samples), 'ROUNDING_COVERAGE')
             routes = [tuple(p['consumers']) for p in samples]
             readers = set().union(*routes)
@@ -91,6 +94,9 @@ def aggregate(report):
             if gate:
                 routes = [(p['shared_gate']['logical'], p['shared_gate']['physical'],
                            p['shared_gate']['mapping']) for p in samples]
+            if routed:
+                routes = [(p['routed']['logical'],p['routed']['physical'],p['routed']['mapping'],
+                           p['routed']['engine']) for p in samples]
             check(len(set(routes)) == len(routes) and not readers.intersection(missing)
                   and len(readers) + len(set(missing)) == targets, 'COVERAGE')
             worker_counts.append(dict(rank=worker['rank'], sampled_paths=len(readers),
@@ -99,7 +105,7 @@ def aggregate(report):
         out.append(dict(public=cycle['public'], version=cycle['version'],
                         mode=cycle['producer_mode'], generation=cycle['generation'],
                         selected_paths_per_worker=targets,
-                        **({'linked_downstream_paths_per_worker':targets} if gate else {}),
+                        **({'linked_downstream_paths_per_worker':targets} if gate or routed else {}),
                         full_run_reads=cycle['readers'], full_run_hits=cycle['hits'],
                         states_restored=cycle['states_restored'],
                         restored_equal=cycle['restored_equal'], changed=cycle['changed'],
@@ -108,9 +114,11 @@ def aggregate(report):
                 selected=report['scope'], wheel=report['wheel'], run=report['run'],
                 installed=report['implementation'], archive=report['archive'],
                 measurement_only=True, qualification_granted=False,
-                unit=('one observation per worker, generation, logical layer and physical gate route'
+                unit=('one observation per worker, generation, source engine and W13 route' if routed else
+                      'one observation per worker, generation, logical layer and physical gate route'
                       if gate else 'one observation per worker, generation and ordered consumer tuple'),
-                sample='first valid row of each request visible to every reader',
+                sample=('first local row and lowest destination slot per available source request'
+                        if routed else 'first valid row of each request visible to every reader'),
                 collisions='pairs of elements with different old codes in a single sampled row',
                 **({'division_replay': True} if detail else {}), cycles=out)
 

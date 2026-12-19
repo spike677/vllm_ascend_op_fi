@@ -28,6 +28,7 @@ class PacketSession(ExpertScaleSession):
         self.protected={storage(t) for pin in inv.cache.pins.values() for _,t,_ in pin.pointers}
         self.pages=None
         self.epoch=None
+        self.route_observer=None
 
     def attach(self):
         from .service_dedicated_worker import environment
@@ -85,6 +86,9 @@ class PacketSession(ExpertScaleSession):
         require(not valid or t['weights'][sorted(valid)].isfinite().all().item(),'EP_ACTIVE_PROB')
         t['input']=RoutedInput(self.spec,self.site,t,kw['token_dispatch_input'],out,stream(),
                 self.protected,domain=(self.local[0],self.local[-1]+1,t['origins']))
+        if self.route_observer is not None:
+            self.route_observer.observe(t['input'],kw['token_dispatch_input'],out,t,t['origins'],
+                self.steps,self.site.layer,self.site.layer,'direct',self.site.path)
 
     def observe(self,fn,base,*args,**kw):
         if self.thread!=threading.get_ident() or self.first_failure:
@@ -133,12 +137,16 @@ class PacketSession(ExpertScaleSession):
         require(packet.pending is packet.emission is packet.packet is None
                 and [e['role'] for e in packet.events]==['w13','w2'],'EP_PAIR')
         super().finish(out)
+        if self.route_observer is not None:
+            self.route_observer.received(packet,self.steps,self.site.layer,self.site.layer,'direct',self.site.path)
         self.records[-1].update(frame_hash=t['frame_hash'],reads=packet.events,
                 slots=fingerprint(packet.rows.indices),owners=fingerprint(packet.rows.owners),
                 adjacent=len(packet.batch.previous),previous=fingerprint(packet.batch.previous))
 
     def report(self):
         data=super().report()
+        if self.route_observer is not None:
+            data['numeric_sample']=self.route_observer.report()
         return dict(data,epoch=self.epoch,idle=data['idle'] and self.pages is None)
 
 

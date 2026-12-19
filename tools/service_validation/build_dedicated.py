@@ -21,8 +21,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
     if type(quant_sample) is not bool or quant_sample and (
-            projection not in ('q4-dp-queries','v41-batched-queries','v41-batched-shared')
-            or shared_direct):
+            projection not in ('q4-dp-queries','v41-batched-queries','v41-batched-shared',
+                               'v41-batched-routed','q4-ep-stack')
+            or shared_direct or routed_direct or stack_shared_only):
         raise ValueError('NUMERIC_PROFILE')
     if type(quant_rounding) is not bool or quant_rounding and (
             quant_sample or projection != 'v41-batched-queries' or model != 'v41'):
@@ -102,6 +103,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                     raise ValueError('DEDICATED_TP_MODULE')
         if (quant_sample or quant_rounding) and 'dcatpfi_tools/service_projection_measurement.py' not in z.namelist():
             raise ValueError('MISSING_NUMERIC_PROBE')
+        if quant_sample and projection in ('v41-batched-routed','q4-ep-stack') and (
+                'dcatpfi_tools/service_routed_measurement.py' not in z.namelist()):
+            raise ValueError('ROUTED_MEASUREMENT_MODULE')
         if tp_profile and 'dcatpfi_tools/service_tp_measurement.py' not in z.namelist():
             raise ValueError('TP_PROFILE_MODULE')
         if reload_trace:

@@ -392,8 +392,8 @@ class DedicatedWorker:
                                 extra['vote']=votes[str(rank)]
                         row.update(obj.step(stage,stamp,name,**extra))
                         if stage=='applied' and enabling and os.environ.get('DCAT_QUANT_SAMPLE'):
-                            from .service_projection_measurement import install
-                            install(obj.live.dispatch, obj.generation)
+                            from .service_projection_measurement import install_session
+                            install_session(obj.live, obj.generation)
                             row['measurement_only']=True
                         if stage=='applied' and enabling and os.environ.get('DCAT_TP_PROFILE'):
                             require(name==TP_NAME and os.environ['DCAT_TP_PROFILE']=='isolated',

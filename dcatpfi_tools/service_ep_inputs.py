@@ -198,6 +198,11 @@ class InputTrace(Trace):
             domain=(self.site.start,self.site.stop,[(0,i) for i in range(len(t['ids']))])
         t['input']=RoutedInput(self.spec,self.site,t,kw['token_dispatch_input'],
                                out,stream(),self.parent.inv.protected,domain=domain)
+        p = self.parent
+        if p.route_observer is not None:
+            p.route_observer.observe(t['input'],kw['token_dispatch_input'],out,t,
+                    [(0,i) for i in range(len(t['ids']))],p.dispatch.events['steps']+1,
+                    p.logical,self.index,t['mapping'],p.inv.cache.pins['experts',self.index].path)
         return t['input'].out
 
     def intercept(self,fn,base,*args,**kw):
@@ -247,6 +252,8 @@ class InputTrace(Trace):
         fact=self.facts.pop()
         require(fact['direct_add_operand'] and fact['local_pairs']==len(op.batch.slots),
                 'EP_LOCAL_PAIRS')
+        if p.route_observer is not None:
+            p.route_observer.received(op,p.dispatch.events['steps']+1,p.logical,self.index,t['mapping'],path)
         # Retain bounded assignment and inverse indices, no activations.
         # Each rank independently proves its signed inverse, not just a count sum.
         return dict(layer=p.logical,physical=self.index,dispatch=fact['dispatcher'],
@@ -262,6 +269,7 @@ class Session(SharedSession):
     def __init__(self,*args,**kw):
         super().__init__(*args,**kw)
         self.trace=InputTrace(self)
+        self.route_observer=None
         self.proofs=[]
         self.batch_axis=BatchAxis() if getattr(self.inv,'batched',False) else None
 
@@ -338,6 +346,8 @@ class Session(SharedSession):
     def report(self):
         d=self.dispatch
         data=d.report()
+        if self.route_observer is not None:
+            data['numeric_sample']=self.route_observer.report()
         if self.batch_axis is not None:
             data['batch_axis']=self.batch_axis.evidence()
         reason=self.trace.failure or self.failure or d.failure
