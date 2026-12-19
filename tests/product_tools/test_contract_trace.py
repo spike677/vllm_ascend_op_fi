@@ -281,3 +281,71 @@ class NumericLinks(unittest.TestCase):
             save('sample-review.json',dict(self.report,wheel='other'))
             with self.assertRaisesRegex(ValueError,'MEASURE_REVIEW_SHA'):
                 attach('sample')
+
+
+class IndependentTPProfile(unittest.TestCase):
+    def setUp(self):
+        self.members=[0,1]
+        route=dict(op='SUM',dtype='bf16',step='local_absmax',bits=8,model='q4',
+                   unsharded_tokens=True,group=[0,1],consumer='actual_reader')
+        first=dict(step=1,same_scale=False,scale=['x','y'],received='pair')
+        self.entry=dict(program='dcat',generation=1,states_restored=True,both=True,persistent=True,
+                        qualification_granted=False,calls=[1,1],hits=[1,1],readers=[1,1],
+                        sum=dict(steps=[first],site='projection',step_count=1,
+                                 native_proven=False,dispatch=route))
+        source=dict(step=1,ranks=[dict(scale='x'),dict(scale='y')],same_peak=False)
+        self.scale=dict(generation=1,program='dcat',steps=[source],distinguishable_steps=1,
+                        same_peak_steps=0,independent_words=128,outside_shared_words=25)
+        self.records=[dict(generation=1,label='dcat-entry',rank=r,step=1,site='projection',
+                           result='pair',dtype='BFP16',count=1024) for r in self.members]
+
+    def verify(self):
+        from tools.service_validation.contract_trace import measured_tp_cycle
+        return measured_tp_cycle(self.entry,self.scale,self.records,self.members)
+
+    def test_only_one_observed_step(self):
+        observed=self.verify()
+        self.assertEqual((observed['profiled_step'],observed['distinct'],observed['reader']),
+                         (1,1,'actual_reader'))
+        self.assertNotIn('grade',observed)
+        self.assertNotIn('native_proven',observed)
+
+    def test_wrong_collective_and_rank_scope(self):
+        route=self.entry['sum']['dispatch']
+        for key,value in [('group',[1,0]),('op','MAX'),('bits',2),('dtype','int8'),
+                          ('unsharded_tokens',False),('step','shared')]:
+            with self.subTest(key=key):
+                initial=route[key]
+                route[key]=value
+                with self.assertRaisesRegex(ValueError,'TP_TRACE_ROUTE'):
+                    self.verify()
+                route[key]=initial
+
+    def test_no_borrowed_peer_or_later_step(self):
+        for key,value in [('generation',2),('step',2),('rank',0),('site','other'),('result','other'),
+                          ('dtype','FP16'),('label','cfe-entry')]:
+            with self.subTest(key=key):
+                initial=self.records[1][key]
+                self.records[1][key]=value
+                with self.assertRaisesRegex(ValueError,'TP_TRACE_PROFILE'):
+                    self.verify()
+                self.records[1][key]=initial
+
+    def test_both_readers_and_recovery_required(self):
+        for key,value in [('states_restored',False),('readers',[1,0]),('qualification_granted',True)]:
+            with self.subTest(key=key):
+                initial=self.entry[key]
+                self.entry[key]=value
+                with self.assertRaisesRegex(ValueError,'TP_TRACE_CYCLE'):
+                    self.verify()
+                self.entry[key]=initial
+
+    def test_same_or_crossed_peaks(self):
+        self.scale['steps'][0]['ranks'].reverse()
+        with self.assertRaisesRegex(ValueError,'TP_TRACE_SCALE'):
+            self.verify()
+        self.scale['steps'][0].update(same_peak=True,ranks=[dict(scale='x'),dict(scale='x')])
+        self.scale.update(same_peak_steps=1,distinguishable_steps=0,outside_shared_words=0)
+        self.entry['sum']['steps'][0].update(same_scale=True,scale=['x','x'])
+        observed=self.verify()
+        self.assertEqual((observed['equal_peak'],observed['distinct']),(1,0))

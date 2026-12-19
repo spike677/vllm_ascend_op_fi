@@ -550,6 +550,90 @@ def attach_measurements(folder,bundle,coverage,measurements):
          ('contract_trace.py','projection_numeric.py','projection_sample_report.py')})
 
 
+def measured_tp_cycle(cycle, contrast, records, members):
+    """Attribute a measured TP sum to just its own generation, path and rank set."""
+    label={'dcat':'dcat-entry','dcatpfi-registry':'cfe-entry'}[cycle['program']]
+    total=cycle['sum']
+    route=total['dispatch']
+    steps=total['steps']
+    n=len(steps)
+    need(cycle['states_restored'] is True and cycle['qualification_granted'] is False
+         and cycle['both'] is True and cycle['persistent'] is True and total['native_proven'] is False
+         and cycle['calls']==cycle['hits']==cycle['readers']==[n]*len(members)
+         and n==total['step_count']==len(contrast['steps'])>0, 'TP_TRACE_CYCLE')
+    need(route['group']==members and route['op']=='SUM' and route['dtype']=='bf16'
+         and route['bits']==8 and route['step']=='local_absmax'
+         and route['unsharded_tokens'] is True, 'TP_TRACE_ROUTE')
+    need((cycle['program'],cycle['generation'])==(contrast['program'],contrast['generation'])
+         and all(i==s['step']==c['step'] and s['same_scale'] is c['same_peak']
+                 and s['scale']==[r['scale'] for r in c['ranks']] and len(s['scale'])==len(members)
+                 for i,(s,c) in enumerate(zip(steps,contrast['steps'],strict=True),1)),
+         'TP_TRACE_SCALE')
+    pair=[r for r in records if r['generation']==cycle['generation']]
+    need([r['rank'] for r in pair]==members
+         and all(r['site']==total['site'] and r['dtype']=='BFP16' and r['step']==1
+                 and r['label']==label and r['result']==steps[0]['received'] for r in pair),
+         'TP_TRACE_PROFILE')
+    return dict(program=cycle['program'],generation=cycle['generation'],steps=n,
+                model=route['model'],site=total['site'],reader=route['consumer'],
+                inspected_elements=contrast['independent_words'],
+                distinct=contrast['distinguishable_steps'],equal_peak=contrast['same_peak_steps'],
+                outside_shared=contrast['outside_shared_words'],profiled_step=1,
+                local_count=pair[0]['count'],states_restored=True)
+
+
+def attach_tp_profiles(folder,bundle,archives):
+    """Replay archived A2 profiles independently of ordinary entry reviews."""
+    from . import tp_hccl_review as verifier
+    additions={}
+    links=[]
+    seen=set()
+    for directory in archives:
+        run=directory.name.removeprefix('dcat-blue-1215-service-')
+        need(run.isascii() and run.isalnum(), 'TP_TRACE_NAME')
+        def read(suffix):
+            name=run+'-'+suffix+'.json'
+            raw=(folder/name).read_bytes()
+            additions[name]=sha256(raw).hexdigest()
+            return json.loads(raw)
+        entry=read('measurement')
+        profile=read('hccl-review')
+        scale=read('scale-test')
+        need(entry['measurement_only'] is True and entry['members']==[0,1]
+             and all(type(r) is int for r in entry['members'])
+             and all(entry[k] is False for k in ('qualification_granted','yellow_elf',
+                                                   'native_proven','network_int8_proven'))
+             and entry['release']['removed'] is True and entry['release']['exit']==0
+             and entry['release']['completed']==len(entry['cycles'])==len(scale['cycles'])==2,
+             'TP_TRACE_SCOPE')
+        need(profile['scale']==verifier.digest(scale) and profile['profile']==verifier.digest(read('profile'))
+             and profile==verifier.review(directory,entry,read('msprof')), 'TP_TRACE_REPLAY')
+        cycles=entry['cycles']
+        need([x['program'] for x in cycles]==['dcat','dcatpfi-registry']
+             and [x['generation'] for x in cycles]==[1,2] and len(profile['records'])==4,
+             'TP_TRACE_GENERATIONS')
+        facts=[measured_tp_cycle(c,s,profile['records'],entry['members'])
+               for c,s in zip(cycles,scale['cycles'],strict=True)]
+        model=facts[0]['model']
+        need(all(all(x[k]==facts[0][k] for k in ('model','reader','site')) for x in facts)
+             and entry['archive'] not in seen, 'TP_TRACE_MODEL')
+        seen.add(entry['archive'])
+        row=exact_rows(bundle['scope_by_model'][model]['rows'],'TP_TRACE_ROWS')[38]
+        need(not row.get('tp_profile') and not any(r is row for r,_ in links)
+             and any(all(c['variant']==old['internal'] and c['public']==old['public'] for c in cycles)
+                     and old['archive']!=entry['archive'] for old in row['dedicated']), 'TP_TRACE_ENTRY')
+        links.append((row,dict(receipt=run+'-measurement.json',review=run+'-hccl-review.json',
+                   scale=run+'-scale-test.json',archive=entry['archive'],wheel=entry['wheel'],
+                   image=entry['image'],members=entry['members'],cycles=facts,grade=None,
+                   actual_symbol_proven=False,network_int8_proven=False,qualification_granted=False)))
+    need(not (bundle['files'].keys() & additions.keys()), 'TP_TRACE_REPEATED')
+    for row,item in links:
+        row['tp_profile']=item
+    bundle['files'].update(additions)
+    bundle.setdefault('review_tools',{}).update({name:digest(Path(__file__).with_name(name)) for name in
+        ('contract_trace.py','tp_hccl_review.py','tp_profile_review.py','tp_local_review.py','dedicated_effects.py')})
+
+
 def render(bundle,model,*,index='variant-trace.json'):
     need(Path(index).name==index and index.endswith('.json'),'INDEX_PATH')
     m=bundle['scope_by_model'][model]
@@ -608,6 +692,15 @@ def render(bundle,model,*,index='variant-trace.json'):
             elif 'receipt_review' in item:
                 reviewed=item['receipt_review']
                 note+=f" [`{item['public']}` {item['version']}]({item['source']}) 在该选点为{reviewed['grade']}，读者为 `{reviewed['reader']}`。"
+        if 'tp_profile' in v:
+            profile=v['tp_profile']
+            cycles=profile['cycles']
+            steps=sum(c['steps'] for c in cycles)
+            different=sum(c['distinct'] for c in cycles)
+            equal=sum(c['equal_peak'] for c in cycles)
+            note+=(f" [独立 TP2 取样]({profile['scale']}) 共 {steps} 步，{different} 步可排除共用最大尺度，"
+                   f"{equal} 步峰值相同。[通信对照]({profile['review']}) 只核每代首次业务 BF16 SUM，"
+                   "未确认实际符号或 INT8 传输，未计入双入口通过数。")
         for entry in v.get('measurements',[]):
             sample=entry['samples']
             effect=(f"新增裁剪 {sample['new_clipped']} 个元素" if entry['mode']=='saturation' else
@@ -671,6 +764,8 @@ def main():
     parser.add_argument('--judgments',help='Explicit artifact-scoped review file in the reports folder')
     parser.add_argument('--independent-reviews',help='Paired vision and TP observations with manual decisions')
     parser.add_argument('--numeric',action='append',default=[],metavar='RUN',help='Isolated producer sample label')
+    parser.add_argument('--tp-profile',action='append',default=[],type=Path,metavar='ARCHIVE_DIR',
+                        help='Independent A2 TP2 archive for source and HCCL measurement replay')
     parser.add_argument('--build')
     parser.add_argument('--installed')
     args=parser.parse_args()
@@ -682,6 +777,8 @@ def main():
             else audit(args.folder,args.receipt,**options))
     if args.numeric:
         attach_measurements(args.folder,bundle,args.coverage,args.numeric)
+    if args.tp_profile:
+        attach_tp_profiles(args.folder,bundle,args.tp_profile)
     # Emit a fresh snapshot. Do not silently invalidate existing ledger hashes.
     args.output.mkdir(parents=True,exist_ok=False)
     (args.output/'variant-trace.json').write_text(
