@@ -83,7 +83,17 @@ def expert_links(trace,packed):
         'expert_scale_write:OwnerWrites.install expert_scale_write:OwnerWrites.verify '
         'expert_scale_write:OwnerWrites.observe expert_ownership:operand_slots '
         'expert_exchange:step ~replica_target:ExpertWriteGroup.reconcile_step')
-    return dict(common=common,packed_code=dict(public=None,semantic=packed,
+    gather=trace.references('~ep_gather_step:from_v2 ~ep_gather_step:schedule '
+        '~ep_gather_step:GatherStep.selection ~ep_scale:GatherReads.dispatch '
+        '~ep_gather_step:GatherStep.before_projection ~ep_scale:GatherReads.gmm '
+        '~ep_scale:GatherReads.unpermute ~ep_scale:GatherReads.combine '
+        '~ep_gather_return:GatherReturn.before_scatter ~ep_gather_return:GatherReturn.after_scatter '
+        '~ep_gather_return:GatherReturn.before_tp_sum ~ep_gather_return:GatherReturn.after_tp_sum '
+        '~ep_gather_step:GatherStep.returned ~ep_gather_step:_checked_columns '
+        '~ep_gather_return:check_sum ~ep_gather_return:check_returns '
+        '~replica_target:ExpertWriteGroup.reconcile_gather_calls ~ep_gather_step:review')
+    return dict(common=common,non_sp_w4_observer=gather,
+        packed_code=dict(public=None,semantic=packed,
         computation=trace.references('!primitives:offset_signed_codes expert_encoding:packed_i4_offset '
             'persistent_write:Offset.target persistent_write:translate_codes'),
         writer=trace.references('expert_scale_write:CodeWrite._apply expert_code_write:install')),

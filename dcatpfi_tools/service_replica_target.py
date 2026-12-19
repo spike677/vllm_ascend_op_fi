@@ -718,6 +718,11 @@ class ExpertWriteGroup:
                    gather,routing=routing,writers=tuple(map(writer_layout,proposals)),
                    encoding=proposals[0]['encoding'])
 
+    def reconcile_gather_calls(self,applied,reports,*,layer,step):
+        """Verify raw observed W4 calls, not pre-labelled source or return rows."""
+        from .service_ep_gather_step import review
+        return review(self,applied,reports,layer=layer,step=step)
+
     def reconcile_step(self,applied,reports,*,layer,step):
         """After a completed dispatch only. No writes or new Worker RPC here."""
         from fault_injection.b3.service_expert_exchange import step as check

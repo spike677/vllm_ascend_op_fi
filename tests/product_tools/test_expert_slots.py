@@ -1019,6 +1019,183 @@ class ExpertScaleReview(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'EP_READ_PIN'):
                 self.grouped_pair(owners[0],0,blocks[1][0])
 
+    def test_ep4_gather_tensor_receipts(self):
+        from dcatpfi_tools.service_ep_gather_step import GatherStep, schedule
+        from fault_injection.b3.service_expert_binding import Site
+        from fault_injection.b3.service_expert_domain import W4_CODE
+        def initialize(rank,modules):
+            m=modules[0]
+            m.apply_router_weight_on_input=False
+            m.moe_config.pcp_size=1
+            # Expert zero is unchanged for one role in signed-code mode.
+            m.w13_weight[0].fill_(0x77777777)
+        for name in (W4_CODE,None):
+            group,owners,blocks=self.fixture(2,[0],name=name,alter=initialize,sp=False)
+            ready=[w.precommit() for w in owners]
+            applied=[w.install(ready) for w in owners]
+            tp,ep,count,k,_=group.routing
+            slots=count//len(ep)
+            key=fingerprint('generation')
+            frame=schedule(dict(status='OBSERVED',token_row_status='OBSERVED',request_ids=['r'],
+                token_row_ranges={'r':[0,3]}),[17,18,19],{'r':(key,1)},dummy=False,local=3)
+            idle=schedule(None,None,{},dummy=True,local=1)
+            scores=torch.arange(3*count,dtype=torch.float32).reshape(3,count)
+            padded=torch.zeros_like(scores)
+            padded[0].fill_(float('nan'))
+            gathered=torch.cat((scores,padded))
+            order=[(i%len(ep))*slots+i//len(ep) for i in range(k)]
+            ids=torch.tensor([order[::-1],order,order]+[list(range(k))]*3,dtype=torch.int32)
+            weights=torch.full(ids.shape,1/k)
+            weights[3].fill_(float('nan'))
+            reports=[]
+            for n,(owner,modules) in enumerate(zip(owners,blocks,strict=True)):
+                m=modules[0]
+                rank=owner.rank
+                col=m.moe_config.dp_group=NS(ranks=tuple(owner.identity['replica']['dp']))
+                real=rank in tp[0]
+                dispatcher=NS()
+                comm=NS(token_dispatcher=dispatcher)
+                ctx=NS(moe_comm_method=comm,moe_comm_type=NS(name='ALLGATHER'),in_profile_run=False)
+                h=m.w13_weight.shape[1]
+                mid=m.w2_weight.shape[1]
+                site=Site(0,'source',m,None,comm,k,count,h,mid,True)
+                obj=GatherStep(owner,site,step=8,dispatch=ctx,frame=frame if real else idle)
+                kwargs=dict(gate=scores if real else padded[:1],padded=scores if real else padded,
+                            gathered=gathered,column=col,selector=gathered,weights=weights,ids=ids)
+                other=NS(token_dispatcher=dispatcher)
+                ctx.moe_comm_method=other
+                with self.assertRaisesRegex(ValueError,'EP_GATHER_BRANCH'):
+                    obj.selection(**kwargs)
+                ctx.moe_comm_method=comm
+                with self.assertRaisesRegex(ValueError,'EP_GATHER_INPUT'):
+                    obj.selection(**dict(kwargs,selector=gathered.clone()))
+                obj.selection(**kwargs)
+                idx=ep.index(rank)
+                local=(ids//slots)==idx
+                ordered=sorted(torch.where(local.flatten())[0].tolist(),key=lambda v:int(ids.flatten()[v]))
+                expanded=torch.zeros(ids.numel(),dtype=torch.int32)
+                for j,index in enumerate(ordered):
+                    expanded[index]=-j
+                count_list=torch.bincount((ids[local]%slots).long(),minlength=slots)
+                token=NS(topk_ids=ids,topk_weights=weights,routing=NS(expert_map=m.ascend_expert_map,
+                         apply_router_weight_on_input=False,global_redundant_expert_num=0))
+                meta=NS(expanded_row_idx=expanded,topk_weights=weights*local)
+                dispatched=NS(group_list=count_list,group_list_type=1,combine_metadata=meta,
+                              hidden_states=torch.ones((ids.numel(),h),dtype=torch.int8),
+                              dynamic_scale=torch.ones(ids.numel()))
+                obj.dispatched(dispatcher,token,dispatched)
+                first=dict(group_list=count_list,group_list_type=1,x=dispatched.hidden_states,
+                           x_scale=dispatched.dynamic_scale,weight=[m.w13_weight],dequant_mode=0,
+                           weight_scale=[m.w13_weight_scale],weight_assist_matrix=[m.w13_scale_bias])
+                obj.before_projection(True,first)
+                activated=(torch.full((ids.numel(),mid),3,dtype=torch.int8),torch.ones(ids.numel()))
+                dispatched.hidden_states.zero_()  # legitimate temporary storage reuse
+                obj.projected_call(True,first,activated)
+                second=dict(group_list=count_list,group_list_type=1,x=[activated[0]],
+                           per_token_scale=[activated[1]],weight=[m.w2_weight],scale=[m.w2_weight_scale],
+                           bias=[m.w2_scale_bias],split_item=2,group_type=0,output_dtype=torch.bfloat16)
+                obj.before_projection(False,second)
+                projected=torch.ones((ids.numel(),h),dtype=torch.bfloat16)
+                obj.projected_call(False,second,[projected])
+                local_output=torch.ones((len(ids),h),dtype=torch.bfloat16)
+                obj.unpermuted(dict(sorted_indices=expanded.abs(),permuted_tokens=projected,
+                                    probs=meta.topk_weights.bfloat16()),local_output)
+                obj.combined(dispatcher,dict(hidden_states=projected,combine_metadata=meta),local_output)
+                obj.before_scatter(col,local_output,0)
+                recv=torch.full((3,h),2,dtype=torch.bfloat16)
+                obj.after_scatter(col,recv)
+                crop=recv[:3 if real else 1]
+                # A local DP crop can be a TP partial. Only the second fixture
+                # observes an explicit shared add, TP SUM and its first reader.
+                if name is None:
+                    team=tp[0 if real else 1]
+                    j=team.index(rank)
+                    peer=NS(ranks=list(team),rank_in_group=j)
+                    shared=torch.full_like(crop,1+j)
+                    joined=shared+crop
+                    evidence=dict(shared=shared,add_args=([shared],[crop]),add_result=[joined],
+                                  value=joined,foreach=True)
+                    with self.assertRaisesRegex(ValueError,'EP_TP_GROUP'):
+                        obj.before_tp_sum(col,**evidence)
+                    with self.assertRaisesRegex(ValueError,'EP_SHARED_SOURCE'):
+                        obj.before_tp_sum(peer,**dict(evidence,shared=shared.clone()))
+                    obj.before_tp_sum(peer,**evidence)
+                    joined.fill_(7)  # in-place TP result, pre-call samples must survive
+                    with self.assertRaisesRegex(ValueError,'EP_TP_READER'):
+                        obj.after_tp_sum(peer,joined,joined.clone())
+                    obj.after_tp_sum(peer,joined,joined)
+                with self.assertRaisesRegex(ValueError,'EP_GATHER_LOCAL_READER'):
+                    obj.returned(column=col,scatter_input=local_output,received=recv,crop=crop,reader=crop.clone())
+                result=obj.returned(column=col,scatter_input=local_output,received=recv,crop=crop,reader=crop)
+                reports.append(result)
+            def checked(rs):
+                return group.reconcile_gather_calls(applied,json.loads(json.dumps(rs)),layer=0,step=8)
+            receipt=checked(reports)
+            self.assertEqual(receipt['business_pairs'],3*k)
+            self.assertGreater(receipt['dp_sum_words'],0)
+            self.assertEqual(receipt['tp_reduction_observed'],name is None)
+            self.assertEqual(receipt['shared_join_observed'],name is None)
+            self.assertEqual(receipt['tp_sum_words']>0,name is None)
+            self.assertGreater(sum(x['remote_idle'] for x in receipt['owners']),0)
+            self.assertGreater(sum(x['bad_scores'] for x in receipt['excluded_observations']),0)
+            self.assertFalse(receipt['final_contribution_proven'] or receipt['qualification_granted'])
+            if name==W4_CODE:
+                self.assertGreater(sum(x['operands']['w13']['unchanged'] for x in receipt['owners']),0)
+            with self.assertRaisesRegex(ValueError,'EP_GATHER_GROUP'):
+                checked(reports[:-1])
+            changed=deepcopy(reports)
+            r=next(x for x in changed if x['rank'] in tp[0])
+            r['dp_send'][0]['words'][0]=0
+            r['observation']=fingerprint({k:v for k,v in r.items() if k!='observation'})
+            with self.assertRaisesRegex(ValueError,'EP_SUM_VALUE'):
+                checked(changed)
+            if name is None:
+                for failure,reason in [('missing','INCOMPLETE'),('order','RETURN'),('reader','RETURN')]:
+                    changed=deepcopy(reports)
+                    r=changed[0]
+                    if failure=='missing':
+                        del r['tp_tail']
+                    elif failure=='order':
+                        r['tp_tail']['members'].reverse()
+                    else:
+                        r['tp_tail']['receive']['words'][0]=0
+                    r['observation']=fingerprint({k:v for k,v in r.items() if k!='observation'})
+                    with self.assertRaisesRegex(ValueError,'EP_TP_'+reason):
+                        checked(changed)
+            for label,value,reason in (
+                ('parts',reports[0]['parts'][::-1],'TRANSFER'),('bad_prob',[0],'BUSINESS_bad_prob'),
+                ('returned',reports[0]['returned'][::-1],'CROP'),
+                ('bad_output',[0],'BUSINESS_bad_output'),('column',reports[0]['column'][::-1],'RECEIPT'),
+                ('boot','stale','RECEIPT'),('score_rows',reports[0]['score_rows'][::-1],'GATE_MISMATCH')):
+                changed=deepcopy(reports)
+                changed[0][label]=value
+                changed[0]['observation']=fingerprint({k:v for k,v in changed[0].items() if k!='observation'})
+                with self.assertRaisesRegex(ValueError,'EP_GATHER_'+reason):
+                    checked(changed)
+
+    def test_ep4_require_usable_request_ranges(self):
+        from dcatpfi_tools.service_ep_gather_step import schedule
+        r=dict(status='OBSERVED',token_row_status='OBSERVED',request_ids=['b','a'],
+               token_row_ranges={'b':[0,2],'a':[2,3]})
+        keys={x:(fingerprint(x),0) for x in 'ab'}
+        rows=schedule(r,[8,9,3],keys,dummy=False,local=3)
+        import numpy as np
+        from dcatpfi_tools.service_ep_gather_step import from_v2
+        runner=NS(req_states=NS(req_id_to_index={'a':3,'b':9}))
+        batch=NS(req_ids=['b','a'],num_reqs=2,idx_mapping_np=np.array([9,3]),
+                 num_scheduled_tokens=np.array([2,1]),query_start_loc_np=np.array([0,2,3]),
+                 num_tokens=3,num_draft_tokens=0)
+        self.assertEqual(from_v2(runner,batch,[8,9,3],keys,local=3),rows)
+        batch.idx_mapping_np=np.array([3,9])
+        with self.assertRaisesRegex(ValueError,'EP_V2_SOURCE'):
+            from_v2(runner,batch,[8,9,3],keys,local=3)
+        self.assertEqual(rows,[(fingerprint('b'),0,8),(fingerprint('b'),0,9),(fingerprint('a'),0,3)])
+        for invalid in ([8,7,3],[8,8,3],[8,9,False]):
+            with self.assertRaisesRegex(ValueError,'EP_V2_'):
+                schedule(r,invalid,keys,dummy=False,local=3)
+        with self.assertRaisesRegex(ValueError,'EP_DUMMY_REQUEST'):
+            schedule(None,None,keys,dummy=True,local=1)
+
     def test_step_topology_and_inverse(self):
         from fault_injection.b3.service_expert_domain import W4_CODE
         def initialize(rank,modules):
