@@ -37,7 +37,7 @@ def validate_operand(report,mode):
             if k in ev}
 
 
-def production(report, paths, shared_scale, *, resident=False):
+def production(report, paths, shared_scale, *, resident=False, capacity=8):
     """Each observed physical reader must resolve to a declared reader."""
     ev = report['events']
     reads, valid, changed = (report[k] for k in ('physical_reads','valid_rows','changed_rows'))
@@ -62,7 +62,7 @@ def production(report, paths, shared_scale, *, resident=False):
             all(sum(c for k,c in report['route_sizes'].items() if k.startswith(path+'/')) == n
                 for path,n in routes.items()), 'DISPATCH')
     total, co = ev['producers'], report['producer_members']
-    require(all(str(n).isdigit() and 1 <= int(n) <= 8 for n in co) and
+    require(amount(capacity) and capacity>0 and all(str(n).isdigit() and 1 <= int(n) <= capacity for n in co) and
             sum(co.values()) == sum(routes.values()) == sum(report['route_sizes'].values()) ==
             total == ev['closed_producers'] and ev['declared_reads'] == ev['readers'] ==
             total + routes.get('shared',0) == sum(reads.values()) == report['readers'] and

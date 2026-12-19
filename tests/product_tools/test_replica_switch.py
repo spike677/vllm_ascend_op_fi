@@ -50,7 +50,7 @@ def targets(census, modules):
                            dp=[g[ordinal] for g in (tp[0], tp[1])], tp=group, ep=ep,
                            profile=profile, run=census['run'])
             cfg = dict(dp=2, tp_size=len(group), model_role='qkv' if q4 else 'index_query',
-                       eager=True, asynchronous=True, prefix=True, pcp=1, dcp=1, pp=1,
+                       eager=True, asynchronous=True, prefix=True, capacity=8, pcp=1, dcp=1, pp=1,
                        dbo=False, ep_enabled=True, runner='v2' if q4 else 'v1',
                        external_kv=False, speculative=False, lora=False)
             x = identities[rank] = dict(boot=census['boots'][rank], rank=rank, replica=replica,

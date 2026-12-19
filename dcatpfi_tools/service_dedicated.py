@@ -1,4 +1,4 @@
-"""Native control of two Workers in an exclusive single-host validation instance.
+"""Native control of all Workers in an exclusive single-host validation instance.
 
 No EngineCore replacement. Every engine phase uses one call_utility_all_async.
 A reply timeout is terminal for this process generation, even after local resume.
@@ -13,7 +13,12 @@ import time
 from .service_control import Controller
 from .service_dedicated_gate import (Middleware, PairGate, check_registrations, lease,
                                      read_record, registered_apis, save)
-from .service_dedicated_worker import environment, single_engine, scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task, w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries, ep_layers, dp_scales, dp_layers, dp_persistent
+from .service_dedicated_worker import (
+    check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine,
+    scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task,
+    w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries, ep_layers, dp_scales, dp_layers,
+    dp_persistent,
+)
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, ordered_workers, require, frontend
 from .service_replica_target import visual_target
@@ -29,14 +34,24 @@ def verified_stack():
     root=Path(vllm.__file__).resolve().parent
     require(service_native._registered is None and not hasattr(EngineCoreProc,'dcat_service_boundary'),
             'ENGINE_PATCH')
-    expected=single.STACK if single_engine() and not single.q4_tp() else STACK
+    expected=single.STACK if v41() else STACK
     for name,digest in expected.items():
         require(hashlib.sha256((root/name).read_bytes()).hexdigest()==digest,'SOURCE_DRIFT_'+name)
     return expected
 
 
 def validate(args):
-    if single.q4_tp():
+    pair=paired_layout()
+    if pair:
+        # This is an opt-in private test process. Keep the existing loopback,
+        # exclusive ingress, middleware and stack checks below.
+        check_paired_mode()
+        require(scope() and os.environ.get('DCAT_SERVICE_PROFILE')==pair[0]
+                and args.tensor_parallel_size==pair[1] and single.single_api_arg(args)
+                and args.data_parallel_size==args.data_parallel_size_local==2
+                and args.pipeline_parallel_size==1 and args.load_format!='dummy'
+                and type(args.port) is int and 0<args.port<65536, 'DECLARED_PAIR')
+    elif single.q4_tp():
         require(args.port==19729 and args.tensor_parallel_size==2 and args.data_parallel_size==1
                 and args.load_format!='dummy' and single.single_api_arg(args)
                 and (scope() in ((TP_NAME,),(ADDRESS_NAME,)) or rehearsal() or producers()), 'Q4_TP_LAYOUT')
@@ -82,6 +97,7 @@ def stack_clean_response(reply):
 class PairedControl:
     # Keep CLI status, selection, generation, owner and compare-and-clean semantics identical.
     async def command(self,action,payload):
+        require(getattr(self,'pair',None)==paired_layout(),'DEDICATED_LAYOUT_DRIFT')
         require(self.rehearsal==rehearsal(),'DEDICATED_TASK_DRIFT')
         require(getattr(self,'producers',False)==producers(),'DEDICATED_TASK_DRIFT')
         require(getattr(self,'grouped',False)==grouped(),'DEDICATED_GROUP_DRIFT')
@@ -203,6 +219,30 @@ class PairedControl:
         self.completed_at_enable=None
         registered_apis(self.d.front,census)
         self.single=isinstance(self.d,single.SingleDiscovery)
+        self.pair=paired_layout()
+        if self.pair:
+            from fault_injection.b3.service_snapshot_ownership import Owners
+            from .service_replicas import capture_id
+            front=self.d.front
+            require(not self.single and gate.index==front['api_index']==0 and scope()
+                    and front['api_count']==1 and census['development_only'] is False
+                    and self.pair==(census['profile'],census['width'])==(front['profile'],front['width'])
+                    and self.service==front['run'] and front['port']==census['port']
+                    and census['operation']==capture_id(front,'startup')
+                    and front['lb']==census['lb']=='internal'
+                    and len(front['engines'])==2 and set(front['engines'])=={0,1}
+                    and self.d.groups==census['tp'] and self.prefix is True,
+                    'PAIRED_CONTROLLER_LAYOUT')
+            self.owners=Owners.bind(census,self.identity)
+            self.groups=self.owners.tp
+            require(self.members==self.owners.members
+                    and self.boots=={str(r):b for r,b in zip(self.members,self.owners.boots,strict=True)},
+                    'PAIRED_CONTROLLER_BOOT')
+            for identity in self.identity:
+                checked_replica(identity,self.pair)
+                require(identity['async_scheduling'] is census['async_scheduling'], 'PAIRED_SCHEDULER')
+            self.v41=self.pair[0]=='v41'
+            return
         self.v41=self.single and census['profile']=='v41'
         if self.single:
             q4=single.q4_tp()
@@ -668,7 +708,7 @@ async def start(app):
         view['scheduler_sources']=sources
         view['dedicated']=True
         count=discovery.front['api_count']
-        require(type(count) is int and count in (1,2) and type(gate.index) is int
+        require(type(count) is int and count in ((1,) if paired_layout() else (1,2)) and type(gate.index) is int
                 and 0<=gate.index<count,'API_LAYOUT')
         path=directory/('start-'+str(gate.index))
         # The run directory is private and never reused. Duplicate processes

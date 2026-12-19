@@ -1,7 +1,7 @@
-"""Exercise the installed paired transaction below its deployment admission gate.
+"""Exercise the installed controller admission and transaction with two CPU engines.
 
-Only CPU modules and in-process engine responses are used. The two wider
-deployments must still be rejected by the live controller constructor.
+No listener or device. Both deployments must be explicitly declared and
+matched to a single-API startup census before processing any grant.
 """
 from contextlib import contextmanager
 import json
@@ -18,7 +18,6 @@ import torch
 from dcatpfi_tools import service_dedicated as control
 from dcatpfi_tools.service_discovery import snapshot
 from dcatpfi_tools.service_replicas import ReplicaDiscovery, merge_views
-from dcatpfi_tools.service_transition_evidence import Transition
 from fault_injection.b3.service_admission import permit
 from fault_injection.b3.service_catalogue import PATCH_CAST
 from test_replica_switch import Pair, Q, V, targets
@@ -146,35 +145,12 @@ class TwoEngines(MockCore):
             return result
 
 
-class Transaction:
-    """Supply in-memory inputs to the actual transaction methods, without a listener."""
-    resolve = control.PairedControl.resolve
-    switch = control.PairedControl.switch
-    _transition = control.PairedControl._transition
-    rpc = control.PairedControl.rpc
-    cache_ready = control.PairedControl.cache_ready
-    ep_layers = ep_temporary = ep_snapshots = False
-    single = grouped = False
-    current = failure = pinned = None
-    generation = 1
-
-    def __init__(self, gate, census):
-        self.gate,self.census,self.d = gate,census,gate.local
-        self.service,self.prefix = census['run'],census['prefix']
-        self.v41 = census['profile']=='v41'
-        self.groups = tuple(tuple(census['tp'][e]) for e in (0,1))
-        self.members,self.identity,self.boots = self.d.members,self.d.identity,self.d.boots
-
-    async def change(self, action):
-        stamp = Transition(self.service,1,'dcat-'+'d'*32,self.members,True,True,False,action)
-        if action == 'enable':
-            selected = (await self.resolve([PATCH_CAST]))[PATCH_CAST]
-            assert 'site' in selected, selected
-        else:
-            selected = dict(site=self.current['site'])
-        ev = dict(selected,stamp=stamp.stamp(),name=PATCH_CAST,started_inflight=0)
-        result = await self.switch(stamp,PATCH_CAST,ev,time.monotonic())
-        return json.loads(json.dumps(dict(result,evidence=ev)))
+async def issue(ctrl, action):
+    if action=='enable':
+        reply=await ctrl.command('enable', dict(owner='dcat-'+'d'*32, name=PATCH_CAST))
+    else:
+        reply=await ctrl.command('clean', dict(expected=ctrl.current))
+    return json.loads(json.dumps(reply))
 
 
 class RealMethods(unittest.IsolatedAsyncioTestCase):
@@ -185,7 +161,7 @@ class RealMethods(unittest.IsolatedAsyncioTestCase):
         root = Path(temp.name).resolve()
         grant = root/'permit.json'
         with patch.dict(os.environ,DCAT_SERVICE_PROFILE=sim.pair.census['profile'],
-                        DCAT_DISCOVERY_RUN_ID=sim.pair.census['run'],DCAT_DEDICATED_TASK='visual',
+                        DCAT_DISCOVERY_RUN_ID=sim.pair.census['run'],DCAT_DEDICATED_TASK='visual',DCAT_DEDICATED_DP='',
                         DCAT_SERVICE_TRIAL_FILE=str(grant)), patch.object(control,'lease',in_process), \
                 patch('fault_injection.b3.service_worker.software',return_value={'sha256':'b'*64}):
             local = ReplicaDiscovery(sim,sim.args)
@@ -193,19 +169,31 @@ class RealMethods(unittest.IsolatedAsyncioTestCase):
             apis = json.loads(json.dumps([await snapshot(local,[PATCH_CAST],phase='startup')]))
             census = merge_views(apis)
             control.save(root/'open',dict(run=census['run']))
-            gate = SimpleNamespace(root=root,local=local,index=0,confirm=sim.confirm,quarantined=False)
+            gate = SimpleNamespace(root=root,local=local,index=0,confirm=sim.confirm,quarantined=False,inflight=0)
             gate.abort = lambda error:setattr(gate,'quarantined',True)
             with self.assertRaisesRegex(ValueError,'UNSUPPORTED_CONTROL_TOPOLOGY'):
                 control.PairedControl(gate,census)
+            right,wrong='isolated-q4-2x2','isolated-v41-2x8'
+            if groups==V:
+                right,wrong=wrong,right
+            os.environ['DCAT_DEDICATED_DP']=wrong
+            with self.assertRaisesRegex(ValueError,'PAIRED_CONTROLLER_LAYOUT'):
+                control.PairedControl(gate,census)
+            os.environ['DCAT_DEDICATED_DP']=right
+            txn=control.PairedControl(gate,census)
+            self.assertEqual(txn.groups,groups)
+            missing=await issue(txn,'enable')
+            self.assertEqual(missing['exit_code'],4)
+            self.assertFalse(sim.paused)
+            self.assertEqual(sim.barriers,0)
             targets_by_rank = {str(r):s['witness'] for r,s in sim.sites.items()}
             statement = dict(scope='isolated-development',boots=local.boots,
                              expires=int(time.time())+60,targets={PATCH_CAST:targets_by_rank})
             grant.write_text(json.dumps(statement),encoding='utf-8')
             grant.chmod(0o400)
             try:
-                txn = Transaction(gate,census)
                 before = sim.read()
-                opened = await txn.change('enable')
+                opened = await issue(txn,'enable')
                 if fault in ('drained','applied'):
                     self.assertEqual(opened.get('exit_code'),4,opened.get('code'))
                     self.assertEqual(opened['outcome'],'no_write' if fault=='drained' else 'rolled_back')
@@ -232,7 +220,10 @@ class RealMethods(unittest.IsolatedAsyncioTestCase):
                     self.assertGreaterEqual(b.snapshot()['readers'],2)
                 grant.chmod(0o600)
                 grant.unlink()  # an already pinned recovery must not require a fresh grant
-                closed = await txn.change('disable')
+                status=await txn.command('status',{})
+                self.assertEqual(status['exit_code'],0,status.get('code'))
+                self.assertEqual([r['rank'] for r in status['ranks']],list(txn.members))
+                closed = await issue(txn,'disable')
                 if fault=='audit':
                     self.assertTrue(gate.quarantined and closed['recovery_required'])
                     self.assertEqual(closed['exit_code'],5)

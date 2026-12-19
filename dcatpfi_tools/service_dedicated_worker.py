@@ -8,12 +8,53 @@ from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME, CONTRACTS
 from .service_replicas import launch, observe, observed_groups, require
 
 
+# Only these two larger single-host layouts have a dedicated test path.
+# Declaring the layout does not approve a stack, target or transaction.
+_PAIRED = {'isolated-q4-2x2': ('q4', 2), 'isolated-v41-2x8': ('v41', 8)}
+
+
+def paired_layout():
+    return _PAIRED.get(os.environ.get('DCAT_DEDICATED_DP'))
+
+
+def check_paired_mode():
+    # These larger layouts currently have a dedicated execution protocol only.
+    # Optional profilers need their own reviewed, same-mode Worker receipts.
+    require(not any(os.environ.get(k) for k in ('DCAT_QUANT_SAMPLE','DCAT_TP_PROFILE')),
+            'PAIRED_MEASUREMENT_SCOPE')
+
+
+def checked_replica(identity, expected):
+    """Compare the declaration to the measured Worker. No ordinal rank assumption."""
+    from fault_injection.b3.service_profiles import replica_shape
+    model,width=expected
+    group=identity['replica']
+    runtime=identity['runtime']
+    require(replica_shape(model,width) and identity['profile']==group['profile']==model
+            and len(group['tp'])==runtime['tp_size']==width
+            and len(group['world'])==len(group['ep'])==2*width
+            and set(group['world'])==set(group['ep'])
+            and group['tp']==identity['tp'] and group['ep']==identity['ep']
+            and group['rank']==identity['rank'] and group['rank'] in group['tp']
+            and runtime['dp']==len(group['dp'])==2 and runtime['ep_enabled'] is True
+            and runtime['runner']==('v2' if model=='q4' else 'v1')
+            and runtime['eager'] is identity['eager'] is True
+            and runtime['prefix'] is identity['prefix'] is True
+            and type(identity['async_scheduling']) is bool
+            and runtime['asynchronous'] is identity['async_scheduling']
+            and type(identity['capacity']) is int and runtime['capacity']==identity['capacity']>0
+            and all(type(runtime[k]) is int and runtime[k]==1 for k in ('pp','pcp','dcp'))
+            and all(runtime[k] is False for k in ('dbo','lora','speculative','external_kv')),
+            'PAIRED_WORKER_LAYOUT')
+
+
 def single_engine():
     return os.environ.get('DCAT_DEDICATED_DP') in ('isolated-v41-1x2','isolated-q4-1x2')
 
 
 def v41():
-    return os.environ.get('DCAT_DEDICATED_DP') == 'isolated-v41-1x2'
+    return (os.environ.get('DCAT_DEDICATED_DP') == 'isolated-v41-1x2'
+            or paired_layout()==('v41',8))
 
 
 def rehearsal():
@@ -96,9 +137,12 @@ def producers():
 
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
+    pair=paired_layout()
+    if pair:
+        require(task=='visual' or (pair[0]=='q4' and dp_queries()),'PAIRED_TASK_SCOPE')
     if producers():
         if dp_queries():
-            require(os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','DP_QUERY_SCOPE')
+            require(pair or os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','DP_QUERY_SCOPE')
             if dp_persistent():
                 return projection_adapter().local.PERSISTENT
             return projection_adapter().SCALES if dp_scales() else projection_adapter().TRANSIENT
@@ -147,7 +191,9 @@ def environment():
     path = address().parent
     plugins = os.environ.get('VLLM_PLUGINS', '').split(',')
     pair=(os.environ.get('DCAT_DEDICATED_DP'),os.environ.get('DCAT_SERVICE_PROFILE'))
-    require(scope() and pair in {('isolated-q4-1x2','q4-tp2'),('isolated-q4-2x1','q4'),('isolated-v41-1x2','v41-tp2-ep2')} and path.name == run
+    allowed={('isolated-q4-1x2','q4-tp2'),('isolated-q4-2x1','q4'),('isolated-v41-1x2','v41-tp2-ep2')}
+    allowed.update((k,v[0]) for k,v in _PAIRED.items())
+    require(scope() and pair in allowed and path.name == run
             and path.parent == Path('/tmp') and len(os.environ.get('DCAT_TESTER_KEY','')) == 64
             and os.environ.get('DCAT_SERVICE_TRIAL_FILE') == str(path/'permit.json')
             and all(plugins) and 'dcatpfi_service' not in [s.strip() for s in plugins]
@@ -184,7 +230,7 @@ def trial(runner, identity, name, data, members):
     if single_engine():
         sw.trial_checks(runner, sw.PROFILES[identity['profile']], name, module, adapter, identity, facts)
     else:
-        sw.check_local_variant(runner, sw.PROFILES['q4'], name, module, identity['runtime'], facts)
+        sw.check_local_variant(runner, sw.PROFILES[identity['profile']], name, module, identity['runtime'], facts)
     require(sw.permit(name, facts['witness'], rank, members, data['boots']) == data['permit'],
             'TRIAL_CHANGED')
     return facts, module, adapter
@@ -273,9 +319,12 @@ class DedicatedWorker:
                     row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
             else:
                 row = observe(self,stage,data)
+            if paired_layout():
+                checked_replica(self._dcat_service_identity, paired_layout())
             if stage == 'status':
                 torch.npu.synchronize()
-                row.update(binding=obj.key if obj else None, report=ready(obj,self.model_runner),
+                row.update(binding=list(obj.key) if obj is not None and obj.key is not None else None,
+                           report=ready(obj,self.model_runner),
                            encoder=worker(self.model_runner,'v41' if v41() else 'q4'), synchronized=True)
             return row
 
@@ -324,7 +373,10 @@ class DedicatedWorker:
         stamp, name = data['stamp'], data['name']
         key = (stamp['service'], stamp['owner'], stamp['generation'], name)
         hold = read_record(directory/'hold')
-        require(len(members)==2 and rank == x['rank']
+        expected=paired_layout()
+        if expected:
+            checked_replica(x,expected)
+        require(len(members)==(2*expected[1] if expected else 2) and rank == x['rank']
                 and data['boots'][str(rank)] == x['boot'] and set(data['boots']) == set(map(str,members))
                 and x['runtime'] == sw.deployment(runner) and not x['plugin'] and not x['measure']
                 and name in scope() and stamp['service']==group['run']==hold['service']
@@ -348,6 +400,8 @@ class DedicatedWorker:
                     # A returned admission refusal is definite. Transport errors
                     # and identity loss propagate without a second dispatch.
                     try:
+                        if expected:
+                            check_paired_mode()
                         if producers():
                             ProducerBinding=projection_adapter().ProducerBinding
                             if grouped():

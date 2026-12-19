@@ -9,11 +9,11 @@ def natural(n):
     return type(n) is int and n >= 0
 
 
-def check_axis(report, engine, paths, shared, prior):
+def check_axis(report, engine, paths, shared, prior, *, capacity=8):
     """Reconstruct local effective rows from V2 spans, never from client batch size."""
     axis = report['replica_axis']
     steps = axis['steps']
-    require(axis['engine'] == engine and natural(axis['engine']) and
+    require(natural(capacity) and capacity>0 and axis['engine'] == engine and natural(axis['engine']) and
             natural(axis['omitted']) and axis['omitted'] == 0 and
             0 <= len(steps) == report['steps'] == report['events'].get('steps', 0) <= 96
             and steps[:len(prior.get('steps', []))] == prior.get('steps', [])
@@ -24,10 +24,10 @@ def check_axis(report, engine, paths, shared, prior):
     for step in steps:
         counts, keys, slots = step['counts'], step['requests'], step['slots']
         n = len(counts)
-        require(0 < n <= 8 and all(natural(v) and v for v in counts)
+        require(0 < n <= capacity and all(natural(v) and v for v in counts)
                 and n == len(keys) == len(set(keys)) == len(slots) == len(set(slots))
                 and all(re.fullmatch('[a-f0-9]{64}', k) for k in keys)
-                and all(natural(v) and v < 8 for v in slots), 'DP_QUERY_ROWS')
+                and all(natural(v) and v < capacity for v in slots), 'DP_QUERY_ROWS')
         for key, slot in zip(keys, slots, strict=True):
             require(requests.setdefault(key, slot) == slot, 'DP_QUERY_STATE_SLOT')
         valid += sum(counts)
@@ -75,11 +75,12 @@ def check_routing(domains, expected):
     require(not left.intersection(right) and len(left) + len(right) == expected, 'DP_QUERY_TRAFFIC')
 
 
-def last_read(previous, prepared, final):
+def last_read(previous, prepared, final, *, engines=(0,1)):
     """A query is sampled before the drain. Dummy V2 calls can finish later."""
-    require(len(previous) == len(prepared) == len(final) == 2, 'DP_QUERY_LAST_MEMBERS')
+    require(len(previous) == len(prepared) == len(final) == len(engines) and set(engines)=={0,1},
+            'DP_QUERY_LAST_MEMBERS')
     extra = []
-    for engine, phases in enumerate(zip(previous, prepared, final, strict=True)):
+    for engine, phases in zip(engines,zip(previous, prepared, final, strict=True),strict=True):
         counts = []
         stable = []
         for record in phases:
@@ -92,3 +93,94 @@ def last_read(previous, prepared, final):
                 'DP_QUERY_LAST_READ')
         extra.append(dict(query=counts[0], prepared=counts[1], final=counts[2]))
     return extra
+
+
+def persistent_cycle(apis, permit, opened, queries, closed, *, weight_layers=None):
+    """Review one service generation, separate from output and qualification.
+
+    A business row occurs once per source engine, although every TP member
+    reads it. Reconcile all physical readers before deduplicating requests.
+    """
+    from dcatpfi_tools.service_replicas import merge_views
+    from fault_injection.b3 import service_qsa_replicas as qsa
+    from fault_injection.b3.service_snapshot_ownership import Owners
+    from .dedicated_review import switch
+    from .qsa_producer_review import production, verify_snapshots
+
+    census=merge_views(apis)
+    identities=apis[0]['identity']
+    owners=Owners.bind(census,identities)
+    members=owners.members
+    width=len(owners.tp[0])
+    engines=[i//width for i in range(len(members))]
+    key=opened['active_key']['key']
+    name=key[-1]
+    require(census['profile']=='q4' and name in qsa.local.PERSISTENT and queries
+            and closed['active_key'] is None, 'DP_SNAPSHOT_SCOPE')
+    start,=switch(opened,key,apis,'enable',permit)
+    stop,=switch(closed,key,apis,'disable',None)
+    on,off=opened['evidence'],closed['evidence']
+    require(on['operation']!=off['operation'] and on['site']==off['site']
+            and set(on['discovery'])==set(map(str,members)), 'DP_SNAPSHOT_OPERATION')
+    require(opened['active_key']==dict(name=name,owner=key[1],key=key,site=on['site'])
+            and all(row.get('measurement_only',False) is False for row in on['applied']),
+            'DP_SNAPSHOT_MODE')
+    sites=[on['discovery'][str(r)] for r in members]
+    binding=qsa.verify_sites(sites,owners,identities,name,weight_layers=weight_layers)
+    require(all(s['witness']==permit['targets'][name][str(r)] and s['permit']==permit['sha256']
+                and s['site']==on['site'] for s,r in zip(sites,members,strict=True)),
+            'DP_SNAPSHOT_GRANTS')
+    dispatch=sites[0]['dispatch']
+    paths={v[k] for v in dispatch['readers'] for k in ('qkv','index')}
+    contract=dict(mode=qsa.local.CONTRACTS[name].mode,recovery=dispatch['recovery'])
+    result=dict(name=name,members=list(members),tp=[list(g) for g in owners.tp],
+                binding=binding,qualification_granted=False)
+    verify_snapshots(result,contract,sites,on,off,apis,paths,True,True)
+    qsa.verify_copies(on['drained'],owners)
+    for stage,label in [('drained','copied_before'),('applied','copied_after')]:
+        result[label]=qsa.snapshot_copies(sites,on[stage],owners,stage)
+        require(result[label]==on[label],'DP_SNAPSHOT_COPIES')
+    if name in qsa.WEIGHTS:
+        protected=result['copied_before']['protected']
+        require(protected==result['copied_after']['protected']
+                and paths.isdisjoint(protected['untouched']),'DP_SNAPSHOT_OUTSIDE')
+    owners.clean(on['drained'],off['applied'])
+    for before,site,after in zip(on['drained'],sites,off['verify'],strict=True):
+        require(after['operands']==before['unmodified'] and after['scope']==site['ticket'],
+                'DP_SNAPSHOT_RESTORED')
+
+    prior=[{} for _ in members]
+    observed=[]
+    for reply in queries:
+        require(reply['exit_code']==0 and reply['service']==owners.service and not reply['inflight']
+                and reply['identity']==identities and reply['active_key']==opened['active_key']
+                and reply['qualification_granted'] is False and
+                [r['rank'] for r in reply['ranks']]==list(members),'DP_QUERY_GENERATION')
+        domains={}
+        observed=[]
+        reports=[]
+        for i,item in enumerate(reply['ranks']):
+            engine=engines[i]
+            value=item['value']
+            report=value['report']
+            require(item['ok'] is True and value['owner']==key[1]
+                    and report['ticket']==sites[i]['ticket']
+                    and report['snapshot']==on['applied'][i]['written'], 'DP_READER_TARGET')
+            capacity=identities[i]['runtime']['capacity']
+            require(capacity==identities[i]['capacity'], 'DP_QUERY_CAPACITY')
+            keys,axis=check_axis(report,engine,paths,False,prior[i],capacity=capacity)
+            current=report['replica_axis']
+            require(domains.setdefault(engine,(keys,current['steps']))==(keys,current['steps']),
+                    'DP_TP_REQUEST_ROWS')
+            if keys:
+                production(report,paths,False,resident=True,capacity=capacity)
+            observed.append(dict(axis,rank=item['rank'],readers=report['readers']))
+            reports.append(report)
+            prior[i]=current
+    check_routing([domains[e][0] for e in (0,1)],stop-start)
+    require(stop>start,'DP_NO_BUSINESS')
+    result['dummy_tail']=last_read(reports,[r['report'] for r in off['prepared_workers']],
+                                  [r['final'] for r in off['applied']],engines=engines)
+    result.update(reads=observed,requests=stop-start,
+                  unobserved=[r['rank'] for r in observed if not r['readers']])
+    return result

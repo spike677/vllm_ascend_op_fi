@@ -21,7 +21,7 @@ class Replicas(unittest.TestCase):
         self.addCleanup(self.rig.doCleanups)
         self.owners = Owners('q', ((0,), (1,)), (0, 1), ('first','second'), (0,1), (0,0))
 
-    def make(self, rank, names=replica.TRANSIENT, *, weight_layers=None, different=None):
+    def make(self, rank, names=replica.TRANSIENT, *, weight_layers=None, different=None, capacity=8, requests=None):
         width=len(self.owners.tp[0])
         ordinal=self.owners.members.index(rank)
         engine,shard=divmod(ordinal,width)
@@ -35,6 +35,18 @@ class Replicas(unittest.TestCase):
                 return original(scheduler_output)
         runner.execute_model = execute
         cfg = runner.vllm_config
+        cfg.scheduler_config.max_num_seqs=capacity
+        if requests is not None:
+            ids=list(requests)
+            slots=[capacity-2,capacity-1]
+            runner.req_states.req_id_to_index=dict(zip(ids,slots,strict=True))
+            base=runner.prepare_inputs
+            def prepare(batch):
+                result=base(batch)
+                result.req_ids=ids
+                result.idx_mapping_np[:]=slots
+                return result
+            runner.prepare_inputs=prepare
         cfg.parallel_config = NS(tensor_parallel_size=width, data_parallel_size=2,
                                  enable_expert_parallel=True, pipeline_parallel_size=1)
         text = cfg.model_config.hf_text_config

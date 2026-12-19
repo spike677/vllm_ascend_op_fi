@@ -302,7 +302,8 @@ class Session(local.Session):
             return batch
         rows, scheduled = self.frame
         spans = local_spans(rows, scheduled, scheduler_output.total_num_scheduled_tokens)
-        require(0 < len(spans) <= 8 and
+        capacity=self.module.inventory.identity['runtime']['capacity']
+        require(type(capacity) is int and 0 < len(spans) <= capacity and
                 sum(s.stop-s.start for s in spans) == scheduler_output.total_num_scheduled_tokens,
                 'QSA_REPLICA_SOURCE_BOUND')
         if len(self.sources) >= 96:
