@@ -169,3 +169,60 @@ class Session(unittest.TestCase):
         self.assertEqual(n,[1])
         self.assertTrue(s.first_failure)
         self.assertTrue(s.observe(s.unpermute,lambda:True))
+
+class RouteDescription(unittest.IsolatedAsyncioTestCase):
+    async def test_list_show_query_keep_arguments(self):
+        from dcatpfi_tools.service_control import Controller,site_recipe
+        from fault_injection.b3.service_expert_binding import routing_reader,ROUTE_NAMES
+        from fault_injection.b3.service_reader_bindings import grouped_readers
+        from copy import deepcopy
+        identities=[dict(rank=r,runtime=dict(model_role='qkv')) for r in (15,7,19,11)]
+        members=tuple(x['rank'] for x in identities)
+        p='model.layers.0.mlp.experts.routed_experts'
+        readers=grouped_readers([True])
+        def site(n):
+            spec=CONTRACTS[n]
+            dispatch=dict(readers=readers,routing_reader=routing_reader(spec),paths=[p],
+                          filter=dict(module_glob='*.0.mlp.experts.routed_experts'),
+                          adapter='w4a8_grouped.4',unit='route_score')
+            group={str(r):dict(rank=r,site=p,role=spec.role.key,dispatch=deepcopy(dispatch)) for r in members}
+            return dict(site=p,readers=readers,discovery=group)
+        ctrl=NS(identity=identities,members=members,current=None,pinned=None,grouped=True,ep_routing=True,
+                service='trial',gate=NS(inflight=0),completed=0)
+        ctrl.environment=lambda n,s:Controller.environment(ctrl,n,s)
+        ctrl.metadata=lambda x,n,s:Controller.metadata(ctrl,x,n,s)
+        async def resolve(names):
+            return {n:site(n) if n in ROUTE_NAMES else dict(reason='DEDICATED_TASK_ONLY') for n in names}
+        async def rpc(stage):
+            self.assertEqual(stage,'status')
+            return [dict(rank=r,ok=True,binding=ctrl.current['key'],trace=None,report=dict(attempts={}))
+                    for r in members]
+        ctrl.resolve,ctrl.rpc=resolve,rpc
+        listed=await Controller.inspect(ctrl,'list',{})
+        for n,target in ((OVERFLOW_NAME,'probs'),(ROUTING_NAME,'router_logits')):
+            shown=await Controller.inspect(ctrl,'inspect',dict(name=n))
+            ctrl.current=dict(site=p,owner='a',name=n,key=['trial','a',3,n])
+            ctrl.pinned=dict(site=p,readers=readers)
+            live=await Controller.inspect(ctrl,'status',{})
+            for a,b,c in zip(listed['ranks'],shown['ranks'],live['ranks'],strict=True):
+                self.assertEqual(a['value']['recipes'][n],b['value'])
+                recipe=b['value']['recipe']
+                self.assertEqual(recipe,c['value']['recipe'])
+                self.assertEqual(recipe['consumer'],'npu_moe_token_unpermute')
+                self.assertEqual(recipe['routing_reader']['replacement'],target)
+            for damage in ('missing','role','reader','selector'):
+                record=site(n)
+                last=record['discovery']['11']
+                if damage=='missing':
+                    del record['discovery']['11']
+                elif damage=='role':
+                    last['role']='projection'
+                elif damage=='reader':
+                    last['dispatch']['readers']['w2']='other'
+                else:
+                    last['dispatch']['routing_reader']['replacement']='other'
+                with self.subTest(damage=damage),self.assertRaisesRegex(RuntimeError,'SERVICE_ROUTE_BINDING'):
+                    site_recipe(ctrl,n,identities[0],record)
+            with self.assertRaisesRegex(RuntimeError,'SERVICE_READER_SCOPE'):
+                site_recipe(ctrl,n,identities[0],dict(ctrl.current))
+            ctrl.current=ctrl.pinned=None

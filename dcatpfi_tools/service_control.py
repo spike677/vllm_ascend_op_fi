@@ -41,6 +41,30 @@ def site_recipe(controller, name, identity, selected):
         pinned=controller.pinned
         check(pinned and pinned['site']==site and controller.current is selected, 'SERVICE_READER_SCOPE')
         readers=pinned['readers']
+    if getattr(controller,'ep_routing',False):
+        from fault_injection.b3.service_expert_binding import ROUTE_NAMES, routing_reader
+        from fault_injection.b3.service_reader_bindings import grouped_readers
+        spec=CONTRACTS[name]
+        check(name in ROUTE_NAMES and result.get('role')==spec.role.key
+              and identity['runtime'].get('model_role')=='qkv','SERVICE_READER_ROLE')
+        route=routing_reader(spec)
+        check(result['consumer']==route['consumer'] and readers==grouped_readers([True]),
+              'SERVICE_ROUTE_READERS')
+        if selected is controller.current:
+            check(selected['name']==name and controller.pinned['site']==site
+                  and controller.pinned['readers']==readers,'SERVICE_READER_SCOPE')
+        else:
+            group=selected.get('discovery',{})
+            check(set(group)==set(map(str,controller.members)) and all(
+                row['site']==site and row['role']==spec.role.key and
+                row['dispatch'].get('routing_reader')==route and
+                row['dispatch'].get('readers')==readers for row in group.values()),
+                'SERVICE_ROUTE_BINDING')
+        # W13 and W2 witness expert execution. The mutated argument is read
+        # at the selector or token merge, not at the grouped matrix product.
+        result.update(consumer_role=spec.role.consumer,reader_bindings=readers,
+                      routing_reader=route)
+        return result
     check(result.get('role')==PROJECTION.key and CONTRACTS[name].role==PROJECTION,
           'SERVICE_READER_ROLE')
     result.update(consumer_role=PROJECTION.consumer,
