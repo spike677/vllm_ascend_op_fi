@@ -101,6 +101,35 @@ class SnapshotTests(unittest.TestCase):
         self.assertFalse(b._journal.attempted)
         self.assertTrue(all(not x.changes for _,x in b._journal.entries.values()))
 
+    def test_corrupt_last_backup_rejects_all_before_first_copy(self):
+        for name in q.PERSISTENT:
+            rig,inv=self.build(0,q.PERSISTENT)
+            b=q.ProducerBinding(rig.runner,inv.targets[name],rig.ops)
+            local_step(b,'drained',stamp(),name)
+            journal=b._journal
+            item=list(journal.entries.values())[-1][1]
+            item.prepared[-1].saved.view(torch.uint8).flatten()[0]^=1
+            with self.assertRaisesRegex(ValueError,'QMM_UNDO_DRIFT'):
+                local_step(b,'applied',stamp(),name)
+            self.assertFalse(journal.attempted)
+            self.assertTrue(all(not x.changes for _,x in journal.entries.values()))
+
+    def test_corrupt_first_backup_prevents_partial_reverse_restore(self):
+        for name in q.PERSISTENT:
+            rig,inv=self.build(0,q.PERSISTENT)
+            b=q.ProducerBinding(rig.runner,inv.targets[name],rig.ops)
+            local_step(b,'drained',stamp(),name)
+            journal=b._journal
+            journal.approve('applied','unit-1',b.test_vote)
+            journal.install()
+            journal.entries[journal.attempted[0]][1].prepared[0].saved.view(torch.uint8).flatten()[0]^=1
+            with self.assertRaisesRegex(ValueError,'QMM_UNDO_DRIFT'):
+                journal.restore()
+            self.assertFalse(journal.restored or journal.closed or journal.active)
+            self.assertTrue(all(item.changes for _,item in journal.entries.values()))
+            for _,item in journal.entries.values():
+                item.verify()
+
     def test_partial_set_owner_and_reverse_rollback(self):
         for name in q.PERSISTENT:
             rig,inv=self.build(0,q.PERSISTENT)

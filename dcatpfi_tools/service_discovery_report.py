@@ -90,6 +90,44 @@ def _recovery_options(census, variants):
     return result
 
 
+def _persistent_summary(profile, members, inventories):
+    from fault_injection.b3.service_projection_plan import installed as manifest
+    from fault_injection.b3.service_persistent_plan import coverage
+    try:
+        if not inventories:
+            raise ValueError('NO_PROJECTION_INVENTORY')
+        digest, doc = manifest()
+        return coverage(profile, members, inventories, digest, doc)
+    except (ValueError, RuntimeError, ImportError, KeyError, TypeError, OSError) as exc:
+        # A historical dump may belong to a different installed manifest. Keep
+        # its local observations without applying the current logical denominator.
+        return dict(reason=str(exc)[:144], references_complete=False, control_enabled=False,
+                    qualification_granted=False)
+
+
+def _persistent_lines(report, detail):
+    if not report:
+        return
+    if 'reason' in report:
+        yield '持久改写的全范围待核，'+report['reason']
+        return
+    counts = '，'.join(f'{key} {v:,}' for key,v in report['by_encoding'].items())
+    yield (f"主干量化权重共 {report['logical_weights']:,} 个逻辑键（{counts}）。"
+           '物理写入、真实消费和恢复需分别验证。')
+    if report['mtp_separate']:
+        yield f"另列草稿权重 {report['mtp_separate']:,} 个逻辑键，不计入主干。"
+    if 'W4A8_DYNAMIC' in report['by_encoding']:
+        yield 'W4 需独立的有符号码位与增益规则，不能沿用 W8 偏移。'
+    for worker in report['workers']:
+        if detail or worker['missing']:
+            yield (f"  秩 {worker['rank']} 绑定 {worker['modules']} 个模块，"
+                   f"其中 {worker['joint_projections']} 个合并主投影与索引，"
+                   f"缺 {len(worker['missing'])} 个角色位置。")
+        if detail:
+            for gap in worker['missing']:
+                yield f"    第 {gap['layer']} 层 {gap['role']} · {gap['reason']}"
+
+
 def _recovery_lines(options):
     if not options:
         return
@@ -169,6 +207,8 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
                               positions=list(paths[0]) if matched else [], workers=checks)
     require(variants,'NO_CATALOGUE_MATCH')
     unmapped = sorted(observed - {r['internal_name'] for r in catalogue.values()})
+    recovery = _recovery_options(census,variants)
+    persistent = _persistent_summary(census['profile'],members,inventories) if recovery else None
     sample = first['identity'][0]
     dimensions = ('runner','model_role','pp','pcp','dcp','dp','ep_enabled','tp_size','external_kv',
                   'lora','speculative','dbo')
@@ -182,7 +222,7 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
                 development_only=census['development_only'], versions=first['identity'][0]['versions'],
                 captured_implementation=software, installed_implementation=installed,
                 same_implementation=installed==software, variants=variants, inventory=inventories,
-                recovery_options=_recovery_options(census,variants),
+                recovery_options=recovery,persistent_scope=persistent,
                 unmapped=unmapped, control_enabled=False, qualification_granted=False,
                 calls_observed=False, state_unchanged=True, exit_code=0)
 
@@ -253,6 +293,7 @@ def lines(result, detail):
                         yield f"  第 {layer} 层 · {who}{gap['reason']}"
     if result.get('query_inventory'):
         yield from _query_lines(result['query_inventory'], detail)
+    yield from _persistent_lines(result.get('persistent_scope'), detail)
     yield from _recovery_lines(result.get('recovery_options'))
     yield '本次只读。实际调用、消费和恢复尚需验证，未取得写入资格。'
     for name, item in result['variants'].items():

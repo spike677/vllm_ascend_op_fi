@@ -133,7 +133,10 @@ class PairScale(PersistentOperands):
 
     def local(self):
         snap,=self.prepared
-        return peaks(snap.saved.detach().cpu())
+        self.check_owner()
+        words=self.operands()[FIELD].detach().cpu()
+        require(digest(words)==snap.before_sha256,'GROUP_W13_SOURCE_DRIFT')
+        return peaks(words)
 
     def bind_domain(self,packet,members,rank,op,boot,ticket,*,placement=None):
         self.before_write()

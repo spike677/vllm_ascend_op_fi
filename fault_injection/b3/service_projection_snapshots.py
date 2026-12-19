@@ -249,6 +249,9 @@ class SnapshotSet:
     def restore(self):
         require(not self.closed,'QMM_SET_CLOSED')
         self.active=False
+        # Refuse a known-bad undo image before touching an earlier healthy region.
+        for path in self.attempted:
+            self.entries[path][1].verify_undo()
         for path in reversed(self.attempted):
             key,item=self.entries[path]
             self.cache.pins[key].check_live(self.cache.model,self.cache.prefix)

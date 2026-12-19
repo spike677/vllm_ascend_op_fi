@@ -34,7 +34,8 @@ def locations():
     q, v = QUERY_READERS['q4'], QUERY_READERS['v41']
     grouped='expert_packets:RoutedBatch.encode projection_grouped:ScaleRead.invoke'
     persistent=('projection_snapshots:SnapshotSet.measure projection_snapshots:SnapshotSet.capture '
-                'projection_snapshots:SnapshotSet.install projection_snapshots:SnapshotSet.restore')
+                'projection_snapshots:SnapshotSet.install projection_snapshots:SnapshotSet.restore '
+                'projection:PersistentOperands.before_write projection:PersistentOperands.verify_undo')
     state_q='qsa_state:MainWrite.__init__ qsa_cache:QsaCache.read'
     state_v='swa_write:JointWrite.__init__ v41_cache:JointReader.consume'
     norm=Sources('position_ops:normalized_operand','prepared_text:TextOperand.normalize',
@@ -48,9 +49,9 @@ def locations():
                        linear+' '+grouped,q,v)
     patches='visual_ops:patch_operands visual_read:PatchCall.project visual_read:PatchCall.read'
     return {
-        'weight':Sources('!primitives:offset_signed_codes !primitives:weight_requant',
+        'weight':Sources('!primitives:offset_signed_codes !primitives:weight_requant persistent_write:Offset.target',
                          'projection:PersistentOperands.install '+persistent,q,v),
-        'weight_scale':Sources('projection:PersistentOperands._scale_target',
+        'weight_scale':Sources('projection:PersistentOperands._scale_target persistent_write:linear_target',
                                'projection:PersistentOperands.install '+persistent,
                                q+' expert_w13:PairScale._scale_target',
                                v+' expert_w8:targets','same_computation_distinct_operands'),
@@ -142,15 +143,20 @@ def selection_sources(model, protocol, mode):
            (protocol != 'q4-grouped-activation' or mode != 'transfer'), 'SELECTION_TASK')
     calc = locations()[mode].compute
     adapter = ['~dedicated_worker:projection_adapter']
-    common = []
+    # These protocol receipts use the dedicated switch. A change in the
+    # release conditions affects the lifecycle independently of the arithmetic.
+    common = ['~dedicated:PairedControl.switch','~dedicated:PairedControl._transition',
+              '~dedicated:require_releasable','~dedicated:release_decision']
     if snapshots:
         common += ['projection_snapshots:SnapshotSet.' + name for name in
                    ('measure','approve','capture','install','reader','restore')]
-        common += ['projection:PersistentOperands.install','projection:PersistentOperands.restore']
+        common += ['projection:PersistentOperands.'+name for name in
+                   ('before_write','verify_undo','install','restore')]
         if w13:
             calc = ('expert_encoding:scale_floats expert_encoding:peak_target '
                     'expert_encoding:scale_words expert_w13:PairScale._scale_target')
-            common += ['expert_w13:PairScale.install','expert_w13:Journal.agree']
+            common += ['expert_w13:PairScale.local','expert_w13:PairScale.bind_domain',
+                       'expert_w13:PairScale.install','expert_w13:Journal.agree']
     elif mode == 'previous':
         calc = ('expert_packets:previous_call' if gate or route_reader
                 else 'projection:transform_projection')

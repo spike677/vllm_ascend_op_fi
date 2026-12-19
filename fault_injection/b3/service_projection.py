@@ -4,7 +4,8 @@ import math
 
 import torch
 
-from .primitives import activation_quant, weight_requant, transfer_scale
+from .primitives import activation_quant, transfer_scale
+from .service_persistent_write import Offset, linear_target
 from .quant_squeeze import _layout, validate_spans
 from .storage import DenseRegionSnapshot, Snapshot
 from .service_snapshot_budget import OBJECT
@@ -141,18 +142,27 @@ class PersistentOperands:
         self.before_write()
 
     def _scale_target(self):
-        s=self.module.weight_scale
-        derived=getattr(self.module,'weight_scale_fp32',None)
-        if derived is not None:
-            require(derived.dtype==torch.float32 and torch.equal(derived,s.float()),'QMM_SCALE_FP32')
-        target=(s.float().abs().amax()*self.spec.gain).expand_as(s).to(s).contiguous()
-        require(torch.all(torch.isfinite(target) & (target > 0)).item()
-                and not torch.equal(target,s),'QMM_SCALE_REPLACEMENT')
-        return target
+        return linear_target(self.module.weight_scale, getattr(self.module,'weight_scale_fp32',None),
+                             gain=self.spec.gain)
+
+    def verify_undo(self):
+        """A bad backup must never become the source of a write or a restore."""
+        from hashlib import sha256
+        for snap in self.prepared:
+            saved=snap.saved
+            if isinstance(saved,torch.Tensor):
+                raw=saved.detach().contiguous().view(torch.uint8).cpu().numpy()
+                size=raw.nbytes
+            else:
+                raw=saved
+                size=len(raw)
+            require(size==snap.size and sha256(raw).hexdigest()==snap.before_sha256,
+                    'QMM_UNDO_DRIFT')
 
     def before_write(self):
         require(not self.changes and not self.sealed and self.prepared,'QMM_WRITE_STATE')
         self.check_owner()
+        self.verify_undo()
         require(all(snap.digest()==snap.before_sha256 for snap in self.prepared),'QMM_SNAPSHOT_DRIFT')
 
     def check_owner(self):
@@ -171,7 +181,7 @@ class PersistentOperands:
             require(w.dtype == torch.int8 and snap.size == w.numel()
                     and w.storage_offset() == 0 and w.is_contiguous(), 'QMM_UNPADDED_NZ')
             if snap.cpu:
-                updated = weight_requant(w, gain=self.spec.gain)
+                updated = Offset(8, self.spec.gain).target(w)
                 require(torch.any(w != updated).item(), 'QMM_NO_CHANGE')
                 self.changes.append(snap)
                 self.changed.append(int((w != updated).sum().item()))
@@ -179,9 +189,13 @@ class PersistentOperands:
             else:
                 import ctypes
                 witness = snap.witness
-                require(witness.format == 29 and witness.read() == snap.saved, 'QMM_WEIGHT_IDENTITY')
-                raw = torch.frombuffer(bytearray(snap.saved), dtype=torch.int8)
-                updated = weight_requant(raw, gain=self.spec.gain)
+                # The original is used solely to validate the still-current
+                # source and for undo. Compute from this synchronized live read.
+                live = witness.read()
+                require(witness.format == 29 and live == snap.saved, 'QMM_WEIGHT_IDENTITY')
+                raw = torch.frombuffer(bytearray(live), dtype=torch.int8)
+                del live
+                updated = Offset(8, self.spec.gain).target(raw)
                 require(updated.shape == raw.shape and torch.equal(updated, (raw.int()+self.spec.gain).clamp(-128,127).to(raw))
                         and torch.any(updated != raw).item(), 'QMM_WEIGHT_TRANSFORM')
                 self.changed.append(int((raw != updated).sum().item()))
@@ -214,6 +228,7 @@ class PersistentOperands:
     def restore(self):
         if self.changes:
             self.check_owner()
+            self.verify_undo()
         if self.sealed:
             self.verify()
         for snap in reversed(self.changes):
