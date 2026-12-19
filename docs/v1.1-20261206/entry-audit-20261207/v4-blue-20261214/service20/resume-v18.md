@@ -903,3 +903,9 @@ Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共�
 [Qwen4](q4-trace-dev164.md) 与 [V4.1](v41-trace-dev164.md) 各 41 行。[运行证据索引](variant-trace-dev164.json)保留 115 条量化范围对照。[历史差异](receipt-impact-dev164.json)关联 50 份既有 wheel 与 198 对入口记录，Qwen4 98 对涉及 30 行，V4.1 100 对涉及 28 行。包含局部、部分机理和效果代理，不能据此签发 dev164。[构建原语](mechanisms-dev164.json)与两表各 35 个具名变体的计算和闭包已交叉核验。
 
 [原件复核](installed-reviews164.json)新增两项，只适用 qprod163。第 7 行按部分机理登记，超额项在反排列操作数丢失，不能代替整行 MLP 清零。第 13 行只对已记录的非哈希路由量化及真实换员定级，保留原始 V4 包缺件。逐成员命中和实读分列，反例及既有审查工具测试共 54 项通过。下一步接入临时量化的多层 AllGather 实际回程，保留旧双卡证据和不可见的融合分支限制。
+
+## 12 月 19 日 · dev165 临时量化四成员回程
+
+`056c8dd1` 已接入两引擎、四个有序 Worker 的 W4 路由专家 AllGather。显式选择 `q4-ep-stack` 的七个临时变体。用当步逻辑位置、各 DP 列原槽、物理持有者、真实读参、回程裁剪及 TP 读者核对，单次安装覆盖 40 层。W2 的融合前浮点生产不可见，保留限制。CPU 包括槽 31、空载侧远端计算、两种共享支路顺序、读者及代际不匹配拒绝。未证 MC2、AllToAllV、FusedMC2、MegaMoE 或现场。
+
+[源码测试](cpu-dev165-final.json) 1625 项通过，Linux 专项 2 项跳过。[双构建](build-dev165.json)一致，[离库](cpu-dev165-installed.json) 11 项与补充 517 项通过，[原双入口回放](paired-requests-dev165.json) 50 项通过。[前版升级回退](lifecycle-dev165.json)、[Q4](q4-upgrade-dev165.json) 和 [V4.1](v41-upgrade-dev165.json) 旧包隔离完成。此次无设备使用，末窗仍为 qprod163。下一项核四人组分波取证容量、许可、双入口和回执复算，保持 8 MiB 通道限制。合成负载只用于预算，不授予设备资格。
