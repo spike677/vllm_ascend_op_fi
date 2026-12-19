@@ -22,7 +22,8 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
+  "current_window": null,
+  "last_window": {
     "name": "qprod127",
     "manual": true,
     "scope": "Qwen4 A2 真实 W4A8 DP2×TP1/EP2，每侧十层二十处。第 11、37 行固定尺度、量化增益与负数舍入独立 dcat 测量。",
@@ -36,57 +37,41 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "GUARDED",
+    "status": "FIXED_SCALE_MEASURED_RELEASED",
     "check": "c3f6149ec8f5056b60b824ddbc8d1d4497822f93b7f84f7a163180d260b8304c",
     "controller": 330368,
     "guard": 1797641926.5629485,
     "deadline": 1797645526.5629485,
-    "checkpoint": "GUARD_STARTED",
+    "checkpoint": "RELEASED",
     "card_health_start": [
       "OK",
       "OK"
     ],
-    "before_home_gib": 72
-  },
-  "last_window": {
-    "name": "qprod126",
-    "manual": true,
-    "scope": "Qwen4 A2 DP2×TP1 EP2 实权重。第 9、10 行三种 W13 数值补证，dcat 独立，分 DP 查来源与真实槽，保持前缀与异步。",
-    "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
-    "inputs": "4df8a711d3bb386f43f9e5f38ea8fe551dcc45b01fb07dbc8e8068f27ad59229",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod126",
-    "cards": [
-      2,
-      5
+    "before_home_gib": 72,
+    "loader_seconds": [
+      46.76,
+      46.75
     ],
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false,
-    "status": "MEASURED_ROUTED_RELEASED",
-    "check": "f3f47a12ee1e0eb344a7c738b9d9c9b92b9cf4fb70be8272dc3654d90c452fba",
-    "controller": 142382,
-    "guard": 1797640256.3608248,
-    "deadline": 1797643856.3608248,
-    "checkpoint": "RELEASED",
+    "indexer_scale_warnings": 20,
     "checkpoint_shards": 14,
     "guard_ended": true,
-    "ended": 1797641313.3619268,
+    "ended": 1797642628.468151,
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
     "after_home_gib": 72,
-    "archive": "e1b5c068b8786c290ab53733c3a65dec96daa01f8b74c9676330818b2b04ad0e",
+    "archive": "f2c937ee5fa56c84dd2d57e6ab3a6c1e117fdda6cf262119af46fed2e8cf503a",
     "release": {
-      "completed": 3,
-      "elapsed": 1001.2162344569806,
+      "completed": 2,
+      "elapsed": 646.894986246014,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 0,
-    "summary": "qprod126 实权重单 API DP2×TP1/EP2，3/3 独立 dcat，35/35 请求结束，0 在途。每秩每项两侧 40+40 份路由取样，实测共享 436/438，首波两侧单题未触发。状态、审计与恢复同题通过，守卫正常释放，未改正式分母。",
-    "report": "qprod126-review.json"
+    "summary": "qprod127 09:10:28 释放。第11行 10212 个非端点改码，第37行 17268 个负数可区分 floor/trunc。各 40960 样本码，定尺度，CPU 码差 0。两侧 780/740 次消费。仅独立测量，正式双入口沿用 qprod112 对应范围。",
+    "report": "qprod127-review.json"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -6493,6 +6478,46 @@
       "guard_stops": 0,
       "summary": "vprod126 三次 dcat 的双秩 W13 独立观察通过，21/21 完成。每秩饱和新增裁剪 22882，批内共享与逐行放大各 5/5 路径真实合码，清理和空闲审计通过。MPClient 完成后输出任务异常单列。",
       "report": "vprod126-review.json"
+    },
+    {
+      "name": "qprod126",
+      "manual": true,
+      "scope": "Qwen4 A2 DP2×TP1 EP2 实权重。第 9、10 行三种 W13 数值补证，dcat 独立，分 DP 查来源与真实槽，保持前缀与异步。",
+      "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
+      "inputs": "4df8a711d3bb386f43f9e5f38ea8fe551dcc45b01fb07dbc8e8068f27ad59229",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod126",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "MEASURED_ROUTED_RELEASED",
+      "check": "f3f47a12ee1e0eb344a7c738b9d9c9b92b9cf4fb70be8272dc3654d90c452fba",
+      "controller": 142382,
+      "guard": 1797640256.3608248,
+      "deadline": 1797643856.3608248,
+      "checkpoint": "RELEASED",
+      "checkpoint_shards": 14,
+      "guard_ended": true,
+      "ended": 1797641313.3619268,
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "after_home_gib": 72,
+      "archive": "e1b5c068b8786c290ab53733c3a65dec96daa01f8b74c9676330818b2b04ad0e",
+      "release": {
+        "completed": 3,
+        "elapsed": 1001.2162344569806,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "qprod126 实权重单 API DP2×TP1/EP2，3/3 独立 dcat，35/35 请求结束，0 在途。每秩每项两侧 40+40 份路由取样，实测共享 436/438，首波两侧单题未触发。状态、审计与恢复同题通过，守卫正常释放，未改正式分母。",
+      "report": "qprod126-review.json"
     }
   ],
   "preflight_refusals": [
@@ -6551,12 +6576,12 @@
       11,
       37
     ],
-    "stage": "P2_4_4_Q_FIXED_NUMERIC",
+    "stage": "P2_4_4_V_FIXED_NUMERIC",
     "scheduled": false,
-    "active": "qprod127",
-    "latest": "qprod126",
-    "next_action": "只监看 qprod127，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "updated_at": "2026-12-19T08:59:08+08:00",
+    "active": null,
+    "latest": "qprod127",
+    "next_action": "vprod127 先核镜像安装、当前两卡和控制器，手工且有界。只补原查询的定尺度数值。",
+    "updated_at": "2026-12-19T09:17:28+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8113,12 +8138,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T08:59:08+08:00",
-    "head_at_check": "fccbdb278d1e4ee830d0f8c0f54810d6914789cc",
+    "at": "2026-12-19T09:17:28+08:00",
+    "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "只监看 qprod127，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "status": "qprod127 守卫 330368，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
+    "action": "vprod127 先核镜像安装、当前两卡和控制器，手工且有界。只补原查询的定尺度数值。",
+    "status": "qprod127 已释放并核验，vprod127 输入已封。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9510,7 +9535,11 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev126.json": "331b5a70bde32db2a31ae98519e9e7fc3a48cb50c7635f91596135103283232a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev127.json": "a1ef70da3f9174c3ce47188db46bdf12c3830da71b6890c44ad0d77d118a4da1",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev127-installed.json": "de46b440239dba87b54415876fdbf8cd69c53c57595e88c67b454b397465a930",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev127-final.json": "82b772e627cbcd3db18c06c02be5bbf6df462c7c8837e672e8084e06c1e791db"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev127-final.json": "82b772e627cbcd3db18c06c02be5bbf6df462c7c8837e672e8084e06c1e791db",
+      "tools/service_validation/receipt_impact.py": "207ff31f94f3f70de4d293fbf22eb5dbbad669d84d1bad346bf482b31f3c5f15",
+      "tests/product_tools/test_receipt_impact.py": "154f178d164103491399bc1949e600c5480fe7e409f8eb127d5288cdaf94e7d3",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev127.json": "ed3dab9e81a4844235d1b0f0fdd6ca0ac4aaa3d775ed7f316e72acd290c07326",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod127-review.json": "7eecd01cd3e2239053f5677c81cd48c3b4b28d3aec4b580caa4c02cda1b50c54"
     },
     "preflight_only": [
       "qkl12",
@@ -9761,7 +9790,7 @@
       "business_ready_only": true
     },
     "engine_source": "engine-source52.json",
-    "stage": "P2_4_4_Q_FIXED_NUMERIC",
+    "stage": "P2_4_4_V_FIXED_NUMERIC",
     "dev53": {
       "build": "rejected-build-dev53.json",
       "status": "blocked_before_install",
@@ -15158,7 +15187,7 @@
     "dev127q": {
       "job": "qprod127",
       "scope": "Qwen4 A2 真实 W4A8 DP2×TP1/EP2，每侧十层二十处。第 11、37 行固定尺度、量化增益与负数舍入独立 dcat 测量。",
-      "stage": "GUARDED",
+      "stage": "FIXED_SCALE_MEASURED_RELEASED",
       "inputs": "324dba60794ffae9da825cd4aad1867ede504210b68d84b83c5256fd09ffe493",
       "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
       "commit": "fccbdb278d1e4ee830d0f8c0f54810d6914789cc",
@@ -15168,7 +15197,72 @@
       ],
       "qualification_granted": false,
       "check_state": "6e51ad34f33ce2f495fd4a2471ca3a7eb6ef29247829e0f1f26438bfdb5ac378",
-      "precheck": "c3f6149ec8f5056b60b824ddbc8d1d4497822f93b7f84f7a163180d260b8304c"
+      "precheck": "c3f6149ec8f5056b60b824ddbc8d1d4497822f93b7f84f7a163180d260b8304c",
+      "window": {
+        "name": "qprod127",
+        "manual": true,
+        "scope": "Qwen4 A2 真实 W4A8 DP2×TP1/EP2，每侧十层二十处。第 11、37 行固定尺度、量化增益与负数舍入独立 dcat 测量。",
+        "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+        "inputs": "324dba60794ffae9da825cd4aad1867ede504210b68d84b83c5256fd09ffe493",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod127",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "FIXED_SCALE_MEASURED_RELEASED",
+        "check": "c3f6149ec8f5056b60b824ddbc8d1d4497822f93b7f84f7a163180d260b8304c",
+        "controller": 330368,
+        "guard": 1797641926.5629485,
+        "deadline": 1797645526.5629485,
+        "checkpoint": "RELEASED",
+        "card_health_start": [
+          "OK",
+          "OK"
+        ],
+        "before_home_gib": 72,
+        "loader_seconds": [
+          46.76,
+          46.75
+        ],
+        "indexer_scale_warnings": 20,
+        "checkpoint_shards": 14,
+        "guard_ended": true,
+        "ended": 1797642628.468151,
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "after_home_gib": 72,
+        "archive": "f2c937ee5fa56c84dd2d57e6ab3a6c1e117fdda6cf262119af46fed2e8cf503a",
+        "release": {
+          "completed": 2,
+          "elapsed": 646.894986246014,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "qprod127 09:10:28 释放。第11行 10212 个非端点改码，第37行 17268 个负数可区分 floor/trunc。各 40960 样本码，定尺度，CPU 码差 0。两侧 780/740 次消费。仅独立测量，正式双入口沿用 qprod112 对应范围。",
+        "report": "qprod127-review.json"
+      },
+      "numeric": "qprod127-numeric.json",
+      "cross_run": "qprod127-impact.json"
+    },
+    "dev127": {
+      "job": "vprod127",
+      "scope": "V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。第 11、37 行查询投影固定尺度、量化增益与负数方向独立 dcat 测量。",
+      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "inputs": "5a5e7f8b6fb84574c75a089966555e1d152cced140af2a35ad46ef0aef9796b3",
+      "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+      "commit": "fccbdb278d1e4ee830d0f8c0f54810d6914789cc",
+      "installed": "567b6f3b6f8f3436578e4ea6c2fc60de8ed3f00499e4c4034056c9ea389cc76b",
+      "baseline": [
+        "vprod106c-review.json"
+      ],
+      "qualification_granted": false
     }
   },
   "device_hold": {

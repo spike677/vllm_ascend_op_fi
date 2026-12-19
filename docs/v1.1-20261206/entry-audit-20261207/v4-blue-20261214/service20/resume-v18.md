@@ -511,3 +511,9 @@ qprod123 证据已提交 `772e1286`。V4.1 同一 dev123 wheel，输入清单 `d
 手工窗守卫 330368，124 卡 2、5，截止 09:58:46，目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod127`。卡位健康、端口空闲，映射的其他容器为被动，无需处理。只监看现有控制器，依次核对 bounded.jsonl、device/state.json、release.json、exit-ack-0.json、文件清单和归档。禁止重复开窗和自动续窗。
 
 代码 `fccbdb27`，[构建](build-dev127.json) SHA256 `e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449`，[安装](cpu-dev127-installed.json) `567b6f3b6f8f3436578e4ea6c2fc60de8ed3f00499e4c4034056c9ea389cc76b`，输入 `324dba60794ffae9da825cd4aad1867ede504210b68d84b83c5256fd09ffe493`，预检 `c3f6149ec8f5056b60b824ddbc8d1d4497822f93b7f84f7a163180d260b8304c`。维持原生 vllm serve、专用实例、单 API 双引擎、DP2×TP1/EP2、eager、前缀与异步，容量 8。独立 dcat 仅测第 11、37 行。保留 qprod112 旧双入口和 qprod126 第 9、10 行的证据。
+
+## 12-19 09:10:28 · qprod127 已释放
+
+守卫 330368 正常结束，两项独立 dcat 测量均已归档。卡 2、5 均 OK、无计算进程，业务端口和容器已释放，未停 ATK，/home 余 72 GiB。双侧实际消费、清理和审计见[原件复核](qprod127-review.json)。归档 `.codex-tmp/dcat-blue-1215-service-qprod127/evidence.tar.gz`，SHA256 `f2c937ee5fa56c84dd2d57e6ab3a6c1e117fdda6cf262119af46fed2e8cf503a`。
+
+续接同轮 V4.1 四层样板查询投影，沿用 dev127，输入摘要 `5a5e7f8b6fb84574c75a089966555e1d152cced140af2a35ad46ef0aef9796b3`。先核预检和资源，自动续窗关闭。
