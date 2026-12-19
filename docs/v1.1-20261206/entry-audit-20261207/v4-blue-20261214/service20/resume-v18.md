@@ -599,3 +599,7 @@ Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度
 ## 12-19 · qprod130 复核已入两表
 
 多分片回放提交 `3260a20a`。当前[两表索引](variant-trace-dev130b.json)以 dev130 关联 175 对蓝区历史入口记录。保持无活动窗口、无自动接续。下一步核查 V4.1 的分片、索引与共享位置清单和双引擎恢复覆盖，明确参考栈与 .88 的差异。保留已核历史原件，不补开相同窗口。
+
+## 12-19 11:33:32 · dev131 四镜像无设备检查结束
+
+[安装和源码对照](image-review-dev131.json)对应提交 `f832f26c`，wheel SHA256 `d56bd118fc807b830f6c261ddc614188dcfeb6b4be407aba999649d8d1e0efa2`。124 目录 `/home/dcat-q38-full-20261201/dcat-dev131a-check`，同名本地目录在 `.codex-tmp`，4 份日志 SHA 对齐，均退出 0，容器已释放。未使用设备，/home 余 71 GiB。最近一次设备窗口仍为 qprod130。下一项复核 0.34 的 DP2 重放，已有 CPU 反例为同组错误摘要与布尔引擎号，现场尚未确认。在 `dcatpfi_tools/service_v41_replay.py` 续接本地变更，不重开窗口。

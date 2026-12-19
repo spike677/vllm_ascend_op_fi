@@ -1187,3 +1187,13 @@ qprod127、vprod127 均确认查询读者收到变更后的码和原尺度，状
 [Qwen4](q4-trace-dev130b.md)和 [DeepSeek V4.1](v41-trace-dev130b.md)各 41 行。按归档与名称关联 83 和 92 条[双入口证据](variant-trace-dev130b.json)，覆盖 30 和 28 行，包含代理与局部验证。[45 份制品的差异](receipt-impact-dev130b.json)按实现、公共调用和模型适配分开列。蓝区 CFE 与黄区实际 ELF 验收分别记录，统一候选未冻结。
 
 [25 窗 94 对量化回执](projection-coverage130.json)新增 qprod130 两对。按[独立判读](projection-judgments130.json)，第 2 行只证实整数饱和偏移，保留部分机理一致。第 21 行的驻留尺度错误在十层分离投影及真实读者上与原理一致。其余 92 对原有计算引用逐对一致，29 份独立测量保留原作用域。互补层选择和旧制品均未合成一次全位置通过。
+
+## 12-19 · §4.4 · V4.1 双引擎只读查询投影
+
+[dev131](build-dev131.json) 的 `dcat list --row 2 --discovery <启动回执>` 和 `dcat show weight.requant_bias --discovery <启动回执>` 复用安装清单。按两个 TP 组的有序成员和各自启动代际复核主查询头、完整索引副本、真实模块引用、上游 KV 源、索引源及候选读者。局部引用缺失时按上游影响标记，主查询与索引是两个角色。首个及后续压缩分支、实际量化和 MLA 消费仍须业务取证。
+
+[离库检查](cpu-dev131-installed.json) 在人工构造的 40 层、16 Worker 紧凑布局上确认 8 个索引源。每秩 48 份权重合计 240 MiB，较 128 MiB 上限多 112 MiB。96 份尺度和 FP32 副本共 1,179,648 字节。只读检查不分配备份，不静默缩减范围。实际绑定后仍须检查存储格式、派生值、主机和设备实时预算、读者以及全组恢复。单点或非紧凑输入不能据此签认。
+
+1,449 项[主机回归](cpu-dev131-final.json)通过，另两项在[四镜像](image-review-dev131.json)内分别通过。离库 11 项绑定加 336 项补充验证，篡改清单被拒绝，[上一版](lifecycle-dev131.json)、[Qwen4 首包](q4-upgrade-dev131.json)、[V4.1 首包](v41-upgrade-dev131.json)的升级与回退已核。V4.1 参考镜像仍为 0.32，公开 1214 元数据与 .88 的实际 0.34 修改版分别保留。尚无现场实测。
+
+[Qwen4](q4-trace-dev131.md)、[V4.1](v41-trace-dev131.md) 的 [175 对历史记录](variant-trace-dev131.json)与此前逐条相同。[制品差异](receipt-impact-dev131.json)以 dev131 为参照，未将旧结果登记为同版实机。
