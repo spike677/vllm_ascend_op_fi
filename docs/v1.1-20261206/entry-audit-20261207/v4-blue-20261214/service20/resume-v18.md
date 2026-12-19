@@ -587,3 +587,11 @@ Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度
 ## 12-19 10:56 · dev130 双引擎专用实例
 
 [组与消费检查](decisions.md)采用新旧 CPU 回放与[四栈复核](image-review-dev130.json)。124 的 `/home/dcat-q38-full-20261201/dcat-dev130a-check` 与本地 `.codex-tmp/dcat-dev130a-check` 对应同一输入清单 873af85881b4ef6aa289dec5a5232668c06c754e7b8ff43bf444b288898d1c20。下一手工窗口 qprod130，输入 d461d07717ebc07ff98c0cfb766166fdbe0dd99943c56917c523eb8462bccb5e，限定 124 卡 2、5。沿用 qprod119 的实权重与第 2 行 3/11/19/27/39 层、第 21 行十层范围。检查顺序为预检、归属、守卫、设备、归档、双入口与释放。先查 queue-state.json 和远端 bounded.jsonl，禁止重复提交或自动排队。
+
+## 12-19 10:58:34 · qprod130 运行中
+
+守卫 PID 1112506，截止 11:58:34。124 目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod130`，卡 2、5，未安排自动接续。开窗前两次核验健康 OK、空闲、无打开设备句柄，无目标 ATK，仅一处符合既有被动映射。预检 `2e18f2c02263cb2e6585f81f5fa0264bf7753c9f5489fb1d9972a65ccc3d957a`。在此目录仅接续读取 bounded.jsonl、launch.log、device/state.json、device/trial.log 与操作回执。遇状态不明维持隔离并保留首错，核守卫终止与本任务释放后归档。
+
+## 12-19 11:10:45 · qprod130 已释放
+
+[窗口报告](qprod130-review.json)与[双引擎回放](qprod130-paired-replay130.json)均已核对。第 2、21 行共 4/4，20 轮 60 请求，2230 次实收，200 个快照区逐字节恢复。守卫 1112506 已退出，端口、容器与两卡句柄已释放，2、5 均 OK，未处理 ATK，/home 余 71 GiB。原件在 `.codex-tmp/dcat-blue-1215-service-qprod130/evidence.tar.gz`，SHA256 `4721e77d654ec6072eaac253ff75f86cbe85177870c43dfa6c4c5f01d8f1fa6b`。按 §4.4 继续多分片命令、读者和双引擎回放。无自动开窗，不重做此窗。
