@@ -452,6 +452,100 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None, independ
                 candidate_frozen=False,scope_by_model=models,files=files)
 
 
+def measured_cycles(coverage, report, numeric):
+    """Link separate measurements to a historical comparison, never to its grade or counters."""
+    from .projection_sample_report import aggregate
+    from .projection_numeric import check_packet
+    need(report['measurement_only'] is True and report['qualification_granted'] is False
+         and report['yellow_elf'] is False and not report['dual_pass'] and not report['boundary_pass']
+         and report['release']['removed'] is True and report['release']['exit']==0
+         and report['release']['completed']==len(report['cycles'])>0, 'MEASURE_RELEASE')
+    computed=aggregate(report)
+    need({k:v for k,v in numeric.items() if k not in ('reporter_sha256','review_sha256')}==computed,
+         'MEASURE_RECOUNT')
+    seen=unique(report['cycles'],lambda c:c['generation'],'MEASURE_GENERATION')
+    need(set(seen)==set(range(1,len(seen)+1)), 'MEASURE_SEQUENCE')
+    for c,summary in zip(report['cycles'],computed['cycles'],strict=True):
+        candidates=[]
+        for w in coverage['windows']:
+            if (w['protocol'],w['image'],w['model_identity'],w['manifest'],w['selection'])!=(
+                    report['protocol'],report['image'],report['model'],report['manifest'],report['scope']):
+                continue
+            for pair in w['pairs']:
+                contract=pair['contract']
+                if (contract['public'],contract['version'],contract['name'],contract['mode'])==(
+                        c['public'],c['version'],c['variant'],c['producer_mode']):
+                    candidates.append((w,contract['row']))
+        need(len(candidates)==1,'MEASURE_SOURCE_SCOPE')
+        w,row=candidates[0]
+        need(w['archive_sha']!=report['archive'] and w['run']!=report['run'] and
+             w['api_count']==1 and c['program']=='dcat' and c['states_restored'] is True
+             and c['waves'] and [r['rank'] for r in c['numeric']]==[0,1], 'MEASURE_CONTEXT')
+        mode=c['producer_mode']
+        replay=bool(report.get('division_replay')) or (
+            mode=='shared_int8' and report['protocol'] in ('v41-batched-shared','v41-batched-routed','q4-ep-stack'))
+        packets=[p for worker in c['numeric'] for p in worker['samples']]
+        need(packets and all(p['sampled'] and p['consumers'] for p in packets),'MEASURE_EMPTY')
+        for p in packets:
+            check_packet(p,mode,replay)
+        observations=summary['sampled']
+        measures={k:observations[k] for k in (
+            'worker_packets','sampled_positions','elements','code_changes','new_clipped','new_endpoint',
+            'merged_pairs','packets_with_new_merges','scale_reference_mismatch_packets','cpu_code_difference')}
+        if mode=='shared_int8':
+            measures['packets_with_lower_peak_request']=observations['packets_with_lower_peak_request']
+            measures['lower_peak_and_new_merge']=sum(
+                p['requests_below_peak']>0 and p['merged_pairs']>0 for p in packets)
+        if replay:
+            measures['arithmetic_replay']=observations['arithmetic_replay']
+        yield w['model'],row,dict(public=c['public'],version=c['version'],variant=c['variant'],
+             protocol=report['protocol'],mode=mode,generation=c['generation'],program=c['program'],
+             selection=w['selection'],comparison=w['source'],comparison_sha=w['review_sha'],
+             run=report['run'],archive=report['archive'],wheel=report['wheel'],installed=report['implementation'],
+             image=report['image'],manifest=report['manifest'],model_identity=report['model'],
+             first_wave_hits=c['waves'][0]['hits'],token_changed=c['changed'],
+             restored_token_equal=c['restored_equal'],states_restored=c['states_restored'],
+             sampled_paths=[v['sampled_paths'] for v in summary['workers']],
+             unobserved=[v['unobserved'] for v in summary['workers']],
+             unavailable_roles=c.get('unavailable',[]),samples=measures,
+             measurement_only=True,grade=None,qualification_granted=False)
+
+
+def attach_measurements(folder,bundle,coverage,measurements):
+    """Explicit reviewed inputs only. Count a run once, even if it has more than one reader."""
+    need(coverage in bundle['files'] and digest(folder/coverage)==bundle['files'][coverage],
+         'MEASURE_COVERAGE')
+    index=json.loads((folder/coverage).read_bytes())
+    links=[]
+    archives=set()
+    runs=set()
+    added={}
+    for label in measurements:
+        need(label.isascii() and label.isalnum(), 'MEASURE_NAME')
+        name=label+'-numeric.json'
+        source=label+'-review.json'
+        summary=json.loads((folder/name).read_bytes())
+        need(summary['review_sha256']==digest(folder/source), 'MEASURE_REVIEW_SHA')
+        report=json.loads((folder/source).read_bytes())
+        need(report['archive'] not in archives and report['run'] not in runs, 'MEASURE_DUPLICATE')
+        archives.add(report['archive'])
+        runs.add(report['run'])
+        added.update({source:summary['review_sha256'],name:digest(folder/name)})
+        for model,row,entry in measured_cycles(index,report,summary):
+            target=exact_rows(bundle['scope_by_model'][model]['rows'],'NUMERIC_ROWS')[row]
+            need(any((old['source'],old['review_sha'],old['public'],old['version'])==
+                     (entry['comparison'],entry['comparison_sha'],entry['public'],entry['version'])
+                     for old in target['selection_reviews']), 'MEASURE_PAIR')
+            links.append((target,dict(entry,receipt=source,numeric=name)))
+    need(not bundle['files'].keys() & added.keys(), 'MEASURE_REPEATED')
+    for target,item in links:
+        target.setdefault('measurements',[]).append(item)
+    bundle['files'].update(added)
+    bundle.setdefault('review_tools',{}).update(
+        {name:digest(Path(__file__).with_name(name)) for name in
+         ('contract_trace.py','projection_numeric.py','projection_sample_report.py')})
+
+
 def render(bundle,model,*,index='variant-trace.json'):
     need(Path(index).name==index and index.endswith('.json'),'INDEX_PATH')
     m=bundle['scope_by_model'][model]
@@ -489,6 +583,8 @@ def render(bundle,model,*,index='variant-trace.json'):
             "清理后序列差异与原值、缓存和审计证据分开判读。"
             "\n\n当前制品的逐项实测和指定代表通过数尚未签核。"
             "下表机理列保留旧安装版本的记录，新增选点与独立复核见索引。")
+    if any(r.get('measurements') for r in m['rows']):
+        rows[3]+="\n\n独立测量按 Worker、生产事件和抽样位置统计。合码指同一行原先异码的元素在改写后同码。多个读者可共用一份输入。每个记录保留自己的启动号、制品和恢复结果，不回填其他入口或改动历史机理等级。"
     for v in m['rows']:
         grades='、'.join(sorted({z['recorded_grade'] for z in v['legacy_installed']}))
         note=' '.join(dict.fromkeys(x for x in (v['grade_review'],v['scope_note']) if x)) or '逐变体及部署查索引'
@@ -508,6 +604,14 @@ def render(bundle,model,*,index='variant-trace.json'):
             elif 'receipt_review' in item:
                 reviewed=item['receipt_review']
                 note+=f" [`{item['public']}` {item['version']}]({item['source']}) 在该选点为{reviewed['grade']}，读者为 `{reviewed['reader']}`。"
+        for entry in v.get('measurements',[]):
+            sample=entry['samples']
+            effect=(f"新增裁剪 {sample['new_clipped']} 个元素" if entry['mode']=='saturation' else
+                    f"{sample['packets_with_new_merges']}/{sample['worker_packets']} 份样本出现合码")
+            if 'lower_peak_and_new_merge' in sample:
+                effect+=f"，其中 {sample['lower_peak_and_new_merge']} 份同时有请求峰值差异"
+            label=entry['numeric'].removesuffix('-numeric.json')
+            note+=f" [{label}]({entry['numeric']}) 的 `{entry['public']}` 独立测量中{effect}。"
         history='、'.join(f"`{n}`" for n in v['installed_names'])
         names=str(len(v['installed_names']))+(' · '+history if history else '')
         rows.append(f"|{v['row']}|{names}|{v['legacy_grade']}|{grades or '—'}|{note}|")
@@ -554,6 +658,7 @@ def main():
     parser.add_argument('--coverage',default='projection-coverage116.json')
     parser.add_argument('--judgments',help='Explicit artifact-scoped review file in the reports folder')
     parser.add_argument('--independent-reviews',help='Paired vision and TP observations with manual decisions')
+    parser.add_argument('--numeric',action='append',default=[],metavar='RUN',help='Isolated producer sample label')
     parser.add_argument('--build')
     parser.add_argument('--installed')
     args=parser.parse_args()
@@ -563,6 +668,8 @@ def main():
     options=dict(coverage=args.coverage, judgments=args.judgments, independent_reviews=args.independent_reviews)
     bundle=(with_artifact(args.folder,args.receipt,*identity,**options) if args.wheel
             else audit(args.folder,args.receipt,**options))
+    if args.numeric:
+        attach_measurements(args.folder,bundle,args.coverage,args.numeric)
     # Emit a fresh snapshot. Do not silently invalidate existing ledger hashes.
     args.output.mkdir(parents=True,exist_ok=False)
     (args.output/'variant-trace.json').write_text(

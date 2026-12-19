@@ -167,3 +167,117 @@ class EvidenceSummary(unittest.TestCase):
             first_wave(dict(args,choices=[unit]))
         with self.assertRaisesRegex(ValueError,'DUPLICATE_CHOICE'):
             first_wave(dict(args,choices=[unit,unit]))
+
+class NumericLinks(unittest.TestCase):
+    def setUp(self):
+        from test_projection_sample_report import review_fixture
+        from tools.service_validation.projection_sample_report import aggregate
+        r=review_fixture()
+        r.update(yellow_elf=False,boundary_pass=[],image='image',manifest='plan',model='weights',
+                 archive='raw-m',run='run-m',release=dict(completed=3,removed=True,exit=0))
+        w=dict(archive_sha='raw-old',run='old',api_count=1,protocol='test',manifest='plan',
+               image='image',model_identity='weights',model='q4',selection=r['scope'],pairs=[],
+               source='paired-review.json',review_sha='paired')
+        for c in r['cycles']:
+            mode=c['producer_mode']
+            c.update(variant='example.'+mode,waves=[dict(hits=[0,0])])
+            packet=c['numeric'][0]['samples'][0]
+            if mode=='shared_int8':
+                packet['requests_below_peak']=1
+            w['pairs'].append(dict(contract=dict(row=9 if mode=='saturation' else 10,mode=mode,
+                                   name=c['variant'],public=c['public'],version=c['version'])))
+        self.report=r
+        self.coverage=dict(windows=[w])
+        self.summary=aggregate(r)
+
+    def collect(self):
+        from tools.service_validation.contract_trace import measured_cycles
+        return list(measured_cycles(self.coverage,self.report,self.summary))
+
+    def test_separate_observations_do_not_convert_to_paired_qualification(self):
+        entries=self.collect()
+        self.assertEqual([(model,n) for model,n,c in entries],[('q4',9),('q4',10),('q4',10)])
+        for _,_,c in entries:
+            self.assertEqual(c['first_wave_hits'],[0,0])
+            self.assertTrue(c['states_restored'])
+            self.assertEqual(c['restored_token_equal'],[False])
+            self.assertEqual(c['sampled_paths'],[2,0])
+            self.assertIsNone(c['grade'])
+            self.assertFalse(c['qualification_granted'])
+        self.assertEqual(entries[1][-1]['samples']['lower_peak_and_new_merge'],1)
+
+    def test_no_collective_grant_if_merge_and_different_peaks_in_distinct_packets(self):
+        from tools.service_validation.projection_sample_report import aggregate
+        ranks=self.report['cycles'][1]['numeric']
+        first,=ranks[0]['samples']
+        ranks[1].update(samples=[dict(first,merged_pairs=0)],unobserved=[])
+        first.update(requests_below_peak=0)
+        self.summary=aggregate(self.report)
+        counts=self.collect()[1][-1]['samples']
+        self.assertEqual([counts[k] for k in ('packets_with_lower_peak_request','packets_with_new_merges',
+                                              'lower_peak_and_new_merge')],[1,1,0])
+
+    def test_deployment_or_version_substitution_and_duplicate_candidates(self):
+        original=self.coverage['windows'][0]
+        for field in ('model_identity','image','manifest','protocol','selection'):
+            self.coverage['windows']=[dict(original,**{field:'other'})]
+            with self.assertRaisesRegex(ValueError,'MEASURE_SOURCE_SCOPE'):
+                self.collect()
+        self.coverage['windows']=[original,original]
+        with self.assertRaisesRegex(ValueError,'MEASURE_SOURCE_SCOPE'):
+            self.collect()
+        self.coverage['windows']=[original]
+        original['pairs'][1]['contract']['version']='old'
+        with self.assertRaisesRegex(ValueError,'MEASURE_SOURCE_SCOPE'):
+            self.collect()
+
+    def test_no_stale_value_or_reused_archive(self):
+        self.coverage['windows'][0]['archive_sha']='raw-m'
+        with self.assertRaisesRegex(ValueError,'MEASURE_CONTEXT'):
+            self.collect()
+        self.coverage['windows'][0]['archive_sha']='prior'
+        self.summary['cycles'][2]['sampled']['new_clipped']+=1
+        with self.assertRaisesRegex(ValueError,'MEASURE_RECOUNT'):
+            self.collect()
+
+    def test_reject_abnormal_exit(self):
+        self.report['release']['exit']=1
+        with self.assertRaisesRegex(ValueError,'MEASURE_RELEASE'):
+            self.collect()
+
+    def test_attach_uses_bound_files_without_overwriting_pair_or_grades(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from tools.service_validation.contract_trace import attach_measurements, digest
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)
+            def save(name,value):
+                path=folder/name
+                path.write_text(json.dumps(value),encoding='utf-8')
+                return digest(path)
+            prior=save('coverage.json',self.coverage)
+            self.summary['review_sha256']=save('sample-review.json',self.report)
+            save('sample-numeric.json',self.summary)
+            rows=[dict(row=n,selection_reviews=[]) for n in range(1,42)]
+            for pair in self.coverage['windows'][0]['pairs']:
+                item=pair['contract']
+                rows[item['row']-1]['selection_reviews'].append(
+                    dict(public=item['public'],version=item['version'],recorded_grade='historical',
+                         source='paired-review.json',review_sha='paired'))
+            bundle=dict(files={'coverage.json':prior},scope_by_model=dict(q4=dict(rows=rows)))
+            def attach(*labels):
+                attach_measurements(folder,bundle,'coverage.json',labels)
+            with self.assertRaisesRegex(ValueError,'MEASURE_NAME'):
+                attach('../other')
+            with self.assertRaisesRegex(ValueError,'MEASURE_DUPLICATE'):
+                attach('sample','sample')
+            self.assertNotIn('measurements',rows[8])
+            attach('sample')
+            self.assertEqual(len(rows[9]['measurements']),2)
+            self.assertEqual(rows[9]['selection_reviews'][0]['recorded_grade'],'historical')
+            with self.assertRaisesRegex(ValueError,'MEASURE_REPEATED'):
+                attach('sample')
+            save('sample-review.json',dict(self.report,wheel='other'))
+            with self.assertRaisesRegex(ValueError,'MEASURE_REVIEW_SHA'):
+                attach('sample')
