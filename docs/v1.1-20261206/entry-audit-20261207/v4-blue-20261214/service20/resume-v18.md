@@ -853,3 +853,9 @@ d3f81844 已封存 dev155 汇总与 qprod154 回执。下一步先解服务 TP2�
 ## 12-19 19:35 · qprod160 目录首错
 
 qprod160 已释放。双引擎和真实 W4A8 启动成功，两个 Worker 各选中第 7/13 行。dcat list 首错 SERVICE_READER_ROLE，目录把路由读者限成投影角色，0 次 inject，0 个业务请求，无写入及恢复资格。 [首错与释放](qprod160-review.json)保留 list 的退出码 5 和 status_unknown，唯一操作为查询目录。启动和初次空闲审计同代，退出时接收、在途、未结束均为 0。容器正常退出并移除，守卫 40546 已结束，0 次 ATK 操作，卡 2、5 空闲健康，/home 剩余 70 GiB。原件 /home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod160/evidence.tar.gz，SHA256 e2c804f8d587912de7dfd34699f1c8d9a498d829b4a9c1971e506bae6f0c9047。工具 f6e52aa2 回放 qprod133、qprod154，仅复核工具摘要变化。用 qprod160 启动原件复现目录拒绝，修复路由读者及查询固定身份，离库验证后按影响补测第 7、13 行。
+
+## dev161 · 修复路由角色与目录的冲突
+
+代码 701527e0，wheel SHA256 4fa5f35fce2a07be920f8fc3f208c5a2b9c477ab937ff5b49907878c7c65b225。源码 1590 项通过，2 项依赖平台。两次构建一致，[离库安装](cpu-dev161-installed.json) 11+500 通过，上版和两套历史制品回退完成。[同一启动原件对照](qprod160-catalogue-replay.json)以原有对象的只读回执复现 160 的拒绝，161 的 list/show 及模拟活动查询区分合并实参与选择器输入，未运行 NPU 业务。保留 qprod160 首败。
+
+[影响复核](receipt-impact-dev161.json)仍按现场版本及实际读边判断。四成员许可复核 cb66e44d 采用实测 TP、EP 顺序和独立启动身份，检查每个本地映射及绑定摘要。CPU 不证明黄区授权或命中。qprod161 输入各工具和样本与 qprod160 相同，仅变更安装制品和构建记录。

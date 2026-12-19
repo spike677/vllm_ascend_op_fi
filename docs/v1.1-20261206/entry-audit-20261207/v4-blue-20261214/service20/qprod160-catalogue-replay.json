@@ -1,0 +1,72 @@
+{
+  "actual_inject": false,
+  "archive": "e2c804f8d587912de7dfd34699f1c8d9a498d829b4a9c1971e506bae6f0c9047",
+  "device_run": false,
+  "qualification_granted": false,
+  "simulated": [
+    "resolved groups from initial sites",
+    "active key",
+    "empty status RPC"
+  ],
+  "source": "qprod160 startup pre-permit only",
+  "startup": "35e3919078d481d20025ec14407463a22166e8affaf30389896eea8834423a85",
+  "versions": {
+    "160": {
+      "exit": 1,
+      "failed": "SERVICE_READER_ROLE",
+      "implementation": "78005032e1eff555fa3ca593c4d6759f55b9db099eccfdb0cb57dc2a36b44e90",
+      "wheel": "be68d997fff12bc286c393a4b46fa4763d2cd29644bcba5126872d897d07c621"
+    },
+    "161": {
+      "exit": 0,
+      "implementation": "8d0c062c2f9b84c93826c8dedd98432d4a2f290c19ab2155195eb2b5db0de3c1",
+      "resolved": [
+        {
+          "consumer": "npu_moe_token_unpermute",
+          "name": "b3.row7.expert_overflow",
+          "route": {
+            "consumer": "npu_moe_token_unpermute",
+            "dispatch": "token_dispatch",
+            "levels_or_capacity_factor": 1,
+            "producer": [
+              "_apply_router_linear",
+              "_compute_router_logits"
+            ],
+            "replacement": "probs",
+            "role": "expert_capacity",
+            "selector": "_compute_routing",
+            "tail": "reduce_scatter"
+          },
+          "targets": [
+            {
+              "name": "language_model.model.layers.0.mlp.experts.routed_experts"
+            }
+          ]
+        },
+        {
+          "consumer": "npu_moe_token_unpermute",
+          "name": "b3.row13.router_round",
+          "route": {
+            "consumer": "npu_moe_token_unpermute",
+            "dispatch": "token_dispatch",
+            "levels_or_capacity_factor": 3,
+            "producer": [
+              "_apply_router_linear",
+              "_compute_router_logits"
+            ],
+            "replacement": "router_logits",
+            "role": "expert_routing",
+            "selector": "_compute_routing",
+            "tail": "reduce_scatter"
+          },
+          "targets": [
+            {
+              "name": "language_model.model.layers.0.mlp.experts.routed_experts"
+            }
+          ]
+        }
+      ],
+      "wheel": "4fa5f35fce2a07be920f8fc3f208c5a2b9c477ab937ff5b49907878c7c65b225"
+    }
+  }
+}
