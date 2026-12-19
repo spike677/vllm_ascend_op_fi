@@ -233,3 +233,88 @@ def bound_expert_slots(cache, identity, binding, text_config):
     data = dict(rank=identity['rank'],boot=identity['boot'],binding=binding,ep=group['ep'],
                 encoding=encoding,expert_count=n,layers=facts)
     return dict(data,sha256=fingerprint(data))
+
+def routed_snapshot_limit(census, rows, mode):
+    """Cross-check physical stores against verified per-layer owner receipts.
+
+    A bound on all routed experts only. Even a complete, small set is not
+    a supported undo path, a memory reservation or a whole-model budget.
+    """
+    from .service_expert_ownership import natural, require
+    from .service_expert_domain import proposal_spec, verify_sizes, W4_CODE
+    from .environment import fingerprint
+
+    out=dict(scope='ROUTED_EXPERTS_ONLY',mode=mode,complete=False,
+             selected_strategy=None,headroom_verified=False,write_authorized=False,
+             control_enabled=False,recovery_proven=False,all_workers_bytes=None)
+    try:
+        experts=census.get('expert_inventory') or {}
+        fields=experts.get('operands') or {}
+        require(experts.get('complete') is True and fields.get('complete') is True
+                and fields['layers'] and len(fields['layers'])==experts['declared']
+                and not fields['unresolved'],'EP_SNAPSHOT_INCOMPLETE')
+        order=census['ep']
+        require([r['rank'] for r in fields['by_owner']]==order
+                and len({r['rank'] for r in rows})==len(rows)==len(order)
+                and {r['rank'] for r in rows}==set(order),'EP_SNAPSHOT_MEMBERS')
+        encoding=experts['encoding']
+        if mode=='weight':
+            name=W4_CODE if encoding=='W4A8_DYNAMIC' else 'b3.row2.weight_requant'
+            kind='weight'
+        else:
+            require(mode=='weight_scale','EP_SNAPSHOT_MODE')
+            name='b3.row21.weight_scale_corruption'
+            kind='scale'
+        spec,_=proposal_spec(name,encoding)
+        by_rank={r['rank']:r for r in rows}
+        roots={r['rank']:r for r in experts['workers']}
+        workers=[]
+        for item in fields['by_owner']:
+            rank=item['rank']
+            row=by_rank[rank]
+            record=row['projection_inventory']
+            facts=record['expert_slots']
+            root=roots[rank]
+            require(row['boot']==root['boot']==facts['boot'] and row['run']==census['run']
+                    and root['binding']==facts['binding']==record['binding']
+                    and root['digest']==facts['sha256']==fingerprint(
+                        {k:v for k,v in facts.items() if k!='sha256'})
+                    and facts['rank']==rank and facts['ep']==order and facts['encoding']==encoding,
+                    'EP_SNAPSHOT_IDENTITY')
+            physical=record.get('expert_storage') or {}
+            require(physical.get('layers')==fields['layers'] and physical['unresolved']==[]
+                    and physical['actual_readers_proven'] is physical['executable']
+                    is physical['qualification_granted'] is False,'EP_SNAPSHOT_STORAGE')
+            extents={'weight':Counter(),'weight_scale':Counter()}
+            for fact in facts['layers']:
+                verify_sizes(fact,extents=extents)
+            sizes=extents[mode]
+            obs=physical[mode]
+            size,objects,largest,oversized=(obs[k] for k in
+                    ('resident_bytes','allocations','largest','oversized'))
+            require(all(map(natural,(size,objects,largest,oversized,obs['rank_excess'],
+                            obs['shared_with_other_roles'])))
+                    and objects==item[kind+'_objects']==sum(sizes.values())>0
+                    and size==item[kind+'_bytes']==sum(n*k for k,n in sizes.items())>0
+                    and largest==max(sizes)
+                    and oversized==sum(n for k,n in sizes.items() if k>OBJECT[mode])
+                    and obs['object_limit']==OBJECT[mode] and obs['rank_limit']==BUDGET[mode]
+                    and obs['rank_excess']==max(0,size-BUDGET[mode])
+                    and obs['shared_with_other_roles']==0,'EP_SNAPSHOT_EXTENT')
+            reasons=[]
+            if oversized:
+                reasons.append('OBJECT_LIMIT')
+            if size>BUDGET[mode]:
+                reasons.append('SET_LIMIT')
+            workers.append(dict(rank=rank,objects=objects,largest=largest,oversized=oversized,
+                                resident_bytes=size,reasons=reasons,
+                                by_size=[dict(bytes=k,objects=n) for k,n in sorted(sizes.items())]))
+        out.update(complete=True,encoding=encoding,name=name,gain=spec.gain,version=spec.version,
+                   workers=workers,object_limit=OBJECT[mode],rank_limit=BUDGET[mode],
+                   all_workers_bytes=sum(w['resident_bytes'] for w in workers),
+                   logical_projections=fields['logical_projections'],
+                   static_status='LIMIT_EXCEEDED' if any(w['reasons'] for w in workers)
+                                 else 'WITHIN_STATIC_LIMITS')
+    except (ValueError,TypeError,KeyError,IndexError) as exc:
+        out.update(static_status='UNVERIFIED',reason=str(exc)[:128])
+    return out

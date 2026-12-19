@@ -126,6 +126,41 @@ class ExpertSlots(unittest.TestCase):
         self.assertEqual(set(result['unresolved']),set(map(str,range(5,10))))
         self.assertEqual(len(result['checked']),35)
 
+    def test_snapshot_bytes_are_per_owner_not_per_logical_reference(self):
+        from dcatpfi_tools.b3_public_names import service_public_names
+        for view,n in ((capture(1),30720),(capture(2),30720),(self.original,46080)):
+            r=summarize(view,service_public_names(),SHA)
+            roles=r['routed_limits']
+            self.assertEqual(set(roles),{'weight','weight_scale'})
+            totals=r['expert_inventory']['operands']['by_owner']
+            for mode,key in (('weight','weight_bytes'),('weight_scale','scale_bytes')):
+                scope=roles[mode]
+                self.assertTrue(scope['complete'],scope)
+                self.assertEqual(scope['logical_projections'],n)
+                self.assertEqual(scope['all_workers_bytes'],sum(t[key] for t in totals))
+                self.assertEqual([t['rank'] for t in scope['workers']],r['ep'])
+                self.assertFalse(scope['headroom_verified'] or scope['control_enabled'] or
+                                 scope['recovery_proven'] or scope['write_authorized'])
+                self.assertIsNone(scope['selected_strategy'])
+            self.assertEqual(roles['weight']['gain'],6 if n==30720 else 96)
+            self.assertIn('路由专家权重码','\n'.join(lines(r,False)))
+            self.assertEqual(roles['weight_scale']['static_status'],'LIMIT_EXCEEDED')
+            self.assertEqual(summarize(view,service_public_names(),SHA,row=9)['routed_limits'],{})
+
+    def test_recovery_report_keeps_footprint_errors_local(self):
+        from dcatpfi_tools.b3_public_names import service_public_names
+        for key in ('allocations','largest','rank_excess','object_limit','oversized','resident_bytes'):
+            view=deepcopy(self.original)
+            data=view['sites'][-1]['projection_inventory']['expert_storage']['weight_scale']
+            data[key]=data[key]+1
+            report=summarize(view,service_public_names(),SHA)
+            self.assertTrue(report['expert_inventory']['complete'])
+            self.assertTrue(report['routed_limits']['weight']['complete'])
+            suspect=report['routed_limits']['weight_scale']
+            self.assertEqual(suspect['reason'],'EP_SNAPSHOT_EXTENT',key)
+            self.assertIsNone(suspect['all_workers_bytes'])
+            self.assertFalse(suspect['complete'])
+
     def test_equal_count_wrong_order(self):
         bad=deepcopy(self.original)
         item=bad['sites'][-1]['projection_inventory']['expert_slots']

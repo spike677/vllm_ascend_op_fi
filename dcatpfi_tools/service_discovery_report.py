@@ -128,6 +128,31 @@ def _persistent_lines(report, detail):
                 yield f"    第 {gap['layer']} 层 {gap['role']} · {gap['reason']}"
 
 
+def _routed_limits(options):
+    for mode, scope in options.items():
+        title='权重码' if mode=='weight' else '尺度及派生副本'
+        if not scope['complete']:
+            yield f"路由专家{title}的全组快照范围待核，{scope['reason']}。"
+            continue
+        yield (f"路由专家{title} · {scope['encoding']} · {scope['logical_projections']:,} 个逻辑投影，"
+               f"全组独立存储共 {scope['all_workers_bytes']:,} 字节。")
+        if mode=='weight' and scope['encoding']=='W4A8_DYNAMIC':
+            yield (f"独立候选 {scope['name']}，按有符号码加 {scope['gain']} 并饱和。"
+                   "不计入 W8 或错误重量化的覆盖。")
+        buckets={}
+        for r in scope['workers']:
+            key=tuple(r[k] for k in ('resident_bytes','objects','largest','oversized'))
+            buckets.setdefault(key,[]).append(r['rank'])
+        for (size,n,largest,excess),ranks in buckets.items():
+            who='每秩' if len(ranks)==len(scope['workers']) else f'秩 {ranks}'
+            yield (f"  {who} {n} 个对象共 {size:,} 字节，最大对象 {largest:,} 字节，"
+                   f"其中 {excess} 个超过单对象上限。")
+        if scope['static_status']=='LIMIT_EXCEEDED':
+            yield '该专家范围超出快照上限。保留所选范围，写入前需核实独立恢复方式。'
+        else:
+            yield '未超过静态字节限额。仍须核实编码、全组可用空间和实际恢复能力。'
+
+
 def _recovery_lines(options):
     if not options:
         return
@@ -207,7 +232,10 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
                               positions=list(paths[0]) if matched else [], workers=checks)
     require(variants,'NO_CATALOGUE_MATCH')
     unmapped = sorted(observed - {r['internal_name'] for r in catalogue.values()})
+    from fault_injection.b3.service_expert_storage import routed_snapshot_limit
     recovery = _recovery_options(census,variants)
+    modes = sorted({item['mode'] for item in recovery.values()})
+    routed = {k:routed_snapshot_limit(census, first['sites'], k) for k in modes}
     persistent = _persistent_summary(census['profile'],members,inventories) if recovery else None
     sample = first['identity'][0]
     dimensions = ('runner','model_role','pp','pcp','dcp','dp','ep_enabled','tp_size','external_kv',
@@ -222,7 +250,7 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
                 development_only=census['development_only'], versions=first['identity'][0]['versions'],
                 captured_implementation=software, installed_implementation=installed,
                 same_implementation=installed==software, variants=variants, inventory=inventories,
-                recovery_options=recovery,persistent_scope=persistent,
+                recovery_options=recovery,persistent_scope=persistent,routed_limits=routed,
                 unmapped=unmapped, control_enabled=False, qualification_granted=False,
                 calls_observed=False, state_unchanged=True, exit_code=0)
 
@@ -307,6 +335,7 @@ def lines(result, detail):
     if result.get('query_inventory'):
         yield from _query_lines(result['query_inventory'], detail)
     yield from _persistent_lines(result.get('persistent_scope'), detail)
+    yield from _routed_limits(result.get('routed_limits',{}))
     yield from _recovery_lines(result.get('recovery_options'))
     yield '本次只读。实际调用、消费和恢复尚需验证，未取得写入资格。'
     for name, item in result['variants'].items():

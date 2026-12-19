@@ -200,7 +200,7 @@ def storage_proof(domains, fields):
     return actual
 
 
-def verify_sizes(fact):
+def verify_sizes(fact, *, extents=None):
     """Reconcile the two measured groups against the declared channel geometry.
 
     Independent of the device module. This is neither a giant snapshot budget
@@ -224,12 +224,18 @@ def verify_sizes(fact):
                 and (not aliases or fused) and (key=='w13' or not fp32)
                 and (packed or aliases or key!='w13' or fp32), 'EP_FIELD_COPY')
         base=not packed and not (listed and key=='w13')
-        copies=int(packed)+int(base)+int(fp32)+int(fused)
-        expected=dict(weight_bytes=slots*k*c//(2 if packed else 1),
-                      scale_bytes=slots*c*(8 if packed else 2*base+4*fp32+8*fused),
-                      weight_objects=count,scale_objects=count*copies,views=2*slots if aliases else 0)
+        words=[unit for unit,present in ((8,packed),(2,base),(4,fp32),(8,fused)) if present]
+        bytes_per_weight=slots*k*c//(count*(2 if packed else 1))
+        scales=[slots*c*unit//count for unit in words]
+        expected=dict(weight_bytes=count*bytes_per_weight,scale_bytes=count*sum(scales),
+                      weight_objects=count,scale_objects=count*len(scales),views=2*slots if aliases else 0)
         require(set(row)==set(expected)|{'fp32','fused'} and
                 all(natural(row[k]) and row[k]==n for k,n in expected.items()), 'EP_FIELD_SIZE')
+        if extents is not None:
+            # A listed expert owns one backing per slot. Shared views add none.
+            extents['weight'][bytes_per_weight]+=count
+            for size in scales:
+                extents['weight_scale'][size]+=count
     return {k:sum(row[k] for row in data.values()) for k in expected}
 
 # This variant is only available for a preflight. Do not register it as a
