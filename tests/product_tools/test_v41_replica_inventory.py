@@ -285,6 +285,67 @@ class ReplicaReaderTests(unittest.TestCase):
         view = self.read()
         self.assertIn('V41_QUERY_FOOTPRINT',view['storage']['reason'])
 
+    def test_storage_totals_need_field_evidence(self):
+        storage = self.read()['storage']
+        self.assertEqual(storage['all_workers_bytes'],dict(
+            weight=16*(240<<20),weight_scale=16*48*4096*6))
+        self.assertEqual(len({x['fields_sha256'] for x in storage['workers']}),1)
+        for change in (dict(allocations=95,logical=95,resident_bytes=1163264),
+                       dict(storage='host'),dict(largest_bytes=1),dict(aliases=[['a','b']])):
+            with self.subTest(change=change):
+                self.rec=deepcopy(self.original)
+                data=self.rec['sites'][9]['projection_inventory']['query_storage']
+                data['modes']['weight_scale'].update(change)
+                view=self.read()
+                self.assertTrue(view['complete'])
+                self.assertFalse(view['storage']['complete'])
+                self.assertIn('V41_STORAGE_TOTALS_weight_scale',view['storage']['reason'])
+        for change,reason in (('old','V41_STORAGE_RECEIPT'),('stale','V41_STORAGE_PIN'),
+                              ('wrong_size','V41_STORAGE_FIELDS'),('extra','V41_STORAGE_PATHS')):
+            with self.subTest(change=change):
+                self.rec=deepcopy(self.original)
+                data=self.rec['sites'][8]['projection_inventory']['query_storage']
+                if change=='old':
+                    del data['layout']
+                else:
+                    layout=data['layout']
+                    part=next(iter(layout.values()))
+                    if change=='stale':
+                        part['pin']='9'*64
+                    if change=='wrong_size':
+                        part['fields']['weight_scale_fp32']=16383
+                    if change=='extra':
+                        layout['unknown']=part
+                    data['layout_sha256']=fingerprint(dict(binding=data['binding'],layout=layout))
+                storage=self.read()['storage']
+                self.assertFalse(storage['complete'])
+                self.assertIn(reason,storage['reason'])
+
+    def test_mixed_derivatives_equal_size_distinct_owners(self):
+        # A uniformly missing optional FP32 copy has a different footprint.
+        # Equal totals on two ranks still cannot substitute for field ownership.
+        def omit(site, ordinal):
+            data = site['projection_inventory']['query_storage']
+            layout = data['layout']
+            part = layout[sorted(layout)[ordinal]]
+            removed = part['fields'].pop('weight_scale_fp32')
+            mode = data['modes']['weight_scale']
+            mode['resident_bytes'] -= removed
+            mode['allocations'] -= 1
+            mode['logical'] -= 1
+            data['layout_sha256'] = fingerprint(dict(binding=data['binding'],layout=layout))
+        for site in self.rec['sites']:
+            omit(site,0)
+        storage = self.read()['storage']
+        self.assertTrue(storage['complete'])
+        self.assertEqual(storage['all_workers_bytes']['weight_scale'],16*(48*4096*6-16384))
+        self.rec['sites'][-1] = deepcopy(self.original['sites'][-1])
+        omit(self.rec['sites'][-1],1)
+        result = self.read()
+        self.assertTrue(result['complete'])
+        self.assertFalse(result['storage']['complete'])
+        self.assertIn('V41_DERIVATIVE_PLACEMENT',result['storage']['reason'])
+
     def test_expanded_tensors_are_not_dense_budget_evidence(self):
         runner, identity, cache, _ = fixture()
         from fault_injection.b3.service_v41_links import query_footprint

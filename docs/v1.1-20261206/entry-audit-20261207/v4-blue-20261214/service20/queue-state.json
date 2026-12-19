@@ -6821,8 +6821,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod130",
-    "next_action": "修正 V4.1 存储字段报告并补派生集合和错误归属反例。无活动设备窗。",
-    "updated_at": "2026-12-19T11:47:31+08:00",
+    "next_action": "按 §6.2 先核 dev133 离库、镜像和手工开窗条件，线性持久范围先核 Qwen4，再核 V4.1。",
+    "updated_at": "2026-12-19T11:52:01+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8390,12 +8390,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T11:47:31+08:00",
+    "at": "2026-12-19T11:52:01+08:00",
     "head_at_check": "14d168dd",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "修正 V4.1 存储字段报告并补派生集合和错误归属反例。无活动设备窗。",
-    "status": "dev132 双引擎重放关联和四栈无设备校验完成，已释放。175 对历史回执未移作新制品通过。",
+    "action": "按 §6.2 先核 dev133 离库、镜像和手工开窗条件，线性持久范围先核 Qwen4，再核 V4.1。",
+    "status": "dev133 修正派生快照字段闭包，部分不一致在分配前拒绝。复核 9 个历史归档，业务字段 32/32 一致。qprod95 两项仅复核脚本摘要发生变化。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9128,7 +9128,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/visual-readers50.md": "b7d4629c2f0084fc3e44f28f1b94c200260fc3074523d63fc75749be38473be4",
       "fault_injection/b3/service_moe.py": "16bc258bb4afa857e70cc01af723b601a32622610843e2c73d0f07f3f1a395a4",
       "fault_injection/b3/service_visual_cache.py": "30e2efc73643e94d4e36fa3f0fa9e5c56b401fd4b12c73bef6a06b508b5402c0",
-      "pyproject.toml": "cfdcd70f65ded81475411ebbca798ea05caaa1f9401c06fbd0947d498250faaa",
+      "pyproject.toml": "bfbd1c6d49bd652cc97a8d4af0c0d3fe54c5631db782a0eebdd67208ff961946",
       "tests/product_tools/replay_dp2_edges.py": "f4e58c7f967267440bc96a9279bee6b85321612c2c1e544e5f6cf8ce6c7b8fcb",
       "tests/product_tools/replay_moe_config.py": "1213d5b7e77e5254035b3bad2e8c5cce37160f02337c457f511f08a888a9331c",
       "tests/product_tools/replay_replica_gather.py": "689936381140993218c6106dbdaf552c021cf65f557907a3c9f3b104a3497b0e",
@@ -9236,7 +9236,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-v3-dev54-dp2-a.json": "f5d8d80d568aff5d09eed3544d656eb8724eb688916e20d71f5fdfd34c244ebd",
       "dcatpfi_tools/service_replica_cache.py": "169039678807443b599771b6bbc611721e306e6d2f09d4d77d1b796fd293b5ce",
       "dcatpfi_tools/service_replica_switch.py": "440ebd6b48e0f6eeb75f241bf72c009a17fd6f41f5266a83d7238348dd95371e",
-      "dcatpfi_tools/service_replica_target.py": "cd57567729c969a3c0acb309a79659e4b0984e7eead7fd53ff013cb87868b516",
+      "dcatpfi_tools/service_replica_target.py": "df92e0ff616b568eb1b0f0c4258ed0fe795b3470aa8869e61de0761e48671cb8",
       "tests/product_tools/test_replica_switch.py": "df5899547a8d05a8d278d3cc93e19c5375ee58b249042c6a75ec95336dd30408",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev55.json": "e37b3ab436ede0a8a545dd9352f7c23b4245ba67b2ab05511b8e8ae1b18e787d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cli-installed-dev55.json": "2eae9e5c1c40ee67d38372c74eaeee023b1086762ec78e5fce0eff577a92e530",
@@ -9500,11 +9500,11 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod87-shutdown.json": "8112e53c66cf533adae23b377f04d96e2a851de6844116032533a052c11cae36",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod88-review.json": "4d6e22a2e9396e4fd414178af990c6a9d2a8eac32a2dd3b0f098dfcd6a46b501",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod88-shutdown.json": "fe3ab985082097d2bf635c91511a0d8d40fbd53d0868b45665a70e87bbb44e4f",
-      "fault_injection/b3/service_snapshot_ballot.py": "d9be42123251cfb9d795fd00cde2f749c5794266bf720e898ef8960885700a85",
+      "fault_injection/b3/service_snapshot_ballot.py": "21e3359e5d932a007e7e73adb76e3853a9ef776c026b26c48405d29d83b1e2ef",
       "fault_injection/b3/service_snapshot_budget.py": "551a8fd655d9425d5bfb1629447984c72fb5f6b462451476ab1396596c6b8567",
       "fault_injection/b3/service_projection_snapshots.py": "96793cc830c6537fc276fb6c4e574ca075eb7829d9fa3c712c45b76b72ab57d3",
       "tests/product_tools/test_projection_snapshots.py": "f956b38d16af4578ba2ccd9a6b6683f595abf2741a30909333d2602c2849b33c",
-      "tests/product_tools/test_snapshot_ballot.py": "dfde7c69e7077fce6c3831bab8ebe048b7f4097e09cb559b25c6324316103d78",
+      "tests/product_tools/test_snapshot_ballot.py": "1d64b958ff2540cd3dd575dba75ef8f88d2857e8ec258379395aff7f71a36137",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev89.json": "eca904e6110ca69b2ccbf507d13b951c10e1cf6eff01d4845d841c4bef09a7d6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev89-installed.json": "1d7f0ca4201762ac5093956df787acb1fff06fcdf1876bf7587c36474cad4d4e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev90.json": "b2a52fbf022809ca79a38d135020c48fe571f1ba7ca9ec7c7f03048bf1e91572",
@@ -9713,7 +9713,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/installed-paired120.json": "4fd423862c0c56fa9d3ead700c6bf808a4656efe060b321741323aa67074ade2",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-coverage119.json": "638ef67ad6e2c27f1c6a208f42c0fd8bcea468c31cab6e1d436a3733885d654b",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/display-replay120.json": "5ed69520bbb63b55286a1f184c63bc9c60dbe2727a630d339763b28a121ade48",
-      "dcatpfi_tools/service_discovery_report.py": "aaf3b0b13df245efe9b414f56625a05712ffd0d12984c6a8310aa32519bb210e",
+      "dcatpfi_tools/service_discovery_report.py": "e8ef054a12616a7ee850fe1f39b5ee27eb6683f4351a91559744cdf4d822f23e",
       "dcatpfi_tools/b3_cli.py": "3fd81aa373d43e33a3ae7c8ac907f48b6d581a8f46cba1f35623d5136ebcb7dd",
       "tests/product_tools/test_discovery_report.py": "6a560935f31a232f5937400cff48af04e7fd2688dba6a4ef12dc9875f6e30dbf",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev122.json": "47190c87051a72a40c08b7a3d76da28c23256be9ecf79742b20645122ea30396",
@@ -9863,8 +9863,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev130b.md": "d7f7c57d00f4d4e4f79633fc295b98b3f7e7261fd8f5fc55820ea1d38e46cd3a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev130b.md": "8b1431c69e1a15374c422209857588b88e67d0a0a258daf665e89f21f46fba75",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev130b.json": "2685a8153e35e6458a6efaf4fbcdcbd9b5a9fa52e15f8119b67b393e0585a8f3",
-      "tests/product_tools/test_v41_replica_inventory.py": "80891593cbd9e285aca2c09684d769aebbf57a7f92b2a422a34317ec02a4fe86",
-      "fault_injection/b3/service_v41_links.py": "06033b27df95debc61ccd7f0d18b542cc71d691293928e0a33fbb51f83754eae",
+      "tests/product_tools/test_v41_replica_inventory.py": "d102f1830cba33d01cb4e7f38f070650d3eca35f3fcb03dd1580f30f327ac5f7",
+      "fault_injection/b3/service_v41_links.py": "ddddfae68af02fe8eb7eef70668c8f041005285bc775e654d1407f9c1f1a5bed",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev131.json": "339855e4086a426e3162dd057087a20cf36a2a84d364246d217baa8e2414c6c3",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev131-installed.json": "525cd65640f939b4d6fa76e34401b6c030ef8d798c46424795b9de9a5af4393f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev131.json": "fca88627110bf35e1d82e2ab64f0c9f87f3e3e9e070138126b23e1e8f0caec97",
@@ -9886,7 +9886,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev132.md": "70e9151ef11c389eb61ea044a839c66886f01ec82cf53741dda632eaca3bd7d8",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev132.json": "6d313588d569d4ad999b5626a2a7bda857fbca0dfc4db8671b525d67c8842ebb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev132.json": "050f79c9abfc0d4b6fd72cd11532015ebf6b34244bc21891d7d3b73361d70601",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev132.json": "2b36954f3d3f928e51dcf446d4c5ca8aff191f0b73953bfd5888df26c7c95408"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev132.json": "2b36954f3d3f928e51dcf446d4c5ca8aff191f0b73953bfd5888df26c7c95408",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/snapshot-replay133.json": "3d33c46ce547bcee2390f11e82deee2f1b730d86fba12f3c852032892ba818be"
     },
     "preflight_only": [
       "qkl12",
@@ -16312,6 +16313,19 @@
       "image_review": "2b36954f3d3f928e51dcf446d4c5ca8aff191f0b73953bfd5888df26c7c95408",
       "review": "variant-trace-dev132.json",
       "history_matches": 175
+    },
+    "dev133": {
+      "stage": "cpu_preflight",
+      "affected_scope": "第 2、21 行线性持久操作数，W13 独立校验。V4.1 0.34 双引擎只读报告。",
+      "prior": "dev132",
+      "history_review": "snapshot-replay133.json",
+      "regression_failures": [
+        "尺度副本漏报或成员间字段不一致仍可通过首轮备份预算",
+        "字段宽度、备份域和别名不一致仍可形成完整的只读预算报告"
+      ],
+      "affected_tests": 78,
+      "qualification_granted": false,
+      "devices_used": false
     }
   },
   "device_hold": {

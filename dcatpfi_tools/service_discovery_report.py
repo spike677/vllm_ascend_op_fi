@@ -155,6 +155,10 @@ def _query_lines(report, detail):
             yield f"{label}快照 · {who} {size:,} 字节，上限 {limit:,} 字节，{status}。"
             if gaps and detail:
                 yield '  '+', '.join(gaps)
+    if storage.get('all_workers_bytes'):
+        total = storage['all_workers_bytes']
+        yield (f"全组分别备份时，权重共 {total['weight']:,} 字节，"
+               f"尺度与派生副本共 {total['weight_scale']:,} 字节。")
     yield '以上按声明的主查询和索引投影计算，写前还需核齐全部设备与主机余量。'
 
 

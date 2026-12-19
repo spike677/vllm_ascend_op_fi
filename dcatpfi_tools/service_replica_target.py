@@ -215,6 +215,48 @@ def _query_layer(layer, edge, query, interval, index_heads):
                 modules=[(x['path'], x['module'], x['method']) for x in items])
 
 
+def _storage_receipt(proof, data, widths, q_width, modes):
+    """Recover each expected region from a pin and the declared local shape.
+
+    A TP slice has its own storage, and a replicated index must be backed up on
+    every Worker. Only compare field schemas, never local addresses or values.
+    """
+    from fault_injection.b3.service_snapshot_budget import Region, inventory, OBJECT, BUDGET
+    layout = data.get('layout')
+    require(type(layout) is dict and data.get('layout_sha256')==fingerprint(
+        dict(binding=proof['binding'],layout=layout)), 'V41_STORAGE_RECEIPT')
+    regions = {'weight':[], 'weight_scale':[]}
+    signature = {}
+    for pin in proof['records']:
+        role = pin['role']
+        if role not in widths:
+            continue
+        path = pin['logical']
+        part = layout.get(path)
+        require(path==pin.get('path') and not pin['aliases'] and pin['fused_widths'] is None
+                and type(part) is dict and part.get('pin')==pin['layout_sha256']
+                and path not in signature, 'V41_STORAGE_PIN')
+        fields = part.get('fields')
+        width = widths[role]
+        expected = dict(weight=q_width*width,weight_scale=2*width)
+        if type(fields) is dict and 'weight_scale_fp32' in fields:
+            expected['weight_scale_fp32'] = 4*width
+        require(type(fields) is dict and fingerprint(fields)==fingerprint(expected),
+                'V41_STORAGE_FIELDS')
+        signature[path] = expected
+        for label, size in expected.items():
+            key = path+'.'+label
+            mode = 'weight' if label=='weight' else 'weight_scale'
+            dtype = {'weight':'int8','weight_scale':'bfloat16',
+                     'weight_scale_fp32':'float32'}[label]
+            regions[mode].append(Region(key,key,size,dtype,mode,backing=size))
+    require(layout.keys()==signature.keys(), 'V41_STORAGE_PATHS')
+    for mode, items in regions.items():
+        expected = inventory(items,mode,(OBJECT[mode],BUDGET[mode]))
+        require(fingerprint(expected)==fingerprint(modes[mode]),'V41_STORAGE_TOTALS_'+mode)
+    return fingerprint(signature)
+
+
 def _query_budgets(rows, cfg, heads):
     """Keep rank budgets separate. Even identical replicas need their own backup."""
     from fault_injection.b3.service_snapshot_budget import OBJECT, BUDGET
@@ -224,6 +266,8 @@ def _query_budgets(rows, cfg, heads):
     index_count = len(cfg['index_source_layer_ids'])
     count = query_count + index_count
     channels = main_width*query_count + index_width*index_count
+    widths = dict(query=main_width,index_query=index_width)
+    schemas = set()
     reports = []
     for row in rows:
         proof = row['projection_inventory']
@@ -252,9 +296,15 @@ def _query_budgets(rows, cfg, heads):
                 and 4*min(main_width,index_width)*(s['logical']-count)
                     <= s['resident_bytes']-2*channels
                     <= 4*max(main_width,index_width)*(s['logical']-count), 'V41_QUERY_FOOTPRINT')
-        reports.append(dict(rank=row['rank'], modes=modes))
+        schema = _storage_receipt(proof,data,widths,cfg['q_lora_rank'],modes)
+        schemas.add(schema)
+        reports.append(dict(rank=row['rank'], modes=modes, fields_sha256=schema))
+    require(len(schemas)<=1,'V41_DERIVATIVE_PLACEMENT')
+    complete = all('modes' in r for r in reports)
+    totals = ({key:sum(r['modes'][key]['resident_bytes'] for r in reports)
+               for key in ('weight','weight_scale')} if complete else {})
     return dict(workers=reports, limits_only=True, allocated=False, headroom_verified=False,
-                complete=all('modes' in r for r in reports), control_enabled=False)
+                all_workers_bytes=totals, complete=complete, control_enabled=False)
 
 
 def query_inventory(census, identities, rows):

@@ -108,6 +108,26 @@ class Transport(ctrl.single.SingleDiscovery):
             self.physical=i
             with patch.dict(sys.modules,{'torch_npu':w._dcat_producers.ops}):
                 row=worker.DedicatedWorker.dcat_visual_step(w,self.stage,data)
+            if self.stage=='budget' and i and self.failure in ('missing_copy','missing_peer','bad_width'):
+                # A coherent size and count are insufficient. The same field
+                # must be present in the read set, undo set and replica layout.
+                row=deepcopy(row)
+                proposal=row['demand']
+                cap=proposal['capacity']
+                inv=cap['inventory']
+                fields=proposal['fields']
+                key=next(k for k in fields if k.endswith('.weight_scale_fp32'))
+                if self.failure=='bad_width':
+                    fields[key]['bytes']-=4
+                    inv['resident_bytes']-=4
+                    inv['readback_bytes'][key]-=4
+                else:
+                    inv['resident_bytes']-=fields.pop(key)['bytes']
+                    inv['logical']-=1
+                    inv['allocations']-=1
+                    if self.failure=='missing_peer':
+                        del inv['readback_bytes'][key]
+                cap['temporary']=workspace(inv)
             if self.stage=='budget' and i and self.failure=='clock':
                 row['demand']['capacity']['at_ns']=1
             if self.stage=='budget' and i and self.failure=='stale':
@@ -184,6 +204,19 @@ class SnapshotBallotTests(TestCase):
                     self.assertEqual(reply['outcome'],'no_write')
                     self.assertEqual(f.stages,['budget','no_write','verify'])
                     self.assertIn('QMM_SET_CAPACITY' if error=='total' else 'IDENTITY',ev['first_refusal']['error'])
+
+    def test_disagreement_before_first_allocation(self):
+        scale=next(n for n in q.PERSISTENT if RECIPES[n].mode=='weight_scale')
+        for fault, reason in (('missing_copy','DERIVED_SET'),('missing_peer','LINEAR_LAYOUT'),
+                              ('bad_width','DERIVED_BYTES')):
+            with self.subTest(fault=fault):
+                f,ev,reply=self.attempt(fault,scale)
+                self.assertEqual(reply['outcome'],'no_write')
+                self.assertEqual((f.allocation_calls,f.writes),(0,0))
+                self.assertEqual(f.stages,['budget','no_write','verify'])
+                self.assertIn('QMM_BARRIER_'+reason,ev['first_refusal']['error'])
+                self.assertFalse(f.paused or f.gate.quarantined)
+                self.assertTrue(all(r['idle_audit'] for r in ev['verify']))
 
     def test_partial_copy_and_late_shortage(self):
         for error,n in [('partial',8),('late',12)]:

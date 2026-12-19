@@ -226,6 +226,7 @@ def query_footprint(cache, width, binding):
     check(cache.profile == 'v41' and heads and not rem, 'V41_TP')
     units = dict(query=heads*cfg['head_dim'], index_query=cfg['index_n_heads']*cfg['index_head_dim'])
     regions = {'weight':[], 'weight_scale':[]}
+    layout = {}
     gaps = []
     for key, path in cache.logical.items():
         role, _ = key
@@ -242,12 +243,15 @@ def query_footprint(cache, width, binding):
         size = units[role]
         expected = dict(weight=((cfg['q_lora_rank'],size),'int8'),
                         weight_scale=((size,),'bfloat16'), weight_scale_fp32=((size,),'float32'))
-        seen = set()
+        # Refer to the exact same pinned layout as BoundInventory.view.
+        # Neither pointer values nor storage identities go on the wire.
+        fields = {}
+        layout[path] = dict(pin=fingerprint([(k,d) for k,_,d in pin.pointers]), fields=fields)
         for label, tensor, desc in pin.pointers:
             if label not in expected:
                 continue
             field = path+'.'+label
-            seen.add(label)
+            fields[label] = desc[2]
             mode = 'weight' if label=='weight' else 'weight_scale'
             shape, dtype = expected[label]
             encoding = desc[6].removeprefix('torch.')
@@ -255,10 +259,11 @@ def query_footprint(cache, width, binding):
                     or tensor.requires_grad or desc[2]!=tensor.numel()*tensor.element_size()):
                 gaps.append(dict(field=field,reason='PHYSICAL_LAYOUT'))
             regions[mode].append(Region(field,desc[:2],desc[2],encoding,mode,backing=desc[2]))
-        if not {'weight','weight_scale'}<=seen:
+        if not {'weight','weight_scale'}<=fields.keys():
             gaps.append(dict(path=path,reason='MISSING_OPERAND'))
     modes = {mode:inventory(items,mode,(OBJECT[mode],BUDGET[mode]))
              for mode, items in regions.items() if items}
-    return dict(binding=binding, modes=modes, unresolved=gaps,
+    return dict(binding=binding, modes=modes, unresolved=gaps, layout=layout,
+                layout_sha256=fingerprint(dict(binding=binding,layout=layout)),
                 physical_layout_complete=not gaps and modes.keys()==regions.keys(),
                 headroom_verified=False, allocated=False, control_enabled=False)

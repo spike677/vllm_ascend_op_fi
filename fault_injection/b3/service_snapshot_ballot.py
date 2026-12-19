@@ -13,6 +13,36 @@ def grant_inputs(operation, rank, boot, scope, mode, cap, fields):
                 mode=mode, capacity=cap, fields=fields)
 
 
+def _linear_fields(mode, paths, readback, fields):
+    """Check the whole named operand set before anyone allocates a copy.
+
+    The linear adapters pin unpadded INT8 weights and one BF16 scale per
+    output channel. An FP32 copy is optional only if it was not observed.
+    Weight offsets, when present, are readback-only. The grouped W13
+    representation has its own byte accounting in check_sizes().
+    """
+    require(mode in ('weight','weight_scale') and all(
+            type(n) is int and n>0 for n in readback.values()), 'QMM_BARRIER_BYTES')
+    mutable = set()
+    allowed = set()
+    for path in paths:
+        weight = path+'.weight'
+        scale = path+'.weight_scale'
+        derived = scale+'_fp32'
+        allowed.update((weight,scale,derived,path+'.weight_offset'))
+        width,tail = divmod(readback[scale],2)
+        require(not tail and width and readback[weight]%width==0, 'QMM_BARRIER_CHANNELS')
+        mutable.add(weight if mode=='weight' else scale)
+        if derived in readback:
+            require(readback[derived]==4*width, 'QMM_BARRIER_DERIVED_BYTES')
+            if mode=='weight_scale':
+                mutable.add(derived)
+    require(readback.keys()<=allowed and fields.keys()==mutable, 'QMM_BARRIER_DERIVED_SET')
+    # The reviewed shards have equal widths. Their bytes need not be
+    # equal. Content is compared separately in the actual replica domains.
+    return fingerprint(dict(fields=fields,readback=readback))
+
+
 def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepared=None):
     from .service_projection_snapshots import BUDGET, snapshot_fields
 
@@ -26,6 +56,7 @@ def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepa
     require(type(start) is type(stop) is int and 0<start<=stop,'QMM_BARRIER_CLOCK')
     receipts=[]
     votes={}
+    layout=None
     generation=None
     for i,(rank,site,row) in enumerate(zip(members,sites,rows,strict=True)):
         record=row['demand']
@@ -61,6 +92,10 @@ def verify_measurement(rows, members, sites, mode, phase, interval, op, *, prepa
             fixed=check_sizes(site['dispatch'],readback,len(members))
         require(fixed<=readback.keys()
                 and all(readback.get(k)==v['bytes'] for k,v in fields.items()),'QMM_BARRIER_READBACK')
+        if not grouped:
+            actual=_linear_fields(mode,paths,readback,fields)
+            require(layout is None or layout==actual, 'QMM_BARRIER_LINEAR_LAYOUT')
+            layout=actual
         require(sum(sizes)==inv['resident_bytes']<=inv['rank_limit']==BUDGET[mode]
                 and max(sizes)==inv['largest_bytes']<=inv['object_limit']==OBJECT[mode]
                 and cap['temporary']==workspace(inv),'QMM_BARRIER_COST')
