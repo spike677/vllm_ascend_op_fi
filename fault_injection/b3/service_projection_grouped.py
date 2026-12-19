@@ -71,7 +71,8 @@ class ScaleRead:
     def __init__(self, rows, spec, module, role, packet, stream, *, batch=None, emission=None, opaque=False, terminal=False, observe_only=False):
         unit = UNITS.get(spec.mode)
         require(type(observe_only) is bool and role in ('w13','w2') and
-                (unit in ('persistent_scale','persistent_weight') if observe_only else
+                ((unit in ('persistent_scale','persistent_weight') or
+                  spec.mode in ('expert_overflow','router_round')) if observe_only else
                  unit in ('producer','consumer_scale','borrowed_input','persistent_scale')), 'GROUP_MODE')
         self.observe_only=observe_only
         require((unit == 'producer') == (emission is not None or opaque)

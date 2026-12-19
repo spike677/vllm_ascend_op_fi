@@ -44,6 +44,9 @@ def locations():
     position=Sources('position_ops:logical_rows','',
                      'position_ops:rotary_operand prepared_text:PreparedText.rotate',
                      'swa_map:operands v41_rotary:SWAReader.rotate','same_computation_distinct_operands')
+    columns=('~ep_route:GatherRoute.scores ~ep_route:GatherRoute.selected ~ep_route:GatherRoute.dispatch_output '
+             '~ep_route:GatherRoute.projection_input ~ep_route:GatherRoute.probabilities '
+             '~ep_route:GatherRoute.unpermuted ~ep_route:GatherRoute.finish ~ep_route:review_routes')
     logits='vocabulary:HeadProjection.apply vocabulary:HeadProjection.gather'
     activation=Sources('!primitives:activation_quant projection:transform_projection',
                        linear+' '+grouped,q,v)
@@ -79,9 +82,10 @@ def locations():
                                     'v41_rotary:SWAReader.consume','contract_only'),
         'mlp_rows':Sources('expert_ops:mlp_rows','mlp:MLPOperand.reader'),
         'router_round':Sources('dispatch_ops:quantize_scores','moe_call:Forward.route '
-                               'moe_call:Forward.dispatch moe_call:Forward.combine'),
+                               'moe_call:Forward.dispatch moe_call:Forward.combine',columns),
         'expert_overflow':Sources('dispatch_ops:checked_dispatch dispatch_ops:overflow_weights',
-                                  'moe_call:Forward.dispatch moe_call:Forward.unpermute moe_call:Forward.finalize'),
+                                  'moe_call:Forward.dispatch moe_call:Forward.unpermute moe_call:Forward.finalize',
+                                  'dispatch_ops:active_overflow '+columns),
         'gate_precision':Sources('gate_ops:reduce_gate','gate_call:GateCall.operand gate_call:GateCall.down_qmm'),
         'vocabulary_int8':Sources('vocabulary_ops:quantized_rows',
                                   'vocabulary_ops:VocabularyPatch.install vocabulary_ops:VocabularyPatch.restore '+logits),

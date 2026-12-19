@@ -12,7 +12,7 @@ from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.quant import same
 from fault_injection.b3.service_expert_ownership import local_experts, natural, require
 from fault_injection.b3.service_expert_replica import whole_expert
-from fault_injection.b3.service_expert_exchange import _digest
+from fault_injection.b3.service_expert_exchange import _digest, _source
 from fault_injection.b3.readonly_v2_rows import request_rows
 from fault_injection.b3.service_expert_scale_write import OwnerWrites
 from .service_ep_gather_return import GatherReturn, capture, check_returns
@@ -318,14 +318,21 @@ class GatherStep(GatherReturn,GatherReads):
 
 def _checked_columns(group,records,layer,step):
     """Validate complete TP replicas, actual DP columns and one joint step."""
-    from fault_injection.b3.service_expert_exchange import _source
     tp,ep,count,k,layouts=group.routing
     require(group.encoding=='W4A8_DYNAMIC' and len(tp)==2 and len(tp[0]) in (1,2)
             and len(records)==len(ep) and len(tp[0])==len(tp[1])
             and (layer,False,1) in layouts,'EP_GATHER_GROUP')
+    return check_column_steps(tp,group.bindings,records,layer,step)
+
+
+def check_column_steps(tp,bindings,records,layer,step):
+    """Cross-check the same DP and TP edges for temporary and persistent readers."""
+    require(len(tp)==2 and len(tp[0])==len(tp[1]) in (1,2)
+            and len(records)==len(bindings)==len(set(tp[0]+tp[1]))==2*len(tp[0])
+            and {b[0] for b in bindings}==set(tp[0]+tp[1]),'EP_GATHER_GROUP')
     columns={rank:[team[i] for team in tp] for team in tp for i,rank in enumerate(team)}
     by_rank={}
-    for binding,r in zip(group.bindings,records,strict=True):
+    for binding,r in zip(bindings,records,strict=True):
         rank,boot=binding[:2]
         require(r['observation']==fingerprint({x:v for x,v in r.items() if x!='observation'})
                 and r['rank']==rank and rank not in by_rank and r['boot']==boot

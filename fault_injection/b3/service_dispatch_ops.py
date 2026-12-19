@@ -137,6 +137,38 @@ def overflow_weights(plan, weights, contract):
     return torch.where(mask,torch.zeros_like(weights),weights),stats
 
 
+def active_overflow(plan, weights, contract):
+    """Apply the usual capacity rule in the proved active-row domain only.
+
+    The inverse permutation includes inactive slots. Compact *after* checking
+    the entire dispatch, preserving the actual order within each expert.
+    Restoring output coordinates must not materialize new padding values.
+    """
+    require(isinstance(plan,Dispatch) and weights.dtype in _FLOAT
+            and weights.shape==(len(plan.logical),plan.width), 'MOE_ACTIVE_WEIGHTS')
+    rows=plan.valid
+    require(bool(rows) and rows==tuple(sorted(set(rows))) and
+            all(type(i) is int and 0<=i<len(plan.logical) for i in rows), 'MOE_ACTIVE_ROWS')
+    if len(rows)==len(plan.logical):
+        return overflow_weights(plan,weights,contract)
+    local={row:i for i,row in enumerate(rows)}
+    compact=Dispatch(tuple(plan.logical[i] for i in rows),tuple(range(len(rows))),
+                     tuple((local[i],j) for i,j in plan.local_order if i in local),
+                     plan.local_start,plan.local_end,plan.mapping,plan.width)
+    index=torch.tensor(rows,dtype=torch.long,device=weights.device)
+    active=weights.index_select(0,index)
+    result,stats=overflow_weights(compact,active,contract)
+    for key in ('last_kept','first_omitted'):
+        if key in stats:
+            i,j=stats[key]
+            stats[key]=(rows[i],j)
+    if result is active:
+        return weights,stats
+    updated=weights.clone()
+    updated.index_copy_(0,index,result)
+    return updated,stats
+
+
 def compare_selection(before, after):
     """Caller matches two original, inner selectors by deployment and batch identity."""
     require(before.valid==after.valid and len(before.mapping)==len(after.mapping)
