@@ -1,4 +1,4 @@
-"""Cross-check replicated visual and communication targets in a measured DP2 census.
+"""Cross-check replicated visual, projection and communication targets in a measured DP2 census.
 
 Read-only matching never supplies an activation grant. The complete launch and
 ordered memberships must still agree at activation and on the pinned binding.
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_admission import location_identity
 from fault_injection.b3.service_catalogue import CONTRACTS, PATCH_NAMES
-from .service_replicas import verify_identity
+from .service_replicas import inventory_receipt, verify_identity
 from .service_transition_evidence import _check as require
 
 
@@ -140,3 +140,180 @@ def tp_inventory(census, identities, rows):
         run=census['run'], profile=model, api_count=census['api_count'], ep=census['ep'],
         groups=[groups[0],groups[1]], witnesses=witness, name=TP_NAME, version=spec.version,
         mode=spec.mode, gain=spec.gain)))
+
+
+def _query_binding(row, identity, manifest, plan, roles):
+    """Recompute the Worker closure from receipts, never from weight contents."""
+    from fault_injection.b3.service_projection_binding import ROOTS, SUFFIX, stamp
+    proof = row['projection_inventory']
+    require(proof['profile'] == 'v41' and proof['artifact_scope'] == plan['scope']
+            and proof['manifest'] == manifest and proof['executable'] is False
+            and proof['calls_observed'] is proof['qualification_granted'] is False
+            and fingerprint(proof['sharing']) == fingerprint(plan['sharing']), 'V41_MANIFEST')
+    records = proof['records']
+    logical = [(r['role'], r['layer']) for r in records]
+    require(proof['declared'] == proof['selected'] == len(records) == len(roles)
+            and fingerprint(logical) == fingerprint(roles), 'V41_DECLARED_ROLES')
+    inventory_receipt(identity, proof)
+    worker = stamp(identity)
+    query = {(r['role'], r['layer']): r for r in records if r['role'] in ('query', 'index_query')}
+    roots = [root for root in ROOTS if all(x['logical'] == f'{root}.{i}.' + SUFFIX[role]
+                                          for (role, i), x in query.items())]
+    require(query and len(roots) == 1, 'V41_QUERY_PATH')
+    links = proof['attention']
+    require(links['routing_observed'] is links['consumption_proven'] is
+            links['qualification_granted'] is False and links['manifest'] == manifest
+            and fingerprint([links['tp'], links['rank']]) == fingerprint([identity['tp'], row['rank']])
+            and links['links_sha256'] == fingerprint(dict(rows=links['layers'],
+                upstream=links['upstream_unresolved'], worker=worker, epoch=identity['boot'],
+                manifest=manifest)), 'V41_LINK_IDENTITY')
+    return proof, query, links
+
+
+def _attention_edges(plan, width):
+    from fault_injection.b3.service_v41_links import _readers
+    cfg, sharing = plan['geometry'], plan['sharing']
+    kv = _readers(sharing['kv'], 'readers')
+    top = _readers(sharing['indices'], 'topk_readers')
+    pivot = sharing['candidates']['source']
+    heads, rem = divmod(cfg['num_attention_heads'], width)
+    require(heads and not rem and cfg['index_n_heads'] > 0 and set(kv) == set(top)
+            and pivot == cfg['candidate_source_layer_id'] and pivot in top.values()
+            and list(dict.fromkeys(top.values())) == cfg['index_source_layer_ids']
+            and list(dict.fromkeys(kv.values())) == cfg['kv_source_layer_ids'], 'V41_READER_PLAN')
+    edges = {}
+    for i in range(cfg['num_hidden_layers']):
+        source = top.get(i)
+        filtered = source is not None and source > pivot
+        edges[i] = dict(layer_idx=i, compress_ratio=cfg['compress_ratios'][i],
+                        kv_source_layer=kv.get(i), index_source_layer=source,
+                        is_kv_source=kv.get(i)==i, is_index_source=source==i,
+                        is_candidate_source=i==pivot, uses_candidate_filter=filtered,
+                        candidate_producer=pivot if filtered and source==i else None)
+    return heads, edges
+
+
+def _query_layer(layer, edge, query, interval, index_heads):
+    i = edge['layer_idx']
+    require(fingerprint({k:layer[k] for k in edge}) == fingerprint(edge), 'V41_SOURCE_CHAIN')
+    expected = dict(layout='replicated', heads=[0,index_heads]) if edge['is_index_source'] else None
+    require(fingerprint(layer['local_heads']) == fingerprint(interval), 'V41_MAIN_PARTITION')
+    require(fingerprint(layer['index_partition']) == fingerprint(expected), 'V41_INDEX_REPLICA')
+    route = layer['main_route']
+    require(route in ('module','cv_module','cv_quantize_matmul')
+            and layer['registration'].split('.')[-4:] == ['layers',str(i),'self_attn','v41_attn'],
+            'V41_READER_ROUTE')
+    items = [query['query',i]]
+    if edge['is_index_source']:
+        items.append(query['index_query',i])
+    for obj in items:
+        require(obj.get('path') == obj['logical'] and obj['fused_widths'] is None
+                and obj['reason'] == 'RUNTIME_READER_AND_RESTORE_UNPROVEN'
+                and obj['aliases'] == [], 'V41_QUERY_STORAGE')
+    require(layer['weight'] == items[0]['path'], 'V41_QUERY_OWNER')
+    return dict(route=route, registration=layer['registration'],
+                modules=[(x['path'], x['module'], x['method']) for x in items])
+
+
+def _query_budgets(rows, cfg, heads):
+    """Keep rank budgets separate. Even identical replicas need their own backup."""
+    from fault_injection.b3.service_snapshot_budget import OBJECT, BUDGET
+    main_width = heads*cfg['head_dim']
+    index_width = cfg['index_n_heads']*cfg['index_head_dim']
+    query_count = cfg['num_hidden_layers']
+    index_count = len(cfg['index_source_layer_ids'])
+    count = query_count + index_count
+    channels = main_width*query_count + index_width*index_count
+    reports = []
+    for row in rows:
+        proof = row['projection_inventory']
+        data = proof.get('query_storage')
+        if not data or data.get('binding')!=proof['binding'] or data.get('physical_layout_complete') is not True:
+            reports.append(dict(rank=row['rank'], reason='PHYSICAL_LAYOUT_UNPROVEN'))
+            continue
+        modes = data['modes']
+        require(data['headroom_verified'] is data['allocated'] is data['control_enabled'] is False
+                and data['unresolved']==[] and set(modes)=={'weight','weight_scale'},
+                'V41_QUERY_BUDGET')
+        for mode, item in modes.items():
+            require(item['mode']==mode and item['rank_limit']==BUDGET[mode]
+                    and item['object_limit']==OBJECT[mode]
+                    and type(item['resident_bytes']) is int and type(item['largest_bytes']) is int
+                    and 0<item['largest_bytes']<=item['resident_bytes']
+                    and item['within_scope'] is (not item['gaps'])
+                    and (not item['within_scope'] or (item['largest_bytes']<=OBJECT[mode]
+                         and item['resident_bytes']<=BUDGET[mode])), 'V41_QUERY_LIMITS')
+        w, s = modes['weight'], modes['weight_scale']
+        require(w['allocations']==w['logical']==count
+                and w['resident_bytes']==channels*cfg['q_lora_rank']
+                and w['largest_bytes']==max(main_width,index_width)*cfg['q_lora_rank']
+                and count<=s['allocations']==s['logical']<=2*count
+                and 2*channels<=s['resident_bytes']<=6*channels
+                and 4*min(main_width,index_width)*(s['logical']-count)
+                    <= s['resident_bytes']-2*channels
+                    <= 4*max(main_width,index_width)*(s['logical']-count), 'V41_QUERY_FOOTPRINT')
+        reports.append(dict(rank=row['rank'], modes=modes))
+    return dict(workers=reports, limits_only=True, allocated=False, headroom_verified=False,
+                complete=all('modes' in r for r in reports), control_enabled=False)
+
+
+def query_inventory(census, identities, rows):
+    """Read-only per-layer intersection of the two actual TP groups.
+
+    The binding and link digests are local to one Worker boot. The two
+    engines compare logical rows, never allocator addresses or tensor bytes.
+    """
+    from fault_injection.b3.service_projection_plan import installed
+    digest, doc = installed()
+    plan = doc['models']['v41']
+    cfg = plan['geometry']
+    roles = sorted((r['role'], i) for r in plan['families'] for i in r['layers'])
+    groups = census['tp']
+    members = groups[0] + groups[1]
+    width = census['width']
+    require(census['profile']=='v41' and len(members)==len(set(members))==len(identities)==len(rows)
+            and len(groups[0])==len(groups[1])==width and set(census['boots'])==set(members),
+            'V41_ROSTER')
+    heads, edges = _attention_edges(plan, width)
+    errors, bound, witnesses = {}, {}, []
+    for n, (rank, worker, row) in enumerate(zip(members, identities, rows, strict=True)):
+        engine, slot = divmod(n, width)
+        require(row['rank']==worker['rank']==rank and row['engine']==engine
+                and row['run']==census['run'] and row['boot']==worker['boot']==census['boots'][rank]
+                and worker['tp']==groups[engine] and worker['ep']==census['ep'], 'V41_RESOLVE')
+        proof, query, links = _query_binding(row, worker, digest, plan, roles)
+        interval = [slot*heads,(slot+1)*heads]
+        witnesses.append(dict(rank=rank, engine=engine, boot=row['boot'], main_heads=interval,
+                              binding=proof['binding'], links=links['links_sha256']))
+        layers = {r['layer_idx']:r for r in links['layers']}
+        require(len(layers)==len(links['layers']) and layers.keys()<=edges.keys()
+                and all(type(k) is int for k in layers), 'V41_DUPLICATE_LAYER')
+        for i, edge in edges.items():
+            try:
+                require(i in layers and str(i) not in links['unresolved'], 'V41_LOCAL_UNRESOLVED')
+                require(str(i) not in links['upstream_unresolved'], 'V41_UPSTREAM_UNRESOLVED')
+                fact = _query_layer(layers[i], edge, query, interval, cfg['index_n_heads'])
+                require(bound.setdefault(i,fact)==fact, 'V41_READER_DISAGREEMENT')
+            except ValueError as exc:
+                errors.setdefault(i, []).append(dict(rank=rank, reason=str(exc)))
+    # Missing publishers also invalidate all dependent layers, even if an
+    # inconsistent receipt claims those readers are locally intact.
+    for i, edge in edges.items():
+        sources = {edge['kv_source_layer'], edge['index_source_layer']}
+        if edge['uses_candidate_filter']:
+            sources.add(cfg['candidate_source_layer_id'])
+        missing = sorted((sources-{i}).intersection(errors))
+        if missing:
+            errors.setdefault(i, []).append(dict(upstream=missing, reason='V41_SOURCE_UNAVAILABLE'))
+    valid = sorted(edges.keys()-errors.keys())
+    try:
+        storage = _query_budgets(rows, cfg, heads)
+    except (KeyError, ValueError, AttributeError, TypeError) as exc:
+        storage = dict(complete=False, control_enabled=False, reason=str(exc)[:120])
+    return dict(manifest=digest, artifact_scope=plan['scope'], workers=witnesses, storage=storage,
+                bound_layers=valid, unresolved={str(i):e for i,e in errors.items()},
+                index_sources=[i for i in valid if edges[i]['is_index_source']],
+                replicated_index_heads=cfg['index_n_heads'], sharing=plan['sharing'],
+                local_readers=[dict(**edges[i], **bound[i]) for i in valid],
+                candidate_only=bool(valid), complete=len(valid)==len(edges),
+                calls_observed=False, control_enabled=False, qualification_granted=False)

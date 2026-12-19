@@ -6821,8 +6821,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod130",
-    "next_action": "V4.1 分片、索引与共享位置的双引擎恢复适配差异复核，区分 .88 与参考栈。",
-    "updated_at": "2026-12-19T11:23:14+08:00",
+    "next_action": "核固定提交打包、离库安装只读入口、升级回退及无设备环境，保留 0.34 现场差异。",
+    "updated_at": "2026-12-19T11:27:52+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6842,7 +6842,7 @@
     },
     "device_hold": "RESUMED",
     "primitive_architecture": {
-      "state": "dev130_paired_review_complete",
+      "state": "dev131_v41_query_readonly",
       "after": [
         "5a",
         "5b",
@@ -8390,12 +8390,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T11:23:14+08:00",
+    "at": "2026-12-19T11:27:52+08:00",
     "head_at_check": "14d168dd",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "V4.1 分片、索引与共享位置的双引擎恢复适配差异复核，区分 .88 与参考栈。",
-    "status": "qprod130 第 21 行明确为逐投影原尺度峰值乘 64 后填充。175 对重新关联。V4.1 只读分片与来源验证中。",
+    "action": "核固定提交打包、离库安装只读入口、升级回退及无设备环境，保留 0.34 现场差异。",
+    "status": "V4.1 全配置合成回执的 79 项定向和 1449 项主机回归通过，2 项待 Linux。未授写权限。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9128,7 +9128,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/visual-readers50.md": "b7d4629c2f0084fc3e44f28f1b94c200260fc3074523d63fc75749be38473be4",
       "fault_injection/b3/service_moe.py": "16bc258bb4afa857e70cc01af723b601a32622610843e2c73d0f07f3f1a395a4",
       "fault_injection/b3/service_visual_cache.py": "30e2efc73643e94d4e36fa3f0fa9e5c56b401fd4b12c73bef6a06b508b5402c0",
-      "pyproject.toml": "2f9e064a78e79df48c8aad54d525e5e062db48194461cfd464fa5f21922f8e2d",
+      "pyproject.toml": "5ef71f0f0524e9cc4b754fd605c6c2a4282efde39346d30cb33569ca0a4d3d1c",
       "tests/product_tools/replay_dp2_edges.py": "f4e58c7f967267440bc96a9279bee6b85321612c2c1e544e5f6cf8ce6c7b8fcb",
       "tests/product_tools/replay_moe_config.py": "1213d5b7e77e5254035b3bad2e8c5cce37160f02337c457f511f08a888a9331c",
       "tests/product_tools/replay_replica_gather.py": "689936381140993218c6106dbdaf552c021cf65f557907a3c9f3b104a3497b0e",
@@ -9236,7 +9236,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-v3-dev54-dp2-a.json": "f5d8d80d568aff5d09eed3544d656eb8724eb688916e20d71f5fdfd34c244ebd",
       "dcatpfi_tools/service_replica_cache.py": "169039678807443b599771b6bbc611721e306e6d2f09d4d77d1b796fd293b5ce",
       "dcatpfi_tools/service_replica_switch.py": "440ebd6b48e0f6eeb75f241bf72c009a17fd6f41f5266a83d7238348dd95371e",
-      "dcatpfi_tools/service_replica_target.py": "bca3c89fc89eb45dd77bfc927ea8079eff4022ec5ef58376e42b364e60779a1e",
+      "dcatpfi_tools/service_replica_target.py": "cd57567729c969a3c0acb309a79659e4b0984e7eead7fd53ff013cb87868b516",
       "tests/product_tools/test_replica_switch.py": "df5899547a8d05a8d278d3cc93e19c5375ee58b249042c6a75ec95336dd30408",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev55.json": "e37b3ab436ede0a8a545dd9352f7c23b4245ba67b2ab05511b8e8ae1b18e787d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cli-installed-dev55.json": "2eae9e5c1c40ee67d38372c74eaeee023b1086762ec78e5fce0eff577a92e530",
@@ -9282,7 +9282,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev60-final.json": "9be8330707e53255fef37506f2288f77df2b62ae5b65e6b4ed6cf8631ab2c726",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/communication38.md": "e1d04c29b521be0d7aca87ca306f6d7bd7e6bf28d3f3e40d63ac18296eaa307e",
       "dcatpfi_tools/service_tp_observer.py": "623deee5ded9ab297ae4131aed62ce483d0da8ed9e1217b0763fa107460bd65a",
-      "dcatpfi_tools/service_discovery.py": "a9639f8388f7835abbcd864fb696b86fa3bccbd9477d25ac81fcc31f92ba106c",
+      "dcatpfi_tools/service_discovery.py": "6d6f8b75c458ad8850c857658a1319ecafdb4de2521ed8463dd3faacf3027d7b",
       "tools/service_validation/visual_discovery.py": "277d4b18848cfd78e5ab544a7a4accd10cb1b936c0a1b554d562f812aedb7966",
       "tools/service_validation/collective_observation_review.py": "34cfd4f841af3c470ff05d731788b280d0414a28df71f9efce3c435c72ee2b92",
       "tests/product_tools/test_tp_observer.py": "8ac4e1f560636914b35b8d1524fbb76954c509ce03ea1cf1aed65fd89e8e00a9",
@@ -9371,7 +9371,7 @@
       "tests/product_tools/test_tp_hccl_review.py": "6193cc40778f90af4a10d3546541a4b2731c0688bcce8e740cafb380bc87d89b",
       "tests/product_tools/test_tp_local_review.py": "c64bcec90c87393c577b00f4547cc37b130c60b27c08cf700f06bcdb1488c42e",
       "tests/product_tools/test_tp_profile_review.py": "dd1d9e33978f416a1b409065c33e2bbaac1a372abe330d4df1dedfc912c3814b",
-      "dcatpfi_tools/service_replicas.py": "90ca149ad450c994f550e58883083287eaa5f68da91f920a1cf0099568bffadc",
+      "dcatpfi_tools/service_replicas.py": "14644eaf7d878df296b405aa4ec3841e885a4768f3273affe28a403c4d8674a4",
       "tools/service_validation/tp_replica_review.py": "c1bea390c3c3b41fde89a6296fadc08f0a597f7c5b9387782ffc01189022435e",
       "tests/product_tools/test_tp_replica.py": "a5fdf95448bc1d02c7e52402f671e30b0ebd5986dfdf1094933045855d0cbb37",
       "tests/product_tools/test_tp_replica_review.py": "03a064055d8e2a937ef430bbe9b9aa7a53db3e4ded7491b5ea6a025000446f17",
@@ -9713,7 +9713,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/installed-paired120.json": "4fd423862c0c56fa9d3ead700c6bf808a4656efe060b321741323aa67074ade2",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-coverage119.json": "638ef67ad6e2c27f1c6a208f42c0fd8bcea468c31cab6e1d436a3733885d654b",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/display-replay120.json": "5ed69520bbb63b55286a1f184c63bc9c60dbe2727a630d339763b28a121ade48",
-      "dcatpfi_tools/service_discovery_report.py": "6350d661002a6d017083605921cfdfac0b682e5afeb9dc2a9c3aa9f755483779",
+      "dcatpfi_tools/service_discovery_report.py": "aaf3b0b13df245efe9b414f56625a05712ffd0d12984c6a8310aa32519bb210e",
       "dcatpfi_tools/b3_cli.py": "3fd81aa373d43e33a3ae7c8ac907f48b6d581a8f46cba1f35623d5136ebcb7dd",
       "tests/product_tools/test_discovery_report.py": "6a560935f31a232f5937400cff48af04e7fd2688dba6a4ef12dc9875f6e30dbf",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev122.json": "47190c87051a72a40c08b7a3d76da28c23256be9ecf79742b20645122ea30396",
@@ -9862,7 +9862,9 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev130b.json": "87e35ad599e291af71315580b4bbcf0f883a7c77738152f1bcf7677660036248",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev130b.md": "d7f7c57d00f4d4e4f79633fc295b98b3f7e7261fd8f5fc55820ea1d38e46cd3a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev130b.md": "8b1431c69e1a15374c422209857588b88e67d0a0a258daf665e89f21f46fba75",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev130b.json": "2685a8153e35e6458a6efaf4fbcdcbd9b5a9fa52e15f8119b67b393e0585a8f3"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev130b.json": "2685a8153e35e6458a6efaf4fbcdcbd9b5a9fa52e15f8119b67b393e0585a8f3",
+      "tests/product_tools/test_v41_replica_inventory.py": "2f718156650bef857ca1def63ba460debdd91a39657f080898480707abcc4cb0",
+      "fault_injection/b3/service_v41_links.py": "06033b27df95debc61ccd7f0d18b542cc71d691293928e0a33fbb51f83754eae"
     },
     "preflight_only": [
       "qkl12",
@@ -16214,6 +16216,16 @@
       "paired": "qprod130-paired-replay130.json",
       "current_run_verified": true,
       "review_replay": "replay-after-qprod130.json"
+    },
+    "dev131": {
+      "stage": "source_review",
+      "authority": "read_only",
+      "scope": "V4.1 公开 1214 配置的双引擎 TP8/EP16 启动清单，主查询与索引读者、逐秩快照上限和代际复核",
+      "source_tests": 1449,
+      "only_cpu": true,
+      "qualification_granted": false,
+      "field_identity_verified": false,
+      "devices_used": false
     }
   },
   "device_hold": {

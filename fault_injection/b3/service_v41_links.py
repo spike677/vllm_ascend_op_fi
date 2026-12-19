@@ -209,3 +209,56 @@ class AttentionLinks:
                     links_sha256=fingerprint(dict(rows=valid,upstream=blocked,worker=self.cache.identity,
                                                   epoch=self.cache.epoch,manifest=self.cache.digest)),
                     routing_observed=False,consumption_proven=False,qualification_granted=False)
+
+
+def query_footprint(cache, width, binding):
+    """Price both query projections from pinned metadata, with no device read.
+
+    This is a static scope check. It cannot certify NZ packing, available
+    workspace, values of derived scales, cache safety or an all-rank ballot.
+    Storage keys and addresses never leave this process.
+    """
+    from .service_snapshot_budget import Region, inventory, OBJECT, BUDGET
+
+    cfg = cache.geometry
+    check(type(width) is int and width>0, 'V41_TP')
+    heads, rem = divmod(cfg['num_attention_heads'], width)
+    check(cache.profile == 'v41' and heads and not rem, 'V41_TP')
+    units = dict(query=heads*cfg['head_dim'], index_query=cfg['index_n_heads']*cfg['index_head_dim'])
+    regions = {'weight':[], 'weight_scale':[]}
+    gaps = []
+    for key, path in cache.logical.items():
+        role, _ = key
+        if role not in units:
+            continue
+        pin = cache.pins.get(key)
+        if pin is None:
+            gaps.append(dict(path=path, reason='UNBOUND'))
+            continue
+        if pin.split is not None or pin.path!=path or cache.aliases[key]!={key}:
+            gaps.append(dict(path=path, reason='UNRESOLVED_STORAGE'))
+        if any(label=='scale_bias' for label,_,_ in pin.pointers):
+            gaps.append(dict(path=path, reason='UNREVIEWED_DERIVATIVE'))
+        size = units[role]
+        expected = dict(weight=((cfg['q_lora_rank'],size),'int8'),
+                        weight_scale=((size,),'bfloat16'), weight_scale_fp32=((size,),'float32'))
+        seen = set()
+        for label, tensor, desc in pin.pointers:
+            if label not in expected:
+                continue
+            field = path+'.'+label
+            seen.add(label)
+            mode = 'weight' if label=='weight' else 'weight_scale'
+            shape, dtype = expected[label]
+            encoding = desc[6].removeprefix('torch.')
+            if (desc[3] or desc[4]!=shape or encoding!=dtype or not tensor.is_contiguous()
+                    or tensor.requires_grad or desc[2]!=tensor.numel()*tensor.element_size()):
+                gaps.append(dict(field=field,reason='PHYSICAL_LAYOUT'))
+            regions[mode].append(Region(field,desc[:2],desc[2],encoding,mode,backing=desc[2]))
+        if not {'weight','weight_scale'}<=seen:
+            gaps.append(dict(path=path,reason='MISSING_OPERAND'))
+    modes = {mode:inventory(items,mode,(OBJECT[mode],BUDGET[mode]))
+             for mode, items in regions.items() if items}
+    return dict(binding=binding, modes=modes, unresolved=gaps,
+                physical_layout_complete=not gaps and modes.keys()==regions.keys(),
+                headroom_verified=False, allocated=False, control_enabled=False)

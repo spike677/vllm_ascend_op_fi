@@ -1,0 +1,208 @@
+"""A full DP2/V4.1 read-only capture assembled with real binding methods on CPU."""
+import asyncio
+from copy import deepcopy
+from hashlib import sha256
+import json
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from dcatpfi_tools import service_discovery as discovery
+from dcatpfi_tools.service_replicas import capture_id, merge_views
+from fault_injection.b3.environment import fingerprint
+from fault_injection.b3.service_projection_binding import BoundInventory, stamp
+from fault_injection.b3.service_v41_links import AttentionLinks
+from test_projection_manifest import release
+from test_discovery_report import CAT, NAME, SHA, startup
+from test_v41_links import fixture
+
+
+def prepare(*, dense=False):
+    digest, doc = release()
+    result = asyncio.run(startup(8))
+    runner, _, _, layers = fixture()
+    if dense:
+        import torch
+        for i, layer in enumerate(layers):
+            modules = [layer.self_attn.wq_b]
+            if layer.self_attn.indexer is not None:
+                modules.append(layer.self_attn.indexer.wq_b)
+            for mod in modules:
+                width = mod.weight.shape[1]
+                mod.weight = torch.empty(mod.weight.shape,dtype=torch.int8)
+                mod.weight_scale = torch.empty(width,dtype=torch.bfloat16)
+                mod.weight_scale_fp32 = torch.empty(width,dtype=torch.float32)
+    for identity, row in zip(result['identity'], result['sites'], strict=True):
+        cache = BoundInventory(runner,identity,identity['boot'],digest,doc['models']['v41'])
+        links = AttentionLinks(cache,runner,identity)
+        worker = SimpleNamespace(model_runner=runner, _dcat_service_identity=identity,
+                                 _dcat_projection_cache=(cache,None),
+                                 _dcat_projection_attention=(links,None))
+        discovery.projection_sites(worker,[NAME],row)
+    return json.loads(json.dumps(result)), (digest,doc)
+
+
+def rebind_links(record, pos):
+    # Recompute a valid local assertion to exercise independent group checks.
+    links = record['sites'][pos]['projection_inventory']['attention']
+    identity = record['identity'][pos]
+    links['links_sha256'] = fingerprint(dict(rows=links['layers'], upstream=links['upstream_unresolved'],
+        worker=stamp(identity), epoch=identity['boot'], manifest=links['manifest']))
+
+
+class ReplicaReaderTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.original, cls.plan = prepare(dense=True)
+
+    def setUp(self):
+        mock = patch('fault_injection.b3.service_projection_plan.installed',return_value=self.plan)
+        mock.start()
+        self.addCleanup(mock.stop)
+        self.rec = deepcopy(self.original)
+
+    def read(self, **kw):
+        summary = merge_views([self.rec],**kw)
+        self.assertFalse(summary['qualification_granted'] or summary['control_enabled'])
+        view = summary['query_inventory']
+        self.assertFalse(view['control_enabled'] or view['calls_observed'] or view['qualification_granted'])
+        return view
+
+    def test_two_engines_use_tp_order_not_rank_number(self):
+        v = self.read()
+        self.assertTrue(v['complete'])
+        self.assertEqual(v['bound_layers'], list(range(40)))
+        self.assertEqual(v['index_sources'], [2,8,14,20,24,28,32,36])
+        self.assertEqual(v['replicated_index_heads'], 32)
+        self.assertEqual([x['rank'] for x in v['workers']],self.rec['members'])
+        self.assertEqual([x['main_heads'] for x in v['workers']],[[8*i,8*(i+1)] for i in range(8)]*2)
+        self.assertEqual(len({x['links'] for x in v['workers']}),16)
+        rows = v['local_readers']
+        self.assertEqual(rows[20]['candidate_producer'],None)
+        self.assertTrue(rows[20]['is_candidate_source'])
+        self.assertEqual(rows[28]['candidate_producer'],20)
+        self.assertEqual(rows[39]['kv_source_layer'],20)
+        self.assertEqual(rows[39]['index_source_layer'],36)
+        self.assertEqual(rows[2]['route'],'cv_quantize_matmul')
+        self.assertEqual(v['artifact_scope'],'public_candidate_not_field')
+
+    def test_independent_partition_and_reader_rejections(self):
+        for i, key, value, missing, reason in (
+                (5,'local_heads',[48,56],[5],'V41_MAIN_PARTITION'),
+                (24,'index_partition',dict(layout='replicated',heads=[0,4]),range(24,28),'V41_INDEX_REPLICA'),
+                (28,'candidate_producer',24,range(28,32),'V41_SOURCE_CHAIN'),
+                (39,'kv_source_layer',36,[39],'V41_SOURCE_CHAIN'),
+                (20,'index_source_layer',14,range(20,40),'V41_SOURCE_CHAIN'),
+                (19,'main_route','module',[19],'V41_READER_DISAGREEMENT'),
+                (7,'weight','bad.path',[7],'V41_QUERY_OWNER')):
+            with self.subTest(key=key):
+                self.rec = deepcopy(self.original)
+                self.rec['sites'][-1]['projection_inventory']['attention']['layers'][i][key] = value
+                rebind_links(self.rec,-1)
+                v = self.read()
+                self.assertFalse(v['complete'])
+                self.assertEqual(set(v['bound_layers']),set(range(40))-set(missing))
+                self.assertEqual(v['unresolved'][str(i)][0],
+                                 dict(rank=self.rec['members'][-1],reason=reason))
+
+    def test_stale_or_missing_report(self):
+        for failure, reason in (('boot','INVENTORY_BINDING'),('links','V41_LINK_IDENTITY'),
+                                ('missing','projection_inventory'),('wrong','V41_MANIFEST')):
+            with self.subTest(failure=failure):
+                self.rec = deepcopy(self.original)
+                row = self.rec['sites'][8]
+                if failure=='boot':
+                    row['projection_inventory'] = self.rec['sites'][0]['projection_inventory']
+                elif failure=='links':
+                    row['projection_inventory']['attention'] = self.rec['sites'][0]['projection_inventory']['attention']
+                elif failure=='missing':
+                    row.pop('projection_inventory')
+                else:
+                    row['projection_inventory']['artifact_scope']='development_dummy'
+                v = self.read()
+                self.assertFalse(v['candidate_only'] or v['complete'])
+                self.assertIn(reason,v['reason'])
+
+    def test_second_engine_loses_publisher(self):
+        links = self.rec['sites'][14]['projection_inventory']['attention']
+        links['layers'].pop(20)
+        links['unresolved']['20']='V41_SHARED_REPLACED'
+        rebind_links(self.rec,14)
+        v = self.read()
+        self.assertEqual(v['index_sources'],[2,8,14])
+        self.assertEqual(v['bound_layers'],list(range(20)))
+        self.assertIn(20,v['unresolved']['39'][0]['upstream'])
+
+    def test_missing_worker_is_not_an_incomplete_site(self):
+        self.rec['sites'].pop()
+        with self.assertRaisesRegex(ValueError,'API_WORKERS'):
+            self.read()
+
+    def test_recheck_before_stop(self):
+        self.rec.update(phase='before_stop', operation=capture_id(self.rec['frontend'],'before_stop'),
+                        startup_sha256=sha256(json.dumps(self.original,sort_keys=True,
+                                                       ensure_ascii=False).encode()).hexdigest())
+        self.assertTrue(self.read(startup=[self.original])['complete'])
+        worker = self.rec['identity'][12]
+        proof = self.rec['sites'][12]['projection_inventory']
+        proof['records'][1]['layout_sha256']='f'*64
+        proof['binding']=fingerprint(dict(epoch=worker['boot'],identity=stamp(worker),
+                                          selection=proof['selection'],records=proof['records']))
+        v = self.read(startup=[self.original])
+        self.assertFalse(v['complete'])
+        self.assertIn('V41_BINDING_DRIFT',v['reason'])
+
+    def test_scope_budget_keeps_replicas_and_derived_tensors(self):
+        storage = self.read()['storage']
+        self.assertTrue(storage['complete'])
+        self.assertFalse(storage['allocated'] or storage['headroom_verified'])
+        self.assertEqual(len(storage['workers']),16)
+        for proof in storage['workers']:
+            weight = proof['modes']['weight']
+            scale = proof['modes']['weight_scale']
+            self.assertEqual((weight['allocations'],weight['resident_bytes']),(48,240<<20))
+            self.assertEqual(weight['gaps'],[dict(reason='SET_LIMIT',excess=112<<20)])
+            self.assertFalse(weight['within_scope'])
+            self.assertTrue(scale['within_scope'])
+            self.assertEqual((scale['allocations'],scale['resident_bytes']),(96,48*4096*6))
+        # Tampering with a budget must never cause discovery to authorize a write.
+        proof = self.rec['sites'][10]['projection_inventory']['query_storage']
+        proof['modes']['weight'].update(gaps=[],within_scope=True)
+        view = self.read()
+        self.assertTrue(view['complete'])
+        self.assertFalse(view['storage']['complete'])
+        self.assertIn('V41_QUERY_LIMITS',view['storage']['reason'])
+        proof['modes']['weight']['resident_bytes'] //= 2
+        view = self.read()
+        self.assertIn('V41_QUERY_FOOTPRINT',view['storage']['reason'])
+
+    def test_expanded_tensors_are_not_dense_budget_evidence(self):
+        runner, identity, cache, _ = fixture()
+        from fault_injection.b3.service_v41_links import query_footprint
+        report = query_footprint(cache,len(identity['tp']),cache.view(
+            runner,identity,identity['boot'])['binding'])
+        self.assertFalse(report['physical_layout_complete'])
+        self.assertTrue(any(g['reason']=='PHYSICAL_LAYOUT' for g in report['unresolved']))
+        self.rec['sites'][12]['projection_inventory']['query_storage'] = report
+        info = self.read()['storage']
+        self.assertFalse(info['complete'])
+        self.assertEqual(info['workers'][12]['reason'],'PHYSICAL_LAYOUT_UNPROVEN')
+
+    def test_local_report_exposes_only_static_bounds(self):
+        from dcatpfi_tools.service_discovery_report import summarize, lines
+        result = summarize([self.rec], CAT, SHA)
+        display = '\n'.join(lines(result,True))
+        self.assertIn('按 TP 组核到 40 层',display)
+        self.assertIn('251,658,240 字节',display)
+        self.assertIn('超出单秩上限',display)
+        self.assertIn('1,179,648 字节',display)
+        self.assertIn('1,179,648 字节，上限 4,194,304 字节，未超出静态上限',display)
+        self.assertIn('未取得写入资格',display)
+        self.assertFalse(result['control_enabled'] or result['qualification_granted'])
+        self.assertEqual(next(iter(result['variants'].values()))['stage'],'inventory')
+        self.rec['sites'][8]['projection_inventory']['attention']['layers'][24]['local_heads']=[1,9]
+        rebind_links(self.rec,8)
+        display = '\n'.join(lines(summarize([self.rec], CAT, SHA), True))
+        self.assertIn('第 24 层 · 秩 ',display)
+        self.assertIn('V41_MAIN_PARTITION',display)
+        self.assertIn('上游层 [24]',display)

@@ -6,7 +6,7 @@ import re
 
 from .b3_display import bound_locations
 from .service_replicas import merge_views, natural, require
-from fault_injection.b3.environment import fingerprint
+from .service_replicas import inventory_receipt as _inventory
 
 
 def _unique(pairs):
@@ -15,38 +15,6 @@ def _unique(pairs):
         require(key not in record, 'DUPLICATE_FIELD')
         record[key] = value
     return record
-
-
-def _inventory(identity, report):
-    """Reconcile the reported physical references without inspecting user weights."""
-    from fault_injection.b3.service_projection_binding import stamp
-
-    records = report['records']
-    require(report['profile'] == identity['profile'] and report['executable'] is False
-            and report['calls_observed'] is False and report['qualification_granted'] is False
-            and all(natural(report[k]) for k in ('declared', 'selected', 'referenced', 'modules'))
-            and len(records) == report['selected'] == report['declared'] > 0, 'INVENTORY_SCOPE')
-    roles = [(r['role'], r['layer']) for r in records]
-    require(all(isinstance(k, str) and k and natural(layer) for k, layer in roles)
-            and len(set(roles)) == len(records), 'INVENTORY_ROLES')
-    selection = fingerprint(dict(plan=report['manifest'], profile=report['profile'],
-                                 scope=report['artifact_scope'], roles=sorted(roles)))
-    require(selection == report['selection'] and
-            fingerprint(dict(epoch=identity['boot'], identity=stamp(identity),
-                             selection=selection, records=records)) == report['binding'],
-            'INVENTORY_BINDING')
-    paths = [r['path'] for r in records if 'path' in r]
-    require(all(isinstance(path, str) and path for path in paths)
-            and all('path' in r or r.get('reason') for r in records)
-            and len(paths) == report['referenced'] and len(set(paths)) == report['modules'],
-            'INVENTORY_COUNTS')
-    # One physical object can represent several logical readers. Do not
-    # expand that into a claim about what any particular variant can write.
-    keys = ('role','layer','logical','path','method','fused_widths','reason')
-    return dict(selection=selection, manifest=report['manifest'], binding=report['binding'],
-                referenced=len(paths), modules=len(set(paths)),
-                declared=len(records), scope=report['artifact_scope'],
-                records=[{k:r[k] for k in keys if k in r} for r in records])
 
 
 def _site(rank, fact, report, tp):
@@ -143,7 +111,7 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
                   'lora','speculative','dbo')
     return dict(run=census['run'], operation=census['operation'], port=census['port'],
                 hardware=sample['hardware'], runtime={k:sample['runtime'].get(k) for k in dimensions},
-                tp_inventory=tp_inventory,
+                tp_inventory=tp_inventory, query_inventory=census.get('query_inventory'),
                 profile=census['profile'], api_count=census['api_count'], lb=census['lb'],
                 engines=front['engines'], tp=census['tp'], ep=census['ep'], workers=workers,
                 prefix=census['prefix'], async_scheduling=census['async_scheduling'],
@@ -152,6 +120,42 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
                 same_implementation=installed==software, variants=variants, inventory=inventories,
                 unmapped=unmapped, control_enabled=False, qualification_granted=False,
                 calls_observed=False, state_unchanged=True, exit_code=0)
+
+
+def _query_lines(report, detail):
+    if report.get('reason'):
+        yield 'V4.1 查询投影的全组绑定待核，'+report['reason']
+        return
+    layers = report['bound_layers']
+    yield (f"V4.1 查询投影按 TP 组核到 {len(layers)} 层，"
+           f"索引源 {report['index_sources']}，每份索引有 {report['replicated_index_heads']} 个头。")
+    yield '当前清单对应公开候选元数据，现场权重、分派及读者需独立核实。'
+    if report['unresolved']:
+        yield '未核齐的层为 '+', '.join(report['unresolved'])+'。请先核对各引擎的来源层与分片。'
+        if detail:
+            for layer, failed in report['unresolved'].items():
+                for item in failed:
+                    where = f"秩 {item['rank']}" if 'rank' in item else f"上游层 {item['upstream']}"
+                    yield f"  第 {layer} 层 · {where} · {item['reason']}"
+    storage = report['storage']
+    if not storage['complete']:
+        yield '快照范围未核齐，请补对应 Worker 的物理布局回执。'
+        if detail and 'reason' in storage:
+            yield '  '+storage['reason']
+        return
+    for key, label in (('weight','权重'), ('weight_scale','尺度与派生副本')):
+        groups = {}
+        for worker in storage['workers']:
+            entry = worker['modes'][key]
+            reasons = tuple(sorted({x['reason'] for x in entry['gaps']}))
+            groups.setdefault((entry['resident_bytes'],entry['rank_limit'],reasons),[]).append(worker['rank'])
+        for (size, limit, gaps), ranks in groups.items():
+            who = '每秩' if len(ranks)==len(storage['workers']) else f'秩 {ranks}'
+            status = '超出单秩上限' if 'SET_LIMIT' in gaps else ('需核存储限制' if gaps else '未超出静态上限')
+            yield f"{label}快照 · {who} {size:,} 字节，上限 {limit:,} 字节，{status}。"
+            if gaps and detail:
+                yield '  '+', '.join(gaps)
+    yield '以上按声明的主查询和索引投影计算，写前还需核齐全部设备与主机余量。'
 
 
 def lines(result, detail):
@@ -166,6 +170,8 @@ def lines(result, detail):
         yield '投影清单摘要与当前安装包不符，请按采集版本核对位置。'
     if result.get('tp_inventory') and result['tp_inventory'].get('reason'):
         yield 'TP 通信候选未证实，'+result['tp_inventory']['reason']
+    if result.get('query_inventory'):
+        yield from _query_lines(result['query_inventory'], detail)
     yield '本次只读。实际调用、消费和恢复尚需验证，未取得写入资格。'
     for name, item in result['variants'].items():
         stage = item['stage']

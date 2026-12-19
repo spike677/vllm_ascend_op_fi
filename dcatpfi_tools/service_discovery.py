@@ -78,6 +78,14 @@ def projection_sites(worker, names, row):
                 from fault_injection.b3.service_expert_w8 import scope
                 report['expert_storage']['w8']=scope(cache)
             if cache.profile=='v41':
+                if identity.get('replica') and identity.get('tp'):
+                    from fault_injection.b3.service_v41_links import query_footprint
+                    try:
+                        report['query_storage'] = query_footprint(
+                            cache,len(identity['tp']),report['binding'])
+                    except (ValueError,RuntimeError,KeyError,TypeError,AttributeError,IndexError) as exc:
+                        report['query_storage'] = dict(reason=type(exc).__name__+' '+str(exc)[:128],
+                                                       control_enabled=False)
                 links,reason = worker._dcat_projection_attention
                 if links is not None:
                     try:

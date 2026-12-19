@@ -226,6 +226,39 @@ class ReplicaDiscovery:
         groups = (self.groups[0], self.groups[1])
         return [row for _, _, row in ordered_workers(rows, groups, self.boots)]
 
+def inventory_receipt(identity, report):
+    """Reconcile the reported physical references without inspecting user weights."""
+    from fault_injection.b3.service_projection_binding import stamp
+    from fault_injection.b3.environment import fingerprint
+
+    records = report['records']
+    require(report['profile'] == identity['profile'] and report['executable'] is False
+            and report['calls_observed'] is False and report['qualification_granted'] is False
+            and all(natural(report[k]) for k in ('declared', 'selected', 'referenced', 'modules'))
+            and len(records) == report['selected'] == report['declared'] > 0, 'INVENTORY_SCOPE')
+    roles = [(r['role'], r['layer']) for r in records]
+    require(all(isinstance(k, str) and k and natural(layer) for k, layer in roles)
+            and len(set(roles)) == len(records), 'INVENTORY_ROLES')
+    selection = fingerprint(dict(plan=report['manifest'], profile=report['profile'],
+                                 scope=report['artifact_scope'], roles=sorted(roles)))
+    require(selection == report['selection'] and
+            fingerprint(dict(epoch=identity['boot'], identity=stamp(identity),
+                             selection=selection, records=records)) == report['binding'],
+            'INVENTORY_BINDING')
+    paths = [r['path'] for r in records if 'path' in r]
+    require(all(isinstance(path, str) and path for path in paths)
+            and all('path' in r or r.get('reason') for r in records)
+            and len(paths) == report['referenced'] and len(set(paths)) == report['modules'],
+            'INVENTORY_COUNTS')
+    # One physical object can represent several logical readers. Do not
+    # expand that into a claim about what any particular variant can write.
+    keys = ('role','layer','logical','path','method','fused_widths','reason')
+    return dict(selection=selection, manifest=report['manifest'], binding=report['binding'],
+                referenced=len(paths), modules=len(set(paths)),
+                declared=len(records), scope=report['artifact_scope'],
+                records=[{k:r[k] for k in keys if k in r} for r in records])
+
+
 def capture_id(front, phase):
     """One discovery per service launch and phase, shared by all visible APIs."""
     require(phase in ('startup','before_stop','shutdown'), 'PHASE')
@@ -244,12 +277,13 @@ def merge_views(records, *, startup=None):
     phase = first.get('phase')
     operation = capture_id(front,phase)
     previous = {}
+    prior = {}
     if phase=='startup':
         require(startup is None, 'UNEXPECTED_STARTUP')
     else:
         require(type(startup) is list and startup and startup[0].get('phase')=='startup',
                 'STARTUP_REQUIRED')
-        merge_views(startup)
+        prior = merge_views(startup)
         previous={x['frontend']['api_index']:x for x in startup}
     indexes = set()
     roster = {}
@@ -323,4 +357,18 @@ def merge_views(records, *, startup=None):
             result['tp_inventory'] = dict(candidate_only=False, control_enabled=False,
                                           qualification_granted=False, calls_observed=False,
                                           reason=type(exc).__name__ + ' ' + str(exc)[:160])
+    if front['profile']=='v41' and (any('projection_inventory' in r for r in first['sites'])
+            or 'query_inventory' in prior):
+        from .service_replica_target import query_inventory
+        try:
+            check = query_inventory(result, first['identity'], first['sites'])
+            if previous:
+                before = prior.get('query_inventory', {})
+                require(before.get('workers') == check['workers'], 'V41_BINDING_DRIFT')
+            result['query_inventory'] = check
+        except (KeyError, ValueError, TypeError, IndexError, RuntimeError, AttributeError,
+                ImportError, OSError) as exc:
+            result['query_inventory'] = dict(candidate_only=False, complete=False,
+                    control_enabled=False, qualification_granted=False, calls_observed=False,
+                    reason=type(exc).__name__ + ' ' + str(exc)[:160])
     return result
