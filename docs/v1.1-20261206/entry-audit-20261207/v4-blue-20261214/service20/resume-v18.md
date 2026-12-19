@@ -673,3 +673,15 @@ Qwen4 A2 单引擎 TP2 第 0 层路由专家 W13 gate、up 尺度局部快照。
 ## 12-19 13:41:25 · qprod136w 已结束
 
 Qwen4 A2 TP2 第 0 层 W13 尺度。两个入口各合并 512 个 gate、up 峰值域。dcat 20 步观测 212/256 个专家，CFE 19 步观测 209/256 个。分组算子和下投影两秩实收共 156 次。每秩每次 1 MiB 原址逐字节恢复，4 个写区和 2 次审计通过。ON 两次均变，OFF dcat token 相同，CFE 第三个 24142→6105，见[同条件请求复核](resident-controls-dev139.json)。 [逐周期核对](qprod136w-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod136w/evidence.tar.gz`，SHA256 `9730082cb7245cfbb22ae74c5ac736a8c7b67a7439689aafdfe3ce3b2816a27e`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。接 qprod136e，按双引擎 DP2×TP1/EP2 逐侧核对实际 W13 路由专家、空载侧远端贡献和恢复。
+
+## 12-19 13:43:59 · qprod136e 已开窗
+
+Qwen4 A2 双引擎 DP2×TP1/EP2 第 0 层路由专家 W13 尺度局部快照。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 2203926，期限 12-19 14:43:59，124 仅卡 2、5。输入 `555884a87dc03d2e0df75c71fa0d6d6273855f8043fb10cc8470bcb15ef02968`，预检 `280b69416e80dbba3c088721e4a694e895cf5eccd4b22fcf6657a0c3b4995955`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod136e` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 13:55:41 · qprod136e 已结束
+
+Qwen4 A2 单 API 双引擎 DP2×TP1/EP2 第 0 层 W13。dcat、CFE 各 18 步，两秩分别识别 0–127 与 128–255 范围，实际触及 212、211 个专家。两入口分别 2820、3007 条跨引擎路由，其中 1323、2301 条由本地空载侧接收。144 次实际读取，非业务占位异常保留并单列。两次 ON 均变化，OFF 均恢复同 token。4 个写区各 1 MiB 逐字节恢复，全组审计通过，未授予 TP 归约或全层资格。 [逐周期核对](qprod136e-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod136e/evidence.tar.gz`，SHA256 `0c49021dea4adb5fa140e348c30b322697a04376a639613ccbc5cc591dfa1d30`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。接 vprod136，使用已封存 dev136，在 V4.1 A2 四层样板 TP2/EP2 核对第 2、21 行主查询及索引投影。随后 vprod136s 核共享支路。
+
+## 12-19 13:58:07 · vprod136 已开窗
+
+V4.1 A2 四层 0.32 样板，单 API、TP2/EP2、V1。第 2、21 行主查询和索引投影。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 2306109，期限 12-19 14:58:07，124 仅卡 2、5。输入 `e2ee2745a1daace45b48cbfae90e35eaff1b61f9dfd9736d7b8989bbd41e572f`，预检 `b607f4e66582d03f3305a9ae6b536845022d29e42a0bf7f2418c344c7fcd0ad6`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod136` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
