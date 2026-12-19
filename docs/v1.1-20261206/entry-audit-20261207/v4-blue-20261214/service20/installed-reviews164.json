@@ -1,0 +1,2331 @@
+{
+  "decisions": [
+    {
+      "archive": "d69d450d7d39d9ad4bbfdc6f4b5fafee479656450261174e25bf9d0c95b1c7b3",
+      "automatic_grant": false,
+      "basis": "输入先按 E4M3FN 往返，再给原卷积。两入口各有 6 次调用，均覆盖 7 个图像范围。仅判输入精度关系。",
+      "counterexample": "仅在投影之后转窄不属于输入错误，不能借本项证明卷积内部累加位宽。",
+      "grade": "原机理一致",
+      "invariants": "保护权重、偏置、图块顺序和调用输出类型，回收私有输入并清理编码缓存。",
+      "model": "q4",
+      "pair_sha256": "10747a302e9be24cff2fc6e2c61d7a37179dd509ef5849cecda4cd5ca6dc16cb",
+      "public": "vision.input_quant",
+      "queries": [
+        {
+          "generation": 1,
+          "program": "dcat",
+          "query": "device/dcat-input_quant-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "visual.position_add",
+            "gain": 3,
+            "handler": "patch_input_e4m3fn",
+            "invariant": "不改变输入原件、权重、偏置和投影计算类型",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_conv3d",
+            "metric": "区分实际卷积和线性投影，核实输入编码变化、投影及其首读者",
+            "mode": "patch_input_e4m3fn",
+            "name": "b3.row32.visual_input_quant",
+            "relation": "图块投影输入按 E4M3FN 的 3 位小数精度转换并回到原类型",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 32,
+            "scope": "visual.patch_embed.proj",
+            "semantic_version": "3.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "df987e151b84dce65796bcb30781a0dc",
+          "sha256": "b4cd8f178264499dcb51e912ea50fa0cb60ae9396b4b82863623dcc81b4c0fd3",
+          "variant": "b3.row32.visual_input_quant",
+          "workers": [
+            {
+              "boot": "53fc5cd7527a052c83bdbe8aacdfa4d7",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "visual.position_add",
+              "reads": 3,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                0
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 768
+              }
+            },
+            {
+              "boot": "da240c42eda1c45b5b483a20a5a5e3c0",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "visual.position_add",
+              "reads": 4,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                1
+              ],
+              "visual": {
+                "images": 4,
+                "pairs": 0,
+                "patches": 1024
+              }
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-input_quant-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "visual.position_add",
+            "gain": 3,
+            "handler": "patch_input_e4m3fn",
+            "invariant": "不改变输入原件、权重、偏置和投影计算类型",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_conv3d",
+            "metric": "区分实际卷积和线性投影，核实输入编码变化、投影及其首读者",
+            "mode": "patch_input_e4m3fn",
+            "name": "b3.row32.visual_input_quant",
+            "relation": "图块投影输入按 E4M3FN 的 3 位小数精度转换并回到原类型",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 32,
+            "scope": "visual.patch_embed.proj",
+            "semantic_version": "3.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "df987e151b84dce65796bcb30781a0dc",
+          "sha256": "f06513f6b4c4d10a97c8efd7b117eb97717b12f5b88058921beaa329d154424a",
+          "variant": "b3.row32.visual_input_quant",
+          "workers": [
+            {
+              "boot": "53fc5cd7527a052c83bdbe8aacdfa4d7",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "visual.position_add",
+              "reads": 4,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                0
+              ],
+              "visual": {
+                "images": 4,
+                "pairs": 0,
+                "patches": 1024
+              }
+            },
+            {
+              "boot": "da240c42eda1c45b5b483a20a5a5e3c0",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "visual.position_add",
+              "reads": 3,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 768
+              }
+            }
+          ]
+        }
+      ],
+      "reader": "visual.position_add",
+      "report_sha256": "fd4236a1e2593ecb2a62f34c0cd737ee55ed3bf2f4bad51c0e38d28270f29d27",
+      "row": 32,
+      "scope": "Qwen4 A2 实权重，专用单 API，DP2×TP1/EP2。首个图块投影 Conv3d 到位置相加。",
+      "source": "qapi59b-cycles.json",
+      "version": "3.0.0",
+      "wheel": "23c95784ac95d62f5fca17ef2cd5acfbdb2002be7573cbc1e6bbe07882a7f783"
+    },
+    {
+      "archive": "d69d450d7d39d9ad4bbfdc6f4b5fafee479656450261174e25bf9d0c95b1c7b3",
+      "automatic_grant": false,
+      "basis": "输入、权重、偏置的实际操作数转 FP16 并截去 10 位尾数。dcat 6 次、CFE 7 次调用的结果进入位置相加，未证硬件累加精度变化。",
+      "counterexample": "相同输出偏差可以由输入先降精产生，不足以证明乘加硬件使用更窄累加器。",
+      "grade": "部分机理一致",
+      "invariants": "保护原参数存储、卷积几何与输出布局，读后释放临时操作数，失效受影响缓存。",
+      "model": "q4",
+      "pair_sha256": "0bfa9c04ef9aaafb6905139b862e1b40db44bf900c8d5c1e8e9bb8dbf3b82dcd",
+      "public": "vision.compute_precision",
+      "queries": [
+        {
+          "generation": 3,
+          "program": "dcat",
+          "query": "device/dcat-compute_precision-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "visual.position_add",
+            "gain": 10,
+            "handler": "patch_truncate_fp16",
+            "invariant": "仅在实际卷积使用副本，输出转回原类型，保持卷积属性与原权重",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_conv3d",
+            "metric": "按实参核对位差、输出及位置加法。卷积内部累加精度待证",
+            "mode": "patch_truncate_fp16",
+            "name": "b3.row16.visual_compute_precision",
+            "relation": "将图像 Conv3d 的输入、权重和偏置转为 FP16 并截去 10 位小数尾数",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 16,
+            "scope": "visual.patch_embed.proj",
+            "semantic_version": "3.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "df987e151b84dce65796bcb30781a0dc",
+          "sha256": "8efcc175f4e90843646069ce26004168ab1274749891e6ab8cd3959792305674",
+          "variant": "b3.row16.visual_compute_precision",
+          "workers": [
+            {
+              "boot": "53fc5cd7527a052c83bdbe8aacdfa4d7",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "visual.position_add",
+              "reads": 3,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                0
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 768
+              }
+            },
+            {
+              "boot": "da240c42eda1c45b5b483a20a5a5e3c0",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "visual.position_add",
+              "reads": 4,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                1
+              ],
+              "visual": {
+                "images": 4,
+                "pairs": 0,
+                "patches": 1024
+              }
+            }
+          ]
+        },
+        {
+          "generation": 4,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-compute_precision-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "visual.position_add",
+            "gain": 10,
+            "handler": "patch_truncate_fp16",
+            "invariant": "仅在实际卷积使用副本，输出转回原类型，保持卷积属性与原权重",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_conv3d",
+            "metric": "按实参核对位差、输出及位置加法。卷积内部累加精度待证",
+            "mode": "patch_truncate_fp16",
+            "name": "b3.row16.visual_compute_precision",
+            "relation": "将图像 Conv3d 的输入、权重和偏置转为 FP16 并截去 10 位小数尾数",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 16,
+            "scope": "visual.patch_embed.proj",
+            "semantic_version": "3.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "df987e151b84dce65796bcb30781a0dc",
+          "sha256": "d80a2442c8a09f9517dfe750e3061ac625d33b31301dfcc1eb05c66ce62a342f",
+          "variant": "b3.row16.visual_compute_precision",
+          "workers": [
+            {
+              "boot": "53fc5cd7527a052c83bdbe8aacdfa4d7",
+              "calls": 4,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "visual.position_add",
+              "reads": 4,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                0
+              ],
+              "visual": {
+                "images": 4,
+                "pairs": 0,
+                "patches": 1024
+              }
+            },
+            {
+              "boot": "da240c42eda1c45b5b483a20a5a5e3c0",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "visual.position_add",
+              "reads": 3,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 768
+              }
+            }
+          ]
+        }
+      ],
+      "reader": "visual.position_add",
+      "report_sha256": "fd4236a1e2593ecb2a62f34c0cd737ee55ed3bf2f4bad51c0e38d28270f29d27",
+      "row": 16,
+      "scope": "Qwen4 A2 实权重，专用单 API，DP2×TP1/EP2。首个图块投影 Conv3d 到位置相加。",
+      "source": "qapi59b-cycles.json",
+      "version": "3.0.0",
+      "wheel": "23c95784ac95d62f5fca17ef2cd5acfbdb2002be7573cbc1e6bbe07882a7f783"
+    },
+    {
+      "archive": "d69d450d7d39d9ad4bbfdc6f4b5fafee479656450261174e25bf9d0c95b1c7b3",
+      "automatic_grant": false,
+      "basis": "顶部和左侧各补 15 个零后执行普通 Conv3d。7 次和 6 次调用均经真实图像读者。原始转置卷积高度缩小的因果链缺失。",
+      "counterexample": "原转置卷积的高度 padding 加 1 在其余条件不变时高度减 2，普通空间移位不满足此条件。",
+      "grade": "效果代理",
+      "invariants": "不改权重、步幅、分组和输出图块数，清理后核验同一配置。",
+      "model": "q4",
+      "pair_sha256": "e10308f9928147bf36837887ac01779d13d5d46d593e0d2400d7e6eaea880f62",
+      "public": "vision.spatial_padding",
+      "queries": [
+        {
+          "generation": 5,
+          "program": "dcat",
+          "query": "device/dcat-spatial_padding-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "visual.position_add",
+            "gain": 15,
+            "handler": "patch_asymmetric",
+            "invariant": "保持输出网格、权重、时间轴、步幅和卷积属性",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_conv3d",
+            "metric": "核对实际输入空间边界与位置相加。属于普通卷积代理，未复现转置卷积输出高度异常",
+            "mode": "patch_asymmetric",
+            "name": "b3.row17.spatial_padding",
+            "relation": "在图像 Conv3d 的输入顶部和左侧各补 15 个零",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 17,
+            "scope": "visual.patch_embed.proj",
+            "semantic_version": "3.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "df987e151b84dce65796bcb30781a0dc",
+          "sha256": "f9ede623ff4aa70a1846b9c563cc8c05aea43d2c724423eef0802c34164d3bdd",
+          "variant": "b3.row17.spatial_padding",
+          "workers": [
+            {
+              "boot": "53fc5cd7527a052c83bdbe8aacdfa4d7",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "visual.position_add",
+              "reads": 3,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                0
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 768
+              }
+            },
+            {
+              "boot": "da240c42eda1c45b5b483a20a5a5e3c0",
+              "calls": 4,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "visual.position_add",
+              "reads": 4,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                1
+              ],
+              "visual": {
+                "images": 4,
+                "pairs": 0,
+                "patches": 1024
+              }
+            }
+          ]
+        },
+        {
+          "generation": 6,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-spatial_padding-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "visual.position_add",
+            "gain": 15,
+            "handler": "patch_asymmetric",
+            "invariant": "保持输出网格、权重、时间轴、步幅和卷积属性",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_conv3d",
+            "metric": "核对实际输入空间边界与位置相加。属于普通卷积代理，未复现转置卷积输出高度异常",
+            "mode": "patch_asymmetric",
+            "name": "b3.row17.spatial_padding",
+            "relation": "在图像 Conv3d 的输入顶部和左侧各补 15 个零",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 17,
+            "scope": "visual.patch_embed.proj",
+            "semantic_version": "3.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "df987e151b84dce65796bcb30781a0dc",
+          "sha256": "de893a9cefdc81dc011f08df2813f279b96edb341fc83b654d2c144edfd7ff97",
+          "variant": "b3.row17.spatial_padding",
+          "workers": [
+            {
+              "boot": "53fc5cd7527a052c83bdbe8aacdfa4d7",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "visual.position_add",
+              "reads": 4,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                0
+              ],
+              "visual": {
+                "images": 4,
+                "pairs": 0,
+                "patches": 1024
+              }
+            },
+            {
+              "boot": "da240c42eda1c45b5b483a20a5a5e3c0",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "visual.position_add",
+              "reads": 3,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 768
+              }
+            }
+          ]
+        }
+      ],
+      "reader": "visual.position_add",
+      "report_sha256": "fd4236a1e2593ecb2a62f34c0cd737ee55ed3bf2f4bad51c0e38d28270f29d27",
+      "row": 17,
+      "scope": "Qwen4 A2 实权重，专用单 API，DP2×TP1/EP2。首个图块投影 Conv3d 到位置相加。",
+      "source": "qapi59b-cycles.json",
+      "version": "3.0.0",
+      "wheel": "23c95784ac95d62f5fca17ef2cd5acfbdb2002be7573cbc1e6bbe07882a7f783"
+    },
+    {
+      "archive": "d69d450d7d39d9ad4bbfdc6f4b5fafee479656450261174e25bf9d0c95b1c7b3",
+      "automatic_grant": false,
+      "basis": "按每幅图的有效范围用前一个图块替换最后一个输入，两入口各 7 个同图前驱对。位置相加读取对应卷积输出。",
+      "counterexample": "从前一幅图取最后一个图块或只对末行降精不符合输入错用。",
+      "grade": "原机理一致",
+      "invariants": "单图内取值，不跨图片或请求。只换末行私有输入，保留原图布局、权重及其余行。",
+      "model": "q4",
+      "pair_sha256": "9e07c1f32f0558a547f09de5f575e2ca83bbda98581d27a3cc92faa2c84a245d",
+      "public": "vision.image_previous",
+      "queries": [
+        {
+          "generation": 7,
+          "program": "dcat",
+          "query": "device/dcat-image_previous-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "visual.position_add",
+            "gain": 1,
+            "handler": "image_previous",
+            "invariant": "不跨图、不跨图块、不修改原输入或其他行，单行跳过",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_embed.proj",
+            "metric": "实际输入对、投影与首读者。私有输入替换不证明地址错写",
+            "mode": "image_previous",
+            "name": "b3.row20.image_previous",
+            "relation": "每幅完整图或独立图块的末个补丁使用本组前 1 行的输入",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 20,
+            "scope": "visual.patch_embed.proj",
+            "semantic_version": "1.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "df987e151b84dce65796bcb30781a0dc",
+          "sha256": "65198e052feaab38c8bb8fb7346a4b13ce92d1f6c8ef60cae45f898f9aa3f45f",
+          "variant": "b3.row20.image_previous",
+          "workers": [
+            {
+              "boot": "53fc5cd7527a052c83bdbe8aacdfa4d7",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "visual.position_add",
+              "reads": 3,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                0
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 3,
+                "patches": 768
+              }
+            },
+            {
+              "boot": "da240c42eda1c45b5b483a20a5a5e3c0",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "visual.position_add",
+              "reads": 4,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                1
+              ],
+              "visual": {
+                "images": 4,
+                "pairs": 4,
+                "patches": 1024
+              }
+            }
+          ]
+        },
+        {
+          "generation": 8,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-image_previous-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "visual.position_add",
+            "gain": 1,
+            "handler": "image_previous",
+            "invariant": "不跨图、不跨图块、不修改原输入或其他行，单行跳过",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_embed.proj",
+            "metric": "实际输入对、投影与首读者。私有输入替换不证明地址错写",
+            "mode": "image_previous",
+            "name": "b3.row20.image_previous",
+            "relation": "每幅完整图或独立图块的末个补丁使用本组前 1 行的输入",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 20,
+            "scope": "visual.patch_embed.proj",
+            "semantic_version": "1.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "df987e151b84dce65796bcb30781a0dc",
+          "sha256": "a5c4e3d442cf38749fcb6947327537d5cd6095187c76548375aeef5d135174ef",
+          "variant": "b3.row20.image_previous",
+          "workers": [
+            {
+              "boot": "53fc5cd7527a052c83bdbe8aacdfa4d7",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "visual.position_add",
+              "reads": 4,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                0
+              ],
+              "visual": {
+                "images": 4,
+                "pairs": 4,
+                "patches": 1024
+              }
+            },
+            {
+              "boot": "da240c42eda1c45b5b483a20a5a5e3c0",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "fc6e7412c06d51e6ae6754d22c3c27a7ad66aff376b06f881fa1906527ae958f",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "visual.position_add",
+              "reads": 3,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "df987e151b84dce65796bcb30781a0dc",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "tp": [
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 3,
+                "patches": 768
+              }
+            }
+          ]
+        }
+      ],
+      "reader": "visual.position_add",
+      "report_sha256": "fd4236a1e2593ecb2a62f34c0cd737ee55ed3bf2f4bad51c0e38d28270f29d27",
+      "row": 20,
+      "scope": "Qwen4 A2 实权重，专用单 API，DP2×TP1/EP2。首个图块投影 Conv3d 到位置相加。",
+      "source": "qapi59b-cycles.json",
+      "version": "1.0.0",
+      "wheel": "23c95784ac95d62f5fca17ef2cd5acfbdb2002be7573cbc1e6bbe07882a7f783"
+    },
+    {
+      "archive": "c582eaa0d79f5124fa3bf9788a1bea15420de844820d0f9c6f770960cf017061",
+      "automatic_grant": false,
+      "basis": "实际线性投影读取 E4M3FN 往返后的图块。两入口各 6 次调用、6 个图像范围，首块 norm1 已读。仅认输入降精。",
+      "counterexample": "线性读者不证明 Conv3d 乘累加。输出转窄不能顶替输入降精。",
+      "grade": "原机理一致",
+      "invariants": "保持展开后的行顺序和几何、权重、偏置及源输入，释放临时量并核验缓存。",
+      "model": "v41",
+      "pair_sha256": "85aeb81b09549b11886b8af6c5f597d1c3d2d61e219230ca9e38efd440a480d5",
+      "public": "vision.input_quant",
+      "queries": [
+        {
+          "generation": 1,
+          "program": "dcat",
+          "query": "device/dcat-input_quant-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "vision.blocks.0.norm1",
+            "gain": 3,
+            "handler": "patch_input_e4m3fn",
+            "invariant": "不改变输入原件、权重、偏置和投影计算类型",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_conv3d",
+            "metric": "区分实际卷积和线性投影，核实输入编码变化、投影及其首读者",
+            "mode": "patch_input_e4m3fn",
+            "name": "b3.row32.visual_input_quant",
+            "relation": "图块投影输入按 E4M3FN 的 3 位小数精度转换并回到原类型",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 32,
+            "scope": "vision.patch_embed.proj",
+            "semantic_version": "3.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "78b1f40811da478773014445c43ea2f0",
+          "sha256": "691c7cdf65fd35bddead995fc8c066867f394b5803652a341edc8104f6d101a3",
+          "variant": "b3.row32.visual_input_quant",
+          "workers": [
+            {
+              "boot": "88eb61dc8ce01213af3a94770d8b9c5a",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "a02c2c7debb0f5017c2a5cd50d9d64c953d2d9f7a012c544db803e5a8b35c91d",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "vision.blocks.0.norm1",
+              "reads": 3,
+              "replica": null,
+              "tp": [
+                0,
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 4563
+              }
+            },
+            {
+              "boot": "5688a9a739fdde0730e27b89d0fb34e1",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "a02c2c7debb0f5017c2a5cd50d9d64c953d2d9f7a012c544db803e5a8b35c91d",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "vision.blocks.0.norm1",
+              "reads": 3,
+              "replica": null,
+              "tp": [
+                0,
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 4563
+              }
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-input_quant-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "vision.blocks.0.norm1",
+            "gain": 3,
+            "handler": "patch_input_e4m3fn",
+            "invariant": "不改变输入原件、权重、偏置和投影计算类型",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_conv3d",
+            "metric": "区分实际卷积和线性投影，核实输入编码变化、投影及其首读者",
+            "mode": "patch_input_e4m3fn",
+            "name": "b3.row32.visual_input_quant",
+            "relation": "图块投影输入按 E4M3FN 的 3 位小数精度转换并回到原类型",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 32,
+            "scope": "vision.patch_embed.proj",
+            "semantic_version": "3.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "78b1f40811da478773014445c43ea2f0",
+          "sha256": "de34c77a05e7c3706c9688098c3332108e71809ca39df203a18cc23db6f435a7",
+          "variant": "b3.row32.visual_input_quant",
+          "workers": [
+            {
+              "boot": "88eb61dc8ce01213af3a94770d8b9c5a",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "a02c2c7debb0f5017c2a5cd50d9d64c953d2d9f7a012c544db803e5a8b35c91d",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "vision.blocks.0.norm1",
+              "reads": 3,
+              "replica": null,
+              "tp": [
+                0,
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 4563
+              }
+            },
+            {
+              "boot": "5688a9a739fdde0730e27b89d0fb34e1",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "a02c2c7debb0f5017c2a5cd50d9d64c953d2d9f7a012c544db803e5a8b35c91d",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "vision.blocks.0.norm1",
+              "reads": 3,
+              "replica": null,
+              "tp": [
+                0,
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 0,
+                "patches": 4563
+              }
+            }
+          ]
+        }
+      ],
+      "reader": "vision.blocks.0.norm1",
+      "report_sha256": "80cb90af15f9bfc468e13dbefac003ff43c318de591407651d4dec040d288b73",
+      "row": 32,
+      "scope": "V4.1 A2 四层样板，TP2/EP2，视觉塔的线性图块投影至首块 norm1。未推断完整模型分派。",
+      "source": "vdpi58b-cycles.json",
+      "version": "3.0.0",
+      "wheel": "ada495f6ec49a4e80c42de9b43af12435767eaaf7d3c5635c3a0bdd42eb93515"
+    },
+    {
+      "archive": "c582eaa0d79f5124fa3bf9788a1bea15420de844820d0f9c6f770960cf017061",
+      "automatic_grant": false,
+      "basis": "展平图像后按图块组有效区间取真实前驱。两入口各 6 对，核对 Linear 到首层归一化的实际读取。",
+      "counterexample": "连续内存中相邻的两行可能属于不同图块组，不能据此借码。",
+      "grade": "原机理一致",
+      "invariants": "输入按组划界，只替换末行，跨组禁止，原缓冲和权重保持。",
+      "model": "v41",
+      "pair_sha256": "2a68c89c4a2a9b42a74df7d8758e2e6ccc65637663526511bb81e38e10808403",
+      "public": "vision.image_previous",
+      "queries": [
+        {
+          "generation": 3,
+          "program": "dcat",
+          "query": "device/dcat-image_previous-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "vision.blocks.0.norm1",
+            "gain": 1,
+            "handler": "image_previous",
+            "invariant": "不跨图、不跨图块、不修改原输入或其他行，单行跳过",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_embed.proj",
+            "metric": "实际输入对、投影与首读者。私有输入替换不证明地址错写",
+            "mode": "image_previous",
+            "name": "b3.row20.image_previous",
+            "relation": "每幅完整图或独立图块的末个补丁使用本组前 1 行的输入",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 20,
+            "scope": "vision.patch_embed.proj",
+            "semantic_version": "1.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "78b1f40811da478773014445c43ea2f0",
+          "sha256": "67de54c83841d246d2eba1e3af30edf41190a403132acc824e9419b07118cab6",
+          "variant": "b3.row20.image_previous",
+          "workers": [
+            {
+              "boot": "88eb61dc8ce01213af3a94770d8b9c5a",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "a02c2c7debb0f5017c2a5cd50d9d64c953d2d9f7a012c544db803e5a8b35c91d",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "vision.blocks.0.norm1",
+              "reads": 3,
+              "replica": null,
+              "tp": [
+                0,
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 3,
+                "patches": 4563
+              }
+            },
+            {
+              "boot": "5688a9a739fdde0730e27b89d0fb34e1",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "a02c2c7debb0f5017c2a5cd50d9d64c953d2d9f7a012c544db803e5a8b35c91d",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "vision.blocks.0.norm1",
+              "reads": 3,
+              "replica": null,
+              "tp": [
+                0,
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 3,
+                "patches": 4563
+              }
+            }
+          ]
+        },
+        {
+          "generation": 4,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-image_previous-query-2.json",
+          "recipe": {
+            "adapter_version": "image_patches.1",
+            "consumer": "vision.blocks.0.norm1",
+            "gain": 1,
+            "handler": "image_previous",
+            "invariant": "不跨图、不跨图块、不修改原输入或其他行，单行跳过",
+            "kind": "transient",
+            "legacy_scope": "vision.patch_embed.proj",
+            "metric": "实际输入对、投影与首读者。私有输入替换不证明地址错写",
+            "mode": "image_previous",
+            "name": "b3.row20.image_previous",
+            "relation": "每幅完整图或独立图块的末个补丁使用本组前 1 行的输入",
+            "restore": "排空后释放本步私有操作数，核实原权重，失效本地编码结果及受影响的前缀缓存",
+            "role": "image_patches",
+            "row": 20,
+            "scope": "vision.patch_embed.proj",
+            "semantic_version": "1.0.0",
+            "timing": "图像塔读取实际输入补丁时，仅在当前卷积或线性投影调用中生效"
+          },
+          "service": "78b1f40811da478773014445c43ea2f0",
+          "sha256": "2ad8bd929a91384d3935a146916582e11fe16bcfe7665b226f628d61e6a9b633",
+          "variant": "b3.row20.image_previous",
+          "workers": [
+            {
+              "boot": "88eb61dc8ce01213af3a94770d8b9c5a",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "a02c2c7debb0f5017c2a5cd50d9d64c953d2d9f7a012c544db803e5a8b35c91d",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "vision.blocks.0.norm1",
+              "reads": 3,
+              "replica": null,
+              "tp": [
+                0,
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 3,
+                "patches": 4563
+              }
+            },
+            {
+              "boot": "5688a9a739fdde0730e27b89d0fb34e1",
+              "calls": 3,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "a02c2c7debb0f5017c2a5cd50d9d64c953d2d9f7a012c544db803e5a8b35c91d",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "vision.blocks.0.norm1",
+              "reads": 3,
+              "replica": null,
+              "tp": [
+                0,
+                1
+              ],
+              "visual": {
+                "images": 3,
+                "pairs": 3,
+                "patches": 4563
+              }
+            }
+          ]
+        }
+      ],
+      "reader": "vision.blocks.0.norm1",
+      "report_sha256": "80cb90af15f9bfc468e13dbefac003ff43c318de591407651d4dec040d288b73",
+      "row": 20,
+      "scope": "V4.1 A2 四层样板，TP2/EP2，视觉塔的线性图块投影至首块 norm1。未推断完整模型分派。",
+      "source": "vdpi58b-cycles.json",
+      "version": "1.0.0",
+      "wheel": "ada495f6ec49a4e80c42de9b43af12435767eaaf7d3c5635c3a0bdd42eb93515"
+    },
+    {
+      "archive": "730c6f9338953cd6429e98648ccf054a8af45a6cea00433d92227c443fcb185d",
+      "automatic_grant": false,
+      "basis": "两入口各 728 行、分别 20 和 19 步。各 19 步有采样字排除共同峰值。入口执行本秩 /127 往返，实际求和结果进入读者。无同一原始发送全量独立峰值复核，未证指定 Native 符号。",
+      "counterexample": "共同峰值、三值化、MAX 后整数 SUM 及分片归约不能代替本项，入口变换不证明网络传输 INT8。",
+      "grade": "部分机理一致",
+      "invariants": "保留源缓冲、真实有序成员及单次 BF16 SUM。量化范围为本秩完整缓冲，最近偶数舍入后还原，按原通信完成确认消费。",
+      "model": "q4",
+      "pair_sha256": "e8e9ca467d943b93b9118ca1f830f8c8db657375226935b42b2faabfc3dada72",
+      "public": "comm.allreduce_quant.entry",
+      "queries": [
+        {
+          "generation": 1,
+          "program": "dcat",
+          "query": "device/dcat-entry-query-3.json",
+          "recipe": {
+            "adapter_version": "tp_local_quant_sum.1",
+            "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+            "gain": 8,
+            "handler": "local_int8_sum",
+            "invariant": "只替换私有发送实参。保持源张量、组、顺序、归约类型及通信数据类型",
+            "kind": "transient",
+            "legacy_scope": "tp.collective_buffers",
+            "metric": "核实各秩步长、实收字节、同步求和及首读者。Native 符号与流完成另验",
+            "mode": "local_int8_sum",
+            "name": "b3.row38.communication_quant.entry",
+            "relation": "本秩按绝对峰值除以 127 做 INT8 最近偶数舍入，反量化为 BF16 后执行原 TP 求和",
+            "restore": "保留原输入，释放私有缓冲并核实读者、绑定和派生缓存",
+            "role": "tp_local_quant_sum",
+            "row": 38,
+            "scope": "language_model.model.layers.3.self_attn.o_proj",
+            "semantic_version": "3.0.0",
+            "timing": "行并行输出投影的本秩 BF16 实参进入普通 TP SUM 前"
+          },
+          "service": "aa05e36316b991b2ae3e73d71c16c337",
+          "sha256": "a1ce99e6edbf5dcb7a13d4a3095b230310b027c3140ca58b90bbfacf626ab8f0",
+          "variant": "b3.row38.communication_quant.entry",
+          "workers": [
+            {
+              "boot": "44e9125d43db0b5b922cd11121dfb1cd",
+              "calls": 20,
+              "ep": null,
+              "installed": "3ec3d8de463516717871be5d5901141c29eb91d070be771187fa6cd18cb2b6a7",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+              "reads": 20,
+              "replica": null,
+              "sums": 20,
+              "tp": [
+                0,
+                1
+              ]
+            },
+            {
+              "boot": "016899eaaf99dcdec16cbbc6a401bc87",
+              "calls": 20,
+              "ep": null,
+              "installed": "3ec3d8de463516717871be5d5901141c29eb91d070be771187fa6cd18cb2b6a7",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+              "reads": 20,
+              "replica": null,
+              "sums": 20,
+              "tp": [
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-entry-query-3.json",
+          "recipe": {
+            "adapter_version": "tp_local_quant_sum.1",
+            "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+            "gain": 8,
+            "handler": "local_int8_sum",
+            "invariant": "只替换私有发送实参。保持源张量、组、顺序、归约类型及通信数据类型",
+            "kind": "transient",
+            "legacy_scope": "tp.collective_buffers",
+            "metric": "核实各秩步长、实收字节、同步求和及首读者。Native 符号与流完成另验",
+            "mode": "local_int8_sum",
+            "name": "b3.row38.communication_quant.entry",
+            "relation": "本秩按绝对峰值除以 127 做 INT8 最近偶数舍入，反量化为 BF16 后执行原 TP 求和",
+            "restore": "保留原输入，释放私有缓冲并核实读者、绑定和派生缓存",
+            "role": "tp_local_quant_sum",
+            "row": 38,
+            "scope": "language_model.model.layers.3.self_attn.o_proj",
+            "semantic_version": "3.0.0",
+            "timing": "行并行输出投影的本秩 BF16 实参进入普通 TP SUM 前"
+          },
+          "service": "aa05e36316b991b2ae3e73d71c16c337",
+          "sha256": "219ce23cc7b5af676898df4bedf75375674fae8b4e826c43a74215529aaa56f2",
+          "variant": "b3.row38.communication_quant.entry",
+          "workers": [
+            {
+              "boot": "44e9125d43db0b5b922cd11121dfb1cd",
+              "calls": 19,
+              "ep": null,
+              "installed": "3ec3d8de463516717871be5d5901141c29eb91d070be771187fa6cd18cb2b6a7",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+              "reads": 19,
+              "replica": null,
+              "sums": 19,
+              "tp": [
+                0,
+                1
+              ]
+            },
+            {
+              "boot": "016899eaaf99dcdec16cbbc6a401bc87",
+              "calls": 19,
+              "ep": null,
+              "installed": "3ec3d8de463516717871be5d5901141c29eb91d070be771187fa6cd18cb2b6a7",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+              "reads": 19,
+              "replica": null,
+              "sums": 19,
+              "tp": [
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+      "related_checks": {
+        "qtp64c-scale-test.json": "27276f67eb5e5d218d32324c7cc5d0a70de43d04234bcff08d383ec219a94c5c",
+        "qtp64c-source-check.json": "2a3c9e9532033835cb4cdf652b95b6e2867a5b751a6c1c95d24ab8eb4d3568d8"
+      },
+      "report_sha256": "2eef1649f94cfc378328a3658e4d8d7e6c2a08d7e665dcb645ef06f5d777068f",
+      "row": 38,
+      "scope": "Qwen4 A2 实权重 TP2。第 3 层 o_proj 的本秩 BF16 操作数到 TP SUM，再到 combine_and_mix。",
+      "source": "qtp64c-tp-entry.json",
+      "version": "3.0.0",
+      "wheel": "cdf278704996076e7a0367d089f108aadfb21254cd6897de1ffd4563bc9bfe45"
+    },
+    {
+      "archive": "13214fb1dd5242f9f0076f04ea08122b4a05ed1ced6d13f0b3ee12f76e4db0fb",
+      "automatic_grant": false,
+      "basis": "每入口 612 行、12 步。两秩同输入同峰值，每入口另有 1536 个匹配抽样字，1326 个变化。SUM 后已经实读。不能仅靠该样板排除共用尺度，也未证 Native 符号。",
+      "counterexample": "同值成员下本地与全组尺度可给出相同结果，按单秩乘组宽不能核成员身份或顺序。",
+      "grade": "部分机理一致",
+      "invariants": "保留原 BF16 源与真实通信组，私有输入按本秩峰值除以 127 往返，跟踪回拷与下游读者。",
+      "model": "v41",
+      "pair_sha256": "3ef57cda3b009820650bd76a18f649389182d13ed65e1c36fcd2461f96854d5c",
+      "public": "comm.allreduce_quant.entry",
+      "queries": [
+        {
+          "generation": 1,
+          "program": "dcat",
+          "query": "device/dcat-entry-query-2.json",
+          "recipe": {
+            "adapter_version": "tp_local_quant_sum.1",
+            "consumer": "hc_post.x",
+            "gain": 8,
+            "handler": "local_int8_sum",
+            "invariant": "只替换私有发送实参。保持源张量、组、顺序、归约类型及通信数据类型",
+            "kind": "transient",
+            "legacy_scope": "tp.collective_buffers",
+            "metric": "核实各秩步长、实收字节、同步求和及首读者。Native 符号与流完成另验",
+            "mode": "local_int8_sum",
+            "name": "b3.row38.communication_quant.entry",
+            "relation": "本秩按绝对峰值除以 127 做 INT8 最近偶数舍入，反量化为 BF16 后执行原 TP 求和",
+            "restore": "保留原输入，释放私有缓冲并核实读者、绑定和派生缓存",
+            "role": "tp_local_quant_sum",
+            "row": 38,
+            "scope": "language_model.model.layers.0.self_attn.wo_b",
+            "semantic_version": "3.0.0",
+            "timing": "行并行输出投影的本秩 BF16 实参进入普通 TP SUM 前"
+          },
+          "service": "51668f9df8d7603e6915389ef76b0d4c",
+          "sha256": "92843aa1dcc7f61f73ac756daff06e155996f8d43f269e5e684a2c0c5e2067ee",
+          "variant": "b3.row38.communication_quant.entry",
+          "workers": [
+            {
+              "boot": "1c5d7f3cf941a81199ddce7a46ea319f",
+              "calls": 12,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "3ec3d8de463516717871be5d5901141c29eb91d070be771187fa6cd18cb2b6a7",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "hc_post.x",
+              "reads": 12,
+              "replica": null,
+              "sums": 12,
+              "tp": [
+                0,
+                1
+              ]
+            },
+            {
+              "boot": "a4788e45f4c3c41b1c0d724e20bf3185",
+              "calls": 12,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "3ec3d8de463516717871be5d5901141c29eb91d070be771187fa6cd18cb2b6a7",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "hc_post.x",
+              "reads": 12,
+              "replica": null,
+              "sums": 12,
+              "tp": [
+                0,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-entry-query-2.json",
+          "recipe": {
+            "adapter_version": "tp_local_quant_sum.1",
+            "consumer": "hc_post.x",
+            "gain": 8,
+            "handler": "local_int8_sum",
+            "invariant": "只替换私有发送实参。保持源张量、组、顺序、归约类型及通信数据类型",
+            "kind": "transient",
+            "legacy_scope": "tp.collective_buffers",
+            "metric": "核实各秩步长、实收字节、同步求和及首读者。Native 符号与流完成另验",
+            "mode": "local_int8_sum",
+            "name": "b3.row38.communication_quant.entry",
+            "relation": "本秩按绝对峰值除以 127 做 INT8 最近偶数舍入，反量化为 BF16 后执行原 TP 求和",
+            "restore": "保留原输入，释放私有缓冲并核实读者、绑定和派生缓存",
+            "role": "tp_local_quant_sum",
+            "row": 38,
+            "scope": "language_model.model.layers.0.self_attn.wo_b",
+            "semantic_version": "3.0.0",
+            "timing": "行并行输出投影的本秩 BF16 实参进入普通 TP SUM 前"
+          },
+          "service": "51668f9df8d7603e6915389ef76b0d4c",
+          "sha256": "1d44dd0eb79c8c6fb7a569cdf4dceb161b4634b0f8496a507d170722528c55bd",
+          "variant": "b3.row38.communication_quant.entry",
+          "workers": [
+            {
+              "boot": "1c5d7f3cf941a81199ddce7a46ea319f",
+              "calls": 12,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "3ec3d8de463516717871be5d5901141c29eb91d070be771187fa6cd18cb2b6a7",
+              "loaded_count": 36,
+              "rank": 0,
+              "reader": "hc_post.x",
+              "reads": 12,
+              "replica": null,
+              "sums": 12,
+              "tp": [
+                0,
+                1
+              ]
+            },
+            {
+              "boot": "a4788e45f4c3c41b1c0d724e20bf3185",
+              "calls": 12,
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "3ec3d8de463516717871be5d5901141c29eb91d070be771187fa6cd18cb2b6a7",
+              "loaded_count": 36,
+              "rank": 1,
+              "reader": "hc_post.x",
+              "reads": 12,
+              "replica": null,
+              "sums": 12,
+              "tp": [
+                0,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "reader": "hc_post.x",
+      "related_checks": {
+        "vtp64-scale-test.json": "16e4214dee99b5a14b39c7b54e8256e645969339583857197cf67f5a180ec751",
+        "vtp64-source-check.json": "ad3b3be86e30fd8e580e6996de3d6ba86bf012aa0202f8fcec9792da6d7b5e18"
+      },
+      "report_sha256": "a82d370c6db755a44b99ff3a2546875296bd2a346483eee708fb9f74a7311194",
+      "row": 38,
+      "scope": "V4.1 A2 四层样板 TP2/EP2。第 0 层 wo_b 的业务 SUM 和首个 hc_post.x。",
+      "source": "vtp64-tp-entry.json",
+      "version": "3.0.0",
+      "wheel": "cdf278704996076e7a0367d089f108aadfb21254cd6897de1ffd4563bc9bfe45"
+    },
+    {
+      "archive": "0e7d4f276760ecca7e63f687f8d7350f3bfeee0e02f16bc2724899f8be4d163f",
+      "automatic_grant": false,
+      "basis": "W4 路由专家按本步全域有效专家对计数，最热并列取小编号，容量为有效对数除以逻辑专家数向上取整。按实际派发顺序在反排列读入前只去掉超额权重，双入口分别 363 和 357 对。属于单专家贡献丢失，未覆盖整行 MLP 输出归零。",
+      "counterexample": "各 DP 自算、把无效行或复制计入分母、整行清零、未读或仅预估容量均不能证明同一原因。",
+      "grade": "部分机理一致",
+      "invariants": "保持逻辑选择、派发、W13/W2 计算、其他权重和共享专家，不重新归一。两侧实际反排并回传。CFE 第二成员十次以上实读但零超额，保留零写。",
+      "model": "q4",
+      "pair_sha256": "6cc30f6527bdd962aa81d34449a1418c084965951f993cded2c289510495162f",
+      "public": "moe.expert_overflow",
+      "queries": [
+        {
+          "generation": 1,
+          "program": "dcat",
+          "query": "device/dcat-expert_overflow-query-3.json",
+          "recipe": {
+            "adapter_version": "expert_capacity.1",
+            "consumer": "npu_moe_token_unpermute",
+            "consumer_role": "combine_weighted_experts",
+            "gain": 1,
+            "handler": "expert_overflow",
+            "invariant": "保留额度内、其他专家、共享贡献和原始派发，不重新归一化",
+            "kind": "transient",
+            "legacy_scope": "decoder.moe.combine",
+            "metric": "派发顺序、所属分片、容量边界、合并实参和结果",
+            "mode": "expert_overflow",
+            "name": "b3.row7.expert_overflow",
+            "primitive_id": "expert_overflow",
+            "reader_bindings": {
+              "w13": [
+                "grouped_matmul_swiglu_quant_v2"
+              ],
+              "w2": "npu_grouped_matmul"
+            },
+            "relation": "在有效路由最多的单个专家，按实际派发顺序丢失超出容量的贡献。容量取平均路由数上整的 1 倍，并列选最小逻辑编号",
+            "restore": "释放临时合并权重，撤销绑定并隔离派生缓存",
+            "role": "expert_capacity",
+            "routing_reader": {
+              "consumer": "npu_moe_token_unpermute",
+              "dispatch": "token_dispatch",
+              "levels_or_capacity_factor": 1,
+              "producer": [
+                "_apply_router_linear",
+                "_compute_router_logits"
+              ],
+              "replacement": "probs",
+              "role": "expert_capacity",
+              "selector": "_compute_routing",
+              "tail": "reduce_scatter"
+            },
+            "row": 7,
+            "scope": "language_model.model.layers.*.0.mlp.experts.routed_experts",
+            "semantic_version": "1.0.0",
+            "timing": "实际派发与专家计算完成后，反排列合并读取权重前"
+          },
+          "service": "579fa98454bdedb03989bd21f8b5398e",
+          "sha256": "875f7ad760ff29a07f6ebefa7bea5f8ab82845f7ff1cdee0ab4e917d52bbf52e",
+          "variant": "b3.row7.expert_overflow",
+          "workers": [
+            {
+              "boot": "ee63e43a882da332d232a823c960d3c1",
+              "calls": 9,
+              "domain": "d5a24ff8cabf0907747d5b896304cc62441febabb25c2bdc77f71fe46c832d21",
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "f845ba8f1a5c7537a528abc70723f78f83315ac4d1cdaa67826cbb169068f609",
+              "loaded_count": 65,
+              "owned": 3439,
+              "rank": 0,
+              "reader": "npu_moe_token_unpermute",
+              "reads": 32,
+              "remote_to_idle": 474,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "579fa98454bdedb03989bd21f8b5398e",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                1,
+                9,
+                17,
+                18,
+                19,
+                20,
+                26,
+                28,
+                29
+              ],
+              "tp": [
+                0
+              ]
+            },
+            {
+              "boot": "a99add5c30aa0826e2e94d42b690af7b",
+              "calls": 1,
+              "domain": "d5a24ff8cabf0907747d5b896304cc62441febabb25c2bdc77f71fe46c832d21",
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "f845ba8f1a5c7537a528abc70723f78f83315ac4d1cdaa67826cbb169068f609",
+              "loaded_count": 65,
+              "owned": 2385,
+              "rank": 1,
+              "reader": "npu_moe_token_unpermute",
+              "reads": 32,
+              "remote_to_idle": 354,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "579fa98454bdedb03989bd21f8b5398e",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                27
+              ],
+              "tp": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "generation": 2,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-expert_overflow-query-3.json",
+          "recipe": {
+            "adapter_version": "expert_capacity.1",
+            "consumer": "npu_moe_token_unpermute",
+            "consumer_role": "combine_weighted_experts",
+            "gain": 1,
+            "handler": "expert_overflow",
+            "invariant": "保留额度内、其他专家、共享贡献和原始派发，不重新归一化",
+            "kind": "transient",
+            "legacy_scope": "decoder.moe.combine",
+            "metric": "派发顺序、所属分片、容量边界、合并实参和结果",
+            "mode": "expert_overflow",
+            "name": "b3.row7.expert_overflow",
+            "primitive_id": "expert_overflow",
+            "reader_bindings": {
+              "w13": [
+                "grouped_matmul_swiglu_quant_v2"
+              ],
+              "w2": "npu_grouped_matmul"
+            },
+            "relation": "在有效路由最多的单个专家，按实际派发顺序丢失超出容量的贡献。容量取平均路由数上整的 1 倍，并列选最小逻辑编号",
+            "restore": "释放临时合并权重，撤销绑定并隔离派生缓存",
+            "role": "expert_capacity",
+            "routing_reader": {
+              "consumer": "npu_moe_token_unpermute",
+              "dispatch": "token_dispatch",
+              "levels_or_capacity_factor": 1,
+              "producer": [
+                "_apply_router_linear",
+                "_compute_router_logits"
+              ],
+              "replacement": "probs",
+              "role": "expert_capacity",
+              "selector": "_compute_routing",
+              "tail": "reduce_scatter"
+            },
+            "row": 7,
+            "scope": "language_model.model.layers.*.0.mlp.experts.routed_experts",
+            "semantic_version": "1.0.0",
+            "timing": "实际派发与专家计算完成后，反排列合并读取权重前"
+          },
+          "service": "579fa98454bdedb03989bd21f8b5398e",
+          "sha256": "62b6a3c7587cd003c40ba8500049501211970f6ab3346b4e34d588a19e13726b",
+          "variant": "b3.row7.expert_overflow",
+          "workers": [
+            {
+              "boot": "ee63e43a882da332d232a823c960d3c1",
+              "calls": 10,
+              "domain": "83fe169f501d50acb5ceb30709cad89c65af75bcbabda03d5535bb40b7fb2eba",
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "f845ba8f1a5c7537a528abc70723f78f83315ac4d1cdaa67826cbb169068f609",
+              "loaded_count": 65,
+              "owned": 3439,
+              "rank": 0,
+              "reader": "npu_moe_token_unpermute",
+              "reads": 34,
+              "remote_to_idle": 481,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "579fa98454bdedb03989bd21f8b5398e",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                1,
+                9,
+                17,
+                18,
+                19,
+                20,
+                26,
+                27,
+                28,
+                29
+              ],
+              "tp": [
+                0
+              ]
+            },
+            {
+              "boot": "a99add5c30aa0826e2e94d42b690af7b",
+              "calls": 0,
+              "domain": "83fe169f501d50acb5ceb30709cad89c65af75bcbabda03d5535bb40b7fb2eba",
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "f845ba8f1a5c7537a528abc70723f78f83315ac4d1cdaa67826cbb169068f609",
+              "loaded_count": 65,
+              "owned": 2385,
+              "rank": 1,
+              "reader": "npu_moe_token_unpermute",
+              "reads": 34,
+              "remote_to_idle": 358,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "579fa98454bdedb03989bd21f8b5398e",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [],
+              "tp": [
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "reader": "npu_moe_token_unpermute",
+      "report_sha256": "47bb96f2c86843e01f45068827799e7cf47cbf894c97f2fa58f43d8eca92923f",
+      "row": 7,
+      "scope": "Qwen4 A2 W4A8，qprod163 单 API、DP2×TP1/EP2，层 0 AllGather，dcat 与蓝区 CFE。保留状态恢复与首波输出对照，无 EP4 或黄区资格。",
+      "source": "qprod163-review.json",
+      "version": "1.0.0",
+      "wheel": "bcf936d10184595ca3df19b7b9273a6c9dfc47708f691aa856944052886aff0f"
+    },
+    {
+      "archive": "0e7d4f276760ecca7e63f687f8d7350f3bfeee0e02f16bc2724899f8be4d163f",
+      "automatic_grant": false,
+      "basis": "非哈希门控浮点分数在真实选择器之前按行取 max(absmax,1e-7)/3 为步长，最近偶数舍入并还原。两入口各 728 个有效行，实读覆盖选择、实际派发、W13/W2、反排与回程。与未改门控的超额变体同题同位置比较，每组 101 行中 99 行逻辑集合变化，2 行仅重排。只判定具名路由量化因果，原始 V4 外部包未回传。",
+      "counterexample": "只有分数变化、物理副本替换、同集合排列或输出差异，均不能单独证明换员。当前判断不适用于哈希或未观测融合分支。",
+      "grade": "原机理一致",
+      "invariants": "保持真实选择器、专家映射、有效行、派发与组合流程，不强改逻辑 ID。第 7 行的上游对照不充当关闭基线。",
+      "model": "q4",
+      "pair_sha256": "70d2fc1076c0877fe495be1dd52a6893c1ee49b9a790cefa4688114661e5cadf",
+      "public": "moe.router_round",
+      "queries": [
+        {
+          "generation": 3,
+          "program": "dcat",
+          "query": "device/dcat-router_round-query-3.json",
+          "recipe": {
+            "adapter_version": "expert_routing.1",
+            "consumer": "npu_moe_token_unpermute",
+            "consumer_role": "combine_selected_experts",
+            "gain": 3,
+            "handler": "router_round",
+            "invariant": "保留填充、原始分数和选择器，单列逻辑专家、映射与共享支路",
+            "kind": "transient",
+            "legacy_scope": "decoder.moe.router",
+            "metric": "门控分数、逻辑专家集合、实际分发、反排列和最终合并结果",
+            "mode": "router_round",
+            "name": "b3.row13.router_round",
+            "primitive_id": "router_round",
+            "reader_bindings": {
+              "w13": [
+                "grouped_matmul_swiglu_quant_v2"
+              ],
+              "w2": "npu_grouped_matmul"
+            },
+            "relation": "将每个有效位置的非哈希门控分数按该行绝对最大值除以 3 的步长取整并还原",
+            "restore": "排空前向，撤销选择与消费绑定，隔离派生缓存",
+            "role": "expert_routing",
+            "routing_reader": {
+              "consumer": "npu_moe_token_unpermute",
+              "dispatch": "token_dispatch",
+              "levels_or_capacity_factor": 3,
+              "producer": [
+                "_apply_router_linear",
+                "_compute_router_logits"
+              ],
+              "replacement": "router_logits",
+              "role": "expert_routing",
+              "selector": "_compute_routing",
+              "tail": "reduce_scatter"
+            },
+            "row": 13,
+            "scope": "language_model.model.layers.*.0.mlp.experts.routed_experts",
+            "semantic_version": "1.0.0",
+            "timing": "非哈希门控分数生成后、逻辑专家选择前"
+          },
+          "service": "579fa98454bdedb03989bd21f8b5398e",
+          "sha256": "7e1cd25458ac76278888b1c42b7b3f71ca489db823b0b4b304adea87872db625",
+          "variant": "b3.row13.router_round",
+          "workers": [
+            {
+              "boot": "ee63e43a882da332d232a823c960d3c1",
+              "calls": 18,
+              "domain": "458e3d07798dcb9d179ba5bc1d01db54c39244e26856d52b90cd1ec1b3fe57a6",
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "f845ba8f1a5c7537a528abc70723f78f83315ac4d1cdaa67826cbb169068f609",
+              "loaded_count": 65,
+              "owned": 5510,
+              "rank": 0,
+              "reader": "npu_moe_token_unpermute",
+              "reads": 36,
+              "remote_to_idle": 788,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "579fa98454bdedb03989bd21f8b5398e",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                1,
+                2,
+                3,
+                4,
+                9,
+                10,
+                11,
+                12,
+                17,
+                18,
+                19,
+                20,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30
+              ],
+              "tp": [
+                0
+              ]
+            },
+            {
+              "boot": "a99add5c30aa0826e2e94d42b690af7b",
+              "calls": 18,
+              "domain": "458e3d07798dcb9d179ba5bc1d01db54c39244e26856d52b90cd1ec1b3fe57a6",
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "f845ba8f1a5c7537a528abc70723f78f83315ac4d1cdaa67826cbb169068f609",
+              "loaded_count": 65,
+              "owned": 314,
+              "rank": 1,
+              "reader": "npu_moe_token_unpermute",
+              "reads": 32,
+              "remote_to_idle": 88,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "579fa98454bdedb03989bd21f8b5398e",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                1,
+                2,
+                3,
+                4,
+                9,
+                10,
+                11,
+                12,
+                17,
+                18,
+                19,
+                20,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30
+              ],
+              "tp": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "generation": 4,
+          "program": "dcatpfi-registry",
+          "query": "device/cfe-router_round-query-3.json",
+          "recipe": {
+            "adapter_version": "expert_routing.1",
+            "consumer": "npu_moe_token_unpermute",
+            "consumer_role": "combine_selected_experts",
+            "gain": 3,
+            "handler": "router_round",
+            "invariant": "保留填充、原始分数和选择器，单列逻辑专家、映射与共享支路",
+            "kind": "transient",
+            "legacy_scope": "decoder.moe.router",
+            "metric": "门控分数、逻辑专家集合、实际分发、反排列和最终合并结果",
+            "mode": "router_round",
+            "name": "b3.row13.router_round",
+            "primitive_id": "router_round",
+            "reader_bindings": {
+              "w13": [
+                "grouped_matmul_swiglu_quant_v2"
+              ],
+              "w2": "npu_grouped_matmul"
+            },
+            "relation": "将每个有效位置的非哈希门控分数按该行绝对最大值除以 3 的步长取整并还原",
+            "restore": "排空前向，撤销选择与消费绑定，隔离派生缓存",
+            "role": "expert_routing",
+            "routing_reader": {
+              "consumer": "npu_moe_token_unpermute",
+              "dispatch": "token_dispatch",
+              "levels_or_capacity_factor": 3,
+              "producer": [
+                "_apply_router_linear",
+                "_compute_router_logits"
+              ],
+              "replacement": "router_logits",
+              "role": "expert_routing",
+              "selector": "_compute_routing",
+              "tail": "reduce_scatter"
+            },
+            "row": 13,
+            "scope": "language_model.model.layers.*.0.mlp.experts.routed_experts",
+            "semantic_version": "1.0.0",
+            "timing": "非哈希门控分数生成后、逻辑专家选择前"
+          },
+          "service": "579fa98454bdedb03989bd21f8b5398e",
+          "sha256": "f94a89b5ad58763decace449c7df44578e97c8f84e4e5973e00758d9b77a6cce",
+          "variant": "b3.row13.router_round",
+          "workers": [
+            {
+              "boot": "ee63e43a882da332d232a823c960d3c1",
+              "calls": 17,
+              "domain": "ab2b577b46b496446ccc0524989cb9589e32e1bfefad838fd245e6649c01fe4a",
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "f845ba8f1a5c7537a528abc70723f78f83315ac4d1cdaa67826cbb169068f609",
+              "loaded_count": 65,
+              "owned": 5511,
+              "rank": 0,
+              "reader": "npu_moe_token_unpermute",
+              "reads": 34,
+              "remote_to_idle": 2320,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 0,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 0,
+                "run": "579fa98454bdedb03989bd21f8b5398e",
+                "tp": [
+                  0
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                1,
+                2,
+                3,
+                4,
+                9,
+                10,
+                11,
+                12,
+                17,
+                18,
+                19,
+                20,
+                26,
+                27,
+                28,
+                29,
+                30
+              ],
+              "tp": [
+                0
+              ]
+            },
+            {
+              "boot": "a99add5c30aa0826e2e94d42b690af7b",
+              "calls": 17,
+              "domain": "ab2b577b46b496446ccc0524989cb9589e32e1bfefad838fd245e6649c01fe4a",
+              "ep": [
+                0,
+                1
+              ],
+              "installed": "f845ba8f1a5c7537a528abc70723f78f83315ac4d1cdaa67826cbb169068f609",
+              "loaded_count": 65,
+              "owned": 313,
+              "rank": 1,
+              "reader": "npu_moe_token_unpermute",
+              "reads": 30,
+              "remote_to_idle": 45,
+              "replica": {
+                "dp": [
+                  0,
+                  1
+                ],
+                "engine": 1,
+                "ep": [
+                  0,
+                  1
+                ],
+                "profile": "q4",
+                "rank": 1,
+                "run": "579fa98454bdedb03989bd21f8b5398e",
+                "tp": [
+                  1
+                ],
+                "worker_rank": 0,
+                "world": [
+                  0,
+                  1
+                ]
+              },
+              "steps": [
+                1,
+                2,
+                3,
+                4,
+                9,
+                10,
+                11,
+                12,
+                17,
+                18,
+                19,
+                20,
+                26,
+                27,
+                28,
+                29,
+                30
+              ],
+              "tp": [
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "reader": "npu_moe_token_unpermute",
+      "related_checks": {
+        "qprod163-contrast.json": "bf55c6e5557d8819030d1faedc3d6f44c81cf1b51804d81d37d4789bf31fc596"
+      },
+      "report_sha256": "47bb96f2c86843e01f45068827799e7cf47cbf894c97f2fa58f43d8eca92923f",
+      "row": 13,
+      "scope": "Qwen4 A2 W4A8，qprod163 单 API、DP2×TP1/EP2，层 0 AllGather，dcat 与蓝区 CFE。保留状态恢复与首波输出对照，无 EP4 或黄区资格。",
+      "source": "qprod163-review.json",
+      "version": "1.0.0",
+      "wheel": "bcf936d10184595ca3df19b7b9273a6c9dfc47708f691aa856944052886aff0f"
+    }
+  ],
+  "includes": {
+    "retained": 8,
+    "sha256": "df1fecc64da7d9ef91f6e523ee8c0b53d46af9ca2098a3742b1cfda54c4c1d13",
+    "source": "installed-reviews122.json"
+  },
+  "original_sha256": "8fdd538133a4e3e3fb534e0ea21885b349ee73864ab5709aa3ea4751a96f5e50",
+  "qualification_granted": false
+}

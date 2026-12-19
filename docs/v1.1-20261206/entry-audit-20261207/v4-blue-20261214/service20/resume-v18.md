@@ -897,3 +897,9 @@ Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共�
 产品 `6f9f35fd` 复用 AllGather 派发和回程，按两引擎的有序 TP 列校验专家持有者、有效槽、实参和本地读者。保留空载侧接收远端任务。支持对已声明需重启的写区做消费核对，未开启服务写入或重启。首次构建漏装 `service_ep_column_call` 被依赖检查拦下，`332be1f7` 补齐清单后[双构建](build-dev164.json)一致。
 
 [源码 CPU](cpu-dev164-final.json) 1615 项通过，Linux 专项 2 项未跑。[离库安装](cpu-dev164-installed.json) 11 项及补充 511 项、[双入口回放](paired-requests-dev164.json) 50 项通过。完成[前版升级回退](lifecycle-dev164.json)、[Q4](q4-upgrade-dev164.json) 和 [V4.1](v41-upgrade-dev164.json) 旧包隔离检查。四 Worker 仍限 CPU。下一步将 qprod163 两项按实际有消费的成员和波次接入机理表，再接四成员临时量化读者。保留单 API 及现有业务中间件，未获准的现场操作、重启和发布不执行。
+
+## 12 月 19 日 · qprod163 双入口归档与 dev164 差异
+
+[Qwen4](q4-trace-dev164.md) 与 [V4.1](v41-trace-dev164.md) 各 41 行。[运行证据索引](variant-trace-dev164.json)保留 115 条量化范围对照。[历史差异](receipt-impact-dev164.json)关联 50 份既有 wheel 与 198 对入口记录，Qwen4 98 对涉及 30 行，V4.1 100 对涉及 28 行。包含局部、部分机理和效果代理，不能据此签发 dev164。[构建原语](mechanisms-dev164.json)与两表各 35 个具名变体的计算和闭包已交叉核验。
+
+[原件复核](installed-reviews164.json)新增两项，只适用 qprod163。第 7 行按部分机理登记，超额项在反排列操作数丢失，不能代替整行 MLP 清零。第 13 行只对已记录的非哈希路由量化及真实换员定级，保留原始 V4 包缺件。逐成员命中和实读分列，反例及既有审查工具测试共 54 项通过。下一步接入临时量化的多层 AllGather 实际回程，保留旧双卡证据和不可见的融合分支限制。

@@ -133,13 +133,23 @@ def address_evidence(event, descriptor):
 
 def independent(report, versions, filename):
     """Pairs outside role_export24: retain exact program, wheel, archive and restore boundary."""
+    routes=report.get('protocol')=='q4-ep-routes'
+    if routes:
+        from .installed_receipts import route_cycle
+        release=report['release']
+        need(report['partial_scope'] is report['dedicated'] is True and release['removed'] is True
+             and release['exit']==0 and release['completed']==len(report['cycles'])>0
+             and sorted(report['dual_pass'])==sorted({c['variant'] for c in report['cycles']})
+             and not report.get('interrupted'), 'ROUTE_RELEASE')
     need(report['qualification_granted'] is False and not report.get('yellow_elf')
-         and report['both_and_persistent']==len(report['cycles'])>0,'PARTIAL_CYCLE')
+         and (routes or report['both_and_persistent']==len(report['cycles'])>0),'PARTIAL_CYCLE')
     events=defaultdict(list)
     for event in report['cycles']:
-        need(event['both'] and event['persistent'] and event['states_restored']
+        if routes:
+            route_cycle(event)
+        need((routes or event['both']) and event['persistent'] and event['states_restored']
              and event['qualification_granted'] is False and len(event['operation'])==2
-             and len(event['hits'])==2 and min(event['hits'])>0, 'UNVERIFIED_CYCLE')
+             and (routes or len(event['hits'])==2 and min(event['hits'])>0), 'UNVERIFIED_CYCLE')
         events[event['public']].append(event)
     for name,items in events.items():
         pair=unique(items,lambda t:t['program'],'ENTRY')
@@ -154,6 +164,9 @@ def independent(report, versions, filename):
         for c in items:
             summary.append({k:c[k] for k in ('program','generation','operation','hits','changed',
                           'text_changed','restored_equal','states_restored')})
+            if routes:
+                summary[-1].update({k:c[k] for k in ('readers','domain_sha256','domain_changes','unit',
+                    'branch','layer','owned_pairs','remote_to_idle','selection_change_proven','final_effect_proven')})
             if 'address' in c or versions[variant].get('mode')=='misdirect_kv':
                 summary[-1]['address']=address_evidence(c,versions[variant])
         if 'address' in summary[0]:
@@ -373,6 +386,12 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None, independ
         published=read(independent_reviews)
         need(published['original_sha256']==files[prior] and published['qualification_granted'] is False
              and published['decisions'], 'RECEIPT_SOURCE')
+        if 'includes' in published:
+            ref=published['includes']
+            previous=read(ref['source'],ref['sha256'])
+            need(previous['original_sha256']==files[prior] and previous['qualification_granted'] is False
+                 and ref['retained']==len(previous['decisions'])>0
+                 and published['decisions'][:ref['retained']]==previous['decisions'],'REVIEW_HISTORY')
         named=unique(published['decisions'],lambda r:(r['source'],r['public']),'RECEIPT_REVIEW')
     for model,versions in descriptors.items():
         ledger=read(model+'-41.json')
@@ -395,6 +414,7 @@ def assemble(folder, *, prior, coverage, extra, review, judgments=None, independ
                          and decision['automatic_grant'] is False,'STALE_RECEIPT_DECISION')
                     cycle['receipt_review']=decision
                 key=path,cycle['public']
+                need(data.get('protocol')!='q4-ep-routes' or (model=='q4' and key in named), 'ROUTE_ANNOTATION')
                 if key in named:
                     need(not decision and cycle['version'] is None, 'RECEIPT_REVIEW_CONFLICT')
                     item=reviewed_pair(path,row,model,data,files[path],cycle,named.pop(key))
