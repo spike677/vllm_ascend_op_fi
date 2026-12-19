@@ -1,0 +1,57 @@
+{
+  "ack": {
+    "accepted": 34,
+    "api": 0,
+    "complete": 34,
+    "failed": false,
+    "inflight": 0,
+    "unfinished": 0
+  },
+  "archive": "7c98968f2b5bb324438784fa4758e4c1d2b83470713d4af6636f690e588ff744",
+  "classification": "POST_CLIENT_SHUTDOWN_OUTPUT_HANDLER_EXCEPTION",
+  "client_shutdown": [
+    "async_llm.py:296-307",
+    "core_client.py:766-783",
+    "core_client.py:509-515"
+  ],
+  "error_lines": [
+    459,
+    460,
+    461,
+    462,
+    463,
+    464,
+    465,
+    466
+  ],
+  "forced_kill_observed": false,
+  "leaked_shared_memory_warning": false,
+  "limits": "Client cleanup sets engine_dead. Task cancellation can enqueue EngineDeadError. The formatter also maps other exceptions after cleanup. The traceback does not identify the inner exception. Ordering applies only to this log. Do not suppress shutdown errors.",
+  "log_lines": {
+    "API server: shutdown triggered": 440,
+    "API server: stopping engine client mode=drain timeout=40s": 441,
+    "Application shutdown complete.": 472,
+    "AsyncLLM output_handler failed.": 459,
+    "EngineCore: request processing complete": 447,
+    "MPClient: complete": 458,
+    "MPClient: engine manager stopped": 456,
+    "all workers exited gracefully": 454,
+    "exceptions.EngineDeadError:": 466,
+    "exit-ack-0": 439,
+    "line 1235, in get_output_async": 464
+  },
+  "output_paths": [
+    "core_client.py:1218-1221",
+    "core_client.py:1233-1235",
+    "async_llm.py:849,905-907"
+  ],
+  "precheck_sha256": "dac550afe71f4361bf065d43a21c4a5250e27b682cc51e03b4e1165c6f21b3fa",
+  "qualification_granted": false,
+  "run": "vprod127",
+  "sources": {
+    "v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+    "v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+    "v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+  },
+  "trial_log_sha256": "13784a77403800f485fa445249988e890a481e4fac001e44791b165c789848ae"
+}
