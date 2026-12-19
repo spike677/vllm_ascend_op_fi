@@ -22,7 +22,8 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
+  "current_window": null,
+  "last_window": {
     "name": "qcode144",
     "manual": true,
     "scope": "Qwen4 A2 实权重，单 API，DP2×TP1/EP2 原生独立实例。零写入，未启用插件。只读检查第 2 行 W4 全层 W13 与 W2 的原始码与有符号偏移拟改值。",
@@ -36,53 +37,32 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "GUARDED",
+    "status": "REVIEWED",
     "check": "6686f54d8e19424b3a762b79acd38993d18c52b0a92ebbac5ec79b84cdf3767c",
     "check_state": "05a0759d1887423a9752c2a8afa556839dff35852a4806f9646d67c45e4e0b9f",
     "controller": 2766724,
     "guard": 1797664267.1059763,
-    "deadline": 1797667867.1059763
-  },
-  "last_window": {
-    "name": "qscale142",
-    "manual": true,
-    "scope": "Qwen4 A2 单 API 双引擎 DP2×TP1/EP2，专用原生实例，不开启故障，不安装旧插件。只读检查第 21 行 W4 全层 W13 与 W2 尺度原值和拟改值。",
-    "wheel": "03370212c463fe37d7fc3cab1a35f0ce69dade7ad2fa0d2d6efdeaa900987acb",
-    "inputs": "6edccffc5081aae4f0a98dc3dfc351f830675337c1d145516d67dffbd6e0f403",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qscale142",
-    "cards": [
-      2,
-      5
-    ],
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false,
-    "status": "REVIEWED",
-    "check": "14f125b680f808d9dbdf41b280dfd0a83e35778d847c182695c49fd5a49a8826",
-    "check_state": "b1744a9ef87d388c8c8aa34782eb3570a5a702c85123286b364e2a16797628c0",
-    "controller": 2550648,
-    "guard": 1797662161.3212032,
-    "deadline": 1797665761.3212032,
-    "checkpoint": "RELEASED",
+    "deadline": 1797667867.1059763,
     "guard_ended": true,
-    "archive": "b7a49e8d55b52b5e6e25bd3a1972a9c6af3a8e948c56e94dad13ec063a80b931",
-    "manifest": "381c2f9f1e2aac67d5cb8057424a9166a223e3be46ad0bb87e5c410da9d313e1",
+    "ended": 1797664998.799575,
+    "archive": "d869714481a3471d58c94624e37d7c53c0da24a68fe20c8406b4b56d65f09dcd",
+    "manifest": "67bb3bbb2cfe350f90159ce290620f26a2b5a0750e112fc9cd14bd344076a2c3",
     "release": {
-      "elapsed": 626.0621343110688,
+      "elapsed": 681.9639105490642,
       "exit": 0,
       "reason": "completed",
       "removed": true
     },
+    "guard_stops": 0,
+    "summary": "Qwen4 A2 单 API 双引擎 DP2×TP1/EP2 实权重。第 2 行只读核对 40 层 W4 路由专家 30,720 个逻辑投影、每秩 80 个物理对象和 7.5 GiB 码字。按独立 INT4 加 6 饱和，预计 31,996,666,405 / 32,212,254,720 个码变化。五轮共 10 个请求，两侧各完成 5 个。20 组启动承诺与业务后全量回读匹配，实际零写入，未证明故障消费或恢复。",
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
+    "report": "cold-qcode144.json",
     "after_home_gib": 71,
-    "guard_stops": 0,
-    "ended": 1797662836.9829504,
-    "summary": "Qwen4 W4A8 实权重、单 API、DP2×TP1/EP2，5 波共 10 个请求，各侧 5 个。40 层共 30,720 个逻辑投影，W13 与 W2 每秩 80 个尺度对象共 120 MiB，工作负载前后各自原值和拟改值一致。零写入，未判故障消费或恢复。初审遗漏单前端日志，离库按实测 PID 和预算核实单端停止、双侧排空、PLE 释放、两秩正常退出，初审原件保留。",
-    "report": "cold-qscale142-replay.json"
+    "checkpoint": "RELEASED"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7272,6 +7252,47 @@
       "report": "qscale140-first-error.json",
       "after_home_gib": 71,
       "checkpoint": "RELEASED"
+    },
+    {
+      "name": "qscale142",
+      "manual": true,
+      "scope": "Qwen4 A2 单 API 双引擎 DP2×TP1/EP2，专用原生实例，不开启故障，不安装旧插件。只读检查第 21 行 W4 全层 W13 与 W2 尺度原值和拟改值。",
+      "wheel": "03370212c463fe37d7fc3cab1a35f0ce69dade7ad2fa0d2d6efdeaa900987acb",
+      "inputs": "6edccffc5081aae4f0a98dc3dfc351f830675337c1d145516d67dffbd6e0f403",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qscale142",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "REVIEWED",
+      "check": "14f125b680f808d9dbdf41b280dfd0a83e35778d847c182695c49fd5a49a8826",
+      "check_state": "b1744a9ef87d388c8c8aa34782eb3570a5a702c85123286b364e2a16797628c0",
+      "controller": 2550648,
+      "guard": 1797662161.3212032,
+      "deadline": 1797665761.3212032,
+      "checkpoint": "RELEASED",
+      "guard_ended": true,
+      "archive": "b7a49e8d55b52b5e6e25bd3a1972a9c6af3a8e948c56e94dad13ec063a80b931",
+      "manifest": "381c2f9f1e2aac67d5cb8057424a9166a223e3be46ad0bb87e5c410da9d313e1",
+      "release": {
+        "elapsed": 626.0621343110688,
+        "exit": 0,
+        "reason": "completed",
+        "removed": true
+      },
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "after_home_gib": 71,
+      "guard_stops": 0,
+      "ended": 1797662836.9829504,
+      "summary": "Qwen4 W4A8 实权重、单 API、DP2×TP1/EP2，5 波共 10 个请求，各侧 5 个。40 层共 30,720 个逻辑投影，W13 与 W2 每秩 80 个尺度对象共 120 MiB，工作负载前后各自原值和拟改值一致。零写入，未判故障消费或恢复。初审遗漏单前端日志，离库按实测 PID 和预算核实单端停止、双侧排空、PLE 释放、两秩正常退出，初审原件保留。",
+      "report": "cold-qscale142-replay.json"
     }
   ],
   "preflight_refusals": [
@@ -7327,14 +7348,15 @@
   "next_manual_review": {
     "wheel": "3576f3a25d57dd64a8660d0b180967d5db0d5690561a4e3152c6a715d8a1e3fb",
     "rows": [
-      2
+      2,
+      21
     ],
-    "stage": "P2_4_4_CODE_PREFLIGHT",
+    "stage": "P2_4_4_EP_RECOVERY_SCOPE",
     "scheduled": false,
-    "active": "qcode144",
-    "latest": "qscale142",
-    "next_action": "只监看 qcode144，核初次与最后一次全层数值回执、业务波次、双引擎空闲和释放。",
-    "updated_at": "2026-12-19T15:11:27+08:00",
+    "active": null,
+    "latest": "qcode144",
+    "next_action": "核第 2、21 行物理范围、恢复方式和写前全组回执，按可验证的恢复路径继续实际消费者接线和定向验证。保持既有快照上限，未经授权不得重启或无备份试写。",
+    "updated_at": "2026-12-19T15:24:40+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8915,12 +8937,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T15:11:27+08:00",
+    "at": "2026-12-19T15:24:40+08:00",
     "head_at_check": "9f747a00a6e9d7c5bee478b503f05b44ed005c56",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "只监看 qcode144，核初次与最后一次全层数值回执、业务波次、双引擎空闲和释放。",
-    "status": "qcode144 守卫 2766724，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
+    "action": "核第 2、21 行物理范围、恢复方式和写前全组回执，按可验证的恢复路径继续实际消费者接线和定向验证。保持既有快照上限，未经授权不得重启或无备份试写。",
+    "status": "Qwen4 A2 单 API 双引擎 DP2×TP1/EP2 实权重。第 2 行只读核对 40 层 W4 路由专家 30,720 个逻辑投影、每秩 80 个物理对象和 7.5 GiB 码字。按独立 INT4 加 6 饱和，预计 31,996,666,405 / 32,212,254,720 个码变化。五轮共 10 个请求，两侧各完成 5 个。20 组启动承诺与业务后全量回读匹配，实际零写入，未证明故障消费或恢复。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9620,7 +9642,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "0452bf3842fe27960aeeace9280f35d5ad8ef8d2f3624c2bbace62f48528581f",
+      "docs/PLAN-v1.md": "83647a18b2df2f74e997c3d97fac12d6070856031498d5d0749d5871de9b73bc",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -9635,7 +9657,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "57685642f9f2669101a24ed22bd2d4169bc5b11b0d5abe94348b178ba8f10cc5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "a8d4958a52ad323347567199a15cb55b648cc5db7d3c5cacd37ed748a52e6844",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9643,7 +9665,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "dca2f3afa78f2ff708a4f66c37abe7532283a78dd5589367db2c248dc288411f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "1502218dcdf28017c96370cff46457fca5cdbe6a301d4ad7da3c166f44afffa7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -10540,7 +10562,13 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev144.json": "63759e4e8feae95d9916e3e38e0302eb517f0330e63458ee87960a97ba7b41de",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev144.md": "2d1b2fd0418dcaaa2ec06226e92c261493a1288ec6a21d0de23ce4cef33632a0",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev144.md": "a991121b3c868d778d44a433a62ed899c2eaad905cc767d948a0b5984bf250f6",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev144.json": "c3809fabad6d7c8e7d0878a99963557bb66a56d8388eeb5cd2d803ce227f6437"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev144.json": "c3809fabad6d7c8e7d0878a99963557bb66a56d8388eeb5cd2d803ce227f6437",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev145.json": "fe40f408f0e8d1b9c2dd5d69fd013161dfb810926e9c6b04d448a83eaaf8548b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev145-installed.json": "2ac52837824db77f91e9a442d0cd1e1e6be46b4fc3b98899e28cec5c23e9a4d4",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev145.json": "614a392c7e9e15c9820b3b89fa472cd092ad47c6add6706d1e634d6be9daf5a4",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-upgrade-dev145.json": "9881596a051e365fb4ee34424cabdba086281da29071ba2ad1ac2d7721cdf0db",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev145.json": "db3b6028a93c5be8681434e9e1666d7f37e8a27dc9f644bd7c68783018c7a4c2",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cold-qcode144.json": "5fcfac82763324d98fb1fe1fdb78579361d5aa21eb2e8bfacaf118b583931bfe"
     },
     "preflight_only": [
       "qkl12",
@@ -17771,9 +17799,9 @@
         11,
         407
       ],
-      "devices_used": false,
+      "devices_used": true,
       "qualification_granted": false,
-      "stage": "GUARDED",
+      "stage": "REVIEWED",
       "scope": "第 2 行 W4 专家码偏移。单 API、两个引擎，分段只读拟改，核业务后 SHA。",
       "manual_inputs": {
         "qcode144": "9f8d753aecf660c0ef12329aa0a1cdd1e9db7b5e60efad8ab5b84528dca4526f"
@@ -17793,7 +17821,65 @@
       "job": "qcode144",
       "inputs": "9f8d753aecf660c0ef12329aa0a1cdd1e9db7b5e60efad8ab5b84528dca4526f",
       "check_state": "05a0759d1887423a9752c2a8afa556839dff35852a4806f9646d67c45e4e0b9f",
-      "precheck": "6686f54d8e19424b3a762b79acd38993d18c52b0a92ebbac5ec79b84cdf3767c"
+      "precheck": "6686f54d8e19424b3a762b79acd38993d18c52b0a92ebbac5ec79b84cdf3767c",
+      "completed_jobs": {
+        "qcode144": {
+          "name": "qcode144",
+          "manual": true,
+          "scope": "Qwen4 A2 实权重，单 API，DP2×TP1/EP2 原生独立实例。零写入，未启用插件。只读检查第 2 行 W4 全层 W13 与 W2 的原始码与有符号偏移拟改值。",
+          "wheel": "3576f3a25d57dd64a8660d0b180967d5db0d5690561a4e3152c6a715d8a1e3fb",
+          "inputs": "9f8d753aecf660c0ef12329aa0a1cdd1e9db7b5e60efad8ab5b84528dca4526f",
+          "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qcode144",
+          "cards": [
+            2,
+            5
+          ],
+          "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+          "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+          "qualification_granted": false,
+          "status": "REVIEWED",
+          "check": "6686f54d8e19424b3a762b79acd38993d18c52b0a92ebbac5ec79b84cdf3767c",
+          "check_state": "05a0759d1887423a9752c2a8afa556839dff35852a4806f9646d67c45e4e0b9f",
+          "controller": 2766724,
+          "guard": 1797664267.1059763,
+          "deadline": 1797667867.1059763,
+          "guard_ended": true,
+          "ended": 1797664998.799575,
+          "archive": "d869714481a3471d58c94624e37d7c53c0da24a68fe20c8406b4b56d65f09dcd",
+          "manifest": "67bb3bbb2cfe350f90159ce290620f26a2b5a0750e112fc9cd14bd344076a2c3",
+          "release": {
+            "elapsed": 681.9639105490642,
+            "exit": 0,
+            "reason": "completed",
+            "removed": true
+          },
+          "guard_stops": 0,
+          "summary": "Qwen4 A2 单 API 双引擎 DP2×TP1/EP2 实权重。第 2 行只读核对 40 层 W4 路由专家 30,720 个逻辑投影、每秩 80 个物理对象和 7.5 GiB 码字。按独立 INT4 加 6 饱和，预计 31,996,666,405 / 32,212,254,720 个码变化。五轮共 10 个请求，两侧各完成 5 个。20 组启动承诺与业务后全量回读匹配，实际零写入，未证明故障消费或恢复。",
+          "no_process_after": true,
+          "health_after": [
+            "OK",
+            "OK"
+          ],
+          "report": "cold-qcode144.json",
+          "after_home_gib": 71,
+          "checkpoint": "RELEASED"
+        }
+      },
+      "validation_tool_fix": "322e662c"
+    },
+    "dev145": {
+      "commit": "d72e018ddc47c80644c55f7d9493511285cce2e0",
+      "wheel": "2cf0315afe6da7a1032c3d384922484bd601f68e8be92958c248c3ee4ff671af",
+      "tests": 1517,
+      "installed": "195ad076976c1d4c5af469207243fb13e01f7efa38d049cc4c55e724d0e4bf26",
+      "isolated": [
+        11,
+        414
+      ],
+      "devices_used": false,
+      "qualification_granted": false,
+      "stage": "CPU_INSTALL",
+      "scope": "W4/W8 专家实际码值偏移的物理写入原语及全组准备，未开放写控制。"
     }
   },
   "device_hold": {
