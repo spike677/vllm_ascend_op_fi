@@ -505,3 +505,9 @@ qprod123 证据已提交 `772e1286`。V4.1 同一 dev123 wheel，输入清单 `d
 守卫 142382 于 08:48:33 结束，3/3，退出 0。08:48:45 无活动控制器、业务端口或本窗容器，卡 2、5 均 OK 且无计算进程，/home 余 72 GiB。没有停止 ATK。原件 `.codex-tmp/dcat-blue-1215-service-qprod126/evidence.tar.gz`，SHA256 `e1b5c068b8786c290ab53733c3a65dec96daa01f8b74c9676330818b2b04ad0e`。远端与本地一致，输入、预检和实机文件清单已逐项比对，双侧状态恢复及审计通过。
 
 见[复核](projection-inventory.md#qprod126)、[Qwen4](q4-trace-dev126.md)、[V4.1](v41-trace-dev126.md)。接续 §4.4 固定尺度下的证据缺口，先查第 11、37 行。第 9、10 行不重复入队。当前无设备窗，自动续窗保持关闭。
+
+## 12-19 08:58:46 · qprod127 定点测量
+
+手工窗守卫 330368，124 卡 2、5，截止 09:58:46，目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod127`。卡位健康、端口空闲，映射的其他容器为被动，无需处理。只监看现有控制器，依次核对 bounded.jsonl、device/state.json、release.json、exit-ack-0.json、文件清单和归档。禁止重复开窗和自动续窗。
+
+代码 `fccbdb27`，[构建](build-dev127.json) SHA256 `e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449`，[安装](cpu-dev127-installed.json) `567b6f3b6f8f3436578e4ea6c2fc60de8ed3f00499e4c4034056c9ea389cc76b`，输入 `324dba60794ffae9da825cd4aad1867ede504210b68d84b83c5256fd09ffe493`，预检 `c3f6149ec8f5056b60b824ddbc8d1d4497822f93b7f84f7a163180d260b8304c`。维持原生 vllm serve、专用实例、单 API 双引擎、DP2×TP1/EP2、eager、前缀与异步，容量 8。独立 dcat 仅测第 11、37 行。保留 qprod112 旧双入口和 qprod126 第 9、10 行的证据。
