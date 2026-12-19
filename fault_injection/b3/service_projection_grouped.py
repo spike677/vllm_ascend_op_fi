@@ -68,10 +68,12 @@ class ScaleRead:
     Producer changes must already be present at entry. Only a scale
     transfer or a borrowed buffer may change operands at this boundary.
     """
-    def __init__(self, rows, spec, module, role, packet, stream, *, batch=None, emission=None, opaque=False, terminal=False):
+    def __init__(self, rows, spec, module, role, packet, stream, *, batch=None, emission=None, opaque=False, terminal=False, observe_only=False):
         unit = UNITS.get(spec.mode)
-        require(unit in ('producer','consumer_scale','borrowed_input','persistent_scale')
-                and role in ('w13','w2'), 'GROUP_MODE')
+        require(type(observe_only) is bool and role in ('w13','w2') and
+                (unit in ('persistent_scale','persistent_weight') if observe_only else
+                 unit in ('producer','consumer_scale','borrowed_input','persistent_scale')), 'GROUP_MODE')
+        self.observe_only=observe_only
         require((unit == 'producer') == (emission is not None or opaque)
                 and (not opaque or (role == 'w2' and emission is None))
                 and (spec.mode != 'previous' or batch is not None), 'GROUP_ORIGIN')
@@ -118,7 +120,7 @@ class ScaleRead:
         return key,q,s
 
     def invoke(self, op, args, kwargs, *, fused, current_stream):
-        require(not self.started and not args and current_stream() == self.stream,
+        require(not self.observe_only and not self.started and not args and current_stream() == self.stream,
                 'GROUP_CALL')
         self.started = True
         key,q,s=self.arguments(kwargs,fused)

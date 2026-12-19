@@ -235,7 +235,7 @@ class ExpertSlots(unittest.TestCase):
         result=merge_views([after],startup=[before])['expert_inventory']
         self.assertIn('PLACEMENT_DRIFT',result['reason'])
 
-def owner_fixture(width,ordinal=0,*,view=None):
+def owner_fixture(width,ordinal=0,*,view=None,sp=True):
     """One API, narrow FFN, genuine manifest families and non-contiguous rank order."""
     profile='q4' if width!=8 else 'v41'
     if view is None:
@@ -250,6 +250,7 @@ def owner_fixture(width,ordinal=0,*,view=None):
         obj=attach(layer,profile,cfg,2*width)
         experts.append(obj)
         conf=obj.moe_config
+        conf.is_sequence_parallel=sp
         conf.ep_rank=group['ep'].index(identity['rank'])
         conf.dp_rank=group['engine']
         n=conf.num_local_experts
@@ -527,7 +528,7 @@ class ExpertScaleReview(unittest.TestCase):
         self.enterContext(patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)))
         self.enterContext(patch('fault_injection.b3.service_projection_plan.installed',return_value=release()))
 
-    def fixture(self,width,layers,*,name=None,alter=None):
+    def fixture(self,width,layers,*,name=None,alter=None,sp=True):
         from dcatpfi_tools.service_replica_target import ExpertWriteGroup
         from fault_injection.b3.service_expert_scale_write import SCALE_NAME, OwnerWrites
         from fault_injection.b3.service_expert_domain import inspect_owner
@@ -536,7 +537,7 @@ class ExpertScaleReview(unittest.TestCase):
         req=dict(operation='ops-a',payload_limit=65536,layers=layers)
         parts=[]
         for i in range(2*width):
-            args,facts,objs=owner_fixture(width,i,view=view)
+            args,facts,objs=owner_fixture(width,i,view=view,sp=sp)
             if alter:
                 alter(i,objs)
             report=inspect_owner(*args,expected=facts,name=name,**req)
@@ -684,6 +685,207 @@ class ExpertScaleReview(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'EP_SCALE_RECEIPT'):
             group.reconcile([first.status(),last.status()],phase='ready')
 
+
+    @staticmethod
+    def grouped_pair(owner, layer, module, *, mutate=None,sizes=None):
+        from dcatpfi_tools.service_ep_scale import GatherReads
+        from fault_injection.b3.service_projection_grouped import RoutedRows
+        n,h,_=module.w13_weight.shape
+        m=module.w2_weight.shape[1]
+        count=torch.zeros(n,dtype=torch.int64)
+        count[:2]=2
+        total=4
+        if sizes:
+            count[:]=torch.tensor(sizes)
+            total=2*int(count.sum())
+        edge=GatherReads()
+        edge.persistent=owner
+        edge.spec=owner.by_layer[layer].spec
+        edge.site=NS(layer=layer,module=module,hidden=h,local=m)
+        edge.call={'rows':RoutedRows(count,count.clone(),(),(),0,total),
+                   'packet':(torch.ones(total,h,dtype=torch.int8),torch.ones(total))}
+        for role in ('w13','w2'):
+            first=role=='w13'
+            codes,scale=edge.call['packet']
+            args=dict(group_list=count,group_list_type=1,weight=[getattr(module,role+'_weight')])
+            if first:
+                args.update(x=codes,x_scale=scale,dequant_mode=0,
+                            weight_assist_matrix=[module.w13_scale_bias],weight_scale=[module.w13_weight_scale])
+                result=(torch.zeros(total,m,dtype=torch.int8),torch.ones(total))
+            else:
+                args.update(x=[codes],per_token_scale=[scale],bias=[module.w2_scale_bias],
+                            scale=[module.w2_weight_scale],split_item=2,group_type=0,output_dtype=torch.bfloat16)
+                result=[torch.zeros(total,h,dtype=torch.bfloat16)]
+            if mutate:
+                mutate(role,args)
+            edge.gmm(first,(),args,result)
+        return edge.call['physical_reads']
+
+    def test_persistent_dispatch_links_real_owners_and_ignores_dummy(self):
+        from fault_injection.b3.service_expert_domain import W4_CODE
+        from fault_injection.b3.service_expert_join import read_link
+        from dcatpfi_tools.service_ep_scale import ExpertScaleSession
+        layers=[0,39]
+        for variant in (None,W4_CODE):
+            group,owners,blocks=self.fixture(1,layers,name=variant,sp=False)
+            ready=[o.precommit() for o in owners]
+            applied=[o.install(ready) for o in owners]
+            table=group.gather_placement()
+            self.assertEqual(table.members,(11,7))
+            self.assertEqual(group.gather[2],8)
+            # Engines in the opposite order to EP ownership. Only engine
+            # 0 has work, both owners have real routes and dummy routes.
+            ids=[[0,1,2,3,128,129,130,131]]*2
+            counts=[2]*4+[0]*124
+            parts=['a'*64,'b'*64]
+            def proof(layer,i,dummy):
+                owner=owners[i]
+                module=blocks[i][layer]
+                start=0 if i else 4
+                order=tuple((row,choice) for choice in range(start,start+4) for row in (0,1))
+                signed=[0]*16
+                for dst,(row,col) in enumerate(order):
+                    signed[8*row+col]=-dst
+                frame=dict(dummy=dummy,total=1,runner='vllm.v1.worker.gpu.model_runner',
+                           counts=[1],requests=['s'+str(i)],profile=False)
+                reads=self.grouped_pair(owner,layer,module,sizes=counts)
+                data=dict(frame=frame,part=parts[i],parts=parts,extent=1,sizes=counts,
+                          ids=torch.tensor(ids),signed=torch.tensor(signed),final=torch.ones(1,1),
+                          bad_scores=[],bad_prob=[],bad_input=[],bad_output=[],
+                          plan=NS(local_order=order),physical_reads=reads)
+                comm=object()
+                edge=NS(site=NS(comm=comm),extra=NS(moe_comm_method=comm),call=data,
+                        steps=1,records=[],completed=0,check_pair=lambda:None)
+                ExpertScaleSession.finish(edge,data['final'])
+                return dict(placement=table.identity,rank=owner.rank,layer=layer,boot=owner.boot,
+                            group=owner.group,decision=owner.ballot,pending_join=True,steps=1,
+                            completed_steps=edge.completed,first_failure=None,open_step=False,records=edge.records)
+            reports=[[proof(layer,i,bool(i)) for i in range(2)] for layer in layers]
+            def join(rows):
+                return group.reconcile_gather(applied,rows)
+            from dcatpfi_tools.service_ep_scale import PhysicalSession
+            from fault_injection.b3.service_expert_binding import Inventory,Site
+            # Narrow CPU tensors and a model-free transport stand-in. The
+            # device-facing Inventory checks are deliberately not qualified.
+            def session(i):
+                owner=owners[i]
+                inv=object.__new__(Inventory)
+                inv.cache=owner.cache
+                inv.identity=owner.identity
+                inv.runner=owner.runner
+                inv.ops=object()
+                inv.adapter=PhysicalSession
+                inv.targets={}
+                inv.placement=table
+                comm=object()
+                dp=NS(ranks=owner.identity['replica']['dp'])
+                inv.layers=[]
+                for layer in layers:
+                    mod=blocks[i][layer]
+                    mod.moe_config.dp_group=dp
+                    inv.layers.append(Site(layer,'L'+str(layer),mod,None,comm,8,256,2048,4,True))
+                return PhysicalSession(owner,inv,applied)
+            observers=[session(i) for i in range(2)]
+            for i,observer in enumerate(observers):
+                observer.check_pair()
+                self.assertTrue(all(not r['steps'] for r in observer.report()))
+                observer.tracks[0].extend(reports[0][i]['records'])
+                with self.assertRaisesRegex(ValueError,'EP_LINK_INCOMPLETE'):
+                    observer.report()
+                observer.tracks[1].extend(reports[1][i]['records'])
+                observer.cursor=1
+                with self.assertRaisesRegex(ValueError,'EP_LINK_INCOMPLETE'):
+                    observer.report()
+                observer.cursor=0
+            reports=list(zip(*(o.report() for o in observers),strict=True))
+            observers[1].decision='different'
+            with self.assertRaisesRegex(ValueError,'EP_LINK_GENERATION'):
+                observers[1].check_pair()
+            reports=[list(p) for p in reports]
+            result=join(json.loads(json.dumps(reports)))
+            self.assertEqual(result['business_pairs'],16)
+            self.assertEqual([x['remote_to_idle'] for x in result['readers']],[0,4,0,4])
+            self.assertTrue(all(x['changed_slots'] is None for x in result['readers']))
+            self.assertTrue(result['all_owners_routed'])
+            self.assertFalse(result['recovery_proven'] or result['qualification_granted'])
+            self.assertIsNone(result['actual_consumption'])
+            self.assertEqual(join([[proof(layer,i,True) for i in range(2)]
+                                   for layer in layers])['business_pairs'],0)
+            for wrong,code in ((reports[::-1],'ORIGIN'),(reports[:-1],'LAYERS'),
+                               ([reports[0][1:],reports[1]],'ROSTER')):
+                with self.assertRaisesRegex(ValueError,'EP_READ_'+code):
+                    join(wrong)
+            for key,bad in (('receipt','c'*64),('source','e'*64),('decision','a'*64),
+                            ('role','w13'),('branch','w8_mega'),('writer_count',True)):
+                wrong=deepcopy(reports)
+                record=wrong[0][1]['records'][0]
+                record['physical_reads'][1][key]=bad
+                record['read_link']=read_link(record)
+                with self.assertRaisesRegex(ValueError,'EP_READ_LINK'):
+                    join(wrong)
+            wrong=deepcopy(reports)
+            record=wrong[1][0]['records'][0]
+            record['frame']['requests']=['new']
+            with self.assertRaisesRegex(ValueError,'EP_READ_LINK'):
+                join(wrong)
+            record['read_link']=read_link(record)
+            with self.assertRaisesRegex(ValueError,'EP_READ_SCHEDULE'):
+                join(wrong)
+            record['bad_output']=[0]
+            record['read_link']=read_link(record)
+            with self.assertRaisesRegex(ValueError,'INVALID_BUSINESS'):
+                join(wrong)
+            wrong=deepcopy(reports)
+            wrong[0][1]['boot']='previous-generation'
+            with self.assertRaisesRegex(ValueError,'EP_READ_ORIGIN'):
+                join(wrong)
+
+    def test_bound_grouped_reads_are_not_routing_evidence(self):
+        from fault_injection.b3.service_expert_domain import W4_CODE
+        for variant in (None,W4_CODE):
+            group,owners,blocks=self.fixture(1,[0],name=variant)
+            ready=[o.precommit() for o in owners]
+            with self.assertRaisesRegex(ValueError,'EP_READ_OWNER'):
+                self.grouped_pair(owners[0],0,blocks[0][0])
+            applied=[o.install(ready) for o in owners]
+            with self.assertRaisesRegex(ValueError,'EP_NO_GATHER_PROOF'):
+                group.gather_placement()
+            ballot=group.reconcile(applied,phase='applied')['ballot']
+            for owner,modules in zip(owners,blocks,strict=True):
+                reads=self.grouped_pair(owner,0,modules[0])
+                self.assertEqual([r['branch'] for r in reads],['w4_swiglu','w4_gmm'])
+                self.assertTrue(all(r['decision']==ballot and r['writer_count']==1
+                                    and r['actual_consumption'] is None and r['eligible_rows'] is None
+                                    for r in reads))
+                self.assertEqual(reads[0]['unit'],'persistent_weight' if variant else 'persistent_scale')
+                for name,key in (('w13','weight_scale'),('w13','weight'),('w13','weight_assist_matrix'),
+                                 ('w2','scale'),('w2','weight'),('w2','bias')):
+                    def replace_view(role,kw):
+                        if role==name:
+                            kw[key]=[kw[key][0].clone()]
+                    with self.assertRaisesRegex((ValueError,RuntimeError),'GROUP_(WEIGHT|FORMAT|FUSION)'):
+                        self.grouped_pair(owner,0,modules[0],mutate=replace_view)
+                with self.assertRaisesRegex(ValueError,'EP_READ_PIN'):
+                    self.grouped_pair(owner,0,modules[1])
+            with self.assertRaisesRegex(ValueError,'EP_READ_PIN'):
+                self.grouped_pair(owners[0],0,blocks[1][0])
+
+    def test_w8_actual_mirror_and_down_reader(self):
+        group,owners,blocks=self.fixture(8,[20])
+        ready=[o.precommit() for o in owners]
+        group.reconcile([o.install(ready) for o in owners],phase='applied')
+        for owner,modules in zip(owners,blocks,strict=True):
+            module=modules[20]
+            def read(role,scale):
+                return owner.observe(20,module,role,[getattr(module,role+'_weight')],[scale],fused=False)
+            for role,t in [('w13',module.w13_weight_scale_fp32),('w2',module.w2_weight_scale)]:
+                result=read(role,t)
+                self.assertEqual((result['role'],result['branch']),(role,'w8_gmm'))
+                self.assertIsNone(result['actual_consumption'])
+                with self.assertRaisesRegex((RuntimeError,ValueError),'W8_OPERAND'):
+                    read(role,t.clone())
+            with self.assertRaisesRegex((RuntimeError,ValueError),'W8_OPERAND'):
+                read('w13',module.w13_weight_scale)
 
     def test_all_members_required_before_a_single_copy(self):
         from fault_injection.b3.service_expert_domain import W4_CODE

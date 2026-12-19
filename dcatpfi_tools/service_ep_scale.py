@@ -65,9 +65,21 @@ class GatherReads:
         require(not args and 'projected' not in t and fused==('first' not in t),'EP_GMM_ORDER')
         # The W4A8 projection may overwrite its transient codes in place.
         # Check actual scale, weight, bias, group and packet references only.
-        read=ScaleRead(t['rows'],self.spec,self.site.module,role,t['packet'],None)
+        from fault_injection.b3.service_expert_scale_write import OwnerWrites
+        owner=getattr(self,'persistent',None)
+        linked=isinstance(owner,OwnerWrites)
+        read=ScaleRead(t['rows'],self.spec,self.site.module,role,t['packet'],None,observe_only=linked)
         read.arguments(kw,fused)
+        if linked:
+            require(self.site.layer in owner.by_layer and self.spec==owner.by_layer[self.site.layer].spec,
+                    'EP_READER_VARIANT')
+            # arguments() proved exactly which weight, scale view and bias
+            # the operator received. Join them to this owner's applied pin.
+            receipt=owner.observe(self.site.layer,self.site.module,role,
+                        [read.weight],[read.scale],fused=fused,bias=[read.bias])
         self.projected(fused,out)
+        if linked:
+            t.setdefault('physical_reads',[]).append(receipt)
 
     def projected(self,fused,out):
         t=self.call
@@ -128,6 +140,9 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         self._bind(layer.mlp,'forward',self.run)
         self._bind(self.site.module,'_select_experts',partial(self.observe,self.selection))
 
+    def check_scope(self):
+        self.inv.current(self.module.scope)
+
     def attach(self):
         from fault_injection.b3.service_qsa_input import _digest
         from vllm.distributed.parallel_state import get_dp_group
@@ -135,7 +150,7 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
                 and list(self.dp.ranks)==self.group['dp'] and
                 all(_digest(sys.modules.get(k))==MODULES[k] for k in (GROUP,RUNNER,'vllm.v1.worker.gpu.model_runner')),
                 'EP_READER_STACK')
-        self.inv.current(self.module.scope)
+        self.check_scope()
         self.check_pair()
         d=self.site.comm.token_dispatcher
         self.extra=sys.modules[PREFIX+'moe_comm_method']._EXTRA_CTX
@@ -265,6 +280,11 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         data.update(step=self.steps,ids=t['ids'].tolist(),expanded=t['signed'].tolist(),
                     order=fingerprint(t['plan'].local_order),calls=['w13','w2','combine','reduce_scatter'],
                     returned=len(t['final']))
+        if 'physical_reads' in t:
+            require([r['role'] for r in t['physical_reads']]==['w13','w2'],'EP_READ_INCOMPLETE')
+            from fault_injection.b3.service_expert_join import read_link
+            data['physical_reads']=t['physical_reads']
+            data['read_link']=read_link(data)
         self.records.append(data)
         self.completed+=1
 
@@ -284,3 +304,103 @@ def bits(a,b):
 
 def bad_rows(cpu):
     return (~torch.isfinite(cpu)).any(-1).nonzero().flatten().tolist()
+
+class LayerHooks:
+    """One hook per MLP, one shared dispatcher, restore the site cursor."""
+
+    def bind_layers(self):
+        for index, site in enumerate(self.sites):
+            layer = self.inv.cache.model.get_submodule(self.inv.cache.prefix+'.'+str(site.layer))
+            self._bind(layer.mlp, 'forward', partial(self.visit, index))
+            self._bind(site.module, '_select_experts', partial(self.observe, partial(self.select, site)))
+
+    def visit(self, index, base, *args, **kw):
+        if self.first_failure or self.active or self.cursor != index:
+            if not self.first_failure:
+                self.fail(ValueError('EP_LAYER_ORDER'))
+            return base(*args, **kw)
+        self.site = self.sites[index]
+        self.records = self.tracks[index]
+        self.total = self.totals[index]
+        self.steps = self.completed = len(self.records)
+        result = super().run(base, *args, **kw)
+        self.totals[index] = self.total
+        if not self.first_failure:
+            self.cursor = (index + 1) % len(self.sites)
+        return result
+
+
+class PhysicalSession(LayerHooks,ExpertScaleSession):
+    """Read only. No control, weight modification or recovery authority.
+
+    Bind all selected W4 sites once, using the same audited call chain as
+    transient projections. A complete write ballot is needed before attach.
+    """
+    layer_scope=True
+
+    def __init__(self,owner,inventory,applied):
+        from fault_injection.b3.service_expert_scale_write import OwnerWrites
+        from fault_injection.b3.service_expert_binding import Inventory
+        require(isinstance(owner,OwnerWrites) and isinstance(inventory,Inventory)
+                and owner.phase=='applied' and inventory.runner is owner.runner
+                and inventory.identity is owner.identity and inventory.cache is owner.cache
+                and inventory.adapter is type(self) and not inventory.targets,'EP_LINK_SCOPE')
+        group=owner._review
+        proof=group.reconcile(applied,phase='applied')
+        require(inventory.placement==group.gather_placement() and owner.ballot==proof['ballot']
+                and len(set(inventory.identity['ep']))==2 and
+                inventory.identity['replica']['dp']==[x[0] for x in group.bindings],
+                'EP_LINK_PLACEMENT')
+        self.sites=tuple(s for s in inventory.layers if s.layer in owner.by_layer)
+        require([s.layer for s in self.sites]==list(owner.by_layer) and self.sites,'EP_LINK_LAYERS')
+        first=owner.by_layer[self.sites[0].layer]
+        self._init_schedule(owner.runner,None,inventory.ops,first.spec,False)
+        self.inv=inventory
+        self.group=inventory.identity['replica']
+        self.site=self.sites[0]
+        self.dp=self.site.module.moe_config.dp_group
+        self.local=inventory.placement.slots[inventory.placement.members.index(owner.rank)]
+        self.persistent=owner
+        self.decision=proof['ballot']
+        self.call=None
+        self.active=False
+        self.first_failure=None
+        self.failures=self.total=self.cursor=0
+        self.records=[]
+        self.tracks=[[] for s in self.sites]
+        self.totals=[0 for s in self.sites]
+        require(all(s.fused and s.comm is self.site.comm and s.k==group.gather[2]
+                    and s.module.moe_config.dp_group is self.dp
+                    and owner.by_layer[s.layer].pin.methods[0] is s.module
+                    and owner.by_layer[s.layer].spec==self.spec for s in self.sites),
+                'EP_LINK_SITE')
+
+    def check_scope(self):
+        self.inv.check_observer()
+        require(not self.first_failure and not any(self.tracks),'EP_READER_REUSE')
+
+    def check_pair(self):
+        owner=self.persistent
+        require(owner.phase=='applied' and owner.ballot==self.decision and
+                owner.by_layer[self.site.layer].pin.methods[0] is self.site.module,
+                'EP_LINK_GENERATION')
+
+    def begin(self):
+        self.check_pair()
+
+    def select(self,site,args,kw,out):
+        require(self.site is site and self.site.module is
+                self.persistent.by_layer[site.layer].pin.methods[0],'EP_LINK_SELECTOR')
+        self.selection(args,kw,out)
+
+    def report(self):
+        owner=self.persistent
+        require(not self.first_failure and not self.active and self.call is None
+                and not self.cursor and not self.thread and owner.phase=='applied'
+                and self.decision==owner.ballot and len(set(map(len,self.tracks)))==1,
+                'EP_LINK_INCOMPLETE')
+        return [dict(placement=self.inv.placement.identity,rank=owner.rank,boot=owner.boot,
+                     group=owner.group,decision=self.decision,layer=site.layer,
+                     steps=len(records),completed_steps=len(records),pending_join=True,
+                     open_step=False,first_failure=None,records=list(records))
+                for site,records in zip(self.sites,self.tracks,strict=True)]

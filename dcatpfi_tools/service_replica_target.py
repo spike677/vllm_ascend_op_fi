@@ -614,10 +614,11 @@ class ExpertWriteGroup:
     bindings: tuple
     logical_projections: int
     name: str
+    gather: tuple | None = None
 
     @property
     def digest(self):
-        return fingerprint((self.operation,self.service,self.bindings,self.logical_projections,self.name))
+        return fingerprint((self.operation,self.service,self.bindings,self.logical_projections,self.name,self.gather))
 
     @classmethod
     def review(cls,census,identities,rows,proposals,*,operation,layers=None,name=None):
@@ -651,7 +652,23 @@ class ExpertWriteGroup:
                 extents.append((entry['layer'],fingerprint(fields),size,copies,changes))
             owners.append((identity['rank'],identity['boot'],stamp(identity),party['sha256'],
                            party['binding'],count['bytes'],tuple(extents)))
-        return cls(operation,proposals[0]['run'],tuple(owners),report['logical_projections'],name)
+        # A tensor proposal can be valid on more topologies than this
+        # reader. Never infer AllGather from EP membership or group size.
+        gather=None
+        if (len(owners)==2 and census['profile']=='q4'
+                and proposals[0]['encoding']=='W4A8_DYNAMIC'
+                and all(row['sp'] is False for site in rows
+                        for row in site['projection_inventory']['expert_slots']['layers']
+                        if row['layer'] in {x[0] for x in owners[0][-1]})):
+            from fault_injection.b3.service_projection_plan import installed, UNITS
+            geometry=installed()[1]['models'][census['profile']]['geometry']
+            targets=tuple(tuple(tuple(fingerprint([(key,info['target']) for key,info in
+                                                   entry['fields'][role].items()])
+                                      for role in ('w13','w2')) for entry in party['records'])
+                          for party in proposals)
+            gather=(tuple(census['ep']),geometry['num_experts'],geometry['num_experts_per_tok'],
+                    UNITS[proposals[0]['mode']],targets)
+        return cls(operation,proposals[0]['run'],tuple(owners),report['logical_projections'],name,gather)
 
     def check(self,identity,operation,proposal):
         from fault_injection.b3.service_projection_binding import stamp
@@ -712,5 +729,63 @@ class ExpertWriteGroup:
         return dict(group=self.digest,phase=phase,ballot=ballot,logical_projections=self.logical_projections,
                     bytes_verified=total,actual_copies=writes,recovery_required=bool(writes),write_authorized=False,
                     recovery_proven=False,actual_consumption=None)
+
+    def gather_placement(self):
+        from fault_injection.b3.service_expert_ownership import Placement
+        require(self.gather is not None,'EP_NO_GATHER_PROOF')
+        ep,count,_,_,_=self.gather
+        epoch=fingerprint(dict(run=self.service,ep=ep,policy='dense-static',count=count))
+        return Placement.contiguous(epoch=epoch,members=ep,experts=count)
+
+    def reconcile_gather(self,applied,by_layer):
+        """Join W4 grouped arguments with both real DP sources after the step.
+
+        A binding describes the full backing. It cannot establish which
+        saturated code, if any, changed inside one routed expert.
+        """
+        from fault_injection.b3.service_expert_join import summarize, read_link
+        from fault_injection.b3.service_expert_ownership import natural
+        writes=self.reconcile(applied,phase='applied')
+        placement=self.gather_placement()
+        _,_,k,unit,fields=self.gather
+        group=[b[0] for b in self.bindings]
+        layers=[x[0] for x in self.bindings[0][-1]]
+        require(type(by_layer) in (list,tuple) and len(by_layer)==len(layers),'EP_READ_LAYERS')
+        results=[]
+        sources=None
+        for index,(layer,reports) in enumerate(zip(layers,by_layer,strict=True)):
+            require(len(reports)==len(group),'EP_READ_ROSTER')
+            for binding,report,targets in zip(self.bindings,reports,fields,strict=True):
+                rank,boot,_,proposal,_,_,_=binding
+                require(natural(report['rank']) and report['rank']==rank and report['boot']==boot
+                        and report['group']==self.digest and report['decision']==writes['ballot']
+                        and natural(report['layer']) and report['layer']==layer,'EP_READ_ORIGIN')
+                expected=[dict(layer=layer,rank=rank,role=role,branch=branch,
+                               unit=unit,source=binding[-1][index][1],owner_proposal=proposal,
+                               decision=writes['ballot'],
+                               writer_count=1,arguments=1,receipt=target,
+                               eligible_rows=None,actual_consumption=None)
+                          for (role,branch),target in zip((('w13','w4_swiglu'),('w2','w4_gmm')),
+                                                         targets[index],strict=True)]
+                for r in report['records']:
+                    require(fingerprint(r['physical_reads'])==fingerprint(expected)
+                            and r['read_link']==read_link(r),'EP_READ_LINK')
+            # Recheck the signed destination order, mask, both source
+            # frames, final combine and the return to each local engine.
+            summary=summarize(reports,placement,group,k=k)
+            frames=fingerprint([[r['frame'] for r in x['records']] for x in reports])
+            require(sources is None or sources==frames,'EP_READ_SCHEDULE')
+            sources=frames
+            for rank,row in zip(group,summary,strict=True):
+                results.append(dict(rank=rank,layer=layer,steps=row['steps'],
+                                    active_pairs=row['active_pairs'],from_peer=row['from_peer'],
+                                    remote_to_idle=row['remote_to_idle'],experts_seen=row['experts_seen'],
+                                    orders=row['orders_sha256'],read_steps=row['active_steps'],
+                                    bound_reads=2*row['completed_steps'],
+                                    routed_reads=row['readers'],changed_slots=None))
+        return dict(writes,readers=results,placement=placement.identity,
+                    business_pairs=sum(x['active_pairs'] for x in results),
+                    all_owners_routed=all(x['active_pairs']>0 for x in results),
+                    qualification_granted=False)
 
 ExpertScaleGroup = ExpertWriteGroup

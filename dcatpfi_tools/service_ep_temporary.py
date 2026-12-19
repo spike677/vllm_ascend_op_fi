@@ -13,7 +13,7 @@ from fault_injection.b3.service_projection_events import storage,require
 from fault_injection.b3.service_routed_inputs import RoutedInput
 from fault_injection.b3.service_v41_prebound import stream
 from .service_ep_frames import FrameLog,frame_for
-from .service_ep_scale import ExpertScaleSession,MAX_STEPS
+from .service_ep_scale import ExpertScaleSession,MAX_STEPS,LayerHooks
 
 
 class PacketSession(ExpertScaleSession):
@@ -174,7 +174,7 @@ class StepPages(FrameLog):
         return self.current
 
 
-class LayerSession(PacketSession):
+class LayerSession(LayerHooks,PacketSession):
     """A single dispatcher hook for all declared sites sharing that object."""
     page_class = StepPages
     layer_scope = True
@@ -196,31 +196,9 @@ class LayerSession(PacketSession):
     def first_site(self, inv):
         return inv.layers[0]
 
-    def bind_layers(self):
-        from functools import partial
-        for index, site in enumerate(self.sites):
-            layer = self.inv.cache.model.get_submodule(self.inv.cache.prefix+'.'+str(site.layer))
-            self._bind(layer.mlp, 'forward', partial(self.visit, index))
-            self._bind(site.module, '_select_experts', partial(self.observe, partial(self.select, site)))
-
     def select(self, site, args, kw, out):
         require(self.site is site, 'EP_LAYER_SELECTOR')
         self.selection(args, kw, out)
-
-    def visit(self, index, base, *args, **kw):
-        if self.first_failure or self.active or self.cursor != index:
-            if not self.first_failure:
-                self.fail(ValueError('EP_LAYER_ORDER'))
-            return base(*args, **kw)
-        self.site = self.sites[index]
-        self.records = self.tracks[index]
-        self.total = self.totals[index]
-        self.steps = self.completed = len(self.records)
-        result = super().run(base, *args, **kw)
-        self.totals[index] = self.total
-        if not self.first_failure:
-            self.cursor = (index + 1) % len(self.sites)
-        return result
 
     def report(self):
         from fault_injection.b3.service_expert_layers import encode_layers

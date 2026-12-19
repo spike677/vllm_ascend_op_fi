@@ -116,22 +116,25 @@ class Inventory(LinearInventory):
     def __init__(self,runner,identity,cache,ops,*,names,ep_reader=None,ep_layers=False):
         self.runner,self.identity,self.ops,self.cache=runner,identity,ops,cache
         self.epoch=identity['boot']
+        # A bound reader has no executable name, ticket or permit. Its
+        # per-operation write and recovery decisions belong to the owner.
+        observer=names==() and ep_reader is not None and ep_layers is True
         persistent=names==PERSISTENT
         self.placement=None
         self.adapter=GroupedSession if ep_reader is None else ep_reader
         if ep_reader is not None:
             from .service_expert_replica import validate, describe
-            require((persistent or names in EP_TRIAL_SCOPES) and validate(runner,identity),'GROUP_EP_TASK')
+            require((observer or persistent or names in EP_TRIAL_SCOPES) and validate(runner,identity),'GROUP_EP_TASK')
         else:
             require(identity['profile']=='q4-tp2' and identity['tp']==[0,1]
                     and identity['ep'] is None,'GROUP_PROFILE')
-        require((names in (NAMES,ACTIVATIONS,PERSISTENT) or (names in EP_TRIAL_SCOPES and ep_reader is not None)) and cache.profile=='q4' and not identity['plugin']
+        require((observer or names in (NAMES,ACTIVATIONS,PERSISTENT) or (names in EP_TRIAL_SCOPES and ep_reader is not None)) and cache.profile=='q4' and not identity['plugin']
                 and not identity['measure'] and runner.batch_sharder is None and
                 identity['runtime']==deployment(runner) and identity['runtime']['runner']=='v2',
                 'GROUP_PROFILE')
         ep_input=ep_reader is not None and not persistent
         require(type(ep_layers) is bool and ep_layers is bool(getattr(ep_reader,'layer_scope',False))
-                and (not ep_layers or ep_input and names==EP_ALL),'GROUP_LAYER_SCOPE')
+                and (not ep_layers or observer or ep_input and names==EP_ALL),'GROUP_LAYER_SCOPE')
         local=persistent or (ep_input and not ep_layers)
         selected=W13_FILTER if persistent else EP_FILTER if local else FILTER
         self.site=cache.prefix+'.'+selected['module_glob']
@@ -227,6 +230,7 @@ class Inventory(LinearInventory):
                     common.update(layer_axis='ep_stack.1',layers=list(ids))
                 common.update(domain='allgather_source_to_local_slot.1',recovery='temporary_packet')
         self.targets={}
+        self.observed_layout=(observed,layout) if observer else None
         for name in names:
             spec=CONTRACTS[name]
             unit=UNITS[spec.mode]
@@ -248,6 +252,15 @@ class Inventory(LinearInventory):
 
     def current(self,scope):
         require(self.targets[scope.name].scope is scope,'GROUP_TICKET')
+        facts=self.targets[scope.name].facts
+        self._check_sites((facts['ownership'],facts['dispatch']['placement']) if self.placement else None)
+
+    def check_observer(self):
+        require(not self.targets and self.placement is not None and self.observed_layout is not None,
+                'GROUP_OBSERVER_ONLY')
+        self._check_sites(self.observed_layout)
+
+    def _check_sites(self,layout):
         self.cache.check_generation(self.runner,self.identity,self.epoch)
         for site,methods in zip(self.layers,self.methods,strict=True):
             pin=self.cache.pins['experts',site.layer]
@@ -258,9 +271,7 @@ class Inventory(LinearInventory):
             else:
                 from .service_expert_replica import describe
                 table,plan,local=describe(self.runner,self.identity,site.module,site.experts)
-                facts=self.targets[scope.name].facts
-                require(table==self.placement and facts['ownership']==local
-                        and facts['dispatch']['placement']==plan,'GROUP_EP_REBOUND')
+                require(table==self.placement and layout==(local,plan),'GROUP_EP_REBOUND')
             require(gather_for(site.module) is site.comm and
                     methods==(scheme.apply_gmm1_act_quant if site.fused else scheme.apply_gmm1,
                               scheme.apply_gmm2),'GROUP_REBOUND')

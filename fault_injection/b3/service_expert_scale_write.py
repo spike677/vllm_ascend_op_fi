@@ -231,7 +231,57 @@ class OwnerWrites:
             require(cache.aliases.get(key)=={key},'EP_SCALE_SHARED')
             self.work.append(writer(cache.pins[key],declared[r['layer']],name=name,
                                     encoding=expected['encoding'],payload_limit=payload_limit,proposal=r))
+        self.by_layer={w.pin.layer:w for w in self.work}
         self.phase='ready'
+
+    def observe(self, layer, module, role, weights, scales, *, fused, mega=False, bias=None):
+        """Match an actual grouped operation to the fields at last readback.
+
+        W4 passes the base tensors only after ScaleRead has checked the
+        exact call including the unsqueezed scale or the fused bias.
+        W8 passes the actual operand lists. A verified physical read is
+        not evidence for any particular routed row or expert slot.
+        """
+        from .service_projection_plan import UNITS
+        require(self.phase=='applied' and self.ballot is not None and natural(layer)
+                and layer in self.by_layer and role in ('w13','w2')
+                and type(fused) is type(mega) is bool,'EP_READ_OWNER')
+        change=self.by_layer[layer]
+        pin=change.pin
+        key=('experts',layer)
+        self.cache.check_generation(self.runner,self.identity,self.epoch)
+        require(self.cache.pins.get(key) is pin and self.cache.aliases.get(key)=={key}
+                and change.phase=='applied' and pin.methods[0] is module,
+                'EP_READ_PIN')
+        pin.check_live(self.cache.model,self.cache.prefix)
+        domain,=(d for d in change.domains if d.projection==role)
+        if domain.group is None:
+            # The W4 gate can fuse activation, independently of whether
+            # a W8 reader uses the encoded fused-scale representation.
+            require(not mega and (not fused or role=='w13'),'EP_W4_READER')
+            domain.check_call(change.fields,weights,scales,fused=False,bias=bias)
+            branch='w4_swiglu' if fused else 'w4_gmm'
+        else:
+            domain.check_call(change.fields,weights,scales,fused=fused,mega=mega,bias=bias)
+            branch='w8_mega' if mega else 'w8_fused' if fused else 'w8_gmm'
+        expected=change.expected[role]
+        operands=weights if change.mode=='weight' else scales
+        # MegaMoE can expose N ordered slot views of one charged backing.
+        # Reuse the checked names and pin metadata, never copy real payloads.
+        writers={layout[:2]:name for name,_,layout in pin.pointers if name in expected}
+        require(len(writers)==len(expected),'EP_READ_BACKING')
+        fields=[]
+        for arg in operands:
+            base=(str(arg.device),arg.untyped_storage().data_ptr())
+            require(base in writers,'EP_READ_UNWRITTEN')
+            fields.append(writers[base])
+        touched=tuple(dict.fromkeys(fields))
+        require(touched,'EP_READ_EMPTY')
+        return dict(layer=layer,rank=self.rank,role=role,branch=branch,
+                    unit=UNITS[change.mode],source=change.proposal,owner_proposal=self.proposal,
+                    decision=self.ballot,writer_count=len(touched),arguments=len(fields),
+                    receipt=fingerprint([(k,expected[k]['target']) for k in touched]),
+                    eligible_rows=None,actual_consumption=None)
 
     def _live(self,*,before):
         from .service_expert_storage import bound_expert_slots

@@ -10,6 +10,11 @@ from .service_expert_ownership import join_gather, natural
 from .service_projection import require
 
 
+def read_link(record):
+    """Bind the physical operand checks to one specific dispatch and return."""
+    return fingerprint({k:v for k,v in record.items() if k!='read_link'})
+
+
 def roster(records,group,extent):
     sources=[]
     spans=[]
