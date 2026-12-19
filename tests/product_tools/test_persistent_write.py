@@ -108,3 +108,19 @@ class NoSavedInput(unittest.TestCase):
         module.w13_weight_scale.copy_(scale_words(values+1))
         with self.assertRaisesRegex(ValueError,'GROUP_W13_SOURCE_DRIFT'):
             pair.local()
+
+class WholeAllocation(unittest.TestCase):
+    def test_complete_codebook_at_every_gain_and_unaligned_tail(self):
+        from fault_injection.b3.service_persistent_write import _whole
+        raw=bytes(range(256))*2+b'\x77\x07\x70'
+        for bits in (4,8):
+            for gain in range(1,1<<bits):
+                spec=Offset(bits,gain)
+                codes=torch.tensor(list(raw),dtype=torch.uint8)
+                if bits==8:
+                    codes=codes.view(torch.int8)
+                expected=inspect_codes(codes,spec,block_bytes=257)
+                self.assertEqual(_whole([raw[:257],raw[257:514],raw[514:]],spec,len(raw)),expected)
+        for blocks,size in [([raw],len(raw)+1),([raw],1),([bytes(65537)],65537),([b''],0)]:
+            with self.assertRaisesRegex(ValueError,'QMM_CODE_'):
+                _whole(blocks,Offset(4,6),size)

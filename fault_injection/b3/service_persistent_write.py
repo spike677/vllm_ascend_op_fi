@@ -122,6 +122,40 @@ def _commitment(parts, offset, size, lanes=None):
                           largest)
 
 
+def translate_codes(offset):
+    """Generate an exact byte table from the primitive, never a second formula.
+
+    The complete unmasked encoding is pointwise. A whole W4 byte is a
+    pair of independently saturated codes, so count its changed lanes.
+    """
+    _need(type(offset) is Offset,'QMM_CODE_OFFSET')
+    raw=bytes(range(256))
+    tensor=torch.arange(256,dtype=torch.uint8)
+    source=tensor.view(torch.int8) if offset.bits==8 else tensor
+    targets=offset.target(source).view(torch.uint8).numpy().tobytes()
+    counts=bytes((int(a!=b) if offset.bits==8 else
+                  int((a^b)&15!=0)+int((a^b)>>4!=0)) for a,b in zip(raw,targets,strict=True))
+    return targets,counts
+
+
+def _whole(parts,offset,size):
+    table,changes=translate_codes(offset)
+    before,after=sha256(),sha256()
+    total=changed=largest=0
+    for raw in parts:
+        n=len(raw)
+        _need(type(raw) is bytes and 0<n<=65536 and total+n<=size,'QMM_CODE_BLOCK')
+        total+=n
+        largest=max(largest,n)
+        before.update(raw)
+        after.update(raw.translate(table))
+        by_byte=raw.translate(changes)
+        changed+=by_byte.count(1)+2*by_byte.count(2)
+    _need(total==size and size>0,'QMM_CODE_TRUNCATED')
+    return CodeCommitment(offset.bits,offset.gain,size,size*(8//offset.bits),changed,
+                          before.hexdigest(),after.hexdigest(),'all',largest)
+
+
 def inspect_allocation(tensor, offset, *, maximum_bytes):
     """Read-only pass over a single pinned, fully occupied writer.
 
@@ -139,10 +173,10 @@ def inspect_allocation(tensor, offset, *, maximum_bytes):
           and tensor.untyped_storage().nbytes()==size,'QMM_CODE_EXTENT')
     dtype = torch.uint8 if offset.bits==4 else torch.int8
     if tensor.device.type=='cpu':
-        return inspect_codes(tensor.detach().view(dtype),offset)
+        flat=tensor.detach().view(dtype).view(-1).numpy()
+        return _whole((flat[i:i+65536].tobytes() for i in range(0,size,65536)),offset,size)
     from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageReader
     reader = PhysicalStorageReader(tensor,maximum_bytes=maximum_bytes,packed_nz_int32=offset.bits==4)
     _need(reader.size==size and (reader.format==29 or offset.bits==8 and reader.format==2),
           'QMM_CODE_FORMAT')
-    chunks=(torch.frombuffer(bytearray(b),dtype=dtype) for b in reader.chunks(block_bytes=65536))
-    return _commitment(chunks,offset,size)
+    return _whole(reader.chunks(block_bytes=65536),offset,size)

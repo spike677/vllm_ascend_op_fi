@@ -61,7 +61,9 @@ def tokenizer(source):
     return files
 
 
-def stage(dest, artifact, tokenizer_root=None, *, replica=False, observe_ep=False, observe_tp=False, scale_preflight=False):
+def stage(dest, artifact, tokenizer_root=None, *, replica=False, observe_ep=False, observe_tp=False, scale_preflight=False, code_preflight=False):
+    if code_preflight and (not replica or scale_preflight or observe_ep or observe_tp):
+        raise ValueError('CODE_PROBE_ONLY')
     if scale_preflight and (not replica or observe_tp or observe_ep):
         raise ValueError('SCALE_PROBE_ONLY')
     if observe_tp and (replica or observe_ep):
@@ -94,6 +96,11 @@ def stage(dest, artifact, tokenizer_root=None, *, replica=False, observe_ep=Fals
             if 'dcatpfi_tools/service_tp_observer.py' not in z.namelist():
                 raise ValueError('MISSING_TP_OBSERVER')
         write(dest/'tp-observation', b'tp2-attention-sum')
+    if code_preflight:
+        with ZipFile(wheel) as z:
+            if 'dcatpfi_tools/service_ep_code_preflight.py' not in z.namelist():
+                raise ValueError('MISSING_CODE_PROBE')
+        write(dest/'ep-codes', b'q4-ep-code-preflight')
     if scale_preflight:
         with ZipFile(wheel) as z:
             if 'dcatpfi_tools/service_ep_scale_preflight.py' not in z.namelist():

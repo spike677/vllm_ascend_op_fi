@@ -158,7 +158,7 @@ def validate(args, *, front=None):
               and os.environ.get('DCAT_DISCOVERY_SCOPE') == 'image'
               and os.environ.get('DCAT_DISCOVERY_DIR') == '/evidence', 'TP_SCOPE')
         expected = ObserverWorker.__module__ + '.ObserverWorker'
-    elif os.environ.get('DCAT_DISCOVERY_EP')=='q4-ep-scale-preflight':
+    elif os.environ.get('DCAT_DISCOVERY_EP') in ('q4-ep-scale-preflight','q4-ep-code-preflight'):
         from .service_ep_scale_preflight import ScaleWorker
         # ServeSubcommand.cmd clears api_server_count before run_server.
         # The sealed preflight must see an explicit 1. At runtime require
@@ -179,6 +179,9 @@ def validate(args, *, front=None):
               os.environ.get('DCAT_DISCOVERY_SCOPE')=='catalogue' and
               os.environ.get('DCAT_DISCOVERY_DIR')=='/evidence','EP_SCALE_SCOPE')
         expected = ScaleWorker.__module__ + '.ScaleWorker'
+        if os.environ['DCAT_DISCOVERY_EP']=='q4-ep-code-preflight':
+            from .service_ep_code_preflight import CodeWorker
+            expected=CodeWorker.__module__+'.CodeWorker'
     elif 'DCAT_DISCOVERY_EP' in os.environ:
         from .service_ep_observer import MODE, ObserverWorker
         check(os.environ['DCAT_DISCOVERY_EP'] == MODE and args.data_parallel_size == 2
@@ -209,6 +212,9 @@ async def snapshot(controller, names, *, phase=None):
                      api_boot=controller.api_boot,api_pid=controller.api_pid,phase=phase,
                      operation=capture_id(controller.front,phase))
     rows = await controller.rpc('resolve', names=list(names))
+    if phase=='startup' and os.environ.get('DCAT_DISCOVERY_EP')=='q4-ep-code-preflight':
+        from .service_ep_code_preflight import collect
+        await collect(controller,rows)
     status = await controller.rpc('status')
     check(all(x.get('ok') is True for x in rows + status) and
           [x['rank'] for x in rows] == [x['rank'] for x in status] == list(controller.members)
@@ -237,7 +243,7 @@ async def discover(app):
     unarmed()
     from .service_control import Controller, RECIPES
     from fault_injection.b3.service_catalogue import PATCH_NAMES
-    scale_probe=os.environ.get('DCAT_DISCOVERY_EP')=='q4-ep-scale-preflight'
+    scale_probe=os.environ.get('DCAT_DISCOVERY_EP') in ('q4-ep-scale-preflight','q4-ep-code-preflight')
     if not scale_probe:
         validate(app.state.args)
     check(not hasattr(app.state, 'dcat_control') and

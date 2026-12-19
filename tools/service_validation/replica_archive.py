@@ -108,6 +108,12 @@ def audit(folder, archive, *, wheel, image, model, names, guards, worker_timeout
           build['sha256'] == inputs[build['wheel']] == wheel and
           a['phase'] == 'FINISHED' and not a['devices_used'] and b['devices_used'], 'IDENTITY')
     worker = 'dcatpfi_tools.service_discovery.ReadOnlyWorker'
+    if 'ep-codes' in inputs:
+        check((folder/'in/ep-codes').read_bytes()==b'q4-ep-code-preflight' and
+              not {'ep-observation','tp-observation','ep-scales'}.intersection(inputs) and
+              pre['argv'].count('--api-server-count')==1 and
+              pre['argv'][-6:-4]==['--api-server-count','1'],'CODE_INPUTS')
+        worker = 'dcatpfi_tools.service_ep_code_preflight.CodeWorker'
     if 'ep-scales' in inputs:
         check((folder/'in/ep-scales').read_bytes()==b'q4-ep-scale-preflight' and
               not {'ep-observation','tp-observation'}.intersection(inputs) and
@@ -158,8 +164,12 @@ def audit(folder, archive, *, wheel, image, model, names, guards, worker_timeout
           and result['release']['reason']=='completed', 'COMPLETION')
     census, phases = views(files, hashes, done['run'], pre['software'], sources, names,
                            observe='ep-observation' in inputs)
-    if 'ep-scales' in inputs:
-        from dcatpfi_tools.service_ep_scale_preflight import reconcile
+    if 'ep-scales' in inputs or 'ep-codes' in inputs:
+        if 'ep-codes' in inputs:
+            from dcatpfi_tools.service_ep_code_preflight import reconcile
+        else:
+            from dcatpfi_tools.service_ep_scale_preflight import reconcile
+        component = reconcile.__module__.replace('.', '/')+'.py'
         if 'exit_budget' in result:
             stop=single_api_shutdown(log,census,result['exit_budget'])
             stop['clean_shutdown_proven']=(stop['paired_teardown_observed']
@@ -168,8 +178,7 @@ def audit(folder, archive, *, wheel, image, model, names, guards, worker_timeout
         result['numerical'] = {}
         for i,label in enumerate(('startup','final')):
             single, = phases[i]
-            check(all('dcatpfi_tools/service_ep_scale_preflight.py' in x['software']['loaded']
-                      for x in single['identity']), 'SCALE_WORKER')
+            check(all(component in x['software']['loaded'] for x in single['identity']), 'PREFLIGHT_WORKER')
             initial = phases[0] if i else None
             roster = merge_views(phases[i],startup=initial)
             replayed = reconcile(roster,single,startup=initial[0] if initial else None)

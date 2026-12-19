@@ -574,3 +574,89 @@ class ExpertScaleReview(unittest.TestCase):
             last.install()
         with self.assertRaisesRegex(ValueError,'EP_SCALE_RECEIPT'):
             group.reconcile([first.status(),last.status()],phase='ready')
+
+class ColdCodePreflight(unittest.TestCase):
+    def test_only_pinned_code_window_not_scale_or_default(self):
+        import os
+        from dcatpfi_tools import service_discovery as d
+        from dcatpfi_tools.service_ep_code_preflight import MODE, CodeWorker, STAGE
+        args=NS(worker_extension_cls=CodeWorker.__module__+'.CodeWorker',
+                middleware=['business.Existing',d.MIDDLEWARE],data_parallel_size=2,
+                tensor_parallel_size=1,enable_expert_parallel=True,enforce_eager=True,
+                pipeline_parallel_size=1,api_server_count=1,host='127.0.0.1',port=19729)
+        with patch.dict(os.environ,DCAT_DISCOVERY_EP=MODE,DCAT_DISCOVERY_SCOPE='catalogue',
+                        DCAT_DISCOVERY_FINAL='before_stop',DCAT_DISCOVERY_DIR='/evidence',
+                        DCAT_SERVICE_PROFILE='q4',DCAT_DISCOVERY_RUN_ID='1'*32):
+            d.validate(args)
+            with self.assertRaisesRegex(ValueError,'OPERATION'):
+                CodeWorker.dcat_service(NS(),'applied',{})
+            with self.assertRaisesRegex(ValueError,'CODE_PACKET'):
+                CodeWorker.dcat_service(NS(),STAGE,dict(boots={},index=0,operation='unknown'))
+            for flag in ('q4-ep-scale-preflight','q4-dp2-tp1-ep2','unknown'):
+                os.environ['DCAT_DISCOVERY_EP']=flag
+                with self.assertRaises(ValueError):
+                    d.validate(args)
+
+    def test_all_layers_then_digest_only_no_parameter_write(self):
+        import os,hashlib
+        from dcatpfi_tools import service_ep_code_preflight as pc
+        from unittest.mock import Mock
+        view=asyncio.run(startup(1))
+        view['frontend']['port']=19729
+        run=view['frontend']['run']
+        view['operation']=pc.operation(run,'startup')
+        def fmt(t):
+            return 29 if t.dtype==torch.int32 and t.ndim==3 else 2
+        self.enterContext(patch.dict(os.environ,DCAT_DISCOVERY_RUN_ID=run,DCAT_DISCOVERY_EP=pc.MODE,
+                                     DCAT_DISCOVERY_SCOPE='catalogue',DCAT_DISCOVERY_FINAL='before_stop',
+                                     DCAT_DISCOVERY_DIR='/evidence'))
+        self.enterContext(patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)))
+        self.enterContext(patch.object(torch,'npu',NS(synchronize=Mock()),create=True))
+        self.enterContext(patch('fault_injection.b3.service_projection_plan.installed',return_value=release()))
+        workers=[]
+        boots={str(x['rank']):x['boot'] for x in view['identity']}
+        for i,r in enumerate(view['sites']):
+            (cache,runner,x,_),facts,layers=owner_fixture(1,i,view=view)
+            w=NS(model_runner=runner,_dcat_service_identity=x,_dcat_projection_cache=(cache,None),
+                 _dcat_code_cursor=0,_dcat_code_slots=facts)
+            workers.append(w)
+        # The underlying vLLM world API has separate identity tests. Use these
+        # measured local group fields for its status replies here.
+        def status(w,stage,data):
+            self.assertEqual((stage,data),('status',dict(boots=boots)))
+            ident=w._dcat_service_identity
+            return dict(binding=None,report=dict(idle=True,pins=0),trace=None,boot=ident['boot'],
+                        engine=ident['replica']['engine'],rank=ident['rank'],run=run)
+        self.enterContext(patch.object(pc.ReadOnlyWorker,'dcat_service',status))
+        async def collect(stage,data):
+            received={}
+            for w in workers:
+                item=pc.CodeWorker.dcat_service(w,stage,data)
+                received[item['engine']]=[item]
+            return received
+        controller=NS(front=view['frontend'],groups=[[x['rank']] for x in view['identity']],
+                      boots=boots,_collect=collect)
+        with patch.object(torch.Tensor,'copy_',side_effect=AssertionError('mutation')):
+            asyncio.run(pc.collect(controller,view['sites']))
+        first=pc.reconcile(merge_views([view]),view)
+        self.assertEqual((first['packets'],first['logical_projections']),(20,30720))
+        self.assertTrue(all(r['objects']==80 and r['eligible_codes']==r['bytes']*2
+                            and 8*r['changed_codes']==7*r['eligible_codes'] for r in first['by_rank']))
+        self.assertFalse(first['write_authorized'] or first['actual_writes'] or first['matched_after_workload'])
+        with self.assertRaisesRegex(ValueError,'EP_CODE_DUPLICATE'):
+            asyncio.run(collect(pc.STAGE,dict(boots=boots,index=20,operation=view['operation'])))
+        after=deepcopy(view)
+        after.update(phase='before_stop',operation=pc.operation(run,'before_stop'),
+                     startup_sha256=hashlib.sha256(json.dumps(view,sort_keys=True,
+                                                            ensure_ascii=False).encode()).hexdigest())
+        for w,r in zip(workers,after['sites'],strict=True):
+            del r['expert_codes']
+            r['expert_code_readback']=pc.originals(pc._context(w,r),w._dcat_code_slots)
+        joined=merge_views([after],startup=[view])
+        self.assertTrue(pc.reconcile(joined,after,startup=view)['matched_after_workload'])
+        after['sites'][1]['expert_code_readback'].pop()
+        with self.assertRaisesRegex(ValueError,'EP_CODE_DRIFT'):
+            pc.reconcile(joined,after,startup=view)
+        view['sites'][0]['expert_codes'].reverse()
+        with self.assertRaisesRegex(ValueError,'EP_PROPOSAL_IDENTITY'):
+            pc.reconcile(merge_views([view]),view)

@@ -30,13 +30,16 @@ fi
 cd /tmp
 python -P -B -m pip install --no-index --no-deps --no-compile /trial/*.whl
 if [[ -f /trial/tp-observation ]]; then
-  [[ ! -e /trial/replica_cold.py && ! -e /trial/ep-scales && ! -e /trial/ep-observation && "$(cat /trial/tp-observation)" == tp2-attention-sum ]]
+  [[ ! -e /trial/replica_cold.py && ! -e /trial/ep-scales && ! -e /trial/ep-codes && ! -e /trial/ep-observation && "$(cat /trial/tp-observation)" == tp2-attention-sum ]]
   export DCAT_DISCOVERY_TP=tp2-attention-sum
 fi
 if [[ -f /trial/replica_cold.py ]]; then
   [[ "$2" == q4 && -f /trial/images.json ]]
   export DCAT_SERVICE_PROFILE=q4 DCAT_DISCOVERY_SCOPE=catalogue
-  if [[ -f /trial/ep-scales ]]; then
+  if [[ -f /trial/ep-codes ]]; then
+    [[ ! -e /trial/ep-observation && ! -e /trial/ep-scales && "$(cat /trial/ep-codes)" == q4-ep-code-preflight ]]
+    export DCAT_DISCOVERY_EP=q4-ep-code-preflight
+  elif [[ -f /trial/ep-scales ]]; then
     [[ ! -e /trial/ep-observation && "$(cat /trial/ep-scales)" == q4-ep-scale-preflight ]]
     export DCAT_DISCOVERY_EP=q4-ep-scale-preflight
   elif [[ -f /trial/ep-observation ]]; then

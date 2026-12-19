@@ -14,8 +14,11 @@ require = cases.require
 OUT = trial.OUT
 EP = os.environ.get('DCAT_DISCOVERY_EP')
 OBSERVER = 'dcatpfi_tools.service_ep_observer.ObserverWorker'
+CODES = EP == 'q4-ep-code-preflight'
 SCALES = EP == 'q4-ep-scale-preflight'
-if SCALES:
+if CODES:
+    OBSERVER = 'dcatpfi_tools.service_ep_code_preflight.CodeWorker'
+elif SCALES:
     OBSERVER = 'dcatpfi_tools.service_ep_scale_preflight.ScaleWorker'
 COMMAND = ['vllm', 'serve', '/model', '--served-model-name', 'acceptance', '--host', '127.0.0.1',
            '--port', '19729', '--tensor-parallel-size', '1', '--data-parallel-size', '2',
@@ -29,14 +32,15 @@ COMMAND = ['vllm', 'serve', '/model', '--served-model-name', 'acceptance', '--ho
            '--worker-extension-cls', OBSERVER if EP else trial.WORKER, '--middleware', trial.MIDDLEWARE]
 
 
-if SCALES:
+if SCALES or CODES:
     COMMAND[-4:-4] = ['--api-server-count','1']
 
 
 def check_env():
     from dcatpfi_tools.service_discovery import environment
     environment(os.environ)
-    require(EP in (None,'q4-dp2-tp1-ep2','q4-ep-scale-preflight')
+    require(EP in (None,'q4-dp2-tp1-ep2','q4-ep-scale-preflight','q4-ep-code-preflight')
+            and CODES==Path('/trial/ep-codes').is_file()
             and SCALES==Path('/trial/ep-scales').is_file()
             and (EP=='q4-dp2-tp1-ep2')==Path('/trial/ep-observation').is_file(),
             'EP_SETTING')
@@ -72,7 +76,12 @@ def precheck():
     cfg = AsyncEngineArgs.from_cli_args(args)
     discovery.validate(args)
     discovery.unarmed()
-    if SCALES:
+    if CODES:
+        from dcatpfi_tools.service_ep_code_preflight import MODE, CodeWorker, reconcile
+        from fault_injection.b3.service_expert_domain import inspect_owner
+        require(MODE==EP and callable(CodeWorker.dcat_service) and callable(reconcile)
+                and callable(inspect_owner) and args.api_server_count==1, 'EP_CODE_TOOL')
+    elif SCALES:
         from dcatpfi_tools.service_ep_scale_preflight import MODE, ScaleWorker, reconcile
         from fault_injection.b3.service_expert_domain import inspect_owner
         require(MODE==EP and callable(ScaleWorker.dcat_service) and callable(reconcile)
@@ -112,8 +121,11 @@ def wait_views(process, run, start=None):
                         and merged['width'] == 1 and merged['profile'] == 'q4'
                         and merged['development_only'] and not merged['control_enabled']
                         and len(merged['boots']) == len(merged['ep']) == 2, 'LIVE_LAYOUT')
-                if SCALES:
-                    from dcatpfi_tools.service_ep_scale_preflight import reconcile
+                if CODES or SCALES:
+                    if CODES:
+                        from dcatpfi_tools.service_ep_code_preflight import reconcile
+                    else:
+                        from dcatpfi_tools.service_ep_scale_preflight import reconcile
                     single, = rows
                     proof = reconcile(merged,single,startup=start[0] if start else None)
                     trial.save('numerical-'+phase,proof)
