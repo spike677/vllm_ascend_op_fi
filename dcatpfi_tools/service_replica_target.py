@@ -602,7 +602,7 @@ def expert_proposals(census, identities, rows, reports, *, operation, name, laye
                 qualification_granted=False,actual_consumption=None)
 
 @dataclass(frozen=True)
-class ExpertScaleGroup:
+class ExpertWriteGroup:
     """Ordered, same-generation agreement on the proposed physical writes.
 
     This is immutable scope evidence only. It has no activation, traffic,
@@ -613,17 +613,19 @@ class ExpertScaleGroup:
     service: str
     bindings: tuple
     logical_projections: int
+    name: str
 
     @property
     def digest(self):
-        return fingerprint((self.operation,self.service,self.bindings,self.logical_projections))
+        return fingerprint((self.operation,self.service,self.bindings,self.logical_projections,self.name))
 
     @classmethod
-    def review(cls,census,identities,rows,proposals,*,operation,layers=None):
+    def review(cls,census,identities,rows,proposals,*,operation,layers=None,name=None):
         from fault_injection.b3.service_projection_binding import stamp
         from fault_injection.b3.service_expert_scale_write import SCALE_NAME
+        name=SCALE_NAME if name is None else name
         report=expert_proposals(census,identities,rows,proposals,operation=operation,
-                                name=SCALE_NAME,layers=layers)
+                                name=name,layers=layers)
         owners=[]
         for identity,party,count,site in zip(identities,proposals,report['by_rank'],rows,strict=True):
             facts=site['projection_inventory']['expert_slots']
@@ -632,16 +634,24 @@ class ExpertScaleGroup:
             for entry in party['records']:
                 fact=slots[entry['layer']]
                 operands=fact['operands'].values()
-                size=sum(p['scale_bytes'] for p in operands)
-                # A listed operand is already one slot. Dense fields have
-                # one physical writer but are copied in expert-sized pieces.
-                copies=sum(p['scale_objects'] for p in operands)
-                if fact['storage_form']!='listed':
-                    copies*=fact['slots']
-                extents.append((entry['layer'],fingerprint(entry['fields']),size,copies))
+                fields=entry['fields']
+                if party['mode']=='weight':
+                    size=sum(p['weight_bytes'] for p in operands)
+                    copies=sum((v['nbytes']+65535)//65536 for group in fields.values()
+                               for v in group.values())
+                    changes=sum(v['changed'] for group in fields.values() for v in group.values())
+                else:
+                    size=sum(p['scale_bytes'] for p in operands)
+                    # A listed operand is already one slot. Dense fields have
+                    # one physical writer but are copied in expert-sized pieces.
+                    copies=sum(p['scale_objects'] for p in operands)
+                    if fact['storage_form']!='listed':
+                        copies*=fact['slots']
+                    changes=None
+                extents.append((entry['layer'],fingerprint(fields),size,copies,changes))
             owners.append((identity['rank'],identity['boot'],stamp(identity),party['sha256'],
                            party['binding'],count['bytes'],tuple(extents)))
-        return cls(operation,proposals[0]['run'],tuple(owners),report['logical_projections'])
+        return cls(operation,proposals[0]['run'],tuple(owners),report['logical_projections'],name)
 
     def check(self,identity,operation,proposal):
         from fault_injection.b3.service_projection_binding import stamp
@@ -658,21 +668,39 @@ class ExpertScaleGroup:
         def digest(value):
             return type(value) is str and len(value)==64 and all(c in hexdigits[:16] for c in value)
         total=0
+        writes=0
         group=self.digest
+        require(type(receipts) in (list,tuple) and all(type(r) is dict for r in receipts),
+                'EP_SCALE_GROUP')
+        votes=[r.get('prepared') for r in receipts]
+        require(all(map(digest,votes)) and len(set(votes))==len(votes),
+                'EP_SCALE_RECEIPT')
+        ballot=fingerprint((group,votes))
         for entry,r in zip(self.bindings,receipts,strict=True):
             rank,boot,_,proposal,binding,size,layers=entry
+            # A complete field of already saturated codes yields zero writes.
+            # It must still be inspected and accounted for by its owner.
+            affected=installed and any(x[-1] is None or x[-1]>0 for x in layers)
             require(r['phase']==phase and r['group']==group and r['operation']==self.operation
                     and r['boot']==boot and natural(r['rank']) and r['rank']==rank
                     and r['proposal']==proposal and r['binding']==binding
+                    and r['ballot']==(ballot if installed else None)
                     and natural(r['copies']) and natural(r['attempted']) and r['attempted']==r['copies']
-                    and (r['copies']>0)==installed and r['recovery_required'] is installed
+                    and (r['copies']>0)==affected and r['recovery_required'] is affected
                     and r['actual_consumption'] is None and r['recovery_proven'] is False,
                     'EP_SCALE_RECEIPT')
             if installed:
                 proof=r['layers']
-                require(digest(r.get('applied_binding')) and
-                        tuple((p['layer'],p['proposal'],p['bytes_verified'],p['slot_copies'])
-                              for p in proof)==layers
+                actual=[]
+                for p in proof:
+                    changes=p.get('changed_codes')
+                    untouched=p.get('unchanged_blocks',0)
+                    require(natural(p['slot_copies']) and natural(untouched)
+                            and (changes is None and not untouched or natural(changes)
+                                 and bool(changes)==bool(p['slot_copies'])),'EP_CODE_BLOCK_COUNT')
+                    actual.append((p['layer'],p['proposal'],p['bytes_verified'],
+                                   p['slot_copies']+untouched,changes))
+                require(digest(r.get('applied_binding')) and tuple(actual)==layers
                         and all(natural(p['layer']) and natural(p['bytes_verified'])
                                 and natural(p['slot_copies']) and digest(p.get('protected'))
                                 and p['recovery_proven'] is False and p['actual_consumption'] is None
@@ -680,6 +708,9 @@ class ExpertScaleGroup:
                         and sum(p['slot_copies'] for p in proof)==r['copies']
                         and sum(p['bytes_verified'] for p in proof)==size,'EP_SCALE_GROUP_EXTENT')
                 total+=size
-        return dict(group=self.digest,phase=phase,logical_projections=self.logical_projections,
-                    bytes_verified=total,recovery_required=installed,write_authorized=False,
+                writes+=r['copies']
+        return dict(group=self.digest,phase=phase,ballot=ballot,logical_projections=self.logical_projections,
+                    bytes_verified=total,actual_copies=writes,recovery_required=bool(writes),write_authorized=False,
                     recovery_proven=False,actual_consumption=None)
+
+ExpertScaleGroup = ExpertWriteGroup

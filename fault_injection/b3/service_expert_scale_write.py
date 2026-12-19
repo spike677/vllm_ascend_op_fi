@@ -1,4 +1,4 @@
-"""Owner-local scale application inside a drained, prebound expert scope.
+"""Owner-local persistent edits inside a drained, prebound expert scope.
 
 This is the physical primitive, not a Worker method or a recovery policy.
 The surrounding transaction must check authority, ownership, all-rank
@@ -15,13 +15,19 @@ from .service_expert_ownership import natural, require
 from .service_projection_binding import slot_layout
 
 
-def _protected(domains, fields):
+def _protected(domains, fields, *, codes):
     """Hash weights and auxiliaries once per store, without keeping a copy."""
     from .service_reload_evidence import bytes_of
     scales={key for d in domains for key in (*d.scales,*d.views)}
     weights={key for d in domains for key in d.weights}
+    if codes:
+        # The physical weights and their known views are the writers.
+        # Scale mirrors, biases, offsets and the placement remain protected.
+        written=weights|{k for d in domains for k in d.views}
+    else:
+        written=scales
     return {k:bytes_of(v,expert_weight=k in weights) for k,v in fields.items()
-            if k not in scales and v.numel()}
+            if k not in written and v.numel()}
 
 
 def _readback(domain, fields, payload_limit):
@@ -34,13 +40,15 @@ def _readback(domain, fields, payload_limit):
     return {k:h.hexdigest() for k,h in actual.items()}
 
 
-class ScaleWrite:
+class _BoundWrite:
     """One local layer, with the two writer sets checked together.
 
     Bindings and hashes only. The surrounding scope must preflight every
     layer before the first mutation. No recovery bytes live here.
     """
-    def __init__(self, pin, slot, *, encoding, payload_limit, proposal):
+
+    def __init__(self, pin, slot, *, encoding, payload_limit, proposal,
+                 name='b3.row21.weight_scale_corruption'):
         require(type(payload_limit) is int and 0<payload_limit<=65536,'EP_SCALE_PAYLOAD')
         require(proposal['layer']==pin.layer==slot['layer'] and natural(pin.layer)
                 and pin.role=='experts' and proposal['physical_ids']==slot['physical_ids']
@@ -51,7 +59,9 @@ class ScaleWrite:
                 'EP_SCALE_SLOTS')
         self.pin=pin
         self.limit=payload_limit
-        self.spec,_=proposal_spec('b3.row21.weight_scale_corruption',encoding)
+        self.spec,self.bits=proposal_spec(name,encoding)
+        require(self.spec.mode==self.mode,'EP_FIELD_MODE')
+        self.unchanged_blocks=0
         groups=None
         if encoding=='W8A8_DYNAMIC':
             from .service_expert_w8 import describe
@@ -66,15 +76,12 @@ class ScaleWrite:
         self.attempted=0
         self.written=0
         self._layouts()
-        self.protected=fingerprint(_protected(self.domains,self.fields))
+        self.protected=self._protected()
         self.expected=self._inspect()
         self.phase='ready'
 
-    def _inspect(self):
-        fields={d.projection:d.inspect_scales(self.fields,gain=self.spec.gain,payload_limit=self.limit)
-                for d in self.domains}
-        require(fingerprint(fields)==self.proposal,'EP_SCALE_STALE')
-        return fields
+    def _protected(self):
+        return fingerprint(_protected(self.domains,self.fields,codes=self.mode=='weight'))
 
     def _layouts(self, counts=None):
         pointers=[]
@@ -90,27 +97,14 @@ class ScaleWrite:
     def precommit(self):
         require(self.phase=='ready' and self.attempted==0,'EP_SCALE_STATE')
         self._layouts()
-        require(fingerprint(_protected(self.domains,self.fields))==self.protected,'EP_SCALE_PROTECTED')
+        require(self._protected()==self.protected,'EP_SCALE_PROTECTED')
         require(self._inspect()==self.expected,'EP_SCALE_EXPECTATION')
 
     def install(self):
-        import torch
         self.precommit()
-        counts=Counter()
         self.phase='applying'
         try:
-            for d in self.domains:
-                for _slot,views,_source,target in d.scale_parts(self.fields,gain=self.spec.gain,payload_limit=self.limit):
-                    for k,t in views.items():
-                        # Include the attempted region even if copy raises after
-                        # a partial transfer. Never retry or infer no-write.
-                        self.attempted+=1
-                        t.copy_(target[k])
-                        require(torch.equal(t.detach().cpu().view(torch.uint8),
-                                            target[k].view(torch.uint8)), 'EP_SCALE_COPY')
-                        counts[(str(t.device),t.untyped_storage().data_ptr())]+=1
-                        self.written+=1
-                    del _source, target
+            counts=self._apply()
             self.pin=self._layouts(counts)
             self.phase='applied'
             return self.verify()
@@ -123,16 +117,9 @@ class ScaleWrite:
         try:
             self._layouts()
             require(fingerprint(self.expected)==self.proposal,'EP_SCALE_EXPECTATION')
-            require(fingerprint(_protected(self.domains,self.fields))==self.protected,'EP_SCALE_PROTECTED')
-            total=0
-            for d in self.domains:
-                actual=_readback(d,self.fields,self.limit)
-                planned=self.expected[d.projection]
-                require(actual=={k:v['target'] for k,v in planned.items()},'EP_SCALE_READBACK')
-                total+=sum(v['nbytes'] for v in planned.values())
+            require(self._protected()==self.protected,'EP_SCALE_PROTECTED')
             return dict(layer=self.pin.layer,proposal=self.proposal,protected=self.protected,
-                        bytes_verified=total,slot_copies=self.written,
-                        actual_consumption=None,recovery_proven=False)
+                        actual_consumption=None,recovery_proven=False,**self._verify_fields())
         except BaseException:
             self.phase='uncertain'
             raise
@@ -140,7 +127,61 @@ class ScaleWrite:
 SCALE_NAME='b3.row21.weight_scale_corruption'
 
 
-class OwnerScales:
+class ScaleWrite(_BoundWrite):
+    mode='weight_scale'
+
+    def _inspect(self):
+        fields={d.projection:d.inspect_scales(self.fields,gain=self.spec.gain,payload_limit=self.limit)
+                for d in self.domains}
+        require(fingerprint(fields)==self.proposal,'EP_SCALE_STALE')
+        return fields
+
+    def _apply(self):
+        import torch
+        counts=Counter()
+        for d in self.domains:
+            for _slot,views,_source,target in d.scale_parts(self.fields,gain=self.spec.gain,payload_limit=self.limit):
+                for k,t in views.items():
+                    # Include the attempted region even if copy raises after
+                    # a partial transfer. Never retry or infer no-write.
+                    self.attempted+=1
+                    t.copy_(target[k])
+                    require(torch.equal(t.detach().cpu().view(torch.uint8),
+                                        target[k].view(torch.uint8)), 'EP_SCALE_COPY')
+                    counts[(str(t.device),t.untyped_storage().data_ptr())]+=1
+                    self.written+=1
+                del _source, target
+        return counts
+
+    def _verify_fields(self):
+        total=0
+        for d in self.domains:
+            actual=_readback(d,self.fields,self.limit)
+            planned=self.expected[d.projection]
+            require(actual=={k:v['target'] for k,v in planned.items()},'EP_SCALE_READBACK')
+            total+=sum(v['nbytes'] for v in planned.values())
+        return dict(bytes_verified=total,slot_copies=self.written)
+
+
+class CodeWrite(_BoundWrite):
+    """Same binding and safety checks; a distinct storage transform."""
+    mode='weight'
+
+    def _inspect(self):
+        from .service_expert_code_write import inspect
+        require(self.limit==65536,'EP_CODE_BLOCK_BUDGET')
+        return inspect(self)
+
+    def _apply(self):
+        from .service_expert_code_write import install
+        return install(self)
+
+    def _verify_fields(self):
+        from .service_expert_code_write import verify
+        return verify(self)
+
+
+class OwnerWrites:
     """Physical work for *one* owner under an external exclusive transaction.
 
     The group digest binds this owner to all other proposals from the same
@@ -148,7 +189,7 @@ class OwnerScales:
     Keep failed objects for diagnosis; never release traffic or retry here.
     """
     def __init__(self,cache,runner,identity,epoch,*,expected,proposal,operation,
-                 payload_limit,group,layers=None):
+                 payload_limit,group,layers=None,name=SCALE_NAME):
         self.cache,self.runner,self.identity,self.epoch=cache,runner,identity,epoch
         self.phase='preparing'
         self.work=[]
@@ -159,20 +200,24 @@ class OwnerScales:
         self.inventory=expected['sha256']
         self.proposal=proposal['sha256']
         self.group=group.digest
+        self._review=group
+        self.prepared=self.ballot=None
         group.check(identity,self.operation,self.proposal)
         require(fingerprint({k:v for k,v in proposal.items() if k!='sha256'})==self.proposal
                 and fingerprint({k:v for k,v in expected.items() if k!='sha256'})==self.inventory,
                 'EP_SCALE_PROPOSAL_DIGEST')
         observed=self._live(before=True)
         require(observed['sha256']==self.inventory,'EP_SCALE_PLACEMENT')
-        spec,_=proposal_spec(SCALE_NAME,expected['encoding'])
+        spec,_=proposal_spec(name,expected['encoding'])
+        require(group.name==name,'EP_GROUP_MODE')
+        writer=CodeWrite if spec.mode=='weight' else ScaleWrite
         declared={r['layer']:r for r in expected['layers']}
         selected=list(declared) if layers is None else layers
         require(type(selected) in (tuple,list) and selected and all(map(natural,selected))
                 and list(selected)==sorted(set(selected)) and set(selected)<=set(declared)
                 and list(selected)==[r['layer'] for r in proposal['records']]
                 and proposal['all_expert_layers'] is (layers is None),'EP_SCALE_SELECTION')
-        require(proposal['name']==SCALE_NAME and proposal['mode']==spec.mode
+        require(proposal['name']==name and proposal['mode']==spec.mode
                 and type(proposal['gain']) is type(spec.gain) and proposal['gain']==spec.gain
                 and proposal['version']==spec.version and proposal['operation']==operation
                 and proposal['run']==identity['replica']['run'] and proposal['rank']==self.rank
@@ -184,8 +229,8 @@ class OwnerScales:
         for r in proposal['records']:
             key='experts',r['layer']
             require(cache.aliases.get(key)=={key},'EP_SCALE_SHARED')
-            self.work.append(ScaleWrite(cache.pins[key],declared[r['layer']],
-                                        encoding=expected['encoding'],payload_limit=payload_limit,proposal=r))
+            self.work.append(writer(cache.pins[key],declared[r['layer']],name=name,
+                                    encoding=expected['encoding'],payload_limit=payload_limit,proposal=r))
         self.phase='ready'
 
     def _live(self,*,before):
@@ -199,23 +244,47 @@ class OwnerScales:
     def status(self):
         return dict(phase=self.phase,operation=self.operation,rank=self.rank,boot=self.boot,
                     binding=self.binding,proposal=self.proposal,group=self.group,
+                    prepared=self.prepared,ballot=self.ballot,
                     attempted=sum(w.attempted for w in self.work),copies=sum(w.written for w in self.work),
                     recovery_required=any(w.attempted for w in self.work),recovery_proven=False,
                     actual_consumption=None)
 
+    def _recheck(self):
+        require(self._live(before=True)['sha256']==self.inventory,'EP_SCALE_PLACEMENT')
+        for change in self.work:
+            change.precommit()
+
     def precommit(self):
-        require(self.phase=='ready','EP_SCALE_OWNER_STATE')
+        """An idle or merely constructed owner cannot vote ready."""
+        from uuid import uuid4
+        require(self.phase=='ready' and self.prepared is None,'EP_SCALE_OWNER_STATE')
         try:
-            require(self._live(before=True)['sha256']==self.inventory,'EP_SCALE_PLACEMENT')
-            for change in self.work:
-                change.precommit()
+            self._recheck()
+            self.prepared=fingerprint((self.group,self.rank,self.boot,self.proposal,
+                                       [change.protected for change in self.work],uuid4().hex))
             return self.status()
         except BaseException:
             self.phase='rejected'
             raise
 
-    def install(self):
-        self.precommit()
+    def install(self, receipts):
+        """Require the whole preparation round, then recheck the local fields.
+
+        The external coordinator still owns authority, draining and recovery.
+        A ballot establishes agreement only, never permission to serve.
+        """
+        require(self.phase=='ready','EP_SCALE_OWNER_STATE')
+        try:
+            require(self.prepared is not None,'EP_WRITE_NOT_PREPARED')
+            proof=self._review.reconcile(receipts,phase='ready')
+            require(proof['group']==self.group and
+                    sum(r['rank']==self.rank and r['prepared']==self.prepared
+                        for r in receipts)==1,'EP_WRITE_STALE_PREPARATION')
+            self._recheck()
+            self.ballot=proof['ballot']
+        except BaseException:
+            self.phase='rejected'
+            raise
         self.phase='applying'
         try:
             for change in self.work:
@@ -242,3 +311,6 @@ class OwnerScales:
         except BaseException:
             self.phase='uncertain'
             raise
+
+# The original scale-only name is kept for imports of the earlier adapter.
+OwnerScales = OwnerWrites

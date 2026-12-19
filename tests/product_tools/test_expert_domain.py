@@ -191,7 +191,7 @@ class ResidentDomains(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'EP_SCALE_SHAPE'):
             domains[1].inspect_scales(fields,gain=GAIN,payload_limit=112)
 
-    def write_fixture(self, form, fused=True):
+    def write_fixture(self, form, fused=True, *, codes=False):
         from fault_injection.b3.service_projection_binding import Pinned,slot_layout
         from fault_injection.b3.service_expert_scale_write import ScaleWrite
         if form=='packed_w4':
@@ -208,8 +208,51 @@ class ResidentDomains(unittest.TestCase):
             d.projection:d.inspect_scales(active,gain=GAIN,payload_limit=112) for d in domains})
         obj=Pinned('experts',9,'experts',None,(),tuple(
             (k,t,slot_layout(k,t)) for k,t in active.items()))
-        op=ScaleWrite(obj,slot,encoding=encoding,payload_limit=112,proposal=proposal)
+        if codes:
+            from dataclasses import asdict
+            from fault_injection.b3.service_expert_scale_write import CodeWrite
+            from fault_injection.b3.service_expert_domain import W4_CODE,proposal_spec
+            from fault_injection.b3.service_persistent_write import Offset
+            name=W4_CODE if form=='packed_w4' else 'b3.row2.weight_requant'
+            spec,bits=proposal_spec(name,encoding)
+            proposal['fields']={d.projection:{k:asdict(v) for k,v in
+                d.inspect_weights(active,Offset(bits,spec.gain),maximum_bytes=512).items()}
+                for d in domains}
+            op=CodeWrite(obj,slot,name=name,encoding=encoding,payload_limit=65536,proposal=proposal)
+        else:
+            op=ScaleWrite(obj,slot,encoding=encoding,payload_limit=112,proposal=proposal)
         return op,active,domains
+
+    def test_offset_blocks_touch_only_unique_base_weights_and_their_views(self):
+        for form,flag in [('packed_w4',False),('stacked',False),('stacked',True),
+                          ('listed',False),('listed',True),('mega_views',True)]:
+            with self.subTest(form=form,fused=flag):
+                op,fields,domains=self.write_fixture(form,flag,codes=True)
+                before={k:v.clone() for k,v in fields.items()}
+                writers={k for d in domains for k in d.weights}
+                proof=op.install()
+                self.assertEqual(proof,op.verify())
+                self.assertEqual(proof['slot_copies'],len(writers))
+                self.assertEqual(proof['bytes_verified'],sum(
+                    fields[k].numel()*fields[k].element_size() for k in writers))
+                changed=0
+                for key,x in fields.items():
+                    old=before[key]
+                    if key in writers:
+                        if form=='packed_w4':
+                            expected=torch.full_like(x,0x66666666)
+                            changed+=8*x.numel()
+                        else:
+                            expected=(old.int()+96).clamp(-128,127).to(torch.int8)
+                            changed+=int((expected!=old).sum())
+                    elif key.startswith('cann_mega_moe_') and '_weight_list.' in key:
+                        expected=(old.int()+96).clamp(-128,127).to(torch.int8)
+                    else:
+                        expected=old
+                    self.assertTrue(torch.equal(x,expected),key)
+                self.assertEqual(proof['changed_codes'],changed)
+                self.assertFalse(proof['recovery_proven'])
+                self.assertIsNone(proof['actual_consumption'])
 
     def test_separate_writers_real_derived_bytes_and_no_scale_replay(self):
         for form,flag in [('packed_w4',False),('stacked',False),('stacked',True),
