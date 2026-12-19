@@ -613,3 +613,7 @@ Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度
 ## 12-19 11:57:13 · dev133 安装和受影响范围
 
 提交 `e84e4fa0`、[wheel](build-dev133.json) SHA256 `69f782ccf0c25727dd4eef0e664a8dd24f27bee60ef494a8ebc6e8bda9f34509`。[四栈](image-review-dev133.json)输入 `8260bf735e803841030704371549125ae45b12973907e4f14ac281f640d78562`，124 目录 `/home/dcat-q38-full-20261201/dcat-dev133a-check`，均退出 0 且释放，/home 余 71 GiB。[旧回执和变体关联](variant-trace-dev133.json)截至 qprod130。第 2、21 行的下一组回归按 qprod133、qprod133t、vprod133、vprod133s 核实对应原配置。四份输入已分别封存，见队列 dev133.manual_inputs。每次只手工启动一个窗口，必须先核前窗和预检，不自动接续。qprod133 正在做实例专用无设备预检。
+
+## 12-19 11:59:07 · qprod133 已开窗
+
+Qwen4 A2 实权重，单 API 双引擎 DP2×TP1/EP2，保持异步与前缀开启。第 2 行显式选择 3、11、19、27、39 层，第 21 行十层分离 QSA。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 1470565，期限 12-19 12:59:07，124 仅卡 2、5。输入 `09e088724d6f63eb01dabc9971e6fe7671b895b18fdd1cc114cdfc92cd1d8f9a`，预检 `63d77919d2fe3973f4acdf588fe9e86275c062f063f98bc3da391cf49d145832`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod133` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
