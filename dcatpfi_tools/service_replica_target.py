@@ -803,7 +803,10 @@ class ExpertWriteGroup:
                 and not ctx.external and ctx.ranks==tuple(x[0] for x in self.bindings)
                 and ctx.service==self.service and self.restart_key is None,
                 'EP_RESTART_SCOPE')
-        self.gather_placement()
+        if len(self.bindings)==4:
+            self.column_placement()
+        else:
+            self.gather_placement()
         return replace(self,restart_key=(ctx.service,ctx.owner,ctx.generation,self.name,ctx.prefix))
 
     def check_stop(self,ctx,operation):
@@ -844,6 +847,25 @@ class ExpertWriteGroup:
                     readback=fingerprint(readback),hooks=0,synchronized=True,
                     restart_required=True,recovery_required=True,recovery_proven=False,
                     release_allowed=False)
+
+    def column_placement(self):
+        """Non-SP W4 sites on two TP pairs. This does not establish a call."""
+        from fault_injection.b3.service_expert_ownership import Placement, natural
+        require(self.routing is not None and self.encoding=='W4A8_DYNAMIC' and self.gather is None
+                and len(self.bindings)==len(self.writers)==4,'EP_COLUMN_SCOPE')
+        tp,ep,count,k,layouts=self.routing
+        members=tuple(x[0] for x in self.bindings)
+        layers=tuple(x[0] for x in self.bindings[0][-1])
+        require(len(tp)==2 and all(len(team)==2 for team in tp)
+                and members==tp[0]+tp[1] and set(ep)==set(members) and len(ep)==len(set(ep))==4
+                and all(map(natural,ep+members)) and natural(k) and 0<k<=count
+                and layers and len(set(layers))==len(layers) and all(map(natural,layers))
+                and all(tuple(x[0] for x in b[-1])==layers for b in self.bindings)
+                and all(len(w)==len(layers) for w in self.writers)
+                and fingerprint(layouts)==fingerprint([(i,False,1) for i in layers]),
+                'EP_COLUMN_LAYOUT')
+        epoch=fingerprint(dict(run=self.service,ep=ep,policy='dense-static',count=count))
+        return Placement.contiguous(epoch=epoch,members=ep,experts=count)
 
     def gather_placement(self):
         from fault_injection.b3.service_expert_ownership import Placement

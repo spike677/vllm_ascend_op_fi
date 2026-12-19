@@ -268,7 +268,56 @@ class ExpertSlots(unittest.TestCase):
         result=merge_views([after],startup=[before])['expert_inventory']
         self.assertIn('PLACEMENT_DRIFT',result['reason'])
 
-def owner_fixture(width,ordinal=0,*,view=None,sp=True,initialize=None):
+def column_fixture(runner,identity,experts):
+    """A non-SP V2 runner with the service TP separate from the routed experts."""
+    from fault_injection.b3.service_admission import deployment
+    class Runner:
+        __module__='vllm_ascend.worker.v2.model_runner'
+        def prepare_inputs(self):
+            raise AssertionError('selection request')
+        def execute_model(self):
+            raise AssertionError('selection request')
+    class AscendW4A8DynamicFusedMoEMethod:
+        use_expert_weight_list=False
+        is_per_channel_weight=True
+        def supports_fused_activation(self,activation):
+            return activation=='silu'
+        def apply_gmm1_act_quant(self):
+            raise AssertionError('selection request')
+        def apply_gmm2(self):
+            raise AssertionError('selection request')
+    r=Runner()
+    r.model=runner.model
+    r.batch_sharder=None
+    c=r.vllm_config=runner.vllm_config
+    c.parallel_config=NS(tensor_parallel_size=2,enable_expert_parallel=True,
+                         pipeline_parallel_size=1,data_parallel_size=2)
+    c.model_config.hf_config=NS(model_type='qwen4_exp',architectures=['Qwen4MoeForConditionalGeneration'])
+    text=c.model_config.hf_text_config
+    text.model_type='qwen4_exp_text'
+    text.layer_types=['indexed_attention' if k=='full_attention' else k for k in text.layer_types]
+    c.model_config.enforce_eager=True
+    c.lora_config=c.kv_transfer_config=c.speculative_config=None
+    c.cache_config=NS(enable_prefix_caching=True)
+    c.scheduler_config=NS(async_scheduling=True,max_num_seqs=32)
+    identity['runtime']=deployment(r)
+    column=NS(ranks=list(identity['replica']['dp']))
+    comm=NS(token_dispatcher=NS(top_k=8,num_experts_local=64))
+    for i,(decoder,m) in enumerate(zip(r.model.language_model.model.layers,experts,strict=True)):
+        decoder.layer_idx=i
+        decoder.use_sequence_parallel=decoder.use_hc_sequence_parallel=False
+        decoder.mlp.is_sequence_parallel=False
+        decoder.mlp.gate=NS(weight=torch.empty(256,2048,device='meta'))
+        m.comm=comm
+        m.moe_config.dp_group=column
+        m.moe_config.pcp_size=1
+        m.router=NS(eplb_state=None)
+        m.apply_router_weight_on_input=False
+        m.activation='silu'
+        m.quant_method.quant_method=AscendW4A8DynamicFusedMoEMethod()
+    return r
+
+def owner_fixture(width,ordinal=0,*,view=None,sp=True,initialize=None,columns=False):
     """One API, narrow FFN, genuine manifest families and non-contiguous rank order."""
     profile='q4' if width!=8 else 'v41'
     if view is None:
@@ -297,6 +346,8 @@ def owner_fixture(width,ordinal=0,*,view=None,sp=True,initialize=None):
             obj.w13_weight_scale_fp32.fill_(1)
     if initialize:
         initialize(ordinal,experts)
+    if columns:
+        runner=column_fixture(runner,identity,experts)
     boot=identity['boot']
     cache=BoundInventory(runner,identity,boot,digest,spec)
     item=next(r for r in view['sites'] if r['rank']==identity['rank'])
@@ -564,7 +615,7 @@ class ExpertScaleReview(unittest.TestCase):
         self.enterContext(patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)))
         self.enterContext(patch('fault_injection.b3.service_projection_plan.installed',return_value=release()))
 
-    def fixture(self,width,layers,*,name=None,alter=None,sp=True,restart=False):
+    def fixture(self,width,layers,*,name=None,alter=None,sp=True,restart=False,columns=False):
         from dcatpfi_tools.service_replica_target import ExpertWriteGroup
         from fault_injection.b3.service_expert_scale_write import SCALE_NAME, OwnerWrites
         from fault_injection.b3.service_expert_domain import inspect_owner
@@ -573,7 +624,7 @@ class ExpertScaleReview(unittest.TestCase):
         req=dict(operation='ops-a',payload_limit=65536,layers=layers)
         parts=[]
         for i in range(2*width):
-            args,facts,objs=owner_fixture(width,i,view=view,sp=sp,initialize=alter)
+            args,facts,objs=owner_fixture(width,i,view=view,sp=sp,initialize=alter,columns=columns)
             report=inspect_owner(*args,expected=facts,name=name,**req)
             parts.append((args,facts,objs,report))
         census=merge_views([view])
@@ -1019,9 +1070,48 @@ class ExpertScaleReview(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'EP_READ_PIN'):
                 self.grouped_pair(owners[0],0,blocks[1][0])
 
+    def column_env(self):
+        # Only the installed Ascend types and file fingerprints are stand-ins.
+        from fault_injection.b3 import service_expert_binding as binding
+        self.enterContext(patch.object(binding,'sources',return_value={}))
+        self.enterContext(patch.object(binding,'SOURCES',{}))
+        self.enterContext(patch.object(binding,'inspect_path',side_effect=lambda mlp,model:
+                                       mlp.experts.routed_experts.comm))
+        self.enterContext(patch.object(binding,'gather_for',side_effect=lambda m:m.comm))
+
+    def test_column_binding_rejects_unverified_geometry_and_trial(self):
+        from fault_injection.b3.service_expert_binding import Inventory, EP_ALL
+        from dcatpfi_tools.service_ep_gather_step import ColumnReaders
+        self.column_env()
+        group,owners,blocks=self.fixture(2,[0],sp=False,restart=True,columns=True)
+        first=owners[0]
+        m=blocks[0][0]
+        def bind():
+            return ColumnReaders(first,sys.modules['torch_npu'])
+        with self.assertRaisesRegex(ValueError,'GROUP_EP_PROFILE'):
+            Inventory(first.runner,first.identity,first.cache,sys.modules['torch_npu'],
+                      names=EP_ALL,ep_reader=ColumnReaders,ep_layers=True)
+        with patch.object(m.moe_config,'tp_size',2):
+            with self.assertRaisesRegex((ValueError,RuntimeError),'EP_LAYER_GROUP'):
+                bind()
+        with patch.object(m.moe_config.dp_group,'ranks',list(reversed(m.moe_config.dp_group.ranks))):
+            with self.assertRaisesRegex(ValueError,'GROUP_EP_COLUMN_MAP'):
+                bind()
+        with patch.object(m.moe_config,'is_sequence_parallel',True):
+            with self.assertRaisesRegex(ValueError,'GROUP_EP_COLUMN_MAP'):
+                bind()
+        with patch.dict(first.identity,capacity=8):
+            with self.assertRaisesRegex(ValueError,'GROUP_EP_COLUMNS'):
+                bind()
+        cfg=first.runner.vllm_config.model_config.hf_text_config
+        with patch.object(cfg,'moe_intermediate_size',8):
+            with self.assertRaisesRegex((ValueError,RuntimeError),'GENERATION_DRIFT|GROUP_LAYOUT_'):
+                bind()
+        self.assertTrue(all(o.phase=='ready' and o.prepared is None for o in owners))
+
     def test_ep4_gather_tensor_receipts(self):
-        from dcatpfi_tools.service_ep_gather_step import GatherStep, schedule
-        from fault_injection.b3.service_expert_binding import Site
+        from dcatpfi_tools.service_ep_gather_step import ColumnReaders, schedule
+        self.column_env()
         from fault_injection.b3.service_expert_domain import W4_CODE
         def initialize(rank,modules):
             m=modules[0]
@@ -1030,9 +1120,15 @@ class ExpertScaleReview(unittest.TestCase):
             # Expert zero is unchanged for one role in signed-code mode.
             m.w13_weight[0].fill_(0x77777777)
         for name in (W4_CODE,None):
-            group,owners,blocks=self.fixture(2,[0],name=name,alter=initialize,sp=False)
+            group,owners,blocks=self.fixture(2,[0],name=name,alter=initialize,sp=False,restart=True,columns=True)
+            readers=[ColumnReaders(o,sys.modules['torch_npu']) for o in owners]
+            self.assertTrue(all(r.sites[0].local==4 and not r.inventory.targets for r in readers))
             ready=[w.precommit() for w in owners]
             applied=[w.install(ready) for w in owners]
+            for r in readers:
+                with self.assertRaises((RuntimeError,ValueError)):
+                    r.applied(applied[:-1])
+                r.applied(applied)
             tp,ep,count,k,_=group.routing
             slots=count//len(ep)
             key=fingerprint('generation')
@@ -1051,15 +1147,17 @@ class ExpertScaleReview(unittest.TestCase):
             for n,(owner,modules) in enumerate(zip(owners,blocks,strict=True)):
                 m=modules[0]
                 rank=owner.rank
-                col=m.moe_config.dp_group=NS(ranks=tuple(owner.identity['replica']['dp']))
+                col=m.moe_config.dp_group
                 real=rank in tp[0]
-                dispatcher=NS()
-                comm=NS(token_dispatcher=dispatcher)
+                comm=m.comm
+                dispatcher=comm.token_dispatcher
                 ctx=NS(moe_comm_method=comm,moe_comm_type=NS(name='ALLGATHER'),in_profile_run=False)
                 h=m.w13_weight.shape[1]
                 mid=m.w2_weight.shape[1]
-                site=Site(0,'source',m,None,comm,k,count,h,mid,True)
-                obj=GatherStep(owner,site,step=8,dispatch=ctx,frame=frame if real else idle)
+                with patch.object(m.moe_config,'dp_group',NS(ranks=col.ranks)):
+                    with self.assertRaisesRegex(ValueError,'EP_COLUMN_DRIFT'):
+                        readers[n].begin(0,step=8,dispatch=ctx,frame=frame if real else idle)
+                obj=readers[n].begin(0,step=8,dispatch=ctx,frame=frame if real else idle)
                 kwargs=dict(gate=scores if real else padded[:1],padded=scores if real else padded,
                             gathered=gathered,column=col,selector=gathered,weights=weights,ids=ids)
                 other=NS(token_dispatcher=dispatcher)
@@ -1127,6 +1225,11 @@ class ExpertScaleReview(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'EP_GATHER_LOCAL_READER'):
                     obj.returned(column=col,scatter_input=local_output,received=recv,crop=crop,reader=crop.clone())
                 result=obj.returned(column=col,scatter_input=local_output,received=recv,crop=crop,reader=crop)
+                with self.assertRaisesRegex(ValueError,'EP_COLUMN_PENDING'):
+                    readers[n].complete(dict(result))
+                readers[n].complete(result)
+                with self.assertRaisesRegex(ValueError,'EP_COLUMN_SEQUENCE'):
+                    readers[n].begin(0,step=8,dispatch=ctx,frame=frame if real else idle)
                 reports.append(result)
             def checked(rs):
                 return group.reconcile_gather_calls(applied,json.loads(json.dumps(rs)),layer=0,step=8)
@@ -1139,6 +1242,26 @@ class ExpertScaleReview(unittest.TestCase):
             self.assertGreater(sum(x['remote_idle'] for x in receipt['owners']),0)
             self.assertGreater(sum(x['bad_scores'] for x in receipt['excluded_observations']),0)
             self.assertFalse(receipt['final_contribution_proven'] or receipt['qualification_granted'])
+            from dataclasses import replace
+            from dcatpfi_tools.service_transition_evidence import Transition
+            from dcatpfi_tools.service_dedicated import RestartPending, require_releasable
+            ctx=Transition(group.service,3,'tester',tuple(o.rank for o in owners),True,True,False,'disable')
+            with patch.object(torch,'npu',create=True) as npu:
+                with self.assertRaisesRegex(ValueError,'EP_STOP_GENERATION'):
+                    readers[1].stop(replace(ctx,generation=4),'off')
+                npu.synchronize.assert_not_called()
+                stopped=[reader.stop(ctx,'off') for reader in readers]
+                self.assertEqual(npu.synchronize.call_count,8)
+            self.assertTrue(all(o.phase=='restart_pending' for o in owners))
+            with self.assertRaisesRegex(ValueError,'EP_STOP_INCOMPLETE'):
+                group.stopped(applied,stopped[:-1],ctx=ctx,operation='off')
+            with self.assertRaisesRegex(ValueError,'EP_STOP_RECEIPT'):
+                group.stopped(applied,stopped[::-1],ctx=ctx,operation='off')
+            held=group.stopped(applied,stopped,ctx=ctx,operation='off')
+            self.assertTrue(held['restart_required'] and held['stop_proven'])
+            self.assertFalse(held['traffic_released'] or held['recovery_proven'] or held['counts_as_online_clean'])
+            with self.assertRaises(RestartPending):
+                require_releasable(held)
             if name==W4_CODE:
                 self.assertGreater(sum(x['operands']['w13']['unchanged'] for x in receipt['owners']),0)
             with self.assertRaisesRegex(ValueError,'EP_GATHER_GROUP'):

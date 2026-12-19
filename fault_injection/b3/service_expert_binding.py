@@ -1,8 +1,7 @@
-"""Explicit grouped-read scope for an isolated Qwen4 TP2 instance.
+"""Explicit grouped-read scope on an isolated Qwen4 instance.
 
-Reuses the installed projection table and transaction owner. Each rank
-holds every routed expert but only a shard of its intermediate features.
-The two physical weight digests must NOT be treated as replicas.
+Without EP, TP shards the intermediate axis. Whole-expert EP instead
+shards expert IDs, even if the serving engine has several TP members.
 """
 from dataclasses import dataclass
 import sys
@@ -119,12 +118,16 @@ class Inventory(LinearInventory):
         # A bound reader has no executable name, ticket or permit. Its
         # per-operation write and recovery decisions belong to the owner.
         observer=names==() and ep_reader is not None and ep_layers is True
+        # Only an observation-only binding may use the column path. A
+        # separate physical writer owns its own scope and recovery proof.
+        self.columns=observer and len(identity['tp'])==2
         persistent=names==PERSISTENT
         self.placement=None
         self.adapter=GroupedSession if ep_reader is None else ep_reader
         if ep_reader is not None:
             from .service_expert_replica import validate, describe
-            require((observer or persistent or names in EP_TRIAL_SCOPES) and validate(runner,identity),'GROUP_EP_TASK')
+            require((observer or persistent or names in EP_TRIAL_SCOPES) and
+                    validate(runner,identity,columns=self.columns),'GROUP_EP_TASK')
         else:
             require(identity['profile']=='q4-tp2' and identity['tp']==[0,1]
                     and identity['ep'] is None,'GROUP_PROFILE')
@@ -147,8 +150,7 @@ class Inventory(LinearInventory):
         experts=cfg.num_experts
         width=len(identity['tp'])
         rank=identity['rank']
-        local,rem=divmod(cfg.moe_intermediate_size,width)
-        require(not rem and rank in identity['tp'] and
+        require(rank in identity['tp'] and
                 plan['referenced']==plan['selected']==plan['modules']==n and
                 {(x['role'],x['layer']) for x in plan['records']}=={('experts',i) for i in ids},
                 'GROUP_SCOPE')
@@ -166,17 +168,21 @@ class Inventory(LinearInventory):
                     and unsharded(decoder,True) and shape(mlp)==(experts,0,hidden),
                     'GROUP_BLOCK')
             if ep_reader is None:
-                shard(module,rank,width)
+                layer_cfg=shard(module,rank,width)
                 owned=experts
                 mapping=None
             else:
-                self.placement,layout,observed=describe(runner,identity,module,experts)
+                self.placement,layout,observed=describe(runner,identity,module,experts,columns=self.columns)
+                layer_cfg=module.moe_config
                 placement=(self.placement,layout,observed)
                 if first_placement is None:
                     first_placement=placement
                 require(placement==first_placement,'GROUP_EP_LAYER_PLACEMENT')
                 owned=observed['slots']
                 mapping=module.ascend_expert_map
+            # The two checks above established the actual expert TP axis.
+            local,rem=divmod(cfg.moe_intermediate_size,layer_cfg.tp_size)
+            require(not rem,'GROUP_SCOPE')
             dimensions(pin,owned,hidden,local,ops.get_npu_format,mapping=mapping)
             for key,_,info in pin.pointers:
                 require(info[:2] not in stores,'GROUP_ALIAS')
@@ -270,7 +276,7 @@ class Inventory(LinearInventory):
                 shard(site.module,self.identity['rank'],len(self.identity['tp']))
             else:
                 from .service_expert_replica import describe
-                table,plan,local=describe(self.runner,self.identity,site.module,site.experts)
+                table,plan,local=describe(self.runner,self.identity,site.module,site.experts,columns=self.columns)
                 require(table==self.placement and layout==(local,plan),'GROUP_EP_REBOUND')
             require(gather_for(site.module) is site.comm and
                     methods==(scheme.apply_gmm1_act_quant if site.fused else scheme.apply_gmm1,

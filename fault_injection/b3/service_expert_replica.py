@@ -39,32 +39,51 @@ def whole_expert(group,cfg):
                 sp=sp if type(sp) is bool else None,sp_size=width)
 
 
-def validate(runner,identity):
-    """The existing EP2 reader has stricter execution limits than discovery."""
+def validate(runner,identity,*,columns=False):
+    """A column reader is independent of the two-Worker trial protocol."""
     c=deployment(runner)
     g=identity['replica']
     rank=identity['rank']
-    require(identity['profile']==g['profile']=='q4' and identify(runner) is Q4
-            and c==identity['runtime'] and c['tp_size']==c['pp']==c['dcp']==c['pcp']==1
+    require(type(columns) is bool and identity['profile']==g['profile']=='q4' and identify(runner) is Q4
+            and c==identity['runtime'] and c['tp_size']==(2 if columns else 1)
+            and c['pp']==c['dcp']==c['pcp']==1
             and c['dp']==2 and c['ep_enabled'] and c['runner']=='v2' and c['eager']
             and not any(c[key] for key in ('dbo','external_kv','lora','speculative'))
             and callable(runner.execute_model)
-            and g['tp']==identity['tp']==[rank] and g['ep']==identity['ep']
-            and g['rank']==rank and g['engine'] in (0,1) and g['dp'][g['engine']]==rank
-            and set(g['world'])==set(g['ep'])==set(g['dp']) and g['world']==[0,1]
-            and len(g['ep'])==len(g['dp'])==2 and g['run'],'GROUP_EP_PROFILE')
+            and g['tp']==identity['tp'] and g['ep']==identity['ep']
+            and g['rank']==rank and g['engine'] in (0,1) and len(g['dp'])==2
+            and g['dp'][g['engine']]==rank and g['run'],'GROUP_EP_PROFILE')
+    if columns:
+        from .service_expert_ownership import natural
+        tp,dp,ep,world=(tuple(g[k]) for k in ('tp','dp','ep','world'))
+        require(all(map(natural,tp+dp+ep+world+(rank,g['engine'],g['worker_rank'])))
+                and len(tp)==len(set(tp))==len(set(dp))==2 and set(tp)&set(dp)=={rank}
+                and len(world)==len(ep)==len(set(ep))==4 and set(world)==set(ep)
+                and set(tp+dp)<=set(ep) and c['prefix'] is identity['prefix'] is True
+                and c['eager'] is identity['eager'] is True and c['ep_enabled'] is True
+                and type(c['asynchronous']) is bool and c['asynchronous'] is identity['async_scheduling']
+                and natural(identity['capacity']) and c['capacity']==identity['capacity']>0,
+                'GROUP_EP_COLUMNS')
+    else:
+        require(g['tp']==[rank] and set(g['world'])==set(g['ep'])==set(g['dp'])
+                and g['world']==[0,1] and len(g['ep'])==2,'GROUP_EP_PROFILE')
     return g
 
 
-def describe(runner,identity,module,experts):
-    group=validate(runner,identity)
+def describe(runner,identity,module,experts,*,columns=False):
+    group=validate(runner,identity,columns=columns)
     rank=identity['rank']
     ep=group['ep']
     mine=ep.index(rank)
     cfg=module.moe_config
-    whole_expert(group,cfg)
+    topology=whole_expert(group,cfg)
+    if columns:
+        require(topology['sp'] is False and cfg.num_experts==experts
+                and tuple(cfg.dp_group.ranks)==tuple(group['dp'])
+                and not getattr(module,'dynamic_eplb',False)
+                and getattr(module.router,'eplb_state',None) is None,'GROUP_EP_COLUMN_MAP')
     require(cfg.tp_rank==0 and cfg.tp_size==cfg.sp_size==cfg.pcp_size==1
-            and cfg.dp_size==cfg.ep_size==2 and cfg.ep_rank==mine
+            and cfg.dp_size==2 and cfg.ep_size==len(ep) and cfg.ep_rank==mine
             and cfg.dp_rank==group['engine'] and not cfg.is_sequence_parallel
             and not module.global_redundant_expert_num and not module.apply_router_weight_on_input
             and not getattr(module,'mix_placement',False)

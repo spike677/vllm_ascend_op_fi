@@ -62,6 +62,93 @@ def schedule(rows,positions,requests,*,dummy,local):
     return result
 
 
+class ColumnReaders:
+    """Bind pinned W4 readers before preparation, then verify the actual step.
+
+    No install, scheduler, or credential is issued here. A complete applied
+    round is required to associate any read with an edit. Do not substitute
+    the two-rank reader for the two independent DP columns.
+    """
+    layer_scope=True
+
+    def __init__(self,owner,ops):
+        from fault_injection.b3.service_expert_binding import Inventory
+        require(isinstance(owner,OwnerWrites) and owner.phase=='ready' and owner.prepared is None
+                and owner._review.restart_key is not None,'EP_COLUMN_PREPARE')
+        group=owner._review
+        group.check(owner.identity,owner.operation,owner.proposal)
+        layout=group.column_placement()
+        inventory=Inventory(owner.runner,owner.identity,owner.cache,ops,
+                            names=(),ep_reader=type(self),ep_layers=True)
+        require(inventory.columns and not inventory.targets and inventory.placement==layout,
+                'EP_COLUMN_BINDING')
+        self.owner=owner
+        self.inventory=inventory
+        self.group=group.digest
+        self.decision=None
+        self.active=None
+        self.last={}
+        self.sites={s.layer:s for s in inventory.layers if s.layer in owner.by_layer}
+        self.column=self.inventory.layers[0].module.moe_config.dp_group
+        require(tuple(self.sites)==tuple(owner.by_layer)
+                and all(s.module is owner.by_layer[i].pin.methods[0] and s.fused
+                        and s.module.moe_config.dp_group is self.column and s.k==group.routing[3]
+                        for i,s in self.sites.items()),'EP_COLUMN_SITE')
+
+    def applied(self,receipts):
+        owner=self.owner
+        require(self.decision is None and owner.phase=='applied' and self.group==owner.group
+                and owner._review.digest==self.group,'EP_COLUMN_PHASE')
+        proof=owner._review.reconcile(receipts,phase='applied')
+        require(owner.ballot==proof['ballot'] and owner.ballot is not None,'EP_COLUMN_BALLOT')
+        self.inventory.check_observer()
+        self.decision=owner.ballot
+
+    def begin(self,layer,*,step,dispatch,frame):
+        owner=self.owner
+        require(self.decision is not None and owner.phase=='applied' and owner.ballot==self.decision
+                and self.group==owner.group and natural(layer) and layer in self.sites,
+                'EP_COLUMN_PHASE')
+        require(self.active is None and natural(step) and step>self.last.get(layer,0),
+                'EP_COLUMN_SEQUENCE')
+        site=self.sites[layer]
+        pin=owner.cache.pins['experts',layer]
+        require(pin is owner.by_layer[layer].pin and site.module.moe_config.dp_group is self.column
+                and owner.boot==owner.identity['boot'] and owner.runner.model is owner.cache.model,
+                'EP_COLUMN_DRIFT')
+        pin.check_live(owner.cache.model,owner.cache.prefix)
+        self.active=GatherStep(owner,site,step=step,dispatch=dispatch,frame=frame)
+        return self.active
+
+    def complete(self,observation):
+        item=self.active
+        require(item is not None and item.call.get('finished') is True
+                and item.record is observation and observation['decision']==self.decision
+                and observation['observation']==fingerprint({k:v for k,v in observation.items()
+                                                            if k!='observation'}),'EP_COLUMN_PENDING')
+        self.last[item.site.layer]=observation['step']
+        self.active=None
+
+    def stop(self,ctx,operation):
+        """Terminal readback after external drain. This observer owns no hooks."""
+        owner=self.owner
+        group=owner._review
+        group.check_stop(ctx,operation)
+        require(self.active is None and owner.phase=='applied' and self.decision is not None
+                and self.decision==owner.ballot and self.group==group.digest,'EP_STOP_BUSY')
+        try:
+            torch.npu.synchronize()
+            self.inventory.check_observer()
+            measured=owner.verify()
+            torch.npu.synchronize()
+            receipt=group.stop_record(measured,ctx=ctx,operation=operation)
+            owner.phase='restart_pending'
+            return receipt
+        except BaseException:
+            owner.phase='uncertain'
+            raise
+
+
 class GatherStep(GatherReturn,GatherReads):
     """Record actual arguments at the existing observer boundaries.
 
