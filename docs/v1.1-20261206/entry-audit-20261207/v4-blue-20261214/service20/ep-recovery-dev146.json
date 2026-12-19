@@ -1,0 +1,350 @@
+{
+  "devices_used": false,
+  "qualification_granted": false,
+  "review": "dev146",
+  "wheel": "0fef11e62df9051b48e3e883a903d6ab405ea88036adfb49374a41ac25c446e4",
+  "windows": {
+    "qcode144": {
+      "archive": "d869714481a3471d58c94624e37d7c53c0da24a68fe20c8406b4b56d65f09dcd",
+      "receipt": "7a543758cc8e83f6d24dfc0ed48b9528adc48aac822722f676a383670d7be5c4",
+      "records": {
+        "weight": {
+          "argv": [
+            "list",
+            "--row",
+            "2",
+            "--discovery",
+            "startup.json"
+          ],
+          "exit_code": 0,
+          "installed_sha256": "d79b1112cf1df6c7e5c4db1f0bac85cbe255cd225ba351b8f2095c3dc9a044c0",
+          "notice": [
+            "路由专家权重码 · W4A8_DYNAMIC · 30,720 个逻辑投影，全组独立存储共 16,106,127,360 字节。",
+            "  每秩 80 个对象共 8,053,063,680 字节，最大对象 134,217,728 字节，其中 80 个超过单对象上限。",
+            "该专家范围超出快照上限。保留所选范围，写入前需核实独立恢复方式。",
+            "weight.requant_bias · 快照每秩上限 134,217,728 字节，单对象上限 33,554,432 字节。写前须核对所有分片与全组可用容量。",
+            "Qwen4 当前参考栈全范围需重启（RESTART_REQUIRED）。仅限获准重启的专用实例。clean 后仍须隔离，待重启后核对新实例全员身份、原始加载来源、缓存和新请求。重启恢复单列，不计在线 clean。"
+          ],
+          "observed_sha256": "b27369703cdcb6a0e3cd9ff3d9d5acdebea1dc62608fe2ca0f942b4c44fded3a",
+          "selected": {
+            "all_workers_bytes": 16106127360,
+            "complete": true,
+            "control_enabled": false,
+            "encoding": "W4A8_DYNAMIC",
+            "gain": 6,
+            "headroom_verified": false,
+            "logical_projections": 30720,
+            "mode": "weight",
+            "name": "b3.row2.expert_i4_code_offset",
+            "object_limit": 33554432,
+            "rank_limit": 134217728,
+            "recovery_proven": false,
+            "scope": "ROUTED_EXPERTS_ONLY",
+            "selected_strategy": null,
+            "static_status": "LIMIT_EXCEEDED",
+            "version": "1.0.0",
+            "workers": [
+              {
+                "by_size": [
+                  {
+                    "bytes": 67108864,
+                    "objects": 40
+                  },
+                  {
+                    "bytes": 134217728,
+                    "objects": 40
+                  }
+                ],
+                "largest": 134217728,
+                "objects": 80,
+                "oversized": 80,
+                "rank": 0,
+                "reasons": [
+                  "OBJECT_LIMIT",
+                  "SET_LIMIT"
+                ],
+                "resident_bytes": 8053063680
+              },
+              {
+                "by_size": [
+                  {
+                    "bytes": 67108864,
+                    "objects": 40
+                  },
+                  {
+                    "bytes": 134217728,
+                    "objects": 40
+                  }
+                ],
+                "largest": 134217728,
+                "objects": 80,
+                "oversized": 80,
+                "rank": 1,
+                "reasons": [
+                  "OBJECT_LIMIT",
+                  "SET_LIMIT"
+                ],
+                "resident_bytes": 8053063680
+              }
+            ],
+            "write_authorized": false
+          }
+        },
+        "weight_scale": {
+          "argv": [
+            "list",
+            "--row",
+            "21",
+            "--discovery",
+            "startup.json"
+          ],
+          "exit_code": 0,
+          "installed_sha256": "d79b1112cf1df6c7e5c4db1f0bac85cbe255cd225ba351b8f2095c3dc9a044c0",
+          "notice": [
+            "路由专家尺度及派生副本 · W4A8_DYNAMIC · 30,720 个逻辑投影，全组独立存储共 251,658,240 字节。",
+            "  每秩 80 个对象共 125,829,120 字节，最大对象 2,097,152 字节，其中 40 个超过单对象上限。",
+            "该专家范围超出快照上限。保留所选范围，写入前需核实独立恢复方式。",
+            "weight.scale_corruption · 快照每秩上限 4,194,304 字节，单对象上限 1,048,576 字节。写前须核对所有分片与全组可用容量。",
+            "Qwen4 当前参考栈全范围需重启（RESTART_REQUIRED）。仅限获准重启的专用实例。clean 后仍须隔离，待重启后核对新实例全员身份、原始加载来源、缓存和新请求。重启恢复单列，不计在线 clean。"
+          ],
+          "observed_sha256": "b27369703cdcb6a0e3cd9ff3d9d5acdebea1dc62608fe2ca0f942b4c44fded3a",
+          "selected": {
+            "all_workers_bytes": 251658240,
+            "complete": true,
+            "control_enabled": false,
+            "encoding": "W4A8_DYNAMIC",
+            "gain": 64,
+            "headroom_verified": false,
+            "logical_projections": 30720,
+            "mode": "weight_scale",
+            "name": "b3.row21.weight_scale_corruption",
+            "object_limit": 1048576,
+            "rank_limit": 4194304,
+            "recovery_proven": false,
+            "scope": "ROUTED_EXPERTS_ONLY",
+            "selected_strategy": null,
+            "static_status": "LIMIT_EXCEEDED",
+            "version": "2.0.0",
+            "workers": [
+              {
+                "by_size": [
+                  {
+                    "bytes": 1048576,
+                    "objects": 40
+                  },
+                  {
+                    "bytes": 2097152,
+                    "objects": 40
+                  }
+                ],
+                "largest": 2097152,
+                "objects": 80,
+                "oversized": 40,
+                "rank": 0,
+                "reasons": [
+                  "OBJECT_LIMIT",
+                  "SET_LIMIT"
+                ],
+                "resident_bytes": 125829120
+              },
+              {
+                "by_size": [
+                  {
+                    "bytes": 1048576,
+                    "objects": 40
+                  },
+                  {
+                    "bytes": 2097152,
+                    "objects": 40
+                  }
+                ],
+                "largest": 2097152,
+                "objects": 80,
+                "oversized": 40,
+                "rank": 1,
+                "reasons": [
+                  "OBJECT_LIMIT",
+                  "SET_LIMIT"
+                ],
+                "resident_bytes": 125829120
+              }
+            ],
+            "write_authorized": false
+          }
+        }
+      },
+      "source_wheel": "3576f3a25d57dd64a8660d0b180967d5db0d5690561a4e3152c6a715d8a1e3fb"
+    },
+    "qscale142": {
+      "archive": "b7a49e8d55b52b5e6e25bd3a1972a9c6af3a8e948c56e94dad13ec063a80b931",
+      "receipt": "27e2656e9bc00bb629679ccfbc6ebd053c88ed515844ecb09855bd8687439d44",
+      "records": {
+        "weight": {
+          "argv": [
+            "list",
+            "--row",
+            "2",
+            "--discovery",
+            "startup.json"
+          ],
+          "exit_code": 0,
+          "installed_sha256": "d79b1112cf1df6c7e5c4db1f0bac85cbe255cd225ba351b8f2095c3dc9a044c0",
+          "notice": [
+            "路由专家权重码 · W4A8_DYNAMIC · 30,720 个逻辑投影，全组独立存储共 16,106,127,360 字节。",
+            "  每秩 80 个对象共 8,053,063,680 字节，最大对象 134,217,728 字节，其中 80 个超过单对象上限。",
+            "该专家范围超出快照上限。保留所选范围，写入前需核实独立恢复方式。",
+            "weight.requant_bias · 快照每秩上限 134,217,728 字节，单对象上限 33,554,432 字节。写前须核对所有分片与全组可用容量。",
+            "Qwen4 当前参考栈全范围需重启（RESTART_REQUIRED）。仅限获准重启的专用实例。clean 后仍须隔离，待重启后核对新实例全员身份、原始加载来源、缓存和新请求。重启恢复单列，不计在线 clean。"
+          ],
+          "observed_sha256": "6ad995b3bee8ba26c64a8df429b330e4dcda6ca62de0c7e0741b09c2492281ed",
+          "selected": {
+            "all_workers_bytes": 16106127360,
+            "complete": true,
+            "control_enabled": false,
+            "encoding": "W4A8_DYNAMIC",
+            "gain": 6,
+            "headroom_verified": false,
+            "logical_projections": 30720,
+            "mode": "weight",
+            "name": "b3.row2.expert_i4_code_offset",
+            "object_limit": 33554432,
+            "rank_limit": 134217728,
+            "recovery_proven": false,
+            "scope": "ROUTED_EXPERTS_ONLY",
+            "selected_strategy": null,
+            "static_status": "LIMIT_EXCEEDED",
+            "version": "1.0.0",
+            "workers": [
+              {
+                "by_size": [
+                  {
+                    "bytes": 67108864,
+                    "objects": 40
+                  },
+                  {
+                    "bytes": 134217728,
+                    "objects": 40
+                  }
+                ],
+                "largest": 134217728,
+                "objects": 80,
+                "oversized": 80,
+                "rank": 0,
+                "reasons": [
+                  "OBJECT_LIMIT",
+                  "SET_LIMIT"
+                ],
+                "resident_bytes": 8053063680
+              },
+              {
+                "by_size": [
+                  {
+                    "bytes": 67108864,
+                    "objects": 40
+                  },
+                  {
+                    "bytes": 134217728,
+                    "objects": 40
+                  }
+                ],
+                "largest": 134217728,
+                "objects": 80,
+                "oversized": 80,
+                "rank": 1,
+                "reasons": [
+                  "OBJECT_LIMIT",
+                  "SET_LIMIT"
+                ],
+                "resident_bytes": 8053063680
+              }
+            ],
+            "write_authorized": false
+          }
+        },
+        "weight_scale": {
+          "argv": [
+            "list",
+            "--row",
+            "21",
+            "--discovery",
+            "startup.json"
+          ],
+          "exit_code": 0,
+          "installed_sha256": "d79b1112cf1df6c7e5c4db1f0bac85cbe255cd225ba351b8f2095c3dc9a044c0",
+          "notice": [
+            "路由专家尺度及派生副本 · W4A8_DYNAMIC · 30,720 个逻辑投影，全组独立存储共 251,658,240 字节。",
+            "  每秩 80 个对象共 125,829,120 字节，最大对象 2,097,152 字节，其中 40 个超过单对象上限。",
+            "该专家范围超出快照上限。保留所选范围，写入前需核实独立恢复方式。",
+            "weight.scale_corruption · 快照每秩上限 4,194,304 字节，单对象上限 1,048,576 字节。写前须核对所有分片与全组可用容量。",
+            "Qwen4 当前参考栈全范围需重启（RESTART_REQUIRED）。仅限获准重启的专用实例。clean 后仍须隔离，待重启后核对新实例全员身份、原始加载来源、缓存和新请求。重启恢复单列，不计在线 clean。"
+          ],
+          "observed_sha256": "6ad995b3bee8ba26c64a8df429b330e4dcda6ca62de0c7e0741b09c2492281ed",
+          "selected": {
+            "all_workers_bytes": 251658240,
+            "complete": true,
+            "control_enabled": false,
+            "encoding": "W4A8_DYNAMIC",
+            "gain": 64,
+            "headroom_verified": false,
+            "logical_projections": 30720,
+            "mode": "weight_scale",
+            "name": "b3.row21.weight_scale_corruption",
+            "object_limit": 1048576,
+            "rank_limit": 4194304,
+            "recovery_proven": false,
+            "scope": "ROUTED_EXPERTS_ONLY",
+            "selected_strategy": null,
+            "static_status": "LIMIT_EXCEEDED",
+            "version": "2.0.0",
+            "workers": [
+              {
+                "by_size": [
+                  {
+                    "bytes": 1048576,
+                    "objects": 40
+                  },
+                  {
+                    "bytes": 2097152,
+                    "objects": 40
+                  }
+                ],
+                "largest": 2097152,
+                "objects": 80,
+                "oversized": 40,
+                "rank": 0,
+                "reasons": [
+                  "OBJECT_LIMIT",
+                  "SET_LIMIT"
+                ],
+                "resident_bytes": 125829120
+              },
+              {
+                "by_size": [
+                  {
+                    "bytes": 1048576,
+                    "objects": 40
+                  },
+                  {
+                    "bytes": 2097152,
+                    "objects": 40
+                  }
+                ],
+                "largest": 2097152,
+                "objects": 80,
+                "oversized": 40,
+                "rank": 1,
+                "reasons": [
+                  "OBJECT_LIMIT",
+                  "SET_LIMIT"
+                ],
+                "resident_bytes": 125829120
+              }
+            ],
+            "write_authorized": false
+          }
+        }
+      },
+      "source_wheel": "03370212c463fe37d7fc3cab1a35f0ce69dade7ad2fa0d2d6efdeaa900987acb"
+    }
+  }
+}
