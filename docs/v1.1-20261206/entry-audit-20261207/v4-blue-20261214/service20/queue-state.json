@@ -22,7 +22,26 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "qprod126",
+    "manual": true,
+    "scope": "Qwen4 A2 DP2×TP1 EP2 实权重。第 9、10 行三种 W13 数值补证，dcat 独立，分 DP 查来源与真实槽，保持前缀与异步。",
+    "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
+    "inputs": "4df8a711d3bb386f43f9e5f38ea8fe551dcc45b01fb07dbc8e8068f27ad59229",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod126",
+    "cards": [
+      2,
+      5
+    ],
+    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+    "qualification_granted": false,
+    "status": "GUARDED",
+    "check": "f3f47a12ee1e0eb344a7c738b9d9c9b92b9cf4fb70be8272dc3654d90c452fba",
+    "controller": 142382,
+    "guard": 1797640256.3608248,
+    "deadline": 1797643856.3608248
+  },
   "last_window": {
     "name": "vprod126",
     "manual": true,
@@ -6486,12 +6505,12 @@
       9,
       10
     ],
-    "stage": "P2_4_4_V_ROUTED_NUMERIC",
+    "stage": "P2_4_4_Q_ROUTED_NUMERIC",
     "scheduled": false,
-    "active": null,
+    "active": "qprod126",
     "latest": "vprod126",
-    "next_action": "qprod126 无设备预检，手工核实空闲、健康与所有权后再开专用窗。",
-    "updated_at": "2026-12-19T08:29:53+08:00",
+    "next_action": "只监看 qprod126，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "updated_at": "2026-12-19T08:31:11+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8046,12 +8065,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T08:29:53+08:00",
+    "at": "2026-12-19T08:31:11+08:00",
     "head_at_check": "9d66879c",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "qprod126 无设备预检，手工核实空闲、健康与所有权后再开专用窗。",
-    "status": "vprod126 三次 dcat 的双秩 W13 独立观察通过，21/21 完成。每秩饱和新增裁剪 22882，批内共享与逐行放大各 5/5 路径真实合码，清理和空闲审计通过。MPClient 完成后输出任务异常单列。",
+    "action": "只监看 qprod126，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "status": "qprod126 守卫 142382，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -8774,7 +8793,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "3b662f17b6631f6973bd30ada072c1f21c4a349331bb7ccd08c6ded34584efe9",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "cbcadf6508f0a233b81e2f1f2eecb94f2baf87608e1f8ddeb16c0183f72b30eb",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -15016,7 +15035,7 @@
     "dev126q": {
       "job": "qprod126",
       "scope": "Qwen4 A2 DP2×TP1 EP2 实权重。第 9、10 行三种 W13 数值补证，dcat 独立，分 DP 查来源与真实槽，保持前缀与异步。",
-      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "stage": "GUARDED",
       "inputs": "4df8a711d3bb386f43f9e5f38ea8fe551dcc45b01fb07dbc8e8068f27ad59229",
       "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
       "commit": "d5695f783804e0fe90361d898bb2783b0429e7d7",
@@ -15026,7 +15045,9 @@
         "qprod116-review.json"
       ],
       "size_replay": "qprod116-w13-wire126.json",
-      "qualification_granted": false
+      "qualification_granted": false,
+      "check_state": "a0ba540c0b1327981e51b6b843573c7c70835745c5928e7e435abcb26b97862d",
+      "precheck": "f3f47a12ee1e0eb344a7c738b9d9c9b92b9cf4fb70be8272dc3654d90c452fba"
     }
   },
   "device_hold": {
