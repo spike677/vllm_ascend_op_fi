@@ -1,0 +1,57 @@
+{
+  "ack": {
+    "accepted": 34,
+    "api": 0,
+    "complete": 34,
+    "failed": false,
+    "inflight": 0,
+    "unfinished": 0
+  },
+  "archive": "26fec0b31fb6bc14671d5fb795dae1759b77920bed215243ab2230e9b9e7c5d2",
+  "classification": "POST_CLIENT_SHUTDOWN_OUTPUT_HANDLER_EXCEPTION",
+  "client_shutdown": [
+    "async_llm.py:296-307",
+    "core_client.py:766-783",
+    "core_client.py:509-515"
+  ],
+  "error_lines": [
+    426,
+    427,
+    428,
+    429,
+    430,
+    431,
+    432,
+    433
+  ],
+  "forced_kill_observed": false,
+  "leaked_shared_memory_warning": false,
+  "limits": "Client cleanup sets engine_dead. Task cancellation can enqueue EngineDeadError. The formatter also maps other exceptions after cleanup. The traceback does not identify the inner exception. Ordering applies only to this log. Do not suppress shutdown errors.",
+  "log_lines": {
+    "API server: shutdown triggered": 407,
+    "API server: stopping engine client mode=drain timeout=40s": 408,
+    "Application shutdown complete.": 439,
+    "AsyncLLM output_handler failed.": 426,
+    "EngineCore: request processing complete": 414,
+    "MPClient: complete": 425,
+    "MPClient: engine manager stopped": 423,
+    "all workers exited gracefully": 421,
+    "exceptions.EngineDeadError:": 433,
+    "exit-ack-0": 406,
+    "line 1235, in get_output_async": 431
+  },
+  "output_paths": [
+    "core_client.py:1218-1221",
+    "core_client.py:1233-1235",
+    "async_llm.py:849,905-907"
+  ],
+  "precheck_sha256": "7297b9e19fb356e6cf9413b9392b9c61075acca1b9798de147d9dad7d1838527",
+  "qualification_granted": false,
+  "run": "vprod127s",
+  "sources": {
+    "v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+    "v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+    "v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+  },
+  "trial_log_sha256": "0f9cb66c4291f9cb81baef0ea34959f234c779a0bb478e63d6f424ae5c793b40"
+}

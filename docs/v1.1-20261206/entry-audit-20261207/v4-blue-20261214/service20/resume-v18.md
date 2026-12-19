@@ -535,3 +535,7 @@ qprod123 证据已提交 `772e1286`。V4.1 同一 dev123 wheel，输入清单 `d
 V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，共享专家门投影，融合下投影未暴露独立量化生产源。 沿用 vprod107 的选择范围。124 卡 2、5，守卫 512719，截止 10:25:34。启动前两卡 OK、空闲，无其他活动控制器或本任务监听。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod127s` 下的 bounded.jsonl、device/trial.log 和逐阶段回执。状态不明保留隔离，禁止自动接续。
 
 输入 `f2f921d6576846a5dc343aa154720ae83b1583e0886036df982dc235ea5eac56`，无设备预检 `7297b9e19fb356e6cf9413b9392b9c61075acca1b9798de147d9dad7d1838527`。同一 dev127 制品和离库安装摘要。独立 dcat 取样，不回填历史 CFE 或现场证据。
+
+## 12-19 09:29:12 · vprod127s 已释放
+
+守卫 512719 正常结束，2/2。卡 2、5 健康空闲，容器和端口已释放，未处理 ATK，/home 余 72 GiB。输入、预检、设备文件清单和归档已核对。原件 `.codex-tmp/dcat-blue-1215-service-vprod127s/evidence.tar.gz` SHA256 `26fec0b31fb6bc14671d5fb795dae1759b77920bed215243ab2230e9b9e7c5d2`。见[逐项复核](projection-inventory.md#vprod127s)与[关停记录](vprod127s-exit.json)。
