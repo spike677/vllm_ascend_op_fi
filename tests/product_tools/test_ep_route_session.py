@@ -129,6 +129,35 @@ class Session(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         worker.scope()
 
+    def test_first_error_only_and_native_completion(self):
+        owners,_,rows=sources(((),(1,4)))
+        placement=Placement.contiguous(epoch=OP,members=owners.ep,experts=256)
+        for returned in (False,True):
+            s=Replay(local(owners,0,rows,OVERFLOW_NAME),placement).s
+            s.steps=0
+            calls=[]
+            def op():
+                calls.append(True)
+                if not returned:
+                    raise RuntimeError('native')
+                return 17
+            with patch.object(s,'source',side_effect=ValueError('EP_ROUTE_TEST')):
+                if returned:
+                    self.assertEqual(s.run(op),17)
+                else:
+                    with self.assertRaisesRegex(RuntimeError,'native'):
+                        s.run(op)
+            s.fail(ValueError('second'))
+            raw=s.report()
+            self.assertEqual(calls,[True])
+            self.assertEqual(raw['first_failure'],'ValueError EP_ROUTE_TEST')
+            self.assertEqual(raw['route_failure']['step'],1)
+            self.assertTrue(raw['route_failure']['inactive'])
+            self.assertIs(raw['route_failure']['forward_returned'],returned)
+            self.assertEqual(raw['route_failure']['where'][0][:2],['service_ep_scale','run'])
+            self.assertEqual(raw['attempts']['failed'],1)
+            self.assertFalse(raw['records'] or raw['completed_steps'] or raw['attempts']['hits'])
+
     def test_return_join_and_skew(self):
         for task in (OVERFLOW_NAME,ROUTING_NAME):
             owners,_,rows=sources(((),(1,4)))

@@ -51,6 +51,41 @@ class RouteSession(PacketSession):
         self.setup(runner,target,ops,spec,measure)
         self.pages=self.epoch=self.route_observer=None
         self.local_tokens=None
+        self.interruption=None
+
+    def fail(self,exc):
+        # Preserve the first observer failure without holding a traceback,
+        # tensor, request or exception past the end of the MLP call.
+        if self.first_failure is None:
+            where=[]
+            tb=exc.__traceback__
+            while tb is not None:
+                frame=tb.tb_frame
+                module=frame.f_globals.get('__name__','')
+                if module.startswith(('dcatpfi_tools.', 'fault_injection.b3.')):
+                    where.append([module.rsplit('.',1)[-1],frame.f_code.co_name,tb.tb_lineno])
+                tb=tb.tb_next
+            route=(self.call or {}).get('route')
+            self.interruption=dict(step=self.steps,phase=getattr(route,'phase','source_or_gather'),
+                                   where=where[-6:],forward_returned=False)
+        super().fail(exc)
+
+    def run(self,base,*args,**kw):
+        outer=not self.active and self.first_failure is None
+        result=super().run(base,*args,**kw)
+        if outer and self.interruption is not None:
+            # Only a normal return through the outer guard establishes a
+            # finished forward. A native exception never sets this flag.
+            self.interruption['forward_returned']=True
+        return result
+
+    def report(self):
+        row=super().report()
+        if self.interruption is not None:
+            row['route_failure']=dict(self.interruption,
+                inactive=not self.active and self.call is None and self.thread is None
+                         and self.persistent is None and self.pending is None)
+        return row
 
     def source(self,frame):
         result,self.local_tokens=local_schedule(frame,self.runner,self.inv.identity['capacity'])

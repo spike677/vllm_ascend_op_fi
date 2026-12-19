@@ -233,9 +233,22 @@ class PairedControl:
                 row['value'].update(request_count=current-origin if known else None,
                     request_count_source='api_completed_since_enable' if known else 'unknown')
             return reply
+        except Exception as exc:
+            if not getattr(self,'ep_routing',False):
+                raise
+            # A missing rank or uncertain binding is not an aborted observer
+            # step. Keep this generation closed. Do not repeat the status RPC.
+            self.failure=dict(exit_code=5,code=str(exc)[:256],status_unknown=True,
+                              service=self.service, recovery_required=True,
+                              traffic_released=False, qualification_granted=False,
+                              recovery_proven=False, ep_status_samples=self._ep_samples,
+                              route_status=getattr(self,'_route_status',[]))
+            self.gate.abort(exc)
+            return self.failure
         finally:
             if samples:
                 self._ep_samples=None
+                self._route_status=None
 
     async def _sample_ep(self,rows):
         """Re-observe every Worker on a clean one-step skew. Never retry the transition."""
@@ -250,6 +263,14 @@ class PairedControl:
                     and self.ep_routing,'EP_STATUS_GROUP')
             engines=tuple(e for e,team in enumerate(tp) for _ in team)
         for sample in range(3):
+            if getattr(self,'ep_routing',False):
+                self._route_status=[]
+                for item in rows:
+                    report=item.get('report') or {}
+                    self._route_status.append(dict(rank=item.get('rank'),boot=item.get('boot'),
+                        engine=item.get('engine'),records=len(report.get('records') or ()),
+                        **{k:report.get(k) for k in ('steps','completed_steps','pending_join','pins',
+                            'first_failure','route_failure','open_step','recovery_required')}))
             require(len(rows)==len(self.members) and len(self.held)==len(self.members),
                     'EP_STATUS_GROUP')
             current=[]
@@ -266,7 +287,19 @@ class PairedControl:
                     require(r['epoch']==fingerprint([self.current['key'],held['operation'],
                                                     self.layout.identity]),'EP_STATUS_EPOCH')
                 n=r['steps']
-                require(type(n) is int and len(r['records'])==n==r['completed_steps']
+                done=r['completed_steps']
+                # An explicit, closed temporary route failure is a reportable
+                # failed step, never a successful record. Keep compare-and-clean
+                # available to the same owner. No other incomplete state qualifies.
+                failure=r.get('route_failure')
+                stopped=(getattr(self,'ep_routing',False) and isinstance(failure,dict)
+                         and type(n) is type(done) is int and done>=0 and n==done+1
+                         and failure.get('step')==n and failure.get('forward_returned') is True
+                         and failure.get('inactive') is True and r['recovery_required'] is False
+                         and not r['rejected'] and bool(r['first_failure'])
+                         and r['attempts']==dict(attempts=1,hits=0,consumed=0,skips=0,failed=1))
+                require(type(n) is type(done) is int and len(r['records'])==done
+                        and (stopped or (n==done and failure is None))
                         and r['pending_join'] is True and r['open_step'] is False
                         and r['idle'] is False and r['pins']>0, 'EP_STATUS_INCOMPLETE')
                 if previous is not None:

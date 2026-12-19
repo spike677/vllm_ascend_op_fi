@@ -108,6 +108,52 @@ class Status(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ValueError,'EP_STATUS'):
                 await c._sample_ep(self.replies(15,16))
 
+    async def test_closed_failed_observer_is_not_a_completed_step(self):
+        c=self.control
+        c.ep_routing=True
+        rows=self.replies(1,2)
+        report=rows[0]['report']
+        report.update(completed_steps=0,records=[],first_failure='ValueError EP_ROUTE_READER',
+            route_failure=dict(inactive=True,forward_returned=True,step=1),
+            attempts=dict(attempts=1,hits=0,consumed=0,skips=0,failed=1))
+        self.assertIs(await c._sample_ep(rows),rows)
+        self.assertEqual(report['completed_steps'],0)
+        c.d.rpc.assert_not_awaited()
+        for edit in (dict(recovery_required=True),dict(open_step=True),dict(attempts=dict(failed=1)),
+                     dict(first_failure=None),dict(steps=2),dict(records=[{}]),dict(rejected=1),
+                     dict(route_failure=None),dict(pins=0)):
+            bad=deepcopy(rows)
+            bad[0]['report'].update(edit)
+            with self.assertRaisesRegex(ValueError,'EP_STATUS_INCOMPLETE'):
+                await c._sample_ep(bad)
+        for edit in (dict(step=2),dict(forward_returned=False),dict(inactive=False)):
+            bad=deepcopy(rows)
+            bad[0]['report']['route_failure'].update(edit)
+            with self.assertRaisesRegex(ValueError,'EP_STATUS_INCOMPLETE'):
+                await c._sample_ep(bad)
+        c.ep_routing=False
+        with self.assertRaisesRegex(ValueError,'EP_STATUS_INCOMPLETE'):
+            await c._sample_ep(rows)
+        c.d.rpc.assert_not_awaited()
+
+    async def test_unknown_active_route_closes_gate_and_keeps_both_receipts(self):
+        from unittest.mock import Mock
+        c=self.control
+        c.ep_routing=True
+        c.gate=SimpleNamespace(abort=Mock())
+        rows=self.replies(1,1)
+        rows[0]['report'].update(completed_steps=0,first_failure='source',records=[])
+        c.d.rpc.return_value=rows
+        reply=await c.inspect('status',{})
+        self.assertEqual(reply['code'],'DP2_EP_STATUS_INCOMPLETE')
+        self.assertTrue(reply['status_unknown'] and reply['recovery_required'])
+        self.assertFalse(reply['traffic_released'] or reply['recovery_proven'])
+        self.assertEqual([x['rank'] for x in reply['route_status']],[0,1])
+        self.assertEqual(reply['route_status'][0]['first_failure'],'source')
+        self.assertIs(c.failure,reply)
+        c.gate.abort.assert_called_once()
+        c.d.rpc.assert_awaited_once_with('status')
+
     async def test_switch_phase_never_reissues(self):
         c = self.control
         c._ep_samples = None
