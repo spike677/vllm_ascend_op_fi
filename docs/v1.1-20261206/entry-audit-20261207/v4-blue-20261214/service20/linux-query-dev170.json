@@ -1,0 +1,106 @@
+{
+  "controller": "replay_only",
+  "first_result": "SERVICE_RESPONSE_LIMIT_CHECK_STATUS",
+  "first_scripts": [
+    "9dc6d389c5ee6122ff69c28aa13c6a39a34e8e6bd9767c9bedda9b6cd6536243",
+    "e5f761a7ba6f45c2e3654f8e65ae21ff7c1747248c5f3e577197aa83f33f398f"
+  ],
+  "fixture": "67042d09435c70da568d4859f9b43efdb8cda84488caeb1dbe19444a2a5dbded",
+  "forced_limit": 262144,
+  "hardware": false,
+  "installed_sha256": "a44d119ab07189dc7e4d037e407759ce56a5ef638de9f16cd0ea925af11860bd",
+  "location": "/home/dcat-q38-full-20261201/dcat-ep-hold170/readc",
+  "negative_first_attempts": [
+    "reada missing resident + pair",
+    "readb missing pair"
+  ],
+  "production_limit": 8388608,
+  "qualification_granted": false,
+  "results": [
+    {
+      "calls": 1,
+      "header_and_pages": [],
+      "limit": 8388608,
+      "program": "dcat",
+      "receipt": "9bd61d83ad7ce5c30fc3dc9e267169001c1d7b65f5afbc84b0539379096217c5",
+      "status_wire_sha256": "c63473c1dd99556133c3f3f25b2e6761849a59259ca76c65ecaa8be732e56032",
+      "verb": "query"
+    },
+    {
+      "calls": 1,
+      "header_and_pages": [],
+      "limit": 8388608,
+      "program": "dcatpfi-registry",
+      "receipt": "9bd61d83ad7ce5c30fc3dc9e267169001c1d7b65f5afbc84b0539379096217c5",
+      "status_wire_sha256": "c63473c1dd99556133c3f3f25b2e6761849a59259ca76c65ecaa8be732e56032",
+      "verb": "status"
+    },
+    {
+      "calls": 1,
+      "expected_refusal": 5,
+      "limit": 262144,
+      "program": "dcat",
+      "resident": false,
+      "tp": 2
+    },
+    {
+      "calls": 1,
+      "expected_refusal": 5,
+      "limit": 262144,
+      "program": "dcatpfi-registry",
+      "resident": false,
+      "tp": 2
+    },
+    {
+      "calls": 1,
+      "expected_refusal": 5,
+      "limit": 262144,
+      "program": "dcat",
+      "resident": true,
+      "tp": 1
+    },
+    {
+      "calls": 1,
+      "expected_refusal": 5,
+      "limit": 262144,
+      "program": "dcatpfi-registry",
+      "resident": true,
+      "tp": 1
+    },
+    {
+      "calls": 1,
+      "header_and_pages": [
+        72705,
+        109744,
+        109624,
+        109308,
+        104584
+      ],
+      "limit": 262144,
+      "program": "dcat",
+      "receipt": "9bd61d83ad7ce5c30fc3dc9e267169001c1d7b65f5afbc84b0539379096217c5",
+      "status_wire_sha256": "c63473c1dd99556133c3f3f25b2e6761849a59259ca76c65ecaa8be732e56032",
+      "verb": "query"
+    },
+    {
+      "calls": 1,
+      "header_and_pages": [
+        72705,
+        109744,
+        109624,
+        109308,
+        104584
+      ],
+      "limit": 262144,
+      "program": "dcatpfi-registry",
+      "receipt": "9bd61d83ad7ce5c30fc3dc9e267169001c1d7b65f5afbc84b0539379096217c5",
+      "status_wire_sha256": "c63473c1dd99556133c3f3f25b2e6761849a59259ca76c65ecaa8be732e56032",
+      "verb": "status"
+    }
+  ],
+  "revised": "readc replay emulates the explicit isolated resident controller profile. Both original refusals retained as separate negative tests.",
+  "script": "b27eac920e7a6db67017e4ac6be9efc780d08f538531e5ffb2814adb4cd67e21",
+  "socket_removed": true,
+  "test": "linux_installed_synthetic_query",
+  "transport_bytes": 504654
+}

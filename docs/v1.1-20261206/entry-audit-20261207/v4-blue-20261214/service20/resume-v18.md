@@ -951,3 +951,11 @@ Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共�
 [构建](build-dev169.json) SHA256 `e55b9be962f1029ee9b22626f57158abb801dc6082b8eebbca8802cb54890935`。[源码](cpu-dev169-final.json) 1648 项，Windows 另跳过两项 POSIX 检查。[离库安装](cpu-dev169-installed.json) 11 和 536 项，[专用工具](paired-stack-dev169.json) 59 项。各集合有重叠。[dev168 生命周期](lifecycle-dev169.json)、[Qwen4](q4-upgrade-dev169.json)及 [V4.1](v41-upgrade-dev169.json) 旧包升级回退通过。
 
 在同一次正式查询中保留有界、可独立复算的持久专家四份读者原件，补缺页、跨代与顺序反例。现有内存夹具原件不能替代正式查询证据。继续核 .84 可达分派、融合及共享输入、完整范围与重启后新代复核。仅授权 124 的 2、5，不能代签真实 EP4 或擅自重启。勿重开 qprod163。
+
+## 2026-12-19 · dev170 四成员同次查询与原始码值重放
+
+dev170 `6f36f29c` 已在离库安装包验证具名查询与四名 Worker 逐层记录来自同次调用。[四成员 CPU 回放](resident-columns-dev170.json)重建 960 对路由，其中 480 对由本地空载侧接收。该夹具未证明最终数值贡献。[Linux 双命令](linux-query-dev170.json)正常及强制拆页回包一致，各命令均仅接收一次状态。
+
+[构建](build-dev170.json) SHA256 `a44d119ab07189dc7e4d037e407759ce56a5ef638de9f16cd0ea925af11860bd`。[源码](cpu-dev170-final.json) 1648 项，Windows 另跳过两项 POSIX 检查。[离库安装](cpu-dev170-installed.json) 11 和 536 项，[专用工具](paired-stack-dev170.json) 59 项。各集合有重叠。[dev169 生命周期](lifecycle-dev170.json)、[Qwen4](q4-upgrade-dev170.json)及 [V4.1](v41-upgrade-dev170.json) 旧包升级回退通过。
+
+继续 §4.4 按专用实例停用回执核对独立新代的同一物理目标、逐层原值及保护字段，严格分开加载来源、缓存、新请求和实际恢复。未授权执行整服重启，不在两卡上代签 .84 四卡。保留 7/13、量化其他位置和通信分支的差异补验。
