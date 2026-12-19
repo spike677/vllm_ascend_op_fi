@@ -909,3 +909,13 @@ Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共�
 `056c8dd1` 已接入两引擎、四个有序 Worker 的 W4 路由专家 AllGather。显式选择 `q4-ep-stack` 的七个临时变体。用当步逻辑位置、各 DP 列原槽、物理持有者、真实读参、回程裁剪及 TP 读者核对，单次安装覆盖 40 层。W2 的融合前浮点生产不可见，保留限制。CPU 包括槽 31、空载侧远端计算、两种共享支路顺序、读者及代际不匹配拒绝。未证 MC2、AllToAllV、FusedMC2、MegaMoE 或现场。
 
 [源码测试](cpu-dev165-final.json) 1625 项通过，Linux 专项 2 项跳过。[双构建](build-dev165.json)一致，[离库](cpu-dev165-installed.json) 11 项与补充 517 项通过，[原双入口回放](paired-requests-dev165.json) 50 项通过。[前版升级回退](lifecycle-dev165.json)、[Q4](q4-upgrade-dev165.json) 和 [V4.1](v41-upgrade-dev165.json) 旧包隔离完成。此次无设备使用，末窗仍为 qprod163。下一项核四人组分波取证容量、许可、双入口和回执复算，保持 8 MiB 通道限制。合成负载只用于预算，不授予设备资格。
+
+## 12 月 19 日 · dev166 独立四成员验收和分段回执
+
+`e2c2c228` 已接入单 API 双引擎的校验和执行器。四成员显式请求路由专家与普通投影的命令同名时，以启动实绑、作用域、版本、过滤和逐人许可区分。按真实 DP 列的帧表复算源位置、反排和物理槽。第 10 行共享尺度在同一专家输入内核对编码变化与尺度变化的交集，再按波汇总。[dev165 离库](paired-stack-dev165.json) 55 项通过。
+
+`b152add8` 对有效逻辑 TopK 和原位概率核对共用同一份实现。回执仅对专用四 Worker 临时专家路径分段，约束见[决策](decisions.md)。[压力样例](wire-stress-dev166.json)沿用 qprod154 两入口的调度帧、有效批和反排。四成员列数据与通信采样为合成，dev166 安装后离库独立复算四份回复逐字节相符。真实 [Linux 本机套接字](linux-socket-dev166.json) 在 124 的 `/home/dcat-q38-full-20261201/dcat-ep-wire166`，查询、清理各一次，响应 92,182,929 和 92,183,285 字节。只接合成控制器，未启用插件或启动模型。临时套接字已移除。21:28:41 观察到 2、5 为 OK，无计算进程，/home 余 70 GiB。无新设备窗口。
+
+[开发构建](build-dev166.json) SHA256 `75b7afe96f472c3f61f3b9134ff2015036f9fc4ea196c1ed510d4b6d68303311`。[源码](cpu-dev166-final.json) 1635 项通过，两项 Windows 跳过已在 Linux 单独通过。[离库安装](cpu-dev166-installed.json) 11 项与补充 522 项、[专用工具](paired-stack-dev166.json) 59 项通过。[前版生命周期](lifecycle-dev166.json)、[Q4](q4-upgrade-dev166.json) 和 [V4.1](v41-upgrade-dev166.json) 升级回退通过。各测试集有重合。
+
+[机理定义](mechanisms-dev166.json)、[两表索引](variant-trace-dev166.json)、[Q4](q4-trace-dev166.md)、[V4.1](v41-trace-dev166.md) 与[历史差异](receipt-impact-dev166.json)已重核。两表各 41 行、35 个具名变体，198 对旧入口记录保留原适用范围。下一步接第 2、21 行持久写者的四成员准备、核对与终态隔离。全量需重启路径未授权启动，先在新代实例夹具验证，不对现场写入或重启，不重复 qprod163。
