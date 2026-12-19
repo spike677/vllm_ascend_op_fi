@@ -1,0 +1,57 @@
+{
+  "ack": {
+    "accepted": 17,
+    "api": 0,
+    "complete": 17,
+    "failed": false,
+    "inflight": 0,
+    "unfinished": 0
+  },
+  "archive": "29574c943652b9f347b51be6d8c72a9de1741b3678e4cbb6ab0d60394c6bf38f",
+  "classification": "POST_CLIENT_SHUTDOWN_OUTPUT_HANDLER_EXCEPTION",
+  "client_shutdown": [
+    "async_llm.py:296-307",
+    "core_client.py:766-783",
+    "core_client.py:509-515"
+  ],
+  "error_lines": [
+    379,
+    380,
+    381,
+    382,
+    383,
+    384,
+    385,
+    386
+  ],
+  "forced_kill_observed": false,
+  "leaked_shared_memory_warning": false,
+  "limits": "Client cleanup sets engine_dead. Task cancellation can enqueue EngineDeadError. The formatter also maps other exceptions after cleanup. The traceback does not identify the inner exception. Ordering applies only to this log. Do not suppress shutdown errors.",
+  "log_lines": {
+    "API server: shutdown triggered": 360,
+    "API server: stopping engine client mode=drain timeout=40s": 361,
+    "Application shutdown complete.": 392,
+    "AsyncLLM output_handler failed.": 379,
+    "EngineCore: request processing complete": 367,
+    "MPClient: complete": 378,
+    "MPClient: engine manager stopped": 376,
+    "all workers exited gracefully": 373,
+    "exceptions.EngineDeadError:": 386,
+    "exit-ack-0": 359,
+    "line 1235, in get_output_async": 384
+  },
+  "output_paths": [
+    "core_client.py:1218-1221",
+    "core_client.py:1233-1235",
+    "async_llm.py:849,905-907"
+  ],
+  "precheck_sha256": "239f266c959c5d17f9a7ab9d2856f9055e0f8cd7e82605436c026a17a2f2f7ff",
+  "qualification_granted": false,
+  "run": "vprod128",
+  "sources": {
+    "v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+    "v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+    "v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+  },
+  "trial_log_sha256": "61ba2be699fd9db890a6dd2a4b59f63eaada4f34475ae6ae830c7ef4636fe6bc"
+}
