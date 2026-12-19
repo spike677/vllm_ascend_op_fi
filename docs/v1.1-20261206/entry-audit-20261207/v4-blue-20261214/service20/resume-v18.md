@@ -475,3 +475,9 @@ qprod123 证据已提交 `772e1286`。V4.1 同一 dev123 wheel，输入清单 `d
 08:07:36 开窗，守卫 4186337，硬上限 09:07:36。控制器及原件目录为 124 的 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod125`，只读检查 bounded.jsonl、device/trial.log 和 device/state.json。开窗前卡 2、5 空闲、健康，无活动 ATK 或上一控制器，/home 72 GiB。保持原守卫负责收尾，不并行开窗。异常按原规则隔离。
 
 [代码 0c7b2d5e 的构建](build-dev125.json)、[CPU 测试](cpu-dev125-final.json)及[离库安装](cpu-dev125-installed.json)均已核验。输入清单 `ec9d54e57f92fc0d8766b0c82a4c6cc1106802d9ac9b5ac4fc75662bb0fd0e95`，预检 `1347e887d0bf4d35efbec5293b1f5288ab450a0ca43d67e4716b2b081a8eb67f`，V4.1 四层 A2 样板 TP2、EP2。仅 dcat 第 9 行及第 10 行两种语义，不覆盖路由专家、完整权重及黄区。下一项核对每秩编码、SwiGLU 实收尺度、下投影和归约后首个加法，检查状态恢复、关停先后和资源释放。
+
+## 12-19 08:11:22 · vprod125 结束
+
+守卫 4186337 已结束，耗时 226.36 秒，实例 3 项完成、退出 0，容器已移除。卡 2、5 均 OK 且无计算进程，无活动控制器、服务或残余监听，/home 72 GiB，未停 ATK。原件 `.codex-tmp/dcat-blue-1215-service-vprod125/evidence.tar.gz`，SHA256 `3058c5f6778ee8f1d08056ca04a2ac4040feccb3fe44087cb2eb2a3465752ecd`。已核输入、预检、设备文件全清单及逐文件 SHA。查[双秩](vprod125-review.json)、[门控数值](vprod125-numeric.json)、[制品差异](vprod125-impact.json)和[退出顺序](vprod125-exit.json)。
+
+下一项按 §4.4 核第 9、10 行路由专家 W13 的数值证据，先复用 vprod109、qprod113 与 qprod116 的原始派发和消费记录。区分物理槽、同一来源的有效请求、远端专家与填充。保留融合 W2 证据缺口。无自动设备续窗。
