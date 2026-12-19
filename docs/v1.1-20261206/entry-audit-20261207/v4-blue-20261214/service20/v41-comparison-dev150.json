@@ -1,0 +1,998 @@
+{
+  "commit": "cd64df26f7ab60ab56326b06a921a3c55094c091",
+  "devices_used": false,
+  "evidence": {
+    "image-review-dev150.json": "935a1de8285baab102aa6fee1fab5128113b3a5e8acf9b6a80755210a7af92ac",
+    "v41-034-methods-dev150.json": "121d9c36b2a895278c23d50fac076edd8eb3ba040cc26d8eac94399fdf5499ea",
+    "v41-upstream-dev150.json": "7ccf51a7e6798f2507cb9bdd87170df019cd6e965498ff52153f960b653e300f"
+  },
+  "qualification_granted": false,
+  "reports": {
+    "v2": {
+      "checks": [
+        {
+          "actual_routing_proven": false,
+          "compared_034": {
+            "all": {
+              "changed": [
+                "vllm/config/parallel.py",
+                "vllm/envs.py",
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm/model_executor/model_loader/default_loader.py",
+                "vllm/model_executor/model_loader/reload/inplace.py",
+                "vllm/model_executor/model_loader/reload/layerwise.py",
+                "vllm/v1/core/block_pool.py",
+                "vllm/v1/core/encoder_cache_manager.py",
+                "vllm/v1/core/kv_cache_coordinator.py",
+                "vllm/v1/core/sched/scheduler.py",
+                "vllm/v1/engine/async_llm.py",
+                "vllm/v1/engine/core.py",
+                "vllm/v1/engine/core_client.py",
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm/v1/worker/gpu/spec_decode/dspark/speculator.py",
+                "vllm/v1/worker/gpu_worker.py",
+                "vllm_ascend/ascend_config.py",
+                "vllm_ascend/ascend_forward_context.py",
+                "vllm_ascend/attention/dsa_v1.py",
+                "vllm_ascend/attention/dsa_v41.py",
+                "vllm_ascend/device/device_op.py",
+                "vllm_ascend/device/hardware_profile.py",
+                "vllm_ascend/models/deepseek_v41/engram/embedding.py",
+                "vllm_ascend/models/deepseek_v41/indexer.py",
+                "vllm_ascend/models/deepseek_v41/model.py",
+                "vllm_ascend/ops/cv_linear.py",
+                "vllm_ascend/ops/dsa.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/moe_mlp.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+                "vllm_ascend/ops/linear.py",
+                "vllm_ascend/platform.py",
+                "vllm_ascend/quantization/method_adapters.py",
+                "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+                "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/v2/spec_decode/__init__.py",
+                "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 3,
+              "missing": [
+                "vllm/model_executor/model_loader/reload/direct.py",
+                "vllm/model_executor/model_loader/reload/lifecycle.py",
+                "vllm_ascend/models/deepseek_v41/engram/shared_pool.py"
+              ],
+              "required": 49
+            },
+            "control": {
+              "changed": [
+                "vllm/config/parallel.py",
+                "vllm/v1/core/block_pool.py",
+                "vllm/v1/core/encoder_cache_manager.py",
+                "vllm/v1/core/kv_cache_coordinator.py",
+                "vllm/v1/core/sched/scheduler.py",
+                "vllm/v1/engine/async_llm.py",
+                "vllm/v1/engine/core.py",
+                "vllm/v1/engine/core_client.py"
+              ],
+              "exact": false,
+              "matching": 0,
+              "missing": [],
+              "required": 8
+            },
+            "dispatch": {
+              "changed": [
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm_ascend/ascend_forward_context.py",
+                "vllm_ascend/device/hardware_profile.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/moe_mlp.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py"
+              ],
+              "exact": false,
+              "matching": 2,
+              "missing": [],
+              "required": 12
+            },
+            "experts": {
+              "changed": [
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm_ascend/device/device_op.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+                "vllm_ascend/quantization/method_adapters.py",
+                "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+                "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py"
+              ],
+              "exact": false,
+              "matching": 2,
+              "missing": [],
+              "required": 13
+            },
+            "reload": {
+              "changed": [
+                "vllm/model_executor/model_loader/default_loader.py",
+                "vllm/model_executor/model_loader/reload/inplace.py",
+                "vllm/model_executor/model_loader/reload/layerwise.py",
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm/v1/worker/gpu_worker.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 1,
+              "missing": [
+                "vllm/model_executor/model_loader/reload/direct.py",
+                "vllm/model_executor/model_loader/reload/lifecycle.py"
+              ],
+              "required": 10
+            },
+            "runner": {
+              "changed": [
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm_ascend/platform.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 0,
+              "missing": [],
+              "required": 4
+            }
+          },
+          "core": "REFERENCE_032_CORE",
+          "devices_used": false,
+          "errors": {
+            "vllm/model_executor/model_loader/reload/direct.py": "MISSING",
+            "vllm/model_executor/model_loader/reload/lifecycle.py": "MISSING",
+            "vllm_ascend/models/deepseek_v41/engram/shared_pool.py": "MISSING"
+          },
+          "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+          "metadata_sha256": {
+            "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+            "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+          },
+          "model": "REFERENCE_1017_METADATA",
+          "qualification_granted": false,
+          "recovery_proven": false,
+          "reference_032": {
+            "control": {
+              "changed": [],
+              "exact": true,
+              "matching": 8,
+              "missing": [],
+              "required": 8
+            },
+            "experts": {
+              "changed": [],
+              "exact": true,
+              "matching": 13,
+              "missing": [],
+              "required": 13
+            }
+          },
+          "required_next": [
+            "SOURCE_DIFFERENCES_OR_MISSING",
+            "VERIFY_TARGET_METADATA",
+            "V2_RUNTIME_UNBOUND",
+            "V41_PAIRED_EXPERT_TASK_UNAVAILABLE",
+            "CONFIRM_EFFECTIVE_CONFIG_AND_ENGINE_GROUPS",
+            "VERIFY_DISPATCH_AND_READERS",
+            "VERIFY_RECOVERY_BEFORE_WRITE"
+          ],
+          "runner_bound": false,
+          "runner_candidate": null,
+          "schema": 1,
+          "scope": "v41_034_static_comparison",
+          "site_confirmed": false,
+          "source_sha256": {
+            "vllm/config/parallel.py": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760",
+            "vllm/envs.py": "e963af06cf6c775fe285147e0d811ea5b4d679e5cbd6958980ec2a0d1da70694",
+            "vllm/model_executor/layers/fused_moe/router/base_router.py": "c909924fcfa461ccdaa6290d215d4d35bd4062fb02feeb23619b234da993f6bf",
+            "vllm/model_executor/model_loader/default_loader.py": "3101d49e14d78321ad9aa2aa5fb1a8d478d1c8a57511d12433afa5a174a53615",
+            "vllm/model_executor/model_loader/reload/inplace.py": "e7f0fc47b5d616dc3086c01ac08694ec754bc8ce46ec4ecd170dde3e27515ec2",
+            "vllm/model_executor/model_loader/reload/layerwise.py": "0d395b3889a3d5e8f34a7f7849edcc80821d0de4bc8146774fdc0763d5170770",
+            "vllm/model_executor/model_loader/weight_checksum.py": "bc9fa527624335ee549b6433e41b9cfbe8ec844e5da459ac9264d50414b22974",
+            "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+            "vllm/v1/core/encoder_cache_manager.py": "7ac571f00af4fb2ac7f0ef1206ca5c380043676adefd0cff242dd7142806dbc3",
+            "vllm/v1/core/kv_cache_coordinator.py": "efd7193391197c555ebc0c8f2b593a6c4cb5b7da2978cd57414c0b71170f5971",
+            "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+            "vllm/v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+            "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+            "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a",
+            "vllm/v1/worker/gpu/model_runner.py": "5240fe8d62d403e466a4aa07a28fb7af5c0f1e9b9c3bb08c4003185bde461f87",
+            "vllm/v1/worker/gpu/spec_decode/dspark/speculator.py": "97bcfaa655c6d4a5ecdfb17ab87b80547e8216b9d15a91c341798ebbb558f146",
+            "vllm/v1/worker/gpu_worker.py": "e970aa29a738aa15cd963d9f9202ca6d3d504e98fd344959fd998e940472a5a0",
+            "vllm_ascend/ascend_config.py": "6d66c2606b44e707436873e7e10a484b68de768ab3b3773da507dc7b6f3d89d9",
+            "vllm_ascend/ascend_forward_context.py": "bbdc8f9114cd1e47bfc68035491bc4831c314ffccd64b4059c93b4a3b9b2e880",
+            "vllm_ascend/attention/dsa_v1.py": "ec7fc82f7ea36e4c1b5cad8ddc4d0d47d52646bf755f50126c4055558fb351d0",
+            "vllm_ascend/attention/dsa_v41.py": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+            "vllm_ascend/device/device_op.py": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+            "vllm_ascend/device/hardware_profile.py": "eadfdcae29a72f4a07b7a57a2e3aaefcdd07c720524e8151a5b3400b8b715bd2",
+            "vllm_ascend/models/deepseek_v41/engram/embedding.py": "7aeb09a8fa6db216ffee9caf11cb7468bde48a7f1fe8b74ac69c335bc08b6ee0",
+            "vllm_ascend/models/deepseek_v41/indexer.py": "45ec4290a41c25497d3cadfdb40c7466b5a40ae467a76200d82d4fa34b15fa02",
+            "vllm_ascend/models/deepseek_v41/model.py": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+            "vllm_ascend/ops/cv_linear.py": "d2bf17c189f8748a9b7e5cbd42325c798eeb238da894755065792da982450b6d",
+            "vllm_ascend/ops/dsa.py": "26e4aa10732a7ec7081980e8d1376fc6f7af231825198feaffb51f90cca2718c",
+            "vllm_ascend/ops/fused_moe/dataclass/token_dispatcher.py": "9f0841fcea304267b39a3c2bdfdace3177185ec1497055d083d06e0dd4e28284",
+            "vllm_ascend/ops/fused_moe/fused_moe.py": "d4dfab36e66bd0a2ab9d78b9a867335adfc8cf0c418c93b34f5ccef63df00e27",
+            "vllm_ascend/ops/fused_moe/moe_comm_method.py": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494",
+            "vllm_ascend/ops/fused_moe/moe_mlp.py": "7882f9d0847e0303c78f2b216cfc50da9d3d062d6bd6f0cd22c94d1c7e78af0e",
+            "vllm_ascend/ops/fused_moe/prepare_finalize.py": "50af2e56317d71606aaa5627547eff9e0e54fef8b0521667cf039f30ef361a91",
+            "vllm_ascend/ops/fused_moe/routed_experts.py": "39adcab85a576c27b02d92dbf68837dd808b4b2ac1d76f7e95a4597ffc3b0982",
+            "vllm_ascend/ops/fused_moe/router/fused_topk_router.py": "06c47fd91e8c36f6f5465cea0b32a184280f842833c2bff27a18fc6d17fcb838",
+            "vllm_ascend/ops/fused_moe/router/grouped_topk_router.py": "c938852d62a3e9488ee9c08b713cf6bc86c5b52b1312f7ed6b14a1a2fcc1db7a",
+            "vllm_ascend/ops/fused_moe/token_dispatcher.py": "1638f673bd4ed58af2e996c20a0197a076e5f6ba7420eba447f0ee75430d96a5",
+            "vllm_ascend/ops/linear.py": "28a0e5ec9ac35a82fa3d9a95e0e45fc6f7e0bbaf32e968d5cc5a007a7beb5b44",
+            "vllm_ascend/platform.py": "7f9fc00c62d1a5a6812cadf5a1cf256534cd93d5691e8d13ba7284d497a44750",
+            "vllm_ascend/quantization/method_adapters.py": "341d93cae5774414a810444a50eb752cd425330156f404d1b9a10381e6bc0138",
+            "vllm_ascend/quantization/methods/w4a8/w4a8.py": "8e189bbc84e741872cfcc3a1ddd01412fd508790784fbf9e083056eff42ad673",
+            "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f",
+            "vllm_ascend/worker/v2/model_runner.py": "7a21568818605967b588769065aa5d75ddbbdda107d05b0e24de562d359e5787",
+            "vllm_ascend/worker/v2/spec_decode/__init__.py": "17e038d0720a3b861adddef27f4699bf4808f5277f4fe3556ef7526f0ba6c290",
+            "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py": "2c2e71f31b47e25c8ed09de052de0ff393e9cad388b3aa1ab82f31437ab3f855",
+            "vllm_ascend/worker/worker.py": "58038b3676e8644c6a58ef8da91f304b1c8fb6db849f9d01a2563e5a30cee613"
+          },
+          "upstream_commits": {
+            "vllm": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca",
+            "vllm-ascend": "f76408ca5744871adfe43a15a31a458d973b45fd"
+          },
+          "weights_verified": false,
+          "write_authorized": false
+        },
+        {
+          "actual_routing_proven": false,
+          "compared_034": {
+            "all": {
+              "changed": [
+                "vllm/config/parallel.py",
+                "vllm/envs.py",
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm/model_executor/model_loader/default_loader.py",
+                "vllm/model_executor/model_loader/reload/inplace.py",
+                "vllm/model_executor/model_loader/reload/layerwise.py",
+                "vllm/v1/core/block_pool.py",
+                "vllm/v1/core/encoder_cache_manager.py",
+                "vllm/v1/core/kv_cache_coordinator.py",
+                "vllm/v1/core/sched/scheduler.py",
+                "vllm/v1/engine/async_llm.py",
+                "vllm/v1/engine/core.py",
+                "vllm/v1/engine/core_client.py",
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm/v1/worker/gpu/spec_decode/dspark/speculator.py",
+                "vllm/v1/worker/gpu_worker.py",
+                "vllm_ascend/ascend_config.py",
+                "vllm_ascend/ascend_forward_context.py",
+                "vllm_ascend/attention/dsa_v1.py",
+                "vllm_ascend/attention/dsa_v41.py",
+                "vllm_ascend/device/device_op.py",
+                "vllm_ascend/device/hardware_profile.py",
+                "vllm_ascend/models/deepseek_v41/engram/embedding.py",
+                "vllm_ascend/models/deepseek_v41/indexer.py",
+                "vllm_ascend/models/deepseek_v41/model.py",
+                "vllm_ascend/ops/cv_linear.py",
+                "vllm_ascend/ops/dsa.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/moe_mlp.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+                "vllm_ascend/ops/linear.py",
+                "vllm_ascend/platform.py",
+                "vllm_ascend/quantization/method_adapters.py",
+                "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+                "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/v2/spec_decode/__init__.py",
+                "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 3,
+              "missing": [
+                "vllm/model_executor/model_loader/reload/direct.py",
+                "vllm/model_executor/model_loader/reload/lifecycle.py",
+                "vllm_ascend/models/deepseek_v41/engram/shared_pool.py"
+              ],
+              "required": 49
+            },
+            "control": {
+              "changed": [
+                "vllm/config/parallel.py",
+                "vllm/v1/core/block_pool.py",
+                "vllm/v1/core/encoder_cache_manager.py",
+                "vllm/v1/core/kv_cache_coordinator.py",
+                "vllm/v1/core/sched/scheduler.py",
+                "vllm/v1/engine/async_llm.py",
+                "vllm/v1/engine/core.py",
+                "vllm/v1/engine/core_client.py"
+              ],
+              "exact": false,
+              "matching": 0,
+              "missing": [],
+              "required": 8
+            },
+            "dispatch": {
+              "changed": [
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm_ascend/ascend_forward_context.py",
+                "vllm_ascend/device/hardware_profile.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/moe_mlp.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py"
+              ],
+              "exact": false,
+              "matching": 2,
+              "missing": [],
+              "required": 12
+            },
+            "experts": {
+              "changed": [
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm_ascend/device/device_op.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+                "vllm_ascend/quantization/method_adapters.py",
+                "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+                "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py"
+              ],
+              "exact": false,
+              "matching": 2,
+              "missing": [],
+              "required": 13
+            },
+            "reload": {
+              "changed": [
+                "vllm/model_executor/model_loader/default_loader.py",
+                "vllm/model_executor/model_loader/reload/inplace.py",
+                "vllm/model_executor/model_loader/reload/layerwise.py",
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm/v1/worker/gpu_worker.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 1,
+              "missing": [
+                "vllm/model_executor/model_loader/reload/direct.py",
+                "vllm/model_executor/model_loader/reload/lifecycle.py"
+              ],
+              "required": 10
+            },
+            "runner": {
+              "changed": [
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm_ascend/platform.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 0,
+              "missing": [],
+              "required": 4
+            }
+          },
+          "core": "REFERENCE_032_CORE",
+          "devices_used": false,
+          "errors": {
+            "vllm/model_executor/model_loader/reload/direct.py": "MISSING",
+            "vllm/model_executor/model_loader/reload/lifecycle.py": "MISSING",
+            "vllm_ascend/models/deepseek_v41/engram/shared_pool.py": "MISSING"
+          },
+          "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+          "metadata_sha256": {
+            "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+            "quant_model_description.json": "2f4020a0a12daa621cfd2ff9d09a2c73e5674af7c624ef47df5c66796c3774bf",
+            "quant_model_weights.safetensors.index.json": "45660dee143d405474b71f0643d18ab9da2c0ec336ee17cb9f8b04b7e5da62de",
+            "quantization_recipe.yaml": "4779326782ca418282761cfa3cb4ff6609f0b0585792f8691ed0360afeb94b0f"
+          },
+          "model": "PUBLIC_1214_METADATA",
+          "qualification_granted": false,
+          "recovery_proven": false,
+          "reference_032": {
+            "control": {
+              "changed": [],
+              "exact": true,
+              "matching": 8,
+              "missing": [],
+              "required": 8
+            },
+            "experts": {
+              "changed": [],
+              "exact": true,
+              "matching": 13,
+              "missing": [],
+              "required": 13
+            }
+          },
+          "required_next": [
+            "SOURCE_DIFFERENCES_OR_MISSING",
+            "V2_RUNTIME_UNBOUND",
+            "V41_PAIRED_EXPERT_TASK_UNAVAILABLE",
+            "CONFIRM_EFFECTIVE_CONFIG_AND_ENGINE_GROUPS",
+            "VERIFY_DISPATCH_AND_READERS",
+            "VERIFY_RECOVERY_BEFORE_WRITE"
+          ],
+          "runner_bound": false,
+          "runner_candidate": null,
+          "schema": 1,
+          "scope": "v41_034_static_comparison",
+          "site_confirmed": false,
+          "source_sha256": {
+            "vllm/config/parallel.py": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760",
+            "vllm/envs.py": "e963af06cf6c775fe285147e0d811ea5b4d679e5cbd6958980ec2a0d1da70694",
+            "vllm/model_executor/layers/fused_moe/router/base_router.py": "c909924fcfa461ccdaa6290d215d4d35bd4062fb02feeb23619b234da993f6bf",
+            "vllm/model_executor/model_loader/default_loader.py": "3101d49e14d78321ad9aa2aa5fb1a8d478d1c8a57511d12433afa5a174a53615",
+            "vllm/model_executor/model_loader/reload/inplace.py": "e7f0fc47b5d616dc3086c01ac08694ec754bc8ce46ec4ecd170dde3e27515ec2",
+            "vllm/model_executor/model_loader/reload/layerwise.py": "0d395b3889a3d5e8f34a7f7849edcc80821d0de4bc8146774fdc0763d5170770",
+            "vllm/model_executor/model_loader/weight_checksum.py": "bc9fa527624335ee549b6433e41b9cfbe8ec844e5da459ac9264d50414b22974",
+            "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+            "vllm/v1/core/encoder_cache_manager.py": "7ac571f00af4fb2ac7f0ef1206ca5c380043676adefd0cff242dd7142806dbc3",
+            "vllm/v1/core/kv_cache_coordinator.py": "efd7193391197c555ebc0c8f2b593a6c4cb5b7da2978cd57414c0b71170f5971",
+            "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+            "vllm/v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+            "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+            "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a",
+            "vllm/v1/worker/gpu/model_runner.py": "5240fe8d62d403e466a4aa07a28fb7af5c0f1e9b9c3bb08c4003185bde461f87",
+            "vllm/v1/worker/gpu/spec_decode/dspark/speculator.py": "97bcfaa655c6d4a5ecdfb17ab87b80547e8216b9d15a91c341798ebbb558f146",
+            "vllm/v1/worker/gpu_worker.py": "e970aa29a738aa15cd963d9f9202ca6d3d504e98fd344959fd998e940472a5a0",
+            "vllm_ascend/ascend_config.py": "6d66c2606b44e707436873e7e10a484b68de768ab3b3773da507dc7b6f3d89d9",
+            "vllm_ascend/ascend_forward_context.py": "bbdc8f9114cd1e47bfc68035491bc4831c314ffccd64b4059c93b4a3b9b2e880",
+            "vllm_ascend/attention/dsa_v1.py": "ec7fc82f7ea36e4c1b5cad8ddc4d0d47d52646bf755f50126c4055558fb351d0",
+            "vllm_ascend/attention/dsa_v41.py": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+            "vllm_ascend/device/device_op.py": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+            "vllm_ascend/device/hardware_profile.py": "eadfdcae29a72f4a07b7a57a2e3aaefcdd07c720524e8151a5b3400b8b715bd2",
+            "vllm_ascend/models/deepseek_v41/engram/embedding.py": "7aeb09a8fa6db216ffee9caf11cb7468bde48a7f1fe8b74ac69c335bc08b6ee0",
+            "vllm_ascend/models/deepseek_v41/indexer.py": "45ec4290a41c25497d3cadfdb40c7466b5a40ae467a76200d82d4fa34b15fa02",
+            "vllm_ascend/models/deepseek_v41/model.py": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+            "vllm_ascend/ops/cv_linear.py": "d2bf17c189f8748a9b7e5cbd42325c798eeb238da894755065792da982450b6d",
+            "vllm_ascend/ops/dsa.py": "26e4aa10732a7ec7081980e8d1376fc6f7af231825198feaffb51f90cca2718c",
+            "vllm_ascend/ops/fused_moe/dataclass/token_dispatcher.py": "9f0841fcea304267b39a3c2bdfdace3177185ec1497055d083d06e0dd4e28284",
+            "vllm_ascend/ops/fused_moe/fused_moe.py": "d4dfab36e66bd0a2ab9d78b9a867335adfc8cf0c418c93b34f5ccef63df00e27",
+            "vllm_ascend/ops/fused_moe/moe_comm_method.py": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494",
+            "vllm_ascend/ops/fused_moe/moe_mlp.py": "7882f9d0847e0303c78f2b216cfc50da9d3d062d6bd6f0cd22c94d1c7e78af0e",
+            "vllm_ascend/ops/fused_moe/prepare_finalize.py": "50af2e56317d71606aaa5627547eff9e0e54fef8b0521667cf039f30ef361a91",
+            "vllm_ascend/ops/fused_moe/routed_experts.py": "39adcab85a576c27b02d92dbf68837dd808b4b2ac1d76f7e95a4597ffc3b0982",
+            "vllm_ascend/ops/fused_moe/router/fused_topk_router.py": "06c47fd91e8c36f6f5465cea0b32a184280f842833c2bff27a18fc6d17fcb838",
+            "vllm_ascend/ops/fused_moe/router/grouped_topk_router.py": "c938852d62a3e9488ee9c08b713cf6bc86c5b52b1312f7ed6b14a1a2fcc1db7a",
+            "vllm_ascend/ops/fused_moe/token_dispatcher.py": "1638f673bd4ed58af2e996c20a0197a076e5f6ba7420eba447f0ee75430d96a5",
+            "vllm_ascend/ops/linear.py": "28a0e5ec9ac35a82fa3d9a95e0e45fc6f7e0bbaf32e968d5cc5a007a7beb5b44",
+            "vllm_ascend/platform.py": "7f9fc00c62d1a5a6812cadf5a1cf256534cd93d5691e8d13ba7284d497a44750",
+            "vllm_ascend/quantization/method_adapters.py": "341d93cae5774414a810444a50eb752cd425330156f404d1b9a10381e6bc0138",
+            "vllm_ascend/quantization/methods/w4a8/w4a8.py": "8e189bbc84e741872cfcc3a1ddd01412fd508790784fbf9e083056eff42ad673",
+            "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f",
+            "vllm_ascend/worker/v2/model_runner.py": "7a21568818605967b588769065aa5d75ddbbdda107d05b0e24de562d359e5787",
+            "vllm_ascend/worker/v2/spec_decode/__init__.py": "17e038d0720a3b861adddef27f4699bf4808f5277f4fe3556ef7526f0ba6c290",
+            "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py": "2c2e71f31b47e25c8ed09de052de0ff393e9cad388b3aa1ab82f31437ab3f855",
+            "vllm_ascend/worker/worker.py": "58038b3676e8644c6a58ef8da91f304b1c8fb6db849f9d01a2563e5a30cee613"
+          },
+          "upstream_commits": {
+            "vllm": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca",
+            "vllm-ascend": "f76408ca5744871adfe43a15a31a458d973b45fd"
+          },
+          "weights_verified": false,
+          "write_authorized": false
+        }
+      ],
+      "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+      "log": "4afee9c171e04feeaeb2c0e8222f3ba76d554af59550b01c6d3572f95528f881"
+    },
+    "v3": {
+      "checks": [
+        {
+          "actual_routing_proven": false,
+          "compared_034": {
+            "all": {
+              "changed": [
+                "vllm/config/parallel.py",
+                "vllm/envs.py",
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm/model_executor/model_loader/default_loader.py",
+                "vllm/model_executor/model_loader/reload/inplace.py",
+                "vllm/model_executor/model_loader/reload/layerwise.py",
+                "vllm/v1/core/block_pool.py",
+                "vllm/v1/core/encoder_cache_manager.py",
+                "vllm/v1/core/kv_cache_coordinator.py",
+                "vllm/v1/core/sched/scheduler.py",
+                "vllm/v1/engine/async_llm.py",
+                "vllm/v1/engine/core.py",
+                "vllm/v1/engine/core_client.py",
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm/v1/worker/gpu/spec_decode/dspark/speculator.py",
+                "vllm/v1/worker/gpu_worker.py",
+                "vllm_ascend/ascend_config.py",
+                "vllm_ascend/ascend_forward_context.py",
+                "vllm_ascend/attention/dsa_v1.py",
+                "vllm_ascend/attention/dsa_v41.py",
+                "vllm_ascend/device/device_op.py",
+                "vllm_ascend/device/hardware_profile.py",
+                "vllm_ascend/models/deepseek_v41/engram/embedding.py",
+                "vllm_ascend/models/deepseek_v41/indexer.py",
+                "vllm_ascend/models/deepseek_v41/model.py",
+                "vllm_ascend/ops/cv_linear.py",
+                "vllm_ascend/ops/dsa.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/moe_mlp.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+                "vllm_ascend/ops/linear.py",
+                "vllm_ascend/platform.py",
+                "vllm_ascend/quantization/method_adapters.py",
+                "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+                "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/v2/spec_decode/__init__.py",
+                "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 3,
+              "missing": [
+                "vllm/model_executor/model_loader/reload/direct.py",
+                "vllm/model_executor/model_loader/reload/lifecycle.py",
+                "vllm_ascend/models/deepseek_v41/engram/shared_pool.py"
+              ],
+              "required": 49
+            },
+            "control": {
+              "changed": [
+                "vllm/config/parallel.py",
+                "vllm/v1/core/block_pool.py",
+                "vllm/v1/core/encoder_cache_manager.py",
+                "vllm/v1/core/kv_cache_coordinator.py",
+                "vllm/v1/core/sched/scheduler.py",
+                "vllm/v1/engine/async_llm.py",
+                "vllm/v1/engine/core.py",
+                "vllm/v1/engine/core_client.py"
+              ],
+              "exact": false,
+              "matching": 0,
+              "missing": [],
+              "required": 8
+            },
+            "dispatch": {
+              "changed": [
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm_ascend/ascend_forward_context.py",
+                "vllm_ascend/device/hardware_profile.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/moe_mlp.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py"
+              ],
+              "exact": false,
+              "matching": 2,
+              "missing": [],
+              "required": 12
+            },
+            "experts": {
+              "changed": [
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm_ascend/device/device_op.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+                "vllm_ascend/quantization/method_adapters.py",
+                "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+                "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py"
+              ],
+              "exact": false,
+              "matching": 2,
+              "missing": [],
+              "required": 13
+            },
+            "reload": {
+              "changed": [
+                "vllm/model_executor/model_loader/default_loader.py",
+                "vllm/model_executor/model_loader/reload/inplace.py",
+                "vllm/model_executor/model_loader/reload/layerwise.py",
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm/v1/worker/gpu_worker.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 1,
+              "missing": [
+                "vllm/model_executor/model_loader/reload/direct.py",
+                "vllm/model_executor/model_loader/reload/lifecycle.py"
+              ],
+              "required": 10
+            },
+            "runner": {
+              "changed": [
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm_ascend/platform.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 0,
+              "missing": [],
+              "required": 4
+            }
+          },
+          "core": "REFERENCE_032_CORE",
+          "devices_used": false,
+          "errors": {
+            "vllm/model_executor/model_loader/reload/direct.py": "MISSING",
+            "vllm/model_executor/model_loader/reload/lifecycle.py": "MISSING",
+            "vllm_ascend/models/deepseek_v41/engram/shared_pool.py": "MISSING"
+          },
+          "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+          "metadata_sha256": {
+            "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+            "quant_model_description.json": "1bc65590c213a620738477020127e99a8df5394cfec284198005df33d526178c"
+          },
+          "model": "REFERENCE_1017_METADATA",
+          "qualification_granted": false,
+          "recovery_proven": false,
+          "reference_032": {
+            "control": {
+              "changed": [],
+              "exact": true,
+              "matching": 8,
+              "missing": [],
+              "required": 8
+            },
+            "experts": {
+              "changed": [],
+              "exact": true,
+              "matching": 13,
+              "missing": [],
+              "required": 13
+            }
+          },
+          "required_next": [
+            "SOURCE_DIFFERENCES_OR_MISSING",
+            "VERIFY_TARGET_METADATA",
+            "V2_RUNTIME_UNBOUND",
+            "V41_PAIRED_EXPERT_TASK_UNAVAILABLE",
+            "CONFIRM_EFFECTIVE_CONFIG_AND_ENGINE_GROUPS",
+            "VERIFY_DISPATCH_AND_READERS",
+            "VERIFY_RECOVERY_BEFORE_WRITE"
+          ],
+          "runner_bound": false,
+          "runner_candidate": null,
+          "schema": 1,
+          "scope": "v41_034_static_comparison",
+          "site_confirmed": false,
+          "source_sha256": {
+            "vllm/config/parallel.py": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760",
+            "vllm/envs.py": "e963af06cf6c775fe285147e0d811ea5b4d679e5cbd6958980ec2a0d1da70694",
+            "vllm/model_executor/layers/fused_moe/router/base_router.py": "c909924fcfa461ccdaa6290d215d4d35bd4062fb02feeb23619b234da993f6bf",
+            "vllm/model_executor/model_loader/default_loader.py": "3101d49e14d78321ad9aa2aa5fb1a8d478d1c8a57511d12433afa5a174a53615",
+            "vllm/model_executor/model_loader/reload/inplace.py": "e7f0fc47b5d616dc3086c01ac08694ec754bc8ce46ec4ecd170dde3e27515ec2",
+            "vllm/model_executor/model_loader/reload/layerwise.py": "0d395b3889a3d5e8f34a7f7849edcc80821d0de4bc8146774fdc0763d5170770",
+            "vllm/model_executor/model_loader/weight_checksum.py": "bc9fa527624335ee549b6433e41b9cfbe8ec844e5da459ac9264d50414b22974",
+            "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+            "vllm/v1/core/encoder_cache_manager.py": "7ac571f00af4fb2ac7f0ef1206ca5c380043676adefd0cff242dd7142806dbc3",
+            "vllm/v1/core/kv_cache_coordinator.py": "efd7193391197c555ebc0c8f2b593a6c4cb5b7da2978cd57414c0b71170f5971",
+            "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+            "vllm/v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+            "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+            "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a",
+            "vllm/v1/worker/gpu/model_runner.py": "5240fe8d62d403e466a4aa07a28fb7af5c0f1e9b9c3bb08c4003185bde461f87",
+            "vllm/v1/worker/gpu/spec_decode/dspark/speculator.py": "97bcfaa655c6d4a5ecdfb17ab87b80547e8216b9d15a91c341798ebbb558f146",
+            "vllm/v1/worker/gpu_worker.py": "e970aa29a738aa15cd963d9f9202ca6d3d504e98fd344959fd998e940472a5a0",
+            "vllm_ascend/ascend_config.py": "6d66c2606b44e707436873e7e10a484b68de768ab3b3773da507dc7b6f3d89d9",
+            "vllm_ascend/ascend_forward_context.py": "bbdc8f9114cd1e47bfc68035491bc4831c314ffccd64b4059c93b4a3b9b2e880",
+            "vllm_ascend/attention/dsa_v1.py": "ec7fc82f7ea36e4c1b5cad8ddc4d0d47d52646bf755f50126c4055558fb351d0",
+            "vllm_ascend/attention/dsa_v41.py": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+            "vllm_ascend/device/device_op.py": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+            "vllm_ascend/device/hardware_profile.py": "eadfdcae29a72f4a07b7a57a2e3aaefcdd07c720524e8151a5b3400b8b715bd2",
+            "vllm_ascend/models/deepseek_v41/engram/embedding.py": "7aeb09a8fa6db216ffee9caf11cb7468bde48a7f1fe8b74ac69c335bc08b6ee0",
+            "vllm_ascend/models/deepseek_v41/indexer.py": "45ec4290a41c25497d3cadfdb40c7466b5a40ae467a76200d82d4fa34b15fa02",
+            "vllm_ascend/models/deepseek_v41/model.py": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+            "vllm_ascend/ops/cv_linear.py": "d2bf17c189f8748a9b7e5cbd42325c798eeb238da894755065792da982450b6d",
+            "vllm_ascend/ops/dsa.py": "26e4aa10732a7ec7081980e8d1376fc6f7af231825198feaffb51f90cca2718c",
+            "vllm_ascend/ops/fused_moe/dataclass/token_dispatcher.py": "9f0841fcea304267b39a3c2bdfdace3177185ec1497055d083d06e0dd4e28284",
+            "vllm_ascend/ops/fused_moe/fused_moe.py": "d4dfab36e66bd0a2ab9d78b9a867335adfc8cf0c418c93b34f5ccef63df00e27",
+            "vllm_ascend/ops/fused_moe/moe_comm_method.py": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494",
+            "vllm_ascend/ops/fused_moe/moe_mlp.py": "7882f9d0847e0303c78f2b216cfc50da9d3d062d6bd6f0cd22c94d1c7e78af0e",
+            "vllm_ascend/ops/fused_moe/prepare_finalize.py": "50af2e56317d71606aaa5627547eff9e0e54fef8b0521667cf039f30ef361a91",
+            "vllm_ascend/ops/fused_moe/routed_experts.py": "39adcab85a576c27b02d92dbf68837dd808b4b2ac1d76f7e95a4597ffc3b0982",
+            "vllm_ascend/ops/fused_moe/router/fused_topk_router.py": "06c47fd91e8c36f6f5465cea0b32a184280f842833c2bff27a18fc6d17fcb838",
+            "vllm_ascend/ops/fused_moe/router/grouped_topk_router.py": "c938852d62a3e9488ee9c08b713cf6bc86c5b52b1312f7ed6b14a1a2fcc1db7a",
+            "vllm_ascend/ops/fused_moe/token_dispatcher.py": "1638f673bd4ed58af2e996c20a0197a076e5f6ba7420eba447f0ee75430d96a5",
+            "vllm_ascend/ops/linear.py": "28a0e5ec9ac35a82fa3d9a95e0e45fc6f7e0bbaf32e968d5cc5a007a7beb5b44",
+            "vllm_ascend/platform.py": "7f9fc00c62d1a5a6812cadf5a1cf256534cd93d5691e8d13ba7284d497a44750",
+            "vllm_ascend/quantization/method_adapters.py": "341d93cae5774414a810444a50eb752cd425330156f404d1b9a10381e6bc0138",
+            "vllm_ascend/quantization/methods/w4a8/w4a8.py": "8e189bbc84e741872cfcc3a1ddd01412fd508790784fbf9e083056eff42ad673",
+            "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f",
+            "vllm_ascend/worker/v2/model_runner.py": "7a21568818605967b588769065aa5d75ddbbdda107d05b0e24de562d359e5787",
+            "vllm_ascend/worker/v2/spec_decode/__init__.py": "17e038d0720a3b861adddef27f4699bf4808f5277f4fe3556ef7526f0ba6c290",
+            "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py": "2c2e71f31b47e25c8ed09de052de0ff393e9cad388b3aa1ab82f31437ab3f855",
+            "vllm_ascend/worker/worker.py": "58038b3676e8644c6a58ef8da91f304b1c8fb6db849f9d01a2563e5a30cee613"
+          },
+          "upstream_commits": {
+            "vllm": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca",
+            "vllm-ascend": "f76408ca5744871adfe43a15a31a458d973b45fd"
+          },
+          "weights_verified": false,
+          "write_authorized": false
+        },
+        {
+          "actual_routing_proven": false,
+          "compared_034": {
+            "all": {
+              "changed": [
+                "vllm/config/parallel.py",
+                "vllm/envs.py",
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm/model_executor/model_loader/default_loader.py",
+                "vllm/model_executor/model_loader/reload/inplace.py",
+                "vllm/model_executor/model_loader/reload/layerwise.py",
+                "vllm/v1/core/block_pool.py",
+                "vllm/v1/core/encoder_cache_manager.py",
+                "vllm/v1/core/kv_cache_coordinator.py",
+                "vllm/v1/core/sched/scheduler.py",
+                "vllm/v1/engine/async_llm.py",
+                "vllm/v1/engine/core.py",
+                "vllm/v1/engine/core_client.py",
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm/v1/worker/gpu/spec_decode/dspark/speculator.py",
+                "vllm/v1/worker/gpu_worker.py",
+                "vllm_ascend/ascend_config.py",
+                "vllm_ascend/ascend_forward_context.py",
+                "vllm_ascend/attention/dsa_v1.py",
+                "vllm_ascend/attention/dsa_v41.py",
+                "vllm_ascend/device/device_op.py",
+                "vllm_ascend/device/hardware_profile.py",
+                "vllm_ascend/models/deepseek_v41/engram/embedding.py",
+                "vllm_ascend/models/deepseek_v41/indexer.py",
+                "vllm_ascend/models/deepseek_v41/model.py",
+                "vllm_ascend/ops/cv_linear.py",
+                "vllm_ascend/ops/dsa.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/moe_mlp.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+                "vllm_ascend/ops/linear.py",
+                "vllm_ascend/platform.py",
+                "vllm_ascend/quantization/method_adapters.py",
+                "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+                "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/v2/spec_decode/__init__.py",
+                "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 3,
+              "missing": [
+                "vllm/model_executor/model_loader/reload/direct.py",
+                "vllm/model_executor/model_loader/reload/lifecycle.py",
+                "vllm_ascend/models/deepseek_v41/engram/shared_pool.py"
+              ],
+              "required": 49
+            },
+            "control": {
+              "changed": [
+                "vllm/config/parallel.py",
+                "vllm/v1/core/block_pool.py",
+                "vllm/v1/core/encoder_cache_manager.py",
+                "vllm/v1/core/kv_cache_coordinator.py",
+                "vllm/v1/core/sched/scheduler.py",
+                "vllm/v1/engine/async_llm.py",
+                "vllm/v1/engine/core.py",
+                "vllm/v1/engine/core_client.py"
+              ],
+              "exact": false,
+              "matching": 0,
+              "missing": [],
+              "required": 8
+            },
+            "dispatch": {
+              "changed": [
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm_ascend/ascend_forward_context.py",
+                "vllm_ascend/device/hardware_profile.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/moe_mlp.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py"
+              ],
+              "exact": false,
+              "matching": 2,
+              "missing": [],
+              "required": 12
+            },
+            "experts": {
+              "changed": [
+                "vllm/model_executor/layers/fused_moe/router/base_router.py",
+                "vllm_ascend/device/device_op.py",
+                "vllm_ascend/ops/fused_moe/fused_moe.py",
+                "vllm_ascend/ops/fused_moe/moe_comm_method.py",
+                "vllm_ascend/ops/fused_moe/prepare_finalize.py",
+                "vllm_ascend/ops/fused_moe/routed_experts.py",
+                "vllm_ascend/ops/fused_moe/router/fused_topk_router.py",
+                "vllm_ascend/ops/fused_moe/token_dispatcher.py",
+                "vllm_ascend/quantization/method_adapters.py",
+                "vllm_ascend/quantization/methods/w4a8/w4a8.py",
+                "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py"
+              ],
+              "exact": false,
+              "matching": 2,
+              "missing": [],
+              "required": 13
+            },
+            "reload": {
+              "changed": [
+                "vllm/model_executor/model_loader/default_loader.py",
+                "vllm/model_executor/model_loader/reload/inplace.py",
+                "vllm/model_executor/model_loader/reload/layerwise.py",
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm/v1/worker/gpu_worker.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 1,
+              "missing": [
+                "vllm/model_executor/model_loader/reload/direct.py",
+                "vllm/model_executor/model_loader/reload/lifecycle.py"
+              ],
+              "required": 10
+            },
+            "runner": {
+              "changed": [
+                "vllm/v1/worker/gpu/model_runner.py",
+                "vllm_ascend/platform.py",
+                "vllm_ascend/worker/v2/model_runner.py",
+                "vllm_ascend/worker/worker.py"
+              ],
+              "exact": false,
+              "matching": 0,
+              "missing": [],
+              "required": 4
+            }
+          },
+          "core": "REFERENCE_032_CORE",
+          "devices_used": false,
+          "errors": {
+            "vllm/model_executor/model_loader/reload/direct.py": "MISSING",
+            "vllm/model_executor/model_loader/reload/lifecycle.py": "MISSING",
+            "vllm_ascend/models/deepseek_v41/engram/shared_pool.py": "MISSING"
+          },
+          "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+          "metadata_sha256": {
+            "config.json": "43d3b2bc55626893d59275b32e04068c0fc916f5c382eb91de73bdbade9c88f7",
+            "quant_model_description.json": "2f4020a0a12daa621cfd2ff9d09a2c73e5674af7c624ef47df5c66796c3774bf",
+            "quant_model_weights.safetensors.index.json": "45660dee143d405474b71f0643d18ab9da2c0ec336ee17cb9f8b04b7e5da62de",
+            "quantization_recipe.yaml": "4779326782ca418282761cfa3cb4ff6609f0b0585792f8691ed0360afeb94b0f"
+          },
+          "model": "PUBLIC_1214_METADATA",
+          "qualification_granted": false,
+          "recovery_proven": false,
+          "reference_032": {
+            "control": {
+              "changed": [],
+              "exact": true,
+              "matching": 8,
+              "missing": [],
+              "required": 8
+            },
+            "experts": {
+              "changed": [],
+              "exact": true,
+              "matching": 13,
+              "missing": [],
+              "required": 13
+            }
+          },
+          "required_next": [
+            "SOURCE_DIFFERENCES_OR_MISSING",
+            "V2_RUNTIME_UNBOUND",
+            "V41_PAIRED_EXPERT_TASK_UNAVAILABLE",
+            "CONFIRM_EFFECTIVE_CONFIG_AND_ENGINE_GROUPS",
+            "VERIFY_DISPATCH_AND_READERS",
+            "VERIFY_RECOVERY_BEFORE_WRITE"
+          ],
+          "runner_bound": false,
+          "runner_candidate": null,
+          "schema": 1,
+          "scope": "v41_034_static_comparison",
+          "site_confirmed": false,
+          "source_sha256": {
+            "vllm/config/parallel.py": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760",
+            "vllm/envs.py": "e963af06cf6c775fe285147e0d811ea5b4d679e5cbd6958980ec2a0d1da70694",
+            "vllm/model_executor/layers/fused_moe/router/base_router.py": "c909924fcfa461ccdaa6290d215d4d35bd4062fb02feeb23619b234da993f6bf",
+            "vllm/model_executor/model_loader/default_loader.py": "3101d49e14d78321ad9aa2aa5fb1a8d478d1c8a57511d12433afa5a174a53615",
+            "vllm/model_executor/model_loader/reload/inplace.py": "e7f0fc47b5d616dc3086c01ac08694ec754bc8ce46ec4ecd170dde3e27515ec2",
+            "vllm/model_executor/model_loader/reload/layerwise.py": "0d395b3889a3d5e8f34a7f7849edcc80821d0de4bc8146774fdc0763d5170770",
+            "vllm/model_executor/model_loader/weight_checksum.py": "bc9fa527624335ee549b6433e41b9cfbe8ec844e5da459ac9264d50414b22974",
+            "vllm/v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
+            "vllm/v1/core/encoder_cache_manager.py": "7ac571f00af4fb2ac7f0ef1206ca5c380043676adefd0cff242dd7142806dbc3",
+            "vllm/v1/core/kv_cache_coordinator.py": "efd7193391197c555ebc0c8f2b593a6c4cb5b7da2978cd57414c0b71170f5971",
+            "vllm/v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
+            "vllm/v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+            "vllm/v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+            "vllm/v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a",
+            "vllm/v1/worker/gpu/model_runner.py": "5240fe8d62d403e466a4aa07a28fb7af5c0f1e9b9c3bb08c4003185bde461f87",
+            "vllm/v1/worker/gpu/spec_decode/dspark/speculator.py": "97bcfaa655c6d4a5ecdfb17ab87b80547e8216b9d15a91c341798ebbb558f146",
+            "vllm/v1/worker/gpu_worker.py": "e970aa29a738aa15cd963d9f9202ca6d3d504e98fd344959fd998e940472a5a0",
+            "vllm_ascend/ascend_config.py": "6d66c2606b44e707436873e7e10a484b68de768ab3b3773da507dc7b6f3d89d9",
+            "vllm_ascend/ascend_forward_context.py": "bbdc8f9114cd1e47bfc68035491bc4831c314ffccd64b4059c93b4a3b9b2e880",
+            "vllm_ascend/attention/dsa_v1.py": "ec7fc82f7ea36e4c1b5cad8ddc4d0d47d52646bf755f50126c4055558fb351d0",
+            "vllm_ascend/attention/dsa_v41.py": "9ac07cd6f9643efb032c414df6a06fdd8763942e6a73f44907101a303fd17579",
+            "vllm_ascend/device/device_op.py": "2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d",
+            "vllm_ascend/device/hardware_profile.py": "eadfdcae29a72f4a07b7a57a2e3aaefcdd07c720524e8151a5b3400b8b715bd2",
+            "vllm_ascend/models/deepseek_v41/engram/embedding.py": "7aeb09a8fa6db216ffee9caf11cb7468bde48a7f1fe8b74ac69c335bc08b6ee0",
+            "vllm_ascend/models/deepseek_v41/indexer.py": "45ec4290a41c25497d3cadfdb40c7466b5a40ae467a76200d82d4fa34b15fa02",
+            "vllm_ascend/models/deepseek_v41/model.py": "3575e46a01ab20d839aa7ac1272307dde89802a7e722b7dd55b35e8d2dad03b1",
+            "vllm_ascend/ops/cv_linear.py": "d2bf17c189f8748a9b7e5cbd42325c798eeb238da894755065792da982450b6d",
+            "vllm_ascend/ops/dsa.py": "26e4aa10732a7ec7081980e8d1376fc6f7af231825198feaffb51f90cca2718c",
+            "vllm_ascend/ops/fused_moe/dataclass/token_dispatcher.py": "9f0841fcea304267b39a3c2bdfdace3177185ec1497055d083d06e0dd4e28284",
+            "vllm_ascend/ops/fused_moe/fused_moe.py": "d4dfab36e66bd0a2ab9d78b9a867335adfc8cf0c418c93b34f5ccef63df00e27",
+            "vllm_ascend/ops/fused_moe/moe_comm_method.py": "5be213bfe265f8c6240fb111bbb2a0b1edfdf7920e3d5966a159651e13b3b494",
+            "vllm_ascend/ops/fused_moe/moe_mlp.py": "7882f9d0847e0303c78f2b216cfc50da9d3d062d6bd6f0cd22c94d1c7e78af0e",
+            "vllm_ascend/ops/fused_moe/prepare_finalize.py": "50af2e56317d71606aaa5627547eff9e0e54fef8b0521667cf039f30ef361a91",
+            "vllm_ascend/ops/fused_moe/routed_experts.py": "39adcab85a576c27b02d92dbf68837dd808b4b2ac1d76f7e95a4597ffc3b0982",
+            "vllm_ascend/ops/fused_moe/router/fused_topk_router.py": "06c47fd91e8c36f6f5465cea0b32a184280f842833c2bff27a18fc6d17fcb838",
+            "vllm_ascend/ops/fused_moe/router/grouped_topk_router.py": "c938852d62a3e9488ee9c08b713cf6bc86c5b52b1312f7ed6b14a1a2fcc1db7a",
+            "vllm_ascend/ops/fused_moe/token_dispatcher.py": "1638f673bd4ed58af2e996c20a0197a076e5f6ba7420eba447f0ee75430d96a5",
+            "vllm_ascend/ops/linear.py": "28a0e5ec9ac35a82fa3d9a95e0e45fc6f7e0bbaf32e968d5cc5a007a7beb5b44",
+            "vllm_ascend/platform.py": "7f9fc00c62d1a5a6812cadf5a1cf256534cd93d5691e8d13ba7284d497a44750",
+            "vllm_ascend/quantization/method_adapters.py": "341d93cae5774414a810444a50eb752cd425330156f404d1b9a10381e6bc0138",
+            "vllm_ascend/quantization/methods/w4a8/w4a8.py": "8e189bbc84e741872cfcc3a1ddd01412fd508790784fbf9e083056eff42ad673",
+            "vllm_ascend/quantization/methods/w8a8/w8a8_dynamic.py": "8314754de99ed2ad1be71e75a2ae25eade6db43ea1542b32c0ea76d207b27e9f",
+            "vllm_ascend/worker/v2/model_runner.py": "7a21568818605967b588769065aa5d75ddbbdda107d05b0e24de562d359e5787",
+            "vllm_ascend/worker/v2/spec_decode/__init__.py": "17e038d0720a3b861adddef27f4699bf4808f5277f4fe3556ef7526f0ba6c290",
+            "vllm_ascend/worker/v2/spec_decode/dspark/speculator.py": "2c2e71f31b47e25c8ed09de052de0ff393e9cad388b3aa1ab82f31437ab3f855",
+            "vllm_ascend/worker/worker.py": "58038b3676e8644c6a58ef8da91f304b1c8fb6db849f9d01a2563e5a30cee613"
+          },
+          "upstream_commits": {
+            "vllm": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca",
+            "vllm-ascend": "f76408ca5744871adfe43a15a31a458d973b45fd"
+          },
+          "weights_verified": false,
+          "write_authorized": false
+        }
+      ],
+      "image": "sha256:a2693e133114a44d6483513004b8e6edc4a54ae3e53a56783111ce2a310e034c",
+      "log": "981cf39f8e82687af60f16978c3fda612898c5044c39cf3f1b68a20fe6ca04a1"
+    }
+  },
+  "site_confirmed": false,
+  "source_root": "0.32 reference images, not .88",
+  "wheel": "3dc086e765f593d6ca3748edc2c0103b0fd89872880540517b7a957bdc3b12d0",
+  "write_authorized": false
+}

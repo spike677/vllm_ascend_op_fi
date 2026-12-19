@@ -1,0 +1,315 @@
+{
+  "devices_used": false,
+  "methods": [
+    {
+      "file": "vllm_ascend/ascend_forward_context.py",
+      "first": 350,
+      "last": 365,
+      "method": "_select_fused_or_capacity_moe_comm_method",
+      "owner": null,
+      "sha256": "8dee42c517013ac7e3ee3da4cbab93004af18c5cc688515b5fc9e6401f51fb06"
+    },
+    {
+      "file": "vllm_ascend/ascend_forward_context.py",
+      "first": 410,
+      "last": 462,
+      "method": "select_moe_comm_method",
+      "owner": null,
+      "sha256": "8dee42c517013ac7e3ee3da4cbab93004af18c5cc688515b5fc9e6401f51fb06"
+    },
+    {
+      "file": "vllm_ascend/platform.py",
+      "first": 1350,
+      "last": 1360,
+      "method": "_validate_direct_reload_config",
+      "owner": null,
+      "sha256": "66faea3fb85385c4f696330681798cbb7417ad082a202a5600e7aea25c4ae8b3"
+    },
+    {
+      "file": "vllm/v1/engine/core_client.py",
+      "first": 1337,
+      "last": 1344,
+      "method": "call_utility_all_async",
+      "owner": "AsyncMPClient",
+      "sha256": "b6307a6302935d9ccd72c0faa5ec1fa88ab2112a2166de8a97238a6661bf73e6"
+    },
+    {
+      "file": "vllm/v1/engine/core_client.py",
+      "first": 1881,
+      "last": 1883,
+      "method": "call_utility_async",
+      "owner": "DPLBAsyncMPClient",
+      "sha256": "b6307a6302935d9ccd72c0faa5ec1fa88ab2112a2166de8a97238a6661bf73e6"
+    }
+  ],
+  "qualification_granted": false,
+  "reload_guards": [
+    {
+      "enable_fused_mc2": 0,
+      "mode": "direct",
+      "rejected_by_this_check": false
+    },
+    {
+      "enable_fused_mc2": 1,
+      "mode": "direct",
+      "rejected_by_this_check": true
+    },
+    {
+      "enable_fused_mc2": 2,
+      "mode": "direct",
+      "rejected_by_this_check": true
+    },
+    {
+      "enable_fused_mc2": 3,
+      "mode": "direct",
+      "rejected_by_this_check": true
+    },
+    {
+      "enable_fused_mc2": 0,
+      "mode": "layerwise",
+      "rejected_by_this_check": false
+    },
+    {
+      "enable_fused_mc2": 1,
+      "mode": "layerwise",
+      "rejected_by_this_check": false
+    },
+    {
+      "enable_fused_mc2": 2,
+      "mode": "layerwise",
+      "rejected_by_this_check": false
+    },
+    {
+      "enable_fused_mc2": 3,
+      "mode": "layerwise",
+      "rejected_by_this_check": false
+    }
+  ],
+  "responses": {
+    "full": [
+      {
+        "accepted": true,
+        "engine": 17
+      },
+      {
+        "accepted": false,
+        "engine": 41
+      }
+    ],
+    "single": {
+      "accepted": true,
+      "engine": 17
+    }
+  },
+  "scope": "public_upstream_034_original_methods_with_cpu_stubs",
+  "selectors": [
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "MC2",
+      "step_tokens": 1
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "MC2",
+      "step_tokens": 16
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "AllToAllV",
+      "step_tokens": 17
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "AllToAllV",
+      "step_tokens": 1536
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 1,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "FusedMC2",
+      "step_tokens": 1
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 1,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "FusedMC2",
+      "step_tokens": 16
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 1,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "FusedMC2",
+      "step_tokens": 17
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 1,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "FusedMC2",
+      "step_tokens": 1536
+    },
+    {
+      "assumed_mega": true,
+      "capacity": 16,
+      "enable_fused_mc2": 2,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "FusedMC2",
+      "step_tokens": 1
+    },
+    {
+      "assumed_mega": true,
+      "capacity": 16,
+      "enable_fused_mc2": 2,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "FusedMC2",
+      "step_tokens": 16
+    },
+    {
+      "assumed_mega": true,
+      "capacity": 16,
+      "enable_fused_mc2": 2,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "FusedMC2",
+      "step_tokens": 17
+    },
+    {
+      "assumed_mega": true,
+      "capacity": 16,
+      "enable_fused_mc2": 2,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "FusedMC2",
+      "step_tokens": 1536
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": true,
+      "selected": "AllToAllV",
+      "step_tokens": 1
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": true,
+      "selected": "AllToAllV",
+      "step_tokens": 16
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": true,
+      "selected": "AllToAllV",
+      "step_tokens": 17
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": true,
+      "ep_group_size": 16,
+      "lora": true,
+      "selected": "AllToAllV",
+      "step_tokens": 1536
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": false,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "AllGather",
+      "step_tokens": 1
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": false,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "AllGather",
+      "step_tokens": 16
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": false,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "AllGather",
+      "step_tokens": 17
+    },
+    {
+      "assumed_mega": false,
+      "capacity": 16,
+      "enable_fused_mc2": 0,
+      "ep_enabled": false,
+      "ep_group_size": 16,
+      "lora": false,
+      "selected": "AllGather",
+      "step_tokens": 1536
+    }
+  ],
+  "site_confirmed": false,
+  "source_commits": {
+    "vllm": "62d4bc3c7e33b1b6c906e233e6af2d3506c482ca",
+    "vllm-ascend": "f76408ca5744871adfe43a15a31a458d973b45fd"
+  },
+  "test_capacity": 16,
+  "weight_reload_proven": false,
+  "write_authorized": false
+}
