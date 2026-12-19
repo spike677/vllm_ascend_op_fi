@@ -21,12 +21,17 @@ class Sources:
     reuse: str = 'same_computation'
 
 
+QUERY_READERS = {
+    'q4': 'qsa_production:QsaProduction.dq qsa_production:QsaProduction.qmm',
+    'v41': 'v41_production:V41Production.dq v41_production:V41Production.qmm',
+}
+
+
 # A function can support several modes. Contract version, gain and invariants
 # come from describe(), not from the presence or name of that function.
 def locations():
     linear=('projection_events:encode projection_events:ProductionStep.consume')
-    q='qsa_production:QsaProduction.dq qsa_production:QsaProduction.qmm'
-    v='v41_production:V41Production.dq v41_production:V41Production.qmm'
+    q, v = QUERY_READERS['q4'], QUERY_READERS['v41']
     grouped='expert_packets:RoutedBatch.encode projection_grouped:ScaleRead.invoke'
     persistent=('projection_snapshots:SnapshotSet.measure projection_snapshots:SnapshotSet.capture '
                 'projection_snapshots:SnapshotSet.install projection_snapshots:SnapshotSet.restore')
@@ -109,12 +114,105 @@ def locations():
     }
 
 
+def selection_sources(model, protocol, mode):
+    """Reviewed dispatch of the installed wheel for a *specific* comparison.
+
+    The protocol comes from the linked original selection, not a row number.
+    This only narrows code comparison. No activation or grade is inferred.
+    """
+    queries = {'q4': {'qsa-boundary', 'qsa-snapshots', 'q4-dp-persistent', 'q4-dp-queries'},
+               'v41': {'v41-queries', 'v41-batched-queries', 'v41-snapshots'}}
+    gates = {'v41-shared-snapshots', 'v41-shared-inputs', 'v41-batched-shared'}
+    grouped = {'q4-grouped-activation', 'q4-grouped-scale', 'q4-w13-snapshots'}
+    ep = {'q4': {'q4-ep-all', 'q4-ep-previous', 'q4-ep-stack', 'q4-ep-w13-snapshots'},
+          'v41': {'v41-ep-inputs', 'v41-batched-routed'}}
+    _check(model in queries and (protocol in queries[model] | ep[model] or
+           protocol in (gates if model == 'v41' else grouped)), 'UNMAPPED_SELECTION')
+    snapshots = protocol.endswith('-snapshots') or protocol == 'q4-dp-persistent'
+    _check(snapshots == (mode in ('weight','weight_scale')), 'SELECTION_LIFETIME')
+    gate = protocol in gates
+    routed = protocol in ep[model]
+    route_reader = routed or protocol in grouped
+    w13 = route_reader and snapshots
+    _check(not w13 or mode == 'weight_scale', 'UNMAPPED_PACKED_WEIGHT')
+    _check(mode in ('weight','weight_scale','previous','transfer','shared_int8',
+                    'saturation','requant','requant_scale','floor_fixed'), 'SELECTION_MODE')
+    _check((protocol != 'q4-ep-previous' or mode == 'previous') and
+           (protocol != 'q4-grouped-scale' or mode == 'transfer') and
+           (protocol != 'q4-grouped-activation' or mode != 'transfer'), 'SELECTION_TASK')
+    calc = locations()[mode].compute
+    adapter = ['~dedicated_worker:projection_adapter']
+    common = []
+    if snapshots:
+        common += ['projection_snapshots:SnapshotSet.' + name for name in
+                   ('measure','approve','capture','install','reader','restore')]
+        common += ['projection:PersistentOperands.install','projection:PersistentOperands.restore']
+        if w13:
+            calc = ('expert_encoding:scale_floats expert_encoding:peak_target '
+                    'expert_encoding:scale_words expert_w13:PairScale._scale_target')
+            common += ['expert_w13:PairScale.install','expert_w13:Journal.agree']
+    elif mode == 'previous':
+        calc = ('expert_packets:previous_call' if gate or route_reader
+                else 'projection:transform_projection')
+    elif mode != 'transfer':
+        if mode == 'shared_int8' and routed:
+            calc = '!quant_squeeze:shared_codes'
+            common += ['expert_shared:domains','expert_shared:shared_packet']
+        else:
+            common.append('projection_events:encode')
+        if route_reader:
+            common += ['expert_packets:Emission.__init__','expert_packets:Emission.accept']
+            if not (mode == 'shared_int8' and routed):
+                common.append('expert_packets:RoutedBatch.encode')
+    if protocol in queries[model]:
+        adapter.append(QUERY_READERS[model])
+        if protocol.startswith('q4-dp-'):
+            adapter += ['qsa_replicas:Dispatch.produce','qsa_replicas:Session.prepare']
+        common += ['projection_dispatch:BoundDispatch.'+k for k in ('begin','produce','consume')]
+        common += ['projection_events:ProductionStep.produce','projection_events:ProductionStep.consume']
+        if snapshots:
+            common.append('projection_snapshots:PersistentStep._deliver')
+        elif mode in ('previous','transfer'):
+            common += ['projection_readers:ReaderStep._deliver','!quant_squeeze_join:invoke_qmm']
+        else:
+            common.append('projection_events:ProductionStep._deliver')
+    elif gate:
+        adapter += ['shared_reference:SharedReaders.matmul','shared_reference:SharedReaders.activation',
+                    'shared_projection:ReadChain.matmul','shared_projection:ReadChain.activation']
+        if snapshots:
+            adapter += ['shared_prebound:Session.check_lease','shared_prebound:Session.commit_step']
+        else:
+            adapter += ['shared_inputs:Session.'+k for k in ('prepared','matmul','activation','commit_step')]
+            if mode == 'transfer':
+                adapter.append('shared_inputs:Session._scale')
+    else:
+        common.append('projection_grouped:ScaleRead.arguments')
+        if not (w13 and routed):
+            common.append('projection_grouped:ScaleRead.invoke')
+        if not routed:
+            adapter += ['expert_reads:ExpertCall.'+k for k in ('dispatched','quantized','activation','read')]
+            adapter.append('expert_reads:GroupedSession.read')
+        elif w13:
+            adapter += ['~ep_scale:ExpertScaleSession.begin','~ep_scale:ExpertScaleSession.check_pair','~ep_scale:GatherReads.gmm']
+        else:
+            common += ['routed_inputs:RoutedInput.__init__','routed_inputs:RoutedInput.apply']
+            if model == 'q4':
+                adapter += ['~ep_temporary:PacketSession.'+k for k in ('gather','dispatch','consume')]
+                if protocol == 'q4-ep-stack':
+                    adapter.append('~ep_temporary:LayerSession.select')
+            else:
+                adapter += ['~ep_inputs:InputTrace.'+k for k in ('change','intercept','joined')]
+    return calc, ' '.join(common), ' '.join(adapter)
+
+
 def _check(ok,reason):
     if not ok:
         raise ValueError(reason)
 
 
 def _path(stem):
+    if stem.startswith('~'):
+        return 'dcatpfi_tools/service_'+stem[1:]+'.py'
     if stem.startswith('@'):
         return 'fault_injection/engines/'+stem[1:]+'.py'
     return 'fault_injection/b3/'+(stem[1:] if stem.startswith('!') else 'service_'+stem)+'.py'
@@ -202,7 +300,16 @@ def source_map(root,wheel,build,installed,bundle):
                     common=trace.references(plan.shared)
                     adapter=trace.references(getattr(plan,model))
                     _check((core or adapter) and (common or adapter),'EMPTY_SITE:'+mode)
+                    selections = {}
+                    for review in row.get('selection_reviews', []):
+                        if review['public'] != public or review['protocol'] in selections:
+                            continue
+                        task = review['protocol']
+                        compute, shared, specific = selection_sources(model,task,mode)
+                        selections[task] = dict(calculation=trace.references(compute),
+                            common_context=trace.references(shared),model_context=trace.references(specific))
                     records.append(dict(row=desc['row'],public=public,internal=desc['name'],
+                        selection_context=selections,
                         semantic_version=desc['semantic_version'],primitive=mode,
                         gain=desc['gain'],gain_type=type(desc['gain']).__name__,
                         adapter=desc['adapter_version'],role=desc['consumer_role'],

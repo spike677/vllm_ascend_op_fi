@@ -118,7 +118,13 @@ def receipt_rows(bundle):
                 for item in r[kind]:
                     n += 1
                     need(item['source'] in bundle['files'], 'UNLINKED_RECEIPT')
-                    yield model, row, kind, item, variants.get((row,item['public']))
+                    desc = variants.get((row,item['public']))
+                    if kind == 'selection_reviews' and desc and 'selection_context' in desc:
+                        chosen = desc['selection_context'].get(item['protocol'])
+                        need(chosen is not None and set(chosen) == set(GROUPS) and
+                             chosen['calculation'] and chosen['model_context'], 'SELECTION_CONTEXT')
+                        desc = dict(desc, **chosen)
+                    yield model, row, kind, item, desc
         need(n == table['summary']['evidence']['paired_records'], 'PAIR_COUNT')
 
 
@@ -169,7 +175,11 @@ def compare_trace(trace, current_artifact, roots):
         evidence = changes[wheel]['symbols']
         refs = {group:{name:evidence[name]['status'] for name in desc[group]}
                 for group in GROUPS} if desc else {}
+        selected = kind == 'selection_reviews' and desc is not None and 'selection_context' in desc
         records.append(dict(model=model,row=row,kind=kind,public=item['public'],
+                            protocol=item.get('protocol'),
+                            comparison_scope=('reviewed_protocol' if selected else
+                                'catalogue_only' if desc else 'not_mapped'),
                             prior_version=item['version'],prior_wheel=wheel,
                             prior_archive=item['archive'],source=item['source'],
                             source_sha256=bundle['files'][item['source']],

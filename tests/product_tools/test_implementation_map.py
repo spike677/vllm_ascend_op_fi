@@ -45,3 +45,44 @@ class MappingChecks(unittest.TestCase):
                 Index(Path(d),z).references('example:Site.apply')
             with self.assertRaisesRegex(ValueError,'ARCHIVE_UNIQUE'):
                 Index(Path(d),z).references('absent:read')
+
+
+class SelectedReaderTests(unittest.TestCase):
+    def test_dispatch_sites_are_separate(self):
+        from tools.service_validation.implementation_map import selection_sources
+        q = selection_sources('q4','q4-dp-queries','requant')
+        s = selection_sources('v41','v41-batched-shared','requant')
+        v = selection_sources('v41','v41-batched-routed','requant')
+        self.assertEqual(q[0],s[0])
+        self.assertEqual(q[0],v[0])
+        self.assertIn('QsaProduction.qmm',q[2])
+        self.assertIn('Session.matmul',s[2])
+        self.assertIn('InputTrace.intercept',v[2])
+        self.assertNotIn('ScaleRead',q[1]+s[1])
+        self.assertNotIn('ProductionStep.consume',v[1]+s[1])
+
+    def test_only_matching_arithmetic_and_recovery(self):
+        from tools.service_validation.implementation_map import selection_sources
+        wp = selection_sources('q4','q4-ep-w13-snapshots','weight_scale')
+        w = selection_sources('q4','q4-dp-persistent','weight_scale')
+        self.assertIn('PairScale._scale_target',wp[0])
+        self.assertNotIn('PairScale',w[0])
+        self.assertIn('SnapshotSet.restore',wp[1])
+        self.assertIn('GatherReads.gmm',wp[2])
+        self.assertNotIn('ScaleRead.invoke',wp[1])
+        q = selection_sources('q4','q4-ep-stack','shared_int8')
+        self.assertIn('shared_codes',q[0])
+        self.assertIn('shared_packet',q[1])
+        self.assertNotIn('RoutedBatch.encode',q[1])
+        self.assertNotIn('SnapshotSet',q[1])
+        self.assertIn('ReaderStep._deliver',selection_sources('q4','qsa-boundary','previous')[1])
+        self.assertEqual('expert_packets:previous_call',
+                         selection_sources('v41','v41-shared-inputs','previous')[0])
+
+    def test_unknown_branch_is_not_a_generic_reader(self):
+        from tools.service_validation.implementation_map import selection_sources
+        for args in [('q4','v41-snapshots','weight'), ('q4','unseen','requant'),
+                     ('v41','v41-batched-shared','weight'), ('q4','q4-ep-w13-snapshots','weight'),
+                     ('q4','qsa-boundary','image_previous'), ('v41','v41-shared-snapshots','transfer')]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                selection_sources(*args)

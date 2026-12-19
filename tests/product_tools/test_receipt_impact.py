@@ -86,6 +86,26 @@ class ReceiptDifferences(TestCase):
         self.assertEqual(counts,dict(not_mapped=1,not_resolved=1,changed=1,
                                     same_functions_other_changes=1,same_modules=1))
 
+    def test_link_only_the_scoped_reader_and_never_guess_a_missing_protocol(self):
+        reader=dict(calculation=['f'],common_context=[],model_context=['gate'])
+        desc=dict(row=11,public='gain',calculation=['f'],common_context=['unrelated'],
+                  model_context=['query'],selection_context={'v41-batched-shared':reader})
+        item=dict(source='s',protocol='v41-batched-shared',public='gain')
+        rows=[dict(row=i,legacy_installed=[],selection_reviews=[item] if i==11 else [],dedicated=[])
+              for i in range(1,42)]
+        group=dict(rows=rows,summary=dict(evidence=dict(paired_records=1)))
+        empty=dict(rows=[dict(r,selection_reviews=[]) for r in rows],
+                   summary=dict(evidence=dict(paired_records=0)))
+        doc=dict(files={'s':'e'},implementation=dict(by_model={'v41':[desc],'q4':[]}),
+                 scope_by_model={'v41':group,'q4':empty})
+        result,=list(receipt_rows(doc))
+        self.assertEqual(result[-1]['model_context'],['gate'])
+        self.assertEqual(result[-1]['common_context'],[])
+        self.assertEqual(desc['model_context'],['query'])
+        item['protocol']='v41-batched-routed'
+        with self.assertRaisesRegex(ValueError,'SELECTION_CONTEXT'):
+            list(receipt_rows(doc))
+
     def test_linked_sources_and_current_wheel_must_agree(self):
         d=self.root/'artifact-dev1'
         d.mkdir()
