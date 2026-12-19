@@ -62,6 +62,7 @@ class _BoundWrite:
         self.spec,self.bits=proposal_spec(name,encoding)
         require(self.spec.mode==self.mode,'EP_FIELD_MODE')
         self.unchanged_blocks=0
+        self.deltas={}
         groups=None
         if encoding=='W8A8_DYNAMIC':
             from .service_expert_w8 import describe
@@ -106,6 +107,7 @@ class _BoundWrite:
         try:
             counts=self._apply()
             self.pin=self._layouts(counts)
+            self.delta_link=fingerprint(self.deltas)
             self.phase='applied'
             return self.verify()
         except BaseException:
@@ -117,8 +119,11 @@ class _BoundWrite:
         try:
             self._layouts()
             require(fingerprint(self.expected)==self.proposal,'EP_SCALE_EXPECTATION')
+            require(fingerprint(self.deltas)==self.delta_link,'EP_DELTA_STALE')
             require(self._protected()==self.protected,'EP_SCALE_PROTECTED')
             return dict(layer=self.pin.layer,proposal=self.proposal,protected=self.protected,
+                        slot_deltas={k:list(v) if v is not None else None
+                                     for k,v in self.deltas.items()},
                         actual_consumption=None,recovery_proven=False,**self._verify_fields())
         except BaseException:
             self.phase='uncertain'
@@ -144,6 +149,11 @@ class ScaleWrite(_BoundWrite):
                 for k,t in views.items():
                     # Include the attempted region even if copy raises after
                     # a partial transfer. Never retry or infer no-write.
+                    # CPU source views may alias the writer. Count byte-exact
+                    # element changes before copy, including encoded scales.
+                    width=t.element_size()
+                    diff=(_source[k].view(torch.uint8)!=target[k].view(torch.uint8))
+                    self.deltas.setdefault(k,[]).append(int(diff.reshape(-1,width).any(1).sum()))
                     self.attempted+=1
                     t.copy_(target[k])
                     require(torch.equal(t.detach().cpu().view(torch.uint8),
@@ -279,7 +289,8 @@ class OwnerWrites:
         require(touched,'EP_READ_EMPTY')
         return dict(layer=layer,rank=self.rank,role=role,branch=branch,
                     unit=UNITS[change.mode],source=change.proposal,owner_proposal=self.proposal,
-                    decision=self.ballot,writer_count=len(touched),arguments=len(fields),
+                    decision=self.ballot,delta_link=change.delta_link,
+                    writer_count=len(touched),arguments=len(fields),
                     receipt=fingerprint([(k,expected[k]['target']) for k in touched]),
                     eligible_rows=None,actual_consumption=None)
 

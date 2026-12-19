@@ -79,6 +79,16 @@ def inspect(layer):
     return fields
 
 
+def _count_slots(counts,delta,start,stride):
+    """Accumulate per-expert changed codes from the block already in memory."""
+    at=0
+    while at<len(delta):
+        index,offset=divmod(start+at,stride)
+        end=min(at+stride-offset,len(delta))
+        counts[index]+=delta.count(1,at,end)+2*delta.count(2,at,end)
+        at=end
+
+
 def install(layer):
     """Validate the source and result of every physical field in its own order."""
     from .service_projection_binding import slot_layout
@@ -91,6 +101,12 @@ def install(layer):
             value=layer.fields[key]
             before=slot_layout(key,value)
             transport=_WeightBlocks(value,offset,expected['nbytes'])
+            # Only split a verified ND stack or an independently backed
+            # list element. Equal byte counts alone do not locate an NZ slot.
+            n=1 if '_list.' in key else domain.slots
+            require(transport.size%n==0 and (n==1 or value.shape[0]==n),'EP_CODE_SLOT_SHAPE')
+            known=n==1 or transport.reader is None or transport.reader.format==2
+            counts=[0]*n if known else None
             pos=changed=0
             original,target=sha256(),sha256()
             for raw in transport.inputs():
@@ -100,6 +116,8 @@ def install(layer):
                 if payload!=raw:
                     delta=raw.translate(changes)
                     changed+=delta.count(1)+2*delta.count(2)
+                    if known:
+                        _count_slots(counts,delta,pos,transport.size//n)
                     layer.attempted+=1
                     transport.write(pos,raw,payload)
                     if transport.reader is None:
@@ -111,6 +129,9 @@ def install(layer):
             require(pos==expected['nbytes'] and original.hexdigest()==expected['before']
                     and target.hexdigest()==expected['target'] and changed==expected['changed'],
                     'EP_CODE_DIGEST')
+            if known:
+                require(sum(counts)==changed,'EP_CODE_SLOT_COUNT')
+            layer.deltas[key]=counts
     return increments
 
 

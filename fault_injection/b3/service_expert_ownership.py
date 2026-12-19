@@ -151,3 +151,59 @@ def join_gather(placement,plans,*,origins,engines):
                 across_engines=sum(v for (src,rank),v in counts.items() if engines[rank]!=src),
                 counts=[[src,dst,n] for (src,dst),n in sorted(counts.items())],
                 order_sha256=fingerprint(ordered),placement=placement.identity)
+
+def writer_layout(party):
+    """Retain the smallest field descriptions needed to identify a real read."""
+    def projection(fields):
+        return tuple((key,d['target'],d.get('eligible',d.get('elements')),d.get('changed'))
+                     for key,d in sorted(fields.items()))
+    return tuple(tuple(projection(entry['fields'][k]) for k in ('w13','w2'))
+                 for entry in party['records'])
+
+
+def slot_coverage(layout,proof,slots):
+    """Verify deltas in the same units as the operation. No NZ ordinal guesses."""
+    deltas=proof.get('slot_deltas')
+    require(type(deltas) is dict and set(deltas)=={d[0] for role in layout for d in role},
+            'EP_DELTA_FIELDS')
+    changed={}
+    for role in layout:
+        for key,_,size,total in role:
+            n=1 if '_list.' in key else slots
+            detail=deltas[key]
+            require(size%n==0,'EP_DELTA_WIDTH')
+            width=size//n
+            if detail is None:
+                require(total is not None and n>1,'EP_DELTA_MISSING')
+                # Even without slab order, fewer than one slot's worth of
+                # unchanged codes proves a change in every fully occupied slot.
+                status=False if not total else True if size-total<width else None
+                changed[key]=(status,)*n
+            else:
+                require(type(detail) is list and len(detail)==n
+                        and all(natural(v) and v<=width for v in detail)
+                        and (sum(detail)==total if total is not None else sum(detail)>0),
+                        'EP_DELTA_COUNT')
+                changed[key]=tuple(v>0 for v in detail)
+    return changed
+
+
+def operand_slots(layout,coverage,branch,role,unit,slots):
+    """Only the representation actually passed to the selected reader counts."""
+    require(role in ('w13','w2') and unit in ('persistent_weight','persistent_scale'),
+            'EP_FIELD_ROLE')
+    base=role+'_weight'
+    if unit=='persistent_scale':
+        if branch in ('w8_fused','w8_mega'):
+            base='fused_'+('w1' if role=='w13' else 'w2')+'_scale'
+        elif branch=='w8_gmm' and role=='w13':
+            base+='_scale_fp32'
+        else:
+            base+='_scale'
+    names={k:v for k,v,_,_ in layout}
+    keys=[base] if base in names else [base+'_list.'+str(i) for i in range(slots)]
+    require(all(k in names for k in keys),'EP_FIELD_READER')
+    values=tuple(x for k in keys for x in coverage[k])
+    require(len(values)==slots,'EP_DELTA_SHAPE')
+    return dict(writer_count=len(keys),arguments=slots if branch=='w8_mega' else len(keys),
+                receipt=fingerprint([(k,names[k]) for k in keys])),values

@@ -60,6 +60,7 @@ def capture(width, change=None):
             group=identity['replica']
             for obj in experts:
                 c=obj.moe_config
+                c.sp_size=width
                 c.ep_rank=group['ep'].index(group['rank'])
                 c.dp_rank=group['engine']
                 n=c.num_local_experts
@@ -113,6 +114,38 @@ class ExpertSlots(unittest.TestCase):
             self.assertEqual([i for r in result['physical_slots'] for i in r['physical_ids']],
                              list(range(384 if width==8 else 256)))
             self.assertIn('40/40 层','\n'.join(lines(summarize(view,CAT,SHA),True)))
+
+    def test_service_and_expert_parallel_groups_are_independent(self):
+        for width in (2,8):
+            view=self.original if width==8 else capture(width)
+            r=self.read(view)
+            self.assertEqual(tuple(r['ordered_tp'][0]+r['ordered_tp'][1]),tuple(view['members']))
+            self.assertTrue(all(x['routing_layout_verified'] and x['sp_size']==width
+                                for x in r['checked']))
+            for change in ('ep_rank','expert_tp','source_dp','service_tp','sp_size','missing'):
+                bad=deepcopy(view)
+                data=bad['sites'][-1]['projection_inventory']['expert_slots']
+                layer=data['layers'][20]
+                mapping=layer['topology']
+                if change=='missing':
+                    del layer['topology']
+                elif change in ('source_dp','service_tp'):
+                    mapping[change].reverse()
+                elif change=='ep_rank':
+                    mapping[change]=(mapping[change]+1)%(2*width)
+                elif change=='sp_size':
+                    mapping[change]=1
+                else:
+                    mapping[change]=width
+                data['sha256']=fingerprint({k:v for k,v in data.items() if k!='sha256'})
+                out=self.read(bad)
+                if change in ('sp_size','missing'):
+                    self.assertTrue(out['complete'])
+                    self.assertFalse(out['checked'][20]['routing_layout_verified'])
+                else:
+                    self.assertEqual(list(out['unresolved']),['20'])
+                    self.assertEqual(out['unresolved']['20'][0]['reason'],'EP_LAYER_TOPOLOGY')
+                self.assertIsNone(out['actual_dispatch'])
 
     def test_bad_slot_or_dynamic_owner_confined_to_layer(self):
         def change(objs,g):
@@ -235,7 +268,7 @@ class ExpertSlots(unittest.TestCase):
         result=merge_views([after],startup=[before])['expert_inventory']
         self.assertIn('PLACEMENT_DRIFT',result['reason'])
 
-def owner_fixture(width,ordinal=0,*,view=None,sp=True):
+def owner_fixture(width,ordinal=0,*,view=None,sp=True,initialize=None):
     """One API, narrow FFN, genuine manifest families and non-contiguous rank order."""
     profile='q4' if width!=8 else 'v41'
     if view is None:
@@ -251,6 +284,7 @@ def owner_fixture(width,ordinal=0,*,view=None,sp=True):
         experts.append(obj)
         conf=obj.moe_config
         conf.is_sequence_parallel=sp
+        conf.sp_size=width if sp else 1
         conf.ep_rank=group['ep'].index(identity['rank'])
         conf.dp_rank=group['engine']
         n=conf.num_local_experts
@@ -261,6 +295,8 @@ def owner_fixture(width,ordinal=0,*,view=None,sp=True):
             scale.fill_(1 if scale.dtype!=torch.int64 else 0x3f800000)
         if profile=='v41':
             obj.w13_weight_scale_fp32.fill_(1)
+    if initialize:
+        initialize(ordinal,experts)
     boot=identity['boot']
     cache=BoundInventory(runner,identity,boot,digest,spec)
     item=next(r for r in view['sites'] if r['rank']==identity['rank'])
@@ -537,9 +573,7 @@ class ExpertScaleReview(unittest.TestCase):
         req=dict(operation='ops-a',payload_limit=65536,layers=layers)
         parts=[]
         for i in range(2*width):
-            args,facts,objs=owner_fixture(width,i,view=view,sp=sp)
-            if alter:
-                alter(i,objs)
+            args,facts,objs=owner_fixture(width,i,view=view,sp=sp,initialize=alter)
             report=inspect_owner(*args,expected=facts,name=name,**req)
             parts.append((args,facts,objs,report))
         census=merge_views([view])
@@ -619,7 +653,7 @@ class ExpertScaleReview(unittest.TestCase):
         def saturate(i,objs):
             if i==1:
                 for key in ('w13_weight','w2_weight'):
-                    getattr(objs[0],key).data.fill_(0x77777777)
+                    getattr(objs[0],key).fill_(0x77777777)
         group,owners,_=self.fixture(1,[0],name=W4_CODE,alter=saturate)
         ready=[w.precommit() for w in owners]
         reports=[w.install(ready) for w in owners]
@@ -919,7 +953,8 @@ class ExpertScaleReview(unittest.TestCase):
             result=join(json.loads(json.dumps(reports)))
             self.assertEqual(result['business_pairs'],16)
             self.assertEqual([x['remote_to_idle'] for x in result['readers']],[0,4,0,4])
-            self.assertTrue(all(x['changed_slots'] is None for x in result['readers']))
+            self.assertTrue(all(c==dict(changed=4,unchanged=0,unresolved=0)
+                                for x in result['readers'] for c in x['changed_slots'].values()))
             self.assertTrue(result['all_owners_routed'])
             self.assertFalse(result['recovery_proven'] or result['qualification_granted'])
             self.assertIsNone(result['actual_consumption'])
@@ -983,6 +1018,164 @@ class ExpertScaleReview(unittest.TestCase):
                     self.grouped_pair(owner,0,modules[1])
             with self.assertRaisesRegex(ValueError,'EP_READ_PIN'):
                 self.grouped_pair(owners[0],0,blocks[1][0])
+
+    def test_step_topology_and_inverse(self):
+        from fault_injection.b3.service_expert_domain import W4_CODE
+        def initialize(rank,modules):
+            mod=modules[0]
+            if mod.w13_weight.dtype==torch.int32:
+                # Only W13 slot zero is saturated, W2 has a distinct condition.
+                mod.w13_weight[0].fill_(0x77777777)
+                return
+            for alias,role in (('w1','w13'),('w2','w2')):
+                weight=getattr(mod,role+'_weight')
+                words=torch.full((weight.shape[0]*weight.shape[2],),0x3f800000,dtype=torch.int64)
+                setattr(mod,'fused_'+alias+'_scale',words)
+                setattr(mod,'cann_mega_moe_'+role+'_weight_list',list(weight.unbind(0)))
+                setattr(mod,'cann_mega_moe_fused_'+alias+'_scale_list',
+                        list(words.view(weight.shape[0],-1).unbind(0)))
+        for width in (2,8):
+            layer=0
+            group,owners,blocks=self.fixture(width,[layer],name=W4_CODE if width==2 else None,
+                                            alter=initialize,sp=False)
+            ready=[w.precommit() for w in owners]
+            applied=[w.install(ready) for w in owners]
+            tp,ep,count,k,_=group.routing
+            slots=count//len(ep)
+            # One active source with nonsequential positions. The other
+            # engine has only padding, yet receives actual remote work.
+            token=[[fingerprint('stream'),0,i,fingerprint(['scores',i])] for i in (40,42)]
+            real=[[0,i,v[-1]] for i,v in enumerate(token)]
+            chosen=[list(reversed([slots*(j%len(ep))+j//len(ep) for j in range(k)]))]
+            chosen+=[list(reversed([(j+len(ep)-1)%len(ep)*slots+4+j//len(ep) for j in range(k)]))]
+            chosen+=[list(range(k))]
+            reports=[]
+            for w,modules in zip(owners,blocks,strict=True):
+                rank=w.rank
+                source=rank in tp[0]
+                module=modules[layer]
+                if width==2:
+                    reads=self.grouped_pair(w,layer,module)
+                else:
+                    reads=[w.observe(layer,module,role,[getattr(module,role+'_weight')],[scale],fused=False)
+                           for role,scale in [('w13',module.w13_weight_scale_fp32),('w2',module.w2_weight_scale)]]
+                # Only the first TP slice holds the prepare inputs. The
+                # finalize returned the requested rows to all TP readers.
+                main=rank==tp[0][0]
+                ids=deepcopy(chosen if main else [])
+                tag=fingerprint((rank,'tensor'))
+                reports.append(dict(group=group.digest,decision=w.ballot,rank=rank,boot=w.boot,ep=list(ep),
+                    branch='AllToAllV',encoding=group.encoding,step=3,layer=layer,sp=False,sp_size=1,
+                    reads=reads,source=token if source else [None],
+                    returned=[[i,fingerprint(v[:3])] for i,v in enumerate(token)] if source else [None],
+                    prepared=deepcopy(real+[None]) if main else [],mask=[True]*len(ids),
+                    ids=ids,physical=deepcopy(ids),dispatch_output=tag,w13_input=tag,activation=tag,
+                    w2_input=tag,w2_output=tag,combine_input=tag,final=tag,local_reader=tag))
+            def check(rows):
+                return group.reconcile_step(applied,rows,layer=layer,step=3)
+            def bad(rows,index,key,value,reason):
+                copy=deepcopy(rows)
+                copy[index][key]=value
+                with self.assertRaisesRegex(ValueError,reason):
+                    check(copy)
+            def order(xs):
+                targets=sorted(range(len(xs)),key=lambda i:xs[i])
+                return [targets.index(i) for i in range(len(xs))]
+            flat=sum(chosen,[])
+            for r in reports:
+                number=ep.index(r['rank'])
+                local=[v for v in flat if v//slots==number]
+                sizes=[local.count(i+number*slots) for i in range(slots)]
+                send=[sum(v//slots==i for v in sum(r['ids'],[])) for i in range(len(ep))]
+                receive=[len(local) if rank==tp[0][0] else 0 for rank in ep]
+                local_order=order(sum(r['ids'],[]))
+                r.update(input_splits=send,output_splits=receive,combine_send=receive,combine_recv=send,
+                         local=local_order,unpermute_local=local_order,counts=sizes,unpermute_global=order(sorted(local)))
+                r['global']=r['unpermute_global']
+            summary=check(json.loads(json.dumps(reports)))
+            self.assertEqual(summary['business_pairs'],2*k)
+            self.assertGreater(sum(x['remote_idle'] for x in summary['owners']),0)
+            self.assertEqual(sum(x['excluded'] for x in summary['owners']),k)
+            self.assertFalse(summary['qualification_granted'] or summary['write_authorized'])
+            self.assertIsNone(summary['actual_consumption'])
+            self.assertEqual(sum(x['operands']['w13']['unchanged'] for x in summary['owners']),
+                             len(ep) if width==2 else 0)
+            self.assertEqual(sum(x['operands']['w2']['changed'] for x in summary['owners']),2*k)
+            with self.assertRaisesRegex(ValueError,'EP_ROUTE_SCOPE'):
+                check(reports[:-1])
+            bad(reports,-1,'ep',ep[::-1],'EP_STEP_IDENTITY')
+            bad(reports,-1,'boot',reports[0]['boot'],'EP_STEP_IDENTITY')
+            bad(reports,-1,'branch','MC2','EP_STEP_IDENTITY')
+            bad(reports,0,'prepared',[real[0],real[0],None],'EP_SOURCE_MULTIPLICITY')
+            bad(reports,0,'prepared',[[0,0,real[1][-1]],real[1],None],'EP_PREPARED_SCORES')
+            bad(reports,0,'mask',[True,False,True],'EP_PREPARED_SCORES')
+            bad(reports,0,'local_reader',fingerprint('stale'),'EP_STEP_EDGES')
+            bad(reports,0,'reads',reports[-1]['reads'],'EP_ARGUMENT_LINK')
+            bad(reports,0,'unpermute_local',reports[0]['local'][::-1],'EP_REVERSE_PERMUTATION')
+            index=next(i for i,r in enumerate(reports) if len(r['global'])>1)
+            bad(reports,index,'unpermute_global',reports[index]['global'][::-1],'EP_REVERSE_PERMUTATION')
+            bad(reports,0,'combine_recv',[0]*len(ep),'EP_RETURN_SPLITS')
+            bad(reports,1,'returned',[],'EP_RETURN_COUNT')
+            bad(reports,1,'returned',reports[1]['returned'][::-1][:1]*2,'EP_RETURN_ORIGIN')
+            # MC2: holes and second engine with only padding. A matching
+            # histogram and a descriptor still cannot prove the inverse.
+            mc=deepcopy(reports)
+            for r in mc:
+                r.update(branch='MC2',combine_mask=r['mask'],ep_recv=r['final'],combine_send=r['final'])
+            opaque=check(mc)
+            self.assertIsNone(opaque['business_pairs'])
+            self.assertEqual(opaque['reason'],'EP_DISPATCH_MAP_UNOBSERVED')
+            bad(mc,0,'combine_mask',[True,True,False],'EP_MC2_RETURN')
+            for r in mc:
+                vector=[[tp[0][0],i,j] for i,ids in enumerate(chosen)
+                        for j,e in enumerate(ids) if ep[e//slots]==r['rank']]
+                vector.sort(key=lambda x:chosen[x[1]][x[2]])
+                r.update(received=vector,combine_index=vector)
+            self.assertEqual(check(mc)['business_pairs'],2*k)
+            bad(mc,index,'combine_index',mc[index]['received'][::-1],'EP_MC2_INDEX')
+            bad(mc,index,'counts',[0]*slots,'EP_MC2_COUNTS')
+            # The destination map must retain the physical hole.
+            hole=deepcopy(mc)
+            for key in ('mask','combine_mask'):
+                hole[0][key]=[True,False,True,True]
+            for key in ('prepared','ids','physical'):
+                hole[0][key].insert(1,None if key=='prepared' else list(range(k)))
+            with self.assertRaisesRegex(ValueError,'EP_MC2_(ORIGIN|DESTINATION)'):
+                check(hole)
+            for rank_report in hole:
+                routes=[[r,row+int(row>0),j] for r,row,j in rank_report['received']]
+                rank_report.update(received=routes,combine_index=routes)
+            self.assertEqual(check(hole)['business_pairs'],2*k)
+            # The same sources are replicated for AllGather; the EP
+            # owner of each routed expert must still appear exactly once.
+            gathered=deepcopy(reports)
+            for r in gathered:
+                selected=[i for i,e in enumerate(flat) if ep[e//slots]==r['rank']]
+                selected.sort(key=lambda i:flat[i])
+                expanded=[-selected.index(i) if i in selected else 0 for i in range(len(flat))]
+                r.update(branch='AllGather',ids=chosen,physical=chosen,prepared=real+[None],
+                         mask=[True]*len(chosen),expanded=expanded,unpermute=list(map(abs,expanded)))
+            self.assertEqual(check(gathered)['business_pairs'],2*k)
+            bad(gathered,index,'unpermute',[0]*len(flat),'EP_GATHER_INVERSE')
+            if width==8:
+                for branch in ('MegaMoE','FusedMC2'):
+                    fused=[dict(r,branch=branch,fused_output=r['final'],finalize_input=r['final']) for r in mc]
+                    with self.assertRaisesRegex(ValueError,'EP_OPERATION_READER'):
+                        check(fused)
+                    for w,modules,row in zip(owners,blocks,fused,strict=True):
+                        m=modules[0]
+                        reads=[]
+                        for role,alias in [('w13','w1'),('w2','w2')]:
+                            mega=branch=='MegaMoE'
+                            weights=(getattr(m,'cann_mega_moe_'+role+'_weight_list')
+                                     if mega else [getattr(m,role+'_weight')])
+                            scales=(getattr(m,'cann_mega_moe_fused_'+alias+'_scale_list')
+                                    if mega else [getattr(m,'fused_'+alias+'_scale')])
+                            reads.append(w.observe(layer,m,role,weights,scales,fused=True,mega=mega))
+                        row.update(reads=reads)
+                    self.assertIsNone(check(fused)['business_pairs'])
+                    bad(fused,index,'counts',[0]*slots,'EP_FUSED_COUNTS')
+                    bad(fused,index,'finalize_input',fingerprint('alien'),'EP_FUSED_RETURN')
 
     def test_w8_actual_mirror_and_down_reader(self):
         group,owners,blocks=self.fixture(8,[20])

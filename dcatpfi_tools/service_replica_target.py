@@ -368,6 +368,22 @@ def query_inventory(census, identities, rows):
                 candidate_only=bool(valid), complete=len(valid)==len(edges),
                 calls_observed=False, control_enabled=False, qualification_granted=False)
 
+def _whole_layer(data,rank,engine,tp,ep):
+    """Only fresh, explicit evidence can bind a route. Preserve old slot inventories."""
+    from fault_injection.b3.service_expert_ownership import natural
+    fact=data.get('topology')
+    if fact is None:
+        return None
+    column=tp[engine].index(rank)
+    width=fact['sp_size']
+    sp=data['sp']
+    require(fingerprint(fact)==fingerprint(dict(service_tp=list(tp[engine]),
+            source_dp=[g[column] for g in (tp[0],tp[1])],expert_tp=1,expert_tp_rank=0,
+            ep_rank=ep.index(rank),ep_size=len(ep),sp=sp,sp_size=width))
+            and (width is None or natural(width) and width>0),'EP_LAYER_TOPOLOGY')
+    return width if type(sp) is bool and width==(len(tp[engine]) if sp else 1) else None
+
+
 def expert_inventory(census, identities, rows, *, prior=None):
     """Join the pinned local slot lists in EP order, independent of TP/engine order.
 
@@ -390,14 +406,22 @@ def expert_inventory(census, identities, rows, *, prior=None):
     ep = census['ep']
     tp = census['tp']
     members = tp[0]+tp[1]
-    require(len(set(ep))==len(members) and set(ep)==set(members),'EP_ROSTER')
+    require(len(tp[0])==len(tp[1]) and len(set(ep))==len(ep)==len(members)
+            and all(map(natural,members)) and all(map(natural,ep))
+            and set(ep)==set(members),'EP_ROSTER')
+    engines={rank:engine for engine in (0,1) for rank in tp[engine]}
     roots = []
     tables = {}
     for rank, identity, row in zip(members,identities,rows,strict=True):
+        engine=engines[rank]
+        group=identity['replica']
+        column=tp[engine].index(rank)
         require(rank==row['rank']==identity['rank'] and row['run']==census['run']
                 and row['boot']==identity['boot']==census['boots'][rank]
-                and identity['ep']==ep and identity['tp']==tp[row['engine']]
-                and row['engine']==identity['replica']['engine'],'EP_WORKER')
+                and identity['ep']==ep and identity['tp']==tp[engine]
+                and natural(row['engine']) and row['engine']==group['engine']==engine
+                and group['dp']==[tp[k][column] for k in (0,1)]
+                and group['profile']==identity['profile']==profile,'EP_WORKER')
         report = row['projection_inventory']
         proof = inventory_receipt(identity,report)
         facts = report.get('expert_slots') or {}
@@ -427,6 +451,7 @@ def expert_inventory(census, identities, rows, *, prior=None):
     checked, unresolved = [], {}
     for layer in layers:
         observations, gaps, layouts = [], [], set()
+        widths=set()
         for rank in ep:
             data, recorded = tables[rank][layer]
             try:
@@ -444,6 +469,7 @@ def expert_inventory(census, identities, rows, *, prior=None):
                         and (form=='packed_w4' if encoding=='W4A8_DYNAMIC' else
                              encoding=='W8A8_DYNAMIC' and form in ('mega_views','stacked','listed')),
                         'EP_REPRESENTATION')
+                widths.add(_whole_layer(data,rank,engines[rank],tp,ep))
                 layouts.add((form,data['intermediate'],data['sp'],recorded['method']))
                 mapping = [-1]*count
                 for slot, physical in enumerate(ids):
@@ -461,8 +487,10 @@ def expert_inventory(census, identities, rows, *, prior=None):
         placement = Placement.verify(epoch=epoch,members=ep,placements=expected,
                 observations=observations,physical_to_logical=ref.physical_to_logical,experts=count)
         form, width, sp, method = layouts.pop()
+        sp_size=next(iter(widths)) if len(widths)==1 else None
         checked.append(dict(layer=layer,placement=placement.identity,storage_form=form,
-                            intermediate=width,sp=sp,method=method))
+                            intermediate=width,sp=sp,method=method,sp_size=sp_size,
+                            routing_layout_verified=sp_size is not None))
         # An old archive may prove owner mapping but lack physical measurements.
         # Do not infer a single byte for it solely from geometry or slot count.
         measures={}
@@ -488,6 +516,7 @@ def expert_inventory(census, identities, rows, *, prior=None):
                 by_owner=[dict(rank=r,**storage[r]) for r in ep] if fields_checked else [],
                 actual_writes=None,actual_consumption=None)
     return dict(workers=roots,manifest=manifest,encoding=encoding,declared=len(layers),operands=fields,
+                ordered_tp=[list(tp[0]),list(tp[1])],ordered_ep=list(ep),
                 checked=checked,unresolved=unresolved,complete=not unresolved,
                 physical_slots=[dict(rank=r,physical_ids=list(expected[r])) for r in ep] if checked else [],
                 actual_dispatch=None,consumption_proven=False,recovery_proven=False,
@@ -597,6 +626,8 @@ def expert_proposals(census, identities, rows, reports, *, operation, name, laye
     count=rows[0]['projection_inventory']['expert_slots']['expert_count']
     require(len(seen)==len(selected)*count,'EP_PROPOSAL_COVERAGE')
     return dict(operation=operation,by_rank=by_rank,manifest=scope['manifest'],name=name,
+                routing_layers=[(r['layer'],r['sp'],r['sp_size']) for r in scope['checked']
+                                if r['layer'] in selected and r['routing_layout_verified']],
                 all_expert_layers=layers is None,logical_projections=3*len(seen),
                 group_sha256=fingerprint(stamps),write_authorized=False,recovery_proven=False,
                 qualification_granted=False,actual_consumption=None)
@@ -616,10 +647,15 @@ class ExpertWriteGroup:
     name: str
     gather: tuple | None = None
     restart_key: tuple | None = None
+    routing: tuple | None = None
+    writers: tuple = ()
+    encoding: str | None = None
 
     @property
     def digest(self):
         value=(self.operation,self.service,self.bindings,self.logical_projections,self.name,self.gather)
+        if self.routing is not None:
+            value+=('EP_ROSTERS_V1',self.routing,self.writers,self.encoding)
         if self.restart_key is not None:
             value+=('RESTART_REQUIRED',self.restart_key)
         return fingerprint(value)
@@ -672,7 +708,20 @@ class ExpertWriteGroup:
                           for party in proposals)
             gather=(tuple(census['ep']),geometry['num_experts'],geometry['num_experts_per_tok'],
                     UNITS[proposals[0]['mode']],targets)
-        return cls(operation,proposals[0]['run'],tuple(owners),report['logical_projections'],name,gather)
+        from fault_injection.b3.service_projection_plan import installed
+        geometry=installed()[1]['models'][census['profile']]['geometry']
+        tp=tuple(tuple(census['tp'][i]) for i in (0,1))
+        routing=(tp,tuple(census['ep']),rows[0]['projection_inventory']['expert_slots']['expert_count'],
+                 geometry['num_experts_per_tok'],tuple(report['routing_layers']))
+        from fault_injection.b3.service_expert_ownership import writer_layout
+        return cls(operation,proposals[0]['run'],tuple(owners),report['logical_projections'],name,
+                   gather,routing=routing,writers=tuple(map(writer_layout,proposals)),
+                   encoding=proposals[0]['encoding'])
+
+    def reconcile_step(self,applied,reports,*,layer,step):
+        """After a completed dispatch only. No writes or new Worker RPC here."""
+        from fault_injection.b3.service_expert_exchange import step as check
+        return check(self,applied,reports,layer=layer,step=step)
 
     def check(self,identity,operation,proposal):
         from fault_injection.b3.service_projection_binding import stamp
@@ -697,7 +746,7 @@ class ExpertWriteGroup:
         require(all(map(digest,votes)) and len(set(votes))==len(votes),
                 'EP_SCALE_RECEIPT')
         ballot=fingerprint((group,votes))
-        for entry,r in zip(self.bindings,receipts,strict=True):
+        for member,(entry,r) in enumerate(zip(self.bindings,receipts,strict=True)):
             rank,boot,_,proposal,binding,size,layers=entry
             # A complete field of already saturated codes yields zero writes.
             # It must still be inspected and accounted for by its owner.
@@ -728,6 +777,9 @@ class ExpertWriteGroup:
                                 for p in proof)
                         and sum(p['slot_copies'] for p in proof)==r['copies']
                         and sum(p['bytes_verified'] for p in proof)==size,'EP_SCALE_GROUP_EXTENT')
+                from fault_injection.b3.service_expert_ownership import slot_coverage
+                for layout,p in zip(self.writers[member],proof,strict=True):
+                    slot_coverage(layout,p,self.routing[2]//len(self.bindings))
                 total+=size
                 writes+=r['copies']
         return dict(group=self.digest,phase=phase,ballot=ballot,logical_projections=self.logical_projections,
@@ -798,8 +850,8 @@ class ExpertWriteGroup:
     def reconcile_gather(self,applied,by_layer):
         """Join W4 grouped arguments with both real DP sources after the step.
 
-        A binding describes the full backing. It cannot establish which
-        saturated code, if any, changed inside one routed expert.
+        Retain separate counts for routed slots, slot-local changes and
+        opaque physical order. No numerical effect is inferred from an edit.
         """
         from fault_injection.b3.service_expert_join import summarize, read_link
         from fault_injection.b3.service_expert_ownership import natural
@@ -813,7 +865,7 @@ class ExpertWriteGroup:
         sources=None
         for index,(layer,reports) in enumerate(zip(layers,by_layer,strict=True)):
             require(len(reports)==len(group),'EP_READ_ROSTER')
-            for binding,report,targets in zip(self.bindings,reports,fields,strict=True):
+            for binding,report,targets,evidence in zip(self.bindings,reports,fields,applied,strict=True):
                 rank,boot,_,proposal,_,_,_=binding
                 require(natural(report['rank']) and report['rank']==rank and report['boot']==boot
                         and report['group']==self.digest and report['decision']==writes['ballot']
@@ -821,6 +873,7 @@ class ExpertWriteGroup:
                 expected=[dict(layer=layer,rank=rank,role=role,branch=branch,
                                unit=unit,source=binding[-1][index][1],owner_proposal=proposal,
                                decision=writes['ballot'],
+                               delta_link=fingerprint(evidence['layers'][index]['slot_deltas']),
                                writer_count=1,arguments=1,receipt=target,
                                eligible_rows=None,actual_consumption=None)
                           for (role,branch),target in zip((('w13','w4_swiglu'),('w2','w4_gmm')),
@@ -834,13 +887,23 @@ class ExpertWriteGroup:
             frames=fingerprint([[r['frame'] for r in x['records']] for x in reports])
             require(sources is None or sources==frames,'EP_READ_SCHEDULE')
             sources=frames
-            for rank,row in zip(group,summary,strict=True):
+            from fault_injection.b3.service_expert_ownership import slot_coverage,operand_slots
+            for idx,(rank,row) in enumerate(zip(group,summary,strict=True)):
+                slots=placement.slots[placement.members.index(rank)]
+                fields_here=self.writers[idx][index]
+                delta=slot_coverage(fields_here,applied[idx]['layers'][index],len(slots))
+                changed={}
+                for role,branch,layout in zip(('w13','w2'),('w4_swiglu','w4_gmm'),fields_here,strict=True):
+                    _,flags=operand_slots(layout,delta,branch,role,unit,len(slots))
+                    selected=[flags[slots.index(x)] for x in row['experts_seen']]
+                    changed[role]=dict(changed=selected.count(True),unchanged=selected.count(False),
+                                       unresolved=selected.count(None))
                 results.append(dict(rank=rank,layer=layer,steps=row['steps'],
                                     active_pairs=row['active_pairs'],from_peer=row['from_peer'],
                                     remote_to_idle=row['remote_to_idle'],experts_seen=row['experts_seen'],
                                     orders=row['orders_sha256'],read_steps=row['active_steps'],
                                     bound_reads=2*row['completed_steps'],
-                                    routed_reads=row['readers'],changed_slots=None))
+                                    routed_reads=row['readers'],changed_slots=changed))
         return dict(writes,readers=results,placement=placement.identity,
                     business_pairs=sum(x['active_pairs'] for x in results),
                     all_owners_routed=all(x['active_pairs']>0 for x in results),

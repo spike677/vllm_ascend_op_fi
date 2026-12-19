@@ -141,12 +141,9 @@ def _slot_fact(pin, group, n, hidden, inner, encoding):
     cfg = layer.moe_config
     ep = group['ep']
     slots = cfg.num_local_experts
-    # The FFN owns whole experts here. Service TP is checked separately in
-    # the roster and may have more than one member in each replica.
-    require(all(natural(getattr(cfg,k,None)) for k in ('ep_size','ep_rank','dp_size','dp_rank',
-            'tp_size','tp_rank','num_experts')) and cfg.ep_size==len(ep) and cfg.ep_rank==ep.index(group['rank'])
-            and cfg.dp_size==len(group['dp']) and cfg.dp_rank==group['engine']
-            and cfg.tp_size==1 and cfg.tp_rank==0, 'EP_LAYER_GROUP')
+    from .service_expert_replica import whole_expert
+    topology=whole_expert(group,cfg)
+    require(natural(getattr(cfg,'num_experts',None)),'EP_LAYER_GROUP')
     require(natural(slots) and slots*len(ep)==n and cfg.num_experts==n
             and getattr(layer,'global_redundant_expert_num',None)==0
             and not getattr(layer,'dynamic_eplb',False)
@@ -191,9 +188,8 @@ def _slot_fact(pin, group, n, hidden, inner, encoding):
         require(type(static) is dict and all(natural(i) and i<n and type(v) is int
                 for i,v in static.items()) and [static.get(i,-1) for i in range(n)]==table,
                 'EP_STATIC_SLOT_DRIFT')
-    sp = getattr(cfg,'is_sequence_parallel',None)
     record=dict(slots=slots, physical_ids=list(ids), storage_form=form,
-                hidden=hidden, intermediate=inner, sp=sp if type(sp) is bool else None)
+                hidden=hidden, intermediate=inner, sp=topology['sp'], topology=topology)
     from .service_expert_domain import owner_domains, storage_proof, verify_sizes
     try:
         domains=owner_domains(form,slots,hidden,inner,None if form=='packed_w4' else (gate,down))

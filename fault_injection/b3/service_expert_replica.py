@@ -1,4 +1,4 @@
-"""Deployment checks for Qwen4 DP2, unsplit local experts, AllGather.
+"""Owner placement for two engine groups, and the local AllGather adapter.
 
 Selection is explicit and unchanged by capacity. The expected table is a
 constraint. Every replica reports its own observed map for reconciliation.
@@ -11,7 +11,36 @@ from .service_profiles import Q4
 from .service_projection import require
 
 
+def whole_expert(group,cfg):
+    """Observe a layer's topology independently of its communication choice.
+
+    EP can replace the expert-internal TP group. Its size is therefore
+    not a substitute for the service TP width. The controller checks the
+    other half of each DP column and both complete TP lists.
+    """
+    from .service_expert_ownership import natural
+    ep,tp,dp,world=(tuple(group[k]) for k in ('ep','tp','dp','world'))
+    rank,engine=group['rank'],group['engine']
+    require(all(map(natural,ep+tp+dp+world+(rank,engine,group['worker_rank'])))
+            and engine<len(dp)==2 and dp[engine]==rank and rank in tp
+            and len(set(tp))==len(tp) and len(set(dp))==len(dp)
+            and set(tp)&set(dp)=={rank} and set(tp+dp)<=set(ep)
+            and len(world)==len(ep)==len(set(ep))==len(tp)*len(dp)
+            and set(world)==set(ep),'EP_SERVICE_GROUP')
+    require(all(natural(getattr(cfg,k,None)) for k in ('ep_size','ep_rank','dp_size','dp_rank',
+            'tp_size','tp_rank')) and cfg.ep_size==len(ep) and cfg.ep_rank==ep.index(rank)
+            and cfg.dp_size==len(dp) and cfg.dp_rank==engine
+            and cfg.tp_size==1 and cfg.tp_rank==0,'EP_LAYER_GROUP')
+    sp=getattr(cfg,'is_sequence_parallel',None)
+    width=getattr(cfg,'sp_size',None)
+    require(width is None or natural(width) and width>0,'EP_SP_WIDTH')
+    return dict(service_tp=list(tp),source_dp=list(dp),expert_tp=cfg.tp_size,
+                expert_tp_rank=cfg.tp_rank,ep_rank=cfg.ep_rank,ep_size=cfg.ep_size,
+                sp=sp if type(sp) is bool else None,sp_size=width)
+
+
 def validate(runner,identity):
+    """The existing EP2 reader has stricter execution limits than discovery."""
     c=deployment(runner)
     g=identity['replica']
     rank=identity['rank']
@@ -33,6 +62,7 @@ def describe(runner,identity,module,experts):
     ep=group['ep']
     mine=ep.index(rank)
     cfg=module.moe_config
+    whole_expert(group,cfg)
     require(cfg.tp_rank==0 and cfg.tp_size==cfg.sp_size==cfg.pcp_size==1
             and cfg.dp_size==cfg.ep_size==2 and cfg.ep_rank==mine
             and cfg.dp_rank==group['engine'] and not cfg.is_sequence_parallel
