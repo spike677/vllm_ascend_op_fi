@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qprod154",
+    "name": "qprod160",
     "manual": true,
-    "scope": "Qwen4 A2 W4A8，单 API、双引擎 DP2×TP1/EP2，第10行仅共享尺度临时操作数，40 层路由专家，按同代基线和恢复对照验证两入口。核业务帧、有效路由、双入口、真实消费和恢复。",
-    "wheel": "86116dd74eb85bcd418aa1cc6abbf59649c5072e5eacb828120740804e3458da",
-    "inputs": "393a7ae43e93ced68c8f7155feb1be959f425fb92a3801b9022194dde6e409d3",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod154",
+    "scope": "Qwen4 实权重 DP2×TP1/EP2 首层显式第 7、13 行临时操作数，核业务帧、有效路由、双入口、真实消费和恢复。",
+    "wheel": "be68d997fff12bc286c393a4b46fa4763d2cd29644bcba5126872d897d07c621",
+    "inputs": "bef1f2d127e5cfbead18dd460c07fecfb2d90b4a18cf146a3e45470f5e6eef41",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod160",
     "cards": [
       2,
       5
@@ -37,43 +37,41 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "REVIEWED",
-    "check": "68883405a6da228853f394ea58694f7909d6b92734c2c40af10a84505d5490a6",
-    "check_state": "e69d5fc1f6f309e33c63a3ba282f7115bd428765409649eaa89d031afc19f3cf",
-    "controller": 3703012,
-    "guard": 1797674088.4067888,
-    "deadline": 1797677688.4067888,
+    "status": "FAILED",
+    "check": "499f5f26913cfea25a641a5fecd835ada3cd0440c010f4f8924281bf9fc5a932",
+    "check_state": "91bcd581ee7172193785ee1426c783c31d3e243dacc552bd87e9bd692499b65b",
+    "controller": 40546,
+    "guard": 1797679604.960689,
+    "deadline": 1797683204.960689,
     "checkpoint": "RELEASED",
-    "provisional": {
-      "checked_at": "2026-12-19T18:09:48+08:00",
-      "guard_pid": 3703012,
-      "dcat_counts": [
-        477,
-        479
-      ],
-      "dcat_audit": true,
-      "observed_first_hit_wave": 2,
-      "full_archive_pending": true
-    },
-    "guard_ended": true,
-    "ended": 1797675152.5685124,
-    "health_after": [
-      "OK",
-      "OK"
+    "worker_pids": [
+      62641,
+      62640
     ],
-    "no_process_after": true,
-    "after_home_gib": 71,
-    "archive": "418de482b732ffd597c6d949b4c271eadb1313adc25e45e138a15a58395cf253",
-    "manifest": "ead376bb01dd330c4835acc8ecdda8001bbf1481304a45dfdde45bd1d3b6c6ac",
+    "loading_seconds": [
+      45.92,
+      45.94
+    ],
+    "guard_ended": true,
+    "ended": 1797680153.6109712,
+    "archive": "e2c804f8d587912de7dfd34699f1c8d9a498d829b4a9c1971e506bae6f0c9047",
+    "manifest": "e0f5ef7a7b6db38aa5f64fd2c7c03c7a65275cafedf4c40c1831260c231c1105",
     "release": {
-      "completed": 2,
-      "elapsed": 1010.2938215358881,
+      "completed": 0,
+      "elapsed": 483.20270127698313,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 0,
-    "summary": "dev154 在 Qwen4 A2 单 API DP2×TP1/EP2 专用实例完成第 10 行共享尺度 dcat 和蓝区 CFE。双入口都在第 3 波首次真实改变 W13 同槽编码和尺度，分别第 31 步、第 18 步。首个合格波同题各四条，开启时分别 3 条、1 条 token 序列有差异，恢复后 8/8 与同代基线相同。每入口均 40 层 W13 有改动，W2 融合生产未暴露，作用域保持部分机理一致。未逐题证明消费，未授予现场资格。[逐波复核](qprod154-coverage.json)。",
-    "report": "qprod154-review.json"
+    "first_error": "SERVICE_READER_ROLE",
+    "summary": "qprod160 已释放。双引擎和真实 W4A8 启动成功，两个 Worker 各选中第 7/13 行。dcat list 首错 SERVICE_READER_ROLE，目录把路由读者限成投影角色，0 次 inject，0 个业务请求，无写入及恢复资格。",
+    "no_process_after": true,
+    "health_after": [
+      "OK",
+      "OK"
+    ],
+    "report": "qprod160-review.json",
+    "after_home_gib": 70
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7387,6 +7385,58 @@
       "report": "qprod153-review.json",
       "after_home_gib": 71,
       "checkpoint": "RELEASED"
+    },
+    {
+      "name": "qprod154",
+      "manual": true,
+      "scope": "Qwen4 A2 W4A8，单 API、双引擎 DP2×TP1/EP2，第10行仅共享尺度临时操作数，40 层路由专家，按同代基线和恢复对照验证两入口。核业务帧、有效路由、双入口、真实消费和恢复。",
+      "wheel": "86116dd74eb85bcd418aa1cc6abbf59649c5072e5eacb828120740804e3458da",
+      "inputs": "393a7ae43e93ced68c8f7155feb1be959f425fb92a3801b9022194dde6e409d3",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod154",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "REVIEWED",
+      "check": "68883405a6da228853f394ea58694f7909d6b92734c2c40af10a84505d5490a6",
+      "check_state": "e69d5fc1f6f309e33c63a3ba282f7115bd428765409649eaa89d031afc19f3cf",
+      "controller": 3703012,
+      "guard": 1797674088.4067888,
+      "deadline": 1797677688.4067888,
+      "checkpoint": "RELEASED",
+      "provisional": {
+        "checked_at": "2026-12-19T18:09:48+08:00",
+        "guard_pid": 3703012,
+        "dcat_counts": [
+          477,
+          479
+        ],
+        "dcat_audit": true,
+        "observed_first_hit_wave": 2,
+        "full_archive_pending": true
+      },
+      "guard_ended": true,
+      "ended": 1797675152.5685124,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "no_process_after": true,
+      "after_home_gib": 71,
+      "archive": "418de482b732ffd597c6d949b4c271eadb1313adc25e45e138a15a58395cf253",
+      "manifest": "ead376bb01dd330c4835acc8ecdda8001bbf1481304a45dfdde45bd1d3b6c6ac",
+      "release": {
+        "completed": 2,
+        "elapsed": 1010.2938215358881,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "dev154 在 Qwen4 A2 单 API DP2×TP1/EP2 专用实例完成第 10 行共享尺度 dcat 和蓝区 CFE。双入口都在第 3 波首次真实改变 W13 同槽编码和尺度，分别第 31 步、第 18 步。首个合格波同题各四条，开启时分别 3 条、1 条 token 序列有差异，恢复后 8/8 与同代基线相同。每入口均 40 层 W13 有改动，W2 融合生产未暴露，作用域保持部分机理一致。未逐题证明消费，未授予现场资格。[逐波复核](qprod154-coverage.json)。",
+      "report": "qprod154-review.json"
     }
   ],
   "preflight_refusals": [
@@ -7440,16 +7490,17 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "86116dd74eb85bcd418aa1cc6abbf59649c5072e5eacb828120740804e3458da",
+    "wheel": "be68d997fff12bc286c393a4b46fa4763d2cd29644bcba5126872d897d07c621",
     "rows": [
-      10
+      7,
+      13
     ],
-    "stage": "P2_4_4_Q4_EP_SHARED",
+    "stage": "P2_4_4_Q4_EP_ROUTES",
     "scheduled": false,
     "active": null,
-    "latest": "qprod154",
-    "next_action": "手工核对 qprod160 同一 DP2×TP1、EP2 环境的无设备预检及卡位，满足要求后开一次有界窗口。",
-    "updated_at": "2026-12-19T19:24:23+08:00",
+    "latest": "qprod160",
+    "next_action": "用 qprod160 启动原件复现目录拒绝，修复路由读者及查询固定身份，离库验证后按影响补测第 7、13 行。",
+    "updated_at": "2026-12-19T19:37:06+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -9069,12 +9120,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T19:24:23+08:00",
+    "at": "2026-12-19T19:37:06+08:00",
     "head_at_check": "02b131efb52037eba87d93b607db2c686675054d",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "手工核对 qprod160 同一 DP2×TP1、EP2 环境的无设备预检及卡位，满足要求后开一次有界窗口。",
-    "status": "dev160 已接入专用首层 AllGather 7、13 行。CPU、离库安装和回退通过。末窗 qprod154 已释放。",
+    "action": "用 qprod160 启动原件复现目录拒绝，修复路由读者及查询固定身份，离库验证后按影响补测第 7、13 行。",
+    "status": "qprod160 已释放。双引擎和真实 W4A8 启动成功，两个 Worker 各选中第 7/13 行。dcat list 首错 SERVICE_READER_ROLE，目录把路由读者限成投影角色，0 次 inject，0 个业务请求，无写入及恢复资格。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9797,7 +9848,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "74e0ff20ad97112a43b519162ccae8e5f6e19155abbc5ff87750b99869f87315",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "36ef9a2c2ae280e5f8bc36c8ede7d10906131b50c6610df8d4cc125ddcd817ce",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -10873,7 +10924,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev160.md": "c4700e6f5e38ec476bf1a0f976d5b285bba0813ab221f0f6a8195c5d721129a4",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev160.md": "15647cf38fc55a4db5532c24668d17c2736927113e650e024c7cf50a2de4c34b",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev160.json": "d1dc99ef80d16f48f4a43ccaba1333991464393008a74b786b03ddb6d57680c9",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/mechanisms-dev160.json": "316cbacc642132989342762a253445ecc042e8a5c0227e438d98153be34dbdd8"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/mechanisms-dev160.json": "316cbacc642132989342762a253445ecc042e8a5c0227e438d98153be34dbdd8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod160-review.json": "c598ce369e635b621b5fc82edabf6902424c1803c503d81dee10e22a9519c36a"
     },
     "preflight_only": [
       "qkl12",
@@ -18643,14 +18695,71 @@
       ],
       "devices_used": false,
       "qualification_granted": false,
-      "stage": "SEALED",
+      "stage": "CATALOGUE_FAILED",
       "scope": "dev160 已接入专用首层 AllGather 7、13 行。CPU、离库安装和回退通过。末窗 qprod154 已释放。",
       "report": "mechanisms-dev160.json",
       "prior": "qprod154-coverage.json",
       "device_regression_required": true,
       "manual_inputs": {
         "qprod160": "bef1f2d127e5cfbead18dd460c07fecfb2d90b4a18cf146a3e45470f5e6eef41"
-      }
+      },
+      "job": "qprod160",
+      "inputs": "bef1f2d127e5cfbead18dd460c07fecfb2d90b4a18cf146a3e45470f5e6eef41",
+      "check_state": "91bcd581ee7172193785ee1426c783c31d3e243dacc552bd87e9bd692499b65b",
+      "precheck": "499f5f26913cfea25a641a5fecd835ada3cd0440c010f4f8924281bf9fc5a932",
+      "completed_jobs": {
+        "qprod160": {
+          "name": "qprod160",
+          "manual": true,
+          "scope": "Qwen4 实权重 DP2×TP1/EP2 首层显式第 7、13 行临时操作数，核业务帧、有效路由、双入口、真实消费和恢复。",
+          "wheel": "be68d997fff12bc286c393a4b46fa4763d2cd29644bcba5126872d897d07c621",
+          "inputs": "bef1f2d127e5cfbead18dd460c07fecfb2d90b4a18cf146a3e45470f5e6eef41",
+          "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod160",
+          "cards": [
+            2,
+            5
+          ],
+          "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+          "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+          "qualification_granted": false,
+          "status": "FAILED",
+          "check": "499f5f26913cfea25a641a5fecd835ada3cd0440c010f4f8924281bf9fc5a932",
+          "check_state": "91bcd581ee7172193785ee1426c783c31d3e243dacc552bd87e9bd692499b65b",
+          "controller": 40546,
+          "guard": 1797679604.960689,
+          "deadline": 1797683204.960689,
+          "checkpoint": "RELEASED",
+          "worker_pids": [
+            62641,
+            62640
+          ],
+          "loading_seconds": [
+            45.92,
+            45.94
+          ],
+          "guard_ended": true,
+          "ended": 1797680153.6109712,
+          "archive": "e2c804f8d587912de7dfd34699f1c8d9a498d829b4a9c1971e506bae6f0c9047",
+          "manifest": "e0f5ef7a7b6db38aa5f64fd2c7c03c7a65275cafedf4c40c1831260c231c1105",
+          "release": {
+            "completed": 0,
+            "elapsed": 483.20270127698313,
+            "exit": 0,
+            "removed": true
+          },
+          "guard_stops": 0,
+          "first_error": "SERVICE_READER_ROLE",
+          "summary": "qprod160 已释放。双引擎和真实 W4A8 启动成功，两个 Worker 各选中第 7/13 行。dcat list 首错 SERVICE_READER_ROLE，目录把路由读者限成投影角色，0 次 inject，0 个业务请求，无写入及恢复资格。",
+          "no_process_after": true,
+          "health_after": [
+            "OK",
+            "OK"
+          ],
+          "report": "qprod160-review.json",
+          "after_home_gib": 70
+        }
+      },
+      "reviewer": "f6e52aa2"
     }
   },
   "device_hold": {

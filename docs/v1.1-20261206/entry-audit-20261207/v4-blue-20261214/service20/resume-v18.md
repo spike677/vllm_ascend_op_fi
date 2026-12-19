@@ -849,3 +849,7 @@ d3f81844 已封存 dev155 汇总与 qprod154 回执。下一步先解服务 TP2�
 代码 9247254f，wheel SHA256 `be68d997fff12bc286c393a4b46fa4763d2cd29644bcba5126872d897d07c621`。源码 1585 项通过、2 项需目标环境。两次独立构建一致，[离库安装](cpu-dev160-installed.json) 11+499 项通过，校验清单改动被拒绝。上版及两套历史制品升级与回退通过。见[两模型契约](mechanisms-dev160.json)及[影响复核](receipt-impact-dev160.json)，覆盖 49 个历史制品和 196 个关联项，未给新制品自动签认。
 
 单 API 双引擎的 q4-ep-routes 显式限制第 0 层。仅在真实 AllGather、非哈希已审分派时接入。按调度有效位置、分数、选择、W13 和 W2 实参、真实逆排列与合并、回传与本地读者重建，分开记录有改动的步骤、路由对与读取。第 13 行改变分数仍须用干净对照判定实际换员。修正 query 错把 Worker 序号当作引擎号的情况。四成员列组和回程仍为 CPU 证据，.84 业务类、有效 SP、MC2、AllToAllV、融合及真实 ELF 均分列待验。下一步 qprod160，先核预检，保留原生入口、前缀、异步和容量 8。
+
+## 12-19 19:35 · qprod160 目录首错
+
+qprod160 已释放。双引擎和真实 W4A8 启动成功，两个 Worker 各选中第 7/13 行。dcat list 首错 SERVICE_READER_ROLE，目录把路由读者限成投影角色，0 次 inject，0 个业务请求，无写入及恢复资格。 [首错与释放](qprod160-review.json)保留 list 的退出码 5 和 status_unknown，唯一操作为查询目录。启动和初次空闲审计同代，退出时接收、在途、未结束均为 0。容器正常退出并移除，守卫 40546 已结束，0 次 ATK 操作，卡 2、5 空闲健康，/home 剩余 70 GiB。原件 /home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod160/evidence.tar.gz，SHA256 e2c804f8d587912de7dfd34699f1c8d9a498d829b4a9c1971e506bae6f0c9047。工具 f6e52aa2 回放 qprod133、qprod154，仅复核工具摘要变化。用 qprod160 启动原件复现目录拒绝，修复路由读者及查询固定身份，离库验证后按影响补测第 7、13 行。
