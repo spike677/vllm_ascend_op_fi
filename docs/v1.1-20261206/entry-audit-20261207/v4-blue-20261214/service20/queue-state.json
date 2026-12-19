@@ -22,7 +22,26 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "vprod127",
+    "manual": true,
+    "scope": "V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。第 11、37 行查询投影固定尺度、量化增益与负数方向独立 dcat 测量。",
+    "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+    "inputs": "5a5e7f8b6fb84574c75a089966555e1d152cced140af2a35ad46ef0aef9796b3",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod127",
+    "cards": [
+      2,
+      5
+    ],
+    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+    "qualification_granted": false,
+    "status": "GUARDED",
+    "check": "dac550afe71f4361bf065d43a21c4a5250e27b682cc51e03b4e1165c6f21b3fa",
+    "controller": 466735,
+    "guard": 1797643148.2668784,
+    "deadline": 1797646748.2668784
+  },
   "last_window": {
     "name": "qprod127",
     "manual": true,
@@ -6578,10 +6597,10 @@
     ],
     "stage": "P2_4_4_V_FIXED_NUMERIC",
     "scheduled": false,
-    "active": null,
+    "active": "vprod127",
     "latest": "qprod127",
-    "next_action": "vprod127 先核镜像安装、当前两卡和控制器，手工且有界。只补原查询的定尺度数值。",
-    "updated_at": "2026-12-19T09:17:28+08:00",
+    "next_action": "只监看 vprod127，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "updated_at": "2026-12-19T09:19:09+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8138,12 +8157,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T09:17:28+08:00",
+    "at": "2026-12-19T09:19:09+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "vprod127 先核镜像安装、当前两卡和控制器，手工且有界。只补原查询的定尺度数值。",
-    "status": "qprod127 已释放并核验，vprod127 输入已封。",
+    "action": "只监看 vprod127，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "status": "vprod127 守卫 466735，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -15254,7 +15273,7 @@
     "dev127": {
       "job": "vprod127",
       "scope": "V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。第 11、37 行查询投影固定尺度、量化增益与负数方向独立 dcat 测量。",
-      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "stage": "GUARDED",
       "inputs": "5a5e7f8b6fb84574c75a089966555e1d152cced140af2a35ad46ef0aef9796b3",
       "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
       "commit": "fccbdb278d1e4ee830d0f8c0f54810d6914789cc",
@@ -15262,7 +15281,9 @@
       "baseline": [
         "vprod106c-review.json"
       ],
-      "qualification_granted": false
+      "qualification_granted": false,
+      "check_state": "b34247b370267feba6c56c5920b58174a1e9ae21917ffc673f0c0fd9ceadc543",
+      "precheck": "dac550afe71f4361bf065d43a21c4a5250e27b682cc51e03b4e1165c6f21b3fa"
     }
   },
   "device_hold": {

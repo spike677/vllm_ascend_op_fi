@@ -517,3 +517,9 @@ qprod123 证据已提交 `772e1286`。V4.1 同一 dev123 wheel，输入清单 `d
 守卫 330368 正常结束，两项独立 dcat 测量均已归档。卡 2、5 均 OK、无计算进程，业务端口和容器已释放，未停 ATK，/home 余 72 GiB。双侧实际消费、清理和审计见[原件复核](qprod127-review.json)。归档 `.codex-tmp/dcat-blue-1215-service-qprod127/evidence.tar.gz`，SHA256 `f2c937ee5fa56c84dd2d57e6ab3a6c1e117fdda6cf262119af46fed2e8cf503a`。
 
 续接同轮 V4.1 四层样板查询投影，沿用 dev127，输入摘要 `5a5e7f8b6fb84574c75a089966555e1d152cced140af2a35ad46ef0aef9796b3`。先核预检和资源，自动续窗关闭。
+
+## 12-19 09:19:08 · vprod127 独立测量
+
+124 卡 2、5，守卫 466735，截止 10:19:08，目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod127`。预检 `dac550afe71f4361bf065d43a21c4a5250e27b682cc51e03b4e1165c6f21b3fa` 与 dev127 安装实现吻合。两次占用复查均为 OK、空闲，/home 余 72 GiB。0.32 A2 四层小样、TP2/EP2、单 API、容量 8，沿用该样板的同步及关闭前缀设置，关闭旧插件。
+
+只监看本窗，核对 bounded.jsonl、device/state.json、trial.log、双秩实收、清理、退出回执与释放。独立 dcat 补 11、37 两项，原 vprod106c 双入口保持，资格未开放。
