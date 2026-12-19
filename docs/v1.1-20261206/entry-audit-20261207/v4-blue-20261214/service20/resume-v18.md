@@ -583,3 +583,7 @@ Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度
 ## 12-19 10:28 · dev129 四栈与两套旧环境
 
 [安装与回退记录](decisions.md)及[四镜像](image-review-dev129.json)已核。124 的 `/home/dcat-q38-full-20261201/dcat-dev129a-check` 和本地 `.codex-tmp/dcat-dev129a-check` 保留 6 份日志。首两份 q2-offline.log、q2-offline-b.log 记录准备错误，成功的四份为 *-offline-c.log。输入清单 `8597a2d5c6f41b9f3adad73dd6d109a61a182b7509cff4f3bcb03895dc41339c`。临时容器均已释放，/home 余 71 GiB。按 §4.4 接续单 API、双引擎真实成员与审查链。dev129 的双卡控制通过不外推 4 或 16 Worker。当前没有设备窗。
+
+## 12-19 10:56 · dev130 双引擎专用实例
+
+[组与消费检查](decisions.md)采用新旧 CPU 回放与[四栈复核](image-review-dev130.json)。124 的 `/home/dcat-q38-full-20261201/dcat-dev130a-check` 与本地 `.codex-tmp/dcat-dev130a-check` 对应同一输入清单 873af85881b4ef6aa289dec5a5232668c06c754e7b8ff43bf444b288898d1c20。下一手工窗口 qprod130，输入 d461d07717ebc07ff98c0cfb766166fdbe0dd99943c56917c523eb8462bccb5e，限定 124 卡 2、5。沿用 qprod119 的实权重与第 2 行 3/11/19/27/39 层、第 21 行十层范围。检查顺序为预检、归属、守卫、设备、归档、双入口与释放。先查 queue-state.json 和远端 bounded.jsonl，禁止重复提交或自动排队。
