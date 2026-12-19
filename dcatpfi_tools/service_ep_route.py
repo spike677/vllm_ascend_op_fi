@@ -362,3 +362,45 @@ def review_routes(owners,placement,records,*,operation,layer,step,name,k):
     join=join_gather(placement,[(r,plans[r]) for r in owners.ep],origins=origins,engines=engines)
     require(join['total']==len(active)*k,'EP_ROUTE_TOTAL')
     return dict(details,**join)
+
+
+def route_packets(reports,placement,group,*,k,epoch,mode,owners,name):
+    """Attribute changes after complete cross-engine evidence, never by rank totals."""
+    require(tuple(group)==owners.members and tuple(owners.ep)==placement.members
+            and len(group)==len(reports) and mode==CONTRACTS[name].mode and
+            name in (OVERFLOW_NAME,ROUTING_NAME),'EP_ROUTE_GROUP')
+    n=reports[0]['steps']
+    require(natural(n) and all(r['pending_join'] is True and r['epoch']==epoch and
+            r['placement']==placement.identity and not r['first_failure'] and
+            r['open_step'] is False and n==r['steps']==r['completed_steps']==len(r['records'])
+            for r in reports),'EP_ROUTE_PENDING')
+    joins=[]
+    for step,records in enumerate(zip(*(r['records'] for r in reports),strict=True),1):
+        require(all(r['path']==records[0]['path'] and r['path'].endswith('.0.mlp.experts.routed_experts')
+                    and r['producer'] in ('_apply_router_linear','_compute_router_logits')
+                    and r['local_join'] in ('shared_output_gate','add','foreach') and
+                    _digest(r['mlp']) for r in records),'EP_ROUTE_READER')
+        joins.append(review_routes(owners,placement,records,operation=epoch,layer=0,step=step,name=name,k=k))
+    results=[]
+    for index,(rank,report) in enumerate(zip(group,reports,strict=True)):
+        engine=index//len(owners.tp[0])
+        def routes(item,origin=None):
+            return sum(c for e,d,c in item.get('counts',[]) if d==rank and (origin is None or e==origin))
+        active=[s['step'] for s in joins if routes(s)]
+        changed=[]
+        for r in report['records']:
+            c=r.get('overflow',r.get('rounding',{})).get('changed',0)
+            if c:
+                changed.append(r['step'])
+        # Different units: owned unpermute weights vs replicated selector
+        # score rows. The per-step aggregate is already de-duplicated.
+        hits=len(changed)
+        results.append(dict(report,pending_join=False,readers=2*len(active),
+            attempts=dict(attempts=n,hits=hits,consumed=hits,skips=n-hits,failed=0),
+            active_pairs=sum(routes(item) for item in joins),
+            from_peer=sum(routes(item,1-engine) for item in joins),
+            remote_to_idle=sum(routes(item) for item in joins if not item['valid_by_engine'][engine]),
+            active_steps=active,changed_steps=changed,domain_changes=[j['changed'] for j in joins],
+            domain_sha256=fingerprint(joins),change_unit='probability' if name==OVERFLOW_NAME else 'score_row',
+            selection_change_proven=False,final_effect_proven=False))
+    return results

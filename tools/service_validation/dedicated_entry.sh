@@ -31,7 +31,7 @@ if [[ "$protocol" == qsa-plain || "$protocol" == q4-grouped-plain || "$protocol"
   export VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS=22
   exec timeout -k 45s 3350s python -B /trial/qsa_plain.py "$1"
 fi
-if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$protocol" == q4-ep-shared || "$protocol" == q4-ep-all || "$protocol" == q4-ep-previous || "$protocol" == q4-dp-queries || "$protocol" == q4-ep-stack || "$protocol" == q4-dp-scales || "$protocol" == q4-dp-persistent ]]; then
+if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$protocol" == q4-ep-shared || "$protocol" == q4-ep-all || "$protocol" == q4-ep-previous || "$protocol" == q4-ep-routes || "$protocol" == q4-dp-queries || "$protocol" == q4-ep-stack || "$protocol" == q4-dp-scales || "$protocol" == q4-dp-persistent ]]; then
   if [[ "$protocol" == q4-dp-persistent ]]; then
     layers="$(python -I -c "import json;print(json.load(open('/trial/profile.json'))['weight_layers'])")"
     [[ "$layers" =~ ^[0-9]+(,[0-9]+)*$ ]]

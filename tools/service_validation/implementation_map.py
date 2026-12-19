@@ -46,7 +46,10 @@ def locations():
                      'swa_map:operands v41_rotary:SWAReader.rotate','same_computation_distinct_operands')
     columns=('~ep_route:GatherRoute.scores ~ep_route:GatherRoute.selected ~ep_route:GatherRoute.dispatch_output '
              '~ep_route:GatherRoute.projection_input ~ep_route:GatherRoute.probabilities '
-             '~ep_route:GatherRoute.unpermuted ~ep_route:GatherRoute.finish ~ep_route:review_routes')
+             '~ep_route:GatherRoute.unpermuted ~ep_route:GatherRoute.finish ~ep_route:review_routes '
+             '~ep_route_call:RouteSession.bind_layers ~ep_route_call:RouteSession.selector '
+             '~ep_route_call:RouteSession.before ~ep_route_call:RouteSession.after '
+             '~ep_route_call:RouteSession.finish ~ep_route:route_packets')
     logits='vocabulary:HeadProjection.apply vocabulary:HeadProjection.gather'
     activation=Sources('!primitives:activation_quant projection:transform_projection',
                        linear+' '+grouped,q,v)

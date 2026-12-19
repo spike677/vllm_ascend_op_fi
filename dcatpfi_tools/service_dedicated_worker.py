@@ -71,8 +71,12 @@ def ep_layers():
     return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-stack'
 
 
+def ep_routes():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-routes'
+
+
 def ep_packets():
-    return ep_layers() or os.environ.get('DCAT_DEDICATED_TASK') in ('q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous')
+    return ep_routes() or ep_layers() or os.environ.get('DCAT_DEDICATED_TASK') in ('q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous')
 
 
 def w13_trial():
@@ -141,7 +145,7 @@ def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     pair=paired_layout()
     if pair:
-        require(task=='visual' or (pair[0]=='q4' and dp_queries()),'PAIRED_TASK_SCOPE')
+        require(task=='visual' or (pair[0]=='q4' and (dp_queries() or ep_routes())),'PAIRED_TASK_SCOPE')
     if producers():
         if dp_queries():
             require(pair or os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','DP_QUERY_SCOPE')
@@ -149,10 +153,13 @@ def scope():
                 return projection_adapter().local.PERSISTENT
             return projection_adapter().SCALES if dp_scales() else projection_adapter().TRANSIENT
         if ep_w13() or ep_packets():
-            require(os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','EP_PRODUCER_SCOPE')
+            require(pair==('q4',2) and ep_routes() or
+                    os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1','EP_PRODUCER_SCOPE')
         else:
             require(single_engine() and v41()==v41_queries(),'PRODUCER_SCOPE')
         if ep_packets():
+            if ep_routes():
+                return projection_adapter().ROUTE_NAMES
             if task=='q4-ep-previous':
                 return projection_adapter().EP_PREVIOUS
             if ep_layers() or task=='q4-ep-all':
@@ -315,6 +322,9 @@ class DedicatedWorker:
                         ep_reader=PacketSession if ep_packets() else ExpertScaleSession)
                     if ep_layers():
                         options.update(ep_reader=LayerSession,ep_layers=True)
+                    elif ep_routes():
+                        from .service_ep_route_call import RouteSession
+                        options.update(ep_reader=RouteSession)
                     self._dcat_producers=projection_adapter().Inventory(
                         self.model_runner,row['identity'],cache,torch_npu,names=scope(),**options)
                 if stage=='resolve':

@@ -39,7 +39,8 @@ EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
 EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
-EP_PACKETS=EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
+EP_ROUTES=PROFILE.get('protocol')=='q4-ep-routes'
+EP_PACKETS=EP_ROUTES or EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
 DP_EXPERT=EP_PACKETS or EP_W13
 DP_SCALES=PROFILE.get('protocol')=='q4-dp-scales'
 DP_PERSISTENT=PROFILE.get('protocol')=='q4-dp-persistent'
@@ -57,12 +58,14 @@ V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARE
 PRODUCERS=DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or ADDRESS or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent')),'PRODUCER_ENV')
+require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-ep-routes','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent')),'PRODUCER_ENV')
 if PRODUCERS:
     if EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
         from fault_injection.b3.service_expert_binding import EP_SHARED as SHARED_NAMES
-        if EP_PREVIOUS:
+        if EP_ROUTES:
+            from fault_injection.b3.service_expert_binding import ROUTE_NAMES as PRODUCTION_NAMES
+        elif EP_PREVIOUS:
             from fault_injection.b3.service_expert_binding import EP_PREVIOUS as PRODUCTION_NAMES
         elif EP_ALL:
             from fault_injection.b3.service_expert_binding import EP_ALL as PRODUCTION_NAMES
@@ -268,7 +271,15 @@ def check():
         reviewed=[x for x in plan['contracts'] if x['unit'] in units]
         if SNAPSHOTS:
             require(all(r['recovery']==STRATEGY for r in reviewed),'SNAPSHOT_STRATEGY')
-        if EP_PREVIOUS:
+        if EP_ROUTES:
+            from dcatpfi_tools.service_ep_route_call import RouteSession
+            from dcatpfi_tools.service_ep_route import route_packets
+            from fault_injection.b3.service_catalogue import CONTRACTS,describe
+            from fault_injection.b3.service_expert_binding import routing_reader
+            require(dp.ep_routes() and callable(RouteSession.attach) and callable(route_packets)
+                    and set(PUBLIC)==set(ORDER) and len(ORDER)==2,'EP_ROUTE_PREFLIGHT')
+            reviewed=[dict(describe(n,'q4'),name=n,route=routing_reader(CONTRACTS[n])) for n in ORDER]
+        elif EP_PREVIOUS:
             reviewed=[r for r in reviewed if r['mode']=='previous']
             require(len(reviewed)==1 and reviewed[0]['unit']=='borrowed_input','PREVIOUS_SCOPE')
         elif EP_PACKETS and not EP_ALL:
@@ -613,7 +624,9 @@ def exercise(n,registry):
             require(len(now)==2 and all(b>=a for a,b in zip(previous,now)), 'PRODUCER_COUNTS')
             triggers.append([b-a for a,b in zip(previous,now)])
             previous=now
-        multiple=sum(all(c>0 for c in delta) for delta in triggers)>=2
+        # One actual owner can drop the excess while other ranks read the
+        # unchanged merge operands. Compare per-wave increments, not totals.
+        multiple=sum((any if EP_ROUTES else all)(c>0 for c in delta) for delta in triggers)>=2
     result=dict(name=n,public=name,entry=prog,waves=waves,owner=opened['active_key'],
                 both=all(x>0 for x in waves[-1]['hits']+waves[-1]['readers']),
                 continued=multiple,baseline=[x['tokens'] for x in base],
@@ -623,7 +636,16 @@ def exercise(n,registry):
         if references:
             result['shared_reference_waves']=references
     save(label+'-result',result)
-    if EP_PACKETS:
+    if EP_ROUTES:
+        first=reports[0]['domain_changes']
+        require(all(r['attempts']['failed']==0 and not r['pending_join']
+                    and not r['open_step'] and not r['recovery_required']
+                    and len(first)==r['completed_steps']==r['steps']==len(r['records'])>0
+                    and r['domain_changes']==first and r['domain_sha256']==reports[0]['domain_sha256']
+                    and r['active_pairs']>0 and r['readers']>0 for r in reports),'EP_ROUTE_READS')
+        require(sum(x>0 for x in first)>1 and result['continued'],
+                'EP_ROUTE_UNTRIGGERED')
+    elif EP_PACKETS:
         require(all(r['attempts']['failed']==0 and not r['pending_join']
                     and not r['open_step'] and not r['recovery_required']
                     and r['completed_steps']==r['steps']==len(r['records'])>0

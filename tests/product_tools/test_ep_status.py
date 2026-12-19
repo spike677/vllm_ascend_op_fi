@@ -58,6 +58,23 @@ class Status(unittest.IsolatedAsyncioTestCase):
             self.assertIs(await c._sample_ep(rows),rows)
         c.d.rpc.assert_not_called()
 
+    async def test_ep4_one_api_four_workers_in_two_ordered_engines(self):
+        c=self.control
+        c.members=(11,5,4,12)
+        c.ep_routing=True
+        c.owners=SimpleNamespace(tp=((11,5),(4,12)),boots=('one','two','three','four'))
+        c.held=[dict(operation='op',unmodified=dict(ticket=r)) for r in c.members]
+        rows=self.replies(3,3)*2
+        for i,rank in enumerate(c.members):
+            row=rows[i]=deepcopy(rows[i])
+            row.update(rank=rank,engine=i//2,boot=c.owners.boots[i])
+            row['report']['ticket']=rank
+        self.assertIs(await c._sample_ep(rows),rows)
+        rows[2]['engine']=0
+        with self.assertRaisesRegex(ValueError,'EP_STATUS_OWNER'):
+            await c._sample_ep(rows)
+        c.d.rpc.assert_not_called()
+
     async def test_zero_or_two_extra_reads_at_most(self):
         c = self.control
         with self.assertRaisesRegex(ValueError,'EP_STATUS_SKEW'):

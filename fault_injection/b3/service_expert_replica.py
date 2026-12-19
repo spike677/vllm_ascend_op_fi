@@ -135,11 +135,20 @@ def verify_inputs(records,owners,name,*,layered=False):
     from .service_projection_plan import UNITS
     from .service_reader_bindings import grouped_readers
     table=owners.expert_placement(records)
-    require(name in EP_INPUTS+EP_SHARED,'EP_INPUT_NAME')
+    from .service_expert_binding import ROUTE_NAMES, ROUTE_METHOD, routing_reader
+    routing=name in ROUTE_NAMES
+    require(name in EP_INPUTS+EP_SHARED or routing and not layered,'EP_INPUT_NAME')
     spec=CONTRACTS[name]
     info=records[0]['dispatch']
-    unit=UNITS[spec.mode]
-    method=METHOD if unit=='consumer_scale' else ACT_METHOD
+    if routing:
+        require(info.get('routing_reader')==routing_reader(spec) and
+                all(s['role']==spec.role.key for s in records),'EP_ROUTE_ROLE')
+        unit='route_score' if spec.mode=='router_round' else 'merge_probability'
+        method=ROUTE_METHOD
+    else:
+        require('routing_reader' not in info,'EP_ROUTE_ROLE')
+        unit=UNITS[spec.mode]
+        method=METHOD if unit=='consumer_scale' else ACT_METHOD
     site=records[0]['site']
     layers=[W13_LAYER]
     if layered:
@@ -155,7 +164,7 @@ def verify_inputs(records,owners,name,*,layered=False):
     require(info['adapter']==ADAPTER and info['required']=='AllGather/count'
             and info['domain']=='allgather_source_to_local_slot.1'
             and info['filter']==(FILTER if layered else EP_FILTER) and info['partial_scope'] is True
-            and info['recovery']=='temporary_packet' and not spec.persistent
+            and info['recovery']==('temporary_route' if routing else 'temporary_packet') and not spec.persistent
             and info.get('scale_domain')==('source_engine_valid_batch.1' if name in EP_SHARED else None)
             and info['unit']==unit and info['mode']==spec.mode and info['variant']==spec.version
             and info['fused']==[True]*len(layers) and info['map_element_bytes'] in (4,8)

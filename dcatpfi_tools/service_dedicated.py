@@ -17,7 +17,7 @@ from .service_dedicated_gate import (Middleware, PairGate, bind_ingress, declare
 from .service_dedicated_worker import (
     check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine,
     scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task,
-    w13_trial, ep_w13, ep_inputs, ep_packets, dp_queries, ep_layers, dp_scales, dp_layers,
+    w13_trial, ep_w13, ep_inputs, ep_packets, ep_routes, dp_queries, ep_layers, dp_scales, dp_layers,
     dp_persistent,
 )
 from . import service_dedicated_single as single
@@ -189,6 +189,7 @@ class PairedControl:
         require(getattr(self,'replicated_queries',False)==dp_queries(),'DP_QUERY_TASK_DRIFT')
         require(getattr(self,'ep_layers',False)==ep_layers(),'DEDICATED_LAYER_DRIFT')
         require(getattr(self,'ep_temporary',False)==ep_packets(),'EP_INPUT_DRIFT')
+        require(getattr(self,'ep_routing',False)==ep_routes(),'EP_ROUTE_DRIFT')
         require(getattr(self,'ep_snapshots',False)==ep_w13(),'DEDICATED_EP_DRIFT')
         if producers():
             require(v41_queries() is getattr(self,'v41',False),'QUERY_PROFILE_DRIFT')
@@ -237,9 +238,17 @@ class PairedControl:
                 self._ep_samples=None
 
     async def _sample_ep(self,rows):
-        """Re-observe both workers on a clean one-step skew, without issuing a transition."""
+        """Re-observe every Worker on a clean one-step skew. Never retry the transition."""
         from fault_injection.b3.environment import fingerprint
         previous=None
+        if len(self.members)==2:
+            engines=(0,1)
+        else:
+            tp=self.owners.tp
+            require(len(tp)==2 and tuple(rank for team in tp for rank in team)==tuple(self.members)
+                    and len(set(self.members))==len(self.members) and all(len(t)==2 for t in tp)
+                    and self.ep_routing,'EP_STATUS_GROUP')
+            engines=tuple(e for e,team in enumerate(tp) for _ in team)
         for sample in range(3):
             require(len(rows)==len(self.members) and len(self.held)==len(self.members),
                     'EP_STATUS_GROUP')
@@ -249,7 +258,8 @@ class PairedControl:
                 r=row['report']
                 require(row['ok'] is True and row['rank']==rank and row['boot']==boot
                         and row['binding']==self.current['key'] and row['synchronized'] is True
-                        and row['run']==self.service and row['engine']==i and row['stage']=='status'
+                        and row['run']==self.service and type(row['engine']) is int
+                        and row['engine']==engines[i] and row['stage']=='status'
                         and r['ticket']==held['unmodified']['ticket']
                         and r['placement']==self.layout.identity, 'EP_STATUS_OWNER')
                 if self.ep_temporary:
@@ -284,6 +294,7 @@ class PairedControl:
         self.routed_inputs=ep_inputs()
         self.ep_snapshots=ep_w13()
         self.ep_temporary=ep_packets()
+        self.ep_routing=ep_routes()
         self.ep_layers=ep_layers()
         self.replicated_queries=dp_queries()
         self.replicated_snapshots=dp_persistent() or dp_scales()
@@ -362,7 +373,10 @@ class PairedControl:
                 from fault_injection.b3.environment import fingerprint
                 epoch=fingerprint([self.current['key'],self.held[0]['operation'],self.layout.identity])
                 opts = {}
-                if len(self.members) != 2:
+                if getattr(self,'ep_routing',False):
+                    from .service_ep_route import route_packets as packets
+                    opts.update(owners=self.owners,name=self.current['name'])
+                elif len(self.members) != 2:
                     from fault_injection.b3.service_expert_join import GatherColumns
                     opts['columns']=GatherColumns(self.owners,self.identity)
                 if getattr(self,'ep_layers',False):
@@ -678,7 +692,8 @@ class PairedControl:
                 ev['first_refusal']=dict(error='EP_INPUT_SHARD_DRIFT')
         elif admitted and enable and getattr(self,'grouped',False):
             from fault_injection.b3.service_expert_binding import prepared_shards
-            if not prepared_shards(prepared,ev['discovery'],self.members):
+            opts={'route_owners':self.owners} if getattr(self,'ep_routing',False) else {}
+            if not prepared_shards(prepared,ev['discovery'],self.members,**opts):
                 admitted=False
                 ev['first_refusal']=dict(error='EXPERT_SHARD_DRIFT')
         elif admitted and enable and getattr(self,'producers',False):

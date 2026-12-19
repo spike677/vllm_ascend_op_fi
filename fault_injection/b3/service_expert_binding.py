@@ -10,7 +10,7 @@ import torch
 
 from .environment import fingerprint
 from .service_admission import deployment, location_identity
-from .service_catalogue import CONTRACTS, PROJECTION
+from .service_catalogue import CONTRACTS, PROJECTION, OVERFLOW_NAME, ROUTING_NAME
 from .service_projection_plan import UNITS
 from .service_expert_reads import GroupedSession
 from .service_expert_storage import LEAVES, OFFSETS
@@ -37,7 +37,19 @@ EP_INPUTS=tuple(n for n in ACTIVATIONS+NAMES if CONTRACTS[n].mode!='shared_int8'
 EP_SHARED=tuple(n for n in ACTIVATIONS if CONTRACTS[n].mode=='shared_int8')
 EP_ALL=EP_INPUTS+EP_SHARED
 EP_PREVIOUS=tuple(n for n in EP_INPUTS if CONTRACTS[n].mode=='previous')
-EP_TRIAL_SCOPES=(EP_INPUTS,EP_SHARED,EP_ALL,EP_PREVIOUS)
+ROUTE_NAMES=(OVERFLOW_NAME,ROUTING_NAME)
+ROUTE_METHOD='W4AllGatherRouting'
+EP_TRIAL_SCOPES=(EP_INPUTS,EP_SHARED,EP_ALL,EP_PREVIOUS,ROUTE_NAMES)
+
+
+def routing_reader(spec):
+    """Role-specific transient edge. No write to an expert or weight scale."""
+    return dict(role=spec.role.key,levels_or_capacity_factor=spec.gain,
+                producer=['_apply_router_linear','_compute_router_logits'],
+                selector='_compute_routing',dispatch='token_dispatch',
+                replacement='probs' if spec.mode=='expert_overflow' else 'router_logits',
+                consumer='npu_moe_token_unpermute',tail='reduce_scatter')
+
 EP_FILTER={'module_glob':W13_MODULE}
 ADAPTER='w4a8_grouped.4'
 METHOD='W4GroupedScaleRead'
@@ -118,9 +130,10 @@ class Inventory(LinearInventory):
         # A bound reader has no executable name, ticket or permit. Its
         # per-operation write and recovery decisions belong to the owner.
         observer=names==() and ep_reader is not None and ep_layers is True
-        # Only an observation-only binding may use the column path. A
-        # separate physical writer owns its own scope and recovery proof.
-        self.columns=observer and len(identity['tp'])==2
+        # Column writes to persistent storage have a separate authorization.
+        # Selection and unpermute use private operands on this explicit local scope.
+        routing=names==ROUTE_NAMES and ep_reader is not None
+        self.columns=(observer or routing) and len(identity['tp'])==2
         persistent=names==PERSISTENT
         self.placement=None
         self.adapter=GroupedSession if ep_reader is None else ep_reader
@@ -239,20 +252,26 @@ class Inventory(LinearInventory):
         self.observed_layout=(observed,layout) if observer else None
         for name in names:
             spec=CONTRACTS[name]
-            unit=UNITS[spec.mode]
-            if ep_input:
+            if routing:
+                unit='route_score' if name==ROUTING_NAME else 'merge_probability'
+                method=ROUTE_METHOD
+            else:
+                unit=UNITS[spec.mode]
+            if ep_input and not routing:
                 method=METHOD if unit=='consumer_scale' else ACT_METHOD
             require((unit=='persistent_scale' and spec.persistent) if persistent else
-                    (unit in ('consumer_scale','producer','borrowed_input') and not spec.persistent),
+                    ((routing or unit in ('consumer_scale','producer','borrowed_input')) and not spec.persistent),
                     'GROUP_RECIPE')
             opaque=[x.layer for x in layers if x.fused and unit=='producer']
             dispatch=dict(common,unit=unit,variant=spec.version,mode=spec.mode,
                           opaque_activation_layers=opaque)
+            if routing:
+                dispatch.update(routing_reader=routing_reader(spec),recovery='temporary_route')
             if ep_input and name in EP_SHARED:
                 dispatch['scale_domain']='source_engine_valid_batch.1'
             ticket=fingerprint(dict(binding=plan['binding'],name=name,dispatch=dispatch,owner=owner))
             witness=location_identity(identity,self.site,method,owner,dict(ticket=ticket,dispatch=dispatch))
-            facts=dict(site=self.site,role='projection',method=method,dispatch=dispatch,
+            facts=dict(site=self.site,role=spec.role.key if routing else 'projection',method=method,dispatch=dispatch,
                        tp=identity['tp'],rank=rank,ownership=owner,witness=witness,ticket=ticket)
             self.targets[name]=Target(self,GroupScope(name,ticket,physical),facts)
 
@@ -351,6 +370,8 @@ class GroupedBinding(ProducerBinding):
     def __init__(self,runner,target,ops):
         super().__init__(runner,target,ops)
         self.adapter=getattr(target.inventory,'adapter',GroupedSession)
+        if getattr(getattr(target,'scope',None),'name',None) in ROUTE_NAMES:
+            self.role=CONTRACTS[target.scope.name].role
 
     def matches(self):
         live=self.live
@@ -410,10 +431,23 @@ class GroupedBinding(ProducerBinding):
                     bytes=sum(x['nbytes']for x in fields.values()),rank=inv.identity['rank'],
                     ticket=self.target.scope.ticket)
 
-def prepared_shards(rows,discovery,members):
+def prepared_shards(rows,discovery,members,*,route_owners=None):
     """Shards are distinct. Match each to its own drained rank and site ticket."""
-    if len(rows)!=len(members) or tuple(members)!=(0,1):
+    if len(rows)!=len(members):
         return False
+    if route_owners is None:
+        if tuple(members)!=(0,1):
+            return False
+    else:
+        if (tuple(members)!=route_owners.members or len(members) not in (2,4)
+                or set(discovery)!=set(map(str,members))):
+            return False
+        ordered=[discovery[str(rank)] for rank in members]
+        route_owners.expert_placement(ordered)
+        if not all(s['method']==ROUTE_METHOD and s['dispatch'].get('routing_reader')
+                and s['dispatch']['adapter']==ADAPTER and row['rank']==rank and row['boot']==boot
+                for row,s,rank,boot in zip(rows,ordered,members,route_owners.boots,strict=True)):
+            return False
     for row,rank in zip(rows,members):
         proof=row.get('unmodified') or {}
         site=discovery[str(rank)]
