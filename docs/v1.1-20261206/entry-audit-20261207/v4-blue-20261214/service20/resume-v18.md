@@ -469,3 +469,9 @@ qprod123 证据已提交 `772e1286`。V4.1 同一 dev123 wheel，输入清单 `d
 守卫 4086340 已结束，容器已移除，未停 ATK。卡 2、5 均 OK、无进程，/home 余 72 GiB。此时没有活动窗口或自动续窗。原件 `.codex-tmp/dcat-blue-1215-service-vprod124/evidence.tar.gz`，SHA256 `cf46107e0e8456b8e4d8146fd52cc208a795d68f71377af93b3942d9cad9de81`。复核[实收及恢复](vprod124-review.json)、[边界复算](vprod124-numeric.json)、[前后两次样本](vprod124-comparison.json)和[关停顺序](vprod124-exit.json)。对照见 [V4.1 台账](v41-41.md)和 [Qwen4 台账](q4-41.md)。
 
 本次不再重测同一范围。继续 §4.4，从已安装制品与现有回执核对共享专家、路由专家及查询支路的量化覆盖差异，优先复用同源读者记录。涉及新执行路径才按影响做离库验证及手工窗。保留 qreload85 的限制及原始首错，不重启 SDMA 诊断。
+
+## 12-19 08:07 · vprod125 共享专家门控独立测量
+
+08:07:36 开窗，守卫 4186337，硬上限 09:07:36。控制器及原件目录为 124 的 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod125`，只读检查 bounded.jsonl、device/trial.log 和 device/state.json。开窗前卡 2、5 空闲、健康，无活动 ATK 或上一控制器，/home 72 GiB。保持原守卫负责收尾，不并行开窗。异常按原规则隔离。
+
+[代码 0c7b2d5e 的构建](build-dev125.json)、[CPU 测试](cpu-dev125-final.json)及[离库安装](cpu-dev125-installed.json)均已核验。输入清单 `ec9d54e57f92fc0d8766b0c82a4c6cc1106802d9ac9b5ac4fc75662bb0fd0e95`，预检 `1347e887d0bf4d35efbec5293b1f5288ab450a0ca43d67e4716b2b081a8eb67f`，V4.1 四层 A2 样板 TP2、EP2。仅 dcat 第 9 行及第 10 行两种语义，不覆盖路由专家、完整权重及黄区。下一项核对每秩编码、SwiGLU 实收尺度、下投影和归约后首个加法，检查状态恢复、关停先后和资源释放。
