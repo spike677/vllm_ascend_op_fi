@@ -23,7 +23,7 @@ class Sources(unittest.TestCase):
         self.right=self.open(4)
 
     def open(self,rank):
-        log=FrameLog(self.path,'0'*64,[12,4],rank,3)
+        log=FrameLog(self.path,'0'*64,[12,4],rank,3,capacity=32)
         self.addCleanup(log.close)
         return log
 
@@ -33,15 +33,53 @@ class Sources(unittest.TestCase):
                   num_scheduled_tokens=np.array([1,4]),query_start_loc_np=np.array([0,1,5]),
                   num_tokens=5,num_draft_tokens=0)
         sched=Box(num_scheduled_tokens={'a':4,'b':1},total_num_scheduled_tokens=5)
-        s=ordered(runner,batch,sched)
+        s=ordered(runner,batch,sched,capacity=32)
         self.assertEqual((s['counts'],s['slots']),([1,4],[2,9]))
         self.assertEqual(s['requests'][0],hashlib.sha256(b'b').hexdigest())
         sched.num_scheduled_tokens={'a':1,'b':4}
         with self.assertRaisesRegex(ValueError,'EP_SOURCE_ORDER'):
-            ordered(runner,batch,sched)
+            ordered(runner,batch,sched,capacity=32)
         batch.idx_mapping_np=np.array([9,2])
         with self.assertRaises(ValueError):
-            ordered(runner,batch,sched)
+            ordered(runner,batch,sched,capacity=32)
+
+    def test_full_column_schedule_and_high_slot(self):
+        ids=[f'request-{i}' for i in range(32)]
+        slots=list(reversed(range(32)))
+        runner=Box(req_states=Box(req_id_to_index=dict(zip(ids,slots))))
+        batch=Box(req_ids=ids,num_reqs=32,idx_mapping_np=np.array(slots),
+                  num_scheduled_tokens=np.ones(32,dtype=int),query_start_loc_np=np.arange(33),
+                  num_tokens=32,num_draft_tokens=0)
+        sched=Box(num_scheduled_tokens=dict.fromkeys(ids,1),total_num_scheduled_tokens=32)
+        frame=ordered(runner,batch,sched,capacity=32)
+        self.assertEqual(frame['slots'],slots)
+        with self.assertRaisesRegex(ValueError,'SOURCE_SLOTS'):
+            ordered(runner,batch,sched,capacity=8)
+        frame.update(total=32,runner=RUNNER,dummy=False,profile=False)
+        dummy=item(1,True)
+        self.left.publish(1,frame)
+        self.right.publish(1,dummy)
+        receipt=self.left.consume(1,frame,32)
+        self.assertEqual(receipt,self.right.consume(1,dummy,32))
+        self.assertEqual(receipt[1],[(0,i) for i in range(32)]+[None]*32)
+        self.assertEqual(len(receipt[2]),32)
+        for bad in (32,True,-1,30):
+            with self.assertRaisesRegex(ValueError,'SOURCE_SLOTS'):
+                available([dict(frame,slots=[bad]+slots[1:]),dummy],[12,4],32,capacity=32)
+
+    def test_capacity_is_part_of_peer_receipt(self):
+        a,b=item(),item(1,True)
+        self.left.publish(1,a)
+        self.right.close()
+        alt=FrameLog(self.path,'0'*64,[12,4],4,3,capacity=8)
+        self.addCleanup(alt.close)
+        alt.publish(1,b)
+        with self.assertRaisesRegex(ValueError,'EP_SOURCE_CAPACITY_DRIFT'):
+            self.left.consume(1,a,2)
+        self.assertEqual(self.left.seen,0)
+        for n in (0,True,1.0,256):
+            with self.assertRaisesRegex(ValueError,'EP_SOURCE_CAPACITY'):
+                FrameLog(self.path,'a'*64,[12,4],4,3,capacity=n)
 
     def test_empty_origin_has_remote_experts_and_no_local_rows(self):
         a,b=item(1,True),item(2)
@@ -61,12 +99,12 @@ class Sources(unittest.TestCase):
 
     def test_gaps_are_not_a_request(self):
         a,b=item(1),item(3)
-        _,origins=available([a,b],[12,4],3)
+        _,origins=available([a,b],[12,4],3,capacity=32)
         self.assertEqual([(s.start,s.stop) for s in origins],[(0,1),(3,6)])
         self.assertNotEqual(origins[0].sequence,origins[1].sequence)
         for invalid in (dict(a,slots=[]),dict(a,profile=True),dict(a,total=3),dict(a,counts=[True])):
             with self.assertRaises(ValueError):
-                available([invalid,b],[12,4],3)
+                available([invalid,b],[12,4],3,capacity=32)
 
     def test_missing_partner_no_wait_and_no_retry(self):
         self.left.publish(1,item())

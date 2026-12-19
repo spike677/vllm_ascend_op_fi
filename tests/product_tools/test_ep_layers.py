@@ -140,7 +140,7 @@ class StackScope(unittest.TestCase):
         from test_ep_frames import item
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
-            left,right=[StepPages(root,'0'*64,[12,4],i,4) for i in (12,4)]
+            left,right=[StepPages(root,'0'*64,[12,4],i,4,capacity=32) for i in (12,4)]
             try:
                 a,b=item(1,True),item(2)
                 left.publish(1,a)

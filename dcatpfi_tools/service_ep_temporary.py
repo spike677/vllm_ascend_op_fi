@@ -39,7 +39,11 @@ class PacketSession(ExpertScaleSession):
                 and hold['key'][-1]==name and hold['stage']=='applied' and hold['action']=='enable'
                 and hold['operation'],'EP_INPUT_HOLD')
         self.epoch=fingerprint([hold['key'],hold['operation'],self.inv.placement.identity])
-        self.pages=self.page_class(Path('/dev/shm'),self.epoch,self.group['dp'],self.inv.identity['rank'],MAX_STEPS)
+        identity=self.inv.identity
+        capacity=identity['runtime']['capacity']
+        require(type(identity['capacity']) is int and identity['capacity']==capacity,'EP_SOURCE_CAPACITY')
+        self.pages=self.page_class(Path('/dev/shm'),self.epoch,self.group['dp'],identity['rank'],
+                                   MAX_STEPS,capacity=capacity)
         try:
             super().attach()
         except BaseException:
@@ -56,7 +60,9 @@ class PacketSession(ExpertScaleSession):
             self.pages=None
 
     def source(self,frame):
-        return frame_for(frame,self.runner)
+        require(self.pages is not None and self.inv.identity['capacity']==self.pages.capacity,
+                'EP_SOURCE_CAPACITY_DRIFT')
+        return frame_for(frame,self.runner,capacity=self.pages.capacity)
 
     def check_pair(self):
         require(self.persistent is None and self.pages is not None,'EP_NO_PERSISTENT')
