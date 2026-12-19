@@ -254,4 +254,28 @@ class RouteDescription(unittest.IsolatedAsyncioTestCase):
                     site_recipe(ctrl,n,identities[0],record)
             with self.assertRaisesRegex(RuntimeError,'SERVICE_READER_SCOPE'):
                 site_recipe(ctrl,n,identities[0],dict(ctrl.current))
-            ctrl.current=ctrl.pinned=None
+            # The real close removes the generation before constructing its
+            # reply. It must not resolve a fresh target after cleanup.
+            import asyncio
+            ctrl.gate.quarantined=False
+            ctrl.generation=3
+            ctrl.prefix=True
+            ctrl.timeout=10
+            ctrl.lock=asyncio.Lock()
+            closed=[]
+            async def close(ctx,variant,evidence,start):
+                self.assertEqual(ctx.action,'disable')
+                self.assertNotIn('discovery',evidence)
+                self.assertEqual(evidence['readers'],readers)
+                closed.append(variant)
+                ctrl.current=ctrl.pinned=None
+                return dict(exit_code=0,outcome='applied',recovery_proven=True)
+            ctrl.switch=close
+            expected=deepcopy(ctrl.current)
+            stale=await Controller.command(ctrl,'clean',dict(expected=dict(expected,owner='stale')))
+            self.assertEqual(stale['code'],'SERVICE_CLEAN_GENERATION_MISMATCH')
+            disabled=await Controller.command(ctrl,'clean',dict(expected=expected))
+            self.assertEqual(closed,[n])
+            self.assertIsNone(ctrl.current)
+            self.assertEqual(disabled['environment'],ctrl.environment(n,site(n)))
+            self.assertTrue(disabled['recovery_proven'])

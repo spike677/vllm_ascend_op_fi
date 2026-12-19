@@ -284,6 +284,12 @@ class Controller:
                 evidence['discovery'] = selected['discovery']
             if grouped_recipe(self):
                 evidence['readers']=(selected if enable else self.pinned)['readers']
+            # Disable has no new discovery. Its only authoritative recipe
+            # belongs to the live owner, which switch releases on success.
+            # Resolve it before the transition, while holding the same lock.
+            route_environment=None
+            if getattr(self,'ep_routing',False):
+                route_environment=self.environment(name,selected if enable else self.current)
             start = time.monotonic()
             try:
                 reply = await asyncio.wait_for(self.switch(ctx, name, evidence, start), self.timeout)
@@ -292,7 +298,8 @@ class Controller:
                     return self.failure
                 reply = reject('SERVICE_INGRESS_DRAIN_TIMEOUT')
             reply.update(elapsed_seconds=time.monotonic()-start, evidence=evidence,
-                         environment=self.environment(name, evidence),
+                         environment=(route_environment if route_environment is not None
+                                      else self.environment(name, evidence)),
                          qualification_granted=False)
             return reply
 

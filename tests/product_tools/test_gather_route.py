@@ -102,6 +102,15 @@ def execute(h,alter=None):
     h.combine_input(h.dispatcher,out,md)
     before=masked.bfloat16()
     args=dict(permuted_tokens=out,probs=before,sorted_indices=md.expanded_row_idx.abs())
+    if alter=='payload':
+        bad=torch.isnan(before)
+        before.view(torch.int16)[bad]=0x7fc1
+    elif alter=='prob_active':
+        before[h.active[0],0]+=0.5
+    elif alter=='prob_index':
+        args['sorted_indices'][0]+=1
+    elif alter=='prob_hidden':
+        args['permuted_tokens']=out.clone()
     args['probs']=h.probabilities(args)
     if alter=='operand':
         args['probs']=before
@@ -144,6 +153,30 @@ def audit(args,name=OVERFLOW_NAME,op=OP):
 
 
 class GatherRouteTest(unittest.TestCase):
+    def test_only_dummy_nan_encoding_can_differ(self):
+        from dcatpfi_tools.service_ep_route import merge_operand
+        masked=torch.tensor([[float('nan'),0.0],[0.,0.5]])
+        p=masked.bfloat16()
+        p.view(torch.int16)[0,0]=0x7fc1
+        _,cast=merge_operand(p,masked,[1])
+        self.assertEqual(cast['nan_payload_rows'],[0])
+        self.assertEqual(cast['nan_payload_count'],1)
+        with self.assertRaisesRegex(ValueError,'EP_ROUTE_PROB_NONFINITE'):
+            merge_operand(p,masked,[0])
+        for i,j,x in ((0,0,0.),(0,0,float('inf')),(0,1,-0.),(1,0,-0.),(1,1,0.50390625)):
+            v=p.clone()
+            v[i,j]=x
+            with self.subTest(i=i,j=j,x=x),self.assertRaisesRegex(ValueError,'EP_ROUTE_PROB_'):
+                merge_operand(v,masked,[1])
+        owners,_,rows=sources(((),(2,3)))
+        for name in (OVERFLOW_NAME,ROUTING_NAME):
+            h=local(owners,1,rows,name)
+            execute(h,'payload')
+            self.assertTrue(h.record['weight_cast']['nan_payload_rows'])
+            self.assertTrue(h.record['bad_prob'])
+            self.assertTrue(torch.equal(h.call['before'][0].view(torch.int16),
+                                        h.call['actual'][0].view(torch.int16)))
+
     def test_reversed_order_idle_remote_and_tp_duplicates(self):
         args=cycle(((),(2,3)))
         r=audit(args)
@@ -189,7 +222,7 @@ class GatherRouteTest(unittest.TestCase):
 
     def test_reject_changed_reader_path_or_operand(self):
         owners,_,rows=sources(((2,1),(1,)))
-        for alter in ('gate','bad_active','branch','hash','dispatch','scale','operand'):
+        for alter in ('gate','bad_active','branch','hash','dispatch','scale','operand','prob_active','prob_index','prob_hidden'):
             with self.subTest(alter=alter), self.assertRaises(ValueError):
                 execute(local(owners,1,rows,OVERFLOW_NAME),alter)
         h=local(owners,1,rows,OVERFLOW_NAME)

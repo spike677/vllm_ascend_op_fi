@@ -25,6 +25,28 @@ from .service_ep_scale import MAX_ROWS, GatherReads, bits, bad_rows
 from .service_ep_gather_return import GatherReturn, capture, check_returns
 
 
+def merge_operand(operand, masked, active):
+    """Validate the actual BF16 cast without inventing bytes for dummy NaNs.
+
+    Host casts can canonicalize NaN to 0xffff. A non-business row may
+    carry another NaN payload, never a finite/nonfinite substitution.
+    Preserve the actual incoming bytes in every such row through merge.
+    """
+    actual=operand.detach().cpu().contiguous().clone()
+    require(actual.dtype==torch.bfloat16 and actual.shape==masked.shape and
+            actual.ndim==2,'EP_ROUTE_PROB_LAYOUT')
+    expected=masked.to(actual.dtype).contiguous()
+    live=list(active)
+    require(torch.isfinite(actual[live]).all().item() and torch.isfinite(masked[live]).all().item(),
+            'EP_ROUTE_PROB_NONFINITE')
+    mismatch=actual.view(torch.int16)!=expected.view(torch.int16)
+    require(not mismatch[live].any().item(),'EP_ROUTE_PROB_ACTIVE')
+    require(not (mismatch & ~(torch.isnan(actual)&torch.isnan(masked))).any().item(),
+            'EP_ROUTE_PROB_PADDING')
+    return actual,dict(reference=_hash(expected),nan_payload_rows=mismatch.any(1).nonzero().flatten().tolist(),
+                       nan_payload_count=int(mismatch.sum().item()))
+
+
 class GatherRoute(GatherReturn,GatherReads):
     """One semantic call. Never infer a business row from a finite payload."""
 
@@ -209,17 +231,20 @@ class GatherRoute(GatherReturn,GatherReads):
         t=self.call
         original=kwargs['probs']
         require(same(kwargs['permuted_tokens'],t['projected']) and
-                _hash(kwargs['permuted_tokens'])==self.record['w2']['output'] and
-                torch.equal(kwargs['sorted_indices'].detach().cpu(),t['signed'].abs())
-                and original.dtype==t['projected'].dtype and
-                bits(original.detach().cpu(),t['masked'].to(original.dtype)),
-                'EP_ROUTE_UNPERMUTE')
+                _hash(kwargs['permuted_tokens'])==self.record['w2']['output'],'EP_ROUTE_UNPERMUTE_W2')
+        require(torch.equal(kwargs['sorted_indices'].detach().cpu(),t['signed'].abs()),
+                'EP_ROUTE_UNPERMUTE_INDEX')
+        require(original.dtype==t['projected'].dtype and original.device==t['projected'].device
+                and bits(t['md'].topk_weights.detach().cpu(),t['masked']),'EP_ROUTE_UNPERMUTE_SOURCE')
+        before,self.record['weight_cast']=merge_operand(original,t['masked'],self.active)
         operand=original
         if self.active and self.spec.mode=='expert_overflow':
             operand,stats=active_overflow(self.plan,original,self.spec)
-            before=original.detach().cpu()
             after=operand.detach().cpu()
             active=list(self.active)
+            outside=sorted(set(range(len(before)))-set(active))
+            require(bits(before[outside],after[outside]) and bits(original.detach().cpu(),before),
+                    'EP_ROUTE_UNTOUCHED_ROWS')
             touched=(before[active]!=after[active]).nonzero().tolist()
             zeros=((before[active]==0)&t['local'][active]).nonzero().tolist()
             self.record.update(overflow=stats,omitted=[[active[i],j] for i,j in touched],
@@ -326,6 +351,15 @@ def review_routes(owners,placement,records,*,operation,layer,step,name,k):
                 and all(_digest(row[key]) for key in ('merge_weights','before_weights','unpermuted'))
                 and all(_digest(row[role][key]) for role in ('w13','w2')
                         for key in ('codes','scales','output')),'EP_ROUTE_OPERANDS')
+        cast=row['weight_cast']
+        payload=cast['nan_payload_rows']
+        count=cast['nan_payload_count']
+        require(_digest(cast['reference']) and natural(count) and
+                payload==sorted(set(payload)) and len(payload)<=count<=len(payload)*k and
+                all(natural(i) and i<len(origins) and i not in set_active and
+                    i in row['bad_prob'] for i in payload) and
+                ((count==0)==(cast['reference']==row['before_weights'])),
+                'EP_ROUTE_PROB_REFERENCE')
         ids=torch.tensor(row['ids'])
         require(ids.shape==(len(origins),k) and len(row['sizes'])==len(local)
                 and _hash(ids[list(active)])==row['logical']
