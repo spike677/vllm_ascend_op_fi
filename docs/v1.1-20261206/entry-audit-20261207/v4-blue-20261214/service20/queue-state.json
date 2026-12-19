@@ -22,7 +22,27 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "qcode144",
+    "manual": true,
+    "scope": "Qwen4 A2 实权重，单 API，DP2×TP1/EP2 原生独立实例。零写入，未启用插件。只读检查第 2 行 W4 全层 W13 与 W2 的原始码与有符号偏移拟改值。",
+    "wheel": "3576f3a25d57dd64a8660d0b180967d5db0d5690561a4e3152c6a715d8a1e3fb",
+    "inputs": "9f8d753aecf660c0ef12329aa0a1cdd1e9db7b5e60efad8ab5b84528dca4526f",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qcode144",
+    "cards": [
+      2,
+      5
+    ],
+    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+    "qualification_granted": false,
+    "status": "GUARDED",
+    "check": "6686f54d8e19424b3a762b79acd38993d18c52b0a92ebbac5ec79b84cdf3767c",
+    "check_state": "05a0759d1887423a9752c2a8afa556839dff35852a4806f9646d67c45e4e0b9f",
+    "controller": 2766724,
+    "guard": 1797664267.1059763,
+    "deadline": 1797667867.1059763
+  },
   "last_window": {
     "name": "qscale142",
     "manual": true,
@@ -7305,16 +7325,16 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "03370212c463fe37d7fc3cab1a35f0ce69dade7ad2fa0d2d6efdeaa900987acb",
+    "wheel": "3576f3a25d57dd64a8660d0b180967d5db0d5690561a4e3152c6a715d8a1e3fb",
     "rows": [
-      21
+      2
     ],
-    "stage": "P2_4_4_SCALE_PREFLIGHT",
+    "stage": "P2_4_4_CODE_PREFLIGHT",
     "scheduled": false,
-    "active": null,
+    "active": "qcode144",
     "latest": "qscale142",
-    "next_action": "继续第 2 行 W4 全层码偏移的预检，先核实打包、字节、计数、工作区与实际分片。两模型无大范围写入或重启许可，不使用 SDMA 重试。",
-    "updated_at": "2026-12-19T14:53:16+08:00",
+    "next_action": "只监看 qcode144，核初次与最后一次全层数值回执、业务波次、双引擎空闲和释放。",
+    "updated_at": "2026-12-19T15:11:27+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8895,12 +8915,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T14:53:16+08:00",
+    "at": "2026-12-19T15:11:27+08:00",
     "head_at_check": "9f747a00a6e9d7c5bee478b503f05b44ed005c56",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "继续第 2 行 W4 全层码偏移的预检，先核实打包、字节、计数、工作区与实际分片。两模型无大范围写入或重启许可，不使用 SDMA 重试。",
-    "status": "qscale142 已收尾并复核。dev143 完成全组原语验证、离库安装和升级回退，保留单 API 退出初审。",
+    "action": "只监看 qcode144，核初次与最后一次全层数值回执、业务波次、双引擎空闲和释放。",
+    "status": "qcode144 守卫 2766724，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9615,7 +9635,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "e24938e98bb41b90bfb38bbfb73485232c80442bcd5d377444e8cf01bcc5b1bd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "57685642f9f2669101a24ed22bd2d4169bc5b11b0d5abe94348b178ba8f10cc5",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9623,7 +9643,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "226eb62e3dd3e98cfc422ae29b8adf619d1d38009f61130e80a444f7815d1233",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "dca2f3afa78f2ff708a4f66c37abe7532283a78dd5589367db2c248dc288411f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -10510,7 +10530,17 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev143-installed.json": "ae351bb4e213ac96243dd37bd2318666b0da0bcda40e30ff0c7b94050b82a702",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev143.json": "be5d016fa59139bbd625d5a3b86a0794cf1bf546a6c7b4b0ddaa866715f34fb0",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-upgrade-dev143.json": "bcbede3817bd1ee6f392ae2d3c917b9119f3b964d6ef5e748cc05b35a944c2cd",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev143.json": "0a23edcbe4b2be53b336705e0fb8f05d58371e8ca7c8da616be5fbf8a7778654"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev143.json": "0a23edcbe4b2be53b336705e0fb8f05d58371e8ca7c8da616be5fbf8a7778654",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev144.json": "a6c2c3865f21371bc873df16b88924764d3606d765d7107e3411a80d682138c3",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev144-installed.json": "88cefaa8ec2bcd08838c48a2181ec8d9c6d53d21eebd3724ddf235cefcb618d4",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev144.json": "480e2b7375025cfdc1f2fa697792b0505eb18659a7e210ed44b21ac069439997",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-upgrade-dev144.json": "48b92b1572e18c2d9faffab1c81806ec94b933a8d70b239e38d6408ebd7a4d8d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev144.json": "773054606394697ac2821d2694a2b301c0e000c376b7b838d694c9758c6828a1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev144.json": "e4583a66b30359791b878842ad6b267f0ad438d627205b41a571c883ff30c2ba",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev144.json": "63759e4e8feae95d9916e3e38e0302eb517f0330e63458ee87960a97ba7b41de",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev144.md": "2d1b2fd0418dcaaa2ec06226e92c261493a1288ec6a21d0de23ce4cef33632a0",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev144.md": "a991121b3c868d778d44a433a62ed899c2eaad905cc767d948a0b5984bf250f6",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev144.json": "c3809fabad6d7c8e7d0878a99963557bb66a56d8388eeb5cd2d803ce227f6437"
     },
     "preflight_only": [
       "qkl12",
@@ -17731,6 +17761,39 @@
       "qualification_granted": false,
       "stage": "CPU_INSTALLED",
       "scope": "两引擎 W4/W8 专家尺度按各层物理写者、保护字段和拟改值验证。仅 CPU，未接通正式 Worker 写入口。"
+    },
+    "dev144": {
+      "commit": "1870895a66c25790541e34f54f7d6b93f719f071",
+      "wheel": "3576f3a25d57dd64a8660d0b180967d5db0d5690561a4e3152c6a715d8a1e3fb",
+      "tests": 1510,
+      "installed": "b27369703cdcb6a0e3cd9ff3d9d5acdebea1dc62608fe2ca0f942b4c44fded3a",
+      "isolated": [
+        11,
+        407
+      ],
+      "devices_used": false,
+      "qualification_granted": false,
+      "stage": "GUARDED",
+      "scope": "第 2 行 W4 专家码偏移。单 API、两个引擎，分段只读拟改，核业务后 SHA。",
+      "manual_inputs": {
+        "qcode144": "9f8d753aecf660c0ef12329aa0a1cdd1e9db7b5e60efad8ab5b84528dca4526f"
+      },
+      "image_inputs": "325d1486c6ff0a6664f69df6e8232c34ba2e15c9d3a76482d29a4469548004a4",
+      "offline_dir": "/home/dcat-q38-full-20261201/dcat-dev144a-check",
+      "trace": "e4583a66b30359791b878842ad6b267f0ad438d627205b41a571c883ff30c2ba",
+      "impact": "63759e4e8feae95d9916e3e38e0302eb517f0330e63458ee87960a97ba7b41de",
+      "images": "c3809fabad6d7c8e7d0878a99963557bb66a56d8388eeb5cd2d803ce227f6437",
+      "image_release": true,
+      "logs": {
+        "q2": "70df7acd443b98d8261b4c3b0a83ef2ebb250ac59bac75c51e258d9ec10de5b1",
+        "q3": "07f72cfd1aaa9dc6ed9811685e3700ca0212625a0666aa0f062522dac67c594e",
+        "v2": "44f9cbceb180218d65a3b0b6d27faf5213088d3e6ca76c8ff2c06bfe5d72060a",
+        "v3": "6c5f9b51258b007091274543797923d14eb7d171a30f07c17ebb1345cc1969f1"
+      },
+      "job": "qcode144",
+      "inputs": "9f8d753aecf660c0ef12329aa0a1cdd1e9db7b5e60efad8ab5b84528dca4526f",
+      "check_state": "05a0759d1887423a9752c2a8afa556839dff35852a4806f9646d67c45e4e0b9f",
+      "precheck": "6686f54d8e19424b3a762b79acd38993d18c52b0a92ebbac5ec79b84cdf3767c"
     }
   },
   "device_hold": {

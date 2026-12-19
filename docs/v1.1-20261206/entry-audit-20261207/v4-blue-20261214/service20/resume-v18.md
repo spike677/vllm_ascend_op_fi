@@ -717,3 +717,7 @@ Qwen4 W4A8 实权重、单 API、DP2×TP1/EP2，5 波共 10 个请求，各侧 5
 ## 2026-12-19T14:53:16+08:00 · 第 21 行独立原语
 
 dev143 `fa44579fa9d67ad09ab7de3c2c1f49efc930f6ca`，wheel `37216496041689102017f37d3ecb593789389ed516bdb6874f65a4e3cde253ee`。完整 CPU 1506，另有两个 POSIX 用例跳过，独立安装 11 + 404，dev142 和两份旧包升级回退通过。工具补查 qscale142 初审遗漏的单 API 记录，详见 [决策](decisions.md) 和 [离库复核](cold-qscale142-replay.json)。当前无活动窗口，无自动续接。继续第 2 行 W4 全层码偏移的预检，先核实打包、字节、计数、工作区与实际分片。两模型无大范围写入或重启许可，不使用 SDMA 重试。
+
+## 12-19 15:11:07 · qcode144 已开窗
+
+Qwen4 A2 实权重，单 API，DP2×TP1/EP2 原生独立实例。零写入，未启用插件。只读检查第 2 行 W4 全层 W13 与 W2 的原始码与有符号偏移拟改值。 守卫 PID 2766724，期限 12-19 16:11:07，124 仅卡 2、5。输入 `9f8d753aecf660c0ef12329aa0a1cdd1e9db7b5e60efad8ab5b84528dca4526f`，预检 `6686f54d8e19424b3a762b79acd38993d18c52b0a92ebbac5ec79b84cdf3767c`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qcode144` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和两阶段码值回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
