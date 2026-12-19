@@ -769,3 +769,9 @@ dev146 使用 142 与 144 两个归档复核真实物理范围，四次离库 CL
 提交 `3bcb11846dae448ef227b534f72900e0453875e5`，wheel `6a2f12c0f2c46d703215f497c0047601c24d4ef84b71f132ca6c9e1a4189985c`。[构建](build-dev152.json)、[CPU](cpu-dev152-final.json)、[离库](cpu-dev152-installed.json)、[安装版索引](variant-trace-dev152.json)、[两次构建及 165 个函数的关联](mechanisms-dev152.json)。1541 项通过，2 项由 Linux 目标另核。离库 11+436 通过，dev151 与旧包升级和回退已核。首建漏打包被拦截，补 setup.py 后重建。用同提交的干净源码比对，避免工作树的后续入口改动污染审查。47 份历史制品、193 项对照保留证据边界。
 
 四 Worker 仅 CPU 构造，V2 槽位、占位 NaN、远端真专家、写入槽、两列 DP 归约、共享分支和 TP 双成员相加均有正负例。该观察适配器仍须按目标栈接入运行回调，未在 .84 上启动。下一步核 8181 对应专用实例的原中间件、容量 32 和双入口四成员回执，随后继续专家全域与量化全位置。末窗 qcode144 已结束，17:10:54 只读检查 124 两卡 OK，/home 71 GiB，无新增设备窗。
+
+## 12-19 · dev153 专用控制和 .84 参考配置
+
+提交 `7a00c2d43035acce2c2b0e7b7f46050f8d307276`，wheel `af910a8e56cf46ebdfdcd5dfd12918b5e07d1ef44161ad2643b085db26bbc2fb`。见[构建](build-dev153.json)、[CPU](cpu-dev153-final.json)、[离库检查](cpu-dev153-installed.json)、[安装执行索引](variant-trace-dev153.json)、[差异](receipt-impact-dev153.json)、[A2/A3 预检原件索引](image-review-dev153.json)。1551 项 CPU 通过，离库 11+436。升级回退通过。两镜像各自核验 68 个导入、12 入口类、8 个调度源码、2 个 Linux 用例和 10 个中间件用例。独立目录 `/home/dcat-q38-full-20261201/dcat-dev153a-check`，入件清单 `a88273792787beff20c2f0cbbc884b20ffe88eee6b6dc41026d64d7d2891b577`。Q2、Q3 的临时容器已退出，无端口或设备，末次 NPU 窗仍为 qcode144。旧包未改。
+
+CLI 按顺序追加 `--middleware anomaly_middleware.AnomalyMiddleware --middleware dcatpfi_tools.service_dedicated.Middleware`。两镜像的原生注册、FastAPI 实际栈、一次授权流、关流拒绝、流式租约和计数通过。测试使用同名合成类与替代启动边界，未启动真实引擎，未调用现场类。容量 32、最大模型长度 1048576、批 token 4096。异步 CLI 无显式设置，实效待核。下一项接续双入口四 Worker 审查，保留 EP4 各段及 W4 消费缺证。

@@ -1,0 +1,316 @@
+{
+  "actual_field_parameters_verified": false,
+  "actual_routing_proven": false,
+  "artifact": "29217f7a83f955d34daadee960d8895ff9dd6beb63d1ac4c6934c5c882478885",
+  "commit": "7a00c2d43035acce2c2b0e7b7f46050f8d307276",
+  "devices_used": false,
+  "folder": "/home/dcat-q38-full-20261201/dcat-dev153a-check",
+  "images": {
+    "q2": {
+      "ingress": {
+        "accepted": 1,
+        "actual_stack": [
+          "dcatpfi_tools.service_dedicated_gate.Middleware",
+          "anomaly_middleware.AnomalyMiddleware",
+          "vllm.entrypoints.serve.elastic_ep.middleware.ScalingMiddleware",
+          "starlette.middleware.cors.CORSMiddleware"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19789",
+          "--served-model-name",
+          "Qwen4-35B-A3B",
+          "--api-server-count",
+          "1",
+          "--trust-remote-code",
+          "--enable-prefix-caching",
+          "--enable-expert-parallel",
+          "--max-num-seqs",
+          "32",
+          "--max-model-len",
+          "1048576",
+          "--max-num-batched-tokens",
+          "4096",
+          "--gpu-memory-utilization",
+          "0.90",
+          "--enforce-eager",
+          "--additional-config",
+          "{\"enable_cpu_binding\":true,\"multistream_overlap_shared_expert\":true,\"enable_shared_expert_dp\":true,\"msmonitor_use_daemon\":true}",
+          "--data-parallel-size",
+          "2",
+          "--tensor-parallel-size",
+          "2",
+          "--data-parallel-size-local",
+          "2",
+          "--reasoning-parser",
+          "qwen4",
+          "--enable-auto-tool-choice",
+          "--tool-call-parser",
+          "qwen4",
+          "--worker-extension-cls",
+          "dcatpfi_tools.service_dedicated_worker.DedicatedWorker",
+          "--middleware",
+          "anomaly_middleware.AnomalyMiddleware",
+          "--middleware",
+          "dcatpfi_tools.service_dedicated.Middleware"
+        ],
+        "companion_calls": [
+          [
+            "/v1/chat/completions",
+            1
+          ],
+          [
+            "/health",
+            1
+          ]
+        ],
+        "completed": 1,
+        "declared": {
+          "asynchronous": null,
+          "capacity": 32,
+          "ingress": {
+            "cli": [
+              "anomaly_middleware.AnomalyMiddleware",
+              "dcatpfi_tools.service_dedicated.Middleware"
+            ],
+            "outer_to_inner": [
+              "dcatpfi_tools.service_dedicated.Middleware",
+              "anomaly_middleware.AnomalyMiddleware"
+            ]
+          },
+          "max_batched_tokens": 4096,
+          "max_model_len": 1048576,
+          "port": 19789
+        },
+        "devices_used": false,
+        "field_handler_tested": false,
+        "hold": 503,
+        "inflight": 0,
+        "installed": "29217f7a83f955d34daadee960d8895ff9dd6beb63d1ac4c6934c5c882478885",
+        "qualification_granted": false,
+        "register": "cff2d2c00e16f45a942eb1c1ef591834cb58d34ec9eefb3269f9134c4b1087bf",
+        "scheduler_sources": {
+          "config/parallel.py": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c",
+          "v1/core/block_pool.py": "6ce9df56a0b90c9859a32820b2097528ff1c1aca1c371b0142886933c1413872",
+          "v1/core/encoder_cache_manager.py": "b4fec408059ab6d8ca19ccc8f93fe33ce599ec76e1cde50b836af4518cf2b634",
+          "v1/core/kv_cache_coordinator.py": "bd5781f9b400568f36f055a01bd3ce7c91deb014a3c194c9a49a23c1faa9aeb9",
+          "v1/core/sched/scheduler.py": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+          "v1/engine/async_llm.py": "daf66e476d8879f09625807f24e7250a042feb42042e2fe04ce39023e57de4a6",
+          "v1/engine/core.py": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+          "v1/engine/core_client.py": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc"
+        },
+        "service_started": false,
+        "stream_lease": true,
+        "synthetic_companion": true,
+        "synthetic_engine_boundary": true,
+        "unauthorized": 403
+      },
+      "ingress_tests": 10,
+      "log": "e9ac60daa11b5a673b050f8f480a2892790615bdbc91c209cc3ab68af2fb3635",
+      "remote": "q2-offline-a.log",
+      "static": {
+        "actual_routing_proven": false,
+        "api": 1,
+        "checks": [
+          "test_service_native20.SocketCases.test_lifecycle",
+          "test_service_trial21.Driver.test_explicit_revoke"
+        ],
+        "classes": 12,
+        "configured_only": true,
+        "devices_used": false,
+        "dp": 2,
+        "ep_expected": 4,
+        "generic_version_corrections": {},
+        "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+        "imports": 68,
+        "key": "q2",
+        "layouts": 8,
+        "loaded_model": false,
+        "metadata": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+        "qualification_granted": false,
+        "raw_sha256": "e9ac60daa11b5a673b050f8f480a2892790615bdbc91c209cc3ab68af2fb3635",
+        "reference": "Qwen4 reference",
+        "sources": 51,
+        "torchcodec_missing": true,
+        "tp": 2,
+        "variants": 35,
+        "version": "0.5.0.dev2026121953",
+        "versions": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post7",
+          "vllm": "0.1.dev1+g65ada0c40.empty",
+          "vllm-ascend": "0.1.dev7496+g1557e5b95"
+        }
+      }
+    },
+    "q3": {
+      "ingress": {
+        "accepted": 1,
+        "actual_stack": [
+          "dcatpfi_tools.service_dedicated_gate.Middleware",
+          "anomaly_middleware.AnomalyMiddleware",
+          "vllm.entrypoints.serve.elastic_ep.middleware.ScalingMiddleware",
+          "starlette.middleware.cors.CORSMiddleware"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "19789",
+          "--served-model-name",
+          "Qwen4-35B-A3B",
+          "--api-server-count",
+          "1",
+          "--trust-remote-code",
+          "--enable-prefix-caching",
+          "--enable-expert-parallel",
+          "--max-num-seqs",
+          "32",
+          "--max-model-len",
+          "1048576",
+          "--max-num-batched-tokens",
+          "4096",
+          "--gpu-memory-utilization",
+          "0.90",
+          "--enforce-eager",
+          "--additional-config",
+          "{\"enable_cpu_binding\":true,\"multistream_overlap_shared_expert\":true,\"enable_shared_expert_dp\":true,\"msmonitor_use_daemon\":true}",
+          "--data-parallel-size",
+          "2",
+          "--tensor-parallel-size",
+          "2",
+          "--data-parallel-size-local",
+          "2",
+          "--reasoning-parser",
+          "qwen4",
+          "--enable-auto-tool-choice",
+          "--tool-call-parser",
+          "qwen4",
+          "--worker-extension-cls",
+          "dcatpfi_tools.service_dedicated_worker.DedicatedWorker",
+          "--middleware",
+          "anomaly_middleware.AnomalyMiddleware",
+          "--middleware",
+          "dcatpfi_tools.service_dedicated.Middleware"
+        ],
+        "companion_calls": [
+          [
+            "/v1/chat/completions",
+            1
+          ],
+          [
+            "/health",
+            1
+          ]
+        ],
+        "completed": 1,
+        "declared": {
+          "asynchronous": null,
+          "capacity": 32,
+          "ingress": {
+            "cli": [
+              "anomaly_middleware.AnomalyMiddleware",
+              "dcatpfi_tools.service_dedicated.Middleware"
+            ],
+            "outer_to_inner": [
+              "dcatpfi_tools.service_dedicated.Middleware",
+              "anomaly_middleware.AnomalyMiddleware"
+            ]
+          },
+          "max_batched_tokens": 4096,
+          "max_model_len": 1048576,
+          "port": 19789
+        },
+        "devices_used": false,
+        "field_handler_tested": false,
+        "hold": 503,
+        "inflight": 0,
+        "installed": "29217f7a83f955d34daadee960d8895ff9dd6beb63d1ac4c6934c5c882478885",
+        "qualification_granted": false,
+        "register": "cff2d2c00e16f45a942eb1c1ef591834cb58d34ec9eefb3269f9134c4b1087bf",
+        "scheduler_sources": {
+          "config/parallel.py": "0a382b1809f556a845238a52ee124d78717d9f274c6ece641ca4122c5bd7e98c",
+          "v1/core/block_pool.py": "6ce9df56a0b90c9859a32820b2097528ff1c1aca1c371b0142886933c1413872",
+          "v1/core/encoder_cache_manager.py": "b4fec408059ab6d8ca19ccc8f93fe33ce599ec76e1cde50b836af4518cf2b634",
+          "v1/core/kv_cache_coordinator.py": "bd5781f9b400568f36f055a01bd3ce7c91deb014a3c194c9a49a23c1faa9aeb9",
+          "v1/core/sched/scheduler.py": "0f75e0e91ea22af8a79e80af4d187630c043509bdcd7b18098f4ec10e6b10c47",
+          "v1/engine/async_llm.py": "daf66e476d8879f09625807f24e7250a042feb42042e2fe04ce39023e57de4a6",
+          "v1/engine/core.py": "7d1fd5b0f520a087e26459a06f9161e5ad710f71e9e39b5c1d8380d72c32a973",
+          "v1/engine/core_client.py": "f3c6aa4e0a0d7ab4850de053cab3adc4541a13fd6538672bf10582961de5fcbc"
+        },
+        "service_started": false,
+        "stream_lease": true,
+        "synthetic_companion": true,
+        "synthetic_engine_boundary": true,
+        "unauthorized": 403
+      },
+      "ingress_tests": 10,
+      "log": "c7ec3984c3e869bbb376e5cdb0d0b558b541c7fb7ff75bae7bb2e4d4928d432c",
+      "remote": "q3-offline-a.log",
+      "static": {
+        "actual_routing_proven": false,
+        "api": 1,
+        "checks": [
+          "test_service_native20.SocketCases.test_lifecycle",
+          "test_service_trial21.Driver.test_explicit_revoke"
+        ],
+        "classes": 12,
+        "configured_only": true,
+        "devices_used": false,
+        "dp": 2,
+        "ep_expected": 4,
+        "generic_version_corrections": {},
+        "image": "sha256:c2e4c4ea65808d9eca20df82660abedc4256c75f794a438ce92eb91f6dc09f49",
+        "imports": 68,
+        "key": "q3",
+        "layouts": 8,
+        "loaded_model": false,
+        "metadata": "14f1a7430d1af641c545ad54bff3c0541994dc5a8061cd58245ff6f484a0b1ba",
+        "qualification_granted": false,
+        "raw_sha256": "c7ec3984c3e869bbb376e5cdb0d0b558b541c7fb7ff75bae7bb2e4d4928d432c",
+        "reference": "Qwen4 reference",
+        "sources": 51,
+        "torchcodec_missing": true,
+        "tp": 2,
+        "variants": 35,
+        "version": "0.5.0.dev2026121953",
+        "versions": {
+          "torch": "2.10.0+cpu",
+          "torch-npu": "2.10.0.post7",
+          "vllm": "0.1.dev1+g65ada0c40.empty",
+          "vllm-ascend": "0.1.dev7495+gcd01a021e"
+        }
+      }
+    }
+  },
+  "input_sha256": "a88273792787beff20c2f0cbbc884b20ffe88eee6b6dc41026d64d7d2891b577",
+  "inputs": {
+    "demoncatpfi-0.5.0.dev2026121953-py3-none-any.whl": "af910a8e56cf46ebdfdcd5dfd12918b5e07d1ef44161ad2643b085db26bbc2fb",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev5.json": "b98c4e39cb0e11b8fead3c1352b52a5842542a0feea4ed36aec684178dd83624",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev5-groups.json": "69ebd47018c9816771e9f1ad512569a6cf6a4f15592aa893122aa8a44db49089",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/n2-review.json": "ee768ee477249af7f3aaf45b8e84c9f0ef2723859c9af33df719caa1e8c947b6",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vn2-review.json": "739ac6d2a33168db53e9a0e9352bf118f59cc4ae906b2ecf1437255a97e2d981",
+    "image_check.py": "d23524602de05816104834bdbf5d1e89deab9165b2c10507675e843117ae634f",
+    "image_ingress.py": "96ac451e1cf96ca5189f6b77100376cfe7450f4b450a3821f7f45c880bce90a4",
+    "reference.json": "058f3ac8ecc24f7fba2d09cde0c1e2886ac8d3f69d21d4a5af2b9b647b206594",
+    "static_image.py": "a20bedc27a98abbba1df17f1a39e1238dfe8a761c59fe2c5b52bbcacf5f79d1f",
+    "test_dedicated_ingress.py": "0307e33cbe1ec79c066bc5ab798a90c6e874264a62cce0ea345c3641b3fa9b84",
+    "tools/service_validation/dedicated_review.py": "f1776ef42b036ee519f5b7912a4e0d878c23eaa3e87a23256b88ff79346e5743",
+    "tools/service_validation/paired_q4.py": "bb3524622b612125455ea865f5fb34644108ba2f91b8ad7d301d09897d505908",
+    "tools/weekend_lab/service_trial21.py": "17b680b43ed70668776ab99c64fad7a99cb1709fb898b233c237cd848cb67cfc",
+    "tools/weekend_lab/source_review21.py": "320643da22f8bda122a65e081caadc93c22a502f40fca1bcecc641fd90ac6ed1",
+    "tools/weekend_lab/test_service_native20.py": "42c7b422a0f1ca630c2b8dde275f2dd75bf1c4bb3b95a342e0d5f0bf9e98c3f2",
+    "tools/weekend_lab/test_service_trial21.py": "1adcd181096f209a756e3d5531596d806e412441d69efada825436f52becbbb8",
+    "tp8_preflight21.py": "91d8f0650f57c6879af352d916dcc5c8d7ec63fcefa36894aa3768a613079c96",
+    "v41_roles45.py": "94c3b5871c476e7d543edc8ce7d72df85f7135ef28a875ab1b3c30afe87eaeca"
+  },
+  "qualification_granted": false,
+  "scope": "Qwen4 ARM64 offline native ASGI stack and receipt checks. Synthetic business handler. No model, engine, operator, field or write qualification.",
+  "wheel": "af910a8e56cf46ebdfdcd5dfd12918b5e07d1ef44161ad2643b085db26bbc2fb"
+}
