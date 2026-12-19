@@ -775,3 +775,9 @@ dev146 使用 142 与 144 两个归档复核真实物理范围，四次离库 CL
 提交 `7a00c2d43035acce2c2b0e7b7f46050f8d307276`，wheel `af910a8e56cf46ebdfdcd5dfd12918b5e07d1ef44161ad2643b085db26bbc2fb`。见[构建](build-dev153.json)、[CPU](cpu-dev153-final.json)、[离库检查](cpu-dev153-installed.json)、[安装执行索引](variant-trace-dev153.json)、[差异](receipt-impact-dev153.json)、[A2/A3 预检原件索引](image-review-dev153.json)。1551 项 CPU 通过，离库 11+436。升级回退通过。两镜像各自核验 68 个导入、12 入口类、8 个调度源码、2 个 Linux 用例和 10 个中间件用例。独立目录 `/home/dcat-q38-full-20261201/dcat-dev153a-check`，入件清单 `a88273792787beff20c2f0cbbc884b20ffe88eee6b6dc41026d64d7d2891b577`。Q2、Q3 的临时容器已退出，无端口或设备，末次 NPU 窗仍为 qcode144。旧包未改。
 
 CLI 按顺序追加 `--middleware anomaly_middleware.AnomalyMiddleware --middleware dcatpfi_tools.service_dedicated.Middleware`。两镜像的原生注册、FastAPI 实际栈、一次授权流、关流拒绝、流式租约和计数通过。测试使用同名合成类与替代启动边界，未启动真实引擎，未调用现场类。容量 32、最大模型长度 1048576、批 token 4096。异步 CLI 无显式设置，实效待核。下一项接续双入口四 Worker 审查，保留 EP4 各段及 W4 消费缺证。
+
+### dev153 四成员验收与 124 回归准备
+
+[配对核验](paired-review-dev153.json)将每入口的签名、具名变体及实际层范围交给已有投影验收器。校验四 Worker 的实收、真实读者、快照恢复、缓存与空闲。源码 22 项和离库 19 项通过，包含 dcat 与 CFE 记录串用及错代拒绝。离库为 CPU 夹具，只覆盖所列组合，未执行 .84 现场命令。验收后处理变化不影响已测 ASGI 启动和产品 wheel。
+
+124 的上次守卫 qcode144 已结束。qprod153 复用 qprod136 的单 API、DP2×TP1/EP2 配置，针对已变更的入口及计算补验。封存输入 `4cae863aefc7c6c0a2bd9cf29e5e2954cbd5c73e787b6b5b345560aafe7ef249`。第 2 行显式五层，第 21 行十层分离投影。仅局部快照，不做整服重启。

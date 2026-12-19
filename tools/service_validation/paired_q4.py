@@ -86,25 +86,43 @@ def audit(status,apis):
                 for row in status['ranks']),'PAIRED_IDLE')
 
 
-def review(doc,*,run,installed,expected,public,variant,projection):
-    """Review two independent sequences in one instance. Never confer qualification."""
+def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
+    """Use the installed manifest and the ordinary reader and undo checks."""
+    from fault_injection.b3.service_projection_plan import installed as plan
     from dcatpfi_tools.b3_public_names import service_public_names
+    from .qsa_producer_review import cycle as projection_cycle
+    require(program in ('dcat','dcatpfi-registry') and
+            service_public_names()[public]['internal_name']==variant,'PAIRED_PUBLIC')
+    contract=next((item for item in plan()[1]['contracts'] if item['name']==variant),None)
+    tag='dcat-' if program=='dcat' else 'cfe-'
+    label=tag+public.split('.')[-1]
+    if contract is not None:
+        require(contract['public']==public and bool(weight_layers)==(contract['mode']=='weight'),
+                'PAIRED_WEIGHT_SELECTION')
+        result=projection_cycle(doc,apis,permit,contract,program=='dcatpfi-registry',
+                                capacity=True,barriers=True,replica_owners=owners,
+                                weight_layers=weight_layers)
+    else:
+        from fault_injection.b3.service_catalogue import PATCH_NAMES
+        require(variant in PATCH_NAMES and weight_layers is None,'PAIRED_REVIEW_SCOPE')
+        result=review_cycle(doc,label,apis,permit,variant,public,program)
+    for stage in ('idle','final'):
+        audit(doc(label+'-'+stage),apis)
+    return result
+
+
+def review(doc,*,run,installed,expected,public,variant,weight_layers=None):
+    """Keep dual-entry, physical coverage and qualification as separate facts."""
+    from fault_injection.b3.service_snapshot_ownership import Owners
     apis=doc('startup')
     census=startup(apis,run=run,installed=installed,expected=expected)
-    require(type(projection) is bool and service_public_names()[public]['internal_name']==variant,
-            'PAIRED_PUBLIC')
+    owners=Owners.bind(census,apis[0]['identity'])
     permit=doc('permit-scope')
-    cycles=[]
-    for program,tag in (('dcat','dcat-'),('dcatpfi-registry','cfe-')):
-        label=tag+public.split('.')[-1]
-        result=review_cycle(doc,label,apis,permit,variant,public,program,
-                            producers=projection,replicated=projection)
-        for stage in ('idle','final'):
-            audit(doc(label+'-'+stage),apis)
-        cycles.append(result)
-    generations=[x['generation'] for x in cycles]
-    require(len(set(generations))==2 and len(set(op for x in cycles for op in x['operation']))==4,
-            'PAIRED_REUSED_OPERATION')
+    cycles=[cycle(doc,apis,permit,variant=variant,public=public,program=program,
+                  owners=owners,weight_layers=weight_layers)
+            for program in ('dcat','dcatpfi-registry')]
+    require(len({x['generation'] for x in cycles})==2
+            and len({op for x in cycles for op in x['operation']})==4,'PAIRED_REUSED_OPERATION')
     return dict(run=run,implementation=installed,tp=census['tp'],ep=census['ep'],cycles=cycles,
                 effective_async=census['async_scheduling'],qualification_granted=False,
                 field_elf_proven=False,mechanism_grade=None)

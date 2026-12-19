@@ -304,6 +304,23 @@ class FourWorkers(IsolatedAsyncioTestCase):
             return review_cycle(lambda s:docs[s.removeprefix(label)],apis,permit,contract,cfe,
                                 capacity=True,barriers=True,replica_owners=control.owners,weight_layers=layers)
         evidence=check()
+        from tools.service_validation.paired_q4 import cycle as paired_cycle
+        from fault_injection.b3 import service_projection_plan as plan
+        # A checkout lacks the wheel RECORD. Only use the source fixture
+        # in a checkout. Installed cases resolve through the real RECORD.
+        def evaluate(reader):
+            return paired_cycle(reader,apis,permit,variant=name,public=public,program=prog,
+                                owners=control.owners,weight_layers=layers)
+        reader=lambda s:docs[s.removeprefix(label)]
+        from contextlib import nullcontext
+        source=Path(plan.__file__).resolve().parents[2]/'pyproject.toml'
+        with (patch.object(plan,'installed',release) if source.is_file() else nullcontext()):
+            self.assertEqual(evidence,evaluate(reader))
+            with self.assertRaisesRegex(ValueError,'EXPLICIT_SCOPE'):
+                other=label.replace('cfe-','dcat-') if cfe else label.replace('dcat-','cfe-')
+                paired_cycle(lambda s:docs[s.removeprefix(other)],apis,permit,variant=name,public=public,
+                             program='dcat' if cfe else 'dcatpfi-registry',owners=control.owners,
+                             weight_layers=layers)
         self.assertEqual(sum(evidence['waves'][-1]['engines']),sim.delivered)
         self.assertEqual(evidence['change_on_all_paths'],not idle)
         self.assertFalse(evidence['qualification_granted'])
