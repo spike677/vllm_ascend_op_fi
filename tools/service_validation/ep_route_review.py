@@ -44,7 +44,10 @@ def last_read(previous,prepared,final,*,owners,layout,k,epoch,name):
     prior=_replay(previous,*args)
     require([r['rank'] for r in prepared]==list(owners.members)
             and [r['boot'] for r in prepared]==list(owners.boots),'EP_ROUTE_PREPARED')
-    before=_replay([r['report'] for r in prepared],*args,pending=True)
+    # PairedControl.rpc('status') replaces each raw Worker report with the
+    # joined record before storing prepared_workers. Verify the whole result,
+    # including remote owners, just as for the query and final read.
+    before=_replay([r['report'] for r in prepared],*args)
     end=_replay(final,*args)
     _extend(prior,before,draining=True)
     _extend(before,end,draining=True)

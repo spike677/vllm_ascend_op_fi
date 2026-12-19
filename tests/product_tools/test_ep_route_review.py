@@ -26,7 +26,7 @@ def sample(name):
     args=dict(owners=owners,layout=layout,k=8,epoch=OP,name=name)
     pending=json.loads(json.dumps(raw,allow_nan=False))
     received=review._replay(pending,**args,pending=True)
-    before=[dict(rank=r,boot=b,report=v) for r,b,v in zip(owners.members,owners.boots,pending,strict=True)]
+    before=[dict(rank=r,boot=b,report=v) for r,b,v in zip(owners.members,owners.boots,received,strict=True)]
     return args,before,json.loads(json.dumps(received,allow_nan=False))
 
 
@@ -55,6 +55,15 @@ class Receipts(unittest.TestCase):
         self.assertTrue(contracts_match(rows,initial,OVERFLOW_NAME,members=group))
         self.assertFalse(contracts_match(rows[:-1],initial[:-1],OVERFLOW_NAME,members=group))
         self.assertFalse(contracts_match(rows[::-1],initial,OVERFLOW_NAME,members=group))
+
+    def test_aggregated_prepare_must_be_complete_and_reproducible(self):
+        args,before,values=sample(OVERFLOW_NAME)
+        for k,v in (('pending_join',True),('from_peer',-1),('readers',0),
+                    ('domain_sha256','0'*64)):
+            part=deepcopy(before)
+            part[1]['report'][k]=v
+            with self.subTest(k=k),self.assertRaisesRegex(ValueError,'EP_ROUTE_(STATUS|REPLAY)'):
+                review.last_read(values,part,values,**args)
 
     def test_incomplete_or_changed(self):
         args,before,values=sample(OVERFLOW_NAME)
