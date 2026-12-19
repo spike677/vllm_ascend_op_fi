@@ -17,11 +17,21 @@ def run(registry=False):
         # The legacy overlay also owns b3_cli, b3_registry and b3_public_names.
         # Resolve those modules only after checking installation ownership.
         from . import b3_cli, b3_registry
-        from .b3_public_names import service_public_names
+        from .b3_public_names import service_public_names, resident_entry, RESIDENT_CODES, RESIDENT_SCALES
         from fault_injection.b3.service_catalogue import CONTRACTS
         names = {n for n, v in service_public_names().items() if v['internal_name'] in CONTRACTS}
         if len(names) != len(CONTRACTS):
             raise ValueError('SERVICE_NAME_MAPPING')
+        resident=None
+        task=os.environ.get('DCAT_DEDICATED_TASK')
+        if task in (RESIDENT_CODES,RESIDENT_SCALES):
+            if (os.environ.get('DCAT_DEDICATED_DP')!='isolated-q4-2x2'
+                    or os.environ.get('DCAT_DEDICATED_RECOVERY')!='RESTART_REQUIRED'
+                    or os.environ.get('DCAT_B3_URL')):
+                raise ValueError('SERVICE_RESIDENT_DECLARATION_REQUIRED')
+            public,_=resident_entry(task)
+            names={public}
+            resident=task
     except (ValueError, RuntimeError) as exc:
         print(str(exc), file=sys.stderr)
         return 4
@@ -32,6 +42,8 @@ def run(registry=False):
         print('SERVICE_CONFLICTING_CONTROL', file=sys.stderr)
         return 4
     transport = None if not native and os.environ.get('DCAT_B3_URL') else call
+    if registry and resident:
+        return b3_registry.main(names=names,transport=transport,resident_task=resident)
     return (b3_registry if registry else b3_cli).main(names=names, transport=transport)
 
 

@@ -68,7 +68,8 @@ def ep_w13():
 
 
 def ep_resident():
-    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-ep-resident-scales'
+    from .b3_public_names import RESIDENT_CODES, RESIDENT_SCALES
+    return os.environ.get('DCAT_DEDICATED_TASK') in (RESIDENT_CODES,RESIDENT_SCALES)
 
 
 def ep_layers():
@@ -149,10 +150,13 @@ def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     pair=paired_layout()
     if ep_resident():
-        from .service_ep_resident import POLICY, SCALE_NAME
+        from .service_ep_resident import POLICY, NAMES
+        from .b3_public_names import resident_entry
         require(pair==('q4',2) and os.environ.get('DCAT_DEDICATED_RECOVERY')==POLICY,
                 'EP_RESTART_DECLARATION_REQUIRED')
-        return (SCALE_NAME,)
+        name=resident_entry(task)[1]['internal_name']
+        require(name in NAMES,'EP_RESIDENT_VARIANT')
+        return (name,)
     if pair:
         require(task=='visual' or (pair==('q4',2) and (dp_queries() or ep_routes() or ep_layers())),'PAIRED_TASK_SCOPE')
     if producers():
@@ -330,7 +334,8 @@ class DedicatedWorker:
                     inventory={}
                     projection_sites(self,(),inventory)
                     self._dcat_resident=Resident(cache,self.model_runner,x,torch_npu,
-                                                 inventory['projection_inventory'])
+                                                 inventory['projection_inventory'],names=scope())
+                require(self._dcat_resident.names==scope(),'EP_RESIDENT_TASK_DRIFT')
                 if stage=='resolve':
                     row['sites']=self._dcat_resident.sites(data['names'])
                     row['projection_inventory']=self._dcat_resident.report
@@ -443,7 +448,8 @@ class DedicatedWorker:
             if ep_resident():
                 check_paired_mode()
                 resident=self._dcat_resident
-                require(obj is None and resident.args[1] is runner and resident.args[2] is x and
+                require(resident.names==scope() and obj is None
+                        and resident.args[1] is runner and resident.args[2] is x and
                         getattr(runner,'execute_model_state',None) is None and
                         not (directory/'isolated').exists(),'EP_RESIDENT_WORKER')
                 row.update(resident.step(stage,data,hold))

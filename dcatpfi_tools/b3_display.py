@@ -6,6 +6,7 @@ HANDLERS = {
     'expert_overflow': ('单专家超额贡献丢失', '保留其余路由的原始权重'),
     'router_round': ('路由分数量化', '改变非哈希选择器读取的门控分数'),
     'weight_requant': ('权重量化偏移', '改写量化权重值'),
+    'expert_i4_code_offset': ('路由专家有符号 INT4 码偏移', '按独立半字节做饱和偏移'),
     'weight_sign': ('权重符号翻转', '翻转选中权重的符号位'),
     'mantissa0': ('激活精度降低', '截去 SwiGLU 输出的尾数位'),
     'position_clip': ('位置索引截断', '将超出阈值的位置索引截断'),

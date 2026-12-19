@@ -10,7 +10,7 @@ import urllib.request
 import urllib.error
 import uuid
 from .b3_display import description,location,service_query,variant_label
-from .b3_public_names import PUBLIC,internal_name,row_filter,service_public_names
+from .b3_public_names import PUBLIC,internal_name,row_filter,command_catalogue
 from fault_injection.b3.environment import aggregate
 
 
@@ -242,7 +242,7 @@ def main(argv=None, *, transport=None, names=None):
     try:
         catalogue=PUBLIC
         if names is not None:
-            catalogue={k:v for k,v in service_public_names().items() if k in names}
+            catalogue=command_catalogue(names)
         if values.row is not None:row_filter('row'+str(values.row),catalogue)
         routed=argparse.Namespace(**vars(values))
         if values.name:routed.name=internal_name(values.name,catalogue)

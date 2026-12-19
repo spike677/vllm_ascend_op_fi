@@ -9,22 +9,31 @@ from pathlib import Path
 import sys
 from .b3_cli import main as cli_main
 from .records import section,unsection
-from .b3_public_names import PUBLIC,row_filter,service_public_names
+from .b3_public_names import PUBLIC,row_filter,command_catalogue
 
 NAMES=frozenset(PUBLIC)
 
 
-def cfe_text(names=NAMES):
+def cfe_text(names=NAMES, *, resident_task=None):
     lines=['# B.3 validation only, no qualification grant','']
+    options=''
+    if resident_task is not None:
+        from .b3_public_names import resident_entry
+        from fault_injection.b3.service_projection_plan import ROUTED_MODULE
+        public,_=resident_entry(resident_task)
+        if set(names)!={public}:
+            raise ValueError('SERVICE_MIXED_RESIDENT_SCOPE')
+        lines.extend(['# Dedicated routed W4 only. Stop holds all traffic pending an authorized restart.',''])
+        options=' --module-glob '+ROUTED_MODULE
     for name in sorted(names):
         lines.extend(['['+section(name)+']','mechanism = '+name,
-                      '+ = dcatpfi-registry enable #mechanism#',
+                      '+ = dcatpfi-registry enable #mechanism#'+options,
                       '? = dcatpfi-registry status #mechanism#',
                       '- = dcatpfi-registry disable #mechanism#',''])
     return '\n'.join(lines)
 
 
-def main(argv=None, *, names=NAMES, transport=None):
+def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
     p=argparse.ArgumentParser(prog='dcatpfi-registry');commands=p.add_subparsers(dest='action',required=True)
     for action in ('list','show','enable','status','disable'):
         q=commands.add_parser(action)
@@ -37,8 +46,9 @@ def main(argv=None, *, names=NAMES, transport=None):
     q=commands.add_parser('export-cfe');q.add_argument('--output',required=True)
     a=p.parse_args(argv)
     if a.action=='export-cfe':
+        data=cfe_text(names,resident_task=resident_task)
         target=Path(a.output);target.parent.mkdir(parents=True,exist_ok=True)
-        with target.open('x',encoding='utf8',newline='\n') as stream:stream.write(cfe_text(names))
+        with target.open('x',encoding='utf8',newline='\n') as stream:stream.write(data)
         print(json.dumps(dict(path=str(target.resolve()),recipes=len(names),qualification_granted=False)))
         return 0
     name=unsection(a.mechanism) if getattr(a,'mechanism',None) else None
@@ -47,7 +57,7 @@ def main(argv=None, *, names=NAMES, transport=None):
     verb={'list':'list','show':'show','enable':'inject','status':'query','disable':'clean'}[a.action]
     filters=[]
     if getattr(a,'row_class',None):
-        try:row=row_filter(a.row_class,{p:v for p,v in service_public_names().items() if p in names})
+        try:row=row_filter(a.row_class,command_catalogue(names))
         except ValueError as error:print(str(error));return 4
         filters=['--row',str(row)]
     for attr,flag in (('layers','--layers'),('module_glob','--module-glob')):

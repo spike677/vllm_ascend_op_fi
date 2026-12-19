@@ -414,6 +414,35 @@ def service_public_names():
     return result
 
 
+# The ordinary service catalogue and the frozen B.3 names are unchanged.
+# This selector only resolves command syntax. The signed-off scope, permit,
+# actual topology and held recovery policy are checked by the service.
+RESIDENT_CODES='q4-ep-resident-codes'
+RESIDENT_SCALES='q4-ep-resident-scales'
+PACKED_COMMAND='weight.expert_i4_code_offset'
+SCALE_COMMAND='weight.scale_corruption'
+
+
+def resident_entry(task):
+    if task==RESIDENT_CODES:
+        from fault_injection.b3.service_quant_roles import W4_CODE
+        if PACKED_COMMAND in service_public_names() or W4_CODE in INTERNAL_TO_PUBLIC:
+            raise ValueError('SERVICE_DUPLICATE_RESIDENT_NAME')
+        return PACKED_COMMAND,dict(internal_name=W4_CODE,internal_names=[W4_CODE],source_rows=[2],
+                                   kind='library',group='文本',b2_old_names=[],dedicated_only=True)
+    if task==RESIDENT_SCALES:
+        return SCALE_COMMAND,PUBLIC[SCALE_COMMAND].copy()
+    raise ValueError('UNKNOWN_RESIDENT_SCOPE')
+
+
+def command_catalogue(names):
+    if PACKED_COMMAND in names:
+        if set(names)!={PACKED_COMMAND}:
+            raise ValueError('SERVICE_MIXED_RESIDENT_SCOPE')
+        return dict([resident_entry(RESIDENT_CODES)])
+    return {k:v for k,v in service_public_names().items() if k in names}
+
+
 def internal_name(name, catalogue=PUBLIC):
     if name not in catalogue:raise ValueError("B3_UNKNOWN_PUBLIC_NAME")
     return catalogue[name]["internal_name"]

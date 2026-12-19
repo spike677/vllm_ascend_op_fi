@@ -11,7 +11,7 @@ import torch
 from .environment import fingerprint
 from .service_admission import deployment, location_identity
 from .service_catalogue import CONTRACTS, PROJECTION, OVERFLOW_NAME, ROUTING_NAME
-from .service_projection_plan import UNITS
+from .service_projection_plan import UNITS, ROUTED_MODULE
 from .service_expert_reads import GroupedSession
 from .service_expert_storage import LEAVES, OFFSETS
 from .service_reader_bindings import grouped_readers
@@ -23,7 +23,7 @@ from .service_qsa_input import _digest
 from .service_qsa_prebound import Inventory as LinearInventory, Target, ProducerBinding
 
 
-FILTER={'module_glob':'*.mlp.experts.routed_experts'}
+FILTER={'module_glob':ROUTED_MODULE}
 NAMES=('b3.row31.scale_transfer_corruption',)
 PERSISTENT=('b3.row21.weight_scale_corruption',)
 # Explicit development selection. This is never an implicit fallback from a full selection.

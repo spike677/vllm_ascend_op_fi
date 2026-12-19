@@ -29,24 +29,30 @@ def grouped_recipe(controller):
     return getattr(controller,'grouped',False) or getattr(controller,'routed_inputs',False)
 
 
+def bound_recipes(controller):
+    # Dedicated packed codes are never selectable on a general controller.
+    return controller.resident_names if getattr(controller,'resident',False) else RECIPES
+
+
 def site_recipe(controller, name, identity, selected):
     """Report the resolved reader plan. A generic name alone is not a dispatch."""
     site=selected.get('site')
-    result=recipe(name,identity,site)
     if getattr(controller,'resident',False):
-        from .service_ep_resident import SCALE_NAME, POLICY, METHOD
-        if name==SCALE_NAME:
-            result.update(restore='停用后保持整服隔离，需单独授权重启并核验新实例。不能在线恢复。',
-                          recovery=POLICY,requires_restart_authorization=True,
-                          execution_scope='all_routed_w4_only', counts_as_online_clean=False,
-                          consumer=None)
-            if site:
-                descriptor=controller.pinned if selected is controller.current else selected
-                check(descriptor and descriptor['site']==site,'EP_RESIDENT_SITE')
-                readers=descriptor['physical_readers']
-                result.update(consumer=','.join(sorted(set(readers['w13']) | {readers['w2']})),
-                              reader_bindings=readers,physical_binding=METHOD)
+        from .service_ep_resident import POLICY, METHOD, W4_CODE, packed_recipe
+        check(controller.resident_names==(name,),'EP_RESIDENT_RECIPE')
+        result=packed_recipe(site) if name==W4_CODE else recipe(name,identity,site)
+        result.update(restore='停用后保持整服隔离，需单独授权重启并核验新实例。不能在线恢复。',
+                      recovery=POLICY,requires_restart_authorization=True,
+                      execution_scope='all_routed_w4_only', counts_as_online_clean=False,
+                      consumer=None)
+        if site:
+            descriptor=controller.pinned if selected is controller.current else selected
+            check(descriptor and descriptor['site']==site,'EP_RESIDENT_SITE')
+            readers=descriptor['physical_readers']
+            result.update(consumer=','.join(sorted(set(readers['w13']) | {readers['w2']})),
+                          reader_bindings=readers,physical_binding=METHOD)
         return result
+    result=recipe(name,identity,site)
     if not grouped_recipe(controller) or not site:
         return result
     from fault_injection.b3.service_catalogue import CONTRACTS, PROJECTION
@@ -208,7 +214,7 @@ class Controller:
 
     async def inspect(self, action, payload):
         name = payload.get('name')
-        if action == 'inspect' and name not in RECIPES:
+        if action == 'inspect' and name not in bound_recipes(self):
             return reject('SERVICE_RECIPE_NOT_BOUND')
         result = []
         if action == 'status':
@@ -216,10 +222,10 @@ class Controller:
             check(checked(rows, self.members), 'SERVICE_STATUS_FAILED')
             sites = {}
         else:
-            sites = await self.resolve(list(RECIPES) if action == 'list' else [name])
+            sites = await self.resolve(list(bound_recipes(self)) if action == 'list' else [name])
         for index, x in enumerate(self.identity):
             if action == 'list':
-                v = dict(recipes={n: self.metadata(x, n, sites[n]) for n in RECIPES})
+                v = dict(recipes={n: self.metadata(x, n, sites[n]) for n in bound_recipes(self)})
             elif action == 'inspect':
                 v = self.metadata(x, name, sites[name])
             else:
@@ -259,7 +265,7 @@ class Controller:
                 if self.current:
                     return reject('SERVICE_ALREADY_ACTIVE')
                 if (set(payload) - {'owner', 'name', 'target_filter'} or type(payload.get('name')) is not str
-                        or payload['name'] not in RECIPES or
+                        or payload['name'] not in bound_recipes(self) or
                         type(payload.get('owner')) is not str or not payload['owner'].startswith('dcat-')
                         or len(payload['owner']) != 37):
                     return reject('SERVICE_RECIPE_OR_OWNER')

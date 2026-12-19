@@ -191,7 +191,7 @@ class PairedControl:
         require(getattr(self,'resident',False)==ep_resident(),'EP_RESIDENT_DRIFT')
         if ep_resident():
             from .service_ep_resident import FILTER
-            require(self.pair==('q4',2) and scope(),'EP_RESIDENT_CONTROL')
+            require(self.pair==('q4',2) and scope()==self.resident_names,'EP_RESIDENT_CONTROL')
             if action=='enable' and (type(payload) is not dict or payload.get('target_filter')!=FILTER):
                 from .service_control import reject
                 return reject('EXPLICIT_RESTART_SCOPE_REQUIRED',required_filter=FILTER)
@@ -338,6 +338,7 @@ class PairedControl:
         self.ep_routing=ep_routes()
         self.ep_layers=ep_layers()
         self.resident=ep_resident()
+        self.resident_names=scope() if self.resident else ()
         self.replicated_queries=dp_queries()
         self.replicated_snapshots=dp_persistent() or dp_scales()
         self.weight_layers=dp_layers()

@@ -12,7 +12,7 @@ from fault_injection.b3.service_expert_binding import FILTER, Inventory
 from fault_injection.b3.service_expert_domain import inspect_owner, W4_CODE
 from fault_injection.b3.service_expert_ownership import require
 from fault_injection.b3.service_expert_scale_write import OwnerWrites, SCALE_NAME
-from fault_injection.b3.service_quant_roles import semantics
+from fault_injection.b3.service_quant_roles import semantics, signed_offset
 from fault_injection.b3.service_reader_bindings import grouped_readers
 from .service_ep_gather_step import ColumnReaders
 from .service_replica_target import ExpertWriteGroup, expert_inventory
@@ -23,6 +23,18 @@ POLICY='RESTART_REQUIRED'
 METHOD='w4.gmm.allgather.columns.1'
 NAMES=(W4_CODE,SCALE_NAME)
 LIMIT=65536
+
+
+def packed_recipe(site):
+    """Describe the isolated storage variant without borrowing W8 metadata."""
+    spec,bits=signed_offset(W4_CODE)
+    primitive=semantics(W4_CODE)
+    return dict(name=W4_CODE,row=2,handler='expert_i4_code_offset',kind='persistent',
+                role=spec.role.key,scope=site,semantic_version=spec.version,mode=spec.mode,
+                gain=spec.gain,encoding_bits=bits,primitive_id=primitive['primitive'],
+                relation=spec.relation,invariant=spec.invariant,metric=spec.metric,
+                adapter_version=spec.role.version,consumer_role=spec.role.consumer,
+                timing='全组排空后一次写入',dedicated_only=True,qualification_granted=False)
 
 
 def description(identity,report,name):
@@ -91,14 +103,17 @@ def from_group(record,ctx,name,operation):
 
 class Resident:
     """No RPC or traffic control. Called only inside the checked Worker hold."""
-    def __init__(self, cache, runner, identity, ops, report):
+    def __init__(self, cache, runner, identity, ops, report, *, names):
+        require(type(names) is tuple and len(names)==1 and names[0] in NAMES,
+                'EP_RESIDENT_VARIANT')
+        self.names=names
         self.args=(cache,runner,identity,identity['boot'])
         self.rank=identity['rank']
         self.expected=report['expert_slots']
-        self.records={name:description(identity,report,name) for name in NAMES}
+        self.records={name:description(identity,report,name) for name in self.names}
         self.inventory=Inventory(runner,identity,cache,ops,names=(),ep_reader=ColumnReaders,ep_layers=True)
         require(self.inventory.columns and tuple(s.path for s in self.inventory.layers)==
-                tuple(self.records[W4_CODE]['dispatch']['paths']),'EP_RESIDENT_TARGET')
+                tuple(self.records[names[0]]['dispatch']['paths']),'EP_RESIDENT_TARGET')
         self.phase='idle'
         self.binding=self.reader=self.stop_id=None
         self.report=report
@@ -109,7 +124,7 @@ class Resident:
         self.inventory.check_observer()
 
     def sites(self,names):
-        require(self.phase=='idle' and names and set(names)<=set(NAMES),'EP_RESIDENT_NAMES')
+        require(self.phase=='idle' and names and set(names)<=set(self.names),'EP_RESIDENT_NAMES')
         self.check()
         return {k:deepcopy(self.records[k]) for k in names}
 

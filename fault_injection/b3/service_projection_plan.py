@@ -10,6 +10,7 @@ from .service_quant_roles import UNITS
 
 
 RESOURCE = 'projection_targets.json'
+ROUTED_MODULE = '*.mlp.experts.routed_experts'
 FIELDS = {
     'q4': ('layer_types','num_experts','indexer_head_dim','indexer_n_heads','indexer_kv_heads',
            'indexer_compress_ratio','indexer_budget'),

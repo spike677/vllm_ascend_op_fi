@@ -54,8 +54,8 @@ EDGES = MappingProxyType({
 })
 UNITS = MappingProxyType({mode: edge.unit for mode,edge in EDGES.items()})
 
-# This operation has no public command. It is an independent, unqualified
-# storage variant, even when the same addition primitive handles both widths.
+# The isolated routed-expert variant is not a general catalogue entry.
+# Sharing addition arithmetic does not make it interchangeable with W8.
 W4_CODE = 'b3.row2.expert_i4_code_offset'
 _PACKED = Contract('weight',6,'1.0.0','有符号 INT4 各码独立加 {gain}，饱和到 [−8,7]',
                    '保持权重尺度、偏置、映射、打包顺序和非目标分片',

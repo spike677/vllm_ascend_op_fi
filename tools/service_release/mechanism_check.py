@@ -87,6 +87,28 @@ def edge_map(model,rows,descriptors,plans,trace,quant):
 def expert_links(trace,packed):
     # Separate the source calculation, packing, writer, observer and group review.
     # This is not a proof that the caller has obtained an operational permit.
+    from dcatpfi_tools.b3_public_names import (
+        RESIDENT_CODES, RESIDENT_SCALES, command_catalogue, resident_entry, service_public_names,
+    )
+    from fault_injection.b3.service_quant_roles import W4_CODE
+    codes,packed_meta=resident_entry(RESIDENT_CODES)
+    scales,scale_meta=resident_entry(RESIDENT_SCALES)
+    require(packed_meta['internal_name']==W4_CODE and packed_meta['source_rows']==[2]
+            and packed_meta['dedicated_only'] is True and codes not in service_public_names()
+            and scale_meta['internal_name']=='b3.row21.weight_scale_corruption'
+            and scale_meta['source_rows']==[21] and scales!=codes,'COLUMN_COMMANDS')
+    for command,meta in ((codes,packed_meta),(scales,scale_meta)):
+        require(command_catalogue({command})=={command:meta},'COLUMN_NAME_BINDING')
+    held=trace.references('~entry:run ~dedicated_worker:scope ~dedicated_worker:DedicatedWorker.dcat_service '
+        '~dedicated_worker:DedicatedWorker.dcat_visual_step ~control:site_recipe '
+        '~dedicated:PairedControl.command ~ep_resident:description ~ep_resident:review_sites '
+        '~ep_resident:Resident.guard ~ep_resident:Resident.enable ~ep_resident:Resident.step '
+        '~ep_resident:commit_columns ~ep_commit:ColumnCommit.prepare ~ep_commit:ColumnCommit.wrote '
+        '~ep_commit:ColumnCommit.attached ~ep_gather_step:ColumnReaders.activate '
+        '~ep_column_call:ColumnSession.selector ~ep_column_call:ColumnSession.before '
+        '~ep_column_call:ColumnSession.after ~ep_column_call:ColumnSession.finish '
+        '~ep_column_call:reconcile_columns ~ep_commit:ColumnCommit.consumed ~ep_resident:summarize '
+        '~ep_resident:Resident.stop ~ep_commit:ColumnCommit.stopped ~dedicated:PairedControl.terminal_columns')
     common=trace.references('expert_domain:proposal_spec expert_domain:inspect_owner '
         'expert_scale_write:OwnerWrites.install expert_scale_write:OwnerWrites.verify '
         'expert_scale_write:OwnerWrites.observe expert_ownership:operand_slots '
@@ -111,11 +133,15 @@ def expert_links(trace,packed):
         '~ep_gather_return:check_shared_gather')
     return dict(common=common,non_sp_w4_observer=gather,whole_expert_columns=columns,
         replicated_shared_routed_first=routed_first,
-        packed_code=dict(public=None,semantic=packed,
+        dedicated=dict(scope='all_routed_w4_only',recovery='RESTART_REQUIRED',online_clean=False,
+                       authorization_required=True,qualification_granted=False,functions=held),
+        packed_code=dict(public=None,semantic=packed,dedicated_command=codes,task=RESIDENT_CODES,
+        descriptor=trace.references('~ep_resident:packed_recipe quant_roles:signed_offset'),
         computation=trace.references('!primitives:offset_signed_codes expert_encoding:packed_i4_offset '
             'persistent_write:Offset.target persistent_write:translate_codes'),
         writer=trace.references('expert_scale_write:CodeWrite._apply expert_code_write:install')),
-        weight_scale=dict(calculation=trace.references('!primitives:expand_peak expert_encoding:peak_target'),
+        weight_scale=dict(dedicated_command=scales,task=RESIDENT_SCALES,
+            calculation=trace.references('!primitives:expand_peak expert_encoding:peak_target'),
             placement=trace.references('expert_domain:Domain.scale_targets expert_domain:Domain.scale_parts '
                 'expert_w8:targets expert_encoding:scale_floats expert_encoding:scale_words'),
             writer=trace.references('expert_scale_write:ScaleWrite._apply')),

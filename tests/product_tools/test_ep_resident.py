@@ -33,7 +33,7 @@ class ResidentCases(unittest.TestCase):
         case.setUp()
         case.column_env()
         self.view=view=asyncio.run(slots.startup(2))
-        self.owners=[]
+        self.parts=[]
         self.blocks=[]
         self.rows=view['sites']
         from dcatpfi_tools.service_dedicated_gate import ANOMALY,ENTRY
@@ -54,11 +54,9 @@ class ResidentCases(unittest.TestCase):
         for i,row in enumerate(self.rows):
             (cache,runner,identity,boot),_,blocks=slots.owner_fixture(
                 2,i,view=view,sp=False,columns=True)
-            resident=ep.Resident(cache,runner,identity,sys.modules['torch_npu'],row['projection_inventory'])
-            self.owners.append(resident)
+            self.parts.append((cache,runner,identity,sys.modules['torch_npu'],row['projection_inventory']))
             self.blocks.append(blocks)
-            row['sites']=resident.sites(ep.NAMES)
-        self.census=slots.merge_views([view])
+        self.select(ep.SCALE_NAME)
         self.ranks=tuple(r['rank'] for r in self.rows)
         self.boots={str(r['rank']):r['boot'] for r in self.rows}
         self.ctx=Transition(self.census['run'],3,'dcat-'+'e'*32,self.ranks,True,True,False,'enable')
@@ -67,8 +65,16 @@ class ResidentCases(unittest.TestCase):
         self.enterContext(patch.dict(os.environ,DCAT_SERVICE_TRIAL_FILE=str(self.file)))
         self.addCleanup(lambda:self.file.chmod(0o600) if self.file.exists() else None)
 
+    def select(self,name):
+        self.owners=[ep.Resident(*args,names=(name,)) for args in self.parts]
+        for row,worker in zip(self.rows,self.owners,strict=True):
+            row['sites']=worker.sites((name,))
+        self.census=slots.merge_views([self.view])
+
     def grant(self,name):
         import hashlib
+        if name not in self.owners[0].records:
+            self.select(name)
         proof=ep.review_sites(self.census,self.view['identity'],self.rows,name)
         witnesses={r:t['witness'] for r,t in proof['discovery'].items()}
         record=dict(boots=self.boots,expires=int(time.time())+1440,
@@ -79,12 +85,15 @@ class ResidentCases(unittest.TestCase):
                     permit=hashlib.sha256(self.file.read_bytes()).hexdigest())
 
     def test_read_only_rejects_other_variant_or_stale_permission(self):
+        scale=self.owners[0]
         data=self.grant(ep.W4_CODE)
         first,second=self.owners[:2]
-        self.assertNotEqual(first.records[ep.W4_CODE]['witness'],first.records[ep.SCALE_NAME]['witness'])
+        self.assertNotEqual(first.records[ep.W4_CODE]['witness'],scale.records[ep.SCALE_NAME]['witness'])
+        self.assertRaisesRegex(ValueError,'EP_RESIDENT_NAMES',first.sites,(ep.SCALE_NAME,))
+        self.assertRaisesRegex(ValueError,'EP_RESIDENT_VARIANT',ep.Resident,*self.parts[0],names=ep.NAMES)
         self.assertEqual(first.records[ep.W4_CODE]['dispatch']['primitive']['encoding_bits'],4)
         with self.assertRaisesRegex(ValueError,'EP_RESIDENT_GRANT'):
-            first.enable('proposal',self.ctx,ep.SCALE_NAME,self.op,data)
+            scale.enable('proposal',self.ctx,ep.SCALE_NAME,self.op,data)
         self.assertFalse(first.reader)
         self.file.chmod(0o600)
         self.file.unlink()
@@ -102,6 +111,61 @@ class ResidentCases(unittest.TestCase):
             for layout in ('isolated-q4-2x1','isolated-q4-1x2','isolated-v41-2x8'):
                 os.environ['DCAT_DEDICATED_DP']=layout
                 self.assertRaisesRegex(ValueError,'EP_RESTART_DECLARATION_REQUIRED',scope)
+
+    def test_installed_command_selection_and_export(self):
+        from dcatpfi_tools import b3_public_names as names, service_entry, service_install
+        from dcatpfi_tools.b3_registry import cfe_text
+        from contextlib import redirect_stdout,redirect_stderr
+        from io import StringIO
+        from fault_injection.b3.service_quant_roles import signed_offset
+        w8='weight.requant_bias'
+        self.assertNotIn(names.PACKED_COMMAND,names.service_public_names())
+        self.assertEqual(signed_offset(names.service_public_names()[w8]['internal_name'])[1],8)
+        self.assertRaisesRegex(ValueError,'MIXED_RESIDENT',names.command_catalogue,
+                               {w8,names.PACKED_COMMAND})
+        self.assertRaisesRegex(ValueError,'MIXED_RESIDENT',cfe_text,{w8},resident_task=names.RESIDENT_CODES)
+        self.assertNotIn('--module-glob',cfe_text())
+        self.enterContext(patch.object(service_install,'check_owners',return_value=None))
+        self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_DP='isolated-q4-2x2',
+                                    DCAT_DEDICATED_RECOVERY=ep.POLICY))
+        for k in ('DCAT_CAPABILITY_DEPLOYMENT','DCAT_B3_URL'):
+            os.environ.pop(k,None)
+        for task in (names.RESIDENT_CODES,names.RESIDENT_SCALES):
+            public,entry=names.resident_entry(task)
+            os.environ['DCAT_DEDICATED_TASK']=task
+            path=self.file.parent/(task+'.txt')
+            with patch.object(sys,'argv',['dcatpfi-registry','export-cfe','--output',str(path)]), \
+                    redirect_stdout(StringIO()),redirect_stderr(StringIO()):
+                for key,value in (('DCAT_B3_URL','http://127.0.0.1'),('DCAT_DEDICATED_RECOVERY',''),
+                                  ('DCAT_DEDICATED_DP','isolated-q4-2x1')):
+                    with patch.dict(os.environ,{key:value}):
+                        self.assertEqual(service_entry.registry(),4)
+                        self.assertFalse(path.exists())
+                self.assertEqual(service_entry.registry(),0)
+            lines=path.read_text().splitlines()
+            self.assertEqual([x for x in lines if x.startswith('mechanism = ')],['mechanism = '+public])
+            self.assertEqual([x for x in lines if x.startswith('+ = ')],
+                             ['+ = dcatpfi-registry enable #mechanism# --module-glob '+ep.FILTER['module_glob']])
+            self.assertIn('restart',' '.join(lines))
+            self.assertEqual(names.command_catalogue({public})[public],entry)
+
+    def test_weight_transfer_preserves_version_on_inference_call(self):
+        from fault_injection.b3.service_expert_code_write import _WeightBlocks
+        from fault_injection.b3.service_persistent_write import Offset
+        import torch
+        for dtype,bits,gain in ((torch.int32,4,6),(torch.int8,8,96)):
+            tensor=torch.zeros((1,1,65536//torch.empty((),dtype=dtype).element_size()+1),dtype=dtype)
+            size=tensor.untyped_storage().nbytes()
+            before=tensor._version
+            with torch.inference_mode():
+                blocks=_WeightBlocks(tensor,Offset(bits,gain),size)
+                pos=0
+                for raw in blocks.inputs():
+                    blocks.write(pos,raw,b'\x7f'*len(raw))
+                    pos+=len(raw)
+                self.assertEqual(pos,size)
+                self.assertEqual(tensor._version,before+2)
+                self.assertEqual(tensor.numpy().tobytes(),b'\x7f'*size)
 
     def test_all_declared_w4_code_layers(self):
         self.run_scope(ep.W4_CODE)
@@ -159,12 +223,23 @@ class ResidentCases(unittest.TestCase):
                          (True,False,False))
 
     def test_stages_through_the_exclusive_controller(self):
-        self.through_cli(False)
+        self.check_packed_cli(False)
 
     def test_registry_through_the_exclusive_controller(self):
-        self.through_cli(True)
+        self.check_packed_cli(True)
 
-    def through_cli(self,registry):
+    def check_packed_cli(self,registry):
+        from tools.service_validation import paired_resident as review
+        data=self.through_cli(registry,ep.W4_CODE)
+        result=review.replay(**data,variant=ep.W4_CODE)
+        self.assertEqual(result['variant'],ep.W4_CODE)
+        self.assertTrue(result['reads']['reader_records_replayed'])
+        self.assertFalse(result['recovery_proven'])
+        self.assertRaisesRegex(ValueError,'COLUMN_VARIANT',review.replay,**data)
+        data['show']['ranks'][1]['value']['recipe']['gain']=96
+        self.assertRaisesRegex(ValueError,'COLUMN_PACKED_CONTRACT',review.replay,**data,variant=ep.W4_CODE)
+
+    def through_cli(self,registry,name=ep.SCALE_NAME):
         from types import SimpleNamespace as NS
         from copy import copy
         from test_dedicated_wide import in_process
@@ -174,7 +249,10 @@ class ResidentCases(unittest.TestCase):
         from contextlib import redirect_stdout
         from io import StringIO
         import torch
-        name=ep.SCALE_NAME
+        from dcatpfi_tools.b3_public_names import RESIDENT_CODES, RESIDENT_SCALES, resident_entry
+        task=RESIDENT_CODES if name==ep.W4_CODE else RESIDENT_SCALES
+        public,metadata=resident_entry(task)
+        self.assertEqual(metadata['internal_name'],name)
         self.grant(name)
         permit_bytes=self.file.read_bytes()
         root=self.file.parent
@@ -276,7 +354,7 @@ class ResidentCases(unittest.TestCase):
         gate.abort=lambda reason:dp.PairGate.abort(gate,reason)
         dp.save(root/'open',dict(run=self.ctx.service))
         self.enterContext(patch.dict(os.environ,DCAT_SERVICE_PROFILE='q4',DCAT_DISCOVERY_RUN_ID=self.ctx.service,
-                                    DCAT_DEDICATED_TASK='q4-ep-resident-scales',
+                                    DCAT_DEDICATED_TASK=task,
                                     DCAT_DEDICATED_RECOVERY=ep.POLICY,DCAT_DEDICATED_DP='isolated-q4-2x2'))
         self.enterContext(patch.object(dp,'lease',in_process))
         self.enterContext(patch.object(dp,'frontend',return_value=local))
@@ -284,7 +362,9 @@ class ResidentCases(unittest.TestCase):
         def run(action,**kw):
             return asyncio.run(controller.command(action,kw))
         request=dict(name=name,owner=self.ctx.owner)
-        public='weight.scale_corruption'
+        other=RESIDENT_CODES if task==RESIDENT_SCALES else RESIDENT_SCALES
+        with patch.dict(os.environ,DCAT_DEDICATED_TASK=other):
+            self.assertRaisesRegex(ValueError,'EP_RESIDENT_CONTROL',run,'status')
         self.enterContext(patch.dict(os.environ,DCAT_B3_OPERATIONS=str(root/'ops')))
         os.environ.pop('DCAT_CAPABILITY_DEPLOYMENT',None)
         def command(cli,verb,*args):
@@ -301,11 +381,25 @@ class ResidentCases(unittest.TestCase):
                 self.assertIn('重启',out)
             return result
         cli=b3_registry if registry else b3_cli
+        listing=StringIO()
+        with redirect_stdout(listing):
+            rc=cli.main(['list'],names={public},transport=lambda action,payload:run(action,**payload))
+        self.assertEqual(rc,0,listing.getvalue()[:220])
+        self.assertIn(public,listing.getvalue())
+        self.assertIn('重启',listing.getvalue())
+        self.assertNotIn('weight.requant_bias',listing.getvalue())
+        self.assertEqual(run('enable',name='b3.row2.weight_requant',owner=self.ctx.owner,
+                             target_filter=ep.FILTER)['exit_code'],4)
         shown=command(cli,'show')
         self.assertEqual(shown['exit_code'],0,shown.get('code'))
         recipe=shown['ranks'][0]['value']['recipe']
         self.assertEqual((recipe['execution_scope'],recipe['recovery']),('all_routed_w4_only',ep.POLICY))
         self.assertIn('重启',recipe['restore'])
+        self.assertEqual(recipe['name'],name)
+        if name==ep.W4_CODE:
+            self.assertEqual((recipe['gain'],recipe['encoding_bits'],recipe['dedicated_only']),(6,4,True))
+            self.assertIs(type(recipe['gain']),int)
+            self.assertFalse(recipe['qualification_granted'])
         self.assertEqual(len(shown['ranks'][0]['value']['targets']),40)
         self.assertEqual(run('enable',**request)['exit_code'],4)
         self.assertFalse(log)

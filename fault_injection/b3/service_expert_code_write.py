@@ -29,7 +29,12 @@ class _WeightBlocks:
         self.size=size
         self.reader=None
         if value.device.type=='cpu':
-            self.flat=value.detach().view(torch.uint8).reshape(-1)
+            # A dtype view created under inference_mode can have its own
+            # inference identity even when the writer is versioned. Preserve
+            # the original dtype and shared version counter for CPU copies.
+            self.width=value.element_size()
+            require(self.block%self.width==0,'EP_CODE_WIDTH')
+            self.flat=value.reshape(-1)
         else:
             from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageReader
             self.reader=PhysicalStorageReader(value,maximum_bytes=size,packed_nz_int32=offset.bits==4)
@@ -42,7 +47,7 @@ class _WeightBlocks:
             yield from self.reader.chunks(block_bytes=self.block)
             return
         for i in range(0,self.size,self.block):
-            yield self.flat[i:i+self.block].numpy().tobytes()
+            yield self.flat[i//self.width:(i+self.block)//self.width].numpy().tobytes()
 
     def write(self, at, raw, target):
         import torch
@@ -50,9 +55,10 @@ class _WeightBlocks:
         require(type(at) is int and 0<=at<self.size and at%self.block==0
                 and n==len(target)==min(self.block,self.size-at),'EP_CODE_RANGE')
         if self.reader is None:
-            portion=self.flat[at:at+n]
+            require(at%self.width==n%self.width==0,'EP_CODE_WIDTH')
+            portion=self.flat[at//self.width:(at+n)//self.width]
             require(portion.numpy().tobytes()==raw,'EP_CODE_SOURCE')
-            portion.copy_(torch.frombuffer(bytearray(target),dtype=torch.uint8))
+            portion.copy_(torch.frombuffer(bytearray(target),dtype=self.flat.dtype))
             require(portion.numpy().tobytes()==target,'EP_CODE_READBACK')
             return
         # The persistent adapter owns this transfer. The reader checks
