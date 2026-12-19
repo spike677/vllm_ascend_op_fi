@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 import replica_cold as cold
 import visual_cases as cases
 from visual_discovery import BASE, OUT, save, COMMAND as SINGLE, V41, image_span
-from replica_resources import attest
+from replica_resources import attest, snapshot_exit
 from dcatpfi_tools.service_socket import call
 from dcatpfi_tools.b3_public_names import service_public_names
 from dcatpfi_tools.records import section
@@ -123,7 +123,8 @@ API_ARGS=[] if API_COUNT is None else ['--api-server-count',str(API_COUNT)]
 # The dedicated V1 diagnostic must leave time for both Workers to exit.
 # The outer guard and the tester's 100 second exit wait remain unchanged.
 FFN_SAMPLE=NUMERIC and PROFILE.get('protocol') in ('v41-batched-shared','v41-batched-routed')
-WAIT_V1=ROUNDING or FFN_SAMPLE or (FIXED and V41)
+EXIT_PROOF=snapshot_exit(PROFILE,V41,os.environ.get('VLLM_WORKER_SHUTDOWN_TIMEOUT_SECONDS'))
+WAIT_V1=ROUNDING or FFN_SAMPLE or (FIXED and V41) or bool(EXIT_PROOF)
 EXIT_ARGS=['--shutdown-timeout','40'] if WAIT_V1 else []
 COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+EXIT_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
@@ -206,7 +207,10 @@ def check():
         require(args.api_server_count==API_COUNT,'CLI_API_COUNT')
     args.model=args.model_tag
     cfg=AsyncEngineArgs.from_cli_args(args)
-    if WAIT_V1:
+    if EXIT_PROOF:
+        require(V41 and SNAPSHOTS and not NUMERIC and not V41_BATCH and cfg.shutdown_timeout==40
+                and len(EXERCISES)==2,'SNAPSHOT_EXIT_PROFILE')
+    elif WAIT_V1:
         require(V41 and V41_BATCH and cfg.shutdown_timeout==40 and len(EXERCISES)==(1 if ROUNDING or GATE_GAIN else 2 if FIXED else 3),
                 'MEASUREMENT_EXIT_PROFILE')
     require(dp.environment()==ROOT and not SOCKET.exists(),'ISOLATION')
@@ -372,7 +376,7 @@ def check():
             activities=[profiler.ProfilerActivity.CPU,profiler.ProfilerActivity.NPU],
             record_shapes=False,profile_memory=False,with_stack=False,
             on_trace_ready=None,experimental_config=None)
-    save('precheck',dict(argv=COMMAND,tp_profile=TRACE,numeric_sample=NUMERIC,paired_control=paired_control(),software=software(),sources=sources,variants=PUBLIC,trial=False,
+    save('precheck',dict(argv=COMMAND,**EXIT_PROOF,tp_profile=TRACE,numeric_sample=NUMERIC,paired_control=paired_control(),software=software(),sources=sources,variants=PUBLIC,trial=False,
                           preprocessing=image_span() if V41 else None,
                           devices_used=False,control=False,plugin=False,qualification_granted=False))
 
@@ -697,7 +701,7 @@ def control_wave(index):
 
 def run():
     start=time.monotonic()
-    save('starting',dict(argv=COMMAND,tp_profile=TRACE,numeric_sample=NUMERIC,run=RUN,plugin=False,qualification_granted=False))
+    save('starting',dict(argv=COMMAND,**EXIT_PROOF,tp_profile=TRACE,numeric_sample=NUMERIC,run=RUN,plugin=False,qualification_granted=False))
     proc=sp.Popen(COMMAND)
     done=[]
     try:

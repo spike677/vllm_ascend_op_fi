@@ -1224,6 +1224,16 @@ def review(folder, *, interrupted=False):
         apis=doc('startup')
         api,=apis
         args=pre['argv']
+        exit_report={}
+        if v41 and snapshots:
+            from tools.service_validation.replica_archive import exit_budget
+            started=doc('starting')
+            if '--shutdown-timeout' in args or any('worker_timeout' in s for s in (pre,started)):
+                exit_report['exit_budget']=exit_budget(pre,started,22)
+            else:
+                # Older sealed jobs used the framework default. An idle
+                # receipt before termination cannot prove a graceful exit.
+                exit_report['exit_budget']=None
         require(args==doc('starting')['argv'] and args[:2]==['vllm','serve']
                 and api['scheduler_sources']==pre['sources'] and api['dedicated'] and
                 not api['plugin'] and not api['bindings'] and api['frontend']['engines']==([0,1] if ep else [0])
@@ -1360,7 +1370,7 @@ def review(folder, *, interrupted=False):
         return dict(schema=1, archive=evidence['local_archive_sha256'], wheel=build['sha256'],
                     manifest=sha(plan), implementation=expected, run=run, release=release,
                     model=actual['model'], image=actual['image'], cycles=cycles, scope=FILTER,
-                    pre_grant=controls, protocol=task,
+                    pre_grant=controls, protocol=task, **exit_report,
                     **({'interrupted':failed} if interrupted else {}),
                     **({'exercise':profile['exercise']} if focus else {}),
                     dedicated=True, partial_scope=True, yellow_elf=False, qualification_granted=False,
@@ -1377,6 +1387,7 @@ def review(folder, *, interrupted=False):
                                                       for x in cycles if x['variant']==n)],
                     reviewer={p.name:sha(p.read_bytes()) for p in
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
+                               *((Path(__file__).with_name('replica_archive.py'),) if exit_report.get('exit_budget') else ()),
                                *((Path(projection_numeric.__file__),) if numeric else ()),
                                *((Path(ep_input_review.__file__),) if routed else ()),
                                *((Path(routed_numeric.__file__),) if numeric and (layered or routed) else ()),

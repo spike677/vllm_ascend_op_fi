@@ -134,6 +134,19 @@ class ChildBudget(unittest.TestCase):
             self.assertNotIn(key,driver.child_env())
 
 class ExitBudget(unittest.TestCase):
+    def test_v1_snapshot_profiles_use_the_configured_worker_timeout(self):
+        from replica_resources import snapshot_exit
+        for entry in ('v41-snapshots','v41-shared-snapshots'):
+            profile=dict(protocol=entry,model='v41')
+            self.assertEqual(snapshot_exit(profile, True, '22'), {'worker_timeout':'22'})
+            for override in (None, 22, '0', '40'):
+                with self.assertRaisesRegex(ValueError,'V41_SNAPSHOT_EXIT_PROFILE'):
+                    snapshot_exit(profile, True, override)
+            with self.assertRaisesRegex(ValueError,'V41_SNAPSHOT_EXIT_PROFILE'):
+                snapshot_exit(profile, False, '22')
+        for protocol in ('v41-batched-queries','qsa-snapshots','q4-dp-persistent'):
+            self.assertEqual(snapshot_exit(dict(protocol=protocol),protocol.startswith('v41'),None), {})
+
     def test_worker_budget_is_distinct_and_bound(self):
         from replica_archive import exit_budget
         original = dict(argv=['vllm', 'serve', '--shutdown-timeout', '40'], worker_timeout='22')
