@@ -1,0 +1,204 @@
+"""Drive or replay a route exercise against an already authorized, isolated service.
+
+Only the existing CLI and its receipts are used. No grant, discovery RPC,
+server lifecycle or retry is implemented here. The caller owns the guarded
+window and saves command and request receipts before returning from each call.
+"""
+from .dedicated_review import require, check_members
+from . import paired_q4 as paired
+
+
+def route_label(public, program):
+    require(program in ('dcat','dcatpfi-registry'),'ROUTE_PROGRAM')
+    return ('dcat-' if program=='dcat' else 'cfe-')+public.split('.')[-1]
+
+
+def commands(name,public,program):
+    from dcatpfi_tools.records import section
+    from dcatpfi_tools.b3_public_names import service_public_names
+    from fault_injection.b3.service_expert_binding import EP_FILTER,ROUTE_NAMES
+    require(name in ROUTE_NAMES and service_public_names()[public]['internal_name']==name,
+            'ROUTE_PUBLIC')
+    label=route_label(public,program)
+    registry=program=='dcatpfi-registry'
+    selector=section(public) if registry else public
+    return label,dict(show=[program,'show',selector],
+            open=[program,'enable' if registry else 'inject',selector,
+                  '--module-glob',EP_FILTER['module_glob']],
+            query=[program,'status' if registry else 'query',selector],
+            clean=[program,'disable' if registry else 'clean',selector])
+
+
+def verify_listing(reply,api,grant,name,public,*,phase='list',active=None):
+    """The catalogue and both CLIs must resolve the same installed role."""
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    from fault_injection.b3.service_expert_binding import routing_reader
+    spec=CONTRACTS[name]
+    listing=phase=='list'
+    require(reply.get('exit_code')==0 and not reply.get('status_unknown')
+            and not reply.get('recovery_required'),'ROUTE_UNVERIFIED_COMMAND')
+    require(phase in ('list','show','query') and (phase=='query')==(active is not None)
+            and reply['service']==api['frontend']['run'] and reply['identity']==api['identity']
+            and reply['exit_code']==0 and reply['active_key']==active
+            and reply['qualification_granted'] is False and reply['inflight']==0
+            and reply['public_name']==(None if listing else public)
+            and reply['command']['verb']==phase,'ROUTE_CLI_SCOPE')
+    check_members(reply['ranks'],api['members'],[w['boot'] for w in api['identity']])
+    if listing:
+        require(reply['public_catalogue'][public]['internal_name']==name and
+                set(reply['sites'][name]['discovery'])==set(map(str,api['members'])),
+                'ROUTE_CATALOGUE')
+    for rank,status in zip(api['sites'],reply['ranks'],strict=True):
+        r=str(status['rank'])
+        binding=rank['sites'][name]
+        dispatch=binding['dispatch']
+        require(rank['rank']==status['rank'] and grant['boots'][r]==rank['boot']
+                and binding['witness']==grant['targets'][name][r],'ROUTE_IDENTITY')
+        info=status['value']
+        if listing:
+            resolved=reply['sites'][name]['discovery'][r]
+            require(all(resolved[k]==binding[k] for k in
+                    ('rank','site','ticket','witness','method','ownership','dispatch')),
+                    'ROUTE_RESOLUTION')
+            info=info['recipes'][name]
+        if phase!='query':
+            require(info['supported'] is True,'ROUTE_UNAVAILABLE')
+        recipe=info['recipe']
+        require(recipe['name']==name and recipe['role']==spec.role.key
+                and recipe['semantic_version']==spec.version
+                and recipe['reader_bindings']==dispatch['readers']
+                and recipe['routing_reader']==dispatch['routing_reader']==routing_reader(spec),
+                'ROUTE_RECIPE')
+
+
+def check_catalogue(doc,api,permit,name,public):
+    require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),'ROUTE_LIST_CLI')
+    verify_listing(doc('catalogue'),api,permit,name,public)
+
+
+def replay_entry(doc,api,permit,name,public,program,waves):
+    """Verify full invocations independently of the old two-worker harness."""
+    label,argv=commands(name,public,program)
+    check_catalogue(doc,api,permit,name,public)
+    active=doc(label+'-open')['active_key']
+    require(active['key'][0]==api['frontend']['run'] and active['key'][3]==name
+            and active['key'][1]==active['owner'] and active['name']==name,'ROUTE_COMMAND_OWNER')
+    for suffix in ('show','open',*(f'query-{i}' for i in range(waves)),'clean'):
+        key=label+'-'+suffix
+        phase=suffix.split('-')[0]
+        require(doc(key+'-command')==dict(exit=0,argv=argv[phase]),'ROUTE_COMMAND')
+        reply=doc(key)
+        if phase in ('query','show'):
+            verify_listing(reply,api,permit,name,public,phase=phase,
+                           active=active if phase=='query' else None)
+        else:
+            require(reply['public_name']==public and reply['exit_code']==0
+                    and reply['command']['verb']==('inject' if phase=='open' else 'clean')
+                    and reply['command']['name']==public and reply['command']['layers'] is None
+                    and reply['command']['module_glob']==(argv['open'][-1] if phase=='open' else None)
+                    and reply['active_key']==(active if phase=='open' else None),'ROUTE_REPLY')
+    return dict(label=label,argv=argv,queries=waves,verified_members=api['members'])
+
+
+def check_active(status,api,active):
+    """Tie a last read to the exact active key before invoking compare-and-clean."""
+    require(status.get('exit_code')==0 and not status.get('status_unknown')
+            and not status.get('recovery_required')
+            and status.get('service')==api['frontend']['run'] and status.get('identity')==api['identity']
+            and status.get('active_key')==active and status.get('inflight')==0,
+            'ROUTE_ISOLATION_REQUIRED')
+    check_members(status['ranks'],api['members'],[w['boot'] for w in api['identity']])
+    for item in status['ranks']:
+        value=item['value']
+        report=value['report']
+        require(value['owner']==active['owner'] and report['open_step'] is False and
+                report['recovery_required'] is False and report['idle'] is False and
+                type(report['pins']) is int and report['pins']>0,'ROUTE_OWNER_UNPROVEN')
+
+
+def _entry(io,*,run,installed,expected,variant,public,program):
+    """One manual entry in a guarded test. Calls only the supplied trial transport.
+
+    The caller has already launched, verified the isolated scope, registered
+    the permit, issued list and warmed up. No entry point here issues a grant
+    or creates a second control channel. A missing command reply is terminal.
+    """
+    import time
+    from fault_injection.b3.service_snapshot_ownership import Owners
+    from .dedicated_review import switch
+    from .visual_cases import cases
+    doc=io.doc
+    apis=doc('startup')
+    census=paired.startup(apis,run=run,installed=installed,expected=expected)
+    members=Owners.bind(census,apis[0]['identity'])
+    permit=doc('permit-scope')
+    paired.check_route_permit(apis,census,variant,permit)
+    require(permit['expires']>time.time(),'ROUTE_PERMIT_EXPIRED')
+    label,argv=commands(variant,public,program)
+    check_catalogue(doc,apis[0],permit,variant,public)
+    samples=cases(False)
+    require(not io.started(label),'ROUTE_CHECKPOINT_EXISTS')
+
+    def command(phase,action):
+        tag=label+'-'+phase
+        io.command(tag,argv[action])
+        require(doc(tag+'-command')==dict(argv=argv[action],exit=0),'ROUTE_COMMAND')
+        return doc(tag)
+
+    def idle(phase):
+        tag=label+'-'+phase
+        io.idle(tag)
+        paired.audit(doc(tag),apis)
+
+    idle('before')
+    shown=command('show','show')
+    verify_listing(shown,apis[0],permit,variant,public,phase='show')
+    io.infer(label+'-base',samples[0])
+    idle('after-base')
+    # Once issued, the operation is never replayed by this driver.
+    opened=command('open','open')
+    active=opened['active_key']
+    key=active['key']
+    require(key[0]==run and key[3]==variant==active['name'] and key[1]==active['owner'],
+            'ROUTE_COMMAND_OWNER')
+    switch(opened,key,apis,'enable',permit)
+    first_error=None
+    try:
+        for i,indices in enumerate(samples):
+            io.infer(label+'-wave-'+str(i),indices)
+            reply=command('query-'+str(i),'query')
+            verify_listing(reply,apis[0],permit,variant,public,phase='query',active=active)
+            for row in reply['ranks']:
+                r=row['value']['report']
+                require(not (r['first_failure'] or r['rejected'] or r['pending_join']
+                             or r['attempts']['failed'] or r['recovery_required']),'ROUTE_REPORT_FAILED')
+    except BaseException as exc:
+        first_error=exc
+        raise
+    finally:
+        try:
+            io.status(label+'-before-clean')
+            check_active(doc(label+'-before-clean'),apis[0],active)
+            result=command('clean','clean')
+            switch(result,key,apis,'disable',permit)
+            idle('idle')
+        except BaseException as cleanup:
+            if first_error is not None:
+                raise first_error from cleanup
+            raise
+    io.infer(label+'-restored',samples[0])
+    idle('final')
+    return paired.cycle(doc,apis,permit,variant=variant,program=program,public=public,
+                        owners=members)
+
+
+def execute_entry(io,**settings):
+    """Any failure stops this executor. Retain the first exception across isolation."""
+    try:
+        return _entry(io,**settings)
+    except BaseException as error:
+        try:
+            io.isolate()
+        except BaseException as isolation:
+            raise error from isolation
+        raise

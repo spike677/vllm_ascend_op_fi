@@ -152,7 +152,9 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
                 and tuple(map(len,owners.tp))==(2,2),'PAIRED_ROUTE_SCOPE')
         _,routes=descriptions()
         target,=[c for c in routes if c['name']==variant and c['public']==public]
+        from .paired_routes import replay_entry
         result=grouped_cycle(doc,apis,permit,target,program=='dcatpfi-registry',owners=owners)
+        result['commands']=replay_entry(doc,apis[0],permit,variant,public,program,len(result['waves']))
     elif contract is not None:
         require(contract['public']==public and bool(weight_layers)==(contract['mode']=='weight'),
                 'PAIRED_WEIGHT_SELECTION')
