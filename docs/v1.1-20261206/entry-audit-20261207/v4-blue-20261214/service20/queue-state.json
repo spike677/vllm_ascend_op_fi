@@ -22,7 +22,8 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
+  "current_window": null,
+  "last_window": {
     "name": "qprod129",
     "manual": true,
     "scope": "Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度。仅补 W13 定尺度第 11、37 行各 4 处参考差异的坐标、分段和算术证据。",
@@ -36,51 +37,31 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "GUARDED",
+    "status": "ROUTED_FIXED_REPLAY_RELEASED",
     "check": "9420861b78716465066507830e39339dca512c5c1638ab6b40eca56f461311ea",
     "controller": 797574,
     "guard": 1797645987.011016,
-    "deadline": 1797649587.011016
-  },
-  "last_window": {
-    "name": "vprod128",
-    "manual": true,
-    "scope": "V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。仅第 11 行共享门投影定尺度增益独立 dcat 算术回放。",
-    "wheel": "3da64941135955b74721a76036eb7774667cdf6b1d39956e06074575c92a2c16",
-    "inputs": "75b0c1cfed2e705ecfbcc0ea626e4d4cbe7a0d60c8d7d1d226233a9580e79ed6",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod128",
-    "cards": [
-      2,
-      5
-    ],
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false,
-    "status": "GATE_GAIN_REPLAY_RELEASED",
-    "check": "239f266c959c5d17f9a7ab9d2856f9055e0f8cd7e82605436c026a17a2f2f7ff",
-    "controller": 738011,
-    "guard": 1797645440.1528053,
-    "deadline": 1797649040.1528053,
+    "deadline": 1797649587.011016,
     "checkpoint": "RELEASED",
     "guard_ended": true,
-    "ended": 1797645665.1840508,
+    "ended": 1797646874.2470913,
     "no_process_after": true,
     "health_after": [
       "OK",
       "OK"
     ],
     "after_home_gib": 71,
-    "checkpoint_shards": 0,
-    "archive": "29574c943652b9f347b51be6d8c72a9de1741b3678e4cbb6ab0d60394c6bf38f",
+    "checkpoint_shards": 14,
+    "archive": "4883092aa61af24c83c1150313b8cd0748868c775f5f89a881342d9f09fccc76",
     "release": {
-      "completed": 1,
-      "elapsed": 211.3219609010266,
+      "completed": 2,
+      "elapsed": 829.3258175239898,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 0,
-    "summary": "vprod128 已释放。17/17 完成，每秩 100 次实改、200 次读取。第 11 行 4/51200 处差异均在除法后落在半整数，重放差异 0。恢复通过。第 379–386 行保留退出阶段异常。",
-    "report": "vprod128-review.json"
+    "summary": "Qwen4 专用 DP2×TP1/EP2，W13 定尺度第 11、37 行 dcat 2/2，40 层两秩各 80 份样本。各 4 个参考差异来自 2 个来源事件，均可按设备商重现，重放码差异 0。18/18 完成，两项状态、同题首轮恢复和审计通过。",
+    "report": "qprod129-review.json"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -6737,6 +6718,46 @@
       "guard_stops": 0,
       "summary": "Qwen4 第 11、37 行 W13 各 160 个取样，双秩每项 4/327680 处 CPU 编码差异，分别见物理层 5、13。另 11 行物理层 28 原码差异。尺度不变，18/18 完成，消费与恢复通过。原件保留，差异不作零。",
       "report": "qprod127r-review.json"
+    },
+    {
+      "name": "vprod128",
+      "manual": true,
+      "scope": "V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。仅第 11 行共享门投影定尺度增益独立 dcat 算术回放。",
+      "wheel": "3da64941135955b74721a76036eb7774667cdf6b1d39956e06074575c92a2c16",
+      "inputs": "75b0c1cfed2e705ecfbcc0ea626e4d4cbe7a0d60c8d7d1d226233a9580e79ed6",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod128",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "GATE_GAIN_REPLAY_RELEASED",
+      "check": "239f266c959c5d17f9a7ab9d2856f9055e0f8cd7e82605436c026a17a2f2f7ff",
+      "controller": 738011,
+      "guard": 1797645440.1528053,
+      "deadline": 1797649040.1528053,
+      "checkpoint": "RELEASED",
+      "guard_ended": true,
+      "ended": 1797645665.1840508,
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "after_home_gib": 71,
+      "checkpoint_shards": 0,
+      "archive": "29574c943652b9f347b51be6d8c72a9de1741b3678e4cbb6ab0d60394c6bf38f",
+      "release": {
+        "completed": 1,
+        "elapsed": 211.3219609010266,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "vprod128 已释放。17/17 完成，每秩 100 次实改、200 次读取。第 11 行 4/51200 处差异均在除法后落在半整数，重放差异 0。恢复通过。第 379–386 行保留退出阶段异常。",
+      "report": "vprod128-review.json"
     }
   ],
   "preflight_refusals": [
@@ -6797,10 +6818,10 @@
     ],
     "stage": "P2_4_4_Q_ROUTED_FIXED_NUMERIC",
     "scheduled": false,
-    "active": "qprod129",
-    "latest": "vprod128",
-    "next_action": "只监看 qprod129，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "updated_at": "2026-12-19T10:16:38+08:00",
+    "active": null,
+    "latest": "qprod129",
+    "next_action": "dev129 先重核四个镜像离库安装与 41 行版本关联。只读检查不装载模型，不开设备窗。",
+    "updated_at": "2026-12-19T10:23:31+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8364,12 +8385,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T10:16:38+08:00",
+    "at": "2026-12-19T10:23:31+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "只监看 qprod129，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "status": "qprod129 守卫 797574，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
+    "action": "dev129 先重核四个镜像离库安装与 41 行版本关联。只读检查不装载模型，不开设备窗。",
+    "status": "Qwen4 专用 DP2×TP1/EP2，W13 定尺度第 11、37 行 dcat 2/2，40 层两秩各 80 份样本。各 4 个参考差异来自 2 个来源事件，均可按设备商重现，重放码差异 0。18/18 完成，两项状态、同题首轮恢复和审计通过。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9797,7 +9818,10 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev128.md": "8756805345b39b677dd01e34a232530b214179e2c7dfc7eb467c629f57a130c9",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev128.json": "711d18c1100bc0e4bd84557ce7d7feb67c7c9a465ed8dec5a1c265399c5efda4",
       "tests/product_tools/projection_wheel_control.py": "63bc0ef22c162477ebcf699e17b78be531d325a1bed73599c9b0afeadbf6baf7",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-calculation-review129.json": "e904f97c5b3c0aa706d87ce138702a2917030b79062ff44d44d278ca9c75e090"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-calculation-review129.json": "e904f97c5b3c0aa706d87ce138702a2917030b79062ff44d44d278ca9c75e090",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod129-review.json": "86807f890b44f769b0946f349129f6c13b6e3bcf758d939029c2037fab0c8f21",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod129-impact.json": "f0ba9d745dcea888bed8b1c63e9c775e157dcfb63c8b14b51c7e6b93326bb29c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod129-numeric.json": "299202dad36ba26ad68c955b1f0ddfd4ee60840792f204bf8f1dd75ddcff553a"
     },
     "preflight_only": [
       "qkl12",
@@ -15821,7 +15845,7 @@
     "dev129": {
       "job": "qprod129",
       "scope": "Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度。仅补 W13 定尺度第 11、37 行各 4 处参考差异的坐标、分段和算术证据。",
-      "stage": "GUARDED",
+      "stage": "ROUTED_FIXED_REPLAY_RELEASED",
       "inputs": "ded4cbf2e5975cd4c655d01fc2a8393d49870a46dc2a0aab29647f76159f9988",
       "wheel": "2446b9b4d3885435aeedb214218c55cdb14a93c93a1b956b2c7b1c7ef89a4ac9",
       "commit": "b62ac0ed5d38a3a1ebdf293614b32e7ac310d9b4",
@@ -15832,7 +15856,57 @@
       ],
       "qualification_granted": false,
       "check_state": "da958ea21c0e7ffa63839079c07932bc299e8262110ddf03f7b3aa8261fadf11",
-      "precheck": "9420861b78716465066507830e39339dca512c5c1638ab6b40eca56f461311ea"
+      "precheck": "9420861b78716465066507830e39339dca512c5c1638ab6b40eca56f461311ea",
+      "window": {
+        "name": "qprod129",
+        "manual": true,
+        "scope": "Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度。仅补 W13 定尺度第 11、37 行各 4 处参考差异的坐标、分段和算术证据。",
+        "wheel": "2446b9b4d3885435aeedb214218c55cdb14a93c93a1b956b2c7b1c7ef89a4ac9",
+        "inputs": "ded4cbf2e5975cd4c655d01fc2a8393d49870a46dc2a0aab29647f76159f9988",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod129",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "ROUTED_FIXED_REPLAY_RELEASED",
+        "check": "9420861b78716465066507830e39339dca512c5c1638ab6b40eca56f461311ea",
+        "controller": 797574,
+        "guard": 1797645987.011016,
+        "deadline": 1797649587.011016,
+        "checkpoint": "RELEASED",
+        "guard_ended": true,
+        "ended": 1797646874.2470913,
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "after_home_gib": 71,
+        "checkpoint_shards": 14,
+        "archive": "4883092aa61af24c83c1150313b8cd0748868c775f5f89a881342d9f09fccc76",
+        "release": {
+          "completed": 2,
+          "elapsed": 829.3258175239898,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "Qwen4 专用 DP2×TP1/EP2，W13 定尺度第 11、37 行 dcat 2/2，40 层两秩各 80 份样本。各 4 个参考差异来自 2 个来源事件，均可按设备商重现，重放码差异 0。18/18 完成，两项状态、同题首轮恢复和审计通过。",
+        "report": "qprod129-review.json"
+      },
+      "numeric": "qprod129-numeric.json",
+      "cross_run": "qprod129-impact.json",
+      "guard_warnings": "two stale container lookups, neither is the active instance",
+      "ack_complete": 18,
+      "paired_sources_per_variant": 80,
+      "differing_sources_per_variant": 2,
+      "reader_discrepancies_per_variant": 4,
+      "replay_code_delta": 0,
+      "offline_stage": "dcat-dev129a-check",
+      "offline_input": "8597a2d5c6f41b9f3adad73dd6d109a61a182b7509cff4f3bcb03895dc41339c"
     },
     "calculation_review129": {
       "path": "projection-calculation-review129.json",

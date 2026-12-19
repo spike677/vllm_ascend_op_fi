@@ -575,3 +575,7 @@ V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。仅第 11 行共享门投影�
 Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度。仅补 W13 定尺度第 11、37 行各 4 处参考差异的坐标、分段和算术证据。 124 卡 2、5，单 API，守卫 797574，截止 11:06:27。仅监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod129` 下的 bounded.jsonl、device/trial.log、逐步回执和释放记录，状态不明隔离。手工单窗，开窗前两卡均 OK、无占用、无其他设备窗。
 
 输入 `ded4cbf2e5975cd4c655d01fc2a8393d49870a46dc2a0aab29647f76159f9988`，制品 `2446b9b4d3885435aeedb214218c55cdb14a93c93a1b956b2c7b1c7ef89a4ac9`，无设备预检 `9420861b78716465066507830e39339dca512c5c1638ab6b40eca56f461311ea`。 [构建来源](build-dev129.json)、[离库检查](cpu-dev129-installed.json)、[CPU 清单](cpu-dev129-final.json)。只补 qprod127r 首轮 W13 跨秩差异的取证，不增加变体和资格。
+
+## 12-19 10:21:14 · qprod129 已释放
+
+守卫 797574 正常结束，2/2。卡 2、5 健康空闲，容器和端口已释放，未处理 ATK，/home 余 71 GiB。输入、预检、设备文件清单和归档已核对。原件 `.codex-tmp/dcat-blue-1215-service-qprod129/evidence.tar.gz` SHA256 `4883092aa61af24c83c1150313b8cd0748868c775f5f89a881342d9f09fccc76`。见[逐项复核](projection-inventory.md#qprod129)。
