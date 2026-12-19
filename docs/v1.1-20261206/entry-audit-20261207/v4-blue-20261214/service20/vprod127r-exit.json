@@ -1,0 +1,57 @@
+{
+  "ack": {
+    "accepted": 14,
+    "api": 0,
+    "complete": 14,
+    "failed": false,
+    "inflight": 0,
+    "unfinished": 0
+  },
+  "archive": "622633a47d0f33270d601639fa5a3eaac48452d9431ef50758cff9f8f8bf040d",
+  "classification": "POST_CLIENT_SHUTDOWN_OUTPUT_HANDLER_EXCEPTION",
+  "client_shutdown": [
+    "async_llm.py:296-307",
+    "core_client.py:766-783",
+    "core_client.py:509-515"
+  ],
+  "error_lines": [
+    362,
+    363,
+    364,
+    365,
+    366,
+    367,
+    368,
+    369
+  ],
+  "forced_kill_observed": false,
+  "leaked_shared_memory_warning": false,
+  "limits": "Client cleanup sets engine_dead. Task cancellation can enqueue EngineDeadError. The formatter also maps other exceptions after cleanup. The traceback does not identify the inner exception. Ordering applies only to this log. Do not suppress shutdown errors.",
+  "log_lines": {
+    "API server: shutdown triggered": 343,
+    "API server: stopping engine client mode=drain timeout=40s": 344,
+    "Application shutdown complete.": 375,
+    "AsyncLLM output_handler failed.": 362,
+    "EngineCore: request processing complete": 350,
+    "MPClient: complete": 361,
+    "MPClient: engine manager stopped": 359,
+    "all workers exited gracefully": 357,
+    "exceptions.EngineDeadError:": 369,
+    "exit-ack-0": 342,
+    "line 1235, in get_output_async": 367
+  },
+  "output_paths": [
+    "core_client.py:1218-1221",
+    "core_client.py:1233-1235",
+    "async_llm.py:849,905-907"
+  ],
+  "precheck_sha256": "195aeaa692b8564a49e44a88b5c1e9ebdd9c162dcc020f317d6ecb77b4c20c64",
+  "qualification_granted": false,
+  "run": "vprod127r",
+  "sources": {
+    "v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c",
+    "v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
+    "v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a"
+  },
+  "trial_log_sha256": "39179e148c987cc8e48966636aa3acb6f8ea73d89003057a06c79eb71b170e5a"
+}

@@ -22,7 +22,8 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
+  "current_window": null,
+  "last_window": {
     "name": "vprod127r",
     "manual": true,
     "scope": "V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，按真实 EP 派发的 W13，融合 W2 不外推。",
@@ -36,34 +37,14 @@
     "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
     "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
     "qualification_granted": false,
-    "status": "GUARDED",
+    "status": "FIXED_ROUTED_MEASURED_RELEASED",
     "check": "195aeaa692b8564a49e44a88b5c1e9ebdd9c162dcc020f317d6ecb77b4c20c64",
     "controller": 557854,
     "guard": 1797643918.1045127,
-    "deadline": 1797647518.1045127
-  },
-  "last_window": {
-    "name": "vprod127s",
-    "manual": true,
-    "scope": "V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，共享专家门投影，融合下投影未暴露独立量化生产源。",
-    "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
-    "inputs": "f2f921d6576846a5dc343aa154720ae83b1583e0886036df982dc235ea5eac56",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod127s",
-    "cards": [
-      2,
-      5
-    ],
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false,
-    "status": "FIXED_GATE_CPU_DELTA_RELEASED",
-    "check": "7297b9e19fb356e6cf9413b9392b9c61075acca1b9798de147d9dad7d1838527",
-    "controller": 512719,
-    "guard": 1797643534.1748395,
-    "deadline": 1797647134.1748395,
+    "deadline": 1797647518.1045127,
     "checkpoint": "RELEASED",
     "guard_ended": true,
-    "ended": 1797643752.3762612,
+    "ended": 1797644134.2271793,
     "no_process_after": true,
     "health_after": [
       "OK",
@@ -71,16 +52,16 @@
     ],
     "after_home_gib": 72,
     "checkpoint_shards": 0,
-    "archive": "26fec0b31fb6bc14671d5fb795dae1759b77920bed215243ab2230e9b9e7c5d2",
+    "archive": "622633a47d0f33270d601639fa5a3eaac48452d9431ef50758cff9f8f8bf040d",
     "release": {
       "completed": 2,
-      "elapsed": 204.02923889202066,
+      "elapsed": 202.45258250203915,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 0,
-    "summary": "vprod127s 两项实收与清理通过，34/34。第 11 行第 1 步物理层 2 每秩 2 处改码与 CPU 不同，原件无具体商，保留未定。第 37 行回放 3→0 每秩 6 个原码保留。MPClient 完成后报错。",
-    "report": "vprod127s-review.json"
+    "summary": "vprod127r W13 14/14。两项每秩四条物理读边，CPU 码差及尺度差为 0。第 11 行非端点 4806 个，第 37 行负数方向区分 4172 个。关停保留输出处理异常。",
+    "report": "vprod127r-review.json"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -6617,6 +6598,46 @@
       "guard_stops": 0,
       "summary": "vprod127 09:23:08 释放。查询第 11、37 行各 15360 样本码，630 个非端点、3966 个负数方向区分。34/34，未决 0。关停后客户端仍报 EngineDeadError。",
       "report": "vprod127-review.json"
+    },
+    {
+      "name": "vprod127s",
+      "manual": true,
+      "scope": "V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，共享专家门投影，融合下投影未暴露独立量化生产源。",
+      "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+      "inputs": "f2f921d6576846a5dc343aa154720ae83b1583e0886036df982dc235ea5eac56",
+      "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod127s",
+      "cards": [
+        2,
+        5
+      ],
+      "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+      "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+      "qualification_granted": false,
+      "status": "FIXED_GATE_CPU_DELTA_RELEASED",
+      "check": "7297b9e19fb356e6cf9413b9392b9c61075acca1b9798de147d9dad7d1838527",
+      "controller": 512719,
+      "guard": 1797643534.1748395,
+      "deadline": 1797647134.1748395,
+      "checkpoint": "RELEASED",
+      "guard_ended": true,
+      "ended": 1797643752.3762612,
+      "no_process_after": true,
+      "health_after": [
+        "OK",
+        "OK"
+      ],
+      "after_home_gib": 72,
+      "checkpoint_shards": 0,
+      "archive": "26fec0b31fb6bc14671d5fb795dae1759b77920bed215243ab2230e9b9e7c5d2",
+      "release": {
+        "completed": 2,
+        "elapsed": 204.02923889202066,
+        "exit": 0,
+        "removed": true
+      },
+      "guard_stops": 0,
+      "summary": "vprod127s 两项实收与清理通过，34/34。第 11 行第 1 步物理层 2 每秩 2 处改码与 CPU 不同，原件无具体商，保留未定。第 37 行回放 3→0 每秩 6 个原码保留。MPClient 完成后报错。",
+      "report": "vprod127s-review.json"
     }
   ],
   "preflight_refusals": [
@@ -6675,12 +6696,12 @@
       11,
       37
     ],
-    "stage": "P2_4_4_V_FIXED_NUMERIC",
+    "stage": "P2_4_4_Q_FIXED_NUMERIC",
     "scheduled": false,
-    "active": "vprod127r",
-    "latest": "vprod127s",
-    "next_action": "只监看 vprod127r，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "updated_at": "2026-12-19T09:31:59+08:00",
+    "active": null,
+    "latest": "vprod127r",
+    "next_action": "qprod127r 先核镜像安装、当前两卡和控制器，手工且有界。只补 qprod113 第 11、37 行的定尺度数值。",
+    "updated_at": "2026-12-19T09:36:42+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8237,12 +8258,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T09:31:59+08:00",
+    "at": "2026-12-19T09:36:42+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "只监看 vprod127r，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
-    "status": "vprod127r 守卫 557854，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
+    "action": "qprod127r 先核镜像安装、当前两卡和控制器，手工且有界。只补 qprod113 第 11、37 行的定尺度数值。",
+    "status": "vprod127r 已释放并核验，qprod127r 输入已封。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9646,7 +9667,11 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127s-review.json": "658c5516b9e849e2f9abec61e1cf2a5aba09515135e74679d753dfa8e364a691",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127s-impact.json": "3d86385750d3da3b7d0eb6eb43fd99d2ab71362a9bc39a024d35da4b86c0dcc8",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127s-numeric.json": "a25b68734f77fa5ce0a462c2e16ee5c518be7bdf4f925fb380de4634245b0def",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127s-exit.json": "e3a8af2203ad142e701b23ca60d05afc4dc81b80821c93fb65cc4ecc72bc2d22"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127s-exit.json": "e3a8af2203ad142e701b23ca60d05afc4dc81b80821c93fb65cc4ecc72bc2d22",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127r-review.json": "8613e854a918d94e671fc085ee412ced0773110d156f3474705d6d89d442e06a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127r-impact.json": "e359b27e6fe08ddffebcf148afcdfb692cd046fdc4046bf368a3af0a711c9139",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127r-numeric.json": "86579934c3ca41343d096aa61fa40a1df1ff81bab3e956a8cec775b6ff143eaa",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod127r-exit.json": "81aa0bc82a81eb5fbc2688e36095f01716b007b2efbe401943bc1edb2ae812fc"
     },
     "preflight_only": [
       "qkl12",
@@ -9897,7 +9922,7 @@
       "business_ready_only": true
     },
     "engine_source": "engine-source52.json",
-    "stage": "P2_4_4_V_FIXED_NUMERIC",
+    "stage": "P2_4_4_Q_FIXED_NUMERIC",
     "dev53": {
       "build": "rejected-build-dev53.json",
       "status": "blocked_before_install",
@@ -15479,7 +15504,7 @@
     "dev127r": {
       "job": "vprod127r",
       "scope": "V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，按真实 EP 派发的 W13，融合 W2 不外推。",
-      "stage": "GUARDED",
+      "stage": "FIXED_ROUTED_MEASURED_RELEASED",
       "inputs": "92b68f4623b63b64fe8578bd1219ca5547ae9fbadc7e625b8736f660916e760c",
       "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
       "commit": "fccbdb278d1e4ee830d0f8c0f54810d6914789cc",
@@ -15489,7 +15514,64 @@
       ],
       "qualification_granted": false,
       "check_state": "90a3c93dd004e68a280ff5c3f5b4f2550768e85eff9e3deb64d624c5eeb96f67",
-      "precheck": "195aeaa692b8564a49e44a88b5c1e9ebdd9c162dcc020f317d6ecb77b4c20c64"
+      "precheck": "195aeaa692b8564a49e44a88b5c1e9ebdd9c162dcc020f317d6ecb77b4c20c64",
+      "window": {
+        "name": "vprod127r",
+        "manual": true,
+        "scope": "V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，按真实 EP 派发的 W13，融合 W2 不外推。",
+        "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+        "inputs": "92b68f4623b63b64fe8578bd1219ca5547ae9fbadc7e625b8736f660916e760c",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod127r",
+        "cards": [
+          2,
+          5
+        ],
+        "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+        "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+        "qualification_granted": false,
+        "status": "FIXED_ROUTED_MEASURED_RELEASED",
+        "check": "195aeaa692b8564a49e44a88b5c1e9ebdd9c162dcc020f317d6ecb77b4c20c64",
+        "controller": 557854,
+        "guard": 1797643918.1045127,
+        "deadline": 1797647518.1045127,
+        "checkpoint": "RELEASED",
+        "guard_ended": true,
+        "ended": 1797644134.2271793,
+        "no_process_after": true,
+        "health_after": [
+          "OK",
+          "OK"
+        ],
+        "after_home_gib": 72,
+        "checkpoint_shards": 0,
+        "archive": "622633a47d0f33270d601639fa5a3eaac48452d9431ef50758cff9f8f8bf040d",
+        "release": {
+          "completed": 2,
+          "elapsed": 202.45258250203915,
+          "exit": 0,
+          "removed": true
+        },
+        "guard_stops": 0,
+        "summary": "vprod127r W13 14/14。两项每秩四条物理读边，CPU 码差及尺度差为 0。第 11 行非端点 4806 个，第 37 行负数方向区分 4172 个。关停保留输出处理异常。",
+        "report": "vprod127r-review.json"
+      },
+      "numeric": "vprod127r-numeric.json",
+      "cross_run": "vprod127r-impact.json",
+      "shutdown": "vprod127r-exit.json",
+      "sample_scope": "routed W13, fused W2 has no separate production observation"
+    },
+    "dev127qr": {
+      "job": "qprod127r",
+      "scope": "Qwen4 A2 真实权重 DP2×TP1/EP2。独立 dcat 第 11、37 行，双引擎 40 层 W13，保留空载接收侧和源侧映射，融合 W2 不外推。",
+      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "inputs": "fa1385d909669ed8b1a14e2158858986791686b7750ca1419be70a85a7367c0f",
+      "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+      "commit": "fccbdb278d1e4ee830d0f8c0f54810d6914789cc",
+      "installed": "567b6f3b6f8f3436578e4ea6c2fc60de8ed3f00499e4c4034056c9ea389cc76b",
+      "baseline": [
+        "qprod113-review.json"
+      ],
+      "qualification_granted": false
     }
   },
   "device_hold": {

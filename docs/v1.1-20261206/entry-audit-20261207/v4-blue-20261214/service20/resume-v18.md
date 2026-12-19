@@ -545,3 +545,7 @@ V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，共享专家�
 V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，按真实 EP 派发的 W13，融合 W2 不外推。 沿用 vprod109 的选择范围。124 卡 2、5，守卫 557854，截止 10:31:58。启动前两卡 OK、空闲，无其他活动控制器或本任务监听。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod127r` 下的 bounded.jsonl、device/trial.log 和逐阶段回执。状态不明保留隔离，禁止自动接续。
 
 输入 `92b68f4623b63b64fe8578bd1219ca5547ae9fbadc7e625b8736f660916e760c`，无设备预检 `195aeaa692b8564a49e44a88b5c1e9ebdd9c162dcc020f317d6ecb77b4c20c64`。同一 dev127 制品和离库安装摘要。独立 dcat 取样，不回填历史 CFE 或现场证据。
+
+## 12-19 09:35:34 · vprod127r 已释放
+
+守卫 557854 正常结束，2/2。卡 2、5 健康空闲，容器和端口已释放，未处理 ATK，/home 余 72 GiB。输入、预检、设备文件清单和归档已核对。原件 `.codex-tmp/dcat-blue-1215-service-vprod127r/evidence.tar.gz` SHA256 `622633a47d0f33270d601639fa5a3eaac48452d9431ef50758cff9f8f8bf040d`。见[逐项复核](projection-inventory.md#vprod127r)与[关停记录](vprod127r-exit.json)。
