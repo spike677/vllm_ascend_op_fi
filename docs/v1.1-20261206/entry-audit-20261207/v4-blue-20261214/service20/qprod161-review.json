@@ -1,0 +1,109 @@
+{
+  "abandoned_generation": true,
+  "activated": true,
+  "active_marker_at_exit": {
+    "generation": 1,
+    "run": "ce7cacd4967498338699ea94318a54d0"
+  },
+  "archive": "a736bfe2a278f0aef957cb90d7636ffc62102cec9ab14249c168e7fc8e1ee181",
+  "b1_tokens_equal": true,
+  "cache_recovery": null,
+  "commands": [
+    {
+      "argv": [
+        "dcat",
+        "list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "dcat",
+        "show",
+        "moe.expert_overflow"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "dcat",
+        "inject",
+        "moe.expert_overflow",
+        "--module-glob",
+        "*.0.mlp.experts.routed_experts"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "dcat",
+        "query",
+        "moe.expert_overflow"
+      ],
+      "exit": 5
+    },
+    {
+      "argv": [
+        "dcat",
+        "clean",
+        "moe.expert_overflow"
+      ],
+      "exit": 5
+    }
+  ],
+  "consumption": null,
+  "error_provenance": "controller failed completeness check, worker first error unavailable",
+  "field_elf_proven": false,
+  "first_error": "DP2_EP_STATUS_INCOMPLETE",
+  "guard_stops": 0,
+  "idle_before": true,
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "inputs": "6dc83ec099d2297bf80b42163a9887301f5a47c7e2e81f6dac3674d5fcf26476",
+  "key": [
+    "ce7cacd4967498338699ea94318a54d0",
+    "dcat-dde2e3637e504063815b2e09d6b87ce0",
+    1,
+    "b3.row7.expert_overflow"
+  ],
+  "manifest": "fa2edd99bad10eafb199382633df73c5cd70fc8f397cbc9a1ceec372933f41b2",
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "pinned": [
+    {
+      "boot": "d31d8ca8b2393fe90d7fdb49df2d8768",
+      "pins": 15,
+      "rank": 0
+    },
+    {
+      "boot": "5f6d0354ff1a66954c66175b2f2a4e4d",
+      "pins": 15,
+      "rank": 1
+    }
+  ],
+  "qualification_granted": false,
+  "receipts": {
+    "catalogue": "70ee094ec89a46caa8ac950041cf73bfdd10009400057c65ea07d436d89f9f92",
+    "dcat-expert_overflow-base": "3e9caa37860b898dc5728ff01e7678045ee6127de3bc9dc80e74a909be63f68d",
+    "dcat-expert_overflow-clean": "26b5a2f7e2b3f5474d57b374f5c817190aaf374fe32408cc955d94b4ddcbb341",
+    "dcat-expert_overflow-open": "612305c0ec26cc1fb16de0405926e88893b99db7f1e469726365f6d2668203ad",
+    "dcat-expert_overflow-query-0": "bfe06e5e9d41d46b69d5454f0aa1ea338867220804071680192788e690ea50b4",
+    "dcat-expert_overflow-show": "9dbb67945970b986b4876ba380929ad9eea1d6f77d626211c14cf3d915979d31",
+    "dcat-expert_overflow-wave-0": "4881c8b2e7f6e8311970ac0941c964b1797312419cc121f46661892bd51b6779",
+    "exit-ack-0": "47726e59a99dabaa85db18be469bf77510b54f6e9e14c3ea0f39f200963f289c",
+    "exit-open": "68e396fe946184eea40b754fe94d3b196757d183c0580f2207cc3273bc2cd415",
+    "permit-scope": "8bccab5e1c3fc28170f6266ee9938c6cc1fd61fb5f645c9fc85c72b687990195",
+    "release": "cf3d3d9a8319f97fdb6273ecbefec26b3ccbcfdb2695acf3dcd9d791192b5ba0",
+    "startup": "e4dc255ab5d7dc24b5fc91d2bce0160cc5fc794fb502f8f162c3e5b8b73cf160"
+  },
+  "recovery_proven": false,
+  "release": {
+    "completed": 0,
+    "elapsed": 570.6895889119478,
+    "exit": 0,
+    "removed": true
+  },
+  "request": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+  "stage": "first_query",
+  "status_unknown": true,
+  "wheel": "4fa5f35fce2a07be920f8fc3f208c5a2b9c477ab937ff5b49907878c7c65b225",
+  "writes": null
+}

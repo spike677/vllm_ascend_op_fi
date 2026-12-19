@@ -859,3 +859,7 @@ qprod160 已释放。双引擎和真实 W4A8 启动成功，两个 Worker 各选
 代码 701527e0，wheel SHA256 4fa5f35fce2a07be920f8fc3f208c5a2b9c477ab937ff5b49907878c7c65b225。源码 1590 项通过，2 项依赖平台。两次构建一致，[离库安装](cpu-dev161-installed.json) 11+500 通过，上版和两套历史制品回退完成。[同一启动原件对照](qprod160-catalogue-replay.json)以原有对象的只读回执复现 160 的拒绝，161 的 list/show 及模拟活动查询区分合并实参与选择器输入，未运行 NPU 业务。保留 qprod160 首败。
 
 [影响复核](receipt-impact-dev161.json)仍按现场版本及实际读边判断。四成员许可复核 cb66e44d 采用实测 TP、EP 顺序和独立启动身份，检查每个本地映射及绑定摘要。CPU 不证明黄区授权或命中。qprod161 输入各工具和样本与 qprod160 相同，仅变更安装制品和构建记录。
+
+## 12-19 19:55 · qprod161 首次查询失败
+
+qprod161 双侧 list、show 和第 7 行 dcat inject 已过。首个 query 与 clean 均退出 5，DP2_EP_STATUS_INCOMPLETE，均为 status_unknown。隔离本代，两侧实际改写、消费和在线恢复未证，不重发。 [原件索引](qprod161-review.json)。两侧初始各 15 个绑定，首题 ON 和基线 token 一致。查询回执缺 Worker 原始原因，不能倒推实际调用或回滚。清理命令在状态检查阶段拒绝，退出时仍见 open 标记。退出回执接收、完成各 2，未结束 0。控制器收尾移除容器，守卫 159487 已结束，未动 ATK，卡 2、5 实际无计算进程或句柄且健康，/home 余 70 GiB。服务退出不计 clean。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod161/evidence.tar.gz`，SHA256 `a736bfe2a278f0aef957cb90d7636ffc62102cec9ab14249c168e7fc8e1ee181`。离线复核首错屏蔽与状态保护，定位实际绑定和两侧阶段，保留完整拒绝。独立继续四成员执行器。
