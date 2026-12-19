@@ -795,3 +795,9 @@ CLI 按顺序追加 `--middleware anomaly_middleware.AnomalyMiddleware --middlew
 ## 12-19 17:42:43 · qprod153 已结束
 
 dev153 A2 DP2×TP1/EP2，容量 8，前缀和异步开启。第 2 行五层选区和第 21 行十层分离投影各 dcat、CFE 通过。每周期五波 15 请求，计 2260 次物理读、200 个写入对象回读恢复，四次首题 ON 改变、OFF 与基线一致。见[作用域及回执](qprod153-coverage.json)。只签局部快照开发证据，INT8 码偏移单列，不外推 EP4、完整范围、A3 或黄区 ELF。 [逐周期核对](qprod153-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod153/evidence.tar.gz`，SHA256 `6691ad7064705377c6004bfca0722a77c763d0193410438ec92e3beec757520f`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。按 §4.4 继续专家来源与调度适配。先核实 32 槽来源和同列双引擎，再接全组第 7、13 行及 W4 写后实收，留存未授权重启边界。
+
+## 12-19 17:53 · dev154 离库完成
+
+提交 be5c80f5，wheel SHA256 86116dd74eb85bcd418aa1cc6abbf59649c5072e5eacb828120740804e3458da。双构建、[离库安装](cpu-dev154-installed.json)、dev153 和两款旧包升级回退已核。按 [Qwen4](q4-trace-dev154.md) 和 [V4.1](v41-trace-dev154.md) 各 41 行保留版本和证据范围。[差异表](receipt-impact-dev154.json) 关联 48 份旧制品、195 组对照。qprod153 新增两个局部判读，投影原件累计 120 周期，24 个首波恢复回答有差异。
+
+下一项 qprod154 为单 API DP2×TP1/EP2 的 Qwen4 路由专家，沿用 qprod116 启动参数。只补第 10 行共享尺度的同题多波对照及来源帧变更，不重复已核的局部持久权重。执行前重查原件、输入、无设备预检、守卫及卡 2/5。单次 3600 秒上限，严禁自动接续。
