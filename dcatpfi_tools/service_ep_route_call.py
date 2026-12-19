@@ -40,66 +40,21 @@ def local_schedule(frame,runner,capacity):
     raise ValueError('EP_ROUTE_RUNNER')
 
 
-class RouteSession(PacketSession):
-    """The frame and placement belong to this activation, not to a request."""
-    def __init__(self,runner,target,ops,spec,*,measure):
-        inv=target.inventory
-        name=target.scope.name
-        require(name in (OVERFLOW_NAME,ROUTING_NAME) and spec==CONTRACTS[name] and not measure
-                and inv.runner is runner and inv.ops is ops and inv.targets[name] is target and
-                inv.placement and inv.identity['replica']['profile']=='q4','EP_ROUTE_SCOPE')
-        self.setup(runner,target,ops,spec,measure)
-        self.pages=self.epoch=self.route_observer=None
-        self.local_tokens=None
-        self.interruption=None
+class GatherEdges:
+    """One invocation of each real operator across selectors, W4 readers and merge.
 
-    def fail(self,exc):
-        # Preserve the first observer failure without holding a traceback,
-        # tensor, request or exception past the end of the MLP call.
-        if self.first_failure is None:
-            where=[]
-            tb=exc.__traceback__
-            while tb is not None:
-                frame=tb.tb_frame
-                module=frame.f_globals.get('__name__','')
-                if module.startswith(('dcatpfi_tools.', 'fault_injection.b3.')):
-                    where.append([module.rsplit('.',1)[-1],frame.f_code.co_name,tb.tb_lineno])
-                tb=tb.tb_next
-            route=(self.call or {}).get('route')
-            self.interruption=dict(step=self.steps,phase=getattr(route,'phase','source_or_gather'),
-                                   where=where[-6:],forward_returned=False)
-        super().fail(exc)
-
-    def run(self,base,*args,**kw):
-        outer=not self.active and self.first_failure is None
-        result=super().run(base,*args,**kw)
-        if outer and self.interruption is not None:
-            # Only a normal return through the outer guard establishes a
-            # finished forward. A native exception never sets this flag.
-            self.interruption['forward_returned']=True
-        return result
-
-    def report(self):
-        row=super().report()
-        if self.interruption is not None:
-            row['route_failure']=dict(self.interruption,
-                inactive=not self.active and self.call is None and self.thread is None
-                         and self.persistent is None and self.pending is None)
-        return row
-
-    def source(self,frame):
-        result,self.local_tokens=local_schedule(frame,self.runner,self.inv.identity['capacity'])
-        return result
-
-    def bind_layers(self):
-        mlp=self.inv.cache.model.get_submodule(self.inv.cache.prefix+'.'+str(self.site.layer)).mlp
+    Layer-local methods are bound to a specific MLP. Each shared transport
+    is wrapped once, no matter how many declared layers use the process group.
+    Only a concrete adapter can choose an operand before the original call.
+    """
+    def bind_mlp(self,site,enter):
+        mlp=self.inv.cache.model.get_submodule(self.inv.cache.prefix+'.'+str(site.layer)).mlp
         run=mlp.experts
-        expert=self.site.module
+        expert=site.module
         require(run.routed_experts is expert and run.is_internal_router and mlp.gate is run.gate
                 and not run._megamoe_shared_expert_fused and run.routed_output_transform is None
                 and run.routed_scaling_factor==1,'EP_ROUTE_TARGET')
-        self.moe=run
-        self._bind(mlp,'forward',self.run)
+        self._bind(mlp,'forward',enter)
         for name in ('_apply_router_linear','_compute_router_logits'):
             self._bind(run,name,partial(self.observe,self.gate))
         self._bind(expert.router,'_compute_routing',partial(self.observe,self.selector))
@@ -111,12 +66,17 @@ class RouteSession(PacketSession):
         if len(self.group['tp'])==2:
             group=run.moe_config.tp_group
             require(tuple(group.ranks)==tuple(self.group['tp']) and group is not self.dp,'EP_ROUTE_TP_GROUP')
-            self.team=group
-            self._bind(group,'all_reduce',partial(self.observe,self.reduce_tp))
+            if self.team is None:
+                self.team=group
+                self._bind(group,'all_reduce',partial(self.observe,self.reduce_tp))
+            require(self.team is group,'EP_ROUTE_TP_REBOUND')
             if run._should_reduce_routed_before_combine():
                 shared=run.ascend_shared_experts
                 self._bind(shared,'_finalize_local_dp_output',partial(self.observe,self.shared_finalize))
-                self._bind(group,'all_gather',partial(self.observe,self.shared_collect))
+                if not self.shared_registered:
+                    self._bind(group,'all_gather',partial(self.observe,self.shared_collect))
+                    self.shared_registered=True
+        return run
 
     def observe(self,fn,base,*args,**kw):
         # Pre-call checks may replace ONE argument only; post-call checks
@@ -141,46 +101,9 @@ class RouteSession(PacketSession):
                 and out.dtype==torch.float32,'EP_ROUTE_GATE_PRODUCER')
         self.call.update(gate=out,method=base.__name__,initial=_hash(out))
 
-    def gather(self,args,kw,out):
-        value=args[0] if args else kw['input_']
-        if value.ndim!=2 or value.shape[1]!=self.site.experts:
-            return
-        dim=args[1] if len(args)>1 else kw.get('dim',0)
-        require(dim==0 and 'gathered' not in self.call and 'gate' in self.call
-                and self.total+len(out)<=MAX_ROWS and out.shape==(2*len(value),self.site.experts),
-                'EP_ROUTE_GATHER')
-        self.total+=len(out)
-        # Read the published metadata only after the real gather has completed.
-        proof=_hash(out)
-        frames,_,_=self.pages.consume(self.steps,self.call['frame'],len(value))
-        route=GatherRoute(self.inv.identity,self.site,self.extra,frames=frames,tokens=self.local_tokens,
-                          extent=len(value),layer=self.site.layer,step=self.steps,name=self.module.scope.name,
-                          operation=self.epoch)
-        route.record.update(producer=self.call['method'],path=self.site.path)
-        self.call.update(route=route,padded=value,gathered=out,prepared=proof)
-
-    def selector(self,args,kw):
+    def before_return(self,fn,args,kw):
         t=self.call
-        require(len(args)>=2 and 'router_logits' not in kw and _hash(t['gate'])==t['initial']
-                and _hash(t['gathered'])==t['prepared'],'EP_ROUTE_SCORE_DRIFT')
-        value=t['route'].scores(gate=t['gate'],padded=t['padded'],column=self.dp,gathered=t['gathered'],
-                                selector=args[1],router=self.site.module.router)
-        return (args[0],value,*args[2:]),kw
-
-    def before(self,fn,args,kw):
-        t=self.call
-        if fn==self.selector:
-            return self.selector(args,kw)
-        if getattr(fn,'func',None)==self.gmm:
-            require(not args,'EP_ROUTE_POSITIONAL')
-            t['route'].projection_input(fn.args[0],kw)
-        elif fn==self.combine:
-            require(not args,'EP_ROUTE_COMBINE_ARGS')
-            t['route'].combine_input(self.site.comm.token_dispatcher,kw['hidden_states'],kw['combine_metadata'])
-        elif fn==self.unpermute:
-            require(not args,'EP_ROUTE_UNPERMUTE_ARGS')
-            kw=dict(kw,probs=t['route'].probabilities(kw))
-        elif fn==self.scatter:
+        if fn==self.scatter:
             dim=args[1] if len(args)>1 else kw.get('dim',0)
             t['route'].before_scatter(self.dp,args[0] if args else kw['input_'],dim)
         elif fn==self.reduce_tp:
@@ -191,31 +114,15 @@ class RouteSession(PacketSession):
             self.shared_collect(args,kw)
         return args,kw
 
-    def after(self,fn,base,args,kw,out):
+    def after_return(self,fn,args,kw,out):
         t=self.call
-        route=t.get('route')
-        if fn==self.gate:
-            self.gate(base,args,kw,out)
-        elif fn==self.gather:
-            self.gather(args,kw,out)
-        elif fn==self.selector:
-            weights,ids=out
-            route.selected(args[1],weights,ids)
-        elif fn==self.dispatch:
-            require(not args,'EP_ROUTE_DISPATCH_ARGS')
-            route.dispatch_output(self.site.comm.token_dispatcher,kw['token_dispatch_input'],out)
-        elif getattr(fn,'func',None)==self.gmm:
-            route.projection_output(fn.args[0],kw,out)
-        elif fn==self.combine:
-            route.combined(self.site.comm.token_dispatcher,kw,out)
-        elif fn==self.unpermute:
-            route.unpermuted(kw,out)
-        elif fn==self.scatter:
+        route=t['route']
+        if fn==self.scatter:
             route.after_scatter(self.dp,out)
         elif fn==self.finalize:
             require(not args and 'final' not in t and kw['reduce_results'] is True and
                     same(kw['hidden_states'],route.call['combined']) and
-                    same(out,route.call['receive'][:route.local_rows]),'EP_ROUTE_FINALIZE')
+                    same(out,route.call['receive'][:len(route.frame)]),'EP_ROUTE_FINALIZE')
             t['final']=out
         elif fn==self.join:
             self.join(args,kw,out)
@@ -301,6 +208,128 @@ class RouteSession(PacketSession):
         else:
             route.after_tp_sum(self.team,t['reduced'],out)
         t['out']=out
+
+
+class RouteSession(GatherEdges,PacketSession):
+    """The frame and placement belong to this activation, not to a request."""
+    def __init__(self,runner,target,ops,spec,*,measure):
+        inv=target.inventory
+        name=target.scope.name
+        require(name in (OVERFLOW_NAME,ROUTING_NAME) and spec==CONTRACTS[name] and not measure
+                and inv.runner is runner and inv.ops is ops and inv.targets[name] is target and
+                inv.placement and inv.identity['replica']['profile']=='q4','EP_ROUTE_SCOPE')
+        self.setup(runner,target,ops,spec,measure)
+        self.pages=self.epoch=self.route_observer=None
+        self.local_tokens=None
+        self.interruption=None
+
+    def fail(self,exc):
+        # Preserve the first observer failure without holding a traceback,
+        # tensor, request or exception past the end of the MLP call.
+        if self.first_failure is None:
+            where=[]
+            tb=exc.__traceback__
+            while tb is not None:
+                frame=tb.tb_frame
+                module=frame.f_globals.get('__name__','')
+                if module.startswith(('dcatpfi_tools.', 'fault_injection.b3.')):
+                    where.append([module.rsplit('.',1)[-1],frame.f_code.co_name,tb.tb_lineno])
+                tb=tb.tb_next
+            route=(self.call or {}).get('route')
+            self.interruption=dict(step=self.steps,phase=getattr(route,'phase','source_or_gather'),
+                                   where=where[-6:],forward_returned=False)
+        super().fail(exc)
+
+    def run(self,base,*args,**kw):
+        outer=not self.active and self.first_failure is None
+        result=super().run(base,*args,**kw)
+        if outer and self.interruption is not None:
+            # Only a normal return through the outer guard establishes a
+            # finished forward. A native exception never sets this flag.
+            self.interruption['forward_returned']=True
+        return result
+
+    def report(self):
+        row=super().report()
+        if self.interruption is not None:
+            row['route_failure']=dict(self.interruption,
+                inactive=not self.active and self.call is None and self.thread is None
+                         and self.persistent is None and self.pending is None)
+        return row
+
+    def source(self,frame):
+        result,self.local_tokens=local_schedule(frame,self.runner,self.inv.identity['capacity'])
+        return result
+
+    def bind_layers(self):
+        self.team=None
+        self.shared_registered=False
+        self.moe=self.bind_mlp(self.site,self.run)
+
+    def gather(self,args,kw,out):
+        value=args[0] if args else kw['input_']
+        if value.ndim!=2 or value.shape[1]!=self.site.experts:
+            return
+        dim=args[1] if len(args)>1 else kw.get('dim',0)
+        require(dim==0 and 'gathered' not in self.call and 'gate' in self.call
+                and self.total+len(out)<=MAX_ROWS and out.shape==(2*len(value),self.site.experts),
+                'EP_ROUTE_GATHER')
+        self.total+=len(out)
+        # Read the published metadata only after the real gather has completed.
+        proof=_hash(out)
+        frames,_,_=self.pages.consume(self.steps,self.call['frame'],len(value))
+        route=GatherRoute(self.inv.identity,self.site,self.extra,frames=frames,tokens=self.local_tokens,
+                          extent=len(value),layer=self.site.layer,step=self.steps,name=self.module.scope.name,
+                          operation=self.epoch)
+        route.record.update(producer=self.call['method'],path=self.site.path)
+        self.call.update(route=route,padded=value,gathered=out,prepared=proof)
+
+    def selector(self,args,kw):
+        t=self.call
+        require(len(args)>=2 and 'router_logits' not in kw and _hash(t['gate'])==t['initial']
+                and _hash(t['gathered'])==t['prepared'],'EP_ROUTE_SCORE_DRIFT')
+        value=t['route'].scores(gate=t['gate'],padded=t['padded'],column=self.dp,gathered=t['gathered'],
+                                selector=args[1],router=self.site.module.router)
+        return (args[0],value,*args[2:]),kw
+
+    def before(self,fn,args,kw):
+        t=self.call
+        if fn==self.selector:
+            return self.selector(args,kw)
+        if getattr(fn,'func',None)==self.gmm:
+            require(not args,'EP_ROUTE_POSITIONAL')
+            t['route'].projection_input(fn.args[0],kw)
+        elif fn==self.combine:
+            require(not args,'EP_ROUTE_COMBINE_ARGS')
+            t['route'].combine_input(self.site.comm.token_dispatcher,kw['hidden_states'],kw['combine_metadata'])
+        elif fn==self.unpermute:
+            require(not args,'EP_ROUTE_UNPERMUTE_ARGS')
+            kw=dict(kw,probs=t['route'].probabilities(kw))
+        else:
+            return self.before_return(fn,args,kw)
+        return args,kw
+
+    def after(self,fn,base,args,kw,out):
+        t=self.call
+        route=t.get('route')
+        if fn==self.gate:
+            self.gate(base,args,kw,out)
+        elif fn==self.gather:
+            self.gather(args,kw,out)
+        elif fn==self.selector:
+            weights,ids=out
+            route.selected(args[1],weights,ids)
+        elif fn==self.dispatch:
+            require(not args,'EP_ROUTE_DISPATCH_ARGS')
+            route.dispatch_output(self.site.comm.token_dispatcher,kw['token_dispatch_input'],out)
+        elif getattr(fn,'func',None)==self.gmm:
+            route.projection_output(fn.args[0],kw,out)
+        elif fn==self.combine:
+            route.combined(self.site.comm.token_dispatcher,kw,out)
+        elif fn==self.unpermute:
+            route.unpermuted(kw,out)
+        else:
+            self.after_return(fn,args,kw,out)
 
     def finish(self,out):
         self.check_pair()

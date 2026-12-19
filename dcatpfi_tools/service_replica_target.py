@@ -718,6 +718,11 @@ class ExpertWriteGroup:
                    gather,routing=routing,writers=tuple(map(writer_layout,proposals)),
                    encoding=proposals[0]['encoding'])
 
+    def reconcile_columns(self,applied,workers):
+        """Completed reports, in the original service member and layer order."""
+        from .service_ep_column_call import reconcile_columns
+        return reconcile_columns(self,applied,workers)
+
     def reconcile_gather_calls(self,applied,reports,*,layer,step):
         """Verify raw observed W4 calls, not pre-labelled source or return rows."""
         from .service_ep_gather_step import review

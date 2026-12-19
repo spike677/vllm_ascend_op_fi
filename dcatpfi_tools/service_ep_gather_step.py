@@ -86,6 +86,7 @@ class ColumnReaders:
         self.inventory=inventory
         self.group=group.digest
         self.decision=None
+        self.session=None
         self.active=None
         self.last={}
         self.sites={s.layer:s for s in inventory.layers if s.layer in owner.by_layer}
@@ -129,8 +130,28 @@ class ColumnReaders:
         self.last[item.site.layer]=observation['step']
         self.active=None
 
+    def attach(self):
+        """Only after a successful all-owner ballot, still under external drain."""
+        from .service_ep_column_call import ColumnSession
+        require(self.decision is not None and self.session is None and not self.last
+                and self.active is None,'EP_COLUMN_SESSION')
+        try:
+            session=ColumnSession(self)
+            self.session=session
+            session.attach()
+            return session
+        except BaseException:
+            # The writer already changed memory. Do not retry another reader
+            # or infer rollback from removal of a partial set of hooks.
+            self.owner.phase='uncertain'
+            raise
+
     def stop(self,ctx,operation):
-        """Terminal readback after external drain. This observer owns no hooks."""
+        """The owner of actual hooks must detach them before terminal readback."""
+        if self.session is not None:
+            require(self.session.columns is self and self.active is None
+                    and not self.session.first_failure,'EP_COLUMN_UNRESOLVED')
+            return self.session.stop(ctx,operation)
         owner=self.owner
         group=owner._review
         group.check_stop(ctx,operation)
