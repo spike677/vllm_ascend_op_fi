@@ -927,3 +927,11 @@ Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共�
 [构建](build-dev167.json) SHA256 `a13477eb1111501813e84d6d0ae542aa3e6391c95af81394b4e759b797b90017`。[源码](cpu-dev167-final.json) 1640 项，Windows 另跳过两项 POSIX 检查。[离库安装](cpu-dev167-installed.json) 11 和 527 项，[专用工具](paired-stack-dev167.json) 59 项。各集合有重叠。[dev166 生命周期](lifecycle-dev167.json)、[Qwen4](q4-upgrade-dev167.json)及 [V4.1](v41-upgrade-dev167.json) 旧包升级回退通过。
 
 接入已固化的 W4 实际持有者范围与授权，覆盖 40 层及失败，不扩大快照。dev168 夹具初次将按引擎索引的映射传给有序表，报 EP_COMMIT_IDENTITY，已改用 Owners.bind 的原生顺序。现场仍待验。
+
+## 2026-12-19 · dev168 W4 路由专家尺度的双入口与停用
+
+在封闭 CPU 夹具上，经 dcat、蓝区 registry 两条命令入口各自完成第 21 行 40 层 W4 路由专家的发现、许可、准备、写后读回、查询和停用。每次单步含 3 个实际来源位置，合计 960 个逐层路由对，480 个由本地空载侧持有。每名 Worker 在 40 层均读到有变化的操作数。未证明最终数值贡献或业务效果。停用只返回 RESTART_REQUIRED，入口仍封闭，未执行重启。第 2 行 INT4 码偏移只测内部协议，无公开名。末次设备窗口仍是 qprod163。[Linux 两项补测](linux-posix-dev168.json)使用同一 wheel，临时套接字与许可撤销均通过。22:25 卡 2、5 为 OK，/home 余 70 GiB，未见本任务活动控制器。
+
+[构建](build-dev168.json) SHA256 `f6eaf823b7995587108830a572831658e439da445ffd0144cc0944c87eb59f75`。[源码](cpu-dev168-final.json) 1646 项，Windows 另跳过两项 POSIX 检查。[离库安装](cpu-dev168-installed.json) 11 和 533 项，[专用工具](paired-stack-dev168.json) 59 项。各集合有重叠。[dev167 生命周期](lifecycle-dev168.json)、[Qwen4](q4-upgrade-dev168.json)及 [V4.1](v41-upgrade-dev168.json) 旧包升级回退通过。
+
+接着按同一安装制品复核发布前的命令回执，包括第一份提案、四份投票和读回、实读证据、两侧关流停用及不允许恢复调度的负例。核对第 2 行 INT4 与 INT8 的独立范围。缺少 .84 的真实四成员、现场业务类、ELF 与整服恢复证据。勿重开 qprod163，未批重启不可在设备开启该持久路径。
