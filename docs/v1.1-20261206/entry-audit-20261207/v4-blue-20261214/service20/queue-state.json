@@ -22,7 +22,26 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "vprod128",
+    "manual": true,
+    "scope": "V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。仅第 11 行共享门投影定尺度增益独立 dcat 算术回放。",
+    "wheel": "3da64941135955b74721a76036eb7774667cdf6b1d39956e06074575c92a2c16",
+    "inputs": "75b0c1cfed2e705ecfbcc0ea626e4d4cbe7a0d60c8d7d1d226233a9580e79ed6",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod128",
+    "cards": [
+      2,
+      5
+    ],
+    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+    "qualification_granted": false,
+    "status": "GUARDED",
+    "check": "239f266c959c5d17f9a7ab9d2856f9055e0f8cd7e82605436c026a17a2f2f7ff",
+    "controller": 738011,
+    "guard": 1797645440.1528053,
+    "deadline": 1797649040.1528053
+  },
   "last_window": {
     "name": "qprod127r",
     "manual": true,
@@ -6738,10 +6757,10 @@
     ],
     "stage": "P2_4_4_V_GATE_GAIN",
     "scheduled": false,
-    "active": null,
+    "active": "vprod128",
     "latest": "qprod127r",
-    "next_action": "vprod128 先核镜像安装、当前两卡和控制器，手工且有界。只补门投影增益中间运算。",
-    "updated_at": "2026-12-19T09:55:53+08:00",
+    "next_action": "只监看 vprod128，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "updated_at": "2026-12-19T09:57:21+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8304,12 +8323,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T09:55:53+08:00",
+    "at": "2026-12-19T09:57:21+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "vprod128 先核镜像安装、当前两卡和控制器，手工且有界。只补门投影增益中间运算。",
-    "status": "qprod127r 已释放，vprod128 输入已封。",
+    "action": "只监看 vprod128，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "status": "vprod128 守卫 738011，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -15688,7 +15707,7 @@
     "dev128": {
       "job": "vprod128",
       "scope": "V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。仅第 11 行共享门投影定尺度增益独立 dcat 算术回放。",
-      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "stage": "GUARDED",
       "inputs": "75b0c1cfed2e705ecfbcc0ea626e4d4cbe7a0d60c8d7d1d226233a9580e79ed6",
       "wheel": "3da64941135955b74721a76036eb7774667cdf6b1d39956e06074575c92a2c16",
       "commit": "325c3cc2d9416743934dc158219f19837ec09ae4",
@@ -15697,7 +15716,9 @@
         "vprod107-review.json",
         "vprod127s-review.json"
       ],
-      "qualification_granted": false
+      "qualification_granted": false,
+      "check_state": "76f575ea727860cdcf8d33e3cea3133412292042ce04632c8c5e47742b65e209",
+      "precheck": "239f266c959c5d17f9a7ab9d2856f9055e0f8cd7e82605436c026a17a2f2f7ff"
     }
   },
   "device_hold": {

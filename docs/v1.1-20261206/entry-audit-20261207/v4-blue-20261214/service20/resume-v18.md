@@ -559,3 +559,9 @@ Qwen4 A2 真实权重 DP2×TP1/EP2。独立 dcat 第 11、37 行，双引擎 40 
 ## 12-19 09:53:14 · qprod127r 已释放
 
 守卫 602031 正常结束，2/2。卡 2、5 健康空闲，容器和端口已释放，未处理 ATK，/home 余 71 GiB。输入、预检、设备文件清单和归档已核对。原件 `.codex-tmp/dcat-blue-1215-service-qprod127r/evidence.tar.gz` SHA256 `934ed1fd5c26990f1bef0aa2aec87243af096ed9412ac52eaec62c7f878a5901`。见[逐项复核](projection-inventory.md#qprod127r)。
+
+## 12-19 09:57:20 · vprod128
+
+V4.1 A2 0.32 四层样板 TP2/EP2 V1，容量 8。仅第 11 行共享门投影定尺度增益独立 dcat 算术回放。 124 卡 2、5，单 API，守卫 738011，截止 10:57:20。仅监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod128` 下的 bounded.jsonl、device/trial.log、逐步回执和释放记录，状态不明隔离。手工单窗，开窗前两卡均 OK、无占用、无其他设备窗。
+
+输入 `75b0c1cfed2e705ecfbcc0ea626e4d4cbe7a0d60c8d7d1d226233a9580e79ed6`，制品 `3da64941135955b74721a76036eb7774667cdf6b1d39956e06074575c92a2c16`，无设备预检 `239f266c959c5d17f9a7ab9d2856f9055e0f8cd7e82605436c026a17a2f2f7ff`。 保留 vprod127s 第 11 行的差异，原始第 37 行无须重测。独立 dcat 诊断不回填 CFE。
