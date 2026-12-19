@@ -941,3 +941,13 @@ Qwen4 单 API DP2×TP1 EP2 首层 AllGather，两项各 dcat 与蓝区 CFE 共�
 [离库检查](paired-resident-dev168.json) 66 项通过。两条命令入口分别使用独立 CPU 夹具，复核单 API、双引擎、乱序有序组、四个启动身份、同一代际、前缀失效、40 层的物理读回及停止。缺单个成员、过时代际、命令范围变化、停用时多发恢复调度、伪造读者或滞留请求等 12 个反例均拒绝。无原始 Worker 回执只能查汇总，不认定独立读证。
 
 下一步把第 2 行独立 W4 变体接到同一专用入口。保留未开放的普通目录与原有 W8 语义。
+
+## 2026-12-19 · dev169 路由专家 INT4 独立命令
+
+第 2 行 `weight.expert_i4_code_offset` 经专用 dcat、蓝区 CFE 与 40 层四成员 CPU 夹具验证。仅 W4 路由专家，有符号码加 6 并饱和。第 21 行尺度为独立任务。第 2 行普通 W8 加 96 及错误重量化不得借证。[安装入口导出](dedicated-export-dev169.json) 9 组核对通过，[Linux 2 项](linux-posix-dev169.json)通过。[夹具复算](resident-columns-dev169.json) 960 个有效路由对，其中 480 个来自空载侧承接远端。实参读取不说明最终输出改变。停止后保持关流，未重启，未证明恢复。
+
+[执行映射](mechanisms-dev169.json)与[两模型索引](variant-trace-dev169.json)核对至本版。每模型 41 行、35 个普通目录名称。专用命令不纳入普通目录或设备通过数。[Qwen4](q4-trace-dev169.md)、[V4.1](v41-trace-dev169.md)和[差异复核](receipt-impact-dev169.json)保留 50 个历史制品和 198 对入口证据原有范围。设备末窗 qprod163 已归档释放。22:38 卡 2、5 为 OK，/home 余 70 GiB，无本任务活动窗口。
+
+[构建](build-dev169.json) SHA256 `e55b9be962f1029ee9b22626f57158abb801dc6082b8eebbca8802cb54890935`。[源码](cpu-dev169-final.json) 1648 项，Windows 另跳过两项 POSIX 检查。[离库安装](cpu-dev169-installed.json) 11 和 536 项，[专用工具](paired-stack-dev169.json) 59 项。各集合有重叠。[dev168 生命周期](lifecycle-dev169.json)、[Qwen4](q4-upgrade-dev169.json)及 [V4.1](v41-upgrade-dev169.json) 旧包升级回退通过。
+
+在同一次正式查询中保留有界、可独立复算的持久专家四份读者原件，补缺页、跨代与顺序反例。现有内存夹具原件不能替代正式查询证据。继续核 .84 可达分派、融合及共享输入、完整范围与重启后新代复核。仅授权 124 的 2、5，不能代签真实 EP4 或擅自重启。勿重开 qprod163。

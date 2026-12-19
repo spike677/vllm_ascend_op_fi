@@ -1441,3 +1441,7 @@ qprod163 仅计第一层 EP2 的两个具名变体。专家贡献按实际 owner
 ### 专用持久范围的回执核对
 
 `tools/service_validation/paired_resident.py` 只重放本代准备和停用。停用必须在两侧暂停期间结束，不得有恢复调度或开流回执。终态只证明停止改写，不能证明新实例恢复。两程序的 CPU 测试不能充当设备或现场 ELF 命令证据。
+
+## 2026-12-19 · dev169 路由专家 INT4 独立命令
+
+专用任务 `q4-ep-resident-codes` 和 `q4-ep-resident-scales` 各只开放一个命令。两者都要求单 API、双引擎、DP2×TP2/EP4、原生入口、独立许可、明确路由专家范围和 `RESTART_REQUIRED`。缺声明、拓扑不符、试图走旧 HTTP 时拒绝导出。不得用快照、旧普通命令或另一代的许可代替。蓝区 CPU 回放首错 `EP_SCALE_VERSION` 源于 inference_mode 下 CPU 字节视图没有递增原始版本。改在原数据类型上分块复制，保留字节读回和版本约束。NPU 传输未改。首轮把依赖 RECORD 的回放放在未安装环境触发 `SERVICE_DISTRIBUTION_COUNT`，已在安装后的补充测试复核。dev168 的两项同列清单保留原校验器，新版按单一任务验证，拒绝旧版清单混入。两张表的版本、双侧及模板对照通过，错版、串名、缺名、伪造 ELF、重复、摘要变动均拒绝。无新增资格。

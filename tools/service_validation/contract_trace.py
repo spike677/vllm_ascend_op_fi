@@ -704,6 +704,66 @@ def replay_text(sample):
             f"多阶段 {mixed}、未解释 {unknown}。回放码和实收码共 {counts['replay_code_delta']} 个差异")
 
 
+def attach_routed_commands(folder,bundle,build_name,mechanism_name,export_name):
+    """Add installed, opt-in scopes without changing catalogue or receipt counts."""
+    from dcatpfi_tools.b3_public_names import RESIDENT_CODES,RESIDENT_SCALES,resident_entry
+    source=bundle['implementation']
+    need(not bundle['qualification_granted'] and not source['qualification_granted']
+         and 'routed_commands' not in bundle,'EXPERT_TRACE_STATE')
+    for name in (build_name,mechanism_name,export_name):
+        need(name and Path(name).name==name and name.endswith('.json'),'EXPERT_TRACE_FILE')
+    build,document,export=(json.loads((folder/k).read_bytes()) for k in
+                           (build_name,mechanism_name,export_name))
+    need(bundle['files'][build_name]==digest(folder/build_name) and
+         build['dependencies']['mechanisms']['sha256']==digest(folder/mechanism_name)
+         and document['wheel']==source['wheel']==build['sha256']==export['wheel']
+         and source['commit']==build['commit']==export['commit']
+         and export['isolated'] is export['installation_only'] is True
+         and export['contacted_service'] is export['elf_executed'] is export['qualification_granted'] is False
+         and document['qualification_granted'] is False,'EXPERT_TRACE_ARTIFACT')
+    links=document['expert_links']
+    scope=links['dedicated']
+    need(scope['online_clean'] is scope['qualification_granted'] is links['write_authorized'] is False
+         and scope['authorization_required'] is True and scope['recovery']=='RESTART_REQUIRED'
+         and scope['scope']=='all_routed_w4_only' and links['consumption'] is links['recovery']
+         is links['actual_dispatch'] is None,'EXPERT_TRACE_SCOPE')
+    templates=unique((x for x in export['runs'] if x['condition']=='explicit'),
+                     lambda x:x['task'],'EXPERT_TEMPLATE')
+    need(set(templates)=={RESIDENT_CODES,RESIDENT_SCALES},'EXPERT_TRACE_TASKS')
+    bindings=[]
+    for key,task in (('packed_code',RESIDENT_CODES),('weight_scale',RESIDENT_SCALES)):
+        record=links[key]
+        public,meta=resident_entry(task)
+        original,=meta['source_rows']
+        internal=meta['internal_name']
+        cfg=templates[task]
+        need(record['dedicated_command']==public and record['task']==task and
+             cfg['names']==[public] and cfg['exit_code']==0 and cfg['command']=='export-cfe'
+             and cfg['program']=='dcatpfi-registry','EXPERT_TRACE_COMMAND')
+        if key=='packed_code':
+            spec=record['semantic']
+            need(record['public'] is None and spec['encoding_bits']==4 and
+                 all(x['public']!=public for ds in source['by_model'].values() for x in ds),
+                 'EXPERT_TRACE_PACKED')
+            calculation=record['computation']
+        else:
+            spec=document['projection_edges'][internal]
+            current,=(x for x in source['by_model']['q4'] if x['internal']==internal)
+            need((current['public'],current['semantic_version'],current['row'])==
+                 (public,spec['version'],original),'EXPERT_TRACE_SCALE')
+            calculation=record['calculation']
+        refs=(calculation,record['writer'],scope['functions'],links['whole_expert_columns'],
+              links['non_sp_w4_observer'],links['replicated_shared_routed_first'])
+        need(all(s and all(r in document['functions'] for r in s) for s in refs),'EXPERT_TRACE_REFS')
+        bindings.append(dict(model='q4',row=original,name=internal,command=public,task=task,
+            semantic=spec,source=mechanism_name,reference=key,template=cfg['sha256'],
+            scope=scope['scope'],recovery=scope['recovery'],actual_call=None,
+            device_consumer=None,restoration=None,qualification_granted=False))
+    bundle['routed_commands']=bindings
+    for name in (mechanism_name,export_name):
+        bundle['files'][name]=digest(folder/name)
+
+
 def render(bundle,model,*,index='variant-trace.json'):
     need(Path(index).name==index and index.endswith('.json'),'INDEX_PATH')
     m=bundle['scope_by_model'][model]
@@ -760,6 +820,13 @@ def render(bundle,model,*,index='variant-trace.json'):
                 if extra:
                     note+='（另涉'+extra+'）'
                 note+='。'+x.get('reason','')
+        for task in bundle.get('routed_commands',()):
+            if task['model']==model and task['row']==v['row']:
+                primitive=task['semantic']
+                note+=(f" 专用命令 `{task['command']}` 对应 "
+                       f"[`{primitive['primitive']}@{primitive['version']}`]({task['source']})，"
+                       f"{primitive['computation']}。限 W4 路由专家，停用后需授权重启。"
+                       "仅核包内接线与命令模板，不计入实机或恢复通过数。")
         scoped=defaultdict(list)
         for item in v['selection_reviews']:
             if 'receipt_review' in item:
@@ -853,6 +920,8 @@ def main():
                         help='Independent A2 TP2 archive for source and HCCL measurement replay')
     parser.add_argument('--build')
     parser.add_argument('--installed')
+    parser.add_argument('--routed-commands',nargs=2,metavar=('MECHANISMS','EXPORT'),
+                        help='Optional dedicated W4 mechanism index and installed registry export check')
     args=parser.parse_args()
     identity=args.wheel,args.build,args.installed
     if any(identity) and not all(identity):
@@ -860,6 +929,10 @@ def main():
     options=dict(coverage=args.coverage, judgments=args.judgments, independent_reviews=args.independent_reviews)
     bundle=(with_artifact(args.folder,args.receipt,*identity,**options) if args.wheel
             else audit(args.folder,args.receipt,**options))
+    if args.routed_commands:
+        if not args.wheel:
+            parser.error('--routed-commands requires --wheel, --build and --installed')
+        attach_routed_commands(args.folder,bundle,args.build,*args.routed_commands)
     if args.numeric:
         attach_measurements(args.folder,bundle,args.coverage,args.numeric)
     if args.tp_profile:
