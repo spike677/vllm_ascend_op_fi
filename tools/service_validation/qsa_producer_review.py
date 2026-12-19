@@ -361,7 +361,7 @@ def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barr
 
 
 def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
-          shared_ffn=False,batched=False,replica_owners=None,weight_layers=None,numeric=False,rounding=False):
+          shared_ffn=False,batched=False,replica_owners=None,weight_layers=None,numeric=False,rounding=False,gain_replay=False):
     from dcatpfi_tools.records import section
     inputs=shared_ffn and contract['unit'] in ('producer','borrowed_input','consumer_scale')
     if inputs:
@@ -464,7 +464,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             if numeric and i==len(result['waves'])-1:
                 from .projection_numeric import validate
                 result.setdefault('numeric',[]).append(dict(rank=item['rank'],
-                    **validate(rep,paths,result['generation'],contract['mode'],detail=rounding,
+                    **validate(rep,paths,result['generation'],contract['mode'],detail=rounding,gain_replay=gain_replay,
                                gate_dispatch=dispatch if shared_ffn else None)))
             if replicated:
                 keys,axis=check_axis(rep,r,paths,shared,prior.get((r,'axis'),{}))
@@ -1068,7 +1068,8 @@ def review(folder, *, interrupted=False):
         focus='exercise' in profile
         rounding=profile.get('measurement')=='projection-shared-rounding-v1'
         fixed=profile.get('measurement')=='projection-fixed-scale-v1'
-        numeric=rounding or fixed or profile.get('measurement')=='projection-numeric-v1'
+        gain_replay=profile.get('measurement')=='projection-gate-gain-v1'
+        numeric=rounding or fixed or gain_replay or profile.get('measurement')=='projection-numeric-v1'
         if numeric:
             from . import projection_numeric
             require(not focus and not interrupted,'NUMERIC_ONLY')
@@ -1192,7 +1193,7 @@ def review(folder, *, interrupted=False):
         if numeric:
             NAMES=projection_numeric.scope(profile,NAMES)
             contracts=[v for v in contracts if v['name'] in NAMES]
-            require(len(contracts)==len(NAMES)==(1 if rounding else 2 if fixed else 3),'NUMERIC_SCOPE')
+            require(len(contracts)==len(NAMES)==(1 if rounding or gain_replay else 2 if fixed else 3),'NUMERIC_SCOPE')
             if rounding or inputs or routed or (fixed and task=='v41-batched-queries'):
                 require((task in ('v41-batched-shared','v41-batched-routed') and not rounding or
                          task=='v41-batched-queries' and (fixed or rounding and contracts[0]['mode']=='shared_int8'))
@@ -1324,7 +1325,7 @@ def review(folder, *, interrupted=False):
                                         shared_ffn=shared_ffn,batched=batched,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files,
-                                        numeric=numeric,rounding=rounding))
+                                        numeric=numeric,rounding=rounding,gain_replay=gain_replay))
         if numeric and (layered or routed):
             from . import routed_numeric
             for result, contract in zip(cycles, contracts, strict=True):
@@ -1354,7 +1355,8 @@ def review(folder, *, interrupted=False):
                         for c in cycles if c['variant']==n)],
                     **({'measurement_only':True} if numeric else {}),
                     **({'division_replay':True} if rounding else {}),
-                    **({'fixed_scale':True} if fixed else {}),
+                    **({'fixed_scale':True} if fixed or gain_replay else {}),
+                    **({'gate_gain_replay':True} if gain_replay else {}),
                     dual_pass=[] if numeric else [n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
                                                       for x in cycles if x['variant']==n)],
                     reviewer={p.name:sha(p.read_bytes()) for p in

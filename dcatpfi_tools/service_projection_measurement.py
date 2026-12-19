@@ -18,6 +18,7 @@ PROFILE = 'projection-numeric-v1'
 ROUNDING = 'projection-shared-rounding-v1'
 MODES = ('saturation', 'shared_int8', 'requant_scale')
 FIXED = 'projection-fixed-scale-v1'
+GATE_GAIN = 'projection-gate-gain-v1'
 FIXED_MODES = ('requant', 'floor_fixed')
 
 
@@ -31,9 +32,11 @@ def select(profile, task, contracts):
     detail = profile.get('measurement') == ROUNDING
     require(not detail or task == 'v41-batched-queries', 'MEASURE_PROTOCOL')
     fixed = profile.get('measurement') == FIXED
-    modes = FIXED_MODES if fixed else MODES
+    gain_replay = profile.get('measurement') == GATE_GAIN
+    require(not gain_replay or task == 'v41-batched-shared', 'MEASURE_PROTOCOL')
+    modes = ('requant',) if gain_replay else FIXED_MODES if fixed else MODES
     wanted = dict(model=model, protocol=task, operation='dedicated-visual',
-                  measurement=ROUNDING if detail else FIXED if fixed else PROFILE)
+                  measurement=GATE_GAIN if gain_replay else ROUNDING if detail else FIXED if fixed else PROFILE)
     if model == 'q4':
         wanted['api_count'] = 1
     require(model and profile == wanted, 'MEASURE_PROTOCOL')
@@ -81,7 +84,7 @@ def install(dispatch, generation):
     if task == 'v41-batched-shared':
         require({role for _, group in dispatch.scope.physical for role, _, _ in group}
                 == {'shared_gate_up', 'shared_down'}, 'MEASURE_SHARED_BINDING')
-        observer = GateSamples(dispatch.spec, generation)
+        observer = GateSamples(dispatch.spec, generation, gain_replay=profile['measurement'] == GATE_GAIN)
     else:
         observer = ProducerSamples(dispatch.spec, generation, detail=profile['measurement'] == ROUNDING)
     dispatch.measure = True
@@ -228,10 +231,49 @@ def replay_division(source, codes, used, spans, *, width=1280):
                           expected, subset(packed(codes))))
 
 
+def replay_gate_gain(source, codes, received_scale, spans, gain):
+    """Repeat only the elementwise arithmetic on each original valid slice.
+
+    This observation must not invoke the model or replace its output again.
+    Match the multiply on the sampled rows before attributing a discrepancy
+    to division. Never retain values or padded lanes.
+    """
+    require(0 < len(spans) <= 8 and source.ndim == 2 and 0 < source.shape[1] <= 5120
+            and source.shape == codes.shape and codes.dtype == torch.int8
+            and received_scale.numel() == len(source)
+            and received_scale.dtype == torch.float32
+            and all(0 <= r.start < r.stop <= len(source) for r in spans)
+            and all(a.stop <= b.start for a,b in zip(spans,spans[1:]))
+            and sum(r.stop-r.start for r in spans) <= 2048, 'GAIN_DOMAIN')
+    reference, divisions, rounded, converted, actual = [], [], [], [], []
+    for r in spans:
+        x = source[r.start:r.stop].float()
+        s = received_scale[r.start:r.stop].reshape(-1, 1)
+        product = x * gain
+        ratio = product / torch.where(s == 0, torch.ones_like(s), s)
+        integers = ratio.round()
+        replayed = integers.clamp(-128,127).to(torch.int8)
+        expected_product = x[:1].cpu() * gain
+        require(torch.equal(expected_product, product[:1].cpu()), 'GAIN_PRODUCT')
+        reference.append(expected_product / s[:1].cpu())
+        divisions.append(ratio[:1].cpu())
+        rounded.append(integers[:1].cpu())
+        converted.append(replayed[:1].cpu())
+        actual.append(codes[r.start:r.start+1].cpu())
+    ref = torch.cat(reference)
+    expected = ref.round().clamp(-128,127).to(torch.int8)
+    return dict(width=source.shape[1], valid_rows=sum(r.stop-r.start for r in spans),
+                **analyse(ref, torch.cat(divisions), torch.cat(rounded), torch.cat(converted),
+                          expected, torch.cat(actual)))
+
+
 class ProducerSamples:
     """Sample one complete packet per producer path and actual route, not every decode."""
-    def __init__(self, spec, generation, *, detail=False):
+    def __init__(self, spec, generation, *, detail=False, gain_replay=False):
         require(not detail or spec.mode == 'shared_int8', 'ROUNDING_MODE')
+        require(type(gain_replay) is bool and (not gain_replay or
+                type(self) is GateSamples and spec.mode == 'requant' and not detail), 'GAIN_MODE')
+        self.gain_replay = gain_replay
         self.detail = detail
         self.spec = spec
         self.generation = generation
@@ -270,6 +312,10 @@ class ProducerSamples:
                     sample['rounding'] = replay_division(source, b, t, spans, width=width)
             else:
                 expected = s if self.spec.mode in FIXED_MODES else s * self.spec.gain
+            if self.gain_replay:
+                require(gate is not None and len(visible) == len(spans) and len(paths) == 1
+                        and gate['width'] == source.shape[1], 'GAIN_READER')
+                sample['rounding'] = replay_gate_gain(source, b, t, spans, self.spec.gain)
             same = [(t[r.start:r.stop] == (expected if expected.ndim == 0 else
                                          expected[r.start:r.stop])).all() for r in spans]
             sample['device_scale_equal'] = bool(torch.stack(same).all().item())
@@ -290,7 +336,8 @@ class ProducerSamples:
         self.pending.clear()
 
     def report(self):
-        return dict(schema=ROUNDING if self.detail else schema(self.spec.mode), mode=self.spec.mode, generation=self.generation,
+        variant = GATE_GAIN if self.gain_replay else ROUNDING if self.detail else schema(self.spec.mode)
+        return dict(schema=variant, mode=self.spec.mode, generation=self.generation,
                     samples=list(self.closed.values()), error=self.error, pending=len(self.pending),
                     measurement_only=True, qualification_granted=False)
 

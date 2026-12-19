@@ -482,7 +482,7 @@ def measured_cycles(coverage, report, numeric):
              w['api_count']==1 and c['program']=='dcat' and c['states_restored'] is True
              and c['waves'] and [r['rank'] for r in c['numeric']]==[0,1], 'MEASURE_CONTEXT')
         mode=c['producer_mode']
-        replay=bool(report.get('division_replay')) or (
+        replay=bool(report.get('division_replay') or report.get('gate_gain_replay')) or (
             mode=='shared_int8' and report['protocol'] in ('v41-batched-shared','v41-batched-routed','q4-ep-stack'))
         packets=[p for worker in c['numeric'] for p in worker['samples']]
         need(packets and all(p['sampled'] and p['consumers'] for p in packets),'MEASURE_EMPTY')

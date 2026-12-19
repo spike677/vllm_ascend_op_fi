@@ -79,7 +79,9 @@ def aggregate(report):
           'REPLAY_PROTOCOL')
     fixed = report.get('fixed_scale', False)
     check(type(fixed) is bool and not (fixed and detail), 'FIXED_PROFILE')
-    modes = FIXED_MODES if fixed else ('shared_int8',) if detail else MODES
+    gain_replay = report.get('gate_gain_replay', False)
+    check(type(gain_replay) is bool and (not gain_replay or gate and fixed and not detail), 'GAIN_PROFILE')
+    modes = ('requant',) if gain_replay else FIXED_MODES if fixed else ('shared_int8',) if detail else MODES
     check([c['producer_mode'] for c in cycles] == list(modes)
           and len({c['public'] for c in cycles}) == len(cycles), 'MODES')
     out = []
@@ -97,14 +99,14 @@ def aggregate(report):
         worker_counts, packets = [], []
         for worker in workers:
             samples = worker['samples']
-            replay = detail or (gate or routed) and cycle['producer_mode'] == 'shared_int8'
+            replay = gain_replay or detail or (gate or routed) and cycle['producer_mode'] == 'shared_int8'
             check(all(('rounding' in p) is replay and ('shared_gate' in p) is gate and ('routed' in p) is routed
                       for p in samples), 'ROUNDING_COVERAGE')
             check(all(('fixed' in p) is fixed for p in samples), 'FIXED_COVERAGE')
             if fixed:
                 from .projection_numeric import check_packet
                 for p in samples:
-                    check_packet(p, cycle['producer_mode'], False)
+                    check_packet(p, cycle['producer_mode'], gain_replay)
             routes = [tuple(p['consumers']) for p in samples]
             readers = set().union(*routes)
             missing = worker['unobserved']
@@ -138,6 +140,7 @@ def aggregate(report):
                         if routed else 'first valid row of each request visible to every reader'),
                 collisions='pairs of elements with different old codes in a single sampled row',
                 **({'division_replay': True} if detail else {}),
+                **({'gate_gain_replay': True} if gain_replay else {}),
                 **({'fixed_scale': True} if fixed else {}), cycles=out)
 
 

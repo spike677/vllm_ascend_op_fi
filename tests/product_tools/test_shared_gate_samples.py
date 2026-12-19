@@ -23,6 +23,68 @@ class GateEvidence(TestCase):
         self.enterContext(mock.patch.dict(os.environ, DCAT_DEDICATED_TASK=TASK,
                                           DCAT_QUANT_SAMPLE='isolated'))
 
+    def test_isolated_gate_gain_and_one_request_at_a_time(self):
+        with mock.patch.dict(PROFILE,measurement=sample.GATE_GAIN):
+            names=sample.select(PROFILE,TASK,CONTRACTS)
+            self.assertEqual([CONTRACTS[n].mode for n in names],['requant'])
+            for task in ('v41-batched-queries','v41-batched-routed','q4-dp-queries'):
+                with self.assertRaisesRegex(ValueError,'MEASURE_PROTOCOL'):
+                    sample.select(dict(PROFILE,protocol=task),task,CONTRACTS)
+            measured,paths,dispatch=self.recorded('requant')
+        plain,_,_=self.recorded('requant',measured=False)
+        for field in ('events','changed_rows','physical_reads','first_shared'):
+            self.assertEqual(plain[field],measured[field])
+        def accept(report):
+            return validate(report,paths,1,'requant',gate_dispatch=dispatch,gain_replay=True)
+        receipt=accept(measured)
+        self.assertEqual(len(receipt['samples']),4)
+        self.assertEqual(receipt['unobserved'],[])
+        for p in receipt['samples']:
+            self.assertEqual(p['rounding']['replay_code_delta'],0)
+            self.assertEqual(p['rounding']['valid_rows'],p['rows'][0])
+        with self.assertRaisesRegex(ValueError,'NUMERIC_SCOPE'):
+            validate(measured,paths,1,'requant',gate_dispatch=dispatch)
+        for key,bad in [('valid_rows',1),('replay_code_delta',-1)]:
+            broken=deepcopy(measured)
+            broken['numeric_sample']['samples'][0]['rounding'][key]=bad
+            with self.assertRaises(ValueError):
+                accept(broken)
+        altered=deepcopy(measured)
+        del altered['numeric_sample']['samples'][0]['rounding']
+        with self.assertRaisesRegex(ValueError,'ROUNDING_SCOPE'):
+            accept(altered)
+        cycle=dict(producer_mode='requant',public='test',affected=['gate'],unavailable=['down'],
+                   program='dcat',generation=1,version='test',qualification_granted=False,
+                   states_restored=True,readers=[],hits=[],restored_equal=[],changed=[],
+                   binding_coverage=len(paths),numeric=[dict(rank=i,**receipt) for i in range(2)])
+        root=dict(measurement_only=True,qualification_granted=False,partial_scope=True,
+                  protocol=TASK,dual_pass=[],cycles=[cycle],scope={},wheel='',run='',implementation='',
+                  archive='',fixed_scale=True,gate_gain_replay=True)
+        result=aggregate(root)['cycles'][0]
+        self.assertEqual(result['sampled']['arithmetic_replay']['unresolved'],0)
+        for invalid in (dict(fixed_scale=False),dict(protocol='v41-batched-routed'),
+                        dict(gate_gain_replay=False)):
+            with self.assertRaises(ValueError):
+                aggregate(dict(root,**invalid))
+
+    def test_exact_gate_arithmetic_uses_valid_rows_only(self):
+        import torch
+        from fault_injection.b3.quant_squeeze import Span
+        from fault_injection.b3.primitives import activation_quant
+        x=torch.tensor([[.5,1.5,-1.5,129.],[-.5,-1.5,7.,-129.],[float('nan')]*4])
+        s=torch.full((3,1),256.)
+        q,_=activation_quant(x[:2],s[:2],'requant',gain=256)
+        used=torch.cat([q,torch.zeros(1,4,dtype=q.dtype)])
+        span=(Span('a',0,2),)
+        data=sample.replay_gate_gain(x,used,s,span,256)
+        self.assertEqual((data['reference_ties'],data['valid_rows']), (3,2))
+        self.assertEqual(data['replay_code_delta'],0)
+        used[0,1]=0
+        data=sample.replay_gate_gain(x,used,s,span,256)
+        self.assertEqual((data['unresolved'],data['replay_code_delta']),(1,1))
+        with self.assertRaisesRegex(ValueError,'GAIN_DOMAIN'):
+            sample.replay_gate_gain(x,used,s,span+span,256)
+
     def test_fixed_gate_samples_and_hidden_downstream(self):
         for mode in sample.FIXED_MODES:
             with mock.patch.dict(PROFILE,measurement=sample.FIXED):

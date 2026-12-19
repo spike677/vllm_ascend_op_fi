@@ -20,8 +20,12 @@ def check_rounding(item):
     n = item['elements']
     m = item['cpu_code_difference']
     routed = item.get('routed')
+    gate_gain = 'shared_gate' in item and 'fixed' in item
+    if gate_gain:
+        check(routed is None and item['members'] >= 1 and d['valid_rows'] == item['rows'][0]
+              and 'gain_changes' in item['fixed'], 'GAIN_DOMAIN')
     check((len(item['sampled']) == item['members'] if routed is None else
-           0 < len(item['sampled']) <= item['members']) and item['members'] >= 2 and len(item['consumers']) == 1
+           0 < len(item['sampled']) <= item['members']) and (gate_gain or item['members'] >= 2) and len(item['consumers']) == 1
           and type(d['valid_rows']) is int and item['members'] <= d['valid_rows'] <= min(item['rows'][0],2048)
           and d['width'] == (routed['width'] if routed is not None else
                              item['shared_gate']['width'] if 'shared_gate' in item else 1280)
@@ -89,10 +93,11 @@ def gate_samples(report, dispatch, mode, paths):
     return gates, expected
 
 
-def validate(report, paths, generation, mode, *, detail=False, gate_dispatch=None):
-    from dcatpfi_tools.service_projection_measurement import ROUNDING, schema
+def validate(report, paths, generation, mode, *, detail=False, gate_dispatch=None, gain_replay=False):
+    from dcatpfi_tools.service_projection_measurement import ROUNDING, GATE_GAIN, schema
+    check(not gain_replay or (gate_dispatch is not None and not detail and mode == 'requant'), 'GAIN_SCOPE')
     data = report['numeric_sample']
-    check(data['schema'] == (ROUNDING if detail else schema(mode)) and data['mode'] == mode and data['generation'] == generation
+    check(data['schema'] == (GATE_GAIN if gain_replay else ROUNDING if detail else schema(mode)) and data['mode'] == mode and data['generation'] == generation
           and data['measurement_only'] is True and data['qualification_granted'] is False
           and data['error'] is None and data['pending'] == 0 and not report['open_step'], 'SCOPE')
     events = report['events']
@@ -122,7 +127,7 @@ def validate(report, paths, generation, mode, *, detail=False, gate_dispatch=Non
         check(1 <= item['step'] <= events['steps'] and 1 <= len(positions) <= item['members'] <= 8
               and sorted(set(positions)) == positions and 0 <= positions[0]
               and positions[-1] < min(item['rows']), 'ACTIVE_PREFIX')
-        check_packet(item, mode, detail or gate and mode == 'shared_int8')
+        check_packet(item, mode, gain_replay or detail or gate and mode == 'shared_int8')
     if gate:
         check(seen == set(expected), 'GATE_MISSING')
     return dict(samples=data['samples'], unobserved=sorted(set(paths)-covered))
@@ -180,7 +185,8 @@ def check_packet(item, mode, replay):
     check_fixed(item, mode)
     check(('rounding' in item) is replay, 'ROUNDING_SCOPE')
     if replay:
-        check(mode == 'shared_int8', 'ROUNDING_MODE')
+        check(mode == 'shared_int8' or mode == 'requant' and 'shared_gate' in item and 'routed' not in item,
+              'ROUNDING_MODE')
         check_rounding(item)
     if mode == 'shared_int8':
         check(item['members'] > 1 and 0 <= item['requests_below_peak'] < item['members'],
