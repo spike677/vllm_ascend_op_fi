@@ -645,3 +645,7 @@ V4.1 A2 四层 0.32 样板，单 API、TP2/EP2、V1。第 2、21 行独立共享
 ## 12-19 12:39:45 · vprod133s 已结束
 
 V4.1 四层共享专家 4/4，每秩 8 个权重区或 16 个尺度区。两入口 768 次读取，96 份恢复通过。第 21 行两条入口均有 token 变化，清理后四项恢复对照一致。第 330 行确认后框架终止进程与资源跟踪告警另记。 [四周期核对](vprod133s-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod133s/evidence.tar.gz`，SHA256 `84c0b2959b6407c7f652a5b76eda674f594718e96691acc208aa7a36d3ff60c7`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。先核四个窗口的 8 份双入口结论及 dev134、135 的离库镜像结果，再按范围做持久改写与恢复解耦。
+
+## 12-19 12:58 · dev136 离库检查完成
+
+构建提交 `8c3a5b511`，wheel `fcbf07b033c95ae37257c24c36473b4f36ac8fdaea4b3066204dd7ba305cae6b`，安装身份 `bee8317281b87f552bbe5507b96a8b5dd0e8e847de355ec7b99b6d3895b8b3ed`。四镜像 [无设备回执](image-review-dev136.json) 摘要 `f9119e5c1fa3642bce6b898d44593677c50940dac949f004303c4b90b78122d5`。见[判据和范围](decisions.md)。首项 qprod136 单 API 双引擎，后续 Qwen4 单引擎、W13 两种分片及 V4.1 两处线性投影按影响逐窗核实。本地各输入在 `.codex-tmp/dcat-blue-1215-service-<窗名>/in`，原件同级，封存摘要归入 queue-state 的 handoff.dev136.manual_inputs。仅手工检查及接续，重启恢复未启用。
