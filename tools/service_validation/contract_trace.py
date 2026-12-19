@@ -498,6 +498,8 @@ def measured_cycles(coverage, report, numeric):
                 p['requests_below_peak']>0 and p['merged_pairs']>0 for p in packets)
         if 'fixed' in observations:
             measures['fixed']=observations['fixed']
+        if 'fixed_replay' in observations:
+            measures['fixed_replay']=observations['fixed_replay']
         if replay:
             measures['arithmetic_replay']=observations['arithmetic_replay']
         yield w['model'],row,dict(public=c['public'],version=c['version'],variant=c['variant'],

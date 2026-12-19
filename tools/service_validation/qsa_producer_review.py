@@ -1067,7 +1067,8 @@ def review(folder, *, interrupted=False):
         require(not interrupted or task=='q4-ep-stack','INTERRUPTED_TASK')
         focus='exercise' in profile
         rounding=profile.get('measurement')=='projection-shared-rounding-v1'
-        fixed=profile.get('measurement')=='projection-fixed-scale-v1'
+        route_fixed=profile.get('measurement')=='projection-w13-fixed-check-v1'
+        fixed=route_fixed or profile.get('measurement')=='projection-fixed-scale-v1'
         gain_replay=profile.get('measurement')=='projection-gate-gain-v1'
         numeric=rounding or fixed or gain_replay or profile.get('measurement')=='projection-numeric-v1'
         if numeric:
@@ -1329,7 +1330,7 @@ def review(folder, *, interrupted=False):
         if numeric and (layered or routed):
             from . import routed_numeric
             for result, contract in zip(cycles, contracts, strict=True):
-                routed_numeric.attach(doc, result, contract, layered)
+                routed_numeric.attach(doc, result, contract, layered, replay=route_fixed)
         if combined_packets or previous_packets:
             require(all(w.get('samples') for c in cycles for w in c['waves']),'EP_MISSING_SAMPLES')
         cycles.sort(key=lambda c:c['generation'])
@@ -1357,6 +1358,7 @@ def review(folder, *, interrupted=False):
                     **({'division_replay':True} if rounding else {}),
                     **({'fixed_scale':True} if fixed or gain_replay else {}),
                     **({'gate_gain_replay':True} if gain_replay else {}),
+                    **({'route_fixed_replay':True} if route_fixed else {}),
                     dual_pass=[] if numeric else [n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
                                                       for x in cycles if x['variant']==n)],
                     reviewer={p.name:sha(p.read_bytes()) for p in

@@ -18,6 +18,7 @@ PROFILE = 'projection-numeric-v1'
 ROUNDING = 'projection-shared-rounding-v1'
 MODES = ('saturation', 'shared_int8', 'requant_scale')
 FIXED = 'projection-fixed-scale-v1'
+ROUTE_FIXED = 'projection-w13-fixed-check-v1'
 GATE_GAIN = 'projection-gate-gain-v1'
 FIXED_MODES = ('requant', 'floor_fixed')
 
@@ -31,12 +32,15 @@ def select(profile, task, contracts):
              'v41-batched-queries':'v41', 'v41-batched-shared':'v41'}.get(task)
     detail = profile.get('measurement') == ROUNDING
     require(not detail or task == 'v41-batched-queries', 'MEASURE_PROTOCOL')
-    fixed = profile.get('measurement') == FIXED
+    routed_fixed = profile.get('measurement') == ROUTE_FIXED
+    require(not routed_fixed or task == 'q4-ep-stack', 'MEASURE_PROTOCOL')
+    fixed = routed_fixed or profile.get('measurement') == FIXED
     gain_replay = profile.get('measurement') == GATE_GAIN
     require(not gain_replay or task == 'v41-batched-shared', 'MEASURE_PROTOCOL')
     modes = ('requant',) if gain_replay else FIXED_MODES if fixed else MODES
     wanted = dict(model=model, protocol=task, operation='dedicated-visual',
-                  measurement=GATE_GAIN if gain_replay else ROUNDING if detail else FIXED if fixed else PROFILE)
+                  measurement=ROUTE_FIXED if routed_fixed else GATE_GAIN if gain_replay else
+                  ROUNDING if detail else FIXED if fixed else PROFILE)
     if model == 'q4':
         wanted['api_count'] = 1
     require(model and profile == wanted, 'MEASURE_PROTOCOL')
@@ -65,7 +69,7 @@ def install_session(session, generation):
             (not session.steps and not session.active if q4 else
              not session.proofs and session.batch_axis is not None and not session.dispatch.events),
             'MEASURE_ROUTED_ISOLATION')
-    session.route_observer = RoutedSamples(session.spec, generation)
+    session.route_observer = RoutedSamples(session.spec, generation, replay=profile['measurement'] == ROUTE_FIXED)
 
 
 def install(dispatch, generation):

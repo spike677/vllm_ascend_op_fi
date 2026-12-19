@@ -170,6 +170,37 @@ def check_fixed(item, mode):
               'FLOOR_PARTITION')
 
 
+def check_route_fixed(item, mode):
+    """W13 only. Check routes separately from arithmetic and never suppress a difference."""
+    evidence = item['fixed_replay']
+    check(mode in ('requant','floor_fixed') and 'routed' in item and 'shared_gate' not in item
+          and set(evidence) == {'packed_rows','compared','coordinates'}, 'W13_DOMAIN')
+    lengths = evidence['packed_rows']
+    check(len(lengths) == len(item['sampled']) and
+          all(type(n) is int and 0 < n <= 2048 for n in lengths), 'W13_LENGTH')
+    d = evidence['compared']
+    mismatch = item['cpu_code_difference']
+    coords = evidence['coordinates']
+    check(type(coords) is list and len(coords)==min(8,mismatch)
+          and all(type(v) is list and len(v)==2 and type(v[0]) is type(v[1]) is int
+                  and v[0] in item['routed']['members'] and 0 <= v[1] < item['routed']['width']
+                  for v in coords)
+          and all(a < b for a,b in zip(coords,coords[1:])), 'W13_COORDINATES')
+    if not mismatch:
+        check(d == {}, 'W13_UNNEEDED')
+        return
+    classified = {'division','guard','rounding','conversion','mixed','unresolved'}
+    ties = {'reference_tie', 'device_tie', 'guard_changed'}
+    check(set(d) == classified | ties | {'replay_code_delta','quotient_changed'}
+          and all(type(v) is int and 0 <= v <= item['elements'] for v in d.values())
+          and all(d[k] <= mismatch for k in ties)
+          and sum(d[k] for k in classified) == mismatch
+          and d['division'] <= d['quotient_changed']
+          and d['unresolved'] <= d['replay_code_delta']
+          and (mode == 'floor_fixed' or d['guard_changed'] == d['guard'] == 0),
+          'W13_REPLAY_COUNTS')
+
+
 def check_packet(item, mode, replay):
     positions = item['sampled']
     n = item['elements']

@@ -23,7 +23,7 @@ from fault_injection.b3.service_catalogue import PATCH_NAMES, TP_NAME, ADDRESS_N
 require=cases.require
 PROFILE=json.loads(Path('/trial/profile.json').read_bytes())
 ROUNDING=PROFILE.get('measurement')=='projection-shared-rounding-v1'
-FIXED=PROFILE.get('measurement')=='projection-fixed-scale-v1'
+FIXED=PROFILE.get('measurement') in ('projection-fixed-scale-v1','projection-w13-fixed-check-v1')
 GATE_GAIN=PROFILE.get('measurement')=='projection-gate-gain-v1'
 NUMERIC=GATE_GAIN or ROUNDING or FIXED or PROFILE.get('measurement')=='projection-numeric-v1'
 TP_SUM=PROFILE.get('protocol')=='tp-sum'
