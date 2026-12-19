@@ -78,6 +78,43 @@ def require_idle(row):
             'IDLE_AUDIT')
 
 
+class RestartPending(RuntimeError):
+    """Terminal for this dedicated generation. Never a request to reboot here."""
+
+
+def require_releasable(record):
+    """Terminal replies never permit a scheduler resume or reopening ingress."""
+    if (record.get('restart_required') is True or record.get('outcome')=='restart_required'
+            or record.get('code')=='RESTART_REQUIRED'):
+        raise RestartPending('RESTART_REQUIRED')
+    require(record.get('restart_required',False) is False,'RECOVERY_UNKNOWN')
+    require(record.get('recovery_required',False) is False
+            and record.get('partial_write',False) is False, 'RECOVERY_UNRESOLVED')
+
+
+def release_decision(ctx, name, decision, evidence, current, marker):
+    """Only a verified transition of the exact held operation can restore ingress."""
+    require_releasable(decision)
+    key = [ctx.service,ctx.owner,ctx.generation,name]
+    outcome = decision['outcome']
+    armed = ctx.action=='enable' and outcome=='applied'
+    require(outcome=='applied' or (ctx.action=='enable' and outcome in ('no_write','rolled_back')),
+            'RELEASE_OUTCOME')
+    require(type(decision['exit_code']) is int and decision['exit_code']==(0 if outcome=='applied' else 4)
+            and decision['recovery_proven'] is (not armed) and decision['active_key']==current
+            and (current['key']==key if armed else current is None),'RELEASE_RECOVERY')
+    require(marker['operation']==evidence['operation'] and marker['stage']=='verify'
+            and marker['service']==ctx.service and marker['action']==ctx.action and marker['key']==key,
+            'RELEASE_OWNER')
+    require(decision['ranks']==evidence['verify']
+            and tuple(r['rank'] for r in decision['ranks'])==ctx.ranks,'RELEASE_MEMBERS')
+    for r in decision['ranks']:
+        require_releasable(r)
+        require(r['operation']==marker['operation'] and r['stage']=='verify'
+                and r['ok'] is r['synchronized'] is True and r['binding']==(key if armed else None),
+                'RELEASE_WORKER')
+
+
 def stack_clean_response(reply):
     """Use a reference only on a successful stack clean exceeding the socket budget."""
     import json
@@ -387,12 +424,19 @@ class PairedControl:
                         read_record(root/'open')['run']==self.service,'NOT_QUIESCENT')
                 (root/'open').unlink()
                 decision=await self._transition(ctx,name,evidence)
+                require(not self.gate.quarantined and not (root/'isolated').exists(),'API_ISOLATED')
+                release_decision(ctx,name,decision,evidence,self.current,read_record(root/'hold'))
                 (root/'hold').unlink()
                 save(root/'open',dict(run=self.service,generation=self.generation))
                 return decision
         except BaseException as exc:
             self.failure=dict(exit_code=5,code=type(exc).__name__+':'+str(exc)[:220],
-                              recovery_required=True,qualification_granted=False,evidence=evidence)
+                              recovery_required=True,traffic_released=False,
+                              qualification_granted=False,evidence=evidence)
+            if isinstance(exc,RestartPending):
+                self.failure.update(code='RESTART_REQUIRED',restart_required=True,recovery_proven=False,
+                                    outcome='restart_required',service=ctx.service,
+                                    generation=ctx.generation,operation=evidence.get('operation'))
             self.gate.abort(exc)
             if not isinstance(exc,Exception):
                 raise
@@ -478,6 +522,11 @@ class PairedControl:
                                  (stage,dict(data,outcome=outcome,**extra)),None)
             rows=[]
             ev[stage]=rows
+            # A missing member invalidates the group. Preserve only the observed
+            # rank numbers for diagnosis, never opaque payloads or peak tensors.
+            ev['unverified_replies'] = dict(stage=stage, ranks_by_engine=[
+                [r.get('rank') for r in group if type(r) is dict and type(r.get('rank')) is int]
+                if type(group) in (tuple,list) else None for group in responses])
             for i,rank,row in worker_rows(responses,self.groups,self.d.front['engines'],self.boots):
                 if isinstance(row,dict):
                     block=row.pop('_local_maxima',None)
@@ -493,6 +542,12 @@ class PairedControl:
                         and row['site']==site and row['synchronized'] is True
                         and all(row[k]==v and type(row[k]) is type(v) for k,v in ctx.stamp().items())
                         and type(row['ok']) is bool,'WORKER_IDENTITY')
+            del ev['unverified_replies']
+            # Validate the full ordered group before interpreting any refusal.
+            # Never issue a rollback RPC on an unknown/partial write declaration.
+            for row in rows:
+                require_releasable(row)
+                rank=row['rank']
                 if not row['ok']:
                     require(enable and stage in ('budget','drained','reserved','applied') and row['refused'] is True
                             and row['binding'] in (None,key),'UNCERTAIN_REFUSAL')
@@ -505,6 +560,8 @@ class PairedControl:
         ev['before']=await g.confirm(self.census,op)
         await state(False,settle=True)
         ev['prepared_workers']=await self.rpc('status')
+        for row in ev['prepared_workers']:
+            require_releasable(row)
         require(all(r['binding']==(None if enable else key) and r['synchronized'] is True
                     and self.cache_ready(r) for r in ev['prepared_workers']),'STALE_BINDING')
         pause='pause_scheduler' if self.v41 else 'pause_generation'
@@ -655,14 +712,18 @@ class PairedControl:
                 require(r['binding_verified'] is True,'NOT_BOUND')
             elif outcome!='no_write':
                 require_idle(r)
+        # work('verify') checked every terminal receipt before native resume.
         ev['release_apis']=await g.confirm(self.census,op)
         await state(True)
+        require(not g.quarantined and read_record(g.root/'hold')==dict(hold,stage='verify'),
+                'RELEASE_OWNER')
         require(all(v is None for v in await call('resume_scheduler')),'RESUME_UNPROVEN')
         await state(False)
         after=ev['after']=await g.confirm(self.census,op)
         for i in self.census['apis']:
             require(ev['before'][i]['accepted']==after[i]['accepted'],'TRAFFIC_CHANGED')
         for r in await self.rpc('status'):
+            require_releasable(r)
             require(r['binding']==(key if armed else None) and r['synchronized'] is True,'POST_STATUS')
         if scaled:
             self.held=prepared if armed else None

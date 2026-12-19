@@ -207,6 +207,11 @@ class RealMethods(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(opened['exit_code'],5)
                     self.assertTrue(opened['recovery_required'] and gate.quarantined)
                     self.assertNotIn('recovery_proven',opened)
+                    if fault=='missing':
+                        missing=opened['evidence']['unverified_replies']
+                        self.assertEqual(missing['stage'],'applied')
+                        self.assertEqual(sum(map(len,missing['ranks_by_engine'])),sum(map(len,groups))-1)
+                        self.assertEqual(opened['evidence']['applied'],[])
                     self.assertFalse((root/'open').exists())
                     return sim
                 self.assertEqual(opened['exit_code'],0,opened.get('code'))

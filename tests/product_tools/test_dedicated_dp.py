@@ -116,6 +116,106 @@ class DedicatedTests(unittest.IsolatedAsyncioTestCase):
                 reply=await c.command('clean',dict(expected=c.current))
         return e,c,reply
 
+    async def test_clean_holds_both_groups_until_independent_recovery(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            e=Engines(root,None)
+            e.front['api_count']=1
+            e.pair.census.update(apis=[0],api_count=1)
+            del e.pair.census['api_roster'][1]
+            c=dp.PairedControl(e.gate,e.pair.census)
+            base=e.call_utility_all_async
+            async def pending(method,*args):
+                rows=await base(method,*args)
+                if method=='collective_rpc' and args[2][0]=='applied':
+                    rows[0][0].update(ok=False,restart_required=True)
+                return rows
+            with patch.object(dp,'lease',locked),patch.object(dp,'frontend',return_value=e.front):
+                ev=dict(site=e.pair.site,discovery={str(r):dict(witness='w') for r in (0,1)},permit='x')
+                enabled=await c.switch(e.pair.ctx,PATCH_CAST,ev,0)
+                self.assertEqual(enabled['exit_code'],0)
+                c.generation=e.pair.ctx.generation
+                e.calls.clear()
+                with patch.object(e,'call_utility_all_async',pending):
+                    reply=await c.command('clean',dict(expected=c.current))
+                    calls=list(e.calls)
+                    self.assertEqual(reply['code'],'RESTART_REQUIRED',reply)
+                    self.assertTrue(reply['restart_required'] and reply['recovery_required'])
+                    self.assertFalse(reply['recovery_proven'] or reply['traffic_released'])
+                    self.assertEqual([w['rank'] for w in reply['evidence']['applied']],[0,1])
+                    self.assertEqual(reply['operation'],dp.read_record(root/'hold')['operation'])
+                    self.assertTrue(e.paused and e.gate.quarantined and not (root/'open').exists())
+                    self.assertNotIn('resume_scheduler',calls)
+                    self.assertEqual(await c.command('status',{}),reply)
+                    self.assertEqual(await c.command('clean',dict(expected=c.current)),reply)
+                    self.assertEqual(e.calls,calls)
+
+    async def test_stale_marker_keeps_native_scheduler_paused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            e=Engines(root,None)
+            c=dp.PairedControl(e.gate,e.pair.census)
+            base=e.call_utility_all_async
+            async def rotated(method,*args):
+                rows=await base(method,*args)
+                if method=='collective_rpc' and args[2][0]=='verify':
+                    save(root/'hold',dict(dp.read_record(root/'hold'),operation='another'))
+                return rows
+            with patch.object(dp,'lease',locked),patch.object(dp,'frontend',return_value=e.front), \
+                    patch.object(e,'call_utility_all_async',rotated):
+                ev=dict(site=e.pair.site,discovery={str(r):dict(witness='w') for r in (0,1)},permit='x')
+                reply=await c.switch(e.pair.ctx,PATCH_CAST,ev,0)
+            self.assertIn('RELEASE_OWNER',reply['code'])
+            self.assertTrue(e.paused and e.gate.quarantined)
+            self.assertFalse((root/'open').exists())
+            self.assertNotIn('resume_scheduler',e.calls)
+
+    async def test_terminal_decision_cannot_recreate_open(self):
+        for reply in [dict(exit_code=5,outcome='restart_required',recovery_required=True),
+                      dict(exit_code=0,outcome='applied',restart_required=True),
+                      dict(exit_code=0,outcome='applied',recovery_proven=True),
+                      dict(exit_code=4,outcome='rolled_back',recovery_proven=False)]:
+            with self.subTest(reply=reply), tempfile.TemporaryDirectory() as folder:
+                root=Path(folder)
+                e=Engines(root,None)
+                c=dp.PairedControl(e.gate,e.pair.census)
+                save(root/'hold',dict(operation='same'))
+                with patch.object(dp,'lease',locked), patch.object(c,'_transition',AsyncMock(return_value=reply)):
+                    out=await c.switch(e.pair.ctx,PATCH_CAST,dict(operation='same'),0)
+                self.assertTrue(e.gate.quarantined and out.get('recovery_required'))
+                self.assertEqual(out['exit_code'],5)
+                self.assertFalse((root/'open').exists())
+                self.assertTrue((root/'hold').exists())
+
+    async def test_one_worker_pending_keeps_scheduler_and_traffic_closed(self):
+        for phase in ('applied','verify'):
+            for reason in ('restart_required','recovery_required','partial_write'):
+                with self.subTest(phase=phase,reason=reason), tempfile.TemporaryDirectory() as folder:
+                    root=Path(folder)
+                    e=Engines(root,None)
+                    e.front['api_count']=1
+                    e.pair.census.update(apis=[0],api_count=1)
+                    del e.pair.census['api_roster'][1]
+                    c=dp.PairedControl(e.gate,e.pair.census)
+                    base=e.call_utility_all_async
+                    async def pending(method,*args):
+                        rows=await base(method,*args)
+                        if method=='collective_rpc' and args[2][0]==phase:
+                            rows[1][0][reason]=True
+                        return rows
+                    with patch.object(dp,'lease',locked),patch.object(dp,'frontend',return_value=e.front), \
+                            patch.object(e,'call_utility_all_async',pending):
+                        evidence=dict(site=e.pair.site,discovery={str(r):dict(witness='w') for r in (0,1)},permit='x')
+                        reply=await c.switch(e.pair.ctx,PATCH_CAST,evidence,0)
+                    self.assertTrue(reply.get('recovery_required'))
+                    self.assertFalse(reply.get('recovery_proven'))
+                    self.assertEqual(reply['exit_code'],5)
+                    self.assertTrue(e.paused and e.gate.quarantined)
+                    self.assertNotIn('resume_scheduler',e.calls)
+                    self.assertFalse((root/'open').exists())
+                    self.assertTrue((root/'hold').exists())
+                    self.assertTrue(evidence[phase][1][reason])
+
     async def test_one_api_still_requires_two_engines(self):
         for err in (None,'missing','applied','foreign','late_max'):
             with self.subTest(error=err), tempfile.TemporaryDirectory() as folder:
