@@ -579,3 +579,7 @@ Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度
 ## 12-19 10:21:14 · qprod129 已释放
 
 守卫 797574 正常结束，2/2。卡 2、5 健康空闲，容器和端口已释放，未处理 ATK，/home 余 71 GiB。输入、预检、设备文件清单和归档已核对。原件 `.codex-tmp/dcat-blue-1215-service-qprod129/evidence.tar.gz` SHA256 `4883092aa61af24c83c1150313b8cd0748868c775f5f89a881342d9f09fccc76`。见[逐项复核](projection-inventory.md#qprod129)。
+
+## 12-19 10:28 · dev129 四栈与两套旧环境
+
+[安装与回退记录](decisions.md)及[四镜像](image-review-dev129.json)已核。124 的 `/home/dcat-q38-full-20261201/dcat-dev129a-check` 和本地 `.codex-tmp/dcat-dev129a-check` 保留 6 份日志。首两份 q2-offline.log、q2-offline-b.log 记录准备错误，成功的四份为 *-offline-c.log。输入清单 `8597a2d5c6f41b9f3adad73dd6d109a61a182b7509cff4f3bcb03895dc41339c`。临时容器均已释放，/home 余 71 GiB。按 §4.4 接续单 API、双引擎真实成员与审查链。dev129 的双卡控制通过不外推 4 或 16 Worker。当前没有设备窗。

@@ -6816,12 +6816,12 @@
       11,
       37
     ],
-    "stage": "P2_4_4_Q_ROUTED_FIXED_NUMERIC",
+    "stage": "P2_4_4_DEDICATED_DEPLOYMENT",
     "scheduled": false,
     "active": null,
     "latest": "qprod129",
-    "next_action": "dev129 先重核四个镜像离库安装与 41 行版本关联。只读检查不装载模型，不开设备窗。",
-    "updated_at": "2026-12-19T10:24:00+08:00",
+    "next_action": "核单 API 双引擎的有序 Worker 归属与准入缺口，沿现有专用入口补实装匹配和负例。",
+    "updated_at": "2026-12-19T10:29:24+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6876,7 +6876,7 @@
       "impact_based_retest": true,
       "scheduled": false,
       "ownership_check": {
-        "state": "dev118_reconciled",
+        "state": "dev129_reconciled",
         "scope": [
           "candidate_inventory",
           "changed_untracked_tools_templates",
@@ -6887,9 +6887,9 @@
           "long_term_tool_destinations"
         ],
         "preserve_pinned_inputs": true,
-        "inventory": "modules-dev118.tsv",
-        "working_copy": "working-copy-dev118.json",
-        "evidence": "release-dev118.md",
+        "inventory": "modules-dev129.tsv",
+        "working_copy": "working-copy-dev129.json",
+        "evidence": "image-review-dev129.json",
         "candidate_granted": false
       },
       "causality_review": {
@@ -8386,12 +8386,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T10:24:00+08:00",
-    "head_at_check": "90d54575",
+    "at": "2026-12-19T10:29:24+08:00",
+    "head_at_check": "14d168dd",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "dev129 先重核四个镜像离库安装与 41 行版本关联。只读检查不装载模型，不开设备窗。",
-    "status": "Qwen4 专用 DP2×TP1/EP2，W13 定尺度第 11、37 行 dcat 2/2，40 层两秩各 80 份样本。各 4 个参考差异来自 2 个来源事件，均可按设备商重现，重放码差异 0。18/18 完成，两项状态、同题首轮恢复和审计通过。",
+    "action": "核单 API 双引擎的有序 Worker 归属与准入缺口，沿现有专用入口补实装匹配和负例。",
+    "status": "dev129 四个离库镜像及两旧环境验证已完成。无活动设备窗口。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9106,7 +9106,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "45c283a947fc44ef62108db06df031f481a48a6c122c20eb9e7650779fac985a",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "7f6a57f635108db001178db7e43abf44ce626817f3885e13a16935acedc35430",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9114,7 +9114,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "31de781825aaac6373ebfeacd14999274d704a8f129d93351d31cda930002d74",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "c6f65f4ae9ff708e20927fa8d94564a3304b202a2e3cc42115f11393aef5f900",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -9826,7 +9826,13 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev129.json": "a6d91cda4fe86d7e8f69fb1cb086818364cf3dea98f78eaffa8f1f97e5130782",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev129.md": "99c552cae48e1891de443eb054fdb6e81aa6ae74b4bcdcefa1c37b192bc00f46",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev129.md": "bcb70b35f19e83bbb16ee8eb3d8b634caa6dc291ff8aa810a0d8d932b1982b3e",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev129.json": "03bcc0b02238bab47a819baa8d4b0fe689f1d79da3a538f3b080fb196ae91cab"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev129.json": "03bcc0b02238bab47a819baa8d4b0fe689f1d79da3a538f3b080fb196ae91cab",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev129.json": "47dd920a17601c544a01af92d73f385ea3ac14eaec6e7870b1378f96114cf909",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-upgrade-dev129.json": "6eb3bf546a2e581a3e9dd6734a230448e3b4f01b01a2fe6658e6e7b9491c7985",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev129.json": "32ee4717dd37b4eeb72ce4b231aefd6df0dad4587375089439fce17cd275e3ce",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev129.json": "2c504436855af6bd7a8535bf78fa2cc237a049dd5e99770c41b46145dd931a87",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/modules-dev129.tsv": "1454379eb87f58aa4cfa0493d16d2755a2a09ba3d96f56003982a9fb5162f3d0",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/working-copy-dev129.json": "fd99e0801ac45996a6a8aef991ec72e4e58adb9e3c1a85d6d4751b03ec748dfb"
     },
     "preflight_only": [
       "qkl12",
@@ -15911,7 +15917,38 @@
       "reader_discrepancies_per_variant": 4,
       "replay_code_delta": 0,
       "offline_stage": "dcat-dev129a-check",
-      "offline_input": "8597a2d5c6f41b9f3adad73dd6d109a61a182b7509cff4f3bcb03895dc41339c"
+      "offline_input": "8597a2d5c6f41b9f3adad73dd6d109a61a182b7509cff4f3bcb03895dc41339c",
+      "offline_attempts": [
+        {
+          "key": "q2",
+          "file": "q2-offline.log",
+          "sha256": "67fbf2e0d073bbac5954d6d095a46e90c136f52af470507ba09ebb5a2fc75588",
+          "exit": 125,
+          "why": "Docker 18.09.0 无 --pull 参数，未创建容器"
+        },
+        {
+          "key": "q2",
+          "file": "q2-offline-b.log",
+          "sha256": "5a40e0ee66af9327af404780967a3548b4f18539e2d3d9483f36b3a13e758021",
+          "exit": 1,
+          "why": "未挂载驱动动态库目录，torch_npu 缺 libascend_hal.so"
+        }
+      ],
+      "images": "image-review-dev129.json",
+      "manifests_checked": 4,
+      "logs": {
+        "q2": "98e807e646a0b87eb3c9cc2a80b84aa8852d88ca96653aeae1b3fb6bf8b0d751",
+        "q3": "b8ece0f9c02f34018829376155160f6ce7b9de56f3b0259452ef22bb8d97ee25",
+        "v2": "a58df4d2d679dd101673de2b972339b496a2e2187c8accdce9b117dd308da89a",
+        "v3": "fb1eada2414cefbb0426c4926fc4b7b82fee7a20ee3f065a214332ad2f099b3f"
+      },
+      "offline_containers_released": true,
+      "offline_after_gib": 71,
+      "lifecycle": [
+        "lifecycle-dev129.json",
+        "q4-upgrade-dev129.json",
+        "v41-upgrade-dev129.json"
+      ]
     },
     "calculation_review129": {
       "path": "projection-calculation-review129.json",

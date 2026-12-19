@@ -1153,3 +1153,9 @@ qprod127、vprod127 均确认查询读者收到变更后的码和原尺度，状
 [Qwen4](q4-trace-dev129.md)、[V4.1](v41-trace-dev129.md) 各 41 行。分别关联 81、92 条双入口记录和 [44 个历史制品的源码对比](receipt-impact-dev129.json)。[三层记录与逐项索引](variant-trace-dev129.json) 保留模型、变体、选择范围、来源和未验证项。相同函数仍须复核调用分派、实际对象和恢复。没有补授 CFE、黄区实测或统一版资格。
 
 13 个量化独立 dcat 窗共 29 条，Qwen4 12 条、V4.1 17 条。qprod129 两项各有 4 处参考差异，各自分属 2 个来源事件，按实际设备商复现。另核 qtp66m、vtp66m 两窗的逐秩发送与首步 HCCL 对照，均保留原测量范围。92 条量化选择的计算锚点与 dev127 审查一致。无设备复验已封存 14 份输入，首次 Docker 18.09.0 不识别 --pull，未创建容器，首错留在 124 的 dcat-dev129a-check/q2-offline.log。
+
+## 12-19 · §4.4 · dev129 目标栈与安装复核
+
+[同版构建](build-dev129.json)的 SHA256 为 `2446b9b4d3885435aeedb214218c55cdb14a93c93a1b956b2c7b1c7ef89a4ac9`。[归属](modules-dev129.tsv)覆盖 4102 项，3160 项禁止进入产品依赖。归档的[工作副本记录](working-copy-dev129.json)按构建提交保留。核对 513 个模块、531 个载荷文件、2735 条导入关系，含动态入口。[主机](cpu-dev129-final.json)通过 1427 项，两项 POSIX 用例分栈完成。离库[安装验证](cpu-dev129-installed.json)包括 11 项绑定和 315 项补充检查。[dev122 升降](lifecycle-dev129.json)、[Qwen4 首包](q4-upgrade-dev129.json)与 [V4.1 首包](v41-upgrade-dev129.json)均按原件核实。两套旧覆盖层残留时，两入口均退出 4 并提示 SERVICE_OVERLAY_PRESENT，随后干净重装、回退和卸载均通过。未启动旧启动器。
+
+[四镜像复核](image-review-dev129.json)逐个按已有本地 ARM64 配置 ID 校验，固定只读配置，禁用网络和设备。首次使用的 --pull 选项不被 Docker 18.09.0 识别，第二次没有挂驱动库，torch_npu 导入缺 libascend_hal.so。两次仅归为环境准备问题，保留原日志。修正后只读挂载驱动 lib64，四次均退出 0。两份 Qwen4 各核 51 个源码文件，V4.1 0.32 两个参考栈各核 29 个。每栈 65 个导入、12 个入口类、35 个目录名。原环境重叠 169 项中 156 项相同、7 项隔离、6 项有差异。Qwen4 的 torchcodec 提示仍在。以上没有启动模型或核实真实路由，未开放黄区控制或授予资格。
