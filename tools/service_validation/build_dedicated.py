@@ -20,7 +20,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
-    if type(quant_sample) is not bool or quant_sample and projection not in ('q4-dp-queries','v41-batched-queries'):
+    if type(quant_sample) is not bool or quant_sample and (
+            projection not in ('q4-dp-queries','v41-batched-queries','v41-batched-shared')
+            or shared_direct):
         raise ValueError('NUMERIC_PROFILE')
     if type(quant_rounding) is not bool or quant_rounding and (
             quant_sample or projection != 'v41-batched-queries' or model != 'v41'):

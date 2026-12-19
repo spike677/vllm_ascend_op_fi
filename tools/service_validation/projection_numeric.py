@@ -21,7 +21,8 @@ def check_rounding(item):
     m = item['cpu_code_difference']
     check(len(item['sampled']) == item['members'] >= 2 and len(item['consumers']) == 1
           and type(d['valid_rows']) is int and item['members'] <= d['valid_rows'] <= min(item['rows'][0],2048)
-          and d['width'] == 1280 and n == d['width'] * item['members'], 'DIVISION_DOMAIN')
+          and d['width'] == (item['shared_gate']['width'] if 'shared_gate' in item else 1280)
+          and 0 < d['width'] <= 5120 and n == d['width'] * item['members'], 'DIVISION_DOMAIN')
     stages = ('reproduced_division','reproduced_round','reproduced_cast','mixed_stage','unresolved')
     counters = ('quotient_fp32_delta','quotient_code_delta','device_round_code_delta',
                 'cast_code_delta','device_ties','device_round_delta_at_tie','replay_code_delta',
@@ -42,23 +43,78 @@ def check_rounding(item):
           'DIVISION_DISTANCE')
 
 
-def validate(report, paths, generation, mode, *, detail=False):
+def gate_samples(report, dispatch, mode, paths):
+    """Rebuild the earliest eligible call per logical layer and actual route."""
+    from itertools import accumulate
+    edges = {r['layer']:r for r in dispatch['readers']}
+    gates = {r['gate'] for r in edges.values()}
+    downstream = {r['down'] for r in edges.values()}
+    steps = report['batch_axis']['steps']
+    ev = report['events']
+    check(dispatch['reader_kind'] == 'shared_a8_tp' and dispatch['affected'] == ['gate']
+          and len(gates) == len(downstream) == len(edges) == len(dispatch['readers'])
+          and gates.isdisjoint(downstream) and gates | downstream == paths
+          and all(r['activation'] == 'npu_dequant_swiglu_quant' and
+                  r['join'] == 'torch._foreach_add[0][0]' for r in edges.values()), 'GATE_SCOPE')
+    check(len(steps) == ev['steps'] and ev['joins'] == ev['gate_activations'] == ev['target_reads']
+          == len(steps)*len(edges) and ev['readers'] == 2*ev['joins']
+          and ev['fused_source_unavailable'] == ev['joins'] and not ev['failed'], 'GATE_UNCLOSED')
+    expected = {}
+    for step, batch in enumerate(steps,1):
+        if mode == 'shared_int8' and len(batch['scheduled']) == 1:
+            continue
+        for logical, physical, mapping, rows, *_ in batch['reads']:
+            key = logical,physical,mapping
+            compact = batch['compacted'] and logical >= dispatch['replay']['start']
+            sizes = batch['retained'] if compact else batch['scheduled']
+            check(rows == sum(sizes) and all(type(n) is int and n > 0 for n in sizes)
+                  and physical in edges and logical in edges and
+                  ((mapping == 'direct' and physical == logical) or
+                   (mapping == 'replay_cursor' and compact and
+                    physical == logical-dispatch['replay']['start'])), 'GATE_MAP')
+            route = f'{logical}/{physical}/{mapping}'
+            first = report['first_shared'][route]
+            check(first['consumed'] is True and first['dequant_scale'] == 'fp32_swiglu'
+                  and first['join'] == edges[physical]['join']
+                  and report['physical_reads'][edges[physical]['down']] > 0, 'GATE_JOIN')
+            gate = dict(logical=logical, physical=physical, mapping=mapping,
+                        width=dispatch['geometry']['hidden'], down=edges[physical]['down'])
+            expected.setdefault(key, dict(step=step, shared_gate=gate, members=len(sizes),
+                                consumers=[edges[physical]['gate']], rows=[rows],
+                                sampled=list(accumulate(sizes, initial=0))[:-1],
+                                elements=len(sizes)*gate['width']))
+    return gates, expected
+
+
+def validate(report, paths, generation, mode, *, detail=False, gate_dispatch=None):
     from dcatpfi_tools.service_projection_measurement import PROFILE, ROUNDING
     data = report['numeric_sample']
     check(data['schema'] == (ROUNDING if detail else PROFILE) and data['mode'] == mode and data['generation'] == generation
           and data['measurement_only'] is True and data['qualification_granted'] is False
           and data['error'] is None and data['pending'] == 0 and not report['open_step'], 'SCOPE')
     events = report['events']
-    check(events['closed_producers'] == events['producers']
-          and events['readers'] == events['declared_reads'], 'UNCLOSED')
+    gate = gate_dispatch is not None
+    if gate:
+        check(not detail, 'GATE_PROFILE')
+        paths, expected = gate_samples(report, gate_dispatch, mode, paths)
+    else:
+        check(events['closed_producers'] == events['producers']
+              and events['readers'] == events['declared_reads'], 'UNCLOSED')
     seen = set()
     covered = set()
     for item in data['samples']:
         readers = tuple(item['consumers'])
         positions = item['sampled']
-        check(readers not in seen and len(set(readers)) == len(readers) == len(item['rows']) > 0
+        key = readers
+        check(('shared_gate' in item) is gate, 'GATE_PROTOCOL')
+        if gate:
+            link = item['shared_gate']
+            key = link['logical'],link['physical'],link['mapping']
+            check(key in expected and all(item[k] == v for k,v in expected[key].items()),
+                  'GATE_PACKET')
+        check(key not in seen and len(set(readers)) == len(readers) == len(item['rows']) > 0
               and all(p in paths and report['physical_reads'][p] > 0 for p in readers), 'READERS')
-        seen.add(readers)
+        seen.add(key)
         covered.update(readers)
         check(1 <= item['step'] <= events['steps'] and 1 <= len(positions) <= item['members'] <= 8
               and sorted(set(positions)) == positions and 0 <= positions[0]
@@ -73,8 +129,9 @@ def validate(report, paths, generation, mode, *, detail=False):
               and type(item['device_scale_equal']) is bool
               and all(math.isfinite(item[k]) and item[k] >= 0 for k in ('mae_before','mae_used')),
               'COUNTS')
-        check(('rounding' in item) is detail, 'ROUNDING_SCOPE')
-        if detail:
+        replay = detail or gate and mode == 'shared_int8'
+        check(('rounding' in item) is replay, 'ROUNDING_SCOPE')
+        if replay:
             check(mode == 'shared_int8', 'ROUNDING_MODE')
             check_rounding(item)
         if mode == 'shared_int8':
@@ -83,4 +140,6 @@ def validate(report, paths, generation, mode, *, detail=False):
         width = n // len(positions)
         check(type(item['merged_pairs']) is int and
               0 <= item['merged_pairs'] <= len(positions) * width * (width - 1) // 2, 'PAIRS')
+    if gate:
+        check(seen == set(expected), 'GATE_MISSING')
     return dict(samples=data['samples'], unobserved=sorted(set(paths)-covered))

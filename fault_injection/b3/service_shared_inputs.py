@@ -132,6 +132,8 @@ class Session(shared.Session):
                     c.shared_counts=[int(code.sum().item()),int(scales.sum().item())]
                 c.q,c.s=q,s
             self.active_pair=packet(c,self.protected,self.spec,self.packet_facts)
+            if self.dispatch.observer is not None:
+                self.dispatch.observer.observe_gate(args[0],out,c,self.mapping,self.dispatch)
         self.check(arm)
         return (c.q,c.s) if self._live() else out
 
@@ -264,6 +266,9 @@ class Session(shared.Session):
             self.batch_axis.capture(self.frame,self.rows.mapped,calls)
             if self.spec.mode=='shared_int8' and len(self.frame[0]['request_ids'])==1:
                 d.events['NOT_CO_SCHEDULED']+=len(calls)
+        if d.observer is not None:
+            # Only after QMM, the activation, down, reduction and add all returned.
+            d.observer.close_gates(self.records,d.events['steps']+1)
         d.events['steps']+=1
 
     def report(self):

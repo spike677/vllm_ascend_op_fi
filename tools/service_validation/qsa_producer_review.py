@@ -464,7 +464,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             if numeric and i==len(result['waves'])-1:
                 from .projection_numeric import validate
                 result.setdefault('numeric',[]).append(dict(rank=item['rank'],
-                    **validate(rep,paths,result['generation'],contract['mode'],detail=rounding)))
+                    **validate(rep,paths,result['generation'],contract['mode'],detail=rounding,
+                               gate_dispatch=dispatch if shared_ffn else None)))
             if replicated:
                 keys,axis=check_axis(rep,r,paths,shared,prior.get((r,'axis'),{}))
                 axis_steps=rep['replica_axis']['steps'][len(prior.get((r,'axis'),{}).get('steps',())):]
@@ -1191,8 +1192,9 @@ def review(folder, *, interrupted=False):
             NAMES=projection_numeric.scope(profile,NAMES)
             contracts=[v for v in contracts if v['name'] in NAMES]
             require(len(contracts)==len(NAMES)==(1 if rounding else 3),'NUMERIC_SCOPE')
-            if rounding:
-                require(task=='v41-batched-queries' and contracts[0]['mode']=='shared_int8'
+            if rounding or inputs:
+                require((task=='v41-batched-shared' and not rounding or
+                         task=='v41-batched-queries' and rounding and contracts[0]['mode']=='shared_int8')
                         and pre['argv'].count('--shutdown-timeout')==1
                         and pre['argv'][pre['argv'].index('--shutdown-timeout')+1]=='40',
                         'ROUNDING_SCOPE')

@@ -120,7 +120,8 @@ require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT i
 API_ARGS=[] if API_COUNT is None else ['--api-server-count',str(API_COUNT)]
 # The dedicated V1 diagnostic must leave time for both Workers to exit.
 # The outer guard and the tester's 100 second exit wait remain unchanged.
-EXIT_ARGS=['--shutdown-timeout','40'] if ROUNDING else []
+GATE_SAMPLE=NUMERIC and PROFILE.get('protocol')=='v41-batched-shared'
+EXIT_ARGS=['--shutdown-timeout','40'] if ROUNDING or GATE_SAMPLE else []
 COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+EXIT_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,ADDRESS_NAME,*PRODUCTION_NAMES)}
@@ -202,9 +203,9 @@ def check():
         require(args.api_server_count==API_COUNT,'CLI_API_COUNT')
     args.model=args.model_tag
     cfg=AsyncEngineArgs.from_cli_args(args)
-    if ROUNDING:
-        require(V41 and V41_BATCH and cfg.shutdown_timeout==40 and len(EXERCISES)==1,
-                'ROUNDING_PROFILE')
+    if ROUNDING or GATE_SAMPLE:
+        require(V41 and V41_BATCH and cfg.shutdown_timeout==40 and len(EXERCISES)==(1 if ROUNDING else 3),
+                'MEASUREMENT_EXIT_PROFILE')
     require(dp.environment()==ROOT and not SOCKET.exists(),'ISOLATION')
     require(cfg.async_scheduling is (not V41) and cfg.enable_prefix_caching is (not V41)
             and cfg.max_num_seqs==(1 if V41 and not V41_BATCH else 8) and cfg.enable_expert_parallel is (V41 or not TP2)

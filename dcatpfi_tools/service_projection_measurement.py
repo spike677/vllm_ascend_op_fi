@@ -11,7 +11,7 @@ from pathlib import Path
 import torch
 
 from fault_injection.b3.quant_squeeze_evidence import _metrics
-from fault_injection.b3.service_projection_events import require
+from fault_injection.b3.service_projection_events import Edge, require
 
 
 PROFILE = 'projection-numeric-v1'
@@ -20,9 +20,9 @@ MODES = ('saturation', 'shared_int8', 'requant_scale')
 
 
 def select(profile, task, contracts):
-    model = {'q4-dp-queries':'q4', 'v41-batched-queries':'v41'}.get(task)
+    model = {'q4-dp-queries':'q4', 'v41-batched-queries':'v41', 'v41-batched-shared':'v41'}.get(task)
     detail = profile.get('measurement') == ROUNDING
-    require(not detail or model == 'v41', 'MEASURE_PROTOCOL')
+    require(not detail or task == 'v41-batched-queries', 'MEASURE_PROTOCOL')
     wanted = dict(model=model, protocol=task, operation='dedicated-visual',
                   measurement=ROUNDING if detail else PROFILE)
     if model == 'q4':
@@ -46,8 +46,14 @@ def install(dispatch, generation):
             and dispatch.observer is None and type(generation) is int and generation > 0,
             'MEASURE_ISOLATION')
     # Also enables the existing byte comparisons immediately before each QMM.
+    if task == 'v41-batched-shared':
+        require({role for _, group in dispatch.scope.physical for role, _, _ in group}
+                == {'shared_gate_up', 'shared_down'}, 'MEASURE_SHARED_BINDING')
+        observer = GateSamples(dispatch.spec, generation)
+    else:
+        observer = ProducerSamples(dispatch.spec, generation, detail=profile['measurement'] == ROUNDING)
     dispatch.measure = True
-    dispatch.observer = ProducerSamples(dispatch.spec, generation, detail=profile['measurement'] == ROUNDING)
+    dispatch.observer = observer
 
 
 def numbers(source, q, scale, codes, used, spans):
@@ -114,11 +120,11 @@ def analyse(reference, device, rounded, used, expected, codes):
         max_half_distance=float((.5-near[check]).max().item()) if check.any().item() else None)
 
 
-def replay_division(source, codes, used, spans):
+def replay_division(source, codes, used, spans, *, width=1280):
     """Replay the shared_codes arithmetic once. Do not repeat a model call."""
     size = sum(r.stop-r.start for r in spans)
     require(len(spans) >= 2 and 0 < size <= 2048 and source.ndim == 2
-            and source.shape[1] == 1280, 'ROUNDING_DOMAIN')
+            and source.shape[1] == width and 0 < width <= 5120, 'ROUNDING_DOMAIN')
     # Repeat the original valid-row packing before division to retain the
     # production vector shape. Use the received scale, not a re-derived peak.
     def packed(t):
@@ -157,11 +163,12 @@ class ProducerSamples:
         self.closed = {}
         self.error = None
 
-    def observe(self, source, pair, spans, edges, result, step):
+    def observe(self, source, pair, spans, edges, result, step, *, gate=None):
         if self.error or self.spec.mode == 'shared_int8' and len(spans) < 2:
             return
         paths = tuple(r.path for r in edges)
-        if paths in self.closed or paths in self.pending:
+        key = paths if gate is None else (gate['logical'], gate['physical'], gate['mapping'])
+        if key in self.closed or key in self.pending:
             return
         try:
             require(1 <= len(spans) <= 8 and len(self.closed)+len(self.pending) < 64,
@@ -181,15 +188,18 @@ class ProducerSamples:
                 expected = peaks.amax() / 127
                 tied = int((peaks == peaks.amax()).sum().item())
                 sample['requests_below_peak'] = len(spans) - tied
-                if self.detail:
+                if self.detail or gate is not None:
                     require(len(visible) == len(spans) and len(paths) == 1, 'ROUNDING_PREFIX')
-                    sample['rounding'] = replay_division(source, b, t, spans)
+                    width = 1280 if gate is None else gate['width']
+                    sample['rounding'] = replay_division(source, b, t, spans, width=width)
             else:
                 expected = s * self.spec.gain
             same = [(t[r.start:r.stop] == (expected if expected.ndim == 0 else
                                          expected[r.start:r.stop])).all() for r in spans]
             sample['device_scale_equal'] = bool(torch.stack(same).all().item())
-            self.pending[paths] = dict(step=step, consumers=list(paths), rows=[r.rows for r in edges],
+            if gate is not None:
+                sample['shared_gate'] = gate
+            self.pending[key] = dict(step=step, consumers=list(paths), rows=[r.rows for r in edges],
                                        members=len(spans), sampled=[r.start for r in visible], **sample)
         except Exception as exc:
             # Do not turn a diagnostic failure into a failed forward on one
@@ -207,3 +217,36 @@ class ProducerSamples:
         return dict(schema=ROUNDING if self.detail else PROFILE, mode=self.spec.mode, generation=self.generation,
                     samples=list(self.closed.values()), error=self.error, pending=len(self.pending),
                     measurement_only=True, qualification_granted=False)
+
+class GateSamples(ProducerSamples):
+    """A gate reads codes. Its activation reads scales. Down has no float input here."""
+
+    def observe_gate(self, source, original, chain, mapping, dispatch):
+        if self.error:
+            return
+        try:
+            physical = chain.physical
+            edge = Edge(dispatch.paths[id(physical.gate)], physical.gate, chain.rows)
+            gate = dict(logical=chain.role, physical=physical.layer, mapping=mapping,
+                        width=chain.hidden, down=dispatch.paths[id(physical.down)])
+            self.observe(source, original, chain.spans, (edge,), (chain.q, chain.s),
+                         dispatch.events['steps']+1, gate=gate)
+        except Exception as exc:
+            self.error = type(exc).__name__ + ':' + str(exc)[:100]
+
+    def close_gates(self, records, step):
+        if not self.pending or self.error:
+            return
+        try:
+            received = {(r['logical'], r['physical'], r['mapping']): r for r in records}
+            require(len(received) == len(records), 'GATE_DUPLICATE')
+            for key, sample in self.pending.items():
+                r = received[key]
+                require(sample['step'] == step and r['consumed'] and
+                        r['valid'] == r['executed'] == r['rows'] == sample['rows'][0] and
+                        r['dequant_scale'] == 'fp32_swiglu' and r['join'] == 'torch._foreach_add[0][0]',
+                        'GATE_READER_CHAIN')
+            self.closed.update(self.pending)
+            self.pending.clear()
+        except Exception as exc:
+            self.error = type(exc).__name__ + ':' + str(exc)[:100]
