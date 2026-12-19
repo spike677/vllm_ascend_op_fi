@@ -791,3 +791,7 @@ CLI 按顺序追加 `--middleware anomaly_middleware.AnomalyMiddleware --middlew
 [逐入口复核](shared-waves-dev153.json)从历史投影清单读取原件 SHA，逐次核累积计数与增量，限定同一启用代际。Qwen4 的 qprod75 两入口首次命中在第 4 波，qprod79、qprod105b、qprod112、qprod116 的 8 个周期在第 3 波。10 次首波均未命中，首次消费波次都缺同题 B/D。保留原读证、恢复与原先首波差异，未匹配效果置空。上述波次使用从 1 起的显示序号，原件波次下标从 0 起。
 
 [新增采集与核对](shared-controls-dev153.json)仅在后续适用的 Qwen4 共享尺度验收中采集多请求波次 B/D，以输入摘要、题号、choice、真实 token 和该波 query 增量复核。匹配仍不代表每个请求都有写入，A 组同配置无扩展对照与现场业务中间件另证。实验驱动手工开窗，未改 qprod153 远端的任何文件。
+
+## 12-19 17:42:43 · qprod153 已结束
+
+dev153 A2 DP2×TP1/EP2，容量 8，前缀和异步开启。第 2 行五层选区和第 21 行十层分离投影各 dcat、CFE 通过。每周期五波 15 请求，计 2260 次物理读、200 个写入对象回读恢复，四次首题 ON 改变、OFF 与基线一致。见[作用域及回执](qprod153-coverage.json)。只签局部快照开发证据，INT8 码偏移单列，不外推 EP4、完整范围、A3 或黄区 ELF。 [逐周期核对](qprod153-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod153/evidence.tar.gz`，SHA256 `6691ad7064705377c6004bfca0722a77c763d0193410438ec92e3beec757520f`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。按 §4.4 继续专家来源与调度适配。先核实 32 槽来源和同列双引擎，再接全组第 7、13 行及 W4 写后实收，留存未授权重启边界。
