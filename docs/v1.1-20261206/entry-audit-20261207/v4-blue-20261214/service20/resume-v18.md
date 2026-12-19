@@ -685,3 +685,15 @@ Qwen4 A2 单 API 双引擎 DP2×TP1/EP2 第 0 层 W13。dcat、CFE 各 18 步，
 ## 12-19 13:58:07 · vprod136 已开窗
 
 V4.1 A2 四层 0.32 样板，单 API、TP2/EP2、V1。第 2、21 行主查询和索引投影。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 2306109，期限 12-19 14:58:07，124 仅卡 2、5。输入 `e2ee2745a1daace45b48cbfae90e35eaff1b61f9dfd9736d7b8989bbd41e572f`，预检 `b607f4e66582d03f3305a9ae6b536845022d29e42a0bf7f2418c344c7fcd0ad6`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod136` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 14:01:26 · vprod136 已结束
+
+V4.1 A2 0.32 四层样板 TP2/EP2。主查询和索引第 2、21 行两入口 4/4 状态恢复与审计通过，576 次 QMM 实收，72 个物理写区逐字节恢复。ON 和 OFF 四组均与基线同 token，不代表无内部偏差。退出确认前无错误，确认后 resource_tracker 提示 4 个共享内存对象待清理，见[时序](vprod136-shutdown.json)。保留警告，不判引擎优雅退出。 [逐周期核对](vprod136-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod136/evidence.tar.gz`，SHA256 `f52e5fb2401ab59ff1fdc264715e993aabbeb20407a8f4bd211eed171cb6189e`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。按已封输入接 vprod136s，第 2、21 行共享专家投影及恢复。然后进行 dev140 四栈预检。
+
+## 12-19 14:04:24 · vprod136s 已开窗
+
+V4.1 A2 四层 0.32 样板，单 API、TP2/EP2、V1。第 2、21 行独立共享专家的两组线性投影。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 2348953，期限 12-19 15:04:24，124 仅卡 2、5。输入 `f79bae184ad37b8d3e375e9b7346519e0881543a40ed22776e5381be962e0c09`，预检 `dd28370b2f579e61af4f77fd9d18a5e1c60c5be0fcace92edcfb0e77a5ca996e`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod136s` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 14:07:37 · vprod136s 已结束
+
+V4.1 A2 0.32 四层样板共享专家。4/4 状态恢复、审计和 OFF token 与基线一致。第 2 行两入口 ON token 相同，第 21 行两入口 ON 有变化。两秩共 768 次读取，96 个物理区逐字节恢复。退出确认后资源跟踪提示 4 个共享内存对象，见[时序](vprod136s-shutdown.json)，没有把容器移除当成优雅退出证明。 [逐周期核对](vprod136s-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod136s/evidence.tar.gz`，SHA256 `0c75f0728fe304060a7d70ce2ee8c5f5a7f899ec528e74aaee5ce262850839f7`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。dev136 六窗收齐，核两模型完整表和变体差异。dev140 四栈离库无设备校验已开始，不重启。然后只读核对全部 W4 专家尺度。
