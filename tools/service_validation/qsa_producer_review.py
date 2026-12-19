@@ -387,10 +387,11 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
     result = review_cycle(doc,label,apis,permit,name,public,prog,producers=True,boundary=boundary,
                           replicated=replicated)
     opened, clean = (doc(label+'-'+phase)['evidence'] for phase in ('open','clean'))
-    sites = [opened['discovery'][str(r)] for r in (0,1)]
+    members=replica_owners.members if replicated else (0,1)
+    sites = [opened['discovery'][str(r)] for r in members]
     if replicated:
         from fault_injection.b3.service_qsa_replicas import verify_sites, verify_copies
-        from .replica_projection_review import check_axis, check_routing
+        from .replica_projection_review import check_axis, check_routing, engine_rows
         verify_sites(sites,replica_owners,apis[0]['identity'],name,weight_layers=weight_layers)
         verify_copies(opened['drained'],replica_owners)
     else:
@@ -434,13 +435,14 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                 protected=result['copied_before']['protected']
                 require(protected==result['copied_after']['protected']
                         and paths.isdisjoint(protected['untouched'])
-                        and all(v['operands']['protected']==protected for v in clean['verify']),
+                        and all(v['operands']['protected']==before['unmodified']['protected']
+                                for v,before in zip(clean['verify'],opened['drained'],strict=True)),
                         'DP_PROTECTED_OPERANDS')
     require(all(row.get('measurement_only',False) is numeric for row in opened['applied']),
             'NUMERIC_APPLIED')
     proofs = [r['unmodified'] for r in opened['drained']]
     replica='down_scale_sha256' if shared_ffn else 'index_sha256'
-    require(proofs[0][replica]==proofs[1][replica] and
+    require(all(p[replica]==proofs[0][replica] for p in proofs) and
             all(p['count']>=2*len(paths) and p['bytes'] and len(p['sha256'])==64
                 and len(p[replica])==64 for p in proofs), 'REPLICA_MISMATCH')
     for stage in ('applied','verify'):
@@ -467,7 +469,10 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                     **validate(rep,paths,result['generation'],contract['mode'],detail=rounding,gain_replay=gain_replay,
                                gate_dispatch=dispatch if shared_ffn else None)))
             if replicated:
-                keys,axis=check_axis(rep,r,paths,shared,prior.get((r,'axis'),{}))
+                identity=apis[0]['identity'][r]
+                engine=identity['replica']['engine']
+                keys,axis=check_axis(rep,engine,paths,shared,prior.get((r,'axis'),{}),
+                                     capacity=identity['capacity'])
                 axis_steps=rep['replica_axis']['steps'][len(prior.get((r,'axis'),{}).get('steps',())):]
                 prior[r,'axis']=rep['replica_axis']
                 domains.append(keys)
@@ -480,7 +485,8 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
                 batch=shared_axis(rep,dispatch,responses,work,prior.get((r,'batch_steps'),[]),contract['mode'])
                 prior[r,'batch_steps']=rep['batch_axis']['steps']
             proof = (shared_edges(rep,dispatch,batch[0] if batch else work,r,prior,batch=batch) if shared_ffn
-                     else production(rep,paths,shared,resident=resident))
+                     else production(rep,paths,shared,resident=resident,
+                                     capacity=identity['capacity'] if replicated else 8))
             if resident:
                 # Each resident field is installed once. A replica may be idle
                 # for an entire wave, with only its peer receiving new tokens.
@@ -517,9 +523,17 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
             observed.append(proof)
         if replicated:
             requests_seen+=len(doc(label+'-wave-'+str(i)))
-            check_routing(domains,requests_seen)
-            wave['engines']=[p['replica_axis']['requests'] for p in observed]
-            wave['local_batches']=[p['replica_axis']['multi'] for p in observed]
+            axes=[prior[r,'axis'] for r in range(len(members))]
+            distinct=engine_rows(replica_owners,domains,axes)
+            check_routing(distinct,requests_seen)
+            values=[r['value'] for r in query['ranks']]
+            if any('request_count_source' in v for v in values):
+                require(all(v.get('request_count_source')=='api_completed_since_enable'
+                            and type(v.get('request_count')) is int and v['request_count']==requests_seen
+                            for v in values),'DP_COMPLETED_COUNT')
+            wave['engines']=[len(rows) for rows in distinct]
+            width=len(replica_owners.tp[0])
+            wave['local_batches']=[p['replica_axis']['multi'] for p in observed[::width]]
         else:
             require(all(observed[0][k]==observed[1][k] for k in
                         ('members','routes','sizes','valid_rows','physical_rows')), 'RANK_SCHEDULE')
@@ -544,13 +558,13 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
         if i<(3 if boundary else 2):
             first=all(set(p['members'])<={'1'} for p in observed) if replicated else set(observed[0]['members'])=={'1'}
             require(first and
-                    (not shared or wave['hits']==[0,0]), 'SINGLE_REQUEST')
+                    (not shared or wave['hits']==[0]*len(members)), 'SINGLE_REQUEST')
     result['persistent'] = sum(min(w['hits'])>0 for w in result['waves'])>=2
     result['readers']=result.pop('images')
     for w in result['waves']:
         w['readers']=w.pop('images')
     if resident:
-        result['change_on_all_paths']=all(set(p['reads_by_modified_path'])==paths for p in observed)
+        result['change_on_all_paths']=all(set(p.get('reads_by_modified_path',{}))==paths for p in observed)
         result['change_domain']='persistent_operand'
     else:
         result['change_on_all_paths']=not any(p['without_change'] for p in observed)

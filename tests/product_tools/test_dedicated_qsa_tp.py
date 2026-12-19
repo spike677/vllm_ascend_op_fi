@@ -26,6 +26,8 @@ from fault_injection.b3.service_projection import PersistentOperands
 from fault_injection.b3.service_snapshot_budget import workspace
 from fault_injection.b3.service_snapshot_ownership import Owners
 from tools.service_validation.replica_projection_review import persistent_cycle
+from tools.service_validation.qsa_producer_review import cycle as review_cycle
+from tools.service_validation.visual_cases import ep_shared_samples
 from test_dedicated_wide import TwoEngines, in_process
 from test_service_replicas import MockCore, group, parallel
 import test_snapshot_ownership as ownership
@@ -107,11 +109,11 @@ def through_wire(value):
 
 
 class FourWorkers(IsolatedAsyncioTestCase):
-    async def run_cycle(self,weight,fault=None,*,idle=False):
+    async def run_cycle(self,weight,fault=None,*,idle=False,commands=False):
         with ExitStack() as stack:
-            await self.exchange(stack,weight,fault,idle)
+            await self.exchange(stack,weight,fault,idle,commands)
 
-    async def exchange(self,stack,weight,fault,idle):
+    async def exchange(self,stack,weight,fault,idle,commands):
         root=Path(stack.enter_context(tempfile.TemporaryDirectory())).resolve()
         rig=qsa.Replicas()
         rig.setUp()
@@ -126,6 +128,10 @@ class FourWorkers(IsolatedAsyncioTestCase):
             DCAT_DP_WEIGHT_LAYERS='3,19' if weight else '',DCAT_SERVICE_PROFILE='q4',
             DCAT_DISCOVERY_RUN_ID=run,DCAT_SERVICE_TRIAL_FILE=str(grant)))
         sim=Pair(rig,layers,fault)
+        if commands:
+            for w in sim.workers.values():
+                runner=w.model_runner
+                runner.prepare_inputs=self.batch_inputs
         stack.enter_context(patch.object(extension,'environment',return_value=root))
         stack.enter_context(patch.object(controller,'lease',in_process))
         stack.enter_context(patch.object(torch,'npu',NS(synchronize=lambda:None),create=True))
@@ -149,11 +155,19 @@ class FourWorkers(IsolatedAsyncioTestCase):
         grant.chmod(0o400)
         stack.callback(lambda: grant.chmod(0o600) if grant.exists() else None)
         criteria=projections.weight_filter(layers) if weight else projections.FILTER
+        if commands:
+            gate.completed=0
+            shown=through_wire(await control.command('inspect',dict(name=name)))
+            self.assertEqual(shown['exit_code'],0,shown.get('code'))
         reply=through_wire(await control.command('enable',dict(owner='dcat-'+'4'*32,
                            name=name,target_filter=criteria)))
         summary=str((reply.get('code'),reply.get('reason'),reply.get('evidence',{}).get('first_refusal')))[:480]
         self.assertFalse(gate.quarantined,summary)
-        if fault:
+        if commands:
+            self.assertEqual(reply['exit_code'],0,summary)
+            statement['sha256']=reply['evidence']['permit']
+            await self.replay(shown,apis,control,sim,reply,statement,layers,criteria,idle)
+        elif fault:
             self.assertEqual(reply['exit_code'],4,summary)
             self.assertEqual(reply['outcome'],'rolled_back' if fault=='install' else 'no_write')
             self.assertTrue(reply['recovery_proven'])
@@ -213,6 +227,12 @@ class FourWorkers(IsolatedAsyncioTestCase):
                 persistent_cycle(apis,statement,mixed,queries,closed,weight_layers=layers)
             self.assertEqual([x['rank'] for x in evidence['snapshots']],list(d.members))
             bad=deepcopy(queries)
+            active=bad[0]['ranks'][0]['value']['report']['reader_routes']
+            first=next(iter(active.values()))
+            next(iter(first.values()))['rows']+=1
+            with self.assertRaisesRegex(ValueError,'ROUTE_RECONCILE'):
+                review(bad,closed)
+            bad=deepcopy(queries)
             for step in bad:
                 for s in step['ranks'][1]['value']['report']['replica_axis']['steps']:
                     s['requests'][0]='c'*64
@@ -227,6 +247,78 @@ class FourWorkers(IsolatedAsyncioTestCase):
         for w in sim.workers.values():
             self.assertIsNone(w._dcat_binding._journal)
             self.assertTrue(w._dcat_binding.audit()['bytes_verified'])
+
+    @staticmethod
+    def batch_inputs(batch):
+        import numpy as np
+        counts=list(batch.num_scheduled_tokens.values())
+        return NS(req_ids=list(batch.num_scheduled_tokens),num_reqs=len(counts),num_tokens=batch.length,
+                  num_draft_tokens=0,idx_mapping_np=np.arange(32-len(counts),32),
+                  num_scheduled_tokens=np.array(counts),query_start_loc_np=np.cumsum([0]+counts))
+
+    async def replay(self,shown,apis,control,sim,opened,permit,layers,criteria,idle):
+        """CPU fixtures supply transport and responses, never device qualifications."""
+        from dcatpfi_tools.records import section
+        from test_projection_manifest import release
+        name=opened['active_key']['name']
+        contract,=[c for c in release()[1]['contracts'] if c['name']==name]
+        public=contract['public']
+        docs={'open':opened,'show':shown}
+        samples=ep_shared_samples()
+        for k,wave in enumerate(samples):
+            docs['wave-'+str(k)]=[dict(index=x,text='fixture',tokens=[1]*4,input_sha256=str(x),
+                                       response={'choices':[dict(index=0,token_ids=[1]*4)]})
+                                   for x in wave]
+            for w in sim.workers.values():
+                runner=w.model_runner
+                engine=w._dcat_service_identity['replica']['engine']
+                ids=[f'{k}-{i}' for i in range(len(wave)) if (0 if idle else (i+k)%2)==engine]
+                runner.req_states.req_id_to_index={v:i for i,v in enumerate(ids,32-len(ids))}
+                if ids:
+                    counts=dict.fromkeys(ids,2)
+                    runner.execute_model(NS(length=2*len(ids),num_scheduled_tokens=counts,
+                                            total_num_scheduled_tokens=2*len(ids)))
+                else:
+                    runner.execute_model(NS(total_num_scheduled_tokens=0,num_scheduled_tokens={}),None,True)
+            sim.delivered+=len(wave)
+            control.gate.completed=sim.delivered
+            docs['query-'+str(k)]=through_wire(await control.command('status',{}))
+        docs['clean']=through_wire(await control.command('clean',dict(expected=control.current)))
+        self.assertEqual(docs['clean']['exit_code'],0)
+        for stage in ('idle','final'):
+            docs[stage]=through_wire(await control.command('status',{}))
+        docs['base']=docs['restored']=docs['wave-0']
+        cfe=layers is None
+        label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]+'-'
+        prog,selector=('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
+        for stage in ('show','open','clean',*('query-'+str(i) for i in range(len(samples)))):
+            verb={'show':'show','open':'enable' if cfe else 'inject','clean':'disable' if cfe else 'clean'}
+            argv=[prog,verb.get(stage,'status' if cfe else 'query'),selector]
+            if stage=='open':
+                argv+=['--module-glob',criteria['module_glob']]
+                if layers:
+                    argv+=['--layers',criteria['layers']]
+            docs[stage+'-command']=dict(argv=argv,exit=0)
+
+        def check():
+            return review_cycle(lambda s:docs[s.removeprefix(label)],apis,permit,contract,cfe,
+                                capacity=True,barriers=True,replica_owners=control.owners,weight_layers=layers)
+        evidence=check()
+        self.assertEqual(sum(evidence['waves'][-1]['engines']),sim.delivered)
+        self.assertEqual(evidence['change_on_all_paths'],not idle)
+        self.assertFalse(evidence['qualification_granted'])
+        docs['query-4-command']['argv'][-1]='different'
+        with self.assertRaisesRegex(ValueError,'DP_CLI_TARGET'):
+            check()
+        docs['query-4-command']['argv'][-1]=selector
+        docs['query-3']['ranks'][-1]['value']['request_count']+=1
+        with self.assertRaisesRegex(ValueError,'DP_COMPLETED_COUNT'):
+            check()
+
+    async def test_read_full_commands_and_resolved_sites(self):
+        for weight in (True,False):
+            with self.subTest(weight=weight):
+                await self.run_cycle(weight,idle=not weight,commands=True)
 
     async def test_selected_weights_and_derived_scales(self):
         for weight in (True,False):

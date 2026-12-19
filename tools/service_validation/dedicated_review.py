@@ -240,6 +240,10 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         record=doc(label+'-'+phase)
         cmd=doc(label+'-'+phase+'-command')
         require(cmd['argv'][:2]==[program,action] and cmd['exit']==record['exit_code']==0,'CLI')
+        if replicated:
+            from dcatpfi_tools.records import section
+            expected=[program,action,section(public) if cfe else public]
+            require((phase=='open' and cmd['argv'][:3]==expected) or cmd['argv']==expected,'DP_CLI_TARGET')
         return record
     address=name=='b3.row40.kv_misdirect.in_block'
     def response(phase, indices):
@@ -268,17 +272,17 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                 and apis[0]['frontend']['engines']==[0,1],'EP_READ_DEPLOYMENT')
     if ((tp or address or producers) and apis[0]['identity'][0]['profile']=='q4-tp2') or ep_layout is not None:
         samples=[[0],[1],[2,3],[4,5,6]]
-    if producers and opened['evidence']['discovery']['0']['dispatch'].get('batch_axis') in (
+    if producers and opened['evidence']['discovery'][str(members[0])]['dispatch'].get('batch_axis') in (
             'v1_request_suffix.1','v1_shared_suffix.1','v1_routed_suffix.1'):
         from tools.service_validation.visual_cases import ep_shared_samples
         require(apis[0]['frontend']['engines']==[0] and all(
                 w['capacity']==8 and w['profile']=='v41-tp2-ep2' for w in apis[0]['identity']),
                 'V1_BATCH_PROFILE')
         samples=ep_shared_samples()
-        if opened['evidence']['discovery']['0']['dispatch']['batch_axis']=='v1_routed_suffix.1':
+        if opened['evidence']['discovery'][str(members[0])]['dispatch']['batch_axis']=='v1_routed_suffix.1':
             from tools.service_validation.visual_cases import routed_samples
             samples=routed_samples()
-    if ep_layout is not None and opened['evidence']['discovery']['0']['dispatch'].get('scale_domain'):
+    if ep_layout is not None and opened['evidence']['discovery'][str(members[0])]['dispatch'].get('scale_domain'):
         from tools.service_validation.visual_cases import ep_shared_samples
         samples=ep_shared_samples()
     if boundary:
@@ -288,9 +292,10 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     if replicated:
         from tools.service_validation.visual_cases import ep_shared_samples
         require(ep_layout is None and producers and not previous and not boundary and
-                apis[0]['frontend']['engines']==[0,1] and all(
-                w['capacity']==8 and w['profile']=='q4' for w in apis[0]['identity']),
-                'DP_QUERY_DEPLOYMENT')
+                len(apis)==1 and set(apis[0]['frontend']['engines'])=={0,1} and all(
+                type(w['capacity']) is int and w['capacity']>0 and
+                w['runtime']['capacity']==w['capacity'] and w['profile']=='q4'
+                for w in apis[0]['identity']), 'DP_QUERY_DEPLOYMENT')
         samples=ep_shared_samples()
     if previous:
         from tools.service_validation.visual_cases import previous_samples
@@ -330,7 +335,8 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     final=[r['final'] for r in clean['evidence']['applied']]
     if replicated:
         from tools.service_validation.replica_projection_review import last_read as replica_tail
-        extra=replica_tail(previous,[r['report'] for r in clean['evidence']['prepared_workers']],final)
+        extra=replica_tail(previous,[r['report'] for r in clean['evidence']['prepared_workers']],final,
+                           engines=tuple(w['replica']['engine'] for w in apis[0]['identity']))
     elif ep_layout is None:
         require(final==previous,'LAST_READ')
     else:

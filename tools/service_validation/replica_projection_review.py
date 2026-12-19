@@ -75,6 +75,21 @@ def check_routing(domains, expected):
     require(not left.intersection(right) and len(left) + len(right) == expected, 'DP_QUERY_TRAFFIC')
 
 
+def engine_rows(owners, rank_keys, axes):
+    """Reconcile TP copies of the same scheduled rows before counting DP traffic."""
+    width=len(owners.tp[0])
+    require(width and len(rank_keys)==len(axes)==len(owners.members)==2*width, 'DP_QUERY_DOMAINS')
+    first=[]
+    for engine in (0,1):
+        begin=engine*width
+        for i in range(begin,begin+width):
+            require(axes[i]['engine']==engine and rank_keys[i]==rank_keys[begin]
+                    and axes[i]['steps']==axes[begin]['steps'], 'DP_TP_REQUEST_ROWS')
+        first.append(rank_keys[begin])
+    require(first[0].isdisjoint(first[1]),'DP_QUERY_TRAFFIC')
+    return first
+
+
 def last_read(previous, prepared, final, *, engines=(0,1)):
     """A query is sampled before the drain. Dummy V2 calls can finish later."""
     require(len(previous) == len(prepared) == len(final) == len(engines) and set(engines)=={0,1},
@@ -105,7 +120,7 @@ def persistent_cycle(apis, permit, opened, queries, closed, *, weight_layers=Non
     from fault_injection.b3 import service_qsa_replicas as qsa
     from fault_injection.b3.service_snapshot_ownership import Owners
     from .dedicated_review import switch
-    from .qsa_producer_review import production, verify_snapshots
+    from .qsa_producer_review import classify_reads, production, verify_snapshots
 
     census=merge_views(apis)
     identities=apis[0]['identity']
@@ -150,34 +165,39 @@ def persistent_cycle(apis, permit, opened, queries, closed, *, weight_layers=Non
                 'DP_SNAPSHOT_RESTORED')
 
     prior=[{} for _ in members]
+    branches=[{} for _ in members]
     observed=[]
     for reply in queries:
         require(reply['exit_code']==0 and reply['service']==owners.service and not reply['inflight']
                 and reply['identity']==identities and reply['active_key']==opened['active_key']
                 and reply['qualification_granted'] is False and
                 [r['rank'] for r in reply['ranks']]==list(members),'DP_QUERY_GENERATION')
-        domains={}
+        domains=[]
         observed=[]
         reports=[]
         for i,item in enumerate(reply['ranks']):
             engine=engines[i]
             value=item['value']
             report=value['report']
-            require(item['ok'] is True and value['owner']==key[1]
-                    and report['ticket']==sites[i]['ticket']
+            require(item['ok'] is True and value['owner']==key[1] and not report['idle']
+                    and report['pins']>0 and report['first_failure'] is None and not report['rejected']
+                    and 'numeric_sample' not in report and report['ticket']==sites[i]['ticket']
                     and report['snapshot']==on['applied'][i]['written'], 'DP_READER_TARGET')
             capacity=identities[i]['runtime']['capacity']
             require(capacity==identities[i]['capacity'], 'DP_QUERY_CAPACITY')
             keys,axis=check_axis(report,engine,paths,False,prior[i],capacity=capacity)
             current=report['replica_axis']
-            require(domains.setdefault(engine,(keys,current['steps']))==(keys,current['steps']),
-                    'DP_TP_REQUEST_ROWS')
+            domains.append(keys)
+            groups={}
             if keys:
                 production(report,paths,False,resident=True,capacity=capacity)
-            observed.append(dict(axis,rank=item['rank'],readers=report['readers']))
+                groups=classify_reads(report,paths,False,branches[i])
+                branches[i]=report['reader_routes']
+            observed.append(dict(axis,rank=item['rank'],readers=report['readers'],branches=groups))
             reports.append(report)
             prior[i]=current
-    check_routing([domains[e][0] for e in (0,1)],stop-start)
+        first=engine_rows(owners,domains,prior)
+    check_routing(first,stop-start)
     require(stop>start,'DP_NO_BUSINESS')
     result['dummy_tail']=last_read(reports,[r['report'] for r in off['prepared_workers']],
                                   [r['final'] for r in off['applied']],engines=engines)
