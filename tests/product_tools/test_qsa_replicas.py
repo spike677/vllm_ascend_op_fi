@@ -19,10 +19,13 @@ class Replicas(unittest.TestCase):
         self.rig = fixture.Prebound()
         self.rig.setUp()
         self.addCleanup(self.rig.doCleanups)
-        self.owners = Owners('q', ((0,), (1,)), (0, 1), ('first','second'))
+        self.owners = Owners('q', ((0,), (1,)), (0, 1), ('first','second'), (0,1), (0,0))
 
-    def make(self, rank, names=replica.TRANSIENT, *, weight_layers=None):
-        rig, _ = self.rig.build(rank)
+    def make(self, rank, names=replica.TRANSIENT, *, weight_layers=None, different=None):
+        width=len(self.owners.tp[0])
+        ordinal=self.owners.members.index(rank)
+        engine,shard=divmod(ordinal,width)
+        rig, _ = self.rig.build(shard)
         runner = rig.runner
         original = runner.execute_model
 
@@ -32,19 +35,29 @@ class Replicas(unittest.TestCase):
                 return original(scheduler_output)
         runner.execute_model = execute
         cfg = runner.vllm_config
-        cfg.parallel_config = NS(tensor_parallel_size=1, data_parallel_size=2,
+        cfg.parallel_config = NS(tensor_parallel_size=width, data_parallel_size=2,
                                  enable_expert_parallel=True, pipeline_parallel_size=1)
         text = cfg.model_config.hf_text_config
-        text.num_attention_heads = text.num_key_value_heads = 1
+        text.num_attention_heads = text.num_key_value_heads = width
         for main, side in rig.layers:
-            main.total_num_heads = 2
-            main.total_num_kv_heads = 1
+            main.total_num_heads = 2*width
+            main.total_num_kv_heads = width
+            if width>1:
+                # Different main tensors and scales per TP column. One common index.
+                main.weight.fill_(1+shard)
+                main.weight_scale.fill_(1+shard)
+                main.weight_scale_fp32.copy_(main.weight_scale.float())
+        if different:
+            # A valid, independently pinned worker loaded different bytes before
+            # startup. Mutations after binding are rejected by pin.check_live.
+            rig.layers[1][int(different=='qsa_index')].weight[0,0].add_(1)
         digest, doc = release()
         spec = doc['models']['q4']
         spec['geometry'] = {k:getattr(text,k) for k in spec['geometry']}
-        g = dict(run='q', world=[0,1], dp=[0,1], ep=[0,1], worker_rank=0,
-                 tp=[rank], engine=rank, rank=rank, profile='q4')
-        env = dict(boot=self.owners.boots[rank], rank=rank, tp=[rank], ep=[0,1], profile='q4',
+        g = dict(run=self.owners.service, world=sorted(self.owners.members),
+                 dp=[group[shard] for group in self.owners.tp], ep=list(self.owners.ep), worker_rank=shard,
+                 tp=list(self.owners.tp[engine]), engine=engine, rank=rank, profile='q4')
+        env = dict(boot=self.owners.boots[ordinal], rank=rank, tp=g['tp'], ep=g['ep'], profile='q4',
                    replica=g, plugin=False, measure=False, versions={}, hardware='cpu',
                    software={'sha256':'test'}, runtime=replica.deployment(runner))
         cache = BoundInventory(runner, env, env['boot'], digest, spec)
@@ -180,6 +193,13 @@ class Replicas(unittest.TestCase):
     def test_weight_pairs_only_selected_layers_restore_and_reopen(self):
         self.exercise_snapshot('weight',(3,19,39))
 
+    def test_tp2_different_shards_and_replicated_index(self):
+        from test_snapshot_ownership import group
+        for mode,layers in [('weight',(3,19,39)),('weight_scale',None)]:
+            with self.subTest(mode=mode):
+                self.owners=Owners.bind(*group(2))
+                self.exercise_snapshot(mode,layers)
+
     def exercise_snapshot(self,mode,weight_layers=None):
         import torch
         from test_projection_snapshots import local_step
@@ -199,9 +219,24 @@ class Replicas(unittest.TestCase):
                 torch.manual_seed(13)
                 pairs.append(self.make(rank,names,weight_layers=weight_layers))
         env=[inv.identity for _,inv in pairs]
-        sites=[inv.discovery([name],self.rig.boots)[name] for _,inv in pairs]
+        width=len(self.owners.tp[0])
+        boots={str(r):b for r,b in zip(self.owners.members,self.owners.boots,strict=True)}
+        sites=[inv.discovery([name],boots)[name] for _,inv in pairs]
         self.assertTrue(all(s['reason']=='ValueError SERVICE_READ_ONLY' for s in sites))
         replica.verify_sites(sites,self.owners,env,name,weight_layers=weight_layers)
+        if width>1:
+            for label in ('world','worker_rank','dp','ep','tp'):
+                drift=deepcopy(env)
+                # Even a unanimous new world order or mirrored worker-label
+                # permutation may not reuse the previous generation's sites.
+                for x in drift:
+                    info=x['replica']
+                    if label=='worker_rank':
+                        info[label]=1-info[label]
+                    else:
+                        info[label]=info[label][::-1]
+                with self.subTest(label=label), self.assertRaises(ValueError):
+                    replica.verify_sites(sites,self.owners,drift,name,weight_layers=weight_layers)
         if weight_layers:
             with self.assertRaises(ValueError):
                 replica.verify_sites(sites,self.owners,env,name,weight_layers=(3,))
@@ -209,17 +244,17 @@ class Replicas(unittest.TestCase):
                    if k[0] in ('qkv','qsa_index')} for _,inv in pairs]
         bindings=[replica.ProducerBinding(rig.runner,inv.targets[name],rig.ops) for rig,inv in pairs]
         for generation in (1,2):
-            stamp=dict(owner='unit',service='q',generation=generation,action='enable')
+            stamp=dict(owner='unit',service=self.owners.service,generation=generation,action='enable')
             def row(i,stage,operation,stamp,receipt):
                 return dict(**stamp,name=name,site=sites[i]['site'],witness=sites[i]['witness'],
-                            rank=i,engine=i,boot=self.owners.boots[i],ok=True,synchronized=True,
+                            rank=self.owners.members[i],engine=i//width,boot=self.owners.boots[i],ok=True,synchronized=True,
                             stage=stage,operation=operation,**receipt)
             before=[row(i,'drained','on',stamp,local_step(b,'drained',stamp,name))
                     for i,b in enumerate(bindings)]
             replica.verify_copies(before,self.owners)
             proof=replica.snapshot_copies(sites,before,self.owners,'drained')
             self.assertGreater(proof['tp_columns'],0)
-            self.assertEqual(proof['replicated'],proof['tp_columns'])
+            self.assertEqual(proof['replicated']*width,proof['tp_columns'])
             self.assertEqual(set(before[0]['undo']['before']),set(before[1]['undo']['before']))
             applied=[row(i,'applied','on',stamp,local_step(b,'applied',stamp,name))
                      for i,b in enumerate(bindings)]
@@ -236,6 +271,29 @@ class Replicas(unittest.TestCase):
                 bad[0]['protected']['sha256']='a'*64
                 with self.assertRaisesRegex(ValueError,'PROTECTED_COPIES'):
                     replica.snapshot_copies(sites,bad,self.owners,'applied')
+                if width>1:
+                    p=proof['protected']
+                    self.assertNotEqual(p['columns'][0]['sha256'],p['columns'][1]['sha256'])
+                    # One unselected index changed on BOTH copies of a TP
+                    # column would pass a check confined to DP peers.
+                    for role,outliers,refusal in [('qsa_index',(1,3),'DOMAINS'),
+                                                   ('qkv',(3,),'COPIES')]:
+                        bad=deepcopy(applied)
+                        for i in outliers:
+                            with torch.random.fork_rng(devices=[]):
+                                torch.manual_seed(13)
+                                rig,inv=self.make(self.owners.members[i],names,
+                                    weight_layers=weight_layers,different=role)
+                            extra=replica.ProducerBinding(rig.runner,inv.targets[name],rig.ops)
+                            bad[i]['protected']=extra.protected()
+                            self.assertNotEqual(bad[i]['protected'],applied[i]['protected'])
+                        with self.subTest(protected=role), self.assertRaisesRegex(ValueError,refusal):
+                            replica.snapshot_copies(sites,bad,self.owners,'applied')
+                    bad=deepcopy(before)
+                    for i in (0,2):
+                        bad[i]['unmodified']['protected'].pop('parts')
+                    with self.assertRaisesRegex(ValueError,'PROTECTED_DOMAINS'):
+                        replica.snapshot_copies(sites,bad,self.owners,'drained')
                 obj,key,_,_,_=bindings[0].live.pins[-1]
                 with patch.object(obj,key,lambda *a: None),self.assertRaisesRegex(ValueError,'PROTECTED_HOOK'):
                     bindings[0].protected()

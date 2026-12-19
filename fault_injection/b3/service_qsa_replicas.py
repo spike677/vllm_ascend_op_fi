@@ -62,18 +62,26 @@ def weight_paths(dispatch,layers):
 
 
 def local_group(identity):
+    from .service_expert_ownership import natural
+    from .service_profiles import replica_shape
     g = identity['replica']
     rank, tp, world = identity['rank'], identity['tp'], g['world']
     runtime = identity['runtime']
-    require(identity['profile'] == g['profile'] == 'q4' and not identity['plugin']
+    require(identity['profile'] == g['profile'] == 'q4' and replica_shape('q4', len(tp))
+            and natural(rank) and natural(g['rank']) and natural(g['worker_rank'])
+            and all(type(group) is list and all(map(natural,group)) for group in
+                    (tp, identity['ep'], world, g['ep'], g['tp'], g['dp']))
+            and rank in tp and len(set(tp)) == len(tp) and set(tp) <= set(world)
+            and not identity['plugin']
             and not identity['measure'] and runtime['runner'] == 'v2'
             and runtime['eager'] and runtime['ep_enabled'] and runtime['dp'] == 2
             and runtime['tp_size'] == len(tp) and runtime['pcp'] == runtime['dcp'] == runtime['pp'] == 1
             and not any(runtime[k] for k in ('dbo', 'speculative', 'external_kv', 'lora'))
             and g['rank'] == rank and g['tp'] == tp and identity['ep'] == g['ep']
-            and len(world) == len(set(world)) == 2*len(tp) and set(world) == set(g['ep'])
-            and g['engine'] in (0, 1) and g['dp'] == world[tp.index(rank)::len(tp)]
-            and tp == world[g['engine']*len(tp):(g['engine']+1)*len(tp)], 'QSA_REPLICA_TOPOLOGY')
+            and len(world) == len(g['ep']) == len(set(world)) == 2*len(tp) and set(world) == set(g['ep'])
+            and natural(g['engine']) and g['engine'] in (0, 1) and len(g['dp']) == 2
+            and g['dp'][g['engine']] == rank and g['dp'][1-g['engine']] in set(world)-set(tp)
+            and (len(tp)>1 or (g['worker_rank']==0 and g['dp']==world)), 'QSA_REPLICA_TOPOLOGY')
     return world
 
 
@@ -102,8 +110,7 @@ class Inventory(local.Inventory):
     def __init__(self, runner, identity, cache, ops, *, names, weight_layers=None):
         local_group(identity)
         require((names==local.PERSISTENT)==(weight_layers is not None), 'QSA_WEIGHT_EXPLICIT')
-        require(names in (TRANSIENT, SCALES, local.PERSISTENT) and names and identity['tp'] == [identity['rank']]
-                and identity['replica']['worker_rank'] == 0
+        require(names in (TRANSIENT, SCALES, local.PERSISTENT) and names
                 and cache.profile == 'q4' and runner.batch_sharder is None
                 and identity['runtime'] == deployment(runner), 'QSA_REPLICA_SCOPE')
         self.signature = runner_signature(runner)
@@ -147,8 +154,9 @@ def verify_sites(rows, owners, identities, name, *, weight_layers=None):
     require(dispatch['variant'] == spec.version
             and all(r['method'] == METHOD and r['dispatch'] == dispatch
                     and r['site'] == rows[0]['site'] for r in rows), 'QSA_REPLICA_SELECTION')
+    owners.verify_identities(identities)
     for record, identity, boot in zip(rows, identities, owners.boots, strict=True):
-        require(tuple(local_group(identity)) == owners.members and record['rank'] == identity['rank']
+        require(tuple(local_group(identity)) == owners.world and record['rank'] == identity['rank']
                 and identity['replica']['run'] == owners.service and identity['boot'] == boot
                 and record['witness'] == location_identity(identity, record['site'], METHOD,
                       record['ownership'], dict(ticket=record['ticket'], dispatch=dispatch)),
@@ -172,6 +180,48 @@ def verify_copies(rows, owners):
             and proofs[:width] == proofs[width:], 'QSA_REPLICA_CONTENT')
 
 
+def _summary(fields):
+    return dict(fields=len(fields), bytes=sum(v['nbytes'] for v in fields.values()),
+                sha256=fingerprint(fields))
+
+
+def _protected_copies(fields, owners):
+    """Compare immutable QKV operands by DP column and complete index operands globally."""
+    from .service_expert_ownership import natural
+
+    def valid(part):
+        if type(part) is not dict:
+            return False
+        digest=part.get('sha256')
+        return (natural(part.get('bytes')) and part['bytes'] > 0
+                and natural(part.get('fields')) and part['fields'] > 0
+                and type(digest) is str and len(digest)==64
+                and all(c in '0123456789abcdef' for c in digest))
+
+    width=len(owners.tp[0])
+    first=fields[0]
+    require(all(valid(x) for x in fields) and fields[:width]==fields[width:],
+            'QSA_PROTECTED_COPIES')
+    if width==1:
+        # Original TP1 receipts cover every byte in a single replicated domain.
+        return first
+    columns=fields[:width]
+    for item in columns:
+        parts=item.get('parts')
+        require(type(parts) is dict and set(parts)=={'qkv','qsa_index'}
+                and all(valid(p) for p in parts.values())
+                and parts['qsa_index']==first['parts']['qsa_index']
+                and item['sha256']==fingerprint(parts)
+                and all(item[k]==first[k]==sum(p[k] for p in parts.values())
+                        for k in ('bytes','fields'))
+                and item['untouched']==first['untouched']
+                and item['layout']==first['layout'], 'QSA_PROTECTED_DOMAINS')
+    return dict(untouched=first['untouched'], layout=first['layout'],
+                index=first['parts']['qsa_index'],
+                columns=[p['parts']['qkv'] for p in columns],
+                sha256=fingerprint(dict(groups=owners.tp,columns=columns)))
+
+
 def snapshot_copies(sites, rows, owners, stage):
     """Compare the same TP slice across DP plus all copies of the index."""
     require(stage in ('drained','applied') and len(sites)==len(rows)==len(owners.members)
@@ -183,9 +233,7 @@ def snapshot_copies(sites, rows, owners, stage):
     proof=owners.linear(sites,rows,local.CONTRACTS[head['name']].mode,stage=stage)
     if head['name'] in WEIGHTS:
         fields=[(row['unmodified'] if stage=='drained' else row)['protected'] for row in rows]
-        require(all(x==fields[0] and x['fields']>0 and x['bytes']>0 and len(x['sha256'])==64
-                    for x in fields),'QSA_PROTECTED_COPIES')
-        proof['protected']=fields[0]
+        proof['protected']=_protected_copies(fields,owners)
     return proof
 
 
@@ -286,6 +334,7 @@ class ProducerBinding(local.ProducerBinding):
         limit=max(t.untyped_storage().nbytes() for pin in inv.cache.pins.values()
                   if pin.path in selected for _,t,_ in pin.pointers)
         fields={}
+        parts={'qkv':{},'qsa_index':{}}
         if self.live is not None:
             require(self.matches(), 'QSA_PROTECTED_HOOK')
             self.live.dispatch.check_targets(self.live.pins)
@@ -302,9 +351,17 @@ class ProducerBinding(local.ProducerBinding):
                     if pin.path in selected and key=='weight':
                         continue
                     require(t.untyped_storage().nbytes()<=limit,'QSA_PROTECTED_READBACK_BUDGET')
-                    fields[pin.path+'.'+key]=bytes_of(t)
+                    field=pin.path+'.'+key
+                    require(field not in fields,'QSA_PROTECTED_DUPLICATE')
+                    parts[role][field]=fields[field]=bytes_of(t)
+        if len(inv.identity['tp'])==1:
+            return dict(untouched=sorted(untouched),**_summary(fields))
+        # Hash the existing readback, without copying any tensors a second time.
+        domains={role:_summary(values) for role,values in parts.items()}
         return dict(untouched=sorted(untouched),fields=len(fields),
-                    bytes=sum(v['nbytes'] for v in fields.values()),sha256=fingerprint(fields))
+                    bytes=sum(p['bytes'] for p in domains.values()),parts=domains,
+                    layout=fingerprint({k:v['nbytes'] for k,v in fields.items()}),
+                    sha256=fingerprint(domains))
 
     def _weights(self,originals=None):
         result=super()._weights(originals)

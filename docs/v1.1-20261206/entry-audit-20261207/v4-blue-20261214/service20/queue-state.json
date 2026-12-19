@@ -6813,15 +6813,15 @@
   "next_manual_review": {
     "wheel": "2446b9b4d3885435aeedb214218c55cdb14a93c93a1b956b2c7b1c7ef89a4ac9",
     "rows": [
-      11,
-      37
+      2,
+      21
     ],
     "stage": "P2_4_4_DEDICATED_DEPLOYMENT",
     "scheduled": false,
     "active": null,
     "latest": "qprod129",
-    "next_action": "核单 API 双引擎的有序 Worker 归属与准入缺口，沿现有专用入口补实装匹配和负例。",
-    "updated_at": "2026-12-19T10:29:24+08:00",
+    "next_action": "接续专用控制入口、双引擎的成员准入和回执复核，关联同代目标与全组撤销。",
+    "updated_at": "2026-12-19T10:37:43+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8386,12 +8386,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T10:29:24+08:00",
+    "at": "2026-12-19T10:37:43+08:00",
     "head_at_check": "14d168dd",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "核单 API 双引擎的有序 Worker 归属与准入缺口，沿现有专用入口补实装匹配和负例。",
-    "status": "dev129 四个离库镜像及两旧环境验证已完成。无活动设备窗口。",
+    "action": "接续专用控制入口、双引擎的成员准入和回执复核，关联同代目标与全组撤销。",
+    "status": "dev129 旧窗已释放。QSA 单 API 双引擎按真实 TP 分片核对局部权重与全对尺度，四 Worker CPU 两代恢复和负例通过。尚未增加设备资格。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9626,8 +9626,8 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod107d-review.json": "66008e6c344c2ad4c4e26c249fd532fd75a5fd4559de46bec1fa92cc48c27810",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod109d-review.json": "86a66cb5b587997debd59c0fb38da7602b4ebe50257fc1a75b52023193541d10",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/projection-coverage111.json": "11908dda0820ca72751318a4f8211a8a19b240019e4c0f6f7259b662e747a77b",
-      "fault_injection/b3/service_qsa_replicas.py": "8fab339d9c41de5b4c8405a3e53ebcd3f15768b5fcc850d5fd8f6d6b7d828635",
-      "tests/product_tools/test_qsa_replicas.py": "b25c2dc77b7505c0a631914a0dbefe3bd9b727f6287b851b750663f714322573",
+      "fault_injection/b3/service_qsa_replicas.py": "f79655294f57e43c538f8efaf1452711455f9a50611f0105234378e4d4967f6a",
+      "tests/product_tools/test_qsa_replicas.py": "a8869facddd114b388676958b39fd5580d516a472d97ae2aca185a0700449294",
       "tools/service_validation/replica_projection_review.py": "b5012d2ea3864c1f23e8fcb70595706da0ff796d5edf9c2625ec73028387fe26",
       "tests/product_tools/test_dp_projection_review.py": "b665c6c4fdf2f2660e622247eb860d111d6f9b9181fcb77fc9e444174b4034a6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod112-review.json": "5840b7326efcba52ff0f1f0164b468bb9d5c4c24c7e74577f934276a1d1f967c",
@@ -9832,7 +9832,9 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev129.json": "32ee4717dd37b4eeb72ce4b231aefd6df0dad4587375089439fce17cd275e3ce",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev129.json": "2c504436855af6bd7a8535bf78fa2cc237a049dd5e99770c41b46145dd931a87",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/modules-dev129.tsv": "1454379eb87f58aa4cfa0493d16d2755a2a09ba3d96f56003982a9fb5162f3d0",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/working-copy-dev129.json": "fd99e0801ac45996a6a8aef991ec72e4e58adb9e3c1a85d6d4751b03ec748dfb"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/working-copy-dev129.json": "fd99e0801ac45996a6a8aef991ec72e4e58adb9e3c1a85d6d4751b03ec748dfb",
+      "tests/product_tools/test_snapshot_ownership.py": "083712174d1fab45a4b899346f6652ee8d8df5f911deaf5283ff88aae9e9acea",
+      "fault_injection/b3/service_snapshot_ownership.py": "8a1d6c730b404ee2db0f359ff7e76c0de6acc5c89f18f902ba384eb61994c8d7"
     },
     "preflight_only": [
       "qkl12",
@@ -10083,7 +10085,7 @@
       "business_ready_only": true
     },
     "engine_source": "engine-source52.json",
-    "stage": "P2_4_4_Q_ROUTED_ARITHMETIC",
+    "stage": "P2_4_4_DEDICATED_DEPLOYMENT",
     "dev53": {
       "build": "rejected-build-dev53.json",
       "status": "blocked_before_install",
@@ -15965,6 +15967,24 @@
       ],
       "scope": "A2 TP2 原件，独立测量",
       "tests": 54,
+      "qualification_granted": false
+    },
+    "dev130": {
+      "previous": "cd6e32a4",
+      "stage": "QSA_SHARD_PROOF_CPU",
+      "scope": "单 API，Qwen4 DP2×TP2 / EP4 CPU，独立 QKV 和索引，2 局部与 21 全部单独 QSA 读者",
+      "first": [
+        "QSA_REPLICA_TOPOLOGY",
+        "QSA_PROTECTED_COPIES"
+      ],
+      "case_notes": [
+        "构造尺度时漏更新派生 FP32 被 QMM_SCALE_FP32 如实拒绝",
+        "启动后改未选权重先被 PROJECTION_PLAN_STORAGE_CHANGED 拒绝，另用独立启动的不同原值复核复制域"
+      ],
+      "cpu": 63,
+      "tests": "test_qsa_replicas test_snapshot_ownership test_projection_snapshots test_service_replicas test_dedicated_wide test_dedicated_dp test_dedicated_single test_qsa_prebound test_projection_manifest",
+      "hardware": false,
+      "window": null,
       "qualification_granted": false
     }
   },

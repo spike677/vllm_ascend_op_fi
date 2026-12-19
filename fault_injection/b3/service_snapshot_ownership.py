@@ -17,6 +17,8 @@ class Owners:
     tp: tuple
     ep: tuple
     boots: tuple
+    world: tuple = ()
+    workers: tuple = ()
 
     @property
     def members(self):
@@ -25,8 +27,10 @@ class Owners:
     @classmethod
     def bind(cls, census, identities):
         """Use the output of merge_views. A boot or group change needs a new binding."""
-        require(type(census['api_count']) is int and census['api_count']==1 and census['apis']==[0] and census['phase']=='startup'
-                and census['lb']=='internal' and set(census['tp'])=={0,1},'SNAPSHOT_CENSUS')
+        require(type(census['api_count']) is int and census['api_count']==1 and census['apis']==[0] and natural(census['apis'][0])
+                and census['phase']=='startup'
+                and census['lb']=='internal' and set(census['tp'])=={0,1}
+                and all(map(natural,census['tp'])) and all(map(natural,census['boots'])),'SNAPSHOT_CENSUS')
         run=census['run']
         tp=tuple(tuple(census['tp'][e]) for e in range(2))
         ep=tuple(census['ep'])
@@ -39,16 +43,34 @@ class Owners:
         boots=tuple(census['boots'][r] for r in members)
         require(all(type(b) is str and b for b in boots) and len(set(boots))==len(boots),
                 'SNAPSHOT_BOOT')
-        for i,(x,rank,boot) in enumerate(zip(identities,members,boots,strict=True)):
+        # The executor label is local. The world and EP orders may both differ
+        # from the ordering by engine and TP ordinal used for service receipts.
+        world=tuple(identities[0]['replica']['world'])
+        workers=tuple(x['replica']['worker_rank'] for x in identities)
+        require(len(world)==len(members) and set(world)==set(members)
+                and all(map(natural,world+workers))
+                and len(set(workers[:width]))==len(set(workers[width:]))==width,
+                'SNAPSHOT_EXECUTORS')
+        owners=cls(run,tp,ep,boots,world,workers)
+        owners.verify_identities(identities)
+        return owners
+
+    def verify_identities(self,identities):
+        width=len(self.tp[0])
+        require(len(identities)==len(self.members)==len(self.boots)==len(self.workers)==len(self.world),
+                'SNAPSHOT_IDENTITY_COUNT')
+        for i,(x,rank,boot) in enumerate(zip(identities,self.members,self.boots,strict=True)):
             engine,shard=divmod(i,width)
             r=x['replica']
             require(natural(x['rank']) and natural(r['rank']) and natural(r['engine'])
-                    and all(natural(i) for g in ('tp','dp','ep') for i in r[g])
-                    and x['boot']==boot and r['run']==run and x['rank']==r['rank']==rank and
-                    r['engine']==engine and tuple(r['dp'])==tuple(g[shard] for g in tp)
-                    and tuple(r['tp'])==tuple(x['tp'])==tp[engine]
-                    and tuple(r['ep'])==tuple(x['ep'])==ep,'SNAPSHOT_OWNERSHIP')
-        return cls(run,tp,ep,boots)
+                    and all(natural(v) for g in ('tp','dp','ep','world') for v in r[g])
+                    and all(natural(v) for g in ('tp','ep') for v in x[g])
+                    and tuple(r['world'])==self.world and natural(r['worker_rank'])
+                    and r['worker_rank']==self.workers[i]
+                    and x['boot']==boot and r['run']==self.service and x['rank']==r['rank']==rank
+                    and r['engine']==engine and tuple(r['dp'])==tuple(g[shard] for g in self.tp)
+                    and tuple(r['tp'])==tuple(x['tp'])==self.tp[engine]
+                    and tuple(r['ep'])==tuple(x['ep'])==self.ep,'SNAPSHOT_OWNERSHIP')
 
     def expert_placement(self,sites):
         """Check explicit local tables against the same pre-approved placement.

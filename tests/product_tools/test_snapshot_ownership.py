@@ -23,7 +23,8 @@ def group(width):
     for e in (0,1):
         for i,r in enumerate(tp[e]):
             pair=[tp[0][i],tp[1][i]]
-            local=dict(engine=e,rank=r,tp=list(tp[e]),dp=pair,ep=ep,run='instance',worker_rank=i)
+            local=dict(engine=e,rank=r,tp=list(tp[e]),dp=pair,ep=ep,run='instance',worker_rank=i,
+                       world=sorted(members))
             ids.append(dict(rank=r,replica=local,boot=boots[r],tp=list(tp[e]),ep=ep))
     return census,ids
 
@@ -72,10 +73,14 @@ class Copies(unittest.TestCase):
             owners.clean(held,clean)
 
     def test_reject_unknown_boot_and_member_substitution(self):
-        for key in ('dp','tp','ep','boot','api','rank','width'):
+        for key in ('dp','tp','ep','boot','api','rank','width','world','label','bool'):
             c,ids=group(8)
-            if key in ('dp','tp','ep'):
+            if key in ('dp','tp','ep','world'):
                 ids[-1]['replica'][key]=ids[-1]['replica'][key][::-1]
+            elif key=='label':
+                ids[-1]['replica']['worker_rank']=ids[-2]['replica']['worker_rank']
+            elif key=='bool':
+                ids[-1]['replica']['worker_rank']=True
             elif key=='boot':
                 ids[-1]['boot']=ids[0]['boot']
             elif key=='api':
