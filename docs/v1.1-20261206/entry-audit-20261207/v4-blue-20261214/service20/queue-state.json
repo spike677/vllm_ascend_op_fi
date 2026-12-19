@@ -22,7 +22,26 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "vprod127s",
+    "manual": true,
+    "scope": "V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，共享专家门投影，融合下投影未暴露独立量化生产源。",
+    "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
+    "inputs": "f2f921d6576846a5dc343aa154720ae83b1583e0886036df982dc235ea5eac56",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod127s",
+    "cards": [
+      2,
+      5
+    ],
+    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+    "qualification_granted": false,
+    "status": "GUARDED",
+    "check": "7297b9e19fb356e6cf9413b9392b9c61075acca1b9798de147d9dad7d1838527",
+    "controller": 512719,
+    "guard": 1797643534.1748395,
+    "deadline": 1797647134.1748395
+  },
   "last_window": {
     "name": "vprod127",
     "manual": true,
@@ -6618,10 +6637,10 @@
     ],
     "stage": "P2_4_4_V_FIXED_NUMERIC",
     "scheduled": false,
-    "active": null,
+    "active": "vprod127s",
     "latest": "vprod127",
-    "next_action": "vprod127s 先核镜像安装、当前两卡和控制器，手工且有界。只补 vprod107 第 11、37 行的定尺度数值。",
-    "updated_at": "2026-12-19T09:24:32+08:00",
+    "next_action": "只监看 vprod127s，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "updated_at": "2026-12-19T09:25:35+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8178,12 +8197,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T09:24:32+08:00",
+    "at": "2026-12-19T09:25:35+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "vprod127s 先核镜像安装、当前两卡和控制器，手工且有界。只补 vprod107 第 11、37 行的定尺度数值。",
-    "status": "vprod127 已释放并核验，vprod127s 输入已封。",
+    "action": "只监看 vprod127s，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "status": "vprod127s 守卫 512719，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -15356,7 +15375,7 @@
     "dev127s": {
       "job": "vprod127s",
       "scope": "V4.1 A2 0.32 四层小样 TP2/EP2。独立 dcat 第 11、37 行，共享专家门投影，融合下投影未暴露独立量化生产源。",
-      "stage": "SEALED_FOR_IMAGE_CHECK",
+      "stage": "GUARDED",
       "inputs": "f2f921d6576846a5dc343aa154720ae83b1583e0886036df982dc235ea5eac56",
       "wheel": "e669a3007cccd4893794c1368416df17a6064418173f997771f41ba3b53b5449",
       "commit": "fccbdb278d1e4ee830d0f8c0f54810d6914789cc",
@@ -15364,7 +15383,9 @@
       "baseline": [
         "vprod107-review.json"
       ],
-      "qualification_granted": false
+      "qualification_granted": false,
+      "check_state": "a6cecea966da78ea67c18bfe2a6906cec730f92133035608112c24c64c2728a4",
+      "precheck": "7297b9e19fb356e6cf9413b9392b9c61075acca1b9798de147d9dad7d1838527"
     }
   },
   "device_hold": {
