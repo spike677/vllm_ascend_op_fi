@@ -36,6 +36,21 @@ class ResidentCases(unittest.TestCase):
         self.owners=[]
         self.blocks=[]
         self.rows=view['sites']
+        from dcatpfi_tools.service_dedicated_gate import ANOMALY,ENTRY
+        from fault_injection.b3.service_admission import deployment
+        ingress=dict(cli=[ANOMALY,ENTRY],outer_to_inner=[ENTRY,ANOMALY])
+        self.expected=dict(ingress=ingress,port=view['frontend']['port'],capacity=32,
+                           max_model_len=1048576,max_batched_tokens=4096,asynchronous=True)
+        view.update(dedicated=True,dedicated_ingress=dict(ingress,runtime_checked=True))
+        make_column=slots.column_fixture
+        def paired(runner,identity,experts):
+            r=make_column(runner,identity,experts)
+            r.vllm_config.model_config.max_model_len=self.expected['max_model_len']
+            r.vllm_config.scheduler_config.max_num_batched_tokens=self.expected['max_batched_tokens']
+            identity['runtime']=deployment(r)
+            identity['software']['sha256']='b'*64
+            return r
+        self.enterContext(patch.object(slots,'column_fixture',paired))
         for i,row in enumerate(self.rows):
             (cache,runner,identity,boot),_,blocks=slots.owner_fixture(
                 2,i,view=view,sp=False,columns=True)
@@ -161,6 +176,7 @@ class ResidentCases(unittest.TestCase):
         import torch
         name=ep.SCALE_NAME
         self.grant(name)
+        permit_bytes=self.file.read_bytes()
         root=self.file.parent
         paused=False
         log=[]
@@ -246,8 +262,13 @@ class ResidentCases(unittest.TestCase):
                 self.assertEqual(method,'reset_encoder_cache')
             return [None,None]
 
-        async def barrier(*args):
-            return [dict(accepted=5,complete=5)]
+        nonces=[]
+        async def barrier(census,operation):
+            nonces.append(len(nonces)+1)
+            q=dict(query=dict(run=self.ctx.service,operation=operation,nonce=str(nonces[-1])),
+                   run=self.ctx.service,api=0,pid=self.view['api_pid'],boot=self.view['api_boot'],
+                   accepted=5,complete=5,inflight=0,unfinished=0,failed=False)
+            return {0:q}
         client=NS(call_utility_all_async=utility)
         discovery=NS(front=local,groups=tp,members=self.ranks,identity=self.view['identity'],
                      client=client,engine=NS(engine_core=client),rpc=status,args=None,boots=self.boots)
@@ -306,6 +327,7 @@ class ResidentCases(unittest.TestCase):
                 for layer in replay.layers:
                     layer.forward()
             self.assertIsNone(by_rank[r].reader.session.first_failure)
+        raw_query=wire(asyncio.run(status('status')))
         observed=command(cli,'status' if registry else 'query')
         self.assertEqual(observed['exit_code'],0,observed.get('code'))
         summary=observed['ranks'][0]['value']['report']['service_totals']
@@ -334,3 +356,6 @@ class ResidentCases(unittest.TestCase):
         self.assertEqual((log.count('applied'),log.count('resume_scheduler')),(2,1))
         self.assertEqual(run('clean',expected=key)['code'],ep.POLICY)
         self.assertEqual(log.count('applied'),2)
+        return dict(apis=wire([self.view]),expected=self.expected,installed='b'*64,run=self.ctx.service,
+                    program='dcatpfi-registry' if registry else 'dcat',permit_bytes=permit_bytes,
+                    show=shown,opened=reply,query=observed,stopped=end,raw_query=raw_query)

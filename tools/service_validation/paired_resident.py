@@ -1,0 +1,190 @@
+"""Reconcile an isolated routed-scale activation and a held stop.
+
+Offline only. The two front ends must exercise distinct service incarnations.
+No grant, restart, release, or automatic qualification is issued here.
+"""
+from dataclasses import replace
+from hashlib import sha256
+import json
+
+from dcatpfi_tools.service_ep_commit import ColumnCommit
+from dcatpfi_tools.service_ep_resident import FILTER, POLICY, SCALE_NAME, review_sites
+from dcatpfi_tools.service_replica_target import ExpertWriteGroup
+from dcatpfi_tools.service_transition_evidence import Transition
+from fault_injection.b3.environment import fingerprint
+from fault_injection.b3.service_snapshot_ownership import Owners
+from .dedicated_review import check_apis, check_held_stop, check_members, require, review_calls
+
+
+def _match(actual,expected,label):
+    require(fingerprint(actual)==fingerprint(expected),label)
+
+
+def _check_stages(apis,owners,ev,ctx,selection,permit):
+    active=ctx.action=='enable'
+    key=[ctx.service,ctx.owner,ctx.generation,SCALE_NAME]
+    require(ev['name']==SCALE_NAME and ev['profile']=='exclusive-q4'
+            and ev['site']==selection['site'] and ev['started_inflight']==0
+            and ev['engines']==apis[0]['frontend']['engines']
+            and not {'rolled_back','no_write','first_refusal','prefix_disabled',
+                     'unverified_replies','allocation_budget','remaining_budget'}.intersection(ev),
+            'COLUMN_CONTROL')
+    _match(ev['stamp'],ctx.stamp(),'COLUMN_STAMP')
+    if active:
+        review_calls(ev['calls'],budget=True,profile='q4',prefix_enabled=True)
+        admitted=check_apis(ev,apis,ctx.service)
+        labels=('drained','prepared','applied','attached','verify')
+    else:
+        admitted=check_held_stop(ev,apis,ctx.service)
+        labels=('drained','applied')
+    ready=ev['prepared_workers']
+    check_members(ready,owners.members,owners.boots,worker=True)
+    for i,row in enumerate(ready):
+        require(row['run']==ctx.service and row['engine']==i//len(owners.tp[0])
+                and row['stage']=='status' and row['synchronized'] is True
+                and row['binding']==(None if active else key)
+                and row['encoder']['request_inputs']==0,'COLUMN_PREPARE')
+    for label in labels:
+        rows=ev[label]
+        owners.phase(rows,stage=label,operation=ev['operation'],stamp=ctx.stamp())
+        armed=label in ('attached','verify') if active else label=='drained'
+        for row in rows:
+            require(row['site']==selection['site'] and row['name']==SCALE_NAME
+                    and type(row['encoder']['request_inputs']) is int
+                    and row['encoder']['request_inputs']==0 and row['binding']==(key if armed else None)
+                    and not row.get('partial_write'),'COLUMN_WORKER')
+            if active:
+                if label!='verify':
+                    require(row['witness']==permit['targets'][SCALE_NAME][str(row['rank'])]
+                            and row['permit']==permit['sha256'] and row['ready'] is True,'COLUMN_WITNESS')
+                else:
+                    _match(row['encoder']['caches'],dict(encoder_outputs=0),'COLUMN_ENCODER')
+                if armed:
+                    require(row['binding_verified'] is True,'COLUMN_ARMED')
+            elif label=='applied':
+                require(row['recovery_proven'] is row['release_allowed'] is False
+                        and row['restart_required'] is row['recovery_required'] is True,'COLUMN_RELEASE')
+    return admitted[0]
+
+
+def _permit(permit_bytes,selection,owners):
+    from fault_injection.b3.service_admission import _unique
+    require(type(permit_bytes) is bytes and len(permit_bytes)<=65536,'COLUMN_PERMIT_BYTES')
+    permit=json.loads(permit_bytes,object_pairs_hook=_unique)
+    require(set(permit)=={'scope','boots','targets','expires'} and type(permit['expires']) is int and permit['expires']>0 and
+            permit['scope']=='isolated-development' and
+            permit['boots']==dict(zip(map(str,owners.members),owners.boots,strict=True)) and
+            permit['targets']=={SCALE_NAME:{k:v['witness'] for k,v in selection['discovery'].items()}},
+            'COLUMN_PERMIT')
+    return dict(permit,sha256=sha256(permit_bytes).hexdigest())
+
+
+def _readers(query,tx,api,key,raw):
+    from dcatpfi_tools.service_ep_resident import summarize
+    from copy import deepcopy
+    require(query['exit_code']==0 and query['active_key']==key and query['inflight']==0
+            and query['qualification_granted'] is False and not query.get('status_unknown')
+            and query['service']==key['key'][0],'COLUMN_STATUS')
+    _match(query['identity'],api['identity'],'COLUMN_STATUS_IDENTITY')
+    ranks,boots=zip(*tx.members)
+    check_members(query['ranks'],ranks,boots)
+    reports=[item['value']['report'] for item in query['ranks']]
+    require(all(item['value']['owner']==key['owner']
+                and item['value']['recipe']['name']==SCALE_NAME
+                and item['value']['recipe']['recovery']==POLICY for item in query['ranks']),
+            'COLUMN_STATUS_OWNER')
+    require(all(r['observations']==reports[0]['observations'] for r in reports),'COLUMN_OBSERVATIONS')
+    require(all(r['readback']==tx.readbacks and r['ballot']==tx.ready
+                and r['scope']=='all_routed_w4_only' and r['recovery']==POLICY
+                and r['joined'] is True and r['steps']==reports[0]['steps']>0
+                and r['final_contribution_proven'] is False and r['qualification_granted'] is False
+                and r['readback_owner']==bound['applied_binding']
+                for r,bound in zip(reports,tx.applied,strict=True)),'COLUMN_READER_EVIDENCE')
+    if raw is not None:
+        # A digest in a CLI summary cannot by itself prove actual slot reads.
+        source=deepcopy(raw)
+        check_members(source,ranks,boots,worker=True)
+        require(all(row['binding']==key['key'] and row['stage']=='status'
+                    and row['run']==key['key'][0] for row in source),'COLUMN_RAW_OWNER')
+        summarize(tx,source)
+        _match([r['report'] for r in source],reports,'COLUMN_RAW_READERS')
+    totals=reports[0]['service_totals']
+    require(not any('service_totals' in r for r in reports[1:])
+            and sum(r['owner_pairs']['actual_pairs'] for r in reports)==totals['layer_pairs']
+            and sum(r['owner_pairs']['remote_idle'] for r in reports)==totals['remote_to_idle']
+            and totals['steps']==reports[0]['steps'] and totals['tokens']>0
+            and totals['final_contribution_proven'] is False,'COLUMN_COUNTS')
+    return dict(steps=totals['steps'],tokens=totals['tokens'],pairs=totals['layer_pairs'],
+                remote_to_idle=totals['remote_to_idle'],reader_records_replayed=raw is not None,
+                observations=reports[0]['observations'],final_contribution_proven=False)
+
+
+def replay(apis,*,program,expected,installed,run,permit_bytes,show,opened,query,stopped,
+           raw_query=None):
+    """Recompute all four votes and readbacks from saved CLI and optional Worker receipts."""
+    from .paired_q4 import startup
+    from dcatpfi_tools.b3_public_names import service_public_names
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    census=startup(apis,run=run,installed=installed,expected=expected)
+    api,=apis
+    owners=Owners.bind(census,api['identity'])
+    resolved=review_sites(census,api['identity'],api['sites'],SCALE_NAME)
+    permit=_permit(permit_bytes,resolved,owners)
+    public='weight.scale_corruption'
+    require(program in ('dcat','dcatpfi-registry')
+            and service_public_names()[public]['internal_name']==SCALE_NAME,'COLUMN_PROGRAM')
+    for verb,reply in zip(('show','inject','query','clean'),(show,opened,query,stopped),strict=True):
+        command=reply['command']
+        require(command['verb']==verb and command['name']==reply['public_name']==public
+                and command['layers'] is None and command['module_glob']==(
+                    FILTER['module_glob'] if verb=='inject' else None)
+                and reply['source_metadata']['internal_name']==SCALE_NAME
+                and reply['qualification_granted'] is False and not reply.get('status_unknown')
+                and not reply.get('control_transport_error'),'COLUMN_COMMAND')
+    check_members(show['ranks'],owners.members,owners.boots)
+    require(show['exit_code']==0 and show['service']==run and show['active_key'] is None
+            and show['inflight']==0,'COLUMN_SHOW')
+    _match(show['identity'],api['identity'],'COLUMN_IDENTITY')
+    for row in show['ranks']:
+        binding=resolved['discovery'][str(row['rank'])]
+        recipe=row['value']['recipe']
+        require(row['value']['supported'] is True and recipe['name']==SCALE_NAME
+                and recipe['semantic_version']==CONTRACTS[SCALE_NAME].version
+                and recipe['execution_scope']==binding['dispatch']['scope']=='all_routed_w4_only'
+                and recipe['recovery']==POLICY and recipe['requires_restart_authorization'] is True
+                and recipe['reader_bindings']==binding['dispatch']['readers'],'COLUMN_POLICY')
+    key=opened['active_key']
+    service,owner,generation,name=key['key']
+    require(service==run and owner==key['owner'] and name==key['name']==SCALE_NAME
+            and key['site']==resolved['site'] and opened['recovery']==POLICY
+            and opened['exit_code']==0 and opened['outcome']=='applied'
+            and opened['counts_as_online_clean'] is opened['recovery_proven'] is False,
+            'COLUMN_KEY')
+    ctx=Transition(service,generation,owner,owners.members,True,True,False,'enable')
+    on=opened['evidence']
+    off=stopped['evidence']
+    _match(on['discovery'],resolved['discovery'],'COLUMN_DISCOVERY')
+    require(on['permit']==permit['sha256'],'COLUMN_AUTHORIZATION')
+    _check_stages(apis,owners,on,ctx,resolved,permit)
+    _match(opened['ranks'],on['verify'],'COLUMN_OPEN_RECEIPT')
+    def columns(label):
+        return [r['column'] for r in on[label]]
+    group=ExpertWriteGroup.review(census,api['identity'],api['sites'],columns('drained'),
+                                  operation=on['operation'],name=name)
+    tx=ColumnCommit(group,ctx,groups=owners.tp,boots=permit['boots'])
+    _match(tx.prepare(columns('prepared')),on['column_prepared'],'COLUMN_PREPARATION')
+    written=tx.wrote(columns('applied'))
+    _match(written,on['column_writes'],'COLUMN_WRITES')
+    _match(tx.attached(columns('attached')),on['column_observers'],'COLUMN_ATTACHED')
+    reads=_readers(query,tx,api,key,raw_query)
+    closing=replace(ctx,action='disable')
+    _check_stages(apis,owners,off,closing,resolved,permit)
+    end=tx.stopped(closing,off['operation'],[r['column_stop'] for r in off['applied']])
+    _match(end,off['recovery_hold'],'COLUMN_STOP')
+    _match(end,{k:stopped.get(k) for k in end},'COLUMN_FINAL')
+    return dict(program=program,service=service,generation=generation,installed=installed,
+                boots=owners.boots,operations=(on['operation'],off['operation']),
+                site=key['site'],scope='all_routed_w4_only',writes=written,reads=reads,
+                receipts=fingerprint([show,opened,query,stopped]),stop=end,
+                restart_required=True,traffic_released=False,counts_as_online_clean=False,
+                recovery_proven=False,qualification_granted=False,field_elf_proven=False)

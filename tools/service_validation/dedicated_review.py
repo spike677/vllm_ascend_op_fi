@@ -44,6 +44,10 @@ def review_calls(calls, *, single=False, q4_tp=False, budget=False, profile=None
     work=step*(4 if budget else 2)
     plan = [*state,(pause,None),*paused,*work,*prefix,
             ('reset_encoder_cache',None),*step,*paused,('resume_scheduler',None),*state]
+    _call_sequence(calls,plan,state,engines)
+
+
+def _call_sequence(calls,plan,state,engines):
     extra = len(calls)-len(plan)
     require(0<=extra<=63*3 and not extra%3,'MISSING_CALL')
     prev = 0
@@ -65,6 +69,23 @@ def review_calls(calls, *, single=False, q4_tp=False, budget=False, profile=None
 
 
 def check_apis(ev, apis, run):
+    return _barriers(ev,apis,run,('before','drained_apis','release_apis','after'))
+
+
+def check_held_stop(ev,apis,run):
+    """A two-engine Q4 stop under isolation has no cache reset, resume or release."""
+    require(len(apis)==1 and set(ev['engines'])=={0,1} and ev['profile']=='exclusive-q4'
+            and ev['stamp']['action']=='disable' and ev['stamp']['service']==run
+            and not {'release_apis','after','verify','first_refusal','unverified_replies',
+                     'rolled_back','no_write'}.intersection(ev),'UNEXPECTED_RELEASE')
+    state=[('is_scheduler_paused',False),('is_running',True),('has_work',False)]
+    plan=[*state,('pause_generation',None),('is_scheduler_paused',True),*state[1:],
+          ('collective_rpc',None),('collective_rpc',None)]
+    _call_sequence(ev['calls'],plan,state,2)
+    return _barriers(ev,apis,run,('before','drained_apis'))
+
+
+def _barriers(ev,apis,run,stages):
     require(len(apis) in (1,2) and ev['engines'] in ([0], [0,1], [1,0])
             and all(type(e) is int for e in ev['engines'])
             and all(type(a['frontend']['api_count']) is int and a['frontend']['api_count']==len(apis)
@@ -76,7 +97,7 @@ def check_apis(ev, apis, run):
         require(len({a[field] for a in apis})==len(apis), 'DUPLICATE_CLIENT')
     accepted = []
     nonces = set()
-    for stage in ('before','drained_apis','release_apis','after'):
+    for stage in stages:
         require(set(ev[stage])=={str(i) for i in range(len(apis))},'API_SET')
         receipts=[ev[stage][str(i)] for i in range(len(apis))]
         marker=receipts[0]['query']
