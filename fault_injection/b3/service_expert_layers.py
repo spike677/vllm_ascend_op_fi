@@ -45,6 +45,12 @@ def step_digest(epoch, rank, paths, rows, step):
     return hashlib.sha256(_payload(epoch, rank, paths, rows)).hexdigest()
 
 
+def encode_frame(raw):
+    require(0 < len(raw) <= RAW_PER_LAYER, 'EP_LAYER_RAW')
+    packed = base64.b64encode(zlib.compress(raw, 6)).decode('ascii')
+    return dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest(), data=packed)
+
+
 def encode_layers(epoch, rank, paths, layers, *, columns=False):
     """Use one compression stream per module. A late dummy only extends step hashes."""
     require(0 < len(paths) == len(layers) and len(layers[0]) <= STEP_LIMIT, 'EP_LAYER_COUNT')
@@ -53,9 +59,7 @@ def encode_layers(epoch, rank, paths, layers, *, columns=False):
     frames = []
     for path, visits in zip(paths, layers, strict=True):
         raw = _payload(epoch, rank, path, visits)
-        require(len(raw) <= RAW_PER_LAYER, 'EP_LAYER_RAW')
-        packed = base64.b64encode(zlib.compress(raw, 6)).decode('ascii')
-        frames.append(dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest(), data=packed))
+        frames.append(encode_frame(raw))
     extra = {}
     if columns and sum(len(r['data']) for r in frames) > WIRE_PER_WORKER:
         require(all(visits and all('edges' in visit for visit in visits) for visits in layers),
@@ -77,6 +81,22 @@ def bounds(frames, *, column_pages=None):
                 and column_pages == partition(frames), 'EP_PAGE_ORDER')
 
 
+def decode_frame(receipt):
+    require(_natural(receipt['size']) and 0 < receipt['size'] <= RAW_PER_LAYER
+            and type(receipt['data']) is str and len(receipt['data']) <= WIRE_PER_WORKER,
+            'EP_LAYER_BUDGET')
+    try:
+        src = base64.b64decode(receipt['data'], validate=True)
+        decoder = zlib.decompressobj()
+        raw = decoder.decompress(src, receipt['size'] + 1)
+    except (ValueError, zlib.error) as exc:
+        raise ValueError('EP_LAYER_COMPRESSION') from exc
+    require(decoder.eof and not decoder.unconsumed_tail and not decoder.unused_data
+            and len(raw) == receipt['size'] and hashlib.sha256(raw).hexdigest() == receipt['sha256'],
+            'EP_LAYER_BYTES')
+    return raw
+
+
 def decode_layers(report, rank, paths):
     frames = report['frames']
     bounds(frames, column_pages=report.get('column_pages'))
@@ -85,15 +105,7 @@ def decode_layers(report, rank, paths):
             'EP_LAYER_COMPLETION')
     out = []
     for path, receipt in zip(paths, frames, strict=True):
-        try:
-            src = base64.b64decode(receipt['data'], validate=True)
-            decoder = zlib.decompressobj()
-            raw = decoder.decompress(src, receipt['size'] + 1)
-        except (ValueError, zlib.error) as exc:
-            raise ValueError('EP_LAYER_COMPRESSION') from exc
-        require(decoder.eof and not decoder.unconsumed_tail and not decoder.unused_data
-                and len(raw) == receipt['size'] and hashlib.sha256(raw).hexdigest() == receipt['sha256'],
-                'EP_LAYER_BYTES')
+        raw = decode_frame(receipt)
         epoch, contributor, target, visits = json.loads(raw)
         require(epoch == report['epoch'] and contributor == rank and target == path and
                 len(visits) == report['steps'], 'EP_LAYER_BINDING')

@@ -79,6 +79,25 @@ def _permit(permit_bytes,selection,owners,variant):
     return dict(permit,sha256=sha256(permit_bytes).hexdigest())
 
 
+def _receipt_rows(query,tx):
+    """Recover the synchronized Worker records, with no additional status call."""
+    from dcatpfi_tools.service_ep_wire import _resident_reports
+    from fault_injection.b3.service_expert_layers import bounds,decode_frame
+    receipt=query['resident_reads']
+    require('resident_reads_unavailable' not in query and receipt['readbacks']==tx.readbacks
+            and receipt['group']==tx.digest,'COLUMN_WIRE_EPOCH')
+    workers=_resident_reports(query)
+    out=[]
+    for sender,member in zip(workers,tx.members,strict=True):
+        meta=sender['worker']
+        require((meta['rank'],meta['boot'])==member and 'columns' not in meta['report']
+                and len(sender['frames'])==len(tx.group.bindings[0][-1]),'COLUMN_WIRE_MEMBERS')
+        bounds(sender['frames'],column_pages=sender.get('column_pages'))
+        records=[json.loads(decode_frame(frame)) for frame in sender['frames']]
+        out.append(dict(meta,report=dict(meta['report'],columns=records)))
+    return out
+
+
 def _readers(query,tx,api,key,raw,variant):
     from dcatpfi_tools.service_ep_resident import summarize
     from copy import deepcopy
@@ -100,6 +119,12 @@ def _readers(query,tx,api,key,raw,variant):
                 and r['final_contribution_proven'] is False and r['qualification_granted'] is False
                 and r['readback_owner']==bound['applied_binding']
                 for r,bound in zip(reports,tx.applied,strict=True)),'COLUMN_READER_EVIDENCE')
+    embedded='resident_reads' in query
+    if embedded:
+        observed=_receipt_rows(query,tx)
+        if raw is not None:
+            _match(observed,raw,'COLUMN_WIRE_CONFLICT')
+        raw=observed
     if raw is not None:
         # A digest in a CLI summary cannot by itself prove actual slot reads.
         source=deepcopy(raw)
@@ -116,6 +141,7 @@ def _readers(query,tx,api,key,raw,variant):
             and totals['final_contribution_proven'] is False,'COLUMN_COUNTS')
     return dict(steps=totals['steps'],tokens=totals['tokens'],pairs=totals['layer_pairs'],
                 remote_to_idle=totals['remote_to_idle'],reader_records_replayed=raw is not None,
+                same_query_evidence=embedded,unavailable=query.get('resident_reads_unavailable'),
                 observations=reports[0]['observations'],final_contribution_proven=False)
 
 

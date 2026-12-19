@@ -114,7 +114,9 @@ class LocalControl:
             chunks = [wire]
             if len(wire)>MAX_RESPONSE:
                 chunks = [b'{"exit_code":5,"code":"SERVICE_RESPONSE_LIMIT_CHECK_STATUS"}\n']
-                if (getattr(self.controller,'ep_layers',False) is True
+                held=(getattr(self.controller,'resident',False) is True
+                      and body['action']=='status' and 'resident_reads' in reply)
+                if ((getattr(self.controller,'ep_layers',False) is True or held)
                         and getattr(self.controller,'pair',None)==('q4',2)
                         and body['action'] in ('status','clean') and reply.get('exit_code')==0):
                     from .service_ep_wire import segments

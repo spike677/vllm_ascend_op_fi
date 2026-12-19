@@ -20,6 +20,9 @@ def _check(ok):
 def _reports(action, result):
     _check(result['exit_code']==0 and not result.get('status_unknown') and
            not result.get('recovery_required'))
+    if 'resident_reads' in result:
+        _check(action=='status' and 'resident_reads_unavailable' not in result)
+        return _resident_reports(result)
     if action=='status':
         rows=result['ranks']
         records=[row['value']['report'] for row in rows]
@@ -39,6 +42,27 @@ def _reports(action, result):
                and report['paths']==records[0]['paths'] and len(report['paths'])==len(report['frames'])>1
                and set(report['column_returns'])==set(report['paths']))
     return records
+
+
+def _resident_reports(result):
+    """Transport only four already reconciled reports for the active held scope."""
+    key=result['active_key']['key']
+    data=result['resident_reads']
+    workers=data['workers']
+    _check(data['schema']==1 and key[0]==result['service'] and len(workers)==4
+           and key[3]==result['active_key']['name'] and len({w['worker']['rank'] for w in workers})==4)
+    for part,identity,row in zip(workers,result['identity'],result['ranks'],strict=True):
+        worker=part['worker']
+        report=row['value']['report']
+        _check(worker['rank']==identity['rank']==row['rank'] and worker['boot']==identity['boot']
+               and worker['stage']=='status' and worker['run']==key[0] and worker['binding']==key
+               and worker['ok'] is worker['synchronized'] is row['ok'] is True
+               and row['value']['recipe']['name']==key[3] and report['joined'] is True
+               and report['recovery']=='RESTART_REQUIRED' and report['scope']=='all_routed_w4_only'
+               and report['observations']==data['observations'] and report['readback']==data['readbacks']
+               and report['steps']==worker['report']['steps']>0
+               and len(report['layer_reads'])==len(part['frames'])>1)
+    return workers
 
 
 def _json(value):

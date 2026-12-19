@@ -328,3 +328,32 @@ def summarize(tx,rows):
         if i==0:
             report['service_totals']={k:proof[k] for k in ('steps','tokens','layer_pairs',
                     'remote_pairs','remote_to_idle','operand_pairs','final_contribution_proven')}
+
+
+def capture_resident(tx, rows, reports):
+    """Only a reconciled, idle-at-query instant is suitable for independent replay.
+
+    Preserve the original four Worker envelopes. Their per-layer records carry
+    no weights. Split only the evidence, never reissue a Worker call.
+    """
+    from fault_injection.b3.service_expert_layers import encode_frame, bounds
+    from fault_injection.b3.service_expert_pages import partition
+    import json
+    require(len(rows)==len(reports)==len(tx.members)==4,'EP_RECEIPT_MEMBERS')
+    pages=[]
+    for row,report,(rank,boot) in zip(rows,reports,tx.members,strict=True):
+        require(report['joined'] is True and (row['rank'],row['boot'])==(rank,boot)
+                and row['run']==tx.group.service and row['stage']=='status','EP_RECEIPT_OWNER')
+        details=dict(row['report'])
+        columns=details.pop('columns')
+        header=dict(row,report=details)
+        frames=[]
+        for block in columns:
+            raw=json.dumps(block,sort_keys=True,allow_nan=False,separators=(',',':')).encode()
+            frames.append(encode_frame(raw))
+        ends=partition(frames)
+        options=dict(column_pages=ends) if len(ends)>1 else {}
+        bounds(frames,**options)
+        pages.append(dict(worker=header,frames=frames,**options))
+    return dict(schema=1,group=tx.digest,readbacks=tx.readbacks,
+                observations=reports[0]['observations'],workers=pages)

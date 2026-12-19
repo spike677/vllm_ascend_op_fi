@@ -227,8 +227,12 @@ class PairedControl:
         samples=getattr(self,'ep_temporary',False) or getattr(self,'ep_snapshots',False)
         if samples:
             self._ep_samples=[]
+        if getattr(self,'resident',False):
+            self._resident_query={}
         try:
             reply=await Controller.inspect(self,action,payload)
+            if getattr(self,'_resident_query',None):
+                reply.update(self._resident_query)
             if samples:
                 reply['ep_status_samples']=self._ep_samples
             # Count completed HTTP responses since this activation, not TP
@@ -255,6 +259,8 @@ class PairedControl:
         finally:
             if samples:
                 self._ep_samples=None
+            if getattr(self,'resident',False):
+                self._resident_query=None
                 self._route_status=None
 
     async def _sample_ep(self,rows):
@@ -449,7 +455,21 @@ class PairedControl:
             from .service_ep_resident import summarize
             require(tuple(r['rank'] for r in rows)==self.members and
                     all(r['binding']==self.current['key'] for r in rows),'EP_RESIDENT_STATUS')
+            # Only the serialized public status request retains original
+            # metadata. Internal drain/stop checks always stay compact.
+            tap=getattr(self,'_resident_query',None)
+            if tap is not None:
+                original=[dict(r,report=dict(r['report'])) for r in rows]
             summarize(self.column_commit,rows)
+            if tap is not None and all(r['report']['joined'] for r in rows):
+                from .service_ep_resident import capture_resident
+                try:
+                    tap['resident_reads']=capture_resident(self.column_commit,original,
+                                                          [r['report'] for r in rows])
+                except ValueError as error:
+                    if str(error) not in {'EP_LAYER_BUDGET','EP_LAYER_RAW','EP_PAGE_BUDGET','EP_PAGE_DATA'}:
+                        raise
+                    tap['resident_reads_unavailable']=str(error)
         if (stage=='status' and (getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False)) and self.current
                 and all(r['binding']==self.current['key'] for r in rows)):
             if getattr(self,'_ep_samples',None) is not None:

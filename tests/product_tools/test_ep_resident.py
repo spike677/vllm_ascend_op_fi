@@ -231,7 +231,8 @@ class ResidentCases(unittest.TestCase):
     def check_packed_cli(self,registry):
         from tools.service_validation import paired_resident as review
         data=self.through_cli(registry,ep.W4_CODE)
-        result=review.replay(**data,variant=ep.W4_CODE)
+        result=review.replay(**dict(data,raw_query=None),variant=ep.W4_CODE)
+        self.assertTrue(result['reads']['same_query_evidence'])
         self.assertEqual(result['variant'],ep.W4_CODE)
         self.assertTrue(result['reads']['reader_records_replayed'])
         self.assertFalse(result['recovery_proven'])
@@ -369,9 +370,15 @@ class ResidentCases(unittest.TestCase):
         os.environ.pop('DCAT_CAPABILITY_DEPLOYMENT',None)
         def command(cli,verb,*args):
             captured=StringIO()
+            requests=[]
+            def transport(action,payload):
+                requests.append(action)
+                return run(action,**payload)
             with redirect_stdout(captured):
-                code=cli.main([verb,public,*args],names={public},
-                              transport=lambda action,payload:run(action,**payload))
+                code=cli.main([verb,public,*args],names={public},transport=transport)
+            if verb in ('query','status'):
+                self.assertEqual(requests,['status'])
+                self.assertIn('逐层读者记录',captured.getvalue())
             out=captured.getvalue()
             receipt=Path(out.split('JSON_FILE=')[-1].strip())
             self.assertEqual(receipt.parent,(root/'ops'))
@@ -412,6 +419,7 @@ class ResidentCases(unittest.TestCase):
         self.assertEqual(log.count('applied'),1)
         status0=run('status')
         self.assertEqual(status0['exit_code'],0,status0.get('code'))
+        self.assertNotIn('resident_reads',status0)
         self.assertEqual(status0['ranks'][0]['value']['report']['reason'],'NO_DISPATCH')
         no_calls=asyncio.run(status('status'))
         no_calls[-1]['report']['columns'][0]['boot']='old'
@@ -422,8 +430,33 @@ class ResidentCases(unittest.TestCase):
                     layer.forward()
             self.assertIsNone(by_rank[r].reader.session.first_failure)
         raw_query=wire(asyncio.run(status('status')))
+        with patch('fault_injection.b3.service_expert_layers.RAW_PER_LAYER',1):
+            limited=run('status')
+        self.assertNotIn('resident_reads',limited)
+        self.assertEqual(limited['resident_reads_unavailable'],'EP_LAYER_RAW')
+        self.assertFalse(gate.quarantined)
+        self.assertIn('无法独立复核读者',' '.join(
+            b3_cli.render(NS(name=public,verb='query'),limited)))
         observed=command(cli,'status' if registry else 'query')
         self.assertEqual(observed['exit_code'],0,observed.get('code'))
+        self.assertEqual(len(observed['resident_reads']['workers']),4)
+        self.assertIsNone(controller._resident_query)
+        partial=wire(observed)
+        partial['ranks'][2]['value']['owner']='lost'
+        checked=b3_cli.execute(NS(name=name,verb='query'),lambda *_:partial)
+        self.assertEqual(checked['code'],'EP_RESIDENT_STATUS')
+        from dcatpfi_tools import service_ep_wire as wire_api
+        from io import BytesIO
+        raw=wire_api._json(observed)
+        head,*pages=wire_api.segments('status',raw,8<<20)
+        self.assertEqual(len(pages),4)
+        limit=max(len(head),*map(len,pages))
+        self.assertLess(limit,len(raw))
+        self.assertEqual(wire_api.read_pages(BytesIO(b''.join(pages)),'status',json.loads(head),limit),observed)
+        for invalid in (pages[:-1],pages[::-1],[pages[0]]*4):
+            with self.assertRaisesRegex(ValueError,'SERVICE_INCOMPLETE_REPLY'):
+                wire_api.read_pages(BytesIO(b''.join(invalid)),'status',json.loads(head),limit)
+        self.assertRaises(ValueError,wire_api.segments,'clean',raw,8<<20)
         summary=observed['ranks'][0]['value']['report']['service_totals']
         self.assertEqual((summary['steps'],summary['tokens'],summary['remote_to_idle']),(1,3,480))
         traffic=[r['value']['report'] for r in observed['ranks']]
@@ -442,6 +475,8 @@ class ResidentCases(unittest.TestCase):
         end=command(cli,'disable' if registry else 'clean')
         self.assertEqual(end['code'],ep.POLICY,end['code'])
         self.assertTrue(end['stop_proven'] and gate.quarantined and paused)
+        self.assertNotIn('resident_reads',end)
+        self.assertTrue(all('columns' not in r['report'] for r in end['evidence']['prepared_workers']))
         disclosure=b3_cli.render(NS(name=public,verb='clean'),end)
         self.assertIn('全组已停止改写',disclosure[1])
         unresolved=b3_cli.render(NS(name=public,verb='clean'),dict(end,stop_proven=False))

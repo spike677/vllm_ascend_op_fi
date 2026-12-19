@@ -29,8 +29,13 @@ class HeldReceipt(unittest.TestCase):
         if registry:
             return
         # Both parsers use the same installed control path.
-        missing=review.replay(**dict(data,raw_query=None))
+        direct=review.replay(**dict(data,raw_query=None))
+        self.assertTrue(direct['reads']['same_query_evidence'] and direct['reads']['reader_records_replayed'])
+        summary=dict(data['query'])
+        del summary['resident_reads']
+        missing=review.replay(**dict(data,query=summary,raw_query=None))
         self.assertFalse(missing['reads']['reader_records_replayed'])
+        self.assertFalse(missing['reads']['same_query_evidence'])
         # Change one boundary at a time, retaining all other receipts.
         for section,change in (
             ('opened',lambda r:r['evidence']['prepared'].pop()),
@@ -44,7 +49,13 @@ class HeldReceipt(unittest.TestCase):
             ('stopped',lambda r:r['evidence']['calls'].append(dict(method='resume_scheduler'))),
             ('query',lambda r:r['ranks'][3]['value']['report']['layer_reads'][0].update(calls=99)),
             ('raw_query',lambda rows:rows[0]['report']['columns'][0]['records'][0].update(mlp='0'*64)),
-            ('raw_query',lambda rows:rows.reverse())):
+            ('raw_query',lambda rows:rows.reverse()),
+            ('query',lambda r:r['resident_reads'].update(group='b'*64)),
+            ('query',lambda r:r['resident_reads']['workers'].reverse()),
+            ('query',lambda r:r['resident_reads']['workers'][1]['worker'].update(boot='previous')),
+            ('query',lambda r:r['resident_reads']['workers'][0]['frames'].pop()),
+            ('query',lambda r:r['resident_reads']['workers'][2]['frames'].reverse()),
+            ('query',lambda r:r['resident_reads']['workers'][1]['frames'][0].update(sha256='a'*64))):
             with self.subTest(section=section,change=change):
                 part=deepcopy(data[section])
                 change(part)

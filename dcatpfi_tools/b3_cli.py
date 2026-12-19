@@ -71,6 +71,19 @@ def execute(values,request):
         if status['exit_code']!=0:return status
         recipes={r['value'].get('recipe',{}).get('name') for r in status['ranks'] if r['value'].get('owner') is not None}
         if recipes!={values.name}:return dict(exit_code=4,code='B3_NAMED_ACTIVE_RECIPE_MISMATCH',state_unchanged=True)
+        # Keep the four column receipts and the name check at one boundary.
+        # Re-reading this active generation could instead describe a later step.
+        if values.verb=='query' and any(r['value'].get('recipe',{}).get('recovery')=='RESTART_REQUIRED'
+                                       for r in status['ranks']):
+            key=status.get('active_key') or {}
+            ranks=[r['rank'] for r in status['ranks']]
+            if (key.get('name')!=values.name or not key.get('owner') or len(set(ranks))!=len(ranks)
+                    or ranks!=[x['rank'] for x in status.get('identity',())]
+                    or any(r['value'].get('owner')!=key['owner']
+                           or r['value'].get('recipe',{}).get('recovery')!='RESTART_REQUIRED'
+                           for r in status['ranks'])):
+                return dict(exit_code=5,code='EP_RESIDENT_STATUS',status_unknown=True)
+            return status
     payload=dict(name=values.name) if values.verb in ('show','inject') else {}
     if values.verb=='clean' and status.get('active_key'):
         payload['expected']=status['active_key']
@@ -216,6 +229,11 @@ def _render(values,result):
                 reports=[row['report'] for row in rows]
                 if all(r.get('joined') is True for r in reports):
                     lines.append('命中按实际读到变更操作数的持有者、层和步计数。最终输出影响需另核。')
+                    if 'resident_reads' in result:
+                        lines.append('本次查询已附四名 Worker 的逐层读者记录。')
+                    else:
+                        lines.append('本次仅有汇总，无法独立复核读者。原因 '+str(
+                            result.get('resident_reads_unavailable','NO_RESIDENT_EVIDENCE')))
                 elif all(r.get('reason')=='NO_DISPATCH' for r in reports):
                     lines.append('还没有实际派发，暂未确认消费。')
                 else:
