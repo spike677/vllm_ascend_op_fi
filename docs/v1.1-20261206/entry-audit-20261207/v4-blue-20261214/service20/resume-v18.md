@@ -697,3 +697,15 @@ V4.1 A2 四层 0.32 样板，单 API、TP2/EP2、V1。第 2、21 行独立共享
 ## 12-19 14:07:37 · vprod136s 已结束
 
 V4.1 A2 0.32 四层样板共享专家。4/4 状态恢复、审计和 OFF token 与基线一致。第 2 行两入口 ON token 相同，第 21 行两入口 ON 有变化。两秩共 768 次读取，96 个物理区逐字节恢复。退出确认后资源跟踪提示 4 个共享内存对象，见[时序](vprod136s-shutdown.json)，没有把容器移除当成优雅退出证明。 [逐周期核对](vprod136s-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod136s/evidence.tar.gz`，SHA256 `0c75f0728fe304060a7d70ce2ee8c5f5a7f899ec528e74aaee5ce262850839f7`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。dev136 六窗收齐，核两模型完整表和变体差异。dev140 四栈离库无设备校验已开始，不重启。然后只读核对全部 W4 专家尺度。
+
+## 12-19 14:13:36 · qscale140 已开窗
+
+Qwen4 A2 单 API 双引擎 DP2×TP1/EP2，专用原生实例，不开启故障，不安装旧插件。只读检查第 21 行 W4 全层 W13 与 W2 尺度原值和拟改值。 守卫 PID 2409471，期限 12-19 15:13:36，124 仅卡 2、5。输入 `588de5f057788efc309ca26c35f351a005b561fb20d38218a2d749202ab93e96`，预检 `c394c10dce78dfbfa5f01f1f4e8c9fe13c0ffce379a24f53621e8d4c2e03f691`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qscale140` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 14:22:52 · qscale140 首错已保留
+
+两侧完成冷装和缓存预热，单 API 在启动生命周期拒绝 READ_ONLY_EP_SCALE_SCOPE。无阶段数值回执，未证第 21 行全专家尺度。 [原始退出与首错](qscale140-first-error.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qscale140/evidence.tar.gz`，SHA256 `cc40d368a2fce3931677ce9f11f74f7172692758a70452a6a0a1e29559735105`。两侧 Worker 均有正常退出回执，业务未发送、无故障、无控制、无授权变化。守卫结束，容器已移除，2、5 健康空闲，/home 余 71 GiB。本次停 ATK 数 0。先核启动参数与真实前端客户端的差别，离线复现并定点修复，先复核后按既定守卫重试受影响项。
+
+## 12-19 14:36:01 · qscale142 已开窗
+
+Qwen4 A2 单 API 双引擎 DP2×TP1/EP2，专用原生实例，不开启故障，不安装旧插件。只读检查第 21 行 W4 全层 W13 与 W2 尺度原值和拟改值。 守卫 PID 2550648，期限 12-19 15:36:01，124 仅卡 2、5。输入 `6edccffc5081aae4f0a98dc3dfc351f830675337c1d145516d67dffbd6e0f403`，预检 `14f125b680f808d9dbdf41b280dfd0a83e35778d847c182695c49fd5a49a8826`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qscale142` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和两阶段尺度回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
