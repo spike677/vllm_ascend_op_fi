@@ -108,6 +108,12 @@ def audit(folder, archive, *, wheel, image, model, names, guards, worker_timeout
           build['sha256'] == inputs[build['wheel']] == wheel and
           a['phase'] == 'FINISHED' and not a['devices_used'] and b['devices_used'], 'IDENTITY')
     worker = 'dcatpfi_tools.service_discovery.ReadOnlyWorker'
+    if 'ep-scales' in inputs:
+        check((folder/'in/ep-scales').read_bytes()==b'q4-ep-scale-preflight' and
+              not {'ep-observation','tp-observation'}.intersection(inputs) and
+              pre['argv'].count('--api-server-count')==1 and
+              pre['argv'][-6:-4]==['--api-server-count','1'],'SCALE_INPUTS')
+        worker = 'dcatpfi_tools.service_ep_scale_preflight.ScaleWorker'
     if 'ep-observation' in inputs:
         check((folder/'in/ep-observation').read_bytes()==b'q4-dp2-tp1-ep2','OBSERVER')
         worker = 'dcatpfi_tools.service_ep_observer.ObserverWorker'
@@ -152,6 +158,18 @@ def audit(folder, archive, *, wheel, image, model, names, guards, worker_timeout
           and result['release']['reason']=='completed', 'COMPLETION')
     census, phases = views(files, hashes, done['run'], pre['software'], sources, names,
                            observe='ep-observation' in inputs)
+    if 'ep-scales' in inputs:
+        from dcatpfi_tools.service_ep_scale_preflight import reconcile
+        result['numerical'] = {}
+        for i,label in enumerate(('startup','final')):
+            single, = phases[i]
+            check(all('dcatpfi_tools/service_ep_scale_preflight.py' in x['software']['loaded']
+                      for x in single['identity']), 'SCALE_WORKER')
+            initial = phases[0] if i else None
+            roster = merge_views(phases[i],startup=initial)
+            replayed = reconcile(roster,single,startup=initial[0] if initial else None)
+            check(replayed==doc('device/numerical-'+label),'SCALE_REPLAY')
+            result['numerical'][label] = replayed
     for x in phases[0][0]['identity']:
         group = x['replica']
         rank = group['rank']

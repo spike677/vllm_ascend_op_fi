@@ -341,3 +341,73 @@ class OwnerSurvey(unittest.TestCase):
                     last['sha256']=fingerprint({k:v for k,v in last.items() if k!='sha256'})
                     with self.assertRaisesRegex(ValueError,'EP_PROPOSAL',msg=case):
                         merge(bad)
+
+class ColdScalePreflight(unittest.TestCase):
+    def test_preflight_is_explicit_one_api_without_mutation_methods(self):
+        import os
+        from dcatpfi_tools import service_discovery as d
+        from dcatpfi_tools.service_ep_scale_preflight import MODE, ScaleWorker
+        args=NS(worker_extension_cls=ScaleWorker.__module__+'.ScaleWorker',
+                middleware=['business.Existing',d.MIDDLEWARE],data_parallel_size=2,
+                tensor_parallel_size=1,enable_expert_parallel=True,enforce_eager=True,
+                pipeline_parallel_size=1,api_server_count=1,host='127.0.0.1',port=19729)
+        with patch.dict(os.environ,DCAT_DISCOVERY_EP=MODE,DCAT_DISCOVERY_SCOPE='catalogue',
+                        DCAT_DISCOVERY_FINAL='before_stop',DCAT_DISCOVERY_DIR='/evidence',
+                        DCAT_SERVICE_PROFILE='q4'):
+            d.validate(args)
+            self.assertEqual([k for k in vars(ScaleWorker) if k.startswith('dcat')],['dcat_service'])
+            with self.assertRaisesRegex(ValueError,'OPERATION'):
+                ScaleWorker.dcat_service(NS(),'applied',{})
+            for key,val in [('api_server_count',2),('api_server_count',True),('host','0.0.0.0'),
+                            ('worker_extension_cls',d.WORKER),('tensor_parallel_size',2)]:
+                with self.assertRaises(ValueError):
+                    d.validate(NS(**{**vars(args),key:val}))
+            os.environ.pop('DCAT_DISCOVERY_EP')
+            with self.assertRaises(ValueError):
+                d.validate(args)
+
+    def test_complete_live_domains_no_replay_or_mixing(self):
+        import os,hashlib
+        from dcatpfi_tools.service_ep_scale_preflight import sample,operation,reconcile
+        view=asyncio.run(startup(1))
+        view['frontend']['port']=19729
+        run=view['frontend']['run']
+        view['operation']=operation(run,'startup')
+        def fmt(t):
+            return 29 if t.dtype==torch.int32 and t.ndim==3 else 2
+        from unittest.mock import Mock
+        sync=Mock()
+        with patch.dict(os.environ,DCAT_DISCOVERY_RUN_ID=run), \
+             patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)), \
+             patch.object(torch,'npu',NS(synchronize=sync),create=True), \
+             patch('fault_injection.b3.service_projection_plan.installed',return_value=release()):
+            workers=[]
+            for i,r in enumerate(view['sites']):
+                (cache,runner,x,_),_,layers=owner_fixture(1,i,view=view)
+                w=NS(model_runner=runner,_dcat_service_identity=x,_dcat_projection_cache=(cache,None))
+                workers.append(w)
+                r['expert_scales']=sample(w,r,'startup')
+                self.assertTrue(all(torch.all(layer.w2_weight_scale==0x3f800000) for layer in layers))
+            first=merge_views([view])
+            p=reconcile(first,view)
+            self.assertEqual(p['logical_projections'],30720)
+            self.assertFalse(p['actual_writes'] or p['write_authorized'] or p['matched_after_workload'])
+            after=deepcopy(view)
+            after.update(phase='before_stop',operation=operation(run,'before_stop'),
+                         startup_sha256=hashlib.sha256(json.dumps(view,sort_keys=True,
+                                                        ensure_ascii=False).encode()).hexdigest())
+            census=merge_views([after],startup=[view])
+            with self.assertRaisesRegex(ValueError,'EP_PROPOSAL_IDENTITY'):
+                reconcile(census,after,startup=view)
+            for i,r in enumerate(after['sites']):
+                r['expert_scales']=sample(workers[i],r,'before_stop')
+            self.assertTrue(reconcile(census,after,startup=view)['matched_after_workload'])
+            self.assertEqual(sync.call_count,8)
+            last=after['sites'][-1]['expert_scales']
+            last['records'][-1]['fields']['w2']['w2_weight_scale']['before']='a'*64
+            last['sha256']=fingerprint({k:v for k,v in last.items() if k!='sha256'})
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_DRIFT'):
+                reconcile(census,after,startup=view)
+            workers[0].model_runner.execute_model_state=object()
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_WORKER'):
+                sample(workers[0],after['sites'][0],'before_stop')

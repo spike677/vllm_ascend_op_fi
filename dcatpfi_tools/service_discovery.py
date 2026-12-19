@@ -158,6 +158,16 @@ def validate(args):
               and os.environ.get('DCAT_DISCOVERY_SCOPE') == 'image'
               and os.environ.get('DCAT_DISCOVERY_DIR') == '/evidence', 'TP_SCOPE')
         expected = ObserverWorker.__module__ + '.ObserverWorker'
+    elif os.environ.get('DCAT_DISCOVERY_EP')=='q4-ep-scale-preflight':
+        from .service_ep_scale_preflight import ScaleWorker
+        check(args.data_parallel_size==2 and args.tensor_parallel_size==1
+              and type(args.api_server_count) is int and args.api_server_count==1
+              and args.host=='127.0.0.1' and args.port==19729 and
+              os.environ.get('DCAT_SERVICE_PROFILE')=='q4' and
+              os.environ.get('DCAT_DISCOVERY_FINAL')=='before_stop' and
+              os.environ.get('DCAT_DISCOVERY_SCOPE')=='catalogue' and
+              os.environ.get('DCAT_DISCOVERY_DIR')=='/evidence','EP_SCALE_SCOPE')
+        expected = ScaleWorker.__module__ + '.ScaleWorker'
     elif 'DCAT_DISCOVERY_EP' in os.environ:
         from .service_ep_observer import MODE, ObserverWorker
         check(os.environ['DCAT_DISCOVERY_EP'] == MODE and args.data_parallel_size == 2

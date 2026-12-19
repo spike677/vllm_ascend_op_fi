@@ -14,6 +14,9 @@ require = cases.require
 OUT = trial.OUT
 EP = os.environ.get('DCAT_DISCOVERY_EP')
 OBSERVER = 'dcatpfi_tools.service_ep_observer.ObserverWorker'
+SCALES = EP == 'q4-ep-scale-preflight'
+if SCALES:
+    OBSERVER = 'dcatpfi_tools.service_ep_scale_preflight.ScaleWorker'
 COMMAND = ['vllm', 'serve', '/model', '--served-model-name', 'acceptance', '--host', '127.0.0.1',
            '--port', '19729', '--tensor-parallel-size', '1', '--data-parallel-size', '2',
            '--data-parallel-size-local', '2', '--enable-expert-parallel',
@@ -26,10 +29,16 @@ COMMAND = ['vllm', 'serve', '/model', '--served-model-name', 'acceptance', '--ho
            '--worker-extension-cls', OBSERVER if EP else trial.WORKER, '--middleware', trial.MIDDLEWARE]
 
 
+if SCALES:
+    COMMAND[-4:-4] = ['--api-server-count','1']
+
+
 def check_env():
     from dcatpfi_tools.service_discovery import environment
     environment(os.environ)
-    require(EP in (None,'q4-dp2-tp1-ep2') and (EP is not None)==Path('/trial/ep-observation').is_file(),
+    require(EP in (None,'q4-dp2-tp1-ep2','q4-ep-scale-preflight')
+            and SCALES==Path('/trial/ep-scales').is_file()
+            and (EP=='q4-dp2-tp1-ep2')==Path('/trial/ep-observation').is_file(),
             'EP_SETTING')
     require(os.environ.get('DCAT_DISCOVERY_DIR') == str(OUT)
             and os.environ.get('DCAT_SERVICE_PROFILE') == 'q4'
@@ -63,7 +72,12 @@ def precheck():
     cfg = AsyncEngineArgs.from_cli_args(args)
     discovery.validate(args)
     discovery.unarmed()
-    if EP:
+    if SCALES:
+        from dcatpfi_tools.service_ep_scale_preflight import MODE, ScaleWorker, reconcile
+        from fault_injection.b3.service_expert_domain import inspect_owner
+        require(MODE==EP and callable(ScaleWorker.dcat_service) and callable(reconcile)
+                and callable(inspect_owner) and args.api_server_count==1, 'EP_SCALE_TOOL')
+    elif EP:
         from dcatpfi_tools.service_ep_observer import Calls
         require(Calls(None,None).monitor is not None, 'EP_MONITOR')
     require(cfg.enable_expert_parallel and cfg.enforce_eager and cfg.enable_prefix_caching
@@ -98,7 +112,12 @@ def wait_views(process, run, start=None):
                         and merged['width'] == 1 and merged['profile'] == 'q4'
                         and merged['development_only'] and not merged['control_enabled']
                         and len(merged['boots']) == len(merged['ep']) == 2, 'LIVE_LAYOUT')
-                if EP:
+                if SCALES:
+                    from dcatpfi_tools.service_ep_scale_preflight import reconcile
+                    single, = rows
+                    proof = reconcile(merged,single,startup=start[0] if start else None)
+                    trial.save('numerical-'+phase,proof)
+                elif EP:
                     groups=[[r['ep_observation'] for r in api['status']] for api in rows]
                     require(len(groups)==2 and len(groups[0])==2 and groups[0]==groups[1]
                             and all(s['finished']==(phase=='final') for s in groups[0]),'OBSERVER_PHASE')
