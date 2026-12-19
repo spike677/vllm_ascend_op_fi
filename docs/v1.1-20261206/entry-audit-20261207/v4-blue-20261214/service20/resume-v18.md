@@ -603,3 +603,9 @@ Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度
 ## 12-19 11:33:32 · dev131 四镜像无设备检查结束
 
 [安装和源码对照](image-review-dev131.json)对应提交 `f832f26c`，wheel SHA256 `d56bd118fc807b830f6c261ddc614188dcfeb6b4be407aba999649d8d1e0efa2`。124 目录 `/home/dcat-q38-full-20261201/dcat-dev131a-check`，同名本地目录在 `.codex-tmp`，4 份日志 SHA 对齐，均退出 0，容器已释放。未使用设备，/home 余 71 GiB。最近一次设备窗口仍为 qprod130。下一项复核 0.34 的 DP2 重放，已有 CPU 反例为同组错误摘要与布尔引擎号，现场尚未确认。在 `dcatpfi_tools/service_v41_replay.py` 续接本地变更，不重开窗口。
+
+## 12-19 11:46:44 · dev132 四栈无设备检查完成
+
+提交 `d9d02cbc`，[制品](build-dev132.json) SHA256 `423e35c988d1fa6a221ebe7e53cb3ae5c78b014936f471622c8ef2fabfd517c5`。124 和本地沿用各自的 `dcat-dev132a-check` 目录，分别在 `/home/dcat-q38-full-20261201/` 和 `.codex-tmp/` 下。[四份日志](image-review-dev132.json)核对一致，四个临时容器均释放，/home 余 71 GiB。本次只做离库验证和回放。最后设备窗口仍为 qprod130，未安排自动接续。
+
+下一项处理 V4.1 备份容量只读报告。原 dev132 的同组总量核验会漏过派生对象数、存放域和别名矛盾。保留现场写入禁用和完整查询范围超预算的结论。继续核对逐字段、真实分片、不同 DP 副本与重放影响，保留 qreload85 结论。

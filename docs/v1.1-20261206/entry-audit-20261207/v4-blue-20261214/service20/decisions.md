@@ -1197,3 +1197,11 @@ qprod127、vprod127 均确认查询读者收到变更后的码和原尺度，状
 1,449 项[主机回归](cpu-dev131-final.json)通过，另两项在[四镜像](image-review-dev131.json)内分别通过。离库 11 项绑定加 336 项补充验证，篡改清单被拒绝，[上一版](lifecycle-dev131.json)、[Qwen4 首包](q4-upgrade-dev131.json)、[V4.1 首包](v41-upgrade-dev131.json)的升级与回退已核。V4.1 参考镜像仍为 0.32，公开 1214 元数据与 .88 的实际 0.34 修改版分别保留。尚无现场实测。
 
 [Qwen4](q4-trace-dev131.md)、[V4.1](v41-trace-dev131.md) 的 [175 对历史记录](variant-trace-dev131.json)与此前逐条相同。[制品差异](receipt-impact-dev131.json)以 dev131 为参照，未将旧结果登记为同版实机。
+
+## 12-19 · dev132 的重放来源与启动绑定
+
+对 0.34 归档 `decoder_replay_layers.py` 第 45–63、163–211 行核对，SHA256 为 `bb578ecf22288e2e96a47f5459905edc6f211211d36c596f345ec1ef2e15af0f`。首次核查发现同一 TP 组一同换掉摘要仍能通过，布尔引擎号也能与 0 相等。现按原始行、请求跨度和逻辑位置指纹区分历史起点，核对每个摘要的内容和严格整数类型。保留旧回执，新格式单独审查。
+
+[离库 CPU 结果](cpu-dev132-installed.json)的 `dp2_replay_cpu` 关联 1 个 API、2 个引擎、16 名 Worker 的启动、绑定、实际有序组和读者清单。合成样例中左侧 137 个有效位置、144 个执行槽，切分层另写完整 KV 后首个 SWA 及重放各 134 行，历史起点不同。右侧 12 个执行槽、0 个有效行，仅切换上下文。另验切分层下一层才压缩和全程不压缩。结果只描述该分支应读取的行。观察需调用方提供同步后的真实上下文，未给现场安装钩子，未作真实 KV 写入、消费或恢复判定。
+
+[主机](cpu-dev132-final.json)通过 1,452 项，2 项专属用例在[四个镜像](image-review-dev132.json)分别完成。离库 11 项绑定和 339 项补充检查通过。[dev131](lifecycle-dev132.json)、[Qwen4 首包](q4-upgrade-dev132.json)、[V4.1 首包](v41-upgrade-dev132.json)升级和回退已核。[双模型索引](variant-trace-dev132.json)保留 [Qwen4](q4-trace-dev132.md) 83 对和 [V4.1](v41-trace-dev132.md) 92 对蓝区历史记录。按[制品差异](receipt-impact-dev132.json)复核 45 个旧 wheel，94 对量化范围计算锚点相对 dev131 未变。未将旧回执改列为新制品实机通过。

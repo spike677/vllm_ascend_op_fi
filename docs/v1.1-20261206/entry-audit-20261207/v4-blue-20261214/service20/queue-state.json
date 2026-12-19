@@ -6821,8 +6821,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod130",
-    "next_action": "全量主机回归、离库验证并复核版本影响，保留 qprod130 设备断点，不新增 SDMA 排查。",
-    "updated_at": "2026-12-19T11:41:18+08:00",
+    "next_action": "修正 V4.1 存储字段报告并补派生集合和错误归属反例。无活动设备窗。",
+    "updated_at": "2026-12-19T11:47:31+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6842,7 +6842,7 @@
     },
     "device_hold": "RESUMED",
     "primitive_architecture": {
-      "state": "dev131_query_inventory_reviewed",
+      "state": "dev132_replay_read_only",
       "after": [
         "5a",
         "5b",
@@ -8390,12 +8390,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T11:41:18+08:00",
+    "at": "2026-12-19T11:47:31+08:00",
     "head_at_check": "14d168dd",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "全量主机回归、离库验证并复核版本影响，保留 qprod130 设备断点，不新增 SDMA 排查。",
-    "status": "dev132 按单 API 启动身份、清单、本代绑定与有序成员关联原行、首次 SWA 和重放。16 Worker 合成测试通过，待离库核对。",
+    "action": "修正 V4.1 存储字段报告并补派生集合和错误归属反例。无活动设备窗。",
+    "status": "dev132 双引擎重放关联和四栈无设备校验完成，已释放。175 对历史回执未移作新制品通过。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9110,7 +9110,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "9b05b01283046ae38c3069bb64bdaf3718ee91b16ed9360393d088dd74d51b6b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "6bd5f18c25f7432fe023fecef46b457c7c197db17842ad1b822df930ff01864f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9118,7 +9118,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "309031b37dd86256f876bb2266de43d27d3430fd31d981d47954435279a302ce",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "8bbb5ac8134e293b04449055ba8850ef8d6c35d45832a8554ecda540b17b0e93",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -9876,7 +9876,17 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev131.md": "246ba490d658c28d547d2b4573aedc4a68e8873f6760758dbed3b78958b8811e",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev131.json": "b2d4f5cf0303ca5e0244e331a7e605ee020cfaaf2ee9284a9bf8d324ddecb574",
       "dcatpfi_tools/service_v41_replay.py": "939944a5281b218b4634a19741242fc37e1614de314241a3fb2a94544c608674",
-      "tests/product_tools/test_v41_v2_rows.py": "02f19c09a811beb0ebe0de819eeb5c27e6f9d6dc3b9201a15043be97d26ed552"
+      "tests/product_tools/test_v41_v2_rows.py": "02f19c09a811beb0ebe0de819eeb5c27e6f9d6dc3b9201a15043be97d26ed552",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev132.json": "9df5693da75669e9e1c5927cd7d68a5fa5a92d577a2524ae73d7d907976262d5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev132-installed.json": "0751fa3c585d68429cb96a0c9f7b37600eeedfdf639f86c91d304e5811a28525",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev132.json": "cfd4cb37345ed596f210690a14b6631ea514f8ea94499fc9cd184075708b4e21",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev132.md": "3b83318a22c35fe196038f40db0cf9d237d598fec3ca5a154cf1271006e5f57c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-upgrade-dev132.json": "08ccf017ab11728fb4ccb722a94ac476d42fef007bf3d034194b7aa97020a575",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev132.json": "b2fc13540bcb1de6d08c3d963bfa313ffc84275e63f66c650f90d4f5c69c3332",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev132.md": "70e9151ef11c389eb61ea044a839c66886f01ec82cf53741dda632eaca3bd7d8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev132.json": "6d313588d569d4ad999b5626a2a7bda857fbca0dfc4db8671b525d67c8842ebb",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev132.json": "050f79c9abfc0d4b6fd72cd11532015ebf6b34244bc21891d7d3b73361d70601",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev132.json": "2b36954f3d3f928e51dcf446d4c5ca8aff191f0b73953bfd5888df26c7c95408"
     },
     "preflight_only": [
       "qkl12",
@@ -16288,7 +16298,20 @@
       ],
       "targeted_tests": 33,
       "devices_used": false,
-      "qualification_granted": false
+      "qualification_granted": false,
+      "commit": "d9d02cbc5f619433decce961e01ce08eb7a55580",
+      "wheel": "423e35c988d1fa6a221ebe7e53cb3ae5c78b014936f471622c8ef2fabfd517c5",
+      "installed": "b4899285f777a34819de578fca0eb155b8a7cd510f0fcbad12a6e0e663577b5c",
+      "cpu": 1452,
+      "offline_inputs": "9b18ef9d771654388c27edc4c29e86a49bc22c29eeb4581ec367959a84d04963",
+      "extra": 339,
+      "stage": "images_done",
+      "host": "/home/dcat-q38-full-20261201/dcat-dev132a-check",
+      "released": true,
+      "release_at": "2026-12-19T11:46:44+08:00",
+      "image_review": "2b36954f3d3f928e51dcf446d4c5ca8aff191f0b73953bfd5888df26c7c95408",
+      "review": "variant-trace-dev132.json",
+      "history_matches": 175
     }
   },
   "device_hold": {
