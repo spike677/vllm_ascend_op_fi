@@ -6781,7 +6781,7 @@
     "active": null,
     "latest": "vprod128",
     "next_action": "跟进 qprod127r 两种 W13 固定尺度的各 4 处差异。仅在新测量制品上复核汇集顺序、保护判定和整数阶段。",
-    "updated_at": "2026-12-19T10:02:15+08:00",
+    "updated_at": "2026-12-19T10:02:31+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -6801,7 +6801,7 @@
     },
     "device_hold": "RESUMED",
     "primitive_architecture": {
-      "state": "dev128_shared_gate_arithmetic",
+      "state": "dev129_q4_routed_arithmetic",
       "after": [
         "5a",
         "5b",
@@ -6929,9 +6929,9 @@
         "vprod117-review.json"
       ],
       "review_snapshot": {
-        "file": "variant-trace-dev127.json",
-        "sha256": "cf5c671ee0344e4aa9ed621ef31997593c11f764cb05402a8e5cb58038b8d35a",
-        "scope": "既往双入口各自保留。独立 dcat 测量 26 条，未提升资格。",
+        "file": "variant-trace-dev128.json",
+        "sha256": "7fdbf9f11ce38db0b2764867f1c03ab091541aa2afd536a56d57f64410e3b343",
+        "scope": "原双入口保留，独立测量 27 条，未提升资格。",
         "release": false
       },
       "measurements": [
@@ -6945,10 +6945,11 @@
         "vprod126-numeric.json",
         "vprod127-numeric.json",
         "vprod127r-numeric.json",
-        "vprod127s-numeric.json"
+        "vprod127s-numeric.json",
+        "vprod128-numeric.json"
       ],
       "selector_guard": "cpu-dev123-filters.json",
-      "impact_review": "receipt-impact-dev127.json"
+      "impact_review": "receipt-impact-dev128.json"
     },
     "post_delivery_tools": {
       "plan": "PLAN-v1.md §8",
@@ -8344,7 +8345,7 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T10:02:15+08:00",
+    "at": "2026-12-19T10:02:31+08:00",
     "head_at_check": "90d54575",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
@@ -9064,7 +9065,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "ff96b0fb522a3a3e913b4ab6a33c517fea13dfe8a9f8b6b022afe535e135536d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "7503acccc0a9e7c53ad19aa9aa1085143e5c215bfa3ebd1f04291b88957d00e9",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9771,7 +9772,11 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod128-review.json": "9c1da341fb37e17fe057a2c1e24060faad5945dc4b2055adc8e97e40bb4645db",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod128-impact.json": "0ed54e84b31b194f650bb5982cc9a4747e353c4a640361cdaadae02d3b0abbd7",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod128-numeric.json": "a2933d9eaf1d1be3e4fced8df67930c0ad1dd9d7d6ac2d05da0462bd1e08ff06",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod128-exit.json": "cf4f58268cccfbf7146ba8169c54f9e04d4d944fd32c2803a4ef699b89c25aee"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod128-exit.json": "cf4f58268cccfbf7146ba8169c54f9e04d4d944fd32c2803a4ef699b89c25aee",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-trace-dev128.json": "7fdbf9f11ce38db0b2764867f1c03ab091541aa2afd536a56d57f64410e3b343",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-trace-dev128.md": "38b2ba7e7ba0fc34e885d0888d83e92cda0a51659625a8acdaaecc0b7a51613c",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-trace-dev128.md": "8756805345b39b677dd01e34a232530b214179e2c7dfc7eb467c629f57a130c9",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/receipt-impact-dev128.json": "711d18c1100bc0e4bd84557ce7d7feb67c7c9a465ed8dec5a1c265399c5efda4"
     },
     "preflight_only": [
       "qkl12",
