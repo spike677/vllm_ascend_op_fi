@@ -74,6 +74,55 @@ def startup(apis,*,run,installed,expected):
     return census
 
 
+def route_scope(apis,census,selected):
+    """Derive the expected *read-only* scope. Creates no permit or service binding."""
+    from fault_injection.b3.service_snapshot_ownership import Owners
+    from fault_injection.b3.service_expert_binding import ROUTE_NAMES
+    from fault_injection.b3.service_expert_replica import verify_inputs
+    from fault_injection.b3.service_admission import location_identity
+    from fault_injection.b3.service_projection_plan import installed
+    from dcatpfi_tools.service_replicas import merge_views
+    names=tuple(selected)
+    require(names and len(names)==len(set(names)) and set(names)<=set(ROUTE_NAMES)
+            and len(apis)==1 and census==merge_views(apis)
+            and census['phase']=='startup' and census['profile']=='q4'
+            and census['width']==2 and census['api_count']==1 and not census['development_only'],
+            'PAIRED_ROUTE_SCOPE')
+    view=apis[0]
+    owners=Owners.bind(census,view['identity'])
+    require(len(owners.members)==len(owners.ep)==4 and tuple(map(len,owners.tp))==(2,2)
+            and tuple(r['rank'] for r in view['sites'])==owners.members and
+            tuple(r['boot'] for r in view['sites'])==owners.boots,'PAIRED_ROUTE_MEMBERS')
+    manifest,_=installed()
+    targets={}
+    for name in names:
+        sites=[row['sites'].get(name,{}) for row in view['sites']]
+        require(all(site.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in site
+                    and site.get('dispatch',{}).get('manifest')==manifest
+                    and type(site.get('witness')) is str and len(site['witness'])==64
+                    for site in sites),'PAIRED_ROUTE_TARGET')
+        verify_inputs(sites,owners,name)
+        require(all(s['witness']==location_identity(ident,s['site'],s['method'],s['ownership'],
+                                   dict(ticket=s['ticket'],dispatch=s['dispatch']))
+                    for ident,s in zip(view['identity'],sites,strict=True)), 'PAIRED_ROUTE_WITNESS')
+        targets[name]={str(r):x['witness'] for r,x in zip(owners.members,sites,strict=True)}
+    return dict(boots=dict(zip(map(str,owners.members),owners.boots,strict=True)),targets=targets)
+
+
+def check_route_permit(apis,census,variant,record):
+    """Reconcile the original receipt, never mint or renew a grant on replay."""
+    import hashlib
+    import json
+    require(set(record)=={'boots','targets','scope','expires','sha256'}
+            and record['scope']=='isolated-development' and type(record['expires']) is int
+            and variant in record['targets'],'PAIRED_PERMIT')
+    expected=route_scope(apis,census,record['targets'])
+    require(record['boots']==expected['boots'] and record['targets']==expected['targets'],
+            'PAIRED_PERMIT_TARGETS')
+    raw=json.dumps(dict(expected,scope=record['scope'],expires=record['expires']),sort_keys=True).encode()
+    require(hashlib.sha256(raw).hexdigest()==record['sha256'],'PAIRED_PERMIT_SHA')
+
+
 def audit(status,apis):
     """No active binding across *all* Workers from the pinned generation."""
     view=apis[0]
@@ -132,6 +181,9 @@ def review(doc,*,run,installed,expected,public,variant,weight_layers=None):
     census=startup(apis,run=run,installed=installed,expected=expected)
     owners=Owners.bind(census,apis[0]['identity'])
     permit=doc('permit-scope')
+    from fault_injection.b3.service_expert_binding import ROUTE_NAMES
+    if variant in ROUTE_NAMES:
+        check_route_permit(apis,census,variant,permit)
     cycles=[cycle(doc,apis,permit,variant=variant,public=public,program=program,
                   owners=owners,weight_layers=weight_layers)
             for program in ('dcat','dcatpfi-registry')]
