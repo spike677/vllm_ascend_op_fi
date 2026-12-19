@@ -35,6 +35,7 @@ def _source(tp,by_rank):
     FP gate-row digest). Physical padding or a placeholder has no origin.
     """
     frames={}
+    assigned={}
     for dp,group in enumerate(tp):
         source=by_rank[group[0]]['source']
         require(type(source) in (list,tuple)
@@ -47,6 +48,7 @@ def _source(tp,by_rank):
             key,choice,pos,score=item
             require(_digest(key) and natural(choice) and natural(pos) and _digest(score)
                     and (key,choice,pos) not in tokens,'EP_SCHEDULED_TOKEN')
+            require(assigned.setdefault((key,choice),dp)==dp, 'EP_SOURCE_CONFLICT')
             tokens.add((key,choice,pos))
             frames[dp,i]=score
     return frames

@@ -145,6 +145,9 @@ class PacketSession(ExpertScaleSession):
         super().finish(out)
         if self.route_observer is not None:
             self.route_observer.received(packet,self.steps,self.site.layer,self.site.layer,'direct',self.site.path)
+        if len(self.group['tp'])>1:
+            from fault_injection.b3.service_expert_join import column_binding
+            self.records[-1]['column_binding']=column_binding(self.inv.identity)
         self.records[-1].update(frame_hash=t['frame_hash'],reads=packet.events,
                 slots=fingerprint(packet.rows.indices),owners=fingerprint(packet.rows.owners),
                 adjacent=len(packet.batch.previous),previous=fingerprint(packet.batch.previous))

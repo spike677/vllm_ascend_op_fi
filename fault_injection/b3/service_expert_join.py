@@ -36,19 +36,105 @@ def roster(records,group,extent):
     return sources,spans
 
 
-def joined_step(records,placement,group,seq,*,k):
+def column_binding(identity):
+    group=identity['replica']
+    return fingerprint([group['run'],identity['boot'],identity['rank'],
+                        group['dp'],group['tp'],group['ep'],group['world'],
+                        group['worker_rank'],identity['capacity']])
+
+
+class GatherColumns:
+    """Bind one non-SP AllGather dispatch to the service census.
+
+    Workers are enumerated by engine then TP position, never by EP slot.
+    Both TP peers carry a copy of each source request. Each DP column
+    transfers its own two frame records, including local runner slots.
+    No inference from rank numbering, route counts or tensor lengths.
+    """
+    def __init__(self, owners, identities):
+        from .service_snapshot_ownership import Owners
+        require(isinstance(owners, Owners) and len(owners.tp)==2
+                and len(owners.tp[0])==len(owners.tp[1])==2
+                and len(identities)==len(owners.members)==len(set(owners.members))==4
+                and len(owners.ep)==4 and set(owners.ep)==set(owners.members)
+                and len(owners.boots)==len(set(owners.boots))==4 and owners.service,
+                'EP_COLUMN_GROUP')
+        self.members=owners.members
+        self.ep=owners.ep
+        self.engine={}
+        self.column={}
+        self.capacity={}
+        self.binding={}
+        owners.verify_identities(identities)
+        for rank,identity in zip(self.members,identities,strict=True):
+            group=identity['replica']
+            dp=group['engine']
+            column=tuple(group['dp'])
+            cap=identity['capacity']
+            require(identity['profile']==group['profile']=='q4' and natural(cap) and cap>0
+                    and natural(identity['runtime']['capacity'])
+                    and identity['runtime']['capacity']==cap, 'EP_COLUMN_BINDING')
+            self.engine[rank]=dp
+            self.capacity[rank]=cap
+            self.column[rank]=column
+            self.binding[rank]=column_binding(identity)
+        require(len(set(self.capacity.values()))==1, 'EP_COLUMN_CAPACITY')
+
+    def sources(self, records, group):
+        require(tuple(group)==self.members and len(records)==len(group), 'EP_COLUMN_MEMBERS')
+        by_rank=dict(zip(group,records,strict=True))
+        sources={}
+        requests=set()
+        frames={}
+        for r,rec in by_rank.items():
+            dp=self.engine[r]
+            peers=[by_rank[p] for p in self.column[r]]
+            require(rec['column_binding']==self.binding[r]
+                    and rec['parts']==[p['part'] for p in peers], 'EP_COLUMN_TRANSFER')
+            frame=rec['frame']
+            slots=frame['slots']
+            keys=frame['requests']
+            require(rec['returned']==frame['total'] and len(slots)==len(set(slots))==(0 if frame['dummy'] else len(keys))
+                    and all(natural(s) and s<self.capacity[r] for s in slots)
+                    and all(isinstance(key,str) and len(key)==64 for key in keys),
+                    'EP_COLUMN_SLOT')
+            schedule=fingerprint([frame['dummy'],frame['total'],frame['counts'],keys,
+                                  frame['runner'],frame['profile']])
+            if dp in sources:
+                require(schedule==sources[dp][0] and (frame['dummy'] or
+                        rec['part']==sources[dp][1]['part']), 'EP_COLUMN_TP_DRIFT')
+            else:
+                if not frame['dummy']:
+                    require(requests.isdisjoint(keys), 'EP_COLUMN_DUPLICATE_REQUEST')
+                    requests.update(keys)
+                sources[dp]=(schedule,rec)
+            frames[r]=fingerprint([p['frame'] for p in peers])
+        return [sources[i][1] for i in range(2)], self.column[group[0]], frames
+
+
+def source_records(records,group,columns):
+    if columns is not None:
+        return columns.sources(records,group)
+    require(len(records)==len(group)==2, 'EP_SOURCE_PAIR')
+    digest=fingerprint([r['frame'] for r in records])
+    return records,group,{r:digest for r in group}
+
+
+def joined_step(records,placement,group,seq,*,k,columns=None):
+    inputs,column,_=source_records(records,group,columns)
     extent=records[0]['extent']
-    require(natural(extent) and extent>0 and len(records)==len(group)==2 and
-            len(set(group))==2 and set(placement.members)==set(group)
+    require(natural(extent) and extent>0 and len(records)==len(group) and
+            len(set(group))==len(group) and set(placement.members)==set(group)
+            and (columns is None or placement.members==columns.ep)
             and max(r['returned'] for r in records)==extent,'EP_EXTENT')
     parts=[r['part'] for r in records]
     require(all(type(p) is str and len(p)==64 for p in parts)
-            and all(r['parts']==parts and r['extent']==extent and r['step']==seq
+            and all((columns is not None or r['parts']==parts) and r['extent']==extent and r['step']==seq
                     and r['calls']==['w13','w2','combine','reduce_scatter'] for r in records),
             'EP_SOURCE_JOIN')
-    origins,spans=roster(records,group,extent)
+    origins,spans=roster(inputs,column,extent)
     active={i for i,x in enumerate(origins) if x is not None}
-    engines={r:i for i,r in enumerate(group)}
+    engines=columns.engine if columns is not None else {r:i for i,r in enumerate(group)}
     by_rank={}
     seen={}
     ignored={}
@@ -80,20 +166,26 @@ def joined_step(records,placement,group,seq,*,k):
                            order_sha256=fingerprint([]),placement=placement.identity)
     require(result['total']==len(active)*k,'EP_EFFECTIVE_ROWS')
     return dict(result,step=seq,origins=len(active),ignored=ignored,seen=seen,
-                scheduled=[0 if r['frame']['dummy'] else r['returned'] for r in records])
+                scheduled=[0 if r['frame']['dummy'] else r['returned'] for r in inputs])
 
 
-def summarize(reports,placement,group,*,k):
+def summarize(reports,placement,group,*,k,columns=None):
+    if columns is None:
+        require(len(group)==2, 'EP_SUMMARY_MEMBERS')
+    else:
+        require(tuple(group)==columns.members and placement.members==columns.ep, 'EP_SUMMARY_MEMBERS')
+    require(len(reports)==len(group),'EP_INCOMPLETE')
     n=reports[0]['steps']
-    require(natural(n) and len(reports)==len(group) and
+    require(natural(n) and
             all(r['pending_join'] is True and r['placement']==placement.identity
                 and r['first_failure'] is None and not r['open_step']
                 and n==r['steps']==r['completed_steps']==len(r['records'])
                 for r in reports),'EP_INCOMPLETE')
-    facts=[joined_step(rows,placement,group,i, k=k)
+    facts=[joined_step(rows,placement,group,i,k=k,columns=columns)
            for i,rows in enumerate(zip(*(r['records'] for r in reports),strict=True),1)]
     result=[]
     for index,(r,member) in enumerate(zip(reports,group,strict=True)):
+        source=index if columns is None else columns.engine[member]
         routed=[sum(c for _,d,c in item['counts'] if d==member) for item in facts]
         traffic=Counter()
         for step in facts:
@@ -102,15 +194,15 @@ def summarize(reports,placement,group,*,k):
         hits=sum(c>0 for c in routed)
         result.append(dict(r,pending_join=False,attempts=dict(attempts=n,hits=hits,
             consumed=hits,skips=n-hits,failed=0),readers=2*hits,
-            active_pairs=sum(routed),per_engine=dict(traffic),from_peer=sum(routed)-traffic[index],
-            remote_to_idle=sum(c for c,f in zip(routed,facts) if not f['scheduled'][index]),
+            active_pairs=sum(routed),per_engine=dict(traffic),from_peer=sum(routed)-traffic[source],
+            remote_to_idle=sum(c for c,f in zip(routed,facts) if not f['scheduled'][source]),
             nonbusiness_exceptions=dict(ignored),active_steps=[f['step'] for c,f in zip(routed,facts) if c],
             experts_seen=sorted({a for f in facts for a in f['seen'][member]}),
             orders_sha256=fingerprint([f['order_sha256']for f in facts])))
     return result
 
 
-def packets(reports,placement,group,*,k,epoch,mode):
+def packets(reports,placement,group,*,k,epoch,mode,columns=None):
     """Reconcile transient changes with both producers and the signed inverse.
 
     A dispatch alone, a dormant local rank or a matching number of slots
@@ -124,16 +216,16 @@ def packets(reports,placement,group,*,k,epoch,mode):
     require(unit in ('producer','consumer_scale','borrowed_input')
             and len(epoch)==64 and all(r['epoch']==epoch and r['recovery_required'] is False
                                       for r in reports),'EP_PACKET_SESSION')
-    base=summarize(reports,placement,group,k=k)
+    base=summarize(reports,placement,group,k=k,columns=columns)
     totals=[Counter() for _ in group]
     for records in zip(*(r['records'] for r in reports),strict=True):
         extent=records[0]['extent']
-        digest=fingerprint([r['frame'] for r in records])
-        origins,spans=roster(records,group,extent)
+        inputs,column,digests=source_records(records,group,columns)
+        origins,spans=roster(inputs,column,extent)
         if mode=='shared_int8':
-            shared_read(records)
+            shared_read(records,sources=inputs)
         for member,rec,counts in zip(group,records,totals,strict=True):
-            require(rec['frame_hash']==digest,'EP_PACKET_SOURCES')
+            require(rec['frame_hash']==digests[member],'EP_PACKET_SOURCES')
             ids=torch.tensor(rec['ids'])
             first=placement.slots[placement.members.index(member)][0]
             alloc=ids.numel()
@@ -182,17 +274,19 @@ def packets(reports,placement,group,*,k,epoch,mode):
                       dispatch_steps=len(result['active_steps']))
     return base
 
-def shared_read(records):
+def shared_read(records,*,sources=None):
     """Count a hit only within one source scheduler with distinct members."""
+    if sources is None:
+        sources=records
     for report in records:
         require(len(report['reads'])==2,'EP_SHARED_READERS')
         reads=report['reads'][0]
         domains=reads['domains']
-        active=[i for i,r in enumerate(records) if not r['frame']['dummy']]
+        active=[i for i,r in enumerate(sources) if not r['frame']['dummy']]
         require([d['engine'] for d in domains]==active,'EP_SHARED_ORIGIN')
         for d in domains:
             i=d['engine']
-            f=records[i]['frame']
+            f=sources[i]['frame']
             eligible=len(f['requests'])>=2
             val=d['scale_bits']
             require(d['members']==len(f['requests']) and d['tokens']==f['total'] and

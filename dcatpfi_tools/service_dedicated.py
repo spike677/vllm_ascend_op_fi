@@ -351,7 +351,8 @@ class PairedControl:
         from fault_injection.b3.service_expert_join import summarize
         reports=[r[key] for r in rows]
         try:
-            require([r['rank'] for r in rows]==list(self.members) and
+            require(len(rows)==len(self.held)==len(self.members)
+                    and [r['rank'] for r in rows]==list(self.members) and
                     [r['boot'] for r in rows]==list(self.owners.boots)
                     and all(report['ticket']==held['unmodified']['ticket']
                             for report,held in zip(reports,self.held,strict=True)), 'EP_RECEIPT_SCOPE')
@@ -361,6 +362,9 @@ class PairedControl:
                 from fault_injection.b3.environment import fingerprint
                 epoch=fingerprint([self.current['key'],self.held[0]['operation'],self.layout.identity])
                 opts = {}
+                if len(self.members) != 2:
+                    from fault_injection.b3.service_expert_join import GatherColumns
+                    opts['columns']=GatherColumns(self.owners,self.identity)
                 if getattr(self,'ep_layers',False):
                     from fault_injection.b3.service_expert_layers import layer_packets as packets
                     opts['paths']=self.layer_paths

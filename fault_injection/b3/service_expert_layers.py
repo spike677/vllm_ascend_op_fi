@@ -92,13 +92,14 @@ def decode_layers(report, rank, paths):
     return out
 
 
-def layer_packets(reports, placement, group, *, k, epoch, mode, paths):
-    """Apply the same two-rank dispatch checks to every bound expert layer."""
+def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=None):
+    """Reconcile each layer against the original team and dispatch order."""
     from collections import Counter
     from .environment import fingerprint
     from .service_expert_join import packets
 
-    require(len(reports) == len(group) == 2 and len(paths) == len(set(paths)) > 1,
+    require(len(reports) == len(group) == (2 if columns is None else len(columns.members))
+            and len(paths) == len(set(paths)) > 1,
             'EP_STACK_MEMBERS')
     require(all(r['pending_join'] is True and r['epoch'] == epoch and not r['first_failure']
                 and not r['open_step'] and not r['recovery_required'] and r['paths'] == list(paths)
@@ -107,7 +108,7 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths):
     summaries = [{} for _ in reports]
     for path, sides in zip(paths, zip(*decoded, strict=True), strict=True):
         selected = [dict(report, records=visits) for report, visits in zip(reports, sides, strict=True)]
-        observed = packets(selected, placement, group, k=k, epoch=epoch, mode=mode)
+        observed = packets(selected, placement, group, k=k, epoch=epoch, mode=mode, columns=columns)
         for dst, proof in zip(summaries, observed, strict=True):
             dst[path] = {key:proof[key] for key in (
                 'attempts','readers','active_pairs','per_engine','from_peer','remote_to_idle',
