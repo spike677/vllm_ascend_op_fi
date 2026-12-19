@@ -157,7 +157,7 @@ def release_decision(ctx, name, decision, evidence, current, marker):
                 'RELEASE_WORKER')
 
 
-def stack_clean_response(reply):
+def stack_clean_response(reply, *, members=None):
     """Use a reference only on a successful stack clean exceeding the socket budget."""
     import json
     from .service_socket import MAX_RESPONSE
@@ -168,7 +168,7 @@ def stack_clean_response(reply):
         return reply
     # Keep the original socket limit and failure behavior if proof is incomplete.
     try:
-        return dict(reply, evidence=reference_clean(reply['evidence']))
+        return dict(reply, evidence=reference_clean(reply['evidence'],members=members))
     except (KeyError, TypeError, IndexError, ValueError, OverflowError):
         return reply
 
@@ -210,7 +210,7 @@ class PairedControl:
             return await reference(self,action,payload)
         reply=await Controller.command(self,action,payload)
         if action=='clean' and getattr(self,'ep_layers',False):
-            return stack_clean_response(reply)
+            return stack_clean_response(reply,members=self.members if getattr(self,'pair',None) else None)
         return reply
 
     async def inspect(self,action,payload):
@@ -260,7 +260,8 @@ class PairedControl:
             tp=self.owners.tp
             require(len(tp)==2 and tuple(rank for team in tp for rank in team)==tuple(self.members)
                     and len(set(self.members))==len(self.members) and all(len(t)==2 for t in tp)
-                    and self.ep_routing,'EP_STATUS_GROUP')
+                    and (self.ep_routing or getattr(self,'ep_layers',False)
+                         and self.pair==('q4',2)),'EP_STATUS_GROUP')
             engines=tuple(e for e,team in enumerate(tp) for _ in team)
         for sample in range(3):
             if getattr(self,'ep_routing',False):
@@ -415,6 +416,9 @@ class PairedControl:
                 if getattr(self,'ep_layers',False):
                     from fault_injection.b3.service_expert_layers import layer_packets as packets
                     opts['paths']=self.layer_paths
+                    if getattr(self,'pair',None):
+                        from .service_ep_stack_call import stack_packets as packets
+                        opts.update(owners=self.owners,name=self.current['name'])
                 joined=packets(reports,self.layout,self.members,k=self.topk,epoch=epoch,
                                mode=CONTRACTS[self.current['name']].mode,**opts)
             else:
@@ -726,6 +730,8 @@ class PairedControl:
         elif admitted and enable and getattr(self,'grouped',False):
             from fault_injection.b3.service_expert_binding import prepared_shards
             opts={'route_owners':self.owners} if getattr(self,'ep_routing',False) else {}
+            if getattr(self,'ep_layers',False) and self.pair:
+                opts.update(route_owners=self.owners,column_name=name)
             if not prepared_shards(prepared,ev['discovery'],self.members,**opts):
                 admitted=False
                 ev['first_refusal']=dict(error='EXPERT_SHARD_DRIFT')

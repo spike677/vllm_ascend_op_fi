@@ -50,6 +50,8 @@ def merge_operand(operand, masked, active):
 class GatherRoute(GatherReturn,GatherReads):
     """One semantic call. Never infer a business row from a finite payload."""
 
+    permitted = (OVERFLOW_NAME, ROUTING_NAME)
+
     def __init__(self, identity, site, context, *, frames, tokens, extent, layer, step, name, operation):
         group=identity['replica']
         cfg=site.module.moe_config
@@ -59,7 +61,7 @@ class GatherRoute(GatherReturn,GatherReads):
                 and identity['runtime']['capacity']==identity['capacity']
                 and group['rank']==identity['rank'] and type(identity['boot']) is str and identity['boot']
                 and site.fused is True and site.layer==layer and natural(step) and step>0 and natural(layer)
-                and _digest(operation) and name in (OVERFLOW_NAME,ROUTING_NAME),'EP_ROUTE_SCOPE')
+                and _digest(operation) and name in self.permitted,'EP_ROUTE_SCOPE')
         self.site,self.context,self.group=site,context,group
         self.binding=identity
         self.dp=self.column=cfg.dp_group

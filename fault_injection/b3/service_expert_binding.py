@@ -133,7 +133,9 @@ class Inventory(LinearInventory):
         # Column writes to persistent storage have a separate authorization.
         # Selection and unpermute use private operands on this explicit local scope.
         routing=names==ROUTE_NAMES and ep_reader is not None
-        self.columns=(observer or routing) and len(identity['tp'])==2
+        packets=names==EP_ALL and ep_layers is True and getattr(ep_reader,'column_packets',False) is True
+        self.columns=(observer or routing or packets) and len(identity['tp'])==2
+        require(not packets or self.columns,'GROUP_EP_PACKET_TOPOLOGY')
         persistent=names==PERSISTENT
         self.placement=None
         self.adapter=GroupedSession if ep_reader is None else ep_reader
@@ -247,6 +249,8 @@ class Inventory(LinearInventory):
                     require(n>1 and all(x.comm is layers[0].comm for x in layers),
                             'GROUP_EP_LAYER_TRANSPORT')
                     common.update(layer_axis='ep_stack.1',layers=list(ids))
+                    if packets:
+                        common.update(column_return='dp_tp.1')
                 common.update(domain='allgather_source_to_local_slot.1',recovery='temporary_packet')
         self.targets={}
         self.observed_layout=(observed,layout) if observer else None
@@ -431,21 +435,29 @@ class GroupedBinding(ProducerBinding):
                     bytes=sum(x['nbytes']for x in fields.values()),rank=inv.identity['rank'],
                     ticket=self.target.scope.ticket)
 
-def prepared_shards(rows,discovery,members,*,route_owners=None):
+def prepared_shards(rows,discovery,members,*,route_owners=None,column_name=None):
     """Shards are distinct. Match each to its own drained rank and site ticket."""
     if len(rows)!=len(members):
         return False
     if route_owners is None:
-        if tuple(members)!=(0,1):
+        if column_name is not None or tuple(members)!=(0,1):
             return False
     else:
         if (tuple(members)!=route_owners.members or len(members) not in (2,4)
                 or set(discovery)!=set(map(str,members))):
             return False
         ordered=[discovery[str(rank)] for rank in members]
-        route_owners.expert_placement(ordered)
-        if not all(s['method']==ROUTE_METHOD and s['dispatch'].get('routing_reader')
-                and s['dispatch']['adapter']==ADAPTER and row['rank']==rank and row['boot']==boot
+        if column_name is not None:
+            from .service_expert_replica import verify_inputs
+            if (column_name not in EP_ALL or len(members)!=4
+                    or not all(s['dispatch'].get('column_return')=='dp_tp.1' for s in ordered)):
+                return False
+            verify_inputs(ordered,route_owners,column_name,layered=True)
+        else:
+            route_owners.expert_placement(ordered)
+            if not all(s['method']==ROUTE_METHOD and s['dispatch'].get('routing_reader') for s in ordered):
+                return False
+        if not all(s['dispatch']['adapter']==ADAPTER and row['rank']==rank and row['boot']==boot
                 for row,s,rank,boot in zip(rows,ordered,members,route_owners.boots,strict=True)):
             return False
     for row,rank in zip(rows,members):

@@ -92,7 +92,7 @@ def decode_layers(report, rank, paths):
     return out
 
 
-def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=None):
+def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=None, review_edges=None):
     """Reconcile each layer against the original team and dispatch order."""
     from collections import Counter
     from .environment import fingerprint
@@ -106,7 +106,16 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=N
                 and r['steps'] == reports[0]['steps'] for r in reports), 'EP_STACK_SEQUENCE')
     decoded = [decode_layers(r, rank, paths) for r, rank in zip(reports, group, strict=True)]
     summaries = [{} for _ in reports]
-    for path, sides in zip(paths, zip(*decoded, strict=True), strict=True):
+    edge_proofs = {}
+    for layer, (path, sides) in enumerate(zip(paths, zip(*decoded, strict=True), strict=True)):
+        if review_edges is not None:
+            checks = review_edges(layer, path, sides)
+            edge_proofs[path] = dict(steps=len(checks), digest=fingerprint(checks),
+                    endpoints=sorted({x['endpoint'] for x in checks}),
+                    sampled={key:sum(x[key] for x in checks)
+                             for key in ('dp_sum_words','tp_sum_words','shared_add_words')})
+        else:
+            require(not any('edges' in row for visits in sides for row in visits), 'EP_STACK_UNCHECKED')
         selected = [dict(report, records=visits) for report, visits in zip(reports, sides, strict=True)]
         observed = packets(selected, placement, group, k=k, epoch=epoch, mode=mode, columns=columns)
         for dst, proof in zip(summaries, observed, strict=True):
@@ -132,7 +141,8 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=N
             remote_to_idle=total('remote_to_idle'), experts_seen=seen,
             nonbusiness_exceptions=counts('nonbusiness_exceptions'),
             orders_sha256=fingerprint([v['orders_sha256'] for v in by_path.values()]),
-            changed=counts('changed'), adjacent=total('adjacent'), dispatch_steps=total('dispatch_steps')))
+            changed=counts('changed'), adjacent=total('adjacent'), dispatch_steps=total('dispatch_steps'),
+            **({'column_returns':edge_proofs} if review_edges is not None else {})))
     return result
 
 PREFIX_SOURCE = 'applied.final.prefix.v1'
@@ -168,7 +178,7 @@ def check_prefix(before, final, rank, *, referenced):
                 and all(item['frame']['dummy'] is True for item in visits[count:]), 'EP_CLEAN_LAYER')
 
 
-def reference_clean(evidence):
+def reference_clean(evidence, *, members=None):
     """Copy the response without duplicating the verified data in its prefix."""
     prepared = []
     ranks = set()
@@ -183,5 +193,9 @@ def reference_clean(evidence):
         check_prefix(report, end['final'], rank, referenced=False)
         refs = [dict(size=x['size'], sha256=x['sha256']) for x in report['frames']]
         prepared.append(dict(row, report=dict(report, frames=refs, frame_source=PREFIX_SOURCE)))
-    require(len(ranks) == 2, 'EP_STACK_MEMBERS')
+    if members is None:
+        require(len(ranks) == 2, 'EP_STACK_MEMBERS')
+    else:
+        require(len(set(members)) == len(members) == 4 and
+                tuple(x['rank'] for x in prepared) == tuple(members), 'EP_STACK_MEMBERS')
     return dict(evidence, prepared_workers=prepared)

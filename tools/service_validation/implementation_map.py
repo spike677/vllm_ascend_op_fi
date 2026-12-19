@@ -49,10 +49,18 @@ def locations():
              '~ep_route:GatherRoute.unpermuted ~ep_route:GatherRoute.finish ~ep_route:review_routes '
              '~ep_route_call:RouteSession.bind_layers ~ep_route_call:RouteSession.selector '
              '~ep_route_call:RouteSession.before ~ep_route_call:RouteSession.after '
+             '~ep_route_call:GatherEdges.bind_mlp ~ep_route_call:GatherEdges.observe '
+             '~ep_route_call:GatherEdges.before_return ~ep_route_call:GatherEdges.after_return '
+             '~ep_route_call:GatherEdges.reduce_tp ~ep_route_call:GatherEdges.join '
              '~ep_route_call:RouteSession.finish ~ep_route:route_packets')
+    packets=(q+' ~ep_stack_call:ColumnLayerSession.gather ~ep_stack_call:ColumnLayerSession.selector '
+             '~ep_temporary:PacketSession.prepare_packet ~ep_temporary:PacketSession.consume '
+             '~ep_stack_call:ColumnLayerSession.after ~ep_stack_call:ColumnLayerSession.finish '
+             '~ep_stack_call:review_step ~ep_stack_call:stack_packets '
+             '~ep_gather_return:check_returns expert_join:packets')
     logits='vocabulary:HeadProjection.apply vocabulary:HeadProjection.gather'
     activation=Sources('!primitives:activation_quant projection:transform_projection',
-                       linear+' '+grouped,q,v)
+                       linear+' '+grouped,packets,v)
     patches='visual_ops:patch_operands visual_read:PatchCall.project visual_read:PatchCall.read'
     return {
         'weight':Sources('!primitives:offset_signed_codes !primitives:weight_requant persistent_write:Offset.target',
@@ -63,12 +71,12 @@ def locations():
                                v+' expert_w8:targets','same_computation_distinct_operands'),
         'saturation':activation, 'requant':activation,
         'shared_int8':Sources('!quant_squeeze:shared_codes !quant_squeeze:transform',
-                              linear+' '+grouped+' expert_shared:shared_packet',q,v),
-        'requant_scale':Sources('!quant_squeeze:_encode !quant_squeeze:transform',linear+' '+grouped,q,v),
+                              linear+' '+grouped+' expert_shared:shared_packet',packets,v),
+        'requant_scale':Sources('!quant_squeeze:_encode !quant_squeeze:transform',linear+' '+grouped,packets,v),
         'previous':Sources('projection:transform_projection expert_packets:previous_call',
-                           linear+' '+grouped,q+' qsa_input:QsaInputSwap._guarded_pair',v),
-        'transfer':Sources('!primitives:transfer_scale',linear+' '+grouped,q,v+' shared_inputs:Session._scale'),
-        'floor_fixed':Sources('!primitives:fixed_floor projection:transform_projection',linear+' '+grouped,q,v),
+                           linear+' '+grouped,packets+' qsa_input:QsaInputSwap._guarded_pair',v),
+        'transfer':Sources('!primitives:transfer_scale',linear+' '+grouped,packets,v+' shared_inputs:Session._scale'),
+        'floor_fixed':Sources('!primitives:fixed_floor projection:transform_projection',linear+' '+grouped,packets,v),
         'norm_output':Sources('!primitives:norm_output '+norm.compute,norm.shared,norm.q4,norm.v41,norm.reuse),
         'variance_over':norm,'variance_under':norm,'previous_position':position,'position_clip':position,
         'key_post_int4':Sources('!primitives:key_quant','',state_q,state_v,'same_computation_distinct_operands'),

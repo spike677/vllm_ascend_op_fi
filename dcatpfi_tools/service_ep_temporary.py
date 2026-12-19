@@ -87,13 +87,15 @@ class PacketSession(ExpertScaleSession):
 
     def dispatch(self,args,kw,out):
         super().dispatch(args,kw,out)
-        t=self.call
+        self.prepare_packet(self.call,kw['token_dispatch_input'],out)
+
+    def prepare_packet(self,t,token,out):
         valid={i for i,o in enumerate(t['origins']) if o is not None}
         require(not valid or t['weights'][sorted(valid)].isfinite().all().item(),'EP_ACTIVE_PROB')
-        t['input']=RoutedInput(self.spec,self.site,t,kw['token_dispatch_input'],out,stream(),
+        t['input']=RoutedInput(self.spec,self.site,t,token,out,stream(),
                 self.protected,domain=(self.local[0],self.local[-1]+1,t['origins']))
         if self.route_observer is not None:
-            self.route_observer.observe(t['input'],kw['token_dispatch_input'],out,t,t['origins'],
+            self.route_observer.observe(t['input'],token,out,t,t['origins'],
                 self.steps,self.site.layer,self.site.layer,'direct',self.site.path)
 
     def observe(self,fn,base,*args,**kw):
@@ -148,6 +150,9 @@ class PacketSession(ExpertScaleSession):
         if len(self.group['tp'])>1:
             from fault_injection.b3.service_expert_join import column_binding
             self.records[-1]['column_binding']=column_binding(self.inv.identity)
+        self.packet_details(t,packet)
+
+    def packet_details(self,t,packet):
         self.records[-1].update(frame_hash=t['frame_hash'],reads=packet.events,
                 slots=fingerprint(packet.rows.indices),owners=fingerprint(packet.rows.owners),
                 adjacent=len(packet.batch.previous),previous=fingerprint(packet.batch.previous))
