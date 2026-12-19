@@ -649,3 +649,27 @@ V4.1 四层共享专家 4/4，每秩 8 个权重区或 16 个尺度区。两入�
 ## 12-19 12:58 · dev136 离库检查完成
 
 构建提交 `8c3a5b511`，wheel `fcbf07b033c95ae37257c24c36473b4f36ac8fdaea4b3066204dd7ba305cae6b`，安装身份 `bee8317281b87f552bbe5507b96a8b5dd0e8e847de355ec7b99b6d3895b8b3ed`。四镜像 [无设备回执](image-review-dev136.json) 摘要 `f9119e5c1fa3642bce6b898d44593677c50940dac949f004303c4b90b78122d5`。见[判据和范围](decisions.md)。首项 qprod136 单 API 双引擎，后续 Qwen4 单引擎、W13 两种分片及 V4.1 两处线性投影按影响逐窗核实。本地各输入在 `.codex-tmp/dcat-blue-1215-service-<窗名>/in`，原件同级，封存摘要归入 queue-state 的 handoff.dev136.manual_inputs。仅手工检查及接续，重启恢复未启用。
+
+## 12-19 12:59:41 · qprod136 已开窗
+
+Qwen4 A2 实权重，单 API 双引擎 DP2×TP1/EP2，保持异步与前缀开启。第 2 行显式选择 3、11、19、27、39 层，第 21 行十层分离 QSA。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 1878371，期限 12-19 13:59:41，124 仅卡 2、5。输入 `6ef7a4fef70c9f6d8c715b9ac73540a96b8cf0fb3ae138feb8104e932ede35ee`，预检 `ffe454954796c6007fb32b6bc7c9cedf8e108101126fd427be7cc91c2027a67b`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod136` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 13:12:18 · qprod136 已结束
+
+Qwen4 A2 双引擎 DP2×TP1/EP2 第 2、21 行双入口 4/4。5 层 INT8 加 96 两个入口实收 370、350 次，十层尺度及派生值实收 720、700 次。200 个写区逐字节恢复，四次 ON token 变化，清理后同题 4/4 相同。未覆盖 W4、融合第四片或黄区部署。 [逐周期核对](qprod136-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod136/evidence.tar.gz`，SHA256 `1e3ddbb5dcc8927a09f25a2ebce7bc7e912ef563b7e738359f4a8f5b6757be06`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。接 qprod136t 单引擎 TP2，独立核实十层主投影及索引的原位写回和同题恢复。
+
+## 12-19 13:15:05 · qprod136t 已开窗
+
+Qwen4 A2 实权重，单 API、TP2，保持异步与前缀开启。第 2、21 行覆盖全部十层分离 QSA。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 1989354，期限 12-19 14:15:05，124 仅卡 2、5。输入 `3260ccbfa4a516d3d03f93285874bad13d72b0fdebcae7002c19507d08c607be`，预检 `43a3d4552333a3c385c5d3dfb938531684ccb1fb8662a5a4897265ba27f4722a`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod136t` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 13:27:08 · qprod136t 已结束
+
+Qwen4 A2 TP2 十层分离 QSA 主投影及索引，第 2 行两入口实际消费 800、760 次，第 21 行各 760 次。240 个物理区逐字节恢复，4/4 状态和审计通过，ON 均变化。OFF 3/4 同 token。第 21 行 dcat 第三 token 再见 24142→6105，qprod133t 同方向，qprod80b 无注入对照 14 对含 4 次同向、4 次反向。按 §5.2 保留跨窗专项，见 [逐题对照](qprod136t-off.json)，不判精确输出通过或残留。 [逐周期核对](qprod136t-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod136t/evidence.tar.gz`，SHA256 `167893d9e8cc5bafab4eff45428cf5023b1d742852fbffb4c335884a471a82fd`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。接 qprod136w，独立核对 TP2 共享专家以外的首层路由专家 W13 尺度及跨秩数值恢复。
+
+## 12-19 13:29:47 · qprod136w 已开窗
+
+Qwen4 A2 单引擎 TP2 第 0 层路由专家 W13 gate、up 尺度局部快照。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 2098473，期限 12-19 14:29:47，124 仅卡 2、5。输入 `79a29a504aa2c1308c91c3f6a57b5235db9fa17dcc335462820fa2639a173878`，预检 `bc98f880461a8af51c6498e4951dd4880644831a128177ae76f53ceb86630be8`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod136w` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 13:41:25 · qprod136w 已结束
+
+Qwen4 A2 TP2 第 0 层 W13 尺度。两个入口各合并 512 个 gate、up 峰值域。dcat 20 步观测 212/256 个专家，CFE 19 步观测 209/256 个。分组算子和下投影两秩实收共 156 次。每秩每次 1 MiB 原址逐字节恢复，4 个写区和 2 次审计通过。ON 两次均变，OFF dcat token 相同，CFE 第三个 24142→6105，见[同条件请求复核](resident-controls-dev139.json)。 [逐周期核对](qprod136w-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod136w/evidence.tar.gz`，SHA256 `9730082cb7245cfbb22ae74c5ac736a8c7b67a7439689aafdfe3ce3b2816a27e`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。接 qprod136e，按双引擎 DP2×TP1/EP2 逐侧核对实际 W13 路由专家、空载侧远端贡献和恢复。
