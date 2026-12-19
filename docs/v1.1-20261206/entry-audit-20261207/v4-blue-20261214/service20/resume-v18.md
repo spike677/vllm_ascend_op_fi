@@ -617,3 +617,11 @@ Qwen4 A2 真实权重 DP2×TP1/EP2 单 API，eager、前缀缓存和异步调度
 ## 12-19 11:59:07 · qprod133 已开窗
 
 Qwen4 A2 实权重，单 API 双引擎 DP2×TP1/EP2，保持异步与前缀开启。第 2 行显式选择 3、11、19、27、39 层，第 21 行十层分离 QSA。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 1470565，期限 12-19 12:59:07，124 仅卡 2、5。输入 `09e088724d6f63eb01dabc9971e6fe7671b895b18fdd1cc114cdfc92cd1d8f9a`，预检 `63d77919d2fe3973f4acdf588fe9e86275c062f063f98bc3da391cf49d145832`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod133` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 12:11:24 · qprod133 已结束
+
+qprod133 双入口 4/4，DP2×TP1/EP2 实权重。第 2 行显式五层和第 21 行十层分离 QSA 共 60 个请求、2250 次读取、200 份原址恢复。四周期同题 token 恢复与空闲审计通过。 [四周期核对](qprod133-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod133/evidence.tar.gz`，SHA256 `6de747593bfd7f54932ca0e9affd1733dc3d3d8297197c8b4d3886d10c8dd49c`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。下一项为 qprod133t 的 TP2 十层分离 QSA，先核对既有封存输入与首个模板实机参数。
+
+## 12-19 12:13:55 · qprod133t 已开窗
+
+Qwen4 A2 实权重，单 API、TP2，保持异步与前缀开启。第 2、21 行覆盖全部十层分离 QSA。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 1578618，期限 12-19 13:13:55，124 仅卡 2、5。输入 `733e5726cb917006848ec8df61a35708a26f41cf78e66be39b46631833b4162d`，预检 `a187e3ee00df2cb09ee942055da455b1cfdb58331e1a4c2df5aa5b4aeee427d7`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod133t` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
