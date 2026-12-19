@@ -286,6 +286,19 @@ def lines(result, detail):
         else:
             yield (f"{experts['encoding']} 专家槽 · {len(experts['checked'])}/{experts['declared']} 层"
                    '符合静态连续分片。每步实际派发、读者和恢复待验。')
+            fields = experts.get('operands')
+            if fields:
+                yield (f"已核专家物理字段 {len(fields['layers'])}/{experts['declared']} 层，"
+                       f"对应 {fields['logical_projections']} 个逻辑投影。共享视图不重复计写区。")
+                if detail:
+                    for item in fields['by_owner']:
+                        yield (f"  秩 {item['rank']} · 权重 {item['weight_objects']} 区"
+                               f"共 {item['weight_bytes']} 字节，尺度及副本 {item['scale_objects']} 区"
+                               f"共 {item['scale_bytes']} 字节，别名视图 {item['views']} 个")
+                    for layer, gaps in fields['unresolved'].items():
+                        for gap in gaps:
+                            who = f"秩 {gap['rank']} " if 'rank' in gap else ''
+                            yield f"  第 {layer} 层 · {who}{gap['reason']}"
             if detail:
                 for layer, gaps in experts['unresolved'].items():
                     for gap in gaps:

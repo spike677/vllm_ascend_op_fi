@@ -99,6 +99,15 @@ class ExpertSlots(unittest.TestCase):
             self.assertEqual({x['storage_form'] for x in result['checked']},{tag})
             self.assertIsNone(result['actual_dispatch'])
             group=view['identity'][0]['ep']
+            fields=result['operands']
+            self.assertTrue(fields['complete'])
+            self.assertEqual(fields['logical_projections'],46080 if width==8 else 30720)
+            self.assertEqual([w['rank'] for w in fields['by_owner']],group)
+            for item in fields['by_owner']:
+                self.assertEqual(item['weight_objects'],80)
+                self.assertEqual(item['scale_objects'],120 if width==8 else 80)
+                self.assertGreater(item['weight_bytes'],0)
+                self.assertGreater(item['scale_bytes'],0)
             self.assertNotEqual(group,view['members'])
             self.assertEqual([x['rank'] for x in result['physical_slots']],group)
             self.assertEqual([i for r in result['physical_slots'] for i in r['physical_ids']],
@@ -148,6 +157,34 @@ class ExpertSlots(unittest.TestCase):
             self.assertFalse(result['complete'])
             self.assertIn('reason',result)
             self.assertNotIn('physical_slots',result)
+
+    def test_gap_in_operands_never_erases_valid_owner_proof(self):
+        for reason in ('missing','size','drift'):
+            view=deepcopy(self.original)
+            packet=view['sites'][-1]['projection_inventory']['expert_slots']
+            row=packet['layers'][5]
+            if reason=='missing':
+                del row['operands']
+            elif reason=='size':
+                row['operands']['w2']['weight_bytes']+=1
+            else:
+                for field,c in (('w13',2*row['intermediate']),('w2',row['hidden'])):
+                    copy=row['operands'][field]
+                    copy['fused']=True
+                    copy['scale_bytes']+=8*row['slots']*c
+                    copy['scale_objects']+=1
+            packet['sha256']=fingerprint({k:v for k,v in packet.items() if k!='sha256'})
+            result=self.read(view)
+            self.assertTrue(result['complete'])
+            proof=result['operands']
+            self.assertFalse(proof['complete'])
+            self.assertEqual(len(proof['layers']),39)
+            self.assertEqual(set(proof['unresolved']),{'5'})
+            self.assertEqual(proof['logical_projections'],39*384*3)
+            self.assertIsNone(proof['actual_writes'])
+            self.assertIsNone(proof['actual_consumption'])
+            self.assertIn(dict(missing='EP_NO_FIELDS',size='EP_FIELD_SIZE',drift='EP_FIELD_LAYOUT_DRIFT')[reason],
+                          proof['unresolved']['5'][0]['reason'])
 
     def test_shutdown_does_not_inherit_stale_placement(self):
         from dcatpfi_tools.service_replicas import capture_id

@@ -192,8 +192,18 @@ def _slot_fact(pin, group, n, hidden, inner, encoding):
                 for i,v in static.items()) and [static.get(i,-1) for i in range(n)]==table,
                 'EP_STATIC_SLOT_DRIFT')
     sp = getattr(cfg,'is_sequence_parallel',None)
-    return dict(slots=slots, physical_ids=list(ids), storage_form=form,
+    record=dict(slots=slots, physical_ids=list(ids), storage_form=form,
                 hidden=hidden, intermediate=inner, sp=sp if type(sp) is bool else None)
+    from .service_expert_domain import owner_domains, storage_proof, verify_sizes
+    try:
+        domains=owner_domains(form,slots,hidden,inner,None if form=='packed_w4' else (gate,down))
+        proof=storage_proof(domains,fields)
+        verify_sizes(dict(record,operands=proof))
+        record['operands']=proof
+    except (KeyError,ValueError,TypeError,RuntimeError) as exc:
+        # Keep independently valid slot evidence on an incomplete field inventory.
+        record['field_reason']=str(exc)[:120] or type(exc).__name__
+    return record
 
 
 def bound_expert_slots(cache, identity, binding, text_config):

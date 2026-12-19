@@ -82,12 +82,22 @@ def inspect_codes(codes, offset, *, lanes=None, block_bytes=65536):
               and lanes.dtype == torch.bool and lanes.shape == (*codes.shape, 2)
               and lanes.is_contiguous(), 'EXPERT_LANES')
         lanes = lanes.view(-1, 2)
-    src, dst, mask = sha256(), sha256(), sha256()
     flat = codes.view(-1)
-    eligible = changed = 0
-    for start in range(0, flat.numel(), block_bytes):
-        part = flat[start:start+block_bytes]
-        selected = lanes[start:start+block_bytes] if lanes is not None else None
+    parts = (flat[i:i+block_bytes] for i in range(0,flat.numel(),block_bytes))
+    return _commitment(parts,offset,flat.numel(),lanes)
+
+
+def _commitment(parts, offset, size, lanes=None):
+    src, dst, mask = sha256(), sha256(), sha256()
+    eligible = changed = count = largest = 0
+    for part in parts:
+        n = part.numel()
+        _need(part.ndim == 1 and part.device.type == 'cpu' and part.is_contiguous()
+              and 0 < n <= 65536 and count+n <= size and
+              part.dtype == (torch.int8 if offset.bits == 8 else torch.uint8), 'QMM_CODE_BLOCK')
+        selected = lanes[count:count+n] if lanes is not None else None
+        count += n
+        largest = max(largest,n)
         target = offset.target(part, lanes=selected)
         src.update(part.numpy())
         dst.update(target.numpy())
@@ -105,7 +115,34 @@ def inspect_codes(codes, offset, *, lanes=None, block_bytes=65536):
             else:
                 eligible += 2 * part.numel()
             changed += int(torch.count_nonzero(change))
+    _need(count==size, 'QMM_CODE_TRUNCATED')
     _need(eligible > 0, 'QMM_NO_VALID_LANES')
-    return CodeCommitment(offset.bits, offset.gain, flat.numel(), eligible, changed,
+    return CodeCommitment(offset.bits, offset.gain, count, eligible, changed,
                           src.hexdigest(), dst.hexdigest(), mask.hexdigest() if lanes is not None else 'all',
-                          min(block_bytes, flat.numel()))
+                          largest)
+
+
+def inspect_allocation(tensor, offset, *, maximum_bytes):
+    """Read-only pass over a single pinned, fully occupied writer.
+
+    Never called during inventory or normal forward. A caller must already
+    establish ownership, encoding, the drained generation and the whole-field
+    scope. NZ order is preserved; no semantic half or masked subset is inferred.
+    """
+    _need(type(offset) is Offset and isinstance(tensor,torch.Tensor)
+          and tensor.dtype == (torch.int32 if offset.bits==4 else torch.int8)
+          and tensor.ndim in ((3,) if offset.bits==4 else (2,3)) and not tensor.requires_grad
+          and tensor.is_contiguous() and not tensor.storage_offset() and not tensor.is_meta,
+          'QMM_CODE_STORAGE')
+    size = tensor.numel()*tensor.element_size()
+    _need(type(maximum_bytes) is int and 0 < size <= maximum_bytes
+          and tensor.untyped_storage().nbytes()==size,'QMM_CODE_EXTENT')
+    dtype = torch.uint8 if offset.bits==4 else torch.int8
+    if tensor.device.type=='cpu':
+        return inspect_codes(tensor.detach().view(dtype),offset)
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageReader
+    reader = PhysicalStorageReader(tensor,maximum_bytes=maximum_bytes,packed_nz_int32=offset.bits==4)
+    _need(reader.size==size and (reader.format==29 or offset.bits==8 and reader.format==2),
+          'QMM_CODE_FORMAT')
+    chunks=(torch.frombuffer(bytearray(b),dtype=dtype) for b in reader.chunks(block_bytes=65536))
+    return _commitment(chunks,offset,size)

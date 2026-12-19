@@ -1,0 +1,130 @@
+"""Small host witnesses. No device access or simulated control permission."""
+from copy import deepcopy
+import unittest
+import torch
+
+from fault_injection.b3.service_expert_domain import owner_domains, storage_proof, verify_sizes
+from fault_injection.b3.service_expert_w8 import describe
+from fault_injection.b3.service_projection_binding import tensors
+from fault_injection.b3.service_expert_encoding import scale_words, scale_floats
+from fault_injection.b3.service_catalogue import CONTRACTS
+from test_expert_w8 import pin, fixture
+
+GAIN=CONTRACTS['b3.row21.weight_scale_corruption'].gain
+
+
+class ResidentDomains(unittest.TestCase):
+    def packed(self):
+        fields={}
+        for key,k,c in (('w13',8,8),('w2',4,8)):
+            fields[key+'_weight']=torch.zeros((2,k,c//8),dtype=torch.int32)
+            fields[key+'_scale_bias']=torch.zeros((2,c))
+            fields[key+'_weight_offset']=torch.zeros((2,c,1))
+            values=torch.arange(1,17,dtype=torch.float32).view(2,c)
+            fields[key+'_weight_scale']=scale_words(values if key=='w13' else values[:,None,:])
+        return owner_domains('packed_w4',2,8,4), fields
+
+    def test_w4_split_domains_bias_and_reader(self):
+        domains,fields=self.packed()
+        old={k:v.clone() for k,v in fields.items()}
+        proof=storage_proof(domains,fields)
+        totals=verify_sizes(dict(storage_form='packed_w4',slots=2,hidden=8,intermediate=4,operands=proof))
+        self.assertEqual(totals,dict(weight_bytes=96,scale_bytes=256,weight_objects=2,scale_objects=2,views=0))
+        for role,expected in zip(domains,([4,8,12,16],[8,16]),strict=True):
+            key,=role.scales
+            actual=role.scale_targets(fields,gain=GAIN)
+            self.assertEqual([key],list(actual))
+            self.assertEqual(scale_floats(actual[key]).flatten().tolist(),
+                             [x*GAIN for x in expected for _ in range(16//len(expected))])
+            self.assertEqual(actual[key].shape,fields[key].shape)
+            args=[[fields[r]] for r in (role.weights[0],key,role.projection+'_scale_bias')]
+            def call():
+                role.check_call(fields,args[0],args[1],bias=args[2],fused=False)
+            call()
+            for entry in args:
+                orig,=entry
+                entry[0]=orig.clone()
+                with self.assertRaisesRegex(ValueError,'W4_ARGUMENT'):
+                    call()
+                entry[0]=orig
+            with self.assertRaisesRegex(ValueError,'W4_READER'):
+                role.check_call(fields,args[0],args[1],bias=args[2],fused=True)
+        self.assertTrue(all(torch.equal(old[k],v) for k,v in fields.items()))
+
+    def test_w4_bad_domain_alias_and_size(self):
+        domains,fields=self.packed()
+        proof=storage_proof(domains,fields)
+        bad=deepcopy(proof)
+        bad['w2']['scale_bytes']-=8
+        with self.assertRaisesRegex(ValueError,'FIELD_SIZE'):
+            verify_sizes(dict(storage_form='packed_w4',slots=2,hidden=8,intermediate=4,operands=bad))
+        with self.assertRaisesRegex(ValueError,'EP_AUXILIARY'):
+            storage_proof(domains,dict(fields,w2_scale_bias=fields['w13_weight_scale'].view(torch.float32)))
+        with self.assertRaisesRegex(ValueError,'EP_WRITER_ALIAS'):
+            storage_proof(domains,dict(fields,w2_weight_scale=fields['w13_weight_scale'][:,None,:]))
+        with self.assertRaisesRegex(ValueError,'EP_WORD_LAYOUT'):
+            domains[1].scale_targets(dict(fields,w2_weight_scale=fields['w2_weight_scale'][:,0]),gain=GAIN)
+
+    def test_w8_independent_stores_and_mega_views(self):
+        for style,form in (('list','listed'),('stack','stacked'),('mega','mega_views')):
+            obj=fixture(style)
+            fields=dict(tensors(obj,True))
+            pair=owner_domains(form,2,8,3,describe(pin(obj)))
+            proof=storage_proof(pair,fields)
+            totals=verify_sizes(dict(storage_form=form,slots=2,hidden=8,intermediate=3,operands=proof))
+            self.assertEqual(totals['weight_bytes'],2*(8*6+3*8))
+            self.assertEqual(totals['views'],8 if style=='mega' else 0)
+            self.assertEqual(totals['scale_objects'],dict(stack=5,mega=4,list=8)[style])
+            for group in pair:
+                self.assertTrue(set(group.views).isdisjoint(group.weights+group.scales))
+                changed=group.scale_targets(fields,gain=GAIN)
+                self.assertEqual(set(changed),set(group.scales))
+                keys=group.group.readers(fused=True,mega=style=='mega')
+                weights,scales=[[fields[k] for k in names] for names in keys]
+                group.check_call(fields,weights,scales,fused=True,mega=style=='mega')
+                scales[0]=scales[0].clone()
+                with self.assertRaisesRegex(ValueError,'OPERAND'):
+                    group.check_call(fields,weights,scales,fused=True,mega=style=='mega')
+
+    def test_w4_and_w8_use_distinct_code_types_and_gains(self):
+        from fault_injection.b3.service_persistent_write import Offset
+        import hashlib
+        packed,fields=self.packed()
+        for group in packed:
+            key,=group.weights
+            data=group.inspect_weights(fields,Offset(4,5),maximum_bytes=64)[key]
+            self.assertEqual(data.changed,data.eligible)
+            self.assertEqual(data.eligible,2*data.nbytes)
+            self.assertEqual(data.target,hashlib.sha256(bytes([0x55])*data.nbytes).hexdigest())
+            with self.assertRaisesRegex(ValueError,'EP_WEIGHT_ENCODING'):
+                group.inspect_weights(fields,Offset(8,96),maximum_bytes=64)
+        for style,form in (('stack','stacked'),('mega','mega_views'),('list','listed')):
+            obj=fixture(style)
+            fields=dict(tensors(obj,True))
+            groups=owner_domains(form,2,8,3,describe(pin(obj)))
+            offset=Offset(8,CONTRACTS['b3.row2.weight_requant'].gain)
+            for group in groups:
+                proofs=group.inspect_weights(fields,offset,maximum_bytes=96)
+                self.assertEqual(len(proofs),2 if style=='list' else 1)
+                for key,item in proofs.items():
+                    gold=(fields[key].int()+96).clamp(-128,127).char()
+                    self.assertEqual(item.target,hashlib.sha256(gold.numpy()).hexdigest())
+                    self.assertEqual(item.eligible,item.nbytes)
+                    self.assertEqual(item.changed,int((gold!=fields[key]).sum()))
+                with self.assertRaisesRegex(ValueError,'EP_WEIGHT_ENCODING'):
+                    group.inspect_weights(fields,Offset(4,5),maximum_bytes=96)
+
+    def test_partial_or_padded_storage_and_truncated_read(self):
+        from fault_injection.b3.service_persistent_write import Offset, inspect_allocation, _commitment
+        op=Offset(8,96)
+        t=torch.zeros((101,1000),dtype=torch.int8)
+        self.assertEqual(inspect_allocation(t,op,maximum_bytes=t.numel()).largest_block,65536)
+        for part in (t[1:],t[:-1],t.t(),t.to(torch.int32)):
+            with self.assertRaises(ValueError):
+                inspect_allocation(part,op,maximum_bytes=t.numel())
+        for limit in (-1, True, t.numel()-1):
+            with self.assertRaisesRegex(ValueError,'EXTENT'):
+                inspect_allocation(t,op,maximum_bytes=limit)
+        for chunks in ([t[0]], [t.flatten()], [t[0],t[1],t[2]], [t[0].view(torch.uint8)]):
+            with self.assertRaises(ValueError):
+                _commitment(chunks,op,2000)

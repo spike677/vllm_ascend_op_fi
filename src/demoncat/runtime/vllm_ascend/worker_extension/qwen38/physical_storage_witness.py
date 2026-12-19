@@ -37,7 +37,8 @@ def _extent(tensor, packed):
                           backing=tensor.untyped_storage().nbytes(),packed_nz_int32=packed)
 
 
-class PhysicalStorageWitness:
+class PhysicalStorageReader:
+    """A live, checked allocation without an implicit copy for undo."""
     def __init__(self,tensor,*,maximum_bytes,packed_nz_int32=False):
         import torch_npu,torch
         if tensor.device.type!='npu' or tensor.storage_offset()!=0 or tensor.requires_grad:
@@ -52,19 +53,52 @@ class PhysicalStorageWitness:
         self.copy=self.lib.aclrtMemcpy
         self.copy.argtypes=[ctypes.c_void_p,ctypes.c_size_t,ctypes.c_void_p,ctypes.c_size_t,ctypes.c_int]
         self.copy.restype=ctypes.c_int
-        self.before=self.read();self.before_sha256=hashlib.sha256(self.before).hexdigest()
 
-    def read(self):
+    def _check(self):
         import torch,torch_npu
         if identity(self.tensor)!=self.identity or int(torch_npu.get_npu_format(self.tensor))!=self.format or torch.npu.current_stream()!=self.stream:
             raise RuntimeError('PHYSICAL_WITNESS_OBJECT_OR_STREAM_CHANGED')
         if _extent(self.tensor,self.packed_nz_int32)!=self.size:
             raise RuntimeError('PHYSICAL_WITNESS_SIZE_CHANGED')
-        self.stream.synchronize();buffer=ctypes.create_string_buffer(self.size)
+
+    def _copy_to_host(self,offset,size):
+        if (type(offset) is not int or type(size) is not int or offset<0 or
+                size<=0 or offset+size>self.size):
+            raise ValueError('PHYSICAL_WITNESS_RANGE')
+        self._check()
+        buffer=ctypes.create_string_buffer(size)
         # ACL_MEMCPY_DEVICE_TO_HOST=2. Use only the previously verified storage range.
-        code=self.copy(buffer,self.size,self.storage.data_ptr(),self.size,2)
+        code=self.copy(buffer,size,self.storage.data_ptr()+offset,size,2)
         if code:raise RuntimeError('PHYSICAL_WITNESS_COPY_FAILED:'+str(code))
         return buffer.raw
+
+    def chunks(self,*,block_bytes=1<<20):
+        """Single synchronized pass while the caller holds a drained binding."""
+        if type(block_bytes) is not int or not 0<block_bytes<=1<<20:
+            raise ValueError('PHYSICAL_WITNESS_BLOCK')
+        self._check()
+        self.stream.synchronize()
+        for offset in range(0,self.size,block_bytes):
+            yield self._copy_to_host(offset,min(block_bytes,self.size-offset))
+        self._check()
+
+    def digest(self):
+        result=hashlib.sha256()
+        for part in self.chunks():
+            result.update(part)
+        return result.hexdigest()
+
+
+class PhysicalStorageWitness(PhysicalStorageReader):
+    """Existing scoped byte-exact restore witness. Its budget still applies."""
+    def __init__(self,tensor,*,maximum_bytes,packed_nz_int32=False):
+        super().__init__(tensor,maximum_bytes=maximum_bytes,packed_nz_int32=packed_nz_int32)
+        self.before=self.read();self.before_sha256=hashlib.sha256(self.before).hexdigest()
+
+    def read(self):
+        self._check()
+        self.stream.synchronize()
+        return self._copy_to_host(0,self.size)
 
     def restored(self):
         raw=self.read()

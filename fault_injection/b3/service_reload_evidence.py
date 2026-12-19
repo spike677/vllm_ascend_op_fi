@@ -49,11 +49,11 @@ def bytes_of(tensor, *, expert_weight=False):
     if tensor.device.type=='cpu':
         data=tensor.detach().contiguous().reshape(-1).view(torch.uint8).numpy()
         return dict(nbytes=data.nbytes, sha256=hashlib.sha256(data).hexdigest(), format='cpu')
-    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageWitness
+    from demoncat.runtime.vllm_ascend.worker_extension.qwen38.physical_storage_witness import PhysicalStorageReader
     import torch_npu
     packed=expert_weight and tensor.dtype==torch.int32 and int(torch_npu.get_npu_format(tensor))==29
-    record = PhysicalStorageWitness(tensor,maximum_bytes=512<<20,packed_nz_int32=packed)
-    return dict(nbytes=record.size,sha256=record.before_sha256,format=record.format,
+    record = PhysicalStorageReader(tensor,maximum_bytes=512<<20,packed_nz_int32=packed)
+    return dict(nbytes=record.size,sha256=record.digest(),format=record.format,
                 backing_bytes=record.storage.nbytes(),storage_units=int(torch_npu.get_storage_size(tensor)),
                 element_bytes=tensor.element_size(),packed_nz_int32=packed)
 

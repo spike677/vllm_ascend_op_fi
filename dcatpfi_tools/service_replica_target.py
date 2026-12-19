@@ -419,6 +419,11 @@ def expert_inventory(census, identities, rows, *, prior=None):
     epoch = fingerprint(dict(service=census['run'],workers=roots,ep=ep,policy='dense-static'))
     ref = Placement.contiguous(epoch=epoch,members=ep,experts=count)
     expected = dict(zip(ep,ref.slots,strict=True))
+    from fault_injection.b3.service_expert_domain import verify_sizes
+    from collections import Counter
+    storage={r:Counter() for r in ep}
+    fields_checked=[]
+    field_gaps={}
     checked, unresolved = [], {}
     for layer in layers:
         observations, gaps, layouts = [], [], set()
@@ -458,7 +463,31 @@ def expert_inventory(census, identities, rows, *, prior=None):
         form, width, sp, method = layouts.pop()
         checked.append(dict(layer=layer,placement=placement.identity,storage_form=form,
                             intermediate=width,sp=sp,method=method))
-    return dict(workers=roots,manifest=manifest,encoding=encoding,declared=len(layers),
+        # An old archive may prove owner mapping but lack physical measurements.
+        # Do not infer a single byte for it solely from geometry or slot count.
+        measures={}
+        gaps=[]
+        for rank in ep:
+            fact=tables[rank][layer][0]
+            try:
+                require('operands' in fact and 'field_reason' not in fact,
+                        fact.get('field_reason') or 'EP_NO_FIELDS')
+                measures[rank]=verify_sizes(fact)
+            except (TypeError,ValueError,KeyError) as exc:
+                gaps.append(dict(rank=rank,reason=str(exc)[:120]))
+        if not gaps and len({fingerprint(tables[r][layer][0]['operands']) for r in ep})!=1:
+            gaps.append(dict(reason='EP_FIELD_LAYOUT_DRIFT'))
+        if gaps:
+            field_gaps[str(layer)]=gaps
+            continue
+        fields_checked.append(layer)
+        for rank,counts in measures.items():
+            storage[rank].update(counts)
+    fields=dict(layers=fields_checked,unresolved=field_gaps,complete=len(fields_checked)==len(layers),
+                logical_projections=3*count*len(fields_checked),
+                by_owner=[dict(rank=r,**storage[r]) for r in ep] if fields_checked else [],
+                actual_writes=None,actual_consumption=None)
+    return dict(workers=roots,manifest=manifest,encoding=encoding,declared=len(layers),operands=fields,
                 checked=checked,unresolved=unresolved,complete=not unresolved,
                 physical_slots=[dict(rank=r,physical_ids=list(expected[r])) for r in ep] if checked else [],
                 actual_dispatch=None,consumption_proven=False,recovery_proven=False,
