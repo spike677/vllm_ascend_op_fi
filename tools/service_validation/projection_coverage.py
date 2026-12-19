@@ -49,7 +49,7 @@ def compare(first, on, restored):
     return out
 
 
-def shared_effect(read, waves, result):
+def shared_effect(read, waves, result, *, shared_slots=None):
     """Use the first consumed change, independently for each signed cycle.
 
     A query is a delta over all requests in this wave. Even when its inputs
@@ -77,6 +77,16 @@ def shared_effect(read, waves, result):
         if first is None and any(wave['hits']):
             first=i
     proof=dict(first_consumed_wave=first,per_request_attribution=False,comparison=None)
+    if shared_slots is not None:
+        # A changed scale alone can increment a query. For the expert
+        # comparison require a slot whose code and scale both changed.
+        joint=shared_slots['first_joint_read']
+        first=None if joint is None else joint['wave']
+        proof['first_joint_wave']=first
+        if first is None:
+            return dict(proof,status='NO_JOINT_CHANGE')
+        require(0 <= first < len(waves) and waves[first]['hits'][joint['destination_index']] > 0,
+                'SHARED_JOINT_WAVE')
     if first is None:
         return dict(proof,status='NOT_TRIGGERED')
     wave=waves[first]
@@ -302,6 +312,9 @@ def entry(doc, r, c, workers, *, verify_completions=False):
     observed = set()
     routed = set()
     delta = {k:[0]*len(workers) for k in ('hits','calls','readers')}
+    shared_stack = (r['protocol'] == 'q4-ep-stack'
+                    and c['variant'] == 'b3.row10.batch_scale_crowding')
+    cuts, prior = [], {}
     for index, wave in enumerate(c['waves']):
         response = read('query-' + str(index))
         require(response['exit_code'] == 0 and response['identity'] == workers
@@ -314,6 +327,16 @@ def entry(doc, r, c, workers, *, verify_completions=False):
             observed.add(value['recipe']['consumer'])
             report = value['report']
             counts = report['attempts']
+            if shared_stack:
+                epoch, records = report['epoch'], report['records']
+                prev, hashes = prior.get(j, (epoch, []))
+                require(prev == epoch and records[:len(hashes)] == hashes
+                        and report['steps'] == report['completed_steps'] == len(records),
+                        'SHARED_PREFIX')
+                if not j:
+                    cuts.append(len(records))
+                require(len(records) == cuts[-1], 'SHARED_RANK_STEP')
+                prior[j] = epoch, records
             for rec in report.get('routes', ()):
                 if isinstance(rec, dict) and 'consumers' in rec:
                     routed.update(rec['consumers'])
@@ -328,9 +351,10 @@ def entry(doc, r, c, workers, *, verify_completions=False):
             c['restored_equal'] == [not x['off_token_changed'] for x in effects], 'EFFECT')
     # Per-reader data is cumulative. The last query spans all preceding waves.
     primary = sites[str(workers[0]['rank'])]['dispatch']
-    details = observe(r['protocol'], c['public'], response, dispatch=primary)
+    details = observe(r['protocol'], c['public'], response, dispatch=primary,
+                      wave_boundaries=(cuts, c['waves']) if shared_stack else None)
     if c['variant']=='b3.row10.batch_scale_crowding' and r['protocol'].startswith(('q4-','qsa-')):
-        details['shared_effect']=shared_effect(read,c['waves'],result)
+        details['shared_effect']=shared_effect(read,c['waves'],result,shared_slots=details.get('shared_slots'))
     if verify_completions:
         require(r['protocol'] == 'q4-dp-persistent', 'API_PROTOCOL')
         details['api_completions'] = completed_responses(read, r['run'], c['waves'], opened, cleaned)

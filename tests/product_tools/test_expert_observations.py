@@ -82,6 +82,52 @@ class ExpertReads(unittest.TestCase):
                           s['scoped_pairs'], s['selected_paths_pairs']), (1, 2, 3, 0))
 
 
+class SharedSlots(unittest.TestCase):
+    def setUp(self):
+        from tools.service_validation.expert_observations import shared_waves
+        self.cuts = [1, 2]
+        self.waves = [dict(hits=[v,v], calls=[v,v], delta=[dict(w13=2*v,w2=0)]*2)
+                      for v in (0,1)]
+        def step(rank, n):
+            requests = ['a','b'] if n == 2 else ['a']
+            frame = dict(runner='vllm.v1.worker.gpu.model_runner',profile=False,dummy=bool(rank),
+                         total=n,counts=[1]*n,requests=requests)
+            # The idle destination still receives real expert work.
+            both = int(rank == 1 and n == 2)
+            d = dict(engine=0,local=n,members=n,tokens=n,scale_bits=1024 if n==2 else None,
+                     changed=2*(n-1),codes=n-1,scales=n-1+both)
+            first = dict(role='w13',consumer_reads=1,source_intact=True,domains=[d],
+                         **{k:d[k] for k in ('codes','scales','changed')})
+            return dict(frame=frame,step=n,extent=n,returned=n,reads=[first,dict(role='w2',changed=0)])
+        self.layers = [[[step(rank,n) for n in (1,2)]] for rank in (0,1)]
+        self.review = lambda: shared_waves(self.layers, ['a'], self.cuts, self.waves, topk=2)
+
+    def test_intersection_requires_same_slot_and_uses_actual_source(self):
+        evidence = self.review()
+        first = evidence['first_joint_read']
+        self.assertEqual([first[k] for k in ('source_engine','destination_index','wave','step','both')],
+                         [0,1,1,2,1])
+        self.assertEqual([r['both'] for r in evidence['waves'][1]['by_destination']], [0,1])
+        self.assertFalse(evidence['per_request_attribution'])
+
+    def test_different_counts_can_have_zero_intersection(self):
+        rec = self.layers[1][0][1]['reads'][0]
+        rec['scales'] = rec['domains'][0]['scales'] = 1
+        self.assertIsNone(self.review()['first_joint_read'])
+
+    def test_moving_the_boundary_or_claiming_unread_changes_fails(self):
+        self.cuts[0] = 2
+        with self.assertRaisesRegex(ValueError, 'SHARED_QUERY_DELTA'):
+            self.review()
+        self.cuts[0] = 1
+        self.waves[-1]['delta'][0]['w13'] = 3
+        with self.assertRaisesRegex(ValueError, 'SHARED_CHANGE_DELTA'):
+            self.review()
+        self.layers[1][0][1]['reads'][0]['consumer_reads'] = 0
+        with self.assertRaisesRegex(ValueError, 'SHARED_READER'):
+            self.review()
+
+
 class StackObservations(unittest.TestCase):
     def test_count_masked_rows_and_fused_source_separately(self):
         import json

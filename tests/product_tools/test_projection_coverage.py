@@ -38,6 +38,20 @@ class SharedEffect(unittest.TestCase):
         self.counters[2]['hits']=[0,0]
         self.assertEqual(self.review()['status'],'NOT_TRIGGERED')
 
+    def test_joint_control_uses_later_wave_if_earlier_change_is_only_scale(self):
+        from tools.service_validation.projection_coverage import shared_effect
+        self.counters[3]['hits']=[1,0]
+        def review(joint):
+            return shared_effect(lambda suffix:self.docs['case-'+suffix], self.counters,
+                                 dict(shared_reference_waves=[2,3]),
+                                 shared_slots=dict(first_joint_read=joint))
+        r=review(dict(wave=3,destination_index=0))
+        self.assertEqual((r['first_consumed_wave'],r['first_joint_wave']), (2,3))
+        self.assertEqual([x['index'] for x in r['requests']], [3,4])
+        self.assertEqual(review(None)['status'], 'NO_JOINT_CHANGE')
+        with self.assertRaisesRegex(ValueError, 'SHARED_JOINT_WAVE'):
+            review(dict(wave=3,destination_index=1))
+
     def test_bad_control_or_unconsumed_change(self):
         for field,value in [('index',4),('input_sha256','b'*64)]:
             item=self.docs['case-shared-base-2'][0]
