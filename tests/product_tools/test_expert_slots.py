@@ -355,6 +355,24 @@ class ColdScalePreflight(unittest.TestCase):
                         DCAT_DISCOVERY_FINAL='before_stop',DCAT_DISCOVERY_DIR='/evidence',
                         DCAT_SERVICE_PROFILE='q4'):
             d.validate(args)
+            from dcatpfi_tools.service_replicas import ReplicaDiscovery
+            from test_service_replicas import MockCore
+            normalized=NS(**{**vars(args),'api_server_count':None})
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_SCOPE'):
+                d.validate(normalized)
+            with patch.dict(os.environ,DCAT_DISCOVERY_RUN_ID='c'*32):
+                client=MockCore(1)
+                front=ReplicaDiscovery(client,normalized).front
+                d.validate(normalized,front=front)
+                d.validate(args,front=front)
+                for key,value in [('api_count',2),('api_index',1),('lb','hybrid'),('engines',[0]),
+                                  ('engines',[0,0]),('api_count',True),('width',2),('port',19721)]:
+                    with self.assertRaisesRegex(ValueError,'EP_SCALE_CLIENT'):
+                        d.validate(normalized,front=dict(front,**{key:value}))
+                client.client_count=2
+                with self.assertRaisesRegex(ValueError,'EP_SCALE_CLIENT'):
+                    d.validate(normalized,front=ReplicaDiscovery(client,normalized).front)
+                self.assertFalse(client.log)
             self.assertEqual([k for k in vars(ScaleWorker) if k.startswith('dcat')],['dcat_service'])
             with self.assertRaisesRegex(ValueError,'OPERATION'):
                 ScaleWorker.dcat_service(NS(),'applied',{})

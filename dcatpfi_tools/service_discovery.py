@@ -147,7 +147,7 @@ class ReadOnlyWorker:
         return row
 
 
-def validate(args):
+def validate(args, *, front=None):
     expected = WORKER
     if 'DCAT_DISCOVERY_TP' in os.environ:
         from .service_tp_observer import MODE, ObserverWorker
@@ -160,8 +160,19 @@ def validate(args):
         expected = ObserverWorker.__module__ + '.ObserverWorker'
     elif os.environ.get('DCAT_DISCOVERY_EP')=='q4-ep-scale-preflight':
         from .service_ep_scale_preflight import ScaleWorker
+        # ServeSubcommand.cmd clears api_server_count before run_server.
+        # The sealed preflight must see an explicit 1. At runtime require
+        # the actual single registered client, managing both local engines.
+        configured=type(args.api_server_count) is int and args.api_server_count==1
+        if front is not None:
+            check(front['api_count']==1 and type(front['api_count']) is int
+                  and type(front['api_index']) is int and front['api_index']==0
+                  and front['lb']=='internal' and front['profile']=='q4' and front['width']==1
+                  and front['port']==19729 and tuple(sorted(front['engines']))==(0,1),
+                  'EP_SCALE_CLIENT')
+            configured=configured or args.api_server_count is None
         check(args.data_parallel_size==2 and args.tensor_parallel_size==1
-              and type(args.api_server_count) is int and args.api_server_count==1
+              and configured
               and args.host=='127.0.0.1' and args.port==19729 and
               os.environ.get('DCAT_SERVICE_PROFILE')=='q4' and
               os.environ.get('DCAT_DISCOVERY_FINAL')=='before_stop' and
@@ -226,13 +237,20 @@ async def discover(app):
     unarmed()
     from .service_control import Controller, RECIPES
     from fault_injection.b3.service_catalogue import PATCH_NAMES
-    validate(app.state.args)
+    scale_probe=os.environ.get('DCAT_DISCOVERY_EP')=='q4-ep-scale-preflight'
+    if not scale_probe:
+        validate(app.state.args)
     check(not hasattr(app.state, 'dcat_control') and
           not any(getattr(r, 'path', '') == '/b3/control' for r in app.routes), 'ADMIN')
     if app.state.args.data_parallel_size == 2:
         from .service_replicas import ReplicaDiscovery
         controller = ReplicaDiscovery(app.state.engine_client, app.state.args)
+        if scale_probe:
+            # ReplicaDiscovery pins this same frontend before the first RPC
+            # and checks it before and after every subsequent observation.
+            validate(app.state.args,front=controller.front)
     else:
+        check(not scale_probe,'EP_SCALE_SCOPE')
         controller = Controller(app.state.engine_client)
     await controller.start()
     check(all(x['plugin'] is False and x['measure'] is False for x in controller.identity),
