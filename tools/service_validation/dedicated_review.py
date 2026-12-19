@@ -240,7 +240,7 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         record=doc(label+'-'+phase)
         cmd=doc(label+'-'+phase+'-command')
         require(cmd['argv'][:2]==[program,action] and cmd['exit']==record['exit_code']==0,'CLI')
-        if replicated:
+        if replicated or ep_layout is not None and len(apis[0]['members'])>2:
             from dcatpfi_tools.records import section
             expected=[program,action,section(public) if cfe else public]
             require((phase=='open' and cmd['argv'][:3]==expected) or cmd['argv']==expected,'DP_CLI_TARGET')
@@ -358,7 +358,17 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
                     report=row['report']
                     require(report['records'][:prior['steps']]==prior['records'],'EP_BEFORE_CLEAN')
                     check_prefix(report,final_report,row['rank'],referenced=all(refs))
-        extra=last_read(previous,final,tuple(apis[0]['members']),ep_layout,dispatch['k'],packet=packet)
+        if dispatch.get('routing_reader') is not None:
+            from . import ep_route_review
+            from dcatpfi_tools.service_replicas import merge_views
+            from fault_injection.b3.service_snapshot_ownership import Owners
+            roster=Owners.bind(merge_views(apis),apis[0]['identity'])
+            require(packet is not None and dispatch['recovery']=='temporary_route','EP_ROUTE_HEADER')
+            extra=ep_route_review.last_read(previous,clean['evidence']['prepared_workers'],final,
+                                            owners=roster,layout=ep_layout,k=dispatch['k'],
+                                            epoch=packet['epoch'],name=name)
+        else:
+            extra=last_read(previous,final,tuple(apis[0]['members']),ep_layout,dispatch['k'],packet=packet)
     for phase in ('idle','final'):
         audit=doc(label+'-'+phase)
         require(audit['service']==run and audit['active_key'] is None and audit['inflight']==0,'ACTIVE')

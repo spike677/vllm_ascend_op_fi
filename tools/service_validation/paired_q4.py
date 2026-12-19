@@ -90,13 +90,21 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
     """Use the installed manifest and the ordinary reader and undo checks."""
     from fault_injection.b3.service_projection_plan import installed as plan
     from dcatpfi_tools.b3_public_names import service_public_names
-    from .qsa_producer_review import cycle as projection_cycle
+    from .qsa_producer_review import cycle as projection_cycle,grouped_cycle
+    from fault_injection.b3.service_expert_binding import ROUTE_NAMES
     require(program in ('dcat','dcatpfi-registry') and
             service_public_names()[public]['internal_name']==variant,'PAIRED_PUBLIC')
     contract=next((item for item in plan()[1]['contracts'] if item['name']==variant),None)
     tag='dcat-' if program=='dcat' else 'cfe-'
     label=tag+public.split('.')[-1]
-    if contract is not None:
+    if variant in ROUTE_NAMES:
+        from .ep_route_review import descriptions
+        require(contract is None and weight_layers is None and len(owners.members)==4
+                and tuple(map(len,owners.tp))==(2,2),'PAIRED_ROUTE_SCOPE')
+        _,routes=descriptions()
+        target,=[c for c in routes if c['name']==variant and c['public']==public]
+        result=grouped_cycle(doc,apis,permit,target,program=='dcatpfi-registry',owners=owners)
+    elif contract is not None:
         require(contract['public']==public and bool(weight_layers)==(contract['mode']=='weight'),
                 'PAIRED_WEIGHT_SELECTION')
         result=projection_cycle(doc,apis,permit,contract,program=='dcatpfi-registry',

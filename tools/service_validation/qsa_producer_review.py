@@ -714,7 +714,8 @@ def activation_report(rep,dispatch,stats,prior):
 def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=None,layered=False):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_expert_binding import FILTER,verify_record as verify_group,prepared_shards
-    w13=contract['unit']=='persistent_scale'
+    route='route' in contract
+    w13=not route and contract['unit']=='persistent_scale'
     packets=owners is not None and not w13
     if packets and not layered:
         from fault_injection.b3.service_expert_binding import EP_FILTER as FILTER
@@ -724,11 +725,17 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
     label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
     prog,selector=('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
     cmd=[prog,'enable' if cfe else 'inject',selector,'--module-glob',FILTER['module_glob']]
-    activating=contract['unit'] in ('producer','borrowed_input')
+    activating=not route and contract['unit'] in ('producer','borrowed_input')
     require(doc(label+'-open-command')['argv']==cmd and
-            (activating or w13 or contract['mode']=='transfer'),'GROUP_SELECTOR')
+            (activating or route or w13 or contract['mode']=='transfer'),'GROUP_SELECTOR')
     opened,clean=[doc(label+'-'+tag)['evidence']for tag in ('open','clean')]
-    sites=[opened['discovery'][str(i)]for i in (0,1)]
+    if route:
+        require(owners is not None and not layered and previous_images is None
+                and len(apis)==1 and tuple(apis[0]['members'])==owners.members
+                and len(owners.tp)==2 and all(len(x)==len(owners.tp[0]) for x in owners.tp)
+                and len(owners.tp[0]) in (1,2),'EP_ROUTE_TOPOLOGY')
+    members=owners.members if route else (0,1)
+    sites=[opened['discovery'][str(i)]for i in members]
     layout=None
     if owners is None:
         verify_group(sites,[0,1])
@@ -750,10 +757,11 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
         require(dispatch['mode']==contract['mode'] and dispatch['unit']==contract['unit']
                 and dispatch['adapter'] in ('w4a8_grouped.2','w4a8_grouped.3','w4a8_grouped.4'),'GROUP_UNIT')
     initial=apis[0]['sites']
-    require(contracts_match(sites,initial,name) and dispatch['variant']==contract['version']
+    require(contracts_match(sites,initial,name,members=members) and dispatch['variant']==contract['version']
             and all(r['witness']==permit['targets'][name][str(r['rank'])] and
                     r['site']==opened['site']==clean['site'] for r in sites)
-            and prepared_shards(opened['drained'],opened['discovery'],[0,1]),'GROUP_PREPARED')
+            and prepared_shards(opened['drained'],opened['discovery'],list(members),
+                                route_owners=owners if route else None),'GROUP_PREPARED')
     if w13:
         require(dispatch['unit']==contract['unit'] and dispatch['mode']==contract['mode']
                 and dispatch['reader_kind']=='w13_channel_pair','W13_SCOPE')
@@ -770,7 +778,9 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
         require([r['operands']for r in clean[stage]]==proofs and
                 [r['scope']for r in clean[stage]]==[s['ticket']for s in sites],'GROUP_READBACK')
     if packets:
-        if layered:
+        if route:
+            from tools.service_validation.ep_route_review import consumption
+        elif layered:
             from tools.service_validation.ep_layer_review import consumption
         else:
             from tools.service_validation.ep_packet_review import consumption
@@ -841,8 +851,8 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
     return result
 
 
-def contracts_match(now,initial,name):
-    return len(now)==len(initial)==2 and all(
+def contracts_match(now,initial,name,*,members=(0,1)):
+    return len(now)==len(initial)==len(members) and len(set(members))==len(members) and all(
         all(site[k]==past['sites'][name][k] for k in ('ticket','dispatch','witness','ownership'))
         for site,past in zip(now,initial,strict=True))
 
@@ -1090,7 +1100,7 @@ def review(folder, *, interrupted=False):
             require(not focus and not interrupted,'NUMERIC_ONLY')
         require(task in ('qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
-                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent'),'TASK')
+                         'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-ep-routes','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent'),'TASK')
         shared=task=='v41-shared-reference'
         inputs=task in ('v41-shared-inputs','v41-batched-shared')
         shared_ffn=inputs or task=='v41-shared-snapshots'
@@ -1110,7 +1120,8 @@ def review(folder, *, interrupted=False):
         layered=task=='q4-ep-stack'
         combined_packets=layered or task=='q4-ep-all'
         previous_packets=task=='q4-ep-previous'
-        packets=previous_packets or combined_packets or shared_packets or task=='q4-ep-inputs'
+        routes=task=='q4-ep-routes'
+        packets=routes or previous_packets or combined_packets or shared_packets or task=='q4-ep-inputs'
         replicated=limited or scales or task=='q4-dp-queries'
         ep=replicated or packets or task=='q4-ep-w13-snapshots'
         w13=task in ('q4-ep-w13-snapshots','q4-w13-snapshots')
@@ -1123,7 +1134,9 @@ def review(folder, *, interrupted=False):
             from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_record as verify_group
             if packets:
                 from fault_injection.b3.service_expert_binding import EP_INPUTS as NAMES, EP_FILTER as FILTER
-                if previous_packets:
+                if routes:
+                    from fault_injection.b3.service_expert_binding import ROUTE_NAMES as NAMES
+                elif previous_packets:
                     from fault_injection.b3.service_expert_binding import EP_PREVIOUS as NAMES
                 elif combined_packets:
                     from fault_injection.b3.service_expert_binding import EP_ALL as NAMES
@@ -1188,6 +1201,10 @@ def review(folder, *, interrupted=False):
             require(json.loads(read('check/previous-render.json'))==dict(
                 geometry_only=True,offset=17,image_tokens=64,lengths=[101,93,101,93,101,93,101]),
                 'PREVIOUS_RENDER')
+        elif routes:
+            from . import ep_route_review
+            require(not numeric and not focus and not interrupted,'EP_ROUTE_PROFILE')
+            bound,contracts=ep_route_review.descriptions()
         elif packets and not combined_packets:
             contracts=[v for v in contracts if (v['mode']=='shared_int8')==shared_packets]
         if v41 and not snapshots and not batched:
@@ -1199,7 +1216,7 @@ def review(folder, *, interrupted=False):
                     'V41_CAPACITY')
             contracts=[v for v in contracts if v not in excluded]
         require(sha(plan)==capture['manifest'] and capture['filter']==FILTER and
-                contracts==capture['contracts'] and set(NAMES)==set(pre['variants']) and
+                (bound if routes else contracts)==capture['contracts'] and set(NAMES)==set(pre['variants']) and
                 pre['variants']=={c['name']:c['public'] for c in contracts} and
                 pre['software']['sha256']==expected and pre['devices_used'] is pre['plugin'] is False,
                 'INSTALL')
@@ -1383,8 +1400,12 @@ def review(folder, *, interrupted=False):
                     **({'fixed_scale':True} if fixed or gain_replay else {}),
                     **({'gate_gain_replay':True} if gain_replay else {}),
                     **({'route_fixed_replay':True} if route_fixed else {}),
-                    dual_pass=[] if numeric else [n for n in NAMES if all(x['persistent'] and x['both'] and x['change_on_all_paths']
-                                                      for x in cycles if x['variant']==n)],
+                    dual_pass=[] if numeric else [n for n in NAMES if
+                        (not routes or {x['program'] for x in cycles if x['variant']==n}
+                            =={'dcat','dcatpfi-registry'}) and
+                        all(x['persistent'] and (x['named_site_consumed'] and x['all_members_observed']
+                             if routes else x['both'] and x['change_on_all_paths'])
+                            for x in cycles if x['variant']==n)],
                     reviewer={p.name:sha(p.read_bytes()) for p in
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
                                *((Path(__file__).with_name('replica_archive.py'),) if exit_report.get('exit_budget') else ()),
@@ -1400,4 +1421,5 @@ def review(folder, *, interrupted=False):
                                *((Path(__file__).with_name('visual_cases.py'),
                                    Path(__file__).with_name('ep_layer_review.py'),
                                    Path(__file__).with_name('ep_scale_review.py')) if layered else ()),
-                                *((Path(__file__).with_name('ep_packet_review.py'),) if packets else ()))})
+                                *((Path(ep_route_review.__file__),) if routes else
+                                   (Path(__file__).with_name('ep_packet_review.py'),) if packets else ()))})
