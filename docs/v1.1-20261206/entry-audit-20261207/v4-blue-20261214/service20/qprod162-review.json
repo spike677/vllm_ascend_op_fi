@@ -1,0 +1,172 @@
+{
+  "abandoned_generation": true,
+  "activated": true,
+  "active_marker_at_exit": {
+    "generation": 1,
+    "run": "280dcc95bc96605ad43b801ecd47e43b"
+  },
+  "archive": "62c7ee603a35221c7cef4a95d81a132d4c4a154a370f4c3a3a6dc0228147db1f",
+  "b1_tokens_equal": true,
+  "cache_recovery": null,
+  "clean_fault": "SERVICE_ROUTE_BINDING",
+  "clean_transport": "SERVICE_INCOMPLETE_REPLY_CHECK_STATUS",
+  "commands": [
+    {
+      "argv": [
+        "dcat",
+        "list"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "dcat",
+        "show",
+        "moe.expert_overflow"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "dcat",
+        "inject",
+        "moe.expert_overflow",
+        "--module-glob",
+        "*.0.mlp.experts.routed_experts"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "dcat",
+        "query",
+        "moe.expert_overflow"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "dcat",
+        "clean",
+        "moe.expert_overflow"
+      ],
+      "exit": 5
+    }
+  ],
+  "consumption": 0,
+  "error_provenance": "pre-call check only, exact conjunct not recorded",
+  "field_elf_proven": false,
+  "first_error": "EP_ROUTE_UNPERMUTE",
+  "guard_stops": 0,
+  "idle_before": true,
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "inputs": "d7500e30e2b7452516f51bec88b70449be1826132a3df17382253ebf182b1017",
+  "key": [
+    "280dcc95bc96605ad43b801ecd47e43b",
+    "dcat-49879948426e4dc584484c2e895298a4",
+    1,
+    "b3.row7.expert_overflow"
+  ],
+  "log": "99d306d2345712a787961439032e1591f1dbb6bd6401e9dfbd8ff4a6bd5397a4",
+  "manifest": "f3dcfb2e3764a154645e8c2ebee5ce7969e663c0281524aadb7b3a92bd1bab68",
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "pinned": [
+    {
+      "boot": "52edc3d4919586a1a48a4b93c4b641fd",
+      "pins": 15,
+      "rank": 0
+    },
+    {
+      "boot": "b960b02f891963ad24eced90ec2c789b",
+      "pins": 15,
+      "rank": 1
+    }
+  ],
+  "qualification_granted": false,
+  "receipts": {
+    "catalogue": "013d5df5d4479c0fcd2e9787bef0d0d94ec5f0206691d76bd472c64b8b012158",
+    "dcat-expert_overflow-base": "ab67d4afbecd0d81685c86906967694c7f61c510eb48a78b897cdbd793be9dd0",
+    "dcat-expert_overflow-clean": "6111c13e703108cf70e40729f61716839c8a9c3016530a830c53119d20be1494",
+    "dcat-expert_overflow-open": "4b04a50b518b0aa9c7c569f558d749716c2635d177d681055ff22472e6702300",
+    "dcat-expert_overflow-query-0": "809973b4379496ba8b285809db90394145759483b8b9fe046e609dc6142c5d68",
+    "dcat-expert_overflow-show": "be87f91f1a1b6c5e522feb4a6371c3936819386eb5beaffe07afa6dbcb4b48d1",
+    "dcat-expert_overflow-wave-0": "e37906bb35583a7855798f20bafde840435ec69697cfb965f77434998531e5fe",
+    "exit-ack-0": "d3eb120e8ed84425e57a34de875972377bee2aaf996d15dda998ffdb2bcfd23d",
+    "exit-open": "388bc00bd3db1770c093900a92344c1b768f5a266968524afcc9e3a779baf99d",
+    "permit-scope": "77036238dd64ed9279fdd61e1aaa9df1405564e2caa14bea1b1cd13cdd4bfea7",
+    "release": "d590586966fab6a87626a903e0fbcef41f484f4726422fd7e5b587c5f51dec70",
+    "startup": "80cf61ab23800ec3b1d96a9e6dab38f4a36899970fbedbc241ea6d20245456f1"
+  },
+  "recovery_proven": false,
+  "release": {
+    "completed": 0,
+    "elapsed": 579.0670957959956,
+    "exit": 0,
+    "removed": true
+  },
+  "request": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005",
+  "reset_log_lines": 4,
+  "route_failures": [
+    {
+      "forward_returned": true,
+      "inactive": true,
+      "phase": "combine",
+      "step": 1,
+      "where": [
+        [
+          "service_ep_route_call",
+          "observe",
+          127
+        ],
+        [
+          "service_ep_route_call",
+          "before",
+          182
+        ],
+        [
+          "service_ep_route",
+          "probabilities",
+          211
+        ],
+        [
+          "service_expert_ownership",
+          "require",
+          15
+        ]
+      ]
+    },
+    {
+      "forward_returned": true,
+      "inactive": true,
+      "phase": "combine",
+      "step": 1,
+      "where": [
+        [
+          "service_ep_route_call",
+          "observe",
+          127
+        ],
+        [
+          "service_ep_route_call",
+          "before",
+          182
+        ],
+        [
+          "service_ep_route",
+          "probabilities",
+          211
+        ],
+        [
+          "service_expert_ownership",
+          "require",
+          15
+        ]
+      ]
+    }
+  ],
+  "stage": "first_query",
+  "status_unknown": true,
+  "trial_error": "IMAGE_EP_QUERY_JOIN",
+  "wheel": "c64836ff752957dab9eee6621850c08a0f719b999868e99eaedbc2cf3a811d54",
+  "writes": 0
+}
