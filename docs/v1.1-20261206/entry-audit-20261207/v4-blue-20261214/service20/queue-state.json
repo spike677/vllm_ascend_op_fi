@@ -22,7 +22,26 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": null,
+  "current_window": {
+    "name": "vprod126",
+    "manual": true,
+    "scope": "V4.1 A2 TP2 EP2 V1 四层独立数值测量，原真实 W13 读取位置。第 9、10 行三种参数，dcat 入口，融合 W2 仍不外推。",
+    "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
+    "inputs": "405066faa31b83684ea53506b87d87031fbf2a7d362799eb12486bca6778b92a",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod126",
+    "cards": [
+      2,
+      5
+    ],
+    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+    "qualification_granted": false,
+    "status": "GUARDED",
+    "check": "a8fa8736986060881cbed098dc85b087024006ee785ae25176acb3c07ab0bd06",
+    "controller": 97399,
+    "guard": 1797639880.3056166,
+    "deadline": 1797643480.3056166
+  },
   "last_window": {
     "name": "vprod125",
     "manual": true,
@@ -6441,17 +6460,17 @@
     "files": 19
   },
   "next_manual_review": {
-    "wheel": "a88515d70343ca335018aa81135d29f11691f499d9150bbaf95812111591183b",
+    "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
     "rows": [
       9,
       10
     ],
-    "stage": "P2_4_4_V_SHARED_GATE_NUMERIC",
+    "stage": "P2_4_4_V_ROUTED_NUMERIC",
     "scheduled": false,
-    "active": null,
+    "active": "vprod126",
     "latest": "vprod125",
-    "next_action": "§4.4 复核路由 W13 实际源行、派发槽与真实消费者。V4.1 样板 TP2 与 Q DP2 按实际域区分，勿用等长或同名推定覆盖。",
-    "updated_at": "2026-12-19T08:12:43+08:00",
+    "next_action": "只监看 vprod126，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "updated_at": "2026-12-19T08:24:59+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8006,12 +8025,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-19T08:12:43+08:00",
+    "at": "2026-12-19T08:24:59+08:00",
     "head_at_check": "9d66879c",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "§4.4 复核路由 W13 实际源行、派发槽与真实消费者。V4.1 样板 TP2 与 Q DP2 按实际域区分，勿用等长或同名推定覆盖。",
-    "status": "vprod125 三次 dcat 均恢复，51/51 完成，两个秩各 4 个门控、5 条实际路径。共享尺度抽样商差 6670，编码差 0。两 Worker 正常退出，MPClient 关闭后同型退出异常单列。",
+    "action": "只监看 vprod126，核预热、基线、逐项两秩实收、回滚、前缀及空闲恢复、窗口释放和守卫结束。",
+    "status": "vprod126 守卫 97399，开窗前双卡 OK，按实际归属处理 ATK。保留 3600 秒硬上限，无自动接续。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -8726,7 +8745,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "b1ad6220becd5fb40d99116c015d959f86b5e023039ba20f6a48dc347f3c89e8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "e1936b69ed23fa1f09bba4236f1e50340ab9e5ae5e44f9509f368b75f4489470",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -8734,7 +8753,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "d4cbecca9604ff2d2c3207dc5b742b6cb85bc2631211b2e95eb15fe4a14f4a92",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "25e8567e614b3860ba0278b0fdfb6a712fc5699ed097cb01f222c736390345e8",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -9383,7 +9402,12 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod125-review.json": "444696155a16542d0911bf5de2b7c28b124aa8bcd0c98022a3b4ab33c0e143e6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod125-numeric.json": "e6d704b52bb8602d07b0705f44b8dee13ae1d344e66629ba00c2593f9223c65a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod125-exit.json": "bc971d7771412fd9415826c75eaf6c1c34818b75b58bab671cde6db8d07b2830",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod125-impact.json": "b65768d3265b3fc7be25eb6ac0d6a5ae1043506b947351f02c353e105f9e5adc"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod125-impact.json": "b65768d3265b3fc7be25eb6ac0d6a5ae1043506b947351f02c353e105f9e5adc",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vprod109-w13-sources126.json": "f37cbd3e9e1d2d2adb69c737d39a06bc6e4b7075cbcac8b4df92d5305ae20b6f",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod113-w13-sources126.json": "b15805d6119d55785778db046640bee129f7f75646e2b5215569def56ef3042b",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod116-w13-sources126.json": "4f7c8df3cbccdbaca3e13f1de4dec678ce07fa3d736d801e02725cf9f7000c00",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev126.json": "137d9b50353ed2c575d4da20684aa8ab49bb85722801cdb25d4564ba25f2e5f5",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev126-installed.json": "f0ce8c3b810c8e9f92d8e6740bff37c6a2fc579a5ebde5a37d5e13d5e855d7aa"
     },
     "preflight_only": [
       "qkl12",
@@ -14901,6 +14925,24 @@
       "numeric": "vprod125-numeric.json",
       "exit_report": "vprod125-exit.json",
       "cross_run": "vprod125-impact.json"
+    },
+    "dev126": {
+      "job": "vprod126",
+      "scope": "V4.1 A2 TP2 EP2 V1 四层独立数值测量，原真实 W13 读取位置。第 9、10 行三种参数，dcat 入口，融合 W2 仍不外推。",
+      "stage": "GUARDED",
+      "inputs": "405066faa31b83684ea53506b87d87031fbf2a7d362799eb12486bca6778b92a",
+      "wheel": "4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1",
+      "commit": "d5695f783804e0fe90361d898bb2783b0429e7d7",
+      "installed": "2293a452b9876143b40234a57bddaa340efa20159ebe9d22bed17dd93dc99373",
+      "baseline": "vprod109-review.json",
+      "qualification_granted": false,
+      "check_state": "a6687b57497d2fff2ec92e56577696a08fb4b0fa587b6ce056ce2d0fd82955fe",
+      "precheck": "a8fa8736986060881cbed098dc85b087024006ee785ae25176acb3c07ab0bd06",
+      "prior_coordinates": [
+        "vprod109-w13-sources126.json",
+        "qprod113-w13-sources126.json",
+        "qprod116-w13-sources126.json"
+      ]
     }
   },
   "device_hold": {

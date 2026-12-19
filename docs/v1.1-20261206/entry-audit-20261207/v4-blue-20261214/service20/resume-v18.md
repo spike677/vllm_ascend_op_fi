@@ -481,3 +481,9 @@ qprod123 证据已提交 `772e1286`。V4.1 同一 dev123 wheel，输入清单 `d
 守卫 4186337 已结束，耗时 226.36 秒，实例 3 项完成、退出 0，容器已移除。卡 2、5 均 OK 且无计算进程，无活动控制器、服务或残余监听，/home 72 GiB，未停 ATK。原件 `.codex-tmp/dcat-blue-1215-service-vprod125/evidence.tar.gz`，SHA256 `3058c5f6778ee8f1d08056ca04a2ac4040feccb3fe44087cb2eb2a3465752ecd`。已核输入、预检、设备文件全清单及逐文件 SHA。查[双秩](vprod125-review.json)、[门控数值](vprod125-numeric.json)、[制品差异](vprod125-impact.json)和[退出顺序](vprod125-exit.json)。
 
 下一项按 §4.4 核第 9、10 行路由专家 W13 的数值证据，先复用 vprod109、qprod113 与 qprod116 的原始派发和消费记录。区分物理槽、同一来源的有效请求、远端专家与填充。保留融合 W2 证据缺口。无自动设备续窗。
+
+## 12-19 08:24:40 · vprod126 手工开窗
+
+`dev126` 对应 `d5695f783804e0fe90361d898bb2783b0429e7d7`，wheel `4392e4392343d1a7d45c0b61f514762b6961d5388069d46857638b743457d6d1`，安装实现 `2293a452b9876143b40234a57bddaa340efa20159ebe9d22bed17dd93dc99373`。输入清单 `405066faa31b83684ea53506b87d87031fbf2a7d362799eb12486bca6778b92a`，无设备预检 `a8fa8736986060881cbed098dc85b087024006ee785ae25176acb3c07ab0bd06`。[构建](build-dev126.json)、[CPU 回归](cpu-dev126-final.json)、[离库安装](cpu-dev126-installed.json)分别留档。V4.1 A2 TP2/EP2 四层样板的 W13 三项独立数值补证。单 API、原生 eager、容量 8、仅 dcat。窗口不增加 CFE 或黄区资格。
+
+124 的 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod126` 守卫 97399，2/5 健康空闲，/home 72 GiB。09:24:40 前由原 3600 秒守卫管理。接手先按 queue-state.json 查实际控制器、bounded.jsonl、device/state.json 和 release.json。状态不明隔离，不叠加开启。正常清理和收据完成后核退出、两卡、监听、全文件 SHA 和双秩消费，随后轮到 Qwen4 的同版独立测量。
