@@ -492,3 +492,107 @@ def expert_inventory(census, identities, rows, *, prior=None):
                 physical_slots=[dict(rank=r,physical_ids=list(expected[r])) for r in ep] if checked else [],
                 actual_dispatch=None,consumption_proven=False,recovery_proven=False,
                 qualification_granted=False,control_enabled=False)
+
+def expert_proposals(census, identities, rows, reports, *, operation, name, layers=None):
+    """Cross-check resident proposals against both engines and all EP owners.
+
+    The projections of one local expert are never counted again for its TP or
+    DP peers. This check does not decide whether a field may actually be written.
+    """
+    from fault_injection.b3.service_snapshot_ownership import Owners
+    from fault_injection.b3.service_expert_ownership import natural
+    from fault_injection.b3.service_expert_domain import verify_sizes
+    from collections import Counter
+    from string import hexdigits
+    owners=Owners.bind(census,identities)
+    scope=expert_inventory(census,identities,rows)
+    require(type(operation) is str and operation and len(reports)==len(owners.members)
+            and name in ('b3.row2.weight_requant','b3.row21.weight_scale_corruption'),'EP_PROPOSALS')
+    contract=CONTRACTS[name]
+    weight=contract.mode=='weight'
+    kind='weight' if weight else 'scale'
+    require(not weight or scope['encoding']=='W8A8_DYNAMIC','EP_W4_SEPARATE_CONTRACT')
+    known=scope['operands']['layers']
+    selected=known if layers is None else layers
+    require(type(selected) in (tuple,list) and selected and all(map(natural,selected))
+            and list(selected)==sorted(set(selected)) and set(selected)<=set(known)
+            and (layers is not None or scope['operands']['complete'] is True),'EP_LAYER_SCOPE')
+    stamps=[]
+    by_rank=[]
+    seen=set()
+    for party,site,root,rank in zip(reports,rows,scope['workers'],owners.members,strict=True):
+        payload={k:v for k,v in party.items() if k!='sha256'}
+        require(party['sha256']==fingerprint(payload) and party['run']==owners.service
+                and party['operation']==operation and natural(party['rank']) and party['rank']==rank==root['rank']
+                and party['boot']==root['boot'] and party['binding']==root['binding']
+                and party['inventory']==root['digest'] and party['manifest']==scope['manifest']
+                and party['encoding']==scope['encoding'] and party['name']==name and party['mode']==contract.mode
+                and type(party['gain']) is type(contract.gain) and party['gain']==contract.gain
+                and party['version']==contract.version and party['all_expert_layers'] is (layers is None)
+                and party['write_authorized'] is False and party['actual_consumption'] is None
+                and [r['layer'] for r in party['records']]==list(selected),'EP_PROPOSAL_IDENTITY')
+        facts=site['projection_inventory']['expert_slots']
+        per_layer={r['layer']:r for r in facts['layers']}
+        counts=Counter()
+        for row in party['records']:
+            layer=row['layer']
+            fact=per_layer[layer]
+            ids=fact['physical_ids']
+            require(natural(layer) and row['physical_ids']==ids and all(map(natural,row['physical_ids']))
+                    and set(row['fields'])=={'w13','w2'},'EP_PROPOSAL_SLOTS')
+            verify_sizes(fact)
+            for expert in ids:
+                require((layer,expert) not in seen,'EP_PROPOSAL_DUPLICATE')
+                seen.add((layer,expert))
+            for role,fields in row['fields'].items():
+                info=fact['operands'][role]
+                require(len(fields)==info[kind+'_objects'] and sum(v['nbytes'] for v in fields.values())
+                        ==info[kind+'_bytes'],'EP_PROPOSAL_SIZE')
+                # A same-sized replacement, missing mirror or duplicate list
+                # must fail even if every reported digest is well formed.
+                listed=fact['storage_form']=='listed'
+                base=role+'_weight'
+                sizes={}
+                c=2*fact['intermediate'] if role=='w13' else fact['hidden']
+                if weight:
+                    sizes[base]=c*(fact['hidden'] if role=='w13' else fact['intermediate'])
+                elif fact['storage_form']=='packed_w4':
+                    sizes[base+'_scale']=c*8
+                else:
+                    if not listed or role=='w2':
+                        sizes[base+'_scale']=c*2
+                    if info['fp32']:
+                        sizes[base+'_scale_fp32']=c*4
+                    if info['fused']:
+                        sizes['fused_'+('w1' if role=='w13' else 'w2')+'_scale']=c*8
+                if listed:
+                    expected={k+'_list.'+str(i):v for k,v in sizes.items() for i in range(len(ids))}
+                else:
+                    expected={k:v*len(ids) for k,v in sizes.items()}
+                require(set(fields)==set(expected),'EP_PROPOSAL_KEYS')
+                for key,item in fields.items():
+                    length=item['nbytes']
+                    require(natural(length) and length==expected[key] and all(type(item[k]) is str
+                            and len(item[k])==64 and all(d in hexdigits[:16] for d in item[k])
+                            for k in ('before','target')),'EP_PROPOSAL_DIGEST')
+                    if weight:
+                        require(item['bits']==8 and type(item['gain']) is int and item['gain']==contract.gain
+                                and item['eligible']==length and natural(item['changed'])
+                                and item['changed']<=length and item['selected']=='all'
+                                and (item['before']==item['target'])==(item['changed']==0)
+                                and natural(item['largest_block']) and 0<item['largest_block']<=65536,
+                                'EP_PROPOSAL_CODE')
+                        counts['changed_codes']+=item['changed']
+                    else:
+                        require(item['before']!=item['target'] and natural(item['elements'])
+                                and item['elements']==c*(1 if listed else len(ids)),'EP_PROPOSAL_SCALE')
+                    counts['objects']+=1
+                    counts['bytes']+=length
+        stamps.append(party['sha256'])
+        by_rank.append(dict(rank=rank,**counts))
+    count=rows[0]['projection_inventory']['expert_slots']['expert_count']
+    require(len(seen)==len(selected)*count,'EP_PROPOSAL_COVERAGE')
+    return dict(operation=operation,by_rank=by_rank,manifest=scope['manifest'],name=name,
+                all_expert_layers=layers is None,logical_projections=3*len(seen),
+                group_sha256=fingerprint(stamps),write_authorized=False,recovery_proven=False,
+                qualification_granted=False,actual_consumption=None)

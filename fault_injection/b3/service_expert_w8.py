@@ -184,7 +184,7 @@ def targets(group, images, *, gain):
                 for k in group.scales()),'W8_HOST_REFERENCE')
     def matrix(keys,dtype):
         require(all(images[k].dtype==dtype for k in keys),'W8_SCALE_TYPE')
-        expected=(c,) if keys[0].endswith('_list.0') else (n*c,) if dtype==torch.int64 else (n,c)
+        expected=(c,) if '_list.' in keys[0] else (n*c,) if dtype==torch.int64 else (n,c)
         require(all(images[k].shape==expected for k in keys),'W8_SCALE_SHAPE')
         return torch.cat([images[k].view(-1) for k in keys]).view(n,c)
     if group.base:

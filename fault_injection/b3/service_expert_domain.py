@@ -45,6 +45,87 @@ class Domain:
         peak = channel_groups(source, gate_up=gate).amax(-1)
         return {key:scale_words(peak_target(source, peak, gate_up=gate, gain=gain))}
 
+    def _scale_slot(self, slot):
+        """Narrow all derived fields together. W13 gate and up remain separate domains."""
+        from dataclasses import replace
+        group=self.group
+        if group is None:
+            return replace(self,slots=1)
+        def local(keys):
+            if keys and '_list.' in keys[0]:
+                require(len(keys)==self.slots and keys[slot].endswith('_list.'+str(slot)),
+                        'EP_LOCAL_LIST')
+                return (keys[slot],)
+            require(len(keys)<=1,'EP_LOCAL_STACK')
+            return keys
+        one=replace(group,slots=1,base=local(group.base),mirror=local(group.mirror),
+                    fused=local(group.fused))
+        return replace(self,slots=1,scales=one.scales(),group=one)
+
+    def scale_parts(self, active, *, gain, payload_limit):
+        """Yield one whole expert's changed scales, never a retained host backup.
+
+        Use only after checking the pinned owner, its full field closure and
+        dense scale storage. The limit is the original payload for a single
+        set of scale copies. It is not a bound for total process memory.
+        """
+        import torch
+        require(natural(payload_limit) and payload_limit>0 and self.slots>0,'EP_SCALE_PAYLOAD')
+        for key in self.scales:
+            tensor=active[key]
+            require(tensor.is_contiguous() and not tensor.requires_grad and
+                    not tensor.storage_offset() and tensor.device.type in ('cpu','npu')
+                    and tensor.numel()==self.channels*(1 if '_list.' in key else self.slots)
+                    and tensor.untyped_storage().nbytes()==tensor.numel()*tensor.element_size(),
+                    'EP_DENSE_SCALE')
+            if tensor.device.type=='npu':
+                import torch_npu
+                require(int(torch_npu.get_npu_format(tensor))==2,'EP_SCALE_FORMAT')
+        for i in range(self.slots):
+            one=self._scale_slot(i)
+            require(sum(active[k].element_size()*self.channels for k in one.scales)<=payload_limit,
+                    'EP_SCALE_PAYLOAD')
+            views={}
+            for key in one.scales:
+                value=active[key]
+                if '_list.' in key:
+                    require(value.shape==(self.channels,), 'EP_SCALE_SHAPE')
+                    views[key]=value
+                elif self.group is not None and value.dtype==torch.int64:
+                    require(value.shape==(self.slots*self.channels,), 'EP_SCALE_SHAPE')
+                    views[key]=value.narrow(0,i*self.channels,self.channels)
+                else:
+                    shape=((self.slots,1,self.channels) if self.group is None and self.projection=='w2'
+                           else (self.slots,self.channels))
+                    require(tuple(value.shape)==shape, 'EP_SCALE_SHAPE')
+                    views[key]=value.narrow(0,i,1)
+            original={k:v.detach().cpu() for k,v in views.items()}
+            target=one.scale_targets(original,gain=gain)
+            require(set(target)==set(original) and all(target[k].dtype==v.dtype and
+                    target[k].shape==v.shape for k,v in original.items()),'EP_SCALE_TARGETS')
+            yield i,views,original,target
+            del original,target,views
+
+    def inspect_scales(self, active, *, gain, payload_limit):
+        """Hash every physical representation in slot order. Do not count view aliases."""
+        from hashlib import sha256
+        import torch
+        states={k:(sha256(),sha256()) for k in self.scales}
+        counts={k:0 for k in self.scales}
+        for slot,_,before,after in self.scale_parts(active,gain=gain,payload_limit=payload_limit):
+            for k,value in before.items():
+                source,target=states[k]
+                source.update(value.view(torch.uint8).numpy())
+                target.update(after[k].view(torch.uint8).numpy())
+                counts[k]+=value.numel()
+        report={}
+        for k,(source,target) in states.items():
+            require(counts[k]==active[k].numel() and source.digest()!=target.digest(),
+                    'EP_SCALE_COVERAGE')
+            report[k]=dict(elements=counts[k],nbytes=counts[k]*active[k].element_size(),
+                           before=source.hexdigest(),target=target.hexdigest())
+        return report
+
     def check_call(self, fields, weights, scales, *, fused, mega=False, bias=None):
         """Verify argument identity and protected W4 bias at the selected GMM call."""
         if self.group is not None:
@@ -145,3 +226,88 @@ def verify_sizes(fact):
         require(set(row)==set(expected)|{'fp32','fused'} and
                 all(natural(row[k]) and row[k]==n for k,n in expected.items()), 'EP_FIELD_SIZE')
     return {k:sum(row[k] for row in data.values()) for k in expected}
+
+def inspect_owner(cache,runner,identity,epoch,*,expected,name,operation,payload_limit,layers=None):
+    """Numerical preflight of an entire EP owner's portion of the selected layers.
+
+    This is a separate drained pass, never part of startup, list or inference.
+    Return commitments only. No backup, permission to write or grant of recovery.
+    The controller must reconcile the placement with all other owners.
+    """
+    from dataclasses import asdict
+    from .environment import fingerprint
+    from .service_catalogue import CONTRACTS
+    from .service_expert_storage import _slot_fact
+    from .service_persistent_write import Offset
+
+    require(type(operation) is str and operation and type(payload_limit) is int and payload_limit>0
+            and name in ('b3.row2.weight_requant','b3.row21.weight_scale_corruption'),'EP_OPERATION')
+    spec=CONTRACTS[name]
+    encoding,=cache.expert_formats
+    weight=spec.mode=='weight'
+    require(not weight or encoding=='W8A8_DYNAMIC','EP_W4_SEPARATE_CONTRACT')
+    require(encoding in ('W8A8_DYNAMIC','W4A8_DYNAMIC'),'EP_SCOPE_ENCODING')
+    # Bind to the phase's approved all-role inventory. No fallback to whichever
+    # subset happened to match the current model on this particular Worker.
+    current=cache.view(runner,identity,epoch)
+    replica=identity['replica']
+    rank=identity['rank']
+    declared=sorted(layer for role,layer in cache.logical if role=='experts')
+    full=layers is None
+    selected=declared if full else layers
+    require(type(selected) in (tuple,list) and selected and all(map(natural,selected))
+            and list(selected)==sorted(set(selected)) and set(selected)<=set(declared),'EP_SELECTION')
+    data={k:v for k,v in expected.items() if k!='sha256'}
+    require(fingerprint(data)==expected['sha256'] and current['binding']==data['binding']
+            and data['rank']==rank==replica['rank'] and identity['boot']==data['boot']
+            and data['ep']==replica['ep']==identity['ep'] and data['encoding']==encoding
+            and declared==[r['layer'] for r in data['layers']],'EP_STALE_INVENTORY')
+    rows={r['layer']:r for r in data['layers']}
+    cfg=runner.vllm_config.model_config.hf_text_config
+    hidden=cache.geometry['hidden_size']
+    experts=cache.geometry['num_experts' if cache.profile=='q4' else 'n_routed_experts']
+    inner=cfg.moe_intermediate_size
+    require(data['expert_count']==experts,'EP_LOGICAL_COUNT')
+    def check(layer):
+        key='experts',layer
+        require(cache.aliases.get(key)=={key} and key in cache.pins, 'EP_UNBOUND_OR_SHARED')
+        pin=cache.pins[key]
+        pin.check_live(cache.model,cache.prefix)
+        slot=_slot_fact(pin,replica,experts,hidden,inner,encoding)
+        require('operands' in slot and fingerprint(dict(slot,layer=layer))==fingerprint(rows[layer]),
+                'EP_FIELD_DRIFT')
+        return pin,slot
+
+    # Even a late unbound role must fail before reading the first scale.
+    verified={layer:check(layer) for layer in selected}
+    result=[]
+    for layer,(pin,slot) in verified.items():
+        form=slot['storage_form']
+        from .service_expert_w8 import describe
+        groups=describe(pin) if encoding=='W8A8_DYNAMIC' else None
+        domains=owner_domains(form,slot['slots'],hidden,inner,groups)
+        active={k:x for k,x,_ in pin.pointers}
+        records={}
+        for domain in domains:
+            part=slot['operands'][domain.projection]
+            if weight:
+                offset=Offset(8,spec.gain)
+                require(payload_limit>=min(65536,part['weight_bytes']//part['weight_objects']),
+                        'EP_CODE_PAYLOAD')
+                fields={k:asdict(v) for k,v in domain.inspect_weights(active,offset,
+                         maximum_bytes=part['weight_bytes']//part['weight_objects']).items()}
+            else:
+                fields=domain.inspect_scales(active,gain=spec.gain,payload_limit=payload_limit)
+            kind='weight' if weight else 'scale'
+            require(len(fields)==part[kind+'_objects'] and sum(v['nbytes'] for v in fields.values())
+                    ==part[kind+'_bytes'],'EP_PROPOSAL_EXTENT')
+            records[domain.projection]=fields
+        result.append(dict(layer=layer,physical_ids=slot['physical_ids'],fields=records))
+    cache.check_generation(runner,identity,epoch)
+    for layer in selected:
+        check(layer)
+    report=dict(name=name,mode=spec.mode,gain=spec.gain,version=spec.version,operation=operation,
+                run=replica['run'],rank=rank,boot=identity['boot'],binding=current['binding'],
+                inventory=expected['sha256'],manifest=current['manifest'],encoding=encoding,
+                all_expert_layers=full,records=result,write_authorized=False,actual_consumption=None)
+    return dict(report,sha256=fingerprint(report))

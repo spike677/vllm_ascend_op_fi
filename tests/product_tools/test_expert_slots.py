@@ -199,3 +199,145 @@ class ExpertSlots(unittest.TestCase):
         item['sha256']=fingerprint({k:v for k,v in item.items() if k!='sha256'})
         result=merge_views([after],startup=[before])['expert_inventory']
         self.assertIn('PLACEMENT_DRIFT',result['reason'])
+
+def owner_fixture(width,ordinal=0,*,view=None):
+    """One API, narrow FFN, genuine manifest families and non-contiguous rank order."""
+    profile='q4' if width!=8 else 'v41'
+    if view is None:
+        view=asyncio.run(startup(width))
+    identity=view['identity'][ordinal]
+    runner,_,digest,spec=model_fixture(profile)
+    cfg=runner.vllm_config.model_config.hf_text_config
+    cfg.moe_intermediate_size=4
+    group=identity['replica']
+    experts=[]
+    for layer in runner.model.language_model.model.layers:
+        obj=attach(layer,profile,cfg,2*width)
+        experts.append(obj)
+        conf=obj.moe_config
+        conf.ep_rank=group['ep'].index(identity['rank'])
+        conf.dp_rank=group['engine']
+        n=conf.num_local_experts
+        obj.ascend_expert_map.fill_(-1)[conf.ep_rank*n:(conf.ep_rank+1)*n]=torch.arange(n)
+        for role in ('w13','w2'):
+            getattr(obj,role+'_weight').fill_(7)
+            scale=getattr(obj,role+'_weight_scale')
+            scale.fill_(1 if scale.dtype!=torch.int64 else 0x3f800000)
+        if profile=='v41':
+            obj.w13_weight_scale_fp32.fill_(1)
+    boot=identity['boot']
+    cache=BoundInventory(runner,identity,boot,digest,spec)
+    item=next(r for r in view['sites'] if r['rank']==identity['rank'])
+    worker=NS(model_runner=runner,_dcat_service_identity=identity,_dcat_projection_cache=(cache,None),
+              _dcat_projection_attention=(None,'CPU'))
+    projection_sites(worker,[NAME],item)
+    return (cache,runner,identity,boot),item['projection_inventory']['expert_slots'],experts
+
+
+class OwnerSurvey(unittest.TestCase):
+    def test_approved_scope_vs_preflight_only(self):
+        from fault_injection.b3.service_expert_domain import inspect_owner
+        from fault_injection.b3.service_catalogue import CONTRACTS
+        scale='b3.row21.weight_scale_corruption'
+        code='b3.row2.weight_requant'
+        def fmt(t):
+            return 29 if t.dtype==torch.int32 and t.ndim==3 else 2
+        with patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)):
+            for width in (1,2,8):
+                args,facts,experts=owner_fixture(width,-1)
+                def survey(name,layers):
+                    return inspect_owner(*args,expected=facts,name=name,operation='txn',
+                                         payload_limit=65536,layers=layers)
+                result=survey(scale,[0,20,39])
+                self.assertEqual(result['inventory'],facts['sha256'])
+                self.assertEqual(result['gain'],CONTRACTS[scale].gain)
+                self.assertEqual([r['layer'] for r in result['records']],[0,20,39])
+                self.assertFalse(result['all_expert_layers'] or result['write_authorized'])
+                for record in result['records']:
+                    self.assertEqual(record['physical_ids'],facts['layers'][record['layer']]['physical_ids'])
+                    self.assertTrue(all(v['before']!=v['target'] for f in record['fields'].values()
+                                        for v in f.values()))
+                if width==8:
+                    result=survey(code,None)
+                    self.assertEqual(len(result['records']),40)
+                    self.assertTrue(result['all_expert_layers'])
+                    self.assertTrue(all(v['changed']==v['nbytes'] for r in result['records']
+                                        for f in r['fields'].values() for v in f.values()))
+                else:
+                    with self.assertRaisesRegex(ValueError,'W4_SEPARATE_CONTRACT'):
+                        survey(code,None)
+                for layers in ([],[0,0],[40],[True],[1,0]):
+                    with self.assertRaisesRegex(ValueError,'EP_SELECTION'):
+                        survey(scale,layers)
+                # Inference-mode buffers have no version counter. Catch a map
+                # change even when the pointer and the number of slots match.
+                experts[-1].ascend_expert_map.data.fill_(-1)
+                with patch.object(torch.Tensor,'cpu',side_effect=AssertionError):
+                    with self.assertRaisesRegex(ValueError,'EP_OWNER_EMPTY_SLOT'):
+                        survey(scale,None)
+                facts['binding']='other'
+                with self.assertRaisesRegex(ValueError,'EP_STALE_INVENTORY'):
+                    survey(scale,[20])
+                args[0].invalidate()
+                with self.assertRaisesRegex(ValueError,'REVOKED'):
+                    survey(scale,[20])
+
+    def test_two_engines_reject_a_single_incomplete_owner(self):
+        from dcatpfi_tools.service_replica_target import expert_proposals
+        from fault_injection.b3.service_expert_domain import inspect_owner
+        def fmt(t):
+            return 29 if t.dtype==torch.int32 and t.ndim==3 else 2
+        with patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)), \
+                patch('fault_injection.b3.service_projection_plan.installed',return_value=release()):
+            for width in (2,8):
+                view=asyncio.run(startup(width))
+                name='b3.row21.weight_scale_corruption'
+                scale=[]
+                weight=[]
+                local=[0,20,39]
+                req=dict(operation='maintenance',payload_limit=65536)
+                for i in range(len(view['identity'])):
+                    args,facts,_=owner_fixture(width,i,view=view)
+                    scale.append(inspect_owner(*args,expected=facts,name=name,layers=local,**req))
+                    if width==8:
+                        weight.append(inspect_owner(*args,expected=facts,name=NAME,**req))
+                    args[0].invalidate()
+                census=merge_views([view])
+                def merge(values, op=name, layers=local):
+                    return expert_proposals(census,view['identity'],view['sites'],values,
+                                            operation=req['operation'],name=op,layers=layers)
+                proof=merge(scale)
+                self.assertEqual([r['rank'] for r in proof['by_rank']],view['members'])
+                self.assertEqual(proof['logical_projections'],3*3*(384 if width==8 else 256))
+                self.assertFalse(proof['write_authorized'] or proof['recovery_proven'])
+                if weight:
+                    all_weight=merge(weight,NAME,None)
+                    self.assertEqual(all_weight['logical_projections'],46080)
+                    self.assertTrue(all(x['changed_codes']==x['bytes'] for x in all_weight['by_rank']))
+                with self.assertRaisesRegex(ValueError,'EP_PROPOSALS'):
+                    merge(scale[:-1])
+                with self.assertRaisesRegex(ValueError,'EP_PROPOSAL_IDENTITY'):
+                    merge(scale[::-1])
+                for case in ('rank','scope','operation','list','keys','digest','amount'):
+                    bad=deepcopy(scale)
+                    last=bad[-1]
+                    row=last['records'][-1]
+                    fields=row['fields']['w13']
+                    key=next(iter(fields))
+                    if case=='rank':
+                        last['rank']=bad[0]['rank']
+                    elif case=='scope':
+                        last['all_expert_layers']=True
+                    elif case=='operation':
+                        last['operation']='old'
+                    elif case=='list':
+                        row['physical_ids'].reverse()
+                    elif case=='keys':
+                        fields['other']=fields.pop(key)
+                    elif case=='digest':
+                        fields[key]['target']=fields[key]['before']
+                    elif case=='amount':
+                        fields[key]['nbytes']+=8
+                    last['sha256']=fingerprint({k:v for k,v in last.items() if k!='sha256'})
+                    with self.assertRaisesRegex(ValueError,'EP_PROPOSAL',msg=case):
+                        merge(bad)

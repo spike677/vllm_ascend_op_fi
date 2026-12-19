@@ -128,3 +128,65 @@ class ResidentDomains(unittest.TestCase):
         for chunks in ([t[0]], [t.flatten()], [t[0],t[1],t[2]], [t[0].view(torch.uint8)]):
             with self.assertRaises(ValueError):
                 _commitment(chunks,op,2000)
+
+    def test_per_slot_projection_reuses_complete_scale_relation(self):
+        import hashlib
+        def digest(t):
+            return hashlib.sha256(t.view(torch.uint8).numpy()).hexdigest()
+        packed=self.packed()
+        examples=[packed]
+        for style,form in (('list','listed'),('mega','mega_views'),('stack','stacked')):
+            for fused in ((True,) if style=='mega' else (False,True)):
+                obj=fixture(style,fused)
+                groups=owner_domains(form,2,8,3,describe(pin(obj)))
+                examples.append((groups,dict(tensors(obj,True))))
+        for domains,fields in examples:
+            storage_proof(domains,fields)
+            old={key:t.clone() for key,t in fields.items()}
+            changed=set()
+            for domain in domains:
+                gold=domain.scale_targets(fields,gain=GAIN)
+                ledger=domain.inspect_scales(fields,gain=GAIN,payload_limit=112)
+                self.assertEqual(set(ledger),set(gold))
+                for key,target in gold.items():
+                    self.assertEqual(digest(old[key]),ledger[key]['before'])
+                    self.assertEqual(digest(target),ledger[key]['target'])
+                    self.assertEqual(ledger[key]['elements'],target.numel())
+                touched=set()
+                for i,views,before,after in domain.scale_parts(fields,gain=GAIN,payload_limit=112):
+                    self.assertNotIn(i,touched)
+                    touched.add(i)
+                    for key,view in views.items():
+                        self.assertEqual(view.untyped_storage().data_ptr(),fields[key].untyped_storage().data_ptr())
+                        self.assertTrue(torch.equal(before[key],view))
+                        view.copy_(after[key])
+                        changed.add(key)
+                self.assertEqual(len(touched),domain.slots)
+                for key in gold:
+                    self.assertTrue(torch.equal(gold[key],fields[key]))
+            for key,t in fields.items():
+                if key.startswith('cann_mega_moe_fused_'):
+                    section='w13' if '_w1_' in key else 'w2'
+                    name='fused_'+('w1' if section=='w13' else 'w2')+'_scale'
+                    self.assertTrue(torch.equal(t,fields[name].view(2,-1)[int(key[-1])]))
+                elif key not in changed:
+                    self.assertTrue(torch.equal(old[key],t))
+
+    def test_last_slot_stale_and_payload_preflight_are_read_only(self):
+        for style in ('stack','list','mega'):
+            obj=fixture(style)
+            gate,down=describe(pin(obj))
+            domain=owner_domains(dict(stack='stacked',list='listed',mega='mega_views')[style],
+                                 2,8,3,(gate,down))[0]
+            fields=dict(tensors(obj,True))
+            with self.assertRaisesRegex(ValueError,'EP_SCALE_PAYLOAD'):
+                domain.inspect_scales(fields,gain=GAIN,payload_limit=1)
+            fields[gate.fused[-1]].view(-1)[-1]+=1
+            before={k:v.clone() for k,v in fields.items()}
+            with self.assertRaisesRegex(ValueError,'W8_DERIVED_WORDS'):
+                domain.inspect_scales(fields,gain=GAIN,payload_limit=112)
+            self.assertTrue(all(torch.equal(before[k],v) for k,v in fields.items()))
+        domains,fields=self.packed()
+        fields['w2_weight_scale']=fields['w2_weight_scale'].view(2,-1)
+        with self.assertRaisesRegex(ValueError,'EP_SCALE_SHAPE'):
+            domains[1].inspect_scales(fields,gain=GAIN,payload_limit=112)

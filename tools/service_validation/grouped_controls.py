@@ -63,7 +63,8 @@ def observations(folder):
                 release['completed']==done['completed']==boot['cycles']==14,'SHORT_PLAIN')
         labels=['pair-'+str(i) for i in range(14)]
     else:
-        require(protocol in ('q4-grouped-scale','q4-grouped-activation','kv-address') and
+        require(protocol in ('q4-grouped-scale','q4-grouped-activation','kv-address',
+                             'qsa-snapshots','q4-w13-snapshots') and
                 argv[-4:]==['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                             '--middleware','dcatpfi_tools.service_dedicated.Middleware'],
                 'SHORT_GROUPED')
@@ -198,3 +199,45 @@ def address_controls(control,study):
                 study=study,pairs=pairs,entries=observations,position_base=0,
                 same_schedule_proven=False,plain_cache_reset=False,
                 causal_attribution=False,qualification_granted=False)
+
+def resident_controls(control, study):
+    """Use all seven request bodies and actual prompt IDs as the protocol key.
+
+    These are observational pairs, not a probability calibration or a proof of
+    state restoration. Compare a change only at the first differing position.
+    """
+    require(control['protocol']=='q4-grouped-plain' and len(control['loops'])==14
+            and study['protocol'] in ('qsa-snapshots','q4-w13-snapshots')
+            and all(study[k]==control[k] for k in ('image','model','requests','argv'))
+            and len(study['requests'])==7,'RESIDENT_REFERENCE')
+    tags=[p+'-scale_corruption' for p in ('dcat','cfe')]
+    if study['protocol']=='qsa-snapshots':
+        tags=[p+'-requant_bias' for p in ('dcat','cfe')]+tags
+    require([x['label'] for x in study['loops']]==tags,'RESIDENT_LABELS')
+    anchor=control['loops'][0]['base']
+    for case in control['loops']+study['loops']:
+        for key in ('base','repeat','after'):
+            row=case[key]
+            require(len(row['tokens'])==4 and all(row[k]==anchor[k] for k in ('image','request','prompt')),
+                    'RESIDENT_ALIGNMENT')
+    rows=[]
+    for case in study['loops']:
+        base,after=case['base'],case['after']
+        pair=difference(base,after)
+        pair.update(label=case['label'],cached=[base['cached'],after['cached']])
+        pos=pair['first']
+        if pos is not None and pair['matched_cache']:
+            prefix=base['tokens'][:pos]
+            want=[base['tokens'][pos],after['tokens'][pos]]
+            controls=[]
+            for sample in control['loops']:
+                left,right=(sample[k] for k in ('base','after'))
+                if all(type(v['cached']) is int and v['cached']==base['cached']
+                       and v['tokens'][:pos]==prefix for v in (left,right)):
+                    controls.append([left['tokens'][pos],right['tokens'][pos]])
+            pair.update(aligned=len(controls),same_transition=controls.count(want),
+                        opposite_transition=controls.count(want[::-1]))
+        rows.append(pair)
+    return dict(archive=study['archive'],reference=control['archive'],protocol=study['protocol'],
+                entries=rows,position_base=0,matched_runtime_step=False,plain_cache_reset=False,
+                full_logits_available=False,causal_attribution=False,qualification_granted=False)

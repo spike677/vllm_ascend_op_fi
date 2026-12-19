@@ -36,3 +36,24 @@ class ShortControls(TestCase):
         for field in ('model','image','requests','argv'):
             with self.assertRaisesRegex(ValueError,'SHORT_SCOPE'):
                 summarize(test,x,dict(y,**{field:'other'}))
+
+    def test_persistent_direction_uses_both_cached_prefixes(self):
+        from tools.service_validation.grouped_controls import resident_controls
+        a,b=row([0,1,2,3]),row([0,1,8,3])
+        event=dict(base=a,repeat=a,after=b)
+        x=dict(protocol='q4-grouped-plain',archive='ref',image='q',model='q',
+               requests=list(range(7)),argv=['serve'])
+        ref=dict(x,loops=[event]*10+[dict(event,base=b,after=a),
+                      dict(event,base=row([9,1,2,3])),dict(event,after=dict(b,cached=1)),
+                      dict(event,after=dict(b,cached=None))])
+        study=dict(x,protocol='q4-w13-snapshots',archive='obs',
+                   loops=[dict(event,label=k+'-scale_corruption') for k in ('dcat','cfe')])
+        old=resident_controls(ref,study)
+        entry=old['entries'][0]
+        self.assertEqual((entry['aligned'],entry['same_transition'],entry['opposite_transition']),(11,10,1))
+        self.assertFalse(old['causal_attribution'] or old['qualification_granted'])
+        for prop,change in (('loops',study['loops'][::-1]),('requests',list(reversed(range(7))))):
+            with self.assertRaisesRegex(ValueError,'RESIDENT'):
+                resident_controls(ref,dict(study,**{prop:change}))
+        study['loops'][0]['after']=dict(b,cached=1)
+        self.assertNotIn('aligned',resident_controls(ref,study)['entries'][0])
