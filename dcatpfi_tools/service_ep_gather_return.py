@@ -63,12 +63,96 @@ class GatherReturn:
         self.record['dp_crop']=capture(result[:len(self.frame)])
         t['receive']=result
 
+    def before_shared_gather(self,runner,group,value,metadata,dim):
+        """Observe replicated shared weights with a TP split of the token axis."""
+        self._check()
+        t=self.call
+        rank=self.record['rank']
+        shared=runner.ascend_shared_experts
+        require('shared_dp' not in t and 'tp' not in t and len(self.tp)==2
+                and runner.routed_experts is self.site.module and group is not self.dp
+                and shared.moe_config.tp_group is group and tuple(group.ranks)==self.tp
+                and group.rank_in_group==self.tp.index(rank) and group.world_size==2
+                and shared.parallel_mode().name=='SHARED_EXPERT_DATA_PARALLEL_ONLY'
+                and shared.weights_replicated is True and runner._should_reduce_routed_before_combine()
+                and not runner._fused_output_is_reduced and not runner._shared_gate_add_enabled
+                and not runner._megamoe_shared_expert_fused and runner.routed_output_transform is None
+                and runner.routed_scaling_factor==1,'EP_SHARED_DP_BRANCH')
+        n=len(self.frame)
+        require(type(dim) is int and dim==0 and type(metadata) is tuple and len(metadata)==2
+                and all(map(natural,metadata)) and metadata==(n,(-n)%group.world_size)
+                and value.shape==((n+metadata[1])//group.world_size,self.site.hidden),
+                'EP_SHARED_DP_SPLIT')
+        t.update(shared_dp=group,shared_runner=runner)
+        self.record['shared_dp']=dict(metadata=list(metadata),send=capture(value))
+
+    def after_shared_gather(self,group,output,crop):
+        self._check()
+        t=self.call
+        n=len(self.frame)
+        require(group is t['shared_dp'] and 'shared_crop' not in t
+                and output.shape==(n+(-n)%len(self.tp),self.site.hidden)
+                and same(crop,output[:n]),'EP_SHARED_DP_CROP')
+        pieces=[capture(x) for x in output.chunk(len(self.tp),dim=0)]
+        link=self.record['shared_dp']
+        require(link['send']==pieces[group.rank_in_group],'EP_SHARED_DP_LOCAL')
+        link['parts']=pieces
+        link['crop']=capture(crop)
+        t['shared_crop']=crop
+
+    def before_routed_sum(self,group,value):
+        """Read the DP crop before TP can overwrite its storage in place."""
+        self._check()
+        t=self.call
+        require('tp' not in t and 'receive' in t and 'shared_crop' in t
+                and group is t['shared_dp'] and tuple(group.ranks)==self.tp
+                and group.rank_in_group==self.tp.index(self.record['rank'])
+                and same(value,t['receive'][:len(self.frame)]),'EP_ROUTED_SOURCE')
+        original=capture(value)
+        self.record.update(routed_pre_sum=original, bad_before_sum=(~torch.isfinite(value)).any(-1).nonzero().flatten().tolist())
+        require(original==self.record['dp_crop'],'EP_ROUTED_DRIFT')
+        self.record['tp_tail']=dict(members=list(self.tp),routed=original,send=original)
+        t.update(tp=group,routed=value)
+
+    def after_routed_sum(self,group,result):
+        self._check()
+        t=self.call
+        require(group is t['tp'] and tuple(group.ranks)==self.tp and 'reduced' not in t
+                and 'shared_crop' in t and result.shape==t['routed'].shape,'EP_ROUTED_GROUP')
+        self.record['tp_tail']['receive']=capture(result)
+        t['reduced']=result
+
+    def shared_join(self,runner,*,add_args,add_result,reader,foreach):
+        """Match actual add inputs and the first reader after the join."""
+        self._check()
+        t=self.call
+        require('reduced' in t and 'next_reader' not in t and runner is t['shared_runner']
+                and len(add_args)==2 and type(foreach) is bool
+                and runner._plain_tail_add is (not foreach),'EP_ROUTED_JOIN')
+        x,y=add_args
+        out=add_result
+        if foreach:
+            require(len(x)==len(y)==len(out)==1,'EP_SHARED_ARITY')
+            x,y,out=x[0],y[0],out[0]
+        require(same(x,t['shared_crop']) and same(y,t['reduced']) and same(out,reader)
+                and x.shape==y.shape==out.shape and x.device==y.device==out.device
+                and len({v.untyped_storage().data_ptr() for v in (x,y,out)})==3,
+                'EP_ROUTED_ADD')
+        tail=self.record['tp_tail']
+        shared=capture(x)
+        consumed=capture(y)
+        require(shared==self.record['shared_dp']['crop'] and consumed==tail['receive'],
+                'EP_ROUTED_ADD_CHANGED')
+        tail.update(consumer=consumed,shared=shared,joined=capture(out),next_read=capture(reader),
+                    mode='routed_first_foreach' if foreach else 'routed_first_add')
+        t['next_reader']=True
+
     def before_tp_sum(self,group,*,shared,add_args,add_result,value,foreach):
         """Observe at GroupCoordinator.all_reduce before delegating to the real call."""
         self._check()
         t=self.call
         rank=self.record['rank']
-        require('receive' in t and 'tp' not in t and len(self.tp)==2
+        require('receive' in t and 'tp' not in t and 'shared_dp' not in t and len(self.tp)==2
                 and tuple(group.ranks)==self.tp and group.rank_in_group==self.tp.index(rank)
                 and group is not self.dp and type(foreach) is bool
                 and len(add_args)==2,'EP_TP_GROUP')
@@ -90,7 +174,7 @@ class GatherReturn:
     def after_tp_sum(self,group,result,reader):
         self._check()
         t=self.call
-        require('tp' in t and group is t['tp'] and tuple(group.ranks)==self.tp
+        require('tp' in t and 'shared_dp' not in t and group is t['tp'] and tuple(group.ranks)==self.tp
                 and group.rank_in_group==self.tp.index(self.record['rank'])
                 and 'next_reader' not in t and same(result,reader)
                 and result.shape==t['routed'].shape,'EP_TP_READER')
@@ -98,10 +182,45 @@ class GatherReturn:
         t['next_reader']=True
 
 
+def check_shared_gather(by_rank,team):
+    """Verify physical parts in real group order. Exclude all tail padding."""
+    from fault_injection.b3.service_gate_call import expected_rows
+    from fault_injection.b3.quant_squeeze import Span
+    parts=[by_rank[r]['shared_dp']['send'] for r in team]
+    source=by_rank[team[0]]['source']
+    n=len(source)
+    pad=(-n)%len(team)
+    local=(n+pad)//len(team)
+    spans=[Span('valid',0,n)] if source[0] is not None else []
+    counts=expected_rows(spans,local,len(team),'SHARED_EXPERT_DATA_PARALLEL_ONLY')
+    first=by_rank[team[0]]['shared_dp']
+    for rank,part in zip(team,parts,strict=True):
+        record=by_rank[rank]
+        data=record['shared_dp']
+        tail=record['tp_tail']
+        size=tail['shared']['shape'][1]
+        require(all(map(natural,data['metadata'])) and data['metadata']==[n,pad]
+                and data['parts']==parts and part['shape']==[local,size]
+                and _digest(part['sha256']) and len(part['words'])==min(64,local*size)
+                and all(type(w) is int and -32768<=w<32768 for w in part['words'])
+                and data['crop']==first['crop']==tail['shared']
+                and record['routed_pre_sum']==tail['routed']==tail['send']
+                and record['local_reader']==record['final']==tail['routed']['sha256']
+                and tail['joined']==tail['next_read']
+                and len(record['source'])==n
+                and [x is not None for x in record['source']]==[x is not None for x in source],
+                'EP_SHARED_DP_RETURN')
+    return counts
+
+
 def check_returns(tp,records):
     by_rank={r['rank']:r for r in records}
     full=['tp_tail' in r for r in records]
     require(not any(full) or all(full) and all(len(t)==2 for t in tp),'EP_TP_INCOMPLETE')
+    early=['shared_dp' in r for r in records]
+    require(not any(early) or all(early) and all(full),'EP_SHARED_DP_INCOMPLETE')
+    require(all(('routed_pre_sum' in r)==e for r,e in zip(records,early,strict=True)), 'EP_SHARED_DP_INCOMPLETE')
+    shared_rows=[]
     dp_words=tp_words=add_words=0
     for engine,team in enumerate(tp):
         for rank in team:
@@ -115,15 +234,25 @@ def check_returns(tp,records):
         if not any(full):
             continue
         tails=[by_rank[i]['tp_tail'] for i in team]
-        require(tails[0]['mode']==tails[1]['mode'] in ('add','foreach'),'EP_TP_MODE')
+        modes=('routed_first_add','routed_first_foreach') if all(early) else ('add','foreach')
+        require(tails[0]['mode']==tails[1]['mode'] in modes,'EP_TP_MODE')
+        if all(early):
+            shared_rows.append(check_shared_gather(by_rank,team))
         for rank,t in zip(team,tails,strict=True):
             source=by_rank[rank]['source']
             require(all(map(natural,t['members'])) and tuple(t['members'])==team
                     and t['receive']==t['consumer']==tails[0]['receive']
                     and t['routed']['shape'][0]==len(source) and t['routed']==by_rank[rank]['dp_crop'],'EP_TP_RETURN')
-            add_words+=check_sum(t['shared'],t['routed'],t['send'],source)
+            if all(early):
+                add_words+=check_sum(t['shared'],t['receive'],t['joined'],source)
+            else:
+                add_words+=check_sum(t['shared'],t['routed'],t['send'],source)
         tp_words+=check_sum(tails[0]['send'],tails[1]['send'],tails[0]['receive'],
                             by_rank[team[0]]['source'])
+    if all(early):
+        return dict(dp_sum_words=dp_words,shared_add_words=add_words,tp_sum_words=tp_words,
+                    tp_reduction_observed=True,shared_join_observed=True,
+                    shared_rows_by_tp=shared_rows,endpoint='reader_after_routed_sum_and_shared_add')
     return dict(dp_sum_words=dp_words,shared_add_words=add_words,tp_sum_words=tp_words,
                 tp_reduction_observed=all(full),shared_join_observed=all(full),
                 endpoint='reader_after_tp_sum' if all(full) else 'first_reader_after_dp_scatter_crop')

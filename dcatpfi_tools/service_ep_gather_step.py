@@ -295,9 +295,19 @@ class GatherStep(GatherReturn,GatherReads):
                 and received.device==scatter_input.device
                 and received.shape==(self.record['extent'],self.site.hidden)
                 and same(crop,received[:n]) and same(crop,reader),'EP_GATHER_LOCAL_READER')
-        self.record.update(local_crop_read=capture(reader),
-                           bad_output=bad_rows(crop.detach().cpu()),final=_hash(crop),
-                           local_reader=_hash(reader),reads=t['physical_reads'],
+        # A routed-first all-reduce may already have overwritten the DP
+        # receive view. Only its pre-collective observation is a DP reader.
+        if 'shared_dp' in t:
+            require('next_reader' in t and 'joined' in self.record['tp_tail'],'EP_ROUTED_INCOMPLETE')
+            local=self.record['routed_pre_sum']
+            self.record.update(bad_output=self.record['bad_before_sum'],
+                               final=self.record['dp_crop']['sha256'],
+                               local_reader=local['sha256'])
+        else:
+            local=capture(reader)
+            self.record.update(bad_output=bad_rows(crop.detach().cpu()),final=_hash(crop),
+                               local_reader=_hash(reader))
+        self.record.update(local_crop_read=local,reads=t['physical_reads'],
                            returned=[None if pos is None else [i,fingerprint(pos)]
                                      for i,pos in enumerate(self.frame)])
         self.record['observation']=fingerprint(self.record)

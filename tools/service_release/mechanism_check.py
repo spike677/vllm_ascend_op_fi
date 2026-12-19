@@ -92,7 +92,17 @@ def expert_links(trace,packed):
         '~ep_gather_step:GatherStep.returned ~ep_gather_step:_checked_columns '
         '~ep_gather_return:check_sum ~ep_gather_return:check_returns '
         '~replica_target:ExpertWriteGroup.reconcile_gather_calls ~ep_gather_step:review')
-    return dict(common=common,non_sp_w4_observer=gather,
+    columns=trace.references('expert_binding:Inventory.__init__ expert_replica:whole_expert '
+        'expert_replica:describe ~replica_target:ExpertWriteGroup.column_placement '
+        '~ep_gather_step:ColumnReaders.__init__ ~ep_gather_step:ColumnReaders.applied '
+        '~ep_gather_step:ColumnReaders.begin ~ep_gather_step:ColumnReaders.complete '
+        '~ep_gather_step:ColumnReaders.stop ~replica_target:ExpertWriteGroup.stopped')
+    routed_first=trace.references('~ep_gather_return:GatherReturn.before_shared_gather '
+        '~ep_gather_return:GatherReturn.after_shared_gather ~ep_gather_return:GatherReturn.before_routed_sum '
+        '~ep_gather_return:GatherReturn.after_routed_sum ~ep_gather_return:GatherReturn.shared_join '
+        '~ep_gather_return:check_shared_gather')
+    return dict(common=common,non_sp_w4_observer=gather,whole_expert_columns=columns,
+        replicated_shared_routed_first=routed_first,
         packed_code=dict(public=None,semantic=packed,
         computation=trace.references('!primitives:offset_signed_codes expert_encoding:packed_i4_offset '
             'persistent_write:Offset.target persistent_write:translate_codes'),

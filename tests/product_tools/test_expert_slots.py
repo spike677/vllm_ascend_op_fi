@@ -1119,7 +1119,7 @@ class ExpertScaleReview(unittest.TestCase):
             m.moe_config.pcp_size=1
             # Expert zero is unchanged for one role in signed-code mode.
             m.w13_weight[0].fill_(0x77777777)
-        for name in (W4_CODE,None):
+        for name,early in ((W4_CODE,False),(None,False),(W4_CODE,True)):
             group,owners,blocks=self.fixture(2,[0],name=name,alter=initialize,sp=False,restart=True,columns=True)
             readers=[ColumnReaders(o,sys.modules['torch_npu']) for o in owners]
             self.assertTrue(all(r.sites[0].local==4 and not r.inventory.targets for r in readers))
@@ -1203,9 +1203,43 @@ class ExpertScaleReview(unittest.TestCase):
                 recv=torch.full((3,h),2,dtype=torch.bfloat16)
                 obj.after_scatter(col,recv)
                 crop=recv[:3 if real else 1]
-                # A local DP crop can be a TP partial. Only the second fixture
-                # observes an explicit shared add, TP SUM and its first reader.
-                if name is None:
+                # A local DP crop can be a TP partial. Replicated shared
+                # weights require the other ordering: TP SUM before add.
+                if early:
+                    team=tp[0 if real else 1]
+                    j=team.index(rank)
+                    peer=NS(ranks=list(team),rank_in_group=j,world_size=len(team))
+                    sh=NS(moe_config=NS(tp_group=peer),weights_replicated=True,
+                          parallel_mode=lambda:NS(name='SHARED_EXPERT_DATA_PARALLEL_ONLY'))
+                    run=NS(routed_experts=m,ascend_shared_experts=sh,
+                           _should_reduce_routed_before_combine=lambda:True,
+                           _fused_output_is_reduced=False,_shared_gate_add_enabled=False,
+                           _megamoe_shared_expert_fused=False,routed_output_transform=None,
+                           _plain_tail_add=True,routed_scaling_factor=1)
+                    splits=[torch.full(((len(crop)+1)//2,h),1+i,dtype=torch.bfloat16) for i in (0,1)]
+                    splits[1][-1].fill_(11)  # tail padding must be excluded
+                    metadata=(len(crop),1)
+                    with patch.object(run,'_shared_gate_add_enabled',True):
+                        with self.assertRaisesRegex(ValueError,'EP_SHARED_DP_BRANCH'):
+                            obj.before_shared_gather(run,peer,splits[j],metadata,0)
+                    with self.assertRaisesRegex(ValueError,'EP_SHARED_DP_SPLIT'):
+                        obj.before_shared_gather(run,peer,splits[j],(len(crop),0),0)
+                    obj.before_shared_gather(run,peer,splits[j],metadata,0)
+                    full=torch.cat(splits)
+                    shared=full[:len(crop)]
+                    with self.assertRaisesRegex(ValueError,'EP_SHARED_DP_CROP'):
+                        obj.after_shared_gather(peer,full,shared.clone())
+                    obj.after_shared_gather(peer,full,shared)
+                    with self.assertRaisesRegex(ValueError,'EP_ROUTED_SOURCE'):
+                        obj.before_routed_sum(peer,shared)
+                    obj.before_routed_sum(peer,crop)
+                    crop.fill_(4)  # original DP input 2 was saved before the in-place TP sum
+                    obj.after_routed_sum(peer,crop)
+                    merged=shared+crop
+                    with self.assertRaisesRegex(ValueError,'EP_ROUTED_ADD'):
+                        obj.shared_join(run,add_args=(shared,crop.clone()),add_result=merged,reader=merged,foreach=False)
+                    obj.shared_join(run,add_args=(shared,crop),add_result=merged,reader=merged,foreach=False)
+                elif name is None:
                     team=tp[0 if real else 1]
                     j=team.index(rank)
                     peer=NS(ranks=list(team),rank_in_group=j)
@@ -1236,9 +1270,27 @@ class ExpertScaleReview(unittest.TestCase):
             receipt=checked(reports)
             self.assertEqual(receipt['business_pairs'],3*k)
             self.assertGreater(receipt['dp_sum_words'],0)
-            self.assertEqual(receipt['tp_reduction_observed'],name is None)
-            self.assertEqual(receipt['shared_join_observed'],name is None)
-            self.assertEqual(receipt['tp_sum_words']>0,name is None)
+            for seen in (receipt['tp_reduction_observed'],receipt['shared_join_observed'],receipt['tp_sum_words']>0):
+                self.assertEqual(seen,early or name is None)
+            if early:
+                self.assertEqual(receipt['shared_rows_by_tp'],[[2,1],[0,0]])
+                self.assertEqual(receipt['endpoint'],'reader_after_routed_sum_and_shared_add')
+                for failure,reason in [('origin','EP_SHARED_DP_RETURN'),('order','EP_TP_MODE'),
+                                       ('crop','EP_SHARED_DP_RETURN'),('result','EP_SUM_VALUE')]:
+                    changed=deepcopy(reports)
+                    row=changed[1]
+                    if failure=='origin':
+                        row['shared_dp']['parts'].reverse()
+                    if failure=='order':
+                        row['tp_tail']['mode']='add'
+                    if failure=='crop':
+                        row['shared_dp']['metadata'][1]=0
+                    if failure=='result':
+                        for field in ('joined','next_read'):
+                            row['tp_tail'][field]['words'][0]=0
+                    row['observation']=fingerprint({k:v for k,v in row.items() if k!='observation'})
+                    with self.assertRaisesRegex(ValueError,reason):
+                        checked(changed)
             self.assertGreater(sum(x['remote_idle'] for x in receipt['owners']),0)
             self.assertGreater(sum(x['bad_scores'] for x in receipt['excluded_observations']),0)
             self.assertFalse(receipt['final_contribution_proven'] or receipt['qualification_granted'])
