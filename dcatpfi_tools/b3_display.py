@@ -88,7 +88,24 @@ GENERIC_MODES = {
 }
 
 
+def variant_label(rows):
+    """Display only the identity supplied consistently by the service."""
+    recipes = [r.get('recipe') or {} for r in rows]
+    if not any('primitive_id' in r for r in recipes):
+        return ''
+    signatures = [(r.get('name'),r.get('primitive_id'),r.get('semantic_version'),
+                   r.get('mode')) for r in recipes]
+    first = signatures[0]
+    if not all(s == first for s in signatures):
+        return None
+    if not all(isinstance(x,str) and x for x in first):
+        return '原语版本待实例确认'
+    return first[1]+'@'+first[2]
+
+
 def description(definition):
+    if definition.get('alternatives') and not definition.get('primitive_id'):
+        return '待实例确认',definition['relation']
     if 'semantic_version' in definition:
         return HANDLERS[definition['handler']][0], definition['relation']
     if definition['handler'] == 'generic':
@@ -192,7 +209,10 @@ def service_query(name, result):
             not all(r['value'].get('request_count_source')=='api_completed_since_enable' for r in rows)):
         count = None
     completed = str(count) if type(count) is int and count>=0 else '未记录'
-    lines = [name+' · 已开启','本次开启后已完成请求 '+completed]
+    identity = variant_label([r['value'] for r in rows])
+    if identity is None:
+        return [name+' · 各秩原语或版本不一致，请核对原件']
+    lines = [name+' · 已开启'+(' · '+identity if identity else ''),'本次开启后已完成请求 '+completed]
     for row in rows:
         value = row['value']
         report = value.get('report',{})

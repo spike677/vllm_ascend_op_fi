@@ -9,7 +9,7 @@ import sys
 import urllib.request
 import urllib.error
 import uuid
-from .b3_display import description,location,service_query
+from .b3_display import description,location,service_query,variant_label
 from .b3_public_names import PUBLIC,internal_name,row_filter,service_public_names
 from fault_injection.b3.environment import aggregate
 
@@ -171,6 +171,9 @@ def _render(values,result):
                 if values.row is not None and values.row not in e['source_rows']:continue
                 selected=[dict(rank=r.get('rank'),value=r['value']['recipes'].get(key,{})) for r in rows]
                 environment,label=environment_state(selected)
+                variant=variant_label([r['value'] for r in selected])
+                if variant is None:label='各秩原语或版本不一致'
+                elif variant:label+=' · '+variant
                 if not environment['allowed']:label+='；'+refusal_reasons(selected,environment.get('reason'))
                 warnings=any(r['value'].get('warnings') or r['value'].get('environment',{}).get('warnings') for r in selected)
                 lines.append(name+'  '+label+('；源码身份警告（见 show）' if warnings else ''))
@@ -178,6 +181,10 @@ def _render(values,result):
     if values.verb=='show':
         rows=[r['value'] for r in result['ranks']];first=rows[0]
         environment,label=environment_state(result['ranks'])
+        variant=variant_label(rows)
+        if variant is None:
+            return [name,'各秩原语或版本不一致，请核对逐秩原件']
+        if variant:label+=' · '+variant
         if not all(r.get('supported') for r in rows) or not environment['allowed']:
             return [name,label,refusal_reasons(result['ranks'],environment.get('reason') or first.get('reason'))]
         title,effect=description(first['recipe'])

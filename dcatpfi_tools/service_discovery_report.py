@@ -173,7 +173,7 @@ def _recovery_lines(options):
 
 def summarize(view, catalogue, installed, *, public=None, row=None):
     """Accept one API startup snapshot, including its archived one-item form."""
-    from fault_injection.b3.service_catalogue import TP_NAME
+    from fault_injection.b3.service_catalogue import TP_NAME, CONTRACTS, variant
 
     views = view if type(view) is list else [view]
     require(len(views) == 1 and views[0]['frontend']['api_count'] == 1, 'SINGLE_API_REQUIRED')
@@ -230,6 +230,9 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
             matched = False
         variants[name] = dict(internal=internal, source_rows=metadata['source_rows'], stage=stage,
                               positions=list(paths[0]) if matched else [], workers=checks)
+        # This is a declaration in the matching package, not a runtime hit.
+        if installed == software and internal in CONTRACTS:
+            variants[name]['declared_variant'] = variant(internal,census['profile'])
     require(variants,'NO_CATALOGUE_MATCH')
     unmapped = sorted(observed - {r['internal_name'] for r in catalogue.values()})
     from fault_injection.b3.service_expert_storage import routed_snapshot_limit
@@ -352,6 +355,9 @@ def lines(result, detail):
             label = '本次未采集，需核对普查范围'
         else:
             label = '位置未确认，需核对逐秩原因'
+        declared=item.get('declared_variant')
+        if declared:
+            label+=f" · {declared['primitive_id']}@{declared['semantic_version']}"
         yield name+' · '+label
         if detail:
             for pos in item['positions']:

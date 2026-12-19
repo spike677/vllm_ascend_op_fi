@@ -698,8 +698,14 @@ def render(bundle,model,*,index='variant-trace.json'):
           '任一变体的单点命中不能推出全部位置通过。第一列后面的名称数按公开名去重。',
           '| 库行 | 历史双入口名称 | 旧行级判定 | 当时已安装变体判定 | 复核结论或证据边界 |',
           '|---:|---:|---|---|---|']
+    attributes=bundle.get('implementation',{}).get('requirement_attributes',{})
+    current=defaultdict(list)
     if 'implementation' in bundle:
         names=bundle['implementation']['by_model'][model]
+        if attributes:
+            for x in names:
+                current[x['row']].append(x)
+            rows[3]+=" 16 类计算属性可并列。原始需求与当前变体分别列示，属性不授予机理等级。"
         rows[3]+=f" 本次核对 {len(names)} 个目录名及其源文件位置。"
     if 'evidence' in s:
         stats=s['evidence']
@@ -726,6 +732,14 @@ def render(bundle,model,*,index='variant-trace.json'):
     for v in m['rows']:
         grades='、'.join(sorted({z['recorded_grade'] for z in v['legacy_installed']}))
         note=' '.join(dict.fromkeys(x for x in (v['grade_review'],v['scope_note']) if x)) or '逐变体及部署查索引'
+        if attributes:
+            note+=f" 需求属性为{attributes[str(v['row'])]}。"
+            for x in current[v['row']]:
+                extra='、'.join(x['attributes'][1:])
+                note+=f" `{x['public']}` → `{x['primitive_id']}@{x['semantic_version']}`"
+                if extra:
+                    note+='（另涉'+extra+'）'
+                note+='。'+x.get('reason','')
         scoped=defaultdict(list)
         for item in v['selection_reviews']:
             if 'receipt_review' in item:

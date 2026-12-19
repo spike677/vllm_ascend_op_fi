@@ -133,6 +133,8 @@ def version_relation(item, declared):
         return 'no_current_binding'
     if item.get('internal', declared['internal']) != declared['internal']:
         return 'renamed'
+    if item.get('primitive_id') and item['primitive_id']!=declared.get('primitive_id'):
+        return 'different_primitive'
     if item['version'] is None:
         return 'not_recorded'
     return 'same_label' if item['version'] == declared['semantic_version'] else 'changed'
@@ -185,6 +187,8 @@ def compare_trace(trace, current_artifact, roots):
                             source_sha256=bundle['files'][item['source']],
                             version_relation=version_relation(item,desc),
                             current_version=desc['semantic_version'] if desc else None,
+                            current_primitive_id=desc.get('primitive_id') if desc else None,
+                            prior_primitive_id=item.get('primitive_id'),
                             prior_state_restored=item['state_restored'],anchors=refs,
                             qualification_granted=False))
     unique(records,lambda r:(r['model'],r['row'],r['public'],r['source'],r['prior_archive']),

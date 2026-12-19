@@ -56,6 +56,18 @@ def inventory(raw):
 
 
 class DiscoveryReport(unittest.IsolatedAsyncioTestCase):
+    async def test_sampling_declarations_are_not_worker_hits(self):
+        name='sampling.noise_bias'
+        for width,expected in ((2,'repeat_counter@3.0.0'),(8,'exponential_noise@3.1.0')):
+            raw=await startup(width)
+            cat={name:service_public_names()[name]}
+            report=summarize(raw,cat,SHA)
+            self.assertEqual(report['variants'][name]['stage'],'missing')
+            self.assertIn(expected,' '.join(lines(report,True)))
+            other=summarize(raw,cat,'a'*64)
+            self.assertNotIn('declared_variant',other['variants'][name])
+            self.assertNotIn(expected,' '.join(lines(other,True)))
+
     async def test_real_group_order_and_both_engines(self):
         for width in (1,2,8):
             raw=await startup(width)

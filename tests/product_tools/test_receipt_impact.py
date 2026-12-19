@@ -66,6 +66,8 @@ class ReceiptDifferences(TestCase):
             self.assertEqual(version_relation({'version':prior},desc),state)
         self.assertEqual(version_relation({'version':'1.0','internal':'b'},desc),'renamed')
         self.assertEqual(version_relation({},None),'no_current_binding')
+        self.assertEqual(version_relation(dict(version='1.0',primitive_id='repeat_counter'),
+            dict(desc,primitive_id='exponential_noise')),'different_primitive')
 
     def test_do_not_guess_missing_original_or_load_changed_bytes(self):
         d = self.root / 'artifact-dev1'

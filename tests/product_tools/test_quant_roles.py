@@ -12,6 +12,36 @@ from fault_injection.b3.service_quant_roles import EDGES, semantics, signed_offs
 
 
 class QuantRoles(unittest.TestCase):
+    def test_compat_name_retains_resolved_primitive_in_service_views(self):
+        from dcatpfi_tools.b3_cli import parse,render
+        from dcatpfi_tools.b3_public_names import service_public_names
+        from dcatpfi_tools.b3_display import variant_label
+        from fault_injection.b3.service_catalogue import describe, SAMPLING_NAME, variant
+        name='sampling.noise_bias'
+        public=service_public_names()[name]
+        self.assertEqual(public['internal_name'],SAMPLING_NAME)
+        default=describe(SAMPLING_NAME)
+        self.assertIsNone(default['semantic_version'])
+        self.assertIsNone(default['primitive_id'])
+        self.assertEqual(set(default['alternatives']),{'q4','v41'})
+        self.assertEqual(default['gain_scope'],'catalogue_default_only')
+        self.assertEqual(default['gain'],CONTRACTS[SAMPLING_NAME].gain)
+        self.assertEqual(default['alternatives']['v41']['gain'],65536)
+        for m,tag in (('q4','repeat_counter@3.0.0'),('v41','exponential_noise@3.1.0')):
+            recipe=describe(SAMPLING_NAME,m)
+            self.assertEqual(dict(variant(SAMPLING_NAME,m),gain=recipe['gain']),default['alternatives'][m])
+            entry=dict(recipe=recipe,supported=True,owner='one')
+            for cmd in ('show','query','list'):
+                item=dict(recipes={SAMPLING_NAME:entry}) if cmd=='list' else entry
+                result=dict(service=True,ranks=[dict(rank=i,value=item) for i in range(2)],
+                            public_catalogue={name:public},exit_code=0)
+                args=[cmd,name] if cmd!='list' else [cmd]
+                self.assertIn(tag,' '.join(render(parse(args),result)),cmd)
+            self.assertIsNone(variant_label([entry,{'recipe':default}]))
+            self.assertIsNone(variant_label([entry,{}]))
+        with self.assertRaisesRegex(ValueError,'VARIANT_UNRESOLVED'):
+            variant(SAMPLING_NAME,None)
+
     def test_mode_to_actual_unit(self):
         rows=contract_rows()
         self.assertEqual((len(rows),len({r['row'] for r in rows})),(9,8))

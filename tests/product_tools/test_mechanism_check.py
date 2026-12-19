@@ -40,6 +40,25 @@ class MechanismCheck(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'SOURCE_DRIFT'):
             original_rows(self.causal,self.source+b' ')
 
+    def test_operator_and_binding_distinctions(self):
+        from tools.service_validation.implementation_map import analysis,reviewed_attributes
+        labels=reviewed_attributes()
+        self.assertEqual((len(labels),len(set(labels.values()))),(41,16))
+        models=product()
+        pairs={m:{d['public']:analysis(m,d) for d in desc.values()} for m,desc in models.items()}
+        for public,distinct in (('sampling.noise_bias',True),('kv.misdirect.previous_seed',True),
+                ('kv.misdirect.in_block',False),('kv.tail_corruption',False),
+                ('kv.key_quant.int4.token_post',False),('projection.nonfinite',False)):
+            left,right=(pairs[m][public] for m in ('q4','v41'))
+            self.assertEqual(left['primitive_id']!=right['primitive_id'],distinct)
+            self.assertNotEqual(left['reason'],right['reason'])
+        sample=next(d for d in models['q4'].values() if d['row']==24)
+        self.assertEqual(analysis('q4',sample)['attributes'],['采样随机性错误','索引与映射错误'])
+        with self.assertRaisesRegex(ValueError,'VARIANT_DRIFT'):
+            analysis('v41',sample)
+        with self.assertRaisesRegex(ValueError,'VARIANT_DRIFT'):
+            analysis('q4',dict(sample,semantic_version='3.1.0'))
+
     def test_separate_variants_and_missing_site(self):
         class Names:
             def references(self,refs):

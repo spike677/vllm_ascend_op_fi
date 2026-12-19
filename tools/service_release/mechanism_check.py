@@ -42,6 +42,11 @@ def original_rows(causal,source):
 def edge_map(model,rows,descriptors,plans,trace,quant):
     """Join by public variant, never by the best historical result for a row."""
     seen=set()
+    if __package__:
+        from tools.service_validation.implementation_map import analysis,reviewed_attributes
+    else:
+        from implementation_map import analysis,reviewed_attributes
+    labels=reviewed_attributes()
     by_row={r['row']:[] for r in rows}
     for name,desc in descriptors.items():
         public=desc['public']
@@ -58,11 +63,13 @@ def edge_map(model,rows,descriptors,plans,trace,quant):
                 desc['consumer_role'] and desc['semantic_version'],'UNRESOLVED_SITE')
         stage=dict(name=name,public=public,semantic_version=desc['semantic_version'],
                    mode=mode,descriptor=digest(desc),calculation=funcs,shared_adapter=common,
+                   **analysis(model,desc),
                    model_adapter=local,consumer_role=desc['consumer_role'],
                    declared_reader=desc['consumer'],reuse=plan.reuse)
         if name in quant:
             entry,edge=quant[name]
             require(public==entry['public'] and entry['row']==row and mode==entry['mode'] and
+                    stage['primitive_id']==edge['primitive'] and
                     entry['unit']==edge['unit'] and edge['version']==stage['semantic_version']
                     and edge['computation']==desc['relation'] and edge['invariant']==desc['invariant']
                     and edge['parameter']==dict(value=desc['gain'],type=type(desc['gain']).__name__),
@@ -70,7 +77,8 @@ def edge_map(model,rows,descriptors,plans,trace,quant):
             stage['edge']=digest(edge)
         by_row[row].append(stage)
     require(set(quant)<=descriptors.keys(),'QUANT_COMMANDS')
-    return [dict(row=r['row'],original=digest(r['source']),principle=digest(r['principle']),
+    return [dict(row=r['row'],attributes=[labels[r['row']]],original=digest(r['source']),
+                 binding_limits=r['prior_bindings'][model]['limits'],principle=digest(r['principle']),
                  semantic_site=digest(r['semantic_site']),historical_binding=digest(r['prior_bindings'][model]),
                  variants=by_row[r['row']],status='catalogue_only' if by_row[r['row']] else 'no_catalogue_variant')
             for r in rows]
@@ -118,7 +126,7 @@ def inspect(wheel,causal,source):
     # The parent passes a verified, reproducible archive in a fresh interpreter.
     # Neither the checkout nor its environment may supply a runtime dependency.
     from contract_trace import product
-    from implementation_map import Index,locations
+    from implementation_map import Index,locations,REVIEW,SECONDARY
     from fault_injection.b3 import service_catalogue,service_projection_plan as plan
     from fault_injection.b3.service_quant_roles import W4_CODE,EDGES,semantics
     from dcatpfi_tools.b3_public_names import service_public_names
@@ -140,6 +148,8 @@ def inspect(wheel,causal,source):
         for model,descriptors in catalogue.items():
             require(all(d['row'] in commands[d['public']]['source_rows'] for d in descriptors.values()),
                     'PUBLIC_ROW')
+            require(set(REVIEW)<={d['public'] for d in descriptors.values()} and
+                    set(SECONDARY)<=plans.keys(),'ANALYSIS_STALE')
             report[model]=edge_map(model,rows,descriptors,plans,index,quant)
         expert=expert_links(index,semantics(W4_CODE))
         require(expert['packed_code']['semantic']['encoding_bits']==4 and

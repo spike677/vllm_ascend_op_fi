@@ -360,7 +360,7 @@ CONTRACTS[ROUTING_NAME] = Contract('router_round',3,'1.0.0',
 
 
 def model_contract(c, model):
-    """Only the deployed reader determines whether an independent V is available."""
+    """Resolve the variant before selecting its operand and reader."""
     if model=='v41' and c.role==SAMPLING:
         return replace(c,mode='exponential_noise',gain=65536,version='3.1.0',
             relation_template='将有效随机行的奇数词表列指数噪声放大 {gain} 倍后用于真实概率除法',
@@ -396,6 +396,27 @@ def model_contract(c, model):
     raise ValueError('SERVICE_UNKNOWN_JOINT_ROLE')
 
 
+def operation(c):
+    """Stable computation, separate from the deployment's operand binding."""
+    if c.role == PROJECTION:
+        from .service_quant_roles import EDGES
+        return EDGES[c.mode].operation
+    return c.mode
+
+
+def variant(name, model):
+    """A public name alone cannot identify an intervention."""
+    if model not in ('q4','v41') and CONTRACTS[name].role in (MAIN_CACHE, SAMPLING, NONFINITE):
+        raise ValueError('SERVICE_VARIANT_UNRESOLVED')
+    c = model_contract(CONTRACTS[name], model)
+    primitive = operation(c)
+    # These two historical recipes differ even in the write and compensation.
+    # They cannot share a primitive just because they use the old command.
+    if name == PREVIOUS_SEED:
+        primitive = {'q4':'misdirect_k_preserve_v','v41':'swap_joint_kv'}[model]
+    return dict(primitive_id=primitive,semantic_version=c.version,mode=c.mode)
+
+
 def describe(name, model=None, site=None):
     c = model_contract(CONTRACTS[name],model)
     # Unknown model identities can list the catalogue without inventing a reader.
@@ -417,6 +438,18 @@ def describe(name, model=None, site=None):
     result['legacy_scope'] = result['scope']
     result['scope'] = site
     result['role'] = c.role.key
+    if model is None and c.role in (MAIN_CACHE, SAMPLING, NONFINITE):
+        # No deployment was supplied. Keep both possible definitions in a
+        # catalogue view and never project a concrete variant onto a receipt.
+        # Legacy capability readers expect the base gain. Its interpretation
+        # is explicitly unbound until the concrete variant has been selected.
+        result.update(primitive_id=None, semantic_version=None, mode=None,
+                      gain_scope='catalogue_default_only', handler=None,
+                      relation='等待实例识别计算对象和实际分支', invariant=None, metric=None,
+                      alternatives={k:dict(variant(name,k),gain=model_contract(c,k).gain)
+                                    for k in ('q4','v41')})
+    else:
+        result.update(variant(name,model))
     return result
 
 

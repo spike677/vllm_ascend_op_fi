@@ -216,6 +216,96 @@ def _check(ok,reason):
         raise ValueError(reason)
 
 
+# Reviewed analytical labels from the 16-way comparison. They carry no
+# dispatch, eligibility, or mechanism grades. The historical primary label
+# stays on the requirement even when a variant is only an output proxy.
+PRIMARY = (
+    ('配置和制品错误', (1,4,5,29,36)),
+    ('数值编码与重量化', (2,9,10,11,12,37)),
+    ('操作数精度损失', (3,14,16,32)),
+    ('尺度损坏与传递错误', (21,31)),
+    ('索引与映射错误', (6,8,22)),
+    ('专家与路由错误', (7,13)),
+    ('存储别名错误', (15,27)),
+    ('计算几何参数错误', (17,)),
+    ('归一化计算错误', (18,30)),
+    ('归约与分区错误', (19,28,33,35)),
+    ('输入来源错误', (20,)),
+    ('中间精度与溢出', (23,34,39)),
+    ('采样随机性错误', (24,)),
+    ('通信数据错误', (25,38)),
+    ('写入目的错误', (26,40)),
+    ('存储内容损坏', (41,)),
+)
+
+
+def reviewed_attributes():
+    by_row={n:label for label,numbers in PRIMARY for n in numbers}
+    _check(len(set(by_row.values()))==16 and
+            sorted(n for _,numbers in PRIMARY for n in numbers)==list(range(1,42)),
+            'ANALYSIS_COVERAGE')
+    return by_row
+
+
+# Secondary attributes describe the reviewed variant, never the whole row.
+# Use explicit labels, not token matching on the public name.
+SECONDARY = {
+    'saturation': ('尺度损坏与传递错误',),
+    'shared_int8': ('尺度损坏与传递错误',),
+    'requant_scale': ('尺度损坏与传递错误',),
+    'key_post_int4': ('数值编码与重量化',),
+    'previous': ('索引与映射错误',),
+    'image_previous': ('索引与映射错误',),
+    'repeat_counter': ('索引与映射错误',),
+    'reverse_bf16': ('中间精度与溢出',),
+    'local_int8_sum': ('数值编码与重量化','操作数精度损失'),
+    'misdirect_k': ('索引与映射错误',),
+    'misdirect_kv': ('索引与映射错误',),
+    'router_round': ('操作数精度损失',),
+    'patch_input_e4m3fn': ('数值编码与重量化',),
+}
+
+# Scope of the audit for commands where the same spelling conceals a
+# different operation, damaged object, stage or natural propagation.
+REVIEW = {
+    'sampling.noise_bias': {
+        'q4': ('repeat_counter','3.0.0','different_cause','复用随机位置计数，保留业务位置和概率。'),
+        'v41': ('exponential_noise','3.1.0','different_cause','改变真实概率除法的指数噪声除数。')},
+    'kv.key_quant.int4.token_post': {
+        'q4': ('key_post_int4','2.0.0','operand_binding','独立旋转后 K 的低精度表示，不改 V。'),
+        'v41': ('key_post_int4','2.1.0','operand_binding','旋转后联合 KV 后缀，聚合值也可能改变。')},
+    'projection.nonfinite': {
+        'q4': ('output_inf','3.0.0','proxy_site','词表投影输出异常传入汇聚，内部溢出未证。'),
+        'v41': ('output_inf','3.2.0','proxy_site','共享专家归约结果异常传入加法，内部溢出未证。')},
+    'kv.misdirect.in_block': {
+        'q4': ('misdirect_kv','3.0.0','operand_binding','共用映射的 K 和 V 同时错址，保留受控旧值。'),
+        'v41': ('misdirect_kv','3.1.0','operand_binding','联合 KV 物理写错址，保留受控旧值。')},
+    'kv.misdirect.previous_seed': {
+        'q4': ('misdirect_k_preserve_v','2.0.0','different_write','补偿 V 后仅 K 错址。'),
+        'v41': ('swap_joint_kv','2.1.0','different_write','联合 KV 双槽交换，不能证明独立 K 错址。')},
+    'kv.tail_corruption': {
+        'q4': ('tail_column','3.0.0','operand_binding','已发布的独立 V 各头尾列损坏，读后恢复。'),
+        'v41': ('tail_column','3.1.0','operand_binding','已发布的联合 KV 尾列损坏，打分和聚合均可能受影响。')},
+}
+
+
+def analysis(model,desc):
+    from fault_injection.b3.service_catalogue import variant
+    identity=variant(desc['name'],model)
+    _check(all(desc.get(k)==v for k,v in identity.items()),'VARIANT_DRIFT')
+    labels=reviewed_attributes()
+    categories=[labels[desc['row']],*SECONDARY.get(desc['mode'],())]
+    _check(len(set(categories))==len(categories) and set(categories)<=set(labels.values()),
+           'ATTRIBUTE_DRIFT')
+    info=dict(attributes=categories,primitive_id=identity['primitive_id'])
+    if desc['public'] in REVIEW:
+        primitive,version,scope,reason=REVIEW[desc['public']][model]
+        _check((primitive,version)==(identity['primitive_id'],identity['semantic_version']),
+               'VARIANT_REVIEW_REQUIRED')
+        info.update(difference=scope,reason=reason)
+    return info
+
+
 def _path(stem):
     if stem.startswith('~'):
         return 'dcatpfi_tools/service_'+stem[1:]+'.py'
@@ -315,7 +405,7 @@ def source_map(root,wheel,build,installed,bundle):
                         selections[task] = dict(calculation=trace.references(compute),
                             common_context=trace.references(shared),model_context=trace.references(specific))
                     records.append(dict(row=desc['row'],public=public,internal=desc['name'],
-                        selection_context=selections,
+                        selection_context=selections,**analysis(model,desc),
                         semantic_version=desc['semantic_version'],primitive=mode,
                         gain=desc['gain'],gain_type=type(desc['gain']).__name__,
                         adapter=desc['adapter_version'],role=desc['consumer_role'],
@@ -333,6 +423,7 @@ def source_map(root,wheel,build,installed,bundle):
             by_model[model]=records
         _check(used==plans.keys(), 'STALE_LOCATIONS')
     return dict(scope='static_review_of_packaged_sources',commit=build['commit'],
+                requirement_attributes={str(k):v for k,v in reviewed_attributes().items()},
                 wheel=build['sha256'],installed_code=installed['implementation'],modules=trace.files,
                 functions=trace.functions,by_model=by_model,qualification_granted=False)
 
