@@ -154,6 +154,14 @@ def verify(z,refs,old):
             paths[key]=name
             trees[key]=ast.parse(raw,filename=name)
     check('fault_injection/b3/projection_targets.json' in items,'MISSING_TARGET_PLAN')
+    # Earlier wheels retain their own interface. If the new preflight
+    # is present its independent, non-executable reference is mandatory.
+    key='fault_injection.b3.service_v41_stack'
+    if key in trees:
+        pinned=[literal(n.value) for n in trees[key].body if isinstance(n,ast.Assign)
+                and any(getattr(t,'id',None)=='RESOURCE_SHA' for t in n.targets)]
+        resource='fault_injection/b3/v41_stack_034.json'
+        check(resource in items and pinned==[items[resource]],'V41_SOURCE_BASELINE')
     rows=inventory(refs,old,items)
     graph,dynamic=dependencies(paths,trees,rows)
     entries=[k for k in names if k.endswith('.dist-info/entry_points.txt')]

@@ -3,6 +3,7 @@ import os
 import secrets
 
 from .service_control import Controller
+from fault_injection.b3.service_v41_stack import CORE_032 as STACK
 from .service_replicas import require, launch
 
 
@@ -86,15 +87,3 @@ def worker_group(worker, identity, pc, world, tp, dp, ep):
                  group_members(ep,rank,2)==identity['ep']==members)
             and group_members(dp,rank,1)==[rank], 'SINGLE_GROUP_DRIFT')
     return dict(rank=rank,world=members,run=launch(),engine=0)
-
-
-STACK = {
-    "v1/engine/core.py": "458fd729771681b124d3a4d5b1c575f689bf789a5e0c8cc9f5c524eb6ec84f87",
-    "v1/engine/core_client.py": "386b528a69029507f80a2df4d6df2a4fa6ba2ba811501dc3449ceea58b5cd90a",
-    "v1/core/sched/scheduler.py": "d9a39870286c424cef2fc0730e24092ee3df67e848608e2278944846bab804ae",
-    "v1/core/block_pool.py": "6d1e0d89b43e3b2ae396906b9c2f0551dbe192b60d05f8c1ca2d93a91bbbeea3",
-    "v1/core/kv_cache_coordinator.py": "efd7193391197c555ebc0c8f2b593a6c4cb5b7da2978cd57414c0b71170f5971",
-    "v1/core/encoder_cache_manager.py": "7ac571f00af4fb2ac7f0ef1206ca5c380043676adefd0cff242dd7142806dbc3",
-    "config/parallel.py": "e8dcfb67c1ace957dcc7e12569ee62eb0f983aec3901fdef27c13014cea4b760",
-    "v1/engine/async_llm.py": "3491dde64ef226b9f65e4341c944615cf6ebd23de3210293dc66767c4c18365c"
-}

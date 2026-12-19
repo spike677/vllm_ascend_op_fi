@@ -30,6 +30,8 @@ def checked_replica(identity, expected):
     model,width=expected
     group=identity['replica']
     runtime=identity['runtime']
+    if model=='v41' and runtime.get('runner')=='v2':
+        require(False,'PAIRED_WORKER_LAYOUT_V41_V2_READ_ONLY')
     require(replica_shape(model,width) and identity['profile']==group['profile']==model
             and len(group['tp'])==runtime['tp_size']==width
             and len(group['world'])==len(group['ep'])==2*width

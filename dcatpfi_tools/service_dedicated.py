@@ -35,8 +35,14 @@ def verified_stack():
     require(service_native._registered is None and not hasattr(EngineCoreProc,'dcat_service_boundary'),
             'ENGINE_PATCH')
     expected=single.STACK if v41() else STACK
-    for name,digest in expected.items():
-        require(hashlib.sha256((root/name).read_bytes()).hexdigest()==digest,'SOURCE_DRIFT_'+name)
+    measured={name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in expected}
+    if measured!=expected:
+        kind=''
+        if v41():
+            from fault_injection.b3.service_v41_stack import core_status
+            kind='_'+core_status(measured)
+        first=next(key for key in expected if measured[key]!=expected[key])
+        require(False,'SOURCE_DRIFT_'+first+kind)
     return expected
 
 
