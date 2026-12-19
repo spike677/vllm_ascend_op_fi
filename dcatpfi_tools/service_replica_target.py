@@ -367,3 +367,99 @@ def query_inventory(census, identities, rows):
                 local_readers=[dict(**edges[i], **bound[i]) for i in valid],
                 candidate_only=bool(valid), complete=len(valid)==len(edges),
                 calls_observed=False, control_enabled=False, qualification_granted=False)
+
+def expert_inventory(census, identities, rows, *, prior=None):
+    """Join the pinned local slot lists in EP order, independent of TP/engine order.
+
+    Only assess a nonredundant linear placement. The read-only observation
+    cannot establish dispatcher order, actual consumption or the current owner
+    of a later write. Different policies retain a per-layer diagnostic.
+    """
+    from fault_injection.b3.service_expert_ownership import Placement, natural
+    from fault_injection.b3.service_projection_plan import installed
+
+    manifest, doc = installed()
+    profile = census['profile']
+    plan = doc['models'][profile]
+    geometry = plan['geometry']
+    count = geometry['num_experts' if profile=='q4' else 'n_routed_experts']
+    families = [x for x in plan['families'] if x['role']=='experts']
+    encoding, = {x['format'] for x in families}
+    layers = sorted(i for x in families for i in x['layers'])
+    require(layers and len(set(layers))==len(layers),'EP_DECLARED_LAYERS')
+    ep = census['ep']
+    tp = census['tp']
+    members = tp[0]+tp[1]
+    require(len(set(ep))==len(members) and set(ep)==set(members),'EP_ROSTER')
+    roots = []
+    tables = {}
+    for rank, identity, row in zip(members,identities,rows,strict=True):
+        require(rank==row['rank']==identity['rank'] and row['run']==census['run']
+                and row['boot']==identity['boot']==census['boots'][rank]
+                and identity['ep']==ep and identity['tp']==tp[row['engine']]
+                and row['engine']==identity['replica']['engine'],'EP_WORKER')
+        report = row['projection_inventory']
+        proof = inventory_receipt(identity,report)
+        facts = report.get('expert_slots') or {}
+        data = {k:v for k,v in facts.items() if k!='sha256'}
+        require(proof['manifest']==manifest and proof['scope']==plan['scope']
+                and facts.get('sha256')==fingerprint(data)
+                and natural(data['rank']) and data['rank']==rank and data['boot']==row['boot']
+                and data['ep']==ep and all(map(natural,data['ep']))
+                and data['binding']==proof['binding'] and data['encoding']==encoding
+                and data['expert_count']==count, 'EP_PIN_'+str(rank))
+        declared = {r['layer']:r for r in report['records'] if r['role']=='experts'}
+        require(sorted(declared)==[f['layer'] for f in data['layers']]==layers
+                and all(natural(f['layer']) for f in data['layers']), 'EP_LAYER_SET')
+        tables[rank] = {f['layer']:(f,declared[f['layer']]) for f in data['layers']}
+        roots.append(dict(rank=rank,boot=row['boot'],binding=proof['binding'],digest=facts['sha256']))
+    if prior is not None:
+        require(prior.get('workers')==roots,'EP_PLACEMENT_DRIFT')
+
+    epoch = fingerprint(dict(service=census['run'],workers=roots,ep=ep,policy='dense-static'))
+    ref = Placement.contiguous(epoch=epoch,members=ep,experts=count)
+    expected = dict(zip(ep,ref.slots,strict=True))
+    checked, unresolved = [], {}
+    for layer in layers:
+        observations, gaps, layouts = [], [], set()
+        for rank in ep:
+            data, recorded = tables[rank][layer]
+            try:
+                require(not data.get('reason') and recorded.get('path') and not recorded['aliases'],
+                        data.get('reason') or 'EP_MISSING_OR_ALIASED')
+                slots = data['slots']
+                ids = data['physical_ids']
+                require(natural(slots) and slots==len(ids)==len(expected[rank])
+                        and all(natural(i) and i<count for i in ids) and len(set(ids))==slots,
+                        'EP_SLOT_IDS')
+                form = data['storage_form']
+                require(natural(data['intermediate']) and data['intermediate']>0
+                        and data['hidden']==geometry['hidden_size']
+                        and (data['sp'] is None or type(data['sp']) is bool)
+                        and (form=='packed_w4' if encoding=='W4A8_DYNAMIC' else
+                             encoding=='W8A8_DYNAMIC' and form in ('mega_views','stacked','listed')),
+                        'EP_REPRESENTATION')
+                layouts.add((form,data['intermediate'],data['sp'],recorded['method']))
+                mapping = [-1]*count
+                for slot, physical in enumerate(ids):
+                    mapping[physical] = slot
+                require(tuple(ids)==expected[rank],'EP_OWNER_LOCATION')
+                observations.append(dict(epoch=epoch,ep=ep,rank=rank,mapping=mapping,slots=slots))
+            except (KeyError,TypeError,ValueError) as exc:
+                gaps.append(dict(rank=rank, reason=str(exc)[:120]))
+        if gaps:
+            unresolved[str(layer)]=gaps
+            continue
+        if len(layouts)!=1:
+            unresolved[str(layer)]=[dict(reason='EP_ROLE_DRIFT')]
+            continue
+        placement = Placement.verify(epoch=epoch,members=ep,placements=expected,
+                observations=observations,physical_to_logical=ref.physical_to_logical,experts=count)
+        form, width, sp, method = layouts.pop()
+        checked.append(dict(layer=layer,placement=placement.identity,storage_form=form,
+                            intermediate=width,sp=sp,method=method))
+    return dict(workers=roots,manifest=manifest,encoding=encoding,declared=len(layers),
+                checked=checked,unresolved=unresolved,complete=not unresolved,
+                physical_slots=[dict(rank=r,physical_ids=list(expected[r])) for r in ep] if checked else [],
+                actual_dispatch=None,consumption_proven=False,recovery_proven=False,
+                qualification_granted=False,control_enabled=False)

@@ -45,6 +45,69 @@ def _site(rank, fact, report, tp):
     return dict(stage='unresolved', reason=reason, paths=[])
 
 
+def _recovery_options(census, variants):
+    """Return pre-write constraints only. Startup has no drained owner or permission."""
+    from fault_injection.b3.service_projection_plan import contract_rows
+    from fault_injection.b3.service_snapshot_budget import BUDGET, OBJECT
+
+    declarations = {r['name']:r for r in contract_rows() if r['mode'] in BUDGET}
+    inventory = census.get('query_inventory') or {}
+    storage = inventory.get('storage') or {}
+    result = {}
+    for public, variant in variants.items():
+        contract = declarations.get(variant['internal'])
+        if contract is None:
+            continue
+        mode = contract['mode']
+        snapshot = dict(strategy=contract['recovery'], rank_limit=BUDGET[mode],
+                        object_limit=OBJECT[mode], headroom_verified=False,
+                        static_scope='UNVERIFIED', all_workers_bytes=None)
+        if storage.get('complete') and not inventory.get('reason'):
+            exceeds = any(not w['modes'][mode]['within_scope'] for w in storage['workers'])
+            snapshot.update(static_scope='QUERY_AND_INDEX_ONLY',
+                            static_status='LIMIT_EXCEEDED' if exceeds else 'WITHIN_STATIC_LIMITS',
+                            all_workers_bytes=storage['all_workers_bytes'][mode])
+        # Use the profile only to explain the reference policy. A matching profile,
+        # an inventory or a size estimate cannot establish a live stack identity.
+        if census['profile']=='q4':
+            full = dict(reference='q4', strategy='RESTART_REQUIRED',
+                        requires_restart_authorization=True, dedicated_only=True,
+                        release_after_clean=False, counts_as_online_clean=False,
+                        proof=['new_engine_and_worker_boots','original_load_source',
+                               'fresh_caches','successful_new_request'])
+        elif census['profile']=='v41':
+            full = dict(reference='v41', strategy='NATIVE_RELOAD_PENDING',
+                        requires_no_write_control=True, service_interruption=True,
+                        proof=['actual_loader_and_artifact','all_participants',
+                               'weights_and_derived_layout','cache_invalidation',
+                               'rebind','successful_new_request'])
+        else:
+            full = dict(reference=None, strategy='UNVERIFIED')
+        result[public] = dict(mode=mode, semantic_version=contract['version'],
+                              snapshot=snapshot, full_scope=full, selected_strategy=None,
+                              automatic_fallback=False, release_authorized=False,
+                              recovery_proven=False, control_enabled=False)
+    return result
+
+
+def _recovery_lines(options):
+    if not options:
+        return
+    yield '持久改写须在注入前按目标栈和范围选定恢复方式。只读报告不选择策略，失败时保持隔离。'
+    for public, option in options.items():
+        snap = option['snapshot']
+        yield (f"{public} · 快照每秩上限 {snap['rank_limit']:,} 字节，"
+               f"单对象上限 {snap['object_limit']:,} 字节。写前须核对所有分片与全组可用容量。")
+    policies = {option['full_scope']['strategy'] for option in options.values()}
+    if 'RESTART_REQUIRED' in policies:
+        yield ('Qwen4 当前参考栈全范围需重启（RESTART_REQUIRED）。仅限获准重启的专用实例。'
+               'clean 后仍须隔离，待重启后核对新实例全员身份、原始加载来源、缓存和新请求。'
+               '重启恢复单列，不计在线 clean。')
+    if 'NATIVE_RELOAD_PENDING' in policies:
+        yield ('V4.1 全范围原生重载待现场验证。重载期间服务会暂停，大模型可能耗时较长。'
+               '须先做无注入对照，核对真实加载器、制品、全组完成、派生布局、缓存失效、重新绑定和新请求。')
+
+
 def summarize(view, catalogue, installed, *, public=None, row=None):
     """Accept one API startup snapshot, including its archived one-item form."""
     from fault_injection.b3.service_catalogue import TP_NAME
@@ -112,12 +175,14 @@ def summarize(view, catalogue, installed, *, public=None, row=None):
     return dict(run=census['run'], operation=census['operation'], port=census['port'],
                 hardware=sample['hardware'], runtime={k:sample['runtime'].get(k) for k in dimensions},
                 tp_inventory=tp_inventory, query_inventory=census.get('query_inventory'),
+                expert_inventory=census.get('expert_inventory'),
                 profile=census['profile'], api_count=census['api_count'], lb=census['lb'],
                 engines=front['engines'], tp=census['tp'], ep=census['ep'], workers=workers,
                 prefix=census['prefix'], async_scheduling=census['async_scheduling'],
                 development_only=census['development_only'], versions=first['identity'][0]['versions'],
                 captured_implementation=software, installed_implementation=installed,
                 same_implementation=installed==software, variants=variants, inventory=inventories,
+                recovery_options=_recovery_options(census,variants),
                 unmapped=unmapped, control_enabled=False, qualification_granted=False,
                 calls_observed=False, state_unchanged=True, exit_code=0)
 
@@ -174,8 +239,21 @@ def lines(result, detail):
         yield '投影清单摘要与当前安装包不符，请按采集版本核对位置。'
     if result.get('tp_inventory') and result['tp_inventory'].get('reason'):
         yield 'TP 通信候选未证实，'+result['tp_inventory']['reason']
+    experts = result.get('expert_inventory')
+    if experts:
+        if experts.get('reason'):
+            yield '专家分片待核，'+experts['reason']
+        else:
+            yield (f"{experts['encoding']} 专家槽 · {len(experts['checked'])}/{experts['declared']} 层"
+                   '符合静态连续分片。每步实际派发、读者和恢复待验。')
+            if detail:
+                for layer, gaps in experts['unresolved'].items():
+                    for gap in gaps:
+                        who = f"秩 {gap['rank']} " if 'rank' in gap else ''
+                        yield f"  第 {layer} 层 · {who}{gap['reason']}"
     if result.get('query_inventory'):
         yield from _query_lines(result['query_inventory'], detail)
+    yield from _recovery_lines(result.get('recovery_options'))
     yield '本次只读。实际调用、消费和恢复尚需验证，未取得写入资格。'
     for name, item in result['variants'].items():
         stage = item['stage']

@@ -132,3 +132,94 @@ def split_inventory(cache, fmt):
                              exceeds_object=kind in OBJECT and info[2]>OBJECT[kind])
         entries.append(dict(layer=layer,path=pin.path,fields=fields))
     return dict(result,layout=entries)
+
+def _slot_fact(pin, group, n, hidden, inner, encoding):
+    """Read only the short integer routing map. Never move an operand or a scale."""
+    import torch
+    from .service_expert_ownership import local_experts, natural, require
+    layer = pin.methods[0]
+    cfg = layer.moe_config
+    ep = group['ep']
+    slots = cfg.num_local_experts
+    # The FFN owns whole experts here. Service TP is checked separately in
+    # the roster and may have more than one member in each replica.
+    require(all(natural(getattr(cfg,k,None)) for k in ('ep_size','ep_rank','dp_size','dp_rank',
+            'tp_size','tp_rank','num_experts')) and cfg.ep_size==len(ep) and cfg.ep_rank==ep.index(group['rank'])
+            and cfg.dp_size==len(group['dp']) and cfg.dp_rank==group['engine']
+            and cfg.tp_size==1 and cfg.tp_rank==0, 'EP_LAYER_GROUP')
+    require(natural(slots) and slots*len(ep)==n and cfg.num_experts==n
+            and getattr(layer,'global_redundant_expert_num',None)==0
+            and not getattr(layer,'dynamic_eplb',False)
+            and getattr(layer,'log2phy',None) is None
+            and not getattr(layer,'mix_placement',False)
+            and getattr(getattr(layer,'router',None),'eplb_state',None) is None,
+            'EP_DYNAMIC_OR_MIXED_PLACEMENT')
+    mapping = layer.ascend_expert_map
+    fields = {label:value for label,value,_ in pin.pointers}
+    require(isinstance(mapping,torch.Tensor) and fields.get('ascend_expert_map') is mapping
+            and mapping.dtype in (torch.int32,torch.int64) and mapping.shape==(n,)
+            and mapping.is_contiguous() and mapping.storage_offset()==0
+            and mapping.untyped_storage().nbytes()==n*mapping.element_size()
+            and all(value.device!=mapping.device or
+                    value.untyped_storage().data_ptr()!=mapping.untyped_storage().data_ptr()
+                    for label,value in fields.items() if label!='ascend_expert_map'),
+            'EP_LAYER_MAP')
+    require(natural(inner) and inner and natural(hidden) and hidden,'EP_LAYER_WIDTH')
+    if encoding=='W4A8_DYNAMIC':
+        from .service_expert_binding import dimensions
+        # Layout validation belongs to the stack. A CPU fixture has no NPU format.
+        def fmt(t):
+            if t is mapping and t.device.type=='cpu':
+                return 2
+            import torch_npu
+            return torch_npu.get_npu_format(t)
+        dimensions(pin,slots,hidden,inner,fmt,mapping=mapping)
+        form = 'packed_w4'
+    elif encoding=='W8A8_DYNAMIC':
+        from .service_expert_w8 import describe
+        gate, down = describe(pin)
+        require(gate.slots==down.slots==slots and gate.channels==2*inner
+                and down.channels==hidden,'EP_W8_GEOMETRY')
+        form = 'mega_views' if gate.aliases else 'stacked' if gate.base else 'listed'
+    else:
+        raise ValueError('EP_ENCODING')
+    # Local ordinal, global expert and EP position are three separate identities.
+    table = mapping.detach().tolist()
+    ids = local_experts(table,n,slots)
+    static = getattr(layer,'_static_logical_to_local_slot',None)
+    if static is not None:
+        require(type(static) is dict and all(natural(i) and i<n and type(v) is int
+                for i,v in static.items()) and [static.get(i,-1) for i in range(n)]==table,
+                'EP_STATIC_SLOT_DRIFT')
+    sp = getattr(cfg,'is_sequence_parallel',None)
+    return dict(slots=slots, physical_ids=list(ids), storage_form=form,
+                hidden=hidden, intermediate=inner, sp=sp if type(sp) is bool else None)
+
+
+def bound_expert_slots(cache, identity, binding, text_config):
+    """Capture declared routed layers on a read-only DP census, with per-layer gaps."""
+    from .environment import fingerprint
+    group = identity['replica']
+    n = cache.geometry['num_experts' if cache.profile=='q4' else 'n_routed_experts']
+    inner = getattr(text_config,'moe_intermediate_size',None)
+    hidden = cache.geometry['hidden_size']
+    encoding, = cache.expert_formats
+    facts = []
+    for key in sorted(cache.logical):
+        if key[0]!='experts':
+            continue
+        data = dict(layer=key[1])
+        pin = cache.pins.get(key)
+        if pin is None:
+            data.update(reason=cache.rejected[key])
+        elif cache.aliases[key]-{key}:
+            data.update(reason='EP_SHARED_STORAGE')
+        else:
+            try:
+                data.update(_slot_fact(pin,group,n,hidden,inner,encoding))
+            except (AttributeError,ValueError,TypeError,RuntimeError,IndexError,KeyError,ImportError) as exc:
+                data.update(reason=str(exc)[:120] or type(exc).__name__)
+        facts.append(data)
+    data = dict(rank=identity['rank'],boot=identity['boot'],binding=binding,ep=group['ep'],
+                encoding=encoding,expert_count=n,layers=facts)
+    return dict(data,sha256=fingerprint(data))

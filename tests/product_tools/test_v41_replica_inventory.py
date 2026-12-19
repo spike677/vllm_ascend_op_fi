@@ -358,6 +358,29 @@ class ReplicaReaderTests(unittest.TestCase):
         self.assertFalse(info['complete'])
         self.assertEqual(info['workers'][12]['reason'],'PHYSICAL_LAYOUT_UNPROVEN')
 
+    def test_full_recovery_and_partial_storage_are_distinct(self):
+        from dcatpfi_tools.service_discovery_report import summarize
+        from dcatpfi_tools.b3_public_names import service_public_names
+        both={k:v for k,v in service_public_names().items() if v['source_rows'] in ([2],[21])}
+        def options():
+            r=summarize(self.rec,both,SHA)['recovery_options']
+            return {x['mode']:x for x in r.values()}
+        by_mode=options()
+        w,s=by_mode['weight']['snapshot'],by_mode['weight_scale']['snapshot']
+        self.assertEqual(w['static_scope'],'QUERY_AND_INDEX_ONLY')
+        self.assertEqual(w['static_status'],'LIMIT_EXCEEDED')
+        self.assertEqual(w['all_workers_bytes'],16*(240<<20))
+        self.assertEqual(s['static_status'],'WITHIN_STATIC_LIMITS')
+        self.assertFalse(s['headroom_verified'])
+        for v in by_mode.values():
+            self.assertEqual(v['full_scope']['strategy'],'NATIVE_RELOAD_PENDING')
+            self.assertIsNone(v['selected_strategy'])
+            self.assertFalse(v['recovery_proven'])
+        del self.rec['sites'][12]['projection_inventory']['query_storage']
+        for v in options().values():
+            self.assertEqual(v['snapshot']['static_scope'],'UNVERIFIED')
+            self.assertNotIn('static_status',v['snapshot'])
+
     def test_local_report_exposes_only_static_bounds(self):
         from dcatpfi_tools.service_discovery_report import summarize, lines
         result = summarize([self.rec], CAT, SHA)

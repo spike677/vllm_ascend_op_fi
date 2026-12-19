@@ -357,6 +357,16 @@ def merge_views(records, *, startup=None):
             result['tp_inventory'] = dict(candidate_only=False, control_enabled=False,
                                           qualification_granted=False, calls_observed=False,
                                           reason=type(exc).__name__ + ' ' + str(exc)[:160])
+    if (any('expert_slots' in r.get('projection_inventory',{}) for r in first['sites'])
+            or 'expert_inventory' in prior):
+        from .service_replica_target import expert_inventory
+        try:
+            result['expert_inventory'] = expert_inventory(result,first['identity'],first['sites'],
+                    prior=prior.get('expert_inventory') if previous else None)
+        except (KeyError,ValueError,TypeError,IndexError,RuntimeError,AttributeError,ImportError,OSError) as exc:
+            result['expert_inventory'] = dict(complete=False, control_enabled=False,
+                    qualification_granted=False, consumption_proven=False, recovery_proven=False,
+                    reason=type(exc).__name__+' '+str(exc)[:160])
     if front['profile']=='v41' and (any('projection_inventory' in r for r in first['sites'])
             or 'query_inventory' in prior):
         from .service_replica_target import query_inventory

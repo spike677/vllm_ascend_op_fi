@@ -74,6 +74,13 @@ def projection_sites(worker, names, row):
             row['projection_inventory'] = report
             from fault_injection.b3.service_expert_storage import bound_footprint
             report['expert_storage'] = bound_footprint(cache)
+            if identity.get('replica') and cache.expert_formats:
+                from fault_injection.b3.service_expert_storage import bound_expert_slots
+                try:
+                    config = worker.model_runner.vllm_config.model_config.hf_text_config
+                    report['expert_slots'] = bound_expert_slots(cache,identity,report['binding'],config)
+                except (AttributeError,ValueError,RuntimeError,TypeError,KeyError,IndexError) as exc:
+                    report['expert_slots'] = dict(reason=str(exc)[:120] or type(exc).__name__)
             if cache.expert_formats=={'W8A8_DYNAMIC'}:
                 from fault_injection.b3.service_expert_w8 import scope
                 report['expert_storage']['w8']=scope(cache)

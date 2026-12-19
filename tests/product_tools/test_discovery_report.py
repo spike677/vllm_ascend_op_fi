@@ -71,6 +71,37 @@ class DiscoveryReport(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(result['calls_observed'])
             self.assertTrue(any('回执与本机' in s for s in lines(result,True)))
 
+    async def test_recovery_disclosure_does_not_select_or_authorize(self):
+        for width in (1,2,8):
+            raw=await startup(width)
+            result=summarize(raw,CAT,SHA)
+            choice=result['recovery_options'][PUBLIC]
+            self.assertEqual(choice['mode'],'weight')
+            self.assertEqual(choice['snapshot']['static_scope'],'UNVERIFIED')
+            self.assertIsNone(choice['snapshot']['all_workers_bytes'])
+            self.assertIsNone(choice['selected_strategy'])
+            for k in ('recovery_proven','automatic_fallback','release_authorized','control_enabled'):
+                self.assertIs(choice[k],False)
+            display='\n'.join(lines(result,False))
+            policy=choice['full_scope']
+            if width==8:
+                self.assertEqual(policy['strategy'],'NATIVE_RELOAD_PENDING')
+                self.assertTrue(policy['requires_no_write_control'])
+                self.assertIn('暂停',display)
+                self.assertNotIn('RESTART_REQUIRED',display)
+            else:
+                self.assertEqual(policy['strategy'],'RESTART_REQUIRED')
+                self.assertTrue(policy['dedicated_only'] and policy['requires_restart_authorization'])
+                self.assertFalse(policy['release_after_clean'] or policy['counts_as_online_clean'])
+                self.assertIn('clean 后仍须隔离',display)
+                self.assertIn('不计在线 clean',display)
+
+    async def test_temporary_input_does_not_require_reload_or_restart(self):
+        raw=await startup(2)
+        started=summarize(raw,service_public_names(),SHA,row=9)
+        self.assertEqual(started['recovery_options'],{})
+        self.assertNotIn('RESTART_REQUIRED','\n'.join(lines(started,True)))
+
     async def test_no_elevation_or_stale_startup(self):
         good=await startup(2)
         for mode in ('missing','boot','tp','unknown','permission','inner','api','phase','engine'):

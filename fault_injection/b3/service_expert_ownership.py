@@ -7,7 +7,12 @@ from collections import Counter
 from dataclasses import dataclass
 
 from .environment import fingerprint
-from .service_projection import require
+
+
+def require(condition, reason):
+    """Keep the placement verifier usable by the offline CLI without torch."""
+    if not condition:
+        raise ValueError(reason)
 
 
 def natural(v):
