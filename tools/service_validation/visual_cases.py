@@ -128,6 +128,17 @@ def run(trial, label, indices, n):
     trial.save(label,result)
     return result
 
+def shared_references(infer,label,samples,phase):
+    """Retain same-input controls for candidate multi-request waves only."""
+    require(phase in ('base','restored'),'SHARED_PHASE')
+    selected=[]
+    for i,items in enumerate(samples):
+        if i and len(items)>1:
+            infer(f'{label}-shared-{phase}-{i}',items)
+            selected.append(i)
+    return selected
+
+
 def routed_samples():
     # Five 201-position pictures plus their decode steps fit the dedicated
     # routed trace limit. Both later waves are candidates, never presumed B2.

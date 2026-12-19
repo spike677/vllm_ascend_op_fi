@@ -5,6 +5,55 @@ import unittest
 from tools.service_validation.projection_coverage import check_pair, worker_checks, compare, combine, traffic_summary
 
 
+class SharedEffect(unittest.TestCase):
+    def setUp(self):
+        from tools.service_validation.visual_cases import shared_references
+        self.samples=[[0],[1],[2,3],[3,4]]
+        self.docs={}
+        def infer(k,items):
+            rows=[dict(index=i,input_sha256=str(i)*64,tokens=[i],
+                       response={'choices':[dict(index=0,token_ids=[i])]}) for i in items]
+            self.docs[k]=rows
+        for i,items in enumerate(self.samples):
+            infer('case-wave-'+str(i),items)
+        for phase in ('base','restored'):
+            infer('case-'+phase,[0])
+            refs=shared_references(infer,'case',self.samples,phase)
+            self.assertEqual(refs,[2,3])
+        self.counters=[dict(hits=[n,0],calls=[1,0],readers=[2,0]) for n in (0,0,1,0)]
+
+    def review(self,**meta):
+        from tools.service_validation.projection_coverage import shared_effect
+        return shared_effect(lambda suffix:self.docs['case-'+suffix],self.counters,meta)
+
+    def test_first_consumed_and_identical_controls(self):
+        changed=self.docs['case-wave-2'][1]
+        changed['tokens']=changed['response']['choices'][0]['token_ids']=[6]
+        record=self.review(shared_reference_waves=[2,3])
+        self.assertEqual(record['first_consumed_wave'],2)
+        self.assertEqual(record['hits'],[1,0])
+        self.assertEqual([x['on_token_changed'] for x in record['comparison']],[False,True])
+        self.assertFalse(record['per_request_attribution'])
+        self.assertEqual(self.review()['status'],'NO_MATCHING_CONTROLS')
+        self.counters[2]['hits']=[0,0]
+        self.assertEqual(self.review()['status'],'NOT_TRIGGERED')
+
+    def test_bad_control_or_unconsumed_change(self):
+        for field,value in [('index',4),('input_sha256','b'*64)]:
+            item=self.docs['case-shared-base-2'][0]
+            old=item[field]
+            item[field]=value
+            with self.assertRaisesRegex(ValueError,'SHARED_CONTROL_MISMATCH'):
+                self.review(shared_reference_waves=[2,3])
+            item[field]=old
+        self.docs['case-wave-2'][0]['response']['choices'][0]['index']=1
+        with self.assertRaisesRegex(ValueError,'SHARED_CHOICE'):
+            self.review(shared_reference_waves=[2,3])
+        self.counters[2]['calls'][0]=0
+        with self.assertRaisesRegex(ValueError,'SHARED_DELTA'):
+            self.review()
+
+
 class Coverage(unittest.TestCase):
     def test_text_missing_only_in_work(self):
         x = dict(index=1, input_sha256='a', text='yes', tokens=[4])

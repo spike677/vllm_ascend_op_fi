@@ -785,3 +785,9 @@ CLI 按顺序追加 `--middleware anomaly_middleware.AnomalyMiddleware --middlew
 ### dev153 逐读者汇总修正
 
 `projection_coverage.replica_readers` 与四卡 `paired_q4.cycle` 采用同一份逐步检查。先核全部 Worker、同代组成员与实际容量，再核 TP 组内请求及有效行，跨 DP 仅按引擎判重复。各物理读者单独计数。旧两卡档案仍限每侧一名。四卡缺成员表、重复、旧代、错行、跨组重复与越界均拒绝。[离库 36 项](paired-readers-dev153.json)与[七个历史双引擎窗口 38 周期](reader-replay-dev153.json)已核。此改动仅在回执审查工具，未替换运行中 wheel 或脚本。qprod153 原守卫开始于 17:30:25，截止 18:30:25，启停以队列和原件为准。
+
+### 第 10 行共享尺度的命中波次
+
+[逐入口复核](shared-waves-dev153.json)从历史投影清单读取原件 SHA，逐次核累积计数与增量，限定同一启用代际。Qwen4 的 qprod75 两入口首次命中在第 4 波，qprod79、qprod105b、qprod112、qprod116 的 8 个周期在第 3 波。10 次首波均未命中，首次消费波次都缺同题 B/D。保留原读证、恢复与原先首波差异，未匹配效果置空。上述波次使用从 1 起的显示序号，原件波次下标从 0 起。
+
+[新增采集与核对](shared-controls-dev153.json)仅在后续适用的 Qwen4 共享尺度验收中采集多请求波次 B/D，以输入摘要、题号、choice、真实 token 和该波 query 增量复核。匹配仍不代表每个请求都有写入，A 组同配置无扩展对照与现场业务中间件另证。实验驱动手工开窗，未改 qprod153 远端的任何文件。

@@ -49,6 +49,52 @@ def compare(first, on, restored):
     return out
 
 
+def shared_effect(read, waves, result):
+    """Use the first consumed change, independently for each signed cycle.
+
+    A query is a delta over all requests in this wave. Even when its inputs
+    match B and D, it cannot assign a particular changed row to a choice.
+    """
+    def identity(records):
+        keys=[]
+        for row in records:
+            choices=row['response']['choices']
+            require(len(choices)==1 and type(choices[0]['index']) is int
+                    and choices[0]['index']==0 and choices[0]['token_ids']==row['tokens']
+                    and row['tokens'], 'SHARED_CHOICE')
+            keys.append((row['input_sha256'],row['index'],choices[0]['index']))
+        require(keys and len(set(keys))==len(keys), 'SHARED_REQUESTS')
+        return keys
+
+    references=result.get('shared_reference_waves',[])
+    require(type(references) is list and len(set(references))==len(references)
+            and all(type(i) is int and 0<i<len(waves) for i in references), 'SHARED_REFERENCES')
+    first=None
+    for i,wave in enumerate(waves):
+        for hit,call,reader in zip(wave['hits'],wave['calls'],wave['readers'],strict=True):
+            require(all(type(n) is int for n in (hit,call,reader)) and 0<=hit<=call<=reader,
+                    'SHARED_DELTA')
+        if first is None and any(wave['hits']):
+            first=i
+    proof=dict(first_consumed_wave=first,per_request_attribution=False,comparison=None)
+    if first is None:
+        return dict(proof,status='NOT_TRIGGERED')
+    wave=waves[first]
+    work=read('wave-'+str(first))
+    keys=identity(work)
+    require(len(keys)>1,'SHARED_SINGLE_REQUEST')
+    proof.update(hits=wave['hits'],consumed=wave['calls'],readers=wave['readers'],
+                 requests=[dict(input=d,index=k,choice=c) for d,k,c in keys])
+    if first in references:
+        baseline,restored=[read('shared-'+phase+'-'+str(first)) for phase in ('base','restored')]
+        require(identity(baseline)==keys==identity(restored),'SHARED_CONTROL_MISMATCH')
+    else:
+        baseline,restored=read('base'),read('restored')
+        if not identity(baseline)==keys==identity(restored):
+            return dict(proof,status='NO_MATCHING_CONTROLS')
+    return dict(proof,status='MATCHED_INPUTS',comparison=compare(baseline,work,restored))
+
+
 def check_pair(cycles, contract):
     require(len(cycles) == 2 and {c['program'] for c in cycles} == set(PROGRAMS), 'ENTRIES')
     require(len({c['scope'] for c in cycles}) == 1
@@ -283,6 +329,8 @@ def entry(doc, r, c, workers, *, verify_completions=False):
     # Per-reader data is cumulative. The last query spans all preceding waves.
     primary = sites[str(workers[0]['rank'])]['dispatch']
     details = observe(r['protocol'], c['public'], response, dispatch=primary)
+    if c['variant']=='b3.row10.batch_scale_crowding' and r['protocol'].startswith(('q4-','qsa-')):
+        details['shared_effect']=shared_effect(read,c['waves'],result)
     if verify_completions:
         require(r['protocol'] == 'q4-dp-persistent', 'API_PROTOCOL')
         details['api_completions'] = completed_responses(read, r['run'], c['waves'], opened, cleaned)

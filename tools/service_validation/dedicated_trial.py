@@ -559,6 +559,11 @@ def exercise(n,registry):
     if paired:
         samples=cases.previous_samples()
     base=infer(label+'-base',samples[0],previous=paired)
+    references=[]
+    if PRODUCERS and not V41 and not NUMERIC:
+        from fault_injection.b3.service_catalogue import CONTRACTS
+        if CONTRACTS[n].mode=='shared_int8':
+            references=cases.shared_references(infer,label,samples,'base')
     criteria=FILTER if PRODUCERS else {}
     options=['--module-glob',criteria['module_glob']] if PRODUCERS else []
     if DP_PERSISTENT and n in WEIGHTS:
@@ -590,6 +595,8 @@ def exercise(n,registry):
             after=command(label+'-clean',[prog,off,selector])
     idle(label+'-idle')
     restored=infer(label+'-restored',samples[0],previous=paired)
+    if references:
+        require(cases.shared_references(infer,label,samples,'restored')==references,'SHARED_INPUTS')
     idle(label+'-final')
     require(after['recovery_proven'] and all(r['idle_audit'] and r['bytes_verified']
             for r in after['ranks']) and len(after['ranks'])==2,'RECOVERY')
@@ -613,6 +620,8 @@ def exercise(n,registry):
                 restored=[x['tokens'] for x in restored],audit=True,qualification_granted=False)
     if PRODUCERS:
         result.update(changed_read_deltas=triggers,selection=criteria,partial_scope=True)
+        if references:
+            result['shared_reference_waves']=references
     save(label+'-result',result)
     if EP_PACKETS:
         require(all(r['attempts']['failed']==0 and not r['pending_join']
