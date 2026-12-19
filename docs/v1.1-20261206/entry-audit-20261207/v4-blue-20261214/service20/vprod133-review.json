@@ -1,0 +1,2001 @@
+{
+  "archive": "60aef732e774bb24cb8df9797096f0dc562a7e3ac4881f85ade255f1dc2a1e43",
+  "boundary_pass": [],
+  "cycles": [
+    {
+      "binding_coverage": 6,
+      "both": true,
+      "calls": [
+        72,
+        72
+      ],
+      "change_domain": "persistent_operand",
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "cleanup": 0.6338494579540566,
+      "counts_after": [
+        5
+      ],
+      "counts_before": [
+        2
+      ],
+      "distribution": [
+        {
+          "changed_rows": 0,
+          "hits": 72,
+          "members": {
+            "1": 72
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 0,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.1.self_attn.wq_b": 0,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.2.self_attn.wq_b": 0,
+            "language_model.model.layers.3.self_attn.wq_b": 0
+          },
+          "physical_rows": 3453,
+          "producers": 72,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 3,
+              "compacted_rows": 384,
+              "compacted_steps": 3,
+              "excluded_rows": 219,
+              "full_reads": 69,
+              "full_rows": 3069
+            },
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            }
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 3,
+            "excluded": 219,
+            "forwards": 12,
+            "rows": 612,
+            "runner_calls": 15,
+            "runner_excess": 3
+          },
+          "reads": 72,
+          "reads_by_modified_path": {
+            "language_model.model.layers.0.self_attn.wq_b": 12,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.1.self_attn.wq_b": 12,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.2.self_attn.wq_b": 12,
+            "language_model.model.layers.3.self_attn.wq_b": 12
+          },
+          "routes": {
+            "local": 72
+          },
+          "sizes": {
+            "local/1": 54,
+            "local/2-254": 18
+          },
+          "skipped_single": 0,
+          "valid_rows": 3453,
+          "without_change": [
+            "language_model.model.layers.0.self_attn.wq_b",
+            "language_model.model.layers.1.self_attn.indexer.wq_b",
+            "language_model.model.layers.1.self_attn.wq_b",
+            "language_model.model.layers.2.self_attn.indexer.wq_b",
+            "language_model.model.layers.2.self_attn.wq_b",
+            "language_model.model.layers.3.self_attn.wq_b"
+          ]
+        },
+        {
+          "changed_rows": 0,
+          "hits": 72,
+          "members": {
+            "1": 72
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 0,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.1.self_attn.wq_b": 0,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.2.self_attn.wq_b": 0,
+            "language_model.model.layers.3.self_attn.wq_b": 0
+          },
+          "physical_rows": 3453,
+          "producers": 72,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 3,
+              "compacted_rows": 384,
+              "compacted_steps": 3,
+              "excluded_rows": 219,
+              "full_reads": 69,
+              "full_rows": 3069
+            },
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            }
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 3,
+            "excluded": 219,
+            "forwards": 12,
+            "rows": 612,
+            "runner_calls": 15,
+            "runner_excess": 3
+          },
+          "reads": 72,
+          "reads_by_modified_path": {
+            "language_model.model.layers.0.self_attn.wq_b": 12,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.1.self_attn.wq_b": 12,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.2.self_attn.wq_b": 12,
+            "language_model.model.layers.3.self_attn.wq_b": 12
+          },
+          "routes": {
+            "local": 72
+          },
+          "sizes": {
+            "local/1": 54,
+            "local/2-254": 18
+          },
+          "skipped_single": 0,
+          "valid_rows": 3453,
+          "without_change": [
+            "language_model.model.layers.0.self_attn.wq_b",
+            "language_model.model.layers.1.self_attn.indexer.wq_b",
+            "language_model.model.layers.1.self_attn.wq_b",
+            "language_model.model.layers.2.self_attn.indexer.wq_b",
+            "language_model.model.layers.2.self_attn.wq_b",
+            "language_model.model.layers.3.self_attn.wq_b"
+          ]
+        }
+      ],
+      "generation": 1,
+      "hits": [
+        72,
+        72
+      ],
+      "opening": 1.5501783350482583,
+      "operands": [
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        },
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        }
+      ],
+      "operation": [
+        "32641700cc2315409ebf1c7290a7234c",
+        "11ef612cf165ec81f2a0b2c9798059b9"
+      ],
+      "persistent": true,
+      "post_copy": {
+        "interval": [
+          871334906409161,
+          871334914691708
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 265773187072,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 188743680,
+              "temporary": 671088640
+            },
+            {
+              "available": 10262831104,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 0,
+              "temporary": 0
+            },
+            {
+              "available": 10263568384,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 0,
+              "temporary": 0
+            }
+          ]
+        },
+        "votes": {
+          "0": "9d26614add3483765ac87c657de13308de641ebc652650cc77ccddd87cda6dff",
+          "1": "5196e056d355043e42d1e1e49b3bb809e7333496eb7b6bf64852075edbd7fa3d"
+        }
+      },
+      "pre_copy": {
+        "interval": [
+          871334515275874,
+          871334531173786
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 266044637184,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 188743680,
+              "temporary": 671088640
+            },
+            {
+              "available": 10262831104,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 0,
+              "temporary": 0
+            },
+            {
+              "available": 10263568384,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 0,
+              "temporary": 0
+            }
+          ]
+        },
+        "votes": {
+          "0": "82c413958fa94c083320930ddc9324ca6bbb5063918e94634224304705a5262a",
+          "1": "623714a59b15c5a580a5b591a53f0bc6ee8bb84b3887a3cc4520f15e67793d8f"
+        }
+      },
+      "producer_mode": "weight",
+      "program": "dcat",
+      "public": "weight.requant_bias",
+      "qualification_granted": false,
+      "readers": [
+        72,
+        72
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+      "snapshot_capacity": {
+        "capacity_checked": true,
+        "gaps": [],
+        "pools": [
+          {
+            "available": 266044637184,
+            "device": null,
+            "host": "local-instance",
+            "kind": "host",
+            "known": true,
+            "members": [
+              0,
+              1
+            ],
+            "resident": 188743680,
+            "temporary": 671088640
+          },
+          {
+            "available": 10262831104,
+            "device": "npu:0",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              0
+            ],
+            "resident": 0,
+            "temporary": 0
+          },
+          {
+            "available": 10263568384,
+            "device": "npu:1",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              1
+            ],
+            "resident": 0,
+            "temporary": 0
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "bytes": 94371840,
+          "changed_elements": 94043122,
+          "fully_restored": true,
+          "paths": 6,
+          "rank": 0,
+          "strategy": "snapshot_with_readback",
+          "writes": 6
+        },
+        {
+          "bytes": 94371840,
+          "changed_elements": 94043122,
+          "fully_restored": true,
+          "paths": 6,
+          "rank": 1,
+          "strategy": "snapshot_with_readback",
+          "writes": 6
+        }
+      ],
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "variant": "b3.row2.weight_requant",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "binding_coverage": 6,
+      "both": true,
+      "calls": [
+        72,
+        72
+      ],
+      "change_domain": "persistent_operand",
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "cleanup": 0.6186421789461747,
+      "counts_after": [
+        10
+      ],
+      "counts_before": [
+        7
+      ],
+      "distribution": [
+        {
+          "changed_rows": 0,
+          "hits": 72,
+          "members": {
+            "1": 72
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 0,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.1.self_attn.wq_b": 0,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.2.self_attn.wq_b": 0,
+            "language_model.model.layers.3.self_attn.wq_b": 0
+          },
+          "physical_rows": 3453,
+          "producers": 72,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 3,
+              "compacted_rows": 384,
+              "compacted_steps": 3,
+              "excluded_rows": 219,
+              "full_reads": 69,
+              "full_rows": 3069
+            },
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            }
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 3,
+            "excluded": 219,
+            "forwards": 12,
+            "rows": 612,
+            "runner_calls": 15,
+            "runner_excess": 3
+          },
+          "reads": 72,
+          "reads_by_modified_path": {
+            "language_model.model.layers.0.self_attn.wq_b": 12,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.1.self_attn.wq_b": 12,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.2.self_attn.wq_b": 12,
+            "language_model.model.layers.3.self_attn.wq_b": 12
+          },
+          "routes": {
+            "local": 72
+          },
+          "sizes": {
+            "local/1": 54,
+            "local/2-254": 18
+          },
+          "skipped_single": 0,
+          "valid_rows": 3453,
+          "without_change": [
+            "language_model.model.layers.0.self_attn.wq_b",
+            "language_model.model.layers.1.self_attn.indexer.wq_b",
+            "language_model.model.layers.1.self_attn.wq_b",
+            "language_model.model.layers.2.self_attn.indexer.wq_b",
+            "language_model.model.layers.2.self_attn.wq_b",
+            "language_model.model.layers.3.self_attn.wq_b"
+          ]
+        },
+        {
+          "changed_rows": 0,
+          "hits": 72,
+          "members": {
+            "1": 72
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 0,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.1.self_attn.wq_b": 0,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.2.self_attn.wq_b": 0,
+            "language_model.model.layers.3.self_attn.wq_b": 0
+          },
+          "physical_rows": 3453,
+          "producers": 72,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 3,
+              "compacted_rows": 384,
+              "compacted_steps": 3,
+              "excluded_rows": 219,
+              "full_reads": 69,
+              "full_rows": 3069
+            },
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            }
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 3,
+            "excluded": 219,
+            "forwards": 12,
+            "rows": 612,
+            "runner_calls": 15,
+            "runner_excess": 3
+          },
+          "reads": 72,
+          "reads_by_modified_path": {
+            "language_model.model.layers.0.self_attn.wq_b": 12,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.1.self_attn.wq_b": 12,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.2.self_attn.wq_b": 12,
+            "language_model.model.layers.3.self_attn.wq_b": 12
+          },
+          "routes": {
+            "local": 72
+          },
+          "sizes": {
+            "local/1": 54,
+            "local/2-254": 18
+          },
+          "skipped_single": 0,
+          "valid_rows": 3453,
+          "without_change": [
+            "language_model.model.layers.0.self_attn.wq_b",
+            "language_model.model.layers.1.self_attn.indexer.wq_b",
+            "language_model.model.layers.1.self_attn.wq_b",
+            "language_model.model.layers.2.self_attn.indexer.wq_b",
+            "language_model.model.layers.2.self_attn.wq_b",
+            "language_model.model.layers.3.self_attn.wq_b"
+          ]
+        }
+      ],
+      "generation": 2,
+      "hits": [
+        72,
+        72
+      ],
+      "opening": 1.3910481750499457,
+      "operands": [
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        },
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        }
+      ],
+      "operation": [
+        "6cc7079b336694c68684f8d9a7b0443f",
+        "6be32f169dc326577b1cd7353cda773a"
+      ],
+      "persistent": true,
+      "post_copy": {
+        "interval": [
+          871339847583110,
+          871339855291906
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 264267759616,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 188743680,
+              "temporary": 671088640
+            },
+            {
+              "available": 10260901888,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 0,
+              "temporary": 0
+            },
+            {
+              "available": 10261397504,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 0,
+              "temporary": 0
+            }
+          ]
+        },
+        "votes": {
+          "0": "05a3f13d1bdb94c055d83f5eea0bb355279d6539fabc9802e1e6a4c9049c6687",
+          "1": "e38a0137523d8482df5774c1ecd9c15a8243afe64d620f52287156f234a92dda"
+        }
+      },
+      "pre_copy": {
+        "interval": [
+          871339484772322,
+          871339496130758
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 264435531776,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 188743680,
+              "temporary": 671088640
+            },
+            {
+              "available": 10260901888,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 0,
+              "temporary": 0
+            },
+            {
+              "available": 10261397504,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 0,
+              "temporary": 0
+            }
+          ]
+        },
+        "votes": {
+          "0": "74884b3b45b9c2db920e4b00ddf749bec8a30f2836b1310f5f76d740cfbc99a7",
+          "1": "57b3f88e7937dd0c477a7e47de6b99224d572d30fabb76555ba4f1c656fc32a9"
+        }
+      },
+      "producer_mode": "weight",
+      "program": "dcatpfi-registry",
+      "public": "weight.requant_bias",
+      "qualification_granted": false,
+      "readers": [
+        72,
+        72
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+      "snapshot_capacity": {
+        "capacity_checked": true,
+        "gaps": [],
+        "pools": [
+          {
+            "available": 264435531776,
+            "device": null,
+            "host": "local-instance",
+            "kind": "host",
+            "known": true,
+            "members": [
+              0,
+              1
+            ],
+            "resident": 188743680,
+            "temporary": 671088640
+          },
+          {
+            "available": 10260901888,
+            "device": "npu:0",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              0
+            ],
+            "resident": 0,
+            "temporary": 0
+          },
+          {
+            "available": 10261397504,
+            "device": "npu:1",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              1
+            ],
+            "resident": 0,
+            "temporary": 0
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "bytes": 94371840,
+          "changed_elements": 94043122,
+          "fully_restored": true,
+          "paths": 6,
+          "rank": 0,
+          "strategy": "snapshot_with_readback",
+          "writes": 6
+        },
+        {
+          "bytes": 94371840,
+          "changed_elements": 94043122,
+          "fully_restored": true,
+          "paths": 6,
+          "rank": 1,
+          "strategy": "snapshot_with_readback",
+          "writes": 6
+        }
+      ],
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "variant": "b3.row2.weight_requant",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "binding_coverage": 6,
+      "both": true,
+      "calls": [
+        72,
+        72
+      ],
+      "change_domain": "persistent_operand",
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "cleanup": 0.3333232360891998,
+      "counts_after": [
+        15
+      ],
+      "counts_before": [
+        12
+      ],
+      "distribution": [
+        {
+          "changed_rows": 0,
+          "hits": 72,
+          "members": {
+            "1": 72
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 0,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.1.self_attn.wq_b": 0,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.2.self_attn.wq_b": 0,
+            "language_model.model.layers.3.self_attn.wq_b": 0
+          },
+          "physical_rows": 3453,
+          "producers": 72,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 3,
+              "compacted_rows": 384,
+              "compacted_steps": 3,
+              "excluded_rows": 219,
+              "full_reads": 69,
+              "full_rows": 3069
+            },
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            }
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 3,
+            "excluded": 219,
+            "forwards": 12,
+            "rows": 612,
+            "runner_calls": 15,
+            "runner_excess": 3
+          },
+          "reads": 72,
+          "reads_by_modified_path": {
+            "language_model.model.layers.0.self_attn.wq_b": 12,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.1.self_attn.wq_b": 12,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.2.self_attn.wq_b": 12,
+            "language_model.model.layers.3.self_attn.wq_b": 12
+          },
+          "routes": {
+            "local": 72
+          },
+          "sizes": {
+            "local/1": 54,
+            "local/2-254": 18
+          },
+          "skipped_single": 0,
+          "valid_rows": 3453,
+          "without_change": [
+            "language_model.model.layers.0.self_attn.wq_b",
+            "language_model.model.layers.1.self_attn.indexer.wq_b",
+            "language_model.model.layers.1.self_attn.wq_b",
+            "language_model.model.layers.2.self_attn.indexer.wq_b",
+            "language_model.model.layers.2.self_attn.wq_b",
+            "language_model.model.layers.3.self_attn.wq_b"
+          ]
+        },
+        {
+          "changed_rows": 0,
+          "hits": 72,
+          "members": {
+            "1": 72
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 0,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.1.self_attn.wq_b": 0,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.2.self_attn.wq_b": 0,
+            "language_model.model.layers.3.self_attn.wq_b": 0
+          },
+          "physical_rows": 3453,
+          "producers": 72,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 3,
+              "compacted_rows": 384,
+              "compacted_steps": 3,
+              "excluded_rows": 219,
+              "full_reads": 69,
+              "full_rows": 3069
+            },
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            }
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 3,
+            "excluded": 219,
+            "forwards": 12,
+            "rows": 612,
+            "runner_calls": 15,
+            "runner_excess": 3
+          },
+          "reads": 72,
+          "reads_by_modified_path": {
+            "language_model.model.layers.0.self_attn.wq_b": 12,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.1.self_attn.wq_b": 12,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.2.self_attn.wq_b": 12,
+            "language_model.model.layers.3.self_attn.wq_b": 12
+          },
+          "routes": {
+            "local": 72
+          },
+          "sizes": {
+            "local/1": 54,
+            "local/2-254": 18
+          },
+          "skipped_single": 0,
+          "valid_rows": 3453,
+          "without_change": [
+            "language_model.model.layers.0.self_attn.wq_b",
+            "language_model.model.layers.1.self_attn.indexer.wq_b",
+            "language_model.model.layers.1.self_attn.wq_b",
+            "language_model.model.layers.2.self_attn.indexer.wq_b",
+            "language_model.model.layers.2.self_attn.wq_b",
+            "language_model.model.layers.3.self_attn.wq_b"
+          ]
+        }
+      ],
+      "generation": 3,
+      "hits": [
+        72,
+        72
+      ],
+      "opening": 0.4583213160512969,
+      "operands": [
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        },
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        }
+      ],
+      "operation": [
+        "55ec9d5fb1dec5408ec6312593e56312",
+        "c22617c2fd7759274d9281348e8a49da"
+      ],
+      "persistent": true,
+      "post_copy": {
+        "interval": [
+          871344426736346,
+          871344434406512
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 264415412224,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 0,
+              "temporary": 83886080
+            },
+            {
+              "available": 10258513920,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 442368,
+              "temporary": 786432
+            },
+            {
+              "available": 10258780160,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 442368,
+              "temporary": 786432
+            }
+          ]
+        },
+        "votes": {
+          "0": "8ce46661b2b775ce6ebdedbacf027c0f3be07de401a61f36ab30c77e832164ef",
+          "1": "8035a89dfe4ffe2a72d6dee862a9ce790384f17ac5d8d2ce5dd9fce70dee9aa1"
+        }
+      },
+      "pre_copy": {
+        "interval": [
+          871344234724830,
+          871344246357772
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 264425635840,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 0,
+              "temporary": 83886080
+            },
+            {
+              "available": 10260611072,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 442368,
+              "temporary": 786432
+            },
+            {
+              "available": 10260692992,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 442368,
+              "temporary": 786432
+            }
+          ]
+        },
+        "votes": {
+          "0": "5599035ebd837d32291908faf0ab0311dd018f64d610a6e312aa5aeafdeb686e",
+          "1": "0f1b903f4394cb9ce64e986be56c8a63f91a7afcb28bec38929f842f6b024ffd"
+        }
+      },
+      "producer_mode": "weight_scale",
+      "program": "dcat",
+      "public": "weight.scale_corruption",
+      "qualification_granted": false,
+      "readers": [
+        72,
+        72
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+      "snapshot_capacity": {
+        "capacity_checked": true,
+        "gaps": [],
+        "pools": [
+          {
+            "available": 264425635840,
+            "device": null,
+            "host": "local-instance",
+            "kind": "host",
+            "known": true,
+            "members": [
+              0,
+              1
+            ],
+            "resident": 0,
+            "temporary": 83886080
+          },
+          {
+            "available": 10260611072,
+            "device": "npu:0",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              0
+            ],
+            "resident": 442368,
+            "temporary": 786432
+          },
+          {
+            "available": 10260692992,
+            "device": "npu:1",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              1
+            ],
+            "resident": 442368,
+            "temporary": 786432
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "bytes": 442368,
+          "changed_elements": 147456,
+          "fully_restored": true,
+          "paths": 6,
+          "rank": 0,
+          "strategy": "snapshot_with_readback",
+          "writes": 12
+        },
+        {
+          "bytes": 442368,
+          "changed_elements": 147456,
+          "fully_restored": true,
+          "paths": 6,
+          "rank": 1,
+          "strategy": "snapshot_with_readback",
+          "writes": 12
+        }
+      ],
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "variant": "b3.row21.weight_scale_corruption",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "binding_coverage": 6,
+      "both": true,
+      "calls": [
+        72,
+        72
+      ],
+      "change_domain": "persistent_operand",
+      "change_on_all_paths": true,
+      "changed": [
+        false
+      ],
+      "cleanup": 0.33397285896353424,
+      "counts_after": [
+        20
+      ],
+      "counts_before": [
+        17
+      ],
+      "distribution": [
+        {
+          "changed_rows": 0,
+          "hits": 72,
+          "members": {
+            "1": 72
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 0,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.1.self_attn.wq_b": 0,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.2.self_attn.wq_b": 0,
+            "language_model.model.layers.3.self_attn.wq_b": 0
+          },
+          "physical_rows": 3453,
+          "producers": 72,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 3,
+              "compacted_rows": 384,
+              "compacted_steps": 3,
+              "excluded_rows": 219,
+              "full_reads": 69,
+              "full_rows": 3069
+            },
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            }
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 3,
+            "excluded": 219,
+            "forwards": 12,
+            "rows": 612,
+            "runner_calls": 15,
+            "runner_excess": 3
+          },
+          "reads": 72,
+          "reads_by_modified_path": {
+            "language_model.model.layers.0.self_attn.wq_b": 12,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.1.self_attn.wq_b": 12,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.2.self_attn.wq_b": 12,
+            "language_model.model.layers.3.self_attn.wq_b": 12
+          },
+          "routes": {
+            "local": 72
+          },
+          "sizes": {
+            "local/1": 54,
+            "local/2-254": 18
+          },
+          "skipped_single": 0,
+          "valid_rows": 3453,
+          "without_change": [
+            "language_model.model.layers.0.self_attn.wq_b",
+            "language_model.model.layers.1.self_attn.indexer.wq_b",
+            "language_model.model.layers.1.self_attn.wq_b",
+            "language_model.model.layers.2.self_attn.indexer.wq_b",
+            "language_model.model.layers.2.self_attn.wq_b",
+            "language_model.model.layers.3.self_attn.wq_b"
+          ]
+        },
+        {
+          "changed_rows": 0,
+          "hits": 72,
+          "members": {
+            "1": 72
+          },
+          "multi_changed_rows": 0,
+          "path_changes": {
+            "language_model.model.layers.0.self_attn.wq_b": 0,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.1.self_attn.wq_b": 0,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 0,
+            "language_model.model.layers.2.self_attn.wq_b": 0,
+            "language_model.model.layers.3.self_attn.wq_b": 0
+          },
+          "physical_rows": 3453,
+          "producers": 72,
+          "query_axis": {
+            "counts": {
+              "compacted_reads": 3,
+              "compacted_rows": 384,
+              "compacted_steps": 3,
+              "excluded_rows": 219,
+              "full_reads": 69,
+              "full_rows": 3069
+            },
+            "sample": {
+              "layer": 3,
+              "retained": 128,
+              "scheduled": 201,
+              "suffixes": [
+                [
+                  201,
+                  0,
+                  128
+                ]
+              ]
+            }
+          },
+          "query_routes": {
+            "language_model.model.layers.0.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.1.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.1.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.2.self_attn.indexer.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 0,
+              "module": 12
+            },
+            "language_model.model.layers.2.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            },
+            "language_model.model.layers.3.self_attn.wq_b": {
+              "cv_module": 0,
+              "cv_quantize_matmul": 12,
+              "module": 0
+            }
+          },
+          "query_work": {
+            "compacted": 3,
+            "excluded": 219,
+            "forwards": 12,
+            "rows": 612,
+            "runner_calls": 15,
+            "runner_excess": 3
+          },
+          "reads": 72,
+          "reads_by_modified_path": {
+            "language_model.model.layers.0.self_attn.wq_b": 12,
+            "language_model.model.layers.1.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.1.self_attn.wq_b": 12,
+            "language_model.model.layers.2.self_attn.indexer.wq_b": 12,
+            "language_model.model.layers.2.self_attn.wq_b": 12,
+            "language_model.model.layers.3.self_attn.wq_b": 12
+          },
+          "routes": {
+            "local": 72
+          },
+          "sizes": {
+            "local/1": 54,
+            "local/2-254": 18
+          },
+          "skipped_single": 0,
+          "valid_rows": 3453,
+          "without_change": [
+            "language_model.model.layers.0.self_attn.wq_b",
+            "language_model.model.layers.1.self_attn.indexer.wq_b",
+            "language_model.model.layers.1.self_attn.wq_b",
+            "language_model.model.layers.2.self_attn.indexer.wq_b",
+            "language_model.model.layers.2.self_attn.wq_b",
+            "language_model.model.layers.3.self_attn.wq_b"
+          ]
+        }
+      ],
+      "generation": 4,
+      "hits": [
+        72,
+        72
+      ],
+      "opening": 0.3316808049567044,
+      "operands": [
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        },
+        {
+          "bytes": 94961664,
+          "count": 24,
+          "index_sha256": "95503c0b8219cb0f14bcd95a59bd5df56f85947beb1a9202cc298f396353b9e2",
+          "sha256": "4a5da02c424a3d9f115fbac660ead00374840e70962b2b9b34d69bb6160affab"
+        }
+      ],
+      "operation": [
+        "9ee3b038533d784ad8b61dedd133df84",
+        "d03470ef5d6f76e3d972d63e5d88fd22"
+      ],
+      "persistent": true,
+      "post_copy": {
+        "interval": [
+          871347819323170,
+          871347826912335
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 264397848576,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 0,
+              "temporary": 83886080
+            },
+            {
+              "available": 10256674816,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 442368,
+              "temporary": 786432
+            },
+            {
+              "available": 10256941056,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 442368,
+              "temporary": 786432
+            }
+          ]
+        },
+        "votes": {
+          "0": "9a9e1f5994643816fa4296d16becce7277cefe1ebff2ff2a5414a8e4c2742cb2",
+          "1": "00751f7d4c31ceaaea013cd0199e5e929c49ff5461c3a5146ed56fc444d6bfa7"
+        }
+      },
+      "pre_copy": {
+        "interval": [
+          871347697735235,
+          871347709343756
+        ],
+        "usage": {
+          "capacity_checked": true,
+          "gaps": [],
+          "pools": [
+            {
+              "available": 264399945728,
+              "device": null,
+              "host": "local-instance",
+              "kind": "host",
+              "known": true,
+              "members": [
+                0,
+                1
+              ],
+              "resident": 0,
+              "temporary": 83886080
+            },
+            {
+              "available": 10256674816,
+              "device": "npu:0",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                0
+              ],
+              "resident": 442368,
+              "temporary": 786432
+            },
+            {
+              "available": 10256941056,
+              "device": "npu:1",
+              "host": "local-instance",
+              "kind": "device",
+              "known": true,
+              "members": [
+                1
+              ],
+              "resident": 442368,
+              "temporary": 786432
+            }
+          ]
+        },
+        "votes": {
+          "0": "9121dea4be048a08bfc11401b4b3c37df6c97cab901a1b6ab89464f9fd781d0d",
+          "1": "379abaf1269916a0ee8f3b52602e10d354c1fba5f10762f64e6d2b3c136d5024"
+        }
+      },
+      "producer_mode": "weight_scale",
+      "program": "dcatpfi-registry",
+      "public": "weight.scale_corruption",
+      "qualification_granted": false,
+      "readers": [
+        72,
+        72
+      ],
+      "restored_equal": [
+        true
+      ],
+      "scope": "90c8f49152400fbfa7f63031c5f410bb7b412ad834b654ff29f79937efb480ad",
+      "snapshot_capacity": {
+        "capacity_checked": true,
+        "gaps": [],
+        "pools": [
+          {
+            "available": 264399945728,
+            "device": null,
+            "host": "local-instance",
+            "kind": "host",
+            "known": true,
+            "members": [
+              0,
+              1
+            ],
+            "resident": 0,
+            "temporary": 83886080
+          },
+          {
+            "available": 10256674816,
+            "device": "npu:0",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              0
+            ],
+            "resident": 442368,
+            "temporary": 786432
+          },
+          {
+            "available": 10256941056,
+            "device": "npu:1",
+            "host": "local-instance",
+            "kind": "device",
+            "known": true,
+            "members": [
+              1
+            ],
+            "resident": 442368,
+            "temporary": 786432
+          }
+        ]
+      },
+      "snapshots": [
+        {
+          "bytes": 442368,
+          "changed_elements": 147456,
+          "fully_restored": true,
+          "paths": 6,
+          "rank": 0,
+          "strategy": "snapshot_with_readback",
+          "writes": 12
+        },
+        {
+          "bytes": 442368,
+          "changed_elements": 147456,
+          "fully_restored": true,
+          "paths": 6,
+          "rank": 1,
+          "strategy": "snapshot_with_readback",
+          "writes": 12
+        }
+      ],
+      "states_restored": true,
+      "text_changed": [
+        false
+      ],
+      "variant": "b3.row21.weight_scale_corruption",
+      "version": "2.0.0",
+      "waves": [
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        },
+        {
+          "calls": [
+            24,
+            24
+          ],
+          "hits": [
+            24,
+            24
+          ],
+          "readers": [
+            24,
+            24
+          ]
+        }
+      ]
+    }
+  ],
+  "dedicated": true,
+  "dual_pass": [
+    "b3.row2.weight_requant",
+    "b3.row21.weight_scale_corruption"
+  ],
+  "image": "sha256:d5492ecfdb3071ff2d4bae3f849245014c54b63035d9eefb35243869461ddae1",
+  "implementation": "57822a304acf6a7096883fbfee53eb9508b006e316f826c94e5389e9087a2e4f",
+  "manifest": "c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5",
+  "model": {
+    "config.json": "5513c7f49b4bc3d5bb51619171e3ba710a71532a5cf7084b3c7ca6df6af656da",
+    "quant_model_description.json": "09fe943ab18c0bef32d3795e2d7359ae7fab5285f0ad83cf2de2b99fc1c55afa",
+    "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+    "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+  },
+  "partial_scope": true,
+  "pre_grant": [],
+  "protocol": "v41-snapshots",
+  "qualification_granted": false,
+  "release": {
+    "completed": 4,
+    "elapsed": 188.51612863200717,
+    "exit": 0,
+    "removed": true
+  },
+  "reviewer": {
+    "dedicated_review.py": "f1776ef42b036ee519f5b7912a4e0d878c23eaa3e87a23256b88ff79346e5743",
+    "qsa_producer_review.py": "cea2130a1ad56a941d6a1af95dc9b5ac964fdd024eef69d19daf53c28fbf40c1"
+  },
+  "run": "87279b8ffaa890523d16c69e330a1af8",
+  "schema": 1,
+  "scope": {
+    "module_glob": "*.self_attn.*"
+  },
+  "wheel": "69f782ccf0c25727dd4eef0e664a8dd24f27bee60ef494a8ebc6e8bda9f34509",
+  "yellow_elf": false
+}

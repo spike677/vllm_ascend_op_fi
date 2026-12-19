@@ -625,3 +625,23 @@ qprod133 双入口 4/4，DP2×TP1/EP2 实权重。第 2 行显式五层和第 21
 ## 12-19 12:13:55 · qprod133t 已开窗
 
 Qwen4 A2 实权重，单 API、TP2，保持异步与前缀开启。第 2、21 行覆盖全部十层分离 QSA。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 1578618，期限 12-19 13:13:55，124 仅卡 2、5。输入 `733e5726cb917006848ec8df61a35708a26f41cf78e66be39b46631833b4162d`，预检 `a187e3ee00df2cb09ee942055da455b1cfdb58331e1a4c2df5aa5b4aeee427d7`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod133t` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 12:25:54 · qprod133t 已结束
+
+Qwen4 TP2 两入口 4/4，2 行每秩 20 个权重区，21 行每秩 40 个尺度区。两秩合计 3080 次消费，240 份原址恢复通过。第 21 行 dcat 清理后一次输出不一致，状态与输出分列，需同题核对。 [四周期核对](qprod133t-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod133t/evidence.tar.gz`，SHA256 `f3519ad8158ff977b04fe06016097ec974f664ff6ea58a0523e7ad0d0dd28d85`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。下一项 vprod133 的 V4.1 0.32 TP2/EP2 四层主查询及索引。
+
+## 12-19 12:29:53 · vprod133 已开窗
+
+V4.1 A2 四层 0.32 样板，单 API、TP2/EP2、V1。第 2、21 行主查询和索引投影。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 1695089，期限 12-19 13:29:53，124 仅卡 2、5。输入 `f6053f4d268f54753e28560d3aa1d831a5a7edd253a093c24efa59af40ca02d5`，预检 `5c7aafcab0780ab107369aed66f33e78e81921c9f3114ee97594c4b0d98a5975`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod133` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 12:33:17 · vprod133 已结束
+
+V4.1 A2 四层主查询和索引双入口 4/4，每秩 6 权重区或 12 尺度区，576 次读取和 72 份字节恢复通过。四对清理后 token 一致。退出确认第 331 行后框架强制结束进程并提示共享内存清理，不证明引擎优雅退出。 [四周期核对](vprod133-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod133/evidence.tar.gz`，SHA256 `60aef732e774bb24cb8df9797096f0dc562a7e3ac4881f85ade255f1dc2a1e43`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。下一项 vprod133s 独立复核 V4.1 共享专家量化线性。
+
+## 12-19 12:36:32 · vprod133s 已开窗
+
+V4.1 A2 四层 0.32 样板，单 API、TP2/EP2、V1。第 2、21 行独立共享专家的两组线性投影。核写前字段闭包、双入口、读者、逐字节恢复与审计。 守卫 PID 1740581，期限 12-19 13:36:32，124 仅卡 2、5。输入 `3c19c58ebf61ad7e6d69237f4280ae5f3f928ef6094f15be9790cd09eb5b33e8`，预检 `0235a1b5a3bc2645daa6f2b00360df5a0649ffc945af660070c69fe2d1f14825`。只监看 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod133s` 的 bounded.jsonl、launch.log、device/state.json、device/trial.log 和双入口回执。先核控制器与代际，禁止重复启动，未知状态按原规则隔离。
+
+## 12-19 12:39:45 · vprod133s 已结束
+
+V4.1 四层共享专家 4/4，每秩 8 个权重区或 16 个尺度区。两入口 768 次读取，96 份恢复通过。第 21 行两条入口均有 token 变化，清理后四项恢复对照一致。第 330 行确认后框架终止进程与资源跟踪告警另记。 [四周期核对](vprod133s-review.json)。原件 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-vprod133s/evidence.tar.gz`，SHA256 `84c0b2959b6407c7f652a5b76eda674f594718e96691acc208aa7a36d3ff60c7`。守卫结束，清理回执、服务退出和容器移除已核，2、5 健康无占用，/home 余 71 GiB。本次停 ATK 数 0，没有重启服务或授予资格。先核四个窗口的 8 份双入口结论及 dev134、135 的离库镜像结果，再按范围做持久改写与恢复解耦。
