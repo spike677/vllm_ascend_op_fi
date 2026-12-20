@@ -563,6 +563,10 @@ def authorize():
     selected=EXERCISES
     if DP_CACHE:
         require(len(snapshots)==1 and not (ROOT/'permit.json').exists(),'CACHE_STARTUP_SCOPE')
+        # Compile on the ordinary single prompt before the first wide batch.
+        # Do not change the request set, per-call deadline or retry on timeout.
+        infer('warmup',[6])
+        idle('cache-warmup-idle')
         # No permission exists yet. Let the actual decode select its backend.
         infer('cache-decode',list(range(7)))
         idle('cache-decode-idle')
@@ -992,7 +996,7 @@ def run():
         else:
             selected=authorize()
             command('catalogue',['dcat','list'])
-            if not READ_EDGES:
+            if not (READ_EDGES or DP_CACHE):
                 infer('warmup',[6])
             for name in selected:
                 for registry in ((False,) if NUMERIC else (False,True)):

@@ -22,7 +22,8 @@
   ],
   "acquisition": "q4-a3-import21.json",
   "qualification_granted": false,
-  "current_window": {
+  "current_window": null,
+  "last_window": {
     "name": "qprod174",
     "manual": true,
     "scope": "Qwen4 单 API、DP2×TP1/EP2、真实权重，4 项主缓存与 GDN，解码后按真实分派核对，独立发放授权。无权重持久改写。",
@@ -42,50 +43,23 @@
       "OK",
       "OK"
     ],
-    "observed": "14:59:48 无本任务控制器，卡 2/5 正常空闲，端口 19729 无监听，/home 69 GiB，守卫和封包身份一致。",
-    "status": "ACTIVE",
+    "observed": "15:12:19 两卡健康无计算、无本任务容器或守卫。已归档，未自动续窗。",
+    "status": "RELEASED_NO_GRANT",
     "controller": 1313447,
     "guard": 1797750006.1459439,
     "deadline": 1797753606.1459439,
-    "checkpoint": "COLD_START"
-  },
-  "last_window": {
-    "name": "qprod173",
-    "manual": true,
-    "scope": "Qwen4 单 API、DP2×TP1/EP2、真实权重，4 项独立双入口，核主缓存独立或融合写、地址、尾列、GDN 状态及实际读取。无权重持久改写。",
-    "inputs": "c411be43a1577839d4a397ac9ab095925687f24056e12840bb5302f5299a3e39",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod173",
-    "cards": [
-      2,
-      5
-    ],
-    "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
-    "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
-    "qualification_granted": false,
-    "check": "c67063f59b950ad8e6ac3bd4fcdd50d5899fa52d414a0e04594c816c90ff7161",
-    "check_state": "5dc56442746c9638e94db3a7579d5fefea7fd2c2d727f6655c4eae9de81af5e4",
-    "wheel": "a4739df2f90a2072b8c952b8affd43c3584f5048c72d4c4f83ab7ffc09f6f5cb",
-    "health_seen": [
-      "OK",
-      "OK"
-    ],
-    "observed": "14:46:25 两卡健康无计算、无本任务容器或守卫。已归档，未自动续窗。",
-    "status": "RELEASED_NO_GRANT",
-    "controller": 1173953,
-    "guard": 1797748642.0143754,
-    "deadline": 1797752242.0143754,
     "checkpoint": "RELEASED",
     "guard_ended": true,
     "release": {
       "completed": 0,
-      "elapsed": 474.7178549038945,
+      "elapsed": 653.1389586010482,
       "exit": 0,
       "removed": true
     },
     "guard_stops": 0,
-    "ended": 1797749169.2653553,
-    "archive": "1ccfae89ae74a0ce3a700394d7338477c1bc63c25b0b0f795370a884c4117d9f",
-    "manifest": "1834e17dd4a07f2b6421f356162f0bfb0bf2040fb759cbc488493456de8cf092",
+    "ended": 1797750712.8630927,
+    "archive": "f9bfe8378f1d0821a9d115781d639468e4f321e1beedab1c503733e0ef361c57",
+    "manifest": "8ebf41a408f590f85d983eb23b7e7075137deb94d85615535e1538646bcaebb2",
     "idle_observed": 0,
     "health_after": [
       "OK",
@@ -93,14 +67,11 @@
     ],
     "after_home_gib": 69,
     "no_process_after": true,
-    "reasons": [
-      "ALIAS_LAUNCHER_NOT_LOADED",
-      "ALIAS_LAUNCHER_NOT_LOADED"
-    ],
+    "stage": "unarmed cache-decode",
+    "first_failure": "TimeoutError: timed out",
     "issued_grant": false,
     "injections": 0,
-    "first_failure": "IMAGE_TEXT_UNBOUND",
-    "stage": "authorize"
+    "cold_parallel_requests": 7
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7662,10 +7633,10 @@
     ],
     "stage": "P2_4_4_Q4_EP_ROUTES",
     "scheduled": false,
-    "active": "qprod174",
+    "active": null,
     "latest": "qprod174",
-    "next_action": "只监看 qprod174，核状态、首错、双入口运行、清理、输出、原件和解除。严禁重复启动。",
-    "updated_at": "2026-12-20T15:03:13+08:00",
+    "next_action": "qprod175c 仅无设备预检，确认原件、状态、设备门禁前不得开窗。",
+    "updated_at": "2026-12-20T15:14:15+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8012,8 +7983,8 @@
           "work": "适配器",
           "required": "旋转后 K 独立及融合写入按有效页槽、后继 GBSA 读和原值恢复验。",
           "status": "PAIRED_CPU_INSTALL",
-          "implementation": "dev174 q4-dp-cache",
-          "cpu4": "cpu-dev174-text.json",
+          "implementation": "dev175 q4-dp-cache",
+          "cpu4": "cpu-dev175-text.json",
           "field_four": false,
           "qualification_granted": false
         },
@@ -8022,8 +7993,8 @@
           "work": "适配器",
           "required": "GDN 实际写读路径、同代状态、分片、混批与回收。",
           "status": "PAIRED_CPU_INSTALL",
-          "implementation": "dev174 q4-dp-cache",
-          "cpu4": "cpu-dev174-text.json",
+          "implementation": "dev175 q4-dp-cache",
+          "cpu4": "cpu-dev175-text.json",
           "field_four": false,
           "qualification_granted": false
         },
@@ -8032,8 +8003,8 @@
           "work": "适配器及机理",
           "required": "完整 KV 共同错址与旧单 K 补偿分列，证明旧值来源和后续读取。",
           "status": "PAIRED_CPU_INSTALL",
-          "implementation": "dev174 q4-dp-cache",
-          "cpu4": "cpu-dev174-text.json",
+          "implementation": "dev175 q4-dp-cache",
+          "cpu4": "cpu-dev175-text.json",
           "field_four": false,
           "qualification_granted": false
         },
@@ -8042,8 +8013,8 @@
           "work": "适配器",
           "required": "V 尾列写后、真实消费前破坏，恢复本次正确写值并核非目标。",
           "status": "PAIRED_CPU_INSTALL",
-          "implementation": "dev174 q4-dp-cache",
-          "cpu4": "cpu-dev174-text.json",
+          "implementation": "dev175 q4-dp-cache",
+          "cpu4": "cpu-dev175-text.json",
           "field_four": false,
           "qualification_granted": false
         },
@@ -9462,12 +9433,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-20T15:03:13+08:00",
+    "at": "2026-12-20T15:14:15+08:00",
     "head_at_check": "ca69bf7ac828106f3b8114820b5cf0c909e789e5",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "只监看 qprod174，核状态、首错、双入口运行、清理、输出、原件和解除。严禁重复启动。",
-    "status": "qprod174 PID 1313447 运行。原生 API 初始化。离库安装制品同摘要，篡改负例拒绝。核对启动和正常解码后的同代 GDN 映射。",
+    "action": "qprod175c 仅无设备预检，确认原件、状态、设备门禁前不得开窗。",
+    "status": "dev175 1effd732，源码 1681 项通过、2 项限定系统。91 项离库测试通过，含四成员双入口、GDN 许可前核验、超时零授权、采样交付漂移及缺员拒绝。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -20272,7 +20243,7 @@
         40,
         41
       ],
-      "stage": "ACTIVE",
+      "stage": "STOPPED_NO_GRANT",
       "job": "qprod174",
       "protocol": {
         "api_count": 1,
@@ -20300,7 +20271,58 @@
         "cpu-dev174-final.json",
         "build-dev174.json"
       ],
-      "completed_jobs": {},
+      "completed_jobs": {
+        "qprod174": {
+          "name": "qprod174",
+          "manual": true,
+          "scope": "Qwen4 单 API、DP2×TP1/EP2、真实权重，4 项主缓存与 GDN，解码后按真实分派核对，独立发放授权。无权重持久改写。",
+          "inputs": "17c68b1af6851e95d09c42507f6aa1daed45f1f38de6fcab8def18a3dacdd81b",
+          "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod174",
+          "cards": [
+            2,
+            5
+          ],
+          "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+          "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+          "qualification_granted": false,
+          "check": "94725d9aba8e2beb70e5b2ff402f1633f6805c4e17ae2e90d7f8d35928f1b037",
+          "check_state": "e465593b78d8f8a3b92cda826745e1ef299b79d69067b3bc43f694636e03ec3f",
+          "wheel": "495cef730e31084b7d8fd5d6a8d751ea46af1f66fbd1a4603ba225ffe0b8e0aa",
+          "health_seen": [
+            "OK",
+            "OK"
+          ],
+          "observed": "15:12:19 两卡健康无计算、无本任务容器或守卫。已归档，未自动续窗。",
+          "status": "RELEASED_NO_GRANT",
+          "controller": 1313447,
+          "guard": 1797750006.1459439,
+          "deadline": 1797753606.1459439,
+          "checkpoint": "RELEASED",
+          "guard_ended": true,
+          "release": {
+            "completed": 0,
+            "elapsed": 653.1389586010482,
+            "exit": 0,
+            "removed": true
+          },
+          "guard_stops": 0,
+          "ended": 1797750712.8630927,
+          "archive": "f9bfe8378f1d0821a9d115781d639468e4f321e1beedab1c503733e0ef361c57",
+          "manifest": "8ebf41a408f590f85d983eb23b7e7075137deb94d85615535e1538646bcaebb2",
+          "idle_observed": 0,
+          "health_after": [
+            "OK",
+            "OK"
+          ],
+          "after_home_gib": 69,
+          "no_process_after": true,
+          "stage": "unarmed cache-decode",
+          "first_failure": "TimeoutError: timed out",
+          "issued_grant": false,
+          "injections": 0,
+          "cold_parallel_requests": 7
+        }
+      },
       "precheck": "94725d9aba8e2beb70e5b2ff402f1633f6805c4e17ae2e90d7f8d35928f1b037",
       "check_state": "e465593b78d8f8a3b92cda826745e1ef299b79d69067b3bc43f694636e03ec3f",
       "argv": "881e61d2b47b09ae5573cf6be0fd9fb85e83b9e1a4b6a679857a863571e64d13",
@@ -20328,7 +20350,45 @@
       },
       "isolated_install": "cpu-dev174-installed.json",
       "isolated_sha": "70da8c0fa54752f45a89b4673e0dc81f1a169cc24355613568970e421e32d0d0",
-      "audit_helpers": "bda33814f0945ca1255f713cc1824bba0f1ff380fa02816a28c6f5c354563afc"
+      "audit_helpers": "bda33814f0945ca1255f713cc1824bba0f1ff380fa02816a28c6f5c354563afc",
+      "first_failure": "TimeoutError: timed out"
+    },
+    "dev175": {
+      "scope": [
+        14,
+        15,
+        40,
+        41
+      ],
+      "stage": "STAGED",
+      "job": "qprod175c",
+      "protocol": {
+        "api_count": 1,
+        "model": "q4",
+        "operation": "dedicated-visual",
+        "protocol": "q4-dp-cache"
+      },
+      "role": "q4-dp-cache",
+      "issued": false,
+      "check_pending": true,
+      "qualification_granted": false,
+      "tests": 1681,
+      "isolated_subset": 91,
+      "pregrant": "保留 qprod173 冷绑定拒绝及 qprod174 并发预热超时。使用 dev175 同版产品，原有 1 题预热先行，完成空闲审计再送 7 个普通请求。原始超时预算不变。不重发。",
+      "inputs": "ce1725b07b4db76bc314359776ea213ab80695f197eb97267b7a3362c0435449",
+      "wheel": "efb39ba80fe2b3e0c068c55dd14074e27ee1e6d18bd12f6373b7d00b2503d6b7",
+      "commit": "1effd73269253d7a0aad20984c02eace4186b98d",
+      "installed": "06630442d297708c8ef4c112fe6469b657908bd44367dd47b059ee3f48981662",
+      "cards": [
+        2,
+        5
+      ],
+      "artifacts": [
+        "cpu-dev175-text.json",
+        "cpu-dev175-final.json",
+        "build-dev175.json"
+      ],
+      "completed_jobs": {}
     }
   },
   "device_hold": {

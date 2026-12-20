@@ -84,6 +84,12 @@ def review(window):
     blocked={}
     if window.profile['protocol']=='q4-dp-cache':
         from fault_injection.b3.service_cache_replica import NAMES, after_decode, unavailable
+        warm,=window.doc('warmup')
+        body=json.dumps(cases.text_request(6,length=8),sort_keys=True).encode()
+        require(warm['index']==6 and sha256(body).hexdigest()==warm['input_sha256'] and
+                cases.choice(warm['response'],8)==(warm['tokens'],warm['text'],warm['reasoning']),
+                'CACHE_WARMUP')
+        pt.audit(window.doc('cache-warmup-idle'),window.views)
         samples=window.doc('cache-decode')
         require([s['index'] for s in samples]==list(range(7)),'CACHE_DECODE')
         for i,s in enumerate(samples):
