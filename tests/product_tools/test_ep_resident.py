@@ -51,9 +51,16 @@ class ResidentCases(unittest.TestCase):
             identity['software']['sha256']='b'*64
             return r
         self.enterContext(patch.object(slots,'column_fixture',paired))
+        def initialize(owner,experts):
+            # One deterministic model source for a subsequent independent boot.
+            # torch.empty bias and offset buffers would contain arbitrary bytes.
+            for layer,m in enumerate(experts):
+                for role in ('w13','w2'):
+                    getattr(m,role+'_scale_bias').fill_(layer+1+owner/4)
+                    getattr(m,role+'_weight_offset').zero_()
         for i,row in enumerate(self.rows):
             (cache,runner,identity,boot),_,blocks=slots.owner_fixture(
-                2,i,view=view,sp=False,columns=True)
+                2,i,view=view,sp=False,columns=True,initialize=initialize)
             self.parts.append((cache,runner,identity,sys.modules['torch_npu'],row['projection_inventory']))
             self.blocks.append(blocks)
         self.select(ep.SCALE_NAME)

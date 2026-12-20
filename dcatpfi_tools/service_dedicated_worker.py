@@ -404,8 +404,15 @@ class DedicatedWorker:
                     return inspect_reload(self,stage,data,run)
         return inspect_reload(self,stage,data,run)
 
+    def dcat_resident_readback(self, data):
+        from .service_resident_recheck import read_worker
+        return read_worker(self,data)
+
     def dcat_visual_step(self, stage, data):
         require(not rehearsal(),'RELOAD_FORBIDS_BINDING')
+        if ep_resident():
+            from .service_resident_recheck import declared
+            require(declared() is None and not hasattr(self,'_dcat_recheck_done'),'EP_REBIND_READ_ONLY')
         require(os.environ.get('DCAT_DEDICATED_TASK') not in ('q4-grouped-reference','v41-shared-reference'),'REFERENCE_ONLY')
         import torch
         import torch_npu

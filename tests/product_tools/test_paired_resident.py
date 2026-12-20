@@ -7,6 +7,16 @@ from tools.service_validation import paired_resident as review
 
 
 class HeldReceipt(unittest.TestCase):
+    def test_new_generation_code_bytes(self):
+        from test_ep_recheck import compare_case
+        case=scenario.ResidentCases()
+        try:
+            case.setUp()
+            data=case.through_cli(False,review.W4_CODE)
+        finally:
+            case.doCleanups()
+        compare_case(self,data,review.W4_CODE)
+
     def test_full_column_evidence(self):
         for registry in (False,True):
             with self.subTest(registry=registry):
@@ -27,6 +37,8 @@ class HeldReceipt(unittest.TestCase):
         self.assertFalse(result['traffic_released'] or result['qualification_granted']
                          or result['recovery_proven'] or result['counts_as_online_clean'])
         if registry:
+            from test_ep_recheck import compare_case
+            compare_case(self,data,review.SCALE_NAME)
             return
         # Both parsers use the same installed control path.
         direct=review.replay(**dict(data,raw_query=None))

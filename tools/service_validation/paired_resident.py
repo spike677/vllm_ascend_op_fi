@@ -223,3 +223,72 @@ def replay(apis,*,program,expected,installed,run,permit_bytes,show,opened,query,
                 receipts=fingerprint([show,opened,query,stopped]),stop=end,
                 restart_required=True,traffic_released=False,counts_as_online_clean=False,
                 recovery_proven=False,qualification_granted=False,field_elf_proven=False)
+
+
+def recovery_reference(cycle, *, variant):
+    """Derive a private comparison file from the original four-owner transaction."""
+    from dcatpfi_tools.service_resident_recheck import SCHEMA, bootset, layout
+    proof=replay(**cycle,variant=variant)
+    require(proof['stop']['stop_proven'] is True and proof['restart_required'] is True
+            and proof['traffic_released'] is proof['recovery_proven'] is False,'COLUMN_NOT_STOPPED')
+    view,=cycle['apis']
+    on=cycle['opened']['evidence']
+    owners=[]
+    for first,done in zip(on['drained'],on['applied'],strict=True):
+        proposal=first['column']
+        applied=done['column']
+        require(proposal['all_expert_layers'] is True and proposal['rank']==applied['rank']
+                and proposal['boot']==applied['boot'],'COLUMN_REFERENCE_OWNER')
+        layers=[]
+        for start,finish in zip(proposal['records'],applied['layers'],strict=True):
+            require(start['layer']==finish['layer'] and finish['proposal']==fingerprint(start['fields']),
+                    'COLUMN_REFERENCE_FIELDS')
+            fields={role:{k:dict(nbytes=v['nbytes'],sha256=v['before']) for k,v in data.items()}
+                    for role,data in start['fields'].items()}
+            layers.append(dict(layer=start['layer'],physical_ids=list(start['physical_ids']),
+                               fields=fields,protected=finish['protected']))
+        owners.append(dict(rank=proposal['rank'],layers=layers))
+    return dict(schema=SCHEMA,policy=POLICY,previous=proof['service'],name=variant,
+                boots=bootset(view),receipts=proof['receipts'],members=list(view['members']),
+                layout=layout(view,variant),owners=owners)
+
+
+def review_replacement(cycle, fresh, report, *, variant):
+    """Rebuild the held origin and compare the independent cold read, without releasing traffic."""
+    from dcatpfi_tools.service_resident_recheck import verify_origin, checked_fields
+    from .paired_q4 import startup
+    origin=recovery_reference(cycle,variant=variant)
+    digest=fingerprint(origin)
+    run=fresh['frontend']['run']
+    census=startup([fresh],run=run,installed=cycle['installed'],expected=cycle['expected'])
+    verify_origin(origin,fresh,census,digest,variant)
+    hold=report['hold']
+    op=hold['operation']
+    require(type(op) is str and len(op)==32 and all(c in '0123456789abcdef' for c in op)
+            and op not in (cycle['opened']['evidence']['operation'],cycle['stopped']['operation'])
+            and hold==dict(operation=op,service=run,action='read-originals',reference=digest,name=variant),
+            'COLUMN_COLD_HOLD')
+    ack,=report['api'].values()
+    require(list(map(str,report['api']))==['0'] and ack['api']==0 and ack['run']==run
+            and ack['boot']==fresh['api_boot'] and ack['pid']==fresh['api_pid']
+            and ack['failed'] is False and ack['query']['operation']==op and ack['query']['run']==run
+            and all(type(ack[k]) is int and ack[k]==0 for k in
+                    ('accepted','complete','inflight','unfinished')),'COLUMN_COLD_GATE')
+    expected=[dict(is_running=[True,True],is_scheduler_paused=[False,False],has_work=[False,False])]*2
+    _match(report['engine_states'],expected,'COLUMN_COLD_ENGINES')
+    for label in ('before','after'):
+        status=report[label]
+        require(len(status)==4,'COLUMN_COLD_COUNT')
+        for row,x in zip(status,fresh['identity'],strict=True):
+            require(row['rank']==x['rank'] and row['engine']==x['replica']['engine']
+                    and row['run']==run and row['boot']==x['boot'] and row['ok'] is True
+                    and row['stage']=='status' and row['synchronized'] is True
+                    and row['binding'] is row['trace'] is None and row['report']==dict(idle=True,pins=0)
+                    and row['encoder']['request_inputs']==0 and row['encoder']['caches']==dict(encoder_outputs=0),
+                    'COLUMN_COLD_IDLE')
+    result=checked_fields(origin,fresh,report['workers'],op)
+    _match(result,report['summary'],'COLUMN_COLD_SUMMARY')
+    return dict(result,old_receipts=origin['receipts'],cold_receipt=fingerprint(report),
+                members=origin['members'],program=cycle['program'],variant=variant,
+                pending=['old_service_exit','model_source_and_image','cache_generation',
+                         'new_inference_both_engines','post_request_audit'])

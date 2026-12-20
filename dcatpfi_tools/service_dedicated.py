@@ -189,6 +189,9 @@ class PairedControl:
         require(getattr(self,'replicated_queries',False)==dp_queries(),'DP_QUERY_TASK_DRIFT')
         require(getattr(self,'ep_layers',False)==ep_layers(),'DEDICATED_LAYER_DRIFT')
         require(getattr(self,'resident',False)==ep_resident(),'EP_RESIDENT_DRIFT')
+        if getattr(self,'recheck_reference',None) is not None and action!='status':
+            from .service_control import reject
+            return reject('EP_REBIND_READ_ONLY')
         if ep_resident():
             from .service_ep_resident import FILTER
             require(self.pair==('q4',2) and scope()==self.resident_names,'EP_RESIDENT_CONTROL')
@@ -343,7 +346,10 @@ class PairedControl:
         self.ep_temporary=ep_packets()
         self.ep_routing=ep_routes()
         self.ep_layers=ep_layers()
+        from .service_resident_recheck import declared
+        self.recheck_reference=declared()
         self.resident=ep_resident()
+        require(self.resident or self.recheck_reference is None,'EP_REBIND_TASK')
         self.resident_names=scope() if self.resident else ()
         self.replicated_queries=dp_queries()
         self.replicated_snapshots=dp_persistent() or dp_scales()
@@ -1008,6 +1014,10 @@ async def start(app,*,entry=None):
                 census=merge_views(records)
             control=PairedControl(gate,census)
             await gate.confirm(census,'startup')
+            reference=getattr(control,'recheck_reference',None)
+            if reference is not None:
+                from .service_resident_recheck import compare_start
+                await asyncio.wait_for(compare_start(control,records[0],reference),control.timeout)
             gate.listener=LocalControl(control)
             await gate.listener.start()
             save(directory/'open',dict(run=gate.epoch,generation=0))

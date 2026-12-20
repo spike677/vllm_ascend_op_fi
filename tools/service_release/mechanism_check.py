@@ -109,7 +109,10 @@ def expert_links(trace,packed):
         '~ep_column_call:ColumnSession.after ~ep_column_call:ColumnSession.finish '
         '~ep_column_call:reconcile_columns ~ep_commit:ColumnCommit.consumed ~ep_resident:summarize '
         '~ep_resident:capture_resident ~ep_wire:_resident_reports expert_layers:encode_frame '
-        '~ep_resident:Resident.stop ~ep_commit:ColumnCommit.stopped ~dedicated:PairedControl.terminal_columns')
+        '~ep_resident:Resident.stop ~ep_commit:ColumnCommit.stopped ~dedicated:PairedControl.terminal_columns '
+        '~resident_recheck:verify_origin ~resident_recheck:compare_start '
+        '~dedicated_worker:DedicatedWorker.dcat_resident_readback ~resident_recheck:read_worker '
+        'expert_scale_write:read_originals ~resident_recheck:checked_fields')
     common=trace.references('expert_domain:proposal_spec expert_domain:inspect_owner '
         'expert_scale_write:OwnerWrites.install expert_scale_write:OwnerWrites.verify '
         'expert_scale_write:OwnerWrites.observe expert_ownership:operand_slots '

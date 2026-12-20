@@ -386,3 +386,50 @@ class OwnerWrites:
 
 # The original scale-only name is kept for imports of the earlier adapter.
 OwnerScales = OwnerWrites
+
+
+def read_originals(cache, runner, identity, epoch, *, expected, name, payload_limit=65536):
+    """Hash the newly loaded packed stores and auxiliary words, without proposing a write."""
+    from .service_expert_storage import bound_expert_slots
+    from .service_reload_evidence import bytes_of
+
+    def live():
+        view=cache.view(runner,identity,epoch)
+        report=bound_expert_slots(cache,identity,view['binding'],runner.vllm_config.model_config.hf_text_config)
+        require(report==expected and report['encoding']=='W4A8_DYNAMIC' and report['layers']
+                and view['binding']==expected['binding'],'EP_REBIND_PLACEMENT')
+    live()
+    spec,bits=proposal_spec(name,expected['encoding'])
+    codes=spec.mode=='weight'
+    require((codes and bits==4 or not codes and name==SCALE_NAME)
+            and type(payload_limit) is int and 0<payload_limit<=65536,'EP_REBIND_MODE')
+    records=[]
+    for slot in expected['layers']:
+        verify_sizes(slot)
+        layer=slot['layer']
+        require(slot['storage_form']=='packed_w4','EP_REBIND_FORMAT')
+        pin=cache.pins['experts',layer]
+        pin.check_live(cache.model,cache.prefix)
+        domains=owner_domains(slot['storage_form'],slot['slots'],slot['hidden'],slot['intermediate'])
+        fields={k:v for k,v,_ in pin.pointers}
+        require(storage_proof(domains,fields)==slot['operands'],'EP_REBIND_STORAGE')
+        targets={}
+        for d in domains:
+            if codes:
+                values={k:bytes_of(fields[k],expert_weight=True) for k in d.weights}
+                matched={k:dict(nbytes=v['nbytes'],sha256=v['sha256']) for k,v in values.items()}
+            else:
+                values=_readback(d,fields,payload_limit)
+                matched={k:dict(nbytes=fields[k].numel()*fields[k].element_size(),sha256=v)
+                         for k,v in values.items()}
+            part=slot['operands'][d.projection]
+            kind='weight' if codes else 'scale'
+            require(len(matched)==part[kind+'_objects'] and
+                    sum(v['nbytes'] for v in matched.values())==part[kind+'_bytes'],'EP_REBIND_BYTES')
+            targets[d.projection]=matched
+        protected=fingerprint(_protected(domains,fields,codes=codes))
+        pin.check_live(cache.model,cache.prefix)
+        records.append(dict(layer=layer,physical_ids=list(slot['physical_ids']),
+                            fields=targets,protected=protected))
+    live()
+    return records
