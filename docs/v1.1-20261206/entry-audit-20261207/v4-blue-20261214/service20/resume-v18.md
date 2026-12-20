@@ -1026,3 +1026,9 @@ qprod174 的两个 EngineCore 均完成真实 Qwen4 W4A8 装载。启动时 GDN 
 dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、主缓存、页槽及绑定文件，五份内容一致。把既有单题 6 的预热移到解码组之前，再审计并发 7 题后的实际映射，140 秒请求限时和 3600 秒控制器不变。按同一原则保留初始与延迟绑定证据。当前状态、授权和卡位以 queue-state.json 与远端控制器为准。
 
 独立的 `q4-dp-roles` 仅涉及共享专家 Gate、第 7 行按位置清零的 MLP 变体和 Qwen4 分类采样。离库四成员受控测试覆盖两组独立请求、合法空片、读者变化、重复计数和业务交付。尚需实机，不能推至 EP4、V4.1 指数采样或第 7 行专家超额。
+
+### 12 月 20 日 · dev175 双引擎
+
+[qprod175c 归档复核](qprod175c-review.json)已结束，8 个入口周期完成，状态恢复和输出差异见 [decisions](decisions.md)。第 40 行核完整 KV，6 和 4 是两侧命中调用数，每侧均有 6 对地址和后读。14/15/40/41 已有双引擎实测，四卡按实际分支留待现场。首次启动校验器漏收 q4-dp-roles，qprod175r 无设备首败，dcb19adc 修订后原包另封 qprod175rb。15:37:12 启动，原守卫 1574913，截止 16:37:12。先核 queue-state.json 和实际守卫，不重复开窗。工作目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod175rb`。只按已核 clean 和审计结果推进。验证器用 .codex-tmp/artifact-dev175-audit/helpers.json，变更的封包脚本另查 cpu-dev175rb.json。
+
+[12/19/23/39 历史实收](vocab-history-dev175.json)供四成员迁移复用。两组独立 TP2，DP2×TP1 不能补跨秩汇聚。第 3 行、7 的 MLP 及 24 先实测双引擎，专家超额、V4.1 指数噪声不并入。

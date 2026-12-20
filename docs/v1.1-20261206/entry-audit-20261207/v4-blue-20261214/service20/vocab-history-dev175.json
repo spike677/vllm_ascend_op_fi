@@ -1,0 +1,634 @@
+{
+  "compared_wheel": "efb39ba80fe2b3e0c068c55dd14074e27ee1e6d18bd12f6373b7d00b2503d6b7",
+  "deployment": "blue Qwen4 A2 DP1 TP2",
+  "dp2_tp2_measured": false,
+  "interpretation": {
+    "12": "逐组词表 10–12 由一名属主写入，另一名零写入。旧入口的绑定与后来的 HeadProjection 拆分，需另核事务。",
+    "19": "同份 BF16 部分积的正逆序差异、正序对原始 GEMM、二分树及逆序结果实收分开。旧实现后来抽出 TransientHead。",
+    "23": "仅词表输出非有限传播代理。V4.1 共享专家回放调整不构成 Qwen4 的新增消费。",
+    "39": "完整 K、实际算子入参和汇聚非有限位置。未证明首次硬件越界阶段。新增 V4.1 适配不替代本组。",
+    "scope": "恢复看状态，OFF token 另列。每组两成员，未据此判定跨 DP 控制、当前制品或四卡通过。"
+  },
+  "qualification_granted": false,
+  "real_elf": false,
+  "schema": "q4.head.history.1",
+  "source_scope": "service_vocabulary*, service_reduction*, service_matmul*, service_nonfinite* present in each historical wheel. Comparison only.",
+  "windows": {
+    "qh27": {
+      "archive": "3c62e87b65d66ac77b203b718cf75baa5f5f0890bef80ed928a5dd04598f92ca",
+      "installed_wheel": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
+      "modes": {
+        "cfe": {
+          "command_files": 24,
+          "off_token_difference": true,
+          "ranks": [
+            {
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "output_rows": 28,
+              "rank": 0,
+              "reader": "torch.nn.functional.linear",
+              "recovered": [
+                {
+                  "before_sha256": "c9a2271936515213bef7880f0e0ad5f803d13404a742e1fdde09aa13b54d1db7",
+                  "bytes": 12288,
+                  "restored_sha256": "c9a2271936515213bef7880f0e0ad5f803d13404a742e1fdde09aa13b54d1db7"
+                }
+              ],
+              "writes": 1
+            },
+            {
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "output_rows": 28,
+              "rank": 1,
+              "reader": "torch.nn.functional.linear",
+              "recovered": [],
+              "writes": 0
+            }
+          ],
+          "state": "state_verified"
+        },
+        "dcat": {
+          "command_files": 24,
+          "off_token_difference": false,
+          "ranks": [
+            {
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "output_rows": 28,
+              "rank": 0,
+              "reader": "torch.nn.functional.linear",
+              "recovered": [
+                {
+                  "before_sha256": "c9a2271936515213bef7880f0e0ad5f803d13404a742e1fdde09aa13b54d1db7",
+                  "bytes": 12288,
+                  "restored_sha256": "c9a2271936515213bef7880f0e0ad5f803d13404a742e1fdde09aa13b54d1db7"
+                }
+              ],
+              "writes": 1
+            },
+            {
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "output_rows": 28,
+              "rank": 1,
+              "reader": "torch.nn.functional.linear",
+              "recovered": [],
+              "writes": 0
+            }
+          ],
+          "state": "state_verified"
+        }
+      },
+      "primitive": "vocabulary_int8",
+      "public": "lm_head.vocabulary_collapse",
+      "reader": "torch.nn.functional.linear",
+      "review": "7ee476b6ede443f9255aad64e7057eebb87ae5500b1173a53a2d284235d3ced1",
+      "row": 12,
+      "semantic": "3.0.0",
+      "source_comparison": {
+        "fault_injection/b3/service_vocabulary.py": {
+          "dev175": "fc56f32131e914fe99558e36c5cfb063e800d8cb41e053eac6dab121ae3b3bfc",
+          "prior": "4bc556d87e2bf30613a3f592726f1bdee6feebbd4477e821a7d36711c72e3e01",
+          "same": false
+        },
+        "fault_injection/b3/service_vocabulary_group.py": {
+          "dev175": "92fb93142ffdff89a49037e93b58d47577ea5eeb4ddd8b86d995dbddb61d88c1",
+          "prior": "92fb93142ffdff89a49037e93b58d47577ea5eeb4ddd8b86d995dbddb61d88c1",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_ops.py": {
+          "dev175": "6775f8c473bc3c68cb459e9b466da4ef5990c68ea59db3fb365a2a60137eb26c",
+          "prior": "6775f8c473bc3c68cb459e9b466da4ef5990c68ea59db3fb365a2a60137eb26c",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_read.py": {
+          "dev175": "1b91a687191f92d354188d9c7ab2457d94a499b14c631536e539d445f9f9ba73",
+          "prior": "1b91a687191f92d354188d9c7ab2457d94a499b14c631536e539d445f9f9ba73",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_site.py": {
+          "dev175": "c1e084d86041ea5370ae0c5e3cbb105ae9e9488e902382dd6b06c8848ef522bd",
+          "prior": "c1e084d86041ea5370ae0c5e3cbb105ae9e9488e902382dd6b06c8848ef522bd",
+          "same": true
+        }
+      }
+    },
+    "qn29b": {
+      "archive": "7fcf5ca93e5f3004462dce22e934d20749f3dedcce1762134e7e6b62903a931b",
+      "installed_wheel": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54",
+      "modes": {
+        "cfe": {
+          "command_files": 24,
+          "off_token_difference": true,
+          "ranks": [
+            {
+              "global_column": 0,
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "rank": 0,
+              "reader": "logits_processor._gather_logits",
+              "received": 28,
+              "writes": 0
+            },
+            {
+              "global_column": 124160,
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "rank": 1,
+              "reader": "logits_processor._gather_logits",
+              "received": 28,
+              "writes": 0
+            }
+          ],
+          "state": "state_verified"
+        },
+        "dcat": {
+          "command_files": 24,
+          "off_token_difference": false,
+          "ranks": [
+            {
+              "global_column": 0,
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "rank": 0,
+              "reader": "logits_processor._gather_logits",
+              "received": 28,
+              "writes": 0
+            },
+            {
+              "global_column": 124160,
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "rank": 1,
+              "reader": "logits_processor._gather_logits",
+              "received": 28,
+              "writes": 0
+            }
+          ],
+          "state": "state_verified"
+        }
+      },
+      "primitive": "output_inf",
+      "public": "projection.nonfinite",
+      "reader": "logits_processor._gather_logits",
+      "review": "c36963ce04896cae6ea51c34e5648bb488a74b9d056a9cdb47f24af79ee36006",
+      "row": 23,
+      "semantic": "3.0.0",
+      "source_comparison": {
+        "fault_injection/b3/service_nonfinite_call.py": {
+          "dev175": "b1899edd3c7c610d59b0f1f026c39ed4794db3ebe6447aa2ce0810d2d94ed02f",
+          "prior": "b8a10cbacb611efe84ab3612506de9cc7dbb2cc8422363322dc09296c31626dd",
+          "same": false
+        },
+        "fault_injection/b3/service_nonfinite_group.py": {
+          "dev175": "9c45a0c5bab3bcbd18fe142bcc1003cd67bac23364add1393a4ab4c1a3aac5f9",
+          "prior": "dd6419b73ce239028fbc83595fd3bab4653ee6be407ce144ee7de6d8f6fb6e5a",
+          "same": false
+        },
+        "fault_injection/b3/service_nonfinite_head.py": {
+          "dev175": "1afe48aaa0d2ded22bf26a69439d670730342fa71f7e8d10e2514fbd745bb0bf",
+          "prior": "1afe48aaa0d2ded22bf26a69439d670730342fa71f7e8d10e2514fbd745bb0bf",
+          "same": true
+        },
+        "fault_injection/b3/service_nonfinite_ops.py": {
+          "dev175": "335b024527704842eaae88fd8f1fbe48ba1558acaed69a479a806c610ba224b7",
+          "prior": "335b024527704842eaae88fd8f1fbe48ba1558acaed69a479a806c610ba224b7",
+          "same": true
+        },
+        "fault_injection/b3/service_nonfinite_rows.py": {
+          "dev175": "80132f6ee975a548b6bdb5f3a065b6f21e29c9df308801eb188cdbba2b827941",
+          "prior": "80132f6ee975a548b6bdb5f3a065b6f21e29c9df308801eb188cdbba2b827941",
+          "same": true
+        },
+        "fault_injection/b3/service_nonfinite_shared.py": {
+          "dev175": "dd73fc8877b3e9f77b458e64c1a750951e59cf9e6c1cfa7496e9a96da2e22852",
+          "prior": "464eabeed322aec84c60c553963423e69229418ae619f83356eb64d4cb274bdd",
+          "same": false
+        },
+        "fault_injection/b3/service_reduction.py": {
+          "dev175": "8cd03950075ecc954136d25f6418ff74397973b4164f3652262022a86c9be396",
+          "prior": "8cd03950075ecc954136d25f6418ff74397973b4164f3652262022a86c9be396",
+          "same": true
+        },
+        "fault_injection/b3/service_reduction_ops.py": {
+          "dev175": "8de3a302bbc72a8f154d8ae87754ee387a9abb13f8faee7a4fa03ce673105ba8",
+          "prior": "8de3a302bbc72a8f154d8ae87754ee387a9abb13f8faee7a4fa03ce673105ba8",
+          "same": true
+        },
+        "fault_injection/b3/service_reduction_read.py": {
+          "dev175": "eb912055ea85218554a0773d2bbdb8df25137980006cbf1769e6628cd64daa20",
+          "prior": "eb912055ea85218554a0773d2bbdb8df25137980006cbf1769e6628cd64daa20",
+          "same": true
+        },
+        "fault_injection/b3/service_reduction_site.py": {
+          "dev175": "14912a209487ca7f719d290d8041e33c10161a5a45a7644910ffa09f4851d3b9",
+          "prior": "b8822f44f3eb197255d303afabec5a5ed41d064a06e44bd389afc2e409749867",
+          "same": false
+        },
+        "fault_injection/b3/service_vocabulary.py": {
+          "dev175": "fc56f32131e914fe99558e36c5cfb063e800d8cb41e053eac6dab121ae3b3bfc",
+          "prior": "fc56f32131e914fe99558e36c5cfb063e800d8cb41e053eac6dab121ae3b3bfc",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_group.py": {
+          "dev175": "92fb93142ffdff89a49037e93b58d47577ea5eeb4ddd8b86d995dbddb61d88c1",
+          "prior": "92fb93142ffdff89a49037e93b58d47577ea5eeb4ddd8b86d995dbddb61d88c1",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_ops.py": {
+          "dev175": "6775f8c473bc3c68cb459e9b466da4ef5990c68ea59db3fb365a2a60137eb26c",
+          "prior": "6775f8c473bc3c68cb459e9b466da4ef5990c68ea59db3fb365a2a60137eb26c",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_read.py": {
+          "dev175": "1b91a687191f92d354188d9c7ab2457d94a499b14c631536e539d445f9f9ba73",
+          "prior": "1b91a687191f92d354188d9c7ab2457d94a499b14c631536e539d445f9f9ba73",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_site.py": {
+          "dev175": "c1e084d86041ea5370ae0c5e3cbb105ae9e9488e902382dd6b06c8848ef522bd",
+          "prior": "c1e084d86041ea5370ae0c5e3cbb105ae9e9488e902382dd6b06c8848ef522bd",
+          "same": true
+        }
+      }
+    },
+    "qo28": {
+      "archive": "a2b0372baa246b159d127fcc2c13e3ade10972a708c3e7690ba6e6cd0b7e97b1",
+      "installed_wheel": "6a9342f2ed55ae1e524290e9f9b350e0c758ca67f8988b46230cf466cc0889b6",
+      "modes": {
+        "cfe": {
+          "command_files": 24,
+          "off_token_difference": true,
+          "ranks": [
+            {
+              "baseline_deltas": 2619592,
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "order_deltas": 2836084,
+              "output_deltas": 2669774,
+              "rank": 0,
+              "reader": "logits_processor._gather_logits",
+              "tree_deltas": 2636868,
+              "writes": 0
+            },
+            {
+              "baseline_deltas": 2682856,
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "order_deltas": 2857127,
+              "output_deltas": 2701302,
+              "rank": 1,
+              "reader": "logits_processor._gather_logits",
+              "tree_deltas": 2689512,
+              "writes": 0
+            }
+          ],
+          "state": "state_verified"
+        },
+        "dcat": {
+          "command_files": 24,
+          "off_token_difference": false,
+          "ranks": [
+            {
+              "baseline_deltas": 2619816,
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "order_deltas": 2835152,
+              "output_deltas": 2663094,
+              "rank": 0,
+              "reader": "logits_processor._gather_logits",
+              "tree_deltas": 2638577,
+              "writes": 0
+            },
+            {
+              "baseline_deltas": 2666738,
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "order_deltas": 2848483,
+              "output_deltas": 2684263,
+              "rank": 1,
+              "reader": "logits_processor._gather_logits",
+              "tree_deltas": 2677190,
+              "writes": 0
+            }
+          ],
+          "state": "state_verified"
+        }
+      },
+      "primitive": "reverse_bf16",
+      "public": "lm_head.accumulation_precision",
+      "reader": "logits_processor._gather_logits",
+      "review": "97510bcb37a59937e2651c41ae8dfa7ea4183e9b37691935e188281e33d995f1",
+      "row": 19,
+      "semantic": "3.0.0",
+      "source_comparison": {
+        "fault_injection/b3/service_reduction.py": {
+          "dev175": "8cd03950075ecc954136d25f6418ff74397973b4164f3652262022a86c9be396",
+          "prior": "8f7f09e3fa89558767f1f36357de0320f2b6889bf4d430b756df6b6879de7324",
+          "same": false
+        },
+        "fault_injection/b3/service_reduction_ops.py": {
+          "dev175": "8de3a302bbc72a8f154d8ae87754ee387a9abb13f8faee7a4fa03ce673105ba8",
+          "prior": "8de3a302bbc72a8f154d8ae87754ee387a9abb13f8faee7a4fa03ce673105ba8",
+          "same": true
+        },
+        "fault_injection/b3/service_reduction_read.py": {
+          "dev175": "eb912055ea85218554a0773d2bbdb8df25137980006cbf1769e6628cd64daa20",
+          "prior": "eb912055ea85218554a0773d2bbdb8df25137980006cbf1769e6628cd64daa20",
+          "same": true
+        },
+        "fault_injection/b3/service_reduction_site.py": {
+          "dev175": "14912a209487ca7f719d290d8041e33c10161a5a45a7644910ffa09f4851d3b9",
+          "prior": "f547407fbc2e993239496eb7b3612f14e3e337d461d749a74fa91c0b82233d43",
+          "same": false
+        },
+        "fault_injection/b3/service_vocabulary.py": {
+          "dev175": "fc56f32131e914fe99558e36c5cfb063e800d8cb41e053eac6dab121ae3b3bfc",
+          "prior": "fc56f32131e914fe99558e36c5cfb063e800d8cb41e053eac6dab121ae3b3bfc",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_group.py": {
+          "dev175": "92fb93142ffdff89a49037e93b58d47577ea5eeb4ddd8b86d995dbddb61d88c1",
+          "prior": "92fb93142ffdff89a49037e93b58d47577ea5eeb4ddd8b86d995dbddb61d88c1",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_ops.py": {
+          "dev175": "6775f8c473bc3c68cb459e9b466da4ef5990c68ea59db3fb365a2a60137eb26c",
+          "prior": "6775f8c473bc3c68cb459e9b466da4ef5990c68ea59db3fb365a2a60137eb26c",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_read.py": {
+          "dev175": "1b91a687191f92d354188d9c7ab2457d94a499b14c631536e539d445f9f9ba73",
+          "prior": "1b91a687191f92d354188d9c7ab2457d94a499b14c631536e539d445f9f9ba73",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_site.py": {
+          "dev175": "c1e084d86041ea5370ae0c5e3cbb105ae9e9488e902382dd6b06c8848ef522bd",
+          "prior": "c1e084d86041ea5370ae0c5e3cbb105ae9e9488e902382dd6b06c8848ef522bd",
+          "same": true
+        }
+      }
+    },
+    "qx35": {
+      "archive": "eb6a1b89783d79f2c5536a1b44a7ed512aca241d21928b0bed7cca5ec3258c5a",
+      "installed_wheel": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c",
+      "modes": {
+        "cfe": {
+          "command_files": 24,
+          "off_token_difference": false,
+          "ranks": [
+            {
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 3476480,
+              "operand_reads": 19,
+              "positive_inf": 3476480,
+              "rank": 0,
+              "reader": "logits_processor._gather_logits",
+              "received_elements": 3476480,
+              "writes": 0
+            },
+            {
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 3476480,
+              "operand_reads": 19,
+              "positive_inf": 3476480,
+              "rank": 1,
+              "reader": "logits_processor._gather_logits",
+              "received_elements": 3476480,
+              "writes": 0
+            }
+          ],
+          "state": "state_verified"
+        },
+        "dcat": {
+          "command_files": 24,
+          "off_token_difference": true,
+          "ranks": [
+            {
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 3476480,
+              "operand_reads": 19,
+              "positive_inf": 3476480,
+              "rank": 0,
+              "reader": "logits_processor._gather_logits",
+              "received_elements": 3476480,
+              "writes": 0
+            },
+            {
+              "increments": [
+                4,
+                4,
+                5,
+                6
+              ],
+              "nan": 0,
+              "negative_inf": 0,
+              "nonfinite": 3476480,
+              "operand_reads": 19,
+              "positive_inf": 3476480,
+              "rank": 1,
+              "reader": "logits_processor._gather_logits",
+              "received_elements": 3476480,
+              "writes": 0
+            }
+          ],
+          "state": "state_verified"
+        }
+      },
+      "primitive": "full_k_cancellation",
+      "public": "matmul.accumulation_range",
+      "reader": "logits_processor._gather_logits",
+      "review": "65b75e8b72cbf25d08c799dbf65166a211e49a3844eb8a9ad55bfeba7280ffcf",
+      "row": 39,
+      "semantic": "3.0.0",
+      "source_comparison": {
+        "fault_injection/b3/service_matmul_call.py": {
+          "dev175": "b0e5a82bf17771a72a90df3f105a84fd9be9bba9c8427256832a3f4c69857b04",
+          "prior": "63144f5c47baaa0cc1c474cb5f23db1849646820174c294f6364aa2fc576a1b0",
+          "same": false
+        },
+        "fault_injection/b3/service_matmul_head.py": {
+          "dev175": "992f754aa97321c51e167a0851d1085d2c74f94ad6a60e763a193cc575b30258",
+          "prior": "992f754aa97321c51e167a0851d1085d2c74f94ad6a60e763a193cc575b30258",
+          "same": true
+        },
+        "fault_injection/b3/service_matmul_layout.py": {
+          "dev175": "29cb5342859a1a42d71724b23c813401c563dde6dad444261acc34592489222d",
+          "prior": "29cb5342859a1a42d71724b23c813401c563dde6dad444261acc34592489222d",
+          "same": true
+        },
+        "fault_injection/b3/service_matmul_measure.py": {
+          "dev175": "77fcf8ec2c3f24488bf090ec62b0b638124e6ed11cc6e45996eb708a193534f5",
+          "prior": "77fcf8ec2c3f24488bf090ec62b0b638124e6ed11cc6e45996eb708a193534f5",
+          "same": true
+        },
+        "fault_injection/b3/service_matmul_ops.py": {
+          "dev175": "1a15a0065adeb0907d717b7ee8b6dcf861974dd95e16ea1311365b49f38e281b",
+          "prior": "1a15a0065adeb0907d717b7ee8b6dcf861974dd95e16ea1311365b49f38e281b",
+          "same": true
+        },
+        "fault_injection/b3/service_matmul_private.py": {
+          "dev175": "f0de41418012d6647d1afd0ffdf4ef796789e4f3d70108ea5bcf44e585337221",
+          "prior": "f0de41418012d6647d1afd0ffdf4ef796789e4f3d70108ea5bcf44e585337221",
+          "same": true
+        },
+        "fault_injection/b3/service_matmul_result.py": {
+          "dev175": "fc68554e1c8ac4a83b817440afe5c512a9104761d757311191daaddf61de4660",
+          "prior": "fc68554e1c8ac4a83b817440afe5c512a9104761d757311191daaddf61de4660",
+          "same": true
+        },
+        "fault_injection/b3/service_matmul_trace.py": {
+          "dev175": "e2a9f1bec39f7d9cdf121085b0e0c57c65fc1a5bfe49f2c6d52176d92c871247",
+          "prior": "e2a9f1bec39f7d9cdf121085b0e0c57c65fc1a5bfe49f2c6d52176d92c871247",
+          "same": true
+        },
+        "fault_injection/b3/service_nonfinite_call.py": {
+          "dev175": "b1899edd3c7c610d59b0f1f026c39ed4794db3ebe6447aa2ce0810d2d94ed02f",
+          "prior": "b1899edd3c7c610d59b0f1f026c39ed4794db3ebe6447aa2ce0810d2d94ed02f",
+          "same": true
+        },
+        "fault_injection/b3/service_nonfinite_group.py": {
+          "dev175": "9c45a0c5bab3bcbd18fe142bcc1003cd67bac23364add1393a4ab4c1a3aac5f9",
+          "prior": "9c45a0c5bab3bcbd18fe142bcc1003cd67bac23364add1393a4ab4c1a3aac5f9",
+          "same": true
+        },
+        "fault_injection/b3/service_nonfinite_head.py": {
+          "dev175": "1afe48aaa0d2ded22bf26a69439d670730342fa71f7e8d10e2514fbd745bb0bf",
+          "prior": "1afe48aaa0d2ded22bf26a69439d670730342fa71f7e8d10e2514fbd745bb0bf",
+          "same": true
+        },
+        "fault_injection/b3/service_nonfinite_ops.py": {
+          "dev175": "335b024527704842eaae88fd8f1fbe48ba1558acaed69a479a806c610ba224b7",
+          "prior": "335b024527704842eaae88fd8f1fbe48ba1558acaed69a479a806c610ba224b7",
+          "same": true
+        },
+        "fault_injection/b3/service_nonfinite_rows.py": {
+          "dev175": "80132f6ee975a548b6bdb5f3a065b6f21e29c9df308801eb188cdbba2b827941",
+          "prior": "80132f6ee975a548b6bdb5f3a065b6f21e29c9df308801eb188cdbba2b827941",
+          "same": true
+        },
+        "fault_injection/b3/service_nonfinite_shared.py": {
+          "dev175": "dd73fc8877b3e9f77b458e64c1a750951e59cf9e6c1cfa7496e9a96da2e22852",
+          "prior": "dd73fc8877b3e9f77b458e64c1a750951e59cf9e6c1cfa7496e9a96da2e22852",
+          "same": true
+        },
+        "fault_injection/b3/service_reduction.py": {
+          "dev175": "8cd03950075ecc954136d25f6418ff74397973b4164f3652262022a86c9be396",
+          "prior": "8cd03950075ecc954136d25f6418ff74397973b4164f3652262022a86c9be396",
+          "same": true
+        },
+        "fault_injection/b3/service_reduction_ops.py": {
+          "dev175": "8de3a302bbc72a8f154d8ae87754ee387a9abb13f8faee7a4fa03ce673105ba8",
+          "prior": "8de3a302bbc72a8f154d8ae87754ee387a9abb13f8faee7a4fa03ce673105ba8",
+          "same": true
+        },
+        "fault_injection/b3/service_reduction_read.py": {
+          "dev175": "eb912055ea85218554a0773d2bbdb8df25137980006cbf1769e6628cd64daa20",
+          "prior": "eb912055ea85218554a0773d2bbdb8df25137980006cbf1769e6628cd64daa20",
+          "same": true
+        },
+        "fault_injection/b3/service_reduction_site.py": {
+          "dev175": "14912a209487ca7f719d290d8041e33c10161a5a45a7644910ffa09f4851d3b9",
+          "prior": "14912a209487ca7f719d290d8041e33c10161a5a45a7644910ffa09f4851d3b9",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary.py": {
+          "dev175": "fc56f32131e914fe99558e36c5cfb063e800d8cb41e053eac6dab121ae3b3bfc",
+          "prior": "fc56f32131e914fe99558e36c5cfb063e800d8cb41e053eac6dab121ae3b3bfc",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_group.py": {
+          "dev175": "92fb93142ffdff89a49037e93b58d47577ea5eeb4ddd8b86d995dbddb61d88c1",
+          "prior": "92fb93142ffdff89a49037e93b58d47577ea5eeb4ddd8b86d995dbddb61d88c1",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_ops.py": {
+          "dev175": "6775f8c473bc3c68cb459e9b466da4ef5990c68ea59db3fb365a2a60137eb26c",
+          "prior": "6775f8c473bc3c68cb459e9b466da4ef5990c68ea59db3fb365a2a60137eb26c",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_read.py": {
+          "dev175": "1b91a687191f92d354188d9c7ab2457d94a499b14c631536e539d445f9f9ba73",
+          "prior": "1b91a687191f92d354188d9c7ab2457d94a499b14c631536e539d445f9f9ba73",
+          "same": true
+        },
+        "fault_injection/b3/service_vocabulary_site.py": {
+          "dev175": "c1e084d86041ea5370ae0c5e3cbb105ae9e9488e902382dd6b06c8848ef522bd",
+          "prior": "c1e084d86041ea5370ae0c5e3cbb105ae9e9488e902382dd6b06c8848ef522bd",
+          "same": true
+        }
+      }
+    }
+  }
+}
