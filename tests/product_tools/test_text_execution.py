@@ -47,6 +47,7 @@ class Entry(unittest.TestCase):
         self.enterContext(patch.object(worker,'worker',return_value=dict(request_inputs=0,caches=dict(encoder_outputs=0))))
         self.enterContext(patch.object(torch,'npu',NS(synchronize=lambda:None),create=True))
         self.enterContext(patch.dict(sys.modules,torch_npu=NS()))
+        self.names=self.configure(c)
         self.hosts={}
         for x,r,inv in zip(c.ids,c.runners,c.inv):
             h=worker.DedicatedWorker()
@@ -64,7 +65,7 @@ class Entry(unittest.TestCase):
         client=NS(call_utility_all_async=self.utility)
         async def rpc(stage,**args):
             return [self.local(r,'dcat_service',stage,dict(boots=c.boots,**args)) for r in c.rank]
-        names=fixture.adapter.NAMES
+        names=self.names
         view['sites']=asyncio.run(rpc('resolve',names=names))
         census=paired_q4.startup([view],**self.settings)
         self.groups=census['tp']
@@ -89,7 +90,7 @@ class Entry(unittest.TestCase):
         g=host._dcat_service_identity['replica']
         state=NS(**{'get_'+k+'_group':(lambda axis=k:group(g[axis],rank))
                     for k in ('world','tp','ep','dp')})
-        with patch.dict(sys.modules,{'vllm.distributed.parallel_state':state}):
+        with patch.dict(sys.modules,{**getattr(host.model_runner,'loaded',{}),'vllm.distributed.parallel_state':state}):
             return wire(getattr(host,method)(stage,wire(data)))
 
     async def barrier(self,census,op):
@@ -124,8 +125,7 @@ class Entry(unittest.TestCase):
             self.calls.append(stage)
             if self.fail==stage:
                 self.fail=None
-                owner=self.case.runners[-1].owner
-                owner._project_qkv_gate=lambda x,p:None
+                self.replace_target()
             return [[self.local(r,'dcat_visual_step',stage,data) for r in reversed(self.groups[e])]
                     for e in self.view['frontend']['engines']]
         else:
@@ -159,6 +159,27 @@ class Entry(unittest.TestCase):
 
     idle=status
 
+    def configure(self,c):
+        return fixture.adapter.NAMES
+
+    def replace_target(self):
+        owner=self.case.runners[-1].owner
+        owner._project_qkv_gate=lambda x,p:None
+
+    def drive(self,i,key,data):
+        self.assertEqual(data['max_tokens'],4)
+        # A long prefill is split just before the trigger, followed by decode.
+        long=i>=10
+        n=4097 if long else 3
+        split=[list(range(4096)),[4096]] if long else [list(range(n))]
+        for idx,r in enumerate(self.case.runners):
+            if idx//2==self.answers%2:
+                for pos in split+[[p] for p in range(n,n+3)]:
+                    r.execute_model(fixture.batch(key,pos))
+            else:
+                r.execute_model(fixture.batch(positions=()))
+        return n
+
     def infer(self,tag,endpoint,items):
         self.assertTrue((self.root/'open').exists() and not self.paused and not self.blocked)
         self.files[tag]=[]
@@ -167,19 +188,10 @@ class Entry(unittest.TestCase):
             self.assertEqual(data['model'],paired_q4.SERVED)
             self.answers+=1
             key='request-'+str(self.answers)
-            # A long prefill is split just before the trigger, followed by decode.
-            long=i>=10
-            n=4097 if long else 3
-            split=[list(range(4096)),[4096]] if long else [list(range(n))]
-            for idx,r in enumerate(self.case.runners):
-                if idx//2==self.answers%2:
-                    for pos in split+[[p] for p in range(n,n+3)]:
-                        r.execute_model(fixture.batch(key,pos))
-                else:
-                    r.execute_model(fixture.batch(positions=()))
-            ids=[3,4,5,6]
+            n=self.drive(i,key,data)
+            ids=[3,4,5,6]*(data['max_tokens']//4)
             info=dict(id=key,object='chat.completion',model=paired_q4.SERVED,prompt_token_ids=[1]*n,
-                usage=dict(prompt_tokens=n,completion_tokens=4,total_tokens=n+4,prompt_tokens_details=dict(cached_tokens=0)),
+                usage=dict(prompt_tokens=n,completion_tokens=len(ids),total_tokens=n+len(ids),prompt_tokens_details=dict(cached_tokens=0)),
                 choices=[dict(index=0,message=dict(content='test'),token_ids=ids)])
             self.files[tag].append(dict(index=i,input_sha256=sha256(body).hexdigest(),response=info,
                                         tokens=ids,text='test',reasoning=''))
@@ -190,7 +202,7 @@ class Entry(unittest.TestCase):
         return dict(self.settings,variant=name,public=public)
 
     def test_entries(self):
-        for name in fixture.adapter.NAMES:
+        for name in self.names:
             for program in ('dcat','dcatpfi-registry'):
                 result=paired_text.execute_entry(self,**self.variant(name),program=program)
                 self.assertTrue(result['triggered'] and result['changed_all_workers'] and result['state_restored'])
@@ -198,11 +210,11 @@ class Entry(unittest.TestCase):
                 self.assertEqual(result['stats']['effective'],0)
             review=paired_q4.review(self.doc,**self.variant(name))
             self.assertFalse(review['qualification_granted'])
-        self.assertEqual(self.calls.count('applied'),20)
+        self.assertEqual(self.calls.count('applied'),4*len(self.names))
 
     def test_rank_refuses_after_prepare(self):
         self.fail='applied'
-        name=fixture.adapter.NAMES[0]
+        name=self.names[0]
         label='dcat-'+self.variant(name)['public'].split('.')[-1]
         with self.assertRaisesRegex(ValueError,'TEXT_COMMAND'):
             paired_text.execute_entry(self,**self.variant(name),program='dcat')

@@ -129,14 +129,21 @@ if RELOAD:
 TRACE=PROFILE.get('measurement')=='tp-profiler'
 require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
-DP_TEXT=PROFILE.get('protocol')=='q4-dp-text'
-require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK')=='q4-dp-text'),'TEXT_TASK')
+DP_CACHE=PROFILE.get('protocol')=='q4-dp-cache'
+DP_TEXT=DP_CACHE or PROFILE.get('protocol')=='q4-dp-text'
+TEXT_LENGTH=8 if DP_CACHE else 4
+require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-cache','q4-dp-text'))
+        and (not DP_TEXT or PROFILE['protocol']==os.environ.get('DCAT_DEDICATED_TASK')),'TEXT_TASK')
 TEXT_CONTROL='text_control' in PROFILE
-require(not TEXT_CONTROL or DP_TEXT and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
+require(not TEXT_CONTROL or DP_TEXT and not DP_CACHE and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
 if DP_TEXT:
-    from fault_injection.b3.service_text_replica import NAMES as TEXT_NAMES
+    if DP_CACHE:
+        from fault_injection.b3 import service_cache_replica as local_text
+    else:
+        from fault_injection.b3 import service_text_replica as local_text
+    TEXT_NAMES=local_text.NAMES
     require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
-            protocol='q4-dp-text',api_count=1,**({'text_control':'no-grant.1'} if TEXT_CONTROL else {})),'TEXT_PROFILE')
+            protocol=PROFILE['protocol'],api_count=1,**({'text_control':'no-grant.1'} if TEXT_CONTROL else {})),'TEXT_PROFILE')
     PRODUCTION_NAMES=tuple(sorted(TEXT_NAMES,key=lambda n:int(n.split('.')[1][3:])))
 API_COUNT=PROFILE.get('api_count')
 require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT in (1,2)),
@@ -255,26 +262,31 @@ def check():
         def source_sha(module):
             root,*rest=module.split('.')
             base,=find_spec(root).submodule_search_locations
-            return hashlib.sha256(Path(base,*rest).with_suffix('.py').read_bytes()).hexdigest()
+            path=Path(base,*rest)
+            candidates=[f for f in (path.with_suffix('.py'),path/'__init__.py') if f.is_file()]
+            require(len(candidates)==1,'SOURCE_FILE:'+module)
+            return hashlib.sha256(candidates[0].read_bytes()).hexdigest()
         require(dp.dp_scales()==DP_SCALES and dp.dp_persistent()==DP_PERSISTENT and
                 dp.snapshot_task()==(DP_SCALES or DP_PERSISTENT),'DP_SNAPSHOT_MODE')
         require(cfg.data_parallel_size==cfg.data_parallel_size_local==2 and API_COUNT==1
                 and callable(verify_sites) and all(source_sha(m)==s
                 for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
     if DP_TEXT:
-        from fault_injection.b3.service_text_replica import text,verify_sites
-        require(dp.dp_text() and set(dp.scope())==set(ORDER)==set(PUBLIC)
-                and callable(verify_sites) and cfg.max_model_len>=4200
-                and source_sha(text.QSA) in text.PATHS
-                and all(source_sha(k)==v for k,v in {**text.COMMON,**text.NORM_DEPS}.items()),
-                'TEXT_SOURCES')
+        text=local_text.text
+        deps=({**text.COMMON,**local_text.kv.SOURCES,**local_text.gdn.SOURCES} if DP_CACHE
+              else {**text.COMMON,**text.NORM_DEPS})
+        require(dp.dp_text() and dp.local_adapter() is local_text and set(dp.scope())==set(ORDER)==set(PUBLIC)
+                and callable(local_text.verify_sites) and (DP_CACHE or cfg.max_model_len>=4200)
+                and source_sha(text.QSA) in text.PATHS,'TEXT_SOURCES')
+        for k,v in deps.items():
+            require(source_sha(k)==v,'TEXT_SOURCE_DRIFT:'+k)
         for index in range(7):
-            request=ChatCompletionRequest.model_validate(cases.text_request(index))
-            require(request.return_token_ids and request.max_tokens==4 and request.temperature==0,'TEXT_SHORT')
-        for index in (10,11,12):
+            request=ChatCompletionRequest.model_validate(cases.text_request(index,length=TEXT_LENGTH))
+            require(request.return_token_ids and request.max_tokens==TEXT_LENGTH and request.temperature==0,'TEXT_SHORT')
+        for index in (() if DP_CACHE else (10,11,12)):
             request=ChatCompletionRequest.model_validate(cases.text_request(index))
             require(request.messages[0]['content'].count(' blue')==4098 and request.return_token_ids,'TEXT_LONG')
-        save('text-waves',dict(qsa=source_sha(text.QSA),inputs={n:cases.text_hashes(n) for n in ORDER}))
+        save('text-waves',dict(qsa=source_sha(text.QSA),inputs={n:cases.text_hashes(n,length=TEXT_LENGTH) for n in ORDER}))
     if DP_EXPERT:
         from dcatpfi_tools.service_ep_scale import ExpertScaleSession
         from fault_injection.b3.service_expert_join import summarize
@@ -460,9 +472,9 @@ def infer(label,indices,*,previous=False):
     # Reuse the cold image protocol only here. Never retry a timed out call.
     timeout=300 if TP2 and not V41 and label=='warmup' else 140
     # Two distinct decode predecessors, a redirected store and a later reader.
-    length=8 if ADDRESS else 4
+    length=8 if ADDRESS else TEXT_LENGTH
     def one(index):
-        payload=(cases.text_request(index) if DP_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
+        payload=(cases.text_request(index,length=length) if DP_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
                  else cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
                  else cases.previous_request(images[index],index) if previous and label!='warmup'
@@ -540,7 +552,7 @@ def authorize():
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
         if DP_TEXT:
-            from fault_injection.b3.service_text_replica import verify_sites
+            verify_sites=local_text.verify_sites
             from fault_injection.b3.service_snapshot_ownership import Owners
             require(all(x.get('candidate_only') is True and x.get('reason')=='DP2_READ_ONLY'
                         and 'permit' not in x for x in records.values()),
@@ -629,7 +641,7 @@ def exercise(n,registry):
         controls=[first]+[infer(f'{label}-paired-{phase}-{i}',items)
                           for i,items in enumerate(samples) if i]
         require([[x['input_sha256'] for x in wave] for wave in controls]==
-                (cases.text_hashes(n) if DP_TEXT else cases.route_hashes(cases.images())),'PAIRED_INPUT_DRIFT')
+                (cases.text_hashes(n,length=TEXT_LENGTH) if DP_TEXT else cases.route_hashes(cases.images())),'PAIRED_INPUT_DRIFT')
     if ROUTE_WAVES or DP_TEXT:
         compare('base',base)
         idle(label+'-paired-base-idle')
@@ -705,7 +717,8 @@ def exercise(n,registry):
             result['shared_reference_waves']=references
     save(label+'-result',result)
     if DP_TEXT:
-        require(all(not any(r[k] for k in ('first_failure','missing','rejected','fused_steps'))
+        keys=('first_failure','missing','rejected') if DP_CACHE else ('first_failure','missing','rejected','fused_steps')
+        require(all(not any(r[k] for k in keys)
                     and not r['attempts']['failed'] and not r['replica_axis']['omitted']
                     for r in reports),'TEXT_READER')
         require(multiple,'TEXT_PERSISTENCE_MISSING')

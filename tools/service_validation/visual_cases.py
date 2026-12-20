@@ -247,7 +247,8 @@ def text_waves(variant):
     return [[0],[1,2],[3,4,5]]
 
 
-def text_request(index):
+def text_request(index,*,length=4):
+    require(type(length) is int and length in (4,8),'TEXT_LENGTH')
     prompts=('Sort 6, 3, 8 in increasing order.', 'What color is a clear daytime sky?',
              'Add 16 and 18.', 'Name a fruit.', 'What comes after Monday?',
              'Which is smaller, 19 or 37?', 'What is two times four?')
@@ -258,11 +259,11 @@ def text_request(index):
         require(type(index) is int and 0<=index<len(prompts),'TEXT_INDEX')
         prompt=prompts[index]
     return dict(model='acceptance', messages=[dict(role='user',content=prompt)],
-                max_tokens=4,ignore_eos=True,seed=42,temperature=0,
+                max_tokens=length,ignore_eos=True,seed=42,temperature=0,
                 logprobs=True,top_logprobs=5,return_token_ids=True,
                 chat_template_kwargs=dict(enable_thinking=False))
 
 
-def text_hashes(variant):
-    return [[hashlib.sha256(json.dumps(text_request(i),sort_keys=True).encode()).hexdigest()
+def text_hashes(variant,*,length=4):
+    return [[hashlib.sha256(json.dumps(text_request(i,length=length),sort_keys=True).encode()).hexdigest()
              for i in group] for group in text_waves(variant)]

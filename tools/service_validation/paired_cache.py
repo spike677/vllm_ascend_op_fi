@@ -1,0 +1,161 @@
+"""Reconcile QSA/GDN publication, local ownership and consumption within a DP replica."""
+from collections import Counter
+
+from .dedicated_review import require
+from .paired_text import natural,digest
+
+
+def _edges(spec,pool,step,history,seen):
+    slots,keys,counts=step['slots'],step['requests'],step['counts']
+    alias=spec.mode=='alias_lost_update'
+    address=spec.mode=='misdirect_kv'
+    tail=spec.mode=='tail_column'
+    axis=[]
+    taken=set()
+    reads=changed=0
+    current={}
+    for item in step['decode']:
+        k=item['request']
+        require(k in keys and k not in current and (not alias or keys.index(k)==len(current)),
+                'STATE_REQUEST')
+        i=keys.index(k)
+        pos,phys=item['position'],item['physical']
+        require(set(item)==({'request','physical','slot','position','changed','read'}|
+                ({'seed','destination'} if address and item['changed'] else set())) and
+                type(item['slot']) is int and item['slot']==slots[i] and counts[i]==1 and
+                natural(pos) and natural(phys) and phys not in taken and
+                type(item['changed']) is type(item['read']) is bool,'STATE_SLOT')
+        taken.add(phys)
+        require(0<phys<pool['conv'][0] if alias else
+                0<phys//128<pool['shape'][0] and phys%128==pos%128,'STATE_POOL')
+        prev=history.get(k)
+        if item['read']:
+            if tail:
+                require(item['changed'],'STATE_UNCHANGED_TAIL')
+            else:
+                require(prev and prev['changed'] and prev['slot']==slots[i] and prev['position']+1==pos
+                        and (prev['physical']==phys if alias else
+                             prev['physical']+1==phys and phys%128>0),'STATE_PREDECESSOR')
+        if tail:
+            require(item['read']==item['changed'],'STATE_TAIL_RESTORE')
+        if address and item['changed']:
+            older=seen.get(k)
+            require(prev and older and not prev['changed'] and not older['changed'] and
+                    older['slot']==prev['slot']==slots[i] and older['position']+2==prev['position']+1==pos
+                    and 2<=phys%128<127 and natural(item['destination']) and natural(item['seed'])
+                    and item['destination']==prev['physical']==phys-1
+                    and item['seed']==older['physical']==phys-2,'STATE_ADDRESS')
+        current[k]=item
+        axis.append((i,pos,phys))
+        reads+=item['read']
+        changed+=item['changed']
+    return current,axis,reads,changed
+
+
+def _verify_totals(record,mode,writes,changes,reads,providers):
+    require(record['readers']==writes,'STATE_RECORD_COUNT')
+    if mode=='alias_lost_update':
+        t=record['readback']
+        require(t.get('reads',0)==reads and t.get('writes',0)==writes and
+                t.get('changed',0)==changes,'STATE_ALIAS_READS')
+        return
+    t=record['cache']
+    require(t.get('writers',0)==writes and t.get('changed',0)==changes and
+            record['main_writes']==dict(providers) and sum(record['gbsa'].values())>=sum(providers.values())
+            and set(record['gbsa'])<={'out','copy'},'STATE_WRITERS')
+    if mode=='misdirect_kv':
+        require(t.get('address_pairs',0)==changes and
+                t.get('read_misdirected',0)==t.get('read_address_pairs',0)==reads,'STATE_PAIRS')
+    elif mode=='tail_column':
+        require(t.get('read_tail',0)==t.get('restored_tail',0)==reads==changes
+                and t.get('changed_features',0)>=reads,'STATE_TAIL')
+    else:
+        require(mode=='key_post_int4' and t.get('read_quantized',0)==reads,'STATE_QUANT')
+
+
+def _local(report,spec,engine,limit,prior,pool):
+    a=report['replica_axis']
+    steps=a['steps']
+    mode=spec.mode
+    require(a['engine']==engine and natural(a['engine']) and a['omitted']==0
+            and natural(a['dummy']) and natural(a['no_forward']) and report['steps']==len(steps)
+            and report['pins']>0 and not report['idle'] and report['persistent_writes']==0
+            and report['mode']==mode and report['reader']==spec.role.reader('q4')
+            and report['role']==spec.role.key and report['gain']==spec.gain and
+            report['first_failure'] is None and report['missing']==report['rejected']==0,'STATE_READER')
+    start=0
+    if prior is not None:
+        old=prior['replica_axis']
+        start=len(old['steps'])
+        require(steps[:start]==old['steps'] and a['dummy']>=old['dummy']
+                and a['no_forward']>=old['no_forward'],'STATE_HISTORY')
+    layout=[]
+    active=set()
+    requests=set()
+    lengths=Counter()
+    history={}
+    older={}
+    providers=Counter()
+    hits=attempts=writes=changes=reads=fresh=0
+    for idx,step in enumerate(steps):
+        keys,slots,counts=step['requests'],step['slots'],step['counts']
+        require(0<len(keys)==len(set(keys))==len(set(slots))==len(slots)==len(counts)<=limit
+                and all(map(digest,keys)) and all(natural(x) and x<limit for x in slots)
+                and all(natural(x) and x for x in counts),'STATE_FRAME')
+        if idx>=start:
+            require(active.isdisjoint(keys),'STATE_REUSED_REQUEST')
+            lengths.update(dict(zip(keys,counts)))
+        else:
+            active.update(keys)
+        requests.update(keys)
+        current,axis,read,changed=_edges(spec,pool,step,history,older)
+        older,history=history,current
+        if current:
+            if mode!='alias_lost_update':
+                require(step['writer'] in ('independent','lightning_v2'),'STATE_WRITER')
+                providers[step['writer']]+=1
+            attempts+=1
+            hits+=int(read>0)
+        else:
+            require('writer' not in step,'STATE_PREFILL_WRITE')
+        reads+=read
+        writes+=len(current)
+        changes+=changed
+        if idx>=start:
+            fresh+=read
+        layout.append((keys,slots,counts,axis,step.get('writer')))
+    require(report['attempts']==dict(attempts=attempts,consumed=attempts,hits=hits,
+            skips=attempts-hits,failed=0),'STATE_HITS')
+    _verify_totals(report,mode,writes,changes,reads,providers)
+    batches=[len(s['requests']) for s in steps[start:]]
+    return (layout,start,report['membership_sha256']),requests,sorted(lengths.values()),batches,fresh
+
+
+def summarize(owners,identities,name,reports,previous,sites):
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    owners.verify_identities(identities)
+    spec=CONTRACTS[name]
+    require(tuple(reports)==owners.members and (previous is None or tuple(previous)==owners.members),
+            'STATE_MEMBERS')
+    capacity=identities[0]['runtime']['capacity']
+    require(natural(capacity) and capacity>0,'STATE_CAPACITY')
+    seen=set()
+    groups=[]
+    for engine,team in enumerate(owners.tp):
+        reference=None
+        counts=[]
+        for rank in team:
+            scope=sites[str(rank)]['replica']
+            prior=None if previous is None else previous[rank]
+            layout,keys,lengths,batches,fresh=_local(reports[rank],spec,engine,capacity,prior,scope)
+            if reference is not None:
+                require(layout==reference,'STATE_TP_REPLICA')
+            else:
+                reference=layout
+            counts.append(fresh)
+        require(seen.isdisjoint(keys),'STATE_DP_REQUEST')
+        seen.update(keys)
+        groups.append(dict(engine=engine,members=list(team),scheduled=lengths,unique=len(lengths),
+                           batches=batches,boundary_reads=0,changed_by_shard=counts,
+                           changed_and_read=all(counts)))
+    return groups

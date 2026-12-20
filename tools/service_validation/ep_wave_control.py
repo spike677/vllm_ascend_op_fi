@@ -64,7 +64,7 @@ def triple(rows):
 def aggregate(pairs):
     """Token-weighted, identical mask for all three phases. Never fill missing scores."""
     n=sum(x['scored_tokens'] for x in pairs)
-    report=dict(samples=len(pairs),complete=sum(x['scored_tokens']==4 for x in pairs),
+    report=dict(samples=len(pairs),complete=sum(x['scored_tokens']==len(x['tokens'][0]) for x in pairs),
                 requested=sum(len(x['tokens'][0]) for x in pairs),effective=n,
                 missing_or_nonfinite=sum(x['common_prefix']-x['scored_tokens'] for x in pairs),
                 diverged=sum(len(x['tokens'][0])-x['common_prefix'] for x in pairs),

@@ -35,7 +35,7 @@ def request_bytes(fixtures,*,name=None):
     return tuple(bodies)
 
 
-def check_responses(rows,indices,bodies,seen):
+def check_responses(rows,indices,bodies,seen,*,length=4):
     """A valid API completion is a prerequisite. Consumption is checked separately."""
     from hashlib import sha256
     from .visual_cases import choice
@@ -49,8 +49,9 @@ def check_responses(rows,indices,bodies,seen):
                 and data['object']=='chat.completion' and data['model']==paired.SERVED
                 and type(uid) is str and uid.strip() and uid not in seen
                 and type(usage['prompt_tokens']) is int and usage['prompt_tokens']>0
-                and usage['completion_tokens']==4 and usage['total_tokens']==usage['prompt_tokens']+4
-                and choice(data,4)==(row['tokens'],row['text'],row['reasoning']),'ROUTE_COMPLETION')
+                and type(length) is int and length in (4,8) and usage['completion_tokens']==length
+                and usage['total_tokens']==usage['prompt_tokens']+length
+                and choice(data,length)==(row['tokens'],row['text'],row['reasoning']),'ROUTE_COMPLETION')
         seen.add(uid)
 
 

@@ -77,10 +77,12 @@ class Window:
 
 def review(window):
     from fault_injection.b3.service_text_replica import NAMES
+    if window.profile['protocol']=='q4-dp-cache':
+        from fault_injection.b3.service_cache_replica import NAMES
     permit=window.doc('permit-scope')
     names=window.pre['variants']
     require(set(names)==set(permit['targets'])==set(NAMES) and 'text_control' not in window.profile
-            and window.profile['protocol']=='q4-dp-text','TEXT_NAMES')
+            and window.profile['protocol'] in ('q4-dp-text','q4-dp-cache'),'TEXT_NAMES')
     rows=[]
     all_ids=set()
     todo={(name,entry) for name in names for entry in ('dcat','dcatpfi-registry')}
@@ -102,9 +104,27 @@ def review(window):
                 effects=aggregate([p for x in rows for w in x['waves'] for p in w['answers']]),
                 attribution='common free prefixes only, no per-request writer attribution')
 
+def controls_for(row,passes):
+    """Keep unmatched cache lengths for diagnostics, never use them as paired evidence."""
+    from .ep_wave_control import locate
+    require(len(passes)==3 and len(row['cached'])==3 and len(set(row['cached']))==1
+            and pt.natural(row['cached'][0]),'CONTROL_BASE_CACHE')
+    keep=[]
+    for i,item in enumerate(passes):
+        require(item['image']==row['index'] and item['request']==row['input_sha256']
+                and item['prompt']==row['prompt_sha256'] and pt.natural(item['cached']),
+                'CONTROL_PROMPT')
+        if item['cached']==row['cached'][0]:
+            keep.append(i)
+    result=locate(row,[passes[i] for i in keep])
+    result.update(pass_numbers=keep,cached=[x['cached'] for x in passes],
+                  cache_excluded=[dict(phase=i,tokens=x['tokens']) for i,x in enumerate(passes) if i not in keep])
+    result['matching_passes']=[[keep[i] for i in group] for group in result['matching_passes']]
+    return result
+
+
 def reference(window,control):
     """Compare the same position in the same submitted wave. No equivalence of scheduling implied."""
-    from .ep_wave_control import locate
     result=review(window)
     other=control.evidence()
     require(all(result[k]==other[k] for k in ('installed','runtime','tp','model','image','wheel','api_count'))
@@ -119,7 +139,7 @@ def reference(window,control):
             e['reason']=='DP2_READ_ONLY' and 'permit' not in e for r in control.view['sites']
             for e in r['sites'].values()),'TEXT_CONTROL_PERMIT')
     pt.audit(control.doc('pre-traffic'),control.views)
-    total=varied=0
+    total=varied=paired=comparable=full=0
     changes=[]
     seen=set()
     for group,(flag,row) in enumerate(zip(control.done['results'],result['rows'],strict=True)):
@@ -146,7 +166,11 @@ def reference(window,control):
                 pt.audit(control.doc(label+'-idle'),control.views)
                 sets.append(responses)
             for j,(on,off) in enumerate(zip(wave['answers'],zip(*sets,strict=True),strict=True)):
-                record=locate(on,off)
+                record=controls_for(on,off)
+                count=len(record['pass_numbers'])
+                paired+=int(count>0)
+                full+=int(count==3)
+                comparable+=count
                 total+=1
                 varied+=int(record['distinct']>1)
                 on['unarmed']=record
@@ -155,6 +179,8 @@ def reference(window,control):
                                         divergence=on['off_first'],before=on['tokens'][0],after=on['tokens'][2],
                                         baseline_seen=bool(record['matching_passes'][0]),
                                         restored_seen=bool(record['matching_passes'][2])))
-    return dict(result,control=other,paired=total,distinct_controls=varied,off_differences=changes,
+    return dict(result,control=other,paired=paired,fully_paired=full,submitted=total,
+                comparable_passes=comparable,excluded_cache=len(seen)-comparable,
+                distinct_controls=varied,off_differences=changes,
                 control_answers=len(seen),teacher_forced=False,same_scheduler_proven=False,
                 control_switches=0,causation_established=False)

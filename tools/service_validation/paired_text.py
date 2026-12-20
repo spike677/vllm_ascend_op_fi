@@ -127,8 +127,29 @@ def summarize(owners,identities,name,reports,previous=None):
     return groups
 
 
+def _adapter(name):
+    from fault_injection.b3 import service_text_replica as text
+    if name in text.NAMES:
+        return text
+    from fault_injection.b3 import service_cache_replica as cache
+    require(name in cache.NAMES,'TEXT_TASK')
+    return cache
+
+
+def length_for(name):
+    from fault_injection.b3.service_text_replica import NAMES
+    return 4 if name in NAMES else 8
+
+
+def _wave(owners,ids,name,reports,previous,sites):
+    if length_for(name)==8:
+        from .paired_cache import summarize as cache_summary
+        return cache_summary(owners,ids,name,reports,previous,sites)
+    return summarize(owners,ids,name,reports,previous)
+
+
 def bindings(apis,owners,name,permit):
-    from fault_injection.b3.service_text_replica import verify_sites
+    verify_sites=_adapter(name).verify_sites
     view,=apis
     ids=view['identity']
     check_members(view['sites'],owners.members,owners.boots,worker=True)
@@ -146,8 +167,8 @@ def bindings(apis,owners,name,permit):
 
 
 def listing(record,view,name,sites,permit,*,mode='list',active=None):
-    from fault_injection.b3.service_catalogue import TEXT_CONTRACTS
-    spec=TEXT_CONTRACTS[name]
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    spec=CONTRACTS[name]
     require(record['exit_code']==0 and record['active_key']==active and not record['inflight']
             and not record.get('status_unknown') and not record.get('recovery_required')
             and record['identity']==view['identity'] and record['service']==view['frontend']['run']
@@ -170,21 +191,22 @@ def listing(record,view,name,sites,permit,*,mode='list',active=None):
                 and recipe['scope']==sites[str(row['rank'])]['site'],'TEXT_CLI_RECIPE')
 
 
-def payload(index,field):
+def payload(index,field,length=4):
     from .paired_q4 import SERVED
-    item=cases.text_request(index)
+    item=cases.text_request(index,length=length)
     if field:
         item['model']=SERVED
     return item
 
 
 def bodies(name,field):
-    return {i:json.dumps(payload(i,field),sort_keys=True).encode()
+    return {i:json.dumps(payload(i,field,length_for(name)),sort_keys=True).encode()
             for ids in cases.text_waves(name) for i in ids}
 
 
 def _answers(doc,label,name,index,field):
     from .ep_wave_control import triple
+    length=length_for(name)
     sample=cases.text_waves(name)[index]
     phases=('paired-base-'+str(index) if index else 'base','wave-'+str(index),
             'paired-restored-'+str(index) if index else 'restored')
@@ -198,10 +220,10 @@ def _answers(doc,label,name,index,field):
         for i,s in zip(sample,rows):
             a=s['response']
             require(a['model']==payload(i,field)['model'] and a['object']=='chat.completion'
-                    and a['usage']['completion_tokens']==4 and cases.choice(a,4)==(
+                    and a['usage']['completion_tokens']==length and cases.choice(a,length)==(
                     s['tokens'],s['text'],s['reasoning']),'TEXT_DELIVERY')
             ids.append(a['id'])
-            parsed=effects.parse_request(a,payload(i,field),i,s['input_sha256'],sorted_body=True)
+            parsed=effects.parse_request(a,payload(i,field,length),i,s['input_sha256'],sorted_body=True,length=length)
             require(s['tokens']==parsed['tokens'] and natural(parsed['cached']),'TEXT_RESPONSE')
             if phase==phases[1]:
                 lengths.append(len(a['prompt_token_ids'])-parsed['cached']+len(parsed['tokens'])-1)
@@ -283,7 +305,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
                     r['value']['request_count_source']=='api_completed_since_enable'
                     for r in query['ranks']),'TEXT_HTTP_COUNTERS')
         reports={r['rank']:r['value']['report'] for r in query['ranks']}
-        groups=summarize(owners,view['identity'],name,reports,previous)
+        groups=_wave(owners,view['identity'],name,reports,previous,sites)
         previous=reports
         matched,requests,lengths=_answers(doc,label,name,i,field)
         ids.extend(requests)
@@ -352,7 +374,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     def infer(tag,indices):
         key=label+'-'+tag
         io.infer(key,cases.ENDPOINT,tuple((i,requests[i]) for i in indices))
-        check_responses(io.doc(key),indices,requests,seen)
+        check_responses(io.doc(key),indices,requests,seen,length=length_for(variant))
     def reference(tag):
         for i,indices in enumerate(samples):
             infer('paired-'+tag+'-'+str(i) if i else tag,indices)
@@ -374,7 +396,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
             query=command('query-'+str(i),'status' if registry else 'query')
             listing(query,view,variant,sites,permit,mode='query',active=active)
             current={r['rank']:r['value']['report'] for r in query['ranks']}
-            summarize(owners,view['identity'],variant,current,previous)
+            _wave(owners,view['identity'],variant,current,previous,sites)
             previous=current
     except BaseException as exc:
         first=exc

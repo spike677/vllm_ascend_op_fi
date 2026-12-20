@@ -165,7 +165,8 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
     require(program in ('dcat','dcatpfi-registry') and
             service_public_names()[public]['internal_name']==variant,'PAIRED_PUBLIC')
     from fault_injection.b3.service_text_replica import NAMES as TEXT
-    if variant in TEXT:
+    from fault_injection.b3.service_cache_replica import NAMES as CACHE
+    if variant in (*TEXT,*CACHE):
         from .paired_text import cycle as text_cycle
         require(weight_layers is None,'TEXT_SCOPE')
         return text_cycle(doc,apis,permit,variant,public,program,owners)
@@ -227,7 +228,8 @@ def review(doc,*,run,installed,expected,public,variant,weight_layers=None):
                   owners=owners,weight_layers=weight_layers)
             for program in ('dcat','dcatpfi-registry')]
     from fault_injection.b3.service_text_replica import NAMES as TEXT
-    if expert or variant in TEXT:
+    from fault_injection.b3.service_cache_replica import NAMES as CACHE
+    if expert or variant in (*TEXT,*CACHE):
         first,second=(step['requests'] for step in cycles)
         require(first['request_sha256']==second['request_sha256'] and not
                 set(first['response_ids']).intersection(second['response_ids']),'PAIRED_REUSED_RESPONSE')
