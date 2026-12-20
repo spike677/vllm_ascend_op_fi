@@ -1044,3 +1044,9 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 [原安装制品](build-dev177.json) 对应 c220bf09。离库 [11+551](cpu-dev177-installed.json)、[四成员专项等 40 项](cpu-dev177-text.json)，[既往 TP2 对照](attention-history-dev177.json)。124 卡 2、5 已释放，16:19:09 核对两卡健康、无进程、无本任务容器或守卫、19729 无监听，/home 余 69 GiB。未安排自动开窗。原件在本树 `.codex-tmp/dcat-blue-1215-service-qprod177/evidence.tar.gz`，SHA256 `e95bf387f478d644c69b0fa8479cc560da274af018a1c53a3388f8c6bda0d5b7`。124 对应目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod177`。
 
 [双入口复核](qprod177-review.json)与[同题对照](qprod177-controls.json)已留档。按 §4.4 接 dev178 的 TP2 奇数补位和第 38 行。蓝区双卡可核 DP1×TP2 的 SUM 或 DP2×TP1 的调度，后者没有目标归约。复用 qtp64c 与独立 qtp66m，按代码影响决定补验。任何下一窗先查在途、授权、卡位、健康、空间和释放条件。四卡及黄区 ELF 未验。
+
+### 2026-12-20　qprod178 收尾与四成员验收
+
+16:47:27 复查，卡 2、5 正常空闲，容器与守卫已退出，未处理 ATK，/home 余 69 GiB。制品 9316205c，dev178。归档 `.codex-tmp/dcat-blue-1215-service-qprod178/evidence.tar.gz` SHA256 `a05c55e3258110c7b999b0097b59000ebabdd54b92adae2c14db42daf235aceb`。见 [通信复核](communication38.md) 与 [双入口](qprod178-tp-entry.json)。无设备续窗。
+
+继续 §4.4 单 API、双引擎的四成员实际命令采集、原 ELF 兼容映射及同代回放。六类文字任务含迁移 17 行及第 7 行 MLP。保留旧蓝区准入工具与历史范围，.84 实机、实际业务中间件、符号实调及四成员恢复均待验。
