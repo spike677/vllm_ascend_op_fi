@@ -156,11 +156,13 @@ def ep_shared_samples():
 DIRECT = 'v41-shared-direct-v1'
 ROUTED_DIRECT = 'v41-routed-direct-v1'
 STACK_SHARED = 'q4-ep-stack-shared-v1'
+QSA_SHARED = 'q4-dp-queries-shared-v1'
 DIRECT_NAMES = ('b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruption')
 
 
 def direct_targets(task, names, exercise):
-    subset = {('q4-ep-stack', STACK_SHARED): ('b3.row10.batch_scale_crowding',),
+    subset = {('q4-dp-queries', QSA_SHARED): ('b3.row10.batch_scale_crowding',),
+              ('q4-ep-stack', STACK_SHARED): ('b3.row10.batch_scale_crowding',),
               ('v41-batched-shared', DIRECT): DIRECT_NAMES,
               ('v41-batched-routed', ROUTED_DIRECT): DIRECT_NAMES[:1]}.get((task, exercise))
     require(subset and len(names) == len(set(names)) and

@@ -117,7 +117,8 @@ if PRODUCERS:
         if ROUTE_CONTROL:
             expected['route_control']='no-grant.1'
     if 'exercise' in PROFILE:
-        require(EP_STACK or V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
+        require(EP_STACK or PROFILE['protocol']=='q4-dp-queries' and not NUMERIC or
+                V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
         expected['exercise']=PROFILE['exercise']
     if NUMERIC:
         expected['measurement']=PROFILE['measurement']
@@ -167,8 +168,8 @@ COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+EXIT_ARGS+['--wor
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,ADDRESS_NAME,*PRODUCTION_NAMES)}
 ORDER=list(PRODUCTION_NAMES) if PRODUCERS or DP_TEXT else [] if RELOAD else [ADDRESS_NAME] if ADDRESS else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
 PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
-# The focused EP run changes the permission set, not the Qwen request sequence.
-DIRECT='exercise' in PROFILE and not EP_STACK
+# Qwen4 scoped runs preserve the ordinary requests, changing only the grant selection.
+DIRECT='exercise' in PROFILE and V41_BATCH
 EXERCISES=cases.direct_targets(PROFILE['protocol'],ORDER,PROFILE['exercise']) if 'exercise' in PROFILE else ORDER
 if NUMERIC:
     from dcatpfi_tools.service_projection_measurement import select

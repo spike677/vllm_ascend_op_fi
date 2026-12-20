@@ -96,6 +96,18 @@ class StackSubset(unittest.TestCase):
             with self.assertRaises(ValueError):
                 direct_selection(self.spec,contracts)
 
+    def test_qsa_shared_holds_other_six(self):
+        from tools.service_validation.build_dedicated import stage
+        profile=dict(self.spec,protocol='q4-dp-queries',exercise=cases.QSA_SHARED)
+        self.assertEqual([x['name'] for x in direct_selection(profile,self.contracts)],[self.name])
+        for invalid in (dict(profile,exercise=cases.STACK_SHARED),dict(profile,model='v41'),
+                        dict(profile,protocol='q4-ep-stack'),dict(profile,protocol='q4-dp-persistent')):
+            with self.assertRaises(ValueError):
+                direct_selection(invalid,self.contracts)
+        for options in (dict(),dict(ep_stack=True),dict(dp_scales=True),dict(dp_queries=True,quant_sample=True)):
+            with self.assertRaisesRegex(ValueError,'QSA_SHARED_SCOPE'):
+                stage(None,None,api_count=1,qsa_shared_only=True,**options)
+
     def test_interrupted_only_after_six_complete_pairs(self):
         from tools.service_validation.qsa_producer_review import interrupted_stack
         codes='SERVICE_RESPONSE_LIMIT_CHECK_STATUS'

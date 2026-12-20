@@ -35,7 +35,7 @@ def request_bytes(fixtures,*,name=None):
     return tuple(bodies)
 
 
-def check_responses(rows,indices,bodies,seen,*,length=4):
+def check_responses(rows,indices,bodies,seen,*,length=4,model=paired.SERVED):
     """A valid API completion is a prerequisite. Consumption is checked separately."""
     from hashlib import sha256
     from .visual_cases import choice
@@ -46,7 +46,7 @@ def check_responses(rows,indices,bodies,seen,*,length=4):
         uid=data['id']
         require(type(row['index']) is int and 0<=i<len(bodies)
                 and row['input_sha256']==sha256(bodies[i]).hexdigest()
-                and data['object']=='chat.completion' and data['model']==paired.SERVED
+                and data['object']=='chat.completion' and data['model']==model
                 and type(uid) is str and uid.strip() and uid not in seen
                 and type(usage['prompt_tokens']) is int and usage['prompt_tokens']>0
                 and type(length) is int and length in (4,8) and usage['completion_tokens']==length
@@ -80,10 +80,11 @@ def shared_result(doc,label,result):
                          shared_slots=dict(first_joint_read=evidence))
 
 
-def check_requests(doc,label,*,seen=None,name=None):
+def check_requests(doc,label,*,seen=None,name=None,task=None):
     from hashlib import sha256
-    samples=_waves(name)
-    bodies=request_bytes(doc('route-images'),name=name)
+    from . import paired_images
+    samples=paired_images.waves(task) if task else _waves(name)
+    bodies=request_bytes(doc('route-images'),name=None if task else name)
     used=set() if seen is None else seen
     names=['base']+['wave-'+str(n) for n in range(len(samples))]+['restored']
     ids=[]
@@ -91,7 +92,7 @@ def check_requests(doc,label,*,seen=None,name=None):
         rows=doc(label+'-'+suffix)
         check_responses(rows,indices,bodies,used)
         ids.extend(row['response']['id'] for row in rows)
-    refs=shared_waves(name,samples)
+    refs=paired_images.references(name,samples) if task else shared_waves(name,samples)
     for phase in ('base','restored'):
         for i in refs:
             rows=doc(f'{label}-shared-{phase}-{i}')
@@ -200,7 +201,7 @@ def replay_entry(doc,api,permit,name,public,program,waves):
     return dict(label=label,argv=argv,queries=waves,verified_members=api['members'])
 
 
-def check_active(status,api,active):
+def check_active(status,api,active,*,visual=False):
     """Tie a last read to the exact active key before invoking compare-and-clean."""
     require(status.get('exit_code')==0 and not status.get('status_unknown')
             and not status.get('recovery_required')
@@ -211,8 +212,15 @@ def check_active(status,api,active):
     for item in status['ranks']:
         value=item['value']
         report=value['report']
-        require(value['owner']==active['owner'] and report['open_step'] is False and
-                report['recovery_required'] is False and report['idle'] is False and
+        if visual:
+            # Visual.forward uses the same thread as the reader. Its report
+            # has no deferred queue. Never ignore an explicit unsafe flag.
+            require('visual' in report and report.get('open_step',False) is False and
+                    report.get('recovery_required',False) is False,'PAIRED_VISUAL_BUSY')
+        else:
+            require(report['open_step'] is False and report['recovery_required'] is False,
+                    'ROUTE_OWNER_UNPROVEN')
+        require(value['owner']==active['owner'] and report['idle'] is False and
                 type(report['pins']) is int and report['pins']>0,'ROUTE_OWNER_UNPROVEN')
 
 
@@ -231,15 +239,27 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     census=paired.startup(apis,run=run,installed=installed,expected=expected)
     members=Owners.bind(census,apis[0]['identity'])
     permit=doc('permit-scope')
-    paired.check_route_permit(apis,census,variant,permit)
+    from . import paired_images
+    case=getattr(io,'image_binding',None)
+    if case is None:
+        paired.check_route_permit(apis,census,variant,permit)
+        label,argv=commands(variant,public,program)
+        check_catalogue(doc,apis[0],permit,variant,public)
+        samples=_waves(variant)
+        refs=shared_waves(variant,samples)
+    else:
+        require(case.row['public']==public and case.row['internal']==variant and case.view==apis[0]
+                and case.grant==permit and case.row['task']==io.task,'PAIRED_IMAGE_SCOPE')
+        label,argv=case.commands(program)
+        require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),'PAIRED_IMAGE_LIST')
+        case.listing(doc('catalogue'),'list')
+        samples=paired_images.waves(io.task)
+        refs=paired_images.references(variant,samples)
     require(permit['expires']>time.time(),'ROUTE_PERMIT_EXPIRED')
-    label,argv=commands(variant,public,program)
-    check_catalogue(doc,apis[0],permit,variant,public)
-    samples=_waves(variant)
     require(not io.started(label),'ROUTE_CHECKPOINT_EXISTS')
 
     from .visual_cases import ENDPOINT
-    bodies=request_bytes(doc('route-images'),name=variant)
+    bodies=request_bytes(doc('route-images'),name=None if case else variant)
     seen=set()
 
     def infer(tag,indices):
@@ -259,12 +279,15 @@ def _entry(io,*,run,installed,expected,variant,public,program):
 
     def reference(phase):
         infer(label+'-'+phase,samples[0])
-        for i in shared_waves(variant,samples):
+        for i in refs:
             infer(f'{label}-shared-{phase}-{i}',samples[i])
 
     idle('before')
     shown=command('show','show')
-    verify_listing(shown,apis[0],permit,variant,public,phase='show')
+    if case:
+        case.listing(shown,'show')
+    else:
+        verify_listing(shown,apis[0],permit,variant,public,phase='show')
     reference('base')
     idle('after-base')
     # Once issued, the operation is never replayed by this driver.
@@ -279,18 +302,28 @@ def _entry(io,*,run,installed,expected,variant,public,program):
         for i,indices in enumerate(samples):
             infer(label+'-wave-'+str(i),indices)
             reply=command('query-'+str(i),'query')
-            verify_listing(reply,apis[0],permit,variant,public,phase='query',active=active)
+            if case:
+                case.listing(reply,'query',active)
+            else:
+                verify_listing(reply,apis[0],permit,variant,public,phase='query',active=active)
             for row in reply['ranks']:
                 r=row['value']['report']
-                require(not (r['first_failure'] or r['rejected'] or r['pending_join']
-                             or r['attempts']['failed'] or r['recovery_required']),'ROUTE_REPORT_FAILED')
+                if case is None:
+                    require(not r['pending_join'],'ROUTE_REPORT_FAILED')
+                elif case.visual:
+                    require('visual' in r and not r['missing'],'PAIRED_VISUAL_CONSUMER')
+                else:
+                    require(r['open_step'] is False,'PAIRED_QSA_PENDING')
+                require(not (r['first_failure'] or r['rejected'] or r['attempts']['failed']
+                             or r.get('pending_join') or (r.get('recovery_required',False)
+                             if case and case.visual else r['recovery_required'])),'ROUTE_REPORT_FAILED')
     except BaseException as exc:
         first_error=exc
         raise
     finally:
         try:
             io.status(label+'-before-clean')
-            check_active(doc(label+'-before-clean'),apis[0],active)
+            check_active(doc(label+'-before-clean'),apis[0],active,visual=bool(case and case.visual))
             result=command('clean','clean')
             switch(result,key,apis,'disable',permit)
             idle('idle')
@@ -300,8 +333,11 @@ def _entry(io,*,run,installed,expected,variant,public,program):
             raise
     reference('restored')
     idle('final')
-    return paired.cycle(doc,apis,permit,variant=variant,program=program,public=public,
-                        owners=members)
+    result=paired.cycle(doc,apis,permit,variant=variant,program=program,public=public,
+                        owners=members,weight_layers=case.layers if case else None)
+    if case:
+        case.replay(doc,program,result,members)
+    return result
 
 
 def execute_entry(io,**settings):

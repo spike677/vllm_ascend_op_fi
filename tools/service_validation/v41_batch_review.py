@@ -161,7 +161,7 @@ def direct_selection(profile, contracts):
     if 'exercise' not in profile:
         return contracts
     from tools.service_validation.visual_cases import direct_targets
-    require(profile['model']==('q4' if profile['protocol']=='q4-ep-stack' else 'v41')
+    require(profile['model']==('q4' if profile['protocol'] in ('q4-ep-stack','q4-dp-queries') else 'v41')
             and type(profile['exercise']) is str,'DIRECT_TASK')
     order=direct_targets(profile['protocol'],[x['name'] for x in contracts],profile['exercise'])
     items={x['name']:x for x in contracts}

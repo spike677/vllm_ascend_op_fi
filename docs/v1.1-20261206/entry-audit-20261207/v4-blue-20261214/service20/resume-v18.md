@@ -1056,3 +1056,9 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 代码 73f40800，安装 SHA256 `7591f4634dd8cc395bbffd33680ad9fddd7842f9ec99c6178c04c8fe62861c92`。见[命令与配置清单](paired-dev179.md)、[镜像核验](paired-images-dev179.json)。Qwen4 A2 设备窗 qprod179 于 17:21:01 手工启动，PID 2217986，截止 18:21:01，124 目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179`。17:32:28 正常结束并核验释放，未停 ATK，两卡健康无占用。已取回[原件复核](qprod179-review.json)和[导出命令对账](qprod179-coverage.json)。[实时断点](queue-state.json)无在途窗口，不重复开窗。
 
 四成员采集器 `tools/service_validation/paired_text_io.py` 复用既有独立入口、已安装命令、正式原语和回放。按既有职责继续核对专家、QSA、视觉与重启任务。实例、作用域、原始 ELF、实际中间件与用户栈均需分列证明。
+
+### 2026-12-20　qprod179s 共享尺度的分波复核
+
+[本次设备审核](qprod179s-review.json)和[同波原件复核](paired-image-replay-dev179.json)均已完成。124 的 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179s` 由守卫 PID 2400169 于 17:49:54 开窗，截止 18:49:54。18:02:04 正常结束，18:02:17 复核两卡健康空闲，专用端口、进程、设备句柄、容器与守卫均已释放，未停 ATK，/home 余 69 GiB。本树 `.codex-tmp/dcat-blue-1215-service-qprod179s/evidence.tar.gz` SHA256 为 `b14d3b2a28b8eea4d33cca93f3f4e34206e60e04439caef676a6cd1136bc05f4`。
+
+沿用上节安装，仅选普通 QSA 共享尺度。两代均为第三波首次共同改码改尺度，先前两波无命中。双入口均完成清理和审计。两个引擎各自的本地 rank 0 记录绑核冲突。只读核原件，不重排该窗。继续 §4.4 四成员离库工具与独立重启型的证据边界，不自动启用和续窗。

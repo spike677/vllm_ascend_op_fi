@@ -1,0 +1,211 @@
+"""Field capture for the prebound QSA and visual tasks, without issuing grants."""
+from dataclasses import dataclass
+import hashlib
+import json
+
+from dcatpfi_tools.records import section
+from dcatpfi_tools.service_replica_target import visual_target
+from fault_injection.b3 import service_qsa_replicas as qsa
+from fault_injection.b3.service_catalogue import CONTRACTS,PATCH_NAMES
+from . import paired_q4,paired_routes,paired_text,visual_cases
+from .dedicated_review import check_members,require
+
+
+SCOPES={'q4-dp-persistent':qsa.local.PERSISTENT,'q4-dp-scales':qsa.SCALES,
+        'q4-dp-queries':qsa.TRANSIENT,'visual':PATCH_NAMES}
+
+
+def waves(task):
+    require(task in SCOPES,'PAIRED_IMAGE_TASK')
+    # The deployed visual exercise uses seven distinct images in three
+    # waves. QSA is a language path even when the request includes images.
+    return [[0,1],[2,3],[4,5,6]] if task=='visual' else visual_cases.ep_shared_samples()
+
+
+def references(name,samples):
+    if CONTRACTS[name].mode!='shared_int8':
+        return []
+    return visual_cases.shared_references(lambda *args:None,'',samples,'base')
+
+
+def selection(row):
+    name=row['internal']
+    task=row['task']
+    require(task in SCOPES and name in SCOPES[task],'PAIRED_IMAGE_VARIANT')
+    target=row['target_filter']
+    layers=qsa.weight_subset(target['layers']) if name in qsa.WEIGHTS else None
+    require(target==({} if task=='visual' else qsa.weight_filter(layers) if layers else qsa.FILTER)
+            and row['recovery']==('BOUNDED_SNAPSHOT' if name in qsa.local.PERSISTENT
+                                  else 'ONLINE_CHECK_REQUIRED'),'PAIRED_IMAGE_FILTER')
+    return layers
+
+
+def bind(view,census,owners,row,grant,*,wire=None):
+    name,task=row['internal'],row['task']
+    layers=selection(row)
+    require(set(grant)=={'scope','boots','targets','expires','sha256'} and
+            grant['scope']=='isolated-development' and type(grant['expires']) is int
+            and grant['boots']==dict(zip(map(str,owners.members),owners.boots,strict=True))
+            and name in grant['targets'] and set(grant['targets'])<=set(SCOPES[task]),
+            'PAIRED_IMAGE_GRANT')
+    data=dict(grant)
+    digest=data.pop('sha256')
+    # The controller pins the byte stream. Older trial archives retained
+    # only the canonical JSON digest. New captures also retain the wire form.
+    from fault_injection.b3.service_admission import _unique
+    if wire is None:
+        wire=json.dumps(data,sort_keys=True).encode()
+    require(type(wire) is bytes and len(wire)<=65536 and hashlib.sha256(wire).hexdigest()==digest
+            and json.loads(wire,object_pairs_hook=_unique)==data,'PAIRED_IMAGE_GRANT_SHA')
+    check_members(view['sites'],owners.members,owners.boots,worker=True)
+    records={s['rank']:s['sites'][name] for s in view['sites']}
+    require(grant['targets'][name]=={str(r):s['witness'] for r,s in records.items()}
+            and all('permit' not in s for s in records.values()),'PAIRED_IMAGE_WITNESS')
+    ids=view['identity']
+    if task=='visual':
+        require(all(s['reason']=='DP2_READ_ONLY' and s['candidate_only'] is True
+                    for s in records.values()),'PAIRED_IMAGE_DISCOVERY')
+        target=visual_target(census,{x['rank']:x for x in ids},records,name,
+                             software=ids[0]['software']['sha256'])
+        target.validate(census)
+        sites={str(r):s for r,s in records.items()}
+        ticket=target.digest
+    else:
+        require(all(s.get('reason')=='ValueError SERVICE_READ_ONLY'
+                    and s['method']==qsa.METHOD for s in records.values()),'PAIRED_QSA_DISCOVERY')
+        sites={str(r):dict({k:v for k,v in s.items() if k!='reason'},permit=digest)
+               for r,s in records.items()}
+        ticket=qsa.verify_sites(list(sites.values()),owners,ids,name,weight_layers=layers)
+    return Binding(row,view,sites,ticket,grant,layers)
+
+
+@dataclass(frozen=True)
+class Binding:
+    row:dict
+    view:dict
+    sites:dict
+    ticket:str
+    grant:dict
+    layers:tuple|None
+
+    @property
+    def visual(self):
+        return self.row['task']=='visual'
+
+    def commands(self,program):
+        registry=program=='dcatpfi-registry'
+        public=self.row['public']
+        selector=section(public) if registry else public
+        label=paired_routes.route_label(public,program)
+        actions=self.row['registry' if registry else 'dcat']
+        return label,dict(show=[program,'show',selector],open=actions['enable'],
+                          query=actions['status'],clean=actions['disable'])
+
+    def listing(self,record,mode,active=None):
+        public,name=self.row['public'],self.row['internal']
+        require(record['public_name']==(None if mode=='list' else public)
+                and (mode=='query')==(active is not None),'PAIRED_IMAGE_SELECTION')
+        if mode=='list':
+            require(record['public_catalogue'][public]['internal_name']==name,'PAIRED_IMAGE_PUBLIC')
+        if mode!='query':
+            require(record['sites'][name]['target']==self.ticket,'PAIRED_IMAGE_TICKET')
+        paired_text.listing(record,self.view,name,self.sites,self.grant,mode=mode,active=active)
+
+    def replay(self,doc,program,result,owners):
+        label,_=self.commands(program)
+        active=doc(label+'-open')['active_key']
+        for phase in ('before','after-base'):
+            paired_q4.audit(doc(label+'-'+phase),[self.view])
+        paired_routes.check_active(doc(label+'-before-clean'),self.view,active,visual=self.visual)
+        self.verify_commands(doc,program,result)
+        name=self.row['internal']
+        result['requests']=paired_routes.check_requests(doc,label,name=name,task=self.row['task'])
+        if self.visual:
+            result['image_delivery']=image_reads(doc,label,waves(self.row['task']),owners,name)
+        elif CONTRACTS[name].mode=='shared_int8':
+            join_shared(doc,label,result)
+
+    def verify_commands(self,doc,program,result):
+        label,argv=self.commands(program)
+        name=self.row['internal']
+        samples=waves(self.row['task'])
+        require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),'PAIRED_IMAGE_LIST')
+        self.listing(doc('catalogue'),'list')
+        active=doc(label+'-open')['active_key']
+        require(active['key']==[self.view['frontend']['run'],active['owner'],result['generation'],name]
+                and active['name']==name and doc(label+'-open')['evidence']['discovery']==self.sites,
+                'PAIRED_IMAGE_OPEN_SCOPE')
+        for suffix in ('show','open',*(f'query-{i}' for i in range(len(samples))),'clean'):
+            tag=label+'-'+suffix
+            action=suffix.split('-')[0]
+            require(doc(tag+'-command')==dict(argv=argv[action],exit=0),'PAIRED_IMAGE_COMMAND')
+            reply=doc(tag)
+            if action in ('show','query'):
+                self.listing(reply,action,active if action=='query' else None)
+            else:
+                opening=action=='open'
+                target=self.row['target_filter'] if opening else {}
+                cmd=reply['command']
+                require(reply['public_name']==cmd['name']==self.row['public']
+                        and cmd['verb']==('inject' if opening else 'clean')
+                        and all(cmd[k]==target.get(k) for k in ('module_glob','layers'))
+                        and reply['exit_code']==0 and not reply.get('status_unknown')
+                        and (opening or reply['recovery_proven'] is True)
+                        and reply['active_key']==(active if opening else None),'PAIRED_IMAGE_ACTION')
+        result['commands']=dict(label=label,argv=argv,queries=len(samples),verified_members=self.view['members'])
+
+
+def image_reads(doc,label,samples,owners,name):
+    """One image per request, one counted copy per TP group. No inferred per-choice hits."""
+    spec=CONTRACTS[name]
+    prior=[(0,0,0,0,0) for _ in owners.tp]
+    evidence=[]
+    for i,submitted in enumerate(samples):
+        ranks=doc(f'{label}-query-{i}')['ranks']
+        require([r['rank'] for r in ranks]==list(owners.members),'PAIRED_VISUAL_ORDER')
+        reports={r['rank']:r['value']['report'] for r in ranks}
+        delta=[]
+        for group,tp in enumerate(owners.tp):
+            rep=reports[tp[0]]
+            for key in ('membership_sha256','batches','steps','visual','readers','reader','role'):
+                require(all(reports[r][key]==rep[key] for r in tp),'PAIRED_VISUAL_REPLICA')
+            images,patches,pairs=(rep['visual'].get(k,0) for k in ('images','patches','pairs'))
+            counts=(images,patches,pairs,rep['steps'],rep['readers'])
+            require(all(type(x) is int and x>=y for x,y in zip(counts,prior[group],strict=True))
+                    and rep['reader']==spec.role.reader('q4') and rep['role']==spec.role.key
+                    and not rep['visual'].get('bypassed_image_encoder')
+                    and rep['readers']==images and patches>=images>=rep['steps']
+                    and all(not reports[r]['missing'] and
+                            reports[r]['attempts']['consumed']==rep['steps'] for r in tp),
+                    'PAIRED_VISUAL_CONSUMER')
+            diff=[x-y for x,y in zip(counts,prior[group],strict=True)]
+            require((not diff[0] and not any(diff)) or
+                    diff[1]>=diff[0]>=diff[3]>0 and
+                    (diff[2]>0 if spec.mode=='image_previous' else diff[2]==0),
+                    'PAIRED_VISUAL_BOUNDS')
+            delta.append(dict(tp=list(tp),images=diff[0],patches=diff[1],pairs=diff[2],steps=diff[3]))
+            prior[group]=counts
+        require(sum(x['images'] for x in delta)==len(submitted),'PAIRED_VISUAL_DELIVERY')
+        evidence.append(delta)
+    return dict(waves=evidence,each_engine_read=all(x[0]>0 for x in prior),per_request_attribution=False)
+
+
+def join_shared(doc,label,result):
+    """Each new shared_fields triple is a physically consumed path, not a client batch."""
+    prior=None
+    first=None
+    for i,wave in enumerate(result['waves']):
+        rows=doc(f'{label}-query-{i}')['ranks']
+        steps=[r['value']['report']['replica_axis']['steps'] for r in rows]
+        if prior is None:
+            prior=[[] for _ in rows]
+        counts=[]
+        for old,live in zip(prior,steps,strict=True):
+            require(live[:len(old)]==old,'PAIRED_QSA_STEP_PREFIX')
+            counts.append(sum(fields[2] for s in live[len(old):] for fields in s.get('shared_fields',{}).values()))
+        prior=steps
+        wave.update(joint_by_owner=counts,joint_slots=sum(counts))
+        if first is None and any(counts):
+            first=i
+    result['first_joint_wave']=first
+    result['matched_effect']=paired_routes.shared_result(doc,label,result)

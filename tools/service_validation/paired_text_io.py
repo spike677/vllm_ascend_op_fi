@@ -1,4 +1,4 @@
-"""Collect one approved Qwen4 text or expert entry on an existing dedicated instance.
+"""Collect one approved Qwen4 text, image or expert entry on an existing dedicated instance.
 
 No service start, admission grant, credential export, resume or automatic retry.
 The same directory feeds the independent paired_q4 reviewer.
@@ -20,7 +20,7 @@ from dcatpfi_tools.service_dedicated_gate import check_registrations, read_recor
 from dcatpfi_tools.service_install import check_owners, installed_files
 from fault_injection.b3.service_admission import permit
 from fault_injection.b3.service_snapshot_ownership import Owners
-from . import paired_cache, paired_commands, paired_q4, paired_routes, paired_text, visual_cases
+from . import paired_cache, paired_commands, paired_images, paired_q4, paired_routes, paired_text, visual_cases
 from .dedicated_review import require
 from .paired_cold_io import _request
 from .paired_routes import route_label
@@ -56,15 +56,17 @@ class _Local:
     def __init__(self,*,run,installed,expected,variant,public,program):
         self.task=os.environ.get('DCAT_DEDICATED_TASK')
         self.expert=_expert(self.task)
+        self.imaged=self.task in paired_images.SCOPES
+        self.image_binding=None
         self.warm=program is None
-        require(not self.expert or not self.warm,'PAIRED_WARM_SCOPE')
+        require(not (self.expert or self.imaged) or not self.warm,'PAIRED_WARM_SCOPE')
         self.variant=variant
         self.label='cache' if self.warm else route_label(public,program)
         self.run=run
         self.public=public
         self.installed=installed
         self.program=program
-        require((worker.dp_text() or self.expert) and worker.paired_layout()==('q4',2)
+        require((worker.dp_text() or self.expert or self.imaged) and worker.paired_layout()==('q4',2)
                 and variant in worker.scope() and service_public_names()[public]['internal_name']==variant
                 and not os.environ.get('DCAT_CAPABILITY_DEPLOYMENT')
                 and installed==installed_files()['sha256'],'PAIRED_SCOPE')
@@ -120,9 +122,10 @@ class _Local:
             'PAIRED_EXPORT_DRIFT')
         plans=paired_commands.commands.records(set(service_public_names()))
         parsed=paired_commands.read(directory,installed=self.installed,records=plans)
-        if self.program=='dcatpfi-registry':
-            return parsed[self.public]
-        return next(row['dcat'] for row in plans if row['public']==self.public)
+        row,=[r for r in plans if r['public']==self.public]
+        if self.imaged:
+            require(row==self.image_binding.row,'PAIRED_IMAGE_EXPORT')
+        return parsed[self.public] if self.program=='dcatpfi-registry' else row['dcat']
 
     def _grant(self):
         # The ordinary controller revalidates this at enable. Never require
@@ -166,13 +169,21 @@ class _Local:
                     require(paired_q4.stack_scope(pair,self.variant)==worker.ep_layers(),
                             'PAIRED_EXPERT_TARGET')
                     paired_q4.check_route_permit(pair,self.census,self.variant,grant)
+                elif self.imaged:
+                    plans=paired_commands.commands.records(set(service_public_names()))
+                    row,=[r for r in plans if r['internal']==self.variant and r['public']==self.public]
+                    self.image_binding=paired_images.bind(self.view,self.census,self.owners,row,grant,wire=raw)
+                    if not self.started('permit-wire'):
+                        self._save('permit-wire',dict(text=raw.decode('utf-8')))
+                    require(self.doc('permit-wire')['text'].encode()==raw,'PAIRED_IMAGE_GRANT_DRIFT')
+                else:
+                    paired_text.bindings(pair,self.owners,self.variant,grant)
+                if self.expert or self.imaged:
                     images=visual_cases.images()
-                    self.frames=_frames(self.variant,images)
+                    self.frames=_frames(self.variant if self.expert else None,images)
                     if not self.started('route-images'):
                         self._save('route-images',images)
                     require(self.doc('route-images')==images,'PAIRED_IMAGE_DRIFT')
-                else:
-                    paired_text.bindings(pair,self.owners,self.variant,grant)
                 if not self.started('permit-scope'):
                     self._save('permit-scope',grant)
                 require(self.doc('permit-scope')==grant,'PAIRED_GRANT_DRIFT')
@@ -229,7 +240,7 @@ class _Local:
 
     def infer(self,tag,path,requests):
         self._check()
-        inputs=(self.frames if self.expert else paired_cache._warm_inputs() if self.warm else
+        inputs=(self.frames if self.expert or self.imaged else paired_cache._warm_inputs() if self.warm else
                 paired_text.bodies(self.variant,True))
         require(path==visual_cases.ENDPOINT and requests and tag.startswith(self.label+'-')
                 and len({i for i,_ in requests})==len(requests)
@@ -260,7 +271,7 @@ def run_one(options,cfg,*,run,installed,public,program):
     with _Local(**settings,variant=variant,public=public,program=program).collect() as io:
         if program is None:
             return paired_cache.before_permit(io,**settings)
-        execute=paired_routes.execute_entry if io.expert else paired_text.execute_entry
+        execute=paired_routes.execute_entry if io.expert or io.imaged else paired_text.execute_entry
         return execute(io,**settings,variant=variant,public=public,program=program)
 
 def replay(directory,*,run,installed,expected,variant,public,records):
@@ -297,7 +308,18 @@ def replay(directory,*,run,installed,expected,variant,public,records):
         require(paired_q4.stack_scope(doc('startup'),variant)==(row['task']=='q4-ep-stack'),
                 'PAIRED_EXPERT_TARGET')
         _frames(variant,doc('route-images'))
-    waves=paired_routes._waves(variant) if expert else visual_cases.text_waves(variant)
+    case=None
+    if row['task'] in paired_images.SCOPES:
+        apis=doc('startup')
+        census=paired_q4.startup(apis,run=run,installed=installed,expected=expected)
+        owners=Owners.bind(census,apis[0]['identity'])
+        case=paired_images.bind(apis[0],census,owners,row,doc('permit-scope'),
+                                wire=doc('permit-wire')['text'].encode())
+        waves=paired_images.waves(row['task'])
+        refs=paired_images.references(variant,waves)
+    else:
+        waves=paired_routes._waves(variant) if expert else visual_cases.text_waves(variant)
+        refs=paired_routes.shared_waves(variant,waves) if expert else []
     for program,argv in (('dcat',row['dcat']),('dcatpfi-registry',actions)):
         prefix=route_label(public,program)+'-'
         require(command(prefix+'show')==[program,'show',argv['enable'][2]],'PAIRED_REPLAY_SHOW')
@@ -305,13 +327,20 @@ def replay(directory,*,run,installed,expected,variant,public,records):
                 and command(prefix+'clean')==argv['disable'],'PAIRED_REPLAY_ACTION')
         for i in range(len(waves)):
             require(command(prefix+'query-'+str(i))==argv['status'],'PAIRED_REPLAY_QUERY')
-            if expert and i in paired_routes.shared_waves(variant,waves):
+            if i in refs:
                 for key in ('base','restored'):
                     check(prefix+'shared-'+key+'-'+str(i))
-            if not expert or not i:
+            if not (expert or case) or not i:
                 for key in ('base','restored'):
                     check(prefix+('paired-'+key+'-'+str(i) if i else key))
             check(prefix+'wave-'+str(i))
-    result=paired_q4.review(doc,run=run,installed=installed,expected=expected,variant=variant,public=public)
+    result=paired_q4.review(doc,run=run,installed=installed,expected=expected,variant=variant,public=public,
+                            weight_layers=case.layers if case else None)
+    if case:
+        for cycle in result['cycles']:
+            case.replay(doc,cycle['program'],cycle,owners)
+        first,second=(cycle['requests'] for cycle in result['cycles'])
+        require(first['request_sha256']==second['request_sha256'] and
+                set(first['response_ids']).isdisjoint(second['response_ids']),'PAIRED_REUSED_RESPONSE')
     return dict(result,task=row['task'],alias=row['alias'],public=public,variant=variant,
                 cfe_sha256=doc('field/commands')['cfe_sha256'],raw_verified=True)

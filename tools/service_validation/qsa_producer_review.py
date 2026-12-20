@@ -1200,7 +1200,7 @@ def review(folder, *, interrupted=False):
                 (dict(model='v41',operation='dedicated-visual',protocol=task,
                       **({'exercise':profile['exercise']} if focus else {})) if v41 else
                  dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task,
-                      **({'exercise':profile['exercise']} if focus and layered else {}),
+                      **({'exercise':profile['exercise']} if focus and (layered or task=='q4-dp-queries') else {}),
                       **({'route_waves':route_plan['protocol']} if route_plan else {}),
                       **({'route_control':'no-grant.1'} if unarmed else {}),
                       **({'weight_layers':profile['weight_layers']} if limited else {}))),
@@ -1257,7 +1257,7 @@ def review(folder, *, interrupted=False):
             from tools.service_validation.v41_batch_review import direct_selection,check_direct
             contracts=direct_selection(profile,contracts)
             NAMES=[x['name'] for x in contracts]
-            if not layered:
+            if v41:
                 check_direct(doc,json.loads(read('check/direct-inputs.json')),contracts,routed=routed)
         apis=doc('startup')
         api,=apis
