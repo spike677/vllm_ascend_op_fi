@@ -135,8 +135,11 @@ def _adapter(name):
     if name in cache.NAMES:
         return cache
     from fault_injection.b3 import service_local_roles as roles
-    require(name in roles.NAMES,'TEXT_TASK')
-    return roles
+    if name in roles.NAMES:
+        return roles
+    from fault_injection.b3 import service_head_replica as head
+    require(name in head.NAMES,'TEXT_TASK')
+    return head
 
 
 def length_for(name):
@@ -145,6 +148,10 @@ def length_for(name):
 
 
 def _wave(owners,ids,name,reports,previous,sites):
+    from fault_injection.b3.service_head_replica import NAMES as HEAD
+    if name in HEAD:
+        from .paired_head import summarize as head_summary
+        return head_summary(owners,ids,name,reports,previous,sites)
     if length_for(name)==8:
         from .paired_cache import summarize as cache_summary
         return cache_summary(owners,ids,name,reports,previous,sites)
@@ -242,6 +249,10 @@ def _answers(doc,label,name,index,field):
 
 def shutdown_reports(previous,evidence,sites,key):
     """After the last query, native DP may keep ticking until both engines pause."""
+    from fault_injection.b3.service_head_replica import NAMES as HEAD
+    if key[3] in HEAD:
+        from .paired_head import check_recovery
+        return check_recovery(previous,evidence,sites,key)
     result={}
     for prepared,applied in zip(evidence['prepared_workers'],evidence['applied'],strict=True):
         rank=applied['rank']
@@ -264,6 +275,15 @@ def shutdown_reports(previous,evidence,sites,key):
     return result
 
 
+def field_views(doc,apis,name):
+    from fault_injection.b3.service_cache_replica import ALIAS_NAME
+    if name==ALIAS_NAME and any(row['sites'][name].get('reason')=='ALIAS_LAUNCHER_NOT_LOADED'
+                                for row in apis[0]['sites']):
+        from .paired_cache import refreshed
+        return refreshed(doc,apis)
+    return apis
+
+
 def cycle(doc,apis,permit,name,public,program,owners):
     from dcatpfi_tools.b3_public_names import service_public_names
     from dcatpfi_tools.records import section
@@ -272,7 +292,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
             service_public_names()[public]['internal_name']==name,'TEXT_PUBLIC')
     cfe=program=='dcatpfi-registry'
     label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
-    view,=apis
+    view,=apis=field_views(doc,apis,name)
     sites=bindings(apis,owners,name,permit)
     def command(phase,verb):
         key=label+'-'+phase
@@ -334,6 +354,11 @@ def cycle(doc,apis,permit,name,public,program,owners):
     continued=sum(w['hit'] for w in waves)>=2
     inputs=bodies(name,field)
     hashes=[[hashlib.sha256(inputs[k]).hexdigest() for k in ids] for ids in cases.text_waves(name)]
+    from fault_injection.b3.service_head_replica import NAMES as HEAD
+    details={}
+    if name in HEAD:
+        from .paired_head import verdict
+        details=verdict(name,waves,sites)
     return dict(name=name,public=public,entry=program,generation=key[2],operation=[
                 t['evidence']['operation'] for t in (opened,closed)],waves=waves,stats=aggregate(answers),
                 requests=dict(request_sha256=hashes,response_ids=ids),
@@ -341,7 +366,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
                 drain_dummy=shutdown,boundary_reads=boundary,site=active['site'],continued=continued,state_restored=True,
                 changed_all_workers=all(any(g['changed_by_shard'][i] for w in waves for g in w['groups']
                     if g['engine']==e) for e,t in enumerate(owners.tp) for i in range(len(t))),
-                individual_effect_attribution=False,qualification_granted=False)
+                individual_effect_attribution=False,qualification_granted=False,**details)
 
 def _entry(io,*,run,installed,expected,variant,public,program):
     """One existing private instance and grant. No port, launcher or retry here."""
@@ -355,6 +380,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     census=startup(apis,run=run,installed=installed,expected=expected)
     owners=Owners.bind(census,view['identity'])
     permit=io.doc('permit-scope')
+    view,=apis=field_views(io.doc,apis,variant)
     sites=bindings(apis,owners,variant,permit)
     require(permit['expires']>time.time() and service_public_names()[public]['internal_name']==variant,
             'TEXT_FIELD_SCOPE')

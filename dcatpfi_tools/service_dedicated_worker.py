@@ -121,13 +121,15 @@ def v41_queries():
 
 
 def dp_text():
-    return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-text','q4-dp-cache','q4-dp-roles')
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-text','q4-dp-cache','q4-dp-roles','q4-dp-head')
 
 
 def local_adapter():
     task=os.environ.get('DCAT_DEDICATED_TASK')
     require(dp_text(),'DEDICATED_LOCAL_TASK')
-    if task=='q4-dp-roles':
+    if task=='q4-dp-head':
+        from fault_injection.b3 import service_head_replica as adapter
+    elif task=='q4-dp-roles':
         from fault_injection.b3 import service_local_roles as adapter
     elif task=='q4-dp-cache':
         from fault_injection.b3 import service_cache_replica as adapter
@@ -167,6 +169,8 @@ def scope():
     pair=paired_layout()
     if dp_text():
         check_paired_mode()
+        if task=='q4-dp-head':
+            require(pair==('q4',2),'HEAD_GATHER_TOPOLOGY')
         NAMES=local_adapter().NAMES
         require(pair==('q4',2) or os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1',
                 'TEXT_DP_LAYOUT')

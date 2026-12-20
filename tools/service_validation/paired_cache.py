@@ -159,3 +159,48 @@ def summarize(owners,identities,name,reports,previous,sites):
                            batches=batches,boundary_reads=0,changed_by_shard=counts,
                            changed_and_read=all(counts)))
     return groups
+
+def _warm_inputs():
+    from .paired_text import payload
+    import json
+    return [json.dumps(payload(i,True,8),sort_keys=True).encode() for i in range(7)]
+
+
+def refreshed(doc,apis):
+    """Join a field startup and the unarmed decode without altering either receipt."""
+    from .paired_routes import check_responses
+    from .paired_q4 import audit
+    from fault_injection.b3.service_cache_replica import after_decode
+    cold,=apis
+    data=_warm_inputs()
+    seen=set()
+    audit(doc('cache-before'),apis)
+    for label,indices in (('cache-warmup',[6]),('cache-decode',list(range(7)))):
+        check_responses(doc(label),indices,data,seen,length=8)
+        audit(doc(label+'-idle'),apis)
+    require(doc('cache-discovery-command')==dict(argv=['dcat','list'],exit=0),'CACHE_DISCOVERY_CLI')
+    return [after_decode(cold,doc('cache-discovery'))]
+
+
+def before_permit(io,*,run,installed,expected):
+    """Use only the four-member dedicated transport. No permit creation or retry."""
+    from .paired_q4 import startup,audit
+    from .visual_cases import ENDPOINT
+    from fault_injection.b3.service_cache_replica import unavailable
+    views=io.doc('startup')
+    startup(views,run=run,installed=installed,expected=expected)
+    require(not any(io.started(tag) for tag in ('cache-before','cache-warmup','cache-decode',
+                'cache-discovery','permit-scope','catalogue')),'CACHE_ALREADY_STARTED')
+    io.idle('cache-before')
+    audit(io.doc('cache-before'),views)
+    data=_warm_inputs()
+    from .paired_routes import check_responses
+    seen=set()
+    for label,indices in (('cache-warmup',[6]),('cache-decode',list(range(7)))):
+        io.infer(label,ENDPOINT,tuple((i,data[i]) for i in indices))
+        check_responses(io.doc(label),indices,data,seen,length=8)
+        io.idle(label+'-idle')
+        audit(io.doc(label+'-idle'),views)
+    io.command('cache-discovery',['dcat','list'])
+    new=refreshed(io.doc,views)
+    return new,unavailable(new[0])

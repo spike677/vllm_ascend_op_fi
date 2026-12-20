@@ -46,3 +46,31 @@ class Entry(prior.Entry):
                 else:
                     r.execute_model(fixture.frame(ids=(),pages=()))
         return 1
+
+    def test_delayed_launcher_requires_unarmed_receipts_through_both_entries(self):
+        from tools.service_validation import paired_cache,paired_text,paired_q4
+        cache=fixture.cache
+        original=self.files['startup']
+        cold=deepcopy(original)
+        for row in cold[0]['sites']:
+            row['sites'][cache.ALIAS_NAME]=dict(candidate_only=False,reason='ALIAS_LAUNCHER_NOT_LOADED')
+        self.files['startup']=cold
+        permit=self.files.pop('permit-scope')
+        for tag in ('catalogue','catalogue-command'):
+            self.files.pop(tag)
+        with patch.dict(os.environ,DCAT_SERVICE_TRIAL_FILE=str(self.root/'absent')):
+            views,blocked=paired_cache.before_permit(self,**self.settings)
+            self.assertEqual(views,original)
+            self.assertFalse(blocked)
+            with self.assertRaisesRegex(ValueError,'CACHE_ALREADY_STARTED'):
+                paired_cache.before_permit(self,**self.settings)
+        self.files['permit-scope']=permit
+        self.command('catalogue',['dcat','list'])
+        args=self.variant(cache.ALIAS_NAME)
+        for program in ('dcat','dcatpfi-registry'):
+            result=paired_text.execute_entry(self,**args,program=program)
+            self.assertTrue(result['triggered'] and result['state_restored'])
+        self.assertFalse(paired_q4.review(self.doc,**args)['qualification_granted'])
+        self.files['cache-decode'][0]['input_sha256']='0'*64
+        with self.assertRaisesRegex(ValueError,'ROUTE_COMPLETION'):
+            paired_q4.review(self.doc,**args)

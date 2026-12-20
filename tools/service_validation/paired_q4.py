@@ -167,7 +167,8 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
     from fault_injection.b3.service_text_replica import NAMES as TEXT
     from fault_injection.b3.service_cache_replica import NAMES as CACHE
     from fault_injection.b3.service_local_roles import NAMES as LOCAL
-    if variant in (*TEXT,*CACHE,*LOCAL):
+    from fault_injection.b3.service_head_replica import NAMES as HEAD
+    if variant in (*TEXT,*CACHE,*LOCAL,*HEAD):
         from .paired_text import cycle as text_cycle
         require(weight_layers is None,'TEXT_SCOPE')
         return text_cycle(doc,apis,permit,variant,public,program,owners)
@@ -231,7 +232,8 @@ def review(doc,*,run,installed,expected,public,variant,weight_layers=None):
     from fault_injection.b3.service_text_replica import NAMES as TEXT
     from fault_injection.b3.service_cache_replica import NAMES as CACHE
     from fault_injection.b3.service_local_roles import NAMES as LOCAL
-    if expert or variant in (*TEXT,*CACHE,*LOCAL):
+    from fault_injection.b3.service_head_replica import NAMES as HEAD
+    if expert or variant in (*TEXT,*CACHE,*LOCAL,*HEAD):
         first,second=(step['requests'] for step in cycles)
         require(first['request_sha256']==second['request_sha256'] and not
                 set(first['response_ids']).intersection(second['response_ids']),'PAIRED_REUSED_RESPONSE')
