@@ -1,0 +1,107 @@
+"""Check the standalone paired client without contacting any service."""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import tempfile
+from unittest import TestCase
+from unittest.mock import patch
+import zipfile
+
+from tools.service_release.build_paired_accept import build
+from tools.service_validation import paired_accept as client
+import test_paired_commands as commands
+
+
+class Client(TestCase):
+    def setUp(self):
+        self.base=Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.software=dict(sha256='b'*64,version='unit')
+        for obj in (client,client.export):
+            self.enterContext(patch.object(obj,'installed_files',return_value=self.software))
+        self.launch=self.enterContext(patch.object(client,'launch',side_effect=AssertionError))
+        self.collect=self.enterContext(patch.object(client.paired_text_io,'run_one',side_effect=AssertionError))
+        self.addCleanup(self.launch.assert_not_called)
+        self.addCleanup(self.collect.assert_not_called)
+
+    def export(self,task):
+        self.enterContext(patch.dict(os.environ,commands.environment(task)))
+        dest=self.base/task
+        resident=task if client.worker.ep_resident() else None
+        rows=commands.bound(task)
+        client.export.export(dest,{r['public'] for r in rows},resident_task=resident)
+        return dest,rows
+
+    def options(self,dest,*opts,action='check'):
+        return client.parser().parse_args([action,'--export',str(dest),'--installed',self.software['sha256'],
+                                           '--output',str(self.base/'out'),*opts])
+
+    def test_all_exports_static_only(self):
+        count=0
+        restart=0
+        for task in commands.TASKS:
+            dest,rows=self.export(task)
+            got=client.run(self.options(dest))
+            self.assertEqual(got['public'],sorted(r['public'] for r in rows))
+            self.assertEqual(got['commands_sha256'],sha256((dest/'commands.json').read_bytes()).hexdigest())
+            self.assertFalse(got['field_elf_proven'] or got['qualification_granted'])
+            restart+=got['entry']=='RESTART_REQUIRED'
+            count+=got['actions']
+        self.assertEqual((count,restart),(132,2))
+
+    def test_restart_rejected_before_serve(self):
+        dest,rows=self.export(commands.names.RESIDENT_CODES)
+        for action in ('collect','audit'):
+            with self.assertRaisesRegex(ValueError,'COLLECT_RESTART_SEPARATE'):
+                client.run(self.options(dest,'--public',rows[0]['public'],action=action))
+
+    def test_version_and_export(self):
+        dest,_=self.export('q4-dp-queries')
+        opts=self.options(dest)
+        wire=dest/'commands.json'
+        old=wire.read_bytes()
+        for change in (old.replace(b'"version": "unit"',b'"version": "drift"'),
+                       old.replace(b'{',b'{"version":"ambiguous",',1)):
+            wire.write_bytes(change)
+            with self.assertRaisesRegex(ValueError,'COLLECT_EXPORT'):
+                client.run(opts)
+        wire.write_bytes(old)
+        path=dest/'paired.cfe'
+        path.write_bytes(path.read_bytes().replace(b'enable m',b'enable #mechanism# m'))
+        with self.assertRaisesRegex(ValueError,'FIELD_CFE_IDENTITY'):
+            client.run(opts)
+
+    def test_operation_scope(self):
+        dest,rows=self.export('q4-dp-scales')
+        with self.assertRaisesRegex(ValueError,'COLLECT_STATIC_ONLY'):
+            client.run(self.options(dest,'--program','dcat'))
+        opts=self.options(dest)
+        opts.installed='d'*64
+        with self.assertRaisesRegex(ValueError,'COLLECT_INSTALL'):
+            client.run(opts)
+        with self.assertRaisesRegex(ValueError,'COLLECT_TARGET'):
+            client.run(self.options(dest,'--public','other','--run','x',action='audit'))
+        with self.assertRaisesRegex(ValueError,'COLLECT_ARCHIVE'):
+            client.run(self.options(dest,'--public',rows[0]['public'],'--run','x','--serve-argv','absent',
+                                    action='audit'))
+
+    def test_client_splits_wheel_and_validation(self):
+        root=Path(__file__).resolve().parents[2]/'tools/service_validation'
+        a,b=self.base/'one.pyz',self.base/'two.pyz'
+        build1=build(root,a)
+        self.assertEqual(build1,build(root,b))
+        self.assertEqual(a.read_bytes(),b.read_bytes())
+        with self.assertRaises(FileExistsError):
+            build(root,b)
+        with zipfile.ZipFile(a) as packed:
+            table=json.loads(packed.read('FILES.json'))
+            self.assertEqual(set(packed.namelist()),set(table)|{'FILES.json'})
+            for k,digest in table.items():
+                self.assertEqual(sha256(packed.read(k)).hexdigest(),digest)
+                self.assertTrue(k in ('__main__.py','tools/__init__.py') or
+                                k.startswith('tools/service_validation/'))
+        bad=self.base/'bad'
+        bad.mkdir()
+        (bad/'paired_accept.py').write_text('from tools.weekend_lab import helper\n')
+        with self.assertRaisesRegex(ValueError,'VALIDATION_DEVELOPMENT_IMPORT'):
+            build(bad,self.base/'bad.pyz')

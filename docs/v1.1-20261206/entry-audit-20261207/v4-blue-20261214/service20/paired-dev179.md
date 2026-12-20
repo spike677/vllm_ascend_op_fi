@@ -51,3 +51,15 @@ sha256sum q4-dp-scales/commands.json q4-dp-scales/paired.cfe
 前两波每波单题，两侧均无命中。第三波提交 4 题，两个引擎分别有两请求同一步的记录，按每一实际读取位置统计同一行上编码与尺度同时改变的次数。该波两侧命中分别为 76 + 80 和 56 + 80，累计读取含合格跳过。未把跨调用行次计为独立请求。输出按本次同序输入 SHA 和 choice 比较，调度差异仍可能影响输出。每个入口独立基线、五波查询、清理、恢复和审计，状态恢复通过。真实 ELF、四成员分片和逐题物理归因没有由本次证明。
 
 此次回放合计五个已核档案、30 个入口周期。qapi59b 的视觉、qprod112 的普通投影和 qprod153 的局部权重保留原版身份。qprod112 也在第三波有共同变化，缺同波基线与恢复，不能用新数据倒填。仅 qprod179 与 qprod179s 绑定本次安装。
+
+### 单 API 验收客户端
+
+`tools/service_release/build_paired_accept.py` 从验收入口的静态导入生成独立 Python zipapp。制品开发工具必须提供新的输出路径，包中不含产品实现。按本次提交的源码重建，核对 [工具与两镜像输出](paired-client-dev179.json) 的 SHA256 和内部 FILES.json。用户环境使用已装产品和独立验收工具，移除开发 PYTHONPATH。每处部署按该任务原有配置导出 paired.cfe 和 commands.json，不对运行中服务修改环境。下列是只读核对命令，安装摘要取本实例核实的 Python 文件清单摘要，输出选新文件。
+
+```sh
+python3 -I q4-validation.pyz check --export "$EXPORT" --installed "$INSTALL_SHA" --output "$NEW_REPORT"
+```
+
+核对 Windows 离库安装、A2 和 A3 参考镜像。两个镜像均在无网络无设备环境核 14 个任务、132 条字面动作，配置回执逐项一致。原生参数解析为单 API、双引擎、TP2、EP、容量 32，保留 AnomalyMiddleware 和独立入口。异步参数由框架决定，运行时需核全员生效值。解析未加载模型、业务类或 ELF，也没有调用注入。
+
+在另行获准、已完成绑定并持有本代许可的专用实例中，`collect` 只采集一个公开名和一个命令入口。须同时给出 `--run`、`--public`、`--program` 和 `--serve-argv`。最后一项是原生启动命令的 JSON 字符串数组，前两项为 `vllm` 和 `serve`。所有命令仍须指定上述导出、安装摘要和新的报告文件。GDN 需要延迟读取时先用 `gdn-preflight` 在未签发许可时验证。正式双入口分别指定 `dcat`、`dcatpfi-registry`，各做独立闭环。离线 `audit` 使用相同参数，去掉 `--program`、增加 `--receipts` 指向该代 text-checks 目录。中断后保留原件，先审计全员状态，不自动重发。两个 RESTART_REQUIRED 任务禁止进入此在线清理流程。

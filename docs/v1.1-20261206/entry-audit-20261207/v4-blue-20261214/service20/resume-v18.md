@@ -1062,3 +1062,7 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 [本次设备审核](qprod179s-review.json)和[同波原件复核](paired-image-replay-dev179.json)均已完成。124 的 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179s` 由守卫 PID 2400169 于 17:49:54 开窗，截止 18:49:54。18:02:04 正常结束，18:02:17 复核两卡健康空闲，专用端口、进程、设备句柄、容器与守卫均已释放，未停 ATK，/home 余 69 GiB。本树 `.codex-tmp/dcat-blue-1215-service-qprod179s/evidence.tar.gz` SHA256 为 `b14d3b2a28b8eea4d33cca93f3f4e34206e60e04439caef676a6cd1136bc05f4`。
 
 沿用上节安装，仅选普通 QSA 共享尺度。两代均为第三波首次共同改码改尺度，先前两波无命中。双入口均完成清理和审计。两个引擎各自的本地 rank 0 记录绑核冲突。只读核原件，不重排该窗。继续 §4.4 四成员离库工具与独立重启型的证据边界，不自动启用和续窗。
+
+### 2026-12-20　验收程序离库起点
+
+`cbf850ab7` 保存 qprod179s 及前述五窗回放。客户端源码与 [A2/A3 无设备检查](paired-client-dev179.json)单独留存。124 两套参考镜像日志在 `/home/dcat-q38-full-20261201/dcat-dev179-client`，无遗留容器。控制器未启动。先复核非规范排序许可原件的命令采集，再核两项重启型的停用和新代证据。
