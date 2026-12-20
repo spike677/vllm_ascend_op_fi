@@ -132,19 +132,26 @@ def _adapter(name):
     if name in text.NAMES:
         return text
     from fault_injection.b3 import service_cache_replica as cache
-    require(name in cache.NAMES,'TEXT_TASK')
-    return cache
+    if name in cache.NAMES:
+        return cache
+    from fault_injection.b3 import service_local_roles as roles
+    require(name in roles.NAMES,'TEXT_TASK')
+    return roles
 
 
 def length_for(name):
-    from fault_injection.b3.service_text_replica import NAMES
-    return 4 if name in NAMES else 8
+    from fault_injection.b3.service_cache_replica import NAMES
+    return 8 if name in NAMES else 4
 
 
 def _wave(owners,ids,name,reports,previous,sites):
     if length_for(name)==8:
         from .paired_cache import summarize as cache_summary
         return cache_summary(owners,ids,name,reports,previous,sites)
+    from fault_injection.b3.service_text_replica import NAMES
+    if name not in NAMES:
+        from .paired_roles import summarize as local_summary
+        return local_summary(owners,ids,name,reports,previous,sites)
     return summarize(owners,ids,name,reports,previous)
 
 
@@ -191,16 +198,16 @@ def listing(record,view,name,sites,permit,*,mode='list',active=None):
                 and recipe['scope']==sites[str(row['rank'])]['site'],'TEXT_CLI_RECIPE')
 
 
-def payload(index,field,length=4):
+def payload(index,field,length=4,variant=None):
     from .paired_q4 import SERVED
-    item=cases.text_request(index,length=length)
+    item=cases.text_request(index,length=length,variant=variant)
     if field:
         item['model']=SERVED
     return item
 
 
 def bodies(name,field):
-    return {i:json.dumps(payload(i,field,length_for(name)),sort_keys=True).encode()
+    return {i:json.dumps(payload(i,field,length_for(name),name),sort_keys=True).encode()
             for ids in cases.text_waves(name) for i in ids}
 
 
@@ -223,7 +230,7 @@ def _answers(doc,label,name,index,field):
                     and a['usage']['completion_tokens']==length and cases.choice(a,length)==(
                     s['tokens'],s['text'],s['reasoning']),'TEXT_DELIVERY')
             ids.append(a['id'])
-            parsed=effects.parse_request(a,payload(i,field,length),i,s['input_sha256'],sorted_body=True,length=length)
+            parsed=effects.parse_request(a,payload(i,field,length,name),i,s['input_sha256'],sorted_body=True,length=length)
             require(s['tokens']==parsed['tokens'] and natural(parsed['cached']),'TEXT_RESPONSE')
             if phase==phases[1]:
                 lengths.append(len(a['prompt_token_ids'])-parsed['cached']+len(parsed['tokens'])-1)
@@ -310,6 +317,9 @@ def cycle(doc,apis,permit,name,public,program,owners):
         matched,requests,lengths=_answers(doc,label,name,i,field)
         ids.extend(requests)
         require(sorted(n for g in groups for n in g['scheduled'])==lengths,'TEXT_SCHEDULE')
+        if name=='b3.row24.sampling_noise_bias':
+            from .paired_roles import compare_deliveries
+            compare_deliveries(groups,doc(label+'-wave-'+str(i)))
         answers.extend(matched)
         waves.append(dict(index=i,concurrency=len(sample),groups=groups,answers=matched,
                         hit=any(g['changed_and_read'] for g in groups)))

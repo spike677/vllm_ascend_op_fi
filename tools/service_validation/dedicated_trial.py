@@ -130,14 +130,17 @@ TRACE=PROFILE.get('measurement')=='tp-profiler'
 require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
 DP_CACHE=PROFILE.get('protocol')=='q4-dp-cache'
-DP_TEXT=DP_CACHE or PROFILE.get('protocol')=='q4-dp-text'
+DP_ROLES=PROFILE.get('protocol')=='q4-dp-roles'
+DP_TEXT=DP_CACHE or DP_ROLES or PROFILE.get('protocol')=='q4-dp-text'
 TEXT_LENGTH=8 if DP_CACHE else 4
 require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-cache','q4-dp-text'))
         and (not DP_TEXT or PROFILE['protocol']==os.environ.get('DCAT_DEDICATED_TASK')),'TEXT_TASK')
 TEXT_CONTROL='text_control' in PROFILE
-require(not TEXT_CONTROL or DP_TEXT and not DP_CACHE and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
+require(not TEXT_CONTROL or DP_TEXT and not DP_CACHE and not DP_ROLES and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
 if DP_TEXT:
-    if DP_CACHE:
+    if DP_ROLES:
+        from fault_injection.b3 import service_local_roles as local_text
+    elif DP_CACHE:
         from fault_injection.b3 import service_cache_replica as local_text
     else:
         from fault_injection.b3 import service_text_replica as local_text
@@ -272,18 +275,28 @@ def check():
                 and callable(verify_sites) and all(source_sha(m)==s
                 for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
     if DP_TEXT:
-        text=local_text.text
-        deps=({**text.COMMON,**local_text.kv.SOURCES,**local_text.gdn.SOURCES} if DP_CACHE
-              else {**text.COMMON,**text.NORM_DEPS})
+        from fault_injection.b3 import service_text as text
+        if DP_ROLES:
+            gate=local_text.gate
+            deps={**local_text.sampler.SOURCES['q4'],**local_text.mlp.Q4_SOURCES,
+                  gate.SHARED:gate.SHARED_HASH['q4'],gate.MOE:gate.SOURCES['q4'][gate.MOE],
+                  gate.ACTIVATION:gate.ACTIVATION_HASH}
+        else:
+            deps=({**text.COMMON,**local_text.kv.SOURCES,**local_text.gdn.SOURCES} if DP_CACHE
+                  else {**text.COMMON,**text.NORM_DEPS})
         require(dp.dp_text() and dp.local_adapter() is local_text and set(dp.scope())==set(ORDER)==set(PUBLIC)
-                and callable(local_text.verify_sites) and (DP_CACHE or cfg.max_model_len>=4200)
-                and source_sha(text.QSA) in text.PATHS,'TEXT_SOURCES')
+                and callable(local_text.verify_sites) and (DP_CACHE or DP_ROLES or cfg.max_model_len>=4200)
+                and (DP_ROLES or source_sha(text.QSA) in text.PATHS),'TEXT_SOURCES')
         for k,v in deps.items():
             require(source_sha(k)==v,'TEXT_SOURCE_DRIFT:'+k)
         for index in range(7):
             request=ChatCompletionRequest.model_validate(cases.text_request(index,length=TEXT_LENGTH))
             require(request.return_token_ids and request.max_tokens==TEXT_LENGTH and request.temperature==0,'TEXT_SHORT')
-        for index in (() if DP_CACHE else (10,11,12)):
+            if DP_ROLES:
+                request=ChatCompletionRequest.model_validate(cases.text_request(index,variant=local_text.SAMPLING_NAME))
+                require(request.return_token_ids and request.seed==42 and request.max_tokens==4 and
+                        request.temperature==(0.0 if index in (2,5) else 0.8),'SAMPLE_TEMPERATURE')
+        for index in (() if DP_CACHE or DP_ROLES else (10,11,12)):
             request=ChatCompletionRequest.model_validate(cases.text_request(index))
             require(request.messages[0]['content'].count(' blue')==4098 and request.return_token_ids,'TEXT_LONG')
         save('text-waves',dict(qsa=source_sha(text.QSA),inputs={n:cases.text_hashes(n,length=TEXT_LENGTH) for n in ORDER}))
@@ -466,7 +479,7 @@ def idle(label):
             for v in r['ranks']), 'AUDIT')
 
 
-def infer(label,indices,*,previous=False):
+def infer(label,indices,*,previous=False,variant=None):
     images=cases.images()
     # The first image compiles the QSA kernels before any binding is armed.
     # Reuse the cold image protocol only here. Never retry a timed out call.
@@ -474,7 +487,7 @@ def infer(label,indices,*,previous=False):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else TEXT_LENGTH
     def one(index):
-        payload=(cases.text_request(index,length=length) if DP_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
+        payload=(cases.text_request(index,length=length,variant=variant) if DP_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
                  else cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
                  else cases.previous_request(images[index],index) if previous and label!='warmup'
@@ -628,6 +641,8 @@ def authorize():
 
 
 def exercise(n,registry):
+    from functools import partial
+    request=partial(infer,variant=n)
     name=PUBLIC[n]
     label=('cfe-' if registry else 'dcat-')+name.split('.')[-1]
     prog='dcatpfi-registry' if registry else 'dcat'
@@ -651,9 +666,9 @@ def exercise(n,registry):
         samples=cases.route_waves()
     if DP_TEXT:
         samples=cases.text_waves(n)
-    base=infer(label+'-base',samples[0],previous=paired)
+    base=request(label+'-base',samples[0],previous=paired)
     def compare(phase,first):
-        controls=[first]+[infer(f'{label}-paired-{phase}-{i}',items)
+        controls=[first]+[request(f'{label}-paired-{phase}-{i}',items)
                           for i,items in enumerate(samples) if i]
         require([[x['input_sha256'] for x in wave] for wave in controls]==
                 (cases.text_hashes(n,length=TEXT_LENGTH) if DP_TEXT else cases.route_hashes(cases.images())),'PAIRED_INPUT_DRIFT')
@@ -674,7 +689,7 @@ def exercise(n,registry):
     try:
         waves=[]
         for i,inputs in enumerate(samples):
-            responses=infer(label+'-wave-'+str(i),inputs,previous=paired)
+            responses=request(label+'-wave-'+str(i),inputs,previous=paired)
             if ROUTE_WAVES:
                 require([x['input_sha256'] for x in responses]==cases.route_hashes(cases.images())[i],
                         'ROUTE_INPUT_DRIFT')
@@ -698,7 +713,7 @@ def exercise(n,registry):
         if not (ROOT/'isolated').exists():
             after=command(label+'-clean',[prog,off,selector])
     idle(label+'-idle')
-    restored=infer(label+'-restored',samples[0],previous=paired)
+    restored=request(label+'-restored',samples[0],previous=paired)
     if ROUTE_WAVES or DP_TEXT:
         compare('restored',restored)
     if references:
@@ -732,7 +747,7 @@ def exercise(n,registry):
             result['shared_reference_waves']=references
     save(label+'-result',result)
     if DP_TEXT:
-        keys=('first_failure','missing','rejected') if DP_CACHE else ('first_failure','missing','rejected','fused_steps')
+        keys=('first_failure','missing','rejected') if DP_CACHE or DP_ROLES else ('first_failure','missing','rejected','fused_steps')
         require(all(not any(r[k] for k in keys)
                     and not r['attempts']['failed'] and not r['replica_axis']['omitted']
                     for r in reports),'TEXT_READER')

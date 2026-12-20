@@ -121,13 +121,15 @@ def v41_queries():
 
 
 def dp_text():
-    return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-text','q4-dp-cache')
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-text','q4-dp-cache','q4-dp-roles')
 
 
 def local_adapter():
     task=os.environ.get('DCAT_DEDICATED_TASK')
     require(dp_text(),'DEDICATED_LOCAL_TASK')
-    if task=='q4-dp-cache':
+    if task=='q4-dp-roles':
+        from fault_injection.b3 import service_local_roles as adapter
+    elif task=='q4-dp-cache':
         from fault_injection.b3 import service_cache_replica as adapter
     else:
         from fault_injection.b3 import service_text_replica as adapter

@@ -79,6 +79,8 @@ def review(window):
     from fault_injection.b3.service_text_replica import NAMES
     permit=window.doc('permit-scope')
     names=window.pre['variants']
+    if window.profile['protocol']=='q4-dp-roles':
+        from fault_injection.b3.service_local_roles import NAMES
     blocked={}
     if window.profile['protocol']=='q4-dp-cache':
         from fault_injection.b3.service_cache_replica import NAMES, after_decode, unavailable
@@ -96,7 +98,7 @@ def review(window):
                 'CACHE_DECODE_SCOPE')
         window.views=[fresh]
     require(set(names)==set(NAMES) and set(permit['targets'])==set(NAMES)-set(blocked) and permit['targets'] and 'text_control' not in window.profile
-            and window.profile['protocol'] in ('q4-dp-text','q4-dp-cache'),'TEXT_NAMES')
+            and window.profile['protocol'] in ('q4-dp-text','q4-dp-cache','q4-dp-roles'),'TEXT_NAMES')
     rows=[]
     all_ids=set()
     todo={(name,entry) for name in permit['targets'] for entry in ('dcat','dcatpfi-registry')}

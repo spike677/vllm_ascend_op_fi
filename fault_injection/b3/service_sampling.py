@@ -16,10 +16,13 @@ class Sampling(SqueezeV2):
         return dict(sampler=type(sampler).__module__+'.'+type(sampler).__qualname__,
                     transient=True, draws='framework')
 
-    def __init__(self, runner, module, ops, spec, *, measure=False):
+    def _reader_binding(self,runner,measure):
         from .service_sampling_site import inspect_reader
+        return inspect_reader(runner,self.model,measure=measure)
+
+    def __init__(self, runner, module, ops, spec, *, measure=False):
         self._init_schedule(runner,module,ops,model_contract(spec,self.model),measure)
-        self.root, self.leaf, self.original, self.reader = inspect_reader(runner,self.model,measure=measure)
+        self.root, self.leaf, self.original, self.reader = self._reader_binding(runner,measure)
         self.totals = Counter(valid=0,eligible=0,greedy=0,discarded=0,changed=0,mixed=0)
         self.selected = ()
 
