@@ -1050,3 +1050,9 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 16:47:27 复查，卡 2、5 正常空闲，容器与守卫已退出，未处理 ATK，/home 余 69 GiB。制品 9316205c，dev178。归档 `.codex-tmp/dcat-blue-1215-service-qprod178/evidence.tar.gz` SHA256 `a05c55e3258110c7b999b0097b59000ebabdd54b92adae2c14db42daf235aceb`。见 [通信复核](communication38.md) 与 [双入口](qprod178-tp-entry.json)。无设备续窗。
 
 继续 §4.4 单 API、双引擎的四成员实际命令采集、原 ELF 兼容映射及同代回放。六类文字任务含迁移 17 行及第 7 行 MLP。保留旧蓝区准入工具与历史范围，.84 实机、实际业务中间件、符号实调及四成员恢复均待验。
+
+### 2026-12-20　dev179 单项尺度验证与入口
+
+代码 73f40800，安装 SHA256 `7591f4634dd8cc395bbffd33680ad9fddd7842f9ec99c6178c04c8fe62861c92`。见[命令与配置清单](paired-dev179.md)、[镜像核验](paired-images-dev179.json)。Qwen4 A2 设备窗 qprod179 于 17:21:01 手工启动，PID 2217986，截止 18:21:01，124 目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179`。17:32:28 正常结束并核验释放，未停 ATK，两卡健康无占用。已取回[原件复核](qprod179-review.json)和[导出命令对账](qprod179-coverage.json)。[实时断点](queue-state.json)无在途窗口，不重复开窗。
+
+四成员采集器 `tools/service_validation/paired_text_io.py` 复用既有独立入口、已安装命令、正式原语和回放。按既有职责继续核对专家、QSA、视觉与重启任务。实例、作用域、原始 ELF、实际中间件与用户栈均需分列证明。

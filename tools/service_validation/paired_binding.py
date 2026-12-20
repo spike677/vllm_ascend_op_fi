@@ -1,0 +1,301 @@
+"""Deployment-specific links for installed Qwen4 dedicated tasks.
+
+Extend the immutable build index with the paired entry and reader methods.
+These are reviewed candidate routes. They are not runtime observations.
+"""
+from collections import defaultdict
+from hashlib import sha256
+from itertools import combinations
+from pathlib import Path
+import json
+from zipfile import ZipFile
+
+from .dedicated_review import require
+from .implementation_map import Index
+from .paired_commands import actions
+
+
+def minimum(groups):
+    """Exact cover lower bound for the reviewed mutually exclusive task settings."""
+    keys=sorted(groups)
+    universe=set().union(*groups.values())
+    require(bool(universe) and all(groups.values()),'EMPTY_COVER')
+    necessary={k for k in keys if not groups[k].issubset(set().union(
+        *(groups[t] for t in keys if t!=k)))}
+    choices=sorted(set(keys)-necessary)
+    for n in range(len(choices)+1):
+        for extra in combinations(choices,n):
+            picked=sorted(necessary.union(extra))
+            if set().union(*(groups[t] for t in picked))==universe:
+                return dict(items=len(universe),minimum_profiles=len(picked),example=picked)
+    raise ValueError('NO_COVER')
+
+
+def starts(docs):
+    seen={}
+    targets=defaultdict(set)
+    tasks={}
+    for doc in docs:
+        task=doc['task']
+        require(task not in tasks and all(row['task']==task for row in doc['commands']),
+                'DUPLICATE_OR_MIXED_TASK')
+        tasks[task]=doc['commands']
+        for row in doc['commands']:
+            key=row['alias'].lower()
+            public=row['public']
+            require(seen.setdefault(key,public)==public and task not in targets[public],
+                    'DUPLICATE_PAIRED_NAME')
+            targets[public].add(task)
+    return dict(rows=minimum({t:{i for item in rows for i in item['rows']} for t,rows in tasks.items()}),
+                public=minimum({t:{item['public'] for item in rows} for t,rows in tasks.items()}),
+                combinations=minimum({t:{(t,item['public']) for item in rows} for t,rows in tasks.items()}),
+                repeated={name:sorted(group) for name,group in targets.items() if len(group)>1},
+                restart_profiles=sorted(t for t,rows in tasks.items() if any(
+                    row['recovery']=='RESTART_REQUIRED' for row in rows)),
+                actual_starts=None,restarts_observed=None)
+
+
+# Scope-specific source links only. Do not add runtime gates in this file.
+_COMMON=('~dedicated:validate ~dedicated:PairedControl.command ~dedicated:PairedControl.resolve '
+         '~dedicated:PairedControl.switch ~dedicated:PairedControl._transition '
+         '~dedicated_worker:scope ~dedicated_worker:DedicatedWorker.dcat_service '
+         '~dedicated_worker:DedicatedWorker.dcat_visual_step snapshot_ownership:Owners.bind '
+         '~paired_commands:_selection ~paired_commands:_record')
+_REFS={
+    'visual':('visual_site:candidate visual_site:validate_group visual:Visual.project '
+              'visual:Visual.read visual:Visual.encode'),
+    'q4-dp-text':('text_replica:Inventory.current text_replica:verify_sites text_replica:ReplicaText.execute '
+                  'text_replica:ReplicaText.prepare text_replica:ReplicaText.observe_branch '
+                  'text_replica:_Operand.record_read'),
+    'q4-dp-cache':('cache_replica:Inventory.current cache_replica:verify_sites '
+                   'cache_replica:_Frame.prepare cache_replica:_Readback.prove'),
+    'q4-dp-roles':('local_roles:Inventory.target local_roles:verify_sites local_roles:_Scheduled.prepare'),
+    'q4-dp-head':('head_replica:Inventory.target head_replica:verify_sites head_replica:_Delivery.attach '
+                  'head_replica:_Delivery.receive head_replica:_Delivery.collect head_replica:_Delivery.sample'),
+    'q4-dp-attention':('attention_replica:Inventory.target attention_replica:verify_sites '
+                       'q4_row_extent:row_extent q4_row_extent:PrefixSchedule.prepare'),
+    'q4-dp-sum':('tp_replica:Inventory.target tp_replica:verify_sites tp_site:expected_sources '
+                 'tp_site:ordinary_projection tp_site:candidate tp_site:validate_group '
+                 'q4_row_extent:row_extent q4_row_extent:PrefixSchedule.prepare '
+                 'tp_replica:ReplicaSum.row_mapping tp_operand:_domain tp_operand:prepare '
+                 'tp_operand:decide tp_sum:TPSum.collective tp_sum:TPSum.read '
+                 'tp_replica:ReplicaSum.committed_reader'),
+    'q4-ep-stack':('expert_binding:Inventory.resolve expert_binding:verify_group '
+                   '~ep_stack_call:ColumnLayerSession.bind_layers ~ep_stack_call:ColumnLayerSession.gather '
+                   '~ep_stack_call:ColumnLayerSession.projected ~ep_stack_call:ColumnLayerSession.finish'),
+    'q4-ep-routes':('expert_binding:Inventory.resolve expert_binding:verify_group '
+                    '~ep_route_call:RouteSession.gather ~ep_route_call:RouteSession.selector '
+                    '~ep_route_call:GatherEdges.after_return ~ep_route_call:GatherEdges.reduce_tp '
+                    '~ep_route_call:RouteSession.finish'),
+}
+_QSA=('qsa_replicas:Inventory.resolve qsa_replicas:verify_sites qsa_replicas:Dispatch.produce '
+      'qsa_replicas:ProducerBinding.step qsa_replicas:local_group')
+_RESIDENT=('~ep_resident:review_sites ~ep_resident:Resident.enable ~ep_resident:Resident.observe '
+           '~ep_resident:Resident.stop ~ep_resident:Resident.status')
+for _task in ('q4-dp-queries','q4-dp-scales','q4-dp-persistent'):
+    _REFS[_task]=_QSA
+for _task in ('q4-ep-resident-codes','q4-ep-resident-scales'):
+    _REFS[_task]=_RESIDENT
+
+
+def references(row):
+    task=row['task']
+    key=row['public']
+    refs=[_REFS[task]]
+    if task in ('q4-dp-scales','q4-dp-persistent'):
+        refs.append('qsa_replicas:verify_copies qsa_replicas:ProducerBinding._weights '
+                    'projection_snapshots:SnapshotSet.restore')
+        if row['target_filter'].get('layers'):
+            refs.append('qsa_replicas:weight_paths')
+    if task=='q4-dp-cache':
+        refs.append('cache_replica:Inventory._after_decode cache_replica:after_decode cache_replica:ReplicaAlias.detach'
+                    if key=='attention.alias_write_loss' else
+                    'cache_replica:ReplicaCache.stage cache_replica:ReplicaCache.finish_step')
+    if task=='q4-dp-roles':
+        refs.append({'activation.swiglu_precision':('local_roles:_GateRead.activation local_roles:_GateRead.down '
+                                                  'local_roles:_GateRead.gathered'),
+                     'sampling.noise_bias':'local_roles:ReplicaSampling.invoke local_roles:ReplicaSampling.consume',
+                     'mlp.contribution_loss':'local_roles:_Residual.reader local_roles:_Residual.record_read'}[key])
+    if task=='q4-dp-attention':
+        refs.append({'attention.destination_misdirect':('attention_replica:ReplicaDestination.attention '
+                     'attention_replica:_DestinationRead.combine attention_replica:_DestinationRead.record_read'),
+                     'attention.denominator_proxy':('attention_replica:ReplicaReplay.attention '
+                     'attention_replica:_ReplayStep.consumed attention_replica:ReplicaReplay.project')}[key])
+    if task=='q4-dp-head' and key=='lm_head.vocabulary_collapse':
+        refs.append('head_replica:_Lease.restore')
+    return ' '.join(refs)
+
+
+def export_view(folder,build,installed):
+    result=[]
+    for task in sorted(_REFS):
+        directory=folder/task
+        doc=json.loads((directory/'commands.json').read_bytes())
+        receipt=json.loads((directory/'export.json').read_bytes())
+        data=(directory/'paired.cfe').read_bytes()
+        require(doc['schema']=='paired-cfe.1' and doc['task']==task==receipt['task']
+                and doc['profile']=='isolated-q4-2x2' and doc['version']==installed['version']
+                and receipt['exit']==0 and receipt['recipes']==len(doc['commands'])
+                and receipt['argv']==['dcatpfi-registry','export-cfe','--paired-field','--output',task]
+                and receipt['entry']=='dcatpfi_tools.service_entry.registry'
+                and not receipt['field_elf_proven'] and not receipt['qualification_granted']
+                and doc['cfe_sha256']==sha256(data).hexdigest()==receipt['cfe_sha256']
+                and installed['implementation']==doc['implementation']
+                and not any(doc[k] for k in ('qualification_granted','control_enabled','field_elf_proven')),
+                'EXPORT_PROVENANCE')
+        actions(data,doc['commands'])
+        doc.update(export=receipt,commands_sha256=sha256((directory/'commands.json').read_bytes()).hexdigest(),
+                   literal=data.decode('utf8'))
+        result.append(doc)
+    require({d['task'] for d in result}=={x.name for x in folder.iterdir() if x.is_dir()}
+            and build['sha256']==installed['installed_sha256'],'TASK_ROSTER')
+    return result
+
+
+def evidence(folder):
+    """Link only the reviewed protocol, public name and both endpoint receipts.
+
+    A reference retains its original build and topology, never a new verdict.
+    """
+    files={}
+    refs=defaultdict(list)
+    def read(path):
+        data=(folder/path).read_bytes()
+        files[path]=sha256(data).hexdigest()
+        doc=json.loads(data)
+        require(doc['qualification_granted'] is False,'HISTORICAL_SCOPE')
+        return doc
+    def note(task,public,doc):
+        refs[task,public].append(doc)
+
+    for task,path in (
+        ('q4-dp-text','qprod172-review.json'),('q4-dp-cache','qprod175c-review.json'),
+        ('q4-dp-roles','qprod175rb-review.json'),('q4-dp-attention','qprod177-review.json'),
+        ('q4-dp-sum','qprod178-tp-entry.json'),('q4-ep-routes','qprod163-review.json'),
+        ('q4-ep-stack','qprod113-review.json'),('q4-ep-stack','qprod154-review.json'),
+        ('q4-dp-queries','qprod112-review.json'),('q4-dp-persistent','qprod153-review.json'),
+        ('visual','qdpi57-cycles.json')):
+        a=read(path)
+        require(a.get('protocol',task)==task,'PRIOR_PROTOCOL')
+        groups=defaultdict(dict)
+        for i,cycle in enumerate(a.get('rows',a.get('cycles',()))):
+            entry=cycle.get('entry',cycle.get('program'))
+            by=groups[cycle['public']]
+            require(entry not in by and cycle.get('state_restored',cycle.get('states_restored')) is True,
+                    'PRIOR_PAIR')
+            by[entry]=i
+        for name,pair in groups.items():
+            require(set(pair)=={'dcat','dcatpfi-registry'},'PRIOR_ENDPOINTS')
+            endpoint_rows=[a.get('rows',a.get('cycles'))[i] for i in pair.values()]
+            def identity(c):
+                return (c.get('variant',c.get('name')),c.get('version',c.get('semantic_version')))
+            declaration,={identity(item) for item in endpoint_rows}
+            require(bool(declaration[0]),'PRIOR_VARIANT')
+            ref=dict(source=path,archive=a['archive'],wheel=a['wheel'],indexes=pair,
+                     internal=declaration[0],semantic_version=declaration[1],
+                     source_array='rows' if 'rows' in a else 'cycles',
+                     topology='DP1_TP2' if task=='q4-dp-sum' else 'DP2_TP1_EP2')
+            if task=='q4-dp-cache' and name=='attention.alias_write_loss':
+                require(a['native_after_decode'] and a['historical_refusals'],'PRIOR_GDN')
+                ref.update(refresh='native_after_decode',earlier=a['historical_refusals'])
+            if task=='q4-dp-cache' and name=='kv.misdirect.in_block':
+                modes={item['mode'] for endpoint in endpoint_rows for item in endpoint['real_readers']}
+                mode,=modes
+                require(mode in ('misdirect_kv','misdirect_k'),'PRIOR_ADDRESS')
+                ref.update(observed_mode=mode)
+            if task=='q4-dp-sum':
+                peaks=read('qprod178-peaks.json')
+                require(peaks['archive']==a['archive'] and peaks['wheel']==a['wheel'],'PRIOR_PEAKS')
+                ref.update(peaks='qprod178-peaks.json',native_proven=False)
+            if task in ('q4-dp-persistent','q4-ep-routes'):
+                x,y=[a['cycles'][i]['target_filter'] for i in pair.values()]
+                require(x==y,'PRIOR_SCOPE')
+                ref['filter']=x
+            note(task,name,ref)
+    history='vocab-history-dev175.json'
+    for run,h in read(history)['windows'].items():
+        path=run+'-review.json'
+        review=read(path)
+        require(h['review']==files[path] and set(h['modes'])=={'dcat','cfe'}
+                and review['archive']==h['archive'],'PRIOR_HEAD')
+        note('q4-dp-head',h['public'],dict(source=history,key=run,topology='DP1_TP2',
+             wheel=h['installed_wheel'],archive=h['archive'],semantic_version=h['semantic'],
+             primitive_id=h['primitive'],reader=h['reader']))
+    return files,refs
+
+
+def verify_images(verification,docs,build,installed):
+    """Require independently installed CPU exports. Reject mixed receipts."""
+    raw=Path(verification).read_bytes()
+    audit=json.loads(raw)
+    require(audit['commit']==build['commit'] and audit['wheel']==build['sha256']
+            and audit['installed']==installed['implementation']
+            and not any(audit[k] for k in ('qualification_granted','devices_used','field_elf_proven'))
+            and set(audit['profiles'])=={'q2','q3'},'INSTALL_JOIN')
+    expected=[dict(task=d['task'],argv=d['export']['argv'],exit=0,recipes=len(d['commands']),
+                   actions=3*len(d['commands']),cfe_sha256=d['cfe_sha256'],
+                   commands_sha256=d['commands_sha256']) for d in docs]
+    ids=set()
+    for check in audit['profiles'].values():
+        result=check['cli_export']
+        require(result['runs']==expected and result['installation']==audit['installed']
+                and result['version']==installed['version'] and result['wheel']==audit['wheel']
+                and check['image'] not in ids and not result['elf_executed']
+                and not result['qualification_granted'] and not result['devices_used'],'EXPORT_JOIN')
+        ids.add(check['image'])
+    return dict(file=Path(verification).name,sha256=sha256(raw).hexdigest(),images=sorted(ids))
+
+
+def report(root,artifacts,receipts,exports,build,installed,*,images):
+    wheel=artifacts/build['wheel']
+    raw=(artifacts/'mechanisms.json').read_bytes()
+    m=json.loads(raw)
+    require(sha256(raw).hexdigest()==build['dependencies']['mechanisms']['sha256']
+            and sha256(wheel.read_bytes()).hexdigest()==build['sha256']==m['wheel']==installed['installed_sha256']
+            and build['commit']==installed['commit'] and build['clean_builds']==2
+            and m['scope']=='build_sources_only' and not m['qualification_granted']
+            and installed['isolated'] and not installed['pythonpath'],'ARTIFACT_DRIFT')
+    docs=export_view(exports,build,installed)
+    matched=verify_images(images,docs,build,installed)
+    files,refs=evidence(receipts)
+    shared={v['name']:(r,v) for r in m['models']['q4'] for v in r['variants']}
+    with ZipFile(wheel) as archive:
+        index=Index(root,archive)
+        control=index.references(_COMMON)
+        for doc in docs:
+            for row in doc['commands']:
+                key=row['internal']
+                op=row['operation']
+                if key in shared:
+                    original,v=shared[key]
+                    require(original['row'] in row['rows'] and v['public']==row['public']
+                            and all(v[k]==op[k] for k in ('primitive_id','mode','semantic_version')),
+                            'OPERATION_DRIFT')
+                    row['contract']=dict(descriptor=v['descriptor'],reader_role=v['consumer_role'],
+                                         calculation=v['calculation'])
+                else:
+                    packed=m['expert_links']['packed_code']
+                    require(packed['task']==doc['task'] and op['calculation']==packed['semantic']
+                            and op['calculation']['encoding_bits']==4 and row['rows']==[2],
+                            'PACKED_DRIFT')
+                    row['contract']=dict(calculation=packed['computation'],dedicated=packed['descriptor'])
+                row['reviewed_methods']=index.references(references(row))
+                history=refs.pop((doc['task'],row['public']),[])
+                for rec in history:
+                    require(rec.get('internal',key)==key,'PRIOR_NAME')
+                    rec['matching_version']=(rec['semantic_version']==op['semantic_version']
+                                             if rec['semantic_version'] else None)
+                    if 'primitive_id' in rec:
+                        require(rec['primitive_id']==op['primitive_id'],'PRIOR_PRIMITIVE')
+                    if 'observed_mode' in rec:
+                        rec['same_address_scope']=rec['observed_mode']==op['mode']
+                    if 'filter' in rec:
+                        rec['same_declared_filter']=rec['filter']==row['target_filter']
+                row['historical_only']=history
+                row['actual_84']=dict(binding=None,dispatch=None,reader=None,recovery=None,elf=None)
+        require(not refs,'HISTORY_UNLINKED')
+    return dict(schema='paired-source-join.1',scope='reviewed_candidates_and_prior_receipts',
+                profile='isolated-q4-2x2',commit=build['commit'],wheel=build['sha256'],
+                machine_manifest=build['dependencies']['mechanisms'],base_scope=m['scope'],
+                installed_exports=matched,common=control,functions=index.functions,files=index.files,prior=files,planning=starts(docs),
+                exports=docs,devices_used=False,actual_84=False,qualification_granted=False)
