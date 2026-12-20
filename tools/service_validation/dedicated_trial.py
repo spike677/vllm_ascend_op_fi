@@ -131,10 +131,12 @@ require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
 DP_TEXT=PROFILE.get('protocol')=='q4-dp-text'
 require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK')=='q4-dp-text'),'TEXT_TASK')
+TEXT_CONTROL='text_control' in PROFILE
+require(not TEXT_CONTROL or DP_TEXT and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
 if DP_TEXT:
     from fault_injection.b3.service_text_replica import NAMES as TEXT_NAMES
     require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
-            protocol='q4-dp-text',api_count=1),'TEXT_PROFILE')
+            protocol='q4-dp-text',api_count=1,**({'text_control':'no-grant.1'} if TEXT_CONTROL else {})),'TEXT_PROFILE')
     PRODUCTION_NAMES=tuple(sorted(TEXT_NAMES,key=lambda n:int(n.split('.')[1][3:])))
 API_COUNT=PROFILE.get('api_count')
 require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT in (1,2)),
@@ -785,6 +787,38 @@ def exercise(n,registry):
     return result
 
 
+def text_control(proc,start):
+    """Reproduce the sealed request sequence only. No permission, switch or reset."""
+    from dcatpfi_tools.service_replicas import merge_views
+    views=startup_views()
+    save('startup',views)
+    census=merge_views(views)
+    require(len(views)==1 and census['run']==RUN and census['tp']=={0:[0],1:[1]}
+            and census['ep']==[0,1] and len(views[0]['sites'])==2 and
+            all(set(row['sites'])==set(EXERCISES) and all(
+                item.get('candidate_only') is True and item['reason']=='DP2_READ_ONLY' and 'permit' not in item
+                for item in row['sites'].values()) for row in views[0]['sites']),'TEXT_CONTROL_SITES')
+    def check():
+        require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
+        require(not any((ROOT/x).exists() for x in ('permit.json','isolated','hold')),'CONTROL_NOT_IDLE')
+    check()
+    infer('warmup',[6])
+    idle('pre-traffic')
+    for index,n in enumerate(EXERCISES):
+        for side in range(2):
+            group=2*index+side
+            expected=cases.text_hashes(n)
+            for phase in range(3):
+                for i,items in enumerate(cases.text_waves(n)):
+                    check()
+                    wave=f'plain-{group}-{phase}-{i}'
+                    rows=infer(wave,items)
+                    require([x['input_sha256'] for x in rows]==expected[i],'TEXT_CONTROL_INPUT')
+                    idle(wave+'-idle')
+                    check()
+            yield dict(cycle=group,run=RUN,name=n,authorized=False,injections=0,passes=3)
+
+
 def route_control(proc,start):
     """No grant, no switch. Three passes mirror the submitted B/C/D order only."""
     from dcatpfi_tools.service_replicas import merge_views
@@ -897,6 +931,8 @@ def run():
             done.append(dict(run=RUN,same_tokens=first[0]['tokens']==second[0]['tokens'],
                              same_text=first[0]['text']==second[0]['text'],injections=0,
                              qualification_granted=False))
+        elif TEXT_CONTROL:
+            done.extend(text_control(proc,start))
         elif ROUTE_CONTROL:
             done.extend(route_control(proc,start))
         elif paired_control():

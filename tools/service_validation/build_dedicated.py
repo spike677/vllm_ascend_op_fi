@@ -6,7 +6,9 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,quant_fixed=False,gate_gain=False,route_fixed=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,kv_address=False,kv_plain=False,dp_text=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False):
+    if type(text_control) is not bool or text_control and dp_text is not True:
+        raise ValueError('TEXT_CONTROL_SCOPE')
     if type(stack_shared_only) is not bool or stack_shared_only and not (model=='q4' and ep_stack is True):
         raise ValueError('STACK_SHARED_SCOPE')
     if type(routed_direct) is not bool or routed_direct and not (model=='v41' and routed_batched):
@@ -287,6 +289,10 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         profile['route_waves']=ROUTE_WAVES
         if route_control:
             profile['route_control']='no-grant.1'
+    if text_control:
+        if profile!=dict(model='q4',operation='dedicated-visual',protocol='q4-dp-text',api_count=1):
+            raise ValueError('TEXT_CONTROL_PROFILE')
+        profile['text_control']='no-grant.1'
     write(dest/'profile.json',pack(profile))
     write(dest/'images.json',pack(fixtures()))
     files={p.name:digest(p.read_bytes()) for p in sorted(dest.iterdir())}

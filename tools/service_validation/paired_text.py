@@ -211,6 +211,30 @@ def _answers(doc,label,name,index,field):
     return pairs,ids,sorted(lengths)
 
 
+def shutdown_reports(previous,evidence,sites,key):
+    """After the last query, native DP may keep ticking until both engines pause."""
+    result={}
+    for prepared,applied in zip(evidence['prepared_workers'],evidence['applied'],strict=True):
+        rank=applied['rank']
+        require(prepared['rank']==rank and rank in previous and rank not in result
+                and prepared['binding']==key and applied['operands']==sites[str(rank)]['replica'],
+                'TEXT_RESTORE_OWNER')
+        counters=[]
+        expected=previous[rank]
+        for report in (expected,prepared['report'],applied['final']):
+            dummy=report['replica_axis']['dummy']
+            require(natural(dummy) and (not counters or dummy>=counters[-1]),'TEXT_DUMMY_COUNTER')
+            counters.append(dummy)
+            # Only a call with dummy_run=True bypasses all scheduler and operand
+            # hooks and increments this counter. Preserve every other field,
+            # including no_forward, pins, step coordinates and skipped calls.
+            require(report==dict(expected,replica_axis=dict(expected['replica_axis'],dummy=dummy)),
+                    'TEXT_RESTORE')
+        result[str(rank)]=counters
+    require(set(result)==set(map(str,previous)),'TEXT_RESTORE_MEMBERS')
+    return result
+
+
 def cycle(doc,apis,permit,name,public,program,owners):
     from dcatpfi_tools.b3_public_names import service_public_names
     from dcatpfi_tools.records import section
@@ -269,9 +293,8 @@ def cycle(doc,apis,permit,name,public,program,owners):
                         hit=any(g['changed_and_read'] for g in groups)))
     closed=command('clean','disable' if cfe else 'clean')
     switch(closed,key,apis,'disable',permit)
-    require(closed['active_key'] is None and all(
-        r['final']==previous[r['rank']] and r['operands']==sites[str(r['rank'])]['replica']
-        for r in closed['evidence']['applied']),'TEXT_RESTORE')
+    require(closed['active_key'] is None,'TEXT_RESTORE')
+    shutdown=shutdown_reports(previous,closed['evidence'],sites,key)
     for stage in ('idle','final'):
         audit(doc(label+'-'+stage),apis)
     require(all(ids) and len(set(ids))==len(ids),'TEXT_REPEATED_RESPONSE')
@@ -283,7 +306,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
                 t['evidence']['operation'] for t in (opened,closed)],waves=waves,stats=aggregate(answers),
                 requests=dict(request_sha256=hashes,response_ids=ids),
                 triggered=continued and (boundary>=2 or name!='b3.row6.position_clip'),
-                boundary_reads=boundary,site=active['site'],continued=continued,state_restored=True,
+                drain_dummy=shutdown,boundary_reads=boundary,site=active['site'],continued=continued,state_restored=True,
                 changed_all_workers=all(any(g['changed_by_shard'][i] for w in waves for g in w['groups']
                     if g['engine']==e) for e,t in enumerate(owners.tp) for i in range(len(t))),
                 individual_effect_attribution=False,qualification_granted=False)

@@ -105,3 +105,29 @@ class Replay(unittest.TestCase):
                 prompts=[visual_cases.text_request(i)['messages'][0]['content'] for i in wave]
                 self.assertTrue(all(type(p) is str for p in prompts))
                 self.assertEqual(sum(p.count(' blue')==4098 for p in prompts),int(name==self.name))
+
+class Drain(unittest.TestCase):
+    def test_draining_may_only_advance_native_dummy_counter(self):
+        key=['service','owner',3,'v']
+        def sample(n):
+            return dict(readers=2,replica_axis=dict(steps=[{'changed_rows':2}],no_forward=1,dummy=n))
+        q={7:sample(12)}
+        sites={'7':dict(replica={'shape':[9]})}
+        ev=dict(prepared_workers=[dict(rank=7,binding=list(key),report=sample(24))],
+                applied=[dict(rank=7,final=sample(25),operands={'shape':[9]})])
+        self.assertEqual(review.shutdown_reports(q,ev,sites,key),{'7':[12,24,25]})
+        self.assertEqual(q[7],sample(12))
+        for stage in ('prepared_workers','applied'):
+            for field,val in [('dummy',11),('dummy',True),('no_forward',2),('steps',[])]:
+                broken=deepcopy(ev)
+                broken[stage][0]['report' if stage=='prepared_workers' else 'final']['replica_axis'][field]=val
+                with self.assertRaises(ValueError):
+                    review.shutdown_reports(q,broken,sites,key)
+        for stage,field,val in [('prepared_workers','binding',None),('applied','operands',{}),
+                                ('applied','rank',8),('prepared_workers','rank',8)]:
+            broken=deepcopy(ev)
+            broken[stage][0][field]=val
+            with self.assertRaises(ValueError):
+                review.shutdown_reports(q,broken,sites,key)
+        with self.assertRaises(ValueError):
+            review.shutdown_reports({**q,10:sample(12)},ev,sites,key)
