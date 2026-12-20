@@ -129,11 +129,12 @@ if RELOAD:
 TRACE=PROFILE.get('measurement')=='tp-profiler'
 require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
+TEXT_TASKS=('q4-dp-cache','q4-dp-text','q4-dp-roles')
 DP_CACHE=PROFILE.get('protocol')=='q4-dp-cache'
 DP_ROLES=PROFILE.get('protocol')=='q4-dp-roles'
-DP_TEXT=DP_CACHE or DP_ROLES or PROFILE.get('protocol')=='q4-dp-text'
+DP_TEXT=PROFILE.get('protocol') in TEXT_TASKS
 TEXT_LENGTH=8 if DP_CACHE else 4
-require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-cache','q4-dp-text'))
+require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK') in TEXT_TASKS)
         and (not DP_TEXT or PROFILE['protocol']==os.environ.get('DCAT_DEDICATED_TASK')),'TEXT_TASK')
 TEXT_CONTROL='text_control' in PROFILE
 require(not TEXT_CONTROL or DP_TEXT and not DP_CACHE and not DP_ROLES and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
