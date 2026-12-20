@@ -108,6 +108,31 @@ class StackSubset(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'QSA_SHARED_SCOPE'):
                 stage(None,None,api_count=1,qsa_shared_only=True,**options)
 
+    def test_individual_scopes_complement_sealed_shared_wave(self):
+        from fault_injection.b3.service_qsa_replicas import TRANSIENT
+        from fault_injection.b3.service_expert_binding import EP_ALL
+        for task,order,trial in [('q4-dp-queries',TRANSIENT,cases.QSA_INDIVIDUAL),
+                                 ('q4-ep-stack',EP_ALL,cases.STACK_INDIVIDUAL)]:
+            spec=dict(self.spec,protocol=task,exercise=trial)
+            full=[dict(name=n) for n in order]
+            kept=direct_selection(spec,full)
+            self.assertEqual(kept,[c for c in full if c['name']!=self.name])
+            self.assertEqual(len(kept),6)
+            for wrong in (full[:-1],full+[full[0]],kept,full+[dict(name='new')]):
+                with self.assertRaises(ValueError):
+                    direct_selection(spec,wrong)
+            for task2 in ('q4-dp-persistent','q4-ep-stack' if task=='q4-dp-queries' else 'q4-dp-queries'):
+                with self.assertRaises(ValueError):
+                    direct_selection(dict(spec,protocol=task2),full)
+
+    def test_individual_seal_rejects_overlapping_requests(self):
+        from tools.service_validation.build_dedicated import stage
+        for options in ({},dict(ep_stack=True,route_fixed=True),dict(dp_scales=True),
+                        dict(dp_queries=True,qsa_shared_only=True),dict(dp_queries=True,quant_sample=True),
+                        dict(ep_stack=True,stack_shared_only=True),dict(dp_queries=True,api_count=2)):
+            with self.assertRaisesRegex(ValueError,'INDIVIDUAL_PROFILE'):
+                stage(None,None,individual_only=True,**dict({'api_count':1},**options))
+
     def test_interrupted_only_after_six_complete_pairs(self):
         from tools.service_validation.qsa_producer_review import interrupted_stack
         codes='SERVICE_RESPONSE_LIMIT_CHECK_STATUS'

@@ -7667,8 +7667,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod179s",
-    "next_action": "§4.4 区分同名专家与普通投影实际运算、状态转换及读取，按 §6.2 核对历史证据和版本差异。",
-    "updated_at": "2026-12-20T18:41:44+08:00",
+    "next_action": "核对 qprod179q 封存六项、原生启动参数和输入，按 §6.1 复查卡位与控制器，满足后再手动开一次有界窗。",
+    "updated_at": "2026-12-20T18:51:20+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -9596,12 +9596,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-20T18:41:44+08:00",
-    "head_at_check": "5ded27fce",
+    "at": "2026-12-20T18:51:20+08:00",
+    "head_at_check": "d29ee45c3",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "§4.4 区分同名专家与普通投影实际运算、状态转换及读取，按 §6.2 核对历史证据和版本差异。",
-    "status": "dev179 两参考栈安装、旧包升级、残留拒绝、回退通过，日志与释放核实。无设备窗口，现场 ELF 与四卡未验。",
+    "action": "核对 qprod179q 封存六项、原生启动参数和输入，按 §6.1 复查卡位与控制器，满足后再手动开一次有界窗。",
+    "status": "末窗 qprod179s 已释放。dev179 与 dev112 的 QSA 舍入代码及专用生命周期有变化。qprod179q 准备无设备预检，仅六个临时项，不重测共享尺度。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -10461,7 +10461,7 @@
       "tests/product_tools/test_replica_permit.py": "30561c7ca3778a4c071cea1fd993aec5db47edef5ab369f4b1bd6ab266c8a2db",
       "tests/product_tools/test_replica_switch_cli.py": "af183a125cc84dc851e3b9cfb33c620435337bcf29fab00c3cad4d930653a295",
       "tools/service_validation/replica_visual_review.py": "fbcf3496d7bf14af96ebb3550515b2801148812781dd4d2407a2c4d60222eec8",
-      "tools/service_validation/build_dedicated.py": "b4b50dadfc5ee448e016075a47ce1e36f75ce51f2655a089d547c5fdc2b7e6fe",
+      "tools/service_validation/build_dedicated.py": "d95a8e790e3587f164631df866ffdb8e117dcbac240b47f4522885be0aad45e1",
       "tools/service_validation/check_atk18.py": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
       "tools/service_validation/dedicated_entry.sh": "e5d8fbc788cbd55374abd5b563ee54d15e6d2e6c7a2f9ad203d55680141983c6",
       "tools/service_validation/dedicated_review.py": "0f4f69e2c7c1202cd592192efb0ba666682442ec37f033667229fef568ad151f",
@@ -10854,9 +10854,9 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod115-review.json": "b90397e308c8920fb098d4411658424c0eefef90ad026e38062fc0fed2f26ce2",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev115.json": "ee3c17e356abb415b13f1b75292162865c7dd235bc2f3658554190449d8031f0",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev115-installed.json": "83a075b4d0f2c64a2fb05931d039ac3de765bf04f6da93cdb6e31eff84237193",
-      "tools/service_validation/visual_cases.py": "09b6f07a3cf518ba8cca52d9db065e05ad0ceaa5cbc10130a1f49ab82a18d09e",
+      "tools/service_validation/visual_cases.py": "7c4a67f397879501ba080eb0f98db6b9297948ecbaf8783028cdcb66bceed763",
       "tools/service_validation/v41_batch_review.py": "26b102d66bfc4ab2adbda2d5d486f64dd46d18325f2f5ad191e4e083d2ffc1d4",
-      "tests/product_tools/test_v41_direct.py": "733aa72b67d0ff34ed1b4aaa9621da17396c5d8f090bf43f7e71088bc00908b9",
+      "tests/product_tools/test_v41_direct.py": "7bc5dc6e932dde7d52bbe103b110cff9c77d64ebb57807727e88e3cbadd6e17a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod113-review.json": "75834ae4cad0f0bf49819baf3b3ae3a97e8558dd8a5d35210618fa9f30ee382f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev116.json": "f31a0207a663a5d6b29119482779b182dc17bc8d7e79a978624dc228a14a2121",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev116-installed.json": "2226385fa73e7ae45cf79719f3b6bd80b8cf85250e0460b70b279ff74f10ba63",
@@ -21146,7 +21146,7 @@
       "qualified": false
     },
     "dev179": {
-      "stage": "TWO_IMAGES_CLIENT_VERIFIED",
+      "stage": "QSA_INDIVIDUAL_CHECK",
       "profile": "isolated-q4-2x2",
       "installed": "7591f4634dd8cc395bbffd33680ad9fddd7842f9ec99c6178c04c8fe62861c92",
       "wheel": "6ea97385b97cdb15626552ddc217aa6b712c868e780c2cdbf81ebc416a8ebeb1",
@@ -21243,7 +21243,20 @@
         "tests": 10,
         "skipped": 0,
         "no_devices": true
-      }
+      },
+      "individual_trial": "qprod179q",
+      "individual_remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179q",
+      "individual_inputs": "ced474dded7dea3cd9e7bc7c62f1a624a54855e3e6c4aea1b09f8ea3eb723b96",
+      "individual_installed_tests": 25,
+      "individual_skipped": 0,
+      "individual_scope": [
+        "b3.row9.quant_saturation",
+        "b3.row10.scale_overestimate",
+        "b3.row11.activation_requant",
+        "b3.row37.rounding_bias",
+        "b3.row20.input_buffer_swap",
+        "b3.row31.scale_transfer_corruption"
+      ]
     }
   },
   "device_hold": {

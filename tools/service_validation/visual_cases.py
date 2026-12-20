@@ -157,10 +157,21 @@ DIRECT = 'v41-shared-direct-v1'
 ROUTED_DIRECT = 'v41-routed-direct-v1'
 STACK_SHARED = 'q4-ep-stack-shared-v1'
 QSA_SHARED = 'q4-dp-queries-shared-v1'
+QSA_INDIVIDUAL = 'q4-dp-queries-individual-v1'
+STACK_INDIVIDUAL = 'q4-ep-stack-individual-v1'
+# Fixed set of transient operations independent of cross-request scale sharing.
+# The order of each existing installed reader contract is preserved.
+INDIVIDUAL_NAMES = frozenset((
+    'b3.row9.quant_saturation', 'b3.row10.scale_overestimate', 'b3.row11.activation_requant',
+    'b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruption', 'b3.row37.rounding_bias'))
 DIRECT_NAMES = ('b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruption')
 
 
 def direct_targets(task, names, exercise):
+    if (task, exercise) in (('q4-dp-queries', QSA_INDIVIDUAL), ('q4-ep-stack', STACK_INDIVIDUAL)):
+        require(len(names) == len(set(names)) and
+                set(names) == INDIVIDUAL_NAMES | {'b3.row10.batch_scale_crowding'}, 'INDIVIDUAL_SELECTOR')
+        return [n for n in names if n in INDIVIDUAL_NAMES]
     subset = {('q4-dp-queries', QSA_SHARED): ('b3.row10.batch_scale_crowding',),
               ('q4-ep-stack', STACK_SHARED): ('b3.row10.batch_scale_crowding',),
               ('v41-batched-shared', DIRECT): DIRECT_NAMES,

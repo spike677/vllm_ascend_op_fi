@@ -6,7 +6,7 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,quant_fixed=False,gate_gain=False,route_fixed=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,qsa_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,qsa_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False,individual_only=False):
     if type(text_control) is not bool or text_control and dp_text is not True:
         raise ValueError('TEXT_CONTROL_SCOPE')
     if type(stack_shared_only) is not bool or stack_shared_only and not (model=='q4' and ep_stack is True):
@@ -26,6 +26,11 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
+    if type(individual_only) is not bool or individual_only and (
+            projection not in ('q4-dp-queries','q4-ep-stack') or model!='q4' or api_count!=1
+            or qsa_shared_only or stack_shared_only or route_waves or route_control
+            or quant_sample or quant_rounding or quant_fixed or route_fixed or gate_gain):
+        raise ValueError('INDIVIDUAL_PROFILE')
     if type(qsa_shared_only) is not bool or qsa_shared_only and (
             projection != 'q4-dp-queries' or model!='q4' or api_count!=1
             or quant_sample or quant_rounding or quant_fixed or route_fixed or gate_gain):
@@ -307,6 +312,9 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if routed_direct:
         from .visual_cases import ROUTED_DIRECT
         profile['exercise']=ROUTED_DIRECT
+    if individual_only:
+        from .visual_cases import QSA_INDIVIDUAL,STACK_INDIVIDUAL
+        profile['exercise']=QSA_INDIVIDUAL if dp_queries else STACK_INDIVIDUAL
     if qsa_shared_only:
         from .visual_cases import QSA_SHARED
         profile['exercise']=QSA_SHARED
