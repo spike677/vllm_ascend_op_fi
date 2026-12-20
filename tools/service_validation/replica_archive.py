@@ -7,8 +7,12 @@ import tarfile
 from zipfile import ZipFile
 
 from dcatpfi_tools.service_replicas import merge_views
-from visual_evidence import image_waves
-from visual_repeat import replay
+if __package__:
+    from .visual_evidence import image_waves
+    from .visual_repeat import replay
+else:
+    from visual_evidence import image_waves
+    from visual_repeat import replay
 
 
 def check(ok, reason):
@@ -250,12 +254,13 @@ def engine_map(log):
                 local_ranks={k:x['local_rank'] for k,x in comms.items()},
                 dispatch_proven=False, tp_sum=False)
 
-def successes(lines):
-    """Engine-labelled cumulative successes. Unknown scope cannot imply zero."""
+def success_series(lines, *, model):
+    """Keep the full series identity to detect resets and reason changes."""
     result = {}
-    keys = set()
     for line in lines:
-        if not line.startswith('vllm:request_success_total{'):
+        if type(line) is not str:
+            return None
+        if not line.startswith('vllm:request_success_total'):
             continue
         metric = re.fullmatch(r'vllm:request_success_total\{(.*)\}\s+(\S+)', line)
         if metric is None:
@@ -271,12 +276,19 @@ def successes(lines):
             return None
         ident = tuple(sorted(pairs))
         engine = labels.get('engine')
-        if (engine not in ('0','1') or ident in keys or not number.is_integer()
-                or not 0 <= number < 2**53 or labels.get('model_name') != 'acceptance'):
+        if (engine not in ('0','1') or ident in result or not number.is_integer()
+                or not 0 <= number < 2**53 or labels.get('model_name') != model):
             return None
-        keys.add(ident)
-        result[engine] = result.get(engine,0) + int(number)
-    return [result['0'],result['1']] if set(result)=={'0','1'} else None
+        result[ident]=int(number)
+    return result if {dict(k)['engine'] for k in result}=={'0','1'} else None
+
+
+def successes(lines):
+    """Historical blue fixture. Keep its exact model name and both engines."""
+    series=success_series(lines,model='acceptance')
+    if series is None:
+        return None
+    return [sum(n for k,n in series.items() if dict(k)['engine']==e) for e in ('0','1')]
 
 
 def load_split(counts, snapshots):
