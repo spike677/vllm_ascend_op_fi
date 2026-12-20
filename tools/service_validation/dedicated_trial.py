@@ -40,6 +40,9 @@ EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
 EP_ROUTES=PROFILE.get('protocol')=='q4-ep-routes'
+ROUTE_WAVES='route_waves' in PROFILE
+if ROUTE_WAVES:
+    require(EP_ROUTES and PROFILE['route_waves']==cases.ROUTE_WAVES and not NUMERIC,'ROUTE_SCHEDULE')
 EP_PACKETS=EP_ROUTES or EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
 DP_EXPERT=EP_PACKETS or EP_W13
 DP_SCALES=PROFILE.get('protocol')=='q4-dp-scales'
@@ -106,6 +109,8 @@ if PRODUCERS:
         from fault_injection.b3.service_qsa_replicas import WEIGHTS,weight_filter,weight_subset
         WEIGHT_LAYERS=weight_subset(PROFILE['weight_layers'])
         expected['weight_layers']=os.environ['DCAT_DP_WEIGHT_LAYERS']
+    if ROUTE_WAVES:
+        expected['route_waves']=cases.ROUTE_WAVES
     if 'exercise' in PROFILE:
         require(EP_STACK or V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
         expected['exercise']=PROFILE['exercise']
@@ -343,6 +348,14 @@ def check():
         serving_args.api_server_count=None
         require(dp.validate(serving_args)==sources,'SINGLE_SERVE_DISPATCH')
     cases.verify(ChatCompletionRequest)
+    if ROUTE_WAVES:
+        images=cases.images()
+        for i in range(8):
+            request=ChatCompletionRequest.model_validate(cases.route_request(images,i))
+            require(request.return_token_ids and request.max_tokens==4 and request.temperature==0
+                    and request.ignore_eos and request.seed==42,'ROUTE_REQUEST')
+        save('route-waves',dict(protocol=cases.ROUTE_WAVES,indices=cases.route_waves(),
+                                hashes=cases.route_hashes(images)))
     if ADDRESS:
         from fault_injection.b3.service_catalogue import describe
         from fault_injection.b3.service_kv_address import adjacent_write
@@ -421,7 +434,8 @@ def infer(label,indices,*,previous=False):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else 4
     def one(index):
-        payload=(cases.direct_request(index) if DIRECT and label!='warmup'
+        payload=(cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
+                 else cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
                  else cases.previous_request(images[index],index) if previous and label!='warmup'
                  else cases.request(images[index],length))
@@ -569,7 +583,17 @@ def exercise(n,registry):
         paired=CONTRACTS[n].mode=='previous'
     if paired:
         samples=cases.previous_samples()
+    if ROUTE_WAVES:
+        samples=cases.route_waves()
     base=infer(label+'-base',samples[0],previous=paired)
+    def compare(phase,first):
+        controls=[first]+[infer(f'{label}-paired-{phase}-{i}',items)
+                          for i,items in enumerate(samples) if i]
+        require([[x['input_sha256'] for x in wave] for wave in controls]==
+                cases.route_hashes(cases.images()),'ROUTE_INPUT_DRIFT')
+    if ROUTE_WAVES:
+        compare('base',base)
+        idle(label+'-paired-base-idle')
     references=[]
     if PRODUCERS and not V41 and not NUMERIC:
         from fault_injection.b3.service_catalogue import CONTRACTS
@@ -585,6 +609,9 @@ def exercise(n,registry):
         waves=[]
         for i,inputs in enumerate(samples):
             responses=infer(label+'-wave-'+str(i),inputs,previous=paired)
+            if ROUTE_WAVES:
+                require([x['input_sha256'] for x in responses]==cases.route_hashes(cases.images())[i],
+                        'ROUTE_INPUT_DRIFT')
             q=command(label+'-query-'+str(i),[prog,query,selector])
             require(q['active_key']==opened['active_key'] and len(q['ranks'])==2,'ACTIVE')
             if PRODUCERS:
@@ -606,6 +633,8 @@ def exercise(n,registry):
             after=command(label+'-clean',[prog,off,selector])
     idle(label+'-idle')
     restored=infer(label+'-restored',samples[0],previous=paired)
+    if ROUTE_WAVES:
+        compare('restored',restored)
     if references:
         require(cases.shared_references(infer,label,samples,'restored')==references,'SHARED_INPUTS')
     idle(label+'-final')

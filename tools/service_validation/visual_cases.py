@@ -213,3 +213,28 @@ def previous_render(protocol, renderer):
                 'PREVIOUS_TRUNCATION')
         result.append(length)
     return dict(geometry_only=True,lengths=result,offset=17,image_tokens=64)
+
+
+ROUTE_WAVES='q4-route-paired-1-2-8-3.v1'
+
+
+def route_waves():
+    # A requested width is not a scheduler observation. Reuse the first
+    # three prompts within each phase, then reverse their submission order.
+    return [[0],[1,2],[3,4,5,6,7,0,1,2],[2,1,0]]
+
+
+def route_request(doc,index):
+    require(type(index) is int and 0<=index<8 and len(doc)==7,'ROUTE_CASE')
+    data=request(doc[index if index<7 else 0],4)
+    if index==7:
+        # A distinct question on the first image, not an eighth image.
+        data['messages'][0]['content'][1]['text']='Which colors can you see? Answer with color names only.'
+    return data
+
+
+def route_hashes(doc):
+    hashes=[hashlib.sha256(json.dumps(route_request(doc,i),sort_keys=True).encode()).hexdigest()
+            for i in range(8)]
+    require(len(set(hashes))==8,'ROUTE_INPUTS')
+    return [[hashes[i] for i in wave] for wave in route_waves()]

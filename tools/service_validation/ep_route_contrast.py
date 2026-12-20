@@ -84,7 +84,9 @@ def replay(folder):
         for program in ('dcat','dcatpfi-registry'):
             cycles={c['variant']:c for c in audit['cycles'] if c['program']==program}
             control,treatment=(cycles[n] for n in (OVERFLOW_NAME,ROUTING_NAME))
-            for i in (0,1):
+            # The newer paired protocol submits B1 only in its first wave.
+            # Never collapse multiple HTTP replies to one arbitrary choice.
+            for i in ((0,) if 'route_waves' in audit else (0,1)):
                 row=dict(program=program,wave=i,generations=[control['generation'],treatment['generation']])
                 pair=[]
                 for c in (control,treatment):

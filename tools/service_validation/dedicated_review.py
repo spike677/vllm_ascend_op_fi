@@ -254,7 +254,7 @@ def address_reads(doc, label, samples, q4):
                 kv_bytes_restored=False)
 
 
-def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False):
+def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False, route_plan=None):
     boots=[x['boot'] for x in apis[0]['identity']]
     run=apis[0]['frontend']['run']
     def command(phase, action):
@@ -322,6 +322,11 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         from tools.service_validation.visual_cases import previous_samples
         require(ep_layout is not None and producers and not boundary,'PREVIOUS_DEPLOYMENT')
         samples=previous_samples()
+    if route_plan is not None:
+        from fault_injection.b3.service_expert_binding import ROUTE_NAMES
+        require(ep_layout is not None and name in ROUTE_NAMES and not replicated and
+                not previous and not boundary,'ROUTE_VARIANT')
+        samples=route_plan['indices']
     base=response('base',samples[0])
     before=switch(opened,key,apis,'enable',permit)
     hits, readers, consumed = ([0]*len(members) for _ in range(3))

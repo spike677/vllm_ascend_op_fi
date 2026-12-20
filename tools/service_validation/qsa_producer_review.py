@@ -711,7 +711,7 @@ def activation_report(rep,dispatch,stats,prior):
                  omitted=rep['omitted'],altered_codes=sum(codes.values()),altered_scales=sum(scales.values()))
 
 
-def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=None,layered=False):
+def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=None,layered=False,route_plan=None):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_expert_binding import FILTER,verify_record as verify_group,prepared_shards
     route='route' in contract
@@ -756,7 +756,7 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
         require(w13 and not activating,'EP_READ_SCOPE')
         owners.clean(opened['drained'],clean['applied'])
         check_agreement(opened['operation'],opened['drained'],opened['reserved'],owners.members,placement=layout)
-    result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True,ep_layout=layout,
+    result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True,ep_layout=layout,route_plan=route_plan,
                         previous=previous_images is not None or layered and contract['mode']=='previous')
     dispatch=sites[0]['dispatch']
     if activating:
@@ -767,8 +767,8 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
             and all(r['witness']==permit['targets'][name][str(r['rank'])] and
                     r['site']==opened['site']==clean['site'] for r in sites)
             and prepared_shards(opened['drained'],opened['discovery'],list(members),
-                                route_owners=owners if route or columns is not None else None,
-                                column_name=name if columns is not None else None),'GROUP_PREPARED')
+                                **({'route_owners':owners} if route or columns is not None else {}),
+                                **({'column_name':name} if columns is not None else {})),'GROUP_PREPARED')
     if w13:
         require(dispatch['unit']==contract['unit'] and dispatch['mode']==contract['mode']
                 and dispatch['reader_kind']=='w13_channel_pair','W13_SCOPE')
@@ -793,6 +793,9 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
             from tools.service_validation.ep_packet_review import consumption
         opts={} if columns is None else dict(columns=columns)
         result=consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout,**opts)
+        if route_plan is not None:
+            from tools.service_validation.ep_wave_review import compare
+            result['paired']=compare(doc,label,result,route_plan,owners.tp)
         if previous_images is not None:
             from tools.service_validation.ep_terminal_review import check
             result['terminal_routes']=check(doc,label,previous_images,layout,owners.members)
@@ -1096,6 +1099,11 @@ def review(folder, *, interrupted=False):
         wheel=read('in/'+build['wheel'])
         profile=json.loads(read('in/profile.json'))
         task=profile['protocol']
+        route_plan=None
+        if 'route_waves' in profile:
+            from . import ep_wave_review
+            route_plan=ep_wave_review.plan(profile,json.loads(read('in/images.json')),
+                                           json.loads(read('check/route-waves.json')))
         require(not interrupted or task=='q4-ep-stack','INTERRUPTED_TASK')
         focus='exercise' in profile
         rounding=profile.get('measurement')=='projection-shared-rounding-v1'
@@ -1190,6 +1198,7 @@ def review(folder, *, interrupted=False):
                       **({'exercise':profile['exercise']} if focus else {})) if v41 else
                  dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task,
                       **({'exercise':profile['exercise']} if focus and layered else {}),
+                      **({'route_waves':route_plan['protocol']} if route_plan else {}),
                       **({'weight_layers':profile['weight_layers']} if limited else {}))),
                 'BUILD')
         with zipfile.ZipFile(io.BytesIO(wheel)) as z:
@@ -1368,7 +1377,7 @@ def review(folder, *, interrupted=False):
                     cycles.append(ep_input_review.cycle(doc,apis,permit,contract,cfe,batched=batched))
                 elif grouped:
                     cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners,layered=layered,
-                                          previous_images=json.loads(read('in/images.json')) if previous_packets else None))
+                                          route_plan=route_plan,previous_images=json.loads(read('in/images.json')) if previous_packets else None))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
                                         replica_owners=owners if replicated else None,weight_layers=subset,
@@ -1396,6 +1405,7 @@ def review(folder, *, interrupted=False):
                     manifest=sha(plan), implementation=expected, run=run, release=release,
                     model=actual['model'], image=actual['image'], cycles=cycles, scope=FILTER,
                     pre_grant=controls, protocol=task, **exit_report,
+                    **({'route_waves':route_plan['protocol']} if route_plan else {}),
                     **({'interrupted':failed} if interrupted else {}),
                     **({'exercise':profile['exercise']} if focus else {}),
                     dedicated=True, partial_scope=True, yellow_elf=False, qualification_granted=False,
@@ -1429,5 +1439,7 @@ def review(folder, *, interrupted=False):
                                *((Path(__file__).with_name('visual_cases.py'),
                                    Path(__file__).with_name('ep_layer_review.py'),
                                    Path(__file__).with_name('ep_scale_review.py')) if layered else ()),
+                                *((Path(ep_wave_review.__file__),Path(__file__).with_name('visual_cases.py'))
+                                    if route_plan else ()),
                                 *((Path(ep_route_review.__file__),) if routes else
                                    (Path(__file__).with_name('ep_packet_review.py'),) if packets else ()))})
