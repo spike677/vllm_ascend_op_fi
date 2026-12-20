@@ -1,5 +1,6 @@
 """Four physical Q/K partitions. Only framework bindings and hardware are CPU substitutes."""
 import asyncio
+from contextlib import contextmanager
 from copy import deepcopy
 import inspect
 import json
@@ -130,6 +131,42 @@ def reviewed(owner,role):
         sources={**text.COMMON,**(text.NORM_DEPS if role==adapter.NORM else {})},consumer=role.reader('q4'))
 
 
+@contextmanager
+def framework_modules(replacements):
+    """Restore just the framework doubles, keeping lazy product imports registered."""
+    missing = object()
+    saved = {name: sys.modules.get(name, missing) for name in replacements}
+    try:
+        sys.modules.update(replacements)
+        yield
+    finally:
+        for name, module in saved.items():
+            if module is missing:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = module
+
+
+class FrameworkModules(unittest.TestCase):
+    def test_nested_cleanup_preserves_lazy_imports(self):
+        original, nested, late = NS(), NS(), NS()
+        key = '_dcat_fixture_device'
+        other = '_dcat_fixture_deferred'
+        self.assertNotIn(key, sys.modules)
+        self.assertNotIn(other, sys.modules)
+        self.addCleanup(sys.modules.pop, key, None)
+        self.addCleanup(sys.modules.pop, other, None)
+        with framework_modules({key: original}):
+            with self.assertRaisesRegex(ValueError, 'stop'):
+                with framework_modules({key: nested}):
+                    self.assertIs(sys.modules[key], nested)
+                    sys.modules[other] = late
+                    raise ValueError('stop')
+            self.assertIs(sys.modules[key], original)
+        self.assertNotIn(key, sys.modules)
+        self.assertIs(sys.modules.get(other), late)
+
+
 class Replica(unittest.TestCase):
     def setUp(self):
         self.temp=Path(self.enterContext(TemporaryDirectory())).resolve()/'permit.json'
@@ -137,7 +174,7 @@ class Replica(unittest.TestCase):
         self.enterContext(patch.dict(os.environ,DCAT_SERVICE_PROFILE='q4',DCAT_DISCOVERY_RUN_ID='c'*32,
             DCAT_DEDICATED_DP='isolated-q4-2x2',DCAT_DEDICATED_TASK='q4-dp-text',
             DCAT_SERVICE_TRIAL_FILE=str(self.temp)))
-        self.enterContext(patch.dict(sys.modules,{name:NS() for name in (text.QSA,text.CAPS,text.DEVICE)}))
+        self.enterContext(framework_modules({name:NS() for name in (text.QSA,text.CAPS,text.DEVICE)}))
         self.enterContext(patch.object(adapter,'runner_signature',lambda runner:inspect.signature(runner.execute_model)))
         self.enterContext(patch.object(text,'capability_state',return_value=(None,False)))
         self.dispatch=self.enterContext(patch.object(text,'dispatch',side_effect=reviewed))

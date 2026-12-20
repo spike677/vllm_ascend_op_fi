@@ -6,7 +6,6 @@ import io
 import json
 import os
 from pathlib import Path
-import sys
 from types import SimpleNamespace as NS
 import unittest
 from unittest.mock import patch
@@ -46,7 +45,7 @@ class Entry(unittest.TestCase):
         self.enterContext(patch.object(worker,'environment',return_value=self.root))
         self.enterContext(patch.object(worker,'worker',return_value=dict(request_inputs=0,caches=dict(encoder_outputs=0))))
         self.enterContext(patch.object(torch,'npu',NS(synchronize=lambda:None),create=True))
-        self.enterContext(patch.dict(sys.modules,torch_npu=NS()))
+        self.enterContext(fixture.framework_modules({'torch_npu':NS()}))
         self.names=self.configure(c)
         self.hosts={}
         for x,r,inv in zip(c.ids,c.runners,c.inv):
@@ -90,7 +89,7 @@ class Entry(unittest.TestCase):
         g=host._dcat_service_identity['replica']
         state=NS(**{'get_'+k+'_group':(lambda axis=k:group(g[axis],rank))
                     for k in ('world','tp','ep','dp')})
-        with patch.dict(sys.modules,{**getattr(host.model_runner,'loaded',{}),'vllm.distributed.parallel_state':state}):
+        with fixture.framework_modules({**getattr(host.model_runner,'loaded',{}),'vllm.distributed.parallel_state':state}):
             return wire(getattr(host,method)(stage,wire(data)))
 
     async def barrier(self,census,op):

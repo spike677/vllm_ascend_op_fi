@@ -1,0 +1,409 @@
+{
+  "actual_84": null,
+  "cycles": 28,
+  "devices_used": false,
+  "field_elf_proven": false,
+  "first_attempt": {
+    "current_reviewer": "cae2402c98ff6d90db90453bf5da540115c177ba",
+    "errors": {
+      "dev172": "paired_text.field_views imports service_cache_replica, absent in dev172",
+      "dev175": "paired_text._wave imports service_head_replica, absent in dev175",
+      "dev177": "paired_text._adapter imports service_tp_replica, absent in dev177"
+    },
+    "note": "Current review tools and legacy wheels were mixed in the first offline check. No product installation changed."
+  },
+  "procedure": [
+    "Install the matching original wheel with no repository directory in the import path. Compare installed_files against the original workers.",
+    "Use the named commit of tools/service_validation. Check every pinned reviewer digest. Load paired_text_archive.Window with the archived SHA and run review(window).",
+    "For dev175 and dev177 also compare real_readers with each final query by entry, variant, wave and rank. Retain the legacy record separately.",
+    "Read cache fields, phases, destination and denominator delivery counters directly. For roles use replica_axis engine/dummy, attempts.consumed, the sum of changed per step receipt and sorted observed reader names. Preserve null for missing changes. Axis hash uses json.dumps(axis,sort_keys=True).",
+    "Require exact equality of every replay field and complete cycle. Hash the body including the verified reader summaries using sorted JSON with compact separators, ensure_ascii=False and allow_nan=False. Do not infer the top-level supplementary fields."
+  ],
+  "qualification_granted": false,
+  "reader_reports": 36,
+  "runs": {
+    "qprod172": {
+      "actual_84": false,
+      "archive": "432f4173851a41a9120b878beffec43586510bfe4a2c20d9e8d8c960ad4d64f9",
+      "archive_fields": [
+        "api_count",
+        "archive",
+        "attribution",
+        "boots",
+        "effects",
+        "hardware",
+        "image",
+        "inputs",
+        "installed",
+        "model",
+        "qualification_granted",
+        "release",
+        "rows",
+        "run",
+        "runtime",
+        "scope",
+        "software_commit",
+        "tp",
+        "triggered",
+        "wheel",
+        "yellow_elf"
+      ],
+      "body_sha256": "57d15c1155081e859b2a6cbbcd1fcc84bf089cf0216dd9fcd6e29cb0d2812f82",
+      "effects": {
+        "complete": 32,
+        "delta_nll": [
+          -0.018540646479679984,
+          0.002882077143742473
+        ],
+        "diverged": 102,
+        "effective": 130,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.14994944058931792,
+          0.13140879410963793,
+          0.1528315177330604
+        ],
+        "off_changed": 4,
+        "on_changed": 26,
+        "ppl": [
+          1.1617755025586072,
+          1.140433888690652,
+          1.1651286588872527
+        ],
+        "ppl_ratio": [
+          0.9816301739699675,
+          1.0028862343208826
+        ],
+        "requested": 232,
+        "samples": 58
+      },
+      "field_elf_proven": false,
+      "installation": "870635b6f7d18f335b428e70bb6ed82d9c6a1c9917b80db2645c034d8959730f",
+      "matched_cycles": 10,
+      "matching_fields": 21,
+      "qualification_granted": false,
+      "reader_reports": 0,
+      "recorded_tools": {
+        "dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
+        "dedicated_review.py": "01a80bb02108c5e261ed698ce507f200ebf50591f471a70471ec74e996d1de40",
+        "ep_wave_control.py": "70b4c7d02c684fbfa1e03fa598e1aaff4296872cc8ddfde6a0ac99d2e6d4aaa1",
+        "paired_q4.py": "93db083dcf588289f4071296dc5009cfd54894369d12c1e25e0e3e150c5c1c01",
+        "paired_text.py": "a90e51798bf6173b718eb2a4307b05bf042efd1cef3a8a0cb1ad4de783677d48",
+        "paired_text_archive.py": "83bb2423a44ab4ad37231f2593ea75b0f78e00c80727856562d03478ead0ffa3",
+        "visual_cases.py": "b4a964bd4528fea66d9a7320b97ad8dfdcf15b6d668023307c501c151e9e0973"
+      },
+      "review": "qprod172-review.json",
+      "review_commit": "312bedd467a70f1db8a8e1b5f09c09d4b9c99ad0",
+      "review_modules": {
+        "dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
+        "dedicated_review.py": "01a80bb02108c5e261ed698ce507f200ebf50591f471a70471ec74e996d1de40",
+        "ep_wave_control.py": "70b4c7d02c684fbfa1e03fa598e1aaff4296872cc8ddfde6a0ac99d2e6d4aaa1",
+        "ep_wave_review.py": "80333abd3ba83968c70cbf3f382688457f132a5610cb680d5e168536d0bc3b2a",
+        "paired_q4.py": "93db083dcf588289f4071296dc5009cfd54894369d12c1e25e0e3e150c5c1c01",
+        "paired_text.py": "a90e51798bf6173b718eb2a4307b05bf042efd1cef3a8a0cb1ad4de783677d48",
+        "paired_text_archive.py": "83bb2423a44ab4ad37231f2593ea75b0f78e00c80727856562d03478ead0ffa3",
+        "visual_cases.py": "b4a964bd4528fea66d9a7320b97ad8dfdcf15b6d668023307c501c151e9e0973"
+      },
+      "review_sha256": "31df18e8f0e66d9e45767aad8c8cf4de8102c5a77ac0c6bc4bf2c20fc7079ccb",
+      "software_commit": "44d25f37f027eefcfa908a5706ea306f6a7e6abc",
+      "supplementary_fields": [
+        "product_changed",
+        "replayed",
+        "review_first",
+        "review_sha",
+        "tests_after",
+        "window"
+      ],
+      "task": "q4-dp-text",
+      "wheel": "cc4842d8f0d9b2b14b0a0b34a9decf3c2069fdc2d5866989a0d1f9e58041e4cc"
+    },
+    "qprod175c": {
+      "actual_84": false,
+      "archive": "49d389fa74c6401989e74a1bf0105c9bff81cc08e0537344ae2bca4a387aaccd",
+      "archive_fields": [
+        "api_count",
+        "archive",
+        "attribution",
+        "boots",
+        "effects",
+        "hardware",
+        "image",
+        "inputs",
+        "installed",
+        "model",
+        "qualification_granted",
+        "release",
+        "rows",
+        "run",
+        "runtime",
+        "scope",
+        "software_commit",
+        "tp",
+        "triggered",
+        "wheel",
+        "yellow_elf"
+      ],
+      "body_sha256": "4d1e331de60928be048ef8c90a5c0836b9d7b6b96f1c2007343d12d49c547fb9",
+      "effects": {
+        "complete": 35,
+        "delta_nll": [
+          0.008953273116281746,
+          0.002994347194890612
+        ],
+        "diverged": 53,
+        "effective": 331,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.13888252753865682,
+          0.14783580065493857,
+          0.14187687473354743
+        ],
+        "off_changed": 8,
+        "on_changed": 11,
+        "ppl": [
+          1.1489891174957079,
+          1.1593225207350053,
+          1.1524347459661222
+        ],
+        "ppl_ratio": [
+          1.0089934735516206,
+          1.0029988347304144
+        ],
+        "requested": 384,
+        "samples": 48
+      },
+      "field_elf_proven": false,
+      "installation": "06630442d297708c8ef4c112fe6469b657908bd44367dd47b059ee3f48981662",
+      "matched_cycles": 8,
+      "matching_fields": 21,
+      "qualification_granted": false,
+      "reader_reports": 16,
+      "recorded_tools": {
+        "tools/service_validation/dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
+        "tools/service_validation/dedicated_review.py": "01a80bb02108c5e261ed698ce507f200ebf50591f471a70471ec74e996d1de40",
+        "tools/service_validation/paired_cache.py": "ca8c0ac0098baa6df8b65d27715d5e5e60736d95ae727adcce16170fe07d649c",
+        "tools/service_validation/paired_roles.py": "dfaa55df505cdd37d6896ce9f2943d9232c67ba806a8deddadb5427cb2e0acd9",
+        "tools/service_validation/paired_text.py": "de95345de9273294c108e465d1f2cde8eab4d2e59418ecdebc39d2cb959eb979",
+        "tools/service_validation/paired_text_archive.py": "e22854db1ff500ecc78c53f7ed2f073ecf84ee2f5ae52d2529b660b8933b244a"
+      },
+      "review": "qprod175c-review.json",
+      "review_commit": "dcb19adc554e348fdb246d7e571458815fe06798",
+      "review_modules": {
+        "dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
+        "dedicated_review.py": "01a80bb02108c5e261ed698ce507f200ebf50591f471a70471ec74e996d1de40",
+        "ep_wave_control.py": "1e75a905b4e071652307500bea5243ca27d126be545116485e177f47d09b0f25",
+        "ep_wave_review.py": "80333abd3ba83968c70cbf3f382688457f132a5610cb680d5e168536d0bc3b2a",
+        "paired_cache.py": "ca8c0ac0098baa6df8b65d27715d5e5e60736d95ae727adcce16170fe07d649c",
+        "paired_q4.py": "22e51d855b103943255530cb2c70c9373755fd8e7a7ba06b8ff955dea439e26b",
+        "paired_text.py": "de95345de9273294c108e465d1f2cde8eab4d2e59418ecdebc39d2cb959eb979",
+        "paired_text_archive.py": "e22854db1ff500ecc78c53f7ed2f073ecf84ee2f5ae52d2529b660b8933b244a",
+        "visual_cases.py": "811f7ba32e9f8e2a90ae718c0f2fbda5b071ff7c531401019b57cf58836ea6b8"
+      },
+      "review_sha256": "6da6571b95e63d835d3b6fa71919fbf34a9bb0b024d5c6de9b0b0f5f8141af0e",
+      "software_commit": "1effd73269253d7a0aad20984c02eace4186b98d",
+      "supplementary_fields": [
+        "historical_refusals",
+        "native_after_decode",
+        "replay_note",
+        "replayed",
+        "review_archive",
+        "review_sha",
+        "window"
+      ],
+      "task": "q4-dp-cache",
+      "wheel": "efb39ba80fe2b3e0c068c55dd14074e27ee1e6d18bd12f6373b7d00b2503d6b7"
+    },
+    "qprod175rb": {
+      "actual_84": false,
+      "archive": "1cc791c14d0ee1a569129559fb7b2becc1cc2445ea55a89336c36f80912f89fc",
+      "archive_fields": [
+        "api_count",
+        "archive",
+        "attribution",
+        "boots",
+        "effects",
+        "hardware",
+        "image",
+        "inputs",
+        "installed",
+        "model",
+        "qualification_granted",
+        "release",
+        "rows",
+        "run",
+        "runtime",
+        "scope",
+        "software_commit",
+        "tp",
+        "triggered",
+        "wheel",
+        "yellow_elf"
+      ],
+      "body_sha256": "4d83d92713988fc0b2f7089c421ce9ed47e8c01be4f58482a435f44018b9f198",
+      "effects": {
+        "complete": 18,
+        "delta_nll": [
+          -0.0011311769485473633,
+          -0.0018599987030029352
+        ],
+        "diverged": 64,
+        "effective": 80,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.1294018268585205,
+          0.12827064990997314,
+          0.12754182815551757
+        ],
+        "off_changed": 2,
+        "on_changed": 17,
+        "ppl": [
+          1.1381473704750664,
+          1.13686065229571,
+          1.1360323853866667
+        ],
+        "ppl_ratio": [
+          0.9988694625909302,
+          0.9981417300226094
+        ],
+        "requested": 144,
+        "samples": 36
+      },
+      "field_elf_proven": false,
+      "installation": "06630442d297708c8ef4c112fe6469b657908bd44367dd47b059ee3f48981662",
+      "matched_cycles": 6,
+      "matching_fields": 21,
+      "qualification_granted": false,
+      "reader_reports": 12,
+      "recorded_tools": {
+        "tools/service_validation/dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
+        "tools/service_validation/dedicated_review.py": "01a80bb02108c5e261ed698ce507f200ebf50591f471a70471ec74e996d1de40",
+        "tools/service_validation/paired_cache.py": "ca8c0ac0098baa6df8b65d27715d5e5e60736d95ae727adcce16170fe07d649c",
+        "tools/service_validation/paired_roles.py": "dfaa55df505cdd37d6896ce9f2943d9232c67ba806a8deddadb5427cb2e0acd9",
+        "tools/service_validation/paired_text.py": "de95345de9273294c108e465d1f2cde8eab4d2e59418ecdebc39d2cb959eb979",
+        "tools/service_validation/paired_text_archive.py": "e22854db1ff500ecc78c53f7ed2f073ecf84ee2f5ae52d2529b660b8933b244a"
+      },
+      "review": "qprod175rb-review.json",
+      "review_commit": "dcb19adc554e348fdb246d7e571458815fe06798",
+      "review_modules": {
+        "dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
+        "dedicated_review.py": "01a80bb02108c5e261ed698ce507f200ebf50591f471a70471ec74e996d1de40",
+        "ep_wave_control.py": "1e75a905b4e071652307500bea5243ca27d126be545116485e177f47d09b0f25",
+        "ep_wave_review.py": "80333abd3ba83968c70cbf3f382688457f132a5610cb680d5e168536d0bc3b2a",
+        "paired_cache.py": "ca8c0ac0098baa6df8b65d27715d5e5e60736d95ae727adcce16170fe07d649c",
+        "paired_q4.py": "22e51d855b103943255530cb2c70c9373755fd8e7a7ba06b8ff955dea439e26b",
+        "paired_roles.py": "dfaa55df505cdd37d6896ce9f2943d9232c67ba806a8deddadb5427cb2e0acd9",
+        "paired_text.py": "de95345de9273294c108e465d1f2cde8eab4d2e59418ecdebc39d2cb959eb979",
+        "paired_text_archive.py": "e22854db1ff500ecc78c53f7ed2f073ecf84ee2f5ae52d2529b660b8933b244a",
+        "visual_cases.py": "811f7ba32e9f8e2a90ae718c0f2fbda5b071ff7c531401019b57cf58836ea6b8"
+      },
+      "review_sha256": "768926083f7bf1cb0eb792265c41b2e7b42f1054bd2d79ee47984d06b79ae81c",
+      "software_commit": "1effd73269253d7a0aad20984c02eace4186b98d",
+      "supplementary_fields": [
+        "entry_sha256",
+        "installation_sha256",
+        "prior_check",
+        "replayed",
+        "review_archive",
+        "review_sha",
+        "window"
+      ],
+      "task": "q4-dp-roles",
+      "wheel": "efb39ba80fe2b3e0c068c55dd14074e27ee1e6d18bd12f6373b7d00b2503d6b7"
+    },
+    "qprod177": {
+      "actual_84": false,
+      "archive": "e95bf387f478d644c69b0fa8479cc560da274af018a1c53a3388f8c6bda0d5b7",
+      "archive_fields": [
+        "api_count",
+        "archive",
+        "attribution",
+        "boots",
+        "effects",
+        "hardware",
+        "image",
+        "inputs",
+        "installed",
+        "model",
+        "qualification_granted",
+        "release",
+        "rows",
+        "run",
+        "runtime",
+        "scope",
+        "software_commit",
+        "tp",
+        "triggered",
+        "wheel",
+        "yellow_elf"
+      ],
+      "body_sha256": "0bfcd511a232ae6172f72e473617ea55490c8b4548c7cf888237c4ef4dcf6bf0",
+      "effects": {
+        "complete": 11,
+        "delta_nll": [
+          0.06861098269198804,
+          0.011291260414935167
+        ],
+        "diverged": 49,
+        "effective": 47,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.12639780247465093,
+          0.19500878516663897,
+          0.1376890628895861
+        ],
+        "off_changed": 4,
+        "on_changed": 13,
+        "ppl": [
+          1.134733478296689,
+          1.2153216632461636,
+          1.1476186575622203
+        ],
+        "ppl_ratio": [
+          1.071019482980658,
+          1.011355247299897
+        ],
+        "requested": 96,
+        "samples": 24
+      },
+      "field_elf_proven": false,
+      "installation": "9ee28ca553993dccbb80d15ce9b170bae49a9119177339ed1ce325c332277bed",
+      "matched_cycles": 4,
+      "matching_fields": 21,
+      "qualification_granted": false,
+      "reader_reports": 8,
+      "recorded_tools": {
+        "tools/service_validation/dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
+        "tools/service_validation/dedicated_review.py": "01a80bb02108c5e261ed698ce507f200ebf50591f471a70471ec74e996d1de40",
+        "tools/service_validation/paired_attention.py": "2d8a091442da1cdf39c3b860bf4bbd22b419ce3593f448a3bae4602d403ac7cc",
+        "tools/service_validation/paired_cache.py": "19617a6bd44d317a8398d1ff3c7197ab41f55113346f66b16960ff93870a8a29",
+        "tools/service_validation/paired_text.py": "6235f08c23d68d137360431a7fb872d59d7634d7cc8914f1a784a1e50b947f08",
+        "tools/service_validation/paired_text_archive.py": "fbd9a1b8d41892b2f3967ebe05cbb60b7e7a6de1805e073dfd1a89b6c2f957e9"
+      },
+      "review": "qprod177-review.json",
+      "review_commit": "c220bf09543fd7f0b208a9a8af76f1e694bbf5c9",
+      "review_modules": {
+        "dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
+        "dedicated_review.py": "01a80bb02108c5e261ed698ce507f200ebf50591f471a70471ec74e996d1de40",
+        "ep_wave_control.py": "1e75a905b4e071652307500bea5243ca27d126be545116485e177f47d09b0f25",
+        "ep_wave_review.py": "80333abd3ba83968c70cbf3f382688457f132a5610cb680d5e168536d0bc3b2a",
+        "paired_attention.py": "2d8a091442da1cdf39c3b860bf4bbd22b419ce3593f448a3bae4602d403ac7cc",
+        "paired_q4.py": "687ad3d92d0ac596837e345429f0c9cabfc6484b07365d0fbb529d3dd7aeeb80",
+        "paired_text.py": "6235f08c23d68d137360431a7fb872d59d7634d7cc8914f1a784a1e50b947f08",
+        "paired_text_archive.py": "fbd9a1b8d41892b2f3967ebe05cbb60b7e7a6de1805e073dfd1a89b6c2f957e9",
+        "visual_cases.py": "811f7ba32e9f8e2a90ae718c0f2fbda5b071ff7c531401019b57cf58836ea6b8"
+      },
+      "review_sha256": "cdd54f586c1f762f0e441c67a23cb604b4b0500c01a0e3e7febdd144dbe10b95",
+      "software_commit": "c220bf09543fd7f0b208a9a8af76f1e694bbf5c9",
+      "supplementary_fields": [
+        "replayed",
+        "review_archive",
+        "review_sha",
+        "window"
+      ],
+      "task": "q4-dp-attention",
+      "wheel": "3112ba76c4dc2480bfa3ed5c530c5c4808b0348c9a8dfb4ec9d837b771f6edd6"
+    }
+  },
+  "schema": "paired-text-history.1",
+  "scope": "isolated blue A2 historical receipts only"
+}

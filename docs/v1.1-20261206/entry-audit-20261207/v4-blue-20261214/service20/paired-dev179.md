@@ -54,7 +54,7 @@ sha256sum q4-dp-scales/commands.json q4-dp-scales/paired.cfe
 
 ### 单 API 验收客户端
 
-`tools/service_release/build_paired_accept.py` 从验收入口的静态导入生成独立 Python zipapp。制品开发工具必须提供新的输出路径，包中不含产品实现。按本次提交的源码重建，核对 [工具与两镜像输出](paired-client-dev179.json) 的 SHA256 和内部 FILES.json。用户环境使用已装产品和独立验收工具，移除开发 PYTHONPATH。每处部署按该任务原有配置导出 paired.cfe 和 commands.json，不对运行中服务修改环境。下列是只读核对命令，安装摘要取本实例核实的 Python 文件清单摘要，输出选新文件。
+`tools/service_release/build_paired_accept.py` 从验收入口的静态导入生成独立 Python zipapp。制品开发工具必须提供新的输出路径，包中不含产品实现。从 `ebeb2dfcae03485aecf462074e40822781b84764` 固定版本重建，核对[修订工具及两镜像回执](paired-client-dev179c.json)的 SHA256 和内部 FILES.json。旧版[工具回执](paired-client-dev179.json)仅随历史保留。用户环境使用已装产品和独立验收工具，移除开发 PYTHONPATH。每处部署按该任务原有配置导出 paired.cfe 和 commands.json，不对运行中服务修改环境。下列是只读核对命令，安装摘要取本实例核实的 Python 文件清单摘要，输出选新文件。
 
 ```sh
 python3 -I q4-validation.pyz check --export "$EXPORT" --installed "$INSTALL_SHA" --output "$NEW_REPORT"
@@ -67,6 +67,8 @@ python3 -I q4-validation.pyz check --export "$EXPORT" --installed "$INSTALL_SHA"
 ### 许可原件和需重启任务的只读复核
 
 使用[修订验收程序](paired-client-dev179c.json)。验证程序 SHA256 为 `1c32cb98225d5a667c303b0bf88eb2a4f62637b5a3a5ce95cdf347049b5d9a92`，产品 wheel 保持本页所列 dev179。Windows 上 95 项安装后测试通过，无跳过。两参考镜像各完成 14 项静态配置、132 条指令和原生参数解析，均未启动服务。原验证包留作历史依据。
+
+[源码复现检查](paired-provenance-dev179.json)将 wheel 的构建提交 `73f408005`、验收程序的提交 `ebeb2dfca` 和复核时点 `cae2402c9` 分开。工具 `tools/service_release/paired_provenance.py` 按封存回执从指定提交读入 41 个 Python 文件并生成 3 个入口及包文件，复核 13 个工具指纹，整包 SHA256 与上列一致。原清单 4206 项，其中 3234 项禁止产品导入。核对 wheel 中 561 个安装文件及源树的 38 个已提交差异，产品输入未变，10 个工作树排除项仍与构建时一致。封存程序包含的文件中只有 `visual_cases.py` 在复核提交上有差异。[请求与动作对照](paired-client-delta-dev179.json)列明 42 个在线组合及两个重启任务的边界。未更换封存程序或运行制品。
 
 普通采集的 `permit-wire` 记录原文件 UTF-8 文本。复核时按原字节校验 SHA，再核内容、重复键、组员、代际和目标。旧原件无此记录时，只能接受原 SHA 已经匹配旧序列化的记录。离线复核不签发许可，也不更改有效期。记录留在受控的原件目录，回传摘要即可。
 
@@ -139,7 +141,7 @@ python3 -I q4-validation.pyz audit-held --export "$EXPORT" --installed "$INSTALL
 | q4-dp-head | 4 | [真实 TP2 旧原件](vocab-history-dev175.json) 分别核 12 目标行归属、基线区分及碰撞，19 正逆顺序与分段偏差，23 指定列非有限传播，39 完整 K 抵消。23、39 未单独证明内核首次越界阶段。TP1 无实际词表汇聚，不能在 DP2×TP1 重造该证据。需新四成员许可与每组实际 gather、采样、恢复。 |
 | q4-dp-attention | 2 | [qprod177](qprod177-review.json) 的 26 私有残差实参只证首个 HC 读者，28 只重放首组键质量，分子与一次 sink 保持。入口后的物理补位处理有变化。先离线核 1、3、5、31 有效行的未写后缀与门控，实机须有真实 TP2 补齐、HC、门控和 o_proj 回执。 |
 | q4-dp-sum | 1 | [qprod178](qprod178-tp-entry.json) 第 38 行保留本秩 absMax/127 往返后 BF16 SUM、回拷及首读证据。新导出不改变求和原语。独立核两组 TP 的真实全缓冲、物理补行、组与流完成，排除 EP、控制 MAX 和 ReduceScatter。符号或库映射不升级为 Native 已调用。 |
-| visual | 4 | [单前端 qapi59b](qapi59b-cycles.json) 与 [旧双前端 qdpi57](qdpi57-cycles.json) 保留 16 计算尾数、17 非对称补边代理、20 同图前驱、32 E4M3FN 输入和视觉首读。旧记录没有本版原语 ID，不能回填。单前端与双前端的恢复输出分开，参见[无故障对照](qdpn57-paired.json)。控制器、Worker 阶段和缓存检查已变，需本版单 API 视觉定点验收。 |
+| visual | 4 | [单前端 qapi59b](qapi59b-cycles.json) 与 [旧双前端 qdpi57](qdpi57-cycles.json) 保留 16 计算尾数、17 非对称补边代理、20 同图前驱、32 E4M3FN 输入和视觉首读。旧记录没有本版原语 ID，不能回填。单前端与双前端的恢复输出分开，参见[无故障对照](qdpn57-paired.json)。控制器、Worker 阶段和缓存检查已变，本版单 API 已由下文 qprod179v 定点复验。 |
 
 [旧归档的本版离线重放](paired-review-delta-dev179.json)对 qprod153、qprod154 和 qprod170m 重新校验归档、文件、命令、逐代际读写及恢复。10 个周期在 JSON 序列化后逐字段相同，仅顶层验收工具版本变化。新旧工具摘要分别保留。这里的工具能重新验证旧回执，不能为新版实例合成一次实机回执。
 
@@ -161,3 +163,20 @@ python3 -I q4-validation.pyz audit-held --export "$EXPORT" --installed "$INSTALL
 总计 14465 次命中、31820 次读取。46 份 query，12 次独立恢复、缓存检查和审计，恢复题 token 均匹配。未对首波输出做逐请求的物理因果归属。两侧之间共有 1356476 条跨引擎路由，446387 条被本地空载侧接收。第 20 行 dcat 的该计数为零，第二入口有 14526 条，保留差异。计数均跨层累计，不能换算成请求数。共享尺度另见 qprod154。
 
 [安装差异及回执索引](paired-impact-dev179e.json)核 17 个制品身份和 407 个函数引用。结合[15 份逐入口重放](paired-prior-dev179e.json)，按任务加公开名去重，14 个组合有相同安装的蓝区证据，28 个仅有其他版本依据，2 个整服重启任务没有匹配原件。历史原件共覆盖 42 个组合，其中 38 个有本次 88 个周期的直接复核，4 个词表组合单列 TP2 历史原件。不同版本的相同函数、调用点变化、旧版缺函数或缺身份分别列出。源码相同不能推出实际命中或已清理。
+
+### 单 API 视觉及历史文本复核
+
+[qprod179v 两入口](qprod179v-cycles.json)使用同一 dev179 安装，单 API、双引擎、每侧 TP1、容量 8。七图摘要与 qapi59b 一致。[逐波读者复核](paired-image-replay-dev179v.json)显示每个入口均有两侧读取和连续命中。每个周期三批共七张图，计数见下表。一次计算可包含多图。
+
+| 库行和语义 | dcat 命中 / 图片读取 | registry 命中 / 图片读取 | 首波改变的回答 | 清理后匹配 |
+|---|---:|---:|---:|---:|
+| 32 输入 E4M3FN | 7 / 7 | 6 / 7 | 4 / 4 | 4 / 4 |
+| 16 计算尾数 | 6 / 7 | 6 / 7 | 4 / 4 | 4 / 4 |
+| 17 空间补边代理 | 6 / 7 | 7 / 7 | 4 / 4 | 4 / 4 |
+| 20 同图前驱 | 7 / 7 | 6 / 7 | 2 / 4 | 4 / 4 |
+
+[三阶段自由生成对照](qprod179v-effects.json)按图片、请求和位置对齐。首波 16 题中 14 题在故障期有 token 差异，恢复题 16/16 匹配。仅 12 个共同前缀位置可计分，恢复相对基线的 ΔNLL 均为零。首位即分叉的位置不计分。没有据此给未能对齐的后续位置补分，也没有把某个请求归因给某次物理改写。第 17 行仍缺原始转置卷积链。视觉第 20 行在 41 行中只计一次。
+
+[历史文本类复验](paired-text-history-dev179.json)在三版离库安装下复核 qprod172、qprod175c、qprod175rb、qprod177 共 28 个周期。运行时软件与其原件一致，复核器分别使用原摘要匹配的 312bedd46、dcb19adc5、c220bf095。核对了后 3 个归档的 36 份逐秩补充读者摘要。原窗口恢复输出分别有 4/58、8/48、2/36、4/24 个回答不同，保留既有无注入对照及状态恢复判定，不从输出分歧推定残留。历史取证不回填 dev179。
+
+[本次差异表](paired-impact-dev179v.json)在[此前统计](paired-impact-dev179e.json)上追加视觉 4 个组合。[16 份原件](paired-prior-dev179v.json)覆盖 96 周期和 38 个组合，另有 4 个真实 TP2 词表历史组合。按任务和公开名合并后共 44 个组合，18 个有 dev179 蓝区记录，24 个仅有旧版记录，2 个需另行批准写入和重启。65 条历史关联不能当作通过数。四卡、现场业务中间件和 ELF 仍待实测。
