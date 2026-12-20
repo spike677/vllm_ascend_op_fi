@@ -7632,8 +7632,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod170n2",
-    "next_action": "§4.4 继续第 2、21 行四成员新代只读请求接线、实测计数和恢复负例，接续 W8/W4 分支与实际读者。离线完成可独立证明的部分，保持待重启隔离。",
-    "updated_at": "2026-12-20T13:25:55+08:00",
+    "next_action": ".84 四成员 6、18、22、30 实际分派及读者接入，独立核新代只读请求和失败隔离。持久现场重启待授权，不阻塞其他 17 行。",
+    "updated_at": "2026-12-20T13:29:39+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -7899,7 +7899,125 @@
       "max_num_batched_tokens": 4096
     },
     "last_device_wheel": "a44d119ab07189dc7e4d037e407759ce56a5ef638de9f16cd0ea925af11860bd",
-    "development_wheel": "c6b5a3c3429f5f01193a706adac720b57dbe76ea8c84a67ef77712f63d2ed3d8"
+    "development_wheel": "c6b5a3c3429f5f01193a706adac720b57dbe76ea8c84a67ef77712f63d2ed3d8",
+    "q4_84_migration": {
+      "profile": "8181-derived private API1 DP2 TP2 EP4",
+      "reference": "dev171",
+      "routing_existing": {
+        "tasks": 8,
+        "names": 16,
+        "rows": 13
+      },
+      "queue": [
+        {
+          "row": 6,
+          "work": "适配器",
+          "required": "按序列逻辑位置核 4095、4096、4097，当前步可读表、越界截断及实际旋转结果。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 18,
+          "work": "控制接线及读者",
+          "required": "定位 Q 归一化结果到旋转实参，核各 TP 头、有效行及融合旁路。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 22,
+          "work": "适配器",
+          "required": "同一序列前一逻辑位置，含首位置、分段首行和前缀命中，不取相邻请求。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 30,
+          "work": "控制接线及读者",
+          "required": "二阶矩上偏和下偏分开，保留 epsilon、权重和偏移，核首读。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 14,
+          "work": "适配器",
+          "required": "旋转后 K 独立及融合写入按有效页槽、后继 GBSA 读和原值恢复验。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 15,
+          "work": "适配器",
+          "required": "GDN 实际写读路径、同代状态、分片、混批与回收。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 40,
+          "work": "适配器及机理",
+          "required": "完整 KV 共同错址与旧单 K 补偿分列，证明旧值来源和后续读取。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 41,
+          "work": "适配器",
+          "required": "V 尾列写后、真实消费前破坏，恢复本次正确写值并核非目标。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 3,
+          "work": "适配器",
+          "required": "共享专家激活量化、局部分片、有效编码和真实读者。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 12,
+          "work": "适配器",
+          "required": "按 TP 词表归属核碰撞、非拥有者零写、投影、汇聚和权重恢复。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 19,
+          "work": "适配器",
+          "required": "固定部分积与精度，区分正逆序变化、分段误差和词表汇聚。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 23,
+          "work": "机理边界及接线",
+          "required": "只认实际非有限输出传播和 TP 读者，原始内部溢出尚缺证。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 24,
+          "work": "控制接线及读者",
+          "required": "同请求代际与种子、跨步原位置和实际分类采样计数，排除丢弃行。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 39,
+          "work": "机理边界及接线",
+          "required": "完整 K，按各 TP 组实收、回写和传播区分累加与输出转换。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 26,
+          "work": "机理边界及接线",
+          "required": "同 token 门控前实参、HC 首读及未改区域，私有重定向不代证核内写址。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 28,
+          "work": "机理边界及接线",
+          "required": "分子不变、首块有效键重放、sink 一次及后继真实读取，旧代理分列。",
+          "status": "BLUE_PENDING"
+        },
+        {
+          "row": 38,
+          "work": "适配器及框架",
+          "required": "分别核两组有序 TP 数据 SUM、发送实参、归约回拷、完成和业务首读。排除 EP、控制 MAX 和 RS，Native 单列。",
+          "status": "BLUE_PENDING"
+        }
+      ],
+      "separate": [
+        "7.mlp_contribution_loss",
+        "7.expert_overflow"
+      ],
+      "qualification_granted": false
+    }
   },
   "checks_only": {
     "vt8": {
@@ -9253,11 +9371,11 @@
     }
   },
   "handoff": {
-    "at": "2026-12-20T13:25:55+08:00",
+    "at": "2026-12-20T13:29:39+08:00",
     "head_at_check": "ca69bf7ac828106f3b8114820b5cf0c909e789e5",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "§4.4 继续第 2、21 行四成员新代只读请求接线、实测计数和恢复负例，接续 W8/W4 分支与实际读者。离线完成可独立证明的部分，保持待重启隔离。",
+    "action": ".84 四成员 6、18、22、30 实际分派及读者接入，独立核新代只读请求和失败隔离。持久现场重启待授权，不阻塞其他 17 行。",
     "status": "未发许可。48 波 168 个回答，独立对照组内 18/56 个回答前后不同。qprod170m 第 7 行四条恢复期替代回答均有独立对照前例。不能逐题定因。 设备已释放，无续窗。dev171 两项四成员新代回放通过，尚未现场重启。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
@@ -9958,7 +10076,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "58f2fd60e4d7751ff0b3108fa3a69f73b16189f3642bedb61dcc42efcd3e1955",
+      "docs/PLAN-v1.md": "705e671541c6e075a3aab07659daf50b5bf67d38b96b8e86ba4d117b80027617",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -9973,7 +10091,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "50408206089e5adda34d23562313e0dd97647ae39234b8dd574b37bd8831b76d",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "3d6d732b1920e82a355178668452423a1115348c6493778b96f8df0235700f0d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9981,7 +10099,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "5da3244ec5b3e0e5613a7d83a8204913a33bca335a063806fbce75a0f5552c14",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "737831a31f5533e390b0b83a70619a46e0e25f6b85bc9aa551abe5f1fbdea92a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
