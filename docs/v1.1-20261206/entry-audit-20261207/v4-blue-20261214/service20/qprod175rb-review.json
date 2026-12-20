@@ -1,0 +1,3706 @@
+{
+  "api_count": 1,
+  "archive": "1cc791c14d0ee1a569129559fb7b2becc1cc2445ea55a89336c36f80912f89fc",
+  "attribution": "common free prefixes only, no per-request writer attribution",
+  "boots": [
+    "937b95c452b2b8a98914593e0b0acf48",
+    "7814313d51e0ec72647cec2877b1a879"
+  ],
+  "effects": {
+    "complete": 18,
+    "delta_nll": [
+      -0.0011311769485473633,
+      -0.0018599987030029352
+    ],
+    "diverged": 64,
+    "effective": 80,
+    "missing_or_nonfinite": 0,
+    "nll": [
+      0.1294018268585205,
+      0.12827064990997314,
+      0.12754182815551757
+    ],
+    "off_changed": 2,
+    "on_changed": 17,
+    "ppl": [
+      1.1381473704750664,
+      1.13686065229571,
+      1.1360323853866667
+    ],
+    "ppl_ratio": [
+      0.9988694625909302,
+      0.9981417300226094
+    ],
+    "requested": 144,
+    "samples": 36
+  },
+  "entry_sha256": "a6a62203b798e72ea33d4785768490032bd4a8d316eeade99d4bd0238b2ff834",
+  "hardware": "A2",
+  "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+  "inputs": "e48cf84237ec0dfa9bcc2242b7ec5d65ddec173af66cc1bf76846d0edbd88e78",
+  "installation_sha256": "06630442d297708c8ef4c112fe6469b657908bd44367dd47b059ee3f48981662",
+  "installed": "06630442d297708c8ef4c112fe6469b657908bd44367dd47b059ee3f48981662",
+  "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+  "prior_check": "qprod175r IMAGE_TEXT_TASK",
+  "qualification_granted": false,
+  "release": {
+    "completed": 6,
+    "elapsed": 719.859837734024,
+    "exit": 0,
+    "removed": true
+  },
+  "replayed": true,
+  "review_archive": "ef68361f0e0f136af72af80d50bb1771b35f68dffe5fc509435060a05ae1145f",
+  "review_sha": {
+    "tools/service_validation/dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
+    "tools/service_validation/dedicated_review.py": "01a80bb02108c5e261ed698ce507f200ebf50591f471a70471ec74e996d1de40",
+    "tools/service_validation/paired_cache.py": "ca8c0ac0098baa6df8b65d27715d5e5e60736d95ae727adcce16170fe07d649c",
+    "tools/service_validation/paired_roles.py": "dfaa55df505cdd37d6896ce9f2943d9232c67ba806a8deddadb5427cb2e0acd9",
+    "tools/service_validation/paired_text.py": "de95345de9273294c108e465d1f2cde8eab4d2e59418ecdebc39d2cb959eb979",
+    "tools/service_validation/paired_text_archive.py": "e22854db1ff500ecc78c53f7ed2f073ecf84ee2f5ae52d2529b660b8933b244a"
+  },
+  "rows": [
+    {
+      "boundary_reads": 0,
+      "changed_all_workers": true,
+      "continued": true,
+      "drain_dummy": {
+        "0": [
+          12,
+          24,
+          25
+        ],
+        "1": [
+          8,
+          20,
+          21
+        ]
+      },
+      "entry": "dcat",
+      "generation": 1,
+      "individual_effect_attribution": false,
+      "name": "b3.row3.activation_precision",
+      "operation": [
+        "3985d9e7e1868ea7e7c43122ae0998a7",
+        "f5064149d5de842ec4891226001771bb"
+      ],
+      "public": "activation.swiglu_precision",
+      "qualification_granted": false,
+      "real_readers": [
+        {
+          "axis_sha": "4b2338799873e004b51b6b8a1bff20892887961864b7bd172e990c2c07e9e5f2",
+          "branches": [
+            "npu_swiglu"
+          ],
+          "changed_rows": 102,
+          "dummy": 12,
+          "effective_reads": 8,
+          "engine": 0,
+          "layout": "TENSOR_PARALLEL",
+          "mode": "gate_precision",
+          "padding": 0,
+          "path": "LINEAR_WRAPPER",
+          "rank": 0,
+          "reader": "npu_swiglu",
+          "readers": 12,
+          "steps": 8
+        },
+        {
+          "axis_sha": "79047663b503061c14e4d79ff808439d28ea59abbbf95a11d4f171031f5251f9",
+          "branches": [
+            "npu_swiglu"
+          ],
+          "changed_rows": 105,
+          "dummy": 8,
+          "effective_reads": 12,
+          "engine": 1,
+          "layout": "TENSOR_PARALLEL",
+          "mode": "gate_precision",
+          "padding": 0,
+          "path": "LINEAR_WRAPPER",
+          "rank": 1,
+          "reader": "npu_swiglu",
+          "readers": 12,
+          "steps": 12
+        }
+      ],
+      "requests": {
+        "request_sha256": [
+          [
+            "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8"
+          ],
+          [
+            "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+            "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f"
+          ],
+          [
+            "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+            "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+            "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a"
+          ]
+        ],
+        "response_ids": [
+          "chatcmpl-883a43a45f0b0c59",
+          "chatcmpl-bc43bf2becceaada",
+          "chatcmpl-bf560abd2e34afd6",
+          "chatcmpl-805a350b1ed74946",
+          "chatcmpl-8283c80ea6170477",
+          "chatcmpl-80e240da2d420a4e",
+          "chatcmpl-ba0207355e5a1491",
+          "chatcmpl-9910f7c7ffaf22ac",
+          "chatcmpl-90f7fe5619932a2a",
+          "chatcmpl-a13fcbb00e47e037",
+          "chatcmpl-92e73d015c1191a8",
+          "chatcmpl-b88bbe5bd114c1e5",
+          "chatcmpl-977e663a16357b2f",
+          "chatcmpl-8ab3fed744542bf2",
+          "chatcmpl-b26179d3bd33a2b1",
+          "chatcmpl-9493a4046c99715a",
+          "chatcmpl-81894dbba7246fb5",
+          "chatcmpl-a731d3d761fceddf"
+        ]
+      },
+      "site": "language_model.model.layers.3.mlp.shared_expert",
+      "state_restored": true,
+      "stats": {
+        "complete": 3,
+        "delta_nll": [
+          0.012218793233235672,
+          0.0
+        ],
+        "diverged": 12,
+        "effective": 12,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.08668184280395508,
+          0.09890063603719075,
+          0.08668184280395508
+        ],
+        "off_changed": 0,
+        "on_changed": 3,
+        "ppl": [
+          1.0905496582960925,
+          1.103956600606305,
+          1.0905496582960925
+        ],
+        "ppl_ratio": [
+          1.0122937476603864,
+          1.0
+        ],
+        "requested": 24,
+        "samples": 6
+      },
+      "triggered": true,
+      "waves": [
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 0,
+              "input_sha256": "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "c1e19ef149c0bfc01041aae08e7f4077d17a4cbe9304afd07ac51e3ce5866f6f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  18,
+                  11,
+                  220,
+                  21
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 1,
+          "groups": [
+            {
+              "batches": [],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "dummy": 6,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [],
+              "unique": 0
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                39
+              ],
+              "dummy": 2,
+              "empty": 2,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                39
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 0
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                -0.006061077117919922,
+                0.0
+              ],
+              "index": 1,
+              "input_sha256": "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+              "nll": [
+                0.009339332580566406,
+                0.0032782554626464844,
+                0.009339332580566406
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.0093830802323207,
+                1.0032836348187806,
+                1.0093830802323207
+              ],
+              "ppl_ratio": [
+                0.9939572541555419,
+                1.0
+              ],
+              "prompt_sha256": "4e97246c80ceb10893cb6a8d97b64746a08a7d24b5807a90e039559cf253eab6",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.04022216796875,
+                0.0
+              ],
+              "index": 2,
+              "input_sha256": "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f",
+              "nll": [
+                0.12225961685180664,
+                0.16248178482055664,
+                0.12225961685180664
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1300474430600607,
+                1.1764268894266314,
+                1.1300474430600607
+              ],
+              "ppl_ratio": [
+                1.0410420346963307,
+                1.0
+              ],
+              "prompt_sha256": "6170cca29b6849c8010c1b5d28ed54be3cbecac3c5a1be8757e906259f11d962",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 2,
+          "groups": [
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                34
+              ],
+              "dummy": 9,
+              "empty": 2,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                34
+              ],
+              "unique": 1
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                35
+              ],
+              "dummy": 5,
+              "empty": 4,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                35
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 1
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 3,
+              "input_sha256": "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "408e8e428c146911eddf88c70624e6032bf4e0ccef97f8505271a4b31e30b481",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ],
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 4,
+              "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "1cb7aaa13af48608ae910069713403fa0ee1cc2a5309dbccb6f37960f6bf845f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  38867,
+                  0,
+                  25677,
+                  232
+                ],
+                [
+                  332,
+                  38867,
+                  332,
+                  3905
+                ],
+                [
+                  38867,
+                  0,
+                  25677,
+                  232
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.002495288848876953,
+                0.0
+              ],
+              "index": 5,
+              "input_sha256": "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a",
+              "nll": [
+                0.1284465789794922,
+                0.13094186782836914,
+                0.1284465789794922
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1370606767269813,
+                1.1399015144354108,
+                1.1370606767269813
+              ],
+              "ppl_ratio": [
+                1.0024984046731849,
+                1.0
+              ],
+              "prompt_sha256": "f03df2ab3c978dd34af713c1d3b2efa868b4c3237d98a06814b3ffab93aba9c7",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 3,
+          "groups": [
+            {
+              "batches": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                68
+              ],
+              "dummy": 12,
+              "empty": 4,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                30,
+                38
+              ],
+              "unique": 2
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                31
+              ],
+              "dummy": 8,
+              "empty": 6,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                31
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 2
+        }
+      ]
+    },
+    {
+      "boundary_reads": 0,
+      "changed_all_workers": true,
+      "continued": true,
+      "drain_dummy": {
+        "0": [
+          13,
+          24,
+          25
+        ],
+        "1": [
+          9,
+          20,
+          21
+        ]
+      },
+      "entry": "dcatpfi-registry",
+      "generation": 2,
+      "individual_effect_attribution": false,
+      "name": "b3.row3.activation_precision",
+      "operation": [
+        "82749a230f083a47f64bb5e2c9a3ff95",
+        "0fea8078f03f9a9a19f8492ba048b9ba"
+      ],
+      "public": "activation.swiglu_precision",
+      "qualification_granted": false,
+      "real_readers": [
+        {
+          "axis_sha": "1a70ebd3e582ab3fc2e62afce06d6ed074fa123b6027dc1588fa13adfe341cad",
+          "branches": [
+            "npu_swiglu"
+          ],
+          "changed_rows": 95,
+          "dummy": 13,
+          "effective_reads": 8,
+          "engine": 0,
+          "layout": "TENSOR_PARALLEL",
+          "mode": "gate_precision",
+          "padding": 0,
+          "path": "LINEAR_WRAPPER",
+          "rank": 0,
+          "reader": "npu_swiglu",
+          "readers": 12,
+          "steps": 8
+        },
+        {
+          "axis_sha": "086bc631e7849f853ceec94d0256d93c3643c64eb4c3afc9ea0995e539e05024",
+          "branches": [
+            "npu_swiglu"
+          ],
+          "changed_rows": 112,
+          "dummy": 9,
+          "effective_reads": 12,
+          "engine": 1,
+          "layout": "TENSOR_PARALLEL",
+          "mode": "gate_precision",
+          "padding": 0,
+          "path": "LINEAR_WRAPPER",
+          "rank": 1,
+          "reader": "npu_swiglu",
+          "readers": 12,
+          "steps": 12
+        }
+      ],
+      "requests": {
+        "request_sha256": [
+          [
+            "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8"
+          ],
+          [
+            "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+            "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f"
+          ],
+          [
+            "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+            "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+            "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a"
+          ]
+        ],
+        "response_ids": [
+          "chatcmpl-8ffe7e710786829b",
+          "chatcmpl-a83d9f3f774348e8",
+          "chatcmpl-bd3a4e01077085eb",
+          "chatcmpl-96fb0de62b0a0a20",
+          "chatcmpl-9df3df32010231cc",
+          "chatcmpl-a8156c2b9a97cc6c",
+          "chatcmpl-85d35c89f002974e",
+          "chatcmpl-a42a3ce6a4799e8d",
+          "chatcmpl-816e2136ce01fbc1",
+          "chatcmpl-a0ff78a3cde90459",
+          "chatcmpl-827c56045ebf253e",
+          "chatcmpl-890648a5d7fcc3ee",
+          "chatcmpl-82c2e34a800cf193",
+          "chatcmpl-8270b554a2d27011",
+          "chatcmpl-93ecaf81de4914e1",
+          "chatcmpl-9982eed3d85ba14e",
+          "chatcmpl-9e0e6a309496c6dd",
+          "chatcmpl-b491e6a427ddf377"
+        ]
+      },
+      "site": "language_model.model.layers.3.mlp.shared_expert",
+      "state_restored": true,
+      "stats": {
+        "complete": 3,
+        "delta_nll": [
+          -0.004076957702636719,
+          -0.0006016095479329381
+        ],
+        "diverged": 12,
+        "effective": 12,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.08695554733276367,
+          0.08287858963012695,
+          0.08635393778483073
+        ],
+        "off_changed": 1,
+        "on_changed": 3,
+        "ppl": [
+          1.0908481875289966,
+          1.0864098991131284,
+          1.0901921202120026
+        ],
+        "ppl_ratio": [
+          0.9959313418066708,
+          0.9993985713828061
+        ],
+        "requested": 24,
+        "samples": 6
+      },
+      "triggered": true,
+      "waves": [
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 0,
+              "input_sha256": "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "c1e19ef149c0bfc01041aae08e7f4077d17a4cbe9304afd07ac51e3ce5866f6f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  18,
+                  11,
+                  220,
+                  21
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 1,
+          "groups": [
+            {
+              "batches": [],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "dummy": 6,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [],
+              "unique": 0
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                39
+              ],
+              "dummy": 2,
+              "empty": 2,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                39
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 0
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                -0.006061077117919922,
+                0.0
+              ],
+              "index": 1,
+              "input_sha256": "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+              "nll": [
+                0.009339332580566406,
+                0.0032782554626464844,
+                0.009339332580566406
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.0093830802323207,
+                1.0032836348187806,
+                1.0093830802323207
+              ],
+              "ppl_ratio": [
+                0.9939572541555419,
+                1.0
+              ],
+              "prompt_sha256": "4e97246c80ceb10893cb6a8d97b64746a08a7d24b5807a90e039559cf253eab6",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.04022216796875,
+                0.0
+              ],
+              "index": 2,
+              "input_sha256": "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f",
+              "nll": [
+                0.12225961685180664,
+                0.16248178482055664,
+                0.12225961685180664
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1300474430600607,
+                1.1764268894266314,
+                1.1300474430600607
+              ],
+              "ppl_ratio": [
+                1.0410420346963307,
+                1.0
+              ],
+              "prompt_sha256": "6170cca29b6849c8010c1b5d28ed54be3cbecac3c5a1be8757e906259f11d962",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 2,
+          "groups": [
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                34
+              ],
+              "dummy": 9,
+              "empty": 2,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                34
+              ],
+              "unique": 1
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                35
+              ],
+              "dummy": 5,
+              "empty": 4,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                35
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 1
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 3,
+              "input_sha256": "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "408e8e428c146911eddf88c70624e6032bf4e0ccef97f8505271a4b31e30b481",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ],
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 4,
+              "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+              "off_first": 1,
+              "on_first": 0,
+              "prompt_sha256": "1cb7aaa13af48608ae910069713403fa0ee1cc2a5309dbccb6f37960f6bf845f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  38867,
+                  0,
+                  10838,
+                  245
+                ],
+                [
+                  332,
+                  38867,
+                  332,
+                  3905
+                ],
+                [
+                  38867,
+                  3905,
+                  1238,
+                  6796
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                -0.046391963958740234,
+                -0.0018048286437988281
+              ],
+              "index": 5,
+              "input_sha256": "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a",
+              "nll": [
+                0.12926769256591797,
+                0.08287572860717773,
+                0.12746286392211914
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1379947161209711,
+                1.0864067908739212,
+                1.1359426830019255
+              ],
+              "ppl_ratio": [
+                0.9546676935171585,
+                0.9981967990800165
+              ],
+              "prompt_sha256": "f03df2ab3c978dd34af713c1d3b2efa868b4c3237d98a06814b3ffab93aba9c7",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 3,
+          "groups": [
+            {
+              "batches": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                61
+              ],
+              "dummy": 13,
+              "empty": 4,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                30,
+                31
+              ],
+              "unique": 2
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                38
+              ],
+              "dummy": 9,
+              "empty": 6,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                38
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 2
+        }
+      ]
+    },
+    {
+      "boundary_reads": 0,
+      "changed_all_workers": true,
+      "continued": true,
+      "drain_dummy": {
+        "0": [
+          12,
+          24,
+          25
+        ],
+        "1": [
+          8,
+          20,
+          21
+        ]
+      },
+      "entry": "dcat",
+      "generation": 3,
+      "individual_effect_attribution": false,
+      "name": "b3.row7.mlp_contribution_loss",
+      "operation": [
+        "eee0d98f91a35e7b6ebd8b2a1a1e8c53",
+        "4293eea6777464c5b99a4a5b1b154122"
+      ],
+      "public": "mlp.contribution_loss",
+      "qualification_granted": false,
+      "real_readers": [
+        {
+          "axis_sha": "236e27b8f58fa27683bf05ef1ff96acf61b3ff36122eb9049c8073ed8747e56c",
+          "branches": [
+            "combine_and_mix"
+          ],
+          "changed_rows": 48,
+          "dummy": 12,
+          "effective_reads": 8,
+          "engine": 0,
+          "mode": "mlp_rows",
+          "padding": 0,
+          "rank": 0,
+          "reader": "attn_hyper_connection",
+          "readers": 12,
+          "steps": 8
+        },
+        {
+          "axis_sha": "4e95eb8e79f66d881d560ffd929f322225726b85f3b07df2b5da98563495905c",
+          "branches": [
+            "combine_and_mix"
+          ],
+          "changed_rows": 57,
+          "dummy": 8,
+          "effective_reads": 12,
+          "engine": 1,
+          "mode": "mlp_rows",
+          "padding": 0,
+          "rank": 1,
+          "reader": "attn_hyper_connection",
+          "readers": 12,
+          "steps": 12
+        }
+      ],
+      "requests": {
+        "request_sha256": [
+          [
+            "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8"
+          ],
+          [
+            "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+            "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f"
+          ],
+          [
+            "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+            "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+            "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a"
+          ]
+        ],
+        "response_ids": [
+          "chatcmpl-b769c68a772f79e2",
+          "chatcmpl-a9a8599355384285",
+          "chatcmpl-acbe7cb7c3d98cd3",
+          "chatcmpl-8b636d266da25d66",
+          "chatcmpl-a4d3179afadf3761",
+          "chatcmpl-874dc72d6d0b7b2c",
+          "chatcmpl-80f01146294e99d5",
+          "chatcmpl-8e8b31d691b49e2c",
+          "chatcmpl-be6b11a26f4cf6d1",
+          "chatcmpl-997d5ac6d2dcd3c5",
+          "chatcmpl-87b4a1a2e71cc324",
+          "chatcmpl-982ae28e96c270a8",
+          "chatcmpl-bd143d13210255ed",
+          "chatcmpl-b01056eba57c3f2e",
+          "chatcmpl-805fe6af1023b1b8",
+          "chatcmpl-bb2da5b417d7f3a8",
+          "chatcmpl-8c726bbeaeb00534",
+          "chatcmpl-b891ba988ec8b590"
+        ]
+      },
+      "site": "language_model.model.layers.3.mlp",
+      "state_restored": true,
+      "stats": {
+        "complete": 2,
+        "delta_nll": [
+          -0.034414672851562494,
+          -0.014158058166503895
+        ],
+        "diverged": 14,
+        "effective": 10,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.21164112091064452,
+          0.17722644805908203,
+          0.19748306274414062
+        ],
+        "off_changed": 1,
+        "on_changed": 3,
+        "ppl": [
+          1.2357043370460155,
+          1.193901419177687,
+          1.2183324295868048
+        ],
+        "ppl_ratio": [
+          0.9661707767666662,
+          0.9859416958099065
+        ],
+        "requested": 24,
+        "samples": 6
+      },
+      "triggered": true,
+      "waves": [
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 0,
+              "input_sha256": "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "c1e19ef149c0bfc01041aae08e7f4077d17a4cbe9304afd07ac51e3ce5866f6f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  18,
+                  11,
+                  220,
+                  21
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 1,
+          "groups": [
+            {
+              "batches": [],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "dummy": 6,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [],
+              "unique": 0
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                20
+              ],
+              "dummy": 2,
+              "empty": 2,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                39
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 0
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.013710975646972656,
+                0.0
+              ],
+              "index": 1,
+              "input_sha256": "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+              "nll": [
+                0.009339332580566406,
+                0.023050308227539062,
+                0.009339332580566406
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.0093830802323207,
+                1.0233180195680456,
+                1.0093830802323207
+              ],
+              "ppl_ratio": [
+                1.0138054021398075,
+                1.0
+              ],
+              "prompt_sha256": "4e97246c80ceb10893cb6a8d97b64746a08a7d24b5807a90e039559cf253eab6",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.025276660919189453,
+                0.0
+              ],
+              "index": 2,
+              "input_sha256": "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f",
+              "nll": [
+                0.12225961685180664,
+                0.1475362777709961,
+                0.12225961685180664
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1300474430600607,
+                1.1589753291086895,
+                1.1300474430600607
+              ],
+              "ppl_ratio": [
+                1.0255988243912086,
+                1.0
+              ],
+              "prompt_sha256": "6170cca29b6849c8010c1b5d28ed54be3cbecac3c5a1be8757e906259f11d962",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 2,
+          "groups": [
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                17
+              ],
+              "dummy": 9,
+              "empty": 2,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                34
+              ],
+              "unique": 1
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                18
+              ],
+              "dummy": 5,
+              "empty": 4,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                35
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 1
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 3,
+              "input_sha256": "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "408e8e428c146911eddf88c70624e6032bf4e0ccef97f8505271a4b31e30b481",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ],
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 2,
+              "delta_nll": [
+                -0.2500486373901367,
+                -0.07079029083251953
+              ],
+              "index": 4,
+              "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+              "nll": [
+                0.7950077056884766,
+                0.5449590682983398,
+                0.724217414855957
+              ],
+              "off_first": 2,
+              "on_first": null,
+              "ppl": [
+                2.21445806066229,
+                1.7245377926653358,
+                2.063115904177758
+              ],
+              "ppl_ratio": [
+                0.7787629051550288,
+                0.931657248708847
+              ],
+              "prompt_sha256": "1cb7aaa13af48608ae910069713403fa0ee1cc2a5309dbccb6f37960f6bf845f",
+              "scored_tokens": 2,
+              "tokens": [
+                [
+                  38867,
+                  0,
+                  10838,
+                  245
+                ],
+                [
+                  38867,
+                  0,
+                  10838,
+                  245
+                ],
+                [
+                  38867,
+                  0,
+                  25677,
+                  232
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 5,
+              "input_sha256": "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "f03df2ab3c978dd34af713c1d3b2efa868b4c3237d98a06814b3ffab93aba9c7",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  332,
+                  16,
+                  24,
+                  332
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 3,
+          "groups": [
+            {
+              "batches": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                31
+              ],
+              "dummy": 12,
+              "empty": 4,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                30,
+                31
+              ],
+              "unique": 2
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                19
+              ],
+              "dummy": 8,
+              "empty": 6,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                38
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 2
+        }
+      ]
+    },
+    {
+      "boundary_reads": 0,
+      "changed_all_workers": true,
+      "continued": true,
+      "drain_dummy": {
+        "0": [
+          12,
+          24,
+          25
+        ],
+        "1": [
+          8,
+          20,
+          21
+        ]
+      },
+      "entry": "dcatpfi-registry",
+      "generation": 4,
+      "individual_effect_attribution": false,
+      "name": "b3.row7.mlp_contribution_loss",
+      "operation": [
+        "43c386b5a2108f114ec7ec91e8f768a9",
+        "09d7edb854511b1c7d9729f4852f2725"
+      ],
+      "public": "mlp.contribution_loss",
+      "qualification_granted": false,
+      "real_readers": [
+        {
+          "axis_sha": "086717cd607209b8b1b08f639dc301ce3926652168312c9c3e111c176fa02cae",
+          "branches": [
+            "combine_and_mix"
+          ],
+          "changed_rows": 51,
+          "dummy": 12,
+          "effective_reads": 8,
+          "engine": 0,
+          "mode": "mlp_rows",
+          "padding": 0,
+          "rank": 0,
+          "reader": "attn_hyper_connection",
+          "readers": 12,
+          "steps": 8
+        },
+        {
+          "axis_sha": "c540dec580a2fc9fbaab8cec0979ee487ec0108a23014801825f04b36d01ce35",
+          "branches": [
+            "combine_and_mix"
+          ],
+          "changed_rows": 54,
+          "dummy": 8,
+          "effective_reads": 12,
+          "engine": 1,
+          "mode": "mlp_rows",
+          "padding": 0,
+          "rank": 1,
+          "reader": "attn_hyper_connection",
+          "readers": 12,
+          "steps": 12
+        }
+      ],
+      "requests": {
+        "request_sha256": [
+          [
+            "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8"
+          ],
+          [
+            "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+            "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f"
+          ],
+          [
+            "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+            "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+            "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a"
+          ]
+        ],
+        "response_ids": [
+          "chatcmpl-bdf4a3f70cd540e5",
+          "chatcmpl-999d03a416be2a53",
+          "chatcmpl-8fa3533162b970a7",
+          "chatcmpl-8670bf52356ba6a2",
+          "chatcmpl-9feb00d2b6c5df4d",
+          "chatcmpl-8b35096b65fbb78a",
+          "chatcmpl-8476872fa912b6bd",
+          "chatcmpl-85c6070052ab1b6e",
+          "chatcmpl-ba9b6c7dc207bd53",
+          "chatcmpl-abfce912ef333583",
+          "chatcmpl-bb1838c7afc1ad2c",
+          "chatcmpl-907300e862fd1d30",
+          "chatcmpl-a34f02974073e810",
+          "chatcmpl-95a4d5d519a7e4ee",
+          "chatcmpl-981da2260154a06a",
+          "chatcmpl-ab46db2bb3559570",
+          "chatcmpl-8d80855de9f3f736",
+          "chatcmpl-8a07a85aa16115bf"
+        ]
+      },
+      "site": "language_model.model.layers.3.mlp",
+      "state_restored": true,
+      "stats": {
+        "complete": 2,
+        "delta_nll": [
+          0.019493818283081055,
+          0.0
+        ],
+        "diverged": 16,
+        "effective": 8,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.06579947471618652,
+          0.08529329299926758,
+          0.06579947471618652
+        ],
+        "off_changed": 0,
+        "on_changed": 4,
+        "ppl": [
+          1.0680125321758271,
+          1.0890364266229702,
+          1.0680125321758271
+        ],
+        "ppl_ratio": [
+          1.0196850634367667,
+          1.0
+        ],
+        "requested": 24,
+        "samples": 6
+      },
+      "triggered": true,
+      "waves": [
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 0,
+              "input_sha256": "7420ecdb0d854526a88ca712628c22b3c2ae15e07736dba86c55b7c7e6bb96b8",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "c1e19ef149c0bfc01041aae08e7f4077d17a4cbe9304afd07ac51e3ce5866f6f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  18,
+                  11,
+                  220,
+                  21
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 1,
+          "groups": [
+            {
+              "batches": [],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "dummy": 6,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [],
+              "unique": 0
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                20
+              ],
+              "dummy": 2,
+              "empty": 2,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                39
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 0
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.013710975646972656,
+                0.0
+              ],
+              "index": 1,
+              "input_sha256": "11343ed97355eb19ebda4b175612004bc3cce7072189f1afd9ce13713416849d",
+              "nll": [
+                0.009339332580566406,
+                0.023050308227539062,
+                0.009339332580566406
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.0093830802323207,
+                1.0233180195680456,
+                1.0093830802323207
+              ],
+              "ppl_ratio": [
+                1.0138054021398075,
+                1.0
+              ],
+              "prompt_sha256": "4e97246c80ceb10893cb6a8d97b64746a08a7d24b5807a90e039559cf253eab6",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.025276660919189453,
+                0.0
+              ],
+              "index": 2,
+              "input_sha256": "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f",
+              "nll": [
+                0.12225961685180664,
+                0.1475362777709961,
+                0.12225961685180664
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1300474430600607,
+                1.1589753291086895,
+                1.1300474430600607
+              ],
+              "ppl_ratio": [
+                1.0255988243912086,
+                1.0
+              ],
+              "prompt_sha256": "6170cca29b6849c8010c1b5d28ed54be3cbecac3c5a1be8757e906259f11d962",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 2,
+          "groups": [
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                17
+              ],
+              "dummy": 9,
+              "empty": 2,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                34
+              ],
+              "unique": 1
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                18
+              ],
+              "dummy": 5,
+              "empty": 4,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                35
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 1
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 3,
+              "input_sha256": "1e1266c2e9f8f120bec62e4573d92195f9f8763a449c33728aab9df9a7dfccf4",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "408e8e428c146911eddf88c70624e6032bf4e0ccef97f8505271a4b31e30b481",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ],
+                [
+                  44,
+                  5005,
+                  13,
+                  248046
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 4,
+              "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "1cb7aaa13af48608ae910069713403fa0ee1cc2a5309dbccb6f37960f6bf845f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  38867,
+                  0,
+                  10838,
+                  245
+                ],
+                [
+                  760,
+                  1834,
+                  421,
+                  3905
+                ],
+                [
+                  38867,
+                  0,
+                  10838,
+                  245
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 5,
+              "input_sha256": "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "f03df2ab3c978dd34af713c1d3b2efa868b4c3237d98a06814b3ffab93aba9c7",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  332,
+                  16,
+                  24,
+                  332
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 3,
+          "groups": [
+            {
+              "batches": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                34
+              ],
+              "dummy": 12,
+              "empty": 4,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                30,
+                38
+              ],
+              "unique": 2
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                16
+              ],
+              "dummy": 8,
+              "empty": 6,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [
+                31
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 2
+        }
+      ]
+    },
+    {
+      "boundary_reads": 0,
+      "changed_all_workers": true,
+      "continued": true,
+      "drain_dummy": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "1": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry": "dcat",
+      "generation": 5,
+      "individual_effect_attribution": false,
+      "name": "b3.row24.sampling_noise_bias",
+      "operation": [
+        "8340499d889ec1c867a474d1d3e0e290",
+        "b187c7a41002fb78da4093d175918225"
+      ],
+      "public": "sampling.noise_bias",
+      "qualification_granted": false,
+      "real_readers": [
+        {
+          "axis_sha": "f81621323e2fcc2f5edb91ca4e6ca0f73809b89406fd646258690d4d59686177",
+          "branches": [],
+          "changed_rows": null,
+          "dummy": 0,
+          "effective_reads": 8,
+          "engine": 0,
+          "mode": "repeat_counter",
+          "padding": 0,
+          "rank": 0,
+          "reader": "categorical_sample",
+          "readers": 8,
+          "steps": 8
+        },
+        {
+          "axis_sha": "53b1378a8d7a88567b3b8f895aba8262b7f3633db405379d510922e4f680a2f2",
+          "branches": [],
+          "changed_rows": null,
+          "dummy": 0,
+          "effective_reads": 12,
+          "engine": 1,
+          "mode": "repeat_counter",
+          "padding": 0,
+          "rank": 1,
+          "reader": "categorical_sample",
+          "readers": 8,
+          "steps": 12
+        }
+      ],
+      "requests": {
+        "request_sha256": [
+          [
+            "fce6935ae34fab31c5ab36f0703fede3ffb091d1ac4c92b4fbdf2d2b2fc88e2b"
+          ],
+          [
+            "49091142dcc3dd8e87144df6ef09200f9a64db9cc337aeb06cb23e27c20f817a",
+            "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f"
+          ],
+          [
+            "43854d3f2cab51d8321094535abc661d3ea0b0cac9f7eebab43355474331b6fd",
+            "2b9b095edb4d0e243a7ae51effce7dc7ff4fce923f134db34da3976aa1673fb3",
+            "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a"
+          ]
+        ],
+        "response_ids": [
+          "chatcmpl-85dec4514fa61a8a",
+          "chatcmpl-aedc317396a1f44b",
+          "chatcmpl-b4f5460ee5bfa76e",
+          "chatcmpl-9343374340420d47",
+          "chatcmpl-8f061a145731eded",
+          "chatcmpl-b15caee3274561de",
+          "chatcmpl-a7e25a2f1a5d83b1",
+          "chatcmpl-8ccfee4538334caa",
+          "chatcmpl-8d593b61b90edd8f",
+          "chatcmpl-aedc3a0c9b3e1e5d",
+          "chatcmpl-9105ed4c2bd63403",
+          "chatcmpl-9b86fc4119240118",
+          "chatcmpl-a865e5db46102cc1",
+          "chatcmpl-996c7d51e8b31b8f",
+          "chatcmpl-8fd0c451229f01e1",
+          "chatcmpl-866fa99f9dc2f28a",
+          "chatcmpl-b3b05e2bd960135f",
+          "chatcmpl-bc120f827d7e9c05"
+        ]
+      },
+      "site": "sampler.categorical_sample",
+      "state_restored": true,
+      "stats": {
+        "complete": 4,
+        "delta_nll": [
+          0.0,
+          0.0
+        ],
+        "diverged": 5,
+        "effective": 19,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.14804448579487048,
+          0.14804448579487048,
+          0.14804448579487048
+        ],
+        "off_changed": 0,
+        "on_changed": 2,
+        "ppl": [
+          1.159564479363178,
+          1.159564479363178,
+          1.159564479363178
+        ],
+        "ppl_ratio": [
+          1.0,
+          1.0
+        ],
+        "requested": 24,
+        "samples": 6
+      },
+      "triggered": true,
+      "waves": [
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 0,
+              "input_sha256": "fce6935ae34fab31c5ab36f0703fede3ffb091d1ac4c92b4fbdf2d2b2fc88e2b",
+              "nll": [
+                0.1986827850341797,
+                0.1986827850341797,
+                0.1986827850341797
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.2197949673033834,
+                1.2197949673033834,
+                1.2197949673033834
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "c1e19ef149c0bfc01041aae08e7f4077d17a4cbe9304afd07ac51e3ce5866f6f",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 1,
+          "groups": [
+            {
+              "batches": [],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [],
+              "unique": 0
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                4
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 1,
+              "sampled": [
+                [
+                  39,
+                  0,
+                  [
+                    550,
+                    50915,
+                    303,
+                    70942
+                  ],
+                  true
+                ]
+              ],
+              "scheduled": [
+                39
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 0
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 1,
+              "input_sha256": "49091142dcc3dd8e87144df6ef09200f9a64db9cc337aeb06cb23e27c20f817a",
+              "nll": [
+                0.009339332580566406,
+                0.009339332580566406,
+                0.009339332580566406
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.0093830802323207,
+                1.0093830802323207,
+                1.0093830802323207
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "4e97246c80ceb10893cb6a8d97b64746a08a7d24b5807a90e039559cf253eab6",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 2,
+              "input_sha256": "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f",
+              "nll": [
+                0.12225961685180664,
+                0.12225961685180664,
+                0.12225961685180664
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1300474430600607,
+                1.1300474430600607,
+                1.1300474430600607
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "6170cca29b6849c8010c1b5d28ed54be3cbecac3c5a1be8757e906259f11d962",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 2,
+          "groups": [
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                4
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 1,
+              "sampled": [
+                [
+                  34,
+                  0,
+                  [
+                    32,
+                    2708,
+                    59024,
+                    12515
+                  ],
+                  true
+                ]
+              ],
+              "scheduled": [
+                34
+              ],
+              "unique": 1
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 0,
+              "sampled": [
+                [
+                  35,
+                  0,
+                  [
+                    16,
+                    21,
+                    478,
+                    220
+                  ],
+                  false
+                ]
+              ],
+              "scheduled": [
+                35
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 1
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 3,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 3,
+              "input_sha256": "43854d3f2cab51d8321094535abc661d3ea0b0cac9f7eebab43355474331b6fd",
+              "nll": [
+                0.32488250732421875,
+                0.32488250732421875,
+                0.32488250732421875
+              ],
+              "off_first": null,
+              "on_first": 3,
+              "ppl": [
+                1.3838680420693632,
+                1.3838680420693632,
+                1.3838680420693632
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "408e8e428c146911eddf88c70624e6032bf4e0ccef97f8505271a4b31e30b481",
+              "scored_tokens": 3,
+              "tokens": [
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  159029
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 4,
+              "input_sha256": "2b9b095edb4d0e243a7ae51effce7dc7ff4fce923f134db34da3976aa1673fb3",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "1cb7aaa13af48608ae910069713403fa0ee1cc2a5309dbccb6f37960f6bf845f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  760,
+                  1834,
+                  421,
+                  3905
+                ],
+                [
+                  38867,
+                  3905,
+                  1238,
+                  6796
+                ],
+                [
+                  760,
+                  1834,
+                  421,
+                  3905
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 5,
+              "input_sha256": "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a",
+              "nll": [
+                0.12926769256591797,
+                0.12926769256591797,
+                0.12926769256591797
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1379947161209711,
+                1.1379947161209711,
+                1.1379947161209711
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "f03df2ab3c978dd34af713c1d3b2efa868b4c3237d98a06814b3ffab93aba9c7",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 3,
+          "groups": [
+            {
+              "batches": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                4
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 1,
+              "sampled": [
+                [
+                  30,
+                  0,
+                  [
+                    332,
+                    44,
+                    5005,
+                    159029
+                  ],
+                  true
+                ],
+                [
+                  38,
+                  0,
+                  [
+                    16,
+                    24,
+                    369,
+                    8882
+                  ],
+                  false
+                ]
+              ],
+              "scheduled": [
+                30,
+                38
+              ],
+              "unique": 2
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                4
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 1,
+              "sampled": [
+                [
+                  31,
+                  0,
+                  [
+                    38867,
+                    3905,
+                    1238,
+                    6796
+                  ],
+                  true
+                ]
+              ],
+              "scheduled": [
+                31
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 2
+        }
+      ]
+    },
+    {
+      "boundary_reads": 0,
+      "changed_all_workers": true,
+      "continued": true,
+      "drain_dummy": {
+        "0": [
+          0,
+          0,
+          0
+        ],
+        "1": [
+          0,
+          0,
+          0
+        ]
+      },
+      "entry": "dcatpfi-registry",
+      "generation": 6,
+      "individual_effect_attribution": false,
+      "name": "b3.row24.sampling_noise_bias",
+      "operation": [
+        "a82fe5c7bed84f50a743cc26a5833e24",
+        "4140e89544d431b012bf2d610c7d5a15"
+      ],
+      "public": "sampling.noise_bias",
+      "qualification_granted": false,
+      "real_readers": [
+        {
+          "axis_sha": "158cb37aafe2a3695cf2b2cb9dd47052191ca522eed5e5b900863b9450433592",
+          "branches": [],
+          "changed_rows": null,
+          "dummy": 0,
+          "effective_reads": 8,
+          "engine": 0,
+          "mode": "repeat_counter",
+          "padding": 0,
+          "rank": 0,
+          "reader": "categorical_sample",
+          "readers": 4,
+          "steps": 8
+        },
+        {
+          "axis_sha": "697c1ab7c10bde6e80b4358cdb9971fc6b20878f1d63c77c7c6c0ef97ef2bde7",
+          "branches": [],
+          "changed_rows": null,
+          "dummy": 0,
+          "effective_reads": 12,
+          "engine": 1,
+          "mode": "repeat_counter",
+          "padding": 0,
+          "rank": 1,
+          "reader": "categorical_sample",
+          "readers": 12,
+          "steps": 12
+        }
+      ],
+      "requests": {
+        "request_sha256": [
+          [
+            "fce6935ae34fab31c5ab36f0703fede3ffb091d1ac4c92b4fbdf2d2b2fc88e2b"
+          ],
+          [
+            "49091142dcc3dd8e87144df6ef09200f9a64db9cc337aeb06cb23e27c20f817a",
+            "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f"
+          ],
+          [
+            "43854d3f2cab51d8321094535abc661d3ea0b0cac9f7eebab43355474331b6fd",
+            "2b9b095edb4d0e243a7ae51effce7dc7ff4fce923f134db34da3976aa1673fb3",
+            "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a"
+          ]
+        ],
+        "response_ids": [
+          "chatcmpl-8801c1fc14f1b789",
+          "chatcmpl-b33e7f67e11a69ce",
+          "chatcmpl-8f6c1b0db3c4d8ce",
+          "chatcmpl-b8c8e57139651f62",
+          "chatcmpl-8bcb19e01ad3b21a",
+          "chatcmpl-8b3e37d321b1e0be",
+          "chatcmpl-a9e3a0bed10a237f",
+          "chatcmpl-bacbd214338dc2e0",
+          "chatcmpl-9600e4644fb7b6d4",
+          "chatcmpl-a52893bc984dacc9",
+          "chatcmpl-bc9f0a149cc97332",
+          "chatcmpl-b2456599cb91d6be",
+          "chatcmpl-a83e3c346e6b183e",
+          "chatcmpl-bd6c958c8f0d7c53",
+          "chatcmpl-a65f6181afc50411",
+          "chatcmpl-9c5454e221043fad",
+          "chatcmpl-b70f51a688ae678f",
+          "chatcmpl-b0135af75b1f26f2"
+        ]
+      },
+      "site": "sampler.categorical_sample",
+      "state_restored": true,
+      "stats": {
+        "complete": 4,
+        "delta_nll": [
+          0.0,
+          0.0
+        ],
+        "diverged": 5,
+        "effective": 19,
+        "missing_or_nonfinite": 0,
+        "nll": [
+          0.14804448579487048,
+          0.14804448579487048,
+          0.14804448579487048
+        ],
+        "off_changed": 0,
+        "on_changed": 2,
+        "ppl": [
+          1.159564479363178,
+          1.159564479363178,
+          1.159564479363178
+        ],
+        "ppl_ratio": [
+          1.0,
+          1.0
+        ],
+        "requested": 24,
+        "samples": 6
+      },
+      "triggered": true,
+      "waves": [
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 0,
+              "input_sha256": "fce6935ae34fab31c5ab36f0703fede3ffb091d1ac4c92b4fbdf2d2b2fc88e2b",
+              "nll": [
+                0.1986827850341797,
+                0.1986827850341797,
+                0.1986827850341797
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.2197949673033834,
+                1.2197949673033834,
+                1.2197949673033834
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "c1e19ef149c0bfc01041aae08e7f4077d17a4cbe9304afd07ac51e3ce5866f6f",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ],
+                [
+                  550,
+                  50915,
+                  303,
+                  70942
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 1,
+          "groups": [
+            {
+              "batches": [],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [],
+              "scheduled": [],
+              "unique": 0
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                4
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 1,
+              "sampled": [
+                [
+                  39,
+                  0,
+                  [
+                    550,
+                    50915,
+                    303,
+                    70942
+                  ],
+                  true
+                ]
+              ],
+              "scheduled": [
+                39
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 0
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 1,
+              "input_sha256": "49091142dcc3dd8e87144df6ef09200f9a64db9cc337aeb06cb23e27c20f817a",
+              "nll": [
+                0.009339332580566406,
+                0.009339332580566406,
+                0.009339332580566406
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.0093830802323207,
+                1.0093830802323207,
+                1.0093830802323207
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "4e97246c80ceb10893cb6a8d97b64746a08a7d24b5807a90e039559cf253eab6",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ],
+                [
+                  32,
+                  2708,
+                  59024,
+                  12515
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 2,
+              "input_sha256": "f648324bb7443a651588ac09e5e36a5af037c665943be8a09fd0bcc158ba022f",
+              "nll": [
+                0.12225961685180664,
+                0.12225961685180664,
+                0.12225961685180664
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1300474430600607,
+                1.1300474430600607,
+                1.1300474430600607
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "6170cca29b6849c8010c1b5d28ed54be3cbecac3c5a1be8757e906259f11d962",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ],
+                [
+                  16,
+                  21,
+                  478,
+                  220
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 2,
+          "groups": [
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": false,
+              "changed_by_shard": [
+                0
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 0,
+              "sampled": [
+                [
+                  35,
+                  0,
+                  [
+                    16,
+                    21,
+                    478,
+                    220
+                  ],
+                  false
+                ]
+              ],
+              "scheduled": [
+                35
+              ],
+              "unique": 1
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                4
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 1,
+              "sampled": [
+                [
+                  34,
+                  0,
+                  [
+                    32,
+                    2708,
+                    59024,
+                    12515
+                  ],
+                  true
+                ]
+              ],
+              "scheduled": [
+                34
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 1
+        },
+        {
+          "answers": [
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 3,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 3,
+              "input_sha256": "43854d3f2cab51d8321094535abc661d3ea0b0cac9f7eebab43355474331b6fd",
+              "nll": [
+                0.32488250732421875,
+                0.32488250732421875,
+                0.32488250732421875
+              ],
+              "off_first": null,
+              "on_first": 3,
+              "ppl": [
+                1.3838680420693632,
+                1.3838680420693632,
+                1.3838680420693632
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "408e8e428c146911eddf88c70624e6032bf4e0ccef97f8505271a4b31e30b481",
+              "scored_tokens": 3,
+              "tokens": [
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  159029
+                ],
+                [
+                  332,
+                  44,
+                  5005,
+                  332
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 0,
+              "index": 4,
+              "input_sha256": "2b9b095edb4d0e243a7ae51effce7dc7ff4fce923f134db34da3976aa1673fb3",
+              "off_first": null,
+              "on_first": 0,
+              "prompt_sha256": "1cb7aaa13af48608ae910069713403fa0ee1cc2a5309dbccb6f37960f6bf845f",
+              "reason": "DIVERGED_AT_FIRST_TOKEN",
+              "scored_tokens": 0,
+              "tokens": [
+                [
+                  760,
+                  1834,
+                  421,
+                  3905
+                ],
+                [
+                  38867,
+                  3905,
+                  1238,
+                  6796
+                ],
+                [
+                  760,
+                  1834,
+                  421,
+                  3905
+                ]
+              ],
+              "top5_finite": true
+            },
+            {
+              "cached": [
+                0,
+                0,
+                0
+              ],
+              "common_prefix": 4,
+              "delta_nll": [
+                0.0,
+                0.0
+              ],
+              "index": 5,
+              "input_sha256": "f55887a6c9f3396c154580f9a44ed0ed13d01c53850905bebfdd024180960d3a",
+              "nll": [
+                0.12926769256591797,
+                0.12926769256591797,
+                0.12926769256591797
+              ],
+              "off_first": null,
+              "on_first": null,
+              "ppl": [
+                1.1379947161209711,
+                1.1379947161209711,
+                1.1379947161209711
+              ],
+              "ppl_ratio": [
+                1.0,
+                1.0
+              ],
+              "prompt_sha256": "f03df2ab3c978dd34af713c1d3b2efa868b4c3237d98a06814b3ffab93aba9c7",
+              "scored_tokens": 4,
+              "tokens": [
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ],
+                [
+                  16,
+                  24,
+                  369,
+                  8882
+                ]
+              ],
+              "top5_finite": true
+            }
+          ],
+          "concurrency": 3,
+          "groups": [
+            {
+              "batches": [
+                2,
+                2,
+                2,
+                2
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                4
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 0,
+              "members": [
+                0
+              ],
+              "repeated_sequences": 1,
+              "sampled": [
+                [
+                  30,
+                  0,
+                  [
+                    332,
+                    44,
+                    5005,
+                    159029
+                  ],
+                  true
+                ],
+                [
+                  38,
+                  0,
+                  [
+                    16,
+                    24,
+                    369,
+                    8882
+                  ],
+                  false
+                ]
+              ],
+              "scheduled": [
+                30,
+                38
+              ],
+              "unique": 2
+            },
+            {
+              "batches": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "boundary_reads": 0,
+              "changed_and_read": true,
+              "changed_by_shard": [
+                4
+              ],
+              "dummy": 0,
+              "empty": 0,
+              "engine": 1,
+              "members": [
+                1
+              ],
+              "repeated_sequences": 1,
+              "sampled": [
+                [
+                  31,
+                  0,
+                  [
+                    38867,
+                    3905,
+                    1238,
+                    6796
+                  ],
+                  true
+                ]
+              ],
+              "scheduled": [
+                31
+              ],
+              "unique": 1
+            }
+          ],
+          "hit": true,
+          "index": 2
+        }
+      ]
+    }
+  ],
+  "run": "e9188565ee1bdce46c6e1840f4cbe9d7",
+  "runtime": {
+    "architectures": [
+      "Qwen4MoeForConditionalGeneration"
+    ],
+    "asynchronous": true,
+    "capacity": 8,
+    "config_sha256": "e0624f389f99e577e5ffd00b5b942649d83ba5dac6a907c01e0e2afedd4a9a6b",
+    "dbo": false,
+    "dcp": 1,
+    "dp": 2,
+    "eager": true,
+    "ep_enabled": true,
+    "external_kv": false,
+    "lora": false,
+    "max_batched_tokens": 8192,
+    "max_model_len": 8192,
+    "model_role": "qkv",
+    "outer_type": "qwen4_exp",
+    "pcp": 1,
+    "pp": 1,
+    "prefix": true,
+    "runner": "v2",
+    "speculative": false,
+    "text_type": "qwen4_exp_text",
+    "tp_size": 1
+  },
+  "scope": "Qwen4 blue dedicated DP2 TP1 EP2 only",
+  "software_commit": "1effd73269253d7a0aad20984c02eace4186b98d",
+  "tp": [
+    [
+      0
+    ],
+    [
+      1
+    ]
+  ],
+  "triggered": 6,
+  "wheel": "efb39ba80fe2b3e0c068c55dd14074e27ee1e6d18bd12f6373b7d00b2503d6b7",
+  "window": "qprod175rb",
+  "yellow_elf": false
+}

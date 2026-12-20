@@ -1032,3 +1032,9 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 [qprod175c 归档复核](qprod175c-review.json)已结束，8 个入口周期完成，状态恢复和输出差异见 [decisions](decisions.md)。第 40 行核完整 KV，6 和 4 是两侧命中调用数，每侧均有 6 对地址和后读。14/15/40/41 已有双引擎实测，四卡按实际分支留待现场。首次启动校验器漏收 q4-dp-roles，qprod175r 无设备首败，dcb19adc 修订后原包另封 qprod175rb。15:37:12 启动，原守卫 1574913，截止 16:37:12。先核 queue-state.json 和实际守卫，不重复开窗。工作目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod175rb`。只按已核 clean 和审计结果推进。验证器用 .codex-tmp/artifact-dev175-audit/helpers.json，变更的封包脚本另查 cpu-dev175rb.json。
 
 [12/19/23/39 历史实收](vocab-history-dev175.json)供四成员迁移复用。两组独立 TP2，DP2×TP1 不能补跨秩汇聚。第 3 行、7 的 MLP 及 24 先实测双引擎，专家超额、V4.1 指数噪声不并入。
+
+### 12 月 20 日 · qprod175rb 结束及 dev176
+
+[角色六周期](qprod175rb-review.json)已按 dev175 离库复核。15:50:07 守卫结束，15:50:19 卡 2、5 健康、无进程，任务容器与端口已释放，/home 余 69 GiB。无在途任务，不重开。封存原件在本工作树 `.codex-tmp/dcat-blue-1215-service-qprod175rb/evidence.tar.gz`，远端同名目录位于 `/home/dcat-q38-full-20261201`。不要与 qprod175r 预检拒绝混用。
+
+[dev176](build-dev176.json) 已接四成员词表组、GDN 解码后重新发现及拒绝漂移。[离库检查](cpu-dev176-installed.json)与[四成员专项](cpu-dev176-text.json)已完成。词表需真实 TP 汇聚，双卡 DP2×TP1 不具备该边界。优先复用[单组 TP2 原件](vocab-history-dev175.json)。下一项按 §4.4 接 26、28 的有效行、头分片、同位置首读者和恢复，再接 38 的两个独立 TP 业务归约组。所有四卡上机和黄区真实 ELF 项仍待验证。开窗前重查队列、守卫、健康、独占和授权。
