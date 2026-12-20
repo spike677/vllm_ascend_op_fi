@@ -1,0 +1,130 @@
+"""Audit the service once, then verify actual operand/reader pairs within each TP team."""
+from collections import Counter
+import math
+
+from fault_injection.b3.environment import fingerprint
+from fault_injection.b3.service_catalogue import TP_NAME
+from .dedicated_review import require
+from .paired_text import natural, digest
+from .tp_reference import as_float, f32, scalar, step_value
+from .tp_replica_review import step_result, trace
+
+
+def _word(x):
+    return type(x) is int and -32768 <= x <= 32767 and math.isfinite(as_float(x))
+
+
+def source_reference(event, extent, width):
+    """Recompute each rank's scale from both peaks including the transmitted tail."""
+    s = event['source_sample']
+    v,p = extent['valid'],extent['padding']
+    n = extent['physical']*width
+    require(s['valid']==v and s['padding']==p and natural(s['valid_changed'])
+            and natural(s['padding_changed']) and s['valid_changed']<=v*width
+            and s['padding_changed']<=p*width and
+            s['valid_changed']+s['padding_changed']==event['changed'], 'SUM_DOMAIN')
+    scale = step_value(event['scale_bits'])
+    def peak(part, lo, hi):
+        if lo==hi:
+            require(part is None, 'SUM_UNEXPECTED_PEAK')
+            return 0.0
+        require(part is not None and natural(part['index']) and lo<=part['index']<hi
+                and _word(part['word']) and _word(part['send'])
+                and scalar(part['word'],scale)==part['send'], 'SUM_PEAK')
+        return abs(as_float(part['word']))
+    a=peak(s['valid_peak'],0,v*width)
+    b=peak(s['padding_peak'],v*width,n)
+    require(f32(max(a,b)/127)==scale and len(s['words'])==64, 'SUM_SCALE')
+    changed = Counter()
+    for i,(raw,send) in enumerate(zip(s['words'],event['send']['words'],strict=True)):
+        j=i*(n-1)//63
+        valid=j<v*width
+        point=s['valid_peak' if valid else 'padding_peak']
+        require(_word(raw) and abs(as_float(raw))<=(a if valid else b)
+                and (j!=point['index'] or raw==point['word'])
+                and scalar(raw,scale)==send, 'SUM_SOURCE_WORD')
+        changed[valid]+=int(raw!=send)
+    require(changed[True]<=s['valid_changed'] and changed[False]<=s['padding_changed'],
+            'SUM_SAMPLE_CHANGED')
+    return b>a
+
+
+def _member(report,old,engine,team,index,site,capacity):
+    d=site['dispatch']
+    require(d['group']==list(team) and site['rank']==team[index] and d['model']=='q4', 'SUM_SITE')
+    events=trace(report,list(team),index,d['group_name'],'q4',paired=True)
+    axis=report['replica_axis']
+    steps=axis['steps']
+    require(axis['engine']==engine and axis['omitted']==0 and len(events)==len(steps)
+            and natural(axis['dummy']) and natural(axis['no_forward']) and not report['rejected'],
+            'SUM_STEP_COUNT')
+    start=0
+    if old:
+        prior=old['replica_axis']
+        start=len(prior['steps'])
+        require(steps[:start]==prior['steps'] and events[:start]==old['receipts']
+                and axis['dummy']>=prior['dummy'] and axis['no_forward']>=prior['no_forward'],
+                'SUM_STEP_PREFIX')
+    schedule=[]
+    claimed=set()
+    fresh=Counter()
+    changed=pad_changes=padding=pad_scales=0
+    width=site['operands']['output_width']
+    for j,(step,event) in enumerate(zip(steps,events,strict=True)):
+        keys,slots,lens=(step[k] for k in ('requests','slots','counts'))
+        require(0<len(keys)==len(set(keys))==len(slots)==len(set(slots))==len(lens)<=capacity
+                and all(digest(k) for k in keys) and all(natural(i) and i<capacity for i in slots)
+                and all(natural(n) and n for n in lens),'SUM_SCHEDULE')
+        valid=sum(lens)
+        extent=step['extent']
+        physical=event['rows']
+        shape=dict(requests=keys,slots=slots,counts=lens,extent=extent)
+        require(physical in (valid,((valid+len(team)-1)//len(team))*len(team))
+                and extent==dict(valid=valid,physical=physical,padding=physical-valid)
+                and event['request']==fingerprint(shape) and event['members']==len(keys)
+                and step['receipt']==dict(step=j+1,source=event['source'],result=event['received']['sha256']),
+                'SUM_CALL')
+        schedule.append(shape)
+        padding+=physical-valid
+        from_padding=source_reference(event,extent,width)
+        if j<start:
+            claimed.update(keys)
+        else:
+            require(claimed.isdisjoint(keys),'SUM_OLD_REQUEST')
+            fresh.update(dict(zip(keys,lens)))
+            changed+=event['source_sample']['valid_changed']
+            pad_changes+=event['source_sample']['padding_changed']
+            pad_scales+=int(from_padding)
+    require(report['padding']==padding, 'SUM_PADDING')
+    return (schedule,start),claimed.union(fresh),fresh,dict(rank=team[index],changed=changed,
+            padding_changes=pad_changes,padding_drives_scale=pad_scales,valid_rows=sum(fresh.values()),
+            physical_rows=sum(s['extent']['physical'] for s in schedule[start:]),
+            dummy=axis['dummy'],no_forward=axis['no_forward'])
+
+
+def summarize(owners,ids,name,reports,previous,sites):
+    owners.verify_identities(ids)
+    require(name==TP_NAME and set(reports)==set(owners.members)
+            and (previous is None or set(previous)==set(reports)), 'SUM_ROSTER')
+    groups=[]
+    claimed=set()
+    for engine,team in enumerate(owners.tp):
+        order=None
+        shards=[]
+        for index,rank in enumerate(team):
+            local,requests,totals,info=_member(reports[rank],previous[rank] if previous else None,
+                    engine,team,index,sites[str(rank)],ids[0]['runtime']['capacity'])
+            require(order is None or order==local,'SUM_TP_SCHEDULE')
+            order=local
+            shards.append(info)
+        require(claimed.isdisjoint(requests),'SUM_DP_DUPLICATE')
+        claimed.update(requests)
+        schedule,start=order
+        steps=[step_result([reports[r]['receipts'][j] for r in team],'q4',j+1)
+               for j in range(start,len(schedule))]
+        changes=[item['changed'] for item in shards]
+        groups.append(dict(engine=engine,members=list(team),unique=len(totals),scheduled=sorted(totals.values()),
+                    batches=[len(s['counts']) for s in schedule[start:]],changed_by_shard=changes,
+                    changed_and_read=any(changes),shards=shards,boundary_reads=0,
+                    framework_sum=steps,native_proven=False))
+    return groups

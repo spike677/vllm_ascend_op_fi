@@ -5,6 +5,8 @@ the expert group nor the world roster determines local attention geometry.
 """
 import sys
 
+import torch
+
 from . import service_destination_site as destination, service_replay_site as replay
 from .environment import fingerprint
 from .quant_squeeze_v2 import require
@@ -13,7 +15,8 @@ from .service_catalogue import CONTRACTS, DESTINATION_NAME, MASS_NAME
 from .service_destination import Q4Destination
 from .service_destination_group import validate_group as validate_destination
 from .service_destination_read import ResidualRead
-from .service_local_roles import Inventory as LocalInventory, _proof, _Scheduled
+from .service_local_roles import Inventory as LocalInventory, _proof
+from .service_q4_row_extent import PrefixSchedule
 from .service_profiles import Q4
 from .service_qsa_replicas import local_group, runner_signature
 from .service_replay import Q4Replay
@@ -110,7 +113,14 @@ class Inventory(LocalInventory):
         return record,module,adapter
 
 
-class _DestinationRead(ResidualRead):
+class _Extent:
+    def physical_rows(self,info):
+        extent=self.live.axis['extent']
+        require(info[1]==extent['valid'],'PAIRED_ATTENTION_EXTENT')
+        return extent['physical']
+
+
+class _DestinationRead(_Extent,ResidualRead):
     def save(self,out,info,producer):
         super().save(out,info,producer)
         self.live.axis['producer']=producer
@@ -120,7 +130,7 @@ class _DestinationRead(ResidualRead):
         route=self.actual
         require('receipt' not in axis and route in self.routes,'DESTINATION_REPEAT')
         super().record_read(info,n,output,metrics,source)
-        axis['receipt']=dict(metrics,reader=route,valid=info[1])
+        axis['receipt']=dict(metrics,reader=route,valid=info[1],physical=n)
 
     def combine(self,base,*args,**kw):
         if self.expected is not None and self.in_step():
@@ -128,7 +138,7 @@ class _DestinationRead(ResidualRead):
         return super().combine(base,*args,**kw)
 
 
-class ReplicaDestination(_Scheduled,Q4Destination):
+class ReplicaDestination(PrefixSchedule,Q4Destination):
     inventory_type=Inventory
 
     def __init__(self,runner,module,inventory,spec,*,measure=False):
@@ -148,7 +158,7 @@ class ReplicaDestination(_Scheduled,Q4Destination):
         return result
 
 
-class _ReplayStep(ReplayStep):
+class _ReplayStep(_Extent,ReplayStep):
     def begin(self,query,positions,table,*,window=None):
         super().begin(query,positions,table,window=window)
         self.live.axis['first']=[positions[s.start] for s in self.scope['info'][0]]
@@ -160,7 +170,7 @@ class _ReplayStep(ReplayStep):
         require('parts' not in axis,'MASS_DUPLICATE_STEP')
         axis['parts']=[s['parts'][row] for row in sorted(s['parts'])]
         if not s['outputs']:
-            axis['receipt']=dict(valid=len(out),changed=0,changed_rows=0,reader=None,projected=False)
+            axis['receipt']=dict(valid=len(out),physical=self.physical_rows(s['info']),changed=0,changed_rows=0,reader=None,projected=False)
         return result
 
     def consumed(self,reader,output):
@@ -169,18 +179,43 @@ class _ReplayStep(ReplayStep):
 
     def record_read(self,info,n,output,metrics,source):
         axis=self.live.axis
-        require('receipt' not in axis and info[1]==n,'MASS_DUPLICATE_READER')
+        require('receipt' not in axis and self.physical_rows(info)==n,'MASS_DUPLICATE_READER')
         super().record_read(info,n,output,metrics,source)
-        axis['receipt']=dict(valid=n,reader=self.actual,projected=False,**metrics)
+        axis['receipt']=dict(valid=info[1],physical=n,reader=self.actual,projected=False,**metrics)
 
 
-class ReplicaReplay(_Scheduled,Q4Replay):
+class ReplicaReplay(PrefixSchedule,Q4Replay):
     inventory_type=Inventory
 
     def __init__(self,runner,module,inventory,spec,*,measure=False):
         self._start(runner,module,inventory,MASS_NAME,measure)
         super().__init__(runner,module,inventory,spec)
         self.path=_ReplayStep(self)
+
+    def attention(self,base,layer,query,kv_cache,attn_metadata,output,token_to_req,
+                  logical_positions,seq_lens):
+        result=super().attention(base,layer,query,kv_cache,attn_metadata,output,token_to_req,
+                                 logical_positions,seq_lens)
+        p=self.pending
+        if not self.path.in_step() or self.path.refused or p is None:
+            return result
+        try:
+            n=p['info'][1]
+            rows=self.path.physical_rows(p['info'])
+            require(len(output)==rows and output.is_contiguous() and output.dtype==torch.bfloat16
+                    and output.shape[1:]==p['source'].shape[1:],'MASS_PHYSICAL')
+            if rows!=n:
+                # The dispatch publishes only live rows. The gate reads the entire
+                # allocation, including the zero tail initialized by QSA.
+                require(not output[n:].count_nonzero().item(),'MASS_PADDING_SOURCE')
+                shadow=output.clone()
+                shadow[:n].copy_(p['private'])
+                require(torch.equal(output[n:].view(torch.int16),shadow[n:].view(torch.int16)),
+                        'MASS_PADDING_WRITE')
+                p.update(source=output,private=shadow)
+        except Exception as exc:
+            self.path.reject(exc)
+        return result
 
     def project(self,base,x,*args,**kwargs):
         pending=self.pending is not None and self.path.in_step()

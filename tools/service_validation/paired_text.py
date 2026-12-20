@@ -140,6 +140,9 @@ def _adapter(name):
     from fault_injection.b3 import service_head_replica as head
     if name in head.NAMES:
         return head
+    from fault_injection.b3 import service_tp_replica as tp
+    if name in tp.NAMES:
+        return tp
     from fault_injection.b3 import service_attention_replica as attention
     require(name in attention.NAMES,'TEXT_TASK')
     return attention
@@ -155,6 +158,10 @@ def _wave(owners,ids,name,reports,previous,sites):
     if name in HEAD:
         from .paired_head import summarize as head_summary
         return head_summary(owners,ids,name,reports,previous,sites)
+    from fault_injection.b3.service_tp_replica import NAMES as SUM
+    if name in SUM:
+        from .paired_tp import summarize as sum_summary
+        return sum_summary(owners,ids,name,reports,previous,sites)
     from fault_injection.b3.service_attention_replica import NAMES as ATTENTION
     if name in ATTENTION:
         from .paired_attention import summarize as attention_summary

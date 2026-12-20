@@ -63,12 +63,15 @@ class ResidualRead(TextOperand):
                 self.failure(exc)
         return out
 
+    def physical_rows(self,info):
+        return info[1]
+
     def save(self,out,info,producer):
         live=self.live
         p=live.pending
         require(p is not None and 'source' not in p and p['step']==live.steps and live.bound(),
                 'DESTINATION_STEP')
-        require(info[1]==len(out)==len(p['original']) and
+        require(info[1]==len(out) and len(p['original'])==self.physical_rows(info) and
                 out.untyped_storage().data_ptr()!=p['original'].untyped_storage().data_ptr(),
                 'DESTINATION_LIVE_LAYOUT')
         saved=capture(out,info[0],channels=live.channels,width=live.width,
@@ -105,7 +108,8 @@ class ResidualRead(TextOperand):
                     'DESTINATION_PROJECTED')
             info=self.frame(n)
             require(info==p['info'],'DESTINATION_OWNER_CHANGED')
-            arg,metrics=p['source'].operand(residual,info[0],channel=live.spec.gain-1,sample=info[-1])
+            arg,metrics=p['source'].operand(residual,info[0],channel=live.spec.gain-1,sample=info[-1],
+                                            physical_rows=self.physical_rows(info))
             tap=None if self.q4 else PostRead(live.post_op,projection,arg)
         except Exception as exc:
             self.failure(exc)

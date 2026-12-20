@@ -122,10 +122,13 @@ class ReplayStep(TextOperand):
             require(p['metrics']['used']==_hash(operand) and
                     p['metrics']['source']==_hash(p['source']),'MASS_READER_BYTES')
 
+    def physical_rows(self,info):
+        return info[1]
+
     def consumed(self,reader,output):
         p=self.live.pending
         require(p and p['read'] is None and output.dtype==torch.bfloat16
-                and output.shape[0]==p['info'][1], 'MASS_FIRST_READER')
+                and output.shape[0]==self.physical_rows(p['info']), 'MASS_FIRST_READER')
         p['read']=(reader,output)
         if p['info'][-1]:
             p['metrics'].update(reader=reader,after=_hash(output))

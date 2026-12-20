@@ -96,8 +96,14 @@ def ordinary_projection(layer, module, comm, q4, width, ordinal):
             'TP_NOT_ORDINARY')
 
 
-def expected_sources(model):
+def expected_sources(model, projection=None):
     result = dict(SOURCES[model])
+    if model == 'q4' and projection is not None:
+        # Both reviewed QSA files have the same o_proj -> HC path. This
+        # does not certify their different index projection dispatches.
+        from .service_qsa_input import PATHS
+        require(projection in PATHS, 'TP_GROUP_SOURCE')
+        result['projection'] = projection
     # The 0.32 V4.1 communicator inherits the reviewed implementation.
     # A subclass override (including patched 0.34) needs its own source review.
     if model == 'v41':
@@ -137,8 +143,8 @@ def candidate(runner, identity, spec):
                    reader=reader.combine_and_mix if q4 else reader.hc_post,
                    group=group.all_reduce, linear=module.forward,
                    base=DeviceCommunicatorBase.all_reduce, transport=comm.all_reduce)
-    expected = expected_sources(model)
     checked = {name:source(fn) for name,fn in methods.items()}
+    expected = expected_sources(model,checked['projection'])
     require(checked==expected and source(dist.all_reduce)==DIST, 'TP_SOURCE_DRIFT')
     require(type(comm).__name__=='NPUCommunicator'
             and comm.all_reduce.__func__ is type(comm).all_reduce
@@ -173,7 +179,7 @@ def validate_group(sites,members,spec, *, discovery_model=None):
             and plan['op']=='SUM' and plan['dtype']=='bf16' and plan['bits']==spec.gain==8
             and plan['step']=='local_absmax' and plan['unsharded_tokens'] is True
             and plan['consumer']==spec.role.reader(model), 'TP_DECISION')
-    expect=dict(expected_sources(model),dist=DIST)
+    expect=dict(expected_sources(model,plan['sources'].get('projection')),dist=DIST)
     require(plan['sources']==expect,'TP_GROUP_SOURCE')
     part=sites[0]['operands']['input_width']
     width=sites[0]['operands']['output_width']

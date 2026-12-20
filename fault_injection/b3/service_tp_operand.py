@@ -36,8 +36,27 @@ class Prepared:
                 and _hash(original) == self.original_sha256, 'TP_SOURCE_CHANGED')
 
 
-def prepare(original, rows, width, *, capture=None):
-    """Apply the existing primitive to the entire, unpadded physical operand."""
+def _domain(host, projected, valid):
+    """Bound the receipt, not the scale domain. The suffix is physically sent."""
+    rows, width = host.shape
+    require(type(valid) is int and 0 < valid <= rows, 'TP_VALID_PREFIX')
+    bits = host.view(torch.int16).flatten()
+    n = min(64, len(bits))
+    words = [int(bits[i*(len(bits)-1)//max(1,n-1)]) for i in range(n)]
+    def peak(part, start):
+        if not part.numel():
+            return None
+        pos = int(part.abs().view(torch.int16).flatten().argmax()) + start*width
+        return dict(index=pos, word=int(bits[pos]), send=int(projected.view(torch.int16).flatten()[pos]))
+    def changes(start, end):
+        return int((host[start:end].view(torch.int16) != projected[start:end].view(torch.int16)).sum())
+    return dict(valid=valid, padding=rows-valid, words=words,
+                valid_peak=peak(host[:valid],0), padding_peak=peak(host[valid:],valid),
+                valid_changed=changes(0,valid), padding_changed=changes(valid,rows))
+
+
+def prepare(original, rows, width, *, capture=None, valid_rows=None):
+    """Apply the existing primitive to the entire physical operand once."""
     require(type(rows) is int and type(width) is int and min(rows, width) > 0
             and rows * width <= MAX_ELEMENTS, 'TP_BUFFER_BUDGET')
     require(isinstance(original, torch.Tensor) and original.layout == torch.strided
@@ -58,6 +77,10 @@ def prepare(original, rows, width, *, capture=None):
             and _hash(private) == digest, 'TP_PRIVATE_SEND')
     source_sha = _hash(host)
     evidence = None if capture is None else capture(host, original.data_ptr())
+    if valid_rows is not None:
+        require(capture is None, 'TP_CAPTURE_PROTOCOL')
+        evidence = _domain(host, projected, valid_rows)
+        require(evidence['valid_changed'] + evidence['padding_changed'] == bits_changed, 'TP_DOMAIN_CHANGED')
     return Prepared(private, source_sha, digest, struct.pack('>f', step).hex(), bits_changed, evidence)
 
 
@@ -107,7 +130,7 @@ def cpu_exchange(group, record):
     return [bytes(v.tolist()) for v in peers]
 
 
-def decide(source, group, key, step, rows, width, eligible, *, exchange=cpu_exchange, capture=None):
+def decide(source, group, key, step, rows, width, eligible, *, exchange=cpu_exchange, capture=None, valid_rows=None):
     """Return a private input only after unanimous agreement.
 
     Local data errors become a negative vote. A transport error or a stale
@@ -119,7 +142,7 @@ def decide(source, group, key, step, rows, width, eligible, *, exchange=cpu_exch
     item, failure = None, None
     if eligible is True:
         try:
-            item = prepare(source, rows, width, capture=capture)
+            item = prepare(source, rows, width, capture=capture, valid_rows=valid_rows)
             item.verify_source(source)
         except Exception as exc:
             item = None

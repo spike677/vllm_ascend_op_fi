@@ -20,7 +20,7 @@ def residual(step,site):
             p['heads']==site['operands']['heads'] and p['head_dim']==d['head_dim']
             and p['selected_heads']*d['head_dim']==p['columns']==cols
             and p['channel']==d['channel'] and p['channels']==d['channels']
-            and p['untouched']==n*(p['channels']*p['width']-cols)
+            and p['untouched']==p['physical']*p['channels']*p['width']-n*cols
             and p['original_written'] is False and p['producer_pointer_changed'] is False
             and natural(p['changed_rows']) and natural(p['changed']) and
             p['changed_rows']<=n and p['changed_rows']<=p['changed']<=p['changed_rows']*cols,
@@ -82,7 +82,7 @@ def _member(name,rank,engine,capacity,report,prior,site):
     axis=report['replica_axis']
     steps=axis['steps']
     require(report['first_failure'] is None and report['pins']>0 and not report['idle']
-            and report['persistent_writes']==report['missing']==report['rejected']==report['padding']==0
+            and report['persistent_writes']==report['missing']==report['rejected']==0
             and axis['engine']==engine and axis['omitted']==0 and natural(axis['no_forward'])
             and natural(axis['dummy']) and report['steps']==len(steps)
             and report['mode']==spec.mode and report['gain']==spec.gain
@@ -99,7 +99,7 @@ def _member(name,rank,engine,capacity,report,prior,site):
     old_keys=set()
     totals,producers,deliveries,skips=Counter(),Counter(),Counter(),Counter()
     routes,after=Counter(),Counter()
-    hits=readers=changes=0
+    hits=readers=changes=padding=0
     for j,s in enumerate(steps):
         keys,slots,lens,first=(s[k] for k in ('requests','slots','counts','first'))
         require(0<len(keys)==len(set(keys))==len(slots)==len(set(slots))==len(lens)==len(first)<=capacity
@@ -108,10 +108,18 @@ def _member(name,rank,engine,capacity,report,prior,site):
         for k,slot,n,offset in zip(keys,slots,lens,first,strict=True):
             require(natural(offset) and positions.get(k,(slot,offset))==(slot,offset),'PAIRED_ATTENTION_POS')
             positions[k]=(slot,offset+n)
-        order.append((keys,slots,lens,first))
+        ext=s['extent']
+        physical=ext['physical']
+        n=sum(lens)
+        width=len(site['dispatch']['group'])
+        require(natural(physical) and physical in (n,((n+width-1)//width)*width)
+                and ext==dict(valid=n,physical=physical,padding=physical-n)
+                and s['receipt']['physical']==physical,'PAIRED_ATTENTION_PADDING')
+        order.append((keys,slots,lens,first,physical))
         delta,reader,paths=(residual if name==DESTINATION_NAME else replay)(s,site)
         if reader:
             readers+=len(keys)
+            padding+=physical-n
             deliveries[reader]+=1
         producers.update(paths)
         hits+=int(delta>0)
@@ -126,12 +134,13 @@ def _member(name,rank,engine,capacity,report,prior,site):
             routes.update(paths)
             if reader:
                 after[reader]+=1
-    require(report['readers']==readers and report['deliveries']==dict(deliveries)
+    require(report['readers']==readers and report['padding']==padding and report['deliveries']==dict(deliveries)
             and report['skipped']==dict(skips) and (name!=MASS_NAME or report['producers']==dict(producers))
             and report['attempts']==dict(attempts=len(steps),consumed=len(steps),failed=0,
                                       hits=hits,skips=len(steps)-hits),'PAIRED_ATTENTION_COUNTERS')
     return (order,start),set(positions),totals,dict(rank=rank,changed=changes,produced=dict(routes),
-                readers=dict(after),dummy=axis['dummy'],no_forward=axis['no_forward'])
+                readers=dict(after),physical_rows=sum(s[-1] for s in order[start:]),
+                valid_rows=sum(totals.values()),dummy=axis['dummy'],no_forward=axis['no_forward'])
 
 
 def summarize(owners,ids,name,reports,previous,sites):

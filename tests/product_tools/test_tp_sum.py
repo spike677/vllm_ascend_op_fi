@@ -117,8 +117,8 @@ class SumRun(unittest.TestCase):
         models=NS(get_tp_group=lambda:group)
         stamp=dict(service='s',owner='o',generation=2,action='enable')
         comm.async_op=mode=='async'
-        def vote(src,tp,key,step,rows,width,eligible,*,capture=None):
-            return decide(src,tp,key,step,rows,width,eligible,capture=capture,exchange=lambda g,r:
+        def vote(src,tp,key,step,rows,width,eligible,**options):
+            return decide(src,tp,key,step,rows,width,eligible,**options,exchange=lambda g,r:
                           [r,ballot(g.ranks,6,key,step,src.shape,mode!='peer')])
         with ExitStack() as ctx:
             ctx.enter_context(patch.dict(sys.modules,{'vllm.distributed.parallel_state':models}))
@@ -167,6 +167,10 @@ class SumRun(unittest.TestCase):
                     self.assertEqual(report['attempts']['hits'],2)
                     self.assertIsNone(report['first_failure'])
                     self.assertFalse(report['native_proven'])
+                    if q4:
+                        for row in report['receipts']:
+                            self.assertEqual(row['source_sample']['valid'],row['rows'])
+                            self.assertEqual(row['source_sample']['padding_changed'],0)
                 else:
                     self.assertEqual(report['attempts']['failed'],1)
                     self.assertEqual(report['attempts']['hits'],0)

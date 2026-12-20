@@ -54,7 +54,7 @@ def step_result(rows, model, step):
                 received=rows[0]["received"]["sha256"])
 
 
-def trace(report, group, ordinal, name, model):
+def trace(report, group, ordinal, name, model, *, paired=False):
     spec = CONTRACTS[TP_NAME]
     events = report["receipts"]
     check(report["group"] == group and all(type(r) is int for r in report["group"])
@@ -68,7 +68,8 @@ def trace(report, group, ordinal, name, model):
           and report["missing"] == report["refusals"] == 0
           and attempts["consumed"] == report["sums"] == report["unchanged_sources"]
           == report["readers"] == report["steps"] == len(events)
-          and attempts["hits"] == sum(x["changed"]>0 for x in events)
+          and attempts["hits"] == sum((x["source_sample"]["valid_changed"] if paired else x["changed"])>0
+                                     for x in events)
           and report["changed_elements"] == sum(x["changed"] for x in events), "LOCAL_TP_STEPS")
     check(report["membership_sha256"] == sha256("".join(x["request"] for x in events).encode()).hexdigest()
           and report["digest"] == sha256("".join(x["received"]["sha256"] for x in events).encode()).hexdigest(),

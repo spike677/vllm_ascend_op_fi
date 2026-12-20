@@ -154,7 +154,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('ROLES_SOURCE_DRIFT_'+src)
         if dp_attention:
-            for src in ('service_attention_replica','service_local_roles','service_destination',
+            for src in ('service_attention_replica','service_q4_row_extent','service_local_roles','service_destination',
                         'service_destination_site','service_destination_group','service_destination_ops',
                         'service_destination_read','service_replay','service_replay_step',
                         'service_replay_pages','service_replay_ops','service_replay_site','service_catalogue'):

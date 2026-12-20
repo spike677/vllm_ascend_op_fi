@@ -142,6 +142,15 @@ class TPSum:
                 self.reject(exc)
         return out
 
+    def row_mapping(self,rows):
+        # The original isolated protocol requires an unpadded operand. Keep
+        # its scope, but capture the same per-rank peaks as paired Qwen4.
+        options = dict(valid_rows=rows) if self.q4 and self.watch.probe is None else {}
+        return (*active_map(self.frame,rows), options)
+
+    def committed_reader(self,row):
+        return row['changed']
+
     def collective(self,base,input_,*args,**kwargs):
         if self.thread!=threading.get_ident() or not self.linear or not self.projecting:
             return base(input_,*args,**kwargs)
@@ -150,8 +159,9 @@ class TPSum:
         eligible = False
         request = 'unproven'
         count = 0
+        options = {}
         try:
-            request,count = active_map(self.frame,rows)
+            request,count,options = self.row_mapping(rows)
             eligible = (not args and not kwargs and not self.seen and not self.first_failure
                         and self.bound())
         except Exception as exc:
@@ -161,7 +171,7 @@ class TPSum:
         # missing peer with an unchanged local call or reissue the original SUM.
         capture = self.watch.probe.source if self.watch.probe is not None and len(self.receipts)<32 else None
         item,reason = decide(input_,self.tp,self.operation+request,max(self.steps,1),rows,width,
-                             eligible,capture=capture)
+                             eligible,capture=capture,**options)
         if item is None:
             self.refusals += 1
             self.reject(reason)
@@ -202,7 +212,8 @@ class TPSum:
             self.completed+=1
             self.batches[row['members']]+=1
             self.changed_elements+=row['changed']
-            self.stats.record('CHANGED' if row['changed'] else 'UNCHANGED',step=self.steps)
+            changed = self.committed_reader(row)
+            self.stats.record('CHANGED' if changed else 'UNCHANGED',step=self.steps)
             self.trace.update(row['request'].encode())
             self.trace_sum.update(row['received']['sha256'].encode())
             if len(self.receipts)<32:

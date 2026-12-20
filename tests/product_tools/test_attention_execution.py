@@ -44,7 +44,9 @@ class Backend:
         pass
 
     def _dispatch_qsa(self,layer,q,caches,meta,output,ids,pos,lengths):
-        size=len(q)
+        size=meta.num_actual_tokens
+        output[size:].zero_()
+        q,output=q[:size],output[:size]
         union=size==1
         groups=[int(k+1)//4 for k in pos] if not union else [(int(lengths[0])+3)//4]
         indices=torch.arange(max(groups),dtype=torch.int32).view(1,1,-1).expand(1,len(groups),-1)
@@ -70,13 +72,18 @@ class Attention(fixture.Owner):
         self.o_proj=nn.Identity()
 
     def forward(self,pos):
-        n=len(pos)
-        meta=NS(num_actual_tokens=n,block_table=torch.tensor([[1]]))
+        live=len(pos)
+        n=live+live%2
+        meta=NS(num_actual_tokens=live,block_table=torch.tensor([[1]]))
         q=torch.ones(n,self.num_heads,256,dtype=torch.bfloat16)
         k=torch.ones(2,128,self.num_kv_heads,256,dtype=q.dtype)
-        x=self.impl._dispatch_qsa(self,q,(k,k.clone()),meta,torch.empty_like(q),
+        x=torch.empty_like(q)
+        self.impl._dispatch_qsa(self,q,(k,k.clone()),meta,x,
                            torch.zeros_like(pos),pos,pos[-1:]+1)
         y=x.flatten(1)
+        if getattr(self,'hot',False):
+            torch.ops.vllm.qwen4_exp_ascend_qsa_sigmoid_mul_(y,torch.zeros_like(y),n)
+            return self.o_proj(y)
         return self.o_proj(y*torch.sigmoid(torch.zeros_like(y)))
 
 
@@ -89,11 +96,15 @@ class Layer(nn.Module):
         self.mlp_hyper_connection=HC()
 
     def forward(self,pos):
-        x=torch.zeros(len(pos),4096,dtype=torch.bfloat16)
+        n=len(pos)
+        x=torch.zeros(n+n%2,4096,dtype=torch.bfloat16)
         old,_=self.attn_hyper_connection.combine_and_mix(x,x[:,:2048])
+        old[n:,:8]=float('nan')
+        old[n:,8:24]=-0.
+        before=old.view(torch.int16).clone()
         value=self.self_attn(pos)
         result=self.mlp_hyper_connection.combine_and_mix(old,value[:,:2048].clone())[0]
-        assert not torch.count_nonzero(old)
+        assert torch.equal(before,old.view(torch.int16))
         return result
 
 
@@ -125,6 +136,12 @@ class Runner(fixture.Runner):
         modules[r.GBSA].generic_block_sparse_attention=modules[r.NATIVE].generic_block_sparse_attention=generic
         modules[r.GBSA].prepare_qsa_gbsa_inputs=modules[r.INPUTS].prepare_qsa_gbsa_inputs=generic
         self.loaded=modules
+
+    def prepare_inputs(self,s):
+        b=super().prepare_inputs(s)
+        b.num_tokens_after_padding=b.num_tokens+b.num_tokens%2
+        b.is_padding=torch.arange(b.num_tokens_after_padding)>=b.num_tokens
+        return b
 
     def execute_model(self,s,dummy_run=False,is_profile=False):
         if dummy_run:
@@ -197,6 +214,8 @@ class Entry(common.Entry):
             refused(lambda t:t.reverse())
             refused(lambda t:last(t)['first'].__setitem__(0,77))
             refused(lambda t:last(t)['slots'].__setitem__(0,32))
+            refused(lambda t:last(t)['extent'].update(padding=0))
+            refused(lambda t:last(t)['receipt'].update(physical=1))
             if name==a.DESTINATION_NAME:
                 refused(lambda t:last(t)['receipt'].update(untouched=0))
             else:
@@ -237,3 +256,67 @@ class Entry(common.Entry):
             self.assertFalse(r['ownership']['complete'])
             self.assertEqual(r['ownership']['source_heads'],[0,8])
             self.assertEqual(r['ownership']['local_heads'],[0,16])
+
+    def test_odd_batch_padding_and_gaps(self):
+        from fault_injection.b3.service_q4_row_extent import row_extent
+        for n in (1,2,3,4,5,31,32):
+            count=n+n%2
+            b=NS(num_tokens=n,num_tokens_after_padding=count,is_padding=torch.arange(count)>=n)
+            self.assertEqual(row_extent(b,n,2),dict(physical=count,valid=n,padding=count-n))
+            b.is_padding[0]=True
+            with self.assertRaisesRegex(ValueError,'Q4_PHYSICAL_ROWS'):
+                row_extent(b,n,2)
+            b.is_padding=torch.arange(count)>=n
+            if n!=count:
+                b.is_padding[-1]=False
+                with self.assertRaisesRegex(ValueError,'Q4_PHYSICAL_ROWS'):
+                    row_extent(b,n,2)
+            b.num_tokens_after_padding=count+2
+            b.is_padding=torch.arange(count+2)>=n
+            with self.assertRaisesRegex(ValueError,'Q4_PHYSICAL_ROWS'):
+                row_extent(b,n,2)
+
+    def test_inplace_gate_with_padding(self):
+        lib=torch.library.Library('vllm','FRAGMENT')
+        op='qwen4_exp_ascend_qsa_sigmoid_mul_'
+        lib.define(op+'(Tensor(a!) x, Tensor gate, int count) -> ()')
+        self.addCleanup(lib._destroy)
+        def hot(x,gate,count):
+            self.assertEqual(x.shape,gate.shape)
+            self.assertEqual(len(x),count)
+            self.assertEqual(count%2,0)
+            self.assertFalse(x[-1].count_nonzero() if count>2 else False)
+            x.mul_(gate.sigmoid())
+        lib.impl(op,hot,'CPU')
+        for r in self.case.runners:
+            r.owner.hot=True
+        result=paired_text.execute_entry(self,**self.variant(a.MASS_NAME),program='dcat')
+        self.assertTrue(result['triggered'] and result['state_restored'])
+        shards=[s for w in result['waves'] for g in w['groups'] for s in g['shards'] if s['valid_rows']]
+        self.assertTrue(shards)
+        self.assertTrue(all(s['physical_rows']>s['valid_rows'] and
+                            set(s['readers'])=={'vllm::'+op} for s in shards))
+
+    def test_late_owner_change_and_cross_group(self):
+        name=a.DESTINATION_NAME
+        kwargs=self.variant(name)
+        paired_text.execute_entry(self,**kwargs,program='dcat')
+        tag='dcat-'+kwargs['public'].split('.')[-1]+'-query-2'
+        actual=self.doc(tag)
+        view=copy.deepcopy(actual)
+        view['ranks'][-1]['boot']='a'*32
+        with self.assertRaises(ValueError):
+            paired_text.cycle(lambda k:view if k==tag else self.doc(k),[self.view],self.doc('permit-scope'),
+                              name,kwargs['public'],'dcat',self.case.owners)
+        ranks=actual['ranks']
+        values={r['rank']:copy.deepcopy(r['value']['report']) for r in ranks}
+        teams=self.case.owners.tp
+        records={str(r['rank']):r['sites'][name] for r in self.view['sites']}
+        src=values[teams[0][0]]['replica_axis']['steps'][0]['requests'][0]
+        for rank in teams[1]:
+            steps=values[rank]['replica_axis']['steps']
+            key=steps[0]['requests'][0]
+            for s in steps:
+                s['requests']=[src if k==key else k for k in s['requests']]
+        with self.assertRaisesRegex(ValueError,'PAIRED_ATTENTION_DP'):
+            paired_text._wave(self.case.owners,self.case.ids,name,values,None,records)
