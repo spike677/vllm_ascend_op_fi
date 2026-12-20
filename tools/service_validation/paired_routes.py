@@ -242,7 +242,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     from . import paired_images
     case=getattr(io,'image_binding',None)
     if case is None:
-        paired.check_route_permit(apis,census,variant,permit)
+        paired.check_route_permit(apis,census,variant,permit,wire=paired.grant_bytes(doc))
         label,argv=commands(variant,public,program)
         check_catalogue(doc,apis[0],permit,variant,public)
         samples=_waves(variant)

@@ -88,6 +88,13 @@ class Replay(unittest.TestCase):
         view=dict(identity=c.ids,sites=[dict(ok=True,rank=r['rank'],boot=r['boot'],
                    sites={self.name:r}) for r in self.sites])
         self.assertEqual(len(review.bindings([view],c.owners,self.name,grant)),4)
+        raw=json.dumps(scope,indent=1).encode()+b'\n'
+        original=dict(scope,sha256=hashlib.sha256(raw).hexdigest())
+        self.assertEqual(len(review.bindings([view],c.owners,self.name,original,wire=raw)),4)
+        with self.assertRaisesRegex(ValueError,'TEXT_GRANT'):
+            review.bindings([view],c.owners,self.name,original,wire=raw.rstrip())
+        with self.assertRaisesRegex(ValueError,'TEXT_GRANT'):
+            review.bindings([view],c.owners,self.name,dict(original,expires=False),wire=raw)
         grant['targets'][self.name][str(c.rank[2])]='9'*64
         with self.assertRaisesRegex(ValueError,'GRANT'):
             review.bindings([view],c.owners,self.name,grant)

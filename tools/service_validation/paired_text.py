@@ -5,7 +5,7 @@ from collections import defaultdict
 
 from . import dedicated_effects as effects, visual_cases as cases
 from .dedicated_review import require, check_members, switch
-from .paired_q4 import audit
+from .paired_q4 import audit,grant_bytes,verify_grant
 
 
 def natural(x):
@@ -176,7 +176,7 @@ def _wave(owners,ids,name,reports,previous,sites):
     return summarize(owners,ids,name,reports,previous)
 
 
-def bindings(apis,owners,name,permit):
+def bindings(apis,owners,name,permit,*,wire=None):
     verify_sites=_adapter(name).verify_sites
     view,=apis
     ids=view['identity']
@@ -186,11 +186,9 @@ def bindings(apis,owners,name,permit):
                 for s in rows),'TEXT_DISCOVERY')
     verify_sites(rows,owners,ids,name)
     targets={str(r):s['witness'] for r,s in zip(owners.members,rows)}
-    expected=dict(permit)
-    sha=expected.pop('sha256')
-    require(expected['scope']=='isolated-development' and expected['targets'][name]==targets and
-            expected['boots']==dict(zip(map(str,owners.members),owners.boots)) and
-            hashlib.sha256(json.dumps(expected,sort_keys=True).encode()).hexdigest()==sha,'TEXT_GRANT')
+    require(permit['targets'][name]==targets and permit['boots']==dict(
+                zip(map(str,owners.members),owners.boots,strict=True)),'TEXT_GRANT')
+    verify_grant(permit,wire,'TEXT_GRANT')
     return {str(s['rank']):s for s in rows}
 
 
@@ -307,7 +305,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
     cfe=program=='dcatpfi-registry'
     label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
     view,=apis=field_views(doc,apis,name)
-    sites=bindings(apis,owners,name,permit)
+    sites=bindings(apis,owners,name,permit,wire=grant_bytes(doc))
     def command(phase,verb):
         key=label+'-'+phase
         raw=doc(key)
@@ -395,7 +393,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     owners=Owners.bind(census,view['identity'])
     permit=io.doc('permit-scope')
     view,=apis=field_views(io.doc,apis,variant)
-    sites=bindings(apis,owners,variant,permit)
+    sites=bindings(apis,owners,variant,permit,wire=grant_bytes(io.doc))
     require(permit['expires']>time.time() and service_public_names()[public]['internal_name']==variant,
             'TEXT_FIELD_SCOPE')
     label=route_label(public,program)

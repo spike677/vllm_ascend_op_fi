@@ -247,7 +247,7 @@ class ResidentCases(unittest.TestCase):
         data['show']['ranks'][1]['value']['recipe']['gain']=96
         self.assertRaisesRegex(ValueError,'COLUMN_PACKED_CONTRACT',review.replay,**data,variant=ep.W4_CODE)
 
-    def through_cli(self,registry,name=ep.SCALE_NAME):
+    def through_cli(self,registry,name=ep.SCALE_NAME,*,capture=None):
         from types import SimpleNamespace as NS
         from copy import copy
         from test_dedicated_wide import in_process
@@ -376,19 +376,23 @@ class ResidentCases(unittest.TestCase):
         self.enterContext(patch.dict(os.environ,DCAT_B3_OPERATIONS=str(root/'ops')))
         os.environ.pop('DCAT_CAPABILITY_DEPLOYMENT',None)
         def command(cli,verb,*args):
+            from dcatpfi_tools.records import section
+            selector=section(public) if registry and capture is not None else public
             captured=StringIO()
             requests=[]
             def transport(action,payload):
                 requests.append(action)
                 return run(action,**payload)
             with redirect_stdout(captured):
-                code=cli.main([verb,public,*args],names={public},transport=transport)
+                code=cli.main([verb,selector,*args],names={public},transport=transport)
             if verb in ('query','status'):
                 self.assertEqual(requests,['status'])
                 self.assertIn('逐层读者记录',captured.getvalue())
             out=captured.getvalue()
             receipt=Path(out.split('JSON_FILE=')[-1].strip())
             self.assertEqual(receipt.parent,(root/'ops'))
+            if capture is not None:
+                capture([verb,selector,*args],code,receipt)
             result=json.loads(receipt.read_text(encoding='utf8'))
             self.assertEqual(code,result['exit_code'])
             if code in (0,5):
@@ -398,6 +402,8 @@ class ResidentCases(unittest.TestCase):
         listing=StringIO()
         with redirect_stdout(listing):
             rc=cli.main(['list'],names={public},transport=lambda action,payload:run(action,**payload))
+        if capture is not None:
+            capture(['list'],rc,Path(listing.getvalue().split('JSON_FILE=')[-1].strip()))
         self.assertEqual(rc,0,listing.getvalue()[:220])
         self.assertIn(public,listing.getvalue())
         self.assertIn('重启',listing.getvalue())

@@ -1,7 +1,5 @@
 """Field capture for the prebound QSA and visual tasks, without issuing grants."""
 from dataclasses import dataclass
-import hashlib
-import json
 
 from dcatpfi_tools.records import section
 from dcatpfi_tools.service_replica_target import visual_target
@@ -48,15 +46,8 @@ def bind(view,census,owners,row,grant,*,wire=None):
             and grant['boots']==dict(zip(map(str,owners.members),owners.boots,strict=True))
             and name in grant['targets'] and set(grant['targets'])<=set(SCOPES[task]),
             'PAIRED_IMAGE_GRANT')
-    data=dict(grant)
-    digest=data.pop('sha256')
-    # The controller pins the byte stream. Older trial archives retained
-    # only the canonical JSON digest. New captures also retain the wire form.
-    from fault_injection.b3.service_admission import _unique
-    if wire is None:
-        wire=json.dumps(data,sort_keys=True).encode()
-    require(type(wire) is bytes and len(wire)<=65536 and hashlib.sha256(wire).hexdigest()==digest
-            and json.loads(wire,object_pairs_hook=_unique)==data,'PAIRED_IMAGE_GRANT_SHA')
+    paired_q4.verify_grant(grant,wire,'PAIRED_IMAGE_GRANT_SHA')
+    digest=grant['sha256']
     check_members(view['sites'],owners.members,owners.boots,worker=True)
     records={s['rank']:s['sites'][name] for s in view['sites']}
     require(grant['targets'][name]=={str(r):s['witness'] for r,s in records.items()}

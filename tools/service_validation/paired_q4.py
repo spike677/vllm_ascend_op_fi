@@ -129,18 +129,44 @@ def route_scope(apis,census,selected):
     return dict(boots=dict(zip(map(str,owners.members),owners.boots,strict=True)),targets=targets)
 
 
-def check_route_permit(apis,census,variant,record):
-    """Reconcile the original receipt, never mint or renew a grant on replay."""
+def grant_bytes(doc):
+    """Absent only in legacy records that pinned canonical JSON."""
+    try:
+        record=doc('permit-wire')
+    except (KeyError,FileNotFoundError):
+        return None
+    require(type(record) is dict and set(record)=={'text'} and type(record['text']) is str,
+            'PAIRED_GRANT_RECORD')
+    return record['text'].encode('utf8')
+
+
+def verify_grant(record,wire,reason):
+    """Reconcile a retained file, not a new authorization or expiry check."""
     import hashlib
     import json
+    from fault_injection.b3.service_admission import _unique
+    data=dict(record)
+    digest=data.pop('sha256')
+    require(set(data)=={'scope','boots','targets','expires'} and
+            data['scope']=='isolated-development' and type(data['expires']) is int,reason)
+    canonical=json.dumps(data,sort_keys=True,allow_nan=False)
+    if wire is None:
+        wire=canonical.encode()
+    require(type(wire) is bytes and 0<len(wire)<=65536 and hashlib.sha256(wire).hexdigest()==digest,
+            reason)
+    parsed=json.loads(wire,object_pairs_hook=_unique)
+    require(json.dumps(parsed,sort_keys=True,allow_nan=False)==canonical,reason)
+
+
+def check_route_permit(apis,census,variant,record,*,wire=None):
+    """Reconcile the original receipt, never mint or renew a grant on replay."""
     require(set(record)=={'boots','targets','scope','expires','sha256'}
             and record['scope']=='isolated-development' and type(record['expires']) is int
             and variant in record['targets'],'PAIRED_PERMIT')
     expected=route_scope(apis,census,record['targets'])
     require(record['boots']==expected['boots'] and record['targets']==expected['targets'],
             'PAIRED_PERMIT_TARGETS')
-    raw=json.dumps(dict(expected,scope=record['scope'],expires=record['expires']),sort_keys=True).encode()
-    require(hashlib.sha256(raw).hexdigest()==record['sha256'],'PAIRED_PERMIT_SHA')
+    verify_grant(record,wire,'PAIRED_PERMIT_SHA')
 
 
 def audit(status,apis):
@@ -230,7 +256,7 @@ def review(doc,*,run,installed,expected,public,variant,weight_layers=None):
     from fault_injection.b3.service_expert_binding import ROUTE_NAMES
     expert=variant in ROUTE_NAMES or stack_scope(apis,variant)
     if expert:
-        check_route_permit(apis,census,variant,permit)
+        check_route_permit(apis,census,variant,permit,wire=grant_bytes(doc))
     cycles=[cycle(doc,apis,permit,variant=variant,public=public,program=program,
                   owners=owners,weight_layers=weight_layers)
             for program in ('dcat','dcatpfi-registry')]

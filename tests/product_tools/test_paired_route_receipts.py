@@ -72,6 +72,15 @@ class Replay(unittest.TestCase):
             paired.check_route_permit(self.apis,self.census,ROUTE_NAMES[0],doc)
         record=dict(body,sha256=digest)
         validate(record)
+        wire=json.dumps(body,indent=2).encode()+b'\n'
+        original=dict(body,sha256=hashlib.sha256(wire).hexdigest())
+        paired.check_route_permit(self.apis,self.census,ROUTE_NAMES[0],original,wire=wire)
+        for invalid in (None,wire.rstrip(),wire+b' '):
+            with self.assertRaisesRegex(ValueError,'PAIRED_PERMIT_SHA'):
+                paired.check_route_permit(self.apis,self.census,ROUTE_NAMES[0],original,wire=invalid)
+        duplicate=b'{"scope":"isolated-development",'+wire[1:]
+        with self.assertRaisesRegex(ValueError,'DUPLICATE_FIELD'):
+            paired.verify_grant(dict(original,sha256=hashlib.sha256(duplicate).hexdigest()),duplicate,'BAD')
         with self.assertRaisesRegex(ValueError,'PAIRED_PERMIT_SHA'):
             validate(dict(record,expires=11))
         record['targets'][ROUTE_NAMES[1]].pop('11')

@@ -7,6 +7,7 @@ import argparse
 from hashlib import sha256
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -42,7 +43,7 @@ def selected(directory,implementation,version):
 
 def parser():
     cli=argparse.ArgumentParser(allow_abbrev=False)
-    cli.add_argument('operation',choices=('check','collect','audit'))
+    cli.add_argument('operation',choices=('check','collect','audit','audit-held'))
     cli.add_argument('--export',type=Path,required=True)
     cli.add_argument('--installed',required=True)
     cli.add_argument('--run')
@@ -50,6 +51,7 @@ def parser():
     cli.add_argument('--program',choices=('dcat','dcatpfi-registry','gdn-preflight'))
     cli.add_argument('--serve-argv',type=Path)
     cli.add_argument('--receipts',type=Path)
+    cli.add_argument('--replacement',type=Path)
     cli.add_argument('--output',type=Path,required=True)
     return cli
 
@@ -77,22 +79,32 @@ def run(ns):
     software=installed_files()
     require(software['sha256']==ns.installed,'COLLECT_INSTALL')
     rows,plan=selected(ns.export,ns.installed,software['version'])
+    require(ns.replacement is None or ns.operation=='audit-held','COLLECT_ONLY_HELD')
     if ns.operation=='check':
         require(all(x is None for x in (ns.program,ns.run,ns.public,ns.serve_argv,ns.receipts)),
                 'COLLECT_STATIC_ONLY')
         return plan
-    require(plan['entry']=='DEDICATED','COLLECT_RESTART_SEPARATE')
+    held=ns.operation=='audit-held'
+    if held:
+        require(plan['entry']=='RESTART_REQUIRED' and ns.receipts and
+                ns.program in ('dcat','dcatpfi-registry'),'COLLECT_HELD')
+    else:
+        require(plan['entry']=='DEDICATED','COLLECT_RESTART_SEPARATE')
     require(ns.run and ns.public in plan['public'] and ns.serve_argv,'COLLECT_TARGET')
     if ns.operation=='audit':
         require(ns.receipts and ns.program is None,'COLLECT_ARCHIVE')
-    else:
+    elif not held:
         require(ns.receipts is None and ns.program and worker.environment().name==ns.run,
                 'COLLECT_LOCAL')
     argv=ns.serve_argv.read_bytes()
     opts,cfg=launch(json.loads(argv))
     case,=[item for item in rows if item['public']==ns.public]
     args=dict(run=ns.run,installed=ns.installed,public=ns.public)
-    if ns.operation=='audit':
+    if held:
+        from .paired_hold_review import review
+        result=review(ns.receipts,row=case,program=ns.program,run=ns.run,installed=ns.installed,
+                      expected=paired_q4.configuration(opts,cfg),replacement=ns.replacement)
+    elif ns.operation=='audit':
         require((ns.receipts/'field/commands.json').read_bytes()==(ns.export/'commands.json').read_bytes()
                 and (ns.receipts/'field/paired.cfe').read_bytes()==(ns.export/'paired.cfe').read_bytes(),
                 'COLLECT_EXPORT_DRIFT')
@@ -106,6 +118,17 @@ def run(ns):
                 argv_sha256=sha256(argv).hexdigest(),result=result)
 
 
+def failure(operation,error):
+    label=str(error) if isinstance(error,ValueError) else ''
+    guard=label if re.fullmatch('[A-Z][A-Z0-9_]{2,79}',label) else None
+    advice={'check':'verify_installed_artifact_and_export',
+            'collect':'keep_isolated_reconcile_all_workers_before_retry',
+            'audit':'verify_original_receipts_and_service_identity',
+            'audit-held':'keep_held_verify_original_and_replacement_separately'}
+    return dict(failed=True,operation=operation,error=type(error).__name__,reason=guard,
+                next_check=advice[operation],qualification_granted=False)
+
+
 def main():
     opts=parser().parse_args()
     require(sys.flags.isolated and not os.environ.get('PYTHONPATH'),'COLLECT_CLEAN_RUNTIME')
@@ -114,7 +137,6 @@ def main():
         try:
             data=json.dumps(run(opts),sort_keys=True,allow_nan=False)
         except BaseException as error:
-            json.dump(dict(failed=True,operation=opts.operation,error=type(error).__name__,
-                           qualification_granted=False),target)
+            json.dump(failure(opts.operation,error),target)
             raise
         target.write(data+'\n')

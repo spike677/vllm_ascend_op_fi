@@ -63,3 +63,19 @@ python3 -I q4-validation.pyz check --export "$EXPORT" --installed "$INSTALL_SHA"
 核对 Windows 离库安装、A2 和 A3 参考镜像。两个镜像均在无网络无设备环境核 14 个任务、132 条字面动作，配置回执逐项一致。原生参数解析为单 API、双引擎、TP2、EP、容量 32，保留 AnomalyMiddleware 和独立入口。异步参数由框架决定，运行时需核全员生效值。解析未加载模型、业务类或 ELF，也没有调用注入。
 
 在另行获准、已完成绑定并持有本代许可的专用实例中，`collect` 只采集一个公开名和一个命令入口。须同时给出 `--run`、`--public`、`--program` 和 `--serve-argv`。最后一项是原生启动命令的 JSON 字符串数组，前两项为 `vllm` 和 `serve`。所有命令仍须指定上述导出、安装摘要和新的报告文件。GDN 需要延迟读取时先用 `gdn-preflight` 在未签发许可时验证。正式双入口分别指定 `dcat`、`dcatpfi-registry`，各做独立闭环。离线 `audit` 使用相同参数，去掉 `--program`、增加 `--receipts` 指向该代 text-checks 目录。中断后保留原件，先审计全员状态，不自动重发。两个 RESTART_REQUIRED 任务禁止进入此在线清理流程。
+
+### 许可原件和需重启任务的只读复核
+
+使用[修订验收程序](paired-client-dev179c.json)。验证程序 SHA256 为 `1c32cb98225d5a667c303b0bf88eb2a4f62637b5a3a5ce95cdf347049b5d9a92`，产品 wheel 保持本页所列 dev179。Windows 上 95 项安装后测试通过，无跳过。两参考镜像各完成 14 项静态配置、132 条指令和原生参数解析，均未启动服务。原验证包留作历史依据。
+
+普通采集的 `permit-wire` 记录原文件 UTF-8 文本。复核时按原字节校验 SHA，再核内容、重复键、组员、代际和目标。旧原件无此记录时，只能接受原 SHA 已经匹配旧序列化的记录。离线复核不签发许可，也不更改有效期。记录留在受控的原件目录，回传摘要即可。
+
+两个路由专家重启任务各自按入口和实例代际保存归档。已有原件可用以下命令核对，工具不执行注入、停服、重启或放流。
+
+```sh
+python3 -I q4-validation.pyz audit-held --export "$EXPORT" --installed "$INSTALL_SHA" \
+  --run "$RUN" --public "$PUBLIC" --program "$PROGRAM" --serve-argv "$SERVE_ARGV" \
+  --receipts "$HELD_DIR" --output "$NEW_REPORT"
+```
+
+`PROGRAM` 为 dcat 或 dcatpfi-registry。目录内的 `start-0` 是该代单 API 注册回执，`permit-wire.json` 在此专用格式中直接保存本代许可原字节。`transcript.json` 包含 run、installed、task、public、program、calls。每条调用保留原始 JSON 回执文件名 file、文件 sha256、实际 argv 数组和进程 exit。按 list、show、开启、查询、停写次序核对，退出码应为 0、0、0、0、5。要求原查询包含同一次操作的读回证据，逐个成员核实停写、保持关流及待重启。缺项即不能判定。授权重启后可另传 `--replacement` 指向 replacement-checks 复核新代原值和双侧私有请求。原服务确已退出、原始加载来源与镜像、新缓存代际仍需独立证据。受控模拟只验证审查逻辑，无在线恢复或实机结论。

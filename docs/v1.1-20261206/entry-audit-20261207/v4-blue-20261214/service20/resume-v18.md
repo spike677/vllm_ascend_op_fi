@@ -1066,3 +1066,7 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 ### 2026-12-20　验收程序离库起点
 
 `cbf850ab7` 保存 qprod179s 及前述五窗回放。客户端源码与 [A2/A3 无设备检查](paired-client-dev179.json)单独留存。124 两套参考镜像日志在 `/home/dcat-q38-full-20261201/dcat-dev179-client`，无遗留容器。控制器未启动。先复核非规范排序许可原件的命令采集，再核两项重启型的停用和新代证据。
+
+### 2026-12-20　原始许可与重启型复核
+
+上个提交 `71e3fa8cf`。本机 `.codex-tmp/paired-client-dev179c/` 和 124 `/home/dcat-q38-full-20261201/dcat-dev179-client-c` 保存[本次离库验证](paired-client-dev179c.json)及日志。客户端增加 audit-held，操作说明见 [dev179](paired-dev179.md)。两镜像 CPU 检查容器已撤销，/home 余 69 GiB，未使用 NPU。qprod179s 为末窗。继续按实际 show、query、clean 和最终审计关联原始版本与读者。

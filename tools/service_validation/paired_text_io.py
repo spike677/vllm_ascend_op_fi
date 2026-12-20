@@ -160,24 +160,27 @@ class _Local:
             require(self.doc('startup')==[self.view],'PAIRED_STARTUP_DRIFT')
             if not self.warm:
                 pair=paired_text.field_views(self.doc,[self.view],self.variant)
-                raw=(self.root/'permit.json').read_bytes()
-                grant=dict(json.loads(raw),sha256=hashlib.sha256(raw).hexdigest())
+                from fault_injection.b3.service_admission import _unique
+                with (self.root/'permit.json').open('rb') as stream:
+                    raw=stream.read(65537)
+                require(0<len(raw)<=65536,'PAIRED_GRANT_BYTES')
+                grant=dict(json.loads(raw,object_pairs_hook=_unique),sha256=hashlib.sha256(raw).hexdigest())
                 if self.expert:
                     # The two producer tasks share names with ordinary QSA.
                     # Check the live dispatch, four local witnesses and permit
                     # before even listing the catalogue or issuing requests.
                     require(paired_q4.stack_scope(pair,self.variant)==worker.ep_layers(),
                             'PAIRED_EXPERT_TARGET')
-                    paired_q4.check_route_permit(pair,self.census,self.variant,grant)
+                    paired_q4.check_route_permit(pair,self.census,self.variant,grant,wire=raw)
                 elif self.imaged:
                     plans=paired_commands.commands.records(set(service_public_names()))
                     row,=[r for r in plans if r['internal']==self.variant and r['public']==self.public]
                     self.image_binding=paired_images.bind(self.view,self.census,self.owners,row,grant,wire=raw)
-                    if not self.started('permit-wire'):
-                        self._save('permit-wire',dict(text=raw.decode('utf-8')))
-                    require(self.doc('permit-wire')['text'].encode()==raw,'PAIRED_IMAGE_GRANT_DRIFT')
                 else:
-                    paired_text.bindings(pair,self.owners,self.variant,grant)
+                    paired_text.bindings(pair,self.owners,self.variant,grant,wire=raw)
+                if not self.started('permit-wire'):
+                    self._save('permit-wire',dict(text=raw.decode('utf-8')))
+                require(paired_q4.grant_bytes(self.doc)==raw,'PAIRED_GRANT_DRIFT')
                 if self.expert or self.imaged:
                     images=visual_cases.images()
                     self.frames=_frames(self.variant if self.expert else None,images)

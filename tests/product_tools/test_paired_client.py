@@ -55,6 +55,16 @@ class Client(TestCase):
             with self.assertRaisesRegex(ValueError,'COLLECT_RESTART_SEPARATE'):
                 client.run(self.options(dest,'--public',rows[0]['public'],action=action))
 
+    def test_archive_never_routes_to_activation(self):
+        dest,rows=self.export('q4-dp-queries')
+        with self.assertRaisesRegex(ValueError,'COLLECT_HELD'):
+            client.run(self.options(dest,'--program','dcat','--receipts','old',action='audit-held'))
+        with self.assertRaisesRegex(ValueError,'COLLECT_ONLY_HELD'):
+            client.run(self.options(dest,'--replacement','old',action='collect'))
+        dest,_=self.export(commands.names.RESIDENT_SCALES)
+        with self.assertRaisesRegex(ValueError,'COLLECT_HELD'):
+            client.run(self.options(dest,'--program','gdn-preflight','--receipts','old',action='audit-held'))
+
     def test_version_and_export(self):
         dest,_=self.export('q4-dp-queries')
         opts=self.options(dest)
@@ -70,6 +80,16 @@ class Client(TestCase):
         path.write_bytes(path.read_bytes().replace(b'enable m',b'enable #mechanism# m'))
         with self.assertRaisesRegex(ValueError,'FIELD_CFE_IDENTITY'):
             client.run(opts)
+
+    def test_safe_failure_marker(self):
+        refusal=client.failure('audit-held',ValueError('HELD_STOP'))
+        self.assertEqual(refusal['reason'],'HELD_STOP')
+        self.assertIn('keep_held',refusal['next_check'])
+        for exc in (OSError('path'),ValueError('outside scope'),ValueError('A'*81)):
+            report=client.failure('collect',exc)
+            self.assertIsNone(report['reason'])
+            self.assertFalse(report['qualification_granted'])
+            self.assertIn('reconcile_all_workers',report['next_check'])
 
     def test_operation_scope(self):
         dest,rows=self.export('q4-dp-scales')
