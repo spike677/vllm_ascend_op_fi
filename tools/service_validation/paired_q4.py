@@ -195,6 +195,9 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
             audit(doc(label+'-'+phase),apis)
         check_active(doc(label+'-before-clean'),apis[0],doc(label+'-open')['active_key'])
         result['requests']=check_requests(doc,label,name=variant)
+        if layered and contract['mode']=='shared_int8':
+            from .paired_routes import shared_result
+            result['matched_effect']=shared_result(doc,label,result)
         result['commands']=replay_entry(doc,apis[0],permit,variant,public,program,len(result['waves']))
     elif contract is not None:
         require(contract['public']==public and bool(weight_layers)==(contract['mode']=='weight'),

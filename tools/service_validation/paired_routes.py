@@ -55,6 +55,31 @@ def check_responses(rows,indices,bodies,seen,*,length=4):
         seen.add(uid)
 
 
+def shared_waves(name,samples):
+    from fault_injection.b3.service_expert_binding import EP_SHARED
+    if name not in EP_SHARED:
+        return []
+    from .visual_cases import shared_references
+    return shared_references(lambda *args: None,'',samples,'base')
+
+
+def shared_result(doc,label,result):
+    """Join B/C/D by the first physically shared slot with both changes."""
+    from .projection_coverage import shared_effect
+    waves=result['waves']
+    evidence=None
+    for i,w in enumerate(waves):
+        owners=w['joint_by_owner']
+        require(len(owners)==len(w['hits']) and sum(owners)==w['joint_slots']
+                and all(type(n) is int and n>=0 and (not n or hits>0)
+                        for n,hits in zip(owners,w['hits'],strict=True)),'PAIRED_JOINT_OWNER')
+        if evidence is None and any(owners):
+            evidence=dict(wave=i,destination_index=next(j for j,n in enumerate(owners) if n))
+    require((evidence['wave'] if evidence else None)==result['first_joint_wave'],'PAIRED_JOINT_DELTA')
+    return shared_effect(lambda k:doc(label+'-'+k),waves,result['requests'],
+                         shared_slots=dict(first_joint_read=evidence))
+
+
 def check_requests(doc,label,*,seen=None,name=None):
     from hashlib import sha256
     samples=_waves(name)
@@ -66,7 +91,13 @@ def check_requests(doc,label,*,seen=None,name=None):
         rows=doc(label+'-'+suffix)
         check_responses(rows,indices,bodies,used)
         ids.extend(row['response']['id'] for row in rows)
-    return dict(alias=paired.SERVED,request_sha256=[sha256(v).hexdigest() for v in bodies],
+    refs=shared_waves(name,samples)
+    for phase in ('base','restored'):
+        for i in refs:
+            rows=doc(f'{label}-shared-{phase}-{i}')
+            check_responses(rows,samples[i],bodies,used)
+            ids.extend(row['response']['id'] for row in rows)
+    return dict(alias=paired.SERVED,shared_reference_waves=refs,request_sha256=[sha256(v).hexdigest() for v in bodies],
                 response_ids=ids)
 
 
@@ -226,10 +257,15 @@ def _entry(io,*,run,installed,expected,variant,public,program):
         io.idle(tag)
         paired.audit(doc(tag),apis)
 
+    def reference(phase):
+        infer(label+'-'+phase,samples[0])
+        for i in shared_waves(variant,samples):
+            infer(f'{label}-shared-{phase}-{i}',samples[i])
+
     idle('before')
     shown=command('show','show')
     verify_listing(shown,apis[0],permit,variant,public,phase='show')
-    infer(label+'-base',samples[0])
+    reference('base')
     idle('after-base')
     # Once issued, the operation is never replayed by this driver.
     opened=command('open','open')
@@ -262,7 +298,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
             if first_error is not None:
                 raise first_error from cleanup
             raise
-    infer(label+'-restored',samples[0])
+    reference('restored')
     idle('final')
     return paired.cycle(doc,apis,permit,variant=variant,program=program,public=public,
                         owners=members)

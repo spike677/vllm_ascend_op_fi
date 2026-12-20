@@ -115,8 +115,10 @@ def consumption(result,doc,label,contract,dispatch,sites,proofs,owners,layout,*,
                 if columns is None:
                     routes(step, group, layout, k)
                 elif mode=='shared_int8':
-                    n=sum(joint_slots(r['reads'][0]['domains']) for r in step)
-                    wave['joint_slots']=wave.get('joint_slots',0)+n
+                    totals=wave.setdefault('joint_by_owner',[0]*len(group))
+                    for j,r in enumerate(step):
+                        totals[j]+=joint_slots(r['reads'][0]['domains'])
+                    wave['joint_slots']=sum(totals)
     local_tokens=None
     missing=[[] for _ in group]
     layers_seen=[{} for _ in group]
