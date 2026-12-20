@@ -83,6 +83,8 @@ class MainWrite:
         self.seeds=[]
         self.counters=Counter()
         self.checked=set()
+        self.changed_queries=set()
+        self.read_queries=set()
         self.examples=[]
         targets={row.slot() for row in rows}
         # A row represents a single scheduled decode position. A new request cannot
@@ -112,7 +114,10 @@ class MainWrite:
                 require(bool(valid),'QSA_BAD_KEY')
                 self.key[q].copy_(result[0].reshape_as(key[q]))
                 self.writes[seq]=Stored(row,result[0],v,k,lattice=lattice)
-                self.counters['changed']+=int(not equal_bits(k,result[0]))
+                changed=not equal_bits(k,result[0])
+                if changed:
+                    self.changed_queries.add(q)
+                self.counters['changed']+=int(changed)
                 continue
             if self.joint_address:
                 self.route_pair(row,prev,k,v,targets,fresh)
@@ -170,6 +175,7 @@ class MainWrite:
         self.seeds.append(record)
         self.writes[seq]=record
         self.counters['changed']+=1
+        self.changed_queries.add(row.query)
         self.counters['address_pairs']+=1
 
     def seed(self):
@@ -220,10 +226,12 @@ class MainWrite:
                     (not self.joint_address and equal_bits(prev.key,prev.operand))):
                 continue
             if self.quant:
+                self.read_queries.add(row.query)
                 self.counters['read_quantized']+=1
             else:
                 if not prev.displaced or prev.displaced.row.owner.position not in position_set:
                     continue
+                self.read_queries.add(row.query)
                 self.counters['read_misdirected']+=1
                 if self.joint_address:
                     self.counters['read_address_pairs']+=1

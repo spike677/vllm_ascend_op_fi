@@ -244,6 +244,8 @@ class QsaCache(SqueezeV2):
             finally:
                 if not lease.outstanding:
                     self.tail_lease=None
+            change.changed_queries.update(t.query for t,*_ in lease.rows)
+            change.read_queries.update(t.query for t,*_ in lease.rows)
             change.counters.update(read_tail=len(lease.rows),restored_tail=len(lease.rows),
                                    changed=len(lease.rows),changed_features=lease.changed)
             change.examples.extend(lease.entries[:max(0,8-len(change.examples))])

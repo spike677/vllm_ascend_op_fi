@@ -18,7 +18,7 @@ from .service_dedicated_worker import (
     check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine,
     scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task,
     w13_trial, ep_w13, ep_inputs, ep_packets, ep_routes, dp_queries, ep_layers, dp_scales, dp_layers,
-    dp_persistent, ep_resident, dp_text,
+    dp_persistent, ep_resident, dp_text, local_adapter,
 )
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, ordered_workers, require, frontend
@@ -189,7 +189,9 @@ class PairedControl:
         require(getattr(self,'replicated_snapshots',False)==(dp_persistent() or dp_scales())
                 and getattr(self,'weight_layers',None)==dp_layers(),'DP_SNAPSHOT_TASK_DRIFT')
         require(getattr(self,'replicated_queries',False)==dp_queries(),'DP_QUERY_TASK_DRIFT')
-        require(getattr(self,'replicated_text',False)==dp_text(),'DP_TEXT_TASK_DRIFT')
+        require(getattr(self,'replicated_text',False)==dp_text() and
+                (not dp_text() or self.local_task==os.environ['DCAT_DEDICATED_TASK']),
+                'DP_TEXT_TASK_DRIFT')
         require(getattr(self,'ep_layers',False)==ep_layers(),'DEDICATED_LAYER_DRIFT')
         require(getattr(self,'resident',False)==ep_resident(),'EP_RESIDENT_DRIFT')
         if getattr(self,'recheck_reference',None) is not None and action!='status':
@@ -356,6 +358,7 @@ class PairedControl:
         self.resident_names=scope() if self.resident else ()
         self.replicated_queries=dp_queries()
         self.replicated_text=dp_text()
+        self.local_task=os.environ['DCAT_DEDICATED_TASK'] if self.replicated_text else None
         self.replicated_snapshots=dp_persistent() or dp_scales()
         self.weight_layers=dp_layers()
         self.held=None
@@ -550,7 +553,7 @@ class PairedControl:
                     continue
                 require(all(x.get('candidate_only') is True for x in records.values()),'NO_CANDIDATE')
                 if getattr(self,'replicated_text',False):
-                    from fault_injection.b3.service_text_replica import verify_sites
+                    verify_sites=local_adapter().verify_sites
                     target=verify_sites([records[r] for r in self.members],self.owners,self.identity,name)
                     grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
                     require(len(grants)==1,'TEXT_TRIAL_DRIFT')

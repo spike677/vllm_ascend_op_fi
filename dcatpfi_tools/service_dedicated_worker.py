@@ -121,7 +121,17 @@ def v41_queries():
 
 
 def dp_text():
-    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-dp-text'
+    return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-text','q4-dp-cache')
+
+
+def local_adapter():
+    task=os.environ.get('DCAT_DEDICATED_TASK')
+    require(dp_text(),'DEDICATED_LOCAL_TASK')
+    if task=='q4-dp-cache':
+        from fault_injection.b3 import service_cache_replica as adapter
+    else:
+        from fault_injection.b3 import service_text_replica as adapter
+    return adapter
 
 
 def dp_queries():
@@ -155,7 +165,7 @@ def scope():
     pair=paired_layout()
     if dp_text():
         check_paired_mode()
-        from fault_injection.b3.service_text_replica import NAMES
+        NAMES=local_adapter().NAMES
         require(pair==('q4',2) or os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1',
                 'TEXT_DP_LAYOUT')
         return NAMES
@@ -246,6 +256,10 @@ def ready(binding, runner):
         obj = binding.live
         if dp_text():
             require(not obj.inside and obj.axis is None, 'TEXT_BUSY')
+            if os.environ['DCAT_DEDICATED_TASK']=='q4-dp-cache':
+                require(not obj.fresh and getattr(obj,'active',None) is None
+                        and getattr(obj,'tail_lease',None) is None and getattr(obj,'positions',None) is None,
+                        'CACHE_READER_INFLIGHT')
         require(binding.matches() and obj.pending is None and obj.frame is None
                 and obj.thread is None, 'DEDICATED_READER')
         if os.environ.get('DCAT_DEDICATED_TASK')=='kv-address':
@@ -332,13 +346,14 @@ class DedicatedWorker:
                         else:
                             projection_sites(self,data['names'],row)
             elif dp_text():
-                from fault_injection.b3.service_text_replica import Inventory
+                Inventory=local_adapter().Inventory
                 if stage=='resolve':
                     require(data['names'] and set(data['names'])<=set(scope()),'TEXT_DP_SCOPE')
                 row=observe(self,stage,dict(data,names=[]) if stage=='resolve' else data)
                 if stage=='identity' and not hasattr(self,'_dcat_text'):
                     self._dcat_text=Inventory(self.model_runner,row['identity'])
                 if stage=='resolve':
+                    require(type(self._dcat_text) is Inventory,'TEXT_TASK_DRIFT')
                     row['sites']=self._dcat_text.discovery(data['names'])
             elif ep_resident():
                 if stage=='resolve':
@@ -503,7 +518,8 @@ class DedicatedWorker:
                                     'PRODUCER_SELECTION_DRIFT')
                         elif dp_text():
                             inv=self._dcat_text
-                            require(inv.runner is runner and inv.identity is x,'TEXT_OWNER_DRIFT')
+                            require(type(inv) is local_adapter().Inventory and inv.runner is runner
+                                    and inv.identity is x,'TEXT_OWNER_DRIFT')
                             facts,module,adapter=inv.resolve(name,data['boots'])
                             require(facts['site']==data['site'] and facts['permit']==data['permit']
                                     and facts['witness']==data['witnesses'][str(rank)],
