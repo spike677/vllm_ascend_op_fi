@@ -228,6 +228,40 @@ class Cache(unittest.TestCase):
         cache.verify_sites(rows,self.c.owners,self.c.ids,name)
         return rows
 
+    def deferred(self,r):
+        def library(stable):
+            if stable._loaded_path is None:
+                raise ValueError('ALIAS_LAUNCHER_NOT_LOADED')
+            return dict(path=stable._loaded_path,sha256=g.LAUNCHER)
+        self.enterContext(patch.dict(sys.modules,r.loaded))
+        stable=sys.modules[g.STABLE]
+        ready=stable._loaded_path
+        stable._loaded_path=None
+        verify=self.enterContext(patch.object(g,'library',side_effect=library))
+        inv=cache.Inventory(r,self.c.ids[0])
+        cold=inv.discovery(cache.NAMES)
+        self.assertEqual(cold[cache.ALIAS_NAME],dict(candidate_only=False,reason='ALIAS_LAUNCHER_NOT_LOADED'))
+        with self.assertRaisesRegex(ValueError,'ALIAS_LAUNCHER_NOT_LOADED'):
+            inv.target(cache.ALIAS_NAME)
+        stable._loaded_path=ready
+        return inv,cold,verify
+
+    def test_only_recheck_missing_launcher(self):
+        inv,cold,verify=self.deferred(self.c.runners[0])
+        for _ in range(3):
+            live=inv.discovery(cache.NAMES)
+            self.assertTrue(live[cache.ALIAS_NAME]['candidate_only'],live[cache.ALIAS_NAME])
+            for name in set(cache.NAMES)-{cache.ALIAS_NAME}:
+                self.assertEqual(cold[name],live[name])
+        self.assertEqual(verify.call_count,2)
+
+    def test_deferred_read_rejects_changed_pool(self):
+        r=self.c.runners[0]
+        inv,cold,verify=self.deferred(r)
+        r.gdn.kv_cache[0]=r.gdn.kv_cache[0].clone()
+        self.assertEqual(inv.discovery(cache.NAMES)[cache.ALIAS_NAME]['reason'],'CACHE_ALIAS_PIN')
+        self.assertEqual(verify.call_count,1)
+
     def test_whole_group(self):
         self.assertEqual(dw.scope(),cache.NAMES)
         self.assertIn(cache.ADDRESS_NAME,dw.scope())

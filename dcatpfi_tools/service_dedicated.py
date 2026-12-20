@@ -517,6 +517,11 @@ class PairedControl:
         ids={x['rank']:x for x in self.identity}
         for name in active:
             records={r['rank']:r['sites'][name] for r in rows}
+            if getattr(self,'local_task',None)=='q4-dp-cache' and not Path(os.environ['DCAT_SERVICE_TRIAL_FILE']).exists():
+                # A normal decode can materialize the native GDN launcher.
+                # Report the read-only evidence without issuing a usable site.
+                sites[name]=dict(reason='DP2_READ_ONLY',candidates={str(r):v for r,v in records.items()})
+                continue
             try:
                 if getattr(self,'resident',False):
                     from .service_ep_resident import review_sites

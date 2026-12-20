@@ -102,7 +102,7 @@ def _members(runner,owner,role):
         module=sys.modules[gdn.GDN]
         stable=sys.modules[gdn.STABLE]
         return funcs+(owner._forward_core,module.causal_conv1d_update,getattr(stable,gdn.UPDATE),
-                      str(stable._loaded_path),runner.compilation_config.static_forward_context.get(gdn.SITE))
+                      str(getattr(stable,'_loaded_path',None)),runner.compilation_config.static_forward_context.get(gdn.SITE))
     return funcs+(owner._run_qsa,owner.impl,owner.impl.do_kv_cache_update,owner.impl.forward,
                   owner.impl._dispatch_qsa,owner.indexer.forward,owner.indexer._select,
                   sys.modules[kv.LI].pack_qsa_group_indices_npu,sys.modules[kv.GBSA].generic_block_sparse_attention,
@@ -120,11 +120,39 @@ class Inventory:
         self.boot=fingerprint(identity)
         self.records={}
         self.errors={}
+        self.pending=None
         for role in (MAIN_CACHE,ALIAS):
             try:
                 self._bind(role)
             except (AttributeError,KeyError,ValueError,RuntimeError,OSError,TypeError,IndexError) as exc:
                 self.errors[role]=str(exc)[:140] or type(exc).__name__
+                if role==ALIAS and self.errors[role]=='ALIAS_LAUNCHER_NOT_LOADED':
+                    try:
+                        obj=runner.model.get_submodule(gdn.SITE)
+                        refs=tuple(obj.kv_cache[:2])
+                        self.pending=(obj,refs,_pool(refs),_members(runner,obj,ALIAS))
+                    except (AttributeError,KeyError,ValueError,RuntimeError,TypeError,IndexError) as problem:
+                        self.errors[role]=str(problem)[:140] or 'CACHE_ALIAS_PIN'
+
+    def _after_decode(self):
+        # Only the native launcher may appear after startup. Keep the object,
+        # callables, backing tensors and model generation from the cold bind.
+        if self.pending is None:
+            return
+        stable=sys.modules[gdn.STABLE]
+        if getattr(stable,'_loaded_path',None) is None:
+            return
+        obj,refs,pool,cold=self.pending
+        r=self.runner
+        live=_members(r,obj,ALIAS)
+        require(self.boot==fingerprint(self.identity) and deployment(r)==self.identity['runtime']
+                and r.model.get_submodule(gdn.SITE) is obj and live[:-2]==cold[:-2] and live[-1] is cold[-1]
+                and all(a is b for a,b in zip(obj.kv_cache[:2],refs,strict=True))
+                and _pool(refs)==pool,'CACHE_ALIAS_PIN')
+        gdn.actual_entry(sys.modules[gdn.GDN].causal_conv1d_update,sys.modules[gdn.FLA],stable,executed=True)
+        self._bind(ALIAS)
+        self.pending=None
+        del self.errors[ALIAS]
 
     def _bind(self,role):
         r,x=self.runner,self.identity
@@ -176,9 +204,11 @@ class Inventory:
         items={}
         for name in names:
             try:
+                if name==ALIAS_NAME:
+                    self._after_decode()
                 facts,_,_=self.target(name)
                 items[name]=dict(facts,candidate_only=True,reason='DP2_READ_ONLY')
-            except (KeyError,AttributeError,ValueError,RuntimeError,TypeError,IndexError) as exc:
+            except (KeyError,AttributeError,ValueError,RuntimeError,TypeError,IndexError,OSError) as exc:
                 items[name]=dict(candidate_only=False,reason=str(exc)[:180])
         return items
 
@@ -186,6 +216,40 @@ class Inventory:
         facts,module,adapter=self.target(name)
         x=self.identity
         return dict(facts,permit=permit(name,facts['witness'],x['rank'],local_group(x),boots)),module,adapter
+
+
+def after_decode(view,listing):
+    """Join an unarmed catalogue to its immutable startup view, per worker."""
+    ids=view['identity']
+    ranks=view['members']
+    require(listing['exit_code']==0 and listing['service']==view['frontend']['run'] and
+            listing['identity']==ids and not listing['inflight'] and listing['active_key'] is None and
+            listing['qualification_granted'] is False and
+            [r['rank'] for r in listing['ranks'] if r['ok'] is True]==ranks and
+            len(listing['ranks'])==len(set(ranks))==len(ranks) and
+            {str(r) for r in ranks}==set(listing['sites'][ALIAS_NAME]['candidates']),'CACHE_REFRESH_ROSTER')
+    updated=[]
+    for cold,identity in zip(view['sites'],ids,strict=True):
+        require(cold['ok'] is True and cold['rank']==identity['rank'] and cold['boot']==identity['boot']
+                and cold['run']==listing['service'],'CACHE_REFRESH_BOOT')
+        sites={}
+        for name in NAMES:
+            seen=listing['sites'][name]
+            require(set(seen)=={'candidates','reason'} and seen['reason']=='DP2_READ_ONLY'
+                    and set(seen['candidates'])==set(map(str,ranks)),'CACHE_REFRESH_SCOPE')
+            prior=cold['sites'][name]
+            current=seen['candidates'][str(cold['rank'])]
+            require('permit' not in current and (current==prior or name==ALIAS_NAME and
+                    prior==dict(candidate_only=False,reason='ALIAS_LAUNCHER_NOT_LOADED')),
+                    'CACHE_REFRESH_DRIFT')
+            sites[name]=current
+        updated.append(dict(cold,sites=sites))
+    return dict(view,sites=updated)
+
+
+def unavailable(view):
+    return {n:[s['sites'][n]['reason'] for s in view['sites']] for n in NAMES
+            if any(s['sites'][n].get('candidate_only') is not True for s in view['sites'])}
 
 
 def _pool(refs):

@@ -547,8 +547,22 @@ def authorize():
                     'EXPECTED_UNAUTHORIZED_CONTROL')
             infer('control-'+str(i),[0])
             idle('control-'+str(i)+'-idle')
+    selected=EXERCISES
+    if DP_CACHE:
+        require(len(snapshots)==1 and not (ROOT/'permit.json').exists(),'CACHE_STARTUP_SCOPE')
+        # No permission exists yet. Let the actual decode select its backend.
+        infer('cache-decode',list(range(7)))
+        idle('cache-decode-idle')
+        require(not any((ROOT/m).exists() for m in ('permit.json','hold','isolated')),'CACHE_STARTUP_CONTROL')
+        report=call('list',{})
+        save('cache-discovery',report)
+        snapshots=[local_text.after_decode(snapshots[0],report)]
+        blocked=local_text.unavailable(snapshots[0])
+        selected=[n for n in EXERCISES if n not in blocked]
+        save('cache-scope',dict(available=selected,blocked=blocked))
+        require(selected,'CACHE_NO_BOUND_TARGETS')
     targets={}
-    for n in EXERCISES:
+    for n in selected:
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
         if DP_TEXT:
@@ -610,6 +624,7 @@ def authorize():
         f.write(raw)
     file.chmod(0o400)
     save('permit-scope',dict(sha256=hashlib.sha256(raw).hexdigest(),**grant))
+    return selected
 
 
 def exercise(n,registry):
@@ -960,11 +975,11 @@ def run():
                 require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                 done.append(control_wave(i))
         else:
-            authorize()
+            selected=authorize()
             command('catalogue',['dcat','list'])
             if not READ_EDGES:
                 infer('warmup',[6])
-            for name in EXERCISES:
+            for name in selected:
                 for registry in ((False,) if NUMERIC else (False,True)):
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))

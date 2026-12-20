@@ -77,15 +77,29 @@ class Window:
 
 def review(window):
     from fault_injection.b3.service_text_replica import NAMES
-    if window.profile['protocol']=='q4-dp-cache':
-        from fault_injection.b3.service_cache_replica import NAMES
     permit=window.doc('permit-scope')
     names=window.pre['variants']
-    require(set(names)==set(permit['targets'])==set(NAMES) and 'text_control' not in window.profile
+    blocked={}
+    if window.profile['protocol']=='q4-dp-cache':
+        from fault_injection.b3.service_cache_replica import NAMES, after_decode, unavailable
+        samples=window.doc('cache-decode')
+        require([s['index'] for s in samples]==list(range(7)),'CACHE_DECODE')
+        for i,s in enumerate(samples):
+            payload=json.dumps(cases.text_request(i,length=8),sort_keys=True).encode()
+            require(sha256(payload).hexdigest()==s['input_sha256'] and
+                    cases.choice(s['response'],8)==(s['tokens'],s['text'],s['reasoning']),'CACHE_DECODE_BODY')
+        pt.audit(window.doc('cache-decode-idle'),window.views)
+        fresh=after_decode(window.view,window.doc('cache-discovery'))
+        blocked=unavailable(fresh)
+        selection=window.doc('cache-scope')
+        require(selection['blocked']==blocked and selection['available']==[n for n in NAMES if n not in blocked],
+                'CACHE_DECODE_SCOPE')
+        window.views=[fresh]
+    require(set(names)==set(NAMES) and set(permit['targets'])==set(NAMES)-set(blocked) and permit['targets'] and 'text_control' not in window.profile
             and window.profile['protocol'] in ('q4-dp-text','q4-dp-cache'),'TEXT_NAMES')
     rows=[]
     all_ids=set()
-    todo={(name,entry) for name in names for entry in ('dcat','dcatpfi-registry')}
+    todo={(name,entry) for name in permit['targets'] for entry in ('dcat','dcatpfi-registry')}
     for item in window.done['results']:
         name,entry=item['name'],item['entry']
         require((name,entry) in todo and item['audit'] is True and item['public']==names[name],'TEXT_RESULT')
@@ -100,7 +114,7 @@ def review(window):
         all_ids.update(ids)
         rows.append(x)
     require(not todo,'TEXT_MISSING')
-    return dict(window.evidence(),rows=rows,triggered=sum(x['triggered'] for x in rows),
+    return dict(window.evidence(),rows=rows,**({'blocked':blocked} if blocked else {}),triggered=sum(x['triggered'] for x in rows),
                 effects=aggregate([p for x in rows for w in x['waves'] for p in w['answers']]),
                 attribution='common free prefixes only, no per-request writer attribution')
 
