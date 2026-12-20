@@ -6,7 +6,7 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,quant_fixed=False,gate_gain=False,route_fixed=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False):
     if type(text_control) is not bool or text_control and dp_text is not True:
         raise ValueError('TEXT_CONTROL_SCOPE')
     if type(stack_shared_only) is not bool or stack_shared_only and not (model=='q4' and ep_stack is True):
@@ -22,6 +22,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     protocols['q4-dp-text']=dp_text
     protocols['q4-dp-cache']=dp_cache
     protocols['q4-dp-roles']=dp_roles
+    protocols['q4-dp-attention']=dp_attention
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
@@ -60,7 +61,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         weight_subset(dp_weight_layers)
     dp_queries=dp_queries or dp_scales or dp_weight_layers is not None
     snapshots=snapshots or dp_scales or dp_weight_layers is not None
-    if dp_queries or ep_packets or dp_text or dp_cache or dp_roles:
+    if dp_queries or ep_packets or dp_text or dp_cache or dp_roles or dp_attention:
         # Detect unexported development scopes before uploading an installation.
         source=(HERE/'dedicated_entry.sh').read_text(encoding='utf-8')
         expected='"$protocol" == '+projection+' '
@@ -152,7 +153,15 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                 path='fault_injection/b3/'+src+'.py'
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('ROLES_SOURCE_DRIFT_'+src)
-        if dp_text or dp_cache or dp_roles:
+        if dp_attention:
+            for src in ('service_attention_replica','service_local_roles','service_destination',
+                        'service_destination_site','service_destination_group','service_destination_ops',
+                        'service_destination_read','service_replay','service_replay_step',
+                        'service_replay_pages','service_replay_ops','service_replay_site','service_catalogue'):
+                path='fault_injection/b3/'+src+'.py'
+                if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
+                    raise ValueError('ATTENTION_SOURCE_DRIFT_'+src)
+        if dp_text or dp_cache or dp_roles or dp_attention:
             for path in ('fault_injection/b3/service_text_replica.py','fault_injection/b3/service_prepared_text.py',
                          'fault_injection/b3/service_text.py','fault_injection/b3/service_position_ops.py',
                          'dcatpfi_tools/service_dedicated.py','dcatpfi_tools/service_dedicated_worker.py'):
@@ -229,7 +238,7 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
                 path='fault_injection/b3/'+filename
                 if z.namelist().count(path)!=1 or z.read(path)!=(TOOLS.parent/path).read_bytes():
                     raise ValueError('V41_TRACE_DRIFT_'+filename)
-        if projection and not (dp_text or dp_cache or dp_roles):
+        if projection and not (dp_text or dp_cache or dp_roles or dp_attention):
             for filename in ('projection_targets.json','service_qsa_prebound.py','service_qsa_production.py',
                              'service_projection_dispatch.py','service_projection_events.py','service_projection_readers.py'):
                 path='fault_injection/b3/'+filename

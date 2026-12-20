@@ -129,7 +129,8 @@ if RELOAD:
 TRACE=PROFILE.get('measurement')=='tp-profiler'
 require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
-TEXT_TASKS=('q4-dp-cache','q4-dp-text','q4-dp-roles')
+TEXT_TASKS=('q4-dp-cache','q4-dp-text','q4-dp-roles','q4-dp-attention')
+DP_ATTENTION=PROFILE.get('protocol')=='q4-dp-attention'
 DP_CACHE=PROFILE.get('protocol')=='q4-dp-cache'
 DP_ROLES=PROFILE.get('protocol')=='q4-dp-roles'
 DP_TEXT=PROFILE.get('protocol') in TEXT_TASKS
@@ -137,10 +138,12 @@ TEXT_LENGTH=8 if DP_CACHE else 4
 require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK') in TEXT_TASKS)
         and (not DP_TEXT or PROFILE['protocol']==os.environ.get('DCAT_DEDICATED_TASK')),'TEXT_TASK')
 TEXT_CONTROL='text_control' in PROFILE
-require(not TEXT_CONTROL or DP_TEXT and not DP_CACHE and not DP_ROLES and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
+require(not TEXT_CONTROL or DP_TEXT and PROFILE['protocol']=='q4-dp-text' and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
 if DP_TEXT:
     if DP_ROLES:
         from fault_injection.b3 import service_local_roles as local_text
+    elif DP_ATTENTION:
+        from fault_injection.b3 import service_attention_replica as local_text
     elif DP_CACHE:
         from fault_injection.b3 import service_cache_replica as local_text
     else:
@@ -282,11 +285,13 @@ def check():
             deps={**local_text.sampler.SOURCES['q4'],**local_text.mlp.Q4_SOURCES,
                   gate.SHARED:gate.SHARED_HASH['q4'],gate.MOE:gate.SOURCES['q4'][gate.MOE],
                   gate.ACTIVATION:gate.ACTIVATION_HASH}
+        elif DP_ATTENTION:
+            deps={k:v for name in local_text.NAMES for k,v in local_text.sources(name).items()}
         else:
             deps=({**text.COMMON,**local_text.kv.SOURCES,**local_text.gdn.SOURCES} if DP_CACHE
                   else {**text.COMMON,**text.NORM_DEPS})
         require(dp.dp_text() and dp.local_adapter() is local_text and set(dp.scope())==set(ORDER)==set(PUBLIC)
-                and callable(local_text.verify_sites) and (DP_CACHE or DP_ROLES or cfg.max_model_len>=4200)
+                and callable(local_text.verify_sites) and (DP_CACHE or DP_ROLES or DP_ATTENTION or cfg.max_model_len>=4200)
                 and (DP_ROLES or source_sha(text.QSA) in text.PATHS),'TEXT_SOURCES')
         for k,v in deps.items():
             require(source_sha(k)==v,'TEXT_SOURCE_DRIFT:'+k)
@@ -297,7 +302,7 @@ def check():
                 request=ChatCompletionRequest.model_validate(cases.text_request(index,variant=local_text.SAMPLING_NAME))
                 require(request.return_token_ids and request.seed==42 and request.max_tokens==4 and
                         request.temperature==(0.0 if index in (2,5) else 0.8),'SAMPLE_TEMPERATURE')
-        for index in (() if DP_CACHE or DP_ROLES else (10,11,12)):
+        for index in (() if DP_CACHE or DP_ROLES or DP_ATTENTION else (10,11,12)):
             request=ChatCompletionRequest.model_validate(cases.text_request(index))
             require(request.messages[0]['content'].count(' blue')==4098 and request.return_token_ids,'TEXT_LONG')
         save('text-waves',dict(qsa=source_sha(text.QSA),inputs={n:cases.text_hashes(n,length=TEXT_LENGTH) for n in ORDER}))
@@ -752,7 +757,7 @@ def exercise(n,registry):
             result['shared_reference_waves']=references
     save(label+'-result',result)
     if DP_TEXT:
-        keys=('first_failure','missing','rejected') if DP_CACHE or DP_ROLES else ('first_failure','missing','rejected','fused_steps')
+        keys=('first_failure','missing','rejected') if DP_CACHE or DP_ROLES or DP_ATTENTION else ('first_failure','missing','rejected','fused_steps')
         require(all(not any(r[k] for k in keys)
                     and not r['attempts']['failed'] and not r['replica_axis']['omitted']
                     for r in reports),'TEXT_READER')

@@ -170,6 +170,7 @@ def _key(sequence):
 
 
 class _Trace:
+    inventory_type=Inventory
     axis=None
 
     @property
@@ -177,7 +178,7 @@ class _Trace:
         return self.axis is not None or self.thread is not None
 
     def _start(self,runner,module,inventory,name,measure):
-        require(type(inventory) is Inventory and inventory.runner is runner and not measure
+        require(type(inventory) is self.inventory_type and inventory.runner is runner and not measure
                 and inventory.target(name)[1] is module,'LOCAL_TARGET')
         self.inventory=inventory
         self.entries=[]

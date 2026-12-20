@@ -138,8 +138,11 @@ def _adapter(name):
     if name in roles.NAMES:
         return roles
     from fault_injection.b3 import service_head_replica as head
-    require(name in head.NAMES,'TEXT_TASK')
-    return head
+    if name in head.NAMES:
+        return head
+    from fault_injection.b3 import service_attention_replica as attention
+    require(name in attention.NAMES,'TEXT_TASK')
+    return attention
 
 
 def length_for(name):
@@ -152,6 +155,10 @@ def _wave(owners,ids,name,reports,previous,sites):
     if name in HEAD:
         from .paired_head import summarize as head_summary
         return head_summary(owners,ids,name,reports,previous,sites)
+    from fault_injection.b3.service_attention_replica import NAMES as ATTENTION
+    if name in ATTENTION:
+        from .paired_attention import summarize as attention_summary
+        return attention_summary(owners,ids,name,reports,previous,sites)
     if length_for(name)==8:
         from .paired_cache import summarize as cache_summary
         return cache_summary(owners,ids,name,reports,previous,sites)

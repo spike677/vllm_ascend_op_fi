@@ -10,7 +10,7 @@ from dcatpfi_tools import service_dedicated_worker as worker
 
 
 HERE=Path(__file__).resolve().parents[2]/'tools'/'service_validation'
-PROTOCOLS=('q4-dp-text','q4-dp-cache','q4-dp-roles')
+PROTOCOLS=('q4-dp-text','q4-dp-cache','q4-dp-roles','q4-dp-attention')
 
 
 def select(profile,env):
@@ -37,6 +37,7 @@ class ProfileTest(unittest.TestCase):
                 self.assertTrue(z['DP_TEXT'])
                 self.assertEqual(z['DP_CACHE'],p=='q4-dp-cache')
                 self.assertEqual(z['DP_ROLES'],p=='q4-dp-roles')
+                self.assertEqual(z['DP_ATTENTION'],p=='q4-dp-attention')
                 self.assertEqual(set(z['PRODUCTION_NAMES']),set(z['local_text'].NAMES))
                 self.assertIn('"$protocol" == '+p,(HERE/'dedicated_entry.sh').read_text(encoding='utf-8'))
             for wrong in ('',*PROTOCOLS,'tp-sum'):

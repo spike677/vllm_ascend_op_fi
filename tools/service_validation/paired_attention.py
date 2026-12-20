@@ -1,0 +1,159 @@
+"""Review the same scheduled Q rows inside each TP group, then join the two DP domains."""
+from collections import Counter
+import math
+
+from fault_injection.b3.service_catalogue import CONTRACTS, DESTINATION_NAME, MASS_NAME
+from fault_injection.b3.service_destination_site import COMBINE
+from .dedicated_review import require
+from .paired_text import natural,digest
+
+
+def residual(step,site):
+    p=step['receipt']
+    d=site['dispatch']
+    owner=site['ownership']
+    n=sum(step['counts'])
+    cols=owner['columns']
+    require(step['producer']['boundary']=='_dispatch_qsa' and step['producer']['stage']=='before_gate'
+            and type(step['producer']['plan']) is bool and p['reader'] in COMBINE
+            and p['valid']==p['valid_rows']==n and p['width']==d['width'] and
+            p['heads']==site['operands']['heads'] and p['head_dim']==d['head_dim']
+            and p['selected_heads']*d['head_dim']==p['columns']==cols
+            and p['channel']==d['channel'] and p['channels']==d['channels']
+            and p['untouched']==n*(p['channels']*p['width']-cols)
+            and p['original_written'] is False and p['producer_pointer_changed'] is False
+            and natural(p['changed_rows']) and natural(p['changed']) and
+            p['changed_rows']<=n and p['changed_rows']<=p['changed']<=p['changed_rows']*cols,
+            'PAIRED_HC_DELIVERY')
+    return p['changed_rows'],p['reader'],[step['producer']['boundary']]
+
+
+def _delta(part,key):
+    x=part[key]
+    require(natural(x['count']) and all(type(t) in (int,float) and math.isfinite(t)
+            for t in (x['maximum'],x['l1'])) and 0<=x['maximum']<=x['l1'] and
+            (x['count']==0)==(x['maximum']==0),'PAIRED_MASS_DELTA')
+    return x
+
+
+def replay(step,site):
+    group=site['dispatch']['group_size']
+    p=step['receipt']
+    start=0
+    targets=[]
+    for i,(first,n) in enumerate(zip(step['first'],step['counts'],strict=True)):
+        offset=max(0,group-first)
+        if offset<n:
+            targets.append((start+offset,i,first+offset))
+        start+=n
+    rows=step['parts']
+    require(p['valid']==start and [(r['row'],r['request'],r['position']) for r in rows]==targets,
+            'PAIRED_MASS_ROWS')
+    changed=hits=0
+    for r in rows:
+        keys=r['first_keys']
+        require(r['producer'] in ('gbsa','gbsa_union') and r['group']==group and r['sink_once'] is False
+                and digest(r['order_sha256']) and digest(r['pages_sha256'])
+                and natural(r['keys']) and r['keys']<=r['position']+1
+                and len(keys)==len(set(keys))==min(group,r['keys'])
+                and all(natural(k) and k<=r['position'] for k in keys),'PAIRED_MASS_KEYS')
+        if r['keys']<=group:
+            require(r.get('skip')=='ONE_GROUP','PAIRED_MASS_SHORT')
+            continue
+        a,b,c=(_delta(r,k) for k in ('normal_to_native','replay_to_normal','replay_to_native'))
+        require(r['heads']==site['operands']['heads'] and natural(r['denominator_heads'])
+                and r['denominator_heads']<=r['heads'] and
+                max(a['count'],b['count'],c['count'])<=r['heads']*site['operands']['head_dim'],
+                'PAIRED_MASS_HEADS')
+        if not b['count'] or not c['count']:
+            require(r.get('skip')=='NO_REPLAY_DELTA','PAIRED_MASS_IDENTICAL')
+            continue
+        require('skip' not in r and r['denominator_heads']>0 and a['l1']<b['l1'],'PAIRED_MASS_REFERENCE')
+        hits+=1
+        changed+=c['count']
+    require(p['changed_rows']==hits and p['changed']==changed and p['projected'] is bool(hits)
+            and (p['reader'] in ('aten::mul','vllm::qwen4_exp_ascend_qsa_sigmoid_mul_')
+                 if hits else p['reader'] is None),'PAIRED_MASS_GATE_READ')
+    return hits,p['reader'],[r['producer'] for r in rows]
+
+
+def _member(name,rank,engine,capacity,report,prior,site):
+    spec=CONTRACTS[name]
+    axis=report['replica_axis']
+    steps=axis['steps']
+    require(report['first_failure'] is None and report['pins']>0 and not report['idle']
+            and report['persistent_writes']==report['missing']==report['rejected']==report['padding']==0
+            and axis['engine']==engine and axis['omitted']==0 and natural(axis['no_forward'])
+            and natural(axis['dummy']) and report['steps']==len(steps)
+            and report['mode']==spec.mode and report['gain']==spec.gain
+            and report['role']==spec.role.key and report['reader']==spec.role.reader('q4')
+            and site['rank']==rank,'PAIRED_ATTENTION_READER')
+    start=0
+    if prior:
+        old=prior['replica_axis']
+        start=len(old['steps'])
+        require(steps[:start]==old['steps'] and axis['dummy']>=old['dummy'] and
+                axis['no_forward']>=old['no_forward'],'PAIRED_ATTENTION_PREFIX')
+    order=[]
+    positions={}
+    old_keys=set()
+    totals,producers,deliveries,skips=Counter(),Counter(),Counter(),Counter()
+    routes,after=Counter(),Counter()
+    hits=readers=changes=0
+    for j,s in enumerate(steps):
+        keys,slots,lens,first=(s[k] for k in ('requests','slots','counts','first'))
+        require(0<len(keys)==len(set(keys))==len(slots)==len(set(slots))==len(lens)==len(first)<=capacity
+                and all(digest(k) for k in keys) and all(natural(i) and i<capacity for i in slots)
+                and all(natural(n) and n for n in lens),'PAIRED_ATTENTION_SLOTS')
+        for k,slot,n,offset in zip(keys,slots,lens,first,strict=True):
+            require(natural(offset) and positions.get(k,(slot,offset))==(slot,offset),'PAIRED_ATTENTION_POS')
+            positions[k]=(slot,offset+n)
+        order.append((keys,slots,lens,first))
+        delta,reader,paths=(residual if name==DESTINATION_NAME else replay)(s,site)
+        if reader:
+            readers+=len(keys)
+            deliveries[reader]+=1
+        producers.update(paths)
+        hits+=int(delta>0)
+        if not delta:
+            skips['NO_ELIGIBLE_REPLAY' if name==MASS_NAME else 'NO_OPERAND_CHANGE']+=1
+        if j<start:
+            old_keys.update(keys)
+        else:
+            require(old_keys.isdisjoint(keys),'PAIRED_ATTENTION_REUSED')
+            totals.update(dict(zip(keys,lens)))
+            changes+=delta
+            routes.update(paths)
+            if reader:
+                after[reader]+=1
+    require(report['readers']==readers and report['deliveries']==dict(deliveries)
+            and report['skipped']==dict(skips) and (name!=MASS_NAME or report['producers']==dict(producers))
+            and report['attempts']==dict(attempts=len(steps),consumed=len(steps),failed=0,
+                                      hits=hits,skips=len(steps)-hits),'PAIRED_ATTENTION_COUNTERS')
+    return (order,start),set(positions),totals,dict(rank=rank,changed=changes,produced=dict(routes),
+                readers=dict(after),dummy=axis['dummy'],no_forward=axis['no_forward'])
+
+
+def summarize(owners,ids,name,reports,previous,sites):
+    owners.verify_identities(ids)
+    require(name in (DESTINATION_NAME,MASS_NAME) and set(reports)==set(owners.members)
+            and (previous is None or set(previous)==set(reports)),'PAIRED_ATTENTION_REPORTS')
+    groups=[]
+    claimed=set()
+    for engine,team in enumerate(owners.tp):
+        schedule=None
+        shards=[]
+        for rank in team:
+            order,requests,totals,receipt=_member(name,rank,engine,ids[0]['runtime']['capacity'],
+                    reports[rank],previous[rank] if previous else None,sites[str(rank)])
+            require(schedule is None or schedule==order,'PAIRED_ATTENTION_TP')
+            schedule=order
+            shards.append(receipt)
+        require(claimed.isdisjoint(requests),'PAIRED_ATTENTION_DP')
+        claimed.update(requests)
+        steps,start=schedule
+        changes=[s['changed'] for s in shards]
+        groups.append(dict(engine=engine,members=list(team),unique=len(totals),scheduled=sorted(totals.values()),
+                    batches=[len(t[0]) for t in steps[start:]],changed_by_shard=changes,shards=shards,
+                    changed_and_read=any(changes),boundary_reads=0))
+    return groups
