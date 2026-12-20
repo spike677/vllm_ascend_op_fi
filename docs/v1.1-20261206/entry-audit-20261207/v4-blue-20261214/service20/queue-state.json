@@ -24,12 +24,12 @@
   "qualification_granted": false,
   "current_window": null,
   "last_window": {
-    "name": "qprod170m",
+    "name": "qprod170n2",
     "manual": true,
-    "scope": "Qwen4 API1 DP2×TP1/EP2 首层 7/13，B1、B2、B8、B3 同序三阶段，封存 dev170。核业务帧、有效路由、双入口、真实消费和恢复。",
+    "scope": "Qwen4 单 API、DP2×TP1/EP2，同版异步和前缀缓存。无许可无改写，四轮各三遍同题对照。只对比无授权切换情况下是否具备同一回答序列。",
     "wheel": "a44d119ab07189dc7e4d037e407759ce56a5ef638de9f16cd0ea925af11860bd",
-    "inputs": "aeb9c5cb9b18cb8603c5fcc05bc89d534bb360031f78e9ff103c23e7dcffa06e",
-    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod170m",
+    "inputs": "bdbbbc780ae83f6670f6e5b75e5a86d260c9f70fefed6e9654239a7180e96de1",
+    "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod170n2",
     "cards": [
       2,
       5
@@ -39,33 +39,36 @@
     "qualification_granted": false,
     "status": "REVIEWED",
     "check": "feeb0196e5d2e64dc8df247a77efe732daf2ea5e8ffae0e97b902e33f7746118",
-    "check_state": "25ac6775e036146fa86c4522cb71abf7a27ddd966c22c74e99d3ca04ecae1d5a",
-    "controller": 474064,
-    "guard": 1797742170.8734834,
-    "deadline": 1797745770.8734834,
-    "observed": "13:03:18 两卡健康无计算、无本任务容器或守卫。已开始归档，无续窗。",
+    "check_state": "7bf619930e4d9766fe3126e8fb93834e7cd0b00d9c9663395be65a879357db74",
+    "controller": 620275,
+    "guard": 1797743453.4607093,
+    "deadline": 1797747053.4607093,
     "checkpoint": "RELEASED",
+    "observed": "13:24:15 两卡健康无计算、无本任务容器或守卫。已归档，未自动续窗。",
+    "idle_observed": 48,
+    "health_seen": [
+      "OK",
+      "OK"
+    ],
+    "guard_ended": true,
     "release": {
       "completed": 4,
-      "elapsed": 762.109091514023,
+      "elapsed": 727.67011481605,
       "exit": 0,
       "removed": true
     },
-    "guard_ended": true,
-    "ended": 1797742988.243861,
     "guard_stops": 0,
-    "no_process_after": true,
+    "ended": 1797744251.579148,
+    "archive": "ed7089be42330d97c4ddde2585b6ee440a4e2379a9a3e7adf6ab34ed1d681e11",
+    "manifest": "7b0d3e84d4e75da75b360865de8fbedfdf79a52110895a9e094d53cc2462f947",
     "health_after": [
       "OK",
       "OK"
     ],
     "after_home_gib": 69,
-    "summary": "qprod170m 首层 AllGather 两变体各双入口 16 波，三阶段 168 个应答，实际同一步 4+4。第 7 行实丢 704/717 对，两侧均读，第二成员零写。第 13 行各 1456 行。按状态四周期均已清理恢复，四个第 7 行 OFF 与基线 token 不同，保留同题无切换对照待核。",
-    "archive": "3cc3aefd39ba0a7806d28f4ca21ebc78dff22ae55626bf531ddbfeff8a209809",
-    "manifest": "e3abaf8972eb1468622304fff3c6bdfdf678c3144a4443808373965e2d175ac3",
-    "report": "qprod170m-review.json",
-    "control": "pending",
-    "review_tool": "archive validator looked up current after release, corrected to last and verified inputs"
+    "no_process_after": true,
+    "report": "qprod170m-effects.json",
+    "summary": "未发许可。48 波 168 个回答，独立对照组内 18/56 个回答前后不同。qprod170m 第 7 行四条恢复期替代回答均有独立对照前例。不能逐题定因。"
   },
   "waiting_for_bulk_review": false,
   "static_admission": "admission21.md",
@@ -7625,12 +7628,12 @@
       7,
       13
     ],
-    "stage": "P2_4_4_Q4_EXPERT_OWNERS",
+    "stage": "P2_4_4_Q4_EP_ROUTES",
     "scheduled": false,
     "active": null,
-    "latest": "qprod170m",
-    "next_action": "并行接续 qprod170m 的无许可同序对照，以及第 2、21 行冷读后的新请求和全组恢复复核。仅用独立实例，不对线上服务操作。",
-    "updated_at": "2026-12-20T13:06:38+08:00",
+    "latest": "qprod170n2",
+    "next_action": "§4.4 继续第 2、21 行四成员新代只读请求接线、实测计数和恢复负例，接续 W8/W4 分支与实际读者。离线完成可独立证明的部分，保持待重启隔离。",
+    "updated_at": "2026-12-20T13:25:55+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -9250,12 +9253,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-20T13:06:38+08:00",
+    "at": "2026-12-20T13:25:55+08:00",
     "head_at_check": "ca69bf7ac828106f3b8114820b5cf0c909e789e5",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "并行接续 qprod170m 的无许可同序对照，以及第 2、21 行冷读后的新请求和全组恢复复核。仅用独立实例，不对线上服务操作。",
-    "status": "dev171 `ca69bf7a` 从旧代四份停用前后原件导出原值指纹，安装后重放第 2 行 W4 及第 21 行尺度的四名新成员，逐层比对均吻合。[离库 CPU 原值](resident-rebind-dev171.json)仅支持回放，未执行重启。[Linux 安装后两项](linux-posix-dev171.json)和[命令导出](dedicated-export-dev171.json)通过。",
+    "action": "§4.4 继续第 2、21 行四成员新代只读请求接线、实测计数和恢复负例，接续 W8/W4 分支与实际读者。离线完成可独立证明的部分，保持待重启隔离。",
+    "status": "未发许可。48 波 168 个回答，独立对照组内 18/56 个回答前后不同。qprod170m 第 7 行四条恢复期替代回答均有独立对照前例。不能逐题定因。 设备已释放，无续窗。dev171 两项四成员新代回放通过，尚未现场重启。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -9955,7 +9958,7 @@
     },
     "changed_at_check": {
       "dcatpfi_tools/service_encoder.py": "cce6bb0172cbbb8a09ce7f78cae6c1ed009805898d4a4dc964535ecd8663a28a",
-      "docs/PLAN-v1.md": "9b0e8d8ba822e8141df8d15e65a27c7819411a515ba552656b69cf9ef02cccf7",
+      "docs/PLAN-v1.md": "58f2fd60e4d7751ff0b3108fa3a69f73b16189f3642bedb61dcc42efcd3e1955",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/blue-dp2-tp1.md": "3526514f02150948aed6c6cc26c5a4399e1fc731b78e9919bcc1949b47ec01ff",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev48.json": "a1d8b25e4b1a5c8b843e3c9fa15866f3df24bafa4d4c3d5aff458a544c2c3270",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev49.json": "1cc35a153e98c9d4744fdab7a0dfc3beb084461d1a8477fedecee0459fb33979",
@@ -9970,7 +9973,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "5022c0508c512f36771468179144b269db08d0bcb52859ffa484a7158f085d47",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "50408206089e5adda34d23562313e0dd97647ae39234b8dd574b37bd8831b76d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -9978,7 +9981,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "aafff04524fe2169472aa7925a97fc570113ca33b663045da85b7c3ffbc1b989",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "5da3244ec5b3e0e5613a7d83a8204913a33bca335a063806fbce75a0f5552c14",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -10029,7 +10032,7 @@
       "tests/product_tools/test_collective_members.py": "329c4ca06d2846f15e8a2a72220486c23ad451cdab0e6d38cd0596113a08316a",
       "tests/product_tools/test_replica_cold.py": "f5cacca7f0c3ddf85f0641b4ba5207e277cccc18df12db6156482f8dc71f92fd",
       "tools/service_validation/collective_members.py": "a01c6a93825847a75909715df9a6437fa590cf4d5b01504ac193a4c7a3158f51",
-      "tools/service_validation/replica_archive.py": "e9b863e2df11391c6a88a4ce8538120dbf178abbdb2552a641eb89c035b20e9d",
+      "tools/service_validation/replica_archive.py": "171238ad0a25da5a337a3f51bac3792a27ef66ed6426dfac6acd11dc61ad1dbe",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev51.json": "8dc1c3a67ecc4095bf9426ee55e8ec701c71c7c6281653cfe456886511b60fe0",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cold-qdpc51.json": "5a0761fe4d4e98e57127e02eb7ddc7e4053b9873f421cca3eaabd2db71644167",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev51-ep.json": "7c5f61fd8e6cf859cd521d9ed376a7f071e34cd80d69a3bc7548289f1814f7ef",
@@ -10115,12 +10118,12 @@
       "tests/product_tools/test_replica_permit.py": "30561c7ca3778a4c071cea1fd993aec5db47edef5ab369f4b1bd6ab266c8a2db",
       "tests/product_tools/test_replica_switch_cli.py": "af183a125cc84dc851e3b9cfb33c620435337bcf29fab00c3cad4d930653a295",
       "tools/service_validation/replica_visual_review.py": "fbcf3496d7bf14af96ebb3550515b2801148812781dd4d2407a2c4d60222eec8",
-      "tools/service_validation/build_dedicated.py": "49beb98d87c5679ca5e3d4da29defc854556e55fad8f50cf3594607228befdf5",
+      "tools/service_validation/build_dedicated.py": "32d38bf6c4d3841da03e0cd4a2159134aa4829b12e6bb559fa7ef479807cab05",
       "tools/service_validation/check_atk18.py": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
       "tools/service_validation/dedicated_entry.sh": "8f11aeae4f9b4f990d62f97cfdfd8df2afc723e3f6c0c8634ebc1b427c512c55",
       "tools/service_validation/dedicated_review.py": "0f4f69e2c7c1202cd592192efb0ba666682442ec37f033667229fef568ad151f",
-      "tools/service_validation/dedicated_trial.py": "dcc700f911cf905af035907bf39764630c09ba2bee8155e8e982d0d3695be928",
-      "tools/service_validation/dedicated_effects.py": "2ff9fe34ebf030d4aee20b8c2dac65e210a2b3bc2bb31ec7fd44fc248d8207a9",
+      "tools/service_validation/dedicated_trial.py": "045c21ac2664742255d9bec1de801c2c0cf073e9047e0e90a2669cd6e5bf2de5",
+      "tools/service_validation/dedicated_effects.py": "7ac8c88bfa41349c1dd33753495b9b3aed553d2210a3614e364eb1475c02ab03",
       "tests/product_tools/test_active_atk.py": "69f945317721635dbc335b56dd737056099731c4ca48d6aa2185086e5b09dc0a",
       "tests/product_tools/test_dedicated_review.py": "01f4ee28721165e6e1496576c9a88b26552858dfd17adf8971c87744eab1f572",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev56.json": "c63aa65854cf4ccbf7d6a769d2746e46f0b65e7620cdaca1aa45ffa043e286f6",
@@ -10281,7 +10284,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qreload72-first-error.json": "3f4a825d0353f5236259cf83174f3f24dbaacf4a2439649d52d99167d17c232f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-dev73-installed.json": "9ca0a0cece994c2932f0e3cd001deb0a0899cc8370b28311edb576e9197027e0",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/build-dev73.json": "08c1bc0ce7d51ec22b1fd7ff96cc973d6f9a09dcbff9f82e16f40d6cfa0a90f1",
-      "tools/service_validation/qsa_producer_review.py": "cea2130a1ad56a941d6a1af95dc9b5ac964fdd024eef69d19daf53c28fbf40c1",
+      "tools/service_validation/qsa_producer_review.py": "3826c29c14e7f6ce96fd302d10eccaccb3621c7bd80cc62af768e5b60bda45af",
       "tests/product_tools/test_qsa_producer_review.py": "af382fdc2bdd9566a8fc42cadf9f72b7ed3ccc51dd10c3f1919fc03dac65dac1",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod73-review.json": "1fe2a111ce83f5ab36047bcbc3a382a1ba06c627f4b3bbaf0775dbd04592fa9f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod73-control.json": "b2bc4079efa16770a10efb066af49fd75fb5b3af1386036edb96fd487df3c7cd",
@@ -11182,7 +11185,13 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-stack-dev171.json": "00233ae07b60496f2374e37e58603c15c525e27b0ab22b0123fc92b9026e4f2f",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/linux-posix-dev171.json": "85c7c245ae29708a3fbba8d4bbb2105068de44265e1a6ff6f9b0dbff43de20f4",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dedicated-export-dev171.json": "1b69bfd8867abfb3faa1af4310282c044e559639d8ac3e2faa2ca4b84b9875d4",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resident-rebind-dev171.json": "d2d431e6ee691a4b5e0b5b82ea29b636bf4263fe5b3d41d9d42a4a4a71909bfc"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resident-rebind-dev171.json": "d2d431e6ee691a4b5e0b5b82ea29b636bf4263fe5b3d41d9d42a4a4a71909bfc",
+      "tests/product_tools/test_paired_recovery.py": "4965c6db154c54d682f4ae6b2716d892ab1f67d6ca1337dd93a531943f992a9b",
+      "tools/service_validation/paired_recovery.py": "198094a37991e7c778cdd00e6de7bd6e89e48db2c1793ff38a0092bc21efac61",
+      "tests/product_tools/test_ep_wave_control.py": "73e0132c44933e7c71a408999c1fb34aa398a532c1712b3ee5042919c9f6eb78",
+      "tools/service_validation/ep_wave_control.py": "70b4c7d02c684fbfa1e03fa598e1aaff4296872cc8ddfde6a0ac99d2e6d4aaa1",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resident-traffic-dev171.json": "5c231f25d854189fe2b272559581314260f05d2a81e1698aefc7d382bbd7d5fd",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod170m-effects.json": "500083a7de74e6a6351d04d2f7b2e74f0edfaaf331e4893dd736de0ab938994c"
     },
     "preflight_only": [
       "qkl12",
@@ -19463,7 +19472,8 @@
         "linux-posix-dev170.json": "2913bd211ba081fba83980b41b1cfa346196bcea9cd669d8711b1e7c5fe592ea",
         "linux-query-dev170.json": "4ed8b37c66d966ee1deaa3fe8aec38425d20557f3967590b6bd40be6c8b72623",
         "dedicated-export-dev170.json": "e434166842a2ef2c1a7e8be52a5e286c2969d5fc01387ab7e68a22ea85437bdf",
-        "qcode144-proposed-slots-dev170.json": "922c9f3078a81e280bd1ffc838fbbcdece1cf596fdad0636f26c38ab46182575"
+        "qcode144-proposed-slots-dev170.json": "922c9f3078a81e280bd1ffc838fbbcdece1cf596fdad0636f26c38ab46182575",
+        "qprod170m-effects.json": "500083a7de74e6a6351d04d2f7b2e74f0edfaaf331e4893dd736de0ab938994c"
       },
       "qualification_granted": false,
       "devices_used": false,
@@ -19477,18 +19487,19 @@
         "field_proven": false
       },
       "manual_inputs": {
-        "qprod170m": "aeb9c5cb9b18cb8603c5fcc05bc89d534bb360031f78e9ff103c23e7dcffa06e"
+        "qprod170m": "aeb9c5cb9b18cb8603c5fcc05bc89d534bb360031f78e9ff103c23e7dcffa06e",
+        "qprod170n2": "bdbbbc780ae83f6670f6e5b75e5a86d260c9f70fefed6e9654239a7180e96de1"
       },
       "cards": [
         2,
         5
       ],
       "wave_precheck": "07800d0810dbea18ba242ebbc86887d1cdc88456b825408d524a865baaca69a2",
-      "device_regression_required": "paired 1 2 8 3 submission with four matched ON and OFF waves for route consumers",
+      "device_regression_required": "clean same order, no grant or switch; control for qprod170m repeated OFF changes only",
       "stage": "REVIEWED",
-      "job": "qprod170m",
-      "inputs": "aeb9c5cb9b18cb8603c5fcc05bc89d534bb360031f78e9ff103c23e7dcffa06e",
-      "check_state": "25ac6775e036146fa86c4522cb71abf7a27ddd966c22c74e99d3ca04ecae1d5a",
+      "job": "qprod170n2",
+      "inputs": "bdbbbc780ae83f6670f6e5b75e5a86d260c9f70fefed6e9654239a7180e96de1",
+      "check_state": "7bf619930e4d9766fe3126e8fb93834e7cd0b00d9c9663395be65a879357db74",
       "precheck": "feeb0196e5d2e64dc8df247a77efe732daf2ea5e8ffae0e97b902e33f7746118",
       "completed_jobs": {
         "qprod170m": {
@@ -19532,12 +19543,74 @@
           "archive": "3cc3aefd39ba0a7806d28f4ca21ebc78dff22ae55626bf531ddbfeff8a209809",
           "manifest": "e3abaf8972eb1468622304fff3c6bdfdf678c3144a4443808373965e2d175ac3",
           "report": "qprod170m-review.json",
-          "control": "pending",
+          "control": "qprod170n2",
           "review_tool": "archive validator looked up current after release, corrected to last and verified inputs",
           "review_sha": "4b9c0a1883c0aa64760d3c34045d4e5e32e6b2cc8d4e5cd80e7a9bf1d9dd1e14",
           "contrast_sha": "51795dcc2c58e79db98e0ebbb596bb910d29f9e5f4c7d094bffc86c0dee7f73d"
+        },
+        "qprod170n2": {
+          "name": "qprod170n2",
+          "manual": true,
+          "scope": "Qwen4 单 API、DP2×TP1/EP2，同版异步和前缀缓存。无许可无改写，四轮各三遍同题对照。只对比无授权切换情况下是否具备同一回答序列。",
+          "wheel": "a44d119ab07189dc7e4d037e407759ce56a5ef638de9f16cd0ea925af11860bd",
+          "inputs": "bdbbbc780ae83f6670f6e5b75e5a86d260c9f70fefed6e9654239a7180e96de1",
+          "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod170n2",
+          "cards": [
+            2,
+            5
+          ],
+          "guard_module": "5cfe247e7506e056d3645a60cf07c803bb30a8c6f36ab3666181429674341dd4",
+          "inspect": "只读核对 bounded.jsonl、device/state.json、device/trial.log、操作回执和设备。由原控制器限时收尾，核退出/撤销/占用。如不明隔离，禁止重发。",
+          "qualification_granted": false,
+          "status": "REVIEWED",
+          "check": "feeb0196e5d2e64dc8df247a77efe732daf2ea5e8ffae0e97b902e33f7746118",
+          "check_state": "7bf619930e4d9766fe3126e8fb93834e7cd0b00d9c9663395be65a879357db74",
+          "controller": 620275,
+          "guard": 1797743453.4607093,
+          "deadline": 1797747053.4607093,
+          "checkpoint": "RELEASED",
+          "observed": "13:24:15 两卡健康无计算、无本任务容器或守卫。已归档，未自动续窗。",
+          "idle_observed": 48,
+          "health_seen": [
+            "OK",
+            "OK"
+          ],
+          "guard_ended": true,
+          "release": {
+            "completed": 4,
+            "elapsed": 727.67011481605,
+            "exit": 0,
+            "removed": true
+          },
+          "guard_stops": 0,
+          "ended": 1797744251.579148,
+          "archive": "ed7089be42330d97c4ddde2585b6ee440a4e2379a9a3e7adf6ab34ed1d681e11",
+          "manifest": "7b0d3e84d4e75da75b360865de8fbedfdf79a52110895a9e094d53cc2462f947",
+          "health_after": [
+            "OK",
+            "OK"
+          ],
+          "after_home_gib": 69,
+          "no_process_after": true,
+          "report": "qprod170m-effects.json",
+          "summary": "未发许可。48 波 168 个回答，独立对照组内 18/56 个回答前后不同。qprod170m 第 7 行四条恢复期替代回答均有独立对照前例。不能逐题定因。"
         }
-      }
+      },
+      "control_precheck_first": {
+        "job": "qprod170n",
+        "remote": "/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod170n",
+        "devices_used": false,
+        "controller": false,
+        "phase": "FAILED",
+        "reason": "IMAGE_PRODUCER_PROFILE",
+        "files": {
+          "in/inputs.json": "291a42a90f64d412824f34c5b0b994c59b6e1612f1477829c24376b6258f9e54",
+          "check/state.json": "25751025ed11ac2e051264f80f49262b6c057d22b1e47b8f44a76e6f3fb20a75",
+          "check/files.json": "db374d260202c1e59f40a1310fb45521b7954722626e8f7a691818273f8f5bcb",
+          "check/trial.log": "26051cadf77217eb7022934b054d3b2b502c15449d85bab0b95fb8f2c0f19d94"
+        }
+      },
+      "control_tools": "3fa97be8"
     },
     "recheck_1220": {
       "checked": "2026-12-20T12:34:41+08:00",
@@ -19587,7 +19660,8 @@
         "paired-stack-dev171.json": "00233ae07b60496f2374e37e58603c15c525e27b0ab22b0123fc92b9026e4f2f",
         "linux-posix-dev171.json": "85c7c245ae29708a3fbba8d4bbb2105068de44265e1a6ff6f9b0dbff43de20f4",
         "dedicated-export-dev171.json": "1b69bfd8867abfb3faa1af4310282c044e559639d8ac3e2faa2ca4b84b9875d4",
-        "resident-rebind-dev171.json": "d2d431e6ee691a4b5e0b5b82ea29b636bf4263fe5b3d41d9d42a4a4a71909bfc"
+        "resident-rebind-dev171.json": "d2d431e6ee691a4b5e0b5b82ea29b636bf4263fe5b3d41d9d42a4a4a71909bfc",
+        "resident-traffic-dev171.json": "5c231f25d854189fe2b272559581314260f05d2a81e1698aefc7d382bbd7d5fd"
       },
       "qualification_granted": false,
       "devices_used": false,
@@ -19601,6 +19675,16 @@
         "restart_executed": false,
         "field": false,
         "coverage": "Q4 EP4 W4 routed layer readback, synthetic"
+      },
+      "private_request_replay": {
+        "commit": "608d6a48",
+        "scope": "两种四成员 CPU 原值、模拟私有请求与计数。无设备或重启。",
+        "pending": [
+          "old_service_exit",
+          "model_source_and_image",
+          "cache_generation"
+        ],
+        "release_allowed": false
       }
     }
   },
