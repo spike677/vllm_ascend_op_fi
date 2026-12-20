@@ -62,21 +62,35 @@ class HeldArchive(unittest.TestCase):
         self.assertFalse(proof['traffic_released'] or proof['counts_as_online_clean']
                          or proof['recovery_proven'] or proof['qualification_granted'])
         self.assertEqual(proof['reference'],resident.recovery_reference(prior,variant=name))
-        if registry:
-            child=unittest.TestCase()
-            try:
-                session=fresh(child,name)
-                anchor=proof['reference']
-                report=cold(session,anchor)
-                folder,images,_,_=cold_test.provision(child,name,session.view,report,anchor)
-                cold_test.io.run(prior,variant=name,images=images)
-                reread=run(replacement=folder/'replacement-checks')
-                self.assertEqual(reread['replacement']['private_inference']['complete'],[3,4])
-                self.assertEqual(reread['pending'],['old_service_exit','model_source_and_image',
-                                                   'cache_generation'])
-                self.assertFalse(reread['recovery_proven'])
-            finally:
-                child.doCleanups()
+        other='dcat' if registry else 'dcatpfi-registry'
+        for attr,wrong in (('program',other),('run',prior['run']+'-another'),
+                           ('task',b3_public_names.RESIDENT_SCALES if name==resident.W4_CODE
+                            else b3_public_names.RESIDENT_CODES)):
+            with self.subTest(field=attr):
+                index.write_bytes(wire(dict(transcript,**{attr:wrong})))
+                with self.assertRaisesRegex(ValueError,'HELD_DECLARATION'):
+                    run()
+        index.write_bytes(wire(transcript))
+        self.private_read(name,prior,proof,run)
+        self.check_rejections(root,calls,index,transcript,run)
+
+    def private_read(self,name,prior,proof,run):
+        child=unittest.TestCase()
+        try:
+            session=fresh(child,name)
+            anchor=proof['reference']
+            report=cold(session,anchor)
+            folder,images,_,_=cold_test.provision(child,name,session.view,report,anchor)
+            cold_test.io.run(prior,variant=name,images=images)
+            reread=run(replacement=folder/'replacement-checks')
+            self.assertEqual(reread['replacement']['private_inference']['complete'],[3,4])
+            self.assertEqual(reread['pending'],['old_service_exit','model_source_and_image',
+                                               'cache_generation'])
+            self.assertFalse(reread['recovery_proven'])
+        finally:
+            child.doCleanups()
+
+    def check_rejections(self,root,calls,index,transcript,run):
         for i,change in ((2,dict(argv=calls[2]['argv'][:3])),(4,dict(exit=0)),
                          (3,dict(sha256=calls[1]['sha256'])),(3,dict(file=calls[1]['file']))):
             entries=list(calls)
@@ -100,6 +114,12 @@ class HeldArchive(unittest.TestCase):
 
     def test_packed_dcat(self):
         self.exercise(False,resident.W4_CODE)
+
+    def test_packed_registry_and_private_cold_read(self):
+        self.exercise(True,resident.W4_CODE)
+
+    def test_scale_dcat_and_private_cold_read(self):
+        self.exercise(False,resident.SCALE_NAME)
 
     def test_scale_registry_and_private_cold_read(self):
         self.exercise(True,resident.SCALE_NAME)

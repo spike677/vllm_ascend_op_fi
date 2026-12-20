@@ -1124,3 +1124,15 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 qprod179n 守卫于 20:50:22 正常结束，20:50:36 复查双卡正常、无占用，未停止其他任务。归档 SHA256 为 301973ad3eac324261df68e05b5c0f46162e894be9fe7a0adde117f582b907cb。[同题回放](qprod179a-effects.json)保留 72 个回答和 36 波无许可审计，组内差异仍须与无扩展对照分开核实。
 
 新窗 qprod179u 仅作无扩展对照。远端目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179u`，守卫 3601659、子进程 3602157、容器 c7867fd313dd，20:56:21–21:56:21。核定输入 SHA256 为 a62c9f1f292b909d4bf27a22b59da556ac9753d150fa9429dc74fa450a2c5a18，预检 b2f192a35b5dbbbecefb10b97c970a9e82ebb4556f43cfa077f145e0e6c97347，离库 60 项通过，跳过 0 项。单 API、双引擎各 TP1、EP2，模型与 qprod179a 相同。移除 Worker 扩展和测试中间件，未安装随输入封装的 wheel。只查 bounded.jsonl、device/trial.log、plain-*.json、state.json、release.json。原控制器到期自行收尾。核实释放后归档并比对同题前缀与缓存长度。本窗无产品审计接口，不能代签主窗清理。
+
+### 2026-12-20 21:08　qprod179u 结束
+
+36 波及一次预热已完成，21:08:10 守卫结束，退出 0，容器移除。21:08:25 核实卡 2、5 均 OK，设备无句柄及计算进程，无控制器或端口占用，/home 余 68 GiB。launch.log 留存非本窗容器 a34fc3187a1b 缺失提示，守卫仅有开始与结束两条记录，没有停任何 ATK。不得重开、重发或用本窗代签写入及清理。
+
+本地 `.codex-tmp/dcat-blue-1215-service-qprod179u/evidence.tar.gz` 与远端一致，SHA256 为 0e9532e4b4ba1311eea2bd38c498a35cc13dcde50810b70d92463299d76d8e82。独立比对 [qprod179a-native.json](qprod179a-native.json) 为 107b850ce3a53ed9d349648cc871a290d1ad94a8b67202f6db9527574bae36f8。重放使用同一安装下 tools/service_validation/paired_native_control.py 的 compare，前两参为主窗与未启用窗的原归档 Window，末两参为无扩展原件及独立 SHA。不得修改原件。旧组合见[三项对照](paired-recipes-dev179.json)。
+
+### 2026-12-20 21:20　§4.4 和 §6.2 离线交叉核对完成
+
+沿用本地分支 codex/blue-v11-contracts-20261207。安装源 73f408005，验收客户端 ebeb2dfca，同题对照与早期汇总 4911ac9b6。当前[七项与阻断](paired-dev179.md)及[11 份输入的交叉核验](paired-evidence-dev179b.json)已更新，后者 SHA256 为 4f95d76de4d378635e6b9e3010eca428b2e2e5fb6bd8b64f409aff1211cc0dc4。按工具 INPUTS 顺序额外给出 --images 和 paired-images-dev179.json 的路径及 SHA，独立输出文件，重放结果逐字一致。[103 项离库回归记录](paired-offline-dev179b.json)为 86c5fb7b4f6bdf2deb075aff5b0f31b76ace4f5e25d4224f008ad7317c3c3cb0。14 个任务、44 个组合，实测范围和原件见 [paired-impact-dev179a.json](paired-impact-dev179a.json)。
+
+最新窗口 qprod179u 已归档释放。无自动续窗或重试。下一个外部输入为 .84 8181 对应专用实例的实际启动与版本、四成员发现和业务中间件、ELF 只读回执，仍需相应授权。先查目标身份与真实分派，再据差异补验。重启型只在另行批准的独立实例做按次停写及新代核查。第 26、28 行若获相容独立测量条件，再按真实调度和掩码补证，不能重复同一无扩展窗口代替。无签核、无现场操作或发布。

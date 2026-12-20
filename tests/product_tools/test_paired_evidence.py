@@ -16,7 +16,7 @@ class CrossCheck(unittest.TestCase):
         root=Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20'
         names=('build-dev179','paired-provenance-dev179a','paired-client-dev179c',
                'paired-client-delta-dev179','paired-upgrade-dev179','paired-binding-dev179',
-               'mechanisms-dev179','paired-prior-dev179a','paired-impact-dev179a','variant-trace-dev169')
+               'mechanisms-dev179','paired-prior-dev179a','paired-impact-dev179a','variant-trace-dev169','paired-images-dev179')
         cls.files={}
         cls.data={}
         for key,name in zip(audit.INPUTS,names,strict=True):
@@ -75,6 +75,42 @@ class CrossCheck(unittest.TestCase):
         ref['observed']['endpoints']['dcat']['queries']+=1
         with self.assertRaisesRegex(ValueError,'ORIGINAL_COUNTS'):
             audit._archive_refs(prior,impact,inst)
+
+    def test_cli_drift_with_unchanged_parsed_fields(self):
+        for flag,bad in (('--api-server-count','2'),('--tensor-parallel-size','1'),
+                         ('--max-num-seqs','8'),('--worker-extension-cls','other'),
+                         ('--additional-config','{}'),('--middleware',None)):
+            with self.subTest(flag=flag):
+                client=deepcopy(self.data['client'])
+                args=client['checks']['q3']['native']['argv']
+                if bad is None:
+                    args[-1],args[-3]=args[-3],args[-1]
+                else:
+                    args[args.index(flag)+1]=bad
+                with self.assertRaisesRegex(ValueError,'NATIVE_COMMAND'):
+                    audit._mirrors(self.data['images'],client,self.data['binding'],client['windows']['installed'])
+
+    def test_image_export_and_synthetic_asgi_are_independent_evidence(self):
+        client=self.data['client']
+        for edit,reason in (
+            (lambda p:p['ingress'].update(field_handler_tested=True),'IMAGE_INGRESS'),
+            (lambda p:p['ingress'].update(inflight=1),'IMAGE_INGRESS'),
+            (lambda p:p['ingress']['actual_stack'].reverse(),'IMAGE_INGRESS'),
+            (lambda p:p['cli_export'].update(elf_executed=True),'IMAGE_TOOLCHAIN'),
+            (lambda p:p['cli_export']['runs'][0].update(cfe_sha256='b'*64),'IMAGE_CFE'),
+            (lambda p:p['cli_export']['runs'][0]['argv'].pop(),'IMAGE_CFE'),
+            (lambda p:p['cli_export']['runs'].pop(),'IMAGE_EXPORT_SET')):
+            with self.subTest(reason=reason):
+                images=deepcopy(self.data['images'])
+                edit(images['profiles']['q2'])
+                with self.assertRaisesRegex(ValueError,reason):
+                    audit._mirrors(images,client,self.data['binding'],client['windows']['installed'])
+
+    def test_same_action_counts_with_a_different_check_file(self):
+        c=deepcopy(self.data['client'])
+        c['checks']['q3']['checks']['profiles']['q4-dp-scales']['sha256']='a'*64
+        with self.assertRaisesRegex(ValueError,'PROFILE_BYTES'):
+            audit._tasks(self.data['binding'],self.data['impact'],c,self.data['delta'],self.data['upgrade'])
 
     def test_duplicate_preserves_count(self):
         rows=self.data['impact']['commands']

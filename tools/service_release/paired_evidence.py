@@ -42,6 +42,53 @@ def _native(native):
           and native['service_started'] is False and native['devices_used'] is False,'NATIVE_REFERENCE')
 
 
+def _mirrors(images,client,binding,impl):
+    """Link independently recorded CLI exports and parsed command lines.
+
+    The first image replay passes the subcommand to the parser. The separate
+    client also records the executable. Neither run starts a model.
+    """
+    check(images['installed']==impl and images['commit']==binding['commit'] and
+          images['profiles'].keys()==client['checks'].keys() and
+          images['devices_used'] is images['field_elf_proven'] is False,'IMAGE_LINKS')
+    reports={}
+    for stack,p in images['profiles'].items():
+        ctl=client['checks'][stack]
+        cli=p['cli_export']
+        g=p['ingress']
+        native=ctl['native']
+        check(p['image']==ctl['image'] and cli['installation']==g['installed']==impl and
+              cli['wheel']==binding['wheel'] and cli['elf_executed'] is False and
+              set(cli['script_owners'])=={'dcat','dcatpfi-registry'} and
+              all(v[k] is False for v in (cli,g) for k in
+                  ('devices_used','service_started','qualification_granted')),'IMAGE_TOOLCHAIN')
+        check(native['mode']=='native' and ctl['checks']['mode']=='check' and
+              native['argv']==['vllm',*g['argv']] and _equal(native['config'],g['declared']),
+              'NATIVE_COMMAND')
+        check(g['synthetic_engine_boundary'] is g['synthetic_companion'] is True
+              and g['field_handler_tested'] is False and g['actual_stack'][:2]==[
+                  'dcatpfi_tools.service_dedicated_gate.Middleware',g['declared']['ingress']['cli'][0]]
+              and g['stream_lease'] is True and g['hold']==503 and g['unauthorized']==403
+              and _equal([g['accepted'],g['completed'],g['inflight']],[1,1,0])
+              and _equal(g['companion_calls'],[['/v1/chat/completions',1],['/health',1]]),
+              'IMAGE_INGRESS')
+        tasks=client['windows']['profiles']
+        check(len(cli['runs'])==len(tasks) and {x['task'] for x in cli['runs']}==tasks.keys(),
+              'IMAGE_EXPORT_SET')
+        for export in cli['runs']:
+            name=export['task']
+            local=tasks[name]
+            check(export['argv']==['dcatpfi-registry','export-cfe','--paired-field','--output',name]
+                  and type(export['exit']) is int and export['exit']==0 and
+                  cli['version']==local['version'] and export['recipes']==len(local['public'])
+                  and all(_equal(export[k],local[k]) for k in
+                          ('actions','commands_sha256','cfe_sha256')),'IMAGE_CFE')
+        reports[stack]=dict(image=p['image'],tasks=len(tasks),actions=sum(x['actions'] for x in cli['runs']),
+                            raw_argv_matches=True,synthetic_companion=True,field_handler_tested=False,
+                            real_elf_tested=False)
+    return reports
+
+
 def _tasks(binding,impact,client,delta,upgrade):
     issued=paired_impact.verify_exports(binding)
     compared=_keyed(impact['commands'])
@@ -81,6 +128,10 @@ def _tasks(binding,impact,client,delta,upgrade):
             check(remote['actions']==local['actions'] and remote['entry']==local['entry']
                   and remote['exit']==0 and up['exports'][t]['exit']==0
                   and up['exports'][t]['recipes']==len(entries),'ACTION_COUNT')
+            # paired_accept.main emits a sorted one-line JSON record followed by LF.
+            expected=sha((json.dumps(local,sort_keys=True,allow_nan=False)+'\n').encode())
+            check(remote['sha256']==expected and local['qualification_granted'] is
+                  local['field_elf_proven'] is False,'PROFILE_BYTES')
             for k in ('commands_sha256','cfe_sha256'):
                 check(spec[k]==replay[k]==up['exports'][t][k]==local[k],'PROFILE_DIGEST')
         _cases(t,entries,compared,local,replay)
@@ -155,7 +206,7 @@ def _archive_refs(prior,impact,installed):
                 rows=summary['row_count'],public=summary['public_count'],tasks=summary['task_count'])
 
 
-INPUTS=('build','provenance','client','delta','upgrade','binding','mechanisms','prior','impact','trace')
+INPUTS=('build','provenance','client','delta','upgrade','binding','mechanisms','prior','impact','trace','images')
 
 
 def reconcile(inputs):
@@ -168,11 +219,11 @@ def reconcile(inputs):
         check(path.name not in pins and sha(contents)==digest,'INPUT_SHA')
         pins[path.name]=digest
         data[key]=json.loads(contents)
-    build,proof,client,delta,upgrade,binding,mechs,prior,impact,trace=(data[k] for k in INPUTS)
+    build,proof,client,delta,upgrade,binding,mechs,prior,impact,trace,images=(data[k] for k in INPUTS)
     wheel=build['sha256']
     impl=client['windows']['installed']
     check(wheel==client['windows']['wheel'] and proof['build_commit']==binding['commit']==build['commit']
-          and all(v['wheel']==wheel for v in (proof,delta,upgrade,binding,mechs,impact,prior))
+          and all(v['wheel']==wheel for v in (proof,delta,upgrade,binding,mechs,impact,prior,images))
           and proof['product_changes'] is False and proof['same_exclusions'] is True,'PRODUCT_IDENTITY')
     check(proof['build_sha256']==inputs['build'][1] and
           proof['client_receipt_sha256']==inputs['client'][1]==delta['client_check']
@@ -186,18 +237,19 @@ def reconcile(inputs):
           and upgrade['paired_binding']==prior['binding_sha256']==inputs['binding'][1]
           and impact['inputs']=={Path(inputs[k][0]).name:inputs[k][1] for k in ('binding','prior','trace')},
           'REFERENCE_LINKS')
-    for item in (proof,client,delta,upgrade,binding,mechs,prior,impact):
+    for item in (proof,client,delta,upgrade,binding,mechs,prior,impact,images):
         check(item['qualification_granted'] is False and not item.get('actual_84')
               and not item.get('field_elf_proven'),'NOT_A_FIELD_RECEIPT')
     _,coverage=paired_impact.align(trace,mechs)
     check(coverage==impact['coverage'],'LEDGER_DRIFT')
     _tasks(binding,impact,client,delta,upgrade)
+    mirrors=_mirrors(images,client,binding,impl)
     counts=_archive_refs(prior,impact,impl)
     published={x['parent']['row'] for x in impact['commands']}
     unbound=set(coverage['q4']['without_named_variant'])
     check(published.isdisjoint(unbound) and published|unbound=={x['row'] for x in mechs['models']['q4']},
           'LEDGER_COUNT')
-    return dict(schema='paired-evidence-links.1',evidence=pins,wheel=wheel,implementation=impl,
+    return dict(schema='paired-evidence-links.2',mirrors=mirrors,evidence=pins,wheel=wheel,implementation=impl,
                 audit_source=sha(Path(__file__).read_bytes()),client=proof['client']['sha256'],
                 deployment=binding['profile'],summary=counts,descriptors=coverage['q4'],
                 scope='offline_consistency_only',devices_used=False,actual_84=False,
