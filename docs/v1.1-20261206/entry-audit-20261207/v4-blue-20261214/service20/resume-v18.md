@@ -1038,3 +1038,9 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 [角色六周期](qprod175rb-review.json)已按 dev175 离库复核。15:50:07 守卫结束，15:50:19 卡 2、5 健康、无进程，任务容器与端口已释放，/home 余 69 GiB。无在途任务，不重开。封存原件在本工作树 `.codex-tmp/dcat-blue-1215-service-qprod175rb/evidence.tar.gz`，远端同名目录位于 `/home/dcat-q38-full-20261201`。不要与 qprod175r 预检拒绝混用。
 
 [dev176](build-dev176.json) 已接四成员词表组、GDN 解码后重新发现及拒绝漂移。[离库检查](cpu-dev176-installed.json)与[四成员专项](cpu-dev176-text.json)已完成。词表需真实 TP 汇聚，双卡 DP2×TP1 不具备该边界。优先复用[单组 TP2 原件](vocab-history-dev175.json)。下一项按 §4.4 接 26、28 的有效行、头分片、同位置首读者和恢复，再接 38 的两个独立 TP 业务归约组。所有四卡上机和黄区真实 ELF 项仍待验证。开窗前重查队列、守卫、健康、独占和授权。
+
+## 2026-12-20 16:22　qprod177 已归档，接第 38 行
+
+[原安装制品](build-dev177.json) 对应 c220bf09。离库 [11+551](cpu-dev177-installed.json)、[四成员专项等 40 项](cpu-dev177-text.json)，[既往 TP2 对照](attention-history-dev177.json)。124 卡 2、5 已释放，16:19:09 核对两卡健康、无进程、无本任务容器或守卫、19729 无监听，/home 余 69 GiB。未安排自动开窗。原件在本树 `.codex-tmp/dcat-blue-1215-service-qprod177/evidence.tar.gz`，SHA256 `e95bf387f478d644c69b0fa8479cc560da274af018a1c53a3388f8c6bda0d5b7`。124 对应目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod177`。
+
+[双入口复核](qprod177-review.json)与[同题对照](qprod177-controls.json)已留档。按 §4.4 接 dev178 的 TP2 奇数补位和第 38 行。蓝区双卡可核 DP1×TP2 的 SUM 或 DP2×TP1 的调度，后者没有目标归约。复用 qtp64c 与独立 qtp66m，按代码影响决定补验。任何下一窗先查在途、授权、卡位、健康、空间和释放条件。四卡及黄区 ELF 未验。
