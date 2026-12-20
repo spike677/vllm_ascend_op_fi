@@ -967,3 +967,11 @@ qprod170m 首层 AllGather 两变体各双入口 16 波，三阶段 168 个应�
 注入回答各变化 10、8、7、4 题。恢复分别变化 2、2、0、0 题，差异均在第 7 行八题中的索引 7 和三题中的索引 1。恢复期索引 7 的同一替代序列也见于第 13 行 CFE 开启前。本窗全部 168 个应答按请求摘要与波内序号配对，API 报告的前缀复用数均为零。内部请求摘要不能反推每个 HTTP 应答命中的具体专家。保持状态、数值和因果归属分开。
 
 离线工具提交 `cd663549`。修正历史安装包不接收空 column_name 的工具错误，qprod163 原四个周期复算相同。新复核与相邻回归在 dev171 已安装环境跑 48 项。窗口原件 `3cc3aefd39ba0a7806d28f4ca21ebc78dff22ae55626bf531ddbfeff8a209809`。守卫 474064 于 13:03:08 结束，退出 0，未停止 ATK，两卡均 OK、无计算进程。未授予现场四卡或 ELF 资格。
+
+## 2026-12-20 · dev171 独立新代原值只读复核
+
+dev171 `ca69bf7a` 从旧代四份停用前后原件导出原值指纹，安装后重放第 2 行 W4 及第 21 行尺度的四名新成员，逐层比对均吻合。[离库 CPU 原值](resident-rebind-dev171.json)仅支持回放，未执行重启。[Linux 安装后两项](linux-posix-dev171.json)和[命令导出](dedicated-export-dev171.json)通过。
+
+[构建](build-dev171.json) SHA256 `c6b5a3c3429f5f01193a706adac720b57dbe76ea8c84a67ef77712f63d2ed3d8`。[源码](cpu-dev171-final.json) 1650 项，Windows 另跳过两项 POSIX 检查。[离库安装](cpu-dev171-installed.json) 11 和 539 项，[专用工具](paired-stack-dev171.json) 59 项。各集合有重叠。[dev170 生命周期](lifecycle-dev171.json)、[Qwen4](q4-upgrade-dev171.json)及 [V4.1](v41-upgrade-dev171.json) 旧包升级回退通过。
+
+并行接续 qprod170m 的无许可同序对照，以及第 2、21 行冷读后的新请求和全组恢复复核。仅用独立实例，不对线上服务操作。
