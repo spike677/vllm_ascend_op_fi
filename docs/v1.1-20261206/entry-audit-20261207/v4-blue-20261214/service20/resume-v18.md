@@ -1106,3 +1106,11 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 19:56:54–20:10:14，控制器与守卫已结束，设备容器退出码 0，已移除，未停止 ATK。20:10:36 两卡均 OK，计算进程及设备句柄为空，无本任务监听，/home 余 68 GiB。远端与本树 `.codex-tmp/dcat-blue-1215-service-qprod179v/evidence.tar.gz` 同摘要 42239379584b0e74cfebb95780f210fbafe59f2ea4951c7f51938d5e923de19c。设备清单 6070992f55808ac001d2967e479eb033f730ec9237be732d11c88023994d6c19。
 
 [8 个周期](qprod179v-cycles.json)和[逐步读者](paired-image-replay-dev179v.json)均已核，16 题恢复 token 一致。[复现验收工具](paired-provenance-dev179.json)固定原提交 ebeb2dfca，开发版与封存版独立。下一项为第 26、28 行在 dev179 下的有效行与读者变化。先核 CPU 演练首错与离库重验，再做独立前检，不自动接续。
+
+### 2026-12-20 20:20　qprod179a 已启动
+
+视觉收尾及旧归档配对回放见本地 ec3a77299。仅复核 Qwen4 A2 26 私有残差、28 分母重放。输入摘要 7cbd9643b01519dff7b6729e25f08ecddf659f3445030c9ec4300f0587d2cb47，配置和波次同 qprod177，代码及范围核验为 dev179。原生单 API、两引擎各 TP1、EP2，容量 8，保留前缀及异步。原守卫 3354657、子进程 3355221、容器 d77461a5c508，20:20:19–21:20:19。仅在 124 的 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179a` 查 bounded.jsonl、device/trial.log、operations、state.json 与 release.json。本任务卡 2、5，守卫负责释放，不自动开新窗。退出后先核守卫、空闲、归档 SHA 和逐代清理，再复核实际读者和效果。
+
+### 2026-12-20 20:32　qprod179a 释放，补同题无写对照
+
+守卫于 20:32:36 结束，未停其他容器。20:32:50 卡 2、5 均 OK，无句柄及计算进程，/home 余 68 GiB。归档 d6e061590447a33bce4dc026e89d35b412c39e2984964d1cfc71e73026406af1，[复核](qprod179a-review.json) e64b62b4c8ff7f9767b067780ff43086deb44c04ce083eeea4db4f3ac90b9703。两侧末态无 owner、请求、绑定或租约，四次闭环后 3/24 回答有同题第三位分歧。先核独立无注入对照 qprod179n，保留 qprod172n 和 qprod177，禁止重发主窗。封存输入 1a5db27dfbfc59ad903d684bd078340894fd85cf886534cded5b11b339fa188d，原 wheel 和参数保持，仅验证器与 profile 变化。

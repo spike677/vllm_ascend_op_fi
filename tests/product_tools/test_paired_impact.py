@@ -151,6 +151,51 @@ class JoinedCounts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'PRIOR_PROGRAMS'):
             capture(entry=dict(pair,cycles=pair['cycles'][:1]))
 
+    def test_preserve_ordered_tp_and_ep_rosters(self):
+        members=[7,3,11,5]
+        teams=[[7,3],[11,5]]
+        ep=[3,5,7,11]
+        run=dict(members=members,boots=list('abcd'),tp=teams,ep=[ep]*4)
+        self.assertEqual(impact._ordered_teams(run),teams)
+        for swapped in ([[3,7],[11,5]],teams[::-1],[[7,11],[3,5]],[[7,3,11,5],[]]):
+            with self.subTest(tp=swapped),self.assertRaisesRegex(ValueError,'PRIOR_TEAMS'):
+                impact._ordered_teams(dict(run,tp=swapped))
+        for bad in (ep[::-1],ep[:-1],[3,5,7,91],None):
+            with self.subTest(group=bad),self.assertRaisesRegex(ValueError,'PRIOR_EP'):
+                impact._ordered_teams(dict(run,ep=[ep,ep,ep,bad]))
+        for groups in ([[7,11],[3,5],[7,11],[3,5]],[None]*4):
+            self.assertEqual(impact._ordered_teams(dict(run,ep=groups)),teams)
+
+    def test_late_hit_and_idle_group_do_not_borrow_counts(self):
+        def sample(h,c):
+            return dict(attempts=c,hits=h,consumed=c,skips=c-h,failed=0,readers=c)
+        def wave(h,c):
+            return [sample(h,c),sample(0,c),sample(0,0),sample(0,0)]
+        waves=[wave(0,1),wave(1,3),wave(1,4)]
+        teams=[[9,1],[8,4]]
+        evidence=impact._increments(waves,teams)
+        self.assertEqual(evidence[0][0],dict(rank=9,hit_queries=[1],consumption_queries=[0,1,2]))
+        self.assertEqual(evidence[0][1],dict(rank=1,hit_queries=[],consumption_queries=[0,1,2]))
+        self.assertTrue(all(not m['hit_queries'] and not m['consumption_queries'] for m in evidence[1]))
+        for invalid in (dict(failed=1),dict(hits=True),dict(attempts=2),dict(readers=-1),
+                        dict(consumed=0),dict(skips=4)):
+            drift=deepcopy(waves)
+            drift[1][0].update(invalid)
+            with self.subTest(value=invalid),self.assertRaisesRegex(ValueError,'PRIOR_COUNTS'):
+                impact._increments(drift,teams)
+
+    def test_one_scale_name_three_scopes(self):
+        def item(task,*observations):
+            return dict(task=task,public='weight.scale_corruption',parent={'row':21},
+                        receipts=[dict(observed=dict(same_installation=val)) for val in observations])
+        records=[item('q4-dp-scales',False,True),item('q4-dp-persistent',False),
+                 item('q4-ep-resident-scales')]
+        summary=impact.summarize(records)
+        self.assertEqual(summary['public_count'],1)
+        self.assertEqual(summary['row_scopes'],[
+            dict(row=21,combinations=3,same_installation=1,prior_only=1,no_receipt=1)])
+        self.assertEqual(summary['without_original'],[['q4-ep-resident-scales','weight.scale_corruption']])
+
     def test_blue_stack_is_not_column_dispatch(self):
         paths=impact.stack_paths(_Locations())
         self.assertIn('~ep_temporary:PacketSession.dispatch',paths['blue_tp1'])

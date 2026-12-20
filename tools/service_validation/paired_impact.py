@@ -220,16 +220,53 @@ def assessment(groups,changes):
     return {'counts':result, 'review':sorted(k for k,v in result.items() if set(v)-{'same_module'})}
 
 
+def _ordered_teams(run):
+    # The serialized waves have no rank field. Each value is assigned by the
+    # startup roster, in engine and TP-slot order. Sorting would lose ownership.
+    members,teams,ep=run['members'],run['tp'],run['ep']
+    flat=[r for team in teams for r in team]
+    need(members and all(type(r) is int and r>=0 for r in members+flat)
+         and all(teams) and flat==members and len(set(members))==len(members)
+         and len(members)==len(run['boots'])==len(set(run['boots']))==len(ep),'PRIOR_TEAMS')
+    by_rank=dict(zip(members,ep,strict=True))
+    for rank,group in by_rank.items():
+        if group is None:
+            continue
+        need(group and rank in group and len(set(group))==len(group)
+             and all(type(peer) is int and peer in by_rank and by_rank[peer]==group
+                     for peer in group),'PRIOR_EP')
+    return teams
+
+
+def _increments(waves,teams):
+    """Index cumulative report differences. A query interval is not a request or a forward."""
+    columns=('attempts','hits','skips','failed','consumed','readers')
+    groups=[]
+    start=0
+    for team in teams:
+        evidence=[]
+        for slot,rank in enumerate(team,start):
+            last=dict.fromkeys(columns,0)
+            hits,consumption=[],[]
+            for i,wave in enumerate(waves):
+                now=wave[slot]
+                need(all(type(now[k]) is int and now[k]>=last[k] for k in columns)
+                     and now['failed']==0 and now['attempts']==now['hits']+now['skips'],'PRIOR_COUNTS')
+                if now['hits']>last['hits']:
+                    hits.append(i)
+                if now['consumed']>last['consumed']:
+                    consumption.append(i)
+                last=now
+            evidence.append(dict(rank=rank,hit_queries=hits,consumption_queries=consumption))
+        groups.append(evidence)
+        start+=len(team)
+    return groups
+
+
 def evidence_counts(run,entry,*,implementation,wheel):
     """Keep the two entry points and the original member order. No inferred hits."""
     ranks=run['members']
-    teams=run['tp']
-    flat=[rank for team in teams for rank in team]
-    need(ranks and all(type(n) is int for n in ranks+flat)
-         and all(teams) and sorted(flat)==sorted(ranks) and len(set(ranks))==len(ranks)
-         and len(ranks)==len(run['boots'])==len(set(run['boots']))==len(run['ep'])
-         and all(team is None or rank in team and len(set(team))==len(team)
-                 for rank,team in zip(ranks,run['ep'])), 'PRIOR_TEAMS')
+    teams=_ordered_teams(run)
     same=run['software']==implementation and run['wheel']==wheel
     need(run['same_installation'] is same,'PRIOR_INSTALLED')
     by_entry=unique(entry['cycles'],lambda c:c['program'],'DUPLICATE_ENTRY')
@@ -239,10 +276,10 @@ def evidence_counts(run,entry,*,implementation,wheel):
         need(cycle['audit'] is True and cycle['bytes_verified'] is True and cycle['waves'] and
              all(len(wave)==len(ranks) for wave in cycle['waves']),'PRIOR_MEMBERS')
         last=cycle['waves'][-1]
-        need(all(x['failed']==0 and all(type(x[k]) is int and x[k]>=0 for k in
-                 ('attempts','hits','skips','consumed')) for x in last),'PRIOR_COUNTS')
+        increments=_increments(cycle['waves'],teams)
         endpoints[name]=dict(generation=cycle['generation'],prefix=cycle['source_prefix'],
-                             final_query=last,queries=len(cycle['waves']),audit=cycle['audit'])
+                             final_query=last,queries=len(cycle['waves']),audit=cycle['audit'],
+                             tp_query_increments=increments)
     return dict(same_installation=same,service=run['service'],members=ranks,tp=teams,ep=run['ep'],
                 api_count=run['api_count'],endpoints=endpoints,
                 readers_declared=entry['reader_contract'],review_sha256=run['review_sha256'])
@@ -254,14 +291,24 @@ def summarize(commands):
     fresh=[]
     old=[]
     missing=[]
+    # Rows overlap tasks. One demonstrated scope must never upgrade another.
+    scopes=defaultdict(Counter)
     for item in commands:
         if not item['receipts']:
             missing.append(key(item))
+            status='no_receipt'
         elif any(ref.get('observed',{}).get('same_installation') for ref in item['receipts']):
             fresh.append(key(item))
+            status='same_installation'
         else:
             old.append(key(item))
+            status='prior_only'
+        scopes[item['parent']['row']][status]+=1
+    row_scopes=[dict(row=row,combinations=sum(stats.values()),same_installation=stats['same_installation'],
+                     prior_only=stats['prior_only'],no_receipt=stats['no_receipt'])
+                for row,stats in sorted(scopes.items())]
     return dict(same_installation_blue_only=fresh,prior_blue_only=old,without_original=missing,
+                row_scopes=row_scopes,
                 associations=sum(len(t['receipts']) for t in commands),
                 task_count=len({x['task'] for x in commands}),public_count=len({x['public'] for x in commands}),
                 row_count=len({x['parent']['row'] for x in commands}))

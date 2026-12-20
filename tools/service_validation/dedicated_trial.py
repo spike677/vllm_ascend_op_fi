@@ -139,7 +139,8 @@ TEXT_LENGTH=8 if DP_CACHE else 4
 require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK') in TEXT_TASKS)
         and (not DP_TEXT or PROFILE['protocol']==os.environ.get('DCAT_DEDICATED_TASK')),'TEXT_TASK')
 TEXT_CONTROL='text_control' in PROFILE
-require(not TEXT_CONTROL or DP_TEXT and PROFILE['protocol']=='q4-dp-text' and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
+require(not TEXT_CONTROL or DP_TEXT and PROFILE['protocol'] in ('q4-dp-text','q4-dp-attention')
+        and PROFILE['text_control']=='no-grant.1','TEXT_NO_GRANT')
 if DP_TEXT:
     if DP_ROLES:
         from fault_injection.b3 import service_local_roles as local_text
