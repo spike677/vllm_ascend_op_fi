@@ -44,8 +44,18 @@ def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
         if action=='list':
             q.add_argument('--all',action='store_true');q.add_argument('--class',dest='row_class')
     q=commands.add_parser('export-cfe');q.add_argument('--output',required=True)
+    q.add_argument('--paired-field',action='store_true',help='生成当前专用任务的字面 CFE 与命令清单，输出必须为新目录')
     a=p.parse_args(argv)
     if a.action=='export-cfe':
+        if a.paired_field:
+            from .service_paired_commands import export
+            try:
+                report=export(a.output,names,resident_task=resident_task)
+            except (ValueError,OSError,KeyError,TypeError) as error:
+                print(str(error),file=sys.stderr)
+                return 4
+            print(json.dumps(report))
+            return 0
         data=cfe_text(names,resident_task=resident_task)
         target=Path(a.output);target.parent.mkdir(parents=True,exist_ok=True)
         with target.open('x',encoding='utf8',newline='\n') as stream:stream.write(data)
