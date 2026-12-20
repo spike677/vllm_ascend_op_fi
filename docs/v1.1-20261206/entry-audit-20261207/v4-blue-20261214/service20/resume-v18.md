@@ -1090,3 +1090,9 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 ### 2026-12-20 19:19　qprod179e
 
 普通 QSA 窗收尾已提交 bb12a1973。专家侧与 qprod113 相比，调度容量、来源页、PacketSession.prepare_packet、组校验与回传已有变化。沿用 dev179 wheel 和同一验证器，只换任务配置，排除已取证的共享尺度及两项重启型。前检清单与 qprod154 一致，几何检查与 qprod113 一致。六项顺序由本版 EP_INPUTS 确定，9、10 逐行、11、20、37、31。输入 SHA256 为 27b480ed6eb707f0b7e4a1d56da953aac99ad7a2564f64baf2f76d4a6e67b84c。124 目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179e`。19:19:19 手动一次，守卫 2946304，子进程 2946834，截止 20:19:19。按起始时间、实例与 queue-state.json 核对，禁止重复启动。
+
+### 2026-12-20 19:49　qprod179e 已释放
+
+19:19:19–19:49:30，守卫及服务退出，本窗未停止 ATK。设备容器返回 0。19:49:49 核对两卡健康、无计算进程及设备句柄，无本任务控制器与监听，/home 余 68 GiB。原件存于本树 `.codex-tmp/dcat-blue-1215-service-qprod179e/evidence.tar.gz`，SHA256 为 6cb3729cddda01bf97217ace39bfaf093973c797590416f97074159a7c7ec3e8，远端副本在同名任务目录。原始设备索引 af9f76649c8ee1fdc20997bec9c36d89edff08d2d59bd7322f7f1104ff99b59e。安装制品与 qprod179q 相同。
+
+[12 个周期](qprod179e-review.json)和[真实分层消费](paired-expert-coverage-dev179e.json)已核。[本版差异](paired-impact-dev179e.json)关联 44 个任务组合及 61 条组合与历史版本记录，实机资格不变。下一项为同版单 API 视觉，沿用 qapi59b 的七图。仅变更本窗任务配置，单独预检，不自动接续。
