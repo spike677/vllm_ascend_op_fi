@@ -19,7 +19,12 @@ def sha(data):
 
 def parse(answer, image, index, body_sha, *, sorted_body, length=4):
     require(type(length) is int and length in (4,8), 'PROTOCOL_LENGTH')
-    payload = request(image, length)
+    return parse_request(answer,request(image,length),index,body_sha,sorted_body=sorted_body,length=length)
+
+
+def parse_request(answer, payload, index, body_sha, *, sorted_body, length=4):
+    """Accept a caller-reconstructed, hashed body, including alternate questions."""
+    require(type(length) is int and length in (4,8) and payload['max_tokens']==length,'PROTOCOL_LENGTH')
     require(sha(json.dumps(payload, sort_keys=sorted_body).encode()) == body_sha, 'REQUEST_BYTES')
     canonical = sha(json.dumps(payload, sort_keys=True).encode())
     prompt = answer['prompt_token_ids']

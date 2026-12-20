@@ -1099,6 +1099,9 @@ def review(folder, *, interrupted=False):
         wheel=read('in/'+build['wheel'])
         profile=json.loads(read('in/profile.json'))
         task=profile['protocol']
+        unarmed='route_control' in profile
+        require(not unarmed or profile['route_control']=='no-grant.1' and 'route_waves' in profile,
+                'CONTROL_PROTOCOL')
         route_plan=None
         if 'route_waves' in profile:
             from . import ep_wave_review
@@ -1199,6 +1202,7 @@ def review(folder, *, interrupted=False):
                  dict(api_count=1,model='q4',operation='dedicated-visual',protocol=task,
                       **({'exercise':profile['exercise']} if focus and layered else {}),
                       **({'route_waves':route_plan['protocol']} if route_plan else {}),
+                      **({'route_control':'no-grant.1'} if unarmed else {}),
                       **({'weight_layers':profile['weight_layers']} if limited else {}))),
                 'BUILD')
         with zipfile.ZipFile(io.BytesIO(wheel)) as z:
@@ -1293,7 +1297,7 @@ def review(folder, *, interrupted=False):
                     and all(actual['model'][k]==h for k,h in
                             defs['development']['v41_dummy']['metadata'].items()),'V41_DEVELOPMENT')
         run=api['frontend']['run']
-        if reference or shared:
+        if reference or shared or unarmed:
             ack=doc('exit-ack-0')
             require(doc('exit-open')==dict(run=run,generation=0)
                     and ack['query']['operation']=='startup' and ack['query']['run']==ack['run']==run
@@ -1321,6 +1325,10 @@ def review(folder, *, interrupted=False):
                     x['eager'] and not x['plugin'] and not x['measure'] and x['capacity']==(1 if v41 and not batched else 8) and
                     software['sha256']==expected and 'dcatpfi_tools/service_dedicated_worker.py' in software['loaded']
                     and all(files[k]==v for k,v in software['loaded'].items()),'WORKER')
+        if unarmed:
+            from .ep_wave_control import control
+            return control(doc,api,args,route_plan,owners,NAMES,archive=evidence['local_archive_sha256'],
+                           model=actual['model'],wheel=build['sha256'],implementation=expected,image=actual['image'])
         if reference or shared:
             name=NAMES[0]
             require(len(NAMES)==1 or shared,'REFERENCE_SCOPE')

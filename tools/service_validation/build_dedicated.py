@@ -6,7 +6,7 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,quant_fixed=False,gate_gain=False,route_fixed=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,kv_address=False,kv_plain=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,kv_address=False,kv_plain=False):
     if type(stack_shared_only) is not bool or stack_shared_only and not (model=='q4' and ep_stack is True):
         raise ValueError('STACK_SHARED_SCOPE')
     if type(routed_direct) is not bool or routed_direct and not (model=='v41' and routed_batched):
@@ -41,6 +41,8 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if type(kv_plain) is not bool or kv_plain and (projection or kv_address or model!='q4'
             or api_count!=1 or paired_control or tp_sum or tp_profile or reload_control):
         raise ValueError('KV_PLAIN_SCOPE')
+    if type(route_control) is not bool or route_control and not route_waves:
+        raise ValueError('ROUTE_CONTROL_PROFILE')
     if type(route_waves) is not bool or route_waves and not ep_routes:
         raise ValueError('ROUTE_WAVES_PROFILE')
     if ep_routes and (model!='q4' or api_count!=1):
@@ -276,6 +278,8 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
         if projection!='q4-ep-routes' or 'measurement' in profile or 'exercise' in profile:
             raise ValueError('ROUTE_WAVES_PROFILE')
         profile['route_waves']=ROUTE_WAVES
+        if route_control:
+            profile['route_control']='no-grant.1'
     write(dest/'profile.json',pack(profile))
     write(dest/'images.json',pack(fixtures()))
     files={p.name:digest(p.read_bytes()) for p in sorted(dest.iterdir())}

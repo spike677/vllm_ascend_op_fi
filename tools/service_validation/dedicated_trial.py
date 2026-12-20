@@ -41,6 +41,9 @@ EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
 EP_ROUTES=PROFILE.get('protocol')=='q4-ep-routes'
 ROUTE_WAVES='route_waves' in PROFILE
+ROUTE_CONTROL='route_control' in PROFILE
+if ROUTE_CONTROL:
+    require(ROUTE_WAVES and PROFILE['route_control']=='no-grant.1','ROUTE_CONTROL')
 if ROUTE_WAVES:
     require(EP_ROUTES and PROFILE['route_waves']==cases.ROUTE_WAVES and not NUMERIC,'ROUTE_SCHEDULE')
 EP_PACKETS=EP_ROUTES or EP_PREVIOUS or EP_ALL or EP_SHARED or PROFILE.get('protocol')=='q4-ep-inputs'
@@ -111,6 +114,8 @@ if PRODUCERS:
         expected['weight_layers']=os.environ['DCAT_DP_WEIGHT_LAYERS']
     if ROUTE_WAVES:
         expected['route_waves']=cases.ROUTE_WAVES
+        if ROUTE_CONTROL:
+            expected['route_control']='no-grant.1'
     if 'exercise' in PROFILE:
         require(EP_STACK or V41_BATCH and (SHARED_INPUTS or ROUTED_BATCH),'DIRECT_PROFILE')
         expected['exercise']=PROFILE['exercise']
@@ -743,6 +748,37 @@ def exercise(n,registry):
     return result
 
 
+def route_control(proc,start):
+    """No grant, no switch. Three passes mirror the submitted B/C/D order only."""
+    from dcatpfi_tools.service_replicas import merge_views
+    views=startup_views()
+    save('startup',views)
+    census=merge_views(views)
+    require(len(views)==1 and census['run']==RUN and census['tp']=={0:[0],1:[1]}
+            and census['ep']==[0,1] and len(views[0]['sites'])==2 and
+            all(set(row['sites'])==set(EXERCISES) and all(
+                item.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in item
+                for item in row['sites'].values()) for row in views[0]['sites']),'CONTROL_SITES')
+    def clear():
+        require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
+        require(not any((ROOT/x).exists() for x in ('permit.json','isolated','hold')),'CONTROL_NOT_IDLE')
+    clear()
+    infer('warmup',[6])
+    idle('pre-traffic')
+    expected=cases.route_hashes(cases.images())
+    for group in range(4):
+        for stage in range(3):
+            label=f'plain-{group}-{stage}'
+            for index,items in enumerate(cases.route_waves()):
+                clear()
+                wave=f'{label}-{index}'
+                rows=infer(wave,items)
+                require([x['input_sha256'] for x in rows]==expected[index],'ROUTE_INPUT_DRIFT')
+                idle(wave+'-idle')
+                clear()
+        yield dict(cycle=group,run=RUN,authorized=False,injections=0,passes=3)
+
+
 def control_wave(index):
     """Same warmup, images, request order and client concurrency. No permit or switching."""
     label='control-'+str(index)
@@ -824,6 +860,8 @@ def run():
             done.append(dict(run=RUN,same_tokens=first[0]['tokens']==second[0]['tokens'],
                              same_text=first[0]['text']==second[0]['text'],injections=0,
                              qualification_granted=False))
+        elif ROUTE_CONTROL:
+            done.extend(route_control(proc,start))
         elif paired_control():
             from dcatpfi_tools.service_replicas import merge_views
             views=startup_views()
