@@ -1076,3 +1076,13 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 验收工具提交 `ebeb2dfca`。从 [paired-prior-dev179.json](paired-prior-dev179.json) 追溯到未改动的绑定索引与各窗原始 SHA。10 个归档都在本树 `.codex-tmp/dcat-blue-1215-service-<窗名>/evidence.tar.gz`。使用 tools/service_validation/paired_prior.py 的 supplement 只读传入原绑定路径及各窗 review、tar.gz 路径对。首次错误见决策记录。下一项按原有两表追溯工具复核 dev169 以来当前 Qwen4 方法、原语与部署绑定的差异。未开新设备窗。
 
 2026-12-20　[两参考栈离库升级](paired-upgrade-dev179.json)已完成，原始日志与 SHA 留在 `.codex-tmp/upgrade-179a` 及 124 隔离目录。测试容器已释放，无设备窗口。下一项按 §4.4 分清专家、普通投影、缓存状态转换的实际运行函数，按 §6.2 核历史版本差异，保留 dev179 原件。
+
+### 2026-12-20 18:54　qprod179q
+
+在 `a267bc8c0` 封存六项验证选择，原 dev179 wheel 与服务命令未变。前检保留完整目录，只签六个非共享临时项，复用 qprod179s 的共享尺度。124 卡 2、5，`/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179q`，守卫 2777971，子进程 2778526，开始 18:54:30，截止 19:54:30。只读查看 bounded.jsonl、device/state.json、device/trial.log 及原始响应，按现有守卫审计与释放。实时状态以 queue-state.json 为准，禁止重复启动。并行做 44 个组合的计算、读者、控制及恢复差异和范围比对。保留两项专家重启、.84 实际 ELF 与四成员待验。
+
+### 2026-12-20 19:10　qprod179q 已释放
+
+12 个周期已审查，见[逐项双入口](qprod179q-review.json)和[命令与请求复核](paired-image-replay-dev179q.json)。复用 qprod179s 同批共享，普通临时 7 项及独立普通尺度 1 项有 dev179 同安装蓝区实测。当前 [11 个原件归档的增量关联](paired-prior-dev179q.json) 覆盖 29 个组合、66 个周期，加上已绑定的直接引用有 42/44 个组合的历史证据。不可把这 42 项计为同版或四卡通过。
+
+守卫及子进程已退出，容器退出码 0 且已移除。19:10:43 复核卡 2、5 均健康，无计算进程、设备句柄或本任务监听，/home 剩 69 GiB。本窗未停 ATK。归档 SHA256 为 b139180db3dcc6a70452fed2bed70b7ba0e66d5d7a155d526c98cfed7fe9020a，保留原站目录及本地 .codex-tmp 下同名目录。已解除本窗隔离，未续开。下步按 §6.2 逐组合判读计算、直接读者、控制与恢复差异，另核默认适用域和此次实际范围。
