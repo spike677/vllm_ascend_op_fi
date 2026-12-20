@@ -1,0 +1,392 @@
+"""Run and audit private Qwen4 text cycles in recorded TP order."""
+import hashlib
+import json
+from collections import defaultdict
+
+from . import dedicated_effects as effects, visual_cases as cases
+from .dedicated_review import require, check_members, switch
+from .paired_q4 import audit
+
+
+def natural(x):
+    return type(x) is int and x>=0
+
+
+def digest(x):
+    return type(x) is str and len(x)==64 and all(k in '0123456789abcdef' for k in x)
+
+
+def _mapping(spec,step):
+    """Recompute the sampled donors independently of the device mapping."""
+    if spec.role.key!='rotary':
+        require('mapped' not in step,'NORM_HAS_DONOR')
+        return {}
+    found={}
+    for key,n,pairs in zip(step['requests'],step['counts'],step['mapped'],strict=True):
+        require(pairs and all(natural(p) and natural(d) for p,d in pairs),'TEXT_POSITIONS')
+        left=pairs[0][0]
+        right=left+n-1
+        coords={left,right}
+        if spec.mode=='position_clip':
+            edge=spec.gain
+            coords.update(i for i in (edge-1,edge,edge+1) if left<=i<=right)
+            expected=[[i,min(edge-1,i)] for i in sorted(coords)]
+        else:
+            expected=[[i,max(i-spec.gain,0)] for i in sorted(coords)]
+        require(pairs==expected,'TEXT_DONOR')
+        found[key]=pairs
+    return found
+
+
+def summarize(owners,identities,name,reports,previous=None):
+    from fault_injection.b3.service_catalogue import TEXT_CONTRACTS
+    owners.verify_identities(identities)
+    spec=TEXT_CONTRACTS[name]
+    require(tuple(reports)==owners.members and (previous is None or tuple(previous)==owners.members),
+            'TEXT_MEMBER_ORDER')
+    width=len(owners.tp[0])
+    capacity=identities[0]['runtime']['capacity']
+    require(width in (1,2) and natural(capacity) and capacity>0 and
+            all(x['runtime']['capacity']==capacity for x in identities),'TEXT_CAPACITY')
+    seen=set()
+    groups=[]
+    for e,team in enumerate(owners.tp):
+        layout=None
+        changes=[]
+        observed={}
+        for rank in team:
+            r=reports[rank]
+            a=r['replica_axis']
+            steps=a['steps']
+            require(a['engine']==e and natural(a['engine']) and a['omitted']==0
+                    and natural(a['dummy']) and natural(a['no_forward'])
+                    and r['reader']==spec.role.reader('q4') and r['role']==spec.role.key
+                    and r['mode']==spec.mode and r['gain']==spec.gain and r['pins']>0 and not r['idle']
+                    and r['first_failure'] is None and r['fused_steps']==r['missing']==r['rejected']==0
+                    and r['persistent_writes']==0 and r['steps']==len(steps),'TEXT_READER')
+            prior=previous[rank]['replica_axis'] if previous else None
+            start=len(prior['steps']) if prior else 0
+            if prior:
+                require(steps[:start]==prior['steps'] and a['dummy']>=prior['dummy']
+                        and a['no_forward']>=prior['no_forward'],'TEXT_STEP_HISTORY')
+            readers=padding=hits=0
+            axis=[]
+            entries=defaultdict(list)
+            for i,step in enumerate(steps):
+                slots,keys,counts=step['slots'],step['requests'],step['counts']
+                n=len(keys)
+                require(0<n==len(set(slots))==len(slots)==len(set(keys))==len(counts)<=capacity and
+                        all(natural(s) and s<capacity for s in slots) and all(map(digest,keys)) and
+                        all(natural(c) and c for c in counts),'TEXT_REQUEST_AXIS')
+                valid=sum(counts)
+                physical=step['physical']
+                changed=step['changed_rows']
+                require(natural(physical) and physical>=valid and natural(changed)
+                        and natural(step['changed']) and 0<=changed<=valid and changed<=step['changed']
+                        and bool(changed)==bool(step['changed']),'TEXT_PADDING')
+                pairs=_mapping(spec,step)
+                if i>=start:
+                    for k,c in zip(keys,counts):
+                        entries[k].append((c,pairs.get(k,[])))
+                axis.append((keys,counts,slots,physical,pairs))
+                readers+=n
+                padding+=physical-valid
+                hits+=int(changed>0)
+            require(r['attempts']==dict(attempts=len(steps),consumed=len(steps),hits=hits,
+                    skips=len(steps)-hits,failed=0) and r['readers']==readers and r['padding']==padding,
+                    'TEXT_COUNTERS')
+            logical=(axis,start,r['membership_sha256'])
+            if layout is not None:
+                require(layout==logical,'TEXT_TP_REPLICA')
+            else:
+                layout=logical
+                observed=entries
+            changes.append(sum(s['changed_rows'] for s in steps[start:]))
+        keys={key for s in steps for key in s['requests']}
+        require(seen.isdisjoint(keys),'TEXT_CROSS_ENGINE_REQUEST')
+        seen.update(keys)
+        past={key for s in steps[:start] for key in s['requests']}
+        require(past.isdisjoint(observed),'TEXT_WAVE_OVERLAP')
+        boundary=[]
+        lengths=[]
+        for records in observed.values():
+            lengths.append(sum(n for n,_ in records))
+            points=[]
+            last=None
+            for count,positions in records:
+                if positions:
+                    require(last is None or last+1==positions[0][0],'TEXT_POSITION_GAP')
+                    last=positions[-1][0]
+                    points.extend(p for p,d in positions)
+            if spec.mode=='position_clip' and {spec.gain-1,spec.gain,spec.gain+1}<=set(points):
+                boundary.append(spec.gain)
+        groups.append(dict(engine=e,members=list(team),unique=len(observed),scheduled=sorted(lengths),
+                           batches=[len(s['counts']) for s in steps[start:]],changed_by_shard=changes,
+                           boundary_reads=len(boundary),changed_and_read=all(n>0 for n in changes),
+                           dummy=a['dummy'],empty=a['no_forward']))
+    return groups
+
+
+def bindings(apis,owners,name,permit):
+    from fault_injection.b3.service_text_replica import verify_sites
+    view,=apis
+    ids=view['identity']
+    check_members(view['sites'],owners.members,owners.boots,worker=True)
+    rows=[s['sites'][name] for s in view['sites']]
+    require(all(s.get('candidate_only') is True and s['reason']=='DP2_READ_ONLY' and 'permit' not in s
+                for s in rows),'TEXT_DISCOVERY')
+    verify_sites(rows,owners,ids,name)
+    targets={str(r):s['witness'] for r,s in zip(owners.members,rows)}
+    expected=dict(permit)
+    sha=expected.pop('sha256')
+    require(expected['scope']=='isolated-development' and expected['targets'][name]==targets and
+            expected['boots']==dict(zip(map(str,owners.members),owners.boots)) and
+            hashlib.sha256(json.dumps(expected,sort_keys=True).encode()).hexdigest()==sha,'TEXT_GRANT')
+    return {str(s['rank']):s for s in rows}
+
+
+def listing(record,view,name,sites,permit,*,mode='list',active=None):
+    from fault_injection.b3.service_catalogue import TEXT_CONTRACTS
+    spec=TEXT_CONTRACTS[name]
+    require(record['exit_code']==0 and record['active_key']==active and not record['inflight']
+            and not record.get('status_unknown') and not record.get('recovery_required')
+            and record['identity']==view['identity'] and record['service']==view['frontend']['run']
+            and record['command']['verb']==mode and record['qualification_granted'] is False,
+            'TEXT_CLI_IDENTITY')
+    check_members(record['ranks'],view['members'],[x['boot'] for x in view['identity']])
+    if mode!='query':
+        target=record['sites'][name]
+        require(target['discovery']==sites and target['permit']==permit['sha256'],'TEXT_CLI_BINDING')
+    for row in record['ranks']:
+        entry=row['value']
+        if mode=='list':
+            entry=entry['recipes'][name]
+        if mode!='query':
+            require(entry['supported'] is True,'TEXT_UNAVAILABLE')
+        recipe=entry['recipe']
+        require(recipe['mode']==spec.mode and recipe['name']==name and recipe['gain']==spec.gain
+                and recipe['semantic_version']==spec.version and recipe['role']==spec.role.key
+                and recipe['consumer']==spec.role.reader('q4')
+                and recipe['scope']==sites[str(row['rank'])]['site'],'TEXT_CLI_RECIPE')
+
+
+def payload(index,field):
+    from .paired_q4 import SERVED
+    item=cases.text_request(index)
+    if field:
+        item['model']=SERVED
+    return item
+
+
+def bodies(name,field):
+    return {i:json.dumps(payload(i,field),sort_keys=True).encode()
+            for ids in cases.text_waves(name) for i in ids}
+
+
+def _answers(doc,label,name,index,field):
+    from .ep_wave_control import triple
+    sample=cases.text_waves(name)[index]
+    phases=('paired-base-'+str(index) if index else 'base','wave-'+str(index),
+            'paired-restored-'+str(index) if index else 'restored')
+    responses=[]
+    ids=[]
+    lengths=[]
+    for phase in phases:
+        rows=doc(label+'-'+phase)
+        require([s['index'] for s in rows]==sample,'TEXT_INPUTS')
+        batch=[]
+        for i,s in zip(sample,rows):
+            a=s['response']
+            require(a['model']==payload(i,field)['model'] and a['object']=='chat.completion'
+                    and a['usage']['completion_tokens']==4 and cases.choice(a,4)==(
+                    s['tokens'],s['text'],s['reasoning']),'TEXT_DELIVERY')
+            ids.append(a['id'])
+            parsed=effects.parse_request(a,payload(i,field),i,s['input_sha256'],sorted_body=True)
+            require(s['tokens']==parsed['tokens'] and natural(parsed['cached']),'TEXT_RESPONSE')
+            if phase==phases[1]:
+                lengths.append(len(a['prompt_token_ids'])-parsed['cached']+len(parsed['tokens'])-1)
+            batch.append(parsed)
+        responses.append(batch)
+    pairs=[triple(x) for x in zip(*responses)]
+    return pairs,ids,sorted(lengths)
+
+
+def cycle(doc,apis,permit,name,public,program,owners):
+    from dcatpfi_tools.b3_public_names import service_public_names
+    from dcatpfi_tools.records import section
+    from .ep_wave_control import aggregate
+    require(program in ('dcat','dcatpfi-registry') and
+            service_public_names()[public]['internal_name']==name,'TEXT_PUBLIC')
+    cfe=program=='dcatpfi-registry'
+    label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
+    view,=apis
+    sites=bindings(apis,owners,name,permit)
+    def command(phase,verb):
+        key=label+'-'+phase
+        raw=doc(key)
+        require(doc(key+'-command')==dict(argv=[program,verb,section(public) if cfe else public],exit=0)
+                and raw['exit_code']==0 and raw['qualification_granted'] is False
+                and raw['public_name']==public,'TEXT_COMMAND')
+        return raw
+    field=len(owners.members)==4
+    require(doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),'TEXT_LIST_CLI')
+    listing(doc('catalogue'),view,name,sites,permit)
+    show=command('show','show')
+    listing(show,view,name,sites,permit,mode='show')
+    require(show['identity']==view['identity'] and show['active_key'] is None,'TEXT_SHOW')
+    check_members(show['ranks'],owners.members,owners.boots)
+    require(all(r['value']['supported'] is True for r in show['ranks']),'TEXT_UNAVAILABLE')
+    opened=command('open','enable' if cfe else 'inject')
+    active=opened['active_key']
+    key=active['key']
+    require(key[0]==owners.service and active['owner']==key[1] and key[3]==active['name']==name
+            and opened['evidence']['discovery']==sites and all(
+            s['site']==active['site'] for s in sites.values()),'TEXT_KEY')
+    switch(opened,key,apis,'enable',permit)
+    waves=[]
+    answers=[]
+    ids=[]
+    previous=None
+    cumulative=0
+    for i,sample in enumerate(cases.text_waves(name)):
+        query=command('query-'+str(i),'status' if cfe else 'query')
+        require(query['identity']==view['identity'] and not query['inflight']
+                and query['active_key']==active and query['service']==key[0],'TEXT_QUERY')
+        check_members(query['ranks'],owners.members,owners.boots)
+        listing(query,view,name,sites,permit,mode='query',active=active)
+        cumulative+=len(sample)
+        require(all(r['value']['owner']==key[1] and r['value']['request_count']==cumulative and
+                    r['value']['request_count_source']=='api_completed_since_enable'
+                    for r in query['ranks']),'TEXT_HTTP_COUNTERS')
+        reports={r['rank']:r['value']['report'] for r in query['ranks']}
+        groups=summarize(owners,view['identity'],name,reports,previous)
+        previous=reports
+        matched,requests,lengths=_answers(doc,label,name,i,field)
+        ids.extend(requests)
+        require(sorted(n for g in groups for n in g['scheduled'])==lengths,'TEXT_SCHEDULE')
+        answers.extend(matched)
+        waves.append(dict(index=i,concurrency=len(sample),groups=groups,answers=matched,
+                        hit=any(g['changed_and_read'] for g in groups)))
+    closed=command('clean','disable' if cfe else 'clean')
+    switch(closed,key,apis,'disable',permit)
+    require(closed['active_key'] is None and all(
+        r['final']==previous[r['rank']] and r['operands']==sites[str(r['rank'])]['replica']
+        for r in closed['evidence']['applied']),'TEXT_RESTORE')
+    for stage in ('idle','final'):
+        audit(doc(label+'-'+stage),apis)
+    require(all(ids) and len(set(ids))==len(ids),'TEXT_REPEATED_RESPONSE')
+    boundary=sum(g['boundary_reads'] for w in waves for g in w['groups'])
+    continued=sum(w['hit'] for w in waves)>=2
+    inputs=bodies(name,field)
+    hashes=[[hashlib.sha256(inputs[k]).hexdigest() for k in ids] for ids in cases.text_waves(name)]
+    return dict(name=name,public=public,entry=program,generation=key[2],operation=[
+                t['evidence']['operation'] for t in (opened,closed)],waves=waves,stats=aggregate(answers),
+                requests=dict(request_sha256=hashes,response_ids=ids),
+                triggered=continued and (boundary>=2 or name!='b3.row6.position_clip'),
+                boundary_reads=boundary,site=active['site'],continued=continued,state_restored=True,
+                changed_all_workers=all(any(g['changed_by_shard'][i] for w in waves for g in w['groups']
+                    if g['engine']==e) for e,t in enumerate(owners.tp) for i in range(len(t))),
+                individual_effect_attribution=False,qualification_granted=False)
+
+def _entry(io,*,run,installed,expected,variant,public,program):
+    """One existing private instance and grant. No port, launcher or retry here."""
+    import time
+    from dcatpfi_tools.b3_public_names import service_public_names
+    from dcatpfi_tools.records import section
+    from fault_injection.b3.service_snapshot_ownership import Owners
+    from .paired_q4 import startup
+    from .paired_routes import route_label,check_responses
+    view,=apis=io.doc('startup')
+    census=startup(apis,run=run,installed=installed,expected=expected)
+    owners=Owners.bind(census,view['identity'])
+    permit=io.doc('permit-scope')
+    sites=bindings(apis,owners,variant,permit)
+    require(permit['expires']>time.time() and service_public_names()[public]['internal_name']==variant,
+            'TEXT_FIELD_SCOPE')
+    label=route_label(public,program)
+    require(not io.started(label) and io.doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),
+            'TEXT_CHECKPOINT')
+    listing(io.doc('catalogue'),view,variant,sites,permit)
+    registry=program=='dcatpfi-registry'
+    selector=section(public) if registry else public
+    def command(tag,verb):
+        argv=[program,verb,selector]
+        key=label+'-'+tag
+        io.command(key,argv)
+        data=io.doc(key)
+        require(io.doc(key+'-command')==dict(argv=argv,exit=0) and data['exit_code']==0
+                and data['public_name']==public,'TEXT_COMMAND')
+        return data
+    def idle(tag):
+        io.idle(label+'-'+tag)
+        audit(io.doc(label+'-'+tag),apis)
+    seen=set()
+    raw=bodies(variant,True)
+    # Use an indexable sequence for the common transport check, including
+    # the three distinct long inputs at indexes 10 to 12.
+    requests=tuple(raw.get(i) for i in range(max(raw)+1))
+    samples=cases.text_waves(variant)
+    def infer(tag,indices):
+        key=label+'-'+tag
+        io.infer(key,cases.ENDPOINT,tuple((i,requests[i]) for i in indices))
+        check_responses(io.doc(key),indices,requests,seen)
+    def reference(tag):
+        for i,indices in enumerate(samples):
+            infer('paired-'+tag+'-'+str(i) if i else tag,indices)
+    idle('before')
+    listing(command('show','show'),view,variant,sites,permit,mode='show')
+    reference('base')
+    idle('after-base')
+    opened=command('open','enable' if registry else 'inject')
+    active=opened['active_key']
+    key=active['key']
+    require(key[0]==run and key[3]==variant==active['name'] and key[1]==active['owner']
+            and opened['evidence']['discovery']==sites,'TEXT_OPEN_OWNER')
+    switch(opened,key,apis,'enable',permit)
+    first=None
+    previous=None
+    try:
+        for i,indices in enumerate(samples):
+            infer('wave-'+str(i),indices)
+            query=command('query-'+str(i),'status' if registry else 'query')
+            listing(query,view,variant,sites,permit,mode='query',active=active)
+            current={r['rank']:r['value']['report'] for r in query['ranks']}
+            summarize(owners,view['identity'],variant,current,previous)
+            previous=current
+    except BaseException as exc:
+        first=exc
+        raise
+    finally:
+        try:
+            # On an error only release our own known binding. A lost
+            # participant or a different generation must stay isolated.
+            marker=label+'-before-clean'
+            io.status(marker)
+            s=io.doc(marker)
+            require(s.get('exit_code')==0 and s.get('service')==run and s.get('active_key')==active
+                    and s.get('identity')==view['identity'] and s['inflight']==0
+                    and not s.get('status_unknown') and not s.get('recovery_required'),'TEXT_CLEAN_OWNER')
+            check_members(s['ranks'],owners.members,owners.boots)
+            require(all(x['value']['owner']==key[1] and x['value']['report']['idle'] is False
+                    and x['value']['report']['pins']>0 for x in s['ranks']),'TEXT_CLEAN_OWNER')
+            closed=command('clean','disable' if registry else 'clean')
+            switch(closed,key,apis,'disable',permit)
+            idle('idle')
+        except BaseException as cleanup:
+            if first is not None:
+                raise first from cleanup
+            raise
+    reference('restored')
+    idle('final')
+    return cycle(io.doc,apis,permit,variant,public,program,owners)
+
+
+def execute_entry(io,**settings):
+    try:
+        return _entry(io,**settings)
+    except BaseException as first:
+        try:
+            io.isolate()
+        except BaseException as isolation:
+            raise first from isolation
+        raise

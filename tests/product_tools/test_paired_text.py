@@ -1,0 +1,107 @@
+"""Paired text review uses real binding reports and simulated Q/K frame producers."""
+from copy import deepcopy
+import hashlib
+import json
+import unittest
+from unittest.mock import patch
+import os
+from tools.service_validation import paired_text as review, visual_cases
+import test_text_replica as fixture
+
+
+class Replay(unittest.TestCase):
+    def setUp(self):
+        self.case=fixture.Replica()
+        self.addCleanup(self.case.doCleanups)
+        self.case.setUp()
+        self.name='b3.row6.position_clip'
+
+    def reports(self,*,empty=False):
+        c=self.case
+        self.sites=c.grant(self.name)
+        reports={}
+        bindings=[]
+        for i,rank in enumerate(c.rank):
+            b,stamp=c.bind(self.name,i)
+            side=i//len(c.owners.tp[0])
+            c.runners[i].execute_model(fixture.batch('seq-'+str(side)),
+                                       dummy_run=(empty and side==1))
+            reports[rank]=b.snapshot()
+            bindings.append((b,stamp))
+        self.bs=bindings
+        return reports
+
+    def check(self,reports,previous=None):
+        return review.summarize(self.case.owners,self.case.ids,self.name,reports,previous)
+
+    def test_legitimate_replication_and_checkpoint(self):
+        c=self.case
+        first=self.reports()
+        self.assertEqual([g['unique'] for g in self.check(first)],[1,1])
+        second={}
+        for i,rank in enumerate(c.rank):
+            b,stamp=self.bs[i]
+            c.runners[i].execute_model(fixture.batch('other-'+str(i//2)))
+            second[rank]=b.snapshot()
+            self.assertTrue(b.step('applied',stamp,self.name)['bytes_verified'])
+        result=self.check(second,first)
+        self.assertEqual([g['scheduled'] for g in result],[[3],[3]])
+        self.assertEqual([g['boundary_reads'] for g in result],[1,1])
+        self.assertEqual([g['changed_by_shard'] for g in result],[[2,2],[2,2]])
+        with self.assertRaisesRegex(ValueError,'STEP_HISTORY'):
+            self.check(first,second)
+
+    def test_no_cross_engine_deduplication(self):
+        rows=self.reports()
+        tp=self.case.owners.tp
+        for rank in tp[1]:
+            rows[rank]['replica_axis']['steps'][0]['requests']=rows[tp[0][0]]['replica_axis']['steps'][0]['requests']
+        with self.assertRaisesRegex(ValueError,'CROSS_ENGINE'):
+            self.check(rows)
+
+    def test_wrong_donor_missing_worker_and_slot(self):
+        reports=self.reports()
+        rank=self.case.rank[-1]
+        for field,bad,reason in (('mapped',[[[4095,4095],[4096,4095],[4097,4096]]],'DONOR'),
+                                 ('slots',[32],'REQUEST_AXIS'),('slots',[3],'TP_REPLICA'),
+                                 ('counts',[2],'DONOR'),('changed_rows',4,'PADDING')):
+            rows=deepcopy(reports)
+            rows[rank]['replica_axis']['steps'][0][field]=bad
+            with self.assertRaisesRegex(ValueError,reason):
+                self.check(rows)
+        with self.assertRaisesRegex(ValueError,'MEMBER_ORDER'):
+            self.check(dict(reversed(list(reports.items()))))
+        reports.pop(rank)
+        with self.assertRaisesRegex(ValueError,'MEMBER_ORDER'):
+            self.check(reports)
+
+    def test_idle_side_and_real_readers(self):
+        self.name='b3.row18.norm_output'
+        a,b=self.check(self.reports(empty=True))
+        self.assertEqual((a['changed_and_read'],b['dummy'],b['changed_and_read']),(True,1,False))
+
+    def test_installed_grant_and_per_member_drift(self):
+        c=self.case
+        self.reports()
+        scope=json.loads(c.temp.read_bytes())
+        grant=dict(scope,sha256=hashlib.sha256(json.dumps(scope,sort_keys=True).encode()).hexdigest())
+        view=dict(identity=c.ids,sites=[dict(ok=True,rank=r['rank'],boot=r['boot'],
+                   sites={self.name:r}) for r in self.sites])
+        self.assertEqual(len(review.bindings([view],c.owners,self.name,grant)),4)
+        grant['targets'][self.name][str(c.rank[2])]='9'*64
+        with self.assertRaisesRegex(ValueError,'GRANT'):
+            review.bindings([view],c.owners,self.name,grant)
+
+    def test_service_capacity_and_inputs(self):
+        with patch.dict(os.environ,DCAT_DEDICATED_DP='isolated-q4-2x1'):
+            self.case.group(1)
+            self.assertEqual([g['unique'] for g in self.check(self.reports())],[1,1])
+        for name in fixture.adapter.NAMES:
+            groups=visual_cases.text_waves(name)
+            self.assertEqual(len(groups),3)
+            hashes=sum(visual_cases.text_hashes(name),[])
+            self.assertEqual(len(set(hashes)),len(hashes))
+            for wave in groups:
+                prompts=[visual_cases.text_request(i)['messages'][0]['content'] for i in wave]
+                self.assertTrue(all(type(p) is str for p in prompts))
+                self.assertEqual(sum(p.count(' blue')==4098 for p in prompts),int(name==self.name))

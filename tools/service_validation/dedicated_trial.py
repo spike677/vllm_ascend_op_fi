@@ -129,6 +129,13 @@ if RELOAD:
 TRACE=PROFILE.get('measurement')=='tp-profiler'
 require(not TRACE or TP_SUM,'TP_MEASUREMENT')
 require(TP_SUM==(os.environ.get('DCAT_DEDICATED_TASK')=='tp-sum'),'TASK')
+DP_TEXT=PROFILE.get('protocol')=='q4-dp-text'
+require(DP_TEXT==(os.environ.get('DCAT_DEDICATED_TASK')=='q4-dp-text'),'TEXT_TASK')
+if DP_TEXT:
+    from fault_injection.b3.service_text_replica import NAMES as TEXT_NAMES
+    require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
+            protocol='q4-dp-text',api_count=1),'TEXT_PROFILE')
+    PRODUCTION_NAMES=tuple(sorted(TEXT_NAMES,key=lambda n:int(n.split('.')[1][3:])))
 API_COUNT=PROFILE.get('api_count')
 require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT in (1,2)),
         'SEALED_API_COUNT')
@@ -142,7 +149,7 @@ EXIT_ARGS=['--shutdown-timeout','40'] if WAIT_V1 else []
 COMMAND=(SINGLE if V41 or TP2 else cold.COMMAND)[:-4]+API_ARGS+EXIT_ARGS+['--worker-extension-cls','dcatpfi_tools.service_dedicated_worker.DedicatedWorker',
                           '--middleware','dcatpfi_tools.service_dedicated.Middleware']
 PUBLIC={v['internal_name']:k for k,v in service_public_names().items() if v['internal_name'] in (*PATCH_NAMES,TP_NAME,ADDRESS_NAME,*PRODUCTION_NAMES)}
-ORDER=list(PRODUCTION_NAMES) if PRODUCERS else [] if RELOAD else [ADDRESS_NAME] if ADDRESS else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
+ORDER=list(PRODUCTION_NAMES) if PRODUCERS or DP_TEXT else [] if RELOAD else [ADDRESS_NAME] if ADDRESS else [TP_NAME] if TP_SUM else [PATCH_NAMES[i] for i in ((2,3) if V41 else (2,0,1,3))]
 PUBLIC={k:v for k,v in PUBLIC.items() if k in ORDER}
 # The focused EP run changes the permission set, not the Qwen request sequence.
 DIRECT='exercise' in PROFILE and not EP_STACK
@@ -158,7 +165,7 @@ SOCKET=ROOT/'control.sock'
 
 
 def paired_control():
-    if RELOAD or PRODUCERS:
+    if DP_TEXT or RELOAD or PRODUCERS:
         return False
     profile=json.loads(Path('/trial/profile.json').read_bytes())
     if ADDRESS:
@@ -199,7 +206,7 @@ def initialize():
         save('shared-memory',attest(os.statvfs('/dev/shm')))
     require(not os.environ.get('PYTHONHOME') and not os.environ.get('DCAT_SERVICE_ENABLED')
             and not os.environ.get('DCAT_SERVICE_MEASURE') and not os.environ.get('LD_PRELOAD')
-            and len(PUBLIC)==len(ORDER)==(len(PRODUCTION_NAMES) if PRODUCERS else 0 if RELOAD else 1 if TP_SUM or ADDRESS else 2 if V41 else 4),'RUNTIME')
+            and len(PUBLIC)==len(ORDER)==(len(PRODUCTION_NAMES) if PRODUCERS or DP_TEXT else 0 if RELOAD else 1 if TP_SUM or ADDRESS else 2 if V41 else 4),'RUNTIME')
 
 
 def check():
@@ -240,7 +247,7 @@ def check():
             from dcatpfi_tools.service_ep_temporary import LayerSession
             require(dp.ep_layers() and callable(layer_packets) and LayerSession.layer_scope,'EP_STACK_PREFLIGHT')
         require(callable(PacketSession.attach) and callable(packets),'EP_PACKET_PREFLIGHT')
-    if DP_QUERIES:
+    if DP_TEXT or DP_QUERIES:
         from fault_injection.b3.service_qsa_replicas import RUNNERS, verify_sites
         from importlib.util import find_spec
         def source_sha(module):
@@ -252,6 +259,20 @@ def check():
         require(cfg.data_parallel_size==cfg.data_parallel_size_local==2 and API_COUNT==1
                 and callable(verify_sites) and all(source_sha(m)==s
                 for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
+    if DP_TEXT:
+        from fault_injection.b3.service_text_replica import text,verify_sites
+        require(dp.dp_text() and set(dp.scope())==set(ORDER)==set(PUBLIC)
+                and callable(verify_sites) and cfg.max_model_len>=4200
+                and source_sha(text.QSA) in text.PATHS
+                and all(source_sha(k)==v for k,v in {**text.COMMON,**text.NORM_DEPS}.items()),
+                'TEXT_SOURCES')
+        for index in range(7):
+            request=ChatCompletionRequest.model_validate(cases.text_request(index))
+            require(request.return_token_ids and request.max_tokens==4 and request.temperature==0,'TEXT_SHORT')
+        for index in (10,11,12):
+            request=ChatCompletionRequest.model_validate(cases.text_request(index))
+            require(request.messages[0]['content'].count(' blue')==4098 and request.return_token_ids,'TEXT_LONG')
+        save('text-waves',dict(qsa=source_sha(text.QSA),inputs={n:cases.text_hashes(n) for n in ORDER}))
     if DP_EXPERT:
         from dcatpfi_tools.service_ep_scale import ExpertScaleSession
         from fault_injection.b3.service_expert_join import summarize
@@ -439,7 +460,7 @@ def infer(label,indices,*,previous=False):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else 4
     def one(index):
-        payload=(cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
+        payload=(cases.text_request(index) if DP_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
                  else cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
                  else cases.previous_request(images[index],index) if previous and label!='warmup'
@@ -516,7 +537,16 @@ def authorize():
     for n in EXERCISES:
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
-        if PRODUCERS:
+        if DP_TEXT:
+            from fault_injection.b3.service_text_replica import verify_sites
+            from fault_injection.b3.service_snapshot_ownership import Owners
+            require(all(x.get('candidate_only') is True and x.get('reason')=='DP2_READ_ONLY'
+                        and 'permit' not in x for x in records.values()),
+                    'TEXT_UNBOUND '+str([v.get('reason') for v in records.values()]))
+            ids=snapshots[0]['identity']
+            roster=Owners.bind(census,ids)
+            verify_sites([records[str(r)] for r in roster.members],roster,ids,n)
+        elif PRODUCERS:
             require(all(item.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in item
                         for item in records.values()),'NO_PROJECTION_TARGET '+str([x.get('reason') for x in records.values()]))
             if DP_QUERIES:
@@ -590,13 +620,15 @@ def exercise(n,registry):
         samples=cases.previous_samples()
     if ROUTE_WAVES:
         samples=cases.route_waves()
+    if DP_TEXT:
+        samples=cases.text_waves(n)
     base=infer(label+'-base',samples[0],previous=paired)
     def compare(phase,first):
         controls=[first]+[infer(f'{label}-paired-{phase}-{i}',items)
                           for i,items in enumerate(samples) if i]
         require([[x['input_sha256'] for x in wave] for wave in controls]==
-                cases.route_hashes(cases.images()),'ROUTE_INPUT_DRIFT')
-    if ROUTE_WAVES:
+                (cases.text_hashes(n) if DP_TEXT else cases.route_hashes(cases.images())),'PAIRED_INPUT_DRIFT')
+    if ROUTE_WAVES or DP_TEXT:
         compare('base',base)
         idle(label+'-paired-base-idle')
     references=[]
@@ -638,7 +670,7 @@ def exercise(n,registry):
             after=command(label+'-clean',[prog,off,selector])
     idle(label+'-idle')
     restored=infer(label+'-restored',samples[0],previous=paired)
-    if ROUTE_WAVES:
+    if ROUTE_WAVES or DP_TEXT:
         compare('restored',restored)
     if references:
         require(cases.shared_references(infer,label,samples,'restored')==references,'SHARED_INPUTS')
@@ -670,6 +702,11 @@ def exercise(n,registry):
         if references:
             result['shared_reference_waves']=references
     save(label+'-result',result)
+    if DP_TEXT:
+        require(all(not any(r[k] for k in ('first_failure','missing','rejected','fused_steps'))
+                    and not r['attempts']['failed'] and not r['replica_axis']['omitted']
+                    for r in reports),'TEXT_READER')
+        require(multiple,'TEXT_PERSISTENCE_MISSING')
     if EP_ROUTES:
         first=reports[0]['domain_changes']
         require(all(r['attempts']['failed']==0 and not r['pending_join']

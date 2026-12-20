@@ -238,3 +238,31 @@ def route_hashes(doc):
             for i in range(8)]
     require(len(set(hashes))==8,'ROUTE_INPUTS')
     return [[hashes[i] for i in wave] for wave in route_waves()]
+
+# Only linear text is a witness for position clipping. Avoid MRoPE image
+# positions and use distinct leading text so warm-up cannot supply this prefix.
+def text_waves(variant):
+    if variant=='b3.row6.position_clip':
+        return [[10],[11,1],[12,2]]
+    return [[0],[1,2],[3,4,5]]
+
+
+def text_request(index):
+    prompts=('Sort 6, 3, 8 in increasing order.', 'What color is a clear daytime sky?',
+             'Add 16 and 18.', 'Name a fruit.', 'What comes after Monday?',
+             'Which is smaller, 19 or 37?', 'What is two times four?')
+    if index in (10,11,12):
+        tag=('North','East','South')[index-10]
+        prompt=tag+'. Read the list.'+' blue'*4098+' Which color occurs most often?'
+    else:
+        require(type(index) is int and 0<=index<len(prompts),'TEXT_INDEX')
+        prompt=prompts[index]
+    return dict(model='acceptance', messages=[dict(role='user',content=prompt)],
+                max_tokens=4,ignore_eos=True,seed=42,temperature=0,
+                logprobs=True,top_logprobs=5,return_token_ids=True,
+                chat_template_kwargs=dict(enable_thinking=False))
+
+
+def text_hashes(variant):
+    return [[hashlib.sha256(json.dumps(text_request(i),sort_keys=True).encode()).hexdigest()
+             for i in group] for group in text_waves(variant)]
