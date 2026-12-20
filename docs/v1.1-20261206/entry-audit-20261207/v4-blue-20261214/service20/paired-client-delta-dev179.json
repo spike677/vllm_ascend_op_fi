@@ -1,0 +1,1545 @@
+{
+  "actual_84": null,
+  "client": "1c32cb98225d5a667c303b0bf88eb2a4f62637b5a3a5ce95cdf347049b5d9a92",
+  "client_check": "e048c118d6d79d0c6a7efaf84c1a58983b4c6b4f3e5fd6919418a9fbb77d4376",
+  "commands_executed": false,
+  "comparison_only": "eb1283e9321b28cb04a443d9920d572082607ca37cf12caceff8e9c7963e85d3",
+  "delta": {
+    "after": "7c4a67f397879501ba080eb0f98db6b9297948ecbaf8783028cdcb66bceed763",
+    "module": "tools/service_validation/visual_cases.py",
+    "prior": "09b6f07a3cf518ba8cca52d9db065e05ad0ceaa5cbc10130a1f49ab82a18d09e",
+    "symbols": [
+      "INDIVIDUAL_NAMES",
+      "QSA_INDIVIDUAL",
+      "STACK_INDIVIDUAL",
+      "direct_targets"
+    ]
+  },
+  "device_used": false,
+  "exercise": [
+    "import os,sys,hashlib,json",
+    "from pathlib import Path",
+    "dll=os.add_dll_directory(str(Path(sys.executable).resolve().parents[1]/'native/poppler/Library/bin'))",
+    "sys.path[:0]=[str(Path('installed').resolve()),sys.argv[1],sys.argv[2]]",
+    "root=Path(sys.argv[3])",
+    "review=json.loads(Path(sys.argv[4]).read_bytes())",
+    "assert str(root) not in sys.path",
+    "os.environ.update(DCAT_SERVICE_PROFILE='q4',DCAT_DEDICATED_DP='isolated-q4-2x2')",
+    "from dcatpfi_tools.service_install import installed_files",
+    "from tools.service_validation import paired_accept as cli,paired_images as ims,paired_text as txt,paired_routes as rt,visual_cases as vc",
+    "assert cli.__file__.startswith(sys.argv[2])",
+    "e=installed_files()",
+    "assert e['sha256']==review['windows']['installed']",
+    "images=json.loads((root/'.codex-tmp/dcat-blue-1215-service-qprod179e/in/images.json').read_bytes())",
+    "def sha(b):return hashlib.sha256(b).hexdigest()",
+    "def blocked(*a,**kw):raise AssertionError('DIRECT_TARGETS_USED')",
+    "vc.direct_targets=blocked",
+    "tasks={}",
+    "for name,previous in review['windows']['profiles'].items():",
+    " os.environ['DCAT_DEDICATED_TASK']=name",
+    " for key in ['DCAT_DEDICATED_RECOVERY','DCAT_DP_WEIGHT_LAYERS']:os.environ.pop(key,None)",
+    " if name=='q4-dp-persistent':os.environ['DCAT_DP_WEIGHT_LAYERS']='3,11,19,27,39'",
+    " if previous['entry']=='RESTART_REQUIRED':os.environ['DCAT_DEDICATED_RECOVERY']='RESTART_REQUIRED'",
+    " rows,plan=cli.selected(root/'.codex-tmp/paired-exports-dev179'/name,e['sha256'],e['version'])",
+    " assert plan==previous,(name,plan,previous)",
+    " answers={}",
+    " for row in rows:",
+    "  public=row['public'];variant=row['internal']",
+    "  details=dict(recovery=row['recovery'],command_sha256=sha(json.dumps([row['dcat'],row['registry']],sort_keys=True).encode()))",
+    "  if plan['entry']=='RESTART_REQUIRED':",
+    "   assert row['recovery']=='RESTART_REQUIRED'",
+    "   details.update(kind='audit-held',requests=None)",
+    "  else:",
+    "   if name in ims.SCOPES:",
+    "    ims.selection(row)",
+    "    waves=ims.waves(name);refs=ims.references(variant,waves);payload=dict(enumerate(rt.request_bytes(images)))",
+    "    kind='image'",
+    "   elif cli.paired_text_io._expert(name):",
+    "    waves=rt._waves(variant);refs=rt.shared_waves(variant,waves);payload=dict(enumerate(rt.request_bytes(images,name=variant)))",
+    "    kind='expert'",
+    "   else:",
+    "    waves=vc.text_waves(variant);refs=None;payload=txt.bodies(variant,True);kind='text'",
+    "   assert payload and waves and all(payload[i] for wave in waves for i in wave)",
+    "   details.update(kind=kind,waves=waves,shared_reference=refs,requests={str(k):sha(v) for k,v in payload.items()})",
+    "  answers[public]=details",
+    " tasks[name]=dict(commands_sha256=plan['commands_sha256'],cfe_sha256=plan['cfe_sha256'],cases=answers)",
+    "print(json.dumps(tasks,sort_keys=True))"
+  ],
+  "field_elf_proven": false,
+  "image_inputs": "85e8a9f904a97ae4900af7b536331f6cfd86b1e22b364fddfe8e6ad177d6e53d",
+  "installed": "7591f4634dd8cc395bbffd33680ad9fddd7842f9ec99c6178c04c8fe62861c92",
+  "qualification_granted": false,
+  "source_count": 44,
+  "tasks": {
+    "q4-dp-attention": {
+      "cases": {
+        "attention.denominator_proxy": {
+          "command_sha256": "622b6634661f57f84f9c57718be1b4d0082ec0cb674ba06b53376647f8be97b7",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "attention.destination_misdirect": {
+          "command_sha256": "fe5e662384d8ab760cd3bda2660548038f4c864d2cf6030d4cbff3bd0c029716",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "eb9a87ee53d09666dea7550b4f6a05860e0f6b0505da43ce486358bf7b3ec439",
+      "commands_sha256": "d42df2bec974828099a428a1cbdf87115699cd66c6c962cf6eed2b1ddb723a89"
+    },
+    "q4-dp-cache": {
+      "cases": {
+        "attention.alias_write_loss": {
+          "command_sha256": "4243cb55a7483f1fb41940f100ace498c8c30956d3a42907b516c6c35c33ab31",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "d06b9b4f809d24ed9b732e6478f967eccaf773070e2f459c366fcc86cd42c661",
+            "1": "a92de29005dd8df23fc73aea01eaf4ddeb8b9b45c6928662f490b56e610afac3",
+            "2": "56e65aa295eea0a89f0ea3e1988275fa081ffe9ca9ccf75d3fed1b6c0f92dab0",
+            "3": "0d662712a72aa103f772d80cc6a21d26ae9f662a6b64b772ca7185d61b9077f9",
+            "4": "48273da3cceff07531caa95955c381ab9495918d8594905add1ca96755d2166c",
+            "5": "a667f34c27fe1c098081e9defcd47f784d3c651a60ea0d0731c50ded05713b34"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "kv.key_quant.int4.token_post": {
+          "command_sha256": "dfd5b9b7ffcc47eb9ae6c83a1fbc3a2e8047a31f08551890f05ba555afccaa3e",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "d06b9b4f809d24ed9b732e6478f967eccaf773070e2f459c366fcc86cd42c661",
+            "1": "a92de29005dd8df23fc73aea01eaf4ddeb8b9b45c6928662f490b56e610afac3",
+            "2": "56e65aa295eea0a89f0ea3e1988275fa081ffe9ca9ccf75d3fed1b6c0f92dab0",
+            "3": "0d662712a72aa103f772d80cc6a21d26ae9f662a6b64b772ca7185d61b9077f9",
+            "4": "48273da3cceff07531caa95955c381ab9495918d8594905add1ca96755d2166c",
+            "5": "a667f34c27fe1c098081e9defcd47f784d3c651a60ea0d0731c50ded05713b34"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "kv.misdirect.in_block": {
+          "command_sha256": "48093cc1376ceaaa50bb1d886782d6d954296730bf7761ee1e5d3e77be652605",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "d06b9b4f809d24ed9b732e6478f967eccaf773070e2f459c366fcc86cd42c661",
+            "1": "a92de29005dd8df23fc73aea01eaf4ddeb8b9b45c6928662f490b56e610afac3",
+            "2": "56e65aa295eea0a89f0ea3e1988275fa081ffe9ca9ccf75d3fed1b6c0f92dab0",
+            "3": "0d662712a72aa103f772d80cc6a21d26ae9f662a6b64b772ca7185d61b9077f9",
+            "4": "48273da3cceff07531caa95955c381ab9495918d8594905add1ca96755d2166c",
+            "5": "a667f34c27fe1c098081e9defcd47f784d3c651a60ea0d0731c50ded05713b34"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "kv.tail_corruption": {
+          "command_sha256": "d5200439c1ab0a8e697fcc4850d0f67b411e99d8039762c4b210d1a8a25c7618",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "d06b9b4f809d24ed9b732e6478f967eccaf773070e2f459c366fcc86cd42c661",
+            "1": "a92de29005dd8df23fc73aea01eaf4ddeb8b9b45c6928662f490b56e610afac3",
+            "2": "56e65aa295eea0a89f0ea3e1988275fa081ffe9ca9ccf75d3fed1b6c0f92dab0",
+            "3": "0d662712a72aa103f772d80cc6a21d26ae9f662a6b64b772ca7185d61b9077f9",
+            "4": "48273da3cceff07531caa95955c381ab9495918d8594905add1ca96755d2166c",
+            "5": "a667f34c27fe1c098081e9defcd47f784d3c651a60ea0d0731c50ded05713b34"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "5083d8a64d3ba08ab6ddfd38f5ea5d2d8fadadc9a149a80c8780cb148d3aa3c3",
+      "commands_sha256": "f3b1c57ea3f8355c10699711dc8b00162ab2e5f5b354b3542637e38739a10b64"
+    },
+    "q4-dp-head": {
+      "cases": {
+        "lm_head.accumulation_precision": {
+          "command_sha256": "297cf0cc293e2ddf25889392c7ed0bfb5332fe1d7843aad6f9ae98e38f5b34ea",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "lm_head.vocabulary_collapse": {
+          "command_sha256": "c5f2d7f18f92d22e3a9aff847f71e31f145643c2296c27aea2450dbbf229f77e",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "matmul.accumulation_range": {
+          "command_sha256": "652d24f3e205f8d6f1a12f113866c5308f909580e2a3d3a5f20e29a99a239142",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "projection.nonfinite": {
+          "command_sha256": "e1150e368a63a32f862c99837f146b1784f92324a9fa2fde9375774c46bbb4fe",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "54bc1c274d830d47bdc9307b98684dc74aa63778ed408c99849866789b138f52",
+      "commands_sha256": "e1c274da8fd42ef312f7be2e2341d2fd2385e7b324dde4c943d6c62d005376cf"
+    },
+    "q4-dp-persistent": {
+      "cases": {
+        "weight.requant_bias": {
+          "command_sha256": "bb2df1230e46b287ab005bb819b53f15dc2828234879a94041f1501d09166a24",
+          "kind": "image",
+          "recovery": "BOUNDED_SNAPSHOT",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "weight.scale_corruption": {
+          "command_sha256": "16b7a127ceb93e74363ad463daa6d982e36ceaa3e3cade87de43562cd2f60381",
+          "kind": "image",
+          "recovery": "BOUNDED_SNAPSHOT",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "c0d6bd2044b8611477309cb54dafcf8ab8b5213dd077af66ba1ee3db59016338",
+      "commands_sha256": "458bee9522384ba4b0ef63574dce47c8de39a5fd373c9cf38d2ba44244a86570"
+    },
+    "q4-dp-queries": {
+      "cases": {
+        "projection.input_buffer_swap": {
+          "command_sha256": "4897307bb1d67be4dbbd5985d2a1aed57ddd529656f8cb89de4c51faed70c971",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.activation_requant": {
+          "command_sha256": "3a93b622be2edb423fc33f8cf68ee81cd724ecca2f775ec9213236fc25d215b9",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.batch_scale_crowding": {
+          "command_sha256": "57b918b934fcb946bfdbf67d8d7fe09d078169e5160af4118a7c7d76fe620956",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [
+            2,
+            3,
+            4
+          ],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.rounding_bias": {
+          "command_sha256": "b16dd3db9e6e421dbf07ddafd5ebfd21e59a4f523b80537e39e46c164fa757ba",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.saturation": {
+          "command_sha256": "3bd5bd6098c4f54326555d8706d392bc45814838b358816de039bfaeefa95b2b",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.scale_overestimate": {
+          "command_sha256": "efe2528f230e3bbda4d1e3a1f5ecdce846ae52da8ffa735df52ae3001ce5006e",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.scale_transfer_corruption": {
+          "command_sha256": "30ceb5c480835797d5af9cdb9851485f4c40be378331c7af4d791dfe23a7a016",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "ef5cff67f51f6502bc5672480ed839a93bfb3cc3468767c93fa263b9f5866af7",
+      "commands_sha256": "928bb4b87c53c9e3366534013bb2999012220e6f86d75c8fefc153488ff7957a"
+    },
+    "q4-dp-roles": {
+      "cases": {
+        "activation.swiglu_precision": {
+          "command_sha256": "48405d22a43656586efd573f396d6e36e5a858426a4abf191297cbd760e9b83b",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "mlp.contribution_loss": {
+          "command_sha256": "e337a3b4fc28cac5b28adb49aeda383650dd52d8a6243d9fd4c40718cb8ca225",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "sampling.noise_bias": {
+          "command_sha256": "c5ffca26522ca8b7ab98f1c69aedb7da7abe7820a05ff1c09eacc72c018771f8",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "0deb62b1c2cfb7bae3bc4bfdaef70dd62788f8456aadff2c85fb25faae92cca5",
+            "1": "e382973c6d31269f0e70d23aa412c40bbe1a304d989fc667de06eb517edf92bb",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "bfe7e58bcb7d1903e5d0d4b2d81e31b760b9bca6eae261ac806180e52cdae067",
+            "4": "24a7286762444c45ea7cc4c32536f0e0d5097480a9b91bdfe90240126f938d5a",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "f1d08eb6ca61a78c7d9ce3a507b26a12bf1e9dbea488651a456385ec7d2ae19a",
+      "commands_sha256": "93370a7f72f1a8dab374d7bf17779769ecbbbc0d4f931383bb6973a4eedb3ba6"
+    },
+    "q4-dp-scales": {
+      "cases": {
+        "weight.scale_corruption": {
+          "command_sha256": "16b7a127ceb93e74363ad463daa6d982e36ceaa3e3cade87de43562cd2f60381",
+          "kind": "image",
+          "recovery": "BOUNDED_SNAPSHOT",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "d4ad3408859d4da5b08023092dcb300f3779e9c4aa4fba477fb1e85bdc735312",
+      "commands_sha256": "a9d1150586caef999b3ce3ed64dda2dc60d3e9b85f508a44b5825a764973b233"
+    },
+    "q4-dp-sum": {
+      "cases": {
+        "comm.allreduce_quant.entry": {
+          "command_sha256": "78a9d8ddc1e98d6e1e1911d3c6c69d08e2c4cce1f7a9ee64b314362c77db3de0",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "aa61010f56836a5d7d107c40ba193d1b514ea4ddbea1c22e8cef84d1ff9d15d4",
+      "commands_sha256": "37efb5277507a383f32f2e5ce4b75be20295988c29c2440d6c1af77ca225f1e8"
+    },
+    "q4-dp-text": {
+      "cases": {
+        "norm.output_gain": {
+          "command_sha256": "e4e97ae32746ced82144e87c9d8e71680a231c3563b60cc87aaf45c826ec6984",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "norm.variance_over": {
+          "command_sha256": "1b97d2459bbd77c1af01b24d4a94f0a68f4d412fec9de438258af9bd632a0e7f",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "norm.variance_under": {
+          "command_sha256": "79886c9b80120533721b171003ccf4584e05790c909a7c6306c9587934e27600",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        },
+        "rope.position_clip": {
+          "command_sha256": "afad025eecc35e2fddc3355236c05ea59f28c9aafdff370d6a375f89afff53b5",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "10": "487d107a3263bcb9e81747e9aed66e7c3670dab10156e2354549916b5a932083",
+            "11": "e692c3971976b54b1eb10bf5f974943f6741afa78cde7ee22b6f1001bcd09fde",
+            "12": "e1613289bcf042a5ecb42ed33c1940b886497a8b4976939b4cbf14bf6e80b7be",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              10
+            ],
+            [
+              11,
+              1
+            ],
+            [
+              12,
+              2
+            ]
+          ]
+        },
+        "rope.position_row_swap": {
+          "command_sha256": "d7f3c68c8e52e1858de2844340df264bc242df36a50dc57423f77bd0e57ec8d2",
+          "kind": "text",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "309db8c5832a1e1c08583f14414b19f448b70b45c484eeca780741ee756a087d",
+            "1": "b5041b23aed156f1a5c5b82ec57f4c594b25d8c02655ecd1ec21f1e3276fb379",
+            "2": "6552e334626752fa8e636ee9f25a8976cb448700fef1ef5d3c1682277e49761f",
+            "3": "98922927e1dd920af71715795dc5e3bb7646eda080fa92870debb420cb5bf25d",
+            "4": "1deec3b11c89b3cdb4616eeff8880bc513b3c3f03a91e6e3c7dfe5ab6742ac4e",
+            "5": "5ba619420be2107d60dbc29959490f5fed74c53136b2cddedb713fbc1e149963"
+          },
+          "shared_reference": null,
+          "waves": [
+            [
+              0
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              4,
+              5
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "cc4247f0beb0818a0da58b3227f360ae5bc903b62534e9c9412f16291b24e3c4",
+      "commands_sha256": "edfe5cfff1364474019c90176d3d4dab494fc29cd04055df3464071104cf30fb"
+    },
+    "q4-ep-resident-codes": {
+      "cases": {
+        "weight.expert_i4_code_offset": {
+          "command_sha256": "4e58114662425857255a1048b6d84903f323866effdf422b64af8316d5c414b4",
+          "kind": "audit-held",
+          "recovery": "RESTART_REQUIRED",
+          "requests": null
+        }
+      },
+      "cfe_sha256": "e0ca2504a6e9c45e5c8c00199fc3deded2f982d34af382edda7181c1d5b58530",
+      "commands_sha256": "64753de3471c5847bf16d71e9b07f7ec68e5db18328ac455d0765357063592da"
+    },
+    "q4-ep-resident-scales": {
+      "cases": {
+        "weight.scale_corruption": {
+          "command_sha256": "9aaab3515e0f773c83d7fd0a77cbfb00b8dcde2adcbbe162ff6d04fe5a67089e",
+          "kind": "audit-held",
+          "recovery": "RESTART_REQUIRED",
+          "requests": null
+        }
+      },
+      "cfe_sha256": "7b4827b650cea43453ad0695b6a0adf90316fcd52108e16adfec95c889290062",
+      "commands_sha256": "5207977c80ed480cadfb41b590cf5225a11beb67ab1af41fe3999dd3f3db5d61"
+    },
+    "q4-ep-routes": {
+      "cases": {
+        "moe.expert_overflow": {
+          "command_sha256": "c18c2b77827fb22fe237ce79d138069c3fabcff7996402f028d4f1c74f701b31",
+          "kind": "expert",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "moe.router_round": {
+          "command_sha256": "ead75e09d5e7e62e14f4a874b10b4d0241a79e29b1cfdd28e432d78cd978bad4",
+          "kind": "expert",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "3c859e1011b867ccec5df5539bdb88bbe423de6613927889d6a6198c4ad03e4f",
+      "commands_sha256": "795d6e279ddf65c0f500711e2ec31b0340e4f0e4168b2c68b91680df97a3f694"
+    },
+    "q4-ep-stack": {
+      "cases": {
+        "projection.input_buffer_swap": {
+          "command_sha256": "86b52b5d0d5843b15edfe015456c2c87aa36592242e310ede5976f85db8aeb3e",
+          "kind": "expert",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "df02ddaa8362f46a6a5399c07c20551b83f794e333c4f4ea215df59c1b725b15",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "420e945ac2a992c85c8bb89c8dc68eee1a88a06272dddeab95e955c05a018677",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "3992ef872688fdefec5ad3a4753a20b5c420786bbf64394f6a11726a41df8aca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5
+            ]
+          ]
+        },
+        "quant.activation_requant": {
+          "command_sha256": "81d2c0fb665ccddb48bb5e0250beeee2589049a7bb4820fe47733ddf83ede1d6",
+          "kind": "expert",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.batch_scale_crowding": {
+          "command_sha256": "1991ffe54937ae9740bd19204faaa43fda4b77f6c7b4370db28c81b32566432b",
+          "kind": "expert",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [
+            2,
+            3,
+            4
+          ],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3,
+              4,
+              5
+            ],
+            [
+              3,
+              5,
+              1,
+              4,
+              0,
+              6
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.rounding_bias": {
+          "command_sha256": "c6cafdcba1fdde2755c21f6106555f5fff9a6958cb52e19a40c5fb70da6313c1",
+          "kind": "expert",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.saturation": {
+          "command_sha256": "609fa456ed6acc426522fe0aa7c9b920e0c3c38a1e6cd0eaa6f2fef47f60de8e",
+          "kind": "expert",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.scale_overestimate": {
+          "command_sha256": "ea779c3800a484e7b87fd9251694cacfb1a20c465a77fec676b12ee00e4919d4",
+          "kind": "expert",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "quant.scale_transfer_corruption": {
+          "command_sha256": "934f1779633c742b01ec181aa4299f459cc9c416d6ba310a0486f7a16a62017a",
+          "kind": "expert",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0
+            ],
+            [
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "b76b6abe85d7a84482bafabc80bb9b826acfec5c1d8fc773b794eb5b1d5fb591",
+      "commands_sha256": "c78d1d09a237091278b7922f929ac0b59c28d263566a39fcc317f05c25b5b52c"
+    },
+    "visual": {
+      "cases": {
+        "vision.compute_precision": {
+          "command_sha256": "9cb4175eed70b12563365a76aa339f88c90abb4aa9ed7c3e21f206e1af7ea38c",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "vision.image_previous": {
+          "command_sha256": "290cef04b3d6be7a575eda215638c08e378014e0b62593382c90f8453b6c29c6",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "vision.input_quant": {
+          "command_sha256": "a4353478d98a32e4e9a0f7054f2c7fe35dc01c8e9a2cb9412c1825b0ed58c763",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        },
+        "vision.spatial_padding": {
+          "command_sha256": "50d3c2ec8379124929d673354f25b4049aaec7d5f0b24ff915da5161649f883f",
+          "kind": "image",
+          "recovery": "ONLINE_CHECK_REQUIRED",
+          "requests": {
+            "0": "8be4481642420457037ffc506dbb65067982a0bc214ae6f14e9c827b466c2eee",
+            "1": "9ac03d64b749191034c6c72422da7f0d5874d5df533a33c17dc281cb75fd2384",
+            "2": "4993a32c21510e6961c37ab8d95df4d4a531052a7670081aaad6ca5089d7dd35",
+            "3": "f3a5d294c7f5f37301f957daa501779ff32a043185e4536c7d137a9900c44684",
+            "4": "a56664d147cdb276fd6cfb1073abfd33ee6dc00cb144ca57e6b733d6cc07176d",
+            "5": "20c0052d7e93d536e88700546d0a01929397f3693982e10a6bfc58bad76219ca",
+            "6": "807517d6688c399df4a27ca2f9c531f309339de775cd0b2aa51c7b63409244fa"
+          },
+          "shared_reference": [],
+          "waves": [
+            [
+              0,
+              1
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ]
+        }
+      },
+      "cfe_sha256": "4f7cacd6fe984c369f4c5ffcb865da2e90ece378638ca6b40efbdb145b5b0ed5",
+      "commands_sha256": "73ff27d91ff03b6fd9e7eb5da25fbd013d2a1ea3c30081413efb58373a99f9a2"
+    }
+  },
+  "wheel": "6ea97385b97cdb15626552ddc217aa6b712c868e780c2cdbf81ebc416a8ebeb1"
+}

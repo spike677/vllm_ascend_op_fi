@@ -11,7 +11,7 @@ import json
 from zipfile import ZipFile
 
 from .dedicated_review import require
-from .implementation_map import Index
+from .implementation_map import Index, selection_sources
 from .paired_commands import actions
 
 
@@ -68,10 +68,11 @@ _REFS={
                   'text_replica:ReplicaText.prepare text_replica:ReplicaText.observe_branch '
                   'text_replica:_Operand.record_read'),
     'q4-dp-cache':('cache_replica:Inventory.current cache_replica:verify_sites '
-                   'cache_replica:_Frame.prepare cache_replica:_Readback.prove'),
-    'q4-dp-roles':('local_roles:Inventory.target local_roles:verify_sites local_roles:_Scheduled.prepare'),
+                   'cache_replica:_Frame.prepare'),
+    'q4-dp-roles':('local_roles:Inventory.target local_roles:verify_sites'),
     'q4-dp-head':('head_replica:Inventory.target head_replica:verify_sites head_replica:_Delivery.attach '
-                  'head_replica:_Delivery.receive head_replica:_Delivery.collect head_replica:_Delivery.sample'),
+                  'head_replica:_Delivery.normal head_replica:_Delivery.receive '
+                  'head_replica:_Delivery.collect head_replica:_Delivery.sample'),
     'q4-dp-attention':('attention_replica:Inventory.target attention_replica:verify_sites '
                        'q4_row_extent:row_extent q4_row_extent:PrefixSchedule.prepare'),
     'q4-dp-sum':('tp_replica:Inventory.target tp_replica:verify_sites tp_site:expected_sources '
@@ -108,10 +109,15 @@ def references(row):
         if row['target_filter'].get('layers'):
             refs.append('qsa_replicas:weight_paths')
     if task=='q4-dp-cache':
-        refs.append('cache_replica:Inventory._after_decode cache_replica:after_decode cache_replica:ReplicaAlias.detach'
+        refs.append('cache_replica:Inventory._after_decode cache_replica:after_decode '
+                    'cache_replica:_Readback.prove cache_replica:ReplicaAlias.detach'
                     if key=='attention.alias_write_loss' else
-                    'cache_replica:ReplicaCache.stage cache_replica:ReplicaCache.finish_step')
+                    'cache_replica:ReplicaCache.stage cache_replica:ReplicaCache.finish_step '
+                    'qsa_cache:QsaCache.independent qsa_cache:QsaCache.packed '
+                    'qsa_state:MainWrite.before_read qsa_state:MainWrite.consumed')
     if task=='q4-dp-roles':
+        if key!='sampling.noise_bias':
+            refs.append('local_roles:_Scheduled.prepare')
         refs.append({'activation.swiglu_precision':('local_roles:_GateRead.activation local_roles:_GateRead.down '
                                                   'local_roles:_GateRead.gathered'),
                      'sampling.noise_bias':'local_roles:ReplicaSampling.invoke local_roles:ReplicaSampling.consume',
@@ -120,10 +126,112 @@ def references(row):
         refs.append({'attention.destination_misdirect':('attention_replica:ReplicaDestination.attention '
                      'attention_replica:_DestinationRead.combine attention_replica:_DestinationRead.record_read'),
                      'attention.denominator_proxy':('attention_replica:ReplicaReplay.attention '
-                     'attention_replica:_ReplayStep.consumed attention_replica:ReplicaReplay.project')}[key])
+                     'attention_replica:_ReplayStep.consumed attention_replica:_ReplayStep.commit '
+                     'attention_replica:ReplicaReplay.project')}[key])
     if task=='q4-dp-head' and key=='lm_head.vocabulary_collapse':
         refs.append('head_replica:_Lease.restore')
     return ' '.join(refs)
+
+
+def operator_path(index, manifest, row):
+    """Select the reviewed operation for this deployment, not every implementation of a name.
+
+    Selection is checked against the sealed CLI export by the caller. The build
+    map remains a source catalogue. These links cannot certify a runtime branch.
+    """
+    task=row['task']
+    op=row['operation']
+    mode=op['mode']
+    routed=task in ('q4-ep-resident-codes','q4-ep-resident-scales')
+    journal=task in ('q4-dp-persistent','q4-dp-scales')
+    policy='RESTART_REQUIRED' if routed else 'BOUNDED_SNAPSHOT' if journal else 'ONLINE_CHECK_REQUIRED'
+    require(row['recovery']==policy,'PAIRED_RECOVERY_DRIFT')
+    route=index.references(references(row))
+    def link(calculation, edges, *, kind='operation', **fields):
+        require(calculation and set(calculation).issubset(index.functions.keys() | manifest['functions'].keys()),
+                'UNBOUND_COMPUTATION')
+        return dict(kind=kind,calculation=calculation,
+                    context=sorted((set(edges)|set(route))-set(calculation)),**fields)
+
+    if routed:
+        # Resident.description verifies packed W4, both operands, non-SP. A
+        # similarly named W8 list handler is not a reader of this deployment.
+        links=manifest['expert_links']
+        codes=task=='q4-ep-resident-codes'
+        entry=links['packed_code' if codes else 'weight_scale']
+        require(mode==('weight' if codes else 'weight_scale') and task==entry['task']
+                and row['public']==entry['dedicated_command']
+                and row['target_filter']=={'module_glob':'*.mlp.experts.routed_experts'}
+                and row['rows']==([2] if codes else [21]),'RESIDENT_SCOPE')
+        semantic=op['calculation']
+        require((not codes or semantic==entry['semantic']) and
+                (semantic['primitive'],semantic['version'])==(op['primitive_id'],op['semantic_version'])
+                and semantic['parameter']=={'type':'int','value':op['gain']}
+                and type(op['gain']) is int,'RESIDENT_OPERATION')
+        relevant=links['common']+links['dedicated']['functions']+entry['writer']
+        relevant+=index.references('reader_bindings:grouped_readers')
+        relevant+=index.references('expert_domain:owner_domains expert_domain:Domain.check_call '
+                                   'expert_scale_write:_BoundWrite.install expert_scale_write:_BoundWrite.verify')
+        if codes:
+            relevant+=entry['descriptor']
+            calc=entry['computation']
+        else:
+            relevant+=index.references('expert_domain:Domain.scale_views expert_domain:Domain.scale_parts '
+                       'expert_domain:Domain.scale_targets expert_encoding:scale_floats '
+                       'expert_encoding:channel_groups expert_encoding:scale_words')
+            calc=entry['calculation']
+        return link(calc,relevant,kind='packed_w4_codes' if codes else 'packed_w4_scale_domains')
+
+    if journal or task in ('q4-dp-queries','q4-ep-stack'):
+        require(task!='q4-dp-scales' or mode=='weight_scale','SCALE_TASK')
+        # dp_scales and dp_persistent both use dp_queries(), _weights and
+        # SnapshotSet. Only dp_persistent accepts the explicit weight subset.
+        protocol='q4-dp-persistent' if task=='q4-dp-scales' else task
+        calc,shared,adapter=selection_sources('q4',protocol,mode)
+        expert=task=='q4-ep-stack'
+        require(row['target_filter'].get('module_glob')==(
+                    '*.mlp.experts.routed_experts' if expert else '*.self_attn.*')
+                and bool(row['target_filter'].get('layers'))==(journal and mode=='weight'),
+                'OPERAND_SCOPE')
+        if expert:
+            # ColumnLayerSession.after obtains origins via the TP columns and
+            # calls prepare_packet directly, not the old EP2 dispatch callback.
+            adapter=('~dedicated_worker:projection_adapter ~ep_stack_call:ColumnLayerSession.selector '
+                     '~ep_stack_call:ColumnLayerSession.before ~ep_stack_call:ColumnLayerSession.after '
+                     '~ep_stack_call:ColumnLayerSession.observe ~ep_temporary:PacketSession.prepare_packet '
+                     '~ep_temporary:PacketSession.consume ~ep_stack_call:review_step '
+                     '~ep_stack_call:stack_packets ~ep_gather_return:check_returns expert_join:packets '
+                     '~ep_route_call:GatherEdges.before_return ~ep_route_call:GatherEdges.after_return '
+                     '~ep_route_call:GatherEdges.reduce_tp ~ep_route_call:GatherEdges.join '
+                     'reader_bindings:grouped_readers')
+        else:
+            adapter+=' qsa_prebound:separate_layers qsa_production:QsaProduction.project'
+        if journal:
+            adapter+=' qsa_prebound:ProducerBinding.step qsa_replicas:snapshot_copies'
+        if not expert and mode=='shared_int8':
+            calc+=' !quant_squeeze:_encode'
+        if not expert and mode=='transfer':
+            shared+=' projection:transform_projection'
+        return link(index.references(calc),index.references(shared)+index.references(adapter),
+                    kind='expert_packet' if expert else 'projection_snapshot' if journal else 'projection_input')
+
+    variant,=[v for r in manifest['models']['q4'] for v in r['variants'] if v['name']==row['internal']]
+    require(variant['mode']==mode and variant['public']==row['public'] and
+            all(variant[k]==op[k] for k in ('primitive_id','semantic_version')),'PAIRED_IDENTITY')
+    calc=variant['calculation']
+    context=variant['shared_adapter']+variant['model_adapter']
+    if mode=='tail_column':
+        context+=index.references('qsa_state:MainWrite.tail_lease')
+    if mode=='alias_lost_update':
+        # The private state update and proof of the unchanged real destination
+        # are a state transition. There is no scalar arithmetic to invent.
+        require(task=='q4-dp-cache' and not calc,'ALIAS_SCOPE')
+        calc=index.references('alias:private_window gdn:Q4Alias.update alias:confirm_shift')
+        return link(calc,context+index.references('gdn:Readback.prove'),kind='state_transition')
+    if task=='q4-ep-routes':
+        # Forward (single-engine observed scores) is not the DP column path.
+        context=variant['model_adapter']
+    return link(calc,context)
 
 
 def export_view(folder,build,installed):
@@ -279,7 +387,10 @@ def report(root,artifacts,receipts,exports,build,installed,*,images):
                             and op['calculation']['encoding_bits']==4 and row['rows']==[2],
                             'PACKED_DRIFT')
                     row['contract']=dict(calculation=packed['computation'],dedicated=packed['descriptor'])
-                row['reviewed_methods']=index.references(references(row))
+                path=operator_path(index,m,row)
+                row['contract']['calculation']=path['calculation']
+                row['contract']['path_kind']=path['kind']
+                row['reviewed_methods']=path['context']
                 history=refs.pop((doc['task'],row['public']),[])
                 for rec in history:
                     require(rec.get('internal',key)==key,'PRIOR_NAME')

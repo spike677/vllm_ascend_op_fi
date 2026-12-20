@@ -1,0 +1,157 @@
+"""Offline scope accounting for the reviewed Qwen4 deployment.
+
+Use checkpoint keys only as a denominator for the producer/reader mapping.
+A key is not a physical write, a grant, a scheduled row or a qualified result.
+"""
+from hashlib import sha256
+import json
+
+from .contract_trace import need, unique
+
+TARGET_PATH='fault_injection/b3/projection_targets.json'
+TARGET_DIGEST='c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5'
+
+
+def model_map(wheel):
+    raw=wheel.read(TARGET_PATH)
+    need(sha256(raw).hexdigest()==TARGET_DIGEST,'REVIEW_PREBOUND_MAP')
+    families=json.loads(raw)['models']['q4']['families']
+    by_role=unique(families,lambda item:item['role'],'DUPLICATE_FAMILY')
+    need(set(by_role)=={'qkv','qsa_index','experts'} and
+         by_role['qkv']['layers']==by_role['qsa_index']['layers'],'REVIEW_ROLES')
+    for item in families:
+        layers=item['layers']
+        need(layers==sorted(set(layers)) and all(type(x) is int and x>=0 for x in layers)
+             and len(layers)*len(item['components'])*item['experts']==item['weights']
+             and item['readers'],'REVIEW_KEY_COUNT')
+    return dict(path=TARGET_PATH,sha256=TARGET_DIGEST,roles=by_role,
+                unit='checkpoint_weight_key',physical_writers=None,
+                keys=sum(f['weights'] for f in families))
+
+
+def projection(edge,row,mapping):
+    """Describe the sealed task, never use this result as a runtime selector."""
+    op=row['operation']
+    selection=row['target_filter']
+    routed=row['task'] in {'q4-ep-stack','q4-ep-resident-codes','q4-ep-resident-scales'}
+    need(routed or row['task'] in {'q4-dp-queries','q4-dp-persistent','q4-dp-scales'},
+         'PROJECTION_TASK')
+    need(selection.get('module_glob')==('*.mlp.experts.routed_experts' if routed else '*.self_attn.*')
+         and edge['primitive']==op['primitive_id'] and edge['version']==op['semantic_version']
+         and edge['parameter']==dict(type=type(op['gain']).__name__,value=op['gain'])
+         and ('calculation' not in op or op['calculation']==edge),'PROJECTION_EDGE')
+    bits=edge['encoding_bits']
+    if edge['unit']=='persistent_weight':
+        need(bits==(4 if routed else 8),'PACKING_DOMAIN')
+    restricted=not routed and edge['unit']=='persistent_weight'
+    need(set(selection)==({'module_glob','layers'} if restricted else {'module_glob'}),
+         'EXPLICIT_LAYER_DOMAIN')
+    families=mapping['roles']
+    keys=('experts',) if routed else ('qkv','qsa_index')
+    layers=families[keys[0]]['layers']
+    chosen=[int(x) for x in selection['layers'].split(',')] if restricted else layers
+    need(chosen and chosen==sorted(set(chosen)) and set(chosen)<=set(layers) and
+         (not restricted or ','.join(map(str,chosen))==selection['layers']),'SELECTED_LAYERS')
+    count=sum(families[k]['weights'] for k in keys)
+    selected=count//len(layers)*len(chosen)
+    opaque=routed and edge['unit']=='producer'
+    # RoutedInput.apply constructs an opaque W2 reader for a fused W13 producer.
+    # Never turn a reader of a private pair into proof of a W2 FP producer.
+    boundaries=(['w13'] if opaque else ['w13','w2']) if routed else list(keys)
+    unavailable=0
+    if opaque:
+        family=families['experts']
+        need(family['components']==['gate_proj','up_proj','down_proj'],'GROUPED_W2_MAPPING')
+        unavailable=len(chosen)*family['experts']
+    return dict(families=list(keys),family_keys=count,selected_layers=chosen,
+                excluded_layers=sorted(set(layers)-set(chosen)),excluded_keys=count-selected,
+                selected_keys=selected,boundary_keys=selected-unavailable,
+                opaque_down_projection_keys=unavailable,boundaries=boundaries,
+                dynamic_checks=(['actual_ep_owners','local_slice','dispatch_and_return',
+                                 'live_expert_slots','physical_aliases'] if routed else
+                                ['separate_index','shared_or_independent_input','physical_aliases',
+                                 'ordered_reader_calls','fourth_slice_excluded']),
+                installation=None,live_authority=None,actual_84=None)
+
+
+def observed(review,ref,row,scope):
+    """Use each original review within its own deployment and operation."""
+    need(review['archive']==ref['archive'] and review['wheel']==ref['wheel']
+         and not review['qualification_granted'],'OBSERVATION_IDENTITY')
+    cycles=[c for c in review['cycles'] if c['public']==row['public']]
+    by_program=unique(cycles,lambda c:c['program'],'DUPLICATE_PROGRAM')
+    need(set(by_program)=={'dcat','dcatpfi-registry'},'DUAL_OBSERVATION')
+    result={}
+    for prog,c in by_program.items():
+        need(c['variant']==row['internal'] and c['version']==row['operation']['semantic_version']
+             and c.get('target_filter',review['scope'])==row['target_filter']
+             and not c['qualification_granted'],'DIFFERENT_OBSERVATION')
+        receipt={k:c[k] for k in ('hits','readers','change_on_all_paths','states_restored',
+                                  'changed','restored_equal','generation')}
+        for key in ('hits','readers'):
+            expected=c[key]
+            values=[wave[key] for wave in c['waves']]
+            need(expected and all(len(v)==len(expected) and all(type(i) is int and i>=0 for i in v)
+                                  for v in values) and
+                 [sum(column) for column in zip(*values,strict=True)]==expected,'WAVE_INCREMENTS')
+        # A positive increment does not by itself establish the qualifying
+        # cross-request encoding intersection or effect of a specific request.
+        receipt['hit_waves']=[i for i,w in enumerate(c['waves']) if any(w['hits'])]
+        receipt['matched_request_effect']=None
+        if 'experts' in scope['families']:
+            paths=c['paths']
+            layers=[int(p.split('.layers.',1)[1].split('.',1)[0]) for p in paths]
+            need(sorted(layers)==scope['selected_layers'] and
+                 c['admitted_roles']==scope['boundaries'],'OBSERVED_EXPERT_PATHS')
+            receipt.update(layers=len(layers),admitted_roles=c['admitted_roles'],
+                           all_experts_observed=c['all_experts_observed'],
+                           active_source_tokens=c['source_tokens'],remote_to_idle=c['remote_to_idle'],
+                           routed_between_engines=c['stack_cross_engine'])
+        else:
+            need(c['binding_coverage']==len(scope['boundaries'])*len(scope['selected_layers']),
+                 'OBSERVED_QSA_COUNT')
+            receipt['binding_coverage']=c['binding_coverage']
+        result[prog]=receipt
+    return result
+
+
+def attach(root,manifest,commands,rows,mapping):
+    """Separate logical defaults from the compatible reviewed tasks.
+
+    The W4 code-offset definition is distinct from the W8 definition. Do not
+    add checkpoint counts across alternative tasks that cover the same roles.
+    """
+    edges=dict(manifest['projection_edges'])
+    packed=manifest['expert_links']['packed_code']
+    w4,=[r['internal'] for r in commands if r['task']==packed['task']]
+    need(w4 not in edges,'W4_ALIAS')
+    edges[w4]=packed['semantic']
+    covered={}
+    cache={}
+    for item in commands:
+        name=item['internal']
+        if name not in edges:
+            continue
+        key=item['task'],item['public']
+        row=rows[key]
+        scope=projection(edges[name],row,mapping)
+        item['projection']=scope
+        known=covered.setdefault(name,set())
+        known.update(scope['families'])
+        for ref in item['receipts']:
+            path=root/ref['source']
+            if path not in cache:
+                cache[path]=json.loads(path.read_bytes())
+            ref['blue_observation']=observed(cache[path],ref,row,scope)
+    need(set(covered)==set(edges),'UNMAPPED_PROJECTION')
+    defaults={}
+    for k,e in edges.items():
+        roles=[role for role,info in mapping['roles'].items()
+               if e['encoding_bits'] is None or info['format'].startswith('W%dA'%e['encoding_bits'])]
+        need(roles and set(roles)==covered[k],'UNMAPPED_FAMILY')
+        defaults[k]=dict(semantic=e,default='all_applicable_positions',
+                         local_rule='explicit_narrowing_only_no_implicit_fallback',
+                         candidate_families=roles,
+                         required_runtime= ['bound_once_per_generation','recheck_dispatch',
+                                            'unique_writer','every_effective_reader','restore_and_audit'])
+    return dict(model=mapping,defaults=defaults,actual_84=None,qualification_granted=False)
