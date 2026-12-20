@@ -7667,8 +7667,8 @@
     "scheduled": false,
     "active": null,
     "latest": "qprod179s",
-    "next_action": "§4.4 核对 dev169 两表追溯到本次版本的量化、路由和已接入任务差异，按 §6.2 界定证据复用范围和补验。",
-    "updated_at": "2026-12-20T18:30:13+08:00",
+    "next_action": "§4.4 区分同名专家与普通投影实际运算、状态转换及读取，按 §6.2 核对历史证据和版本差异。",
+    "updated_at": "2026-12-20T18:41:44+08:00",
     "manual_queue": [],
     "after_batch4_before_5_device": {
       "row": 41,
@@ -8239,7 +8239,8 @@
             "q4-ep-resident-scales",
             "weight.scale_corruption"
           ]
-        ]
+        ],
+        "paired_upgrade": "q2/q3 clean + upgrade + reinstalled 14/44 identical, residue rejected, rollback and removal verified"
       }
     }
   },
@@ -9595,12 +9596,12 @@
     }
   },
   "handoff": {
-    "at": "2026-12-20T18:30:13+08:00",
-    "head_at_check": "ebeb2dfca",
+    "at": "2026-12-20T18:41:44+08:00",
+    "head_at_check": "5ded27fce",
     "branch": "codex/blue-v11-contracts-20261207",
     "guide": "resume-v18.md",
-    "action": "§4.4 核对 dev169 两表追溯到本次版本的量化、路由和已接入任务差异，按 §6.2 界定证据复用范围和补验。",
-    "status": "核对10窗的原始版本、真实命令、启动与全组恢复。末窗 qprod179s 已归档，当前无设备验证，未授权现场或重启。",
+    "action": "§4.4 区分同名专家与普通投影实际运算、状态转换及读取，按 §6.2 核对历史证据和版本差异。",
+    "status": "dev179 两参考栈安装、旧包升级、残留拒绝、回退通过，日志与释放核实。无设备窗口，现场 ELF 与四卡未验。",
     "image_restore": {
       "prior_attempt": "/home/dcat-q38-full-20261201/weekend-20261211/restore-v41-20261216-041628",
       "prior_attempt_proof": "v41-a3-pull54.json",
@@ -10315,7 +10316,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49-images.json": "37177a97c7f77a5194ed227a74ddd871981bd462dc7ea4730bcdc0a695cd9d9a",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev49.json": "d75397be489747ca642e0077497e9aa73541b9bfb433a725d6d37fb3e8db9bf6",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/cpu-regression-dev50.json": "f9b4cac65a57fcdbcb9faed2aec58a320fd2d79f7d84d97acbd62a2150e5a180",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "5b4cdd3047d790d54b92f7e9a52b601ad69009734dad05a2b76d45cdb7424f06",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/decisions.md": "adf05a230ca9908b3bf5bfe7ce4ab0350c7639d6b5977e854025b34062a93e85",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.json": "2226bbac6b7b7c554f469341e6e1e33a2ea75d9641e6d458c63ef02698634648",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-edges50.md": "e216c5bd19eee43672dbe0aeca6428e1c7595c0a144d9b2268f6378b503fed6d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/dp2-receipts-dev48.json": "0d3a17428b7c49f90c97d59577ad5b4150fa683b15f7f168e4b5be9a78f53398",
@@ -10323,7 +10324,7 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/moe-config-dev49.json": "6ea4908eb489e582b6adb7d7022692ff049d9af9f218e0d9249d7f1cbcecc52d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-tp1-scope48.json": "94a3c5812840c2efa7d35a43f76ce5e24ceae36ec71d8c239c4d63c2439f8015",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/replica-scope-dev49.json": "3a957da0e8a81b8ac9fc85a9284dd25317640c573e10aab42f05af9ec081fa3c",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "f4254676243ec6af68b2f847d54bf4a7fa8898d97d6b6d8ce6a80de6d0fda810",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/resume-v18.md": "4904e97e5a6e2ae6e632aafd71f6e28b3c90012efaa25f93a07c380d67ad74d3",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev48-dp2-a.json": "fa38578b986af8a2dffa93f4b9974d37fe0ad4b738aabe0442f69e6e360b4f4d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q2-dev49-dp2-a.json": "94f3861226ebcb5db32fe65857896669db806aa271518692604afbdf3b582514",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/static-q3-dev49-dp2-a.json": "fd75b235a04c99691e85d4047b4af80b3ab9adba1782d912e067132cc7370aa4",
@@ -10887,10 +10888,10 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/modules-dev118.tsv": "ba3e7d28711f9918d7b8b64bfeda221853841328f15b43e3869c11be90cb935d",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/working-copy-dev118.json": "e1a5ca84b78b1d6223dfb88c5a5fc2a5519224dfd8e6a213feb43e8e49c44eae",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev118.json": "6ff6f85c62da53b049b7343e00f08f0010adf43bc3d533249ccd46a63cbc06bc",
-      "tools/service_release/install_check.py": "4ec078131738be8ac23f5da713a14cd0d41e9ddbb17aaad6a1d712a8ed50b42d",
+      "tools/service_release/install_check.py": "657841c86d015e164f15beb137162a676f72f4638f117e4c5b4c312d956c003d",
       "tools/service_release/image_check.py": "d23524602de05816104834bdbf5d1e89deab9165b2c10507675e843117ae634f",
       "tools/service_release/review_images.py": "408b9d601169aa20a30dc458597269b80ef421b616b118f72f5024dfef87819b",
-      "tools/service_release/check_upgrades.py": "f82db8ca3b168a9e2f9393e5419c7e7b45da817c76e177eb641fd9f402d326ae",
+      "tools/service_release/check_upgrades.py": "a9552941d1730e32d024357d947cc5f59876963da2791c34aae021d618437193",
       "tests/product_tools/test_image_contract_check.py": "6793c30c747beb9ec4412f83ba7d705c1dd989c17909032ac043fe67506a4b56",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/image-review-dev118.json": "a10ae87bd83d0a3cecae9eca3180a027409517e33cbc0c3ad45ac1819ea348ae",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-upgrade-dev118.json": "f714bafe924aeb9108a2d2bfad5bc855085eadc2ac9ba636e6e9586159196815",
@@ -11607,7 +11608,7 @@
       "tools/service_release/image_paired_cfe.py": "5d585dd659c1d47492f3ca7b3798ca1f250edd286b6d30dc5cea06cfbd13ccd1",
       "tools/service_validation/paired_binding.py": "60f3038196dc18ea5146a7612170e4826c51b49b1c05005996248e752f90db0b",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-binding-dev179.json": "d741b92af613eaee24410998b75d21a1a415d70444b45fbf9df82b54fce187bf",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-dev179.md": "b85080f95bec59c8cbba1511af8d0de38b6c5d0ae05369caf29eb39959f8fad8",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-dev179.md": "5cee5f2cd6f441d50e8a5a8179484a30337990242ba48ef4a713282337009881",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod179-review.json": "fb7122d629264e301d6118243883eb0e25407d636c126f39be8a5e3695526bfd",
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod179-coverage.json": "be82925ebd119527671ec41a18a918bf5488a1b57c15453bda0a9c728fccc6ba",
       "tests/product_tools/test_paired_binding.py": "793cf04e6a5b819450fe6fc63038ebcdfc8fd14991a4ce627deda2aeb863a1c7",
@@ -11627,7 +11628,12 @@
       "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-client-dev179c.json": "e048c118d6d79d0c6a7efaf84c1a58983b4c6b4f3e5fd6919418a9fbb77d4376",
       "tools/service_validation/paired_prior.py": "8e2a379196b4863c4315c45653e0cafac4c20f19557f87b88b442c987bedaf09",
       "tests/product_tools/test_paired_prior.py": "e0b29774831eb29a3c9df722607116176375a9b86cf4fc476697ff335c079f27",
-      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-prior-dev179.json": "10ffdcfe23cec76c1a217a1554cc1c06906b078438cd5c938f050b45037a59fd"
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-prior-dev179.json": "10ffdcfe23cec76c1a217a1554cc1c06906b078438cd5c938f050b45037a59fd",
+      "tests/product_tools/test_paired_upgrades.py": "474c150d1dbb8e7bf0cfb13e9325f7a656c7b0cef0d636ef6936a9de169ae2ff",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/lifecycle-dev179.json": "f0fb255cd96790b0f711e76c0ab10088058c9e5ee9cc38e89eb9be2a519004c7",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/q4-upgrade-dev179.json": "b00c3a113f9e28e72df0d4b2c2552eadc581bc159346e0526c8a08ec654b6727",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/v41-upgrade-dev179.json": "1a46c4320a60e3ccb7fa202c9943406cb56d1c6d0d8f1bcb2c45bba5b81967ee",
+      "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/paired-upgrade-dev179.json": "ae861b691238a5885106297a205c23e5359a47573e1fc4db72c5546647e85e9a"
     },
     "preflight_only": [
       "qkl12",
@@ -21230,6 +21236,13 @@
         "queries": 176,
         "checks": 9,
         "automatic_approval": false
+      },
+      "upgrade": {
+        "file": "paired-upgrade-dev179.json",
+        "sha256": "ae861b691238a5885106297a205c23e5359a47573e1fc4db72c5546647e85e9a",
+        "tests": 10,
+        "skipped": 0,
+        "no_devices": true
       }
     }
   },

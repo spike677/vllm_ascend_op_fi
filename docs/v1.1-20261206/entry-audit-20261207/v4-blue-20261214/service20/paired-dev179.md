@@ -88,3 +88,9 @@ python3 -I q4-validation.pyz audit-held --export "$EXPORT" --installed "$INSTALL
 - show 的绑定对象与实际许可、启用的发现回执及全部成员核对，query 的累计计数按配方作用域核对。第 15 行须连读 qprod175c 的正常解码后刷新。第 40 行本窗为完整 KV 的 `misdirect_kv`。第 24 行 Qwen4 是 `repeat_counter` 3.0.0，V4.1 的指数噪声机制不继承本证据。第 38 行 qprod178 仅 DP1×TP2 的实际入口。
 - 专家路由和本次普通 QSA 的四个任务组合未在通用 report 中直接给 reader 字段。声明的消费者和实测计数分开保存，真实分支与实参按原窗专项证据判读。qprod170m 在最后一次 query 后两入口合计新增 54 次跳过，命中和消费均未增加。读取数不能直接当作命中数。
 - 连同原索引，44 组合中 42 个有对应历史双入口原件，缺两条路由专家重启任务。新增原件复查中仅 qprod179 与 qprod179s 的 wheel 和安装摘要均对应本版。任何历史交集均不用于自动授予 .84 或最终 ELF 资格。
+
+### 安装、升级与回退
+
+在目标栈的离库检查中给 `tools/service_release/check_upgrades.py` 加 `--paired-binding`，传入同版 [任务绑定](paired-binding-dev179.json)。以安装后的 dcat 导出每个任务的命令和 CFE 文件，核对原始摘要与配方。清洁安装、覆盖升级、移走残留后重新安装三次均要检查。残留覆盖包测试要求 dcat 和 registry 返回 4 且拒绝导出。回退旧包后再卸载。不要在业务容器内做这些破坏性测试。
+
+[dev179 升级回执](paired-upgrade-dev179.json)保留工具、输入、目标镜像和原始日志的 SHA256。Qwen4 A2 使用旧 Q4 包，Qwen4 A3 使用旧 V4.1 包模拟升级来源，两次基包相同、覆盖文件各异。无设备、断网，使用镜像自带的 torch 解析配方。纯 Python 侧单独核了通用命令、模板、升级及回退。三阶段 14 种任务 44 项导出内容两栈相同。现场尚须核 .84 ELF 实际别名、参数展开、逐入口回执、服务代际、消费与恢复。

@@ -1074,3 +1074,5 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 ### 2026-12-20　原件增量复查
 
 验收工具提交 `ebeb2dfca`。从 [paired-prior-dev179.json](paired-prior-dev179.json) 追溯到未改动的绑定索引与各窗原始 SHA。10 个归档都在本树 `.codex-tmp/dcat-blue-1215-service-<窗名>/evidence.tar.gz`。使用 tools/service_validation/paired_prior.py 的 supplement 只读传入原绑定路径及各窗 review、tar.gz 路径对。首次错误见决策记录。下一项按原有两表追溯工具复核 dev169 以来当前 Qwen4 方法、原语与部署绑定的差异。未开新设备窗。
+
+2026-12-20　[两参考栈离库升级](paired-upgrade-dev179.json)已完成，原始日志与 SHA 留在 `.codex-tmp/upgrade-179a` 及 124 隔离目录。测试容器已释放，无设备窗口。下一项按 §4.4 分清专家、普通投影、缓存状态转换的实际运行函数，按 §6.2 核历史版本差异，保留 dev179 原件。
