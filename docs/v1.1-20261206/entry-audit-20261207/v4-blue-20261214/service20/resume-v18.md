@@ -1114,3 +1114,13 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 ### 2026-12-20 20:32　qprod179a 释放，补同题无写对照
 
 守卫于 20:32:36 结束，未停其他容器。20:32:50 卡 2、5 均 OK，无句柄及计算进程，/home 余 68 GiB。归档 d6e061590447a33bce4dc026e89d35b412c39e2984964d1cfc71e73026406af1，[复核](qprod179a-review.json) e64b62b4c8ff7f9767b067780ff43086deb44c04ce083eeea4db4f3ac90b9703。两侧末态无 owner、请求、绑定或租约，四次闭环后 3/24 回答有同题第三位分歧。先核独立无注入对照 qprod179n，保留 qprod172n 和 qprod177，禁止重发主窗。封存输入 1a5db27dfbfc59ad903d684bd078340894fd85cf886534cded5b11b339fa188d，原 wheel 和参数保持，仅验证器与 profile 变化。
+
+### 2026-12-20 20:38　qprod179n 无注入对照
+
+本地 8b3f832ef。124 上 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179n` 的守卫 3481156、子进程 3481698、容器 05d916fc630d，20:38:45–21:38:45。与前窗的 precheck.json 均为 8b69a550d3eb40c1923096b68aabcacda87cbd04ff06015916a653438df5f036。离库 43 项通过，未跳过。只查 bounded.jsonl、device/trial.log、plain-*.json、state.json、release.json。原进程负责正常退出，禁止重发和授予许可。结束后复查 2、5 号卡、守卫与端口，归档并对齐主窗和无注入对照，核真实提交次数、同代全员空闲与全部响应。
+
+### 2026-12-20 20:57　无扩展对照接续
+
+qprod179n 守卫于 20:50:22 正常结束，20:50:36 复查双卡正常、无占用，未停止其他任务。归档 SHA256 为 301973ad3eac324261df68e05b5c0f46162e894be9fe7a0adde117f582b907cb。[同题回放](qprod179a-effects.json)保留 72 个回答和 36 波无许可审计，组内差异仍须与无扩展对照分开核实。
+
+新窗 qprod179u 仅作无扩展对照。远端目录 `/home/dcat-q38-full-20261201/dcat-blue-1215-service-qprod179u`，守卫 3601659、子进程 3602157、容器 c7867fd313dd，20:56:21–21:56:21。核定输入 SHA256 为 a62c9f1f292b909d4bf27a22b59da556ac9753d150fa9429dc74fa450a2c5a18，预检 b2f192a35b5dbbbecefb10b97c970a9e82ebb4556f43cfa077f145e0e6c97347，离库 60 项通过，跳过 0 项。单 API、双引擎各 TP1、EP2，模型与 qprod179a 相同。移除 Worker 扩展和测试中间件，未安装随输入封装的 wheel。只查 bounded.jsonl、device/trial.log、plain-*.json、state.json、release.json。原控制器到期自行收尾。核实释放后归档并比对同题前缀与缓存长度。本窗无产品审计接口，不能代签主窗清理。

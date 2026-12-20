@@ -102,3 +102,30 @@ class ProfileTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'TEXT_CONTROL_SITES'):
                 list(pair['text_control'](proc,time.monotonic()))
             self.assertFalse(calls)
+
+    def test_attention_unextended_uses_the_same_dp_text_inputs(self):
+        from hashlib import sha256
+        import sys
+        from tools.service_validation import build_dedicated
+        with patch.object(sys,'path',[str(HERE),*sys.path]):
+            import qsa_plain as plain
+            import replica_cold
+            native=plain.unextended(plain.ATTENTION)
+            self.assertEqual(native,replica_cold.COMMAND[:-4]+['--api-server-count','1'])
+            self.assertFalse(set(native)&{'--middleware','--worker-extension-cls'})
+            self.assertIn('--enable-expert-parallel',native)
+            self.assertEqual(plain.unextended('qsa-plain'),plain.COMMAND[:-4]+['--api-server-count','1'])
+            self.assertEqual(plain.unextended('qsa-plain')[plain.COMMAND.index('--tensor-parallel-size')+1],'2')
+            with patch.object(replica_cold,'COMMAND',['--middleware','unexpected',*replica_cold.COMMAND]):
+                with self.assertRaisesRegex(ValueError,'PLAIN_EXTENSION'):
+                    plain.unextended(plain.ATTENTION)
+            hashes=plain.cases.text_hashes(None)
+            for cycle in range(4):
+                waves=list(plain.sequence(plain.ATTENTION,cycle,True))
+                self.assertEqual([k for k,_ in waves],[f'plain-{cycle}-{p}-{i}'for p in range(3)for i in range(3)])
+                self.assertEqual([[sha256(plain.payload(tag,x,True,4,text=True)).hexdigest()
+                                   for x in ids] for tag,ids in waves],hashes*3)
+            for wrong in (dict(dp_text=True),dict(dp_attention=True,text_control=True),
+                          dict(dp_attention=True,api_count=2),dict(dp_attention=True,model='v41')):
+                with self.assertRaisesRegex(ValueError,'ATTENTION_PLAIN_SCOPE'):
+                    build_dedicated.stage(None,None,**dict(dict(api_count=1,attention_plain=True),**wrong))
