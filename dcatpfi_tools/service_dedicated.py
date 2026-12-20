@@ -18,7 +18,7 @@ from .service_dedicated_worker import (
     check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine,
     scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task,
     w13_trial, ep_w13, ep_inputs, ep_packets, ep_routes, dp_queries, ep_layers, dp_scales, dp_layers,
-    dp_persistent, ep_resident,
+    dp_persistent, ep_resident, dp_text,
 )
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, ordered_workers, require, frontend
@@ -68,6 +68,8 @@ def validate(args):
     else:
         require(args.port==19729 and args.tensor_parallel_size==1
                 and args.data_parallel_size==args.data_parallel_size_local==2,'PAIR_LAYOUT')
+    if dp_text():
+        require(single.single_api_arg(args) and args.load_format!='dummy','TEXT_DEDICATED_ONLY')
     declared_middlewares(args,pair)
     require(args.host=='127.0.0.1' and args.enforce_eager and
             args.worker_extension_cls=='dcatpfi_tools.service_dedicated_worker.DedicatedWorker'
@@ -187,6 +189,7 @@ class PairedControl:
         require(getattr(self,'replicated_snapshots',False)==(dp_persistent() or dp_scales())
                 and getattr(self,'weight_layers',None)==dp_layers(),'DP_SNAPSHOT_TASK_DRIFT')
         require(getattr(self,'replicated_queries',False)==dp_queries(),'DP_QUERY_TASK_DRIFT')
+        require(getattr(self,'replicated_text',False)==dp_text(),'DP_TEXT_TASK_DRIFT')
         require(getattr(self,'ep_layers',False)==ep_layers(),'DEDICATED_LAYER_DRIFT')
         require(getattr(self,'resident',False)==ep_resident(),'EP_RESIDENT_DRIFT')
         if getattr(self,'recheck_reference',None) is not None and action!='status':
@@ -352,6 +355,7 @@ class PairedControl:
         require(self.resident or self.recheck_reference is None,'EP_REBIND_TASK')
         self.resident_names=scope() if self.resident else ()
         self.replicated_queries=dp_queries()
+        self.replicated_text=dp_text()
         self.replicated_snapshots=dp_persistent() or dp_scales()
         self.weight_layers=dp_layers()
         self.held=None
@@ -366,6 +370,9 @@ class PairedControl:
         registered_apis(self.d.front,census)
         self.single=isinstance(self.d,single.SingleDiscovery)
         self.pair=paired_layout()
+        if self.replicated_text:
+            require(not self.single and census['apis']==[0] and census['api_count']==1
+                    and self.d.front['api_count']==1,'TEXT_SINGLE_API')
         if self.pair:
             from fault_injection.b3.service_snapshot_ownership import Owners
             from .service_replicas import capture_id
@@ -408,7 +415,7 @@ class PairedControl:
                 and all(x['runtime']['dp']==2 and x['capacity']==8 for x in self.identity),
                 'UNSUPPORTED_CONTROL_TOPOLOGY')
         self.groups=tuple(tuple(census['tp'][e]) for e in range(2))
-        if self.ep_snapshots or self.ep_temporary or self.replicated_queries:
+        if self.ep_snapshots or self.ep_temporary or self.replicated_queries or self.replicated_text:
             from fault_injection.b3.service_snapshot_ownership import Owners
             self.owners=Owners.bind(census,self.identity)
             require(self.owners.members==self.members,'EP_CONTROL_MEMBERS')
@@ -542,6 +549,14 @@ class PairedControl:
                                      target=layout.identity,readers=ordered[0]['dispatch']['readers'])
                     continue
                 require(all(x.get('candidate_only') is True for x in records.values()),'NO_CANDIDATE')
+                if getattr(self,'replicated_text',False):
+                    from fault_injection.b3.service_text_replica import verify_sites
+                    target=verify_sites([records[r] for r in self.members],self.owners,self.identity,name)
+                    grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
+                    require(len(grants)==1,'TEXT_TRIAL_DRIFT')
+                    sites[name]=dict(site=records[self.members[0]]['site'],permit=grants.pop(),
+                                     discovery={str(r):v for r,v in records.items()},target=target)
+                    continue
                 target=visual_target(self.census,ids,records,name,software=self.identity[0]['software']['sha256'])
                 grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
                 require(len(grants)==1,'TRIAL_DRIFT')

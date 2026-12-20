@@ -120,6 +120,10 @@ def v41_queries():
         'v41-queries','v41-batched-queries','v41-batched-shared','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed')
 
 
+def dp_text():
+    return os.environ.get('DCAT_DEDICATED_TASK')=='q4-dp-text'
+
+
 def dp_queries():
     return dp_persistent() or dp_scales() or os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-queries'
 
@@ -149,6 +153,12 @@ def producers():
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     pair=paired_layout()
+    if dp_text():
+        check_paired_mode()
+        from fault_injection.b3.service_text_replica import NAMES
+        require(pair==('q4',2) or os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1',
+                'TEXT_DP_LAYOUT')
+        return NAMES
     if ep_resident():
         from .service_ep_resident import POLICY, NAMES
         from .b3_public_names import resident_entry
@@ -234,6 +244,8 @@ def ready(binding, runner):
         binding.audit()
     else:
         obj = binding.live
+        if dp_text():
+            require(not obj.inside and obj.axis is None, 'TEXT_BUSY')
         require(binding.matches() and obj.pending is None and obj.frame is None
                 and obj.thread is None, 'DEDICATED_READER')
         if os.environ.get('DCAT_DEDICATED_TASK')=='kv-address':
@@ -319,6 +331,15 @@ class DedicatedWorker:
                             row['sites']=self._dcat_producers.discovery(data['names'],data['boots'])
                         else:
                             projection_sites(self,data['names'],row)
+            elif dp_text():
+                from fault_injection.b3.service_text_replica import Inventory
+                if stage=='resolve':
+                    require(data['names'] and set(data['names'])<=set(scope()),'TEXT_DP_SCOPE')
+                row=observe(self,stage,dict(data,names=[]) if stage=='resolve' else data)
+                if stage=='identity' and not hasattr(self,'_dcat_text'):
+                    self._dcat_text=Inventory(self.model_runner,row['identity'])
+                if stage=='resolve':
+                    row['sites']=self._dcat_text.discovery(data['names'])
             elif ep_resident():
                 if stage=='resolve':
                     require(data['names'] and set(data['names'])<=set(scope()),'EP_RESIDENT_SCOPE')
@@ -444,7 +465,7 @@ class DedicatedWorker:
                 and hold['key']==list(key) and hold['action']==stamp['action'] and hold['stage']==stage
                 and not (directory/'open').exists(), 'HOLD_OR_IDENTITY')
         local_only(runner.vllm_config)
-        if single_engine() or dp_queries() or ep_w13() or ep_packets():
+        if single_engine() or dp_queries() or dp_text() or ep_w13() or ep_packets():
             require(getattr(runner,'execute_model_state',None) is None,'INCOMPLETE_STEP')
         obj = getattr(self,'_dcat_binding',None)
         enabling = stamp['action']=='enable'
@@ -480,6 +501,13 @@ class DedicatedWorker:
                             require(facts['site']==data['site'] and facts['permit']==data['permit']
                                     and facts['witness']==data['witnesses'][str(rank)],
                                     'PRODUCER_SELECTION_DRIFT')
+                        elif dp_text():
+                            inv=self._dcat_text
+                            require(inv.runner is runner and inv.identity is x,'TEXT_OWNER_DRIFT')
+                            facts,module,adapter=inv.resolve(name,data['boots'])
+                            require(facts['site']==data['site'] and facts['permit']==data['permit']
+                                    and facts['witness']==data['witnesses'][str(rank)],
+                                    'TEXT_SELECTION_DRIFT')
                         else:
                             facts,module,adapter = trial(runner,x,name,data,members)
                         if stage == ('budget' if journal else 'drained'):
@@ -489,11 +517,14 @@ class DedicatedWorker:
                                 if producers():
                                     obj=ProducerBinding(runner,module,torch_npu)
                                 else:
-                                    obj=sw.Binding(runner,module,adapter,torch_npu,role=CONTRACTS[name].role)
+                                    obj=sw.Binding(runner,module,adapter,inv if dp_text() else torch_npu,
+                                                   role=CONTRACTS[name].role)
                                     obj.site=facts['site']
                                 self._dcat_binding=obj
                         require(obj is not None and obj.target is module and obj.adapter is adapter,
                                 'BINDING_CHANGED')
+                        if dp_text():
+                            require(obj.ops is inv and obj.before==facts['replica'],'TEXT_ORIGINAL_DRIFT')
                         row.update(permit=data['permit'], witness=facts['witness'])
                     except Exception as exc:
                         row.update(ok=False, error=str(exc)[:200],refused=True)

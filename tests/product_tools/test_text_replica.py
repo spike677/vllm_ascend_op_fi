@@ -1,0 +1,314 @@
+"""Four physical Q/K partitions. Only framework bindings and hardware are CPU substitutes."""
+import asyncio
+from copy import deepcopy
+import inspect
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import time
+from types import SimpleNamespace as NS
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+import torch
+from torch import nn
+
+from dcatpfi_tools import service_dedicated_worker as dw
+from dcatpfi_tools.service_dedicated import PairedControl
+from fault_injection.b3 import service_text_replica as adapter
+from fault_injection.b3.service_snapshot_ownership import Owners
+from fault_injection.b3.service_worker import Binding
+from test_service_replicas import MockCore, parallel
+
+text=adapter.text
+
+
+class AscendGemmaRMSNorm(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.register_buffer('weight',torch.full((256,),.25,dtype=torch.bfloat16))
+        self.variance_epsilon=1e-6
+
+    def _forward_method(self,x):
+        y=x.float()
+        return (y*torch.rsqrt(y.square().mean(-1,keepdim=True)+self.variance_epsilon)
+                *(1+self.weight.float())).to(x.dtype)
+
+    def forward(self,x):
+        return self._forward_method(x)
+
+
+class _Qwen4ExpPreparedRotaryEmbedding(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.register_buffer('cos_sin_cache',torch.arange(4100).remainder(17).view(-1,1)
+                             .repeat(1,64).to(torch.bfloat16))
+
+    def forward(self,p,q,k):
+        return self._forward_prepared(p,q,k)
+
+    def _forward_prepared(self,p,q,k):
+        self.actual=self._prepared_cos_sin
+        self.received=q.clone()
+        if self.fail:
+            raise RuntimeError('ROTARY_BACKEND')
+        return q+self.actual[:,0:1],k
+
+
+class Owner(nn.Module):
+    def __init__(self,width):
+        super().__init__()
+        self.rotary_emb=_Qwen4ExpPreparedRotaryEmbedding()
+        self.q_norm=AscendGemmaRMSNorm()
+        self.num_heads,self.num_kv_heads,self.head_dim=16//width,2//width,256
+        self.use_fused_qk_norm_rope_gate=False
+        self.fused=self.rotary_emb.fail=False
+
+    def _main_fused_norm_rope_eligible(self,x,p):
+        return self.fused
+
+    def _project_qkv_gate(self,x,p):
+        if self._main_fused_norm_rope_eligible(x,p):
+            return x,None
+        q=self.q_norm(x)
+        return self.rotary_emb(p,q.flatten(1),x[:,0])
+
+
+class Runner:
+    __module__='vllm_ascend.worker.v2.model_runner'
+    batch_sharder=None
+    execute_model_state=None
+
+    def __init__(self,width,dp):
+        self.model=nn.Module()
+        parent=self.model
+        for attr in text.OWNER.split('.')[:-1]:
+            nextmod=nn.Module()
+            parent.add_module(attr,nextmod)
+            parent=nextmod
+        self.owner=Owner(width)
+        parent.add_module(text.OWNER.split('.')[-1],self.owner)
+        mc=NS(enforce_eager=True,max_model_len=1048576,
+            hf_config=NS(model_type='qwen4_exp',architectures=['Qwen4MoeForConditionalGeneration']),
+            hf_text_config=NS(model_type='qwen4_exp_text',num_attention_heads=16,num_key_value_heads=2,head_dim=256))
+        self.vllm_config=NS(model_config=mc,parallel_config=parallel(width,dp),lora_config=None,
+            kv_transfer_config=None,speculative_config=None,cache_config=NS(enable_prefix_caching=True),
+            scheduler_config=NS(async_scheduling=True,max_num_seqs=32,max_num_batched_tokens=4096))
+
+    def prepare_inputs(self,s):
+        planned=s.num_scheduled_tokens
+        slots=np.arange(len(planned))+s.slot
+        self.req_states=NS(req_id_to_index={k:int(i) for k,i in zip(planned,slots)})
+        return NS(num_reqs=len(planned),req_ids=list(planned),num_tokens=sum(planned.values()),
+                  num_draft_tokens=0,idx_mapping_np=slots,num_scheduled_tokens=np.array(list(planned.values())),
+                  query_start_loc_np=np.cumsum([0,*planned.values()]))
+
+    def execute_model(self,s,dummy_run=False,is_profile=False):
+        self.prepare_inputs(s)
+        if not s.total_num_scheduled_tokens:
+            return None
+        rot=self.owner.rotary_emb
+        p=torch.tensor(s.positions+[0])
+        self.actual=rot._prepared_cos_sin=rot.cos_sin_cache[p]
+        x=torch.ones(len(p),self.owner.num_heads,256,dtype=torch.bfloat16)
+        # A shared module outside the selected projection must remain untouched.
+        self.unrelated=self.owner.q_norm(x)
+        return self.owner._project_qkv_gate(x,p)
+
+
+def batch(key='seq',positions=(4095,4096,4097),slot=31):
+    n=len(positions)
+    return NS(num_scheduled_tokens={key:n} if n else {},total_num_scheduled_tokens=n,
+              positions=list(positions),slot=slot)
+
+
+def reviewed(owner,role):
+    return dict(qsa=next(iter(text.PATHS)),hot=False,parent_fused=False,
+        sources={**text.COMMON,**(text.NORM_DEPS if role==adapter.NORM else {})},consumer=role.reader('q4'))
+
+
+class Replica(unittest.TestCase):
+    def setUp(self):
+        self.temp=Path(self.enterContext(TemporaryDirectory())).resolve()/'permit.json'
+        self.addCleanup(lambda:self.temp.chmod(0o600) if self.temp.exists() else None)
+        self.enterContext(patch.dict(os.environ,DCAT_SERVICE_PROFILE='q4',DCAT_DISCOVERY_RUN_ID='c'*32,
+            DCAT_DEDICATED_DP='isolated-q4-2x2',DCAT_DEDICATED_TASK='q4-dp-text',
+            DCAT_SERVICE_TRIAL_FILE=str(self.temp)))
+        self.enterContext(patch.dict(sys.modules,{name:NS() for name in (text.QSA,text.CAPS,text.DEVICE)}))
+        self.enterContext(patch.object(adapter,'runner_signature',lambda runner:inspect.signature(runner.execute_model)))
+        self.enterContext(patch.object(text,'capability_state',return_value=(None,False)))
+        self.dispatch=self.enterContext(patch.object(text,'dispatch',side_effect=reviewed))
+        self.group(2)
+
+    def group(self,width):
+        core=MockCore(width)
+        self.runners=[Runner(width,e) for e in range(2) for _ in range(width)]
+        self.ids=[core.worker(e,k,'identity',{})['identity'] for e in range(2) for k in range(width)]
+        for runner,x in zip(self.runners,self.ids):
+            x['software']['sha256']='b'*64
+            x['runtime']=adapter.deployment(runner)
+        self.rank=tuple(x['rank'] for x in self.ids)
+        self.boots={str(x['rank']):x['boot'] for x in self.ids}
+        census=dict(api_count=1,apis=[0],phase='startup',lb='internal',width=width,run='c'*32,
+            boots={x['rank']:x['boot'] for x in self.ids},ep=self.ids[0]['ep'],
+            tp={i:self.ids[width*i]['tp'] for i in range(2)})
+        self.owners=Owners.bind(census,self.ids)
+        self.inv=[adapter.Inventory(r,x) for r,x in zip(self.runners,self.ids)]
+
+    def review(self,name):
+        rows=[i.discovery([name])[name] for i in self.inv]
+        self.assertTrue(all(x['candidate_only'] for x in rows),rows)
+        adapter.verify_sites(rows,self.owners,self.ids,name)
+        return rows
+
+    def grant(self,name):
+        rows=self.review(name)
+        permit=dict(scope='isolated-development',expires=int(time.time())+600,boots=self.boots,
+                    targets={name:{str(x['rank']):x['witness'] for x in rows}})
+        if self.temp.exists():
+            self.temp.chmod(0o600)
+        self.temp.write_text(json.dumps(permit))
+        self.temp.chmod(0o400)
+        return rows
+
+    def bind(self,name,i):
+        inv=self.inv[i]
+        record,target,cls=inv.resolve(name,self.boots)
+        b=Binding(self.runners[i],target,cls,inv,role=adapter.TEXT_CONTRACTS[name].role)
+        b.site=record['site']
+        stamp=dict(service=self.owners.service,owner='dcat-'+'a'*32,generation=1,action='enable')
+        self.assertTrue(b.step('drained',stamp,name)['ready'])
+        self.assertTrue(b.step('applied',stamp,name)['armed'])
+        self.assertTrue(b.matches())
+        def cleanup():
+            if b.key:
+                b.step('applied',dict(stamp,action='disable'),name)
+        self.addCleanup(cleanup)
+        return b,dict(stamp,action='disable')
+
+    def test_all_paths(self):
+        for name,spec in adapter.TEXT_CONTRACTS.items():
+            self.grant(name)
+            for i,r in enumerate(self.runners):
+                b,stop=self.bind(name,i)
+                for _ in range(2):
+                    r.execute_model(batch(str(i//2)))
+                    rot=r.owner.rotary_emb
+                    self.assertIs(rot._prepared_cos_sin,r.actual)
+                    if spec.role==adapter.ROTARY:
+                        indices=[4095,4095,4095] if spec.mode=='position_clip' else [4094,4095,4096]
+                        self.assertTrue(torch.equal(rot.actual[:3],rot.cos_sin_cache[indices]))
+                        self.assertTrue(torch.equal(rot.actual[3],r.actual[3]))
+                    else:
+                        self.assertFalse(torch.equal(rot.received[0],r.unrelated[0].flatten()))
+                        self.assertTrue(torch.equal(rot.received[3],r.unrelated[3].flatten()))
+                r.execute_model(batch(),dummy_run=True)
+                r.execute_model(batch(positions=()))
+                data=b.snapshot()
+                self.assertEqual(data['readers'],2)
+                self.assertEqual(data['attempts']['hits'],2)
+                self.assertEqual(data['replica_axis']['dummy'],1)
+                self.assertEqual(data['replica_axis']['no_forward'],1)
+                self.assertEqual(data['replica_axis']['steps'][0]['slots'],[31])
+                self.assertTrue(b.step('drained',stop,name)['ready'])
+                self.assertTrue(b.step('applied',stop,name)['bytes_verified'])
+                self.assertTrue(b.audit()['idle_audit'])
+        self.assertEqual(self.dispatch.call_count,8)
+
+    def test_members_permit_replay_and_controller(self):
+        self.assertEqual(tuple(dw.scope()),adapter.NAMES)
+        name=adapter.NAMES[0]
+        with self.assertRaisesRegex(ValueError,'READ_ONLY'):
+            self.inv[2].resolve(name,self.boots)
+        rows=self.grant(name)
+        class Control:
+            replicated_text=True
+            single=False
+            current=None
+            identity=self.ids
+            owners=self.owners
+            members=self.rank
+            boots=self.boots
+            async def rpc(self,*_,**kw):
+                return [dict(rank=r,sites={name:v}) for r,v in zip(self.members,rows)]
+        result=asyncio.run(PairedControl.resolve(Control(),[name]))[name]
+        self.assertEqual(self.inv[1].resolve(name,self.boots)[0]['permit'],result['permit'])
+        for bad in (rows[:-1],rows[::-1],rows[:2]+rows[:2]):
+            with self.assertRaises(ValueError):
+                adapter.verify_sites(bad,self.owners,self.ids,name)
+        for key,value in [('boot','other'),('site','wrong'),('ownership',rows[0]['ownership']),
+                          ('replica',{'shape':[2]})]:
+            changed=deepcopy(rows)
+            changed[3][key]=value
+            with self.assertRaises(ValueError):
+                adapter.verify_sites(changed,self.owners,self.ids,name)
+
+    def test_fusion_bypass_and_stale(self):
+        name='b3.row6.position_clip'
+        self.grant(name)
+        b,stop=self.bind(name,0)
+        r=self.runners[0]
+        r.owner.fused=True
+        r.execute_model(batch())
+        self.assertEqual(b.snapshot()['attempts']['hits'],0)
+        self.assertEqual(b.snapshot()['first_failure'],'TEXT_FUSED_REQUIRES_SEPARATE_CONSUMER')
+        self.assertTrue(b.step('applied',stop,name)['restored'])
+        r.owner.rotary_emb.cos_sin_cache=r.actual.clone()
+        with self.assertRaisesRegex(ValueError,'BINDING_DRIFT'):
+            self.inv[0].resolve(name,self.boots)
+
+    def test_padding_and_read_failure(self):
+        name='b3.row22.position_row_swap'
+        self.grant(name)
+        b,stop=self.bind(name,1)
+        r=self.runners[1]
+        rot=r.owner.rotary_emb
+        rot.fail=True
+        with self.assertRaisesRegex(RuntimeError,'ROTARY_BACKEND'):
+            r.execute_model(batch())
+        self.assertIs(rot._prepared_cos_sin,r.actual)
+        self.assertEqual(b.snapshot()['attempts']['hits'],0)
+        self.assertTrue(b.step('applied',stop,name)['restored'])
+
+    def test_refuse_wrong_slots_and_profile(self):
+        name=adapter.NAMES[1]
+        self.grant(name)
+        b,stop=self.bind(name,1)
+        r=self.runners[1]
+        with self.assertRaisesRegex(ValueError,'VALID_AXIS'):
+            r.execute_model(batch(slot=32))
+        with self.assertRaisesRegex(ValueError,'PROFILE'):
+            r.execute_model(batch(),is_profile=True)
+        self.assertEqual(b.snapshot()['attempts']['consumed'],0)
+        self.assertTrue(b.step('applied',stop,name)['restored'])
+
+    def test_measurement_and_stale_owner(self):
+        for key in ('DCAT_QUANT_SAMPLE','DCAT_TP_PROFILE'):
+            with patch.dict(os.environ,{key:'isolated'}),self.assertRaisesRegex(ValueError,'MEASUREMENT_SCOPE'):
+                dw.scope()
+        name='b3.row18.norm_output'
+        self.grant(name)
+        self.runners[0].owner._project_qkv_gate=lambda *args:None
+        with self.assertRaisesRegex(ValueError,'BINDING_DRIFT'):
+            self.inv[0].resolve(name,self.boots)
+        self.ids[1]['replica']['ep']=self.ids[1]['ep'][::-1]
+        with self.assertRaises(ValueError):
+            self.inv[1].resolve(name,self.boots)
+
+    def test_private_tp1_and_roll_back(self):
+        with patch.dict(os.environ,DCAT_DEDICATED_DP='isolated-q4-2x1'):
+            self.group(1)
+            name='b3.row30.norm_variance_over'
+            self.grant(name)
+            first,stop=self.bind(name,0)
+            self.runners[0].execute_model(batch(slot=0))
+            second,stop2=self.bind(name,1)
+            self.runners[1].execute_model(batch(positions=()))
+            self.assertEqual(second.snapshot()['readers'],0)
+            for b,s in ((first,stop),(second,stop2)):
+                self.assertTrue(b.step('rolled_back',dict(s,action='enable'),name)['idle_audit'])
+                self.assertIsNone(b.key)
+                self.assertTrue(b.audit()['bytes_verified'])

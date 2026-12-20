@@ -179,6 +179,9 @@ class PreparedText(TextOperand):
             prepared=self.rot._prepared_cos_sin
             candidate,donors=rotary_operand(prepared,self.rot.cos_sin_cache,positions,info[0],self.live.spec)
             delta=valid_delta(prepared,candidate,info[0],-2)
+            record_mapping=getattr(self,'record_mapping',None)
+            if record_mapping is not None:
+                record_mapping(positions,donors,info[0])
             if not delta['changed'] and info[2] in self.live.examples:
                 info=(*info[:3],False)
             source=None
