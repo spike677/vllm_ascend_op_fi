@@ -1070,3 +1070,7 @@ dev175 的 `qprod175c` 先做无设备安装检查。复核与 dev174 的 GDN、
 ### 2026-12-20　原始许可与重启型复核
 
 上个提交 `71e3fa8cf`。本机 `.codex-tmp/paired-client-dev179c/` 和 124 `/home/dcat-q38-full-20261201/dcat-dev179-client-c` 保存[本次离库验证](paired-client-dev179c.json)及日志。客户端增加 audit-held，操作说明见 [dev179](paired-dev179.md)。两镜像 CPU 检查容器已撤销，/home 余 69 GiB，未使用 NPU。qprod179s 为末窗。继续按实际 show、query、clean 和最终审计关联原始版本与读者。
+
+### 2026-12-20　原件增量复查
+
+验收工具提交 `ebeb2dfca`。从 [paired-prior-dev179.json](paired-prior-dev179.json) 追溯到未改动的绑定索引与各窗原始 SHA。10 个归档都在本树 `.codex-tmp/dcat-blue-1215-service-<窗名>/evidence.tar.gz`。使用 tools/service_validation/paired_prior.py 的 supplement 只读传入原绑定路径及各窗 review、tar.gz 路径对。首次错误见决策记录。下一项按原有两表追溯工具复核 dev169 以来当前 Qwen4 方法、原语与部署绑定的差异。未开新设备窗。

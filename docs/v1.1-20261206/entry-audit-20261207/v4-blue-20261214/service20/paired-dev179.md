@@ -79,3 +79,12 @@ python3 -I q4-validation.pyz audit-held --export "$EXPORT" --installed "$INSTALL
 ```
 
 `PROGRAM` 为 dcat 或 dcatpfi-registry。目录内的 `start-0` 是该代单 API 注册回执，`permit-wire.json` 在此专用格式中直接保存本代许可原字节。`transcript.json` 包含 run、installed、task、public、program、calls。每条调用保留原始 JSON 回执文件名 file、文件 sha256、实际 argv 数组和进程 exit。按 list、show、开启、查询、停写次序核对，退出码应为 0、0、0、0、5。要求原查询包含同一次操作的读回证据，逐个成员核实停写、保持关流及待重启。缺项即不能判定。授权重启后可另传 `--replacement` 指向 replacement-checks 复核新代原值和双侧私有请求。原服务确已退出、原始加载来源与镜像、新缓存代际仍需独立证据。受控模拟只验证审查逻辑，无在线恢复或实机结论。
+
+### 历史回执与当前命令的关联
+
+[逐代原件复查](paired-prior-dev179.json)以原有绑定索引 SHA256 为起点，仅复查原摘要未给版本的 19 组及新增对照。10 窗，27 个归档与任务组合，按任务和公开名去重为 23 组。核了 54 个入口周期与 176 次查询。每项 `runs[review].combinations[]` 保留配方、实际选点和部署，`cycles[].source_prefix` 在该窗归档里定位命令与回执，`waves` 依记录成员序列出累计值，`drain_skips` 单列最后查询后的跳过。
+
+- 19 处旧摘要的语义版本均由原窗各自的 show 和每次 query 核得。qdpi57 双 API 和 qapi59b 单 API 的四项视觉均保留自己缺失的 primitive_id。版本、模式和强度能比的字段一致，不能据此认定跨制品实现相同。
+- show 的绑定对象与实际许可、启用的发现回执及全部成员核对，query 的累计计数按配方作用域核对。第 15 行须连读 qprod175c 的正常解码后刷新。第 40 行本窗为完整 KV 的 `misdirect_kv`。第 24 行 Qwen4 是 `repeat_counter` 3.0.0，V4.1 的指数噪声机制不继承本证据。第 38 行 qprod178 仅 DP1×TP2 的实际入口。
+- 专家路由和本次普通 QSA 的四个任务组合未在通用 report 中直接给 reader 字段。声明的消费者和实测计数分开保存，真实分支与实参按原窗专项证据判读。qprod170m 在最后一次 query 后两入口合计新增 54 次跳过，命中和消费均未增加。读取数不能直接当作命中数。
+- 连同原索引，44 组合中 42 个有对应历史双入口原件，缺两条路由专家重启任务。新增原件复查中仅 qprod179 与 qprod179s 的 wheel 和安装摘要均对应本版。任何历史交集均不用于自动授予 .84 或最终 ELF 资格。
