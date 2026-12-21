@@ -29,7 +29,7 @@ class Pair(paired_images.Binding):
         product.verify_prepared(rows, self.sites, owners, name=self.row['internal'], **options)
 
 
-def projection_axis(records, declared, mode):
+def projection_axis(records, declared, mode, *, model=None):
     """Check every startup witness against the declared layer axis, before any calls.
 
     Product preflight checks split widths against each TP group, physical
@@ -39,6 +39,16 @@ def projection_axis(records, declared, mode):
     first = records[0]
     skipped, merged = (first.get(k, []) for k in ('excluded_pairs', 'fused_pairs'))
     require(not merged or mode in ('saturation', 'requant'), 'PAIRED_FUSED_MODE')
+    if merged and model is not None:
+        from fault_injection.b3 import service_combined_scope as scope
+        # dev200 predates the explicit joint-reader contract. Its receipts
+        # remain subject to that installed version's own preflight.
+        if hasattr(scope, 'joint_mode'):
+            groups = [g for g in model['binding_groups'] if g['roles'] == ['qkv', 'qsa_index']]
+            require(len(groups) == 1 and groups[0].get('joint') == dict(
+                modes=['saturation', 'requant'], reader='joint_qkv_indexer.1',
+                operator='triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out'),
+                'PAIRED_JOINT_CONTRACT')
     for site in records:
         for key, pairs in (('excluded_pairs', skipped), ('fused_pairs', merged)):
             local = site.get(key, [])
@@ -91,7 +101,7 @@ def _plan(name, owners, records, spec, profile):
         from fault_injection.b3 import service_combined_scope as scope
         model=scope.installed()[1]['models'][profile]
         declared=next(f['layers'] for f in model['families'] if f['role']=='qkv')
-        if not projection_axis(records, declared, spec['mode']):
+        if not projection_axis(records, declared, spec['mode'], model=model):
             required=('expert',)
     require(expected.name == name and expected.service == owners.service
             and expected.version == spec['version'] and expected.policy == spec['recovery']

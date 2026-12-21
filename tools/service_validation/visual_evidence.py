@@ -38,15 +38,33 @@ def site_check(group, v41=False):
           target['shape']==([1024,588] if v41 else [1152,3,2,16,16])
           and target['dtype']=='torch.bfloat16' and all(digest(target[k]) for k in ('weight','bias')),
           'CONV')
+    references = VSOURCE if v41 else SOURCE
+    expected = dict(group=[0,1],images=1,model='v41' if v41 else 'q4',
+                    operation='linear' if v41 else 'conv3d',
+                    reader='vision.blocks.0.norm1' if v41 else 'visual.position_add',
+                    reset='local_encoder_cache')
+    legacy = 'sources' in group['0']['dispatch']
+    if not legacy:
+        expected['interface'] = 'patch.linear.norm1.1' if v41 else 'patch.conv3d.position_add.1'
     for key, f in group.items():
+        route = dict(f['dispatch'])
+        if legacy:
+            measured = route.pop('sources', None)
+            check('upstream' not in f and type(measured) is dict and measured.keys() == references.keys()
+                  and all(map(digest, measured.values())), 'LEGACY_SOURCES')
+        else:
+            evidence = f.get('upstream', {})
+            check(type(evidence) is dict, 'UPSTREAM')
+            measured = evidence.get('measured', {})
+            warnings = evidence.get('unverified', [])
+            check(type(measured) is dict and measured.keys() == references.keys()
+                  and all(v is None or digest(v) for v in measured.values())
+                  and type(warnings) is list and all(type(k) is str for k in warnings) and sorted(warnings) ==
+                  sorted(k for k in references if measured[k] != references[k]), 'UPSTREAM')
         check(f['role']=='image_patches' and f['method']==('V41Visual' if v41 else 'Q4Visual') and
               f['site']==('vision' if v41 else 'visual')+'.patch_embed.proj' and f['operands']==f['replica']==target and
               f['ownership']==dict(layout='replicated_patch',rank=int(key),ordinal=int(key)) and
-              f['dispatch']==dict(group=[0,1],images=1,model='v41' if v41 else 'q4',
-                                  operation='linear' if v41 else 'conv3d',
-                                  reader='vision.blocks.0.norm1' if v41 else 'visual.position_add',
-                                  reset='local_encoder_cache',sources=VSOURCE if v41 else SOURCE)
-              and digest(f['witness']), 'SITE')
+              route==expected and digest(f['witness']), 'SITE')
 
 
 def encoder(response):

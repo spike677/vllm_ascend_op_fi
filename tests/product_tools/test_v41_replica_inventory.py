@@ -402,9 +402,49 @@ class ReplicaReaderTests(unittest.TestCase):
 
 class ProjectionPlanTests(unittest.TestCase):
     """A single CPU census. No V4.1 activation, live placement or load is inferred."""
+    def exercise_sessions(self,plan,ids,workers):
+        from fault_injection.b3.service_composite import CompositePlan, CompositeSession
+        from test_service_composite import Policy
+        sessions=[]
+        for identity,(calls,specs) in zip(ids,workers,strict=True):
+            policy=Policy()
+            policy.roles,policy.method=plan.roles,plan.policy
+            local=CompositePlan.resolve(plan.name,identity,specs,policy)
+            self.assertEqual(local.service,plan.service)
+            sessions.append(CompositeSession(local,calls))
+        stamp=dict(service=plan.service,owner='cpu',generation=1)
+        for action in ('enable','disable'):
+            for phase in ('drained','applied'):
+                for obj in sessions:
+                    obj.step(phase,dict(stamp,action=action),plan.name,operation=action)
+            if action=='enable':
+                reports=json.loads(json.dumps([s.status() for s in sessions]))
+                plan.check(reports,'CPU_SCOPE')
+                self.assertTrue(all(not b['idle'] for r in reports for b in r['branches'].values()))
+        for obj in sessions:
+            self.assertTrue(obj.audit()['restored'])
+            self.assertEqual([k for phase,k in obj.runner if phase=='applied'],
+                             [*plan.roles,*reversed(plan.roles)])
+        # The last adapter set partially installs. Local compensation plus
+        # group rollback must release every prepared branch exactly once.
+        stamp.update(generation=2,action='enable')
+        sessions[-1].branches['shared_down'].fail=True
+        for obj in sessions:
+            obj.step('drained',stamp,plan.name,operation='retry')
+        for obj in sessions[:-1]:
+            obj.step('applied',stamp,plan.name,operation='retry')
+        with self.assertRaisesRegex(ValueError,'partial'):
+            sessions[-1].step('applied',stamp,plan.name,operation='retry')
+        for obj in sessions:
+            self.assertTrue(obj.step('rolled_back',stamp,plan.name,operation='retry')['restored'])
+            self.assertTrue(obj.audit()['restored'])
+            self.assertEqual([k for phase,k in obj.runner if phase=='rolled_back'],list(reversed(plan.roles)))
+        return reports
+
     def test_five_branch_service(self):
         import torch
         from test_expert_slots import attach
+        from test_service_composite import Binding
         from fault_injection.b3 import service_combined_scope as scope
         from fault_injection.b3.service_snapshot_ownership import Owners
         from fault_injection.b3.service_projection_plan import branch_axes
@@ -414,15 +454,20 @@ class ProjectionPlanTests(unittest.TestCase):
         axes=branch_axes(product)
         self.assertEqual(tuple(axes),('query','index_query','shared_gate_up','shared_down','experts'))
         self.assertEqual([len(v) for v in axes.values()],[40,8,40,40,40])
+        consumers=dict(query=('query_rope','mla'),
+                       index_query=('index_query_rope','quantize_query','qli','prepare_indexer_indices','mla'),
+                       shared_gate_up=('activation','shared_down'),shared_down=('shared_add',),
+                       experts=('gate_up','activation','down','combine'))
         raw=asyncio.run(startup(8))
         ids=raw['identity']
         with patch('fault_injection.b3.service_projection_plan.installed',return_value=(digest,doc)):
             owners=Owners.bind(merge_views([raw]),ids)
+        self.assertEqual((tuple(map(len,owners.tp)),len(owners.ep),len(ids)),((8,8),16,16))
         runner,_,_,layers=fixture()
         cfg=runner.vllm_config.model_config.hf_text_config
         cfg.moe_intermediate_size=4
         experts=[attach(layer,'v41',cfg,len(owners.ep)) for layer in layers]
-        sites=[]
+        sites,workers=[],[]
         assigned=[set() for _ in experts]
         name=next(c['name'] for c in doc['contracts'] if c['row']==9)
         for x in ids:
@@ -453,13 +498,42 @@ class ProjectionPlanTests(unittest.TestCase):
             row=links['layers'][26]
             self.assertEqual((row['layer_idx'],row['kv_source_layer'],row['index_source_layer']),(26,20,24))
             self.assertEqual(links['layers'][24]['candidate_producer'],20)
+            offset=g['tp'].index(rank)*8
+            self.assertEqual([r['layer_idx'] for r in links['layers'] if r['is_index_source']],
+                             [2,8,14,20,24,28,32,36])
+            for r in links['layers']:
+                self.assertEqual(r['local_heads'],[offset,offset+8])
+                self.assertEqual(r['index_partition'],dict(layout='replicated',heads=[0,32])
+                                 if r['is_index_source'] else None)
+            calls=[]
+            bindings={k:Binding(k,calls,False) for k in reversed(axes)}
+            specs=scope.physical_branches(cache,bindings)
+            self.assertEqual(tuple(s.label for s in specs),tuple(axes))
+            self.assertEqual(len({p for s in specs for p in s.writers}),168)
+            self.assertEqual(sum(len(s.readers) for s in specs),400)
+            workers.append((calls,specs))
             point=dict(name=name,rank=rank,boot=x['boot'],prefix=cache.prefix,
                        binding=fingerprint([view['binding'],links['links_sha256'],g,placement]))
-            for label,keys in axes.items():
+            for spec in specs:
+                label=spec.label
+                keys=axes[label]
                 targets=[(r,i,cache.logical[r,i]) for r,i in keys]
                 self.assertTrue(all(p.endswith(SUFFIX[r]) for r,i,p in targets))
-                point[label]=dict(ticket=fingerprint([point['binding'],targets]))
+                self.assertIs(spec.binding,bindings[label])
+                self.assertEqual(spec.writers,tuple(('dispatch',p) for _,_,p in targets))
+                self.assertEqual(spec.readers,tuple((r,i,c) for r,i in keys for c in consumers[r]))
+                point[label]=dict(ticket=fingerprint([point['binding'],spec.writers,spec.readers]))
             sites.append(point)
+        with self.assertRaisesRegex(ValueError,'COMBINED_ADAPTERS'):
+            scope.physical_branches(cache,{k:b for k,b in bindings.items() if k!='index_query'})
+        with patch.dict(cache.pins):
+            cache.pins.pop(('index_query',24))
+            with self.assertRaisesRegex(ValueError,'COMBINED_MISSING_WRITER'):
+                scope.physical_branches(cache,bindings)
+        alias={('shared_gate_up',20),('shared_down',20)}
+        with patch.dict(cache.aliases,{k:alias for k in alias}), \
+                self.assertRaisesRegex(ValueError,'COMBINED_SHARED_OR_FUSED_STORAGE'):
+            scope.physical_branches(cache,bindings)
         for layer in assigned:
             self.assertEqual(layer,set(range(cfg.n_routed_experts)))
         with patch.object(scope,'installed',return_value=(digest,doc)):
@@ -480,9 +554,7 @@ class ProjectionPlanTests(unittest.TestCase):
             a,b=sites[0],sites[-1]
             shifted=[dict(a,experts=b['experts']),*sites[1:-1],dict(b,experts=a['experts'])]
             self.assertNotEqual(scope.service_plan(name,owners,shifted,profile='v41').targets,plan.targets)
-            frames=[dict(rank=x['rank'],boot=x['boot'],branches={k:s[k] for k in axes})
-                    for x,s in zip(ids,sites,strict=True)]
-            plan.check(frames,'CPU_SCOPE')
+            frames=self.exercise_sessions(plan,ids,workers)
             for mutant in (frames[:-1],frames[::-1],[dict(frames[0],boot='old'),*frames[1:]]):
                 with self.assertRaises(ValueError):
                     plan.check(mutant,'CPU_SCOPE')

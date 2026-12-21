@@ -73,6 +73,46 @@ def fixture(overlap=True, *, dummy=False):
     return runner,identity,binding.BoundInventory(runner,identity,identity['boot'],digest,plan),layers
 
 
+class NormProjectionReader(unittest.TestCase):
+    def test_index_result_is_not_an_exposed_qr(self):
+        from fault_injection.b3.service_v41_text import projected_query,projection_reader
+        class Legacy:
+            def _prepare_inputs_and_caches(self,attn,hidden_states,metadata,metadata_by_prefix):
+                return self._preprocess(attn,hidden_states,hidden_states,metadata,metadata)
+            def _preprocess(self,attn,query_hidden,cache_hidden,query_metadata,cache_metadata):
+                return q,qr,None
+            def _prepare_indexer_inputs(self,attn,hidden_states,qr,cos,sin,metadata):
+                return None
+
+        class Current(Legacy):
+            def _preprocess(self,attn,hidden_states,local_metadata,global_metadata):
+                return q,None
+            def _prepare_indexer_inputs(self,attn,hidden_states,qr,cos,sin):
+                return None
+
+        q=torch.empty((3,2,8),dtype=torch.bfloat16)
+        qr=torch.empty((3,4),dtype=q.dtype)
+        hidden=torch.empty((4,12),dtype=q.dtype)
+        for impl,want in ((Legacy(),qr),(Current(),None)):
+            impl.role=NS(has_long_context=False)
+            attn=NS(v41_impl=impl,n_local_heads=2,head_dim=8)
+            layout=projection_reader(impl)
+            output=(q,None) if want is None else (q,qr,None)
+            got,aux=projected_query(layout,attn,output,3,hidden)
+            self.assertIs(got,q)
+            self.assertIs(aux,want)
+            for bad in [(q,qr),(q,qr,qr),(q[:1],*output[1:]),(q.flatten(1),*output[1:]),
+                        (q,qr,None) if want is None else (q,None)]:
+                with self.assertRaisesRegex(ValueError,'TEXT_V41_PROJECTION'):
+                    projected_query(layout,attn,bad,3,hidden)
+            impl.role.has_long_context=True
+            with self.assertRaisesRegex(ValueError,'TEXT_V41_PROJECTION'):
+                projected_query(layout,attn,output,3,hidden)
+        impl._prepare_indexer_inputs=Legacy()._prepare_indexer_inputs
+        with self.assertRaisesRegex(ValueError,'TEXT_V41_PROJECTION_CALL'):
+            projection_reader(impl)
+
+
 class AttentionBindingTests(unittest.TestCase):
     def test_dummy_binding_never_substitutes_for_weights(self):
         from test_projection_manifest import release

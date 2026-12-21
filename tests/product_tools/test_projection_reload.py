@@ -48,6 +48,7 @@ class MockEngine:
     def __init__(self,root,failure=None):
         self.service='launch'
         self.members=(0,1)
+        self.identity=[dict(rank=r,runtime=dict(runner='v2')) for r in self.members]
         self.groups=(self.members,)
         self.boots={'0':'a','1':'b'}
         self.lock=asyncio.Lock()

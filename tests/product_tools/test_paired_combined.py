@@ -170,10 +170,43 @@ class CombinedAudit(unittest.TestCase):
                 self.assertEqual(audit.restored(ctrl, f.rows, product.compact(f.clean, ctrl.members)),
                                  audit.restored(ctrl, f.rows, f.clean))
                 self.check_listing(f)
+                if mode == 'saturation':
+                    self.check_joint_readback(f)
                 failed = deepcopy(f.clean)
                 failed['applied'][-1]['final']['branches']['qsa']['joint_reads'].clear()
                 with self.assertRaisesRegex(ValueError, 'JOINT_READS'):
                     audit.restored(ctrl, f.rows, failed)
+
+    def check_joint_readback(self, f):
+        """Even identical before/after operands must belong to this boot's physical plan."""
+        ctrl = f.controller
+        qsa = [r['branches']['qsa'] for r in ctrl.held]
+        if all('scope' not in b and 'layout' not in b['unmodified'] for b in qsa):
+            return  # Legacy receipts only support the original copy comparison.
+        split = self.example.controller
+        self.assertEqual(ctrl.members, split.members)
+        for rank, branch in zip(ctrl.members, qsa, strict=True):
+            self.assertEqual(branch['scope'], ctrl.active_discovery[str(rank)]['qsa']['ticket'])
+            self.assertIn('layout', branch['unmodified'])
+        self.assertNotEqual(qsa[0]['unmodified']['layout'],
+                            split.held[0]['branches']['qsa']['unmodified']['layout'])
+        for problem in ('other_member_scope', 'one_byte', 'split_readback'):
+            held, applied = deepcopy(ctrl.held), deepcopy(f.clean['applied'])
+            if problem == 'other_member_scope':
+                held[-1]['branches']['qsa']['scope'] = qsa[0]['scope']
+            else:
+                for ready, closed, source in zip(held, applied, split.held, strict=True):
+                    branch = ready['branches']['qsa']
+                    if problem == 'one_byte':
+                        branch['unmodified'].update(count=1, bytes=1)
+                    else:
+                        # Keep the original rank, boot and ticket. Only the physical layout differs.
+                        branch['unmodified'] = deepcopy(source['branches']['qsa']['unmodified'])
+                    closed['branches']['qsa']['operands'] = deepcopy(branch['unmodified'])
+            with self.subTest(problem=problem, phase='drained'), self.assertRaises(ValueError):
+                f.case.verify_prepared(held, ctrl.owners)
+            with self.subTest(problem=problem, phase='clean'), self.assertRaises(ValueError):
+                product.finish(NS(**dict(vars(ctrl), held=held)), applied)
 
     def test_mixed_fusion_respects_the_declared_axis_and_every_member(self):
         name = product.saturation()

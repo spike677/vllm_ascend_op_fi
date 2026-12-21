@@ -35,6 +35,36 @@ def check(model,args,outcome='applied'):
 
 
 class Encoder(unittest.TestCase):
+    def test_dedicated_worker_cache_uses_unanimous_startup_runner(self):
+        from dcatpfi_tools.service_dedicated import PairedControl
+        c = PairedControl.__new__(PairedControl)
+        c.v41 = True
+        c.members = tuple(r for team in V for r in team)
+        c.identity = [dict(rank=r, runtime=dict(runner='v2')) for r in c.members]
+        rows = [dict(rank=r, encoder=dict(caches=dict(encoder_outputs=0), request_inputs=0))
+                for r in c.members]
+        self.assertTrue(all(c.cache_ready(r, empty=True) for r in rows))
+        rows[-1]['encoder']['caches']['encoder_outputs'] = 1
+        self.assertTrue(all(c.cache_ready(r) for r in rows))
+        self.assertFalse(all(c.cache_ready(r, empty=True) for r in rows))
+        for bad in [dict(request_inputs=0),dict(caches=dict(encoder_outputs=0)),
+                    dict(caches=dict(encoder_outputs=False),request_inputs=0),
+                    dict(caches=dict(encoder_outputs=0),request_inputs=1)]:
+            self.assertFalse(c.cache_ready(dict(encoder=bad)))
+        for bad in ['v1','unknown',None]:
+            c.identity[-1]['runtime']['runner'] = bad
+            self.assertFalse(c.cache_ready(rows[0]))
+        for member in c.identity:
+            member['runtime']['runner'] = 'v1'
+        self.assertFalse(c.cache_ready(rows[0]))
+        old = visual_sample('v41')[3]['drained'][0]['workers'][0]
+        self.assertTrue(c.cache_ready(old))
+        old['encoder']['caches']['_pending_encoder_cache_copies'] = 1
+        self.assertFalse(c.cache_ready(old))
+        old['encoder']['caches']['_pending_encoder_cache_copies'] = 0
+        c.identity.pop()
+        self.assertFalse(c.cache_ready(old))
+
     def test_separate_from_kv_and_reordered_worker_responses(self):
         for model,n in (('q4',2),('v41',8)):
             for prefix in (True,False):

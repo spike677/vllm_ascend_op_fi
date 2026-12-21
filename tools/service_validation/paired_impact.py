@@ -498,11 +498,14 @@ def _startup_binding(checked, entry, owners, identities, records):
     proof = scope.preflight(records, owners, identities, name)
     if profiled:
         from .paired_combined import projection_axis
-        projection_axis(records, declared, entry['command']['operation']['mode'])
+        profile = identities[0]['profile']
+        need(profile == 'q4' and all(x['profile'] == profile for x in identities), 'COMBINED_PROFILE')
+        model = scope.installed()[1]['models'][profile]
+        projection_axis(records, declared, entry['command']['operation']['mode'], model=model)
     need(sorted(pair['layer'] for pair in proof['scope']['qsa']) == sorted(visible),
          'COMBINED_STARTUP_COVERAGE')
     if compiler is not None:
-        plan = compiler(name, owners, records, **({'profile': 'q4'} if profiled else {}))
+        plan = compiler(name, owners, records, **({'profile': profile} if profiled else {}))
         targets = tuple(fingerprint((r['binding'], tuple(r[k]['ticket'] for k in roles))) for r in records)
         need(plan.name == name and plan.version == proof['version'] and plan.policy == entry['recovery']
              and plan.service == owners.service and plan.members == members

@@ -36,6 +36,26 @@ def group(v=False):
 
 
 class VisualEvidence(unittest.TestCase):
+    def test_source_observations_are_separate_from_current_and_legacy_dispatch(self):
+        for v in (True, False):
+            model = group(v)
+            rows = [worker['sites']['b3.row20.image_previous'] for worker in model['sites']]
+            key = next(iter(rows[0]['dispatch']['sources']))
+            rows[1]['dispatch']['sources'] = dict(rows[1]['dispatch']['sources'], **{key: H})
+            self.assertTrue(evidence.discovery_record(model,H,v)['b3.row20.image_previous']['matched'])
+            for row in rows:
+                row['upstream'] = dict(measured=row['dispatch'].pop('sources'))
+                row['dispatch']['interface'] = 'patch.linear.norm1.1' if v else 'patch.conv3d.position_add.1'
+            with self.assertRaisesRegex(ValueError, 'UPSTREAM'):
+                evidence.discovery_record(model,H,v)
+            rows[1]['upstream']['unverified'] = [key]
+            for digest in (None, H):
+                rows[1]['upstream']['measured'][key] = digest
+                self.assertTrue(evidence.discovery_record(model,H,v)['b3.row20.image_previous']['matched'])
+            rows[1]['dispatch']['interface'] = 'different'
+            with self.assertRaisesRegex(ValueError, 'SITE'):
+                evidence.discovery_record(model,H,v)
+
     def test_group(self):
         for v in (True,False):
             result=evidence.discovery_record(group(v),H,v)

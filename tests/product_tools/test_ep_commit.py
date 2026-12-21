@@ -137,6 +137,7 @@ class FourOwners(unittest.TestCase):
             c.groups=commit.groups
             c.boots={str(r):b for r,b in commit.members}
             c.members=off.ranks
+            c.identity=[dict(rank=r,runtime=dict(runner='v2')) for r in c.members]
             c.service=off.service
             c.census={'apis':[0]}
             c.pinned=dict(site='w4',column_decision=commit.attachments)
@@ -148,7 +149,7 @@ class FourOwners(unittest.TestCase):
 
             def row(e,r):
                 return dict(rank=r,engine=e,boot=c.boots[str(r)],ok=True,synchronized=True,
-                            encoder=dict(request_inputs=0),binding=key)
+                            encoder=dict(request_inputs=0,caches=dict(encoder_outputs=0)),binding=key)
             async def status(stage):
                 assert stage=='status'
                 return [row(e,r) for e,g in enumerate(c.groups) for r in g]

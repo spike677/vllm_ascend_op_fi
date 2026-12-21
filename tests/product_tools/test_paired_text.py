@@ -34,6 +34,50 @@ class Replay(unittest.TestCase):
     def check(self,reports,previous=None):
         return review.summarize(self.case.owners,self.case.ids,self.name,reports,previous)
 
+    def test_joint_exclusions_do_not_hide_later_reads(self):
+        from test_text_execution import joint,prepare_joint,joint_proxy
+        c=self.case
+        self.enterContext(patch.object(fixture.Owner,fixture.text.JOINT,joint,create=True))
+        self.enterContext(patch.object(fixture.text,'capability_state',return_value=(None,True)))
+        fixture.bind_many(c)
+        originals=[]
+        for i,r in enumerate(c.runners):
+            originals.append(list(r.calls))
+            for k,owner in enumerate(r.calls):
+                prepare_joint(owner,k==2)
+            c.inv[i]=fixture.adapter.Inventory(r,c.ids[i])
+        name='b3.row18.norm_output'
+        sites={str(x['rank']):x for x in c.grant(name)}
+        bindings=[c.bind(name,i) for i in range(len(c.rank))]
+        previous=None
+        waves=[]
+        for wave,excluded in enumerate(([0,2],[1],[0,1,2],[])):
+            reports={}
+            for i,rank in enumerate(c.rank):
+                r=c.runners[i]
+                r.calls=[joint_proxy(o) if k in excluded else o for k,o in enumerate(originals[i])]
+                r.execute_model(fixture.batch(f'seq-{wave}-{i//2}'))
+                report=deepcopy(bindings[i][0].snapshot())
+                self.assertIsNone(report['first_failure'])
+                reports[rank]=report
+            groups=review.summarize(c.owners,c.ids,name,reports,previous,sites=sites)
+            for g in groups:
+                self.assertEqual(g['changed_and_read'],len(excluded)!=3)
+                for counts in g['reads_by_shard_and_site']:
+                    self.assertEqual([k for k,n in enumerate(counts) if not n],list(excluded))
+            waves.append(dict(groups=groups))
+            previous=reports
+        coverage=review.layer_coverage(c.owners,sites,waves)
+        self.assertTrue(coverage['all_sites_read'])
+        for member in coverage['layer_coverage']:
+            self.assertEqual(list(member['joint_excluded'].values()),[2,2,2])
+        bad=deepcopy(sites)
+        bad[str(c.rank[0])]['dispatch']['hot']=False
+        with self.assertRaisesRegex(ValueError,'TEXT_JOINT_SCOPE'):
+            review.summarize(c.owners,c.ids,name,reports,sites=bad)
+        for b,stop in bindings:
+            self.assertTrue(b.step('applied',stop,name)['bytes_verified'])
+
     def test_legitimate_replication_and_checkpoint(self):
         c=self.case
         first=self.reports()

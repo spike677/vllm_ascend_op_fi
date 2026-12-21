@@ -8,7 +8,7 @@ import torch
 
 from dcatpfi_tools.service_replica_switch import DedicatedSwitch
 from dcatpfi_tools.service_replica_target import visual_target
-from fault_injection.b3.service_visual_site import SOURCES
+from fault_injection.b3.service_visual_site import INTERFACE, SOURCES
 from fault_injection.b3.service_admission import location_identity
 from fault_injection.b3.service_catalogue import PATCH_CAST, PATCH
 from fault_injection.b3.service_visual import Q4Visual, V41Visual
@@ -175,6 +175,44 @@ class Pair:
             self.alter[stage](reply)
         self.done.add(stage)
         return reply
+
+
+class VisualReplicas(unittest.TestCase):
+    def test_sources_are_not_part_of_the_new_grant_or_the_replica_contract(self):
+        for groups in (BLUE, Q, V):
+            pair = Pair(groups)
+            ids, sites = targets(pair.census, pair.modules)
+
+            def check_target():
+                return visual_target(pair.census, ids, sites, PATCH_CAST, software='b'*64).digest
+
+            def rebind():
+                for rank, s in sites.items():
+                    s['witness'] = location_identity(ids[rank], s['site'], s['method'], s['ownership'],
+                        dict(operands=s['operands'], role=PATCH.version, dispatch=s['dispatch']))
+
+            rank = groups[1][-1]
+            last = sites[rank]
+            model = pair.census['profile']
+            key = next(iter(SOURCES[model]))
+            last['dispatch']['sources'] = dict(SOURCES[model], **{key: 'c'*64})
+            with self.assertRaisesRegex(ValueError, 'VISUAL_WITNESS'):
+                check_target()
+            rebind()
+            legacy = check_target()
+            for s in sites.values():
+                s['upstream'] = dict(measured=s['dispatch'].pop('sources'))
+                s['dispatch']['interface'] = INTERFACE[model]
+            last['upstream']['unverified'] = [key]
+            rebind()
+            current = check_target()
+            self.assertNotEqual(current, legacy)
+            last['upstream']['measured'][key] = None
+            self.assertEqual(check_target(), current)
+            last['dispatch']['interface'] = 'unrelated.reader'
+            rebind()
+            with self.assertRaisesRegex(ValueError, 'PATCH_INTERFACE'):
+                check_target()
 
 
 class SwitchTests(unittest.IsolatedAsyncioTestCase):

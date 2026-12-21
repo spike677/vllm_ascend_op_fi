@@ -85,7 +85,15 @@ class Plans(TestCase):
         model=dict(model=profile,geometry=dict(num_hidden_layers=3),families=families,binding_groups=groups)
         doc=json.loads(json.dumps(dict(base,models={profile:model})))
         axes=branch_axes(doc['models'][profile])
-        readers={f['role']:f['readers'][0] for f in families}
+        # Two logical inputs share the same already bound physical hook.
+        paths={('east',0):'layers.0.shared', ('west',0):'layers.0.shared',
+               ('hidden',1):'layers.1.mid', ('head',2):'layers.2.out'}
+        modules={p:object() for p in paths.values()}
+        cache=NS(declaration=model,profile=profile,prefix='layers',binding_groups=groups,
+                 logical=paths,revoked=False,
+                 pins={k:NS(role=k[0],layer=k[1],path=p,split=None,methods=(modules[p],))
+                       for k,p in paths.items()},
+                 aliases={k:{x for x,y in paths.items() if y==p} for k,p in paths.items()})
         owners=NS(members=(7,2),boots=('boot','other'),service='instance')
         sites=[]
         for rank,boot in zip(owners.members,owners.boots,strict=True):
@@ -102,13 +110,24 @@ class Plans(TestCase):
         for row in sites:
             calls=[]
             adapters={k:Binding(k,calls,False) for k in axes}
-            specs=[BranchSpec(k,adapters[k],((layer,k),),(readers[role],))
-                   for k,targets in axes.items() for role,layer in targets]
+            specs=scope.physical_branches(cache,dict(reversed(list(adapters.items()))))
+            self.assertEqual(tuple(s.label for s in specs),service.roles)
+            with self.assertRaisesRegex(ValueError,'COMBINED_ADAPTERS'):
+                scope.physical_branches(cache,dict(adapters,exit=adapters['middle']))
+            with patch.dict(cache.aliases,{('east',0):{('east',0)}}):
+                with self.assertRaisesRegex(ValueError,'COMBINED_SHARED_OR_FUSED_STORAGE'):
+                    scope.physical_branches(cache,adapters)
+            with patch.object(cache.pins['west',0],'methods',(object(),)):
+                with self.assertRaisesRegex(ValueError,'COMBINED_SHARED_OR_FUSED_STORAGE'):
+                    scope.physical_branches(cache,adapters)
+            with patch.object(cache,'revoked',True), self.assertRaisesRegex(ValueError,'COMBINED_GENERATION'):
+                scope.physical_branches(cache,adapters)
             policy=Policy()
             policy.roles,policy.method=service.roles,service.policy
             identity=dict(self.identity,rank=row['rank'],boot=row['boot'])
             plan=CompositePlan.resolve(name,identity,specs,policy)
-            self.assertEqual(plan.branches[0].readers,('reader1','reader2'))
+            self.assertEqual(plan.branches[0].writers,(('dispatch','layers.0.shared'),))
+            self.assertEqual(plan.branches[0].readers,(('east',0,'reader1'),('west',0,'reader2')))
             sessions.append(CompositeSession(plan,calls))
         for action in ('enable','disable'):
             for stage in ('drained','applied'):

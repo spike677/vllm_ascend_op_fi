@@ -87,7 +87,8 @@ def cold(case,origin,*,mutate=lambda x:x):
          client=client,args=None)
     control=NS(gate=private,d=d,service=case.ctx.service,census=case.census,current=None,
                failure=None,resident=True,generation=0,timeout=150,rpc=rpc,boots=case.boots,
-               members=case.ranks,resident_names=(origin['name'],),v41=False)
+               members=case.ranks,identity=[w._dcat_service_identity for w in group],
+               resident_names=(origin['name'],),v41=False)
     control.cache_ready=lambda row,empty:PairedControl.cache_ready(control,row,empty=empty)
     save(folder/'resident-origin.json',origin)
     with ExitStack() as ctx:

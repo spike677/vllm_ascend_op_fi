@@ -44,8 +44,12 @@ class Engines:
 
     async def rpc(self,stage,**payload):
         assert stage=='status'
-        return [dict(binding=list(b.key) if b.key else None,encoder=dict(request_inputs=0),
+        rows = [dict(binding=list(b.key) if b.key else None,
+                     encoder=dict(request_inputs=0,caches=dict(encoder_outputs=0)),
                      synchronized=True) for b in self.pair.modules.values()]
+        if self.error=='late_reader' and 'resume_scheduler' in self.calls:
+            rows[-1]['encoder']['request_inputs']=1
+        return rows
 
     async def call_utility_all_async(self,method,*args):
         self.calls.append(method if method!='collective_rpc' else args[2][0])
@@ -329,15 +333,15 @@ class DedicatedTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(e.calls.count('has_work'),64 if err=='busy' else 1)
 
     async def test_isolate(self):
-        for err in ('foreign','missing','cache','prefix','late_max'):
+        for err in ('foreign','missing','cache','prefix','late_max','late_reader'):
             with self.subTest(err=err), tempfile.TemporaryDirectory() as path:
                 e,c,r=await self.attempt(Path(path),err)
                 self.assertEqual(r['exit_code'],5)
                 self.assertTrue(e.gate.quarantined)
                 self.assertFalse((Path(path)/'open').exists())
                 self.assertEqual(e.calls.count('pause_generation'),int(err!='foreign'))
-                self.assertEqual(e.calls.count('resume_scheduler'),int(err=='late_max'))
-                if err=='late_max':
+                self.assertEqual(e.calls.count('resume_scheduler'),int(err in ('late_max','late_reader')))
+                if err in ('late_max','late_reader'):
                     self.assertFalse(e.paused)
                 count=len(e.calls)
                 self.assertIs(await c.command('clean',{}),c.failure)

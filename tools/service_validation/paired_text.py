@@ -54,6 +54,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
         layout=None
         changes=[]
         changed_sites=[]
+        excluded_sites=[]
         observed={}
         for rank in team:
             r=reports[rank]
@@ -63,7 +64,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                     and natural(a['dummy']) and natural(a['no_forward'])
                     and r['reader']==spec.role.reader('q4') and r['role']==spec.role.key
                     and r['mode']==spec.mode and r['gain']==spec.gain and r['pins']>0 and not r['idle']
-                    and r['first_failure'] is None and r['fused_steps']==r['missing']==r['rejected']==0
+                    and r['first_failure'] is None and r['fused_steps']==r['rejected']==0 and natural(r['missing'])
                     and r['persistent_writes']==0 and r['steps']==len(steps),'TEXT_READER')
             prior=previous[rank]['replica_axis'] if previous else None
             start=len(prior['steps']) if prior else 0
@@ -73,11 +74,13 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
             paths=sites[str(rank)]['dispatch'].get('paths') if sites is not None else None
             if paths is not None:
                 require(paths and [p['site'] for p in r['points']]==paths and
-                        r.get('joint_steps')==0,'TEXT_READER_SITES')
+                        natural(r.get('joint_steps')),'TEXT_READER_SITES')
             count=len(paths) if paths else 1
             totals=[0]*count
             fresh=[0]*count
-            readers=padding=hits=0
+            blocked=[0]*count
+            recent=[0]*count
+            calls=readers=padding=hits=missing=0
             axis=[]
             entries=defaultdict(list)
             for i,step in enumerate(steps):
@@ -91,10 +94,28 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                 changed=step['changed_rows']
                 require(natural(physical) and physical>=valid and natural(changed)
                         and natural(step['changed']),'TEXT_PADDING')
-                edges=step.get('edges',[[0,step['changed'],changed]])
-                require(len(edges)==count and all(natural(j) and j==k and natural(nval)
+                skipped=step.get('joint_excluded',[])
+                require(type(skipped) is list and all(natural(k) and k<count for k in skipped)
+                        and skipped==sorted(set(skipped)), 'TEXT_JOINT_SCOPE')
+                if skipped:
+                    require(paths and spec.role.key=='norm','TEXT_JOINT_SCOPE')
+                    plan=sites[str(rank)]['dispatch']
+                    points=[plan,*plan.get('additional',[])]
+                    require(len(points)==count and all(p['hot'] and p['projection']['joint'] and
+                            (p['projection']['shared_prepare'] or p['projection']['fused_weights'])
+                            for k,p in enumerate(points) if k in skipped),
+                            'TEXT_JOINT_SCOPE')
+                    for k in skipped:
+                        blocked[k]+=1
+                        if i>=start:
+                            recent[k]+=1
+                visible=[k for k in range(count) if k not in skipped]
+                if not visible:
+                    missing+=1
+                edges=step.get('edges',[[0,step['changed'],changed]] if count==1 and visible else [])
+                require(len(edges)==len(visible) and all(natural(j) and j==k and natural(nval)
                         and natural(nrow) and nrow<=valid and nrow<=nval and bool(nrow)==bool(nval)
-                        for k,(j,nval,nrow) in enumerate(edges))
+                        for k,(j,nval,nrow) in zip(visible,edges,strict=True))
                         and changed==sum(edge[2] for edge in edges)
                         and step['changed']==sum(edge[1] for edge in edges),'TEXT_PADDING')
                 for j,_,nrow in edges:
@@ -106,13 +127,16 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                 if i>=start:
                     for k,c in zip(keys,counts):
                         entries[k].append((c,pairs.get(k,[])))
-                axis.append((keys,counts,slots,physical,pairs))
-                readers+=n*count
-                padding+=(physical-valid)*count
+                axis.append((keys,counts,slots,physical,pairs,skipped))
+                calls+=len(visible)
+                readers+=n*len(visible)
+                padding+=(physical-valid)*len(visible)
+            require(r['missing']==missing and natural(r.get('joint_excluded',0))
+                    and r.get('joint_steps',0)==r.get('joint_excluded',0)==sum(blocked),'TEXT_JOINT_TOTAL')
             if paths:
-                require(all(p['reads']==len(steps) and p['changed_rows']==t
-                            for p,t in zip(r['points'],totals,strict=True)),'TEXT_READER_TOTAL')
-            calls=len(steps)*count
+                require(all(p['reads']==len(steps)-skip and p['changed_rows']==t
+                            and natural(p.get('joint_excluded',0)) and p.get('joint_excluded',0)==skip
+                            for p,t,skip in zip(r['points'],totals,blocked,strict=True)),'TEXT_READER_TOTAL')
             require(r['attempts']==dict(attempts=calls,consumed=calls,hits=hits,
                     skips=calls-hits,failed=0) and r['readers']==readers and r['padding']==padding,
                     'TEXT_COUNTERS')
@@ -123,8 +147,9 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                 layout=logical
                 observed=entries
             changes.append(sum(fresh))
-            if count>1:
+            if count>1 or (paths and spec.role.key=='norm' and 'joint_excluded' in r):
                 changed_sites.append(fresh)
+                excluded_sites.append(recent)
         keys={key for s in steps for key in s['requests']}
         require(seen.isdisjoint(keys),'TEXT_CROSS_ENGINE_REQUEST')
         seen.update(keys)
@@ -149,6 +174,8 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                            dummy=a['dummy'],empty=a['no_forward']))
         if changed_sites:
             groups[-1].update(sites=paths,reads_by_shard_and_site=changed_sites)
+            if any(any(row) for row in excluded_sites):
+                groups[-1]['joint_excluded_by_shard_and_site']=excluded_sites
     return groups
 
 
@@ -365,6 +392,7 @@ def layer_coverage(owners,sites,waves):
         for i,rank in enumerate(team):
             paths=sites[str(rank)]['dispatch']['paths']
             counts=[0]*len(paths)
+            excluded=[0]*len(paths)
             for wave in waves:
                 groups=wave['groups']
                 require(len(groups)==len(owners.tp),'SITE_GROUPS')
@@ -375,7 +403,16 @@ def layer_coverage(owners,sites,waves):
                 require(len(values)==len(paths) and all(map(natural,values))
                         and sum(values)==g['changed_by_shard'][i],'SITE_TOTALS')
                 counts=[n+v for n,v in zip(counts,values,strict=True)]
-            coverage.append(dict(engine=engine,rank=rank,reads=dict(zip(paths,counts,strict=True))))
+                omitted=g.get('joint_excluded_by_shard_and_site')
+                if omitted is not None:
+                    require(len(omitted)==len(team) and len(omitted[i])==len(paths)
+                            and all(map(natural,omitted[i])),'SITE_EXCLUSIONS')
+                    excluded=[n+v for n,v in zip(excluded,omitted[i],strict=True)]
+            record=dict(engine=engine,rank=rank,reads=dict(zip(paths,counts,strict=True)))
+            if any(excluded):
+                record.update(joint_excluded=dict(zip(paths,excluded,strict=True)),
+                              reason='JOINT_NORM_SOURCE_UNEXPOSED')
+            coverage.append(record)
             missing.extend(dict(engine=engine,rank=rank,site=p) for p,n in zip(paths,counts) if not n)
     return dict(layer_coverage=coverage,missing_site_reads=missing,all_sites_read=not missing)
 

@@ -26,6 +26,148 @@ def wire(item):
     return json.loads(json.dumps(item))
 
 
+def prepare_joint(owner, packed):
+    owner.attn_output_gate=True
+    owner.use_fused_qsa_prepare=True
+    owner.fuse_indexer_projection=packed
+    owner.indexer=NS(index_n_heads=4,index_head_dim=128,index_qk_proj=None if packed else object())
+    owner.main_qkv_size=2*(owner.num_heads+owner.num_kv_heads)*owner.head_dim
+    owner.index_qk_size=(owner.indexer.index_n_heads+1)*owner.indexer.index_head_dim
+
+
+def joint(owner,projection,positions,gate_out,index_projection=None):
+    # Match the real joint operator's Q, KV, index Q/K and packed PCP payload.
+    n=projection.shape[0]
+    h,d=owner.indexer.index_n_heads,owner.indexer.index_head_dim
+    shape=((n,owner.num_heads*owner.head_dim),(n,2,owner.num_kv_heads*owner.head_dim),
+           (n,h,d),(n,1,d))
+    result=tuple(projection.new_zeros(s) for s in shape)+(torch.zeros(n,d//2+3,dtype=torch.int32),)
+    if hasattr(owner,'alter_joint'):
+        result=owner.alter_joint(result)
+    owner.joint_result=result
+    return result
+
+
+def joint_proxy(owner):
+    # Route one of Runner.calls through _run_qsa's joint branch while leaving
+    # the installed owner and every bound method intact.
+    def project(x,p):
+        n=len(p)
+        width=owner.main_qkv_size
+        index=None
+        if owner.fuse_indexer_projection:
+            width+=owner.index_qk_size
+        else:
+            index=x.new_zeros((n,owner.index_qk_size))
+        return owner._project_qkv_indexer_gate(x.new_zeros((n,width)),p,torch.empty_like(x),index)
+    return NS(rotary_emb=owner.rotary_emb,_project_qkv_gate=project)
+
+
+class JointPreparation(unittest.TestCase):
+    def setUp(self):
+        c=self.case=fixture.Replica()
+        self.addCleanup(c.doCleanups)
+        c.setUp()
+        self.enterContext(patch.object(fixture.Owner,fixture.text.JOINT,joint,create=True))
+        self.enterContext(patch.object(fixture.text,'capability_state',return_value=(None,True)))
+        fixture.bind_many(c)
+        for i,r in enumerate(c.runners):
+            for j,a in enumerate(r.calls):
+                prepare_joint(a,packed=j==1)
+            c.inv[i]=fixture.adapter.Inventory(r,c.ids[i])
+        self.runner=c.runners[0]
+        self.owners=self.runner.calls[:]
+
+    def activate(self,name):
+        self.case.grant(name)
+        return self.case.bind(name,0)
+
+    def run_sites(self,*indices):
+        self.runner.calls=[joint_proxy(a) if i in indices else a for i,a in enumerate(self.owners)]
+        return self.runner.execute_model(fixture.batch())
+
+    def test_partial_steps_and_return_to_visible_reader(self):
+        for name in ('b3.row18.norm_output','b3.row30.norm_variance_over','b3.row30.norm_variance_under'):
+            with self.subTest(name=name):
+                b,stop=self.activate(name)
+                out=self.run_sites(1)
+                self.assertIs(out[1],self.owners[1].joint_result)
+                out=self.run_sites(0,2)
+                self.assertIs(out[0],self.owners[0].joint_result)
+                self.run_sites()
+                state=b.snapshot()
+                self.assertFalse(state['first_failure'])
+                self.assertEqual((state['joint_excluded'],state['joint_steps'],state['fused_steps']),(3,3,0))
+                self.assertEqual([p['joint_excluded'] for p in state['points']],[1,1,1])
+                self.assertEqual([p['reads'] for p in state['points']],[2,2,2])
+                self.assertEqual((state['readers'],state['attempts']['hits'],state['missing']),(6,6,0))
+                axes=state['replica_axis']['steps']
+                self.assertEqual([a.get('joint_excluded',[]) for a in axes],[[1],[0,2],[]])
+                self.assertEqual([[e[0] for e in a['edges']] for a in axes],[[0,2],[1],[0,1,2]])
+                self.assertEqual([a['physical'] for a in axes],[4,4,4])
+                self.assertEqual([a['changed_rows'] for a in axes],[6,3,9])
+                self.assertTrue(b.step('drained',stop,name)['ready'])
+                self.assertTrue(b.step('applied',stop,name)['bytes_verified'])
+                self.assertTrue(b.audit()['idle_audit'])
+                for a in self.owners:
+                    self.assertNotIn(fixture.text.JOINT,vars(a))
+                    self.assertNotIn('forward',vars(a.q_norm))
+                    self.assertNotIn('forward',vars(a.rotary_emb))
+
+    def test_all_hidden_is_not_a_read(self):
+        b,_=self.activate('b3.row18.norm_output')
+        self.run_sites(0,1,2)
+        state=b.snapshot()
+        self.assertFalse(state['first_failure'])
+        self.assertEqual((state['missing'],state['readers'],state['attempts']['hits']),(1,0,0))
+        step=state['replica_axis']['steps'][0]
+        self.assertEqual(step['joint_excluded'],[0,1,2])
+        self.assertNotIn('edges',step)
+        self.assertEqual((step['physical'],step['changed'],step['changed_rows']),(4,0,0))
+
+    def test_rotation_requires_its_own_reader(self):
+        for name in ('b3.row6.position_clip','b3.row22.position_row_swap'):
+            b,stop=self.activate(name)
+            self.run_sites(1)
+            state=b.snapshot()
+            self.assertEqual(state['first_failure'],'TEXT_JOINT_REQUIRES_SEPARATE_CONSUMER')
+            self.assertEqual((state['readers'],state['joint_excluded']),(1,0))
+            self.assertTrue(b.step('applied',stop,name)['bytes_verified'])
+
+    def test_bad_layout_after_an_ordinary_reader_fails(self):
+        b,_=self.activate('b3.row18.norm_output')
+        self.owners[1].main_qkv_size+=1
+        self.run_sites(1)
+        state=b.snapshot()
+        self.assertEqual(state['first_failure'],'TEXT_JOINT_REQUIRES_SEPARATE_CONSUMER')
+        self.assertEqual((state['readers'],state['joint_excluded'],state['attempts']['failed']),(1,0,1))
+
+    def test_unexpected_norm_read_or_invalid_output_is_not_a_known_skip(self):
+        name='b3.row18.norm_output'
+        a=self.owners[1]
+        def extra_read(result):
+            a.q_norm(result[0].view(-1,a.num_heads,a.head_dim))
+            return result
+        for alter,code in ((extra_read,'TEXT_JOINT_READER_DRIFT'),
+                           (lambda row:row[:-1]+(row[-1].float(),),'TEXT_JOINT_REQUIRES_SEPARATE_CONSUMER')):
+            b,stop=self.activate(name)
+            a.alter_joint=alter
+            self.run_sites(1)
+            state=b.snapshot()
+            self.assertEqual(state['first_failure'],code)
+            self.assertEqual((state['readers'],state['joint_excluded'],state['attempts']['failed']),(1,0,1))
+            self.assertTrue(b.step('applied',stop,name)['bytes_verified'])
+
+    def test_ordinary_backend_error_after_exclusion_is_not_skipped(self):
+        b,_=self.activate('b3.row18.norm_output')
+        self.runner.owner.rotary_emb.fail=True
+        with self.assertRaisesRegex(RuntimeError,'ROTARY_BACKEND'):
+            self.run_sites(0)
+        state=b.snapshot()
+        self.assertEqual(state['first_failure'],'RuntimeError')
+        self.assertEqual((state['joint_excluded'],state['readers']),(1,0))
+
+
 class Entry(unittest.TestCase):
     def setUp(self):
         c=self.case=fixture.Replica()

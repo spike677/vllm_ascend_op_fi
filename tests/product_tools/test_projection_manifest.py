@@ -118,6 +118,17 @@ class ManifestContract(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'PRODUCER_BINDING'):
                     plan.validate(changed)
 
+    def test_joint_reader_has_a_separate_mode_and_operator_declaration(self):
+        _,doc=release()
+        group=doc['models']['q4']['binding_groups'][0]
+        self.assertEqual(group['joint']['modes'],['saturation','requant'])
+        for key,bad in [('operator','npu_quant_matmul'),('reader','split'),('modes',['previous'])]:
+            with patch.dict(group['joint'],{key:bad}),self.assertRaisesRegex(ValueError,'GROUP_PROFILE'):
+                plan.validate(doc)
+        del group['joint']
+        with self.assertRaisesRegex(ValueError,'GROUP_PROFILE'):
+            plan.validate(doc)
+
     def test_sharing_from_source_ids(self):
         cfg=dict(num_hidden_layers=9,kv_source_layer_ids=[1,3],index_source_layer_ids=[1,3,5,8],
                  candidate_source_layer_id=3,compress_ratios=[0,2,2,1,1,1,1,1,1,0,0],

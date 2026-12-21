@@ -27,7 +27,7 @@ class FakeTransport(Engines):
     def __init__(self,path,error):
         super().__init__(path,error)
         self.front={'engines':(0,), 'api_count':1}
-        self.identity=[dict(rank=i,capacity=1,runtime=dict(dp=1,model_role='index_query'),
+        self.identity=[dict(rank=i,capacity=1,runtime=dict(dp=1,model_role='index_query',runner='v1'),
                             boot=self.boots[str(i)]) for i in self.members]
         self.pair.site='vision.patch_embed.proj'
         base=Root(True).eval()

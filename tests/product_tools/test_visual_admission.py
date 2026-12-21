@@ -1,7 +1,14 @@
 import copy
+import sys
 import unittest
 from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, patch
+
+import torch
+from torch import nn
 
 from dcatpfi_tools.b3_public_names import service_public_names, internal_name
 from dcatpfi_tools.service_encoder import encoder_fence
@@ -10,6 +17,156 @@ from fault_injection.b3.service_catalogue import (
     CONTRACTS, PATCH_PRECISION, PATCH_CAST, PATCH_PADDING, PATCH_PREVIOUS, describe,
 )
 from fault_injection.b3.service_visual_site import SOURCES, validate_group
+from fault_injection.b3 import service_visual_site as visual
+
+
+class Conv(nn.Conv3d):
+    def _forward_conv(self, x):
+        return nn.functional.conv3d(x, self.weight, self.bias, stride=self.stride,
+                                    padding=self.padding, dilation=self.dilation, groups=self.groups)
+
+    def forward_oot(self, x):
+        return self._forward_conv(x)
+
+    def forward(self, x):
+        return self._forward_method(x)
+
+
+class Patch(nn.Module):
+    def __init__(self, q4):
+        super().__init__()
+        self.hidden_size, self.temporal_patch_size, self.patch_size = 4, 2, 16
+        self.proj = Conv(3, 4, (2, 16, 16), stride=(2, 16, 16)) if q4 else nn.Linear(12, 4)
+        if q4:
+            self.proj._forward_method = self.proj.forward_oot
+
+    def forward(self, x):
+        return self.proj(x).view(len(x), self.hidden_size)
+
+
+class Tower(nn.Module):
+    def prepare_encoder_metadata(self, grid):
+        return dict(pos_embeds=torch.ones(grid[0][1] * grid[0][2], 4))
+
+    def forward(self, x, grid_thw):
+        return self.patch_embed(x) + self.prepare_encoder_metadata(grid_thw)['pos_embeds']
+
+
+class Block(nn.Module):
+    def forward(self, x, cos, sin):
+        return self.norm1(x)
+
+
+class LinearTower(nn.Module):
+    def forward(self, patches, n_vit_h, n_vit_w):
+        return self.blocks[0](self.patch_embed(patches), None, None)
+
+
+class Root(nn.Module):
+    language_model_only = use_data_parallel = False
+
+    def _process_image_input(self, x):
+        return self.visual(x, grid_thw=[[1, 1, len(x)]])
+
+
+class LinearRoot(nn.Module):
+    config = NS(vision_patch_size=2, vision_dim=4)
+
+    def _process_image_input(self, patches, vit_grid, llm_grid, types):
+        return self._encode_image(patches, *vit_grid[0])
+
+    def _encode_image(self, patches, n_vit_h, n_vit_w):
+        return self.vision(patches, n_vit_h, n_vit_w)
+
+
+class VisualInterface(unittest.TestCase):
+    def rig(self, model):
+        q4 = model == 'q4'
+        root, tower = (Root(), Tower()) if q4 else (LinearRoot(), LinearTower())
+        tower.patch_embed = Patch(q4)
+        if q4:
+            root.visual = tower
+        else:
+            root.vision = tower
+            tower.blocks = nn.ModuleList([Block()])
+            tower.blocks[0].norm1 = nn.RMSNorm(4)
+        path = Path(self.enterContext(TemporaryDirectory())) / 'upstream.py'
+        modules = {
+            visual.QMODEL: NS(Qwen4ExpForConditionalGeneration=Root),
+            visual.QTOWER: NS(Qwen3_VisionTransformer=Tower, Qwen3_VisionPatchEmbed=Patch),
+            visual.QBASE: NS(Conv3dLayer=Conv), visual.QCONV: NS(AscendConv3dLayer=Conv),
+            visual.VROOT: NS(AscendDeepseekV41ForCausalLM=LinearRoot),
+            visual.VTOWER: NS(DeepseekV41ViT=LinearTower, DeepseekV41PatchEmbed=Patch),
+            'vllm.distributed.parallel_state': NS(get_tp_group=lambda: NS(ranks=[4], rank_in_group=0, world_size=1)),
+        }
+        for name in SOURCES[model]:
+            modules[name].__file__ = str(path)
+        self.enterContext(patch.dict(sys.modules, modules))
+        generation = 'v2' if q4 else 'v1'
+        runner_cls = type('Runner', (NS,), {'__module__': f'vllm_ascend.worker.{generation}.model_runner'})
+        mm = NS(get_limit_per_prompt=lambda kind: 1)
+        family = 'qwen4_moe' if q4 else 'deepseek_v41'
+        architecture = 'Qwen4MoeForConditionalGeneration' if q4 else 'DeepseekV41ForCausalLM'
+        cfg = NS(multimodal_config=mm, hf_config=NS(model_type=family, architectures=[architecture]),
+                 hf_text_config=NS(model_type=family+'_text'))
+        layout = (dict(encoder_cache=NS(encoder_outputs={}, mm_features={}), prepare_inputs=lambda: None)
+                  if q4 else dict(encoder_cache={}, _prepare_inputs=lambda: None, tmp_encoder_cache={},
+                                  cpu_encoder_cache={}, cached={}, _pending_encoder_cache_copies=[]))
+        runner = runner_cls(model=root.eval(), reset_encoder_cache=lambda: None,
+                            vllm_config=NS(model_config=cfg), **layout)
+        identity = dict(rank=4, tp=[4], boot='a', ep=None, profile=model, hardware='cpu',
+                        plugin=False, runtime={}, versions={}, measure=False, software=dict(sha256='b'*64))
+        return runner, identity, tower, path
+
+    def test_source_is_diagnostic_but_actual_calls_are_still_required(self):
+        for model in ('q4', 'v41'):
+            runner, identity, _, path = self.rig(model)
+            contract = CONTRACTS[PATCH_CAST]
+            records = []
+            for comment in (None, '# old', '# unrelated edit'):
+                if comment:
+                    path.write_text(comment, encoding='utf8')
+                site, module, adapter = visual.candidate(runner, identity, contract.role)
+                validate_group([site], [4], contract)
+                self.assertNotIn('sources', site['dispatch'])
+                self.assertEqual(set(site['upstream']['unverified']), set(SOURCES[model]))
+                records.append(site)
+            self.assertEqual(len({s['witness'] for s in records}), 1)
+            self.assertEqual(len({next(iter(s['upstream']['measured'].values())) for s in records}), 3)
+            obj = adapter(runner, module, None, contract)
+            obj.attach()
+            try:
+                self.assertEqual(obj.report()['readers'], 0)
+                x = torch.randn((2, 3, 2, 16, 16) if model == 'q4' else (2, 12))
+                args = (x,) if model == 'q4' else (x, [[1, 2]], None, None)
+                with torch.inference_mode():
+                    runner.model._process_image_input(*args)
+                self.assertEqual(obj.report()['readers'], 1)
+            finally:
+                obj.detach()
+            self.assertEqual(site['operands'], adapter.operands(module))
+            runner.prepare_inputs = runner._prepare_inputs = None
+            with self.assertRaisesRegex(ValueError, 'PATCH_RUNNER'):
+                visual.candidate(runner, identity, contract.role)
+
+    def test_drift_in_the_required_call_layout_or_operator_is_not_a_warning(self):
+        runner, _, tower, _ = self.rig('q4')
+        conv = tower.patch_embed.proj
+        for obj, key, value, error in (
+                (Tower, 'forward', lambda self, x, unrelated: x, 'PATCH_CALL'),
+                (conv, '_forward_method', conv._forward_conv, 'PATCH_CONV_LAYOUT'),
+                (tower.patch_embed, 'patch_size', 8, 'PATCH_CONV_LAYOUT'),
+                (torch.nn.functional, 'conv3d', None, 'PATCH_CONV_OPERATOR')):
+            with self.subTest(key=key), patch.object(obj, key, value), self.assertRaisesRegex(ValueError, error):
+                visual.inspect_tower(runner.model, 'q4')
+        runner.model.second = conv
+        with self.assertRaisesRegex(ValueError, 'PATCH_PROJECTION_ALIAS'):
+            visual.inspect_tower(runner.model, 'q4')
+        runner, _, tower, _ = self.rig('v41')
+        with patch.object(nn.RMSNorm, 'forward', lambda self, x, more: x), self.assertRaisesRegex(ValueError, 'PATCH_CALL'):
+            visual.inspect_tower(runner.model, 'v41')
+        with patch.object(torch.nn.functional, 'linear', None), self.assertRaisesRegex(ValueError, 'PATCH_LINEAR_OPERATOR'):
+            visual.inspect_tower(runner.model, 'v41')
 
 
 class VisualAdmission(unittest.TestCase):
