@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import sys
 from .b3_cli import main as cli_main
+from .b3_display import sampling_help
 from .records import section,unsection
 from .b3_public_names import PUBLIC,row_filter,command_catalogue
 
@@ -34,16 +35,18 @@ def cfe_text(names=NAMES, *, resident_task=None):
 
 
 def main(argv=None, *, names=NAMES, transport=None, resident_task=None):
-    p=argparse.ArgumentParser(prog='dcatpfi-registry');commands=p.add_subparsers(dest='action',required=True)
+    help_text=sampling_help(names,sys.argv[1:] if argv is None else argv)
+    p=argparse.ArgumentParser(prog='dcatpfi-registry',epilog=help_text)
+    commands=p.add_subparsers(dest='action',required=True)
     for action in ('list','show','enable','status','disable'):
-        q=commands.add_parser(action)
+        q=commands.add_parser(action,epilog=help_text)
         if action in ('show','enable','disable'):q.add_argument('mechanism')
         if action=='enable':
             q.add_argument('--layers');q.add_argument('--module-glob')
         if action=='status':q.add_argument('mechanism',nargs='?')
         if action=='list':
             q.add_argument('--all',action='store_true');q.add_argument('--class',dest='row_class')
-    q=commands.add_parser('export-cfe');q.add_argument('--output',required=True)
+    q=commands.add_parser('export-cfe',epilog=help_text);q.add_argument('--output',required=True)
     q.add_argument('--paired-field',action='store_true',help='生成当前专用任务的字面 CFE 与命令清单，输出必须为新目录')
     a=p.parse_args(argv)
     if a.action=='export-cfe':

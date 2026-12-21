@@ -9,7 +9,7 @@ import sys
 import urllib.request
 import urllib.error
 import uuid
-from .b3_display import description,location,service_query,variant_label
+from .b3_display import description,location,service_query,variant_label,sampling_help
 from .b3_public_names import PUBLIC,internal_name,row_filter,command_catalogue
 from fault_injection.b3.environment import aggregate
 
@@ -45,10 +45,10 @@ def refusal_reasons(rows, fallback=None):
     return '；'.join(reasons) or str(fallback or '详情中列出原因')
 
 
-def parse(argv):
+def parse(argv, *, names=None):
     words=shlex.split(argv[0]) if len(argv)==1 else argv
     if words==['list','fault']:words=['list']
-    parser=argparse.ArgumentParser(prog='dcat')
+    parser=argparse.ArgumentParser(prog='dcat',epilog=sampling_help(names,words))
     parser.add_argument('verb',choices=('list','show','inject','query','clean'))
     parser.add_argument('name',nargs='?')
     parser.add_argument('--row',type=int)
@@ -108,11 +108,19 @@ def execute(values,request):
     def match_sampler(result):
         if sampling and not result['exit_code']:
             from .b3_public_names import sampling_choice
-            actual=sampling_choice([r['value'].get('recipe') or {} for r in result['ranks']])
-            if actual!=sampling and not getattr(values,'compat',False):
+            recipes=[r['value'].get('recipe') or {} for r in result['ranks']]
+            actual=sampling_choice(recipes)
+            # An old name can follow a consistent binding. If identity is lost,
+            # keep only the original expected-key recovery path available.
+            compat=getattr(values,'compat',False)
+            recovering=values.verb=='clean' and result.get('active_key')
+            if actual!=sampling and not (compat and (actual or recovering)):
                 return dict(exit_code=4,code='SERVICE_SAMPLER_MISMATCH' if actual else
                             'SERVICE_SAMPLER_UNRESOLVED',applicable_command=actual,state_unchanged=True)
             result['applicable_command']=actual
+            # source_metadata describes command syntax, not the active binding.
+            field='reported_sampling' if values.verb=='show' else 'bound_sampling'
+            result[field]={k:recipes[0][k] for k in ('primitive_id','semantic_version','mode')} if actual else None
         return result
     if values.verb in ('query','clean') and values.name:
         status=request('status',{})
@@ -142,6 +150,7 @@ def execute(values,request):
     result=request(action,payload)
     if sampling and values.verb=='clean':
         result['applicable_command']=status.get('applicable_command')
+        result['bound_sampling']=status.get('bound_sampling')
     return match_sampler(result) if values.verb=='show' else result
 
 
@@ -171,8 +180,10 @@ def render(values,result):
     if result.get('ledger_view') is not None:return result['ledger_view']
     lines=_render(values,result)
     if (result.get('source_metadata') or {}).get('alias_of'):
-        lines.append('兼容名仅按指数噪声开启。查询和清理沿用已有绑定。')
+        lines.append('兼容名 '+values.name+' 仅按指数噪声开启。查询和清理沿用已有绑定。')
         if result.get('applicable_command'):lines.append('当前机理入口 '+result['applicable_command'])
+        elif values.verb=='clean' and 'bound_sampling' in result:
+            lines.append('原绑定的采样机理未核实，清理回执不证明机理。')
     rows=result.get('ranks',[])
     if values.verb in ('show','inject'):
         warnings=[]
@@ -205,6 +216,8 @@ def _drained_unchanged(result):
 
 def _render(values,result):
     code=result['exit_code'];name=values.name or 'B.3'
+    if not code and (result.get('source_metadata') or {}).get('alias_of'):
+        name=result.get('applicable_command') or name
     if code:
         if result.get('code')=='RESTART_REQUIRED' and result.get('restart_required') is True:
             confirmed=(result.get('stop_proven') is True and result.get('traffic_released') is False
@@ -321,7 +334,7 @@ def _render(values,result):
 
 
 def main(argv=None, *, transport=None, names=None):
-    values=parse(sys.argv[1:] if argv is None else argv)
+    values=parse(sys.argv[1:] if argv is None else argv,names=names)
     discovery=getattr(values,'discovery',None)
     base=os.environ.get('DCAT_B3_URL','http://127.0.0.1:18949')
     try:
@@ -360,7 +373,9 @@ def main(argv=None, *, transport=None, names=None):
         except Exception as error:result=dict(exit_code=5,code=str(error),control_transport_error=True)
         result['public_name']=values.name
         result['source_metadata']=catalogue.get(values.name)
-        if values.verb=='list':result['public_catalogue']={n:e for n,e in catalogue.items() if values.row is None or values.row in e['source_rows']}
+        if values.verb=='list':
+            result['public_catalogue']={n:e for n,e in catalogue.items() if 'alias_of' not in e
+                                        and (values.row is None or values.row in e['source_rows'])}
     try:
         if discovery is None and not (os.environ.get('DCAT_CAPABILITY_DEPLOYMENT') and values.verb in ('list','show')):
             result['ledger_view']=record_result(values,result)

@@ -89,6 +89,21 @@ GENERIC_MODES = {
 }
 
 
+def sampling_help(names, argv):
+    """Describe only the sampler commands exposed by the selected entry."""
+    if not names or not any(arg in ('-h','--help') for arg in argv):
+        return None
+    from .b3_public_names import SAMPLING_COMPAT, command_catalogue
+    catalogue=command_catalogue(names)
+    alias=catalogue.get(SAMPLING_COMPAT,{}).get('alias_of')
+    if not alias:
+        return None
+    choices='、'.join(f"{name} ({item['sampling']['semantic_version']})"
+                     for name,item in catalogue.items() if 'sampling' in item and 'alias_of' not in item)
+    return (f'第 24 行可选 {choices}。请按实例的采样路径显式选择。'
+            f'旧名 {SAMPLING_COMPAT} 仅按 {alias} 开启，查询与清理沿用已有绑定。')
+
+
 def variant_label(rows):
     """Display only the identity supplied consistently by the service."""
     recipes = [r.get('recipe') or {} for r in rows]
@@ -248,7 +263,8 @@ def location(definition, rank_values):
         label = {'expert_capacity':'专家合并', 'expert_routing':'专家路由', 'mlp_output':'MLP 输出',
                  'image_patches':'图块投影', 'attention_key_mass':'注意力分母', 'residual_destination':'残差实参', 'matmul_inputs':'矩阵乘操作数',
                  'projection_output':'投影输出', 'vocabulary':'词表投影', 'head_reduction':'词表投影', 'shared_gate':'共享专家门控',
-                 'main_cache':'主缓存', 'alias':'状态视图', 'norm':'归一化', 'rotary':'旋转位置'
+                 'main_cache':'主缓存', 'alias':'状态视图', 'norm':'归一化', 'rotary':'旋转位置',
+                 'sampler':'采样器'
                  }.get(definition.get('role'),'量化投影')
     else:
         label = SCOPES[definition['scope']]
