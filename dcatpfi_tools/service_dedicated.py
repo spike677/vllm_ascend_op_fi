@@ -257,7 +257,8 @@ class PairedControl:
         require(getattr(self,'ep_snapshots',False)==ep_w13(),'DEDICATED_EP_DRIFT')
         if producers():
             require(v41_queries() is getattr(self,'v41',False),'QUERY_PROFILE_DRIFT')
-        require(getattr(self,'combined',False)==combined(),'COMBINED_TASK_DRIFT')
+        require(getattr(self,'combined',False)==combined()
+                and (not combined() or self._combined_scope == scope()),'COMBINED_TASK_DRIFT')
         if combined() and action=='enable':
             # A filtered command must never acquire the union's permission.
             if type(payload) is not dict or 'target_filter' in payload:
@@ -286,7 +287,9 @@ class PairedControl:
             return await reference(self,action,payload)
         reply=await Controller.command(self,action,payload)
         if action=='enable' and combined() and type(payload) is dict and payload.get('name') in scope() and getattr(self,'combined_startup',None):
-            reply['combined_startup']=self.combined_startup
+            summary = getattr(self,'combined_by_name',{}).get(payload['name'], self.combined_startup)
+            if summary['name'] == payload['name']:
+                reply['combined_startup'] = summary
         if action=='clean' and getattr(self,'ep_layers',False):
             return stack_clean_response(reply,members=self.members if getattr(self,'pair',None) else None)
         return reply
@@ -295,7 +298,11 @@ class PairedControl:
         # Controller.command serializes operations, including this complete read.
         if action!='status' or not self.current:
             reply=await Controller.inspect(self,action,payload)
-            summary=getattr(self,'combined_startup',None)
+            by_name = getattr(self,'combined_by_name',{})
+            summary = (by_name.get(payload.get('name')) if by_name and action == 'inspect'
+                       else getattr(self,'combined_startup',None))
+            if action == 'list' and len(by_name) > 1:
+                reply['combined_by_name'] = by_name
             if summary and (action=='list' or action=='inspect' and payload.get('name')==summary['name']):
                 reply['combined_startup']=summary
             return reply
@@ -430,6 +437,7 @@ class PairedControl:
         self.ep_routing=ep_routes()
         self.ep_layers=ep_layers()
         self.combined=combined()
+        self._combined_scope=scope() if self.combined else ()
         from .service_resident_recheck import declared
         self.recheck_reference=declared()
         self.resident=ep_resident()
@@ -507,11 +515,16 @@ class PairedControl:
     def _describe_combination(self):
         reports=getattr(self.d,'combined_startup',None)
         if reports is not None:
-            from .service_combined import assess
-            self.combined_startup=assess(reports,self.owners,self.identity)
-            if self.combined and self.combined_startup.get('binding'):
-                self.combined_startup.update(execution_scope='bound_visible_producers',
-                                             reason='COMBINED_REQUIRES_CURRENT_GRANT')
+            from .service_combined import assess, names, saturation
+            self.combined_by_name = {n: assess(reports, self.owners, self.identity, n)
+                                     for n in names()}
+            self.combined_startup = self.combined_by_name[saturation()]
+            for name, result in self.combined_by_name.items():
+                if self.combined and result.get('binding'):
+                    from fault_injection.b3.service_catalogue import CONTRACTS
+                    result.update(execution_scope=('bound_borrowed_inputs' if CONTRACTS[name].mode == 'previous'
+                                                   else 'bound_visible_producers'),
+                                  reason='COMBINED_REQUIRES_CURRENT_GRANT')
 
     def join_ep(self,rows,key):
         """Missing read evidence never takes the cleanup path away."""
@@ -652,7 +665,7 @@ class PairedControl:
             try:
                 if getattr(self,'combined',False):
                     from .service_combined import selection
-                    sites[name]=selection(self,records)
+                    sites[name]=selection(self,records,name)
                     continue
                 if getattr(self,'resident',False):
                     from .service_ep_resident import review_sites
@@ -999,7 +1012,7 @@ class PairedControl:
         elif admitted and enable and paired_producers:
             from .service_combined import verify_prepared
             try:
-                verify_prepared(prepared,ev['discovery'],self.owners)
+                verify_prepared(prepared,ev['discovery'],self.owners,name)
             except (ValueError,RuntimeError,TypeError,KeyError) as exc:
                 admitted=False
                 ev['first_refusal']=dict(error='COMBINED_PREPARATION '+str(exc)[:120])

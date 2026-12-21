@@ -96,14 +96,14 @@ def site_recipe(controller, name, identity, selected):
         check(pinned and pinned['site']==site and controller.current is selected, 'SERVICE_READER_SCOPE')
         readers=pinned['readers']
     if getattr(controller,'combined',False):
-        from .service_combined import saturation
-        from .service_dedicated_worker import COMBINED_SITE
-        check(name==saturation() and site==COMBINED_SITE and readers['qsa'] and readers['expert'],
+        from .service_combined import site as bound_site
+        check(site==bound_site(name) and readers['qsa'] and readers['expert'],
               'COMBINED_READER_SCOPE')
         result.update(consumer_role=PROJECTION.consumer,reader_bindings=readers,
                       consumer=','.join(sorted({result['consumer'],*readers['expert']['w13'],
                                                readers['expert']['w2']})),
-                      execution_scope='bound_visible_producers',uncovered=readers['missing'])
+                      execution_scope=('bound_borrowed_inputs' if CONTRACTS[name].mode == 'previous'
+                                       else 'bound_visible_producers'),uncovered=readers['missing'])
         return result
     if getattr(controller,'ep_routing',False):
         from fault_injection.b3.service_expert_binding import ROUTE_NAMES, routing_reader

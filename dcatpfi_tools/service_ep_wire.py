@@ -20,9 +20,12 @@ def _check(ok):
 
 def _combined_reports(action, result, summary):
     """Only page the expert frames of one already reconciled activation."""
-    from .service_combined import saturation
+    from .service_combined import SUPPORTED
     key = summary['key']
-    _check(key[3]==saturation() and type(key[2]) is int and key[2]>0 and key[1]
+    # The CLI may be running outside the serving environment. Validate the
+    # returned activation rather than reselecting a task in the client.
+    _check(type(key) is list and len(key)==4 and key[3] in SUPPORTED
+           and type(key[2]) is int and key[2]>0 and key[1]
            and summary['operation'] and summary['binding'] and summary['qualification_granted'] is False)
     if action=='status':
         rows=result['ranks']
