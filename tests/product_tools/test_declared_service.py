@@ -48,8 +48,8 @@ class Declared(TestCase):
         selected=self.select(self.doc)
         self.assertEqual(default[1]['models']['q4'],model.plans.installed()[1]['models']['q4'])
         self.assertEqual(model.plans.installed()[0],selected.receipt['digest'])
-        self.assertEqual(len(worker.scope()),8)
-        self.assertEqual(sum(map(worker.selected_text,worker.scope())),1)
+        self.assertEqual(len(worker.scope()),12)
+        self.assertEqual(sum(map(worker.selected_text,worker.scope())),5)
         self.file.write_bytes(b'bad')
         self.assertIs(model.service(),selected)
         ids=[dict(model_release=deepcopy(selected.receipt)) for _ in range(4)]
@@ -126,12 +126,13 @@ class Declared(TestCase):
         rows,summary=read()
         self.assertEqual(summary['model_release'],active.receipt)
         self.assertEqual(set(worker.scope()),{r['internal'] for r in rows})
-        self.assertEqual([r['task'] for r in rows].count('q4-dp-text'),1)
-        self.assertEqual(summary['actions'],24)
+        self.assertEqual([r['task'] for r in rows].count('q4-dp-text'),5)
+        self.assertEqual(summary['actions'],36)
         self.assertEqual({r['public'] for r in rows},
                          {'quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
                           'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
-                          'quant.scale_transfer_corruption','norm.output_gain'})
+                          'quant.scale_transfer_corruption','norm.output_gain','norm.variance_under',
+                          'norm.variance_over','rope.position_row_swap','rope.position_clip'})
         self.assertFalse(summary['qualification_granted'])
         path=folder/'commands.json'
         doc=json.loads(path.read_bytes())
@@ -161,24 +162,26 @@ class Declared(TestCase):
         # Bind the text sites *after* pinning the selected manifest. Source
         # geometry happens to agree, but an installed resource has its own digest.
         case.inv=[adapter.Inventory(r,x) for r,x in zip(case.runners,original,strict=True)]
-        norm_sites=case.review(NORMALIZE)
+        text_sites={n:case.review(n) for n in adapter.NAMES}
         view=field.apis[0]
         view['model_release']=release
         rows=commands.records(set(service_public_names(model='q4')))
         plan=dict(task='model.1',model_release=release)
         # Independently model all declared operations on one synthetic boot. The
         # miniature projection/text fixtures supply the per-operator facts.
-        for member,text,identity,site in zip(view['identity'],case.ids,view['sites'],
-                                            norm_sites,strict=True):
+        for i,(member,text,identity) in enumerate(zip(view['identity'],case.ids,view['sites'],strict=True)):
             member.update(runtime=text['runtime'],model_release=release)
-            site['witness']=adapter._witness(member,site)
-            identity['sites']={NORMALIZE:site}
+            identity['sites']={}
+            for n,records in text_sites.items():
+                site=records[i]
+                site['witness']=adapter._witness(member,site)
+                identity['sites'][n]=site
         self.enterContext(patch.object(fixture.scope,'installed',side_effect=fixture.release))
         self.enterContext(patch('fault_injection.b3.service_projection_plan.installed',
                                 side_effect=fixture.release))
         for row in rows:
             name=row['internal']
-            if name==NORMALIZE:
+            if name in text_sites:
                 continue
             samples=facts(name).case.view['sites']
             for x,item,source in zip(view['identity'],view['sites'],samples,strict=True):
@@ -193,7 +196,7 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),8)
+        self.assertEqual(len(result['entries']),12)
         self.assertEqual(len(result['members']),4)
         self.assertFalse(result['write_permitted'] or result['consumption_proven'])
         self.assertEqual(result['entries']['norm.output_gain']['protocol'],'q4-dp-text')
@@ -201,8 +204,11 @@ class Declared(TestCase):
                        lambda v:v['identity'][2].pop('model_release'),
                        lambda v:v['sites'][1]['sites'].pop(NORMALIZE),
                        lambda v:v['sites'][2]['sites'][NORMALIZE].update(permit='stale'),
+                       lambda v:v['sites'][2]['sites'].pop('b3.row6.position_clip'),
+                       lambda v:v['sites'][0]['sites']['b3.row30.norm_variance_under']['dispatch'].update(
+                           name='b3.row30.norm_variance_over'),
                        lambda v:v['sites'][0]['sites'][NORMALIZE]['dispatch'].update(manifest='0'*64),
-                       lambda v:v['sites'][3]['sites'][name].pop('expert')):
+                       lambda v:v['sites'][3]['sites']['b3.row9.quant_saturation'].pop('expert')):
             snapshot=deepcopy(view)
             mutate(snapshot)
             with self.assertRaises((KeyError,ValueError)):
@@ -267,12 +273,19 @@ class Declared(TestCase):
             state=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                  protocol='q4-combined',exercise=cases.BOUND_CYCLES))
         self.assertEqual(state['EXERCISES'],[cases.BOUND_NAMES[0],state['NORM'],*cases.BOUND_NAMES[1:]])
-        self.assertEqual(set(state['EXERCISES']),set(worker.scope())-set(cases.QUANT_NAMES))
+        self.assertEqual(set(state['EXERCISES']),set(worker.scope())-
+                         set(cases.QUANT_NAMES)-set(cases.TEXT_DELTA_NAMES))
         with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
             extra=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                   protocol='q4-combined',exercise=cases.QUANT_DELTA))
         self.assertEqual(tuple(extra['EXERCISES']),cases.QUANT_NAMES)
-        self.assertEqual(set(state['EXERCISES'])|set(extra['EXERCISES']),set(worker.scope()))
+        with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
+            text=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
+                                 protocol='q4-combined',exercise=cases.TEXT_DELTA))
+        self.assertEqual(tuple(text['EXERCISES']),cases.TEXT_DELTA_NAMES)
+        self.assertEqual(set(state['EXERCISES'])|set(extra['EXERCISES'])|
+                         set(text['EXERCISES']),set(worker.scope()))
+        self.assertFalse((set(state['EXERCISES'])|set(extra['EXERCISES']))&set(text['EXERCISES']))
         self.assertFalse(set(state['EXERCISES'])&set(extra['EXERCISES']))
         self.assertNotIn('DCAT_DEDICATED_TASK',os.environ)
 
@@ -312,7 +325,7 @@ class Declared(TestCase):
             single=False
             current=None
             combined=grouped=ep_temporary=True
-            projection_names=set(worker.scope())-{NORMALIZE}
+            projection_names={n for n in worker.scope() if not worker.selected_text(n)}
             identity,owners,members,boots=case.ids,case.owners,case.rank,case.boots
             async def rpc(self,*_,**kw):
                 return [dict(rank=r,sites={NORMALIZE:v}) for r,v in zip(self.members,rows)]
@@ -326,3 +339,14 @@ class Declared(TestCase):
         self.assertEqual(query['readers'],1)
         self.assertEqual(rpc.stop(),query)
         self.assertTrue(torch.equal(baseline,rpc.runner.execute_model(batch())[0]))
+        for generation,n in enumerate(('b3.row6.position_clip','b3.row22.position_row_swap',
+                                       'b3.row30.norm_variance_over','b3.row30.norm_variance_under'),2):
+            self.assertTrue(worker.selected_text(n))
+            self.assertFalse(grouped_recipe(Control(),n))
+            rpc.grant(n,generation)
+            rpc.start()
+            self.assertFalse(torch.equal(baseline,rpc.runner.execute_model(batch())[0]),n)
+            observed=rpc.rpc.dcat_service('status',dict(boots=case.boots))['report']
+            self.assertEqual(observed['readers'],1)
+            self.assertEqual(rpc.stop(),observed)
+            self.assertTrue(torch.equal(baseline,rpc.runner.execute_model(batch())[0]))

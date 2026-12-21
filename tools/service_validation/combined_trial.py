@@ -29,7 +29,9 @@ def check_order(results, *, text=None, delta=False):
     """Validate each completed prefix before advancing to another activation."""
     require(type(delta) is bool and not (delta and text),'BOUND_DELTA_GRANT')
     planned=list(cases.QUANT_NAMES if delta else cases.BOUND_NAMES)
-    if text:
+    if text==cases.TEXT_DELTA_NAMES:
+        planned=list(text)
+    elif text:
         require(text=='b3.row18.norm_output','BOUND_TEXT')
         planned.insert(1,text)
     sequence = [(name, entry) for name in planned for entry in ('dcat', 'dcatpfi-registry')]
@@ -42,7 +44,7 @@ def check_order(results, *, text=None, delta=False):
         require(service and active['owner'] and type(key[2]) is int and key[2] > last
                 and key == [service, active['owner'], key[2], name]
                 and active['name'] == row['name'] == name and row['entry'] == entry
-                and row['audit'] is True and (row['continued'] is True if name==text
+                and row['audit'] is True and (row['continued'] is True if name==text or text==cases.TEXT_DELTA_NAMES
                                                else row['same_instance_combined'] is True),
                 'BOUND_SEQUENCE')
         last = key[2]

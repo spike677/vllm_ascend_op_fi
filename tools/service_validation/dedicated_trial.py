@@ -39,16 +39,18 @@ EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
 EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
 COMBINED=PROFILE.get('protocol')=='q4-combined'
 DELTA=PROFILE.get('exercise')==cases.QUANT_DELTA
-BOUND=DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
+TEXT_DELTA=PROFILE.get('exercise')==cases.TEXT_DELTA
+BOUND=TEXT_DELTA or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
 require(not BOUND or COMBINED and 'DCAT_DEDICATED_TASK' not in os.environ,'BOUND_TASK')
 from fault_injection.b3.service_model_manifest import service as model_service, check_members
 RELEASE=model_service(check_request=True)
 require((RELEASE is not None)==Path('/trial/q4.model.json').exists() and
         (RELEASE is None or BOUND),'MODEL_RELEASE_SCOPE')
-require(not DELTA or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
+require(not (DELTA or TEXT_DELTA) or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
 NORM='b3.row18.norm_output' if RELEASE else ''
 if RELEASE:
     from fault_injection.b3 import service_text_replica as local_text
+    from dcatpfi_tools.service_dedicated_worker import selected_text
 SOAK=PROFILE.get('exercise')==cases.SATURATION_SOAK
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
@@ -203,10 +205,15 @@ if NUMERIC:
     from fault_injection.b3.service_catalogue import CONTRACTS
     EXERCISES=select(PROFILE,os.environ['DCAT_DEDICATED_TASK'],CONTRACTS)
     require(set(EXERCISES)<=set(ORDER),'MEASURE_SCOPE')
-if RELEASE and not DELTA:
+DECLARED_TEXT=({n:k for k,v in service_public_names().items()
+                if (n:=v['internal_name']) in local_text.NAMES and selected_text(n)}
+               if RELEASE else {})
+if RELEASE:
+    require(NORM in DECLARED_TEXT and (not TEXT_DELTA or
+            set(DECLARED_TEXT)=={NORM,*cases.TEXT_DELTA_NAMES}),'TEXT_RELEASE_ORDER')
+if RELEASE and not (DELTA or TEXT_DELTA):
     require(tuple(EXERCISES)==cases.BOUND_NAMES and NORM in local_text.NAMES,'MODEL_RELEASE_ORDER')
     EXERCISES=[EXERCISES[0],NORM,*EXERCISES[1:]]
-    NORM_PUBLIC,=[k for k,v in service_public_names().items() if v['internal_name']==NORM]
 RUN=secrets.token_hex(16)
 ROOT=Path('/tmp')/RUN
 SOCKET=ROOT/'control.sock'
@@ -424,11 +431,12 @@ def check():
                                     plan_scope=plan['development']['v41_dummy']['scope'],
                                     devices_used=False,qualification_granted=False))
         if RELEASE:
-            require(set(dp.scope())=={*ORDER,NORM} and digest==RELEASE.receipt['digest']
-                    and (tuple(EXERCISES)==cases.QUANT_NAMES if DELTA else set(EXERCISES)<={*ORDER,NORM})
+            require(set(dp.scope())=={*ORDER,*DECLARED_TEXT} and digest==RELEASE.receipt['digest']
+                    and (tuple(EXERCISES)==cases.TEXT_DELTA_NAMES if TEXT_DELTA else
+                         tuple(EXERCISES)==cases.QUANT_NAMES if DELTA else set(EXERCISES)<={*ORDER,NORM})
                     and callable(local_text.verify_sites),'MODEL_RELEASE_AXES')
             save('model-release',RELEASE.receipt)
-        require(set(dp.scope())-({NORM} if RELEASE else set())==set(ORDER)=={x['name'] for x in reviewed}
+        require(set(dp.scope())-set(DECLARED_TEXT)==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==({} if COMBINED else dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
                                            '*.0.mlp.experts.routed_experts' if EP_PACKETS and not (EP_STACK or EP_ROUTES) else
                                            '*.mlp.experts.routed_experts' if GROUPED or EP_INPUTS else
@@ -495,7 +503,7 @@ def check():
     if BOUND:
         images=cases.images()
         for n in EXERCISES:
-            if n==NORM:
+            if n in DECLARED_TEXT:
                 for i in {i for wave in cases.text_waves(n) for i in wave}:
                     ChatCompletionRequest.model_validate(cases.text_request(i,length=TEXT_LENGTH,variant=n))
                 continue
@@ -503,8 +511,10 @@ def check():
                 request=ChatCompletionRequest.model_validate(cases.bound_request(images,n,i))
                 require(request.return_token_ids and request.max_tokens==4 and request.temperature==0
                         and request.ignore_eos and request.seed==42,'BOUND_REQUEST')
+        if TEXT_DELTA:
+            save('bound-text',{n:cases.text_hashes(n,length=TEXT_LENGTH) for n in EXERCISES})
         save('bound-waves',{n:dict(indices=cases.bound_waves(n),hashes=cases.bound_hashes(images,n))
-                            for n in EXERCISES if n!=NORM})
+                            for n in EXERCISES if n not in DECLARED_TEXT})
     if ROUTE_WAVES:
         images=cases.images()
         for i in range(8):
@@ -593,9 +603,9 @@ def infer(label,indices,*,previous=False,variant=None):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else TEXT_LENGTH
     def one(index):
-        payload=(cases.bound_request(images,variant,index) if BOUND and variant!=NORM and label!='warmup'
+        payload=(cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_TEXT and label!='warmup'
                  else cases.saturation_request(images,index) if SOAK and label!='warmup'
-                 else cases.text_request(index,length=length,variant=variant) if DP_TEXT or variant==NORM else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
+                 else cases.text_request(index,length=length,variant=variant) if DP_TEXT or variant in DECLARED_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
                  else cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
                  else cases.previous_request(images[index],index) if previous and label!='warmup'
@@ -693,7 +703,7 @@ def authorize():
     for n in selected:
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
-        if DP_TEXT or n==NORM:
+        if DP_TEXT or n in DECLARED_TEXT:
             verify_sites=local_text.verify_sites
             from fault_injection.b3.service_snapshot_ownership import Owners
             require(all(x.get('candidate_only') is True and x.get('reason')=='DP2_READ_ONLY'
@@ -766,9 +776,9 @@ def authorize():
 def exercise(n,registry):
     from functools import partial
     request=partial(infer,variant=n)
-    text_case=DP_TEXT or n==NORM
+    text_case=DP_TEXT or n in DECLARED_TEXT
     projection=COMBINED and not text_case
-    name=NORM_PUBLIC if n==NORM else PUBLIC[n]
+    name=DECLARED_TEXT[n] if n in DECLARED_TEXT else PUBLIC[n]
     label=('cfe-' if registry else 'dcat-')+name.split('.')[-1]
     prog='dcatpfi-registry' if registry else 'dcat'
     selector=section(name) if registry else name
@@ -1158,7 +1168,8 @@ def run():
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))
                     if BOUND:
-                        combined_trial.check_order(done, text=NORM if not DELTA else None, delta=DELTA)
+                        combined_trial.check_order(done, text=cases.TEXT_DELTA_NAMES if TEXT_DELTA else
+                                                   NORM if not DELTA else None, delta=DELTA)
             if BOUND:
                 require(len(done)==2*len(EXERCISES),'BOUND_COUNT')
         idle('ending')

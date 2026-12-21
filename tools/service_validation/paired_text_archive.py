@@ -94,18 +94,31 @@ def declared_scope(read, profile, installation):
     require(pre['software']['sha256']==installation and not pre['devices_used']
             and not pre['plugin'] and not pre['trial'],'DECLARED_REPLAY_INSTALL')
     delta=profile['exercise']==cases.QUANT_DELTA
-    names=cases.BOUND_NAMES+cases.QUANT_NAMES if delta else cases.BOUND_NAMES
+    text_delta=profile['exercise']==cases.TEXT_DELTA
+    names=cases.BOUND_NAMES+cases.QUANT_NAMES if delta or text_delta else cases.BOUND_NAMES
     all_names=worker.scope()
-    text,=[n for n in all_names if worker.selected_text(n)]
+    text='b3.row18.norm_output'
+    authorized_text={text,*cases.TEXT_DELTA_NAMES} if text_delta else {text}
+    require({n for n in all_names if worker.selected_text(n)}==authorized_text,
+            'DECLARED_REPLAY_TEXT_INVENTORY')
     aliases={r['internal_name']:k for k,r in service_public_names().items() if r['internal_name'] in all_names}
-    require(set(aliases)==set(all_names)=={*names,text}
+    require(set(aliases)==set(all_names)=={*names,*authorized_text}
             and pre['variants']=={n:aliases[n] for n in names},'DECLARED_REPLAY_SCOPE')
     specs=combined_trial.contracts(selected.package['contracts'], names, pre['variants'])
     manifest=json.loads(read('check/producer-scope.json'))
     require(manifest==dict(contracts=specs,manifest=digest,filter={},devices_used=False,
                            qualification_granted=False),'DECLARED_REPLAY_OPERATIONS')
-    plans=combined_review.bound_plans(profile,json.loads(read('in/images.json')),
-                                      json.loads(read('check/bound-waves.json')))
+    record=json.loads(read('check/bound-waves.json'))
+    if text_delta:
+        require(profile['protocol']=='q4-combined' and profile['api_count']==1
+                and profile['model']=='q4' and record=={}
+                and json.loads(read('check/bound-text.json'))=={
+                    n:cases.text_hashes(n) for n in cases.TEXT_DELTA_NAMES},'DECLARED_TEXT_PLAN')
+        text=cases.TEXT_DELTA_NAMES
+        aliases={n:aliases[n] for n in text}
+        plans={}
+    else:
+        plans=combined_review.bound_plans(profile,json.loads(read('in/images.json')),record)
     if delta:
         # Discovery covers both cohorts. This grant covers only the new
         # temporary operations. No projection/text from the earlier trial.
@@ -165,7 +178,7 @@ def review_declared(window):
         label=('cfe-' if registry else 'dcat-')+public.split('.')[-1]
         require(doc(label+'-result')==entry and entry['public']==public and
                 entry['owner']==doc(label+'-open')['active_key'],'DECLARED_REPLAY_ORDER')
-        if name==text:
+        if name==text or text==cases.TEXT_DELTA_NAMES and name in text:
             row=pt.cycle(doc,window.views,grant,name,public,program,owners)
             pt.audit(doc(label+'-paired-base-idle'),window.views)
             answers=[a for wave in row['waves'] for a in wave['answers']]
