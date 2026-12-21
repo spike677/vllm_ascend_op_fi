@@ -37,6 +37,18 @@ class Receipts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'EP_DETAIL_MISSING.*DCAT_EP_DETAIL=acceptance'):
             sample(OVERFLOW_NAME,detail=False)
 
+    def test_complete_vs_capped_named_routes(self):
+        from tools.service_validation.visual_cases import route_detail
+        full=dict(stream=[],records=list(range(36)),completed_steps=36,
+                  retained_steps=36,replayed_steps=36,sample_complete=True)
+        route_detail([full,full])
+        limited=dict(full,records=full['records'][:13],sample_complete=False,retained_steps=13,
+                     replayed_steps=13,detail_limit='EP_LAYER_BUDGET')
+        with self.assertRaisesRegex(ValueError,'EP_ROUTE_DETAIL 13/36 EP_LAYER_BUDGET'):
+            route_detail([full,limited])
+        with self.assertRaisesRegex(ValueError,'EP_ROUTE_DETAIL'):
+            route_detail([dict(full,replayed_steps=13),full])
+
     def test_names_and_topology(self):
         archived,descriptions=review.descriptions()
         self.assertEqual({c['row'] for c in archived},{7,13})

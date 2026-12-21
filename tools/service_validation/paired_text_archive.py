@@ -99,22 +99,22 @@ def declared_scope(read, profile, installation):
     cache_delta=tail or profile['exercise']==cases.CACHE_DELTA
     routes=profile['exercise']==cases.ROUTE_DELTA
     text_delta=cache_delta or routes or roles or profile['exercise']==cases.TEXT_DELTA
-    names=cases.BOUND_NAMES+cases.QUANT_NAMES if delta or text_delta else cases.BOUND_NAMES
+    # The installed candidate roster is independent of this window's narrower grant.
+    names=cases.BOUND_NAMES+cases.QUANT_NAMES
     all_names=worker.scope()
     text='b3.row18.norm_output'
-    authorized_text={text,*cases.TEXT_DELTA_NAMES} if text_delta else {text}
+    authorized_text={text,*cases.TEXT_DELTA_NAMES}
     require({n for n in all_names if worker.selected_text(n)}==authorized_text,
             'DECLARED_REPLAY_TEXT_INVENTORY')
     aliases={r['internal_name']:k for k,r in service_public_names(model='q4').items() if r['internal_name'] in all_names}
-    local_names=set(cases.ROLES_DELTA_NAMES) if roles else set()
+    local_names=set(cases.ROLES_DELTA_NAMES)
     require(all(worker.selected_local(n)=='q4-dp-roles' for n in local_names),'DECLARED_REPLAY_LOCAL_INVENTORY')
-    cache_names=set(cases.CACHE_DELTA_NAMES) if cache_delta or routes or roles else set()
-    route_names=set(cases.ROUTE_DELTA_NAMES) if routes or tail or roles else set()
-    if tail or roles:
-        cache_names.update(cases.TAIL_DELTA_NAMES)
-    if cache_names:
-        require(all(worker.selected_local(n)=='q4-dp-cache' for n in cache_names),
-                'DECLARED_REPLAY_CACHE_INVENTORY')
+    cache_names=set(cases.CACHE_DELTA_NAMES+cases.TAIL_DELTA_NAMES)
+    route_names=set(cases.ROUTE_DELTA_NAMES)
+    require(all(worker.selected_local(n)=='q4-dp-cache' for n in cache_names),
+            'DECLARED_REPLAY_CACHE_INVENTORY')
+    require(all(worker.selected_route(n)=='q4-ep-routes' for n in route_names),
+            'DECLARED_REPLAY_ROUTE_INVENTORY')
     require(set(aliases)==set(all_names)=={*names,*authorized_text,*cache_names,*route_names,*local_names}
             and pre['variants']=={n:aliases[n] for n in names},'DECLARED_REPLAY_SCOPE')
     specs=combined_trial.contracts(selected.package['contracts'], names, pre['variants'])

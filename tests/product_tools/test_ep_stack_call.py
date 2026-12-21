@@ -186,6 +186,35 @@ class Stack(unittest.TestCase):
                                 and not r['report']['pending_join'] for r in joined))
             self.route_transfer(ctl,name,joined)
 
+    def test_paged_declared_routes_preserve_all_layers_and_binding(self):
+        from fault_injection.b3 import service_expert_pages as pages, service_expert_layers as layers
+        from dcatpfi_tools import service_ep_wire as wire
+        from tools.service_validation import ep_route_review as review
+        self.configure(binding.ROUTE_NAMES,route_call.RouteLayers)
+        for mod,key in ((pages,'PAGE_BYTES'),(wire,'PAGE_BYTES'),(layers,'WIRE_PER_WORKER')):
+            self.enterContext(patch.object(mod,key,24*1024))
+        for name in binding.ROUTE_NAMES:
+            ctl,rows,joined=self.cycle(name,declared=True)
+            values=[row['report'] for row in joined]
+            self.assertTrue(all(len(r['route_pages'])>1 and 'column_pages' not in r
+                                and r['sample_complete'] for r in values))
+            self.assertEqual(review.last_read(values,joined,values,owners=self.owners,layout=ctl.layout,
+                             k=ctl.topk,epoch=values[0]['epoch'],name=name,paths=ctl.layer_paths),0)
+            self.route_transfer(ctl,name,joined)
+            for mutation in ('missing','reorder','other','mixed'):
+                invalid=deepcopy(rows)
+                report=invalid[1]['report']
+                if mutation=='missing':
+                    report.pop('route_pages')
+                elif mutation=='reorder':
+                    report['route_pages'].reverse()
+                elif mutation=='other':
+                    report['column_pages']=report.pop('route_pages')
+                else:
+                    report['column_pages']=report['route_pages']
+                ctl.join_ep(invalid,'report')
+                self.assertTrue(all(r['report']['first_failure'] for r in invalid))
+
     def route_transfer(self,ctl,name,joined):
         import io
         from dcatpfi_tools import service_ep_wire as wire
@@ -206,7 +235,13 @@ class Stack(unittest.TestCase):
             raw=wire._json(data)
             chunks=wire.segments(action,raw,len(raw)-1,routing=True)
             header,*parts=chunks
-            self.assertEqual(len(parts),len(ids)*(1 if action=='status' else 2))
+            pages=sum(len(x['report'].get('route_pages',[1])) for x in joined)
+            self.assertEqual(len(parts),pages*(1 if action=='status' else 2))
+            if pages>len(ids):
+                with self.assertRaises(ValueError):
+                    wire.read_pages(io.BytesIO(b''.join(parts[::-1])),action,json.loads(header),len(raw)-1)
+                with self.assertRaises(ValueError):
+                    wire.segments(action,raw,len(raw)-1,routing=False)
             self.assertEqual(wire._json(wire.read_pages(io.BytesIO(b''.join(parts)),action,json.loads(header),
                                                        len(raw)-1)),raw)
             with self.assertRaises(ValueError):

@@ -953,6 +953,7 @@ def exercise(n,registry):
                     and not r['recovery_required'] for r in reports),'SOAK_STATE')
         save(label+'-continuity',cases.saturation_proof(reports,waves,expert=EP_STACK,registry=registry))
     if EP_ROUTES:
+        cases.route_detail(reports)
         first=reports[0]['domain_changes']
         require(all(r['attempts']['failed']==0 and not r['pending_join']
                     and not r['open_step'] and not r['recovery_required']

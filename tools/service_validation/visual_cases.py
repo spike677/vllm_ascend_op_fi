@@ -306,6 +306,18 @@ def previous_render(protocol, renderer):
 ROUTE_WAVES='q4-route-paired-1-2-8-3.v1'
 
 
+def route_detail(reports):
+    """Keep a full receipt requirement even if live aggregate counters advance."""
+    for r in reports:
+        if 'stream' not in r:
+            continue
+        kept=len(r['records'])
+        done=r['completed_steps']
+        require(kept==done and r.get('replayed_steps',kept)==done
+                and r.get('retained_steps')==done and r['sample_complete'] is True,
+                f"EP_ROUTE_DETAIL {kept}/{done} {r.get('detail_limit','missing')}")
+
+
 def route_waves():
     # A requested width is not a scheduler observation. Reuse the first
     # three prompts within each phase, then reverse their submission order.
