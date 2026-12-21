@@ -224,6 +224,9 @@ class ReplicaDiscovery:
         combined = {x['rank']: x.get('combined_startup') for group in rows.values() for x in group}
         if any(v is not None for v in combined.values()):
             self.combined_startup = tuple(combined[i] for i in self.members)
+        pairs = {x['rank']: x.get('persistent_startup') for group in rows.values() for x in group}
+        if any(v is not None for v in pairs.values()):
+            self.persistent_startup = tuple(pairs[i] for i in self.members)
 
     async def rpc(self, stage, **payload):
         require(self.groups is not None and stage in ('resolve', 'status')

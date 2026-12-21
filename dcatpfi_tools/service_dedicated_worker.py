@@ -284,6 +284,10 @@ def ready(binding, runner):
             binding.audit()
             return dict(idle=True, pins=0)
         return binding.worker_status()
+    if os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-text':
+        from fault_injection.b3.service_text_plan import TextSession
+        if isinstance(binding, TextSession):
+            return binding.worker_status()
     if binding.live is None:
         binding.audit()
     else:
@@ -502,6 +506,9 @@ class DedicatedWorker:
                 if stage=='identity' and (ep_layers() or (dp_queries() and not snapshot_task())):
                     from .service_combined import startup
                     row['combined_startup']=startup(self)
+                    if combined() and 'DCAT_DEDICATED_TASK' not in os.environ and paired_layout()==('q4',2):
+                        from .service_combined import persistent_startup
+                        row['persistent_startup']=persistent_startup(self)
                 if stage=='resolve' and combined():
                     requested = data['names']
                     require(requested and len(set(requested)) == len(requested)
@@ -598,6 +605,10 @@ class DedicatedWorker:
         if single_engine() or dp_queries() or dp_text() or ep_w13() or ep_packets():
             require(getattr(runner,'execute_model_state',None) is None,'INCOMPLETE_STEP')
         obj = getattr(self,'_dcat_binding',None)
+        text_task = os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-text'
+        if text_task:
+            from fault_injection.b3.service_text_plan import TextSession
+        planned = text_task and CONTRACTS[name].mode == 'norm_output'
         enabling = stamp['action']=='enable'
         row = dict(**stamp,rank=rank,engine=group['engine'],boot=x['boot'],stage=stage,
                    operation=data['operation'],name=name,site=data['site'],ok=True)
@@ -619,6 +630,7 @@ class DedicatedWorker:
             if combined() and stage in ('drained','applied','rolled_back'):
                 obj = _combined_step(self, stage, data, row)
             elif stage in ('budget','drained','reserved','applied'):
+                bound = obj.binding if text_task and isinstance(obj, TextSession) else obj
                 if enabling:
                     # A returned admission refusal is definite. Transport errors
                     # and identity loss propagate without a second dispatch.
@@ -646,23 +658,26 @@ class DedicatedWorker:
                         if stage == ('budget' if journal else 'drained'):
                             if obj is not None:
                                 obj.audit()
-                            if obj is None or obj.target is not module or obj.adapter is not adapter:
+                            if bound is None or bound.target is not module or bound.adapter is not adapter:
                                 if producers():
                                     obj=ProducerBinding(runner,module,torch_npu)
                                 else:
                                     obj=sw.Binding(runner,module,adapter,inv if dp_text() else torch_npu,
                                                    role=CONTRACTS[name].role)
                                     obj.site=facts['site']
-                                self._dcat_binding=obj
-                        require(obj is not None and obj.target is module and obj.adapter is adapter,
+                                bound=obj
+                            if text_task:
+                                obj = TextSession.select(name, obj)
+                            self._dcat_binding=obj
+                        require(bound is not None and bound.target is module and bound.adapter is adapter,
                                 'BINDING_CHANGED')
                         if dp_text():
-                            require(obj.ops is inv and obj.before==facts['replica'],'TEXT_ORIGINAL_DRIFT')
+                            require(bound.ops is inv and bound.before==facts['replica'],'TEXT_ORIGINAL_DRIFT')
                         row.update(permit=data['permit'], witness=facts['witness'])
                     except Exception as exc:
                         row.update(ok=False, error=str(exc)[:200],refused=True)
                 if row['ok']:
-                    require(obj is not None and obj.site==data['site'] and obj.owns_target(runner),
+                    require(obj is not None and bound.site==data['site'] and obj.owns_target(runner),
                             'TARGET_NOT_PINNED')
                     try:
                         extra={}
@@ -678,7 +693,11 @@ class DedicatedWorker:
                                 require(set(votes)==set(map(str,members)) and hold['votes']==votes,
                                         'SNAPSHOT_BARRIER')
                                 extra['vote']=votes[str(rank)]
-                        row.update(obj.step(stage,stamp,name,**extra))
+                        if planned:
+                            require(isinstance(obj, TextSession), 'TEXT_PLAN_MISSING')
+                            row.update(obj.worker_step(stage, stamp, name, operation=data['operation']))
+                        else:
+                            row.update(obj.step(stage,stamp,name,**extra))
                         if stage=='applied' and enabling and os.environ.get('DCAT_QUANT_SAMPLE'):
                             from .service_projection_measurement import install_session
                             install_session(obj.live, obj.generation)
@@ -690,12 +709,16 @@ class DedicatedWorker:
                             obj.live.watch.probe=create(x, obj.generation, obj.live.operation)
                             row['measurement_only']=True
                     except Exception as exc:
-                        if not enabling:
+                        if not enabling or (planned and isinstance(obj, TextSession) and obj.isolated):
                             raise
                         row.update(ok=False, error=str(exc)[:200],refused=True)
             elif stage=='rolled_back':
                 require(enabling and obj is not None and obj.owns_target(runner), 'ROLLBACK_TARGET')
-                row.update(obj.step(stage,stamp,name))
+                if planned:
+                    require(isinstance(obj, TextSession), 'TEXT_PLAN_MISSING')
+                    row.update(obj.worker_step(stage, stamp, name, operation=data['operation']))
+                else:
+                    row.update(obj.step(stage,stamp,name))
             elif stage=='no_write':
                 require(enabling and (obj is None or obj.key is None), 'NOT_IDLE')
                 if obj is not None:

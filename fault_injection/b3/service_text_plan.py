@@ -6,7 +6,7 @@ coordinator still owns all-member checks, draining and cache invalidation.
 from dataclasses import dataclass
 
 from .service_catalogue import NORM, TEXT_CONTRACTS
-from .service_composite import BranchSpec, CompositePlan
+from .service_composite import BranchSpec, CompositePlan, CompositeSession
 from .service_projection_events import require
 from .service_text_replica import Inventory, ReplicaText
 from .service_worker import Binding
@@ -76,3 +76,34 @@ def text_plan(name, binding):
              (id(binding.target), 'forward'), (id(inv.owner.rotary_emb), 'forward'))
     branch = BranchSpec(binding.role.key, binding, hooks, (facts['dispatch']['consumer'],))
     return CompositePlan.resolve(name, inv.identity, (branch,), _TextPolicy(inv, facts['witness']))
+
+
+class TextSession(CompositeSession):
+    """One selected Q-norm binding with the existing dedicated Worker wire format."""
+
+    @property
+    def binding(self):
+        return self.branches[NORM.key]
+
+    @classmethod
+    def select(cls, name, binding):
+        """Called only after idle audit. Variance modes share the original generation floor."""
+        if isinstance(binding, cls):
+            if binding.name == name:
+                return binding
+            binding = binding.binding
+        if TEXT_CONTRACTS[name].mode != 'norm_output':
+            return binding
+        return cls(text_plan(name, binding), binding.runner)
+
+    def worker_status(self):
+        if self.live is None:
+            self.audit()
+            return self.binding.snapshot()
+        return self.status()['branches'][NORM.key]
+
+    def worker_step(self, stage, stamp, name, *, operation):
+        receipt = self.step(stage, stamp, name, operation=operation)
+        if stage == 'drained' or (stage == 'applied' and stamp['action'] == 'enable'):
+            return receipt['branches'][NORM.key]
+        return receipt

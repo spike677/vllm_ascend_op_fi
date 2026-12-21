@@ -14,9 +14,12 @@ from .service_expert_ownership import require
 from .service_persistent_write import Offset, translate_codes
 
 
+CODE_BLOCK_BYTES = 65536
+
+
 class _WeightBlocks:
     """The local allocation itself determines the finite sequence of blocks."""
-    block=65536
+    block=CODE_BLOCK_BYTES
 
     def __init__(self, value, offset, size):
         import torch
@@ -71,6 +74,31 @@ class _WeightBlocks:
         require(result==0,'EP_CODE_TRANSFER')
         witness.stream.synchronize()
         require(witness._copy_to_host(at,n)==target,'EP_CODE_READBACK')
+
+
+def write_linear_codes(tensor, offset, before, target, changed):
+    """Apply the same pointwise translation to a complete, audited linear backing."""
+    require(offset.bits == 8 and tensor.ndim == 2, 'LINEAR_CODE_FORMAT')
+    transport = _WeightBlocks(tensor, offset, before['nbytes'])
+    table, delta = translate_codes(offset)
+    old, new = sha256(), sha256()
+    at = writes = untouched = edits = 0
+    for raw in transport.inputs():
+        translated = raw.translate(table)
+        old.update(raw)
+        new.update(translated)
+        if raw != translated:
+            transport.write(at, raw, translated)
+            edits += raw.translate(delta).count(1)
+            writes += 1
+        else:
+            untouched += 1
+        at += len(raw)
+    require(at == transport.size == target['nbytes'] and edits == changed
+            and old.hexdigest() == before['sha256'] and new.hexdigest() == target['sha256']
+            and bool(writes) == bool(edits), 'LINEAR_CODE_DIGEST')
+    return dict(versions=writes if transport.reader is None else 0,
+                written_blocks=writes, unchanged_blocks=untouched, changed_codes=edits)
 
 
 def inspect(layer):

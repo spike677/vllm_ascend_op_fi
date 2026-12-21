@@ -184,7 +184,15 @@ def render(values,result):
         causes=', '.join(dict.fromkeys(str(x.get('reason')) for x in combined.get('missing',())))
         if coverage:
             lines.append(f"启动绑定覆盖 {len(coverage['qsa'])} 对 QSA 读者和 {len(coverage['w13'])} 个专家层。")
-        if combined.get('execution_scope')=='bound_visible_producers':
+        if combined.get('execution_scope') in ('joint_scales', 'joint_codes'):
+            field='尺度' if combined['execution_scope']=='joint_scales' else '权重码'
+            if combined.get('binding'):
+                lines.append(f"启动核对了 {combined['linear_fields']} 个普通{field}字段和 {combined['expert_layers']} 个专家层。")
+            lines.append('整服恢复策略为 RESTART_REQUIRED。停写后须保持隔离，新实例通过验证后才能放流。')
+            lines.append('当前未开放联合写入。'+(causes or combined['reason'])+'。')
+        elif combined.get('execution_scope')=='bound_borrowed_inputs':
+            lines.append('同一请求的相邻有效输入按实际读者借用，用后原址归还。')
+        elif combined.get('execution_scope')=='bound_visible_producers':
             lines.append('普通与专家生产者按同一代际启用和清理。')
             if causes:
                 lines.append('未覆盖的生产端 '+causes+'。融合 W2 的浮点源不可见，不能计为已改变。')
@@ -290,7 +298,7 @@ def _render(values,result):
                 if variant is None:label='各秩原语或版本不一致'
                 elif variant:label+=' · '+variant
                 if any(r['value'].get('recipe',{}).get('recovery')=='RESTART_REQUIRED' for r in selected):
-                    label+=' · 清理后需整服重启'
+                    label+=' · 清理后需整服重启（RESTART_REQUIRED）'
                 if not environment['allowed']:label+='；'+refusal_reasons(selected,environment.get('reason'))
                 warnings=any(r['value'].get('warnings') or r['value'].get('environment',{}).get('warnings') for r in selected)
                 lines.append(name+'  '+label+('；源码身份警告（见 show）' if warnings else ''))

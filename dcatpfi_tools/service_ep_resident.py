@@ -128,7 +128,7 @@ class Resident:
         self.check()
         return {k:deepcopy(self.records[k]) for k in names}
 
-    def guard(self,ctx,name,operation,data):
+    def guard(self,ctx,name,operation,data,*,joint=None):
         self.check()
         identity=self.args[2]
         group=identity['replica']
@@ -141,23 +141,29 @@ class Resident:
                 'EP_RESIDENT_MEMBERS')
         local=self.records[name]
         keys=set(map(str,ctx.ranks))
-        require(data['boots'][str(self.rank)]==identity['boot'] and
-                data['witnesses'][str(self.rank)]==local['witness'] and data['site']==local['site']
-                and set(data['witnesses'])==set(data['boots'])==keys
-                and permit(name,local['witness'],self.rank,ctx.ranks,data['boots'])==data['permit'],
-                'EP_RESIDENT_GRANT')
+        require(data['boots'][str(self.rank)]==identity['boot']
+                and set(data['witnesses'])==set(data['boots'])==keys, 'EP_RESIDENT_GRANT')
+        if joint is None:
+            require(data['witnesses'][str(self.rank)]==local['witness'] and data['site']==local['site']
+                    and permit(name,local['witness'],self.rank,ctx.ranks,data['boots'])==data['permit'],
+                    'EP_RESIDENT_GRANT')
+        else:
+            # Only a local policy holding this exact resident may select the joint target.
+            from fault_injection.b3.service_scale_plan import RestartScales
+            require(type(joint) is RestartScales, 'EP_RESIDENT_POLICY')
+            joint.check_grant(self,ctx,name,operation,data)
         digest=fingerprint((operation,ctx.stamp(),name,ctx.ranks,data['witnesses'],data['boots'],
                             data['permit'],data['site'],POLICY))
         if self.phase=='idle':
             self.selection=digest
         require(self.selection==digest,'EP_RESIDENT_OPERATION')
 
-    def enable(self,stage,ctx,name,op,data):
+    def enable(self,stage,ctx,name,op,data,*,joint=None):
         """All four owners finish each phase before the controller sends the next."""
         prior={'proposal':'idle','prepared':'proposal','applied':'prepared','attached':'applied'}
         require(stage in prior and self.phase==prior[stage],'EP_RESIDENT_PHASE')
         try:
-            self.guard(ctx,name,op,data)
+            self.guard(ctx,name,op,data,joint=joint)
             if stage=='proposal':
                 self.proposal=inspect_owner(*self.args,expected=self.expected,name=name,operation=op,
                                             payload_limit=LIMIT)
