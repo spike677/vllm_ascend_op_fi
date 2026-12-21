@@ -167,7 +167,37 @@ INDIVIDUAL_NAMES = frozenset((
 DIRECT_NAMES = ('b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruption')
 
 
+SATURATION_SOAK = 'q4-saturation-continuity-v1'
+
+
+def saturation_waves(registry):
+    # Each list is a bounded client wave. Only the Worker can attest the
+    # scheduler batch. Keep the same first/last probe for post-limit checks.
+    waves = [[0], [1,2], list(range(8)), [8]]
+    if not registry:
+        # Eight serial requests exercise 528 tokens without assuming how
+        # load balancing assigns them. Verify the observed steps separately.
+        waves.extend([[i] for i in range(9,17)])
+    return waves + [list(range(8))]
+
+
+def saturation_request(doc, index):
+    require(type(index) is int and 0 <= index < 17, 'SATURATION_INDEX')
+    data = route_request(doc,index % 8)
+    text = data['messages'][0]['content'][1]
+    if index == 8:
+        text['text'] = 'List some colors after this example.' + ' blue' * 4352
+    elif index > 8:
+        text['text'] += f' Include example {index}.'
+        data['max_tokens'] = 66
+    return data
+
+
 def direct_targets(task, names, exercise):
+    if exercise == SATURATION_SOAK:
+        require(task in ('q4-dp-queries','q4-ep-stack') and len(names)==len(set(names))
+                and set(names)==INDIVIDUAL_NAMES | {'b3.row10.batch_scale_crowding'},'SOAK_TARGET')
+        return ['b3.row9.quant_saturation']
     if (task, exercise) in (('q4-dp-queries', QSA_INDIVIDUAL), ('q4-ep-stack', STACK_INDIVIDUAL)):
         require(len(names) == len(set(names)) and
                 set(names) == INDIVIDUAL_NAMES | {'b3.row10.batch_scale_crowding'}, 'INDIVIDUAL_SELECTOR')
@@ -281,3 +311,59 @@ def text_request(index,*,length=4,variant=None):
 def text_hashes(variant,*,length=4):
     return [[hashlib.sha256(json.dumps(text_request(i,length=length,variant=variant),sort_keys=True).encode()).hexdigest()
              for i in group] for group in text_waves(variant)]
+
+def saturation_progress(reports, *, expert):
+    """Count valid rows once per producer stream, not once per layer or TP replica."""
+    progress = []
+    for report in reports:
+        if expert:
+            tracks = report['stream']
+            values = {(s['completed'],s['tokens'],s['local_tokens'],s['physical_rows'],
+                       s['peak_valid'],s['retained'],s['schedule']) for s in tracks}
+            require(len(values)==1 and len(tracks)==len(report['paths']), 'SOAK_EXPERT_AXIS')
+            (steps,global_rows,rows,physical,peak,kept,_), = values
+            require(steps==report['completed_steps']==report['steps']
+                    and 0<=rows<=global_rows<=physical and kept==len(report['records'])
+                    and all(s['max_batched_tokens']>=s['peak_valid'] for s in tracks),
+                    'SOAK_EXPERT_STREAM')
+        else:
+            axis=report['replica_axis']
+            kept=len(axis['steps'])
+            steps=report['events'].get('steps',0)
+            require(steps==kept+axis['omitted'], 'SOAK_QSA_AXIS')
+            # Each declared QKV/index reader sees the same valid prefix.
+            valid=set(report['valid_rows'].values())
+            require(len(valid)==int(steps>0), 'SOAK_QSA_ROWS')
+            rows=next(iter(valid),0)
+            peak=max((sum(b['counts']) for b in axis['steps']),default=0)
+            physical=global_rows=None
+        progress.append(dict(steps=steps,retained=kept,local_valid=rows,peak_observed=peak,
+                             global_valid=global_rows,physical=physical))
+    return progress
+
+
+def saturation_proof(reports,waves,*,expert,registry):
+    require(len(waves)==len(saturation_waves(registry)) and
+            waves[-1]['progress']==saturation_progress(reports,expert=expert),'SOAK_INCOMPLETE')
+    old,last=waves[-2:]
+    require(all(len(w[k])==len(reports) for w in waves for k in ('hits','readers','progress')),
+            'SOAK_MEMBERS')
+    # An engine may be idle. Only count later work on the very rank which
+    # returned a changed read. Never add a hit on one to a read on another.
+    for before,after in zip(waves,waves[1:]):
+        require(all(y>=x for k in ('hits','readers') for x,y in zip(before[k],after[k],strict=True))
+                and all(y[k]>=x[k] for x,y in zip(before['progress'],after['progress'],strict=True)
+                        for k in ('steps','local_valid','retained')),'SOAK_REGRESSION')
+    growth=[i for i,(a,b) in enumerate(zip(old['progress'],last['progress'],strict=True))
+            if b['steps']>a['steps'] and last['hits'][i]>old['hits'][i]
+            and last['readers'][i]>old['readers'][i]]
+    require(growth,'SOAK_NO_LATE_CONSUMPTION')
+    if not registry:
+        require(sum(s['local_valid'] for s in old['progress'])>4096,'SOAK_VALID_ROWS')
+        require(max(s['steps'] for s in old['progress'])>256,'SOAK_SHORT')
+        require(any(0<old['progress'][i]['retained']<old['progress'][i]['steps'] and
+                    last['progress'][i]['retained']==old['progress'][i]['retained']
+                    for i in growth),'SOAK_SAMPLE_NOT_EXHAUSTED')
+    return dict(probe='registry-short' if registry else 'dcat-continuous',
+                requested=[len(seq) for seq in saturation_waves(registry)],
+                changed_after_probe=growth, final=last['progress'],qualification_granted=False)

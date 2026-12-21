@@ -37,6 +37,7 @@ GROUP_REFERENCE=PROFILE.get('protocol')=='q4-grouped-reference'
 EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
 EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
 EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
+SOAK=PROFILE.get('exercise')==cases.SATURATION_SOAK
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
 EP_ROUTES=PROFILE.get('protocol')=='q4-ep-routes'
@@ -415,6 +416,20 @@ def check():
         serving_args.api_server_count=None
         require(dp.validate(serving_args)==sources,'SINGLE_SERVE_DISPATCH')
     cases.verify(ChatCompletionRequest)
+    if SOAK:
+        require(not NUMERIC and (EP_STACK or DP_QUERIES)
+                and EXERCISES==['b3.row9.quant_saturation'],'SOAK_SCOPE')
+        images=cases.images()
+        hashes=[]
+        for i in range(17):
+            payload=cases.saturation_request(images,i)
+            request=ChatCompletionRequest.model_validate(payload)
+            require(request.return_token_ids and request.max_tokens==(66 if i>8 else 4)
+                    and request.temperature==0 and request.ignore_eos and request.seed==42,'SOAK_REQUEST')
+            hashes.append(hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest())
+        require(len(set(hashes))==len(hashes),'SOAK_INPUTS')
+        save('saturation-waves',dict(protocol=cases.SATURATION_SOAK,hashes=hashes,
+             dcat=cases.saturation_waves(False),registry=cases.saturation_waves(True)))
     if ROUTE_WAVES:
         images=cases.images()
         for i in range(8):
@@ -501,7 +516,8 @@ def infer(label,indices,*,previous=False,variant=None):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else TEXT_LENGTH
     def one(index):
-        payload=(cases.text_request(index,length=length,variant=variant) if DP_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
+        payload=(cases.saturation_request(images,index) if SOAK and label!='warmup'
+                 else cases.text_request(index,length=length,variant=variant) if DP_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
                  else cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
                  else cases.previous_request(images[index],index) if previous and label!='warmup'
@@ -527,7 +543,7 @@ def infer(label,indices,*,previous=False,variant=None):
                  input_sha256=hashlib.sha256(raw).hexdigest(),
                  response_prefix_sha256=hashlib.sha256(detail).hexdigest()))
             raise
-        ids,text,reason=cases.choice(data,length)
+        ids,text,reason=cases.choice(data,payload['max_tokens'] if SOAK else length)
         return dict(input_sha256=hashlib.sha256(raw).hexdigest(),index=index,tokens=ids,text=text,
                     reasoning=reason,response=data)
     with ThreadPoolExecutor(max_workers=len(indices)) as pool:
@@ -682,6 +698,8 @@ def exercise(n,registry):
         samples=cases.previous_samples()
     if ROUTE_WAVES:
         samples=cases.route_waves()
+    if SOAK:
+        samples=cases.saturation_waves(registry)
     if DP_TEXT:
         samples=cases.text_waves(n)
     base=request(label+'-base',samples[0],previous=paired)
@@ -708,6 +726,12 @@ def exercise(n,registry):
         waves=[]
         for i,inputs in enumerate(samples):
             responses=request(label+'-wave-'+str(i),inputs,previous=paired)
+            if SOAK:
+                images=cases.images()
+                hashes=[hashlib.sha256(json.dumps(cases.saturation_request(images,k),sort_keys=True).encode()).hexdigest()
+                        for k in inputs]
+                require([x['input_sha256'] for x in responses]==hashes,
+                        'SOAK_INPUT_DRIFT')
             if ROUTE_WAVES:
                 require([x['input_sha256'] for x in responses]==cases.route_hashes(cases.images())[i],
                         'ROUTE_INPUT_DRIFT')
@@ -725,6 +749,8 @@ def exercise(n,registry):
                               readers=[r['readers'] for r in reports],
                               failures=[r['first_failure'] for r in reports],
                               tokens=[x['tokens'] for x in responses]))
+            if SOAK:
+                waves[-1]['progress']=cases.saturation_progress(reports,expert=EP_STACK)
     finally:
         # Never reissue an uncertain command. The CLI independently verifies
         # the current binding before clean. A lost response isolates this run.
@@ -770,6 +796,11 @@ def exercise(n,registry):
                     and not r['attempts']['failed'] and not r['replica_axis']['omitted']
                     for r in reports),'TEXT_READER')
         require(multiple,'TEXT_PERSISTENCE_MISSING')
+    if SOAK:
+        require(result['both'] and result['continued'] and all(not r['first_failure']
+                    and not r['attempts']['failed'] and not r['rejected'] and not r['open_step']
+                    and not r['recovery_required'] for r in reports),'SOAK_STATE')
+        save(label+'-continuity',cases.saturation_proof(reports,waves,expert=EP_STACK,registry=registry))
     if EP_ROUTES:
         first=reports[0]['domain_changes']
         require(all(r['attempts']['failed']==0 and not r['pending_join']
@@ -782,7 +813,7 @@ def exercise(n,registry):
     elif EP_PACKETS:
         require(all(r['attempts']['failed']==0 and not r['pending_join']
                     and not r['open_step'] and not r['recovery_required']
-                    and r['completed_steps']==r['steps']==len(r['records'])>0
+                    and r['completed_steps']==r['steps']>0 and (SOAK or r['steps']==len(r['records']))
                     and r['dispatch_steps']*2==r['readers'] and r['active_pairs']>0
                     and r['experts_seen'] for r in reports),'EP_PACKET_READS')
     elif EP_W13:

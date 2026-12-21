@@ -62,7 +62,8 @@ class Diagnostic(TestCase):
             x = torch.tensor([[.25,4.],[1.,2.]])
             for path in d.shared:
                 m = d.modules[path]
-                a,s = d.produce(m,x,dq(x),(Span('a',0,2),),1,prepared=True,prefix=1)
+                # The index reads the single live row. QKV also reads one padded row.
+                a,s = d.produce(m,x,dq(x),(Span('a',0,1),),1,prepared=True,prefix=1)
                 for obj,n in [(m,2),(d.modules[d.shared[path]],1)]:
                     if not close and n==1:
                         continue
@@ -73,6 +74,14 @@ class Diagnostic(TestCase):
                 return d
             d.end()
         return d
+
+    def test_short_index_must_not_omit_a_live_row(self):
+        d = existing.BoundRoutes().setup_route()
+        d.begin()
+        x = torch.tensor([[.25,4.],[1.,2.]])
+        with self.assertRaisesRegex(ValueError,'PREFIX_DOMAIN'):
+            d.produce(d.modules[next(iter(d.shared))],x,dq(x),(Span('a',0,2),),1,
+                      prepared=True,prefix=1)
 
     def test_only_after_both_readers_and_only_once(self):
         d = self.trial()

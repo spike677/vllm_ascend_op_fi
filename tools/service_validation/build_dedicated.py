@@ -6,7 +6,7 @@ from .build_discovery import HERE, D, TOOLS, write, pack, fixtures, digest, toke
 
 
 def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,api_count=None,tp_sum=False,tp_profile=False,quant_sample=False,quant_rounding=False,quant_fixed=False,gate_gain=False,route_fixed=False,
-          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,qsa_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False,individual_only=False,attention_plain=False):
+          reload_control=False,qsa_production=False,qsa_readers=False,qsa_boundary=False,qsa_plain=False,grouped_scale=False,grouped_activation=False,grouped_reference=False,grouped_plain=False,reload_trace=False,v41_queries=False,snapshots=False,shared_reference=False,shared_snapshots=False,shared_inputs=False,w13_snapshots=False,ep_w13=False,ep_inputs=False,ep_packets=False,ep_shared=False,ep_all=False,v41_batched=False,shared_batched=False,ep_previous=False,routed_batched=False,shared_direct=False,routed_direct=False,dp_queries=False,ep_stack=False,ep_routes=False,route_waves=False,route_control=False,dp_scales=False,dp_weight_layers=None,stack_shared_only=False,qsa_shared_only=False,kv_address=False,kv_plain=False,dp_text=False,text_control=False,dp_cache=False,dp_roles=False,dp_attention=False,individual_only=False,attention_plain=False,saturation_soak=False):
     if type(attention_plain) is not bool or attention_plain and (
             dp_attention is not True or text_control or model!='q4' or api_count!=1):
         raise ValueError('ATTENTION_PLAIN_SCOPE')
@@ -29,6 +29,11 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if not all(type(x) is bool for x in protocols.values()) or sum(protocols.values())>1:
         raise ValueError('QSA_PROTOCOL')
     projection = next((name for name,on in protocols.items() if on),None)
+    if type(saturation_soak) is not bool or saturation_soak and (
+            projection not in ('q4-dp-queries','q4-ep-stack') or model!='q4' or api_count!=1
+            or individual_only or qsa_shared_only or stack_shared_only or route_waves or route_control
+            or quant_sample or quant_rounding or quant_fixed or route_fixed or gate_gain):
+        raise ValueError('SATURATION_SOAK_SCOPE')
     if type(individual_only) is not bool or individual_only and (
             projection not in ('q4-dp-queries','q4-ep-stack') or model!='q4' or api_count!=1
             or qsa_shared_only or stack_shared_only or route_waves or route_control
@@ -319,6 +324,11 @@ def stage(dest,artifact,*,model='q4',tokenizer_root=None,paired_control=False,ap
     if routed_direct:
         from .visual_cases import ROUTED_DIRECT
         profile['exercise']=ROUTED_DIRECT
+    if saturation_soak:
+        from .visual_cases import SATURATION_SOAK
+        if set(profile)!={'model','api_count','operation','protocol'}:
+            raise ValueError('SATURATION_SOAK_PROFILE')
+        profile['exercise']=SATURATION_SOAK
     if individual_only:
         from .visual_cases import QSA_INDIVIDUAL,STACK_INDIVIDUAL
         profile['exercise']=QSA_INDIVIDUAL if dp_queries else STACK_INDIVIDUAL
