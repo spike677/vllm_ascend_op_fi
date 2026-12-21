@@ -154,8 +154,17 @@ class Combined(unittest.TestCase):
         a, b = self.pairs[0]
         with self.assertRaisesRegex(ValueError, 'COMBINED_INSTANCE'):
             combined.capture(a, self.pairs[1][1], self.name)
+        # The extended model.1 declaration also supports row 10. Binding the
+        # same inventories never authorizes reusing them as a row 9 receipt.
+        shared = ep.EP_SHARED[0]
+        rows = [combined.capture(linear, expert, shared) for linear, expert in self.pairs]
+        report = combined.preflight(rows, self.owners, self.ids, shared)
+        self.assertEqual(report['members'], list(self.owners.members))
+        self.assertFalse(report['executable'] or report['qualification_granted'])
+        with self.assertRaises(ValueError):
+            self.review(rows)
         with self.assertRaisesRegex(ValueError, 'COMBINED_PRIMITIVE'):
-            combined.capture(a, b, ep.EP_SHARED[0])
+            combined.capture(a, b, ep.ROUTE_NAMES[0])
         key = next(iter(a.cache.aliases))
         a.cache.aliases[key].add(('foreign', 0))
         with self.assertRaisesRegex(ValueError, 'COMBINED_SHARED'):
