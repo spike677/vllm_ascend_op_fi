@@ -11,7 +11,7 @@ import json
 
 from .contract_trace import digest, exact_rows, need, unique
 from .implementation_map import Index
-from .paired_binding import operator_path, starts
+from .paired_binding import operator_path, starts, state_restore
 from .paired_commands import actions
 from .paired_scope import attach, model_map
 from .receipt_impact import compare, load, symbols, wheels
@@ -185,7 +185,7 @@ def partition(row, index):
     if mode=='tail_column':
         return index.references('tail:TailLease.call')
     if mode=='alias_lost_update':
-        return index.references('cache_replica:ReplicaAlias.detach')
+        return index.references(state_restore(index))
     if mode=='previous':
         return index.references('expert_packets:previous_call' if task=='q4-ep-stack'
                                 else '!quant_squeeze_join:invoke_qmm')

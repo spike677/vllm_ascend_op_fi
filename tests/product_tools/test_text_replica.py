@@ -145,6 +145,7 @@ class Runner:
 
 def bind_many(case, indexes=(0,2,3)):
     """Non-periodic effective layer types. The three attention owners share one rotary reader."""
+    case.review_axis(['indexed_attention' if j in indexes else 'linear_attention' for j in range(4)])
     for i,r in enumerate(case.runners):
         cfg=r.vllm_config.model_config.hf_text_config
         owners=[]
@@ -235,7 +236,12 @@ class Replica(unittest.TestCase):
         self.enterContext(patch.object(adapter,'runner_signature',lambda runner,**kw:inspect.signature(runner.execute_model)))
         self.enterContext(patch.object(text,'capability_state',return_value=(None,False)))
         self.dispatch=self.enterContext(patch.object(text,'dispatch',wraps=text.dispatch))
+        self.review_axis(['linear_attention']*3+['indexed_attention'])
         self.group(2)
+
+    def review_axis(self,kinds):
+        expected=dict(num_hidden_layers=len(kinds),layer_types=kinds)
+        self.enterContext(patch.object(adapter.roles,'reference',return_value=('a'*64,expected)))
 
     def group(self,width):
         core=MockCore(width)
@@ -394,7 +400,8 @@ class Replica(unittest.TestCase):
                                              'indexed_attention','indexed_attention']):
             other=adapter.Inventory(r,self.ids[0])
             self.assertEqual(other.target(name)[0]['dispatch']['paths'],rows[0]['dispatch']['paths'])
-            with self.assertRaisesRegex(ValueError,'SERVICE_TRIAL_TARGET'):
+            self.assertEqual(other.discovery([name])[name]['reason'],'LAYER_AXIS_UNVERIFIED')
+            with self.assertRaisesRegex(ValueError,'LAYER_AXIS_UNVERIFIED'):
                 other.resolve(name,self.boots)
         with patch.object(cfg,'layer_types',['linear_attention','unknown','indexed_attention','indexed_attention']):
             other=adapter.Inventory(r,self.ids[0])

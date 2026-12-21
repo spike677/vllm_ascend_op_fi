@@ -66,18 +66,67 @@ class Trace(unittest.TestCase):
             self.replay()
 
 class MultiTrace(unittest.TestCase):
-    def test_reject_missing_or_reassigned_page_reader(self):
+    def layered(self,name,*,slab=False):
         class Many(stack.Entry):
             def configure(self,c):
                 names=super().configure(c)
                 stack.fixture.many(self,c)
+                if slab:
+                    stack.fixture.hybrid(self,c)
                 return names
         io=Many()
         self.addCleanup(io.doCleanups)
         io.setUp()
         trace=Trace()
         trace.io=io
-        trace.run_cycle(stack.fixture.cache.NAMES[-1])
+        trace.run_cycle(name)
+        return trace
+
+    def test_scheduler_groups_disjoint_and_live_readers_match(self):
+        trace=self.layered(stack.fixture.cache.ALIAS_NAME,slab=True)
+        report=trace.report()
+        step=next(s for s in report['replica_axis']['steps'] if s['points'][0]['decode'])
+        self.assertEqual(step['blocks'],{'0':[1],'1':[2]})
+        for invalid,reason in (({'1':[1]},'COLLISION'),({'1':[3]},'READER'),
+                               ({'2':[4]},'GROUPS'),({'1':[500]},'EXTENT')):
+            with patch.dict(step['blocks'],invalid),self.assertRaisesRegex(ValueError,'STATE_SLAB_'+reason):
+                trace.replay()
+        self.assertTrue(trace.replay()['all_sites_read'])
+
+    def test_missing_last_reader_on_one_engine_is_not_full_coverage(self):
+        trace=self.layered(stack.fixture.cache.ALIAS_NAME)
+        result=trace.replay()
+        self.assertTrue(result['all_sites_read'])
+        owners=trace.io.case.owners
+        waves=result['waves']
+        sites={str(r['rank']):dict(dispatch=dict(paths=list(r['reads']))) for r in result['layer_coverage']}
+        for w in waves:
+            g=w['groups'][-1]
+            for i,counts in enumerate(g['reads_by_shard_and_site']):
+                counts[-1]=0
+                g['changed_by_shard'][i]=sum(counts)
+        coverage=paired_text.layer_coverage(owners,sites,waves)
+        self.assertFalse(coverage['all_sites_read'])
+        self.assertEqual([d['rank'] for d in coverage['missing_site_reads']],list(owners.tp[-1]))
+        with patch.dict(g,sites=g['sites'][::-1]),self.assertRaisesRegex(ValueError,'SITE_MEMBERS'):
+            paired_text.layer_coverage(owners,sites,waves)
+
+    def test_independent_recurrent_histories(self):
+        trace=self.layered(stack.fixture.cache.ALIAS_NAME)
+        r=trace.report()
+        self.assertEqual(len(r['points']),3)
+        self.assertTrue(all(p['readback']['reads'] for p in r['points']))
+        changed=next(s for s in r['replica_axis']['steps']
+                     if s['points'][2]['decode'] and s['points'][2]['decode'][0]['read'])
+        edge=changed['points'][2]['decode'][0]
+        with patch.dict(edge,physical=edge['physical']+1),self.assertRaisesRegex(ValueError,'STATE_PREDECESSOR'):
+            trace.replay()
+        with patch.dict(r['points'][2]['readback'],reads=0),self.assertRaisesRegex(ValueError,'STATE_TOTALS'):
+            trace.replay()
+        self.assertTrue(trace.replay()['triggered'])
+
+    def test_reject_missing_or_reassigned_page_reader(self):
+        trace=self.layered(stack.fixture.cache.NAMES[-1])
         r=trace.report()
         self.assertEqual(len(r['points']),3)
         with patch.dict(r,points=r['points'][1:]), self.assertRaisesRegex(ValueError,'STATE_SITE_ORDER'):

@@ -136,6 +136,14 @@ class Runner(base.Runner):
         head.linear_attn=self.gdn
         self.model.get_submodule(g.SITE.rsplit('.',2)[0]).add_module('0',head)
         self.compilation_config=NS(static_forward_context={g.SITE:self.gdn})
+        self.gdn_calls=[self.gdn]
+        # Initial short fixture has one state owner and one main cache.
+        cfg=self.vllm_config.model_config.hf_text_config
+        cfg.num_hidden_layers=2
+        cfg.layer_types=['linear_attention','indexed_attention']
+        layers=self.model.language_model.model.layers
+        self.model.language_model.model.layers=nn.ModuleList([layers[0],layers[3]])
+        self.owner.layer_name='language_model.model.layers.1.self_attn.attn'
         self.loaded=modules()
 
     def execute_model(self,s,dummy_run=False,is_profile=False):
@@ -154,7 +162,23 @@ class Runner(base.Runner):
         self.loaded[g.GDN].meta=NS(num_actual_tokens=n,num_prefills=n if s.prefill else 0,
                 num_decodes=0 if s.prefill else n,num_decode_tokens=n,num_spec_decodes=0,
                 non_spec_decode_metadata=NS(causal_conv1d=loc),non_spec_state_indices_tensor=s.pages)
-        self.gdn._forward_core(torch.full((n,self.gdn.kv_cache[0].shape[-1]),p,dtype=torch.bfloat16))
+        ctx=self.loaded[q.QSA].ctx
+        if hasattr(self,'slab_ids'):
+            main.block_table=2*main.block_table
+            main.slot_mapping=2*s.pages*128+p
+            for layer in self.calls:
+                ctx[layer.layer_name]=main
+            for mod in self.gdn_calls:
+                owner_pages=s.pages+self.slab_ids[mod.prefix]
+                data=deepcopy(self.loaded[g.GDN].meta)
+                data.non_spec_state_indices_tensor=owner_pages
+                data.non_spec_decode_metadata.causal_conv1d.cache_indices=owner_pages[:,None]
+                ctx[mod.prefix]=data
+        for i,gdn in enumerate(self.gdn_calls):
+            if hasattr(self,'slab_ids'):
+                self.loaded[g.GDN].meta=ctx[gdn.prefix]
+            self.loaded[g.GDN].prefix=gdn.prefix
+            gdn._forward_core(torch.full((n,gdn.kv_cache[0].shape[-1]),p+i,dtype=torch.bfloat16))
         if hasattr(self,'calls'):
             for layer in self.calls:
                 self.loaded[q.QSA].ctx[layer.layer_name]=main
@@ -182,7 +206,7 @@ def modules():
         qsa_store_cache_rows_fused=store,qsa_gbsa_attention=d[q.GBSA].qsa_gbsa_attention,
         get_forward_context=lambda:NS(attn_metadata=d[q.QSA].ctx))
     d[g.GDN].causal_conv1d_update=convolution
-    d[g.GDN].get_forward_context=lambda:NS(attn_metadata={g.SITE:d[g.GDN].meta})
+    d[g.GDN].get_forward_context=lambda:NS(attn_metadata={d[g.GDN].prefix:d[g.GDN].meta})
     d[g.STABLE]._loaded_path='/simulated/libfla_npu_stable.so'
     setattr(d[g.STABLE],g.UPDATE,convolution)
     return d
@@ -212,26 +236,86 @@ def install(test,c):
     test.enterContext(patch.object(g,'library',side_effect=lambda stable:
                          dict(path=stable._loaded_path,sha256=g.LAUNCHER)))
     test.enterContext(patch.object(g,'actual_entry'))
+    c.review_axis(['linear_attention','indexed_attention'])
     c.runners=[Runner(len(x['tp']),x['replica']['engine']) for x in c.ids]
     c.inv=[]
     for runner,x in zip(c.runners,c.ids):
+        x['runtime']=cache.deployment(runner)
         with patch.dict(sys.modules,runner.loaded):
             c.inv.append(cache.Inventory(runner,x))
         test.assertFalse(c.inv[-1].errors)
 
 
-def many(test,c):
+def many(test,c,kinds=None):
+    if kinds is None:
+        kinds=['linear_attention','indexed_attention']*3
+        c.review_axis(kinds)
     for i,(r,x) in enumerate(zip(c.runners,c.ids,strict=True)):
         cfg=r.vllm_config.model_config.hf_text_config
+        cfg.layer_types=list(kinds)
+        cfg.num_hidden_layers=len(kinds)
         r.calls=[]
-        for index in (1,2,3):
-            cfg.layer_types[index]='indexed_attention'
-            layer=r.model.language_model.model.layers[index]
-            if not hasattr(layer,'self_attn'):
-                layer.self_attn=Main(len(x['tp']),r.owner.kv_cache[0].shape[0])
-                layer.self_attn.layer_name=f'language_model.model.layers.{index}.self_attn.attn'
-                layer.self_attn.impl=r.owner.impl
+        r.gdn_calls=[]
+        r.compilation_config.static_forward_context={}
+        r.model.language_model.model.layers=nn.ModuleList()
+        head=r.owner
+        for index,kind in enumerate(cfg.layer_types):
+            layers=r.model.language_model.model.layers
+            if index>=len(layers):
+                layers.append(nn.Module())
+            layer=layers[index]
+            if kind=='linear_attention':
+                obj=Gdn(len(x['tp']),head.kv_cache[0].shape[0]) if r.gdn_calls else r.gdn
+                obj.prefix=f'language_model.model.layers.{index}.linear_attn'
+                layer.linear_attn=obj
+                r.gdn_calls.append(obj)
+                r.compilation_config.static_forward_context[obj.prefix]=obj
+                continue
+            layer.self_attn=Main(len(x['tp']),head.kv_cache[0].shape[0]) if r.calls else head
+            layer.self_attn.layer_name=f'language_model.model.layers.{index}.self_attn.attn'
+            layer.self_attn.impl=head.impl
             r.calls.append(layer.self_attn)
+        x['runtime']=cache.deployment(r)
+        with patch.dict(sys.modules,r.loaded):
+            c.inv[i]=cache.Inventory(r,x)
+        test.assertFalse(c.inv[i].errors)
+
+
+def hybrid(test,c):
+    # Mirror make_qsa_kernel_page_cache + make_slab_view: independent schedulers
+    # reuse offsets. Two kernel pages per QSA manager block in this fixture.
+    for i,(r,x) in enumerate(zip(c.runners,c.ids,strict=True)):
+        blocks=len(r.owner.kv_cache[0])
+        group_count=len(r.gdn_calls)//len(r.calls)
+        assert len(r.gdn_calls)==len(r.calls)*group_count and 1<=group_count<=3
+        groups=[NS(layer_names=[]) for _ in range(1+group_count)]
+        entries={}
+        def add(name,group,slot,role):
+            groups[group].layer_names.append(name)
+            entries[name]=NS(layer_name=name,slot=slot,group_id=group,role=role,
+                             spec=NS(block_size=256))
+        for slot,layer in enumerate(r.calls):
+            shape=layer.kv_cache[0].shape
+            backing=torch.zeros((blocks,2,2,*shape[1:]),dtype=torch.bfloat16)
+            stride=backing[0].numel()*2
+            layer.kv_cache=list(backing.flatten(0,1).unbind(1))
+            add(layer.layer_name,0,slot,'qsa_main')
+            for j in range(group_count):
+                mod=r.gdn_calls[slot*group_count+j]
+                before,state=mod.kv_cache
+                slab=backing.flatten(1)
+                offset=before[0].numel()*2
+                mod.kv_cache=[slab[:,:offset//2].view(before.shape),
+                              slab[:,offset//2:].view(torch.float32)[:,:state[0].numel()].view(state.shape)]
+                add(mod.prefix,1+j,slot,'gdn')
+        regions={key:NS(offset=pos,block_stride=stride,page_size_bytes=size) for key,pos,size in (
+            ('r0',0,stride),('r1',0,offset),('r2',offset,state[0].numel()*4))}
+        layout=NS(num_blocks=blocks,slot_count=len(r.calls),region=regions.__getitem__,owner=entries.__getitem__)
+        r.kv_cache_config=NS(num_blocks=blocks,kv_cache_groups=groups)
+        r.loaded['vllm_ascend.models.qwen4_exp.cache_config']=NS(
+            build_qwen4_kv_cache_layout=lambda g,n,layout=layout:layout)
+        r.slab_ids={m.prefix:entries[m.prefix].group_id for m in r.gdn_calls}
+        r.loaded[g.GDN].get_forward_context=r.loaded[q.QSA].get_forward_context
         with patch.dict(sys.modules,r.loaded):
             c.inv[i]=cache.Inventory(r,x)
         test.assertFalse(c.inv[i].errors)
@@ -286,6 +370,31 @@ class Cache(unittest.TestCase):
         r.gdn.kv_cache[0]=r.gdn.kv_cache[0].clone()
         self.assertEqual(inv.discovery(cache.NAMES)[cache.ALIAS_NAME]['reason'],'CACHE_ALIAS_PIN')
         self.assertEqual(verify.call_count,1)
+
+    def test_deferred_read_checks_nonfirst_layer_and_axis(self):
+        many(self,self.c)
+        r=self.c.runners[0]
+        inv,_,verify=self.deferred(r)
+        tail=r.gdn_calls[-1]
+        with patch.object(tail,'kv_cache',[t.clone() for t in tail.kv_cache]):
+            self.assertEqual(inv.discovery([cache.ALIAS_NAME])[cache.ALIAS_NAME]['reason'],'CACHE_ALIAS_PIN')
+        with patch.object(tail,'_forward_core',lambda *a:None):
+            self.assertEqual(inv.discovery([cache.ALIAS_NAME])[cache.ALIAS_NAME]['reason'],'CACHE_ALIAS_PIN')
+        self.assertEqual(verify.call_count,1)
+        ok=inv.discovery([cache.ALIAS_NAME])[cache.ALIAS_NAME]
+        self.assertTrue(ok['candidate_only'])
+        self.assertEqual(verify.call_count,2)
+        self.assertEqual(ok['dispatch']['paths'],[a.prefix for a in r.gdn_calls])
+        self.assertEqual(ok['dispatch']['native']['sha256'],g.LAUNCHER)
+
+    def test_gdn_same_shape_overlapping_state_rejected_locally(self):
+        many(self,self.c)
+        runner=self.c.runners[0]
+        runner.gdn_calls[-1].kv_cache[0]=runner.gdn.kv_cache[0]
+        with patch.dict(sys.modules,runner.loaded):
+            inv=cache.Inventory(runner,self.c.ids[0])
+            self.assertEqual(inv.errors[cache.ALIAS],'CACHE_LAYER_OVERLAP')
+            self.assertTrue(inv.discovery([cache.ADDRESS_NAME])[cache.ADDRESS_NAME]['candidate_only'])
 
     def test_whole_group(self):
         self.assertEqual(dw.scope(),cache.NAMES)
@@ -353,18 +462,95 @@ class Cache(unittest.TestCase):
             other=cache.Inventory(r,self.c.ids[0])
             self.assertEqual(other.errors[cache.MAIN_CACHE],'CACHE_CALL')
 
-    def start_many(self,name):
+    def start_many(self,name,*,slab=False):
         many(self,self.c)
+        if slab:
+            hybrid(self,self.c)
         runner=self.c.runners[0]
         self.enterContext(patch.dict(sys.modules,runner.loaded))
         inv=self.c.inv[0]
         facts,module,adapter=inv.target(name)
-        b=Binding(runner,module,adapter,inv,role=cache.MAIN_CACHE)
+        b=Binding(runner,module,adapter,inv,role=cache.CONTRACTS[name].role)
         b.site=facts['site']
         stamp=dict(service=self.c.owners.service,owner='test',generation=1,action='enable')
         b.step('drained',stamp,name)
         self.addCleanup(lambda: b.key and b.step('rolled_back',stamp,name))
         return b,stamp
+
+    def test_live_scheduler_overlap_rejected_before_qsa_modification(self):
+        name=cache.NAMES[0]
+        b,stamp=self.start_many(name,slab=True)
+        b.step('applied',stamp,name)
+        r=b.runner
+        r.execute_model(frame(start=True))
+        r.slab_ids[r.gdn_calls[-1].prefix]=0
+        r.execute_model(frame(10))
+        self.assertIn(b.live.first_failure,('CACHE_SLAB_GROUP','CACHE_SLAB_COLLISION'))
+        self.assertTrue(all(not p.completed for p in b.live.points))
+
+    def test_manager_boundaries_shared_prefix_and_unverified_checkpoint(self):
+        # The earlier TP1 geometry has 1,269 kernel pages in 141 manager blocks.
+        axes={'q':(0,9,'index'),'g':(2,1,None)}
+        lengths=torch.tensor([128,129,1152,1153])
+        table=torch.tensor([list(range(9,18))+[18] for _ in lengths])
+        # Invalid padding is not another live manager ID.
+        for row,n in zip(table,lengths):
+            row[(n+127)//128:]=0
+        gdn=NS(num_actual_tokens=4,num_spec_decodes=0,num_decodes=2,num_prefills=2,
+               non_spec_state_indices_tensor=torch.tensor([3,4,5,6]))
+        meta={'q':NS(num_actual_tokens=4,block_table=table),'index':NS(num_actual_tokens=4,seq_lens=lengths),
+              'g':gdn}
+        def proof():
+            return cache.pages.live_blocks(meta,axes,141,[1]*4)
+        self.assertEqual(proof(),{'0':[1,2],'2':[3,4,5,6]})
+        with patch.object(gdn,'checkpoint',NS(state_indices=torch.tensor([1])),create=True):
+            with self.assertRaisesRegex(ValueError,'CHECKPOINT_UNVERIFIED'):
+                proof()
+        table[3,-1]=27
+        with self.assertRaisesRegex(ValueError,'SLAB_COLLISION'):
+            proof()
+
+    def test_cross_role_storage_without_group_proof(self):
+        many(self,self.c)
+        runner=self.c.runners[0]
+        key=runner.owner.kv_cache[0]
+        conv=runner.gdn_calls[-1].kv_cache[0]
+        runner.gdn_calls[-1].kv_cache[0]=key[:,10,:1,:12].view(conv.shape)
+        with patch.dict(sys.modules,runner.loaded):
+            inv=cache.Inventory(runner,self.c.ids[0])
+            for role in (cache.ALIAS,cache.MAIN_CACHE):
+                self.assertEqual(inv.errors[role],'CACHE_LAYER_OVERLAP')
+            self.assertTrue(all(not x['candidate_only'] for x in inv.discovery(cache.NAMES).values()))
+
+    def test_hybrid_slab_pin_before_rebinding_native_entry(self):
+        many(self,self.c)
+        hybrid(self,self.c)
+        r=self.c.runners[0]
+        inv,cold,verify=self.deferred(r)
+        self.assertTrue(cold[cache.ADDRESS_NAME]['candidate_only'])
+        self.assertTrue(inv.discovery([cache.ALIAS_NAME])[cache.ALIAS_NAME]['candidate_only'])
+        r.kv_cache_config.kv_cache_groups[1].layer_names.reverse()
+        with self.assertRaisesRegex(ValueError,'CACHE_BINDING_DRIFT'):
+            inv.target(cache.ALIAS_NAME)
+
+    def test_each_recurrent_owner_keeps_reading_after_detail_limit(self):
+        name=cache.ALIAS_NAME
+        b,stamp=self.start_many(name)
+        b.step('applied',stamp,name)
+        r=b.runner
+        r.execute_model(frame(start=True))
+        for p in range(10,111):
+            r.execute_model(frame(p))
+        report=dw.ready(b,r)
+        self.assertIsNone(report['first_failure'])
+        self.assertEqual(len(report['points']),len(r.gdn_calls))
+        for point in report['points']:
+            self.assertEqual(point['readers'],101)
+            self.assertEqual(point['readback']['reads'],100)
+            self.assertEqual(point['readback']['writes'],101)
+        self.assertGreater(b.live.omitted,0)
+        self.assertEqual(len(b.live.entries)+b.live.omitted,102)
+        self.assertEqual(report['readers'],101*len(r.gdn_calls))
 
     def test_shared_operator_installed_once_and_tail_must_return(self):
         name=cache.NAMES[-1]
@@ -396,8 +582,9 @@ class Cache(unittest.TestCase):
         owner=b.runner.calls[1]
         original=cache.CacheSession._bind
         def fail(obj,target,key,fn):
-            if target is owner and key=='_run_qsa':
+            if key=='generic_block_sparse_attention':
                 self.assertIn('execute_model',vars(b.runner))
+                self.assertIn('_run_qsa',vars(owner))
                 self.assertIn('do_kv_cache_update',vars(owner.impl))
                 raise ValueError('D032_BUSY')
             original(obj,target,key,fn)

@@ -53,6 +53,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
     for e,team in enumerate(owners.tp):
         layout=None
         changes=[]
+        changed_sites=[]
         observed={}
         for rank in team:
             r=reports[rank]
@@ -75,6 +76,7 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                         r.get('joint_steps')==0,'TEXT_READER_SITES')
             count=len(paths) if paths else 1
             totals=[0]*count
+            fresh=[0]*count
             readers=padding=hits=0
             axis=[]
             entries=defaultdict(list)
@@ -97,6 +99,8 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                         and step['changed']==sum(edge[1] for edge in edges),'TEXT_PADDING')
                 for j,_,nrow in edges:
                     totals[j]+=nrow
+                    if i>=start:
+                        fresh[j]+=nrow
                     hits+=int(nrow>0)
                 pairs=_mapping(spec,step)
                 if i>=start:
@@ -118,7 +122,9 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
             else:
                 layout=logical
                 observed=entries
-            changes.append(sum(s['changed_rows'] for s in steps[start:]))
+            changes.append(sum(fresh))
+            if count>1:
+                changed_sites.append(fresh)
         keys={key for s in steps for key in s['requests']}
         require(seen.isdisjoint(keys),'TEXT_CROSS_ENGINE_REQUEST')
         seen.update(keys)
@@ -141,6 +147,8 @@ def summarize(owners,identities,name,reports,previous=None,*,sites=None):
                            batches=[len(s['counts']) for s in steps[start:]],changed_by_shard=changes,
                            boundary_reads=len(boundary),changed_and_read=all(n>0 for n in changes),
                            dummy=a['dummy'],empty=a['no_forward']))
+        if changed_sites:
+            groups[-1].update(sites=paths,reads_by_shard_and_site=changed_sites)
     return groups
 
 
@@ -344,6 +352,31 @@ def field_views(doc,apis,name):
     return apis
 
 
+def layer_coverage(owners,sites,waves):
+    """Keep trigger frequency separate from changed inputs read at every bound site."""
+    if not any('reads_by_shard_and_site' in g for w in waves for g in w['groups']):
+        return {}
+    coverage=[]
+    missing=[]
+    for engine,team in enumerate(owners.tp):
+        for i,rank in enumerate(team):
+            paths=sites[str(rank)]['dispatch']['paths']
+            counts=[0]*len(paths)
+            for wave in waves:
+                groups=wave['groups']
+                require(len(groups)==len(owners.tp),'SITE_GROUPS')
+                g=groups[engine]
+                require(g['engine']==engine and g['members']==list(team) and g.get('sites')==paths
+                        and len(g.get('reads_by_shard_and_site',[]))==len(team),'SITE_MEMBERS')
+                values=g['reads_by_shard_and_site'][i]
+                require(len(values)==len(paths) and all(map(natural,values))
+                        and sum(values)==g['changed_by_shard'][i],'SITE_TOTALS')
+                counts=[n+v for n,v in zip(counts,values,strict=True)]
+            coverage.append(dict(engine=engine,rank=rank,reads=dict(zip(paths,counts,strict=True))))
+            missing.extend(dict(engine=engine,rank=rank,site=p) for p,n in zip(paths,counts) if not n)
+    return dict(layer_coverage=coverage,missing_site_reads=missing,all_sites_read=not missing)
+
+
 def cycle(doc,apis,permit,name,public,program,owners):
     from dcatpfi_tools.b3_public_names import service_public_names
     from dcatpfi_tools.records import section
@@ -423,7 +456,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
     inputs=bodies(name,field)
     hashes=[[hashlib.sha256(inputs[k]).hexdigest() for k in ids] for ids in cases.text_waves(name)]
     from fault_injection.b3.service_head_replica import NAMES as HEAD
-    details={}
+    details=layer_coverage(owners,sites,waves)
     if name in HEAD:
         from .paired_head import verdict
         details=verdict(name,waves,sites)

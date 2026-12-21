@@ -131,6 +131,34 @@ def _local(report,spec,engine,limit,prior,pool):
     return (layout,start,report['membership_sha256']),requests,sorted(lengths.values()),batches,fresh
 
 
+def _shared_blocks(step,plan,paths,pools,alias):
+    slots=plan.get('shared_slots')
+    if not slots:
+        require('blocks' not in step,'STATE_UNBOUND_BLOCKS')
+        return
+    groups=step.get('blocks')
+    require(isinstance(groups,dict) and set(groups)=={str(g) for g,_,_ in slots.values()},'STATE_SLAB_GROUPS')
+    used=set()
+    for blocks in groups.values():
+        require(blocks and all(natural(x) and x>0 for x in blocks) and blocks==sorted(set(blocks))
+                and used.isdisjoint(blocks),'STATE_SLAB_COLLISION')
+        used.update(blocks)
+    owners={}
+    for path,point,pool in zip(paths,step['points'],pools,strict=True):
+        name=path if alias else path+'.attn'
+        if name not in slots:
+            continue
+        group,_,ratio=slots[name]
+        blocks=groups[str(group)]
+        limit=pool['conv'][0] if alias else pool['shape'][0]
+        require(natural(ratio) and ratio>0 and (ratio==1 or not alias)
+                and limit%ratio==0 and max(used)<limit//ratio,'STATE_SLAB_EXTENT')
+        edges=point['decode']
+        physical=[e['physical'] for e in edges]
+        require(all(natural(p) and (p if alias else p//128//ratio) in blocks for p in physical)
+                and owners.setdefault(group,physical)==physical,'STATE_SLAB_READER')
+
+
 def _layered(report,spec,engine,capacity,prior,site):
     """Reuse single-owner checks with separate page histories on the one recorded axis."""
     from fault_injection.b3.environment import fingerprint
@@ -138,27 +166,32 @@ def _layered(report,spec,engine,capacity,prior,site):
     pools=site['replica']['by_site']
     require(len(paths)>1 and len(set(paths))==len(paths)==len(pools),'STATE_SCOPE')
 
+    alias=spec.mode=='alias_lost_update'
+    totals=('phases','readback') if alias else ('main_writes','gbsa','cache')
+    pending='awaiting_read' if alias else 'tracked'
+
     def split(value):
         axis=value['replica_axis']
         records=value['points']
         require([r['site'] for r in records]==paths and value['first_failure'] is None and
                 value['membership_sha256']==fingerprint([r['membership_sha256'] for r in records])
                 and value['readers']==sum(r['readers'] for r in records)
-                and value['tracked']==sum(r['tracked'] for r in records),'STATE_SITE_ORDER')
-        for key in ('attempts','main_writes','gbsa','cache'):
+                and value[pending]==sum(r[pending] for r in records),'STATE_SITE_ORDER')
+        for key in ('attempts',*totals):
             total=Counter()
             for row in records:
                 total.update(row[key])
             require(dict(total)==value[key],'STATE_TOTALS')
         steps=[[] for _ in records]
         for step in axis['steps']:
-            require(set(step)=={'requests','counts','slots','points'}
+            require(set(step)-{'blocks'}=={'requests','counts','slots','points'}
                     and [x['site'] for x in step['points']]==paths,'STATE_STEP_SITES')
+            _shared_blocks(step,site['dispatch'],paths,pools,alias)
             for dst,point in zip(steps,step['points'],strict=True):
                 require(set(point) in ({'site','decode'},{'site','decode','writer'}),'STATE_STEP_POINT')
                 dst.append(dict(point,requests=step['requests'],counts=step['counts'],slots=step['slots']))
         return [dict(value,**{k:v for k,v in r.items() if k in (
-            'main_writes','gbsa','cache','readers','attempts','membership_sha256','first_failure')},
+            *totals,'readers','attempts','membership_sha256','first_failure')},
             replica_axis=dict(axis,steps=s)) for r,s in zip(records,steps,strict=True)]
 
     if prior is not None:
@@ -170,7 +203,8 @@ def _layered(report,spec,engine,capacity,prior,site):
              zip(current,old,pools,strict=True)]
     _,keys,lengths,batches,_=results[0]
     require(all(x[1:4]==(keys,lengths,batches) for x in results),'STATE_SITE_AXIS')
-    return tuple(x[0] for x in results),keys,lengths,batches,[x[-1] for x in results]
+    group_pages=[s.get('blocks') for s in report['replica_axis']['steps']]
+    return (tuple(x[0] for x in results),group_pages),keys,lengths,batches,[x[-1] for x in results]
 
 
 def summarize(owners,identities,name,reports,previous,sites):
@@ -195,6 +229,13 @@ def summarize(owners,identities,name,reports,previous,sites):
                 require('points' not in reports[rank] and len(sites[str(rank)].get('dispatch',{}).get('paths',[None]))==1,
                         'STATE_SCOPE')
                 layout,keys,lengths,batches,fresh=_local(reports[rank],spec,engine,capacity,prior,scope)
+                plan=sites[str(rank)].get('dispatch',{})
+                if plan.get('shared_slots'):
+                    history=reports[rank]['replica_axis']['steps']
+                    for step in history:
+                        _shared_blocks(dict(step,points=[step]),plan,plan['paths'],[scope],
+                                       spec.mode=='alias_lost_update')
+                    layout=(layout,[s['blocks'] for s in history])
             if reference is not None:
                 require(layout==reference,'STATE_TP_REPLICA')
             else:

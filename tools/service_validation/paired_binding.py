@@ -112,10 +112,54 @@ def _index_key(row):
     return row['public']
 
 
-def references(row):
+def _layered(index, task, *, recurrent=False):
+    """Identify the adapter ABI in the wheel being reviewed, never from test responses."""
+    if index is None or not hasattr(index, 'archive'):
+        return False
+    files=index.archive.namelist()
+    if 'fault_injection/b3/service_layer_roles.py' not in files:
+        return False
+    if task=='q4-dp-text':
+        return True
+    if task!='q4-dp-cache':
+        return False
+    import ast
+    tree,_=index.module('fault_injection/b3/service_cache_replica.py')
+    sessions={node.name for node in tree.body if isinstance(node,ast.ClassDef)}
+    return ('AliasSession' if recurrent else 'CacheSession') in sessions
+
+
+def state_restore(index):
+    if _layered(index,'q4-dp-cache',recurrent=True):
+        return 'cache_replica:AliasSession.detach cache_replica:CacheSession.detach cache_replica:ReplicaAlias.retire'
+    return 'cache_replica:ReplicaAlias.detach'
+
+
+def references(row, index=None):
     task=row['task']
     key=_index_key(row)
     refs=[_REFS[task]]
+    recurrent=key=='attention.alias_write_loss'
+    if _layered(index,task,recurrent=recurrent):
+        refs.append('layer_roles:paths layer_roles:text_axis')
+        if _layered(index,'q4-dp-cache',recurrent=True):
+            refs.append('layer_roles:axis_review layer_roles:reviewed projection_binding:geometry_delta')
+            if task=='q4-dp-cache':
+                refs.append('cache_replica:Inventory._slab_bind cache_replica:Inventory.live_slab '
+                            'cache_replica:Inventory._shared_current qsa_pages:shared_names '
+                            'qsa_pages:slab_partition qsa_pages:live_blocks')
+        if task=='q4-dp-text':
+            refs[0]=('text_replica:Inventory.current text_replica:verify_sites text_replica:ReplicaText.execute '
+                     'text_replica:ReplicaText.prepare text_replica:ReplicaText._project '
+                     'text_replica:ReplicaText._reader text:Q4Text.observe_branch text:Q4Text.observe_joint '
+                     'text_replica:_Operand.record_read text_plan:text_plan text_plan:TextSession.select')
+        else:
+            refs.append('cache_replica:CacheSession._invoke cache_replica:CacheSession.attach '
+                        'cache_replica:CacheSession.execute cache_replica:CacheSession._route '
+                        'cache_replica:Inventory._bind qsa_pages:distinct_pools')
+            if recurrent:
+                refs.append('cache_replica:ReplicaAlias.run cache_replica:AliasSession._bind_shared '
+                            'gdn:actual_entry gdn:library')
     if task in ('q4-dp-scales','q4-dp-persistent'):
         refs.append('qsa_replicas:verify_copies qsa_replicas:ProducerBinding._weights '
                     'projection_snapshots:SnapshotSet.restore')
@@ -123,7 +167,7 @@ def references(row):
             refs.append('qsa_replicas:weight_paths')
     if task=='q4-dp-cache':
         refs.append('cache_replica:Inventory._after_decode cache_replica:after_decode '
-                    'cache_replica:_Readback.prove cache_replica:ReplicaAlias.detach'
+                    'cache_replica:_Readback.prove '+state_restore(index)
                     if key=='attention.alias_write_loss' else
                     'cache_replica:ReplicaCache.stage cache_replica:ReplicaCache.finish_step '
                     'qsa_cache:QsaCache.independent qsa_cache:QsaCache.packed '
@@ -159,7 +203,7 @@ def operator_path(index, manifest, row):
     journal=task in ('q4-dp-persistent','q4-dp-scales')
     policy='RESTART_REQUIRED' if routed else 'BOUNDED_SNAPSHOT' if journal else 'ONLINE_CHECK_REQUIRED'
     require(row['recovery']==policy,'PAIRED_RECOVERY_DRIFT')
-    route=index.references(references(row))
+    route=index.references(references(row,index))
     def link(calculation, edges, *, kind='operation', **fields):
         require(calculation and set(calculation).issubset(index.functions.keys() | manifest['functions'].keys()),
                 'UNBOUND_COMPUTATION')
