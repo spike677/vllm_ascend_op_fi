@@ -131,13 +131,15 @@ def v41_queries():
 
 def selected_text(name):
     """An installed capability, never a name supplied by the model file."""
-    if name!='b3.row18.norm_output':
+    from fault_injection.b3.service_catalogue import TEXT_CONTRACTS, NORM, ROTARY
+    contract=TEXT_CONTRACTS.get(name)
+    if contract is None:
         return False
     selected=selected_service()
     if selected is None:
         return False
-    from fault_injection.b3.service_catalogue import CONTRACTS
-    role=CONTRACTS[name].role
+    role=contract.role
+    require(role in (NORM,ROTARY) and not contract.persistent,'DECLARED_TEXT_ROLE')
     rule=selected.roles['roles'].get(role.key)
     require(rule and rule['reader']==selected.readers[role.consumer],'DECLARED_TEXT_READER')
     return True
