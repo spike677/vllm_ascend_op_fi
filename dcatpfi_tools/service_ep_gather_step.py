@@ -4,8 +4,6 @@ The DP column gathers scores, not scheduler facts. Join the two actual source
 schedules only after both engines return. This adapter makes no collective,
 does not decide whether a write is allowed and never alters operator inputs.
 """
-from hashlib import sha256
-
 import torch
 
 from fault_injection.b3.environment import fingerprint
@@ -15,13 +13,12 @@ from fault_injection.b3.service_expert_replica import whole_expert
 from fault_injection.b3.service_expert_exchange import _digest, _source
 from fault_injection.b3.readonly_v2_rows import request_rows
 from fault_injection.b3.service_expert_scale_write import OwnerWrites
-from .service_ep_gather_return import GatherReturn, capture, check_returns
+from .service_ep_gather_return import GatherReturn, capture, check_returns, operand_digest
 from .service_ep_scale import GatherReads, SCORE_WORK_BYTES, bits, bad_rows, local_extent, step_layout
 
 
 def _hash(x):
-    t=x.detach().contiguous().view(torch.uint8).cpu()
-    return fingerprint((str(x.dtype),tuple(x.shape),sha256(t.numpy().tobytes()).hexdigest()))
+    return fingerprint((str(x.dtype),tuple(x.shape),operand_digest(x)))
 
 
 def _row_hashes(scores):
