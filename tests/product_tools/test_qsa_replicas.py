@@ -117,6 +117,51 @@ class Replicas(unittest.TestCase):
         with self.assertRaises(ValueError):
             replica.verify_sites(sites,self.owners,env,replica.local.PERSISTENT[0])
 
+    def test_runner_signature_without_source(self):
+        import sys
+        from types import ModuleType
+        # Real method binding, no import of vLLM and no execution of either runner.
+        modules={}
+        base=object
+        for module,cls,_ in reversed(replica.RUNNERS):
+            parent,leaf=module.rsplit('.',1)
+            modules[parent]=ModuleType(parent)
+            obj=modules[module]=ModuleType(module)
+            setattr(modules[parent],leaf,obj)
+            def execute(self,scheduler_output,dummy_run=False,*,is_profile=False):
+                raise AssertionError('binding invoked the runner')
+            execute.__module__=module
+            base=type(cls,(base,),dict(execute_model=execute,prepare_inputs=lambda self,x:None))
+            setattr(obj,cls,base)
+        with patch.dict(sys.modules,modules):
+            runner=base()
+            evidence={}
+            self.assertEqual(replica.runner_signature(runner,evidence=evidence),
+                             inspect.signature(runner.execute_model))
+            self.assertEqual(set(evidence['unverified']),{r[0] for r in replica.RUNNERS})
+            with patch.object(base.execute_model,'__kwdefaults__',{'is_profile':True}), \
+                    self.assertRaisesRegex(ValueError,'QSA_REPLICA_DUMMY'):
+                replica.runner_signature(runner,evidence={})
+            with patch.object(base,'prepare_inputs',None), \
+                    self.assertRaisesRegex(ValueError,'QSA_REPLICA_SCHEDULE'):
+                replica.runner_signature(runner,evidence={})
+
+    def test_fingerprint_independent_of_member_closure(self):
+        pairs=[self.make(i) for i in self.owners.members]
+        env=[inv.identity for _,inv in pairs]
+        for name in replica.local.NAMES:
+            with self.subTest(name=name):
+                sites=[inv.discovery([name],self.rig.boots)[name] for _,inv in pairs]
+                proof=replica.verify_sites(sites,self.owners,env,name)
+                for value in (None,'b'*64):
+                    changed=deepcopy(sites)
+                    changed[-1]['upstream']={'measured':{'qsa':value},'unverified':['qsa']}
+                    self.assertEqual(proof,replica.verify_sites(changed,self.owners,env,name))
+                    self.assertTrue(all('permit' not in x for x in changed))
+                changed[-1]['dispatch']['readers'][0]['index']='other_reader'
+                with self.assertRaisesRegex(ValueError,'QSA_REPLICA_SELECTION'):
+                    replica.verify_sites(changed,self.owners,env,name)
+
     def test_before_write_compare_corresponding_shards(self):
         def proofs(group):
             return [dict(rank=r,boot=b,unmodified=dict(sha256=str(i%len(group.tp[0]))*64,

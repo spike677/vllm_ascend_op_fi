@@ -35,6 +35,18 @@ def _digest(module):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def observe_source(module, name, references, evidence):
+    """Optional upstream evidence, recorded once when binding a generation."""
+    try:
+        digest = _digest(module)
+    except (AttributeError, OSError, TypeError, ValueError):
+        digest = None
+    evidence.setdefault('measured', {})[name] = digest
+    if digest not in references:
+        evidence.setdefault('unverified', []).append(name)
+    return digest
+
+
 def _storage(x):
     return x.device, x.untyped_storage().data_ptr()
 
@@ -59,13 +71,17 @@ class Readers:
     capability: object
     hot: bool
     reusable: bool
-    source: str
+    source: str | None
+    binding: tuple = ()
 
     def describe(self):
         return dict(adapter='qsa-input.1', qsa=self.source, branch=PATHS[self.source], hot=self.hot,
                     shared_eligible=self.reusable, fused=False, index=OWNER+'.indexer.index_qk_proj')
 
     def current(self):
+        if self.binding:
+            require(all(a is b for a,b in zip(_binding(self.owner,self.qsa),self.binding,strict=True)),
+                    'QSA_ENTRY_CHANGED')
         require(_separate(self.owner, self.main) is self.index and
                 self.qsa.use_qsa_hotpath is self.capability and self.capability() is self.hot
                 and self.qsa.can_reuse_qsa_dynamic_quant(self.main, self.index) is self.reusable,
@@ -83,8 +99,16 @@ def capability_state(qsa, cap, hw):
     return fn, hot
 
 
-def review_sources():
+def review_sources(evidence=None):
     qsa = sys.modules.get(QSA)
+    if evidence is not None:
+        require(qsa is not None and all(sys.modules.get(k) is not None for k in SOURCES),
+                'QSA_DEPENDENCY_MISSING')
+        source = observe_source(qsa, QSA, PATHS, evidence)
+        for name, expected in SOURCES.items():
+            observe_source(sys.modules[name], name, (expected,), evidence)
+        return qsa,source,tuple(sys.modules[k] for k in SOURCES)
+    # Other roles retain their original protocol until separately migrated.
     source = _digest(qsa)
     require(source in PATHS, 'QSA_SOURCE_UNREVIEWED')
     for name, expected in SOURCES.items():
@@ -94,10 +118,16 @@ def review_sources():
 
 def inspect_readers(runner, target):
     """Inspect actual loaded owners at resolve and both admission fences. No device writes."""
-    return readers_at(runner,target,OWNER,review_sources())
+    # This legacy adapter owns the forward wrapper and verifies its own pins.
+    return readers_at(runner,target,OWNER,review_sources(),pin_forward=False)
 
 
-def readers_at(runner,target,path,reviewed):
+def _binding(owner, qsa):
+    return (getattr(owner.forward,'__func__',None), qsa.can_reuse_qsa_dynamic_quant,
+            qsa.prepare_qsa_dynamic_quant, qsa.can_share_qsa_quant_input)
+
+
+def readers_at(runner,target,path,reviewed,*,pin_forward=True):
     owner = runner.model.get_submodule(path)
     side = _separate(owner, target)
     qsa,source,dependencies=reviewed
@@ -121,7 +151,7 @@ def readers_at(runner,target,path,reviewed):
     eligible = prep.can_reuse_qsa_dynamic_quant(target, side)
     require(type(eligible) is bool, 'QSA_SHARE_UNKNOWN')
     return Readers(owner=owner, main=target, index=side, qsa=qsa, capability=fn,
-                   hot=hot, reusable=eligible, source=source)
+                   hot=hot, reusable=eligible, source=source, binding=_binding(owner, qsa) if pin_forward else ())
 
 
 def _stream():

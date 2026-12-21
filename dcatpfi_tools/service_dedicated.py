@@ -32,19 +32,65 @@ def verified_stack():
     import vllm
     from vllm.v1.engine.core import EngineCoreProc
     from . import service_native
-    root=Path(vllm.__file__).resolve().parent
     require(service_native._registered is None and not hasattr(EngineCoreProc,'dcat_service_boundary'),
             'ENGINE_PATCH')
-    expected=single.STACK if v41() else STACK
-    measured={name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in expected}
-    if measured!=expected:
-        kind=''
-        if v41():
-            from fault_injection.b3.service_v41_stack import core_status
-            kind='_'+core_status(measured)
-        first=next(key for key in expected if measured[key]!=expected[key])
-        require(False,'SOURCE_DRIFT_'+first+kind)
-    return expected
+    if v41():
+        from fault_injection.b3.service_v41_stack import core_status
+        root=Path(vllm.__file__).resolve().parent
+        measured={name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in single.STACK}
+        if measured!=single.STACK:
+            first=next(key for key in single.STACK if measured[key]!=single.STACK[key])
+            require(False,'SOURCE_DRIFT_'+first+'_'+core_status(measured))
+        return measured
+    # Q4 source bytes identify an installation. Never report reference bytes
+    # for an unreadable source or let their absence decide RPC compatibility.
+    measured={}
+    for name in STACK:
+        try:
+            file=Path(vllm.__file__).resolve().parent/name
+            measured[name]=hashlib.sha256(file.read_bytes()).hexdigest()
+        except (AttributeError,OSError,TypeError,ValueError):
+            measured[name]=None
+    return measured
+
+
+def scheduler_interface(core,client):
+    """Check the positional protocol used by transition, without sending an RPC.
+
+    This checks the installed interface only. Discovery and every operation
+    still need all actual engine/Worker replies, including reset and release.
+    """
+    import inspect
+    require(not hasattr(core,'dcat_service_boundary'),'ENGINE_PATCH')
+    utility=getattr(client,'call_utility_all_async',None)
+    require(callable(utility),'ALL_ENGINE_RPC')
+    # The first field is the RPC name. No local option may swallow an
+    # argument intended for the remote endpoint. Discovery awaits the result.
+    try:
+        transport=inspect.signature(utility)
+        sentinel=object()
+        call=transport.bind('collective_rpc',sentinel)
+    except (TypeError,ValueError) as exc:
+        raise ValueError('ALL_ENGINE_RPC_ARGUMENTS') from exc
+    require(call.arguments.get('method')=='collective_rpc' and any(
+            p.kind==inspect.Parameter.VAR_POSITIONAL and call.arguments.get(key)==(sentinel,)
+            for key,p in transport.parameters.items()),'ALL_ENGINE_RPC_ARGUMENTS')
+    for method,fields in (
+            ('collective_rpc',('method','timeout','args','kwargs')),
+            ('is_scheduler_paused',()),('is_running',()),('has_work',()),
+            ('pause_generation',('mode','clear_cache')),
+            ('reset_prefix_cache',('reset_running_requests','reset_connector')),
+            ('reset_encoder_cache',()),('resume_scheduler',())):
+        # e.g. a reversed pause signature must not turn 'wait' into clear_cache.
+        args=tuple(object() for _ in fields)
+        try:
+            transport.bind(method,*args)
+            bound=inspect.signature(getattr(core,method,None)).bind(None,*args)
+        except (TypeError,ValueError) as exc:
+            raise ValueError('SCHEDULER_INTERFACE_'+method) from exc
+        require(all(bound.arguments.get(k) is value for k,value in zip(fields,args)),
+                'SCHEDULER_ARGUMENTS_'+method)
+    return 'q4.wait-all.1'
 
 
 def validate(args):
@@ -997,12 +1043,19 @@ async def start(app,*,entry=None):
             getattr(r,'path','')=='/b3/control' for r in app.routes),'OTHER_CONTROL')
     discover=single.SingleDiscovery if single_engine() else ReplicaDiscovery
     discovery=discover(app.state.engine_client,app.state.args)
+    if not v41():
+        from vllm.v1.engine import core
+        protocol=scheduler_interface(core.EngineCoreProc if single_engine() else core.DPEngineCoreProc,
+                                     discovery.client)
     await discovery.start()
     gate=PairGate(directory,discovery)
     gate.check_ingress=ingress
     try:
         view=await snapshot(discovery,sorted(scope()),phase='startup')
         view['scheduler_sources']=sources
+        if not v41():
+            view['scheduler_protocol']=protocol
+            view['scheduler_unverified']=[k for k,v in STACK.items() if sources.get(k)!=v]
         view['dedicated']=True
         if ingress is not None:
             ingress()
@@ -1028,9 +1081,9 @@ async def start(app,*,entry=None):
             await asyncio.wait_for(peers(),90)
             check_registrations(directory,indexes)
             records=[read_record(p) for p in paths]
-            require(all(r['scheduler_sources']==sources and r['dedicated'] is True
-                        and r['frontend']['api_index']==i for i,r in enumerate(records)),
-                    'PEER_SOURCES')
+            require(all(r['dedicated'] is True and r['frontend']['api_index']==i and
+                        (r['scheduler_sources']==sources if v41() else r.get('scheduler_protocol')==protocol)
+                        for i,r in enumerate(records)), 'PEER_CONTROL')
             if single_engine():
                 census=discovery.census(records[0])
             else:

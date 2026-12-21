@@ -139,8 +139,11 @@ def verify_identity(front, by_engine, package):
                     and x['runtime']['model_role'] == {'q4':'qkv', 'v41':'index_query'}[x['profile']]
                     and natural(x['runtime']['dp']) and natural(x['runtime']['tp_size'])
                     and x['runtime']['dp'] == 2 and x['runtime']['tp_size'] == size
-                    and x['runtime']['ep_enabled'] is True and all(x[k] == first[k] for k in
-                    ('runtime', 'versions', 'hardware', 'capacity', 'prefix', 'async_scheduling')),
+                    and x['runtime']['ep_enabled'] is True
+                    and isinstance(x['versions'],dict)
+                    and (x['profile']=='q4' or x['versions']==first['versions'])
+                    and all(x[k] == first[k] for k in
+                    ('runtime', 'hardware', 'capacity', 'prefix', 'async_scheduling')),
                     'DEPLOYMENT')
             ids[rank] = x
     for seq in (first['ep'], first['replica']['world']):

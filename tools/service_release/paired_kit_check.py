@@ -183,7 +183,14 @@ def census(view, task, *, run, installed, expected, records):
     need(type(run) is str and re.fullmatch('[0-9a-f]{32}', run), 'RUN_ID')
     report = startup([view], run=run, installed=installed, expected=expected)
     owners = Owners.bind(report, view['identity'])
-    need(view['scheduler_sources'] == STACK, 'SCHEDULER_SOURCE')
+    # Old archives contain only fingerprints. Report unknown provenance
+    # separately from validated membership and from live control evidence.
+    sources = view.get('scheduler_sources')
+    if sources is None:
+        sources = {}
+    need(type(sources) is dict and all(v is None or type(v) is str and re.fullmatch('[0-9a-f]{64}', v)
+                                       for v in sources.values()), 'SCHEDULER_SOURCE_RECORD')
+    changed = [name for name, digest in STACK.items() if sources.get(name) != digest]
     names = {r['internal'] for r in records}
     need(names and all(r['task'] == task for r in records) and
          all(set(row['sites']) == names for row in view['sites']), 'TASK_NAMES')
@@ -198,6 +205,8 @@ def census(view, task, *, run, installed, expected, records):
                 dp=[x['replica']['dp'] for x in view['identity']], members=owners.members,
                 boots=owners.boots, prefix=report['prefix'], async_scheduling=report['async_scheduling'],
                 capacity=expected['capacity'], candidates=candidates, run=run,
+                scheduler_unverified=changed, scheduler_protocol=view.get('scheduler_protocol'),
+                versions_by_rank={str(x['rank']):x['versions'] for x in view['identity']},
                 observation='saved_startup_roster_only', live_identity_checked=False,
                 consumption_proven=False, recovery_proven=False)
 

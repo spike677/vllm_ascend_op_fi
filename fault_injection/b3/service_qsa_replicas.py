@@ -10,7 +10,7 @@ from . import service_qsa_prebound as local
 from .environment import fingerprint
 from .service_admission import deployment, location_identity, permit
 from .service_projection_events import require
-from .service_qsa_input import _digest
+from .service_qsa_input import _digest, observe_source
 from .quant_squeeze_join import local_spans
 
 FILTER = local.FILTER
@@ -85,22 +85,28 @@ def local_group(identity):
     return world
 
 
-def runner_signature(runner):
+def runner_signature(runner, *, evidence=None):
     from vllm_ascend.worker.v2 import model_runner as ascend_runner
     from vllm.v1.worker.gpu import model_runner as base_runner
     classes = []
     for obj, (module, name, digest) in zip((ascend_runner, base_runner), RUNNERS, strict=True):
         require(obj.__name__ == module, 'QSA_REPLICA_MODULE')
         cls = getattr(obj, name)
-        require(_digest(obj) == digest and cls.execute_model.__module__ == module,
-                'QSA_REPLICA_SOURCE')
+        if evidence is None:
+            require(_digest(obj) == digest,'QSA_REPLICA_SOURCE')
+        else:
+            observe_source(obj,module,(digest,),evidence)
+        require(cls.execute_model.__module__ == module,'QSA_REPLICA_METHOD')
         classes.append(cls)
     require(type(runner) is classes[0] and classes[0].__bases__[0] is classes[1]
             and runner.execute_model.__func__ is classes[0].execute_model,
             'QSA_REPLICA_RUNNER')
     sig = inspect.signature(runner.execute_model)
-    require(all(sig.parameters[k].default is False for k in ('dummy_run', 'is_profile')),
-            'QSA_REPLICA_DUMMY')
+    require(all(k in sig.parameters and sig.parameters[k].default is False
+                for k in ('dummy_run', 'is_profile')), 'QSA_REPLICA_DUMMY')
+    if evidence is not None:
+        require(callable(getattr(runner,'prepare_inputs',None)) and
+                next(iter(sig.parameters),None)=='scheduler_output','QSA_REPLICA_SCHEDULE')
     return sig
 
 
@@ -113,7 +119,8 @@ class Inventory(local.Inventory):
         require(names in (TRANSIENT, SCALES, local.PERSISTENT) and names
                 and cache.profile == 'q4' and runner.batch_sharder is None
                 and identity['runtime'] == deployment(runner), 'QSA_REPLICA_SCOPE')
-        self.signature = runner_signature(runner)
+        self.source_evidence = {} if names==TRANSIENT else None
+        self.signature = runner_signature(runner,evidence=self.source_evidence)
         self.execute = runner.execute_model
         super().__init__(runner, identity, cache, ops, names=names,weight_layers=weight_layers)
 
@@ -128,6 +135,7 @@ class Inventory(local.Inventory):
         members = local_group(env)
         require(name in TRANSIENT + local.PERSISTENT and self.runner.execute_model == self.execute and
                 env['runtime'] == deployment(self.runner), 'QSA_REPLICA_CHANGED')
+        self.check_entry(target.scope)
         self.current(target.scope)
         facts = dict(target.facts)
         check_local_variant(self.runner, PROFILES['q4'], name, target, env['runtime'], facts)

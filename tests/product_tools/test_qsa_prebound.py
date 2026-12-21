@@ -33,7 +33,7 @@ class Prebound(unittest.TestCase):
         def pair(runner,main,path,reviewed):
             owner=runner.model.get_submodule(path)
             return NS(owner=owner,main=main,index=owner.indexer.index_qk_proj,hot=False,
-                      current=lambda:None,reusable=True,source=next(iter(q.PATHS)))
+                      current=lambda:None,reusable=True,source=None)
         stack.enter_context(patch.object(q,'readers_at',side_effect=pair))
         self.boots={'0':'first','1':'second'}
 
@@ -79,6 +79,50 @@ class Prebound(unittest.TestCase):
         cache=BoundInventory(runner,ident,ident['boot'],digest,spec)
         inv=q.Inventory(runner,ident,cache,rig.ops,names=names)
         return rig,inv
+
+    def test_upstream_fingerprint_is_diagnostic_for_producers(self):
+        import sys
+        from fault_injection.b3 import service_qsa_input as inputs
+        from fault_injection.b3.source_contracts import describe_source
+        entries=('Site.forward',)
+        base=b'class Site:\n    def forward(self, x): return x\n'
+        modules={key:NS() for key in (inputs.QSA,*inputs.SOURCES)}
+        with patch.dict(sys.modules,modules), TemporaryDirectory() as directory:
+            path=Path(directory)/'qsa.py'
+            modules[inputs.QSA].__file__=str(path)
+            hashes=set()
+            for raw in (base,base+b'# comment\n',base+b'    def unrelated(self): pass\n',None):
+                if raw is None:
+                    del modules[inputs.QSA].__file__
+                else:
+                    path.write_bytes(raw)
+                evidence={}
+                _,digest,_=inputs.review_sources(evidence)
+                hashes.add(digest)
+                self.assertIn(inputs.QSA,evidence['unverified'])
+                self.assertEqual(evidence['measured'][inputs.QSA],digest)
+            self.assertEqual(len(hashes),4)
+            # Development hints are not an execution selector.
+            self.assertEqual(describe_source(base,entries),describe_source(base+b'# comment\n',entries))
+            self.assertNotEqual(describe_source(base,entries),
+                                describe_source(base+b'    def unrelated(self): pass\n',entries))
+            del sys.modules[inputs.QSA]
+            with self.assertRaisesRegex(ValueError,'QSA_DEPENDENCY_MISSING'):
+                inputs.review_sources({})
+
+    def test_producer_methods_and_operators(self):
+        rig,inv=self.build(0)
+        target=inv.targets[next(k for k in q.NAMES if q.CONTRACTS[k].mode=='saturation')]
+        scheme=rig.layers[0][1].quant_method.quant_method
+        for method in ('prepare_input_for_overlap','apply'):
+            with patch.object(scheme,method,lambda x,layer:None):
+                with self.assertRaisesRegex(ValueError,'QSA_CALL_'):
+                    q.producer_methods(inv.layers,inv.cache.producer_binding['framework'])
+                with self.assertRaisesRegex(ValueError,'QSA_PRODUCER_CHANGED'):
+                    inv.check_entry(target.scope)
+        for op in ('npu_quant_matmul','npu_dynamic_quant'):
+            with patch.object(rig.ops,op,None),self.assertRaisesRegex(ValueError,'QSA_OPERATOR_'+op):
+                inv.check_entry(target.scope)
 
     def test_producer_selection_reused_only_within_binding(self):
         with patch.object(q,'selection',wraps=q.selection) as choose:

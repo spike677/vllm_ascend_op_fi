@@ -4,11 +4,67 @@ from pathlib import Path
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
+import sys
 
-from dcatpfi_tools.service_dedicated import STACK
+from dcatpfi_tools.service_dedicated import STACK, scheduler_interface, verified_stack
 from tools.service_validation import paired_q4
 from tools.service_release import paired_kit as kit, paired_kit_check as verify
 import test_paired_q4 as reference
+
+
+class NativeControl(unittest.TestCase):
+    class Core:
+        def collective_rpc(self, method, timeout, args, kwargs): pass
+        def pause_generation(self, mode, clear_cache): pass
+        def reset_prefix_cache(self, reset_running_requests, reset_connector): pass
+        def reset_encoder_cache(self): pass
+        def is_scheduler_paused(self): pass
+        def is_running(self): pass
+        def has_work(self): pass
+        def resume_scheduler(self): pass
+
+    async def call_utility_all_async(self, method, *args):
+        self.fail('startup sent an RPC')
+
+    def test_protocol_without_invocation(self):
+        self.assertEqual(scheduler_interface(self.Core, self), 'q4.wait-all.1')
+        with self.assertRaisesRegex(ValueError,'ALL_ENGINE_RPC'):
+            scheduler_interface(self.Core, object())
+        async def intercept(method,timeout=None,*args):
+            self.fail('startup sent an RPC')
+        for wrong in (intercept,lambda *args: []):
+            with self.assertRaisesRegex(ValueError,'ALL_ENGINE_RPC_ARGUMENTS'):
+                scheduler_interface(self.Core,SimpleNamespace(call_utility_all_async=wrong))
+        for name, replacement, code in (
+                ('pause_generation',lambda self, clear_cache, mode: None,'SCHEDULER_ARGUMENTS'),
+                ('reset_encoder_cache',None,'SCHEDULER_INTERFACE'),
+                ('reset_prefix_cache',lambda self: True,'SCHEDULER_INTERFACE'),
+                ('resume_scheduler',lambda self, owner: None,'SCHEDULER_INTERFACE'),
+                ('collective_rpc',lambda self, *args: None,'SCHEDULER_ARGUMENTS')):
+            with self.subTest(name=name), patch.object(self.Core, name, replacement), \
+                    self.assertRaisesRegex(ValueError,code+'_'+name):
+                scheduler_interface(self.Core, self)
+
+    def test_source_drift_and_unknown_do_not_disable_control(self):
+        from dcatpfi_tools import service_native
+        with tempfile.TemporaryDirectory() as work, patch.dict(sys.modules, {
+                'vllm':SimpleNamespace(__file__=str(Path(work)/'__init__.py')),
+                'vllm.v1.engine.core':SimpleNamespace(EngineCoreProc=self.Core)}), \
+                patch.object(service_native, '_registered', None), \
+                patch('dcatpfi_tools.service_dedicated.v41', return_value=False):
+            path='v1/engine/core.py'
+            self.assertIsNone(verified_stack()[path])
+            core=Path(work)/path
+            core.parent.mkdir(parents=True)
+            core.write_bytes(b'pass')
+            before=verified_stack()
+            core.write_bytes(b'pass  # equivalent')
+            self.assertNotEqual(before[path],verified_stack()[path])
+            with patch.object(self.Core,'dcat_service_boundary',create=True), \
+                    self.assertRaisesRegex(ValueError,'ENGINE_PATCH'):
+                verified_stack()
 
 
 class Preflight(reference.Deployment):
@@ -27,8 +83,32 @@ class Preflight(reference.Deployment):
         self.assertFalse(result['live_identity_checked'] or result['consumption_proven'])
         self.assertFalse(any(r['has_witness'] for r in result['candidates']['example.public']))
 
+    def test_source_fingerprints_are_advisory(self):
+        for sources in ({}, None, dict(STACK, **{'v1/engine/core.py':'a'*64})):
+            view = deepcopy(self.view)
+            view['scheduler_sources'] = sources
+            with self.subTest(sources=sources):
+                result = verify.census(view, 'example', **self.params)
+                self.assertIn('v1/engine/core.py', result['scheduler_unverified'])
+                self.assertIsNone(result['scheduler_protocol'])
+                self.assertFalse(result['live_identity_checked'] or result['recovery_proven'])
+                self.assertEqual(len(result['members']), 4)
+
+    def test_package_version_is_per_worker_evidence(self):
+        view=deepcopy(self.view)
+        peer=view['identity'][-1]
+        peer['versions']=dict(peer['versions'],vllm='reviewed+local')
+        result=verify.census(view,'example',**self.params)
+        self.assertEqual(result['versions_by_rank'][str(peer['rank'])],peer['versions'])
+        self.assertFalse(result['live_identity_checked'] or result['recovery_proven'])
+
+    def test_malformed_scheduler_evidence(self):
+        for bad in (False, [], {'v1/engine/core.py':True}):
+            with self.assertRaisesRegex(ValueError,'SCHEDULER_SOURCE_RECORD'):
+                verify.census(dict(self.view,scheduler_sources=bad),'example',**self.params)
+
     def test_startup_drift(self):
-        for key in ('task','member','missing','order','fake_tp4','new_boot','stack','api','software',
+        for key in ('task','member','missing','order','fake_tp4','new_boot','api','software',
                     'second_engine','wrong_dp','speculative','run','capacity','ingress'):
             view = deepcopy(self.view)
             members = view['identity']
@@ -44,8 +124,6 @@ class Preflight(reference.Deployment):
                 view['tp_groups'] = {'0':view['members']}
             elif key == 'new_boot':
                 members[2]['boot'] = 'replaced'
-            elif key == 'stack':
-                view['scheduler_sources'] = {}
             elif key == 'api':
                 view['frontend']['api_count'] = 2
             elif key == 'software':

@@ -278,8 +278,10 @@ def check():
         require(dp.dp_scales()==DP_SCALES and dp.dp_persistent()==DP_PERSISTENT and
                 dp.snapshot_task()==(DP_SCALES or DP_PERSISTENT),'DP_SNAPSHOT_MODE')
         require(cfg.data_parallel_size==cfg.data_parallel_size_local==2 and API_COUNT==1
-                and callable(verify_sites) and all(source_sha(m)==s
-                for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
+                and callable(verify_sites),'DP_QUERY_PREFLIGHT')
+        if DP_TEXT or DP_SCALES or DP_PERSISTENT:
+            require(all(source_sha(m)==s for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
+        # Transient QSA binds the loaded Runner and records fingerprints at startup.
     if DP_TEXT:
         from fault_injection.b3 import service_text as text
         if DP_ROLES:
