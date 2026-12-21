@@ -10,19 +10,25 @@ BRANCHES = ('qsa', 'expert')
 
 def contracts(reviewed, order, public):
     from fault_injection.b3.service_combined_scope import temporary_contract
-    require(tuple(order) == cases.BOUND_NAMES and set(public) == set(order), 'BOUND_TARGETS')
+    require(tuple(order) in (cases.BOUND_NAMES,cases.BOUND_NAMES+cases.QUANT_NAMES)
+            and set(public) == set(order), 'BOUND_TARGETS')
     expected = [dict(temporary_contract(n), public=public[n]) for n in order]
     selected = [r for r in reviewed if r['name'] in order]
+    reviewed_modes = ['saturation', 'previous', 'requant']
+    if tuple(order)!=cases.BOUND_NAMES:
+        reviewed_modes.extend(['shared_int8', 'requant_scale', 'transfer', 'floor_fixed'])
     require(len(selected) == len(order) and all(r in selected for r in expected)
-            and [r['mode'] for r in expected] == ['saturation', 'previous', 'requant']
-            and [r['recovery'] for r in expected] == ['release_private', 'restore_borrowed_codes',
-                                                       'release_private'], 'BOUND_MANIFEST')
+            and [r['mode'] for r in expected] == reviewed_modes
+            and all(r['recovery']==('restore_borrowed_codes' if mode=='previous' else 'release_private')
+                    and r['unit']=={'previous':'borrowed_input','transfer':'consumer_scale'}.get(mode,'producer')
+                    for r,mode in zip(expected,reviewed_modes,strict=True)), 'BOUND_MANIFEST')
     return expected
 
 
-def check_order(results, *, text=None):
+def check_order(results, *, text=None, delta=False):
     """Validate each completed prefix before advancing to another activation."""
-    planned=list(cases.BOUND_NAMES)
+    require(type(delta) is bool and not (delta and text),'BOUND_DELTA_GRANT')
+    planned=list(cases.QUANT_NAMES if delta else cases.BOUND_NAMES)
     if text:
         require(text=='b3.row18.norm_output','BOUND_TEXT')
         planned.insert(1,text)
@@ -57,6 +63,8 @@ def selection(sites, owners, identities, name):
     require(proof['scope']['qsa'] and proof['scope']['w13'] and all(
         gap['role'] == 'w2' and gap['reason'] == 'FUSED_SOURCE_UNEXPOSED'
         for gap in proof['missing']), 'COMBINED_SCOPE')
+    if name==cases.QUANT_NAMES[2]:
+        require(not proof['missing'] and proof['recovery']=='release_private','BOUND_TRANSFER_SCOPE')
     if name == cases.BOUND_NAMES[1]:
         require(not proof['missing'] and proof['recovery'] == 'restore_borrowed_codes', 'BOUND_PREVIOUS_SCOPE')
     return proof
@@ -152,11 +160,26 @@ def _short_proof(last, name, label, observed):
         if sum(hits):
             growth.append(i)
     require(len(growth) >= 2, 'BOUND_NO_CONTINUATION')
-    proof = dict(probe=cases.BOUND_CYCLES, requested=[len(indices) for indices in expected],
+    proof = dict(probe=cases.QUANT_DELTA if name in cases.QUANT_NAMES else cases.BOUND_CYCLES, requested=[len(indices) for indices in expected],
                  changed_waves=growth, final=observed[-1]['progress'], qualification_granted=False)
     if label == 'qsa':
         proof['shared'] = [r['routes'].get('shared', 0) for r in reports]
         require(sum(proof['shared']) > 0, 'BOUND_SHARED')
+        if name==cases.QUANT_NAMES[0]:
+            pairs=[sum(a[2] for s in r['replica_axis']['steps']
+                       for a in s.get('shared_fields',{}).values()) for r in reports]
+            require(not any(r['replica_axis']['omitted'] for r in reports)
+                    and sum(pairs)>0 and 0 not in growth,'BOUND_SHARED_PRODUCER')
+            proof['shared_both']=pairs
+        if name==cases.QUANT_NAMES[2]:
+            require(all(r['events']['scaled_rows']==r['events']['valid_rows_read']
+                        and r['events']['intact_pairs']==r['readers'] for r in reports),
+                    'BOUND_TRANSFER_INPUT')
+    elif name==cases.QUANT_NAMES[2]:
+        changes=[r['value']['report']['expert_totals']['changed'] for r in last['ranks']]
+        require(all(c['w13']>0 and c['w2']>0 for c in changes)
+                and not last['combined']['missing'],'BOUND_TRANSFER_CONSUMERS')
+        proof['changed']=changes
     elif name == cases.BOUND_NAMES[1]:
         proof['previous'] = [_previous(r['value']['report']) for r in last['ranks']]
     else:
@@ -189,7 +212,7 @@ def finish(opened, clean, last, waves, *, registry, bound=False):
         name = opened['active_key']['key'][3]
         require(terminal['key'] == opened['active_key']['key']
                 and terminal['operation'] == opened['evidence']['operation']
-                and (not terminal['missing']) == (name == cases.BOUND_NAMES[1]), 'BOUND_TERMINAL')
+                and (not terminal['missing']) == (name in (cases.BOUND_NAMES[1],cases.QUANT_NAMES[2])), 'BOUND_TERMINAL')
     for label in BRANCHES:
         observed = [w[label] for w in waves]
         if bound:

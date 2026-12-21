@@ -169,6 +169,9 @@ DIRECT_NAMES = ('b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruptio
 
 SATURATION_SOAK = 'q4-saturation-continuity-v1'
 BOUND_CYCLES = 'q4-bound-cycles-v1'
+QUANT_DELTA = 'q4-bound-quant-v2'
+QUANT_NAMES = ('b3.row10.batch_scale_crowding', 'b3.row10.scale_overestimate',
+               'b3.row31.scale_transfer_corruption', 'b3.row37.rounding_bias')
 NORM_ONLY = 'q4-norm-output-v1'
 BOUND_NAMES = ('b3.row9.quant_saturation', 'b3.row20.input_buffer_swap', 'b3.row11.activation_requant')
 
@@ -209,9 +212,13 @@ def direct_targets(task, names, exercise):
         require(task == 'q4-dp-text' and len(names) == len(set(names))
                 and set(names) == set(TEXT_CONTRACTS) and target in names, 'NORM_ONLY_TARGET')
         return [target]
-    if exercise == BOUND_CYCLES:
-        require(task == 'q4-combined' and tuple(names) == BOUND_NAMES, 'BOUND_TARGETS')
-        return list(names)
+    if exercise in (BOUND_CYCLES,QUANT_DELTA):
+        names=tuple(names)
+        require(task=='q4-combined' and names in (BOUND_NAMES,BOUND_NAMES+QUANT_NAMES),'BOUND_TARGETS')
+        if exercise==QUANT_DELTA:
+            require(names==BOUND_NAMES+QUANT_NAMES,'DELTA_TARGETS')
+            return list(QUANT_NAMES)
+        return list(BOUND_NAMES)
     if exercise == SATURATION_SOAK:
         if task == 'q4-combined':
             require(list(names)==['b3.row9.quant_saturation'], 'COMBINED_TARGET')
@@ -306,7 +313,11 @@ def route_hashes(doc):
 
 def bound_waves(name):
     """Short differential probes. Client batches are not scheduler observations."""
-    require(name in BOUND_NAMES, 'BOUND_NAME')
+    require(name in BOUND_NAMES+QUANT_NAMES, 'BOUND_NAME')
+    if name == QUANT_NAMES[0]:
+        # Single controls, then repeated large client waves. Only the
+        # production and dispatch records can establish shared batches.
+        return [[0], [1,2], [3,4,5,6,7,0,1,2], [7,0,1,2,3,4,5,6], [2,1,0,7,6,5,4,3]]
     if name == BOUND_NAMES[1]:
         # Keep both full/truncated pairs flanking a single-source probe.
         first, middle, last = previous_samples()
@@ -315,7 +326,7 @@ def bound_waves(name):
 
 
 def bound_request(doc, name, index):
-    require(name in BOUND_NAMES, 'BOUND_NAME')
+    require(name in BOUND_NAMES+QUANT_NAMES, 'BOUND_NAME')
     if name == BOUND_NAMES[1]:
         return previous_request(doc[index], index)
     return route_request(doc, index)

@@ -48,7 +48,7 @@ class Declared(TestCase):
         selected=self.select(self.doc)
         self.assertEqual(default[1]['models']['q4'],model.plans.installed()[1]['models']['q4'])
         self.assertEqual(model.plans.installed()[0],selected.receipt['digest'])
-        self.assertEqual(len(worker.scope()),4)
+        self.assertEqual(len(worker.scope()),8)
         self.assertEqual(sum(map(worker.selected_text,worker.scope())),1)
         self.file.write_bytes(b'bad')
         self.assertIs(model.service(),selected)
@@ -127,7 +127,11 @@ class Declared(TestCase):
         self.assertEqual(summary['model_release'],active.receipt)
         self.assertEqual(set(worker.scope()),{r['internal'] for r in rows})
         self.assertEqual([r['task'] for r in rows].count('q4-dp-text'),1)
-        self.assertEqual(summary['actions'],12)
+        self.assertEqual(summary['actions'],24)
+        self.assertEqual({r['public'] for r in rows},
+                         {'quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
+                          'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
+                          'quant.scale_transfer_corruption','norm.output_gain'})
         self.assertFalse(summary['qualification_granted'])
         path=folder/'commands.json'
         doc=json.loads(path.read_bytes())
@@ -162,7 +166,7 @@ class Declared(TestCase):
         view['model_release']=release
         rows=commands.records(set(service_public_names(model='q4')))
         plan=dict(task='model.1',model_release=release)
-        # Independently model all four roles on one synthetic boot. The
+        # Independently model all declared operations on one synthetic boot. The
         # miniature projection/text fixtures supply the per-operator facts.
         for member,text,identity,site in zip(view['identity'],case.ids,view['sites'],
                                             norm_sites,strict=True):
@@ -176,12 +180,7 @@ class Declared(TestCase):
             name=row['internal']
             if name==NORMALIZE:
                 continue
-            with patch.dict(os.environ):
-                for k in (model.FILE,model.DIGEST):
-                    os.environ.pop(k)
-                model._pin.cache_clear()
-                samples=facts(name).case.view['sites']
-                model._pin.cache_clear()
+            samples=facts(name).case.view['sites']
             for x,item,source in zip(view['identity'],view['sites'],samples,strict=True):
                 rec=source['sites'][name]
                 for role in ('qsa','expert'):
@@ -194,7 +193,7 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),4)
+        self.assertEqual(len(result['entries']),8)
         self.assertEqual(len(result['members']),4)
         self.assertFalse(result['write_permitted'] or result['consumption_proven'])
         self.assertEqual(result['entries']['norm.output_gain']['protocol'],'q4-dp-text')
@@ -209,6 +208,43 @@ class Declared(TestCase):
             with self.assertRaises((KeyError,ValueError)):
                 review(snapshot)
 
+    def test_declared_projection_cycles(self):
+        from test_combined_modes import replay
+        from dcatpfi_tools import service_combined as bridge
+        from test_combined_session import scope,release
+        from types import SimpleNamespace
+        self.select(self.doc)
+        control,bundles,sessions,denials=replay(self.dir)
+        self.assertTrue(all(item['refused'] and item['binding'] is None for item in denials))
+        self.assertEqual([n for _,n in sessions],[*bridge.names(),bridge.saturation()])
+        self.enterContext(patch.object(scope,'installed',side_effect=release))
+        for (index,name),rows in sessions.items():
+            sites=[bundle[name] for bundle in bundles]
+            held,status,stopped=map(list,zip(*rows,strict=True))
+            active={str(s['rank']):s for s in sites}
+            bridge.verify_prepared(held,active,control.owners,name)
+            plan=bridge.service_plan(name,control.owners,sites,profile='q4')
+            ctl=SimpleNamespace(**vars(control),active_discovery=active,current=dict(key=status[0]['key']),
+                                held=held,_active_plan=plan)
+            proof=bridge.reconcile(ctl,deepcopy(status))
+            self.assertEqual(proof,bridge.finish(ctl,deepcopy(stopped)))
+            self.assertEqual(proof['effective_tokens'],3)
+            self.assertEqual([v['qsa_changed_reads'] for v in proof['members']],[20,20,0,0])
+            self.assertTrue(all(v['expert_changed_calls']>0 for v in proof['members']))
+            self.assertTrue(all(v['remote_to_idle']==v['expert_pairs']>0 for v in proof['members'][2:]))
+            mode=bridge.CONTRACTS[name].mode
+            self.assertEqual(bool(proof['missing']),mode not in ('previous','transfer'))
+            broken=deepcopy(status)
+            linear=broken[0]['branches']['qsa']
+            if mode=='transfer':
+                linear['events']['scaled_rows']-=1
+                with self.assertRaisesRegex(ValueError,'COMBINED_TRANSFER_ROWS'):
+                    bridge.reconcile(ctl,broken)
+            elif mode=='shared_int8':
+                linear['multi_changed_rows'].clear()
+                with self.assertRaisesRegex(ValueError,'COMBINED_SHARED_DOMAIN'):
+                    bridge.reconcile(ctl,broken)
+
     def test_blue_order_unmodified_arguments(self):
         from test_combined_trial import read_trial
         from tools.service_validation import visual_cases as cases
@@ -219,7 +255,13 @@ class Declared(TestCase):
             state=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                  protocol='q4-combined',exercise=cases.BOUND_CYCLES))
         self.assertEqual(state['EXERCISES'],[cases.BOUND_NAMES[0],state['NORM'],*cases.BOUND_NAMES[1:]])
-        self.assertEqual(set(state['EXERCISES']),set(worker.scope()))
+        self.assertEqual(set(state['EXERCISES']),set(worker.scope())-set(cases.QUANT_NAMES))
+        with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
+            extra=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
+                                  protocol='q4-combined',exercise=cases.QUANT_DELTA))
+        self.assertEqual(tuple(extra['EXERCISES']),cases.QUANT_NAMES)
+        self.assertEqual(set(state['EXERCISES'])|set(extra['EXERCISES']),set(worker.scope()))
+        self.assertFalse(set(state['EXERCISES'])&set(extra['EXERCISES']))
         self.assertNotIn('DCAT_DEDICATED_TASK',os.environ)
 
     def test_normalization_worker_route_and_control(self):

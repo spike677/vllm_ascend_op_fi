@@ -93,7 +93,8 @@ def declared_scope(read, profile, installation):
     pre=json.loads(read('check/precheck.json'))
     require(pre['software']['sha256']==installation and not pre['devices_used']
             and not pre['plugin'] and not pre['trial'],'DECLARED_REPLAY_INSTALL')
-    names=cases.BOUND_NAMES
+    delta=profile['exercise']==cases.QUANT_DELTA
+    names=cases.BOUND_NAMES+cases.QUANT_NAMES if delta else cases.BOUND_NAMES
     all_names=worker.scope()
     text,=[n for n in all_names if worker.selected_text(n)]
     aliases={r['internal_name']:k for k,r in service_public_names().items() if r['internal_name'] in all_names}
@@ -105,7 +106,12 @@ def declared_scope(read, profile, installation):
                            qualification_granted=False),'DECLARED_REPLAY_OPERATIONS')
     plans=combined_review.bound_plans(profile,json.loads(read('in/images.json')),
                                       json.loads(read('check/bound-waves.json')))
-    return selected.receipt,text,aliases,{x['name']:x for x in specs},plans
+    if delta:
+        # Discovery covers both cohorts. This grant covers only the new
+        # temporary operations. No projection/text from the earlier trial.
+        text=None
+        aliases={n:aliases[n] for n in cases.QUANT_NAMES}
+    return selected.receipt,text,aliases,{x['name']:x for x in specs if x['name'] in plans},plans
 
 
 def review_declared(window):
@@ -146,7 +152,7 @@ def review_declared(window):
         proofs[name]=(sites,proof)
     done=window.done['results']
     require(len(done)==2*len(aliases),'DECLARED_REPLAY_TOTAL')
-    combined_trial.check_order(done,text=text)
+    combined_trial.check_order(done,text=text,delta=text is None)
     for file in window.read('device/files.json'):
         if file.endswith('-command.json'):
             require(doc(file[:-len('-command.json')]).get('model_release')==release,

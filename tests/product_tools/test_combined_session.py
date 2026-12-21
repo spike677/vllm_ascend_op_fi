@@ -39,6 +39,10 @@ class Combined(unittest.TestCase):
         experts.column_env()
         with patch.dict(os.environ, DCAT_SERVICE_PROFILE='q4', DCAT_DISCOVERY_RUN_ID='c'*32):
             identity = MockCore(2).worker(engine, local, 'identity', {})['identity']
+        from fault_injection.b3.service_model_manifest import service
+        release_binding = service()
+        if release_binding is not None:
+            identity['model_release'] = release_binding.receipt
         view = dict(identity=[identity], sites=[dict(rank=identity['rank'],sites={})])
         (_, base, x, _), _, _ = slots.owner_fixture(2, 0, view=view, sp=False, columns=True)
         plain = linear.Prebound()

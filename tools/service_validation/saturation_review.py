@@ -63,7 +63,7 @@ def qsa_tail(previous,prepared,final,engines):
     return out
 
 
-def qsa_reads(r,old,identity,paths):
+def qsa_reads(r,old,identity,paths,*,shared=False):
     from .qsa_producer_review import classify_reads,production
     from .replica_projection_review import check_axis
     axis=r['replica_axis']
@@ -75,8 +75,9 @@ def qsa_reads(r,old,identity,paths):
     require(type(steps) is int and steps>=0 and steps==r['events'].get('steps',0)
             and not r['open_step'] and not r['recovery_required'],'CONTINUITY_STEPS')
     if not axis['omitted']:
-        keys,_=check_axis(r,engine,paths,False,prior,capacity=limit)
+        keys,_=check_axis(r,engine,paths,shared,prior,capacity=limit)
     else:
+        require(not shared,'SHARED_AXIS_DETAIL_MISSING')
         require(steps>96 and len(kept)==96 and type(axis['omitted']) is int
                 and axis['omitted']==steps-len(kept) and axis['engine']==engine
                 and kept[:len(prior.get('steps',()))]==prior.get('steps',[])
@@ -96,8 +97,8 @@ def qsa_reads(r,old,identity,paths):
     require(steps>=(old or {}).get('steps',0),'CONTINUITY_ORDER')
     changed=set()
     if steps:
-        proof=production(r,paths,False,capacity=limit)
-        routes=classify_reads(r,paths,False,(old or {}).get('reader_routes',{}))
+        proof=production(r,paths,shared,capacity=limit)
+        routes=classify_reads(r,paths,shared,(old or {}).get('reader_routes',{}))
         changed={p for p in paths if r['changed_rows'][p]}
         retained_valid=sum(sum(x['counts']) for x in kept)
         require(all(r['physical_reads'][p]==steps and

@@ -25,10 +25,29 @@ def defaults():
     return patch.dict(os.environ, DCAT_DEDICATED_DP='isolated-q4-2x2', DCAT_SERVICE_PROFILE='q4')
 
 
+class QuantReplay(previous.PreviousReplay):
+    """Force a reproducible rounding difference on a real inverse-mapped input."""
+    rounding = False
+
+    def dispatch(self, token_dispatch_input):
+        d = super().dispatch(token_dispatch_input)
+        if self.rounding:
+            import torch
+            pkt = token_dispatch_input
+            local = pkt.routing.expert_map[pkt.topk_ids.long()] >= 0
+            physical = d.combine_metadata.expanded_row_idx.abs().view_as(local)[local].long()
+            # A known float divided by its scale is 0.8, with code 1.
+            # No arithmetic on unrelated slots. Row 37 must retain the scale.
+            d.hidden_states[physical, 0] = 1
+            x = pkt.hidden_states[:, 0].float()[:, None].expand_as(local)[local]
+            d.dynamic_scale[physical] = x * 1.25
+        return d
+
+
 def install(engine, local, stack):
     w = rig.Combined()
     stack.callback(w.doCleanups)
-    with patch.object(rig.stack, 'Replay', previous.PreviousReplay):
+    with patch.object(rig.stack, 'Replay', QuantReplay):
         w.build(engine, local, declared=True)
     w.fixture.producers = []
     inventory = w.e.target.inventory
@@ -59,6 +78,7 @@ def exercise(member, index, name, grant):
         row = local_step(member, name, index, stage, grant, enable)
         assert row['ok'], row
         return row
+    member.rig.fixture.rounding = bridge.CONTRACTS[name].mode == 'floor_fixed'
     prepared = step('drained')
     step('applied')
     try:
@@ -116,9 +136,9 @@ def replay(folder):
                 entry = exercise(m, index, name, grants[name])
                 sessions.setdefault((index, name), []).insert(0, entry)
             if m is members[0]:
-                one, two, _ = bridge.names()
-                wrong = local_step(m, two, 5, 'drained', grants[one], True)
-                old = local_step(m, two, 4, 'drained', grants[two], True)
+                one, two = bridge.names()[:2]
+                wrong = local_step(m, two, index+1, 'drained', grants[one], True)
+                old = local_step(m, two, index, 'drained', grants[two], True)
                 refused.extend([wrong, old])
             layer.close()
         return controller, bundles, sessions, refused

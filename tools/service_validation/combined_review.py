@@ -13,11 +13,13 @@ from .replica_projection_review import check_routing, engine_rows
 
 def bound_plans(profile, images, record):
     cases = trial.cases
+    delta=profile['exercise']==cases.QUANT_DELTA
+    cohort=cases.QUANT_NAMES if delta else cases.BOUND_NAMES
     require(profile['protocol'] == 'q4-combined' and profile['api_count'] == 1
-            and profile['model'] == 'q4' and profile['exercise'] == cases.BOUND_CYCLES
-            and set(record) == set(cases.BOUND_NAMES), 'BOUND_PLAN')
+            and profile['model'] == 'q4' and (delta or profile['exercise']==cases.BOUND_CYCLES)
+            and set(record)==set(cohort), 'BOUND_PLAN')
     plans = {}
-    for name in cases.BOUND_NAMES:
+    for name in cohort:
         waves, hashes = cases.bound_waves(name), cases.bound_hashes(images, name)
         require(record[name] == dict(indices=waves, hashes=hashes), 'BOUND_INPUTS')
         # bound_hashes regenerates unparsed CLI payloads; indices can recur across waves.
@@ -33,7 +35,7 @@ def bound_reads(reports, qsa, previous, *, owners, layout, epoch, paths, k, mode
     """Replay every source and physical return in the short multi-activation exercise."""
     from .qsa_producer_review import validate_operand
     tracks, k = routed._replay(reports, owners, layout, epoch, paths, k, mode=mode)
-    roles = ('w13', 'w2') if mode == 'previous' else ('w13',)
+    roles = ('w13', 'w2') if mode in ('previous','transfer') else ('w13',)
     missing = []
     for i, (r, linear_report) in enumerate(zip(reports, qsa, strict=True)):
         axis = linear_report['replica_axis']
@@ -43,7 +45,7 @@ def bound_reads(reports, qsa, previous, *, owners, layout, epoch, paths, k, mode
             old = previous[i]
             require(old['ticket'] == r['ticket'] and old['pins'] == r['pins']
                     and old['records'] == r['records'][:len(old['records'])], 'BOUND_HISTORY')
-        if mode == 'previous' and linear_report['steps']:
+        if mode in ('previous','transfer') and linear_report['steps']:
             validate_operand(linear_report, mode)
         for path, visits in zip(paths, tracks[i], strict=True):
             frames = [x['frame'] for x in visits if not x['frame']['dummy']]
@@ -61,7 +63,14 @@ def bound_reads(reports, qsa, previous, *, owners, layout, epoch, paths, k, mode
             routed.routes(step, owners.members, layout, k)
             require(all(v['calls'] == ['w13', 'w2', 'combine', 'reduce_scatter']
                         and v['returned'] == v['frame']['total'] for v in step), 'BOUND_RETURN')
-    return dict(epoch=epoch, placement=layout.identity, branch='AllGather', admitted_roles=list(roles),
+    shared={}
+    if mode=='shared_int8':
+        from .ep_layer_review import joint_slots
+        # Only real, already joined dispatches; intersect before adding across owners.
+        totals=[sum(joint_slots(visit['reads'][0]['domains']) for layer in worker
+                    for visit in layer) for worker in tracks]
+        shared=dict(expert_joint_slots=totals)
+    return dict(epoch=epoch, placement=layout.identity, branch='AllGather', admitted_roles=list(roles), **shared,
                 mode=mode, steps=reports[0]['steps'], missing_changes=missing,
                 reads=[r['readers'] for r in reports], changed=[r['changed'] for r in reports],
                 remote_to_idle=[r['remote_to_idle'] for r in reports], change_on_all_paths=not missing)
@@ -203,6 +212,8 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
     requests = effective = 0
     old_qsa = old_ep = None
     observed, waves = [], []
+    shared_effect=[]
+    prior=[0,0]
     for i, indices in enumerate(schedule):
         responses = response('wave-'+str(i), indices)
         requests += len(responses)
@@ -216,7 +227,8 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
                 'COMBINED_TRAFFIC')
         rows = [r['value']['report'] for r in query['ranks']]
         qsa, expert = replay(rows, query['combined'])
-        seen = [linear.qsa_reads(r, old_qsa[j] if old_qsa else None, ids[j], paths)
+        seen = [linear.qsa_reads(r, old_qsa[j] if old_qsa else None, ids[j], paths,
+                                 shared=contract['mode']=='shared_int8')
                 for j, r in enumerate(qsa)]
         axes = [r['replica_axis'] for r in qsa]
         domains = engine_rows(owners, [s[0] for s in seen], axes)
@@ -226,6 +238,19 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
             check_routing(domains, requests)
         distribution = (bound_reads(expert, qsa, old_ep, **options) if bound else
                         routed.analyze(expert, previous=old_ep, **options))
+        if contract['mode']=='shared_int8':
+            now=[sum(a[2] for row in qsa for step in row['replica_axis']['steps']
+                     for a in step.get('shared_fields',{}).values()),sum(distribution['expert_joint_slots'])]
+            delta=[v-p for v,p in zip(now,prior,strict=True)]
+            require(all(x>=0 for x in delta) and (i!=0 or not any(now)), 'BOUND_SHARED_DELTA')
+            prior=now
+            if i and len(indices)>1:
+                before_rows=response('shared-base-'+str(i),indices)
+                after_rows=response('shared-restored-'+str(i),indices)
+                shared_effect.append(dict(wave=i, qsa_joint=delta[0], expert_joint=delta[1],
+                    changed=[b['tokens']!=x['tokens'] for b,x in zip(before_rows,responses,strict=True)],
+                    restored_equal=[b['tokens']==d['tokens'] for b,d in zip(before_rows,after_rows,strict=True)],
+                    individual_effect_attribution=False))
         covered = all(s[1] == paths for s in seen) and distribution['change_on_all_paths']
         observed.append(dict(effective_rows=effective, requested=len(indices),
                              qsa=[s[2] for s in seen], expert=distribution))
@@ -256,7 +281,12 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
     expected = dict(result, name=name, public=public, entry=program, baseline=[r['tokens'] for r in base],
                     restored=[r['tokens'] for r in recovered])
     require(doc(label+'-continuity') == proofs and doc(label+'-result') == expected, 'COMBINED_RESULT')
-    return dict(result, program=program, variant=name, public=public, generation=key[2],
+    extra={}
+    if contract['mode']=='shared_int8':
+        first={k:next((w['wave'] for w in shared_effect if w[k]>0),None) for k in ('qsa_joint','expert_joint')}
+        require(all(first.values()),'BOUND_SHARED_UNPROVEN')
+        extra=dict(shared_effect=shared_effect,first_joint=first,first_wave_control=True)
+    return dict(result, program=program, variant=name, public=public, generation=key[2], **extra,
                 operation=[op, stop['operation']], persistent=result['continued'], states_restored=True,
                 changed=[a['tokens'] != b['tokens'] for a, b in zip(base, injected, strict=True)],
                 restored_equal=[a['tokens'] == b['tokens'] for a, b in zip(base, recovered, strict=True)],

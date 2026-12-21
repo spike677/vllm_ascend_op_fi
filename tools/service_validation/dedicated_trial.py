@@ -38,12 +38,14 @@ EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
 EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
 EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
 COMBINED=PROFILE.get('protocol')=='q4-combined'
-BOUND=PROFILE.get('exercise')==cases.BOUND_CYCLES
+DELTA=PROFILE.get('exercise')==cases.QUANT_DELTA
+BOUND=DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
 require(not BOUND or COMBINED and 'DCAT_DEDICATED_TASK' not in os.environ,'BOUND_TASK')
 from fault_injection.b3.service_model_manifest import service as model_service, check_members
 RELEASE=model_service(check_request=True)
 require((RELEASE is not None)==Path('/trial/q4.model.json').exists() and
         (RELEASE is None or BOUND),'MODEL_RELEASE_SCOPE')
+require(not DELTA or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
 NORM='b3.row18.norm_output' if RELEASE else ''
 if RELEASE:
     from fault_injection.b3 import service_text_replica as local_text
@@ -201,7 +203,7 @@ if NUMERIC:
     from fault_injection.b3.service_catalogue import CONTRACTS
     EXERCISES=select(PROFILE,os.environ['DCAT_DEDICATED_TASK'],CONTRACTS)
     require(set(EXERCISES)<=set(ORDER),'MEASURE_SCOPE')
-if RELEASE:
+if RELEASE and not DELTA:
     require(tuple(EXERCISES)==cases.BOUND_NAMES and NORM in local_text.NAMES,'MODEL_RELEASE_ORDER')
     EXERCISES=[EXERCISES[0],NORM,*EXERCISES[1:]]
     NORM_PUBLIC,=[k for k,v in service_public_names().items() if v['internal_name']==NORM]
@@ -422,7 +424,8 @@ def check():
                                     plan_scope=plan['development']['v41_dummy']['scope'],
                                     devices_used=False,qualification_granted=False))
         if RELEASE:
-            require(set(dp.scope())==set(EXERCISES) and digest==RELEASE.receipt['digest']
+            require(set(dp.scope())=={*ORDER,NORM} and digest==RELEASE.receipt['digest']
+                    and (tuple(EXERCISES)==cases.QUANT_NAMES if DELTA else set(EXERCISES)<={*ORDER,NORM})
                     and callable(local_text.verify_sites),'MODEL_RELEASE_AXES')
             save('model-release',RELEASE.receipt)
         require(set(dp.scope())-({NORM} if RELEASE else set())==set(ORDER)=={x['name'] for x in reviewed}
@@ -808,16 +811,18 @@ def exercise(n,registry):
     if PRODUCERS and not V41 and not NUMERIC:
         from fault_injection.b3.service_catalogue import CONTRACTS
         if CONTRACTS[n].mode=='shared_int8':
-            references=cases.shared_references(infer,label,samples,'base')
+            references=cases.shared_references(request,label,samples,'base')
     criteria=FILTER if PRODUCERS else {}
     options=['--module-glob',criteria['module_glob']] if PRODUCERS and not COMBINED else []
     if DP_PERSISTENT and n in WEIGHTS:
         criteria=weight_filter(WEIGHT_LAYERS)
         options.extend(['--layers',criteria['layers']])
+    require(not (OUT/'window-hold').exists(),'WINDOW_HOLD')
     opened=command(label+'-open',[prog,switch,selector,*options])
     try:
         waves=[]
         for i,inputs in enumerate(samples):
+            require(not (OUT/'window-hold').exists(),'WINDOW_HOLD')
             responses=request(label+'-wave-'+str(i),inputs,previous=paired)
             if BOUND and projection:
                 require([x['input_sha256'] for x in responses]==expected_hashes[i],'BOUND_INPUT_DRIFT')
@@ -859,7 +864,7 @@ def exercise(n,registry):
     if ROUTE_WAVES or text_case:
         compare('restored',restored)
     if references:
-        require(cases.shared_references(infer,label,samples,'restored')==references,'SHARED_INPUTS')
+        require(cases.shared_references(request,label,samples,'restored')==references,'SHARED_INPUTS')
     idle(label+'-final')
     require(after['recovery_proven'] and all(r['idle_audit'] and r['bytes_verified']
             for r in after['ranks']) and len(after['ranks'])==2,'RECOVERY')
@@ -1153,7 +1158,7 @@ def run():
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))
                     if BOUND:
-                        combined_trial.check_order(done, text=NORM)
+                        combined_trial.check_order(done, text=NORM if not DELTA else None, delta=DELTA)
             if BOUND:
                 require(len(done)==2*len(EXERCISES),'BOUND_COUNT')
         idle('ending')
