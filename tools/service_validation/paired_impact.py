@@ -443,8 +443,7 @@ def _persistent_startup(view, checked, census, owners, implementation):
             need(row.get('name') == name and row.get('run') == owners.service
                  and type(row.get('engine')) is int and row['engine'] == identity['replica']['engine']
                  and row.get('projection_inventory', {}).get('manifest') == manifest
-                 and set(row.get('sites', {})) == {contract['routed']['name']}
-                 and 'permit' not in row and 'permit' not in row.get('qsa', {}),
+                 and set(row.get('sites', {})) == {contract['routed']['name']},
                  'PERSISTENT_STARTUP_SITE')
         summary = service_combined.assess_persistent(rows, owners, view['identity'], census, name)
         need(summary['recovery'] == contract['recovery'] and all(summary[k] is False for k in
@@ -473,13 +472,21 @@ def combined_review(directory, *, implementation, version, manifest, selector, p
         return result
 
     import os
+    from fault_injection.b3.service_admission import _unique
     from fault_injection.b3.service_combined_scope import preflight
     from fault_injection.b3.service_snapshot_ownership import Owners
     from . import paired_accept, paired_q4
     need(startup is not None and serve_argv is not None and run
          and os.environ.get('DCAT_DISCOVERY_RUN_ID', run) == run, 'COMBINED_RUN')
     raw, argv = Path(startup).read_bytes(), Path(serve_argv).read_bytes()
-    view = json.loads(raw)
+
+    def unarmed(items):
+        # Check every object, including incomplete branches not replayed by preflight.
+        record = _unique(items)
+        need('permit' not in record, 'COMBINED_STARTUP_PERMIT')
+        return record
+
+    view = json.loads(raw, object_pairs_hook=unarmed)
     expected = paired_q4.configuration(*paired_accept.launch(json.loads(argv)))
     census = paired_q4.startup([view], run=run, installed=implementation, expected=expected)
     owners = Owners.bind(census, view['identity'])
@@ -492,7 +499,7 @@ def combined_review(directory, *, implementation, version, manifest, selector, p
         records = [r['sites'][name] for r in view['sites']]
         need(all(isinstance(r, dict) and r.get('site') == entry['site']
                  and all(isinstance(r.get(k), dict) for k in checked['branches'])
-                 and r.get('reason') == 'ValueError SERVICE_READ_ONLY' and 'permit' not in r
+                 and r.get('reason') == 'ValueError SERVICE_READ_ONLY'
                  and r.get('witness') == r.get('binding')
                  for r in records), 'COMBINED_DISCOVERY')
         # This is the same check used before paired_combined.bind adds a grant.

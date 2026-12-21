@@ -406,7 +406,7 @@ class CombinedImpact(unittest.TestCase):
         path = self.root/'start-0'
 
         def review(snapshot):
-            path.write_text(json.dumps(snapshot))
+            path.write_bytes(snapshot if isinstance(snapshot, bytes) else json.dumps(snapshot).encode())
             return impact.combined_review(self.folder, **self.opts, run=view['frontend']['run'],
                                           startup=path, serve_argv=argv)
         return review
@@ -437,7 +437,7 @@ class CombinedImpact(unittest.TestCase):
             self.assertEqual(result['recovery'], 'RESTART_REQUIRED')
         workers = view['persistent_startup']['workers']
         for problem in ('api_boot', 'run', 'implementation', 'manifest', 'lost', 'reordered', 'duplicate',
-                        'name', 'stale', 'service', 'swapped', 'proof', 'permit', 'authority'):
+                        'name', 'stale', 'service', 'swapped', 'proof', 'authority'):
             broken = deepcopy(view)
             record = broken['persistent_startup']
             bundles = list(record['workers'])
@@ -461,8 +461,6 @@ class CombinedImpact(unittest.TestCase):
                 bundles[-1][WEIGHT_NAME] = bundles[-1][SCALE_NAME]
             elif problem == 'proof':
                 last['binding'] = '0'*64
-            elif problem == 'permit':
-                last['qsa']['permit'] = 'unexpected'
             else:
                 record['restart_authorized'] = True
             with self.subTest(problem=problem), self.assertRaisesRegex(ValueError, 'PERSISTENT_STARTUP'):
@@ -474,6 +472,20 @@ class CombinedImpact(unittest.TestCase):
         self.assertFalse(partial[WEIGHT_NAME].get('binding'))
         self.assertEqual(partial[WEIGHT_NAME]['missing'], [dict(rank=missing['rank'], reason='W8_CODE_ABSENT')])
         self.assertEqual(partial[SCALE_NAME], section['by_name'][SCALE_NAME])
+        # These objects can be skipped by a role-specific proof. Even a null
+        # permit or a duplicate subsequently overwritten by a valid value is invalid.
+        valid = workers[0][WEIGHT_NAME]
+        for key, target in (('section', view['persistent_startup']), ('linear', valid['qsa']),
+                            ('inventory', valid['projection_inventory']),
+                            ('routed', next(iter(valid['sites'].values())))):
+            with self.subTest(key=key), patch.dict(target, permit=None), \
+                    self.assertRaisesRegex(ValueError, 'COMBINED_STARTUP_PERMIT'):
+                review(view)
+        raw = json.dumps(view).encode()
+        marker = b'"schema": "persistent-startup.1"'
+        self.assertEqual(raw.count(marker), 1)
+        with self.assertRaisesRegex(ValueError, 'SERVICE_TRIAL_DUPLICATE_FIELD'):
+            review(raw.replace(marker, b'"schema": "other", ' + marker))
 
     def test_ordered_startup_refuses_mixed_generation_or_branch(self):
         view = startup_view()
