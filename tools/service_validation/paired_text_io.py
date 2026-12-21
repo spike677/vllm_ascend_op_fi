@@ -59,7 +59,7 @@ def _write(path,value):
 class _Local:
     def __init__(self,*,run,installed,expected,variant,public,program):
         self.requested_task=os.environ.get('DCAT_DEDICATED_TASK')
-        self.task=worker.selected_local(variant) or (
+        self.task=worker.selected_local(variant) or worker.selected_route(variant) or (
             'q4-combined' if worker.combined() else self.requested_task)
         self.expert=_expert(self.task)
         self.imaged=paired_images.handles(self.task)
@@ -181,7 +181,7 @@ class _Local:
                     # The two producer tasks share names with ordinary QSA.
                     # Check the live dispatch, four local witnesses and permit
                     # before even listing the catalogue or issuing requests.
-                    require(paired_q4.stack_scope(pair,self.variant)==worker.ep_layers(),
+                    require(paired_q4.stack_scope(pair,self.variant)==(self.task=='q4-ep-stack'),
                             'PAIRED_EXPERT_TARGET')
                     paired_q4.check_route_permit(pair,self.census,self.variant,grant,wire=raw)
                 elif self.imaged:

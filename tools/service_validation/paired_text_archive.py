@@ -95,7 +95,8 @@ def declared_scope(read, profile, installation):
             and not pre['plugin'] and not pre['trial'],'DECLARED_REPLAY_INSTALL')
     delta=profile['exercise']==cases.QUANT_DELTA
     cache_delta=profile['exercise']==cases.CACHE_DELTA
-    text_delta=cache_delta or profile['exercise']==cases.TEXT_DELTA
+    routes=profile['exercise']==cases.ROUTE_DELTA
+    text_delta=cache_delta or routes or profile['exercise']==cases.TEXT_DELTA
     names=cases.BOUND_NAMES+cases.QUANT_NAMES if delta or text_delta else cases.BOUND_NAMES
     all_names=worker.scope()
     text='b3.row18.norm_output'
@@ -103,17 +104,29 @@ def declared_scope(read, profile, installation):
     require({n for n in all_names if worker.selected_text(n)}==authorized_text,
             'DECLARED_REPLAY_TEXT_INVENTORY')
     aliases={r['internal_name']:k for k,r in service_public_names().items() if r['internal_name'] in all_names}
-    cache_names=set(cases.CACHE_DELTA_NAMES) if cache_delta else set()
-    if cache_delta:
+    cache_names=set(cases.CACHE_DELTA_NAMES) if cache_delta or routes else set()
+    route_names=set(cases.ROUTE_DELTA_NAMES) if routes else set()
+    if cache_names:
         require(all(worker.selected_local(n)=='q4-dp-cache' for n in cache_names),
                 'DECLARED_REPLAY_CACHE_INVENTORY')
-    require(set(aliases)==set(all_names)=={*names,*authorized_text,*cache_names}
+    require(set(aliases)==set(all_names)=={*names,*authorized_text,*cache_names,*route_names}
             and pre['variants']=={n:aliases[n] for n in names},'DECLARED_REPLAY_SCOPE')
     specs=combined_trial.contracts(selected.package['contracts'], names, pre['variants'])
     manifest=json.loads(read('check/producer-scope.json'))
     require(manifest==dict(contracts=specs,manifest=digest,filter={},devices_used=False,
                            qualification_granted=False),'DECLARED_REPLAY_OPERATIONS')
     record=json.loads(read('check/bound-waves.json'))
+    if routes:
+        from . import ep_route_review,ep_wave_review
+        captured,contracts=ep_route_review.descriptions()
+        text=cases.ROUTE_DELTA_NAMES
+        require(all(worker.selected_route(n)=='q4-ep-routes' for n in text)
+                and [r['name'] for r in contracts]==list(text)
+                and all(r['public']==aliases[r['name']] for r in contracts)
+                and record=={} and json.loads(read('check/route-scope.json'))==captured,
+                'DECLARED_ROUTE_READERS')
+        waves=ep_wave_review.plan(profile,json.loads(read('in/images.json')),json.loads(read('check/route-waves.json')))
+        return selected.receipt,text,{n:aliases[n] for n in text},{r['name']:r for r in contracts},{n:waves for n in text}
     if text_delta:
         text=cases.CACHE_DELTA_NAMES if cache_delta else cases.TEXT_DELTA_NAMES
         require(profile['protocol']=='q4-combined' and profile['api_count']==1
@@ -191,9 +204,10 @@ def review_declared(window):
             grant['boots']==dict(zip(map(str,owners.members),owners.boots,strict=True))
             and doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),'DECLARED_REPLAY_MEMBERS')
     selected=doc('combined-scope')
-    require(set(selected)==set(specs),'DECLARED_REPLAY_SITES')
+    routes=text==cases.ROUTE_DELTA_NAMES
+    require(set(selected)==(set() if routes else set(specs)),'DECLARED_REPLAY_SITES')
     proofs={}
-    for name in specs:
+    for name in selected:
         sites=[s['sites'][name] for s in api['sites']]
         proof=combined_trial.selection(sites,owners,api['identity'],name)
         require(proof==selected[name] and proof['manifest']==release['digest'] and
@@ -217,7 +231,21 @@ def review_declared(window):
         label=('cfe-' if registry else 'dcat-')+public.split('.')[-1]
         require(doc(label+'-result')==entry and entry['public']==public and
                 entry['owner']==doc(label+'-open')['active_key'],'DECLARED_REPLAY_ORDER')
-        if name==text or isinstance(text,tuple) and name in text:
+        if routes:
+            from .qsa_producer_review import grouped_cycle
+            from .paired_routes import commands
+            _,args=commands(name,public,program,api=api)
+            for action,phase in [('show','show'),('open','open'),('clean','clean'),
+                                 *(('query',f'query-{j}') for j in range(len(plans[name]['indices'])))]:
+                require(doc(label+'-'+phase+'-command')['argv']==args[action],'DECLARED_ROUTE_ARGUMENT')
+            row=grouped_cycle(doc,window.views,grant,specs[name],registry,owners=owners,route_plan=plans[name])
+            require(row['persistent'] and row['named_site_consumed'] and row['all_members_observed']
+                    and row['paths'] and row['remote_pairs']>0 and entry['selection']=={}
+                    and row['paired']['first_consumed_wave'] is not None,'DECLARED_ROUTE_RECEIPT')
+            answers=[a for wave in row['waves'] for a in wave['answers']]
+            row.update(continued=True,changed=[a['on_first'] is not None for a in answers],
+                       restored_equal=[a['off_first'] is None for a in answers])
+        elif name==text or isinstance(text,tuple) and name in text:
             row=pt.cycle(doc,window.views,grant,name,public,program,owners)
             pt.audit(doc(label+'-paired-base-idle'),window.views)
             answers=[a for wave in row['waves'] for a in wave['answers']]

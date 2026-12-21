@@ -32,7 +32,7 @@ def selected(directory,implementation,version):
     release=worker.selected_service()
     if release:
         require(rows and task is None and all(r['task']==(
-            worker.selected_local(r['internal']) or 'q4-combined')
+            worker.selected_local(r['internal']) or worker.selected_route(r['internal']) or 'q4-combined')
             for r in rows),'COLLECT_TASK')
         task='model.1'
     else:
@@ -126,6 +126,15 @@ def startup(view, rows, plan, **expected):
             records=paired_text.discovery([view],owners,name)
             roles=[records[0]['role']]
             targets=records[0]['dispatch']['paths']
+            missing=[]
+        elif worker.selected_route(name):
+            from .paired_routes import routing_paths
+            require(row['task']==worker.selected_route(name),'STARTUP_ROLE')
+            paired_q4.route_scope([view],census,(name,))
+            records=[s['sites'][name] for s in view['sites']]
+            targets=list(routing_paths(view,name))
+            require(targets,'STARTUP_ROUTE_AXIS')
+            roles=[records[0]['role']]
             missing=[]
         else:
             records,proof,service=paired_combined.discovery(view,owners,row)

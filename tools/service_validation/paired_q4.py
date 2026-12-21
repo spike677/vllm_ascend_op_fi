@@ -183,8 +183,19 @@ def check_route_permit(apis,census,variant,record,*,wire=None):
     require(set(record)=={'boots','targets','scope','expires','sha256'}
             and record['scope']=='isolated-development' and type(record['expires']) is int
             and variant in record['targets'],'PAIRED_PERMIT')
-    expected=route_scope(apis,census,record['targets'])
-    require(record['boots']==expected['boots'] and record['targets']==expected['targets'],
+    if 'model_release' in apis[0]:
+        from dcatpfi_tools import service_dedicated_worker as worker
+        from .paired_routes import routing_paths
+        require(worker.selected_route(variant) and worker.selected_service().receipt==apis[0]['model_release']
+                and set(record['targets'])<=set(worker.scope()) and routing_paths(apis[0],variant),
+                'PAIRED_ROUTE_RELEASE')
+        # A grant may also carry other roles. This cycle uses only the selected
+        # role's four witnesses. The complete original wire remains pinned.
+        targets={variant:record['targets'][variant]}
+    else:
+        targets=record['targets']
+    expected=route_scope(apis,census,targets)
+    require(record['boots']==expected['boots'] and targets==expected['targets'],
             'PAIRED_PERMIT_TARGETS')
     verify_grant(record,wire,'PAIRED_PERMIT_SHA')
 

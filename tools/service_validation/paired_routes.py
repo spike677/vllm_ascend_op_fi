@@ -130,11 +130,16 @@ def commands(name,public,program,*,api=None):
     require(name in ROUTE_NAMES+EP_ALL and service_public_names()[public]['internal_name']==name,
             'ROUTE_PUBLIC')
     label=route_label(public,program)
+    options=['--module-glob',target['module_glob']]
+    if api is not None and 'model_release' in api:
+        from dcatpfi_tools import service_dedicated_worker as worker
+        require(worker.selected_route(name) and worker.selected_service().receipt==api['model_release']
+                and routing_paths(api,name),'ROUTE_DECLARED_AXIS')
+        options=[]
     registry=program=='dcatpfi-registry'
     selector=section(public) if registry else public
     return label,dict(show=[program,'show',selector],
-            open=[program,'enable' if registry else 'inject',selector,
-                  '--module-glob',target['module_glob']],
+            open=[program,'enable' if registry else 'inject',selector,*options],
             query=[program,'status' if registry else 'query',selector],
             clean=[program,'disable' if registry else 'clean',selector])
 
@@ -211,7 +216,7 @@ def replay_entry(doc,api,permit,name,public,program,waves):
             require(reply['public_name']==public and reply['exit_code']==0
                     and reply['command']['verb']==('inject' if phase=='open' else 'clean')
                     and reply['command']['name']==public and reply['command']['layers'] is None
-                    and reply['command']['module_glob']==(argv['open'][-1] if phase=='open' else None)
+                    and reply['command']['module_glob']==(argv['open'][-1] if phase=='open' and '--module-glob' in argv['open'] else None)
                     and reply['active_key']==(active if phase=='open' else None),'ROUTE_REPLY')
     return dict(label=label,argv=argv,queries=waves,verified_members=api['members'])
 

@@ -730,6 +730,10 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
     label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
     prog,selector=('dcatpfi-registry',section(public)) if cfe else ('dcat',public)
     cmd=[prog,'enable' if cfe else 'inject',selector,'--module-glob',FILTER['module_glob']]
+    if route and 'model_release' in apis[0]:
+        from .paired_routes import commands
+        cmd=commands(name,public,prog,api=apis[0])[1]['open']
+        require(cmd==[prog,'enable' if cfe else 'inject',selector],'GROUP_DECLARED_SELECTION')
     activating=not route and contract['unit'] in ('producer','borrowed_input')
     require(doc(label+'-open-command')['argv']==cmd and
             (activating or route or w13 or contract['mode']=='transfer'),'GROUP_SELECTOR')

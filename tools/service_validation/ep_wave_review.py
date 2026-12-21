@@ -5,7 +5,9 @@ from .dedicated_review import check_members,require
 
 
 def plan(profile, fixtures, saved):
-    require(profile.get('protocol')=='q4-ep-routes' and
+    declared=profile==dict(protocol='q4-combined',model='q4',operation='dedicated-visual',
+                           api_count=1,exercise=cases.ROUTE_DELTA,route_waves=cases.ROUTE_WAVES)
+    require((declared or profile.get('protocol')=='q4-ep-routes') and
             profile.get('route_waves')==cases.ROUTE_WAVES,'ROUTE_PROTOCOL')
     expected=dict(protocol=cases.ROUTE_WAVES,indices=cases.route_waves(),hashes=cases.route_hashes(fixtures))
     require(expected==saved,'ROUTE_PLAN')

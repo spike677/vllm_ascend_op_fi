@@ -105,9 +105,18 @@ class Stack(unittest.TestCase):
             self.inv.append(binding.Inventory(runner,identity,cache,sys.modules['torch_npu'],
                            names=names,ep_reader=adapter,ep_layers=True))
 
-    def visit(self,inv,name,epoch,early=False,*,invalid=False,shared=False):
+    def visit(self,inv,name,epoch,early=False,*,invalid=False,shared=False,declared=False):
         target=inv.targets[name]
         lease=binding.GroupedBinding(inv.runner,target,inv.ops)
+        if declared:
+            from fault_injection.b3.service_text_plan import TextSession
+            session=TextSession.select(name,lease)
+            self.assertEqual(tuple(session.branches),(CONTRACTS[name].role.key,))
+            self.assertEqual(session.plan.policy.method,'temporary_route')
+            def step(stage,stamp,key):
+                return session.worker_step(stage,stamp,key,operation='ops')
+        else:
+            step=lease.step
         stamp=dict(service=self.owners.service,owner='owner',generation=1,action='enable')
         off=dict(stamp,action='disable')
         key=[self.owners.service,'owner',1,name]
@@ -125,9 +134,9 @@ class Stack(unittest.TestCase):
             stack.enter_context(patch.object(inv.adapter,'page_class',return_value=Pages(fixture.engine,shared)))
             if invalid:
                 fixture.ctx.moe_comm_type.name='MC2'
-            before=lease.step('drained',stamp,name)
+            before=step('drained',stamp,name)
             self.assertTrue(before['ready'])
-            self.assertTrue(lease.step('applied',stamp,name)['armed'])
+            self.assertTrue(step('applied',stamp,name)['armed'])
             module=lease.live
             self.assertIs(module.spec,RECIPES[name])
             self.assertTrue((isinstance(module,route_call.RouteLayers) if routing else module.column_packets)
@@ -150,10 +159,16 @@ class Stack(unittest.TestCase):
                 r=module.report()
                 self.assertFalse(r['first_failure'],r['first_failure'])
             finally:
-                with self.assertRaisesRegex(ValueError,'D032_WRONG_BINDING'):
-                    lease.step('drained',dict(off,owner='other'),name)
-                self.assertTrue(lease.step('drained',off,name)['ready'])
-                end=lease.step('applied',off,name)
+                if declared:
+                    self.assertEqual(session.worker_status(),r)
+                with self.assertRaisesRegex(ValueError,'COMBINED_BINDING' if declared else 'D032_WRONG_BINDING'):
+                    step('drained',dict(off,owner='other'),name)
+                self.assertTrue(step('drained',off,name)['ready'])
+                end=step('applied',off,name)
+                if declared:
+                    self.assertTrue(session.audit()['idle_audit'])
+                    with self.assertRaisesRegex(ValueError,'COMBINED_STALE'):
+                        step('drained',stamp,name)
                 self.assertTrue(end['idle_audit'] and end['bytes_verified'])
                 self.assertEqual(end['operands'],before['unmodified'])
                 self.assertEqual(lease.audit()['hooks'],0)
@@ -161,6 +176,47 @@ class Stack(unittest.TestCase):
             self.assertIsNone(module.pages)
             self.assertEqual(r,end['final'])
             return r,before['unmodified']
+
+    def test_declared_role_cycle(self):
+        self.configure(binding.ROUTE_NAMES,route_call.RouteLayers)
+        for name in binding.ROUTE_NAMES:
+            ctl,_,joined=self.cycle(name,declared=True)
+            self.assertEqual([r['rank'] for r in joined],list(ctl.members))
+            self.assertTrue(all(r['report']['completed_steps']==2 and not r['report']['first_failure']
+                                and not r['report']['pending_join'] for r in joined))
+            self.route_transfer(ctl,name,joined)
+
+    def route_transfer(self,ctl,name,joined):
+        import io
+        from dcatpfi_tools import service_ep_wire as wire
+        ids=[dict(rank=r['rank'],boot=r['boot']) for r in joined]
+        key=ctl.current['key']
+        stamp=dict(service=key[0],owner=key[1],generation=key[2],action='disable')
+        active=dict(name=name,owner=key[1],key=key)
+        status=dict(exit_code=0,active_key=active,service=key[0],identity=ids,ranks=[
+            dict(rank=x['rank'],ok=True,value=dict(recipe=dict(name=name),owner=key[1],
+                 report=x['report'])) for x in joined])
+        meta=[dict(x,**stamp,name=name,ok=True,operation='off') for x in ids]
+        clean=dict(exit_code=0,active_key=None,outcome='applied',recovery_proven=True,
+            ranks=[dict(d,stage='verify') for d in meta],evidence=dict(profile='exclusive-q4',
+            name=name,stamp=stamp,operation='off',
+            prepared_workers=[dict(x,ok=True,binding=key) for x in joined],
+            applied=[dict(d,stage='applied',final=x['report']) for d,x in zip(meta,joined,strict=True)]))
+        for action,data in [('status',status),('clean',clean)]:
+            raw=wire._json(data)
+            chunks=wire.segments(action,raw,len(raw)-1,routing=True)
+            header,*parts=chunks
+            self.assertEqual(len(parts),len(ids)*(1 if action=='status' else 2))
+            self.assertEqual(wire._json(wire.read_pages(io.BytesIO(b''.join(parts)),action,json.loads(header),
+                                                       len(raw)-1)),raw)
+            with self.assertRaises(ValueError):
+                wire.read_pages(io.BytesIO(b''.join(parts[:-1])),action,json.loads(header),len(raw)-1)
+        status['identity'][0]['boot']='different'
+        with self.assertRaises(ValueError):
+            wire.segments('status',wire._json(status),8<<20,routing=True)
+        clean['evidence']['applied'][0]['operation']='other'
+        with self.assertRaises(ValueError):
+            wire.segments('clean',wire._json(clean),8<<20,routing=True)
 
     def test_routing_layers(self):
         self.configure(binding.ROUTE_NAMES,route_call.RouteLayers)
@@ -228,13 +284,16 @@ class Stack(unittest.TestCase):
         epoch=fingerprint([[self.owners.service,'owner',1,name],'ops',work.placement.identity])
         self.visit(work,name,epoch,invalid=True)
 
-    def cycle(self,name,early=False,shared=False):
+    def cycle(self,name,early=False,shared=False,declared=False):
         controller=PairedControl.__new__(PairedControl)
         controller.members=self.owners.members
         controller.pair=('q4',2)
         routing=name in binding.ROUTE_NAMES
         controller.ep_layers=not routing
-        controller.ep_routing=routing
+        controller.ep_routing=routing and not declared
+        if declared:
+            controller.route_names=frozenset(binding.ROUTE_NAMES)
+            controller.combined=controller.ep_layers=True
         controller.route_axis=binding.ROUTE_AXIS if routing else None
         controller.ep_temporary=True
         controller.layer_paths=[s.path for s in self.inv[0].layers]
@@ -260,7 +319,7 @@ class Stack(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'SERVICE_TRIAL_GROUP'):
                     self.inv[0].resolve(name,dict(boots,bad='stale'))
         for inv in self.inv:
-            r,origin=self.visit(inv,name,epoch,early,shared=shared)
+            r,origin=self.visit(inv,name,epoch,early,shared=shared,declared=declared)
             controller.held.append(dict(operation='ops',unmodified=origin,
                                         rank=inv.identity['rank'],boot=inv.identity['boot']))
             rows.append(dict(rank=inv.identity['rank'],boot=inv.identity['boot'],report=r))

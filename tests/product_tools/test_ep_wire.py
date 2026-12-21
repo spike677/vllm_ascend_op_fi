@@ -108,7 +108,7 @@ class Transfer(unittest.TestCase):
 
     def test_one_operation(self):
         async def dispatch(action,value,paired,limit):
-            ctl=Mock(pair=('q4',2) if paired else None,ep_layers=True)
+            ctl=Mock(pair=('q4',2) if paired else None,ep_layers=True,model_release=None,route_names=())
             ctl.command=AsyncMock(return_value=value)
             srv=server.LocalControl(ctl)
             inp=asyncio.StreamReader()
@@ -244,7 +244,7 @@ def route_receipts(name,steps):
 class RouteTransfer(unittest.TestCase):
     def send(self,action,value,limit,**flags):
         async def once():
-            attrs=dict(pair=('q4',2),ep_layers=False,ep_routing=True,resident=False)
+            attrs=dict(pair=('q4',2),ep_layers=False,ep_routing=True,resident=False,model_release=None,route_names=())
             attrs.update(flags)
             ctl=Mock(command=AsyncMock(return_value=value),**attrs)
             inp=asyncio.StreamReader()

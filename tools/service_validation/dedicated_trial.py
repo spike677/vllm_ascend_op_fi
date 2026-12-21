@@ -41,25 +41,27 @@ COMBINED=PROFILE.get('protocol')=='q4-combined'
 DELTA=PROFILE.get('exercise')==cases.QUANT_DELTA
 TEXT_DELTA=PROFILE.get('exercise')==cases.TEXT_DELTA
 CACHE_DELTA=PROFILE.get('exercise')==cases.CACHE_DELTA
+ROUTE_DELTA=PROFILE.get('exercise')==cases.ROUTE_DELTA
 LOCAL_DELTA=cases.CACHE_DELTA_NAMES if CACHE_DELTA else cases.TEXT_DELTA_NAMES if TEXT_DELTA else ()
-BOUND=bool(LOCAL_DELTA) or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
+BOUND=bool(LOCAL_DELTA) or ROUTE_DELTA or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
 require(not BOUND or COMBINED and 'DCAT_DEDICATED_TASK' not in os.environ,'BOUND_TASK')
 from fault_injection.b3.service_model_manifest import service as model_service, check_members
 RELEASE=model_service(check_request=True)
 require((RELEASE is not None)==Path('/trial/q4.model.json').exists() and
         (RELEASE is None or BOUND),'MODEL_RELEASE_SCOPE')
-require(not (DELTA or LOCAL_DELTA) or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
+require(not (ROUTE_DELTA or DELTA or LOCAL_DELTA) or RELEASE is not None,'DELTA_RELEASE_REQUIRED')
 NORM='b3.row18.norm_output' if RELEASE else ''
 if RELEASE:
     from fault_injection.b3 import service_text_replica as local_text
     from fault_injection.b3 import service_cache_replica as local_cache
-    from dcatpfi_tools.service_dedicated_worker import selected_local
+    from dcatpfi_tools.service_dedicated_worker import selected_local,selected_route
 SOAK=PROFILE.get('exercise')==cases.SATURATION_SOAK
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
-EP_ROUTES=PROFILE.get('protocol')=='q4-ep-routes'
+EP_ROUTES=ROUTE_DELTA or PROFILE.get('protocol')=='q4-ep-routes'
 ROUTE_WAVES='route_waves' in PROFILE
 ROUTE_CONTROL='route_control' in PROFILE
+require(not ROUTE_DELTA or ROUTE_WAVES and not ROUTE_CONTROL,'ROUTE_DELTA_WAVES')
 if ROUTE_CONTROL:
     require(ROUTE_WAVES and PROFILE['route_control']=='no-grant.1','ROUTE_CONTROL')
 if ROUTE_WAVES:
@@ -211,10 +213,13 @@ if NUMERIC:
 DECLARED_TEXT=({n:k for k,v in service_public_names().items()
                 if selected_local(n:=v['internal_name'])}
                if RELEASE else {})
+DECLARED_ROUTES=({n:k for k,v in service_public_names().items() if selected_route(n:=v['internal_name'])}
+                 if RELEASE else {})
 if RELEASE:
+    require(set(DECLARED_ROUTES)==set(cases.ROUTE_DELTA_NAMES),'ROUTE_RELEASE_ORDER')
     require(set(DECLARED_TEXT)=={NORM,*cases.TEXT_DELTA_NAMES,*cases.CACHE_DELTA_NAMES}
             and tuple(local_cache.DECLARED)==cases.CACHE_DELTA_NAMES,'TEXT_RELEASE_ORDER')
-if RELEASE and not (DELTA or LOCAL_DELTA):
+if RELEASE and not (ROUTE_DELTA or DELTA or LOCAL_DELTA):
     require(tuple(EXERCISES)==cases.BOUND_NAMES and NORM in local_text.NAMES,'MODEL_RELEASE_ORDER')
     EXERCISES=[EXERCISES[0],NORM,*EXERCISES[1:]]
 RUN=secrets.token_hex(16)
@@ -434,12 +439,22 @@ def check():
                                     plan_scope=plan['development']['v41_dummy']['scope'],
                                     devices_used=False,qualification_granted=False))
         if RELEASE:
-            require(set(dp.scope())=={*ORDER,*DECLARED_TEXT} and digest==RELEASE.receipt['digest']
-                    and (tuple(EXERCISES)==LOCAL_DELTA if LOCAL_DELTA else
+            require(set(dp.scope())=={*ORDER,*DECLARED_TEXT,*DECLARED_ROUTES} and digest==RELEASE.receipt['digest']
+                    and (tuple(EXERCISES)==cases.ROUTE_DELTA_NAMES if ROUTE_DELTA else
+                         tuple(EXERCISES)==LOCAL_DELTA if LOCAL_DELTA else
                          tuple(EXERCISES)==cases.QUANT_NAMES if DELTA else set(EXERCISES)<={*ORDER,NORM})
                     and callable(local_text.verify_sites),'MODEL_RELEASE_AXES')
+            if ROUTE_DELTA:
+                from dcatpfi_tools.service_ep_route_call import RouteLayers
+                from dcatpfi_tools.service_ep_route import route_layers
+                from fault_injection.b3.service_catalogue import CONTRACTS,describe
+                from fault_injection.b3.service_expert_binding import ROUTE_NAMES,routing_reader
+                require(ROUTE_NAMES==tuple(EXERCISES) and RouteLayers.axis=='ep_routes.1'
+                        and callable(RouteLayers.attach) and callable(route_layers),'DECLARED_ROUTE_PREFLIGHT')
+                save('route-scope',[dict(describe(n,'q4'),name=n,route=routing_reader(CONTRACTS[n]))
+                                    for n in EXERCISES])
             save('model-release',RELEASE.receipt)
-        require(set(dp.scope())-set(DECLARED_TEXT)==set(ORDER)=={x['name'] for x in reviewed}
+        require(set(dp.scope())-set(DECLARED_TEXT)-set(DECLARED_ROUTES)==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==({} if COMBINED else dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
                                            '*.0.mlp.experts.routed_experts' if EP_PACKETS and not (EP_STACK or EP_ROUTES) else
                                            '*.mlp.experts.routed_experts' if GROUPED or EP_INPUTS else
@@ -506,6 +521,8 @@ def check():
     if BOUND:
         images=cases.images()
         for n in EXERCISES:
+            if n in DECLARED_ROUTES:
+                continue
             if n in DECLARED_TEXT:
                 for i in {i for wave in cases.text_waves(n) for i in wave}:
                     ChatCompletionRequest.model_validate(cases.text_request(i,length=TEXT_LENGTH,variant=n))
@@ -517,7 +534,7 @@ def check():
         if LOCAL_DELTA:
             save('bound-text',{n:cases.text_hashes(n,length=TEXT_LENGTH) for n in EXERCISES})
         save('bound-waves',{n:dict(indices=cases.bound_waves(n),hashes=cases.bound_hashes(images,n))
-                            for n in EXERCISES if n not in DECLARED_TEXT})
+                            for n in EXERCISES if n not in DECLARED_TEXT and n not in DECLARED_ROUTES})
     if ROUTE_WAVES:
         images=cases.images()
         for i in range(8):
@@ -606,7 +623,7 @@ def infer(label,indices,*,previous=False,variant=None):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else TEXT_LENGTH
     def one(index):
-        payload=(cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_TEXT
+        payload=(cases.bound_request(images,variant,index) if BOUND and variant not in DECLARED_TEXT and variant not in DECLARED_ROUTES
                  and label not in ('warmup','cache-decode')
                  else cases.saturation_request(images,index) if SOAK and label!='warmup'
                  else cases.text_request(index,length=length,variant=variant) if DP_TEXT or CACHE_DELTA or variant in DECLARED_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
@@ -722,7 +739,7 @@ def authorize():
             ids=snapshots[0]['identity']
             roster=Owners.bind(census,ids)
             verify_sites([records[str(r)] for r in roster.members],roster,ids,n)
-        elif COMBINED:
+        elif COMBINED and n not in DECLARED_ROUTES:
             from fault_injection.b3.service_snapshot_ownership import Owners
             ids=snapshots[0]['identity']
             roster=Owners.bind(census,ids)
@@ -787,8 +804,8 @@ def exercise(n,registry):
     from functools import partial
     request=partial(infer,variant=n)
     text_case=DP_TEXT or n in DECLARED_TEXT
-    projection=COMBINED and not text_case
-    name=DECLARED_TEXT[n] if n in DECLARED_TEXT else PUBLIC[n]
+    projection=COMBINED and not text_case and n not in DECLARED_ROUTES
+    name=DECLARED_TEXT[n] if n in DECLARED_TEXT else DECLARED_ROUTES[n] if n in DECLARED_ROUTES else PUBLIC[n]
     label=('cfe-' if registry else 'dcat-')+name.split('.')[-1]
     prog='dcatpfi-registry' if registry else 'dcat'
     selector=section(name) if registry else name
@@ -797,7 +814,7 @@ def exercise(n,registry):
     samples=cases.cases(V41) if TP_SUM or V41 or ADDRESS or PRODUCERS else [[0,1],[2,3],[4,5,6]]
     if ROUTED_BATCH:
         samples=cases.routed_samples()
-    elif DP_QUERIES or V41_BATCH or (EP_PACKETS and n in SHARED_NAMES):
+    elif DP_QUERIES or V41_BATCH or (EP_PACKETS and not EP_ROUTES and n in SHARED_NAMES):
         samples=cases.ep_shared_samples()
     if BOUNDARY:
         samples=cases.boundary_samples()
@@ -1178,7 +1195,7 @@ def run():
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))
                     if BOUND:
-                        combined_trial.check_order(done, text=LOCAL_DELTA if LOCAL_DELTA else
+                        combined_trial.check_order(done, text=cases.ROUTE_DELTA_NAMES if ROUTE_DELTA else LOCAL_DELTA if LOCAL_DELTA else
                                                    NORM if not DELTA else None, delta=DELTA)
             if BOUND:
                 require(len(done)==2*len(EXERCISES),'BOUND_COUNT')
