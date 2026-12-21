@@ -191,6 +191,9 @@ class Inventory:
                 if name==SAMPLING_NAME:
                     facts,target,cls=select(runner,identity)
                     require(cls is original,'LOCAL_BINDING')
+                    upstream=facts.pop('upstream')
+                    evidence['measured'].update(upstream['measured'])
+                    evidence['unverified'].extend(upstream.get('unverified',()))
                     self.categorical=sampler.inspect_reader(runner,'q4')
                 else:
                     facts,target=self._bind_layers(name,select,original,evidence,uses)

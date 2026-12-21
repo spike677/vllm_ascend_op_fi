@@ -56,6 +56,11 @@ class CategoricalRead:
                               counters=expected, source_positions=self.before.tolist(),
                               logits=_hash(logits), state_indices=indices)
         self.tokens = base(logits,mapping,temps,seeds,operand,**options)
+        require(self.tokens.shape == (n,) and self.tokens.dtype in (torch.int32,torch.int64),
+                'SAMPLE_CDF_OUTPUT')
+        # Advanced indexing copies only participating rows before any
+        # subsequent processor can overwrite the returned token buffer.
+        self.chosen = self.tokens[list(self.selected)]
         return self.tokens
 
     def review(self, output, counts):
@@ -65,6 +70,8 @@ class CategoricalRead:
                 and counts.tolist() == [int(i in self.valid) for i in range(self.batch.num_reqs)]
                 and torch.equal(self.before,self.original),'SAMPLE_CDF_RESULT')
         check_choices(self.tokens,output.sampled_token_ids,self.selected)
+        require(torch.equal(self.chosen,output.sampled_token_ids.view(-1)[list(self.selected)]),
+                'SAMPLE_CDF_OVERWRITTEN')
         self.facts['restored'] = True
         if self.measure:
             self.facts.update(after=_hash(self.original),chosen=_hash(self.tokens))

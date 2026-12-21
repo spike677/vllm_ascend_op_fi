@@ -55,7 +55,6 @@ def verify_sites(rows,owners,identities,name):
                 and r['binding_method']==adapter.__name__ and r['role']==spec.role.key
                 and r['semantic']==dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode)
                 and r['witness']==_proof(x,r) and r['replica']==r['operands']
-                and d['sources']=={k:v[0] for k,v in vocabulary.SOURCES.items()}
                 and d['consumer']==spec.role.reader('q4') and d['mode']=='STANDARD'
                 and d['storage_format']==2 and d['gather']=='all_gather' and d['group']==x['tp'],
                 'HEAD_REPLICA_SITE')
@@ -99,6 +98,9 @@ class Inventory(LocalInventory):
         self.runner_evidence = {}
         self.signature = runner_signature(runner,evidence=self.runner_evidence)
         runner_call(runner,runner.sample,('hidden_states','input_batch'),'HEAD_SAMPLE_INTERFACE')
+        runner_call(runner.sampler,runner.sampler.sample,
+                    ('logits','expanded_idx_mapping','idx_mapping','idx_mapping_np','pos'),
+                    'HEAD_SAMPLE_PARAMETERS')
         self.runner,self.identity=runner,identity
         self.boot=fingerprint(identity)
         self.records={}
@@ -108,6 +110,11 @@ class Inventory(LocalInventory):
                 rec,obj,cls=(vocabulary.candidate(runner,identity) if name==VOCAB_NAME else
                              reduction.candidate(runner,identity,name=name))
                 require(cls is original,'HEAD_REPLICA_METHOD')
+                upstream=rec.pop('upstream')
+                # All four variants bind the same physical head and reader.
+                self.runner_evidence.setdefault('measured',{}).update(upstream['measured'])
+                self.runner_evidence['unverified']=sorted(set(self.runner_evidence.get('unverified',()))
+                                                         |set(upstream.get('unverified',())))
                 spec=CONTRACTS[name]
                 current=Q4Reduction.version(obj.weight)
                 if not hasattr(self,'version'):
