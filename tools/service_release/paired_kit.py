@@ -334,6 +334,70 @@ def declared(service, artifacts, *, review_commit):
     return files
 
 
+def declared_delta(history, rows):
+    """Offline differences from the reviewed 14-task inventory. Never a grant.
+
+    The history fixes semantic versions and the expected set independently of
+    the new export. A joined role still needs runtime bindings and readers.
+    """
+    need(history['schema']=='paired-source-join.1' and not history['qualification_granted']
+         and history['commit']=='73f4080053394739f64215310ec0858e33b9f7d1',
+         'DELTA_ARCHIVE')
+    previous=[c for group in history['exports'] for c in group['commands']]
+    expected={}
+    held=[]
+    for old in previous:
+        key=old['internal']
+        if old['rows'] in ([2],[21]):
+            held.append(dict(internal=key,task=old['task'],reason='JOINT_DISCOVERY_ONLY'))
+            continue
+        # Legacy provenance includes overlapping effects. The visual precision
+        # operation has one primary row. It never counts as two other actions.
+        primary=old['rows'][0]
+        need(old['rows']==[primary] or (old['rows']==[16,20,32] and
+             old['public']=='vision.compute_precision'),'DELTA_ROW')
+        name='sampling.repeat_counter' if primary==24 else old['public']
+        item=expected.setdefault(key,dict(primary=primary,public=name,operation=old['operation'],
+                                           sources=old['rows'],origins=[]))
+        need((name,old['operation'],old['rows'])==(item['public'],item['operation'],item['sources'])
+             and old['recovery']=='ONLINE_CHECK_REQUIRED','DELTA_SEMANTIC')
+        item['origins'].append(dict(task=old['task'],selection=old['target_filter']))
+    need(Counter((h['task'],h['internal']) for h in held)==Counter([
+         ('q4-dp-persistent','b3.row2.weight_requant'),
+         ('q4-ep-resident-codes','b3.row2.expert_i4_code_offset'),
+         *((t,'b3.row21.weight_scale_corruption') for t in (
+             'q4-dp-persistent','q4-dp-scales','q4-ep-resident-scales'))]), 'DELTA_HELD')
+    need(len(history['exports'])==14 and len(previous)==44 and len(held)==5
+         and len(expected)==32 and len({r['primary'] for r in expected.values()})==28,
+         'DELTA_BASE')
+    need(len(rows)==len(expected) and {r['internal'] for r in rows}==set(expected)
+         and len({r['public'] for r in rows})==len(rows)
+         and len({r['alias'].casefold() for r in rows})==len(rows),'DELTA_ROSTER')
+    for rec in rows:
+        ref=expected[rec['internal']]
+        tasks=sorted(o['task'] for o in ref['origins'])
+        if len(tasks)>1:
+            need(tasks==['q4-dp-queries','q4-ep-stack'],'DELTA_COMPOSITION')
+            task='q4-combined'
+        else:
+            task=tasks[0]
+        public=ref['public']
+        need((rec['task'],rec['public'],rec['rows'],compact(rec['operation']))==
+             (task,public,ref['sources'],compact(ref['operation']))
+             and rec['target_filter']=={} and rec['recovery']=='ONLINE_CHECK_REQUIRED',
+             'DELTA_CONTRACT')
+        for field,binary,selector,verbs in (
+                ('dcat','dcat',public,('inject','query','clean')),
+                ('registry','dcatpfi-registry','m'+public.encode().hex(),('enable','status','disable'))):
+            need(rec[field]=={a:[binary,b,selector] for a,b in zip(
+                ('enable','status','disable'),verbs,strict=True)},'DELTA_ARGUMENTS')
+        ref.update(protocol=task,alias=rec['alias'],recovery=rec['recovery'])
+    return dict(schema='model.1.review-delta.1',profiles=len(history['exports']),
+                previous=len(previous),primary_rows=sorted({v['primary'] for v in expected.values()}),
+                names=len(rows),actions=len(rows)*3,entries=expected,excluded=held,
+                device_test=False,permission=False,qualification_granted=False)
+
+
 def pack(files, output):
     with zipfile.ZipFile(output, 'x') as archive:
         for path, data in sorted(files.items()):

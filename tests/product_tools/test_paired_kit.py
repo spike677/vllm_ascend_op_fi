@@ -15,6 +15,35 @@ import test_paired_q4 as reference
 
 
 class ModelKit(unittest.TestCase):
+    def test_offline_declared_delta_is_independent_of_export(self):
+        from test_declared_service import Declared,commands,service_public_names
+        case=Declared()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        case.select(case.doc)
+        rows=commands.records(set(service_public_names(model='q4')))
+        history=Path(__file__).resolve().parents[2]/'docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20'/'paired-binding-dev179.json'
+        data=kit.loads(kit.read(history,'d741b92af613eaee24410998b75d21a1a415d70444b45fbf9df82b54fce187bf'))
+        outcome=kit.declared_delta(data,rows)
+        self.assertEqual((outcome['names'],len(outcome['primary_rows']),len(outcome['excluded'])),(32,28,5))
+        self.assertFalse(outcome['permission'] or outcome['device_test'])
+        self.assertEqual(sum(len(row['origins']) for row in outcome['entries'].values()),39)
+        self.assertNotIn(21,outcome['primary_rows'])
+        self.assertEqual(outcome['entries']['b3.row16.visual_compute_precision']['primary'],16)
+        for mutate in (lambda v:v.pop(),lambda v:v.append(deepcopy(v[0])),
+                       lambda v:v[0].update(internal='b3.row2.weight_requant'),
+                       lambda v:v[0]['registry']['status'].pop(),
+                       lambda v:v[0]['dcat']['enable'].append('--layers'),
+                       lambda v:v[0]['operation'].update(gain=False),
+                       lambda v:v[0].update(recovery='RESTART_REQUIRED'),
+                       lambda v:v[0].update(target_filter={'layers':'3'}),
+                       lambda v:next(r for r in v if r['task']=='q4-combined').update(task='q4-ep-stack'),
+                       lambda v:next(r for r in v if r['rows']==[24]).update(public='sampling.noise_bias')):
+            bad=deepcopy(rows)
+            mutate(bad)
+            with self.assertRaisesRegex(ValueError,'DELTA_'):
+                kit.declared_delta(data,bad)
+
     def test_pin_release_and_restart_in_new_directory_only(self):
         import hashlib
         from tools.service_release import paired_prepare as prepare
