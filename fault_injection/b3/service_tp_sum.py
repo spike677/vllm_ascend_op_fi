@@ -27,19 +27,20 @@ def active_map(frame, rows):
 
 
 class TPSum:
-    def __init__(self, runner, module, ops, spec, *, measure=False):
+    def __init__(self, runner, module, ops, spec, *, measure=False, site=None, watch=None):
         from vllm.distributed.parallel_state import get_tp_group
         require(not measure and spec.mode=='local_int8_sum' and spec.gain==8, 'TP_PROTOCOL')
         self._init_schedule(runner, module, ops, spec, measure)
         self.q4 = self.model == 'q4'
-        self.objects = local_objects(runner, self.q4)
+        self.site_path = site
+        self.objects = local_objects(runner, self.q4, site) if site else local_objects(runner,self.q4)
         _, self.layer, self.projector, linear, self.reader = self.objects
         self.tp = get_tp_group()
         self.comm = self.tp.device_communicator
         self.ident = (tuple(self.tp.ranks), self.tp.rank_in_group, self.tp.unique_name)
         self.cpu, self.device = self.tp.cpu_group, self.tp.device_group
         self.dist = dist.all_reduce
-        self.watch = SumReceipt(self.dist)
+        self.watch = SumReceipt(self.dist) if watch is None else watch
         self.original = self.operands(module)
         self.operation = None
         self.projecting = self.linear = False
@@ -57,7 +58,8 @@ class TPSum:
 
     def same_binding(self):
         from vllm.distributed.parallel_state import get_tp_group
-        objs = local_objects(self.runner,self.q4)
+        objs = (local_objects(self.runner,self.q4,self.site_path) if self.site_path
+                else local_objects(self.runner,self.q4))
         return (objs[0]==self.objects[0] and all(a is b for a,b in zip(objs[1:],self.objects[1:]))
                 and get_tp_group() is self.tp and self.tp.device_communicator is self.comm
                 and self.ident==(tuple(self.tp.ranks),self.tp.rank_in_group,self.tp.unique_name)

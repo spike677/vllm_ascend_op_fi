@@ -85,7 +85,7 @@ def tp_inventory(census, identities, rows):
     grant is created here. An idle engine must still report its full roster.
     """
     from fault_injection.b3.service_catalogue import TP_NAME
-    from fault_injection.b3.service_tp_site import ordered_projection, validate_group
+    from fault_injection.b3.service_tp_site import ordered_projection, check_replica_sites
     spec = CONTRACTS[TP_NAME]
     model = census['profile']
     groups = census['tp']
@@ -120,15 +120,15 @@ def tp_inventory(census, identities, rows):
         return result
     first = records[order[0]]
     witness = []
+    check_replica_sites(records,(groups[0],groups[1]),ids,spec,model)
     for engine in (0,1):
         members = groups[engine]
-        validate_group([records[r] for r in members], members, spec, discovery_model=model)
         for r in members:
             x, record = ids[r], records[r]
             route = record['dispatch']
             require(ordered_projection(x, model) == census['width']
                     and record['site'] == first['site'] and record['operands'] == first['operands']
-                    and dict(route,group=[],group_name='') == dict(first['dispatch'],group=[],group_name=''),
+                    and route['group']==list(members),
                     'TP_REPLICA_DRIFT')
             expected = location_identity(x, record['site'], record['method'], record['ownership'],
                                          dict(operands=record['operands'],role=spec.role.version,

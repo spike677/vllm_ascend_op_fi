@@ -51,12 +51,13 @@ def projection_objects(layer, impl, q4):
     return projector, attention.wo_b
 
 
-def local_objects(runner, q4):
+def local_objects(runner, q4, target=None):
     from .service_destination_site import owners
-    path, layer, impl, reader = owners(runner, q4)
+    path, layer, impl, reader = (owners(runner,q4,target.rsplit('.',1)[0]) if target
+                                  else owners(runner,q4))
     projection, linear = projection_objects(layer, impl, q4)
     site = path + ('.self_attn.o_proj' if q4 else '.self_attn.wo_b')
-    require(runner.model.get_submodule(site) is linear, 'TP_PROJECTION_PATH')
+    require((not target or target==site) and runner.model.get_submodule(site) is linear, 'TP_PROJECTION_PATH')
     return site, layer, projection, linear, reader
 
 
@@ -102,8 +103,8 @@ def expected_sources(model, projection=None):
         # Both reviewed QSA files have the same o_proj -> HC path. This
         # does not certify their different index projection dispatches.
         from .service_qsa_input import PATHS
-        require(projection in PATHS, 'TP_GROUP_SOURCE')
-        result['projection'] = projection
+        if projection in PATHS:
+            result['projection'] = projection
     # The 0.32 V4.1 communicator inherits the reviewed implementation.
     # A subclass override (including patched 0.34) needs its own source review.
     if model == 'v41':
@@ -111,7 +112,78 @@ def expected_sources(model, projection=None):
     return result
 
 
+def interface(model):
+    return dict(projection='forward' if model=='q4' else '_forward_o_proj',
+                reader='prev_block_output' if model=='q4' else 'x',linear='forward',
+                group='all_reduce',transport='all_reduce',dist='synchronous_sum')
+
+
+def _contract(methods,model,evidence):
+    from .service_text import _call
+    for kind in ('group','transport','linear'):
+        _call(methods[kind],'input_')
+    _call(methods['base'],'self','input_')
+    if model=='q4':
+        _call(methods['projection'],'positions','hidden_states')
+    for method in ('reader','projection','dist'):
+        require(not inspect.iscoroutinefunction(methods[method]),'TP_SYNC_METHOD')
+    reader=interface(model)['reader']
+    require(reader in inspect.signature(methods['reader']).parameters,'TP_READER_INTERFACE')
+    target=inspect.unwrap(methods['dist'])
+    require(hasattr(target,'__code__') and {'tensor','group','op','async_op'}<=
+            set(inspect.signature(target).parameters),'TP_TRACE_INTERFACE')
+    refs=dict(expected_sources(model),dist=DIST)
+    for name,fn in methods.items():
+        key='tp.'+name
+        if key not in evidence['measured']:
+            try:
+                value=source(fn)
+            except (OSError,TypeError,AttributeError,ValueError):
+                value=None
+            evidence['measured'][key]=value
+            if name=='projection' and model=='q4':
+                from .service_qsa_input import PATHS
+                if value in PATHS:
+                    continue
+            if value!=refs[name]:
+                evidence['unverified'].append(key)
+
+
 def candidate(runner, identity, spec):
+    evidence=dict(measured={},unverified=[])
+    if 'replica' not in identity or identity['profile']!='q4':
+        point,target,adapter=_point(runner,identity,spec,None,evidence)
+        return dict(point,upstream=evidence),target,adapter
+    from . import service_layer_roles as roles
+    ordered_projection(identity,'q4')
+    cfg=runner.vllm_config.model_config.hf_text_config
+    _,kinds=roles.text_axis(runner,'q4')
+    review=roles.axis_review('q4',cfg.model_type,kinds)
+    paths=roles.paths('q4',spec.role,kinds)
+    targets=[]
+    rows=[]
+    used=set()
+    for path in paths:
+        point,obj,_=_point(runner,identity,spec,path,evidence)
+        _,_,proj,linear,reader=local_objects(runner,True,path)
+        for item in (proj,linear,reader):
+            require(id(item) not in used,'TP_PROJECTION_ALIAS')
+            used.add(id(item))
+        targets.append(obj)
+        rows.append(point)
+    aliases={id(m):[] for m in targets}
+    for path,obj in runner.model.named_modules(remove_duplicate=False):
+        if id(obj) in aliases:
+            aliases[id(obj)].append(path)
+    require(all(aliases[id(m)]==[p] for p,m in zip(paths,targets,strict=True)),'TP_PROJECTION_ALIAS')
+    record=roles.pack_points(rows,kinds,review)
+    record.update(upstream=evidence,witness=location_identity(
+        identity,record['site'],record['method'],record['ownership'],
+        dict(operands=record['operands'],role=spec.role.version,dispatch=record['dispatch'])))
+    return record,tuple(targets),None
+
+
+def _point(runner, identity, spec, target, evidence):
     import torch.distributed as dist
     from vllm.distributed.parallel_state import get_tp_group
     from vllm.distributed.device_communicators.base_device_communicator import DeviceCommunicatorBase
@@ -137,15 +209,13 @@ def candidate(runner, identity, spec):
             and str(dist.get_backend(group.device_group))=='hccl'
             and comm.device_group is group.device_group and group.use_custom_op_call,
             'TP_ORDERED_GROUP')
-    site,layer,projector,module,reader = local_objects(runner,q4)
+    site,layer,projector,module,reader = local_objects(runner,q4,target)
     ordinary_projection(layer,module,comm,q4,size,i)
     methods = dict(projection=projector.forward if q4 else projector._forward_o_proj,
                    reader=reader.combine_and_mix if q4 else reader.hc_post,
                    group=group.all_reduce, linear=module.forward,
                    base=DeviceCommunicatorBase.all_reduce, transport=comm.all_reduce)
-    checked = {name:source(fn) for name,fn in methods.items()}
-    expected = expected_sources(model,checked['projection'])
-    require(checked==expected and source(dist.all_reduce)==DIST, 'TP_SOURCE_DRIFT')
+    _contract(dict(methods,dist=dist.all_reduce),model,evidence)
     require(type(comm).__name__=='NPUCommunicator'
             and comm.all_reduce.__func__ is type(comm).all_reduce
             and group.all_reduce.__func__ is type(group).all_reduce
@@ -159,7 +229,7 @@ def candidate(runner, identity, spec):
         state['global_input_width'] = module.input_size
     ownership = dict(rank=members[i], input_columns=[i*part,(i+1)*part], output_width=width)
     plan = dict(model=model, group=members, group_name=group.unique_name,
-                sources=dict(checked, dist=DIST), step='local_absmax', dtype='bf16',
+                interface='tp.sum.1',methods=interface(model), step='local_absmax', dtype='bf16',
                 op='SUM', bits=spec.gain, unsharded_tokens=True, consumer=spec.role.reader(model))
     proof = location_identity(identity,site,adapter.__name__,ownership,
                               dict(operands=state,role=spec.role.version,dispatch=plan))
@@ -179,8 +249,12 @@ def validate_group(sites,members,spec, *, discovery_model=None):
             and plan['op']=='SUM' and plan['dtype']=='bf16' and plan['bits']==spec.gain==8
             and plan['step']=='local_absmax' and plan['unsharded_tokens'] is True
             and plan['consumer']==spec.role.reader(model), 'TP_DECISION')
-    expect=dict(expected_sources(model,plan['sources'].get('projection')),dist=DIST)
-    require(plan['sources']==expect,'TP_GROUP_SOURCE')
+    if 'interface' in plan:
+        require(plan['interface']=='tp.sum.1' and plan['methods']==interface(model),'TP_GROUP_INTERFACE')
+    else:
+        # Older evidence has no runtime contract. Never grant a new adapter from it.
+        expect=dict(expected_sources(model,plan['sources'].get('projection')),dist=DIST)
+        require(plan['sources']==expect,'TP_GROUP_SOURCE')
     part=sites[0]['operands']['input_width']
     width=sites[0]['operands']['output_width']
     require(type(part) is int and part>0 and type(width) is int and width>0,'TP_WIDTH')
@@ -196,3 +270,30 @@ def validate_group(sites,members,spec, *, discovery_model=None):
                 and item['operands']==sites[0]['operands']
                 and item['ownership']==dict(rank=members[i],input_columns=[i*part,(i+1)*part],
                                               output_width=width), 'TP_PARTITION')
+
+
+def check_replica_sites(points,teams,ids,spec,model,*,live=False):
+    """Each group owns a full ordered layer axis and independent TP collectives."""
+    from .service_layer_roles import unpack_points
+    first=points[teams[0][0]]
+    reference=None
+    for team in teams:
+        members=[]
+        for rank in team:
+            rec=points[rank]
+            plan=rec['dispatch']
+            if model=='q4' and 'paths' in plan:
+                layers=unpack_points(rec,spec.role,ids[rank]['runtime']['text_type'])
+                require(all(s['dispatch'].get('interface')=='tp.sum.1'
+                        and s['dispatch']['group_name']==plan['group_name'] for s in layers),
+                        'TP_LAYER_BINDING')
+            else:
+                require(not live and (model!='q4' or 'interface' not in plan),'TP_AXIS_REQUIRED')
+                layers=[rec]
+            roles=[(s['site'],s['operands'],dict(s['dispatch'],group=None,group_name=None)) for s in layers]
+            if reference is None:
+                reference=roles
+            require(roles==reference and rec['site']==first['site'],'TP_REPLICA_DRIFT')
+            members.append(layers)
+        for layer in zip(*members,strict=True):
+            validate_group(layer,team,spec,discovery_model=model)
