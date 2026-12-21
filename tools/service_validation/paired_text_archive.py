@@ -94,7 +94,8 @@ def declared_scope(read, profile, installation):
     require(pre['software']['sha256']==installation and not pre['devices_used']
             and not pre['plugin'] and not pre['trial'],'DECLARED_REPLAY_INSTALL')
     delta=profile['exercise']==cases.QUANT_DELTA
-    cache_delta=profile['exercise']==cases.CACHE_DELTA
+    tail=profile['exercise']==cases.TAIL_DELTA
+    cache_delta=tail or profile['exercise']==cases.CACHE_DELTA
     routes=profile['exercise']==cases.ROUTE_DELTA
     text_delta=cache_delta or routes or profile['exercise']==cases.TEXT_DELTA
     names=cases.BOUND_NAMES+cases.QUANT_NAMES if delta or text_delta else cases.BOUND_NAMES
@@ -105,7 +106,9 @@ def declared_scope(read, profile, installation):
             'DECLARED_REPLAY_TEXT_INVENTORY')
     aliases={r['internal_name']:k for k,r in service_public_names().items() if r['internal_name'] in all_names}
     cache_names=set(cases.CACHE_DELTA_NAMES) if cache_delta or routes else set()
-    route_names=set(cases.ROUTE_DELTA_NAMES) if routes else set()
+    route_names=set(cases.ROUTE_DELTA_NAMES) if routes or tail else set()
+    if tail:
+        cache_names.update(cases.TAIL_DELTA_NAMES)
     if cache_names:
         require(all(worker.selected_local(n)=='q4-dp-cache' for n in cache_names),
                 'DECLARED_REPLAY_CACHE_INVENTORY')
@@ -128,7 +131,7 @@ def declared_scope(read, profile, installation):
         waves=ep_wave_review.plan(profile,json.loads(read('in/images.json')),json.loads(read('check/route-waves.json')))
         return selected.receipt,text,{n:aliases[n] for n in text},{r['name']:r for r in contracts},{n:waves for n in text}
     if text_delta:
-        text=cases.CACHE_DELTA_NAMES if cache_delta else cases.TEXT_DELTA_NAMES
+        text=cases.TAIL_DELTA_NAMES if tail else cases.CACHE_DELTA_NAMES if cache_delta else cases.TEXT_DELTA_NAMES
         require(profile['protocol']=='q4-combined' and profile['api_count']==1
                 and profile['model']=='q4' and record=={}
                 and json.loads(read('check/bound-text.json'))=={

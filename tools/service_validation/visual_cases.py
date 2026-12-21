@@ -173,6 +173,8 @@ QUANT_DELTA = 'q4-bound-quant-v2'
 TEXT_DELTA = 'q4-bound-text-v1'
 ROUTE_DELTA = 'q4-bound-routes-v1'
 ROUTE_DELTA_NAMES = ('b3.row7.expert_overflow','b3.row13.router_round')
+TAIL_DELTA = 'q4-bound-tail-v1'
+TAIL_DELTA_NAMES = ('b3.row41.kv_tail_corruption',)
 CACHE_DELTA = 'q4-bound-cache-v1'
 CACHE_DELTA_NAMES = ('b3.row14.key_integer_quant.token_post','b3.row15.alias_write_loss',
                      'b3.row40.kv_misdirect.in_block')
@@ -221,9 +223,9 @@ def direct_targets(task, names, exercise):
         require(task == 'q4-dp-text' and len(names) == len(set(names))
                 and set(names) == set(TEXT_CONTRACTS) and target in names, 'NORM_ONLY_TARGET')
         return [target]
-    if exercise in (TEXT_DELTA,CACHE_DELTA,ROUTE_DELTA):
+    if exercise in (TEXT_DELTA,CACHE_DELTA,ROUTE_DELTA,TAIL_DELTA):
         require(task=='q4-combined' and tuple(names)==BOUND_NAMES+QUANT_NAMES,'TEXT_DELTA_TARGETS')
-        return list(ROUTE_DELTA_NAMES if exercise==ROUTE_DELTA else
+        return list(TAIL_DELTA_NAMES if exercise==TAIL_DELTA else ROUTE_DELTA_NAMES if exercise==ROUTE_DELTA else
                     CACHE_DELTA_NAMES if exercise==CACHE_DELTA else TEXT_DELTA_NAMES)
     if exercise in (BOUND_CYCLES,QUANT_DELTA):
         names=tuple(names)

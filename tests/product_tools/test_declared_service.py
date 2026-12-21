@@ -52,9 +52,9 @@ class Declared(TestCase):
         from tools.service_validation import visual_cases as cases
         self.assertEqual(set(worker.scope()),{*ROUTE_NAMES,*cases.BOUND_NAMES,*cases.QUANT_NAMES,*cases.TEXT_DELTA_NAMES,
             'b3.row18.norm_output','b3.row14.key_integer_quant.token_post','b3.row15.alias_write_loss',
-            'b3.row40.kv_misdirect.in_block'})
+            'b3.row40.kv_misdirect.in_block','b3.row41.kv_tail_corruption'})
         self.assertFalse(worker.selected_local('b3.row40.kv_misdirect.previous_seed'))
-        self.assertFalse(worker.selected_local('b3.row41.kv_tail_corruption'))
+        self.assertEqual(worker.selected_local('b3.row41.kv_tail_corruption'),'q4-dp-cache')
         self.assertEqual(sum(map(worker.selected_text,worker.scope())),5)
         self.file.write_bytes(b'bad')
         self.assertIs(model.service(),selected)
@@ -133,15 +133,15 @@ class Declared(TestCase):
         self.assertEqual(summary['model_release'],active.receipt)
         self.assertEqual(set(worker.scope()),{r['internal'] for r in rows})
         self.assertEqual([r['task'] for r in rows].count('q4-dp-text'),5)
-        self.assertEqual([r['task'] for r in rows].count('q4-dp-cache'),3)
+        self.assertEqual([r['task'] for r in rows].count('q4-dp-cache'),4)
         self.assertEqual([r['task'] for r in rows].count('q4-ep-routes'),2)
-        self.assertEqual(summary['actions'],51)
+        self.assertEqual(summary['actions'],54)
         self.assertEqual({r['public'] for r in rows},
                          {'moe.expert_overflow','moe.router_round','quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
                           'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
                           'quant.scale_transfer_corruption','norm.output_gain','norm.variance_under',
                           'norm.variance_over','rope.position_row_swap','rope.position_clip',
-                          'attention.alias_write_loss','kv.key_quant.int4.token_post','kv.misdirect.in_block'})
+                          'attention.alias_write_loss','kv.key_quant.int4.token_post','kv.misdirect.in_block','kv.tail_corruption'})
         self.assertFalse(summary['qualification_granted'])
         path=folder/'commands.json'
         doc=json.loads(path.read_bytes())
@@ -229,7 +229,7 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),17)
+        self.assertEqual(len(result['entries']),18)
         self.assertEqual(len(result['entries']['moe.expert_overflow']['targets']),len(kinds))
         self.assertEqual(result['entries']['attention.alias_write_loss']['protocol'],'q4-dp-cache')
         from tools.service_validation import paired_routes,paired_q4
@@ -351,12 +351,18 @@ class Declared(TestCase):
         with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
             cache=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                   protocol='q4-combined',exercise=cases.CACHE_DELTA))
-        self.assertEqual(tuple(cache['EXERCISES']),DECLARED)
+        with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
+            tail=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
+                                  protocol='q4-combined',exercise=cases.TAIL_DELTA))
+        self.assertEqual(tuple(tail['EXERCISES']),cases.TAIL_DELTA_NAMES)
+        self.assertEqual(tail['TEXT_LENGTH'],8)
+        self.assertEqual(tuple(cache['EXERCISES']+tail['EXERCISES']),DECLARED)
+        self.assertFalse(set(cache['EXERCISES'])&set(tail['EXERCISES']))
         self.assertEqual(cache['TEXT_LENGTH'],8)
         self.assertTrue(all(worker.selected_local(n)=='q4-dp-cache' for n in DECLARED))
         self.assertFalse(set(DECLARED)&(set(state['EXERCISES'])|set(text['EXERCISES'])|set(extra['EXERCISES'])))
         from tools.service_validation import build_dedicated
-        for flags in (dict(text_delta=True),dict(quant_delta=True),dict(bound_cycles=False)):
+        for flags in (dict(tail_delta=True),dict(text_delta=True),dict(quant_delta=True),dict(bound_cycles=False)):
             with self.assertRaises(ValueError):
                 opts=dict(model_file='q4.model.json',bound_cycles=True,combined=True,cache_delta=True)
                 build_dedicated.stage(None,None,**dict(opts,**flags))
