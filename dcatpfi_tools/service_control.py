@@ -34,6 +34,24 @@ def bound_recipes(controller):
     return controller.resident_names if getattr(controller,'resident',False) else RECIPES
 
 
+def source_notices(controller, row):
+    """Read only declared role diagnostics. Never retain branch tickets in a refusal."""
+    plan = getattr(controller, '_active_plan', None)
+    if plan is not None:
+        roles = plan.roles
+    else:
+        from fault_injection.b3.service_combined_scope import TEMPORARY_ROLES
+        roles = TEMPORARY_ROLES
+    for branch in (None, *roles):
+        target = row if branch is None else row.get(branch)
+        info = target.get('upstream') if isinstance(target, dict) else None
+        keys = info.get('unverified') if isinstance(info, dict) else None
+        if isinstance(keys, (list, tuple)):
+            for key in keys:
+                if isinstance(key, str) and key:
+                    yield branch, key
+
+
 def catalogue_environment(controller, name, selected):
     """Report a binding or a candidate. Never construct a trial grant here."""
     env = controller.environment(name, selected)
@@ -41,10 +59,14 @@ def catalogue_environment(controller, name, selected):
     reason = selected.get('reason') or ''
     records = (getattr(controller,'active_discovery',None) if active else
                selected.get('discovery') or selected.get('candidates')) or {}
-    notices = sorted({key for row in records.values()
-                      for key in row.get('upstream',{}).get('unverified',())})
+    notices = {}
+    for rank in controller.members:
+        row = records.get(str(rank), {})
+        for branch, key in source_notices(controller, row):
+            notices.setdefault(key, {})[rank, branch] = dict(rank=rank, branch=branch)
     if notices:
-        env['warnings'] = [dict(code='SOURCE_IDENTITY_UNVALIDATED',key=key) for key in notices]
+        env['warnings'] = [dict(code='SOURCE_IDENTITY_UNVALIDATED', key=key,
+                                locations=list(notices[key].values())) for key in sorted(notices)]
     refusals = {r: row['reason'] for r, row in records.items()
                 if not selected.get('site') and row.get('reason')}
     codes = {s.split()[-1] for s in (*refusals.values(), reason) if s.strip()}
@@ -318,7 +340,7 @@ class Controller:
         elif action == 'list' and self.current and self.current['name'] in sites:
             environment = result[0]['value']['recipes'][self.current['name']]['environment']
         else:
-            environment = (self.environment(self.current['name'],self.current) if self.current
+            environment = (catalogue_environment(self,self.current['name'],self.current) if self.current
                            else dict(state='unknown', qualification_granted=False))
         return dict(exit_code=0, ranks=result, identity=self.identity, sites=sites, active_key=self.current,
                     environment=environment,

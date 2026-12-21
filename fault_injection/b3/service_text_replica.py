@@ -42,11 +42,13 @@ def verify_sites(rows,owners,identities,name):
     role=spec.role
     first=rows[0]
     plan=first['dispatch']
+    projection=plan.get('projection')
     require(plan['name']==name and plan['version']==spec.version and plan['owner']==text.OWNER
             and plan['consumer']==role.reader('q4') and plan['parent_fused'] is False
-            and type(plan['hot']) is bool and plan['qsa'] in text.PATHS
-            and plan['sources']=={**text.COMMON,**(text.NORM_DEPS if role==NORM else {})},
-            'TEXT_SOURCE')
+            and type(plan['hot']) is bool and plan.get('interface')==text.TEXT_INTERFACE
+            and isinstance(projection,dict) and set(projection)=={'fused_weights','shared_prepare','joint'}
+            and all(type(v) is bool for v in projection.values())
+            and (projection['joint'] or not projection['fused_weights']), 'TEXT_INTERFACE')
     operand=first['replica']
     require(len(operand['sha256'])==64 and all(c in '0123456789abcdef' for c in operand['sha256']),
             'TEXT_DIGEST')
@@ -78,8 +80,10 @@ def verify_sites(rows,owners,identities,name):
 def _methods(runner,owner,role):
     rot=owner.rotary_emb
     return (runner.execute_model,runner.prepare_inputs,owner.forward,owner._project_qkv_gate,
-            owner._main_fused_norm_rope_eligible,rot.forward,rot._forward_prepared,
-            *((owner.q_norm.forward,owner.q_norm._forward_method) if role==NORM else ()))
+            owner._main_fused_norm_rope_eligible,getattr(owner,text.JOINT,None),
+            rot.forward,rot._forward_prepared,
+            *((owner.q_norm.forward,owner.q_norm._forward_method,
+               sys.modules[text.DEVICE_OP].DeviceOperator.npu_gemma_rms_norm) if role==NORM else ()))
 
 
 class Inventory:
@@ -107,13 +111,17 @@ class Inventory:
         module=norm if role==NORM else rot
         require(runner.model.get_submodule(site(role)) is module,'TEXT_OWNER')
         plan=text.dispatch(owner,role)
+        evidence=plan.pop('upstream')
+        evidence.setdefault('measured',{}).update(self.runner_evidence.get('measured',{}))
+        if self.runner_evidence.get('unverified'):
+            evidence.setdefault('unverified',[]).extend(self.runner_evidence['unverified'])
         require(plan['parent_fused'] is False,'TEXT_PARENT_FUSED')
         geometry=text.q4_heads(runner,owner,x)
         cfg=runner.vllm_config.model_config.hf_text_config
         plan.update(heads=cfg.num_attention_heads,kv_heads=cfg.num_key_value_heads,owner=text.OWNER)
         value=text.Q4Text._operand(module)
         facts=dict(rank=x['rank'],boot=x['boot'],site=site(role),method=METHOD,role=role.key,
-                   replica=text.Q4Text.operands(module),dispatch=plan,ownership=geometry)
+                   replica=text.Q4Text.operands(module),dispatch=plan,ownership=geometry,upstream=evidence)
         self.records[role]=(module,rot,value,_methods(runner,owner,role),facts)
 
     def current(self,role):
@@ -125,6 +133,8 @@ class Inventory:
                 and r.model.get_submodule(facts['site']) is module
                 and text.Q4Text._operand(module) is tensor and _methods(r,a,role)==methods
                 and getattr(module,'variance_epsilon',None)==facts['replica']['epsilon']
+                and text.projection_mode(a)==facts['dispatch']['projection']
+                and (role!=NORM or a.q_norm is module and a.k_norm is not module)
                 and a.use_fused_qk_norm_rope_gate is False
                 and text.q4_heads(r,a,x)==facts['ownership'],'TEXT_BINDING_DRIFT')
         _,hot=text.capability_state(sys.modules[text.QSA],sys.modules[text.CAPS],sys.modules[text.DEVICE])
@@ -135,8 +145,7 @@ class Inventory:
         require(name in NAMES,'TEXT_REPLICA_SCOPE')
         spec=TEXT_CONTRACTS[name]
         module,record=self.current(spec.role)
-        facts=dict(record,upstream=self.runner_evidence,
-                   dispatch=dict(record['dispatch'],name=name,version=spec.version))
+        facts=dict(record,dispatch=dict(record['dispatch'],name=name,version=spec.version))
         if spec.mode=='position_clip':
             require(self.identity['runtime']['max_model_len']>spec.gain and
                     facts['replica']['shape'][0]>spec.gain,'TEXT_TRIGGER_OUTSIDE_CAPACITY')
@@ -203,37 +212,10 @@ class ReplicaText(text.Q4Text):
                 and inventory.current(spec.role)[0] is module,'TEXT_REPLICA_OWNER')
         super().__init__(runner,module,inventory,spec)
         self.path=_Operand(self,self.owner)
-        self.inside=self.fused=self.closed=False
+        self.closed=False
         self.axis=None
         self.sources=[]
         self.omitted=self.dummy=self.empty=0
-
-    def attach(self):
-        try:
-            super().attach()
-            self._bind(self.owner,'_project_qkv_gate',self.project)
-        except Exception:
-            if self.pins:
-                self.detach()
-            raise
-
-    def project(self,base,*args,**kwargs):
-        if not PreparedText.in_step(self.path):
-            return base(*args,**kwargs)
-        require(not self.inside,'TEXT_NESTED_PROJECTION')
-        self.inside=True
-        try:
-            return base(*args,**kwargs)
-        finally:
-            self.inside=False
-
-    def observe_branch(self,base,*args,**kwargs):
-        result=base(*args,**kwargs)
-        if PreparedText.in_step(self.path) and result and not self.fused:
-            self.fused=True
-            self.fused_steps+=1
-            self.path.failure(ValueError('TEXT_FUSED_REQUIRES_SEPARATE_CONSUMER'))
-        return result
 
     def execute(self,base,scheduler_output,*args,**kwargs):
         require(self.thread is self.frame is self.pending is self.axis is None and not self.inside,
@@ -249,7 +231,7 @@ class ReplicaText(text.Q4Text):
                 require(not scheduler_output.num_scheduled_tokens,'TEXT_EMPTY')
                 self.empty+=1
             return base(scheduler_output,*args,**kwargs)
-        self.fused=self.closed=False
+        self.closed=False
         try:
             result=super().execute(base,scheduler_output,*args,**kwargs)
             if not self.closed and not self.first_failure:
