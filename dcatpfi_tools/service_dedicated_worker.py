@@ -133,17 +133,17 @@ def v41_queries():
 # task stores its sole adapter in _dcat_text. Declared services pin each one.
 _LOCAL_INVENTORIES={'q4-dp-text':'_dcat_text','q4-dp-cache':'_dcat_cache','q4-dp-roles':'_dcat_roles',
                     'q4-dp-head':'_dcat_head','q4-dp-attention':'_dcat_attention',
-                    'visual':'_dcat_visual'}
+                    'visual':'_dcat_visual','q4-dp-sum':'_dcat_sum'}
 
 
 def selected_local(name):
     """Return the installed local protocol. Neither a grant nor a task selector."""
     from fault_injection.b3.service_catalogue import (CONTRACTS,NORM,ROTARY,MAIN_CACHE,ALIAS,
                                                      GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,VOCAB_NAME,
-                                                     DESTINATION,KEY_MASS,PATCH)
+                                                     DESTINATION,KEY_MASS,PATCH,TP_SUM)
     head_roles=(VOCAB,ORDER,NONFINITE,RANGE)
     contract=CONTRACTS.get(name)
-    if contract is None or contract.role not in (NORM,ROTARY,MAIN_CACHE,ALIAS,GATE,MLP,SAMPLING,DESTINATION,KEY_MASS,PATCH,*head_roles):
+    if contract is None or contract.role not in (NORM,ROTARY,MAIN_CACHE,ALIAS,GATE,MLP,SAMPLING,DESTINATION,KEY_MASS,PATCH,TP_SUM,*head_roles):
         return None
     selected=selected_service()
     if selected is None:
@@ -158,6 +158,11 @@ def selected_local(name):
     elif role in (DESTINATION,KEY_MASS):
         from fault_injection.b3.service_attention_replica import NAMES as allowed
         protocol='q4-dp-attention'
+    elif role==TP_SUM:
+        if paired_layout()!=('q4',2):
+            return None
+        from fault_injection.b3.service_tp_replica import NAMES as allowed
+        protocol='q4-dp-sum'
     elif role in head_roles:
         if paired_layout()!=('q4',2):
             return None  # No TP gather on the single-member blue replica.
@@ -293,7 +298,7 @@ def scope():
             from fault_injection.b3.service_local_roles import NAMES as LOCAL
             from fault_injection.b3.service_head_replica import NAMES as HEAD
             from fault_injection.b3.service_attention_replica import NAMES as ATTENTION
-            local=tuple(n for n in (*NAMES,*DECLARED,*LOCAL,*HEAD,*ATTENTION,*PATCH_NAMES) if selected_local(n))
+            local=tuple(n for n in (*NAMES,*DECLARED,*LOCAL,*HEAD,*ATTENTION,*PATCH_NAMES,TP_NAME) if selected_local(n))
             return combined_names()+local+tuple(n for n in ROUTE_NAMES if selected_route(n))
         return combined_names()
     if dp_text():
@@ -633,7 +638,9 @@ class DedicatedWorker:
                     optional={'q4-dp-attention':AttentionInventory,'visual':ImageInventory}
                     if paired_layout()==('q4',2):
                         from fault_injection.b3.service_head_replica import Inventory as HeadInventory
+                        from fault_injection.b3.service_tp_replica import Inventory as SumInventory
                         optional['q4-dp-head']=HeadInventory
+                        optional['q4-dp-sum']=SumInventory
                     self._dcat_local_errors={}
                     for protocol,factory in optional.items():
                         attr=_LOCAL_INVENTORIES[protocol]

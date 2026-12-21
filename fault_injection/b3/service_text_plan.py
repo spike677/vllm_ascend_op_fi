@@ -6,7 +6,7 @@ coordinator still owns all-member checks, draining and cache invalidation.
 from dataclasses import dataclass
 
 from .service_catalogue import (ALIAS, MAIN_CACHE, NORM, ROTARY, GATE, MLP, SAMPLING,
-                                VOCAB, ORDER, NONFINITE, RANGE, VOCAB_NAME, DESTINATION, KEY_MASS, PATCH,
+                                VOCAB, ORDER, NONFINITE, RANGE, VOCAB_NAME, DESTINATION, KEY_MASS, PATCH, TP_SUM,
                                 CONTRACTS, TEXT_CONTRACTS)
 from .service_composite import BranchSpec, CompositePlan, CompositeSession
 from .service_projection_events import require
@@ -36,9 +36,11 @@ def _selection(name, binding):
         facts, target, adapter = inv.target(name)
         require(binding.adapter is adapter, 'CACHE_PLAN_ADAPTER')
         reader = facts['dispatch']['reader']
-    elif spec.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,DESTINATION,KEY_MASS):
+    elif spec.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,DESTINATION,KEY_MASS,TP_SUM):
         if spec.role in (VOCAB,ORDER,NONFINITE,RANGE):
             from . import service_head_replica as local
+        elif spec.role==TP_SUM:
+            from . import service_tp_replica as local
         elif spec.role in (DESTINATION,KEY_MASS):
             from . import service_attention_replica as local
         else:
@@ -99,6 +101,12 @@ class _TextPolicy:
                     or any(p.pending is not None or p.frame is not None or getattr(p,'finalize',None) is not None
                            for p in active.points)):
                 return False
+        elif active.spec.role==TP_SUM:
+            if (active.inventory is not self.inventory or active.current is not None
+                    or active.watch.active is not None or not active.watch.bound()
+                    or any(p.projecting or p.linear or p.pending is not None or p.frame is not None
+                           for p in active.points)):
+                return False
         elif active.spec.role in (VOCAB,ORDER,NONFINITE,RANGE):
             if active._facts is not None or active._logits is not None:
                 return False
@@ -134,7 +142,7 @@ def text_plan(name, binding):
     elif binding.role in (ALIAS, MAIN_CACHE):
         slots.extend(inv.writers(binding.role))
         reader_key = 'reader'
-    elif binding.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,DESTINATION,KEY_MASS):
+    elif binding.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,DESTINATION,KEY_MASS,TP_SUM):
         slots=inv.writers[name]
         reader_key='consumer'
     else:
