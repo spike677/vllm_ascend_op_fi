@@ -24,10 +24,26 @@ Q4_SOURCES = {
 }
 
 
-def owners(runner, model):
+def owners(runner, model, *, index=None):
     if model == 'v41':
         path, layer = first_decoder(runner)
         return path+'.mlp', layer, layer
+    if index is not None:
+        from .service_layer_roles import rules
+        cfg=rules()[1]['q4']
+        layers=runner.model.get_submodule(cfg['root'])
+        layer=layers[index]
+        role=cfg['roles'][MLP.key]
+        require(layer.layer_idx==index,'MLP_LAYER')
+        if index+1<len(layers):
+            following=layers[index+1]
+            require(following.layer_idx==index+1 and following.use_hc_sequence_parallel is False,
+                    'MLP_Q4_FOLLOWING')
+            reader=getattr(following,role['reader'])
+        else:
+            parent=runner.model.get_submodule(cfg['root'].rsplit('.',1)[0])
+            reader=getattr(parent,role['terminal'])
+        return f"{cfg['root']}.{index}.{role['path']}",layer,reader
     path = 'language_model.model.layers.'
     layer = runner.model.get_submodule(path+'3')
     following = runner.model.get_submodule(path+'4')
@@ -43,18 +59,27 @@ def hc_channels(reader, q4, width):
     return count
 
 
-def mlp_candidate(runner, identity):
+def mlp_candidate(runner, identity, *, index=None, evidence=None, named=None):
     model, api = identify(runner), runner_api(runner)
     require((model is Q4 and api=='v2') or (model is V41 and api=='v1'), 'MLP_RUNNER')
     q4 = model is Q4
     adapter = Q4MLP if q4 else V41MLP
-    site, layer, reader = owners(runner, adapter.model)
+    require(index is None or (q4 and evidence is not None and named is not None),'MLP_SCOPE')
+    site, layer, reader = owners(runner, adapter.model,index=index)
     target = layer.mlp
-    require([n for n,m in runner.model.named_modules(remove_duplicate=False) if m is target] == [site]
+    aliases=([n for n,m in runner.model.named_modules(remove_duplicate=False) if m is target]
+             if named is None else named.get(id(target)))
+    require(aliases == [site]
             and runner.model.get_submodule(site) is target, 'MLP_ALIAS')
     sources = Q4_SOURCES if q4 else {MODEL: SOURCES[MODEL]}
     for name, sha in sources.items():
-        require(_digest(sys.modules.get(name)) == sha, 'MLP_SOURCE:'+name)
+        if evidence is None:
+            require(_digest(sys.modules.get(name)) == sha, 'MLP_SOURCE:'+name)
+        else:
+            from .service_qsa_input import observe_source
+            require(sys.modules.get(name) is not None,'MLP_MODULE:'+name)
+            if name not in evidence['measured']:
+                observe_source(sys.modules[name],name,(sha,),evidence)
     if q4:
         amd = sys.modules[AMD]
         require(type(layer) is amd.Qwen4ExpDecoderLayer and type(target) is amd.Qwen4ExpSparseMoeBlock
@@ -80,6 +105,11 @@ def mlp_candidate(runner, identity):
     scope = dict(layout='replicated_hidden', width=width, channels=hc_channels(reader,q4,width))
     plan = dict(sources=sources, consumer=MLP.reader(adapter.model), readers=list(readers),
                 producer=type(target).__name__, layer=layer.layer_idx, sequence_parallel=False)
+    if index is not None:
+        plan.pop('sources')
+        labels=named.get(id(reader))
+        require(labels and len(labels)==1,'MLP_READER_ALIAS')
+        plan.update(reader_path=labels[0])
     replica = adapter.operands(target)
     proof = location_identity(identity,site,adapter.__name__,scope,
                               dict(operands=replica,role=MLP.version,dispatch=plan))
@@ -175,9 +205,10 @@ class MLPOperand(TextOperand):
 
 
 class MLPBinding:
-    def __init__(self,runner,module,ops,spec,*,measure=False):
+    def __init__(self,runner,module,ops,spec,*,measure=False,index=None):
         self._init_schedule(runner,module,ops,spec,measure)
-        self.site, self.layer, self.reader = owners(runner,self.model)
+        self.index=index
+        self.site, self.layer, self.reader = owners(runner,self.model,index=index)
         self.gate = module.gate.weight
         self.width = runner.vllm_config.model_config.hf_text_config.hidden_size
         self.path = MLPOperand(self)
@@ -190,7 +221,7 @@ class MLPBinding:
         return dict(shape=list(weight.shape),dtype=str(weight.dtype),sha256=_hash(weight))
 
     def bound(self):
-        _, layer, reader = owners(self.runner,self.model)
+        _, layer, reader = owners(self.runner,self.model,index=self.index)
         return (layer is self.layer and layer.mlp is self.module and reader is self.reader and
                 self.module.gate.weight is self.gate and unsharded(layer,self.model == 'q4'))
 
