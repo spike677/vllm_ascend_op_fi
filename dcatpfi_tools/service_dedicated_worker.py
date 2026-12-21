@@ -132,16 +132,17 @@ def v41_queries():
 # Local protocols share a single dedicated transaction. A legacy dedicated
 # task stores its sole adapter in _dcat_text. Declared services pin each one.
 _LOCAL_INVENTORIES={'q4-dp-text':'_dcat_text','q4-dp-cache':'_dcat_cache','q4-dp-roles':'_dcat_roles',
-                    'q4-dp-head':'_dcat_head'}
+                    'q4-dp-head':'_dcat_head','q4-dp-attention':'_dcat_attention'}
 
 
 def selected_local(name):
     """Return the installed local protocol. Neither a grant nor a task selector."""
     from fault_injection.b3.service_catalogue import (CONTRACTS,NORM,ROTARY,MAIN_CACHE,ALIAS,
-                                                     GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,VOCAB_NAME)
+                                                     GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,VOCAB_NAME,
+                                                     DESTINATION,KEY_MASS)
     head_roles=(VOCAB,ORDER,NONFINITE,RANGE)
     contract=CONTRACTS.get(name)
-    if contract is None or contract.role not in (NORM,ROTARY,MAIN_CACHE,ALIAS,GATE,MLP,SAMPLING,*head_roles):
+    if contract is None or contract.role not in (NORM,ROTARY,MAIN_CACHE,ALIAS,GATE,MLP,SAMPLING,DESTINATION,KEY_MASS,*head_roles):
         return None
     selected=selected_service()
     if selected is None:
@@ -150,6 +151,9 @@ def selected_local(name):
     if role in (MAIN_CACHE,ALIAS):
         from fault_injection.b3.service_cache_replica import DECLARED as allowed
         protocol='q4-dp-cache'
+    elif role in (DESTINATION,KEY_MASS):
+        from fault_injection.b3.service_attention_replica import NAMES as allowed
+        protocol='q4-dp-attention'
     elif role in head_roles:
         if paired_layout()!=('q4',2):
             return None  # No TP gather on the single-member blue replica.
@@ -282,7 +286,8 @@ def scope():
             from fault_injection.b3.service_expert_binding import ROUTE_NAMES
             from fault_injection.b3.service_local_roles import NAMES as LOCAL
             from fault_injection.b3.service_head_replica import NAMES as HEAD
-            local=tuple(n for n in (*NAMES,*DECLARED,*LOCAL,*HEAD) if selected_local(n))
+            from fault_injection.b3.service_attention_replica import NAMES as ATTENTION
+            local=tuple(n for n in (*NAMES,*DECLARED,*LOCAL,*HEAD,*ATTENTION) if selected_local(n))
             return combined_names()+local+tuple(n for n in ROUTE_NAMES if selected_route(n))
         return combined_names()
     if dp_text():
@@ -617,13 +622,19 @@ class DedicatedWorker:
                     self._dcat_cache=CacheInventory(self.model_runner,row['identity'])
                     from fault_injection.b3.service_local_roles import Inventory as LocalInventory
                     self._dcat_roles=LocalInventory(self.model_runner,row['identity'])
+                    from fault_injection.b3.service_attention_replica import Inventory as AttentionInventory
+                    optional={'q4-dp-attention':AttentionInventory}
                     if paired_layout()==('q4',2):
                         from fault_injection.b3.service_head_replica import Inventory as HeadInventory
+                        optional['q4-dp-head']=HeadInventory
+                    self._dcat_local_errors={}
+                    for protocol,factory in optional.items():
+                        attr=_LOCAL_INVENTORIES[protocol]
                         try:
-                            self._dcat_head=HeadInventory(self.model_runner,row['identity'])
+                            setattr(self,attr,factory(self.model_runner,row['identity']))
                         except (ValueError,RuntimeError,TypeError,AttributeError,LookupError,ImportError) as exc:
-                            self._dcat_head=None
-                            self._dcat_head_error=type(exc).__name__+' '+str(exc)[:124]
+                            setattr(self,attr,None)
+                            self._dcat_local_errors[protocol]=type(exc).__name__+' '+str(exc)[:124]
                     try:
                         inv=self._dcat_producers
                         self._dcat_routes=route_inventory(self,row['identity'],inv.cache,inv.ops)
@@ -645,8 +656,8 @@ class DedicatedWorker:
                         local=[n for n in requested if selected_local(n)==protocol]
                         if local:
                             inventory=getattr(self,attr)
-                            if inventory is None and protocol=='q4-dp-head':
-                                row['sites'].update({n:dict(reason=self._dcat_head_error) for n in local})
+                            if inventory is None and protocol in self._dcat_local_errors:
+                                row['sites'].update({n:dict(reason=self._dcat_local_errors[protocol]) for n in local})
                             else:
                                 row['sites'].update(inventory.discovery(local))
                     routed=[n for n in requested if selected_route(n)]
