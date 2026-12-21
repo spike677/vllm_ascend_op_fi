@@ -110,6 +110,30 @@ class Prebound(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'QSA_DEPENDENCY_MISSING'):
                 inputs.review_sources({})
 
+    def test_pinned_reader_does_not_infer_entry_from_source(self):
+        from fault_injection.b3 import service_qsa_input as inputs
+        rig,_=self.build(0)
+        main,side=rig.layers[0]
+        class Layer:
+            def forward(self):
+                raise AssertionError('discovery must not invoke the model')
+        owner=Layer()
+        owner.qkv_proj=main
+        owner.fuse_indexer_projection=False
+        owner.indexer=NS(index_qk_proj=side)
+        hot=lambda:False
+        qsa=NS(use_qsa_hotpath=hot,can_reuse_qsa_dynamic_quant=lambda *_:True,
+               prepare_qsa_dynamic_quant=lambda:None,can_share_qsa_quant_input=lambda:True)
+        for source in (None,'f'*64,*inputs.PATHS):
+            plan=inputs.Readers(owner,main,side,qsa,hot,False,True,source,inputs._binding(owner,qsa))
+            plan.current()
+            self.assertFalse(plan.describe()['entry_observed'])
+            self.assertNotIn('branch',plan.describe())
+            with patch.object(owner,'forward',lambda:None),self.assertRaisesRegex(ValueError,'QSA_ENTRY_CHANGED'):
+                plan.current()
+            with patch.object(owner,'fuse_indexer_projection',True),self.assertRaisesRegex(ValueError,'FUSED_INDEX'):
+                plan.current()
+
     def test_producer_methods_and_operators(self):
         rig,inv=self.build(0)
         target=inv.targets[next(k for k in q.NAMES if q.CONTRACTS[k].mode=='saturation')]

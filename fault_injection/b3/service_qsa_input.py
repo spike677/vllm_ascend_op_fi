@@ -75,6 +75,12 @@ class Readers:
     binding: tuple = ()
 
     def describe(self):
+        if self.binding:
+            # The paired adapter reports actual production events separately.
+            # Neither a source digest nor the hotpath capability is an entry trace.
+            return dict(hot=self.hot,shared_eligible=self.reusable,fused=False,
+                        entry_observed=False)
+        # Frozen single-site swap reports still use the original source hint.
         return dict(adapter='qsa-input.1', qsa=self.source, branch=PATHS[self.source], hot=self.hot,
                     shared_eligible=self.reusable, fused=False, index=OWNER+'.indexer.index_qk_proj')
 
