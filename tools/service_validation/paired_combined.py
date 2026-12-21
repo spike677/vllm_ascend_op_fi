@@ -195,7 +195,7 @@ def replay_status(controller, rows, summary):
     return actual
 
 
-def _axis(row, old, identity, paths):
+def _axis(row, old, identity, paths, *, shared=False):
     ep=row['branches']['expert']
     tracks=decode_layers(ep,identity['rank'],ep['paths'])
     if old:
@@ -206,7 +206,7 @@ def _axis(row, old, identity, paths):
         axis=qsa['replica_axis']
         require(axis['omitted']==0 and all('requests' in t for t in axis['steps']),
                 'PAIRED_COMBINED_AXIS_DETAIL_MISSING')
-        observed=saturation_review.qsa_reads(qsa,old['branches']['qsa'] if old else None,identity,paths)
+        observed=saturation_review.qsa_reads(qsa,old['branches']['qsa'] if old else None,identity,paths,shared=shared)
         if 'joint_reads' in qsa:
             observed[2]['joint_reads'] = dict(qsa['joint_reads'])
     else:
@@ -227,7 +227,47 @@ def _axis(row, old, identity, paths):
         require(len(frames) == len(axis['steps']) and all(
             not frame['profile'] and all(frame[k] == step[k] for k in ('counts', 'slots', 'requests'))
             for frame, step in zip(frames, axis['steps'], strict=True)), 'PAIRED_COMBINED_LOCAL_AXIS')
-    return (*observed,axis)
+    joints={}
+    if shared:
+        from .ep_layer_review import joint_slots
+        # Only count the suffix of the verified history. A shared input
+        # can have two consumers. These are changed reads, not unique tokens.
+        previous_steps=len(old['branches']['expert']['records']) if old else 0
+        joints['expert']=sum(joint_slots(visit['reads'][0]['domains'])
+                             for layer in tracks for visit in layer[previous_steps:])
+        if paths:
+            start=len(old['branches']['qsa']['replica_axis']['steps']) if old else 0
+            joints['qsa']=sum(fields[2] for s in axis['steps'][start:]
+                              for fields in s.get('shared_fields',{}).values())
+        # Only scheduling provenance is replicated. Per-operand numerical
+        # measurements have already been checked against each report above.
+        axis=dict(axis,steps=[{k:v for k,v in step.items() if k!='shared_fields'}
+                              for step in axis['steps']])
+    return (*observed,joints,axis)
+
+
+def shared_wave(seen, rows, previous, roles):
+    def count(row,role):
+        if not row:
+            return (0,0,0)
+        branch=row['branches'][role] if role=='qsa' else row['expert_totals']
+        attempts=branch['attempts']
+        readers=branch['readers'] if role=='qsa' else 2*branch['dispatch_steps']
+        return attempts['hits'],attempts['consumed'],readers
+    out={}
+    for role in sorted(roles):
+        delta=[]
+        for i,row in enumerate(rows):
+            before=count(previous[i] if previous else None,role)
+            after=count(row,role)
+            delta.append(tuple(t-s for s,t in zip(before,after,strict=True)))
+        hits,calls,reads=map(list,zip(*delta,strict=True))
+        joint=[s[-2][role] for s in seen]
+        require(all(0<=h<=c<=r and (not n or h>0)
+                    for (h,c,r),n in zip(delta,joint,strict=True)), 'PAIRED_COMBINED_SHARED')
+        out[role]=dict(hits=hits,calls=calls,readers=reads,
+                       joint_by_owner=joint,joint_slots=sum(joint))
+    return out
 
 
 def wave(controller, rows, summary, previous, count):
@@ -237,7 +277,8 @@ def wave(controller, rows, summary, previous, count):
     first = controller.active_discovery[str(owners.members[0])]
     paths=({p[k] for p in first['qsa']['dispatch']['readers'] for k in ('qkv','index')}
            if 'qsa' in _roles(controller._active_plan) else set())
-    seen = [_axis(r, previous[i] if previous else None, ids[i], paths)
+    shared=temporary_contract(name)['mode']=='shared_int8'
+    seen = [_axis(r, previous[i] if previous else None, ids[i], paths, shared=shared)
             for i, r in enumerate(rows)]
     axes = [s[-1] for s in seen]
     groups = engine_rows(owners, [s[0] for s in seen], axes)
@@ -245,7 +286,18 @@ def wave(controller, rows, summary, previous, count):
     routes = [r['branches']['expert'] for r in rows]
     covered = {p for r in routes for p, s in zip(r['paths'], r['stream'], strict=True)
                if s['changed']['w13'] > 0}
-    return dict(name=name, tokens=live['effective_tokens'], requests=count,
+    extra={}
+    if shared:
+        extra['shared']=shared_wave(seen,rows,previous,_roles(controller._active_plan))
+    if temporary_contract(name)['mode']=='transfer':
+        from .qsa_producer_review import validate_operand
+        for row in rows:
+            local=row['branches'].get('qsa')
+            if local and local['steps']:
+                validate_operand(local,'transfer')
+        extra['changed_by_path']=[{p:dict(s['changed']) for p,s in zip(
+            r['paths'],r['stream'],strict=True)} for r in routes]
+    return dict(name=name, tokens=live['effective_tokens'], requests=count, **extra,
                 requests_by_engine=[len(g) for g in groups],
                 qsa=[s[2] for s in seen], missing_qsa_by_rank=[sorted(paths-s[1]) for s in seen],
                 missing_w13=sorted(set(routes[0]['paths'])-covered), members=live['members'])
@@ -340,8 +392,14 @@ def cycle(doc, case, program, owners):
     require(('qsa' not in _roles(case.plan) or all(m['qsa_changed_reads']>0 for m in last['members']))
             and any(m['expert_changed_calls'] > 0 for m in last['members']), 'PAIRED_COMBINED_COVERAGE')
     baseline, on, off = (doc(label+'-'+k) for k in ('base', 'wave-0', 'restored'))
-    scope = ('bound_borrowed_inputs' if case.row['operation']['mode'] == 'previous'
-             else 'bound_visible_producers')
+    mode=case.row['operation']['mode']
+    scope = {'previous':'bound_borrowed_inputs','transfer':'bound_consumer_scales'}.get(
+        mode,'bound_visible_producers')
+    if mode=='transfer':
+        for changes,member in zip(last['changed_by_path'],last['members'],strict=True):
+            if member['expert_pairs']:
+                require(all(sum(x[role] for x in changes.values())>0 for role in ('w13','w2')),
+                        'PAIRED_SCALE_TRANSFER_READERS')
     return dict(program=program, variant=name, public=public, generation=key[2],
                 operation=[operation, stop['operation']], binding=case.ticket,
                 execution_scope=scope, uncovered=case.readers['missing'],

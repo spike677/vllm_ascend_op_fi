@@ -140,7 +140,11 @@ class Binding:
         if self.visual:
             result['image_delivery']=image_reads(doc,label,waves(self.row['task']),owners,name)
         elif CONTRACTS[name].mode=='shared_int8':
-            join_shared(doc,label,result)
+            if self.combined:
+                from .paired_combined import _roles
+                join_branches(doc,label,result,_roles(self.plan))
+            else:
+                join_shared(doc,label,result)
 
     def verify_commands(self,doc,program,result):
         label,argv=self.commands(program)
@@ -226,3 +230,18 @@ def join_shared(doc,label,result):
             first=i
     result['first_joint_wave']=first
     result['matched_effect']=paired_routes.shared_result(doc,label,result)
+
+def join_branches(doc,label,result,roles):
+    """Require a real shared production and use controls from the matching wave per branch."""
+    require(roles and all(set(w['shared'])==roles for w in result['waves']),
+            'PAIRED_SHARED_BRANCHES')
+    effects={}
+    for role in sorted(roles):
+        waves=[w['shared'][role] for w in result['waves']]
+        first=next((i for i,w in enumerate(waves) if w['joint_slots']),None)
+        view=dict(waves=waves,first_joint_wave=first,requests=result['requests'])
+        evidence=paired_routes.shared_result(doc,label,view)
+        require(first in result['requests']['shared_reference_waves']
+                and evidence['status']=='MATCHED_INPUTS','PAIRED_SHARED_JOINT')
+        effects[role]=evidence
+    result['shared_by_branch']=effects

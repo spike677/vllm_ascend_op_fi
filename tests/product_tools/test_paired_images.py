@@ -35,6 +35,31 @@ class Inputs(unittest.TestCase):
                     subject.selection(dict(row,target_filter=dict(row['target_filter'],module_glob='*')))
         self.assertEqual(len(seen),14)
 
+    def test_two_branches_match_their_own_first_joint_wave(self):
+        controls=ep.Effects()
+        controls.setUp()
+        self.addCleanup(controls.doCleanups)
+        result=dict(requests=controls.result['requests'],waves=[])
+        for i,w in enumerate(controls.result['waves']):
+            q=dict(w,joint_slots=int(i==2),joint_by_owner=[0,0,0,int(i==2)])
+            result['waves'].append(dict(shared=dict(qsa=q,expert=deepcopy(w))))
+        roles={'qsa','expert'}
+        subject.join_branches(controls.doc,'c',result,roles)
+        effects=result['shared_by_branch']
+        self.assertEqual({k:e['first_joint_wave'] for k,e in effects.items()},
+                         {'qsa':2,'expert':3})
+        for change in ('role','owner','joint'):
+            invalid=deepcopy(result)
+            wave=invalid['waves'][2]['shared']
+            if change=='role':
+                del wave['expert']
+            elif change=='owner':
+                wave['qsa']['joint_by_owner']=[1,0,0,0]
+            else:
+                wave['qsa'].update(joint_slots=0,joint_by_owner=[0]*4)
+            with self.assertRaisesRegex(ValueError,'PAIRED_'):
+                subject.join_branches(controls.doc,'c',invalid,roles)
+
     def test_joint_is_not_a_scale_change_or_an_old_step(self):
         controls=ep.Effects()
         controls.setUp()

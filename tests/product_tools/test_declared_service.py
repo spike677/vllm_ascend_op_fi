@@ -229,6 +229,18 @@ class Declared(TestCase):
             proof=bridge.reconcile(ctl,deepcopy(status))
             self.assertEqual(proof,bridge.finish(ctl,deepcopy(stopped)))
             self.assertEqual(proof['effective_tokens'],3)
+            from tools.service_validation import paired_combined
+            active=json.loads(json.dumps(status))
+            bridge.reconcile(ctl,active)
+            seen=paired_combined.wave(ctl,active,proof,None,2)
+            self.assertEqual(seen['requests_by_engine'],[2,0])
+            if bridge.CONTRACTS[name].mode=='shared_int8':
+                self.assertGreater(seen['shared']['expert']['joint_slots'],0)
+                self.assertGreater(seen['shared']['qsa']['joint_slots'],0)
+                self.assertFalse(any(seen['shared']['qsa']['joint_by_owner'][2:]))
+                self.assertTrue(any(seen['shared']['expert']['joint_by_owner'][2:]))
+            if bridge.CONTRACTS[name].mode=='transfer':
+                self.assertEqual(len(seen['changed_by_path']),len(rows))
             self.assertEqual([v['qsa_changed_reads'] for v in proof['members']],[20,20,0,0])
             self.assertTrue(all(v['expert_changed_calls']>0 for v in proof['members']))
             self.assertTrue(all(v['remote_to_idle']==v['expert_pairs']>0 for v in proof['members'][2:]))
