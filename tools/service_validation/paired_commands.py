@@ -45,8 +45,11 @@ def read(directory,*,installed,records):
     folder=Path(directory)
     doc=json.loads((folder/'commands.json').read_bytes())
     raw=(folder/'paired.cfe').read_bytes()
-    require(doc['schema']=='paired-cfe.1' and doc['implementation']==installed
-            and doc['profile']=='isolated-q4-2x2' and doc['task']==records[0]['task']
+    from dcatpfi_tools.service_dedicated_worker import selected_service
+    release=selected_service()
+    require(doc.get('model_release')==(release.receipt if release else None)
+            and doc['schema']=='paired-cfe.1' and doc['implementation']==installed
+            and doc['profile']=='isolated-q4-2x2' and doc['task']==('model.1' if release else records[0]['task'])
             and doc['commands']==records and doc['cfe_sha256']==hashlib.sha256(raw).hexdigest()
             and not any(doc[k] for k in ('control_enabled','field_elf_proven','qualification_granted')),
             'FIELD_CFE_IDENTITY')

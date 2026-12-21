@@ -82,6 +82,8 @@ def startup(apis,*,run,installed,expected):
     require(len(set(members))==len(census['ep'])==4 and members==first['members']
             and type(installed) is str and len(installed)==64
             and all(c in '0123456789abcdef' for c in installed),'PAIRED_MEMBERS')
+    from fault_injection.b3.service_model_manifest import check_members
+    require(first.get('model_release')==check_members(first['identity']),'PAIRED_START_RELEASE')
     for identity in first['identity']:
         checked_replica(identity,('q4',2))
         runtime=identity['runtime']

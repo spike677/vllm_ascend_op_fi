@@ -59,7 +59,8 @@ def _write(path,value):
 class _Local:
     def __init__(self,*,run,installed,expected,variant,public,program):
         self.requested_task=os.environ.get('DCAT_DEDICATED_TASK')
-        self.task='q4-combined' if worker.combined() else self.requested_task
+        self.task=('q4-dp-text' if worker.selected_text(variant) else
+                   'q4-combined' if worker.combined() else self.requested_task)
         self.expert=_expert(self.task)
         self.imaged=paired_images.handles(self.task)
         self.image_binding=None
@@ -71,7 +72,7 @@ class _Local:
         self.public=public
         self.installed=installed
         self.program=program
-        require((worker.dp_text() or self.expert or self.imaged) and worker.paired_layout()==('q4',2)
+        require((worker.dp_text() or worker.selected_text(variant) or self.expert or self.imaged) and worker.paired_layout()==('q4',2)
                 and variant in worker.scope() and service_public_names()[public]['internal_name']==variant
                 and not os.environ.get('DCAT_CAPABILITY_DEPLOYMENT')
                 and installed==installed_files()['sha256'],'PAIRED_SCOPE')
@@ -243,7 +244,9 @@ class _Local:
         paths=[Path(line[10:].decode()) for line in result.stdout.splitlines() if line.startswith(b'JSON_FILE=')]
         require(len(paths)==1 and paths[0].resolve()==paths[0] and paths[0].parent==ops
                 and paths[0].suffix=='.json' and list(ops.glob('*.json'))==paths,'PAIRED_CLI_RECEIPT')
-        self._save(tag,read_record(paths[0]))
+        record=read_record(paths[0])
+        self._save(tag,record)
+        require(record.get('model_release')==self.view.get('model_release'),'PAIRED_COMMAND_RELEASE')
         self._check()
 
     def infer(self,tag,path,requests):
@@ -299,6 +302,7 @@ def replay(directory,*,run,installed,expected,variant,public,records):
         require(intent['run']==run and intent['argv']==receipt['argv']
                 and Path(intent['program']).name==receipt['argv'][0]
                 and len(files)==1 and read_record(files[0])==doc(tag)
+                and doc(tag).get('model_release')==doc('startup')[0].get('model_release')
                 and doc(tag)['exit_code']==receipt['exit']==0,'PAIRED_REPLAY_CLI')
         return receipt['argv']
     def check(tag):

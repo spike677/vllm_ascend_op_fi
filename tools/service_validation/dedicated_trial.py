@@ -40,6 +40,13 @@ EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
 COMBINED=PROFILE.get('protocol')=='q4-combined'
 BOUND=PROFILE.get('exercise')==cases.BOUND_CYCLES
 require(not BOUND or COMBINED and 'DCAT_DEDICATED_TASK' not in os.environ,'BOUND_TASK')
+from fault_injection.b3.service_model_manifest import service as model_service, check_members
+RELEASE=model_service(check_request=True)
+require((RELEASE is not None)==Path('/trial/q4.model.json').exists() and
+        (RELEASE is None or BOUND),'MODEL_RELEASE_SCOPE')
+NORM='b3.row18.norm_output' if RELEASE else ''
+if RELEASE:
+    from fault_injection.b3 import service_text_replica as local_text
 SOAK=PROFILE.get('exercise')==cases.SATURATION_SOAK
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
@@ -194,6 +201,10 @@ if NUMERIC:
     from fault_injection.b3.service_catalogue import CONTRACTS
     EXERCISES=select(PROFILE,os.environ['DCAT_DEDICATED_TASK'],CONTRACTS)
     require(set(EXERCISES)<=set(ORDER),'MEASURE_SCOPE')
+if RELEASE:
+    require(tuple(EXERCISES)==cases.BOUND_NAMES and NORM in local_text.NAMES,'MODEL_RELEASE_ORDER')
+    EXERCISES=[EXERCISES[0],NORM,*EXERCISES[1:]]
+    NORM_PUBLIC,=[k for k,v in service_public_names().items() if v['internal_name']==NORM]
 RUN=secrets.token_hex(16)
 ROOT=Path('/tmp')/RUN
 SOCKET=ROOT/'control.sock'
@@ -410,7 +421,11 @@ def check():
             save('query-limit',dict(reason='SERVICE_SINGLE_SEQUENCE',excluded=excluded,
                                     plan_scope=plan['development']['v41_dummy']['scope'],
                                     devices_used=False,qualification_granted=False))
-        require(set(dp.scope())==set(ORDER)=={x['name'] for x in reviewed}
+        if RELEASE:
+            require(set(dp.scope())==set(EXERCISES) and digest==RELEASE.receipt['digest']
+                    and callable(local_text.verify_sites),'MODEL_RELEASE_AXES')
+            save('model-release',RELEASE.receipt)
+        require(set(dp.scope())-({NORM} if RELEASE else set())==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==({} if COMBINED else dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
                                            '*.0.mlp.experts.routed_experts' if EP_PACKETS and not (EP_STACK or EP_ROUTES) else
                                            '*.mlp.experts.routed_experts' if GROUPED or EP_INPUTS else
@@ -477,12 +492,16 @@ def check():
     if BOUND:
         images=cases.images()
         for n in EXERCISES:
+            if n==NORM:
+                for i in {i for wave in cases.text_waves(n) for i in wave}:
+                    ChatCompletionRequest.model_validate(cases.text_request(i,length=TEXT_LENGTH,variant=n))
+                continue
             for i in {i for wave in cases.bound_waves(n) for i in wave}:
                 request=ChatCompletionRequest.model_validate(cases.bound_request(images,n,i))
                 require(request.return_token_ids and request.max_tokens==4 and request.temperature==0
                         and request.ignore_eos and request.seed==42,'BOUND_REQUEST')
         save('bound-waves',{n:dict(indices=cases.bound_waves(n),hashes=cases.bound_hashes(images,n))
-                            for n in EXERCISES})
+                            for n in EXERCISES if n!=NORM})
     if ROUTE_WAVES:
         images=cases.images()
         for i in range(8):
@@ -548,6 +567,8 @@ def command(label,argv):
     require(len(files)==1,label+' NO_RESULT '+result.stderr[-180:])
     record=json.loads(Path(files[0]).read_bytes())
     save(label,record)
+    if RELEASE:
+        require(record.get('model_release')==RELEASE.receipt,'MODEL_RELEASE_RECEIPT '+label)
     require(result.returncode==record['exit_code']==0,label+' '+str(record.get('code','EXIT')))
     return record
 
@@ -569,9 +590,9 @@ def infer(label,indices,*,previous=False,variant=None):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else TEXT_LENGTH
     def one(index):
-        payload=(cases.bound_request(images,variant,index) if BOUND and label!='warmup'
+        payload=(cases.bound_request(images,variant,index) if BOUND and variant!=NORM and label!='warmup'
                  else cases.saturation_request(images,index) if SOAK and label!='warmup'
-                 else cases.text_request(index,length=length,variant=variant) if DP_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
+                 else cases.text_request(index,length=length,variant=variant) if DP_TEXT or variant==NORM else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
                  else cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
                  else cases.previous_request(images[index],index) if previous and label!='warmup'
@@ -623,6 +644,8 @@ def authorize():
     from dcatpfi_tools.service_replicas import merge_views
     snapshots=startup_views()
     save('startup',snapshots)
+    if RELEASE:
+        check_members(snapshots[0]['identity'])
     if V41 or TP_SUM or ADDRESS or (PRODUCERS and not (DP_EXPERT or DP_QUERIES)):
         require(len(snapshots)==1,'API_COUNT')
         x=snapshots[0]
@@ -667,7 +690,7 @@ def authorize():
     for n in selected:
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
-        if DP_TEXT:
+        if DP_TEXT or n==NORM:
             verify_sites=local_text.verify_sites
             from fault_injection.b3.service_snapshot_ownership import Owners
             require(all(x.get('candidate_only') is True and x.get('reason')=='DP2_READ_ONLY'
@@ -740,7 +763,9 @@ def authorize():
 def exercise(n,registry):
     from functools import partial
     request=partial(infer,variant=n)
-    name=PUBLIC[n]
+    text_case=DP_TEXT or n==NORM
+    projection=COMBINED and not text_case
+    name=NORM_PUBLIC if n==NORM else PUBLIC[n]
     label=('cfe-' if registry else 'dcat-')+name.split('.')[-1]
     prog='dcatpfi-registry' if registry else 'dcat'
     selector=section(name) if registry else name
@@ -763,20 +788,20 @@ def exercise(n,registry):
         samples=cases.route_waves()
     if SOAK:
         samples=cases.saturation_waves(registry)
-    if BOUND:
+    if BOUND and projection:
         samples=cases.bound_waves(n)
         expected_hashes=cases.bound_hashes(cases.images(),n)
-    if DP_TEXT:
+    if text_case:
         samples=cases.text_waves(n)
     base=request(label+'-base',samples[0],previous=paired)
-    if BOUND:
+    if BOUND and projection:
         require([x['input_sha256'] for x in base]==expected_hashes[0],'BOUND_BASE_DRIFT')
     def compare(phase,first):
         controls=[first]+[request(f'{label}-paired-{phase}-{i}',items)
                           for i,items in enumerate(samples) if i]
         require([[x['input_sha256'] for x in wave] for wave in controls]==
-                (cases.text_hashes(n,length=TEXT_LENGTH) if DP_TEXT else cases.route_hashes(cases.images())),'PAIRED_INPUT_DRIFT')
-    if ROUTE_WAVES or DP_TEXT:
+                (cases.text_hashes(n,length=TEXT_LENGTH) if text_case else cases.route_hashes(cases.images())),'PAIRED_INPUT_DRIFT')
+    if ROUTE_WAVES or text_case:
         compare('base',base)
         idle(label+'-paired-base-idle')
     references=[]
@@ -794,7 +819,7 @@ def exercise(n,registry):
         waves=[]
         for i,inputs in enumerate(samples):
             responses=request(label+'-wave-'+str(i),inputs,previous=paired)
-            if BOUND:
+            if BOUND and projection:
                 require([x['input_sha256'] for x in responses]==expected_hashes[i],'BOUND_INPUT_DRIFT')
             if SOAK:
                 images=cases.images()
@@ -807,11 +832,11 @@ def exercise(n,registry):
                         'ROUTE_INPUT_DRIFT')
             q=command(label+'-query-'+str(i),[prog,query,selector])
             require(q['active_key']==opened['active_key'] and len(q['ranks'])==2,'ACTIVE')
-            if PRODUCERS:
+            if PRODUCERS and not text_case:
                 require([r['rank'] for r in q['ranks']]==[0,1] and all(r['ok'] for r in q['ranks']),
                         'QSA_MEMBERS')
             reports=[r['value']['report'] for r in q['ranks']]
-            if COMBINED:
+            if projection:
                 waves.append(combined_trial.wave(q,opened))
                 continue
             if EP_PACKETS:
@@ -831,7 +856,7 @@ def exercise(n,registry):
             after=command(label+'-clean',[prog,off,selector])
     idle(label+'-idle')
     restored=request(label+'-restored',samples[0],previous=paired)
-    if ROUTE_WAVES or DP_TEXT:
+    if ROUTE_WAVES or text_case:
         compare('restored',restored)
     if references:
         require(cases.shared_references(infer,label,samples,'restored')==references,'SHARED_INPUTS')
@@ -839,7 +864,7 @@ def exercise(n,registry):
     require(after['recovery_proven'] and all(r['idle_audit'] and r['bytes_verified']
             for r in after['ranks']) and len(after['ranks'])==2,'RECOVERY')
     require([x['input_sha256'] for x in restored]==[x['input_sha256'] for x in base],'PAIR')
-    if COMBINED:
+    if projection:
         result,proof=combined_trial.finish(opened,after,q,waves,registry=registry,bound=BOUND)
         result.update(name=n,public=name,entry=prog,baseline=[x['tokens'] for x in base],
                       restored=[x['tokens'] for x in restored])
@@ -848,7 +873,7 @@ def exercise(n,registry):
         return result
     multiple=all(sum(b['hits'])>sum(a['hits']) and sum(b['readers'])>sum(a['readers'])
                  for a,b in zip(waves,waves[1:]))
-    if PRODUCERS:
+    if PRODUCERS and not text_case:
         # One response per real Worker. A B1 skip does not interrupt an armed
         # shared-scale session, and an unchanged peer cannot mask a missing rank.
         previous=[0,0]
@@ -865,12 +890,12 @@ def exercise(n,registry):
                 both=all(x>0 for x in waves[-1]['hits']+waves[-1]['readers']),
                 continued=multiple,baseline=[x['tokens'] for x in base],
                 restored=[x['tokens'] for x in restored],audit=True,qualification_granted=False)
-    if PRODUCERS:
+    if PRODUCERS and not text_case:
         result.update(changed_read_deltas=triggers,selection=criteria,partial_scope=True)
         if references:
             result['shared_reference_waves']=references
     save(label+'-result',result)
-    if DP_TEXT:
+    if text_case:
         keys=('first_failure','missing','rejected') if DP_CACHE or DP_ROLES or DP_ATTENTION else ('first_failure','missing','rejected','fused_steps')
         require(all(not any(r[k] for k in keys)
                     and not r['attempts']['failed'] and not r['replica_axis']['omitted']
@@ -915,14 +940,14 @@ def exercise(n,registry):
                     for r in reports),'SHARED_READS')
         # A written but unvisited physical layer remains explicitly uncovered.
         # The independent reviewer requires full coverage to grant dual_pass.
-    elif PRODUCERS:
+    elif PRODUCERS and not text_case:
         # Actual co-scheduling, numerical changes and recovered bytes are
         # reviewed separately. A single-request wave can legitimately skip.
         require(all(r['attempts']['failed']==0 and not r['open_step'] and not r['unobserved'] and
                     r['events']['closed_producers']==r['events']['producers'] and
                     r['events']['declared_reads']==r['readers']>0 for r in reports),
                 'PRODUCER_READS')
-    if DP_EXPERT:
+    if DP_EXPERT and not text_case:
         require(sum(r['from_peer'] for r in reports)>0,'EP_NO_PEER')
         if EP_STACK:
             require(all(r['paths'] and set(r['by_path'])==set(r['paths'])
@@ -1128,9 +1153,9 @@ def run():
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))
                     if BOUND:
-                        combined_trial.check_order(done)
+                        combined_trial.check_order(done, text=NORM)
             if BOUND:
-                require(len(done)==2*len(cases.BOUND_NAMES),'BOUND_COUNT')
+                require(len(done)==2*len(EXERCISES),'BOUND_COUNT')
         idle('ending')
         save('completed',dict(run=RUN,results=done,plugin=False,qualification_granted=False))
     finally:

@@ -20,9 +20,13 @@ def contracts(reviewed, order, public):
     return expected
 
 
-def check_order(results):
+def check_order(results, *, text=None):
     """Validate each completed prefix before advancing to another activation."""
-    sequence = [(name, entry) for name in cases.BOUND_NAMES for entry in ('dcat', 'dcatpfi-registry')]
+    planned=list(cases.BOUND_NAMES)
+    if text:
+        require(text=='b3.row18.norm_output','BOUND_TEXT')
+        planned.insert(1,text)
+    sequence = [(name, entry) for name in planned for entry in ('dcat', 'dcatpfi-registry')]
     require(0 < len(results) <= len(sequence), 'BOUND_COUNT')
     service = results[0]['owner']['key'][0]
     last = 0
@@ -32,7 +36,8 @@ def check_order(results):
         require(service and active['owner'] and type(key[2]) is int and key[2] > last
                 and key == [service, active['owner'], key[2], name]
                 and active['name'] == row['name'] == name and row['entry'] == entry
-                and row['audit'] is True and row['same_instance_combined'] is True,
+                and row['audit'] is True and (row['continued'] is True if name==text
+                                               else row['same_instance_combined'] is True),
                 'BOUND_SEQUENCE')
         last = key[2]
 

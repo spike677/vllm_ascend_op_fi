@@ -29,8 +29,15 @@ def selected(directory,implementation,version):
         rows=export.records(set(service_public_names(model='q4')))
     # The installed product resolves absent task selectors. Never set the
     # variable here: doing so can change the set of public names.
-    require(rows and all(r['task']==rows[0]['task'] for r in rows),'COLLECT_TASK')
-    task=rows[0]['task']
+    release=worker.selected_service()
+    if release:
+        require(rows and task is None and all(r['task']==(
+            'q4-dp-text' if worker.selected_text(r['internal']) else 'q4-combined')
+            for r in rows),'COLLECT_TASK')
+        task='model.1'
+    else:
+        require(rows and all(r['task']==rows[0]['task'] for r in rows),'COLLECT_TASK')
+        task=rows[0]['task']
     parsed=paired_commands.read(Path(directory),installed=implementation,records=rows)
     raw=(Path(directory)/'paired.cfe').read_bytes()
     record=(Path(directory)/'commands.json').read_bytes()
@@ -38,7 +45,7 @@ def selected(directory,implementation,version):
     require(raw==export.render(rows) and doc['version']==version and doc['commands']==rows
             and record==(json.dumps(doc,ensure_ascii=False,allow_nan=False,indent=2,sort_keys=True)+'\n').encode(),
             'COLLECT_EXPORT')
-    return rows,dict(task=task,implementation=implementation,version=version,
+    return rows,dict(**({'model_release':release.receipt} if release else {}),task=task,implementation=implementation,version=version,
                      cfe_sha256=sha256(raw).hexdigest(),commands_sha256=sha256(record).hexdigest(),
                      public=sorted(parsed),actions=len(parsed)*3,entry='RESTART_REQUIRED'
                      if worker.ep_resident() else 'DEDICATED',
@@ -143,8 +150,8 @@ def failure(operation,error):
 def main():
     if sys.argv[1:2]==['check-model']:
         require(sys.flags.isolated and not os.environ.get('PYTHONPATH'),'COLLECT_CLEAN_RUNTIME')
-        # A declaration can describe a binding but is never a grant. Keep it
-        # out of check/collect/audit, including their sealed legacy exports.
+        # A declaration alone never issues a grant. This independent static
+        # check does not open a service or run a command.
         from .projection_manifest import main as preflight
         return preflight(sys.argv[1:])
     opts=parser().parse_args()

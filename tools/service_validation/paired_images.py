@@ -55,10 +55,12 @@ def selection(row):
 def bind(view,census,owners,row,grant,*,wire=None):
     name,task=row['internal'],row['task']
     layers=selection(row)
+    from dcatpfi_tools import service_dedicated_worker as worker
+    allowed=worker.scope() if worker.selected_service() else _names(task)
     require(set(grant)=={'scope','boots','targets','expires','sha256'} and
             grant['scope']=='isolated-development' and type(grant['expires']) is int
             and grant['boots']==dict(zip(map(str,owners.members),owners.boots,strict=True))
-            and name in grant['targets'] and set(grant['targets'])<=set(_names(task)),
+            and name in grant['targets'] and set(grant['targets'])<=set(allowed),
             'PAIRED_IMAGE_GRANT')
     paired_q4.verify_grant(grant,wire,'PAIRED_IMAGE_GRANT_SHA')
     digest=grant['sha256']
