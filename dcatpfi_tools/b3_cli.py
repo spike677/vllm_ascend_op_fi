@@ -86,7 +86,7 @@ def _named_status(name,status):
     key=status.get('active_key') or {}
     ordered=resident or 'service' in status or 'identity' in status
     bound=resident or 'service' in status or 'active_key' in status
-    if (not owner or len(set(ranks))!=len(ranks)
+    if (not owner or not isinstance(key,dict) or len(set(ranks))!=len(ranks)
             or ordered and ranks!=[x['rank'] for x in status.get('identity',())]
             or bound and (key.get('name')!=name or key.get('owner')!=owner)
             or any(r.get('ok',True) is not True or r['value'].get('owner')!=owner
@@ -96,7 +96,7 @@ def _named_status(name,status):
                     status_unknown=True)
     if 'service' in status:
         binding=key.get('key')
-        if (not isinstance(binding,list) or len(binding)!=4 or type(binding[2]) is not int
+        if (not isinstance(binding,list) or len(binding)!=4 or type(binding[2]) is not int or binding[2] < 1
                 or binding!=[status['service'],owner,binding[2],name]):
             return dict(exit_code=5,code='SERVICE_STATUS_MISMATCH',status_unknown=True)
     return status
@@ -127,8 +127,15 @@ def execute(values,request):
         if status['exit_code']!=0:return status
         recipes={r['value'].get('recipe',{}).get('name') for r in status['ranks'] if r['value'].get('owner') is not None}
         if recipes!={values.name}:return dict(exit_code=4,code='B3_NAMED_ACTIVE_RECIPE_MISMATCH',state_unchanged=True)
+        # Never forward a different generation or recipe as the clean target.
+        # Legacy rank-only responses without a service key keep their protocol.
+        if (values.verb=='query' or 'service' in status or 'identity' in status
+                or any(r['value'].get('recipe',{}).get('recovery')=='RESTART_REQUIRED'
+                       for r in status['ranks'])):
+            status=_named_status(values.name,status)
+            if status['exit_code']:return status
         if values.verb=='query':
-            return match_sampler(_named_status(values.name,status))
+            return match_sampler(status)
         if sampling:
             status=match_sampler(status)
             if status['exit_code']:return status
@@ -176,6 +183,14 @@ def record_result(values,result):
                        for k,v in entries.items()}
     return db.display(bindings,name)
 
+def _coverage_gap(missing):
+    paths = {path for gap in missing if gap.get('role') == 'w2'
+             and gap.get('reason') == 'FUSED_SOURCE_UNEXPOSED' for path in gap.get('paths', ())}
+    if paths:
+        return f'融合 W2 的浮点源不可见，共 {len(paths)} 处 FUSED_SOURCE_UNEXPOSED，未计入命中。'
+    return '未覆盖的生产端见 missing，不能计为已改变。'
+
+
 def render(values,result):
     lines=list(result['ledger_view']) if result.get('ledger_view') is not None else _render(values,result)
     combined=result.get('combined_startup')
@@ -195,7 +210,7 @@ def render(values,result):
         elif combined.get('execution_scope')=='bound_visible_producers':
             lines.append('普通与专家生产者按同一代际启用和清理。')
             if causes:
-                lines.append('未覆盖的生产端 '+causes+'。融合 W2 的浮点源不可见，不能计为已改变。')
+                lines.append(_coverage_gap(combined['missing']))
         else:
             lines.append('全位置注入未开放。'+(causes or combined['reason'])+'。局部验收结果只覆盖所选范围。')
     report=result.get('combined') or (result.get('evidence') or {}).get('combined')
@@ -205,7 +220,7 @@ def render(values,result):
             lines.append(f"rank {member['rank']} 的 QSA 读取 {member['qsa_reads']} 次，"
                          f"专家读取 {member['expert_reads']} 次，空载侧接收 {member['remote_to_idle']} 条路由。")
         if report['missing']:
-            lines.append('融合 W2 浮点源不可见，覆盖缺口见 missing。')
+            lines.append(_coverage_gap(report['missing']))
     if result.get('ledger_view') is not None:return lines
     if (result.get('source_metadata') or {}).get('alias_of'):
         lines.append('兼容名 '+values.name+' 仅按指数噪声开启。查询和清理沿用已有绑定。')
