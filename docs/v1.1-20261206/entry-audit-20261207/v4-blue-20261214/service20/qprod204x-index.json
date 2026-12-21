@@ -1,0 +1,635 @@
+{
+  "blue": {
+    "api_count": 1,
+    "archive": "0784e294d021a7c283f6e96daa9f09885a07b55506b81a0cffd311d5d4d63dc2",
+    "boots": [
+      "b4544aa965253feb46685991a5b5846f",
+      "755d950291f953970f5b3ffa40c918e4"
+    ],
+    "hardware": "A2",
+    "image": "sha256:0e8b443dc96e2b6e66180ee657e735240356a9bbb64b6362644cfa2d599ea7e7",
+    "inputs": "52b868313d96cc69c95a06ce8dc113189cf12b960258875d7da5e64dfe009479",
+    "model": "cac49aa8fbd2fbfb520a6346bba150b469100e5261bd783b82bff72afeae3e3d",
+    "release": {
+      "completed": 8,
+      "elapsed": 1157.739645508118,
+      "exit": 0,
+      "removed": true
+    },
+    "run": "ee7ccf905e2967b5b91649082c3258f1",
+    "scope": "Qwen4 blue dedicated DP2 TP1 EP2 only",
+    "tp": [
+      [
+        0
+      ],
+      [
+        1
+      ]
+    ]
+  },
+  "blue_device_proven": true,
+  "candidate": "Qwen4-dev204-model1-21ef7120835a.zip",
+  "client": "1b428f811fce84c1537dddf3575b7d431ad42f0574cac0bcebc3aa7deeb17501",
+  "client_commit": "5d6ac4c45d2474c4c2d68f9f308cf02a3c08aa5a",
+  "cycles": [
+    {
+      "actual_reads": true,
+      "audited": true,
+      "changed": 1,
+      "changed_reader_deltas": {
+        "expert": [
+          [
+            159,
+            159
+          ],
+          [
+            159,
+            159
+          ],
+          [
+            200,
+            200
+          ]
+        ],
+        "qsa": [
+          [
+            80,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            80,
+            100
+          ]
+        ]
+      },
+      "clean_verified": true,
+      "comparisons": 1,
+      "comparisons_scope": "first_wave_only",
+      "continued": true,
+      "effective_rows": 1144,
+      "entry": "dcat",
+      "generation": 1,
+      "missing": [
+        {
+          "paths": [
+            "language_model.model.layers.0.mlp.experts.routed_experts",
+            "language_model.model.layers.1.mlp.experts.routed_experts",
+            "language_model.model.layers.2.mlp.experts.routed_experts",
+            "language_model.model.layers.3.mlp.experts.routed_experts",
+            "language_model.model.layers.4.mlp.experts.routed_experts",
+            "language_model.model.layers.5.mlp.experts.routed_experts",
+            "language_model.model.layers.6.mlp.experts.routed_experts",
+            "language_model.model.layers.7.mlp.experts.routed_experts",
+            "language_model.model.layers.8.mlp.experts.routed_experts",
+            "language_model.model.layers.9.mlp.experts.routed_experts",
+            "language_model.model.layers.10.mlp.experts.routed_experts",
+            "language_model.model.layers.11.mlp.experts.routed_experts",
+            "language_model.model.layers.12.mlp.experts.routed_experts",
+            "language_model.model.layers.13.mlp.experts.routed_experts",
+            "language_model.model.layers.14.mlp.experts.routed_experts",
+            "language_model.model.layers.15.mlp.experts.routed_experts",
+            "language_model.model.layers.16.mlp.experts.routed_experts",
+            "language_model.model.layers.17.mlp.experts.routed_experts",
+            "language_model.model.layers.18.mlp.experts.routed_experts",
+            "language_model.model.layers.19.mlp.experts.routed_experts",
+            "language_model.model.layers.20.mlp.experts.routed_experts",
+            "language_model.model.layers.21.mlp.experts.routed_experts",
+            "language_model.model.layers.22.mlp.experts.routed_experts",
+            "language_model.model.layers.23.mlp.experts.routed_experts",
+            "language_model.model.layers.24.mlp.experts.routed_experts",
+            "language_model.model.layers.25.mlp.experts.routed_experts",
+            "language_model.model.layers.26.mlp.experts.routed_experts",
+            "language_model.model.layers.27.mlp.experts.routed_experts",
+            "language_model.model.layers.28.mlp.experts.routed_experts",
+            "language_model.model.layers.29.mlp.experts.routed_experts",
+            "language_model.model.layers.30.mlp.experts.routed_experts",
+            "language_model.model.layers.31.mlp.experts.routed_experts",
+            "language_model.model.layers.32.mlp.experts.routed_experts",
+            "language_model.model.layers.33.mlp.experts.routed_experts",
+            "language_model.model.layers.34.mlp.experts.routed_experts",
+            "language_model.model.layers.35.mlp.experts.routed_experts",
+            "language_model.model.layers.36.mlp.experts.routed_experts",
+            "language_model.model.layers.37.mlp.experts.routed_experts",
+            "language_model.model.layers.38.mlp.experts.routed_experts",
+            "language_model.model.layers.39.mlp.experts.routed_experts"
+          ],
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "name": "quant.saturation",
+      "off_equal": 1,
+      "operations": [
+        "3da3a7f8d9868f0c7c1b9dbacfc94c98",
+        "f02663438a9941973a850ca114f974b5"
+      ],
+      "row": 9,
+      "visible_paths_changed": true
+    },
+    {
+      "actual_reads": true,
+      "audited": true,
+      "changed": 1,
+      "changed_reader_deltas": {
+        "expert": [
+          [
+            159,
+            159
+          ],
+          [
+            159,
+            159
+          ],
+          [
+            200,
+            200
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            100,
+            80
+          ]
+        ]
+      },
+      "clean_verified": true,
+      "comparisons": 1,
+      "comparisons_scope": "first_wave_only",
+      "continued": true,
+      "effective_rows": 1144,
+      "entry": "dcatpfi-registry",
+      "generation": 2,
+      "missing": [
+        {
+          "paths": [
+            "language_model.model.layers.0.mlp.experts.routed_experts",
+            "language_model.model.layers.1.mlp.experts.routed_experts",
+            "language_model.model.layers.2.mlp.experts.routed_experts",
+            "language_model.model.layers.3.mlp.experts.routed_experts",
+            "language_model.model.layers.4.mlp.experts.routed_experts",
+            "language_model.model.layers.5.mlp.experts.routed_experts",
+            "language_model.model.layers.6.mlp.experts.routed_experts",
+            "language_model.model.layers.7.mlp.experts.routed_experts",
+            "language_model.model.layers.8.mlp.experts.routed_experts",
+            "language_model.model.layers.9.mlp.experts.routed_experts",
+            "language_model.model.layers.10.mlp.experts.routed_experts",
+            "language_model.model.layers.11.mlp.experts.routed_experts",
+            "language_model.model.layers.12.mlp.experts.routed_experts",
+            "language_model.model.layers.13.mlp.experts.routed_experts",
+            "language_model.model.layers.14.mlp.experts.routed_experts",
+            "language_model.model.layers.15.mlp.experts.routed_experts",
+            "language_model.model.layers.16.mlp.experts.routed_experts",
+            "language_model.model.layers.17.mlp.experts.routed_experts",
+            "language_model.model.layers.18.mlp.experts.routed_experts",
+            "language_model.model.layers.19.mlp.experts.routed_experts",
+            "language_model.model.layers.20.mlp.experts.routed_experts",
+            "language_model.model.layers.21.mlp.experts.routed_experts",
+            "language_model.model.layers.22.mlp.experts.routed_experts",
+            "language_model.model.layers.23.mlp.experts.routed_experts",
+            "language_model.model.layers.24.mlp.experts.routed_experts",
+            "language_model.model.layers.25.mlp.experts.routed_experts",
+            "language_model.model.layers.26.mlp.experts.routed_experts",
+            "language_model.model.layers.27.mlp.experts.routed_experts",
+            "language_model.model.layers.28.mlp.experts.routed_experts",
+            "language_model.model.layers.29.mlp.experts.routed_experts",
+            "language_model.model.layers.30.mlp.experts.routed_experts",
+            "language_model.model.layers.31.mlp.experts.routed_experts",
+            "language_model.model.layers.32.mlp.experts.routed_experts",
+            "language_model.model.layers.33.mlp.experts.routed_experts",
+            "language_model.model.layers.34.mlp.experts.routed_experts",
+            "language_model.model.layers.35.mlp.experts.routed_experts",
+            "language_model.model.layers.36.mlp.experts.routed_experts",
+            "language_model.model.layers.37.mlp.experts.routed_experts",
+            "language_model.model.layers.38.mlp.experts.routed_experts",
+            "language_model.model.layers.39.mlp.experts.routed_experts"
+          ],
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "name": "quant.saturation",
+      "off_equal": 1,
+      "operations": [
+        "37fecc10ca9d6c9ae8303e485c907dbe",
+        "80558bb66a2f5cc13a3cf54ea05ecbe5"
+      ],
+      "row": 9,
+      "visible_paths_changed": true
+    },
+    {
+      "actual_reads": true,
+      "all_sites_read": true,
+      "audited": true,
+      "changed": 4,
+      "clean_verified": true,
+      "comparisons": 6,
+      "comparisons_scope": "all_six_requests",
+      "continued": true,
+      "entry": "dcat",
+      "generation": 3,
+      "name": "norm.output_gain",
+      "off_differences": [],
+      "off_equal": 6,
+      "operations": [
+        "9c6240218c9d71bddca6a79a48011740",
+        "0d8ab1688f27c90488fefd619597b0e8"
+      ],
+      "row": 18,
+      "workers": [
+        {
+          "effective": 950,
+          "engine": 0,
+          "paths": 10,
+          "worker": 0
+        },
+        {
+          "effective": 1120,
+          "engine": 1,
+          "paths": 10,
+          "worker": 1
+        }
+      ]
+    },
+    {
+      "actual_reads": true,
+      "all_sites_read": true,
+      "audited": true,
+      "changed": 4,
+      "clean_verified": true,
+      "comparisons": 6,
+      "comparisons_scope": "all_six_requests",
+      "continued": true,
+      "entry": "dcatpfi-registry",
+      "generation": 4,
+      "name": "norm.output_gain",
+      "off_differences": [
+        {
+          "index": 4,
+          "zero_based_token": 2
+        }
+      ],
+      "off_equal": 5,
+      "operations": [
+        "8067d6572d21cef89b375ff13fd4d45e",
+        "0f86cab3888f364dc3f244bd2ab23969"
+      ],
+      "row": 18,
+      "workers": [
+        {
+          "effective": 950,
+          "engine": 0,
+          "paths": 10,
+          "worker": 0
+        },
+        {
+          "effective": 1120,
+          "engine": 1,
+          "paths": 10,
+          "worker": 1
+        }
+      ]
+    },
+    {
+      "actual_reads": true,
+      "audited": true,
+      "changed": 2,
+      "changed_reader_deltas": {
+        "expert": [
+          [
+            40,
+            40
+          ],
+          [
+            40,
+            39
+          ],
+          [
+            40,
+            40
+          ]
+        ],
+        "qsa": [
+          [
+            20,
+            20
+          ],
+          [
+            0,
+            20
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "clean_verified": true,
+      "comparisons": 2,
+      "comparisons_scope": "first_wave_only",
+      "continued": true,
+      "effective_rows": 504,
+      "entry": "dcat",
+      "generation": 5,
+      "missing": [],
+      "name": "projection.input_buffer_swap",
+      "off_equal": 2,
+      "operations": [
+        "c99590f0fea1a72de908784381a017f7",
+        "d73f5c5961bb6348cca94da41c43813d"
+      ],
+      "row": 20,
+      "visible_paths_changed": true
+    },
+    {
+      "actual_reads": true,
+      "audited": true,
+      "changed": 2,
+      "changed_reader_deltas": {
+        "expert": [
+          [
+            40,
+            40
+          ],
+          [
+            40,
+            39
+          ],
+          [
+            40,
+            40
+          ]
+        ],
+        "qsa": [
+          [
+            20,
+            20
+          ],
+          [
+            20,
+            0
+          ],
+          [
+            20,
+            20
+          ]
+        ]
+      },
+      "clean_verified": true,
+      "comparisons": 2,
+      "comparisons_scope": "first_wave_only",
+      "continued": true,
+      "effective_rows": 504,
+      "entry": "dcatpfi-registry",
+      "generation": 6,
+      "missing": [],
+      "name": "projection.input_buffer_swap",
+      "off_equal": 2,
+      "operations": [
+        "8cc254614b5e38a7ea2fc983cd4965f8",
+        "f7d822b825958de71a45a0ca59ed32e2"
+      ],
+      "row": 20,
+      "visible_paths_changed": true
+    },
+    {
+      "actual_reads": true,
+      "audited": true,
+      "changed": 1,
+      "changed_reader_deltas": {
+        "expert": [
+          [
+            160,
+            159
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            240,
+            240
+          ]
+        ],
+        "qsa": [
+          [
+            80,
+            0
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            120,
+            120
+          ]
+        ]
+      },
+      "clean_verified": true,
+      "comparisons": 1,
+      "comparisons_scope": "first_wave_only",
+      "continued": true,
+      "effective_rows": 1144,
+      "entry": "dcat",
+      "generation": 7,
+      "missing": [
+        {
+          "paths": [
+            "language_model.model.layers.0.mlp.experts.routed_experts",
+            "language_model.model.layers.1.mlp.experts.routed_experts",
+            "language_model.model.layers.2.mlp.experts.routed_experts",
+            "language_model.model.layers.3.mlp.experts.routed_experts",
+            "language_model.model.layers.4.mlp.experts.routed_experts",
+            "language_model.model.layers.5.mlp.experts.routed_experts",
+            "language_model.model.layers.6.mlp.experts.routed_experts",
+            "language_model.model.layers.7.mlp.experts.routed_experts",
+            "language_model.model.layers.8.mlp.experts.routed_experts",
+            "language_model.model.layers.9.mlp.experts.routed_experts",
+            "language_model.model.layers.10.mlp.experts.routed_experts",
+            "language_model.model.layers.11.mlp.experts.routed_experts",
+            "language_model.model.layers.12.mlp.experts.routed_experts",
+            "language_model.model.layers.13.mlp.experts.routed_experts",
+            "language_model.model.layers.14.mlp.experts.routed_experts",
+            "language_model.model.layers.15.mlp.experts.routed_experts",
+            "language_model.model.layers.16.mlp.experts.routed_experts",
+            "language_model.model.layers.17.mlp.experts.routed_experts",
+            "language_model.model.layers.18.mlp.experts.routed_experts",
+            "language_model.model.layers.19.mlp.experts.routed_experts",
+            "language_model.model.layers.20.mlp.experts.routed_experts",
+            "language_model.model.layers.21.mlp.experts.routed_experts",
+            "language_model.model.layers.22.mlp.experts.routed_experts",
+            "language_model.model.layers.23.mlp.experts.routed_experts",
+            "language_model.model.layers.24.mlp.experts.routed_experts",
+            "language_model.model.layers.25.mlp.experts.routed_experts",
+            "language_model.model.layers.26.mlp.experts.routed_experts",
+            "language_model.model.layers.27.mlp.experts.routed_experts",
+            "language_model.model.layers.28.mlp.experts.routed_experts",
+            "language_model.model.layers.29.mlp.experts.routed_experts",
+            "language_model.model.layers.30.mlp.experts.routed_experts",
+            "language_model.model.layers.31.mlp.experts.routed_experts",
+            "language_model.model.layers.32.mlp.experts.routed_experts",
+            "language_model.model.layers.33.mlp.experts.routed_experts",
+            "language_model.model.layers.34.mlp.experts.routed_experts",
+            "language_model.model.layers.35.mlp.experts.routed_experts",
+            "language_model.model.layers.36.mlp.experts.routed_experts",
+            "language_model.model.layers.37.mlp.experts.routed_experts",
+            "language_model.model.layers.38.mlp.experts.routed_experts",
+            "language_model.model.layers.39.mlp.experts.routed_experts"
+          ],
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "name": "quant.activation_requant",
+      "off_equal": 1,
+      "operations": [
+        "af0a5846df9d2d9d8cdfe600d4a5b2fa",
+        "4d3c1dbe062cfd29b3ba95913e59db77"
+      ],
+      "row": 11,
+      "visible_paths_changed": true
+    },
+    {
+      "actual_reads": true,
+      "audited": true,
+      "changed": 1,
+      "changed_reader_deltas": {
+        "expert": [
+          [
+            160,
+            159
+          ],
+          [
+            200,
+            200
+          ],
+          [
+            200,
+            200
+          ]
+        ],
+        "qsa": [
+          [
+            0,
+            80
+          ],
+          [
+            80,
+            80
+          ],
+          [
+            100,
+            80
+          ]
+        ]
+      },
+      "clean_verified": true,
+      "comparisons": 1,
+      "comparisons_scope": "first_wave_only",
+      "continued": true,
+      "effective_rows": 1144,
+      "entry": "dcatpfi-registry",
+      "generation": 8,
+      "missing": [
+        {
+          "paths": [
+            "language_model.model.layers.0.mlp.experts.routed_experts",
+            "language_model.model.layers.1.mlp.experts.routed_experts",
+            "language_model.model.layers.2.mlp.experts.routed_experts",
+            "language_model.model.layers.3.mlp.experts.routed_experts",
+            "language_model.model.layers.4.mlp.experts.routed_experts",
+            "language_model.model.layers.5.mlp.experts.routed_experts",
+            "language_model.model.layers.6.mlp.experts.routed_experts",
+            "language_model.model.layers.7.mlp.experts.routed_experts",
+            "language_model.model.layers.8.mlp.experts.routed_experts",
+            "language_model.model.layers.9.mlp.experts.routed_experts",
+            "language_model.model.layers.10.mlp.experts.routed_experts",
+            "language_model.model.layers.11.mlp.experts.routed_experts",
+            "language_model.model.layers.12.mlp.experts.routed_experts",
+            "language_model.model.layers.13.mlp.experts.routed_experts",
+            "language_model.model.layers.14.mlp.experts.routed_experts",
+            "language_model.model.layers.15.mlp.experts.routed_experts",
+            "language_model.model.layers.16.mlp.experts.routed_experts",
+            "language_model.model.layers.17.mlp.experts.routed_experts",
+            "language_model.model.layers.18.mlp.experts.routed_experts",
+            "language_model.model.layers.19.mlp.experts.routed_experts",
+            "language_model.model.layers.20.mlp.experts.routed_experts",
+            "language_model.model.layers.21.mlp.experts.routed_experts",
+            "language_model.model.layers.22.mlp.experts.routed_experts",
+            "language_model.model.layers.23.mlp.experts.routed_experts",
+            "language_model.model.layers.24.mlp.experts.routed_experts",
+            "language_model.model.layers.25.mlp.experts.routed_experts",
+            "language_model.model.layers.26.mlp.experts.routed_experts",
+            "language_model.model.layers.27.mlp.experts.routed_experts",
+            "language_model.model.layers.28.mlp.experts.routed_experts",
+            "language_model.model.layers.29.mlp.experts.routed_experts",
+            "language_model.model.layers.30.mlp.experts.routed_experts",
+            "language_model.model.layers.31.mlp.experts.routed_experts",
+            "language_model.model.layers.32.mlp.experts.routed_experts",
+            "language_model.model.layers.33.mlp.experts.routed_experts",
+            "language_model.model.layers.34.mlp.experts.routed_experts",
+            "language_model.model.layers.35.mlp.experts.routed_experts",
+            "language_model.model.layers.36.mlp.experts.routed_experts",
+            "language_model.model.layers.37.mlp.experts.routed_experts",
+            "language_model.model.layers.38.mlp.experts.routed_experts",
+            "language_model.model.layers.39.mlp.experts.routed_experts"
+          ],
+          "reason": "FUSED_SOURCE_UNEXPOSED",
+          "role": "w2"
+        }
+      ],
+      "name": "quant.activation_requant",
+      "off_equal": 1,
+      "operations": [
+        "c91514fad6ada6eacdfb915d9c4fad37",
+        "751b4243a5f27548a0fcb27477cc2703"
+      ],
+      "row": 11,
+      "visible_paths_changed": true
+    }
+  ],
+  "end": "2026-12-21T21:34:20+08:00",
+  "field_device": false,
+  "files_sha256": "b5179a7dd7caa99f8cefb662217ec2c935c03acac4eb23895e04eaed7cc81bd6",
+  "guard_stops": 0,
+  "installed": "3dccab0eef69455270429d8187d7c5ac20f691b821f1c19c5865803dc8f2eeab",
+  "manifest": {
+    "api": 1,
+    "digest": "d4ae4a8f670ae5057b3ebd4f3084a4a9e2a25799954cf6e4651232e8433b4980",
+    "effective": "d4ae4a8f670ae5057b3ebd4f3084a4a9e2a25799954cf6e4651232e8433b4980",
+    "executable": false,
+    "profile": "q4",
+    "revision": 1,
+    "source": "external"
+  },
+  "original": ".codex-tmp/dcat-blue-1215-service-qprod204x/evidence.tar.gz",
+  "package": "21ef7120835a2bf50a49b862ee4ff160630e2dd3ae2715288f463fcaff612602",
+  "packager": "c60882b95bdc0f6f7d67e3ae68946731f1e776c6",
+  "persistent_write": false,
+  "postcheck": "21:36:12 +08 2/5 OK; no processes; fuser 1/1; port released",
+  "published": false,
+  "qualification_granted": false,
+  "replay": "qprod204x-review.json",
+  "replay_sha256": "3a09ee652da49154b2eeab3a25cc2ce5f0a2913ae9319fb17fd34455eb727470",
+  "review_commit": "2319c5b8c",
+  "schema": "blue-q4-model1-evidence.1",
+  "software_commit": "e6fd5e3ecbb10156e947102b788054cbca99da68",
+  "stage": "LOCAL_CANDIDATE_FROZEN",
+  "start": "2026-12-21T21:14:05+08:00",
+  "version": "0.5.0.dev2026122125",
+  "wheel": "2ff38c0de4fbd275d959a106d70608ae4aff5b8f0e6b21ac1d5f8048a28602b2",
+  "window": "qprod204x",
+  "yellow_elf": false
+}

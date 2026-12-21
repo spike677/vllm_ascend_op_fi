@@ -1,5 +1,13 @@
 # 跨会话接续
 
+## 2026-12-21 晚 · dev204 蓝区冻结
+
+[候选构建和无设备记录](declared-kit-dev204.json) · [独立实测索引](qprod204x-index.json) · [八轮原件复核](qprod204x-review.json) · [41 行接续](declared-blue-41.csv)
+
+北京时间 21:14:05–21:34:20，124 A2 卡 2、5，qprod204x 真实 Q4 单 API、DP2×TP1/EP2。未设历史任务名，同一服务同代双 Worker，依次 9→18→20→11，每项先 dcat 后蓝区注册表，8/8 轮启用、连续查询、消费、清理、缓存与全员审计通过。第 9、11 行每入口 1144 个有效位置，第 20 行各 504 个。9/11 各 40 个融合 W2 的浮点源标 FUSED_SOURCE_UNEXPOSED，不能计作生产覆盖。18 两入口各有十层双侧读证，注入改变各 4/6，清理后 dcat 6/6、注册表 5/6 同输出，后者第 5 题第 3 个 token 首异，保留未定因。其余仅比较首波，各入口 1/1、2/2、1/1 恢复同输出。守卫正常结束，0 次停止其他容器，21:36:12 两卡 OK、无进程，设备句柄与端口已释放。原件见 `.codex-tmp/dcat-blue-1215-service-qprod204x/evidence.tar.gz`，SHA256 `0784e294d021a7c283f6e96daa9f09885a07b55506b81a0cffd311d5d4d63dc2`。
+
+冻结原包 `D:/DemonCATPFI/worktrees/fault28-native-fa-publish/demoncatpfi/outputs/01a24e14-8d23-7570-8fea-765708735e5e/q4-declared-dev204-frozen/Qwen4-dev204-model1-21ef7120835a.zip`，SHA256 `21ef7120835a2bf50a49b862ee4ff160630e2dd3ae2715288f463fcaff612602`。wheel `2ff38c0de4fbd275d959a106d70608ae4aff5b8f0e6b21ac1d5f8048a28602b2`，外置 q4.model.json `d4ae4a8f670ae5057b3ebd4f3084a4a9e2a25799954cf6e4651232e8433b4980`，配套黄区客户端 `1b428f811fce84c1537dddf3575b7d431ad42f0574cac0bcebc3aa7deeb17501`。仅本地候选，包内冻结时的无设备记录不改，新增蓝区实测在包外。现场 .84 双 TP2 组、EP4、真实业务中间件及 ELF 待验，不发布。两项联合持久只读，11 项逐条保留原因，24 项历史任务先从 10/31/37 的四个操作在独立候选接入。夜间临时许可仅限 12 月 22 日 08:30 前、前窗健康验收后重新预检和单独许可，禁止异常自动续跑。
+
 优先读 queue-state.json 的 `device_hold`。记录为 `HOLD_124_MAINTENANCE` 时禁止对 124 开设备窗或自动续跑。2026-12-16 17:07 负责人解除维护暂停。 [health65b](health-check65.json) 双卡无注入数值、通信、短长基线和释放通过。vrl21 的首错保留。用 dev1613 第 2 层独立复核 vr24、vre24、vrl24，旧第 3 层单列。后续为 vi22 的长题专项、Qwen4 和 V4.1 尾列第 41 行、第五批。以实时队列和原件为准。告警复发立即暂停新窗并报告，不自行复位。
 
 按 [PLAN v1.8](../../../../PLAN-v1.md) 执行。当前状态从 [queue-state.json](queue-state.json) 中的 `handoff`、`current_window`、`last_window` 和 `preserved` 读取。[决定及首错](decisions.md)和各窗 review、scope、join、logits 按制品分别关联。记录的 HEAD 是检查时的父提交，最新提交另用 Git 核实。
