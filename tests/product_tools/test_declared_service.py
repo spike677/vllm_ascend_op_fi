@@ -53,7 +53,9 @@ class Declared(TestCase):
         self.assertEqual(set(worker.scope()),{*ROUTE_NAMES,*cases.BOUND_NAMES,*cases.QUANT_NAMES,*cases.TEXT_DELTA_NAMES,
             'b3.row18.norm_output','b3.row14.key_integer_quant.token_post','b3.row15.alias_write_loss',
             'b3.row40.kv_misdirect.in_block','b3.row41.kv_tail_corruption',
-            'b3.row3.activation_precision','b3.row7.mlp_contribution_loss','b3.row24.sampling_noise_bias'})
+            'b3.row3.activation_precision','b3.row7.mlp_contribution_loss','b3.row24.sampling_noise_bias',
+            'b3.row12.vocabulary_collapse','b3.row19.accumulation_precision',
+            'b3.row23.nonfinite_projection','b3.row39.accumulation_range'})
         self.assertFalse(worker.selected_local('b3.row40.kv_misdirect.previous_seed'))
         self.assertEqual(worker.selected_local('b3.row41.kv_tail_corruption'),'q4-dp-cache')
         self.assertEqual(sum(map(worker.selected_text,worker.scope())),5)
@@ -137,14 +139,17 @@ class Declared(TestCase):
         self.assertEqual([r['task'] for r in rows].count('q4-dp-cache'),4)
         self.assertEqual([r['task'] for r in rows].count('q4-ep-routes'),2)
         self.assertEqual([r['task'] for r in rows].count('q4-dp-roles'),3)
-        self.assertEqual(summary['actions'],63)
+        self.assertEqual([r['task'] for r in rows].count('q4-dp-head'),4)
+        self.assertEqual(summary['actions'],75)
         self.assertEqual({r['public'] for r in rows},
                          {'moe.expert_overflow','moe.router_round','quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
                           'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
                           'quant.scale_transfer_corruption','norm.output_gain','norm.variance_under',
                           'norm.variance_over','rope.position_row_swap','rope.position_clip',
                           'attention.alias_write_loss','kv.key_quant.int4.token_post','kv.misdirect.in_block','kv.tail_corruption',
-                          'mlp.contribution_loss','activation.swiglu_precision','sampling.repeat_counter'})
+                          'mlp.contribution_loss','activation.swiglu_precision','sampling.repeat_counter',
+                          'lm_head.vocabulary_collapse','lm_head.accumulation_precision',
+                          'projection.nonfinite','matmul.accumulation_range'})
         self.assertFalse(summary['qualification_granted'])
         path=folder/'commands.json'
         doc=json.loads(path.read_bytes())
@@ -174,6 +179,11 @@ class Declared(TestCase):
         local=Replica()
         self.addCleanup(local.doCleanups)
         local.setUp()
+        from test_head_replica import Heads,h as head
+        head_test=Heads()
+        self.addCleanup(head_test.doCleanups)
+        head_group=head_test.setup_group()
+        os.environ.pop('DCAT_DEDICATED_TASK')
         # Install the same reviewed miniature axis on independent mock readers.
         install(self,pool)
         os.environ.pop('DCAT_DEDICATED_TASK')
@@ -227,13 +237,20 @@ class Declared(TestCase):
                 self.assertTrue(site.get('candidate_only'),site)
                 site['witness']=roles._proof(member,site)
             item['sites'].update(selected)
+        for member,inv,item in zip(view['identity'],head_group.inv,view['sites'],strict=True):
+            with patch.dict(sys.modules,inv.runner.loaded):
+                found=inv.discovery(head.NAMES)
+            for site in found.values():
+                self.assertTrue(site.get('candidate_only'),site)
+                site['witness']=head._proof(member,site)
+            item['sites'].update(found)
         from test_paired_route_receipts import attach
         from dcatpfi_tools.service_replicas import merge_views
         with patch('test_paired_route_receipts.MANIFEST',fixture.release()[0]):
             attach(view,merge_views([view]),depth=len(kinds))
         for row in rows:
             name=row['internal']
-            if name in text_sites or name in cache.DECLARED or name in roles.NAMES or name in ROUTE_NAMES:
+            if name in text_sites or name in cache.DECLARED or name in roles.NAMES or name in head.NAMES or name in ROUTE_NAMES:
                 continue
             samples=facts(name).case.view['sites']
             for x,item,source in zip(view['identity'],view['sites'],samples,strict=True):
@@ -248,7 +265,11 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),21)
+        self.assertEqual(len(result['entries']),25)
+        for k in ('lm_head.vocabulary_collapse','lm_head.accumulation_precision','projection.nonfinite',
+                  'matmul.accumulation_range'):
+            self.assertEqual(result['entries'][k]['protocol'],'q4-dp-head')
+            self.assertEqual(result['entries'][k]['targets'],[head.vocabulary.SITE])
         for public in ('mlp.contribution_loss','activation.swiglu_precision','sampling.repeat_counter'):
             proof=result['entries'][public]
             self.assertEqual(proof['protocol'],'q4-dp-roles')
@@ -287,6 +308,9 @@ class Declared(TestCase):
         self.assertEqual(result['entries']['norm.output_gain']['protocol'],'q4-dp-text')
         for mutate in (lambda v:v['sites'].pop(),lambda v:v['identity'][1].update(boot='other'),
                        lambda v:v['sites'][3]['sites'][roles.GATE_NAME]['dispatch']['paths'].pop(),
+                       lambda v:v['sites'][0]['sites'][head.VOCAB_NAME]['dispatch'].update(group=[1,3]),
+                       lambda v:v['sites'][2]['sites'][head.ORDER_NAME]['dispatch'].update(gather='none'),
+                       lambda v:v['sites'][3]['sites'][head.RANGE_NAME].update(boot='other'),
                        lambda v:v['sites'][1]['sites'][roles.SAMPLING_NAME]['semantic'].update(mode='exponential_noise'),
                        lambda v:v['sites'][0]['sites'][roles.MLP_NAME]['dispatch'].update(consumer='bad'),
                        lambda v:v['identity'][2].pop('model_release'),
@@ -358,6 +382,9 @@ class Declared(TestCase):
         from tools.service_validation import visual_cases as cases
         os.environ['DCAT_DEDICATED_DP']='isolated-q4-2x1'
         self.select(self.doc)
+        from fault_injection.b3.service_head_replica import NAMES
+        self.assertFalse(set(worker.scope())&set(NAMES))
+        self.assertFalse(any(map(worker.selected_local,NAMES)))
         exists=Path.exists
         with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
             state=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,

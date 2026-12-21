@@ -257,6 +257,46 @@ class Heads(unittest.TestCase):
                 self.assertFalse(any('_d032_v2' in vars(f) for f in
                     (r.sample,r.processor._get_logits_normal,r.sampler.sample)))
 
+    @torch.inference_mode()
+    def test_declared_head_plan_handoff_preserves_both_tp_groups(self):
+        from fault_injection.b3.service_text_plan import TextSession
+        c=self.setup_group()
+        os.environ.pop('DCAT_DEDICATED_TASK')
+        for i,(r,inv) in enumerate(zip(c.runners,c.inv,strict=True)):
+            before=r.head.weight.clone()
+            prior=None
+            with patch.dict(sys.modules,r.loaded),patch.object(torch,'npu',
+                    NS(mem_get_info=lambda *a:(4<<30,8<<30)),create=True):
+                for generation,name in enumerate((*h.NAMES,h.ORDER_NAME),1):
+                    facts,head,cls=inv.target(name)
+                    b=Binding(r,head,cls,inv,role=h.CONTRACTS[name].role)
+                    b.site=facts['site']
+                    tx=TextSession.select(name,b)
+                    self.assertEqual(tx.plan.policy.method,
+                                     'restore_vocab_block' if name==h.VOCAB_NAME else 'release_private')
+                    if prior:
+                        prior.transfer_idle(tx,generation)
+                    r.processor.sentinel=name==h.NONFINITE_NAME
+                    r.processor.calls=0
+                    stamp=dict(self.stamp,generation=generation)
+                    tx.worker_step('drained',stamp,name,operation='on')
+                    self.assertTrue(torch.equal(r.head.weight,before))
+                    self.assertIsNone(b.live)
+                    tx.worker_step('applied',stamp,name,operation='on')
+                    self.assertEqual(set(inv.writers[name]),{(id(o),k) for o,k,*_ in b.live.pins})
+                    self.assertEqual(not torch.equal(r.head.weight,before),name==h.VOCAB_NAME and i%2==0)
+                    r.sample(torch.ones(2,512,dtype=torch.bfloat16),batch(i//2,slots=(31,3)))
+                    status=tx.worker_status()
+                    self.assertIsNone(status['first_failure'])
+                    self.assertEqual(status['readers'],2)
+                    self.assertEqual(status['replica_axis']['sampled'],1)
+                    off=dict(stamp,action='disable')
+                    tx.worker_step('drained',off,name,operation='off')
+                    tx.worker_step('applied',off,name,operation='off')
+                    self.assertTrue(tx.audit()['bytes_verified'])
+                    self.assertTrue(torch.equal(r.head.weight,before))
+                    prior=tx
+
     def test_each_gather_reads_and_cleanup(self):
         c=self.setup_group()
         for name in (h.VOCAB_NAME,h.ORDER_NAME,h.NONFINITE_NAME):

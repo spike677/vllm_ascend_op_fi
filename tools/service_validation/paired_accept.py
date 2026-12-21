@@ -126,9 +126,10 @@ def startup(view, rows, plan, **expected):
             records=paired_text.discovery([view],owners,name)
             roles=[records[0]['role']]
             from fault_injection.b3.service_catalogue import SAMPLING_NAME
-            # Categorical sampling binds the runner and its verified kernel,
-            # outside the decoder layer axis.
-            targets=([records[0]['site']] if name==SAMPLING_NAME else records[0]['dispatch']['paths'])
+            # Both the sampler and the last-stage head bind once per rank.
+            # Head shard and real TP gather are checked by discovery above.
+            targets=([records[0]['site']] if name==SAMPLING_NAME or local=='q4-dp-head'
+                     else records[0]['dispatch']['paths'])
             missing=[]
         elif worker.selected_route(name):
             from .paired_routes import routing_paths
