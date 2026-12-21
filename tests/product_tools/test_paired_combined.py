@@ -1,5 +1,6 @@
 """Replay the real paired layer packets. No service, grant file or NPU is used."""
 from copy import deepcopy
+from dataclasses import replace
 from hashlib import sha256
 import json
 import os
@@ -55,6 +56,7 @@ def facts(name):
     case = paired_images.bind(view, census, owners, row, grant)
     active = dict(name=name, owner=fixture.OWNER, key=items[0].key)
     ctrl = NS(identity=ids, owners=owners, members=owners.members, active_discovery=case.sites,
+              _active_plan=case.plan,
               held=[dict(item.prepare, rank=x['rank'], boot=x['boot'], operation=fixture.ON)
                     for item, x in zip(items, ids, strict=True)],
               current=active, grouped=True, combined=True)
@@ -127,7 +129,7 @@ class CombinedAudit(unittest.TestCase):
             with self.subTest(name=name):
                 f = self.example if name == product.saturation() else facts(name)
                 ctrl = f.controller
-                product.verify_prepared(ctrl.held, f.case.sites, ctrl.owners, name=name)
+                f.case.verify_prepared(ctrl.held, ctrl.owners)
                 sample = audit.wave(ctrl, f.rows, f.summary, None, 2)
                 self.assertEqual(sample['tokens'], 3)
                 self.assertEqual(sample['requests_by_engine'], [2,0])
@@ -213,6 +215,26 @@ class CombinedAudit(unittest.TestCase):
                 del step[field]
             with self.assertRaisesRegex(ValueError, expected):
                 verify(rows)
+
+    def test_plan_pinned_before_the_worker_vote(self):
+        f = self.example
+        case, ctrl = f.case, f.controller
+        if case.plan is None:
+            self.assertFalse(hasattr(product, 'service_plan'))
+            case.verify_prepared(ctrl.held, ctrl.owners)
+            return
+        self.assertEqual(case.plan.roles, ('qsa', 'expert'))
+        self.assertEqual(case.plan.members, tuple(zip(ctrl.members, ctrl.owners.boots, strict=True)))
+        bad = replace(case.plan, targets=case.plan.targets[::-1])
+        with self.assertRaisesRegex(ValueError, 'COMBINED_PLAN_DRIFT'):
+            replace(case, plan=bad).verify_prepared(ctrl.held, ctrl.owners)
+        with patch.object(ctrl, '_active_plan', bad):
+            with self.assertRaisesRegex(ValueError, 'COMBINED_PLAN_DRIFT'):
+                audit.replay_status(ctrl, f.rows, f.summary)
+            with self.assertRaisesRegex(ValueError, 'COMBINED_PLAN_DRIFT'):
+                audit.restored(ctrl, f.rows, f.clean)
+        with self.assertRaisesRegex(ValueError, 'PAIRED_COMBINED_PLAN_API'):
+            replace(case, plan=None).verify_prepared(ctrl.held, ctrl.owners)
 
     def test_clean_requires_both_branches_each_rank_and_same_prefix(self):
         f = self.example

@@ -4,6 +4,7 @@ The startup declaration, grant and both physical branches must agree. No
 independent projection or expert task can stand in for this generation.
 """
 from dataclasses import dataclass
+from inspect import signature
 from types import SimpleNamespace
 
 from dcatpfi_tools import service_combined as product
@@ -17,6 +18,32 @@ from .replica_projection_review import check_routing, engine_rows
 @dataclass(frozen=True)
 class Pair(paired_images.Binding):
     readers: dict
+    plan: object
+
+    def verify_prepared(self, rows, owners):
+        require((self.plan is not None) == callable(getattr(product, 'service_plan', None)),
+                'PAIRED_COMBINED_PLAN_API')
+        options = {} if self.plan is None else {'plan': self.plan}
+        product.verify_prepared(rows, self.sites, owners, name=self.row['internal'], **options)
+
+
+def _plan(name, owners, records, spec):
+    """Pin the expected branch set at discovery, before reading open or query."""
+    compile_plan = getattr(product, 'service_plan', None)
+    accepts_plan = 'plan' in signature(product.verify_prepared).parameters
+    if compile_plan is None:
+        # The original dev186 ABI has neither a compiler nor a plan argument.
+        require(not accepts_plan and 'plan' not in signature(product.joined_status).parameters,
+                'PAIRED_COMBINED_PLAN_API')
+        return None
+    require(accepts_plan, 'PAIRED_COMBINED_PLAN_API')
+    expected = compile_plan(name, owners, records)
+    require(expected.name == name and expected.service == owners.service
+            and expected.version == spec['version'] and expected.policy == spec['recovery']
+            and expected.roles == ('qsa', 'expert')
+            and expected.members == tuple(zip(owners.members, owners.boots, strict=True)),
+            'PAIRED_COMBINED_PLAN')
+    return expected
 
 
 def bind(view, owners, row, grant):
@@ -41,7 +68,7 @@ def bind(view, owners, row, grant):
              for s in records}
     readers = dict(qsa=proof['scope']['qsa'], expert=records[0]['expert']['dispatch']['readers'],
                    missing=proof['missing'])
-    return Pair(row, view, sites, proof['binding'], grant, None, readers)
+    return Pair(row, view, sites, proof['binding'], grant, None, readers, _plan(name, owners, records, spec))
 
 
 def active_report(report, active, rank, *, closing=False):
@@ -161,9 +188,9 @@ def cycle(doc, case, program, owners):
             and ev['readers'] == case.readers and ev['permit'] == case.grant['sha256'],
             'PAIRED_COMBINED_OPEN')
     before = switch(opened, key, apis, 'enable', case.grant)
-    product.verify_prepared(ev['drained'], case.sites, owners, name=name)
+    case.verify_prepared(ev['drained'], owners)
     controller = SimpleNamespace(identity=ids, members=owners.members, owners=owners, current=active,
-                                 held=ev['drained'], active_discovery=case.sites)
+                                 held=ev['drained'], active_discovery=case.sites, _active_plan=case.plan)
     start = ev['combined']
     require(start['key'] == key and start['operation'] == operation and start['binding'] == case.ticket
             and start['missing'] == case.readers['missing'] and start['effective_tokens'] == 0

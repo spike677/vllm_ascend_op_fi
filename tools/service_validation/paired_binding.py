@@ -246,6 +246,70 @@ def operator_path(index, manifest, row):
     return link(calc,context)
 
 
+# The declaration and mode order are independent of product.names().  Do not
+# slot either selector into _REFS: both export the same effective task label.
+_COMBINED_V1 = ((9, 'saturation', 'producer', 'release_private'),
+                (20, 'previous', 'borrowed_input', 'restore_borrowed_codes'),
+                (11, 'requant', 'producer', 'release_private'))
+
+
+def combined_export(directory, *, implementation, version, manifest, selector):
+    """Review an installed export. None means an absent task variable, never an inferred task."""
+    from dataclasses import fields
+    import os
+    from dcatpfi_tools import service_combined, service_dedicated_worker as worker
+    from dcatpfi_tools.service_install import installed_files
+    from fault_injection.b3 import service_combined_scope as scope
+    from fault_injection.b3.service_catalogue import variant
+    from . import paired_accept, paired_images
+    from .implementation_map import descriptor_digest
+    from .paired_scope import BINDING_DIGEST
+
+    require(selector in (None, 'q4-combined') and os.environ.get('DCAT_DEDICATED_TASK') == selector
+            and os.environ.get('DCAT_DEDICATED_DP') == 'isolated-q4-2x2'
+            and os.environ.get('DCAT_SERVICE_PROFILE') == 'q4' and worker.combined(),
+            'COMBINED_SELECTOR')
+    software = installed_files()
+    require(implementation == software['sha256'] and version == software['version'], 'COMBINED_INSTALL')
+    digest, doc = scope.installed()
+    require(digest == manifest == BINDING_DIGEST, 'COMBINED_MANIFEST')
+    expected = _COMBINED_V1 if selector is None else _COMBINED_V1[:1]
+    rows, export = paired_accept.selected(directory, implementation, version)
+    wire = (Path(directory) / 'commands.json').read_bytes()
+    artifact = json.loads(wire)
+    # Ordinary equality would let 1.0 stand in for the integer parameter 1.
+    require(sha256(wire).hexdigest() == export['commands_sha256']
+            and all(artifact[k] is False for k in ('control_enabled','field_elf_proven','qualification_granted'))
+            and descriptor_digest(artifact['commands']) == descriptor_digest(rows),
+            'COMBINED_COMMAND_DRIFT')
+    by_name = {r['internal']: r for r in rows}
+    require(len(rows) == len(by_name) == len(expected) and set(by_name) == set(worker.scope())
+            and export['task'] == 'q4-combined' and export['entry'] == 'DEDICATED', 'COMBINED_ROSTER')
+    entries = []
+    for number, mode, unit, recovery in expected:
+        contracts = [c for c in doc['contracts'] if c['row'] == number and c['mode'] == mode]
+        require(len(contracts) == 1 and contracts[0]['name'] in by_name, 'COMBINED_CONTRACT')
+        contract, = contracts
+        name = contract['name']
+        row = by_name[name]
+        site = service_combined.site(name)
+        require(contract == dict(scope.temporary_contract(name), public=row['public'])
+                and contract['unit'] == unit and contract['recovery'] == recovery
+                and site == f'q4.{mode}.combined.1' and row['rows'] == [number]
+                and row['task'] == export['task'] and paired_images.selection(row) is None
+                and row['operation'] == dict(variant(name, 'q4'), gain=contract['gain'])
+                and type(row['operation']['gain']) is type(contract['gain']), 'COMBINED_OPERATION')
+        entries.append(dict(command=row, site=site, unit=unit, recovery=recovery))
+    model = doc['models']['q4']
+    branches = [f.name for f in fields(service_combined.Pair)]
+    require(branches == ['linear', 'expert'] and model['model'] == 'q4'
+            and {f['role'] for f in model['families']} == {'qkv', 'qsa_index', 'experts'},
+            'COMBINED_BRANCHES')
+    return dict(schema='paired-combined-export.1', selector=selector, profile='isolated-q4-2x2',
+                manifest=digest, export=export, entries=entries, branches=dict(qsa='linear', expert='expert'),
+                targets=model['families'], producer=model['producer_binding'], qualification_granted=False)
+
+
 def export_view(folder,build,installed):
     result=[]
     for task in sorted(_REFS):

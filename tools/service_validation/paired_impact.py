@@ -412,10 +412,82 @@ def report(root,artifacts,trace_file,binding_file,original_file,*,wheel_roots,ex
         common=common,candidate_functions=definitions,artifacts=details,commands=commands,
         devices_used=False,actual_84=False,field_elf_proven=False,qualification_granted=False)
 
+def combined_review(directory, *, implementation, version, manifest, selector,
+                    startup=None, serve_argv=None, run=None):
+    """Check one installed export and, optionally, its unarmed start-0 record."""
+    from .paired_binding import combined_export
+    checked = combined_export(directory, implementation=implementation, version=version,
+                              manifest=manifest, selector=selector)
+    result = dict(schema='paired-combined-impact.1', declaration=checked, startup=None,
+                  calls_observed=False, control_enabled=False, devices_used=False,
+                  recovery_proven=False, field_elf_proven=False, qualification_granted=False)
+    if startup is None and serve_argv is None and run is None:
+        return result
+
+    import os
+    from fault_injection.b3.service_combined_scope import preflight
+    from fault_injection.b3.service_snapshot_ownership import Owners
+    from . import paired_accept, paired_q4
+    need(startup is not None and serve_argv is not None and run
+         and os.environ.get('DCAT_DISCOVERY_RUN_ID', run) == run, 'COMBINED_RUN')
+    raw, argv = Path(startup).read_bytes(), Path(serve_argv).read_bytes()
+    view = json.loads(raw)
+    expected = paired_q4.configuration(*paired_accept.launch(json.loads(argv)))
+    census = paired_q4.startup([view], run=run, installed=implementation, expected=expected)
+    owners = Owners.bind(census, view['identity'])
+    names = {e['command']['internal'] for e in checked['entries']}
+    need(all(set(r['sites']) == names for r in view['sites']), 'COMBINED_STARTUP_ROSTER')
+    bindings = {}
+    for entry in checked['entries']:
+        row = entry['command']
+        name = row['internal']
+        records = [r['sites'][name] for r in view['sites']]
+        need(all(isinstance(r, dict) and r.get('site') == entry['site']
+                 and all(isinstance(r.get(k), dict) for k in checked['branches'])
+                 and r.get('reason') == 'ValueError SERVICE_READ_ONLY' and 'permit' not in r
+                 and r.get('witness') == r.get('binding')
+                 for r in records), 'COMBINED_DISCOVERY')
+        # This is the same check used before paired_combined.bind adds a grant.
+        # Do not synthesise an authorization to inspect a startup receipt.
+        proof = preflight(records, owners, view['identity'], name)
+        need(proof['manifest'] == manifest and proof['recovery'] == entry['recovery']
+             and proof['service'] == run and proof['version'] == row['operation']['semantic_version'],
+             'COMBINED_STARTUP_CONTRACT')
+        bindings[name] = proof
+    need(len({b['placement'] for b in bindings.values()}) == 1, 'COMBINED_PLACEMENT')
+    result['startup'] = dict(run=run, sha256=sha256(raw).hexdigest(), argv_sha256=sha256(argv).hexdigest(),
+                             tp=owners.tp, ep=owners.ep, boots=owners.boots, bindings=bindings)
+    return result
+
+
+def _combined_cli(argv):
+    import argparse
+    cli = argparse.ArgumentParser(description=combined_review.__doc__, allow_abbrev=False)
+    cli.add_argument('--selector', required=True, choices=('unset', 'q4-combined'))
+    cli.add_argument('--export', type=Path, required=True)
+    cli.add_argument('--installed', required=True)
+    cli.add_argument('--version', required=True)
+    cli.add_argument('--manifest', required=True)
+    cli.add_argument('--startup', type=Path)
+    cli.add_argument('--serve-argv', type=Path)
+    cli.add_argument('--run')
+    cli.add_argument('--output', type=Path, required=True)
+    args = cli.parse_args(argv)
+    data = combined_review(args.export, implementation=args.installed, version=args.version,
+                           manifest=args.manifest, selector=None if args.selector == 'unset' else args.selector,
+                           startup=args.startup, serve_argv=args.serve_argv, run=args.run)
+    _write_review(args.output, data)
+
+
 def main(argv=None):
     """Recreate one offline comparison. SHA inputs come from the review record."""
     import argparse
-    cli=argparse.ArgumentParser(description=__doc__,allow_abbrev=False)
+    import sys
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ['combined-v1']:
+        return _combined_cli(argv[1:])
+    cli=argparse.ArgumentParser(description=__doc__,allow_abbrev=False,
+          epilog='For one installed Qwen4 export use combined-v1 --help (separate from the historical review).')
     cli.add_argument('--artifacts',required=True,type=Path)
     cli.add_argument('--wheel-root',required=True,action='append',type=Path)
     for key in ('trace','binding','originals'):
@@ -428,10 +500,14 @@ def main(argv=None):
     pins={Path(f).name:h for f,h in docs}
     data=report(Path(__file__).resolve().parents[2],args.artifacts,*paths,
                 wheel_roots=args.wheel_root,expected=pins)
+    _write_review(args.output, data)
+
+
+def _write_review(output, data):
     raw=(json.dumps(data,sort_keys=True,ensure_ascii=False,allow_nan=False,indent=2)+'\n').encode()
-    with args.output.open('xb') as stream:
+    with output.open('xb') as stream:
         stream.write(raw)
-    print(sha256(raw).hexdigest(),args.output.name)
+    print(sha256(raw).hexdigest(),output.name)
 
 
 if __name__=='__main__':

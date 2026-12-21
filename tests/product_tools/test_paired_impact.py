@@ -202,3 +202,174 @@ class JoinedCounts(unittest.TestCase):
         self.assertIn('~ep_scale:LayerHooks.visit',paths['stack_shared'])
         self.assertIn('~ep_stack_call:ColumnLayerSession.source',paths['field_tp_columns_wire'])
         self.assertFalse(set(paths['blue_tp1']) & set(paths['field_tp_columns_wire']))
+
+
+def startup_view():
+    """Capture real local inventories without requesting a grant or a forward pass."""
+    import test_combined_session as local
+    from test_paired_q4 import Service
+    from dcatpfi_tools import service_combined as product
+    from dcatpfi_tools.service_replicas import capture_id
+    from dcatpfi_tools.service_dedicated_gate import ANOMALY, ENTRY
+
+    run = os.environ['DCAT_DISCOVERY_RUN_ID']
+    front = dict(profile='q4', width=2, run=run, port=19181, api_count=1, api_index=0,
+                 engines=[0, 1], lb='internal')
+    ingress = dict(cli=[ANOMALY, ENTRY], outer_to_inner=[ENTRY, ANOMALY])
+    view = dict(frontend=front, api_pid=1, api_boot='d'*32, phase='startup',
+                operation=capture_id(front, 'startup'), dedicated=True, control_enabled=False,
+                plugin=False, bindings=False, qualification_granted=False, calls_observed=False,
+                dedicated_ingress=dict(ingress, runtime_checked=True), tp_groups={}, members=[],
+                identity=[], sites=[], status=[])
+    build = local.linear.Prebound.build
+
+    def configured(*args):
+        rig, site = build(*args)
+        rig.runner.vllm_config.model_config.max_model_len = 1048576
+        return rig, site
+
+    for engine in front['engines']:
+        for shard in range(front['width']):
+            worker = local.Combined()
+            try:
+                with patch.object(local, 'MockCore', Service), patch.object(local.linear.Prebound, 'build', configured):
+                    worker.build(engine, shard, declared=True)
+                pair = product.Pair(worker.q.target.inventory, worker.e.target.inventory)
+                identity = pair.linear.identity
+                view['identity'].append(identity)
+                view['members'].append(identity['rank'])
+                view['tp_groups'][engine] = identity['tp']
+                stamp = dict(rank=identity['rank'], boot=identity['boot'], run=run, engine=engine, ok=True)
+                sites = {}
+                for name in product.SUPPORTED:
+                    report = pair.receipt(name)
+                    sites[name] = dict(report, site=product.site(name), witness=report['binding'],
+                                       reason='ValueError SERVICE_READ_ONLY')
+                view['sites'].append(dict(stamp, stage='resolve', sites=sites))
+                view['status'].append(dict(stamp, stage='status', binding=None, trace=None,
+                                           report=dict(idle=True, pins=0)))
+            finally:
+                worker.doCleanups()
+    return view
+
+
+class CombinedImpact(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from dcatpfi_tools import service_install
+        from fault_injection.b3 import service_combined_scope as scope
+        from tools.service_validation import paired_accept
+        from test_projection_manifest import release
+
+        env = environment('q4-combined')
+        del env['DCAT_DEDICATED_TASK']
+        self.enterContext(patch.dict(os.environ, env, clear=True))
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        self.info = dict(sha256='b'*64, version='cpu')
+        self.opts = dict(implementation=self.info['sha256'], version=self.info['version'],
+                         manifest=release()[0], selector=None)
+        self.enterContext(patch.object(service_install, 'installed_files', return_value=self.info))
+        self.enterContext(patch.object(paired_accept.export, 'installed_files', return_value=self.info))
+        self.enterContext(patch.object(scope, 'installed', side_effect=release))
+        self.folder = self.root/'unselected'
+        self.export = paired_accept.export.export
+        self.public = set(paired_accept.service_public_names(model='q4'))
+        self.export(self.folder, self.public)
+
+    def test_two_protocols_one_label(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        out = self.root/'report.json'
+        with redirect_stdout(StringIO()):
+            impact.main(['combined-v1', '--export', str(self.folder), '--output', str(out),
+                         '--installed', self.info['sha256'], '--version', self.info['version'],
+                         '--manifest', self.opts['manifest'], '--selector', 'unset'])
+        report = json.loads(out.read_bytes())
+        self.assertIsNone(report['startup'])
+        self.assertFalse(report['qualification_granted'] or report['calls_observed'] or report['recovery_proven'])
+        full = report['declaration']
+        self.assertEqual([r['command']['rows'] for r in full['entries']], [[9], [20], [11]])
+        self.assertEqual([r['recovery'] for r in full['entries']],
+                         ['release_private', 'restore_borrowed_codes', 'release_private'])
+        single = self.root/'explicit'
+        explicit = dict(self.opts, selector='q4-combined')
+        with patch.dict(os.environ, DCAT_DEDICATED_TASK=explicit['selector']):
+            self.export(single, self.public)
+            old = impact.combined_review(single, **explicit)['declaration']
+            self.assertEqual(full['export']['task'], old['export']['task'])
+            self.assertEqual(old['entries'], full['entries'][:1])
+            with self.assertRaisesRegex(ValueError, 'COMBINED_SELECTOR'):
+                impact.combined_review(self.folder, **self.opts)
+            with self.assertRaisesRegex(ValueError, 'FIELD_CFE_IDENTITY'):
+                impact.combined_review(self.folder, **explicit)
+        with self.assertRaisesRegex(ValueError, 'FIELD_CFE_IDENTITY'):
+            impact.combined_review(single, **self.opts)
+
+    def test_review_requires_independent_pins_and_exact_encoding(self):
+        for bad in (dict(manifest='a'*64), dict(version='old'), dict(implementation='a'*64),
+                    dict(selector='q4-combined'), dict(run='c'*32)):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                impact.combined_review(self.folder, **dict(self.opts, **bad))
+        with patch.dict(os.environ, DCAT_DEDICATED_DP='isolated-q4-2x1'), self.assertRaises(ValueError):
+            impact.combined_review(self.folder, **self.opts)
+        path = self.folder/'commands.json'
+        for field, value in (('gain', 1.0), ('recovery', 'RESTART_REQUIRED')):
+            doc = json.loads(path.read_bytes())
+            entry, = [r for r in doc['commands'] if r['rows'] == [20]]
+            original = path.read_bytes()
+            (entry['operation'] if field == 'gain' else entry)[field] = value
+            path.write_bytes((json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2)+'\n').encode())
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                impact.combined_review(self.folder, **self.opts)
+            path.write_bytes(original)
+
+    def test_ordered_startup_refuses_mixed_generation_or_branch(self):
+        from types import SimpleNamespace as NS
+        from tools.service_validation import paired_q4, paired_accept
+        view = startup_view()
+        options = NS(served_model_name=paired_q4.SERVED, host='127.0.0.1', port=19181,
+                     api_server_count=1, middleware=view['dedicated_ingress']['cli'])
+        cfg = NS(enforce_eager=True, enable_prefix_caching=True, enable_expert_parallel=True,
+                 tensor_parallel_size=2, data_parallel_size=2, data_parallel_size_local=2,
+                 pipeline_parallel_size=1, decode_context_parallel_size=1, prefill_context_parallel_size=1,
+                 enable_dbo=False, speculative_config=None, max_num_seqs=32, max_num_batched_tokens=4096,
+                 max_model_len=1048576, gpu_memory_utilization=0.9, async_scheduling=True,
+                 additional_config=dict(enable_cpu_binding=True, multistream_overlap_shared_expert=True,
+                                        enable_shared_expert_dp=True, msmonitor_use_daemon=True))
+        self.enterContext(patch.object(paired_accept, 'launch', return_value=(options, cfg)))
+        argv = self.root/'argv.json'
+        argv.write_text(json.dumps(['vllm', *paired_q4.arguments('/model', 19181)]))
+        path = self.root/'start-0'
+
+        def review(snapshot):
+            path.write_text(json.dumps(snapshot))
+            return impact.combined_review(self.folder, **self.opts, run=view['frontend']['run'],
+                                          startup=path, serve_argv=argv)
+
+        result = review(view)
+        self.assertEqual(len(result['startup']['bindings']), 3)
+        self.assertNotEqual(result['startup']['ep'], tuple(view['members']))
+        self.assertFalse(result['calls_observed'] or result['control_enabled'])
+        for problem in ('member', 'call', 'other_mode', 'stale', 'run', 'permit', 'boot', 'manifest'):
+            broken = deepcopy(view)
+            sites = broken['sites'][-1]['sites']
+            key, other, _ = sites
+            if problem == 'member':
+                broken['sites'].pop()
+            elif problem == 'call':
+                del sites[key]
+            elif problem == 'other_mode':
+                sites[key]['expert'] = sites[other]['expert']
+            elif problem == 'stale':
+                sites[key]['boot'] = 'replacement'
+            elif problem == 'run':
+                broken['identity'][0]['replica']['run'] = 'e'*32
+            elif problem == 'permit':
+                sites[key]['permit'] = 'unexpected'
+            elif problem == 'boot':
+                broken['status'][0]['boot'] = 'replacement'
+            else:
+                sites[key]['qsa']['dispatch']['manifest'] = 'd'*64
+            with self.subTest(problem=problem), self.assertRaises(ValueError):
+                review(broken)
