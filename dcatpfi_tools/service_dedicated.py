@@ -10,7 +10,7 @@ from pathlib import Path
 import secrets
 import time
 
-from .service_control import Controller
+from .service_control import Controller, source_notices
 from .service_dedicated_gate import (Middleware, PairGate, bind_ingress, declared_middlewares,
                                      check_registrations, lease,
                                      read_record, registered_apis, save)
@@ -741,7 +741,13 @@ class PairedControl:
         candidates={}
         for rank in self.members:
             row=records.get(rank) or dict(reason='SERVICE_SITE_MISSING')
-            candidates[str(rank)]={k:row[k] for k in ('site','reason','witness','upstream') if k in row}
+            candidate={k:row[k] for k in ('site','reason','witness','upstream') if k in row}
+            for branch,key in source_notices(self,row):
+                if branch is not None:
+                    keys=candidate.setdefault(branch,dict(upstream=dict(unverified=[])))['upstream']['unverified']
+                    if key not in keys:
+                        keys.append(key)
+            candidates[str(rank)]=candidate
         return dict(reason=reason,candidates=candidates)
 
     def cache_ready(self,row,*,empty=False):
@@ -1205,6 +1211,19 @@ def worker_rows(responses,groups,engines,boots):
             yield i,rank,row
 
 
+def record_persistent_startup(view, discovery):
+    """Preserve the identity RPC's read-only evidence outside selectable sites."""
+    reports = getattr(discovery, 'persistent_startup', None)
+    if reports is None:
+        return
+    from fault_injection.b3.service_combined_scope import installed
+    manifest, _ = installed()
+    view['persistent_startup'] = dict(
+        schema='persistent-startup.1', run=discovery.front['run'], api_boot=discovery.api_boot,
+        implementation=discovery.identity[0]['software']['sha256'], manifest=manifest,
+        executable=False, restart_authorized=False, workers=reports)
+
+
 async def start(app,*,entry=None):
     from .service_discovery import snapshot
     directory=environment()
@@ -1223,6 +1242,7 @@ async def start(app,*,entry=None):
     gate.check_ingress=ingress
     try:
         view=await snapshot(discovery,sorted(scope()),phase='startup')
+        record_persistent_startup(view, discovery)
         view['scheduler_sources']=sources
         if not v41():
             view['scheduler_protocol']=protocol

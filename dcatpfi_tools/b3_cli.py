@@ -230,14 +230,17 @@ def render(values,result):
         elif values.verb=='clean' and 'bound_sampling' in result:
             lines.append('原绑定的采样机理未核实，清理回执不证明机理。')
     rows=result.get('ranks',[])
-    if values.verb in ('show','inject'):
+    if values.verb in ('show','inject','query'):
         warnings=[]
-        for row in rows:
-            value=row.get('value',{})
+        for value in [result, *(row.get('value',{}) for row in rows)]:
             for warning in value.get('warnings',value.get('environment',{}).get('warnings',[])):
                 text=warning.get('code','SOURCE_IDENTITY_UNVALIDATED')+(':'+warning['key'] if warning.get('key') else '')
+                locations=warning.get('locations') or ()
+                if locations:
+                    text+=' ('+', '.join(f"rank {x['rank']}"+('/'+x['branch'] if x['branch'] else '')
+                                        for x in locations)+')'
                 if text not in warnings:warnings.append(text)
-        if warnings:lines.append('警告：源码身份未验证；'+', '.join(warnings))
+        if warnings:lines.append('以下源码身份待核验 '+', '.join(warnings))
     if result['exit_code']==0 and values.verb in ('inject','query','clean') and rows:
         env = result.get('environment') or {}
         if (env.get('state') == 'available_unvalidated' or
