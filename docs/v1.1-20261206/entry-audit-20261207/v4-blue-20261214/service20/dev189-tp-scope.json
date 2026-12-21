@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "kind": "offline_scope_delta",
+  "row": 38,
+  "contract": {
+    "variant": "b3.row38.communication_quant.entry",
+    "public": "comm.allreduce_quant.entry",
+    "version": "3.0.0",
+    "method": "local_int8_sum",
+    "source": "per-rank physical send buffer",
+    "scale": "absMax/127 FP32",
+    "rounding": "nearest even, clamp [-128,127]",
+    "actual_operand": "private BF16 after dequantization, original TP SUM"
+  },
+  "dev189_commit": "a1b5db5a1d12e89759523239fda1ee46cb8623d4",
+  "origins_sha256": {
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod178-tp-entry.json": "f290aa74731e8a975f94ecb096455cbf3d1e02816647ea4116f83def90bc098c",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod178-peaks.json": "977f164b0e0febc6aa33fa2897662919bde87108f7dbbc4ef350377ffe2fd923",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qprod178-loaded-mapped.json": "f825a238d0e178cc599dec63f4acdd58098d8f96bc096c64716ce7b10a703e25",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/comm38-history.json": "26e4600042f524b882e1c5a3bb650e9619049d8159bbd0cfb443130c5feb5d8c",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/qtp66m-hccl-review.json": "0b84644b10448b420b9b0257ea8e7508fc581e1517f6df01db0f69fb08eb9ebb",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/vtp66m-hccl-review.json": "cbad2d6c2365d3982ace61bd8a044e76a40b040512c3b45a096bbeb27591ff39",
+    ".codex-tmp/dcat-blue-1215-service-qprod178/evidence.tar.gz": "a05c55e3258110c7b999b0097b59000ebabdd54b92adae2c14db42daf235aceb",
+    ".codex-tmp/dcat-blue-1215-service-qprod178/in/demoncatpfi-0.5.0.dev2026122008-py3-none-any.whl": "667d196ef06327d6d2f90dd446aa33510fd385da92968f7f26436a129efed2ba",
+    ".codex-tmp/r1-qsa-20261221-189/demoncatpfi-0.5.0.dev2026122110-py3-none-any.whl": "6798ea9d0831588d1b52c1ab8e84b615a698973d26f2a328b3f6aa95106afbea",
+    ".codex-tmp/r1-qsa-20261221-189/build.json": "7898c64e9cf0b1d48cded2e59bc24ac376d5c817c97c98a3dedb3474005f0977"
+  },
+  "qprod178": {
+    "deployment": "Qwen4 A2 DP1 TP2",
+    "site": "language_model.model.layers.3.self_attn.o_proj",
+    "tp": [
+      0,
+      1
+    ],
+    "reader": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+    "cycles": [
+      {
+        "program": "dcat",
+        "generation": 1,
+        "calls_by_rank": [
+          20,
+          20
+        ],
+        "readers_by_rank": [
+          20,
+          20
+        ],
+        "rows": 728,
+        "peak_words_to_fp32_scale_verified": 40,
+        "send_samples": 2560,
+        "reject_shared_peak": 1170,
+        "restored": true
+      },
+      {
+        "program": "dcatpfi-registry",
+        "generation": 2,
+        "calls_by_rank": [
+          19,
+          19
+        ],
+        "readers_by_rank": [
+          19,
+          19
+        ],
+        "rows": 728,
+        "peak_words_to_fp32_scale_verified": 38,
+        "send_samples": 2432,
+        "reject_shared_peak": 1114,
+        "restored": true
+      }
+    ],
+    "mapped_only": {
+      "/usr/local/Ascend/cann-9.3.0.P253/aarch64-linux/lib64/libhccl.so": "5e6358c993749f9cc0a2c7fd28ec13d842a2603d3a0746dd59fd54abc08b580f"
+    }
+  },
+  "same_source_sha256": {
+    "fault_injection/b3/service_tp_operand.py": "938c1837187ca874dce5f26b611662521c4b565694b490e5783e80b729196c66",
+    "fault_injection/b3/service_tp_receipt.py": "b3c78af5eb87f95924c944e768c0541460059be492dbf632cf773db97651c287",
+    "fault_injection/b3/service_tp_site.py": "f8d7378b0cbae303bcc87b5419a03ad30f96596d051d91ed73dea2a823aeae5e",
+    "fault_injection/b3/service_tp_sum.py": "e5e56f49f360687faabd1daf717faa13691741686691ba3763febb85e940ea90",
+    "fault_injection/b3/service_tp_trace.py": "1b4424b0ba86849db44c817f7914f896a6cbd849f5890f61f0689f8bcf49aef0",
+    "fault_injection/b3/service_worker.py": "e0c2907ca7fa40ea8e1710a3f41f8ce2a2e014e3852891a8ad5686bb2ef8eb19",
+    "fault_injection/engines/collective_quant_error.py": "0d37f6122516a94bd8922a2dce4b3be255ab23899f52b30f7ecd7d75203c993b"
+  },
+  "changed_source_sha256": {
+    "dcatpfi_tools/service_dedicated.py": {
+      "dev178": "b73cbe7d4d1640cf2050a507cf549c8252a277410ed903a6d0571371e392ee87",
+      "dev189": "13f30e116885f44dc2a1d94af5691bf2709c707220731f28de1bcbaf1a1b5418"
+    },
+    "dcatpfi_tools/service_dedicated_worker.py": {
+      "dev178": "4e33f420266fc1d87a9d16d6e3065bef3613d72d62b6f85bca7f9691405d242c",
+      "dev189": "3701e3c75a3aabd4aab2ddd0fde556474c0d96027246bf2cf0c7b3609780b451"
+    }
+  },
+  "historical_cpp_at_commit_only": {
+    "fault_injection/b3/hccl_quant.cpp": {
+      "sha256": "c3ffe10ccd34bbd7cf4a61d605aed975a0f2fb6bb298d0c0434dedbf265e3a5f",
+      "symbol": "b3_quant_bf16",
+      "scale_divisor": 1,
+      "code_limits": [
+        -1,
+        1
+      ],
+      "lines": "15-27,76"
+    },
+    "experiments/blue_rows14_40_38_20261201/hccl_quant.cpp": {
+      "sha256": "a630507b0d3de0007113bb5fafca771af8e40e6c13f6c425c392cc99e0f7d22a",
+      "symbol": "blue_quant_bf16",
+      "scale_divisor": 127,
+      "code_limits": [
+        -128,
+        127
+      ],
+      "lines": "15-27,76"
+    }
+  },
+  "exclusions": [
+    "No independent full vector archive. Verified recorded peak words and linked sampled comparisons only.",
+    "dev178 application boundary and HC readback only. Controller paths changed. No device or release claim for dev189.",
+    "HCCL library mapping is not business symbol execution. qtp66m and vtp66m first-SUM measurements do not establish symbol provider or stream ID mapping. No wire INT8 or source-to-ELF attribution.",
+    "No inference from one TP group to both .84 groups, padding, SP ReduceScatter, DP control MAX or EP. Verify per-group send, SUM, copy, reader and full-service recovery on target."
+  ],
+  "devices_used_in_review": false,
+  "qualification_granted": false
+}
