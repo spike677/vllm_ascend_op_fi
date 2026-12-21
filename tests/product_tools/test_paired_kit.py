@@ -80,6 +80,74 @@ class Preflight(reference.Deployment):
             verify.expected_config(args+['--port','8181'], base)
 
 
+    def test_parameter_equivalence(self):
+        argv = ['vllm', *paired_q4.arguments('/model', 19789)]
+        base = dict(argv=argv, config=self.expected)
+        original = deepcopy(base)
+        for case in ('order', 'fraction', 'space', 'keys', 'equals', 'combined'):
+            args = argv.copy()
+            if case in ('order','combined'):
+                a, b = args.index('--data-parallel-size'), args.index('--tensor-parallel-size')
+                args[a:a+2],args[b:b+2] = args[b:b+2],args[a:a+2]
+            if case in ('fraction','combined'):
+                args[args.index('0.90')] = '0.9'
+            if case in ('space','keys','combined'):
+                pos = args.index('--additional-config')+1
+                opts = json.loads(args[pos])
+                args[pos] = json.dumps(dict(reversed(list(opts.items()))) if case != 'space' else opts,indent=2)
+            if case == 'equals':
+                pos = args.index('--max-num-seqs')
+                args[pos:pos+2] = ['--max-num-seqs=32']
+            with self.subTest(case=case):
+                self.assertEqual(verify.expected_config(args,base),self.expected)
+                self.assertEqual(original,base)
+
+    def test_changed_or_unreviewed(self):
+        argv = ['vllm', *paired_q4.arguments('/model',19789)]
+        base = dict(argv=argv, config=self.expected)
+        def update(key,value):
+            args=argv.copy()
+            args[args.index(key)+1]=value
+            return args
+        other = json.loads(argv[argv.index('--additional-config')+1])
+        reverse=argv.copy()
+        reverse[-1],reverse[-3]=reverse[-3],reverse[-1]
+        tests = [
+            (reverse,'CHANGED_MIDDLEWARE'),
+            (argv+['--data-parallel-size','2'],'DUPLICATE_OPTION'),
+            (argv+['--config','unapproved.yaml'],'UNREVIEWED_OPTION'),
+            (argv+['--trust-remote-code'],'DUPLICATE_OPTION'),
+            (update('--additional-config','{"x":true,"x":true}'),'DUPLICATE_FIELD'),
+            (update('--additional-config',json.dumps(dict(other,enable_shared_expert_dp=1))),'CHANGED_ADDITIONAL_CONFIG'),
+            (update('--additional-config',json.dumps(dict(other,other=True))),'UNREVIEWED_ADDITIONAL_CONFIG'),
+            (update('--tensor-parallel-size','4'),'CHANGED_TENSOR_PARALLEL_SIZE'),
+            (update('--gpu-memory-utilization','0.91'),'CHANGED_GPU_MEMORY_UTILIZATION'),
+            (update('--host','0.0.0.0'),'CHANGED_HOST'),
+            ([a for a in argv if a!='--enable-prefix-caching'],'INCOMPLETE_REFERENCE')]
+        for test,reason in tests:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError,reason):
+                verify.expected_config(test,base)
+
+    def test_native_parser_required(self):
+        from unittest.mock import patch
+        from tools.service_validation import paired_accept
+        argv = ['vllm', *paired_q4.arguments('/model', 19789)]
+        base = dict(argv=argv, config=self.expected)
+        with patch.object(paired_accept,'launch',return_value=(self.entry,self.cfg)) as parser:
+            self.assertEqual(verify.native_config(argv,base),self.expected)
+            parser.assert_called_once_with(argv)
+        with patch.object(paired_accept,'launch',side_effect=ModuleNotFoundError):
+            with self.assertRaisesRegex(ValueError,'TARGET_STACK_REQUIRED'):
+                verify.native_config(argv,base)
+        with patch.object(paired_accept,'launch',side_effect=SystemExit(2)):
+            with self.assertRaisesRegex(ValueError,'NATIVE_PARSE_REJECTED'):
+                verify.native_config(argv,base)
+        self.cfg.max_num_seqs=8
+        with patch.object(paired_accept,'launch',return_value=(self.entry,self.cfg)):
+            with self.assertRaisesRegex(ValueError,'PAIRED_CONFIG'):
+                verify.native_config(argv,base)
+
+
 class Contract(unittest.TestCase):
     def test_duplicate_field_and_nonfinite(self):
         for raw in ('{"x":0,"x":1}', '{"x":{"slot":1,"slot":2}}', '{"k":NaN}'):

@@ -85,18 +85,95 @@ def check_export(root, kit, task, sysinfo):
     return summary
 
 
+def reviewed_options(argv, known):
+    """Bound the option vocabulary before invoking vLLM. Never load arbitrary config files."""
+    need(type(argv) is list and len(argv) >= 3 and all(type(a) is str and '\x00' not in a for a in argv)
+         and argv[:2] == ['vllm', 'serve'], 'SERVE_ARGV')
+    need(argv[2].startswith('/') and '..' not in argv[2].split('/') and argv[2] != '/', 'MODEL_PATH')
+    flags = {'--trust-remote-code', '--enable-prefix-caching', '--enable-expert-parallel',
+             '--enforce-eager', '--enable-auto-tool-choice'}
+    ints = {'--port', '--api-server-count', '--max-num-seqs', '--max-model-len',
+            '--max-num-batched-tokens', '--data-parallel-size', '--tensor-parallel-size',
+            '--data-parallel-size-local'}
+    values = {}
+    i = 3
+    while i < len(argv):
+        name, sep, value = argv[i].partition('=')
+        i += 1
+        need(name in known, 'UNREVIEWED_OPTION')
+        need(name not in values or name == '--middleware', 'DUPLICATE_OPTION')
+        if name in flags:
+            need(not sep, 'FLAG_VALUE')
+            value = True
+        elif not sep:
+            need(i < len(argv) and not argv[i].startswith('-'), 'MISSING_VALUE')
+            value = argv[i]
+            i += 1
+        if name in ints:
+            need(re.fullmatch('[0-9]{1,12}', value), 'INTEGER_ARGUMENT')
+            value = int(value)
+        elif name == '--gpu-memory-utilization':
+            need(re.fullmatch(r'[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?', value), 'MEMORY_ARGUMENT')
+            value = float(value)
+            need(0 < value <= 1, 'MEMORY_ARGUMENT')
+        elif name == '--additional-config':
+            value = loads(value)
+            need(type(value) is dict, 'ADDITIONAL_CONFIG')
+        if name == '--middleware':
+            values.setdefault(name, []).append(value)
+        else:
+            values[name] = value
+    return values
+
+
 def expected_config(argv, reference):
-    # Exact, previously parsed reference arguments apart from the two instance inputs.
-    need(type(argv) is list and all(type(a) is str for a in argv), 'SERVE_ARGV')
-    wanted = reference['argv'].copy()
-    need(len(wanted) == len(argv) and argv[2].startswith('/') and '..' not in argv[2].split('/')
-         and argv[2] not in ('/', ''), 'MODEL_PATH')
-    pos = wanted.index('--port') + 1
-    need(re.fullmatch('[1-9][0-9]{0,4}', argv[pos]) and int(argv[pos]) < 65536 and
-         int(argv[pos]) not in (8181, 8182), 'PRIVATE_PORT')
-    wanted[2], wanted[pos] = argv[2], argv[pos]
-    need(argv == wanted, 'REFERENCE_ARGUMENTS')
-    return dict(reference['config'], port=int(argv[pos]))
+    """Offline comparison only. The live roster path always requires native parsing as well."""
+    known = {a for a in reference['argv'][3:] if a.startswith('--')}
+    expected = reviewed_options(reference['argv'], known)
+    given = reviewed_options(argv, known)
+    need(set(given) == set(expected), 'INCOMPLETE_REFERENCE')
+    port = given['--port']
+    need(0 < port < 65536 and port not in (8181, 8182), 'PRIVATE_PORT')
+    need(not set(given['--additional-config']).difference(expected['--additional-config']),
+         'UNREVIEWED_ADDITIONAL_CONFIG')
+    expected['--port'] = port
+    for key, required in expected.items():
+        need(equal(given[key], required), 'CHANGED_' + key[2:].upper().replace('-', '_'))
+    return dict(reference['config'], port=port)
+
+
+def native_config(argv, reference):
+    """Same parser, effective-config guard and stack validation as the sealed collector."""
+    expected = expected_config(argv, reference)
+    try:
+        from tools.service_validation import paired_accept, paired_q4
+        options, cfg = paired_accept.launch(argv.copy())
+        actual = paired_q4.configuration(options, cfg)
+    except ModuleNotFoundError as exc:
+        raise ValueError('TARGET_STACK_REQUIRED') from exc
+    except SystemExit as exc:
+        raise ValueError('NATIVE_PARSE_REJECTED') from exc
+    for k, value in expected.items():
+        # A default left unresolved by the parser is rechecked from the Worker census.
+        if value is not None:
+            need(equal(actual[k], value), 'NATIVE_CONFIG_DRIFT')
+    return actual
+
+
+def native_plugins():
+    """Only load framework entry points in this detached parser, never product plugins."""
+    from importlib import metadata
+    entries = [ep for d in metadata.distributions() for ep in d.entry_points
+               if ep.group.startswith('vllm.')]
+    framework = {ep.name for ep in entries if ep.module.split('.', 1)[0] in ('vllm','vllm_ascend')}
+    other = {ep.name for ep in entries if ep.module.split('.', 1)[0] not in ('vllm','vllm_ascend')}
+    allowed = framework - other - {'dcatpfi_service'}
+    declared = os.environ.get('VLLM_PLUGINS', '')
+    if declared:
+        need(set(declared.split(',')) <= allowed, 'UNREVIEWED_PLUGIN')
+    else:
+        os.environ['VLLM_PLUGINS'] = ','.join(sorted(allowed)) or '__no_vllm_plugins__'
+    return os.environ['VLLM_PLUGINS'].split(',')
 
 
 def census(view, task, *, run, installed, expected, records):
@@ -128,14 +205,27 @@ def census(view, task, *, run, installed, expected, records):
 def run(args):
     root = Path(__file__).resolve().parent
     kit = inventory(root)
-    fields = (args.run, args.task, args.startup, args.serve_argv)
-    need(all(fields) if args.action == 'census' else all(x is None for x in fields), 'OPTIONS')
+    fields = {'run', 'task', 'startup', 'serve_argv'}
+    allowed = {'config': {'task', 'serve_argv'}, 'compare': {'serve_argv'}, 'census': fields}
+    need({k for k in fields if getattr(args,k) is not None} == allowed.get(args.action, set()), 'OPTIONS')
     out = dict(action=args.action, control_enabled=False, qualification_granted=False,
                field_elf_proven=False, checksums=digest(root/'SHA256SUMS'), wheel=kit['wheel'])
     if args.action == 'inventory':
         return out
+    if args.serve_argv:
+        params = args.serve_argv.read_bytes()
+        args.raw_digest = out['argv_sha256'] = sha256(params).hexdigest()
+        argv = loads(params)
+        out.update(native_parsed=False, reference_argv_sha256=digest(root/'reference-argv.json'),
+                   matched_reference_tokens=equal(argv, kit['reference']['argv']))
+        if args.action == 'compare':
+            out.update(expected=expected_config(argv, kit['reference']),
+                       observation='reviewed_values_only', requires_native_check=True)
+            return out
     need(sys.flags.isolated and not os.environ.get('PYTHONPATH') and not any(
         k.startswith('DCAT_') and v for k, v in os.environ.items()), 'OFFLINE_CLEAN_ENV')
+    if args.serve_argv:
+        out['parser_plugins'] = native_plugins()
     sys.path.insert(0, str(root/'q4-validation.pyz'))
     try:
         import torch  # Check the existing stack. Do not install or load new backends here.
@@ -145,41 +235,61 @@ def run(args):
     info = installed_files()
     need(info['sha256'] == kit['implementation'], 'INSTALLED_PRODUCT')
     tasks = kit['tasks']
-    if args.action == 'census':
+    if args.action in ('config', 'census'):
         need(args.task in tasks, 'TASK')
         tasks = [args.task]
     out['profiles'] = {task: check_export(root, kit, task, info) for task in tasks}
+    if args.serve_argv:
+        template = kit['tasks'][args.task]['environment']
+        try:
+            os.environ.update(template)
+            expected = native_config(argv, kit['reference'])
+            out.update(argv=argv, native_parsed=True, effective=expected, observation='native_parse_only')
+        finally:
+            for key in template:
+                os.environ.pop(key, None)
     if args.action == 'census':
-        raw, params = args.startup.read_bytes(), args.serve_argv.read_bytes()
+        raw = args.startup.read_bytes()
         out['startup_sha256'] = sha256(raw).hexdigest()
-        out['argv_sha256'] = sha256(params).hexdigest()
         out['census'] = census(loads(raw), args.task, run=args.run, installed=info['sha256'],
-                               expected=expected_config(loads(params), kit['reference']),
+                               expected=expected,
                                records=kit['tasks'][args.task]['records'])
     return out
 
 
-def main():
+def main(output):
     p = argparse.ArgumentParser(allow_abbrev=False)
-    p.add_argument('action', choices=('inventory', 'check', 'census'))
+    p.add_argument('action', choices=('inventory', 'check', 'compare', 'config', 'census'))
     p.add_argument('--task')
     p.add_argument('--run')
     p.add_argument('--startup', type=Path)
     p.add_argument('--serve-argv', type=Path)
+    args = p.parse_args()
     try:
-        print(json.dumps(run(p.parse_args()), sort_keys=True, allow_nan=False))
+        print(json.dumps(run(args), sort_keys=True, allow_nan=False), file=output)
     except Exception as exc:
         msg = str(exc)
         reason = msg if re.fullmatch('[A-Z0-9_]{3,80}', msg) else type(exc).__name__
         step = {'TORCH_RUNTIME_REQUIRED': 'check_torch_and_its_native_runtime',
-                'REFERENCE_ARGUMENTS': 'review_private_serve_argv_preserve_business_config',
+                'TARGET_STACK_REQUIRED': 'check_in_target_image_without_starting_service',
+                'NATIVE_PARSE_REJECTED': 'check_target_parser_and_original_argv',
                 'TASK_NAMES': 'compare_declared_task_with_all_four_startup_records',
                 'PACKAGE_BYTES': 'recheck_zip_hash_and_unpack_in_new_directory'}
-        print(json.dumps(dict(failed=True, reason=reason, control_enabled=False,
-                              qualification_granted=False, next_step=step.get(reason, 'verify_artifacts_and_original_startup'))))
+        classification = ('unreviewed' if reason.startswith(('UNREVIEWED_', 'INCOMPLETE_', 'TARGET_STACK_'))
+                          else 'different' if reason.startswith(('CHANGED_', 'PRIVATE_PORT', 'NATIVE_CONFIG_'))
+                          else 'rejected')
+        print(json.dumps(dict(failed=True, action=args.action, reason=reason,
+                              argv_sha256=getattr(args,'raw_digest',None), classification=classification,
+                              control_enabled=False, qualification_granted=False,
+                              next_step=step.get(reason, 'verify_artifacts_and_original_startup'))), file=output)
         return 1
     return 0
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    # vLLM and driver libraries may print from C at shutdown. Reserve the original
+    # output solely for the JSON response until this standalone process exits.
+    sys.stdout.flush()
+    with os.fdopen(os.dup(sys.stdout.fileno()), 'w', encoding='utf-8') as report:
+        os.dup2(sys.stderr.fileno(), sys.stdout.fileno())
+        sys.exit(main(report))

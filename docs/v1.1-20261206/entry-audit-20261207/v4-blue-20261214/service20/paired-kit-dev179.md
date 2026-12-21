@@ -8,6 +8,8 @@
 |---|---|---|
 | 收包 | `preflight.py inventory` | 检查目录文件集合、文件 SHA 和制品配对 |
 | 安装 | `preflight.py check` | 核实当前安装、14 个独立任务和 132 条 CFE 动作与 dcat 的参数对应 |
+| 参数初审 | `preflight.py compare` | 本地比较已审参数值，不依赖 vLLM，不代表原生解析或启动通过 |
+| 原生解析 | `preflight.py config` | 在目标镜像调用随包客户端的原生解析、配置和源码校验，不启动服务 |
 | 核对四成员 | `preflight.py census` | 只读核对另行批准后取得的原生启动参数及 start-0，不连接服务 |
 | 采集 | `q4-validation.pyz collect` | 仅在已批准实例，按一个任务、一个名称、一个入口采集 |
 | 复核 | `q4-validation.pyz audit` 或 `audit-held` | 检查本地回执，不能停服、重启或解除隔离 |
@@ -44,7 +46,17 @@ TORCH_DEVICE_BACKEND_AUTOLOAD=0 python3 -I -B preflight.py check > "$WORK/check.
 
 ## 现场只读核对
 
-以下服务步骤仅供另行获准的独立专用实例。先核实保留的模型来源、镜像、框架补丁、设备分配和现场业务类。使用 `reference-argv.json` 查看原生 `vllm serve` 的完整参数。当前预检接受按该顺序保存的字符串数组，替换第 3 个元素为已核实的绝对模型路径，端口为已批准的独立回环端口。样例端口仅作解析对照。其他差异先逐项核对，不得为通过工具改变业务配置。
+以下服务步骤仅供另行获准的独立专用实例。先核实保留的模型来源、镜像、框架补丁、设备分配和现场业务类。使用 `reference-argv.json` 查看原生 `vllm serve` 的完整参数。将实际 argv 原样另存为 JSON 字符串数组，前两项是 vllm 和 serve，第 3 个元素是已核实的绝对模型路径。使用已批准的独立回环端口。样例端口仅作解析对照。保留原文件和 SHA256。参数初审比较已审选项及其值，接受独立参数换序、0.90 与 0.9、JSON 缩进与键顺序差异。重复关键参数、重复 JSON 键、业务中间件次序错误、改变缓存或容量等均会拒绝。保留显式配置，未审选项和缺少已审声明须逐项核对。不得为通过工具改变业务配置。
+
+在干净检查终端先做 compare，再在匹配的目标栈做 config。后者使用与 collect、audit 相同的封存客户端 `paired_accept.launch`、`paired_q4.configuration` 及已装产品 `validate`。只加载参考框架插件，遇到未审插件或版本差异应保留并核实。预检不改原服务。census 会再次走相同的原生解析并核启动记录。输出保留原始文件 SHA，原生解析成功时另存 argv。标准输出为单份 JSON，框架及驱动日志写标准错误，请分开保存，不要合并重定向。matched_reference_tokens 为 false 时查看判定细项，不能只据字面差异判失败。运行时异步调度、生效进程和组仍以实收为准。
+
+```sh
+TASK=q4-dp-queries
+python3 -I -B preflight.py compare --serve-argv "$SERVE_ARGV" > "$WORK/compare.json"
+python3 -I -B preflight.py config --task "$TASK" --serve-argv "$SERVE_ARGV" > "$WORK/config.json"
+```
+
+结果 `reviewed_values_only` 只表示已审参数值匹配。只有 `native_parsed=true` 才能确认目标镜像已完成解析。失败时 `different` 表示已审参数有变化，`unreviewed` 表示需要补核的选项或目标运行环境，`rejected` 表示格式、重复、身份或其他检查失败。不得据此放宽原生保护或签发许可。
 
 * 单 API、双 EngineCore、DP2×TP2、EP4，容量 32，eager、前缀缓存及共享专家 DP 保留，专用实例关闭 MTP。先传 AnomalyMiddleware，再传专用 Middleware。保留已审框架插件名单，显式排除 `dcatpfi_service`。禁用旧启动器。按实际分派核 SP、FlashComm、有效行和合法补齐。
 * 由现场协调者配置唯一的测试流量源、试验窗口及资源边界。任务环境按 index.json 的 environment 核验。每代使用新的 32 位小写十六进制 `DCAT_DISCOVERY_RUN_ID` 和属主私有的 `/tmp/<运行号>`。由已有安全流程注入 64 字符的 `DCAT_TESTER_KEY`，勿写入报告。设置该目录内的 `DCAT_SERVICE_SOCKET` 和指向该目录 `permit.json` 的 `DCAT_SERVICE_TRIAL_FILE`。不带开发测量、旧控制开关、LD_PRELOAD 或外接 KV。许可由原审批流程提供，包不生成。
