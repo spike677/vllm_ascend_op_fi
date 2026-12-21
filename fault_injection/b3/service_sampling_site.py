@@ -10,12 +10,10 @@ from .service_text import _method
 
 SOURCES = {
     "q4": {
-        "vllm_ascend.worker.v2.model_runner": "d19e22ad00e55a8769d2837c9be8e7ec668b4dce35e552d21b0c767213dbf066",
         "vllm.v1.worker.gpu.sample.sampler": "984b334c4d996550481d9bae4d9ccd57b3c208ad3fe1579d9c9f794e0be58b40",
         "vllm_ascend.triton_kernel_overrides": "1c7f4f935a1883dcee9b806c00f3e4bf31a9617e67d4e82b2f06a54cf2d40c3e",
         "vllm_ascend.ops.triton.sample.categorical_sample": "bb47a7b5285fe266a3119b254ed53dd6bb0eead44e1d37f991e9b772b30ecf3a",
         "vllm.triton_utils.dispatcher": "b7827576f02fba67c55fc99cd72f69825c2b20ea5136cb5f87c2136f319fa185",
-        "vllm.v1.worker.gpu.model_runner": "50b8ca4107a579fcf9a889c55325624ea7a5c9c120b0bb9f85e37941a854bc72"
     },
     "v41": {
         "vllm_ascend.worker.v1.model_runner": "9a7092b0a88a40692c6e4f7bae31dace61a01de7213ae94af909e597bdaa5ea6",
@@ -30,7 +28,7 @@ EXP_SITE = 'sampler.exponential_noise'
 def _runner_sample(runner, expected, measure):
     if not measure:
         _method(runner,'sample',expected)
-        return
+        return runner.sample
     # Only the official measurement adapter can stand between the lifecycle
     # and the real method. Check its function object, captured reader and owner.
     from .service_logits import LogitTap
@@ -44,6 +42,7 @@ def _runner_sample(runner, expected, measure):
     require(type(cells.get('self')) is LogitTap and cells['self'].valid is None
             and getattr(target,'__self__',None) is runner
             and getattr(target,'__func__',None) is expected,'SAMPLER_MEASURE_OWNER')
+    return target
 
 
 def inspect_reader(runner, model, *, measure=False):
@@ -56,7 +55,9 @@ def inspect_reader(runner, model, *, measure=False):
         dispatcher=sys.modules['vllm.triton_utils.dispatcher']
         registry=sys.modules['vllm_ascend.triton_kernel_overrides']
         expected=sys.modules['vllm_ascend.worker.v2.model_runner'].NPUModelRunner
-        _runner_sample(runner,expected.sample,measure)
+        from .service_qsa_replicas import runner_call
+        reader=_runner_sample(runner,expected.sample,measure)
+        runner_call(runner,reader,('hidden_states','input_batch'),'SAMPLER_CALL')
         _method(s,'sample',api.Sampler.sample)
         _method(s,'_sample_random',api.Sampler._sample_random)
         require(type(s) is api.Sampler and s.trace_replay_state is None
@@ -107,8 +108,15 @@ def candidate(runner, identity):
                mode=spec.mode,gain=spec.gain,version=spec.version)
     witness=location_identity(identity,site,cls.__name__,owner,
                               dict(operands=proof,role=SAMPLING.version,dispatch=facts))
-    return dict(site=site,method=cls.__name__,role=SAMPLING.key,dispatch=facts,
-                ownership=owner,witness=witness,operands=proof,replica=proof),runner.sampler,cls
+    result=dict(site=site,method=cls.__name__,role=SAMPLING.key,dispatch=facts,
+                ownership=owner,witness=witness,operands=proof,replica=proof)
+    if q4 and 'replica' not in identity:
+        # The paired inventory already collects both fingerprints once.
+        from .service_qsa_replicas import RUNNERS, observe_source
+        evidence=result['upstream']={}
+        for module,_,reference in RUNNERS:
+            observe_source(sys.modules.get(module),module,(reference,),evidence)
+    return result,runner.sampler,cls
 
 
 def validate_group(sites,members,spec):

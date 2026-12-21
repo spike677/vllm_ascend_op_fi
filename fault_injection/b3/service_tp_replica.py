@@ -64,7 +64,8 @@ def _pins(r, module, identity):
 class Inventory(LocalInventory):
     def __init__(self, runner, identity):
         local_group(identity)
-        self.signature = runner_signature(runner)
+        self.runner_evidence = {}
+        self.signature = runner_signature(runner,evidence=self.runner_evidence)
         self.runner, self.identity = runner, identity
         self.boot = fingerprint(identity)
         self.records, self.errors = {}, {}

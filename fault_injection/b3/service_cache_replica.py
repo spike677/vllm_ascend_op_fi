@@ -116,7 +116,8 @@ class Inventory:
         require(identify(runner) is Q4 and runner_api(runner)=='v2' and runner.batch_sharder is None
                 and deployment(runner)==identity['runtime'],'CACHE_RUNNER')
         self.runner,self.identity=runner,identity
-        self.signature=runner_signature(runner)
+        self.runner_evidence = {}
+        self.signature = runner_signature(runner,evidence=self.runner_evidence)
         self.boot=fingerprint(identity)
         self.records={}
         self.errors={}
@@ -194,7 +195,7 @@ class Inventory:
         require(name in NAMES,'CACHE_SCOPE')
         spec=CONTRACTS[name]
         module,base,adapter=self.current(spec.role)
-        facts=dict(base,rank=self.identity['rank'],boot=self.identity['boot'],method=adapter.__name__,
+        facts=dict(base,upstream=self.runner_evidence,rank=self.identity['rank'],boot=self.identity['boot'],method=adapter.__name__,
                    dispatch=dict(base['dispatch'],name=name,mode=spec.mode,
                    version=spec.version,gain=spec.gain,reader=spec.role.reader('q4')))
         facts['witness']=_proof(self.identity,facts)

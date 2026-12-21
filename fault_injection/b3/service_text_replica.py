@@ -90,7 +90,8 @@ class Inventory:
                 and deployment(runner)==identity['runtime'],'TEXT_REPLICA_RUNTIME')
         self.runner,self.identity=runner,identity
         self.boot=fingerprint(identity)
-        self.signature=runner_signature(runner)
+        self.runner_evidence = {}
+        self.signature = runner_signature(runner,evidence=self.runner_evidence)
         self.owner=runner.model.get_submodule(text.OWNER)
         self.records={}
         self.errors={}
@@ -134,7 +135,8 @@ class Inventory:
         require(name in NAMES,'TEXT_REPLICA_SCOPE')
         spec=TEXT_CONTRACTS[name]
         module,record=self.current(spec.role)
-        facts=dict(record,dispatch=dict(record['dispatch'],name=name,version=spec.version))
+        facts=dict(record,upstream=self.runner_evidence,
+                   dispatch=dict(record['dispatch'],name=name,version=spec.version))
         if spec.mode=='position_clip':
             require(self.identity['runtime']['max_model_len']>spec.gain and
                     facts['replica']['shape'][0]>spec.gain,'TEXT_TRIGGER_OUTSIDE_CAPACITY')

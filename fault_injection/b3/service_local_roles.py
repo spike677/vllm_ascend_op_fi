@@ -25,7 +25,7 @@ MAX_EDGES=512
 
 
 def _proof(x,record):
-    fields={k:v for k,v in record.items() if k not in ('witness','candidate_only','reason','permit')}
+    fields={k:v for k,v in record.items() if k not in ('witness','candidate_only','reason','permit','upstream')}
     return location_identity(x,record['site'],record['method'],record['ownership'],
                              dict(binding=fields,group=x['replica']))
 
@@ -112,7 +112,8 @@ class Inventory:
         local_group(identity)
         require(identify(runner) is Q4 and runner_api(runner)=='v2' and runner.batch_sharder is None
                 and deployment(runner)==identity['runtime'],'LOCAL_RUNNER')
-        self.signature=runner_signature(runner)
+        self.runner_evidence = {}
+        self.signature = runner_signature(runner,evidence=self.runner_evidence)
         self.runner,self.identity=runner,identity
         self.boot=fingerprint(identity)
         self.records={}
@@ -147,7 +148,7 @@ class Inventory:
         for name in names:
             try:
                 record,_,_=self.target(name)
-                result[name]=dict(record,candidate_only=True,reason='DP2_READ_ONLY')
+                result[name]=dict(record,upstream=self.runner_evidence,candidate_only=True,reason='DP2_READ_ONLY')
             except (ValueError,RuntimeError,LookupError,TypeError,AttributeError) as exc:
                 result[name]=dict(candidate_only=False,reason=str(exc)[:170])
         return result
@@ -156,7 +157,7 @@ class Inventory:
         rec,module,adapter=self.target(name)
         x=self.identity
         token=permit(name,rec['witness'],x['rank'],local_group(x),boots)
-        return dict(rec,permit=token),module,adapter
+        return dict(rec,upstream=self.runner_evidence,permit=token),module,adapter
 
 
 def _variants():

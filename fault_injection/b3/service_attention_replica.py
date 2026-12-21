@@ -88,7 +88,8 @@ class Inventory(LocalInventory):
         local_group(identity)
         require(identify(runner) is Q4 and runner_api(runner)=='v2' and
                 deployment(runner)==identity['runtime'],'PAIRED_ATTENTION_RUNNER')
-        self.signature=runner_signature(runner)
+        self.runner_evidence = {}
+        self.signature = runner_signature(runner,evidence=self.runner_evidence)
         self.runner,self.identity=runner,identity
         self.boot=fingerprint(identity)
         self.records={}

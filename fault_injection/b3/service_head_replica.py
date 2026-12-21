@@ -17,7 +17,7 @@ from .service_local_roles import Inventory as LocalInventory, _key, _layout, _pr
 from .service_matmul_head import Q4Range
 from .service_nonfinite_head import Q4Nonfinite
 from .service_profiles import Q4
-from .service_qsa_replicas import local_group, runner_signature
+from .service_qsa_replicas import local_group, runner_call, runner_signature
 from .service_reduction import Q4Reduction
 from .service_vocabulary import Q4Vocabulary
 from .service_vocabulary_group import validate_group as validate_block
@@ -83,7 +83,8 @@ def _pins(r,obj,identity):
             and processor.scale==1.0 and processor.soft_cap is None
             and list(tp.ranks)==identity['tp'] and tp.ranks[tp.rank_in_group]==identity['rank']
             and len(tp.ranks)==obj.tp_size==2 and obj.bias is None,'HEAD_REPLICA_PATH')
-    return (id(tp),tp.rank_in_group,tuple(tp.ranks),r.sample,r.model_state.compute_sample_logits,
+    return (id(tp),tp.rank_in_group,tuple(tp.ranks),r.execute_model,r.prepare_inputs,
+            r.sample,r.model_state.compute_sample_logits,
             r.sampler.sample,obj.quant_method.apply,processor._get_logits_normal,processor._get_logits,
             processor._gather_logits,processor._apply_head,_layout(obj.weight),id(obj.shard_indices),
             processor.head_dtype,obj.org_vocab_size,obj.num_embeddings_padded)
@@ -95,7 +96,9 @@ class Inventory(LocalInventory):
         local_group(identity)
         require(len(identity['tp'])==2 and identify(runner) is Q4 and runner_api(runner)=='v2'
                 and deployment(runner)==identity['runtime'],'HEAD_REPLICA_RUNNER')
-        self.signature=runner_signature(runner)
+        self.runner_evidence = {}
+        self.signature = runner_signature(runner,evidence=self.runner_evidence)
+        runner_call(runner,runner.sample,('hidden_states','input_batch'),'HEAD_SAMPLE_INTERFACE')
         self.runner,self.identity=runner,identity
         self.boot=fingerprint(identity)
         self.records={}
