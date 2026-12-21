@@ -65,6 +65,20 @@ def span(calls, length, sites, v41):
     return coords
 
 
+def call_changes(a, b):
+    """Compare observed call arguments, never infer a launch key or reduction."""
+    # The same GBSA path string can cover both an output argument and an
+    # allocating call. A replayed SWA also uses a different cache reader.
+    # Physical page IDs may change between requests without changing the data.
+    dispatch = ('path', 'blocks', 'mode', 'residual', 'direct', 'page_size',
+                'replay', 'left', 'ratio', 'cmp_page_size')
+    geometry = ('q_shape', 'sparse_shape', 'metadata_shape', 'cmp_shape')
+    missing = object()
+    def changed(keys):
+        return any(a.get(k, missing) != b.get(k, missing) for k in keys)
+    return changed(dispatch), changed(geometry)
+
+
 def compare(samples):
     """Only compare prefill rows present in both requests with the same token prefix."""
     groups = defaultdict(list)
@@ -83,10 +97,10 @@ def compare(samples):
             differ = [k for k in operands if a.get(k) != b.get(k)]
             if a['q_shape'][1:] != b['q_shape'][1:]:
                 differ.append('head_shape')
+            path_change, shape_change = call_changes(a, b)
             pairs.append(dict(rank=int(rank), site=site, position=pos, first=left, second=right,
                               mismatch=differ, same_operands=not differ,
-                              path_change=a['path'] != b['path'],
-                              shape_change=a['q_shape'] != b['q_shape'],
+                              path_change=path_change, shape_change=shape_change,
                               output_change=a['raw'] != b['raw']))
     return pairs
 

@@ -107,6 +107,30 @@ class MatchedRows(unittest.TestCase):
         self.assertEqual(b['stable'],[False,True])
         self.assertFalse(b['comparable'])
 
+    def test_same_operator_name_can_still_change_the_call(self):
+        for key,before,after in (('direct',True,False),('residual',1,0),('mode',1,3),
+                                 ('page_size',128,64),('replay',False,True)):
+            samples=self.pairs()
+            for sample in samples:
+                sample['steps']['0'][0]['rows'][0][key]=after if sample['length']==4096 else before
+            with self.subTest(key=key):
+                control,=audit.same_input_controls(samples,audit.compare(samples))
+                self.assertEqual(control['path_change'],[True,True])
+                self.assertEqual(control['input_mismatches'],[[],[]])
+                self.assertTrue(all(control['stable']))
+                self.assertFalse(control['comparable'] or control['changed_in_both'])
+
+    def test_shape_includes_sparse_indices_metadata_and_compressed_indices(self):
+        a=record()
+        for key in ('sparse_shape','metadata_shape','cmp_shape'):
+            with self.subTest(key=key):
+                left=dict(a,**{key:[1,8,512]})
+                right=dict(a,**{key:[1,8,1024]})
+                p,=audit.compare([item(0,91,left),item(3,4096,right)])
+                self.assertTrue(p['same_operands'] and p['shape_change'])
+                self.assertFalse(p['path_change'])
+        self.assertEqual(audit.call_changes(a,dict(a,pages=[[0,9]])),(False,False))
+
     def test_real_decode_only(self):
         c=record(1)
         c.update(path='csa',position=514,ratio=2,cmp_keys=257,cmp_unique=256,keys=128)

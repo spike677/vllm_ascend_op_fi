@@ -1,5 +1,6 @@
 """Counterexamples for historical Qwen4 evidence. No device or live service."""
 from copy import deepcopy
+import json
 from pathlib import Path
 from unittest import TestCase
 
@@ -53,6 +54,43 @@ class ContrastTests(TestCase):
     def test_dispatch_identity_precedes_execution(self):
         with self.assertRaisesRegex(ValueError, 'LIMITS_QSA_SOURCE'):
             audit.dispatch_replay({'q2': b'not valid source'})
+
+    def test_only_complete_post_counter_calls_belong_to_the_request(self):
+        members = [dict(rank=r, boot=str(r), tp=[0, 1]) for r in (0, 1)]
+        def snapshot(n):
+            trace = dict(calls=n, read_only=True, dropped=0, failed=None, pending=False)
+            return json.dumps(dict(identity=members,active_key=None,ranks=[
+                dict(rank=r,ok=True,value=dict(trace=trace)) for r in (0,1)])).encode()
+        files = {'device/survey-before.json': snapshot(1), 'device/survey-after-0.json': snapshot(2),
+                 'device/survey-0.json': b'one', 'device/survey-0.raw': b'two'}
+        sample = dict(request_sha256=audit.sha(b'one'),response_sha256=audit.sha(b'two'),steps={})
+        survey = dict(protocol='projection-survey-v1', injections=0, qualified=False,
+                      business=[sample],jsonl_sha256={})
+        for member in members:
+            r = member['rank']
+            calls = [dict(member,call=i,site='language_model.lm_head',truncated=False,
+                          qualified=False,bias=False,applications=[dict(bias=False,truncated=False)])
+                     for i in range(2)]
+            path = f'device/projection-{r}.jsonl'
+            files[path] = b'\n'.join(json.dumps(c).encode() for c in calls)
+            survey['jsonl_sha256'][path] = audit.sha(files[path])
+            sample['steps'][str(r)] = [{k:v for k,v in calls[1].items() if k!='boot'}]
+        self.assertEqual(audit.text_projection(files,survey)['1']['calls'],2)
+        # Both calls have the same bias flag. An earlier one cannot stand in
+        # for the measured request, even if the sibling rank is correct.
+        sample['steps']['1'][0]['call'] = 0
+        with self.assertRaisesRegex(ValueError,'HEAD_STEPS'):
+            audit.text_projection(files,survey)
+        sample['steps']['1'][0]['call'] = 1
+        files['device/survey-0.raw'] = b'other'
+        with self.assertRaisesRegex(ValueError,'HEAD_REQUEST'):
+            audit.text_projection(files,survey)
+        files['device/survey-0.raw'] = b'two'
+        calls[1]['applications'][0]['truncated'] = True
+        files[path] = b'\n'.join(json.dumps(c).encode() for c in calls)
+        survey['jsonl_sha256'][path] = audit.sha(files[path])
+        with self.assertRaisesRegex(ValueError,'LIMITS_HEAD$'):
+            audit.text_projection(files,survey)
 
     def test_compact_and_interleaved_dispatch(self):
         root = Path(__file__).resolve().parents[2] / '.codex-tmp/review21'

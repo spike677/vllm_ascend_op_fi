@@ -8,7 +8,7 @@ from itertools import combinations
 import json
 from pathlib import Path
 
-from .attention_evidence import compare, span
+from .attention_evidence import call_changes, compare, span
 from .dedicated_review import require
 from .qsa_producer_review import _archive, sha
 
@@ -61,20 +61,22 @@ def classify(a, b):
     missing = [key for key in inputs if a[key] != b[key]]
     if a['q_shape'][1:] != b['q_shape'][1:]:
         missing.append('head_shape')
-    return dict(path_changed=any(a[k] != b[k] for k in ('path', 'blocks', 'mode', 'residual', 'direct')),
-                shape_changed=any(a[k] != b[k] for k in ('q_shape', 'sparse_shape', 'metadata_shape')),
+    path, shape = call_changes(a, b)
+    return dict(path_changed=path, shape_changed=shape,
                 differing_operands=missing, output_changed=a['raw'] != b['raw'],
                 physical_pages_changed=a['pages'] != b['pages'])
 
 
 def trace_counts(state, identity):
     require(state['identity'] == identity and state['active_key'] is None
+            and identity and len({w['rank'] for w in identity}) == len(identity)
             and [r['rank'] for r in state['ranks']] == [w['rank'] for w in identity],
             'LIMITS_IDENTITY')
     counts = {}
     for item in state['ranks']:
         trace = item['value']['trace']
-        require(item['ok'] and trace['read_only'] and not trace['dropped']
+        require(type(trace['calls']) is int and trace['calls'] >= 0
+                and item['ok'] and trace['read_only'] and not trace['dropped']
                 and not trace['failed'] and not trace['pending'], 'LIMITS_TRACE')
         counts[item['rank']] = trace['calls']
     return counts
@@ -88,6 +90,7 @@ def replay_attention(review, files):
     counts = trace_counts(before, identity)
     require([w['rank'] for w in identity] == [0, 1] and not any(counts.values())
             and data['injections'] == 0 and data['protocol'] == 'attention-survey-v1'
+            and all(data[k] is False for k in ('qualified','actual_partition_proven','reduction_proven'))
             and len(samples) == 8, 'LIMITS_HISTORY')
     streams = {}
     for worker in identity:
@@ -158,18 +161,42 @@ def replay_attention(review, files):
                 actual_partition_proven=False, reduction_order_proven=False)
 
 
-def text_projection(files):
+def text_projection(files, survey):
+    """Bind qctrl34's measured requests to the raw calls after the initial counter."""
+    before = json.loads(files['device/survey-before.json'])
+    identity = before['identity']
+    start = trace_counts(before, identity)
+    require(list(start) == [0, 1] and survey['protocol'] == 'projection-survey-v1'
+            and survey['injections'] == 0 and survey['qualified'] is False
+            and survey['business'], 'LIMITS_HEAD_HISTORY')
     counts = {}
-    for member in json.loads(files['device/survey-before.json'])['identity']:
+    streams = {}
+    for member in identity:
         r = member['rank']
-        raw = files[f'device/projection-{r}.jsonl']
+        path = f'device/projection-{r}.jsonl'
+        raw = files[path]
         calls = [json.loads(line) for line in raw.splitlines()]
-        require(calls and all(c['rank'] == r and c['boot'] == member['boot']
-                              and c['call'] == i and c['site'] == 'language_model.lm_head'
-                              and c['applications'] and c['bias'] is False
-                              and all(a['bias'] is False for a in c['applications'])
-                              for i, c in enumerate(calls)), 'LIMITS_HEAD')
+        require(sha(raw) == survey['jsonl_sha256'][path] and calls
+                and all(c['rank'] == r and c['boot'] == member['boot'] and c['tp'] == member['tp']
+                        and c['call'] == i and c['site'] == 'language_model.lm_head'
+                        and c['qualified'] is False and c['truncated'] is False
+                        and c['applications'] and c['bias'] is False
+                        and all(a['bias'] is False and a['truncated'] is False
+                                for a in c['applications'])
+                        for i, c in enumerate(calls)), 'LIMITS_HEAD')
         counts[str(r)] = dict(calls=len(calls), biased_calls=0, sha256=sha(raw))
+        streams[r] = [{k: v for k, v in c.items() if k != 'boot'} for c in calls]
+    for i, sample in enumerate(survey['business']):
+        end = trace_counts(json.loads(files[f'device/survey-after-{i}.json']), identity)
+        require(sample['request_sha256'] == sha(files[f'device/survey-{i}.json'])
+                and sample['response_sha256'] == sha(files[f'device/survey-{i}.raw'])
+                and set(sample['steps']) == set(map(str, start)), 'LIMITS_HEAD_REQUEST')
+        for rank in start:
+            require(start[rank] < end[rank] <= len(streams[rank])
+                    and sample['steps'][str(rank)] == streams[rank][start[rank]:end[rank]],
+                    'LIMITS_HEAD_STEPS')
+        start = end
+    require(all(start[r] == len(rows) for r, rows in streams.items()), 'LIMITS_HEAD_TRAILING')
     return counts
 
 
@@ -264,7 +291,7 @@ def replay(ledger, vault, headers):
         if name == 'qatt39':
             attention = replay_attention(review, files)
         elif name == 'qctrl34':
-            text = text_projection(files)
+            text = text_projection(files, review['survey'])
         else:
             visual = vision(files, headers.read_bytes())
     mechanisms = (ledger / 'mechanisms-dev179.json').read_bytes()
