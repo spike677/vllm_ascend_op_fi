@@ -590,7 +590,12 @@ class PairedControl:
                 # review_sites (full inventory, bindings) and the usual grant.
                 restart_scope = getattr(self,'resident',False) and all(
                     item.get('reason')=='EXPLICIT_RESTART_SCOPE_REQUIRED' for item in entries.values())
-                if not restart_scope and any(item.get('reason') for item in entries.values()):
+                # A replicated reader advertises a candidate, never a grant.
+                # Only a unanimous marker can reach binding and permit checks.
+                candidate=getattr(self,'replicated_text',False) and all(
+                    item.get('candidate_only') is True and item.get('reason')=='DP2_READ_ONLY'
+                    for item in entries.values())
+                if not (restart_scope or candidate) and any(item.get('reason') for item in entries.values()):
                     sites[name]=self._catalogue_refusal(entries,'SERVICE_SITE_UNPROVEN')
                     continue
             records={r['rank']:r['sites'][name] for r in rows}
