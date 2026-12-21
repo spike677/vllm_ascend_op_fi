@@ -32,7 +32,7 @@ class VisualTarget:
 
 def visual_target(census, identity, sites, name, *, software):
     """Resolve the actual two groups independently before comparing both replicas."""
-    from fault_injection.b3.service_visual_site import validate_group
+    from fault_injection.b3.service_visual_site import validate_group, visual_dispatch
     require(name in PATCH_NAMES and type(software) is str and len(software) == 64, 'VISUAL_SCOPE')
     spec = CONTRACTS[name]
     model = census['profile']
@@ -49,6 +49,7 @@ def visual_target(census, identity, sites, name, *, software):
     method = 'Q4Visual' if model == 'q4' else 'V41Visual'
     launch = census['operation']
     first = sites[ranks[0]]
+    common = dict(visual_dispatch(first['dispatch']), group=[])
     workers, witnesses = [], []
     for engine in (0, 1):
         validate_group([sites[r] for r in tp[engine]], tp[engine], spec)
@@ -67,7 +68,7 @@ def visual_target(census, identity, sites, name, *, software):
                     and type(route['images']) is int and all(type(v) is int for v in route['group'])
                     and all(type(record['ownership'][k]) is int for k in ('rank','ordinal'))
                     and record['operands'] == first['operands']
-                    and dict(route, group=[]) == dict(first['dispatch'], group=[]),
+                    and dict(visual_dispatch(route), group=[]) == common,
                     'VISUAL_REPLICA_DRIFT')
             expected = location_identity(x, site, method, record['ownership'],
                                          dict(operands=record['operands'], role=spec.role.version, dispatch=route))

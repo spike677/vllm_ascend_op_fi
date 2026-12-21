@@ -1,4 +1,5 @@
 """Match image-only inference and prove complete, replicated patch ownership."""
+import inspect
 import sys
 
 import torch
@@ -7,7 +8,7 @@ from .quant_squeeze_v2 import require
 from .service_admission import identify, location_identity, runner_api
 from .service_destination_site import check_methods
 from .service_profiles import Q4, V41
-from .service_qsa_input import _digest
+from .service_qsa_input import observe_source
 from .service_visual import Q4Visual, V41Visual
 from .service_visual_cache import local_only, worker
 
@@ -17,6 +18,7 @@ QCONV = 'vllm_ascend.ops.conv'
 QBASE = 'vllm.model_executor.layers.conv'
 VROOT = 'vllm_ascend.models.deepseek_v41.vl_model'
 VTOWER = 'vllm_ascend.models.deepseek_v41.vision'
+INTERFACE = {'q4': 'patch.conv3d.position_add.1', 'v41': 'patch.linear.norm1.1'}
 SOURCES = {
     'q4': {
         QMODEL:'4c4b686cf97d2c5256a2305602d8b585a9f9b60e3a7eac6e0b7d91b2b3fb737e',
@@ -31,25 +33,42 @@ SOURCES = {
 }
 
 
+def _call(obj, name, count=1, **keywords):
+    """Check the bound, synchronous call used by this tower without running it."""
+    require(callable(getattr(type(obj), name, None)), 'PATCH_CALL:' + name)
+    check_methods(obj, name)
+    fn = getattr(obj, name)
+    try:
+        sig = inspect.signature(fn)
+        sig.bind(*([None] * count), **keywords)
+    except (ValueError, TypeError):
+        raise ValueError('PATCH_CALL:' + name) from None
+    require(not (inspect.iscoroutinefunction(fn) or inspect.isgeneratorfunction(fn)
+                 or inspect.isasyncgenfunction(fn)) and keywords.keys() <= sig.parameters.keys(),
+            'PATCH_CALL:' + name)
+
+
 def inspect_tower(root, model):
     q4 = model=='q4'
     site = ('visual' if q4 else 'vision') + '.patch_embed.proj'
     tower = getattr(root,'visual' if q4 else 'vision',None)
     require(tower is not None and hasattr(tower,'patch_embed'), 'PATCH_NO_LIVE_TOWER')
-    refs = {k:_digest(sys.modules.get(k)) for k in SOURCES[model]}
-    require(refs == SOURCES[model], 'PATCH_SOURCE_DRIFT')
+    evidence = {}
+    for key, digest in SOURCES[model].items():
+        require(sys.modules.get(key) is not None, 'PATCH_MODULE:' + key)
+        observe_source(sys.modules[key], key, (digest,), evidence)
     module = root.get_submodule(site)
     w,b = module.weight,module.bias
-    require(not tower.training and not module.training and isinstance(b,torch.Tensor)
+    require(module is tower.patch_embed.proj and not tower.training and not module.training
+            and isinstance(w,torch.Tensor) and isinstance(b,torch.Tensor)
             and w.dtype==b.dtype and w.dtype in (torch.bfloat16,torch.float16,torch.float32)
             and w.device==b.device and b.shape==(len(w),)
             and w.untyped_storage().data_ptr()!=b.untyped_storage().data_ptr(),'PATCH_PARAMETERS')
     require([k for k,m in root.named_modules(remove_duplicate=False) if m is module]==[site],
             'PATCH_PROJECTION_ALIAS')
-    check_methods(root,'_process_image_input')
-    check_methods(tower,'forward')
-    check_methods(tower.patch_embed,'forward')
-    check_methods(module,'forward')
+    _call(root,'_process_image_input', 1 if q4 else 4)
+    _call(tower.patch_embed,'forward')
+    _call(module,'forward')
     if q4:
         cls = sys.modules[QTOWER]
         require(isinstance(root,sys.modules[QMODEL].Qwen4ExpForConditionalGeneration)
@@ -58,11 +77,17 @@ def inspect_tower(root, model):
                 and type(module) is sys.modules[QCONV].AscendConv3dLayer
                 and not root.language_model_only and not root.use_data_parallel,
                 'PATCH_REPLICATED_QWEN_TOWER')
-        check_methods(tower,'prepare_encoder_metadata')
-        check_methods(module,'forward_oot','_forward_conv')
+        _call(tower,'forward',grid_thw=None)
+        _call(tower,'prepare_encoder_metadata')
+        _call(module,'forward_oot')
+        _call(module,'_forward_conv')
+        require(callable(getattr(torch.nn.functional, 'conv3d', None)) and callable(torch.ops.aten.add.Tensor),
+                'PATCH_CONV_OPERATOR')
+        patch = tower.patch_embed
         require(module._forward_method==module.forward_oot
                 and module._forward_conv.__func__ is sys.modules[QBASE].Conv3dLayer._forward_conv
                 and w.ndim==5 and tuple(w.shape[1:])==(3,2,16,16)
+                and (patch.hidden_size,patch.temporal_patch_size,patch.patch_size)==(len(w),2,16)
                 and tuple(module.stride)==tuple(w.shape[2:])
                 and tuple(module.padding)==(0,0,0) and tuple(module.dilation)==(1,1,1)
                 and module.groups==1,'PATCH_CONV_LAYOUT')
@@ -74,8 +99,14 @@ def inspect_tower(root, model):
                 and type(module) is torch.nn.Linear and len(tower.blocks)>0
                 and w.ndim==2 and w.shape[1]==3*root.config.vision_patch_size**2
                 and w.shape[0]==root.config.vision_dim, 'PATCH_LINEAR_LAYOUT')
-        check_methods(tower.blocks[0].norm1,'forward')
-    return site,module,refs
+        _call(root,'_encode_image',3)
+        _call(tower,'forward',3)
+        _call(tower.blocks[0],'forward',3)
+        _call(tower.blocks[0].norm1,'forward')
+        require(callable(getattr(torch.nn.functional, 'linear', None)), 'PATCH_LINEAR_OPERATOR')
+    # PatchCall still verifies the actual projection arguments, output storage
+    # and first reader on each invocation. Binding alone proves no consumption.
+    return site,module,evidence
 
 
 def candidate(runner, identity, role):
@@ -92,32 +123,46 @@ def candidate(runner, identity, role):
     require(members==identity['tp'] and group.world_size==len(members)
             and members[group.rank_in_group]==identity['rank'], 'PATCH_TP_MEMBERS')
     local_only(runner.vllm_config)
-    site,module,refs = inspect_tower(runner.model,model)
+    site,module,evidence = inspect_tower(runner.model,model)
     worker(runner,model)
     state = adapter.operands(module)
     owner = dict(layout='replicated_patch',rank=identity['rank'],ordinal=group.rank_in_group)
-    route = dict(model=model,sources=refs,group=members,reader=role.reader(model),
+    route = dict(model=model,interface=INTERFACE[model],group=members,reader=role.reader(model),
                  reset='local_encoder_cache',images=mm.get_limit_per_prompt('image'),
                  operation='conv3d' if model=='q4' else 'linear')
     method = adapter.__name__
     loc = location_identity(identity,site,method,owner,
                             dict(operands=state,role=role.version,dispatch=route))
     return (dict(site=site,method=method,role=role.key,dispatch=route,ownership=owner,
-                 operands=state,replica=state,witness=loc),module,adapter)
+                 operands=state,replica=state,witness=loc,upstream=evidence),module,adapter)
+
+
+def visual_dispatch(route):
+    """Only legacy witnesses include source hashes. Never rewrite those witnesses."""
+    model = route['model']
+    require(model in INTERFACE, 'PATCH_DISPATCH')
+    if 'sources' not in route:
+        require(route.get('interface') == INTERFACE[model], 'PATCH_INTERFACE')
+        return route
+    sources = route['sources']
+    require('interface' not in route and type(sources) is dict and sources.keys() == SOURCES[model].keys()
+            and all(type(h) is str and len(h) == 64 and all(c in '0123456789abcdef' for c in h)
+                    for h in sources.values()), 'PATCH_SOURCE_RECORD')
+    return {k: v for k, v in route.items() if k != 'sources'}
 
 
 def validate_group(sites,members,spec):
     require(len(sites)==len(members)==len(set(members)) and len(sites)>0,'PATCH_GROUP')
-    route = sites[0]['dispatch']
+    route = visual_dispatch(sites[0]['dispatch'])
     model = route['model']
     op = route['operation']
-    require(model in SOURCES and route['sources']==SOURCES[model]
-            and route['group']==list(members) and route['reader']==spec.role.reader(model)
-            and route['images']>0 and route['reset']=='local_encoder_cache'
+    require(route['group']==list(members) and route['reader']==spec.role.reader(model)
+            and type(route['images']) is int and route['images']>0 and route['reset']=='local_encoder_cache'
             and op==('conv3d' if model=='q4' else 'linear'), 'PATCH_DISPATCH')
     require(op=='conv3d' or spec.mode in ('image_previous','patch_input_e4m3fn'),
             'PATCH_CONV_REQUIRED')
     for i,(rank,s) in enumerate(zip(members,sites)):
-        require(s['dispatch']==route and s['ownership']==dict(layout='replicated_patch',rank=rank,ordinal=i)
+        require(visual_dispatch(s['dispatch'])==route
+                and s['ownership']==dict(layout='replicated_patch',rank=rank,ordinal=i)
                 and s['operands']==s['replica']==sites[0]['operands'] and s['replica'],
                 'PATCH_SHARD_OR_REPLICA')
