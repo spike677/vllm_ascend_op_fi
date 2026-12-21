@@ -155,6 +155,12 @@ class Engines(TwoEngines):
                 row.update(binding_verified=True)
             else:
                 row.update(deepcopy(item.idle if enabling else item.audit))
+        if rank == self.last and self.fault in ('omit_apply','omit_rollback','omit_audit'):
+            if phase=='applied' and enabling:
+                del row['branches']['expert']
+            if (phase=='rolled_back' and self.fault=='omit_rollback'
+                    or phase=='verify' and self.fault=='omit_audit'):
+                del row['branches']['expert']
         row['binding'] = item.key if rank in self.active else None
         return row
 
@@ -238,6 +244,20 @@ class CombinedControl(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.sim.active or self.gate.quarantined)
         self.assertEqual(self.sim.log.count('resume_scheduler'), 2)
 
+    async def test_changed_deployment_plan_rejected_before_cleanup_release(self):
+        from dataclasses import replace
+        await self.start()
+        opened = await self.enable()
+        plan = self.ctrl._active_plan
+        self.assertEqual(tuple(r for r, _ in plan.members), self.ctrl.members)
+        self.ctrl._active_plan = replace(plan, targets=plan.targets[:-1] + ('wrong',))
+        closed = await self.issue('clean', expected=opened['active_key'])
+        self.assertEqual(closed['exit_code'], 5)
+        self.assertIn('COMBINED_PLAN_DRIFT', closed['code'])
+        self.assertTrue(self.gate.quarantined and closed['recovery_required'])
+        self.assertFalse((self.root / 'open').exists())
+        self.assertEqual(self.sim.log.count('resume_scheduler'), 1)
+
     async def test_only_one_branch_permitted(self):
         await self.start()
         item = self.items[-1]
@@ -269,6 +289,26 @@ class CombinedControl(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.sim.log.count('rolled_back'), 1)
         self.assertTrue(reply['recovery_proven'])
         self.assertFalse(self.sim.active or self.gate.quarantined or self.ctrl.current)
+
+    async def test_missing_install_branch_never_redefines_expected_roles(self):
+        await self.start('omit_apply')
+        reply = await self.enable()
+        self.assertEqual(reply['outcome'], 'rolled_back')
+        self.assertTrue(reply['recovery_proven'])
+        self.assertFalse(self.sim.active or self.ctrl.current)
+        self.assertIn('COMBINED_INSTALL_BRANCHES', reply['evidence']['first_refusal']['error'])
+
+    async def test_missing_rollback_branch_keeps_traffic_closed(self):
+        await self.start('omit_rollback')
+        reply = await self.enable()
+        self.assertTrue(reply['recovery_required'] and self.gate.quarantined)
+        self.assertNotIn('resume_scheduler', self.sim.log)
+
+    async def test_missing_audit_branch_keeps_traffic_closed(self):
+        await self.start('omit_audit')
+        reply = await self.enable()
+        self.assertTrue(reply['recovery_required'] and self.gate.quarantined)
+        self.assertNotIn('resume_scheduler', self.sim.log)
 
     async def test_second_engine_missing_result_keeps_gate_closed(self):
         await self.start('missing')

@@ -17,8 +17,24 @@ from dcatpfi_tools.service_ep_resident import as_group
 from dcatpfi_tools.service_ep_resident import POLICY
 from fault_injection.b3 import service_scale_restart as scales
 from fault_injection.b3.service_expert_scale_write import SCALE_NAME
+from fault_injection.b3.service_persistent_spec import WEIGHT_NAME, persistent_spec
 from fault_injection.b3.service_projection import PROJECTIONS
 from fault_injection.b3.service_reload_evidence import bytes_of
+
+
+def joint_grant(path, group):
+    import time
+    import hashlib
+    from fault_injection.b3.service_scale_plan import grant_scope
+    selection = grant_scope(**group, policy=POLICY)
+    name = group['rows'][0]['name']
+    record = dict(boots=selection['boots'], expires=int(time.time())+1440,
+                  scope='isolated-development', targets={name: selection['witnesses']})
+    if path.exists():
+        path.chmod(0o600)
+    path.write_text(json.dumps(record), encoding='utf-8')
+    path.chmod(0o400)
+    return dict(selection, permit=hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 class ScaleRestart(unittest.TestCase):
@@ -50,6 +66,20 @@ class ScaleRestart(unittest.TestCase):
 
     def check(self, replies, **options):
         return scales.verify_group(replies, **self.group, **self.epoch, **options)
+
+    def test_device_record_format_and_extent_are_not_interchangeable(self):
+        base = dict(nbytes=1024, sha256='b' * 64, storage_units=512, element_bytes=2,
+                    backing_bytes=1024, format=2, packed_nz_int32=False)
+        for label, size in ((None, 1), ('bfloat16', 2), ('float32', 4)):
+            record = dict(base, format=29 if label is None else 2, element_bytes=size,
+                          storage_units=1024//size)
+            self.assertTrue(scales.valid_extent(record, cpu=False, scale=label))
+            self.assertFalse(scales.valid_extent(record, cpu=True, scale=label))
+            for wrong in (dict(packed_nz_int32=True), dict(backing_bytes=1032), dict(storage_units=1),
+                          dict(format=2 if label is None else 29), dict(element_bytes=True),
+                          dict(nbytes=-1), dict(sha256='unknown')):
+                self.assertFalse(scales.valid_extent(dict(record, **wrong), cpu=False, scale=label))
+        self.assertFalse(scales.valid_extent(dict(sha256='a'*64, nbytes=1024, format='cpu'), cpu=False))
 
     def test_full_primary_and_index_restart_only(self):
         with patch('fault_injection.b3.service_projection.PersistentOperands.prepare',
@@ -177,12 +207,54 @@ class ScaleRestart(unittest.TestCase):
         self.assertFalse(w.status()['stop_verified'])
 
     def test_applied_w4_then_w8_joint_readback_and_stop(self):
-        # Reuse the installed W4 grant and four actual W4 owner invocations.
-        # No W8 device grant is issued by this CPU-only adapter.
+        self.joint_cycle()
+
+    def test_weight_w4_then_w8_joint_readback_and_stop(self):
+        from dcatpfi_tools.service_combined import ScalePair
         f = self.fixture
-        ctrl, ctx = f.controller()
+        pairs = [ScalePair.bind(q, w.report, name=WEIGHT_NAME) for q, w in f.pairs]
+        f.pairs = [(p.linear, p.resident) for p in pairs]
+        self.group['rows'] = f.rows = [p.receipt() for p in pairs]
+        self.work = [scales.LinearScaleRestart(p.linear, p.resident, row, policy=POLICY)
+                     for p, row in zip(pairs, f.rows, strict=True)]
+        for p in pairs:
+            # A saturated index copy is still in scope but contributes no changed codes.
+            index = next(x for x in p.linear.cache.pins.values() if x.role == 'qsa_index')
+            index.methods[0].weight.data.fill_(127)
+            for pin in p.linear.cache.pins.values():
+                if pin.role == 'qkv':
+                    pin.methods[0].weight.data.view(-1)[:4] = torch.tensor([-128, 31, 32, 127])
+        # Even a self-consistent reduced selection cannot stand in for a full one.
+        from fault_injection.b3.service_combined_scales import _proof, preflight
+        for all_fields in (False, True):
+            missing = deepcopy(f.rows)
+            fields = missing[-1]['fields']
+            if all_fields:
+                fields.clear()
+            else:
+                fields.popitem()
+            missing[-1]['binding'] = _proof(missing[-1], f.ids[-1], WEIGHT_NAME)
+            with self.assertRaisesRegex(ValueError, 'COMBINED_WEIGHT_FIELDS'):
+                preflight(missing, f.owners, f.ids, WEIGHT_NAME, census=f.census, policy=POLICY)
+        self.assertTrue(all(w.attempted == 0 and w.resident.phase == 'idle' for w in self.work))
+        self.joint_cycle()
+
+    def joint_cycle(self):
+        from dcatpfi_tools.service_dedicated_gate import read_record, save
+        f = self.fixture
+        name = f.rows[0]['name']
+        spec = persistent_spec(name)
+        # The existing controller fixture passes NAME into ExpertWriteGroup.review.
+        # Only the routed ballot uses the W4 variant. The ingress holds the service key.
+        with patch.object(fixture, 'NAME', spec.routed_name):
+            ctrl, ctx = f.controller()
         tx = ctrl.column_commit
-        self.key = list(tx.group.restart_key[:4])
+        self.key = [ctx.service, ctx.owner, ctx.generation, name]
+        self.assertEqual(tx.group.name, spec.routed_name)
+        self.assertEqual(tx.group.restart_key, (*spec.routed_key(self.key), ctx.prefix))
+        if name != spec.routed_name:
+            hold = ctrl.gate.root / 'hold'
+            save(hold, dict(read_record(hold), key=self.key))
         op = tx.group.operation
         self.epoch = dict(key=self.key, operation=op)
         from fault_injection.b3.service_composite import CompositeSession
@@ -196,12 +268,24 @@ class ScaleRestart(unittest.TestCase):
         self.addCleanup(lambda: file.chmod(0o600) if file.exists() else None)
         grant = resident_tests.ResidentCases.grant(
             NS(owners=residents, boots=ctrl.boots, file=file, view=dict(identity=f.ids),
-               rows=f.rows, census=f.census), SCALE_NAME)
+               rows=f.rows, census=f.census), spec.routed_name)
 
+        # A routed-only permit cannot authorize W8, including the older W4-only alias.
+        with self.assertRaisesRegex(ValueError, 'SCALE_RESTART_GRANT'):
+            RestartScales(self.work[0], ctx, op, grant, self.group)
+        old = grant
+        grant = joint_grant(file, self.group)
+        self.assertEqual(set(json.loads(file.read_bytes())['targets']), {name})
+        for bad in (dict(grant, site=old['site']), dict(grant, witnesses=old['witnesses']),
+                    dict(grant, boots=old['witnesses']), dict(grant, permit=old['permit'])):
+            with self.assertRaisesRegex(ValueError, 'SCALE_RESTART_GRANT'):
+                RestartScales(self.work[0], ctx, op, bad, self.group)
+        self.assertTrue(all(w.attempted == 0 and w.resident.phase == 'idle' for w in self.work))
         policies = [RestartScales(w, ctx, op, grant, self.group) for w in self.work]
+        self.assertTrue(all(list(p.key) == self.key for p in policies))
         sessions = [CompositeSession(p.plan(), w.linear.runner) for p,w in zip(policies, self.work)]
         def step(session, phase, context=ctx, token=op):
-            return session.step(phase, context.stamp(), SCALE_NAME, operation=token)['branches']
+            return session.step(phase, context.stamp(), name, operation=token)['branches']
 
         with self.assertRaisesRegex(ValueError, 'SCALE_RESTART_TRANSITION'):
             step(sessions[0], 'drained', token='foreign')
@@ -210,12 +294,27 @@ class ScaleRestart(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'RESTART_GROUP'):
             policies[0].vote(ready[:-1], as_group(tx.group))
         self.assertTrue(all(w.attempted == 0 and w.resident.phase == 'proposal' for w in self.work))
+        # Validate even after preparation. Keep the original permit for the remaining fixture.
+        with patch('fault_injection.b3.service_admission.permit', return_value=old['permit']):
+            with self.assertRaisesRegex(ValueError, 'SCALE_RESTART_GRANT'):
+                policies[0].check_grant(residents[0],ctx,spec.routed_name,op,grant)
+        with self.assertRaisesRegex(ValueError, 'SCALE_RESTART_GRANT'):
+            policies[0].check_grant(residents[1],ctx,spec.routed_name,op,grant)
+        self.assertTrue(all(w.attempted == 0 and w.resident.phase == 'proposal' for w in self.work))
         votes = resident_tests.wire([p.vote(ready, as_group(tx.group)) for p in policies])
         tx.prepare(votes)
         routed = resident_tests.wire([p.commit_owner(votes) for p in policies])
         tx.wrote(routed)
         for p in policies:
             p.accept(routed)
+        originals = {}
+        if name == WEIGHT_NAME:
+            for w in self.work:
+                for pin in w.entries.values():
+                    m = pin.methods[0]
+                    originals[id(m)] = (m.weight.int(), bytes_of(m.weight_scale), bytes_of(m.weight_scale_fp32))
+            self.assertTrue(originals)
+            self.assertTrue(all(sum(layer['changed_codes'] for layer in r['layers']) > 0 for r in routed))
         off = replace(ctx, action='disable')
         applied, attached, stops, stopped = [], [], [], []
         # Four isolated Worker processes are represented by four nested
@@ -234,6 +333,24 @@ class ScaleRestart(unittest.TestCase):
             attached.append(row['expert'])
         tx.attached(attached)
         self.check(applied, phase='applied', prepared=ready)
+        if name == WEIGHT_NAME:
+            for w in self.work:
+                self.assertEqual({p.path+'.weight' for p in w.entries.values()}, set(w.receipt['fields']))
+                self.assertEqual(sum(s['unchanged_blocks'] for s in w.blocks.values()), 1)
+                for pin in w.entries.values():
+                    m = pin.methods[0]
+                    before, scale_fp, derived_fp = originals[id(m)]
+                    expected = (before + spec.linear.gain).clamp(-128, 127).to(torch.int8)
+                    self.assertTrue(torch.equal(m.weight, expected))
+                    self.assertEqual(w.blocks[pin.path+'.weight']['changed_codes'],
+                                     int(torch.count_nonzero(before != expected)))
+                    self.assertEqual((bytes_of(m.weight_scale), bytes_of(m.weight_scale_fp32)),
+                                     (scale_fp, derived_fp))
+            self.assertTrue(all(tuple(r.binding) == spec.routed_key(self.key) for r in residents))
+            block = next(iter(applied[-1]['blocks'].values()))
+            for key, value in [('written_blocks', 99), ('versions', -1), ('changed_codes', False)]:
+                with patch.dict(block, {key:value}), self.assertRaisesRegex(ValueError, 'CODE_BLOCKS'):
+                    self.check(applied, phase='applied', prepared=ready)
         self.assertEqual(routed, tx.applied)
         self.assertTrue(all(a['routed']['binding'] != b['applied_binding']
                             for a, b in zip(applied, routed, strict=True)))
@@ -242,7 +359,7 @@ class ScaleRestart(unittest.TestCase):
             self.assertEqual(session.status()['key'],self.key)
             p.stopping(off, 'off')
             step(session, 'drained', off, 'off')
-            result = session.step('applied', off.stamp(), SCALE_NAME, operation='off')
+            result = session.step('applied', off.stamp(), name, operation='off')
             self.assertTrue(session.isolated and result['stopped'] and result['restart_required'])
             self.assertFalse(result['restored'] or result['release_allowed'])
             stops.insert(0,result['branches']['expert'])

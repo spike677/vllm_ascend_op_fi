@@ -1,6 +1,8 @@
 """One CPU runner per member with pinned W8 projections and packed W4 experts."""
+from contextlib import ExitStack
 import inspect
 import json
+import os
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -211,6 +213,134 @@ class ScaleScope(unittest.TestCase):
         c.failure = dict(pending.exception.stop, evidence=ev)
         c.gate.abort(pending.exception)
         return rows
+
+    def joint_fixture(self):
+        """Run both CPU branches and stop before the controller latches isolation."""
+        from test_ep_column_call import Replay
+        from test_ep_resident import wire
+        from test_scale_restart import joint_grant
+        from dcatpfi_tools import service_ep_scale as ep
+        from dcatpfi_tools.service_ep_resident import as_group
+        from fault_injection.b3.service_composite import CompositeSession
+        from fault_injection.b3.service_scale_plan import RestartScales
+        from fault_injection.b3.service_scale_restart import LinearScaleRestart
+
+        c, on = self.controller()
+        tx = c.column_commit
+        plan = scales.declare_restart(c, self.rows, on, policy=POLICY)
+        file = c.gate.root / 'permit.json'
+        self.enterContext(patch.dict(os.environ, DCAT_SERVICE_TRIAL_FILE=str(file)))
+        self.addCleanup(lambda: file.chmod(0o600) if file.exists() else None)
+        group = dict(owners=self.owners, identities=self.ids, rows=self.rows, census=self.census)
+        grant = joint_grant(file, group)
+        enable = tx.group.operation
+        policies, sessions = [], []
+        for (q, r), row in zip(self.pairs, self.rows, strict=True):
+            local = q.identity['tp'].index(q.identity['rank'])
+            for (role, _), pin in q.cache.pins.items():
+                if role in ('qkv', 'qsa_index'):
+                    module = pin.methods[0]
+                    module.weight_scale.data.fill_(1 if role == 'qsa_index' else 2 + local)
+                    module.weight_scale_fp32.data.copy_(module.weight_scale)
+            policy = RestartScales(LinearScaleRestart(q, r, row, policy=POLICY), on, enable, grant, group)
+            policies.append(policy)
+            sessions.append(CompositeSession(policy.plan(), q.runner))
+
+        prepared = wire([s.step('drained', on.stamp(), NAME, operation=enable)['branches']['linear']
+                         for s in sessions])
+        votes = wire([p.vote(prepared, as_group(tx.group)) for p in policies])
+        tx.prepare(votes)
+        routed = wire([p.commit_owner(votes) for p in policies])
+        tx.wrote(routed)
+        for p in policies:
+            p.accept(routed)
+        active, stacks = [], []
+        for s, p in zip(sessions, policies, strict=True):
+            stack = self.enterContext(ExitStack())
+            stacks.append(stack)
+            ops = p.resident.inventory.ops
+            for attr in (ep.GMM, 'npu_moe_token_unpermute'):
+                stack.enter_context(patch.object(ops, attr, getattr(ops, attr, None), create=True))
+            Replay(p.resident.reader, stack)
+            active.append(s.step('applied', on.stamp(), NAME, operation=enable)['branches'])
+        tx.attached(wire([r['expert'] for r in active]))
+        off, op = replace(on, action='disable'), 'joint-close'
+        c.current = dict(key=list(tx.group.restart_key[:4]))
+        c.pinned = dict(site=grant['site'], witnesses=grant['witnesses'], column_decision=tx.attachments)
+        save(c.gate.root/'hold', dict(service=off.service, operation=op, key=c.current['key'],
+                                     action=off.action, stage='applied'))
+        stopped = []
+        for p, s, ident, stack in reversed(list(zip(policies, sessions, self.ids, stacks, strict=True))):
+            p.stopping(off, op)
+            s.step('drained', off.stamp(), NAME, operation=op)
+            result = s.step('applied', off.stamp(), NAME, operation=op)
+            stopped.insert(0, dict(**off.stamp(), operation=op, stage='applied', name=NAME,
+                                  site=grant['site'], rank=ident['rank'], boot=ident['boot'],
+                                  engine=ident['replica']['engine'], ok=True, synchronized=True,
+                                  binding=None, recovery_required=True,
+                                  encoder=dict(request_inputs=0, caches=dict(encoder_outputs=0)), **result))
+            stack.close()
+        return dict(plan=plan, ctx=off, operation=op, receipts=wire(stopped), prepared=prepared,
+                    applied=wire([r['linear'] for r in active]), rows=self.rows)
+
+    def test_joint_terminal_requires_both_groups_and_preserves_the_hold(self):
+        args = self.joint_fixture()
+        c, tx = args['plan'].controller, args['plan'].transaction
+        hold = (c.gate.root/'hold').read_bytes()
+        receipts = args['receipts']
+        stop = scales.verify_joint_stop(**args)
+        self.assertEqual(stop['members'], list(tx.members))
+        self.assertEqual(stop['readbacks'], tx.readbacks)
+        self.assertNotEqual(stop['readbacks'], stop['measured'])
+        self.assertEqual(stop['joint_receipts'], fingerprint(receipts))
+        for key in ('stop_proven', 'routed_stop_proven', 'linear_stop_proven', 'codes_unchanged_verified',
+                    'restart_required', 'isolation_required', 'recovery_required'):
+            self.assertIs(stop[key], True)
+        for key in ('traffic_released', 'release_allowed', 'restart_authorized', 'qualification_granted',
+                    'counts_as_online_clean', 'recovery_proven', 'cache_recovery_proven'):
+            self.assertIs(stop[key], False)
+        self.assertIsNone(stop['actual_consumption'])
+
+        def rejected(**changed):
+            with self.assertRaises(ValueError):
+                scales.verify_joint_stop(**dict(args, **changed))
+
+        for key in ('receipts', 'rows', 'prepared', 'applied'):
+            with self.subTest(missing=key):
+                rejected(**{key: args[key][:-1]})
+        rejected(receipts=receipts[2:] + receipts[:2])
+        rejected(ctx=replace(args['ctx'], generation=args['ctx'].generation + 1))
+        last = receipts[-1]
+        linear = last['branches']['linear']
+        for key, value in (('release_allowed', True), ('recovery_proven', True), ('stopped', False),
+                           ('partial_write', True), ('synchronized', False), ('engine', 0),
+                           ('traffic_released', True), ('boot', 'replacement'),
+                           ('branches', dict(expert=last['branches']['expert']))):
+            with self.subTest(key=key), patch.dict(last, {key: value}):
+                rejected()
+        with patch.dict(last['encoder'], request_inputs=1):
+            rejected()
+        routed_only = {str(row['rank']): row['sites'][NAME]['witness'] for row in self.rows}
+        with patch.dict(c.pinned, witnesses=routed_only):
+            rejected()
+        with patch.dict(linear, partial_write=True):
+            rejected()
+        with patch.dict(linear['readback'], codes={}):
+            rejected()
+        with patch.dict(args['applied'][0]['routed'], initial='0'*64):
+            rejected()
+        with patch.dict(last['branches']['expert'], readback=fingerprint(tx.applied[-1])):
+            rejected()
+        with patch.dict(tx.applied[-1]['layers'][0], protected='0'*64):
+            rejected()
+        with patch.object(c.gate, 'inflight', 1):
+            rejected()
+        (c.gate.root/'open').touch()
+        rejected()
+        self.assertEqual(tx.phase, 'attached')
+        self.assertIsNone(c.failure)
+        self.assertEqual(hold, (c.gate.root/'hold').read_bytes())
+        self.assertTrue((c.gate.root/'open').exists())
 
     def test_predeclared_terminal_hold_never_grants_a_restart_or_recovery(self):
         c, on = self.controller()

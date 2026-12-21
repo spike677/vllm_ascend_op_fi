@@ -207,6 +207,9 @@ class CombinedModes(unittest.TestCase):
                 bridge.verify_prepared(prepared, {str(s['rank']): s for s in sites}, c.owners, name)
                 descriptor = dict(c.__dict__, active_discovery={str(s['rank']): s for s in sites},
                                   current=dict(key=status[0]['key']), held=prepared)
+                with self.assertRaisesRegex(ValueError, 'COMBINED_PLAN_MISSING'):
+                    bridge.reconcile(NS(**descriptor), deepcopy(status))
+                descriptor['_active_plan'] = bridge.service_plan(name, c.owners, sites)
                 samples = deepcopy(status)
                 summary = bridge.reconcile(NS(**descriptor), samples)
                 self.assertEqual(bridge.finish(NS(**descriptor), deepcopy(stopped)), summary)

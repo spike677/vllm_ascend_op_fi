@@ -3,18 +3,25 @@
 The reader and arithmetic checks live in test_composite_extensibility.
 Exercise the actual Worker plan here, without registering a new entry.
 """
+from types import SimpleNamespace as NS
 from unittest import TestCase
 from unittest.mock import patch
 
+import torch
+
+from dcatpfi_tools import service_dedicated_worker as dw
+from dcatpfi_tools.service_dedicated_gate import save
 from fault_injection.b3.service_catalogue import NORM
 from fault_injection.b3.service_composite import CompositeSession
-from fault_injection.b3.service_text_plan import text_plan
+from fault_injection.b3.service_text_plan import TextSession, text_plan
 from fault_injection.b3.service_text_replica import ReplicaText
 from fault_injection.b3.service_worker import Binding
 
 import test_composite_extensibility as composite
+import test_text_replica as text
 from test_composite_extensibility import NORMALIZE
-from test_text_replica import batch
+from test_service_replicas import group
+from test_text_replica import batch, framework_modules
 
 
 class Reuse(TestCase):
@@ -142,3 +149,134 @@ class Reuse(TestCase):
                 again.step('drained', stop, NORMALIZE, operation='clean')
                 self.assert_released(again.step('applied', stop, NORMALIZE, operation='clean'))
         self.assert_released(again.audit())
+
+
+class DedicatedRPC(TestCase):
+    """Use real permit, selection, binding and Worker RPC on a CPU replica."""
+
+    def setUp(self):
+        case = self.case = text.Replica()
+        self.addCleanup(case.doCleanups)
+        case.setUp()
+        rpc = self.rpc = dw.DedicatedWorker()
+        self.index = 3  # non-contiguous world rank in the second engine
+        x = rpc._dcat_service_identity = case.ids[self.index]
+        runner = self.runner = rpc.model_runner = case.runners[self.index]
+        runner.encoder_cache = NS(encoder_outputs={}, mm_features={})
+        runner.reset_encoder_cache = lambda: None
+        rpc.rank = x['replica']['worker_rank']
+        parallel = NS()
+        for axis in ('world', 'tp', 'dp', 'ep'):
+            members = group(x['replica'][axis], x['rank'])
+            setattr(parallel, 'get_'+axis+'_group', lambda members=members: members)
+        self.enterContext(framework_modules({'torch_npu': NS(), 'vllm.distributed.parallel_state': parallel}))
+        self.enterContext(patch.object(torch, 'npu', NS(synchronize=lambda: None), create=True))
+        self.enterContext(patch.object(dw, 'environment', return_value=case.temp.parent))
+        self.assertIs(rpc.dcat_service('identity', {})['identity'], x)
+        case.inv[self.index] = rpc._dcat_text
+        self.grant(NORMALIZE)
+
+    def grant(self, name, generation=1):
+        rows = self.case.grant(name)
+        boots = self.case.boots
+        record = self.rpc._dcat_text.resolve(name, boots)[0]
+        self.data = dict(boots=boots, name=name, site=record['site'], permit=record['permit'],
+                         witnesses={str(r['rank']): r['witness'] for r in rows})
+        self.stamp = dict(service=self.case.owners.service, owner='dcat-'+'a'*32, generation=generation)
+
+    def step(self, stage, *, disable=False, **kw):
+        stamp = dict(self.stamp, action='disable' if disable else 'enable')
+        op = stamp['action'] + str(stamp['generation'])
+        data = dict(self.data, stamp=stamp, operation=op, outcome=stamp['action'])
+        data.update(kw)
+        key = [stamp['service'], stamp['owner'], stamp['generation'], data['name']]
+        save(self.case.temp.parent / 'hold', dict(service=stamp['service'], stage=stage, key=key,
+                                                 operation=op, action=stamp['action']))
+        return self.rpc.dcat_visual_step(stage, data)
+
+    def start(self):
+        self.assertTrue(self.step('drained')['ready'])
+        row = self.step('applied')
+        self.assertTrue(row['armed'] and row['binding_verified'])
+        self.assertNotIn('branches', row)
+        self.assertTrue(self.step('verify')['binding_verified'])
+        return self.rpc._dcat_binding
+
+    def stop(self):
+        self.assertTrue(self.step('drained', disable=True)['ready'])
+        row = self.step('applied', disable=True)
+        self.assertTrue(row['restored'] and row['bytes_verified'])
+        self.assertTrue(self.step('verify', disable=True)['idle_audit'])
+        return row['final']
+
+    def test_rpc_matches_unwrapped_consumer_and_undo(self):
+        # Direct legacy binding with this exact inventory, input and reader.
+        baseline = self.runner.execute_model(batch())[0]
+        old, off = self.case.bind(NORMALIZE, self.index)
+        expected = self.runner.execute_model(batch())[0]
+        report = old.snapshot()
+        old.step('drained', off, NORMALIZE)
+        old.step('applied', off, NORMALIZE)
+        session = self.start()
+        self.assertIsInstance(session, CompositeSession)
+        self.assertIs(session.binding.ops, self.rpc._dcat_text)
+        self.assertTrue(torch.equal(self.runner.execute_model(batch())[0], expected))
+        self.assertFalse(torch.equal(baseline, expected))
+        row = self.rpc.dcat_service('status', dict(boots=self.case.boots))
+        self.assertEqual(row['report'], report)
+        self.assertEqual((report['readers'], report['padding']), (1, 1))
+        self.case.temp.chmod(0o600)
+        self.case.temp.unlink()
+        self.assertEqual(self.stop(), report)
+        self.assertTrue(torch.equal(self.runner.execute_model(batch())[0], baseline))
+
+    def test_rpc_reuse_rejects_stale_then_shares_generation_with_variance(self):
+        first = self.start()
+        self.stop()
+        self.assertIn('COMBINED_STALE', self.step('drained')['error'])
+        self.assertTrue(self.step('no_write')['no_write_proven'])
+        self.assertTrue(self.step('verify')['idle_audit'])
+        self.grant(NORMALIZE, 2)
+        self.assertIs(self.start(), first)
+        self.stop()
+        self.grant('b3.row30.norm_variance_over', 3)
+        self.assertIs(self.start(), first.binding)
+        self.stop()
+        self.grant(NORMALIZE, 3)
+        self.assertIn('COMBINED_STALE', self.step('drained')['error'])
+        self.assertTrue(self.step('no_write')['no_write_proven'])
+        self.assertTrue(self.step('verify')['idle_audit'])
+
+    def test_rpc_wrong_selection_and_compensation(self):
+        self.assertTrue(self.step('drained')['ready'])
+        session = self.rpc._dcat_binding
+        self.assertIsInstance(session, TextSession)
+        bad = self.step('applied', permit='wrong')
+        self.assertTrue(bad['refused'])
+        self.assertIn('TEXT_SELECTION_DRIFT', bad['error'])
+        self.assertTrue(self.step('rolled_back')['idle_audit'])
+        self.assertTrue(self.step('verify')['idle_audit'])
+        self.grant(NORMALIZE, 2)
+        self.assertTrue(self.step('drained')['ready'])
+        original = ReplicaText._bind
+        def incomplete(live, obj, slot, call):
+            if slot != '_project_qkv_gate':
+                original(live, obj, slot, call)
+        with patch.object(ReplicaText, '_bind', incomplete):
+            failure = self.step('applied')
+        self.assertTrue(failure['refused'])
+        self.assertIn('TEXT_PLAN_HOOKS', failure['error'])
+        self.assertIsNone(session.binding.live)
+        self.assertTrue(self.step('rolled_back')['restored'])
+        self.assertEqual(self.step('verify')['report'], dict(idle=True, pins=0))
+
+    def test_rpc_missing_plan_cannot_fall_back_to_unwrapped_install(self):
+        self.assertTrue(self.step('drained')['ready'])
+        session = self.rpc._dcat_binding
+        with patch.object(self.rpc, '_dcat_binding', session.binding):
+            failed = self.step('applied')
+        self.assertTrue(failed['refused'])
+        self.assertIn('TEXT_PLAN_MISSING', failed['error'])
+        self.assertIsNone(session.binding.live)
+        self.assertTrue(self.step('rolled_back')['idle_audit'])
+        self.assertTrue(self.step('verify')['idle_audit'])
