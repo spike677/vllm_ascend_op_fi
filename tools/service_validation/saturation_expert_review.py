@@ -55,9 +55,14 @@ def analyze(reports, *, owners, layout, epoch, paths, previous=None, k=None):
     """Counts are cumulative. delta is per wave and owner, including remote-only work."""
     group = owners.members
     tracks, k = _replay(reports, owners, layout, epoch, paths, k)
-    common = reports[0]['replayed_steps']
     if previous is not None:
         _replay(previous, owners, layout, epoch, paths, k)
+    return stream_evidence(reports, tracks, group, layout, epoch, paths, previous, k)
+
+
+def stream_evidence(reports, tracks, group, layout, epoch, paths, previous, k):
+    """Use only after _replay verified the mode, placement and every stream."""
+    common = reports[0]['replayed_steps']
     distribution, delta = [], []
     for j, (rank, r) in enumerate(zip(group, reports, strict=True)):
         old = previous[j] if previous is not None else None

@@ -76,6 +76,53 @@ def bound_reads(reports, qsa, previous, *, owners, layout, epoch, paths, k, mode
                 remote_to_idle=[r['remote_to_idle'] for r in reports], change_on_all_paths=not missing)
 
 
+def _shared_prefix(reports, previous, common):
+    """Only a byte-bounded continuation of a verified wave can use stream evidence."""
+    require(previous and common > 0 and len(reports)==len(previous), 'BOUND_PREFIX')
+    for r,old in zip(reports,previous,strict=True):
+        n=len(r['records'])
+        require(common==old['replayed_steps']==r['replayed_steps'] and
+                0<common<=old['steps']<r['steps'] and not r['sample_complete'] and
+                r['records'][:len(old['records'])]==old['records'] and
+                (n==r['steps'] or (n==len(old['records']) and
+                 r.get('detail_limit') in ('EP_LAYER_RAW','EP_LAYER_BUDGET','EP_PAGE_DATA','EP_PAGE_BUDGET'))),
+                'BOUND_PREFIX')
+
+
+def shared_continuation(reports,qsa,previous,prefix,*,owners,layout,epoch,paths,k,mode):
+    """No extrapolation of the joint-slot count past the last fully paired observation."""
+    require(mode=='shared_int8' and prefix and prefix.get('mode')==mode and
+            prefix['epoch']==epoch and prefix['placement']==layout.identity and
+            all(prefix['expert_joint_slots']), 'BOUND_SHARED_WITNESS')
+    common=prefix['steps']
+    _shared_prefix(reports,previous,common)
+    tracks,k=routed._replay(reports,owners,layout,epoch,paths,k,mode=mode)
+    stream=routed.stream_evidence(reports,tracks,owners.members,layout,epoch,paths,previous,k)
+    require(stream['after_prefix']['steps']>0 and all(
+        row['steps']>0 and row['readers']>0 and row['hits']>0 and row['changed']>0
+        for row in stream['delta']), 'BOUND_SHARED_PROGRESS')
+    for r,linear_report,layers in zip(reports,qsa,tracks,strict=True):
+        axis=linear_report['replica_axis']
+        source=axis['steps']
+        require(not axis['omitted'] and len(source)+axis['dummy']==r['steps'] and
+                all(s['local_tokens']==sum(sum(t['counts']) for t in source)
+                    for s in r['stream']), 'BOUND_SHARED_AXIS')
+        for visits in layers:
+            frames=[v['frame'] for v in visits if not v['frame']['dummy']]
+            require(len(frames)<=len(source) and all(not f['profile'] and all(
+                    f[key]==t[key] for key in ('counts','requests','slots'))
+                    for f,t in zip(frames,source[:len(frames)],strict=True)), 'BOUND_LOCAL_SOURCES')
+    return dict(epoch=epoch,placement=layout.identity,branch=stream['branch'],mode=mode,
+                admitted_roles=stream['admitted_roles'],steps=stream['steps'],replayed_steps=common,
+                retained_steps=[len(t['records']) for t in reports],sample_complete=False,
+                detail_limit=[r.get('detail_limit') for r in reports],
+                after_prefix=stream['after_prefix'],delta=stream['delta'],
+                changed=[r['changed'] for r in reports],reads=[r['readers'] for r in reports],
+                remote_to_idle=[r['remote_to_idle'] for r in reports],
+                expert_joint_slots=None,paired_prefix_joint_slots=prefix['expert_joint_slots'],
+                change_on_all_paths=prefix['change_on_all_paths'] and stream['change_on_all_paths'])
+
+
 def restore_prefix(prepared, final):
     """A compacted receipt references its own applied.final, never another query."""
     restored = []
@@ -213,6 +260,7 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
     old_qsa = old_ep = None
     observed, waves = [], []
     shared_effect=[]
+    paired_prefix=None
     prior=[0,0]
     for i, indices in enumerate(schedule):
         responses = response('wave-'+str(i), indices)
@@ -236,14 +284,28 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
             require(sum(map(len, domains)) <= requests, 'COMBINED_REQUEST_SAMPLE')
         else:
             check_routing(domains, requests)
-        distribution = (bound_reads(expert, qsa, old_ep, **options) if bound else
-                        routed.analyze(expert, previous=old_ep, **options))
-        if contract['mode']=='shared_int8':
-            now=[sum(a[2] for row in qsa for step in row['replica_axis']['steps']
-                     for a in step.get('shared_fields',{}).values()),sum(distribution['expert_joint_slots'])]
-            delta=[v-p for v,p in zip(now,prior,strict=True)]
-            require(all(x>=0 for x in delta) and (i!=0 or not any(now)), 'BOUND_SHARED_DELTA')
-            prior=now
+        shared=contract['mode']=='shared_int8'
+        complete=all(r['sample_complete'] for r in expert)
+        if bound and shared and not complete:
+            require(i>0 and all(prior),'BOUND_SHARED_WITNESS')
+            distribution=shared_continuation(expert,qsa,old_ep,paired_prefix,**options)
+        else:
+            distribution = (bound_reads(expert, qsa, old_ep, **options) if bound else
+                            routed.analyze(expert, previous=old_ep, **options))
+        if shared:
+            now=sum(a[2] for row in qsa for step in row['replica_axis']['steps']
+                    for a in step.get('shared_fields',{}).values())
+            delta=[now-prior[0],None]
+            prior[0]=now
+            if complete:
+                require(paired_prefix is None or paired_prefix['steps']==old_ep[0]['steps'],
+                        'BOUND_RESUMED_DETAIL')
+                paired_prefix=distribution
+                total=sum(distribution['expert_joint_slots'])
+                delta[1]=total-prior[1]
+                prior[1]=total
+            require(all(x is None or x>=0 for x in delta) and (i!=0 or not any(prior)),
+                    'BOUND_SHARED_DELTA')
             if i and len(indices)>1:
                 before_rows=response('shared-base-'+str(i),indices)
                 after_rows=response('shared-restored-'+str(i),indices)
@@ -283,7 +345,7 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
     require(doc(label+'-continuity') == proofs and doc(label+'-result') == expected, 'COMBINED_RESULT')
     extra={}
     if contract['mode']=='shared_int8':
-        first={k:next((w['wave'] for w in shared_effect if w[k]>0),None) for k in ('qsa_joint','expert_joint')}
+        first={k:next((w['wave'] for w in shared_effect if w[k] is not None and w[k]>0),None) for k in ('qsa_joint','expert_joint')}
         require(all(first.values()),'BOUND_SHARED_UNPROVEN')
         extra=dict(shared_effect=shared_effect,first_joint=first,first_wave_control=True)
     return dict(result, program=program, variant=name, public=public, generation=key[2], **extra,

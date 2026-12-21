@@ -22,6 +22,36 @@ class BoundCycles(unittest.TestCase):
                                            DCAT_DEDICATED_DP='isolated-q4-2x1'))
         env.pop('DCAT_DEDICATED_TASK', None)
 
+    def test_joint_witness_needs_stable_common_prefix(self):
+        from tools.service_validation import combined_review as review
+        previous, opts = reports(1)
+        current, _ = reports(3, clipped=True)
+        review._shared_prefix(current, previous, 1)
+        later, _ = reports(5, clipped=True)
+        review._shared_prefix(later, current, 1)
+        for early, late, n in (([],current,1), (previous,current,0), (previous,current,2),
+                               (previous,current[:-1],1), (current,current,1)):
+            with self.assertRaisesRegex(ValueError,'BOUND_PREFIX'):
+                review._shared_prefix(late, early, n)
+        for key,value in (('detail_limit',None),('detail_limit','unknown'),
+                          ('replayed_steps',0),('records',[]),('sample_complete',True)):
+            bad = deepcopy(current)
+            bad[1][key] = value
+            with self.assertRaisesRegex(ValueError,'BOUND_PREFIX'):
+                review._shared_prefix(bad, previous, 1)
+        bad = deepcopy(current)
+        bad[0]['records'][0] += 'stale'
+        with self.assertRaisesRegex(ValueError,'BOUND_PREFIX'):
+            review._shared_prefix(bad, previous, 1)
+        # Stream totals cannot supply the missing paired witness.
+        proof = dict(mode='shared_int8', epoch=opts['epoch'], placement=opts['layout'].identity,
+                     steps=1, expert_joint_slots=[1,1])
+        for mode, prefix in (('saturation',proof), ('shared_int8',None),
+                             ('shared_int8',dict(proof,epoch='stale')),
+                             ('shared_int8',dict(proof,expert_joint_slots=[1,0]))):
+            with self.assertRaisesRegex(ValueError,'BOUND_SHARED_WITNESS'):
+                review.shared_continuation(current, [], previous, prefix, mode=mode, **opts)
+
     def test_exercise_is_not_a_product_task(self):
         entry = read_trial(BOUND)
         self.assertEqual(tuple(entry['EXERCISES']), worker.scope())
