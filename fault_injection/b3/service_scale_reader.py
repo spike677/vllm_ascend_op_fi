@@ -47,8 +47,9 @@ class LinearScaleReader(BoundDispatch):
     """
     def __init__(self, work, *, key, operation):
         require(type(work) is LinearScaleRestart and work.phase == 'applied'
-                and tuple(key) == work.key and type(key[2]) is int
-                and key[3] == SCALE_NAME and operation == work.operation, 'SCALE_READER_ACTIVATION')
+                and type(key) in (tuple, list) and tuple(key) == work.key and type(key[2]) is int
+                and key[3] == SCALE_NAME and type(operation) is str and operation == work.operation,
+                'SCALE_READER_ACTIVATION')
         q = work.linear
         target = q.targets[SCALE_NAME]
         row = work.receipt
@@ -65,6 +66,8 @@ class LinearScaleReader(BoundDispatch):
                          target.scope.ticket, target=target)
         self.work, self.target, self.ops = work, target, q.ops
         self.key, self.operation = work.key, operation
+        self.rank, self.resident = row['rank'], work.resident
+        self.routed = status['routed']
         self.binding, self.preparation = row['binding'], work.preparation
         self.readback = status['readback']
         self.bound = {p.path: (k, p) for k, p in work.entries.items()}
@@ -75,10 +78,18 @@ class LinearScaleReader(BoundDispatch):
         w, q = self.work, self.work.linear
         require(w.phase == 'applied' and w.key == self.key and w.operation == self.operation
                 and w.preparation == self.preparation and w.receipt['binding'] == self.binding
+                and self.identity['rank'] == w.receipt['rank'] == self.rank
                 and q.targets[SCALE_NAME] is self.target and self.target.inventory is q
                 and q.identity is self.identity and q.epoch == self.identity['boot'] == self.epoch
                 and q.runner is self.runner and q.cache is self.cache and q.ops is self.ops
                 and not self.cache.revoked, 'SCALE_READER_GENERATION')
+        # A standalone W8 rehearsal cannot become a combined run in place.
+        r = self.resident
+        require(w.resident is r and w.routed == self.routed and (
+                self.routed is None and r.phase == 'idle' and r.binding is None or
+                self.routed is not None and r.phase == 'attached' and r.binding == list(self.key)
+                and r.reader.owner.group == self.routed['group']
+                and r.reader.owner.operation == self.operation), 'SCALE_READER_ROUTED')
 
     def begin(self, pins=()):
         self._live()
@@ -114,7 +125,7 @@ class LinearScaleReader(BoundDispatch):
                  physical=self.rows[path], sha256=self.readback['scales'][path + '.weight_scale']['sha256'])
                  for path, count in self.reads.items()}
         return dict(result, key=list(self.key), operation=self.operation, boot=self.epoch,
-                    rank=self.identity['rank'], binding=self.binding, preparation=self.preparation,
+                    rank=self.rank, binding=self.binding, preparation=self.preparation,
                     cpu_qmm=reads, readback_digest=fingerprint(self.readback),
                     restart_required=True, isolation_required=True, restart_authorized=False,
                     release_allowed=False, recovery_proven=False, counts_as_online_clean=False,
