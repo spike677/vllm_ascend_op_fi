@@ -42,7 +42,18 @@ if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$pro
     export DCAT_DP_WEIGHT_LAYERS="$layers"
   fi
   [[ "$2" == q4 ]]
-  export DCAT_DEDICATED_TASK="$protocol"
+  # The new fixture exercises the installed service default. The explicit
+  # combined continuity exercise retains its single-name task.
+  if [[ "$protocol" == q4-combined ]]; then
+    exercise="$(python -I -c "import json;print(json.load(open('/trial/profile.json'))['exercise'])")"
+    case "$exercise" in
+      q4-saturation-continuity-v1) export DCAT_DEDICATED_TASK="$protocol" ;;
+      q4-bound-cycles-v1) [[ -z "${DCAT_DEDICATED_TASK+x}" ]] ;;
+      *) exit 2 ;;
+    esac
+  else
+    export DCAT_DEDICATED_TASK="$protocol"
+  fi
 fi
 if [[ "$protocol" == kv-address || "$protocol" == tp-sum || "$protocol" == projection-reload || "$protocol" == qsa-snapshots || "$protocol" == qsa-production || "$protocol" == qsa-readers || "$protocol" == qsa-boundary || "$protocol" == q4-w13-snapshots || "$protocol" == q4-grouped-scale || "$protocol" == q4-grouped-activation || "$protocol" == q4-grouped-reference ]]; then
   [[ "$protocol" == kv-address || "$protocol" == tp-sum || "$2" == q4 ]]

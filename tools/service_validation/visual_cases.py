@@ -168,6 +168,8 @@ DIRECT_NAMES = ('b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruptio
 
 
 SATURATION_SOAK = 'q4-saturation-continuity-v1'
+BOUND_CYCLES = 'q4-bound-cycles-v1'
+BOUND_NAMES = ('b3.row9.quant_saturation', 'b3.row20.input_buffer_swap', 'b3.row11.activation_requant')
 
 
 def saturation_waves(registry):
@@ -194,6 +196,9 @@ def saturation_request(doc, index):
 
 
 def direct_targets(task, names, exercise):
+    if exercise == BOUND_CYCLES:
+        require(task == 'q4-combined' and tuple(names) == BOUND_NAMES, 'BOUND_TARGETS')
+        return list(names)
     if exercise == SATURATION_SOAK:
         if task == 'q4-combined':
             require(list(names)==['b3.row9.quant_saturation'], 'COMBINED_TARGET')
@@ -284,6 +289,28 @@ def route_hashes(doc):
             for i in range(8)]
     require(len(set(hashes))==8,'ROUTE_INPUTS')
     return [[hashes[i] for i in wave] for wave in route_waves()]
+
+
+def bound_waves(name):
+    """Short differential probes. Client batches are not scheduler observations."""
+    require(name in BOUND_NAMES, 'BOUND_NAME')
+    if name == BOUND_NAMES[1]:
+        # Keep both full/truncated pairs flanking a single-source probe.
+        first, middle, last = previous_samples()
+        return [first, middle[:1], last]
+    return route_waves()[:3]
+
+
+def bound_request(doc, name, index):
+    require(name in BOUND_NAMES, 'BOUND_NAME')
+    if name == BOUND_NAMES[1]:
+        return previous_request(doc[index], index)
+    return route_request(doc, index)
+
+
+def bound_hashes(doc, name):
+    return [[hashlib.sha256(json.dumps(bound_request(doc, name, i), sort_keys=True).encode()).hexdigest()
+             for i in wave] for wave in bound_waves(name)]
 
 # Only linear text is a witness for position clipping. Avoid MRoPE image
 # positions and use distinct leading text so warm-up cannot supply this prefix.

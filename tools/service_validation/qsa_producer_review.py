@@ -1125,6 +1125,7 @@ def review(folder, *, interrupted=False):
             from . import projection_numeric
             require(not focus and not interrupted,'NUMERIC_ONLY')
         combined=task=='q4-combined'
+        bound_cycles=combined and profile.get('exercise')=='q4-bound-cycles-v1'
         require(task in ('q4-combined','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation',
                          'q4-grouped-reference','v41-queries','v41-batched-queries','qsa-snapshots','v41-snapshots','v41-shared-reference',
                          'v41-shared-snapshots','v41-shared-inputs','v41-batched-shared','v41-ep-inputs','v41-batched-routed','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-ep-routes','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent'),'TASK')
@@ -1155,7 +1156,7 @@ def review(folder, *, interrupted=False):
         grouped=packets or w13 or activation or reference or task=='q4-grouped-scale'
         is_reader=task=='qsa-readers'
         boundary=task=='qsa-boundary'
-        units=(*ReaderStep.units,'producer') if replicated or boundary else ReaderStep.units if is_reader else ('producer',)
+        units=(*ReaderStep.units,'producer') if replicated or boundary or bound_cycles else ReaderStep.units if is_reader else ('producer',)
         NAMES=PRODUCER_NAMES+READERS if replicated or boundary else READERS if is_reader else PRODUCER_NAMES
         if grouped:
             from fault_injection.b3.service_expert_binding import NAMES,ACTIVATIONS,FILTER,verify_record as verify_group
@@ -1225,16 +1226,24 @@ def review(folder, *, interrupted=False):
         contracts=[v for v in defs['contracts'] if v['unit'] in units]
         if combined:
             from . import combined_review, combined_trial
-            contracts=[v for v in contracts if v['row']==9]
             FILTER={}
-            NAMES=['b3.row9.quant_saturation']
-            require(profile.get('exercise')=='q4-saturation-continuity-v1' and not numeric
-                    and len(contracts)==1 and contracts[0]['public']=='quant.saturation'
-                    and contracts[0]['mode']=='saturation','COMBINED_CONTRACT')
+            if bound_cycles:
+                from dcatpfi_tools.b3_public_names import service_public_names
+                from dcatpfi_tools.service_combined import SUPPORTED
+                NAMES=list(SUPPORTED)
+                public={v['internal_name']:k for k,v in service_public_names().items()
+                        if v['internal_name'] in NAMES}
+                contracts=combined_trial.contracts(contracts,NAMES,public)
+            else:
+                contracts=[v for v in contracts if v['row']==9]
+                NAMES=['b3.row9.quant_saturation']
+                require(profile.get('exercise')=='q4-saturation-continuity-v1' and not numeric
+                        and len(contracts)==1 and contracts[0]['public']=='quant.saturation'
+                        and contracts[0]['mode']=='saturation','COMBINED_CONTRACT')
         if previous_packets:
             contracts=[v for v in contracts if v['mode']=='previous']
             require(len(contracts)==1 and contracts[0]['unit']=='borrowed_input','PREVIOUS_CONTRACT')
-        if previous_packets or layered:
+        if previous_packets or layered or bound_cycles:
             require(json.loads(read('check/previous-render.json'))==dict(
                 geometry_only=True,offset=17,image_tokens=64,lengths=[101,93,101,93,101,93,101]),
                 'PREVIOUS_RENDER')
@@ -1270,7 +1279,11 @@ def review(folder, *, interrupted=False):
                         and pre['argv'][pre['argv'].index('--shutdown-timeout')+1]=='40',
                         'ROUNDING_SCOPE')
         soak=None
-        if profile.get('exercise')=='q4-saturation-continuity-v1':
+        if bound_cycles:
+            from . import saturation_review
+            soak=combined_review.bound_plans(profile,json.loads(read('in/images.json')),
+                                             json.loads(read('check/bound-waves.json')))
+        elif profile.get('exercise')=='q4-saturation-continuity-v1':
             from . import saturation_review
             soak=saturation_review.plan(profile,json.loads(read('in/images.json')),
                                         json.loads(read('check/saturation-waves.json')))
@@ -1389,11 +1402,15 @@ def review(folder, *, interrupted=False):
             sites=[side['sites'][name] for side in api['sites']]
             if combined:
                 proof=combined_trial.selection(sites,owners,api['identity'],name)
-                require(proof==doc('combined-scope') and proof['manifest']==sha(plan)
+                selection=doc('combined-scope')
+                if bound_cycles:
+                    require(set(selection)==set(NAMES), 'BOUND_SELECTION')
+                    selection=selection[name]
+                require(proof==selection and proof['manifest']==sha(plan)
                         and all(s['binding']==permit['targets'][name][str(s['rank'])] for s in sites),
                         'COMBINED_SELECTION')
                 for cfe in (False,True):
-                    cycles.append(combined_review.cycle(doc,apis,permit,contract,cfe,owners,sites,proof,soak))
+                    cycles.append(combined_review.cycle(doc,apis,permit,contract,cfe,owners,sites,proof,soak[name] if bound_cycles else soak))
                 continue
             if replicated:
                 from fault_injection.b3.service_qsa_replicas import verify_sites
@@ -1429,6 +1446,10 @@ def review(folder, *, interrupted=False):
         if (combined_packets or previous_packets) and not soak:
             require(all(w.get('samples') for c in cycles for w in c['waves']),'EP_MISSING_SAMPLES')
         cycles.sort(key=lambda c:c['generation'])
+        if bound_cycles:
+            combined_trial.check_order([dict(c,name=c['variant'],entry=c['program']) for c in cycles])
+            require(doc('completed')['results']==[doc(('dcat-' if c['program']=='dcat' else 'cfe-')+
+                    c['public'].split('.')[-1]+'-result') for c in cycles], 'BOUND_COMPLETED')
         release=doc('release')
         if not interrupted:
             require(len(doc('completed')['results'])==release['completed'] and

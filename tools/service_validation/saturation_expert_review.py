@@ -6,7 +6,7 @@ from .ep_packet_review import canonical, routes
 from .ep_scale_review import count_routes
 
 
-def _replay(reports, owners, layout, epoch, paths, k):
+def _replay(reports, owners, layout, epoch, paths, k, *, mode='saturation'):
     group = owners.members
     require(len(reports) == len(group) == 2 and owners.tp == tuple((r,) for r in group)
             and layout.members == owners.ep and all(r.get('stream') and r['ticket'] and r['pins'] > 0
@@ -19,7 +19,7 @@ def _replay(reports, owners, layout, epoch, paths, k):
         require(all(rows[0] for rows in tracks), 'SATURATION_EP_FANOUT')
         k = len(tracks[0][0][0]['ids'][0])
     checked = layer_packets([dict(r, pending_join=True) for r in reports], layout, group,
-                            k=k, epoch=epoch, mode='saturation', paths=paths)
+                            k=k, epoch=epoch, mode=mode, paths=paths)
     require(canonical(checked) == canonical(reports), 'SATURATION_EP_JOIN')
     return tracks, k
 
@@ -131,10 +131,10 @@ def analyze(reports, *, owners, layout, epoch, paths, previous=None, k=None):
                 after_prefix=suffix, delta=delta)
 
 
-def last_read(previous, prepared, final, *, owners, layout, epoch, paths, k=None):
+def last_read(previous, prepared, final, *, owners, layout, epoch, paths, k=None, mode='saturation'):
     """Only empty DP steps are permitted after the query and before detach."""
-    tracks, k = _replay(final, owners, layout, epoch, paths, k)
-    _replay(previous, owners, layout, epoch, paths, k)
+    tracks, k = _replay(final, owners, layout, epoch, paths, k, mode=mode)
+    _replay(previous, owners, layout, epoch, paths, k, mode=mode)
     ready = []
     for rank, entry in zip(owners.members, prepared, strict=True):
         if 'report' in entry:
@@ -161,5 +161,5 @@ def last_read(previous, prepared, final, *, owners, layout, epoch, paths, k=None
             middle = dict(middle, frames=restored['frames'])
             del middle['frame_source']
         complete.append(middle)
-    _replay(complete, owners, layout, epoch, paths, k)
+    _replay(complete, owners, layout, epoch, paths, k, mode=mode)
     return final[0]['steps'] - previous[0]['steps']

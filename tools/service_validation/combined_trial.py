@@ -1,4 +1,4 @@
-"""Installed row-9 exercise. One key, two distinct counters, no implicit scope filter."""
+"""Installed composite exercises. One key, two distinct counters, no implicit scope filter."""
 if __package__:
     from . import visual_cases as cases
 else:  # Staged with dedicated_trial.py, outside the repository.
@@ -8,17 +8,52 @@ require = cases.require
 BRANCHES = ('qsa', 'expert')
 
 
+def contracts(reviewed, order, public):
+    from fault_injection.b3.service_combined_scope import temporary_contract
+    require(tuple(order) == cases.BOUND_NAMES and set(public) == set(order), 'BOUND_TARGETS')
+    expected = [dict(temporary_contract(n), public=public[n]) for n in order]
+    selected = [r for r in reviewed if r['name'] in order]
+    require(len(selected) == len(order) and all(r in selected for r in expected)
+            and [r['mode'] for r in expected] == ['saturation', 'previous', 'requant']
+            and [r['recovery'] for r in expected] == ['release_private', 'restore_borrowed_codes',
+                                                       'release_private'], 'BOUND_MANIFEST')
+    return expected
+
+
+def check_order(results):
+    """Validate each completed prefix before advancing to another activation."""
+    sequence = [(name, entry) for name in cases.BOUND_NAMES for entry in ('dcat', 'dcatpfi-registry')]
+    require(0 < len(results) <= len(sequence), 'BOUND_COUNT')
+    service = results[0]['owner']['key'][0]
+    last = 0
+    for row, (name, entry) in zip(results, sequence[:len(results)], strict=True):
+        active = row['owner']
+        key = active['key']
+        require(service and active['owner'] and type(key[2]) is int and key[2] > last
+                and key == [service, active['owner'], key[2], name]
+                and active['name'] == row['name'] == name and row['entry'] == entry
+                and row['audit'] is True and row['same_instance_combined'] is True,
+                'BOUND_SEQUENCE')
+        last = key[2]
+
+
 def selection(sites, owners, identities, name):
     from fault_injection.b3.service_combined_scope import preflight
     from dcatpfi_tools.service_dedicated_worker import COMBINED_SITE
+    location = COMBINED_SITE
+    if name != cases.BOUND_NAMES[0]:
+        from dcatpfi_tools.service_combined import site as combined_site
+        location = combined_site(name)
     require(len(owners.tp) == 2 and all(len(tp) == 1 for tp in owners.tp)
-            and all(site['site'] == COMBINED_SITE and site['binding'] == site['witness']
+            and all(site['site'] == location and site['binding'] == site['witness']
                     and site.get('reason') == 'ValueError SERVICE_READ_ONLY' and 'permit' not in site
                     for site in sites), 'COMBINED_PREGRANT')
     proof = preflight(sites, owners, identities, name)
     require(proof['scope']['qsa'] and proof['scope']['w13'] and all(
         gap['role'] == 'w2' and gap['reason'] == 'FUSED_SOURCE_UNEXPOSED'
         for gap in proof['missing']), 'COMBINED_SCOPE')
+    if name == cases.BOUND_NAMES[1]:
+        require(not proof['missing'] and proof['recovery'] == 'restore_borrowed_codes', 'BOUND_PREVIOUS_SCOPE')
     return proof
 
 
@@ -55,7 +90,79 @@ def wave(reply, opened):
     return result
 
 
-def finish(opened, clean, last, waves, *, registry):
+def _previous(report):
+    """Cross-check the actual request axis and both restored EP read operands.
+
+    The installed controller already replays the dispatch permutation and
+    recomputes each same-expert predecessor. Keep its digests and raw frames
+    in the original query, distinguishing local origins from remote consumers.
+    """
+    from fault_injection.b3.service_expert_layers import decode_layers
+    linear, ep = (report['branches'][k] for k in BRANCHES)
+    axis = linear['replica_axis']
+    layers = decode_layers(ep, report['rank'], ep['paths'])
+    require(not axis['omitted'] and ep['steps'] == len(layers[0]), 'BOUND_PREVIOUS_INCOMPLETE')
+    frames = [r['frame'] for r in layers[0] if not r['frame']['dummy']]
+    require(len(frames) == len(axis['steps']) and all(
+        all(f[k] == step[k] for k in ('requests', 'counts', 'slots'))
+        for f, step in zip(frames, axis['steps'], strict=True)), 'BOUND_PREVIOUS_AXIS')
+    eligible = sum(n > 1 for f in frames for n in f['counts'])
+    events = linear['events']
+    borrowed = events.get('borrowed_rows', 0)
+    require(events.get('eligible_pairs', 0) == eligible * len(linear['valid_rows'])
+            and 0 < borrowed == events.get('restored_rows') == sum(linear['changed_rows'].values())
+            and events['intact_pairs'] == linear['readers'], 'BOUND_QSA_RESTORE')
+    changed = dict(w13=0, w2=0)
+    adjacent = restored_bytes = 0
+    for layer in layers:
+        for visit in layer:
+            adjacent += visit['adjacent']
+            for role, read in zip(changed, visit['reads'], strict=True):
+                require(read['role'] == role and read['consumer_reads'] == 1 and read['source_intact'] is True
+                        and 0 <= read['changed'] == read['restored'] <= read['eligible'] == visit['adjacent'],
+                        'BOUND_EP_RESTORE')
+                changed[role] += read['changed']
+                if role == 'w2' and read['changed']:
+                    require(read.get('restored_packet_bytes', 0) > 0, 'BOUND_W2_RESTORE')
+                    restored_bytes += read['restored_packet_bytes']
+    totals = report['expert_totals']
+    require(adjacent == totals['adjacent'] and changed == totals['changed'] and min(changed.values()) > 0,
+            'BOUND_EP_PREVIOUS')
+    return dict(rank=report['rank'], eligible_requests=eligible, borrowed_restored=borrowed,
+                routed_adjacent=adjacent, changed_restored=changed, w2_restored_bytes=restored_bytes)
+
+
+def _short_proof(last, name, label, observed):
+    expected = cases.bound_waves(name)
+    reports = branch_reports(last, label)
+    require(len(observed) == len(expected) and observed[-1]['progress'] ==
+            cases.saturation_progress(reports, expert=label == 'expert'), 'BOUND_INCOMPLETE')
+    growth = []
+    for i, wave in enumerate(observed):
+        before = observed[i-1] if i else {k: [0]*len(reports) for k in ('hits', 'readers')}
+        hits, reads = ([y-x for x,y in zip(before[k],wave[k],strict=True)] for k in ('hits','readers'))
+        require(len(hits) == len(reads) == len(reports)
+                and all(0 <= h <= r for h,r in zip(hits,reads,strict=True)) and sum(reads) > 0,
+                'BOUND_READ_DELTA')
+        if sum(hits):
+            growth.append(i)
+    require(len(growth) >= 2, 'BOUND_NO_CONTINUATION')
+    proof = dict(probe=cases.BOUND_CYCLES, requested=[len(indices) for indices in expected],
+                 changed_waves=growth, final=observed[-1]['progress'], qualification_granted=False)
+    if label == 'qsa':
+        proof['shared'] = [r['routes'].get('shared', 0) for r in reports]
+        require(sum(proof['shared']) > 0, 'BOUND_SHARED')
+    elif name == cases.BOUND_NAMES[1]:
+        proof['previous'] = [_previous(r['value']['report']) for r in last['ranks']]
+    else:
+        changes = [r['value']['report']['expert_totals']['changed'] for r in last['ranks']]
+        require(all(c['w13'] > 0 and c['w2'] == 0 for c in changes) and last['combined']['missing'],
+                'BOUND_OPAQUE_W2')
+        proof['changed'] = changes
+    return proof
+
+
+def finish(opened, clean, last, waves, *, registry, bound=False):
     terminal = clean['evidence']['combined']
     ranks = [t['rank'] for t in terminal['members']]
     require(clean['recovery_proven'] is True and terminal == last['combined']
@@ -73,15 +180,23 @@ def finish(opened, clean, last, waves, *, registry):
                     'COMBINED_RESTORE')
     proof = {}
     deltas = {}
+    if bound:
+        name = opened['active_key']['key'][3]
+        require(terminal['key'] == opened['active_key']['key']
+                and terminal['operation'] == opened['evidence']['operation']
+                and (not terminal['missing']) == (name == cases.BOUND_NAMES[1]), 'BOUND_TERMINAL')
     for label in BRANCHES:
         observed = [w[label] for w in waves]
-        proof[label] = cases.saturation_proof(branch_reports(last, label), observed,
-                                             expert=label == 'expert', registry=registry)
+        if bound:
+            proof[label] = _short_proof(last, name, label, observed)
+        else:
+            proof[label] = cases.saturation_proof(branch_reports(last, label), observed,
+                                                 expert=label == 'expert', registry=registry)
         # Require the same multi-wave, two-member evidence as each original trial.
         counts = [[0, 0]] + [w['hits'] for w in observed]
         deltas[label] = [[y-x for x, y in zip(a, b, strict=True)] for a, b in zip(counts, counts[1:])]
         require(all(n > 0 for n in observed[-1]['hits'] + observed[-1]['readers'])
-                and sum(min(w) > 0 for w in deltas[label]) >= 2,
+                and (bound or sum(min(w) > 0 for w in deltas[label]) >= 2),
                 'COMBINED_CONTINUITY')
     return dict(waves=waves, owner=opened['active_key'], same_instance_combined=True,
                 both=True, continued=True, audit=True, selection={}, changed_read_deltas=deltas,

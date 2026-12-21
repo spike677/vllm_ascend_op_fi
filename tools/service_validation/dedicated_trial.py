@@ -38,6 +38,8 @@ EP_W13=PROFILE.get('protocol')=='q4-ep-w13-snapshots'
 EP_SHARED=PROFILE.get('protocol')=='q4-ep-shared'
 EP_STACK=PROFILE.get('protocol')=='q4-ep-stack'
 COMBINED=PROFILE.get('protocol')=='q4-combined'
+BOUND=PROFILE.get('exercise')==cases.BOUND_CYCLES
+require(not BOUND or COMBINED and 'DCAT_DEDICATED_TASK' not in os.environ,'BOUND_TASK')
 SOAK=PROFILE.get('exercise')==cases.SATURATION_SOAK
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
 EP_PREVIOUS=PROFILE.get('protocol')=='q4-ep-previous'
@@ -66,13 +68,17 @@ V41_QUERIES=V41_BATCH or EP_INPUTS or SHARED_INPUTS or SHARED_REFERENCE or SHARE
 PRODUCERS=COMBINED or DP_QUERIES or SNAPSHOTS or V41_QUERIES or GROUPED or BOUNDARY or READ_EDGES or PROFILE.get('protocol')=='qsa-production'
 TP2=TP_SUM or ADDRESS or RELOAD or (PRODUCERS and not (DP_EXPERT or DP_QUERIES))
 PRODUCTION_NAMES=()
-require(PRODUCERS==(os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-ep-routes','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent','q4-combined')),'PRODUCER_ENV')
+require(PRODUCERS==(BOUND or os.environ.get('DCAT_DEDICATED_TASK') in ('qsa-snapshots','v41-snapshots','v41-queries','v41-batched-queries','v41-batched-shared','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed','qsa-production','qsa-readers','qsa-boundary','q4-grouped-scale','q4-grouped-activation','q4-grouped-reference','q4-w13-snapshots','q4-ep-w13-snapshots','q4-ep-inputs','q4-ep-shared','q4-ep-all','q4-ep-previous','q4-ep-routes','q4-dp-queries','q4-ep-stack','q4-dp-scales','q4-dp-persistent','q4-combined')),'PRODUCER_ENV')
 if PRODUCERS:
     if COMBINED:
         import combined_trial
         from dcatpfi_tools.service_combined import saturation
-        require(SOAK and not V41 and not NUMERIC,'COMBINED_EXERCISE')
-        PRODUCTION_NAMES=(saturation(),)
+        require((SOAK or BOUND) and not V41 and not NUMERIC,'COMBINED_EXERCISE')
+        if BOUND:
+            from dcatpfi_tools.service_combined import names
+            PRODUCTION_NAMES=names()
+        else:
+            PRODUCTION_NAMES=(saturation(),)
         FILTER={}
     elif EP_PACKETS:
         from fault_injection.b3.service_expert_binding import EP_INPUTS as PRODUCTION_NAMES,EP_FILTER as FILTER
@@ -113,7 +119,7 @@ if PRODUCERS:
         from fault_injection.b3.service_qsa_prebound import PERSISTENT
         PRODUCTION_NAMES=PERSISTENT
     expected=dict(model='v41' if V41 else 'q4',operation='dedicated-visual',
-                  protocol=os.environ['DCAT_DEDICATED_TASK'])
+                  protocol='q4-combined' if BOUND else os.environ['DCAT_DEDICATED_TASK'])
     if not V41:
         expected['api_count']=1
     if DP_PERSISTENT:
@@ -337,7 +343,7 @@ def check():
         units=(*ReaderStep.units,'producer') if BOUNDARY or V41_QUERIES or DP_QUERIES else ReaderStep.units if READ_EDGES else ('producer',)
         if GROUPED:
             units=('producer','borrowed_input') if ACTIVATION else ('consumer_scale',)
-        if EP_PACKETS:
+        if EP_PACKETS or BOUND:
             units=(*ReaderStep.units,'producer')
         if SHARED_REFERENCE:
             from dcatpfi_tools.service_ep_reference import RoutedReference
@@ -355,10 +361,14 @@ def check():
         if COMBINED:
             from fault_injection.b3.service_combined_session import CombinedSession
             from dcatpfi_tools.service_combined import joined_status
-            reviewed=[r for r in reviewed if r['row']==9]
-            require(callable(CombinedSession.step) and callable(joined_status) and len(reviewed)==1
-                    and reviewed[0]['mode']=='saturation' and reviewed[0]['recovery']=='release_private'
-                    and PUBLIC=={saturation():'quant.saturation'},'COMBINED_MANIFEST')
+            require(callable(CombinedSession.step) and callable(joined_status),'COMBINED_MANIFEST')
+            if BOUND:
+                reviewed=combined_trial.contracts(reviewed,ORDER,PUBLIC)
+            else:
+                reviewed=[r for r in reviewed if r['row']==9]
+                require(len(reviewed)==1 and reviewed[0]['mode']=='saturation'
+                        and reviewed[0]['recovery']=='release_private'
+                        and PUBLIC=={saturation():'quant.saturation'},'COMBINED_MANIFEST')
         elif EP_ROUTES:
             from dcatpfi_tools.service_ep_route_call import RouteSession
             from dcatpfi_tools.service_ep_route import route_packets
@@ -445,6 +455,15 @@ def check():
         require(len(set(hashes))==len(hashes),'SOAK_INPUTS')
         save('saturation-waves',dict(protocol=cases.SATURATION_SOAK,hashes=hashes,
              dcat=cases.saturation_waves(False),registry=cases.saturation_waves(True)))
+    if BOUND:
+        images=cases.images()
+        for n in EXERCISES:
+            for i in {i for wave in cases.bound_waves(n) for i in wave}:
+                request=ChatCompletionRequest.model_validate(cases.bound_request(images,n,i))
+                require(request.return_token_ids and request.max_tokens==4 and request.temperature==0
+                        and request.ignore_eos and request.seed==42,'BOUND_REQUEST')
+        save('bound-waves',{n:dict(indices=cases.bound_waves(n),hashes=cases.bound_hashes(images,n))
+                            for n in EXERCISES})
     if ROUTE_WAVES:
         images=cases.images()
         for i in range(8):
@@ -471,7 +490,7 @@ def check():
             require(req.return_token_ids and req.max_tokens==4 and req.temperature==0,'DIRECT_REQUEST')
         tokenizer=DeepseekV41Tokenizer.from_pretrained('/model',local_files_only=True)
         save('direct-inputs',cases.direct_inputs(tokenizer))
-    if EP_PREVIOUS or EP_STACK:
+    if EP_PREVIOUS or EP_STACK or BOUND:
         from vllm.renderers.base import BaseRenderer
         save('previous-render',cases.previous_render(ChatCompletionRequest,BaseRenderer))
     if BOUNDARY:
@@ -531,7 +550,8 @@ def infer(label,indices,*,previous=False,variant=None):
     # Two distinct decode predecessors, a redirected store and a later reader.
     length=8 if ADDRESS else TEXT_LENGTH
     def one(index):
-        payload=(cases.saturation_request(images,index) if SOAK and label!='warmup'
+        payload=(cases.bound_request(images,variant,index) if BOUND and label!='warmup'
+                 else cases.saturation_request(images,index) if SOAK and label!='warmup'
                  else cases.text_request(index,length=length,variant=variant) if DP_TEXT else cases.route_request(images,index) if ROUTE_WAVES and label!='warmup'
                  else cases.direct_request(index) if DIRECT and label!='warmup'
                  else cases.boundary_request(images[index],index) if BOUNDARY and label!='warmup'
@@ -624,6 +644,7 @@ def authorize():
         save('cache-scope',dict(available=selected,blocked=blocked))
         require(selected,'CACHE_NO_BOUND_TARGETS')
     targets={}
+    scopes={}
     for n in selected:
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
@@ -641,7 +662,7 @@ def authorize():
             ids=snapshots[0]['identity']
             roster=Owners.bind(census,ids)
             proof=combined_trial.selection([records[str(r)] for r in roster.members],roster,ids,n)
-            save('combined-scope',proof)
+            scopes[n]=proof
         elif PRODUCERS:
             require(all(item.get('reason')=='ValueError SERVICE_READ_ONLY' and 'permit' not in item
                         for item in records.values()),'NO_PROJECTION_TARGET '+str([x.get('reason') for x in records.values()]))
@@ -684,6 +705,8 @@ def authorize():
             require(all(x.get('candidate_only') and x['reason']=='DP2_READ_ONLY' for x in records.values()),
                     'NO_VISUAL_TARGET')
         targets[n]={r:x['witness'] for r,x in records.items()}
+    if COMBINED:
+        save('combined-scope',scopes if BOUND else scopes[saturation()])
     grant=dict(scope='isolated-development',expires=int(time.time())+2950,
                boots={str(k):v for k,v in census['boots'].items()},targets=targets)
     raw=json.dumps(grant,sort_keys=True).encode()
@@ -721,9 +744,14 @@ def exercise(n,registry):
         samples=cases.route_waves()
     if SOAK:
         samples=cases.saturation_waves(registry)
+    if BOUND:
+        samples=cases.bound_waves(n)
+        expected_hashes=cases.bound_hashes(cases.images(),n)
     if DP_TEXT:
         samples=cases.text_waves(n)
     base=request(label+'-base',samples[0],previous=paired)
+    if BOUND:
+        require([x['input_sha256'] for x in base]==expected_hashes[0],'BOUND_BASE_DRIFT')
     def compare(phase,first):
         controls=[first]+[request(f'{label}-paired-{phase}-{i}',items)
                           for i,items in enumerate(samples) if i]
@@ -747,6 +775,8 @@ def exercise(n,registry):
         waves=[]
         for i,inputs in enumerate(samples):
             responses=request(label+'-wave-'+str(i),inputs,previous=paired)
+            if BOUND:
+                require([x['input_sha256'] for x in responses]==expected_hashes[i],'BOUND_INPUT_DRIFT')
             if SOAK:
                 images=cases.images()
                 hashes=[hashlib.sha256(json.dumps(cases.saturation_request(images,k),sort_keys=True).encode()).hexdigest()
@@ -791,7 +821,7 @@ def exercise(n,registry):
             for r in after['ranks']) and len(after['ranks'])==2,'RECOVERY')
     require([x['input_sha256'] for x in restored]==[x['input_sha256'] for x in base],'PAIR')
     if COMBINED:
-        result,proof=combined_trial.finish(opened,after,q,waves,registry=registry)
+        result,proof=combined_trial.finish(opened,after,q,waves,registry=registry,bound=BOUND)
         result.update(name=n,public=name,entry=prog,baseline=[x['tokens'] for x in base],
                       restored=[x['tokens'] for x in restored])
         save(label+'-continuity',proof)
@@ -1078,6 +1108,10 @@ def run():
                 for registry in ((False,) if NUMERIC else (False,True)):
                     require(proc.poll() is None and time.monotonic()-start<2670,'WINDOW')
                     done.append(exercise(name,registry))
+                    if BOUND:
+                        combined_trial.check_order(done)
+            if BOUND:
+                require(len(done)==2*len(cases.BOUND_NAMES),'BOUND_COUNT')
         idle('ending')
         save('completed',dict(run=RUN,results=done,plugin=False,qualification_granted=False))
     finally:

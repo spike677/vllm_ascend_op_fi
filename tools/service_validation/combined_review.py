@@ -1,4 +1,4 @@
-"""Replay the two consumers of one installed Q4 DP2/TP1 saturation session."""
+"""Replay same-service Q4 temporary sessions on the blue DP2/TP1 topology."""
 from dcatpfi_tools.records import section
 from dcatpfi_tools.service_combined import joined_status, verify_prepared
 from fault_injection.b3.environment import fingerprint
@@ -9,6 +9,62 @@ from . import combined_trial as trial, saturation_review as linear, saturation_e
 from .dedicated_review import check_members, require, switch
 from .ep_packet_review import canonical
 from .replica_projection_review import check_routing, engine_rows
+
+
+def bound_plans(profile, images, record):
+    cases = trial.cases
+    require(profile['protocol'] == 'q4-combined' and profile['api_count'] == 1
+            and profile['model'] == 'q4' and profile['exercise'] == cases.BOUND_CYCLES
+            and set(record) == set(cases.BOUND_NAMES), 'BOUND_PLAN')
+    plans = {}
+    for name in cases.BOUND_NAMES:
+        waves, hashes = cases.bound_waves(name), cases.bound_hashes(images, name)
+        require(record[name] == dict(indices=waves, hashes=hashes), 'BOUND_INPUTS')
+        # bound_hashes regenerates unparsed CLI payloads; indices can recur across waves.
+        wire = {}
+        for indices, digests in zip(waves, hashes, strict=True):
+            for i, digest in zip(indices, digests, strict=True):
+                require(wire.setdefault(i, digest) == digest, 'BOUND_REQUEST_CHANGED')
+        plans[name] = dict(bound=True, dcat=waves, registry=waves, hashes=wire)
+    return plans
+
+
+def bound_reads(reports, qsa, previous, *, owners, layout, epoch, paths, k, mode):
+    """Replay every source and physical return in the short multi-activation exercise."""
+    from .qsa_producer_review import validate_operand
+    tracks, k = routed._replay(reports, owners, layout, epoch, paths, k, mode=mode)
+    roles = ('w13', 'w2') if mode == 'previous' else ('w13',)
+    missing = []
+    for i, (r, linear_report) in enumerate(zip(reports, qsa, strict=True)):
+        axis = linear_report['replica_axis']
+        require(not axis['omitted'] and r['sample_complete'] and r['steps'] == r['replayed_steps'],
+                'BOUND_PREFIX')
+        if previous:
+            old = previous[i]
+            require(old['ticket'] == r['ticket'] and old['pins'] == r['pins']
+                    and old['records'] == r['records'][:len(old['records'])], 'BOUND_HISTORY')
+        if mode == 'previous' and linear_report['steps']:
+            validate_operand(linear_report, mode)
+        for path, visits in zip(paths, tracks[i], strict=True):
+            frames = [x['frame'] for x in visits if not x['frame']['dummy']]
+            require(len(visits) == r['steps'] and len(frames) == len(axis['steps']) and all(
+                not f['profile'] and all(f[key] == s[key] for key in ('counts', 'requests', 'slots'))
+                for f, s in zip(frames, axis['steps'], strict=True)), 'BOUND_LOCAL_SOURCES')
+            changed = r['by_path'][path]['changed']
+            for role in roles:
+                if not changed[role]:
+                    missing.append([owners.members[i], path, role])
+            if 'w2' not in roles:
+                require(changed['w2'] == 0, 'BOUND_FUSED_W2')
+    for layer in zip(*tracks, strict=True):
+        for step in zip(*layer, strict=True):
+            routed.routes(step, owners.members, layout, k)
+            require(all(v['calls'] == ['w13', 'w2', 'combine', 'reduce_scatter']
+                        and v['returned'] == v['frame']['total'] for v in step), 'BOUND_RETURN')
+    return dict(epoch=epoch, placement=layout.identity, branch='AllGather', admitted_roles=list(roles),
+                mode=mode, steps=reports[0]['steps'], missing_changes=missing,
+                reads=[r['readers'] for r in reports], changed=[r['changed'] for r in reports],
+                remote_to_idle=[r['remote_to_idle'] for r in reports], change_on_all_paths=not missing)
 
 
 def restore_prefix(prepared, final):
@@ -75,7 +131,8 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
             and all(not any(x[k] for k in ('qsa_reads', 'qsa_changed_reads', 'expert_reads',
                                             'expert_changed_calls', 'expert_pairs')) for x in start['members']),
             'COMBINED_INITIAL')
-    verify_prepared(ev['drained'], ev['discovery'], owners)
+    bound = plan.get('bound', False)
+    verify_prepared(ev['drained'], ev['discovery'], owners, **({'name': name} if bound else {}))
     for site in sites:
         current = ev['discovery'][str(site['rank'])]
         require(current['permit'] == permit['sha256'] and all(current[k] == site[k] for k in
@@ -84,6 +141,8 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
     layout = verify_inputs([s['expert'] for s in sites], owners, name, layered=True)
     options = dict(owners=owners, layout=layout, epoch=fingerprint([key, op, layout.identity]),
                    paths=proof['scope']['w13'], k=sites[0]['expert']['dispatch']['k'])
+    if bound:
+        options['mode'] = contract['mode']
     paths = {pair[k] for pair in proof['scope']['qsa'] for k in ('qkv', 'index')}
 
     def replay(rows, summary):
@@ -121,7 +180,8 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
             require(sum(map(len, domains)) <= requests, 'COMBINED_REQUEST_SAMPLE')
         else:
             check_routing(domains, requests)
-        distribution = routed.analyze(expert, previous=old_ep, **options)
+        distribution = (bound_reads(expert, qsa, old_ep, **options) if bound else
+                        routed.analyze(expert, previous=old_ep, **options))
         covered = all(s[1] == paths for s in seen) and distribution['change_on_all_paths']
         observed.append(dict(effective_rows=effective, requested=len(indices),
                              qsa=[s[2] for s in seen], expert=distribution))
@@ -147,7 +207,7 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
                     r['value']['owner'] is None and r['value']['report'] == dict(idle=True, pins=0)
                     for r in idle['ranks']), 'COMBINED_IDLE')
     recovered, injected = response('restored', schedule[0]), response('wave-0', schedule[0])
-    result, proofs = trial.finish(opened, clean, query, waves, registry=cfe)
+    result, proofs = trial.finish(opened, clean, query, waves, registry=cfe, **({'bound': True} if bound else {}))
     expected = dict(result, name=name, public=public, entry=program, baseline=[r['tokens'] for r in base],
                     restored=[r['tokens'] for r in recovered])
     require(doc(label+'-continuity') == proofs and doc(label+'-result') == expected, 'COMBINED_RESULT')
