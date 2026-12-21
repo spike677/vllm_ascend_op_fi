@@ -48,7 +48,7 @@ def verify_sites(rows, owners, identities, name):
                             name=name, witnesses=[r['witness'] for r in rows]))
 
 
-def _pins(r, module, identity, path):
+def _pins(r, module, identity, path, *, slots=None):
     from vllm.distributed.parallel_state import get_tp_group
     tp = get_tp_group()
     comm = tp.device_communicator
@@ -57,6 +57,9 @@ def _pins(r, module, identity, path):
     require(module is linear and list(tp.ranks) == identity['tp']
             and tp.ranks[tp.rank_in_group] == identity['rank'] and r.batch_sharder is None
             and comm.device_group is tp.device_group and tp.use_custom_op_call, 'SUM_GROUP_DRIFT')
+    if slots is not None:
+        slots.extend(((id(comm),'all_reduce'),(id(projection),'forward'),
+                      (id(linear),'forward'),(id(reader),'combine_and_mix')))
     return (tp.all_reduce, site, id(tp), tuple(tp.ranks), tp.rank_in_group, tp.unique_name, id(comm),
             id(tp.cpu_group), id(tp.device_group), comm.all_reduce, dist.all_reduce,
             r.execute_model, r.prepare_inputs, layer.forward, projection.forward, module.forward,
@@ -72,7 +75,7 @@ class Inventory(LocalInventory):
         self.signature = runner_signature(runner,evidence=self.runner_evidence)
         self.runner, self.identity = runner, identity
         self.boot = fingerprint(identity)
-        self.records, self.errors = {}, {}
+        self.records, self.errors, self.writers = {}, {}, {}
         try:
             require(deployment(runner) == identity['runtime'], 'SUM_DEPLOYMENT')
             record, module, trial = candidate(runner, identity, CONTRACTS[TP_NAME])
@@ -84,7 +87,10 @@ class Inventory(LocalInventory):
             self.runner_evidence.setdefault('unverified',[]).extend(evidence['unverified'])
             record.update(binding_method=SumLayers.__name__,rank=identity['rank'],boot=identity['boot'],
                           semantic=_semantic())
-            pins=tuple(_pins(runner,m,identity,p) for m,p in zip(module,record['dispatch']['paths'],strict=True))
+            slots=[(id(runner),'execute_model'),(id(runner),'prepare_inputs')]
+            pins=tuple(_pins(runner,m,identity,p,slots=slots)
+                       for m,p in zip(module,record['dispatch']['paths'],strict=True))
+            self.writers[TP_NAME]=tuple(dict.fromkeys(slots))
             self.group_call = pins[0][0]
             self.records[TP_NAME] = (record, module, SumLayers, pins)
         except (ValueError,RuntimeError,LookupError,TypeError,AttributeError,OSError,ImportError) as exc:
