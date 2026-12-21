@@ -19,26 +19,38 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
-def identify(runner):
+# Registered identities, including conversions performed by the model loader.
+# The model reference and the semantic operator adapters remain independent.
+IDENTITIES = {
+    'q4': (('qwen4_moe','qwen4_moe_text','Qwen4MoeForConditionalGeneration',None),
+           ('qwen4_exp','qwen4_exp_text','Qwen4MoeForConditionalGeneration',None)),
+    'v41': (('deepseek_v41','deepseek_v41_text','DeepseekV41ForCausalLM',None),
+            ('deepseek_v41','deepseek_v41','DeepseekV41ForCausalLM','DeepseekV41Config')),
+}
+
+
+def identity_rules(profile):
+    return [dict(outer=a,text=b,architecture=c,config_class=d)
+            for a,b,c,d in IDENTITIES[profile]]
+
+
+def identity_matches(runner,rules):
     cfg = runner.vllm_config.model_config
     outer = getattr(cfg, 'hf_config', None)
     text = getattr(cfg, 'hf_text_config', None)
     family = (getattr(outer, 'model_type', None), getattr(text, 'model_type', None))
-    architectures = tuple(getattr(outer, 'architectures', None) or ())
-    # Ascend patch_qwen4_config.Qwen4MoeConfig.from_dict converts both
-    # model_type values to *_exp and retains the released architecture.
-    # A native experimental architecture or a mixed pair is not this adapter.
-    if family in (('qwen4_moe', 'qwen4_moe_text'), ('qwen4_exp', 'qwen4_exp_text')) and (
-            'Qwen4MoeForConditionalGeneration' in architectures):
-        return Q4
-    # vLLM's DeepseekV41Config flattens the nested text fields, skipping
-    # text_config.model_type. Only accept that exact flat identity or the
-    # original nested one, never V4 or the draft model.
-    flat = (family == ('deepseek_v41', 'deepseek_v41') and
-            type(outer).__name__ == type(text).__name__ == 'DeepseekV41Config')
-    if (flat or family == ('deepseek_v41', 'deepseek_v41_text')) and 'DeepseekV41ForCausalLM' in architectures:
-        return V41
-    return None
+    architectures = getattr(outer, 'architectures', None)
+    if not isinstance(architectures,(list,tuple)):
+        return 0
+    return sum(family==(r['outer'],r['text']) and r['architecture'] in architectures
+               and (r['config_class'] is None or
+                    type(outer).__name__==type(text).__name__==r['config_class']) for r in rules)
+
+
+def identify(runner):
+    matches=[role for profile,role in (('q4',Q4),('v41',V41))
+             if identity_matches(runner,identity_rules(profile))==1]
+    return matches[0] if len(matches)==1 else None
 
 
 def runner_api(runner):

@@ -14,7 +14,7 @@ from .environment import fingerprint
 from .service_admission import identify
 from .service_expert_storage import FIELDS, MARKERS
 from .service_profiles import Q4, V41
-from .service_projection_plan import check, geometry, installed
+from .service_projection_plan import COMMON, FIELDS as MODEL_FIELDS, check, geometry, installed
 
 ROOTS = ('language_model.model.layers', 'model.layers', 'layers')
 SUFFIX = {
@@ -80,9 +80,9 @@ def verify_geometry(model,declared,text):
     return observed
 
 
-def layer_root(model, count):
+def layer_root(model, count, *, candidates=ROOTS):
     roots = []
-    for name in ROOTS:
+    for name in candidates:
         try:
             obj = model.get_submodule(name)
         except (KeyError, AttributeError):
@@ -92,8 +92,21 @@ def layer_root(model, count):
     return roots[0][0]
 
 
-def _projection_path(model, prefix, layer, role):
+@dataclass(frozen=True)
+class _Location:
+    capability: str
+    suffix: str
+
+
+def _projection_path(model, prefix, layer, role, location=None):
     base = f"{prefix}.{layer}"
+    if location:
+        # Independent linears may use another semantic name and path. The
+        # joint QSA capability depends on its reviewed parent and indexer.
+        if location.capability not in ('qkv','qsa_index'):
+            path = base+'.'+location.suffix
+            return path, None, (model.get_submodule(base), model.get_submodule(path.rsplit('.',1)[0]))
+        check(role==location.capability and location.suffix==SUFFIX[role],'QSA_OWNER_PATH')
     if role in ('qkv','qsa_index'):
         owner = model.get_submodule(base+'.self_attn')
         fused = getattr(owner,'fuse_indexer_projection',None)
@@ -108,13 +121,14 @@ def _projection_path(model, prefix, layer, role):
     return base+'.'+SUFFIX[role], None, ()
 
 
-def path_for(model, prefix, layer, role, *, parents=None):
+def path_for(model, prefix, layer, role, *, parents=None, location=None):
     # Reuse the fusion lookup. A new parent can keep both physical tensors
     # while changing which entry prepares or consumes the shared packet.
-    path,split,current=_projection_path(model,prefix,layer,role)
+    path,split,current=_projection_path(model,prefix,layer,role,location)
     if current and parents is not None:
         check(len(parents)==len(current) and all(a is b for a,b in zip(parents,current)),
-              'QSA_OWNER_CHANGED')
+              'QSA_OWNER_CHANGED' if not location or location.capability in ('qkv','qsa_index')
+              else 'OWNER_CHANGED')
     return path,split
 
 
@@ -179,25 +193,28 @@ class Pinned:
     methods: tuple
     pointers: tuple
     parents: tuple = ()
+    location: _Location | None = None
 
     def check_live(self,model,prefix):
-        path,split = path_for(model,prefix,self.layer,self.role,parents=self.parents)
+        path,split = path_for(model,prefix,self.layer,self.role,parents=self.parents,location=self.location)
         check((path,split)==(self.path,self.split),'FUSION_CHANGED')
         module = model.get_submodule(path)
         check(all(a is b for a,b in zip(self.methods,method_stamp(module),strict=True)), 'METHOD_CHANGED')
-        now = list(tensors(module,self.role=='experts'))
+        capability = self.location.capability if self.location else self.role
+        now = list(tensors(module,capability=='experts'))
         check(len(now)==len(self.pointers) and all(a==b and x is y and stamp==slot_layout(b,y)
               for (a,x,stamp),(b,y) in zip(self.pointers,now,strict=True)), 'STORAGE_CHANGED')
 
 
-def pin(model,prefix,layer,role):
-    path,split,parents = _projection_path(model,prefix,layer,role)
+def pin(model,prefix,layer,role,*,location=None):
+    path,split,parents = _projection_path(model,prefix,layer,role,location)
     module=model.get_submodule(path)
     methods=method_stamp(module)
     check(methods[2] is not None and callable(methods[3]),'QUANT_METHOD')
-    entries=tuple((key,val,slot_layout(key,val)) for key,val in tensors(module,role=='experts'))
+    capability = location.capability if location else role
+    entries=tuple((key,val,slot_layout(key,val)) for key,val in tensors(module,capability=='experts'))
     fields={key.split('.')[0] for key,_,_ in entries}
-    if role=='experts':
+    if capability=='experts':
         check(all({k+'_weight',k+'_weight_list','cann_mega_moe_'+k+'_weight_list'} & fields
                   for k in ('w13','w2')),
               'PACKED_EXPERT_LAYOUT')
@@ -205,7 +222,7 @@ def pin(model,prefix,layer,role):
         check({'weight','weight_scale'}<=fields, 'LINEAR_LAYOUT')
         if split:
             check(module.weight.ndim==2 and module.weight.shape[1]==sum(split), 'QSA_FOURTH_SLICE')
-    return Pinned(role,layer,path,split,methods,entries,parents)
+    return Pinned(role,layer,path,split,methods,entries,parents,location)
 
 
 def stamp(identity):
@@ -213,9 +230,25 @@ def stamp(identity):
                                                     'hardware','versions','software')})
 
 
+def _live_geometry(profile, text):
+    if profile in MODEL_FIELDS:
+        return geometry(profile, text)
+    # An additional read-only profile may declare the common geometry only.
+    # It does not inherit QSA loader conversions or MLA compression semantics.
+    values = {k:getattr(text,k,None) for k in COMMON}
+    check(all(type(n) is int and n > 0 for n in values.values()), 'MODEL_SHAPE')
+    return values
+
+
+def _family(config):
+    outer = config.hf_config
+    return (type(outer),type(config.hf_text_config),getattr(outer,'model_type',None),
+            tuple(getattr(outer,'architectures',None) or ()))
+
+
 class BoundInventory:
     """One boot and loader generation. Physical aliases are conservative closures."""
-    def __init__(self,runner,identity,epoch,manifest,plan):
+    def __init__(self,runner,identity,epoch,manifest,plan,*,selection=None):
         start=perf_counter_ns()
         self.model=runner.model
         self.digest=manifest
@@ -227,12 +260,23 @@ class BoundInventory:
         self.epoch=epoch
         self.identity=stamp(identity)
         self.geometry=plan['geometry']
-        self.expert_formats=frozenset(f['format'] for f in plan['families'] if f['role']=='experts')
+        self._selection=selection
+        locations={}
+        self._roots=ROOTS
+        if selection is not None:
+            paths=selection.document['paths']
+            self._roots=tuple(paths['roots'])
+            locations={role:_Location(cap,paths['suffixes'][role])
+                       for role,cap in paths['capabilities'].items()}
+            self._family=_family(runner.vllm_config.model_config)
+        expert_roles={k for k,v in locations.items() if v.capability=='experts'} if locations else {'experts'}
+        self.expert_formats=frozenset(f['format'] for f in plan['families'] if f['role'] in expert_roles)
         self.text_type=getattr(runner.vllm_config.model_config.hf_text_config,'model_type',None)
         self.config_digest=fingerprint(effective_geometry(self.profile,self.geometry,self.text_type))
         self.model_source=str(getattr(runner.vllm_config.model_config,'model',''))
         self.load_format=_load_format(runner)
-        self.prefix=layer_root(self.model,self.geometry['num_hidden_layers'])
+        self.prefix=layer_root(self.model,self.geometry['num_hidden_layers'],candidates=self._roots)
+        self._root=self.model.get_submodule(self.prefix) if selection is not None else None
         self.pins={}
         self.rejected={}
         self.logical={}
@@ -241,12 +285,13 @@ class BoundInventory:
         storage=defaultdict(set)
         for family in plan['families']:
             role=family['role']
+            location=locations[role] if selection is not None else None
             for layer in family['layers']:
                 key=(role,layer)
                 check(key not in self.logical, 'DUPLICATE_ROLE')
-                self.logical[key]=f'{self.prefix}.{layer}.'+SUFFIX[role]
+                self.logical[key]=f'{self.prefix}.{layer}.'+(location.suffix if location else SUFFIX[role])
                 try:
-                    entry=pin(self.model,self.prefix,layer,role)
+                    entry=pin(self.model,self.prefix,layer,role,location=location)
                 except (AttributeError,KeyError,ValueError,TypeError,RuntimeError) as exc:
                     self.rejected[key]=str(exc)[:160]
                     continue
@@ -265,22 +310,31 @@ class BoundInventory:
         self.pins.clear()
         self.aliases.clear()
         self.model=None
+        self._root=None
 
-    def check_generation(self,runner,identity,epoch):
+    def check_generation(self,runner,identity,epoch,*,selection=None):
         check(not self.revoked,'REVOKED')
+        # The execution path calls without a selection and cannot reuse a
+        # separately reviewed, read-only inventory (or vice versa).
+        check(selection is self._selection,'SELECTION_DRIFT')
+        if selection is not None:
+            check(selection.profile==self.profile and selection.digest==self.digest and
+                  _family(runner.vllm_config.model_config)==self._family and
+                  layer_root(runner.model,self.geometry['num_hidden_layers'],candidates=self._roots)==self.prefix
+                  and runner.model.get_submodule(self.prefix) is self._root, 'SELECTION_DRIFT')
         check(runner.model is self.model and self.identity==stamp(identity)
               and self.load_format==_load_format(runner) and type(self.epoch) is type(epoch)
               and self.epoch==epoch
               and self.model_source==str(getattr(runner.vllm_config.model_config,'model',''))
               and getattr(runner.vllm_config.model_config.hf_text_config,'model_type',None)==self.text_type
-              and fingerprint(geometry(self.profile,runner.vllm_config.model_config.hf_text_config))
+              and fingerprint(_live_geometry(self.profile,runner.vllm_config.model_config.hf_text_config))
               ==self.config_digest,
               'GENERATION_DRIFT')
 
-    def view(self,runner,identity,epoch,*,layers=None,module_glob=None):
+    def view(self,runner,identity,epoch,*,layers=None,module_glob=None,selection=None):
         check(not self.revoked,'REVOKED')
         try:
-            self.check_generation(runner,identity,epoch)
+            self.check_generation(runner,identity,epoch,selection=selection)
             for item in self.pins.values():
                 item.check_live(self.model,self.prefix)
         except Exception:
@@ -319,12 +373,16 @@ class BoundInventory:
         # and process identity stay in the per-Worker witness.
         selection=fingerprint(dict(plan=self.digest,profile=self.profile,scope=self.scope,roles=sorted(selected)))
         closure=fingerprint(dict(epoch=self.epoch,identity=self.identity,selection=selection,records=records))
+        # Distinct declared paths can resolve to one shared module. Preserve
+        # the path count used in historical Worker reports for legacy binds.
+        modules={id(self.pins[k].methods[0]) if self._selection is not None else self.pins[k].path
+                 for k in selected if k in self.pins}
         return dict(manifest=self.digest, selection=selection, binding=closure, profile=self.profile,
                     artifact_scope=self.scope,
                     binding_ns=self.binding_ns,
                     declared=len(self.logical), selected=len(records),
                     referenced=sum(k in self.pins for k in selected),
-                    modules=len({self.pins[k].path for k in selected if k in self.pins}),
+                    modules=len(modules),
                     records=records, sharing=self.links, calls_observed=False,
                     executable=False, qualification_granted=False)
 
@@ -333,7 +391,37 @@ def _load_format(runner):
     return getattr(getattr(runner.vllm_config,'load_config',None),'load_format',None)
 
 
-def bind(runner,identity,epoch,*,development_dummy=False):
+def bind_selected(runner,identity,epoch,selection):
+    """Read-only preflight of one explicitly reviewed model declaration."""
+    from .service_model_manifest import Selection
+    check(type(selection) is Selection, 'SELECTION_REQUIRED')
+    profile=selection.verify(runner)
+    plan=selection.document['projection']
+    check(profile==selection.profile==identity.get('profile')==plan['model'],'MODEL_ROLE')
+    check(_load_format(runner)!='dummy' and plan['scope']!='development_dummy','DUMMY_EXPLICIT_ONLY')
+    rank=identity.get('rank')
+    check(type(rank) is int and rank>=0 and type(identity.get('boot')) is str and identity['boot'], 'WORKER')
+    groups=[identity.get('tp')]
+    if identity.get('ep') is not None:
+        groups.append(identity['ep'])
+    for group in groups:
+        check(isinstance(group,(list,tuple)) and all(type(r) is int and r>=0 for r in group)
+              and rank in group and len(set(group))==len(group),'MEMBERS')
+    config=runner.vllm_config.model_config
+    text=config.hf_text_config
+    if profile in MODEL_FIELDS:
+        verify_geometry(profile,plan['geometry'],text)
+    else:
+        check(set(plan['geometry'])==set(COMMON)
+              and not geometry_delta(plan['geometry'],_live_geometry(profile,text)), 'CONFIG_MISMATCH')
+    artifacts(config.model,plan['metadata'])
+    return BoundInventory(runner,identity,epoch,selection.digest,plan,selection=selection)
+
+
+def bind(runner,identity,epoch,*,development_dummy=False,selection=None):
+    if selection is not None:
+        check(not development_dummy,'DUMMY_EXPLICIT_ONLY')
+        return bind_selected(runner,identity,epoch,selection)
     digest, doc = installed()
     role=identify(runner)
     check(role in (Q4,V41),'UNKNOWN_MODEL')

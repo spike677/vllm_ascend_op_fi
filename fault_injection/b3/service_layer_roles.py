@@ -1,6 +1,7 @@
 """Model-relative candidate paths. No dispatch decisions, hooks or grants."""
 from functools import lru_cache
 
+from .environment import fingerprint
 from .service_projection_plan import checked_resource, check
 
 
@@ -11,13 +12,34 @@ def rules():
     return digest, doc['models']
 
 
-def paths(model, role, kinds):
+def _module_path(value):
+    return type(value) is str and all(part.isidentifier() and not part.startswith('__')
+                                      for part in value.split('.'))
+
+
+def _declaration(model, layer_roles):
+    # The caller binds the model identity to its reviewed, boot-local declaration.
+    # Never complete a partial declaration from an unrelated installed resource.
+    cfg = rules()[1].get(model) if layer_roles is None else layer_roles
+    check(isinstance(cfg, dict), 'LAYER_MODEL')
+    check(_module_path(cfg.get('root')), 'LAYER_ROOT')
+    return cfg
+
+
+def _manifest(layer_roles):
+    return rules()[0] if layer_roles is None else fingerprint(layer_roles)
+
+
+def paths(model, role, kinds, *, layer_roles=None):
     """Expand a semantic role on the effective, ordered decoder axis, excluding drafts."""
-    digest, models = rules()
-    cfg = models[model]
-    rule = cfg['roles'][role.key]
-    families = cfg['layer_types']
-    check(rule['reader'] == role.reader(model) and rule['family'] in {*families.values(), 'decoder'},
+    cfg = _declaration(model, layer_roles)
+    roles, families = cfg.get('roles'), cfg.get('layer_types')
+    check(isinstance(roles, dict) and isinstance(roles.get(role.key), dict), 'LAYER_ROLE')
+    rule = roles[role.key]
+    check(_module_path(rule.get('path')), 'LAYER_PATH')
+    check(isinstance(families, dict) and all(type(v) is str and v for v in families.values()),
+          'LAYER_TYPES')
+    check(rule.get('reader') == role.reader(model) and rule.get('family') in (*families.values(), 'decoder'),
           'LAYER_READER')
     check(isinstance(kinds, (tuple, list)) and kinds and
           all(type(k) is str and k in families for k in kinds), 'LAYER_TYPES')
@@ -34,48 +56,59 @@ def reference(model, text_type):
     return digest, expected
 
 
-def axis_review(model, text_type, kinds):
-    """Discovery can explain a changed order. A prior release cannot authorize the new routes."""
+def axis_review(model, text_type, kinds, *, reference_data=None):
+    """Compare the observed order to the reviewed (digest, effective geometry) pair."""
     from .service_projection_binding import geometry_delta
-    digest, expected = reference(model, text_type)
+    digest, expected = reference(model, text_type) if reference_data is None else reference_data
     changed = geometry_delta(expected, dict(num_hidden_layers=len(kinds), layer_types=list(kinds)))
     return dict(plan=digest, different=changed, status='unverified' if changed else 'matched')
 
 
-def reviewed(plan, model, text_type):
-    observed = axis_review(model, text_type, plan['axis'])
+def reviewed(plan, model, text_type, *, reference_data=None):
+    observed = axis_review(model, text_type, plan['axis'], reference_data=reference_data)
     check(observed == plan['geometry'] and not observed['different'], 'LAYER_AXIS_UNVERIFIED')
 
 
-def text_axis(runner, model):
+def text_axis(runner, model, *, layer_roles=None):
     """Check the runtime axis against the actual loaded container, once per boot."""
     cfg = runner.vllm_config.model_config.hf_text_config
     n, kinds = cfg.num_hidden_layers, cfg.layer_types
-    root = rules()[1][model]['root']
+    root = _declaration(model, layer_roles)['root']
     layers = runner.model.get_submodule(root)
     check(type(n) is int and n > 0 and isinstance(kinds, (list, tuple))
           and len(kinds) == len(layers) == n, 'LAYER_COUNT')
     return layers, tuple(kinds)
 
 
-def display(model, paths):
+def display(model, paths, *, layer_roles=None):
     """The compact label cannot stand in for the ordered paths in a grant."""
     first, *rest = paths
-    if not rest:
+    if not rest and layer_roles is None:
         return first
-    root = rules()[1][model]['root']
-    return root + '.*.' + first[len(root)+1:].split('.', 1)[1]
+    prefix = _declaration(model, layer_roles)['root'] + '.'
+    check(type(first) is str, 'LAYER_PATH')
+    suffix = first[len(prefix):].partition('.')[2]
+    if layer_roles is not None:
+        check(_module_path(suffix), 'LAYER_PATH')
+        for path in (first, *rest):
+            check(type(path) is str and path.startswith(prefix), 'LAYER_PATH')
+            layer, _, current = path[len(prefix):].partition('.')
+            check(layer.isdecimal() and current == suffix, 'LAYER_PATH')
+    return prefix + '*.' + suffix if rest else first
 
 
-def pack_points(records, kinds, geometry):
+def pack_points(records, kinds, geometry, *, model='q4', layer_roles=None):
     """Group homogeneous TP sites without erasing their per-path ownership."""
     check(records,'LAYER_EMPTY')
     first=records[0]
     paths=[r['site'] for r in records]
     check(len(set(paths))==len(paths),'LAYER_DUPLICATE')
-    result=dict(first,site=display('q4',paths),
+    if layer_roles is not None:
+        check(all(r['role']==first['role'] and r['method']==first['method'] for r in records),
+              'LAYER_SCOPE')
+    result=dict(first,site=display(model,paths,layer_roles=layer_roles),
                 dispatch=dict(first['dispatch'],axis=list(kinds),paths=paths,geometry=geometry,
-                              manifest=rules()[0],additional=[r['dispatch'] for r in records[1:]]))
+                              manifest=_manifest(layer_roles),additional=[r['dispatch'] for r in records[1:]]))
     if len(records)>1:
         for key in ('operands','ownership'):
             result[key]=dict(by_site=[r[key] for r in records])
@@ -83,12 +116,13 @@ def pack_points(records, kinds, geometry):
     return result
 
 
-def unpack_points(record, role, text_type):
+def unpack_points(record, role, text_type, *, model='q4', layer_roles=None, reference_data=None):
     plan=record['dispatch']
-    reviewed(plan,'q4',text_type)
-    paths_expected=paths('q4',role,plan['axis'])
-    check(paths_expected and list(paths_expected)==plan['paths']
-          and record['site']==display('q4',paths_expected) and plan['manifest']==rules()[0]
+    reviewed(plan,model,text_type,reference_data=reference_data)
+    paths_expected=paths(model,role,plan['axis'],layer_roles=layer_roles)
+    check(record['role']==role.key and paths_expected and list(paths_expected)==plan['paths']
+          and record['site']==display(model,paths_expected,layer_roles=layer_roles)
+          and plan['manifest']==_manifest(layer_roles)
           and record['replica']==record['operands'],'LAYER_SCOPE')
     def field(key):
         return record[key]['by_site'] if len(paths_expected)>1 else [record[key]]
