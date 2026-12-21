@@ -23,7 +23,7 @@ SUPPORTED = tuple(map(_projection, TEMPORARY_MODES))
 
 
 def saturation():
-    return SUPPORTED[0]
+    return _projection('saturation')
 
 
 def names():
@@ -43,6 +43,14 @@ class Pair:
     linear: object
     expert: object
 
+    def inventories(self):
+        from fault_injection.b3.service_combined_scope import projected_axes
+        cache=self.linear.cache
+        expected=projected_axes(cache.declaration,cache.prefix,self.linear.exclusions)
+        available=dict(qsa=self.linear,expert=self.expert)
+        require(expected.keys()<=available.keys(),'COMBINED_ADAPTER')
+        return {k:available[k] for k in expected}
+
     def receipt(self, name=None):
         from fault_injection.b3.service_combined_scope import capture
         name = saturation() if name is None else name
@@ -56,8 +64,10 @@ class Pair:
         from fault_injection.b3.service_expert_binding import GroupedBinding
         name = receipt.get('name')
         require(name in names() and receipt == self.receipt(name), 'COMBINED_STALE')
-        return CombinedSession(ProducerBinding(self.linear.runner, self.linear.targets[name], self.linear.ops),
-                               GroupedBinding(self.expert.runner, self.expert.targets[name], self.expert.ops))
+        qsa=(ProducerBinding(self.linear.runner,self.linear.targets[name],self.linear.ops)
+             if 'qsa' in self.inventories() else None)
+        return CombinedSession(qsa,GroupedBinding(self.expert.runner,self.expert.targets[name],self.expert.ops),
+                               inventory=self.linear)
 
 
 def bind(primary):
@@ -72,7 +82,7 @@ def bind(primary):
     if type(primary) is qsa.Inventory:
         return Pair(primary, ep.Inventory(*args, names=ep.EP_ALL, ep_reader=reader, ep_layers=True))
     require(type(primary) is ep.Inventory and primary.adapter is reader, 'COMBINED_PRIMARY')
-    return Pair(qsa.Inventory(*args, names=qsa.TRANSIENT), primary)
+    return Pair(qsa.Inventory(*args, names=qsa.TRANSIENT, combined=True), primary)
 
 
 def startup(worker):
@@ -193,7 +203,7 @@ def joined_status(rows, sites, owners, identities, *, key, operation, details=No
             and len(rows)==len(owners.members), 'COMBINED_STATUS_SCOPE')
     name = key[3]
     mode = CONTRACTS[name].mode
-    expected = service_plan(name, owners, sites)
+    expected = service_plan(name,owners,sites,profile=identities[0]['profile'])
     require(plan is None or plan == expected, 'COMBINED_PLAN_DRIFT')
     (plan or expected).check(rows, 'COMBINED_STATUS_MEMBER')
     census = preflight(sites, owners, identities, name)
@@ -212,7 +222,12 @@ def joined_status(rows, sites, owners, identities, *, key, operation, details=No
                     and not report['attempts']['failed'], 'COMBINED_STATUS_UNRESOLVED')
         ep = row['branches']['expert']
         engine = identity['replica']['engine']
-        local = _linear_status(row['branches']['qsa'], census['scope']['qsa'], engine, mode=mode)
+        if 'qsa' in expected.roles:
+            local=_linear_status(row['branches']['qsa'],census['scope']['qsa'],engine,mode=mode)
+        else:
+            require(ep['stream'] and type(ep['stream'][0]['local_tokens']) is int
+                    and ep['stream'][0]['local_tokens']>=0,'COMBINED_EXPERT_SCHEDULE')
+            local=(ep['stream'][0]['local_tokens'],ep['steps'])
         require(grouped.setdefault(engine, local)==local and len(ep['stream'])==len(census['scope']['w13'])
                 and all(s['local_tokens']==local[0] for s in ep['stream']), 'COMBINED_SOURCE_DRIFT')
         raw.append(ep)
@@ -228,11 +243,11 @@ def joined_status(rows, sites, owners, identities, *, key, operation, details=No
         details.extend(joined)
     totals = []
     for row, routed in zip(rows,joined,strict=True):
-        linear = row['branches']['qsa']
+        linear = row['branches'].get('qsa')
         require(not routed['pending_join'] and not routed['attempts']['failed'], 'COMBINED_EXPERT_JOIN')
         # These are different counting units. Never label their sum as tokens.
-        totals.append(dict(rank=row['rank'],qsa_reads=linear['readers'],
-                           qsa_changed_reads=linear['attempts']['hits'],
+        totals.append(dict(rank=row['rank'],qsa_reads=linear['readers'] if linear else 0,
+                           qsa_changed_reads=linear['attempts']['hits'] if linear else 0,
                            expert_changed_calls=routed['attempts']['hits'],
                            expert_reads=routed['readers'], remote_to_idle=routed['remote_to_idle'],
                            expert_pairs=routed['active_pairs']))
@@ -265,7 +280,7 @@ def selection(controller, records, name=None):
                              missing=census['missing']))
 
 
-def verify_prepared(rows, sites, owners, name=None, *, plan=None):
+def verify_prepared(rows, sites, owners, name=None, *, plan=None, profile=None):
     """Check replicated QSA data and rank-local expert shards, never compare one to the other."""
     from fault_injection.b3.service_qsa_replicas import verify_copies
     from fault_injection.b3.service_expert_binding import prepared_shards
@@ -274,11 +289,12 @@ def verify_prepared(rows, sites, owners, name=None, *, plan=None):
     name = saturation() if name is None else name
     require(name in SUPPORTED and set(sites) == set(map(str, owners.members))
             and all(s['name'] == name for s in sites.values()), 'COMBINED_DRAIN')
-    expected = service_plan(name, owners, [sites[str(r)] for r in owners.members])
+    expected = service_plan(name, owners, [sites[str(r)] for r in owners.members],profile=profile)
     require(plan is None or plan == expected, 'COMBINED_PLAN_DRIFT')
     (plan or expected).check(rows, 'COMBINED_DRAIN')
     require(all(v['ready'] is True for r in rows for v in r['branches'].values()), 'COMBINED_DRAIN')
-    verify_copies(branch('qsa'), owners)
+    if 'qsa' in expected.roles:
+        verify_copies(branch('qsa'), owners)
     args = dict(route_owners=owners, column_name=name) if len(owners.tp[0]) > 1 else {}
     require(prepared_shards(branch('expert'), {r: s['expert'] for r, s in sites.items()},
                             owners.members, **args), 'COMBINED_EXPERT_SHARDS')
@@ -295,14 +311,14 @@ def reconcile(controller, samples):
     for sample, routed in zip(samples, details, strict=True):
         # Keep raw Worker reports replayable. Only copy aggregate fields, never
         # duplicate the wire payload or count a TP replica as a business request.
-        linear = sample['branches']['qsa']
+        linear = sample['branches'].get('qsa')
         sample['expert_totals'] = {k: routed[k] for k in (
             'readers', 'active_pairs', 'changed', 'per_engine', 'from_peer',
             'remote_to_idle', 'adjacent', 'experts_seen', 'dispatch_steps',
             'attempts', 'pending_join', 'orders_sha256')}
         sample['steps'] = routed['steps']
         sample['attempts'] = {k: linear['attempts'][k] + routed['attempts'].get(k, 0)
-                              for k in linear['attempts']}
+                              for k in linear['attempts']} if linear else dict(routed['attempts'])
         sample['count_unit'] = 'reader_events'
     return summary
 
@@ -311,7 +327,8 @@ def finish(controller, applied):
     """Validate the original two operands on every member after detaching both hooks."""
     from .service_dedicated import require_idle
     sites = [controller.active_discovery[str(r)] for r in controller.members]
-    expected = service_plan(controller.current['key'][3], controller.owners, sites)
+    expected = service_plan(controller.current['key'][3],controller.owners,sites,
+                            profile=controller.identity[0]['profile'])
     plan = getattr(controller, '_active_plan', None)
     require(plan == expected, 'COMBINED_PLAN_DRIFT')
     plan.check(controller.held, 'COMBINED_CLEAN_OWNER')

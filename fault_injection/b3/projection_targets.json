@@ -343,6 +343,28 @@
   "executable": false,
   "models": {
     "q4": {
+      "binding_groups": [
+        {
+          "adapter": "qsa",
+          "exclude": "FUSED_PAIR_READER_UNBOUND",
+          "formats": [
+            "W8A8_DYNAMIC"
+          ],
+          "roles": [
+            "qkv",
+            "qsa_index"
+          ]
+        },
+        {
+          "adapter": "expert",
+          "formats": [
+            "W4A8_DYNAMIC"
+          ],
+          "roles": [
+            "experts"
+          ]
+        }
+      ],
       "dynamic_weights": 30760,
       "families": [
         {
@@ -577,6 +599,53 @@
       "weight_map": "934afe88be55cede8abea6dbad25a2761b8e5d3f1a45636763a58f975c216691"
     },
     "v41": {
+      "binding_groups": [
+        {
+          "adapter": "query",
+          "formats": [
+            "W8A8_DYNAMIC"
+          ],
+          "roles": [
+            "query"
+          ]
+        },
+        {
+          "adapter": "index_query",
+          "formats": [
+            "W8A8_DYNAMIC"
+          ],
+          "roles": [
+            "index_query"
+          ]
+        },
+        {
+          "adapter": "shared_gate_up",
+          "formats": [
+            "W8A8_DYNAMIC"
+          ],
+          "roles": [
+            "shared_gate_up"
+          ]
+        },
+        {
+          "adapter": "shared_down",
+          "formats": [
+            "W8A8_DYNAMIC"
+          ],
+          "roles": [
+            "shared_down"
+          ]
+        },
+        {
+          "adapter": "experts",
+          "formats": [
+            "W8A8_DYNAMIC"
+          ],
+          "roles": [
+            "experts"
+          ]
+        }
+      ],
       "dynamic_weights": 46248,
       "families": [
         {

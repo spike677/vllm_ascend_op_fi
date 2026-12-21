@@ -995,7 +995,8 @@ class PairedControl:
         if paired_producers:
             from fault_injection.b3.service_combined_scope import service_plan
             discovery = ev['discovery'] if enable else self.active_discovery
-            expected = service_plan(name, self.owners, [discovery[str(r)] for r in self.members])
+            expected=service_plan(name,self.owners,[discovery[str(r)] for r in self.members],
+                                  profile=self.identity[0]['profile'])
             plan = expected if enable else self._active_plan
             require(plan == expected, 'COMBINED_PLAN_DRIFT')
         if transient and enable:
@@ -1055,7 +1056,8 @@ class PairedControl:
         elif admitted and enable and paired_producers:
             from .service_combined import verify_prepared
             try:
-                verify_prepared(prepared,ev['discovery'],self.owners,name,plan=plan)
+                verify_prepared(prepared,ev['discovery'],self.owners,name,plan=plan,
+                                profile=self.identity[0]['profile'])
             except (ValueError,RuntimeError,TypeError,KeyError) as exc:
                 admitted=False
                 ev['first_refusal']=dict(error='COMBINED_PREPARATION '+str(exc)[:120])

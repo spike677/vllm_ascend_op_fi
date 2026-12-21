@@ -40,8 +40,9 @@ def source_notices(controller, row):
     if plan is not None:
         roles = plan.roles
     else:
-        from fault_injection.b3.service_combined_scope import TEMPORARY_ROLES
-        roles = TEMPORARY_ROLES
+        from fault_injection.b3.service_projection_plan import FIELDS, reviewed_groups
+        roles = tuple(dict.fromkeys(group['adapter'] for model in FIELDS
+                                    for group in reviewed_groups(model)))
     for branch in (None, *roles):
         target = row if branch is None else row.get(branch)
         info = target.get('upstream') if isinstance(target, dict) else None
@@ -143,11 +144,15 @@ def site_recipe(controller, name, identity, selected):
         readers=pinned['readers']
     if getattr(controller,'combined',False):
         from .service_combined import site as bound_site
-        check(site==bound_site(name) and readers['qsa'] and readers['expert'],
+        gap=any(v.get('role')=='qsa' and v.get('reason')=='FUSED_PAIR_READER_UNBOUND'
+                and v.get('layers') for v in readers['missing'])
+        check(site==bound_site(name) and (readers['qsa'] or gap) and readers['expert'],
               'COMBINED_READER_SCOPE')
+        consumers={*readers['expert']['w13'],readers['expert']['w2']}
+        if readers['qsa']:
+            consumers.add(result['consumer'])
         result.update(consumer_role=PROJECTION.consumer,reader_bindings=readers,
-                      consumer=','.join(sorted({result['consumer'],*readers['expert']['w13'],
-                                               readers['expert']['w2']})),
+                      consumer=','.join(sorted(consumers)),
                       execution_scope=('bound_borrowed_inputs' if CONTRACTS[name].mode == 'previous'
                                        else 'bound_visible_producers'),uncovered=readers['missing'])
         return result

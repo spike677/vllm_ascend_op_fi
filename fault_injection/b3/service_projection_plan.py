@@ -73,10 +73,57 @@ def producer_binding(model):
                 topology=dict(qkv='q_gate_k_v',qsa_index='replicated'))
 
 
+def reviewed_groups(model):
+    """Reviewed adapter order and semantic closures. The manifest grants no runtime access."""
+    if model == 'q4':
+        return [dict(adapter='qsa',roles=['qkv','qsa_index'],formats=['W8A8_DYNAMIC'],
+                     exclude='FUSED_PAIR_READER_UNBOUND'),
+                dict(adapter='expert',roles=['experts'],formats=['W4A8_DYNAMIC'])]
+    check(model=='v41','GROUP_MODEL')
+    return [dict(adapter=role,roles=[role],formats=['W8A8_DYNAMIC'])
+            for role in ('query','index_query','shared_gate_up','shared_down','experts')]
+
+
+def binding_groups(plan):
+    """Validate a declared set of adapters, independently of product registration."""
+    groups=plan['binding_groups']
+    check(type(groups) is list and groups and
+          all(type(g) is dict and type(g['adapter']) is str and g['adapter']
+              and all(type(g[key]) is list and g[key] and all(type(x) is str and x for x in g[key])
+                      for key in ('roles','formats')) for g in groups)
+          and len({g['adapter'] for g in groups})==len(groups),'GROUP_ADAPTERS')
+    return groups
+
+
+def branch_axes(plan):
+    """Bind the ordered declaration, including readers and formats, before any observations."""
+    families={f['role']:f for f in plan['families']}
+    groups=binding_groups(plan)
+    check(len(families)==len(plan['families'])
+          and [r for g in groups for r in g['roles']]==list(families),'GROUP_CLOSURE')
+    axes={}
+    for group in groups:
+        points=[]
+        for role in group['roles']:
+            family=families[role]
+            layers=family['layers']
+            check(family['format'] in group['formats'] and family['readers']
+                  and all(type(x) is str and x for x in family['readers'])
+                  and layers and sorted(set(layers))==layers
+                  and all(type(i) is int and 0<=i<plan['geometry']['num_hidden_layers']
+                          for i in layers),'GROUP_FAMILY')
+            points.extend((role,i) for i in layers)
+        axes[group['adapter']]=tuple(points)
+    return axes
+
+
 def validate(doc):
     check(type(doc['version']) is int and doc['version']==1 and doc['purpose']=='binding_inventory'
           and doc['executable'] is False and set(doc['models'])=={'q4','v41'}, 'SCHEMA')
     check(doc['models']['q4'].get('producer_binding')==producer_binding('q4'),'PRODUCER_BINDING')
+    for model,plan in doc['models'].items():
+        check(plan['model']==model and binding_groups(plan)==reviewed_groups(model),'GROUP_PROFILE')
+        branch_axes(plan)
     if 'development' in doc:
         check(set(doc['development'])=={'v41_dummy'},'DEVELOPMENT')
         dev=doc['development']['v41_dummy']

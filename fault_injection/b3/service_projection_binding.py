@@ -222,6 +222,8 @@ class BoundInventory:
         self.profile=plan['model']
         self.scope=plan['scope']
         self.producer_binding=plan.get('producer_binding')
+        self.declaration=plan
+        self.binding_groups=plan.get('binding_groups',())
         self.epoch=epoch
         self.identity=stamp(identity)
         self.geometry=plan['geometry']
