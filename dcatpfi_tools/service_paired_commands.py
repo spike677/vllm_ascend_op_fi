@@ -52,7 +52,7 @@ def _selection(name):
     impl=worker.projection_adapter()
     if worker.dp_persistent() and name in impl.WEIGHTS:
         return impl.weight_filter(worker.dp_layers())
-    return dict(impl.EP_FILTER if worker.ep_routes() else impl.FILTER)
+    return dict(impl.FILTER)
 
 
 def _record(task,public,entry):

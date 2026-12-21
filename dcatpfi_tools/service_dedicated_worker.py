@@ -497,8 +497,8 @@ class DedicatedWorker:
                         else:
                             options.update(ep_reader=LayerSession,ep_layers=True)
                     elif ep_routes():
-                        from .service_ep_route_call import RouteSession
-                        options.update(ep_reader=RouteSession)
+                        from .service_ep_route_call import RouteLayers
+                        options.update(ep_reader=RouteLayers,ep_layers=True)
                     adapter=projection_adapter()
                     self._dcat_producers=adapter.Inventory(
                         self.model_runner,row['identity'],cache,torch_npu,

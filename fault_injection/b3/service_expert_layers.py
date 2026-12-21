@@ -35,6 +35,14 @@ def _check_step(paths, rows, step):
     require(_natural(step) and 0 < step and len(paths) == len(set(paths)) == len(rows)
             and paths and all(type(k) is str and k for k in paths), 'EP_LAYER_SET')
     first = rows[0]
+    if 'schedule' in first and 'frame' not in first:
+        # Scores and dispatch can differ by layer. The scheduler and source
+        # positions, including padding/dummy exclusions, cannot.
+        keys=('schedule','extent','valid_by_engine','active','returned','runner_extent')
+        require(all(rec['step']==step and rec['path']==path and rec['layer']==i and
+                    'frame' not in rec and all(rec.get(k)==first.get(k) for k in keys)
+                    for i,(path,rec) in enumerate(zip(paths,rows,strict=True))), 'EP_ROUTE_LAYER_BATCH')
+        return
     require(all(rec['step'] == step and rec['frame'] == first['frame']
                 and rec['extent'] == first['extent'] and rec['frame_hash'] == first['frame_hash']
                 and rec['returned'] == first['returned'] for rec in rows), 'EP_LAYER_BATCH')
@@ -163,20 +171,16 @@ def bounded_layers(session, report):
         report['detail_limit']=session.sample_limit
 
 
-def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=None, review_edges=None):
-    """Reconcile each layer against the original team and dispatch order."""
-    from collections import Counter
-    from .environment import fingerprint
-    from .service_expert_join import packets
-
-    require(len(reports) == len(group) == (2 if columns is None else len(columns.members))
+def layer_prefix(reports,group,epoch,paths,*,width,paged):
+    """Decode the common verified prefix without replacing full stream counters."""
+    require(len(reports) == len(group) == width
             and len(paths) == len(set(paths)) > 1,
             'EP_STACK_MEMBERS')
     require(all(r['pending_join'] is True and r['epoch'] == epoch and not r['first_failure']
                 and not r['open_step'] and not r['recovery_required'] and r['paths'] == list(paths)
                 and r['steps'] == reports[0]['steps'] for r in reports), 'EP_STACK_SEQUENCE')
     if any('column_pages' in r for r in reports):
-        require(columns is not None and len(group)==4 and review_edges is not None, 'EP_PAGE_SCOPE')
+        require(len(group)==4 and paged, 'EP_PAGE_SCOPE')
     decoded = [decode_layers(r, rank, paths) for r, rank in zip(reports, group, strict=True)]
     for report in reports:
         require(report.get('first_step',1)==1,'EP_STACK_PREFIX')
@@ -195,6 +199,27 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=N
         for report,tracks in zip(reports,decoded,strict=True):
             for stream,visits in zip(report['stream'],tracks,strict=True):
                 require(sampled(stream,visits)==stream,'EP_STREAM_SAMPLE')
+    return decoded,common
+
+
+def layer_reports(reports,layer,sides,common):
+    selected = [dict(report, records=visits) for report, visits in zip(reports, sides, strict=True)]
+    for entry in selected:
+        if 'stream' in entry:
+            stream=entry['stream'][layer]
+            entry['stream']=(sampled(stream,entry['records']) if stream['retained']>common else stream)
+    return selected
+
+
+def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=None, review_edges=None):
+    """Reconcile each layer against the original team and dispatch order."""
+    from collections import Counter
+    from .environment import fingerprint
+    from .service_expert_join import packets
+
+    decoded,common=layer_prefix(reports,group,epoch,paths,
+                                width=2 if columns is None else len(columns.members),
+                                paged=columns is not None and review_edges is not None)
     summaries = [{} for _ in reports]
     edge_proofs = {}
     for layer, (path, sides) in enumerate(zip(paths, zip(*decoded, strict=True), strict=True)):
@@ -207,11 +232,7 @@ def layer_packets(reports, placement, group, *, k, epoch, mode, paths, columns=N
                              for key in ('dp_sum_words','tp_sum_words','shared_add_words')})
         else:
             require(not any('edges' in row for visits in sides for row in visits), 'EP_STACK_UNCHECKED')
-        selected = [dict(report, records=visits) for report, visits in zip(reports, sides, strict=True)]
-        for entry in selected:
-            if 'stream' in entry:
-                stream=entry['stream'][layer]
-                entry['stream']=(sampled(stream,entry['records']) if stream['retained']>common else stream)
+        selected=layer_reports(reports,layer,sides,common)
         observed = packets(selected, placement, group, k=k, epoch=epoch, mode=mode, columns=columns)
         for dst, proof in zip(summaries, observed, strict=True):
             dst[path] = {key:proof[key] for key in (
