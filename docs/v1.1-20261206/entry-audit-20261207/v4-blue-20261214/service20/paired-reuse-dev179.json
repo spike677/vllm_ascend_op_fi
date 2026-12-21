@@ -1,0 +1,5764 @@
+{
+  "actual_84": false,
+  "calculation_modules": {
+    "fault_injection/b3/primitives.py": "81fb94b853df93c54289b9be69cb0784220fceba61c432333341d7af396c9ec8",
+    "fault_injection/b3/quant_squeeze.py": "8e81c7ec5c51d5d3274b8f86d1abf354b5656915b349ffdae5bdc71ea5d14e9b",
+    "fault_injection/b3/service_alias.py": "98f6718344846c0301e6455c308554c7b61b84b7291068e1af99f8e81aa01030",
+    "fault_injection/b3/service_dispatch_ops.py": "6c40f19c7f2b0c4ff0ce289b6c4faf1337a684a946d3aaf95297488b5f9b9209",
+    "fault_injection/b3/service_expert_ops.py": "abe3d22109e5382c05296cd074d0e1c677000e1705f5d4043cd2a99666abef58",
+    "fault_injection/b3/service_gate_ops.py": "cbb0eb4f80383b014a8f6ff2ed7edf4fc9fc9d2edf9a14f9047cba2676027965",
+    "fault_injection/b3/service_gdn.py": "ad74953ba9e1eb083dbf15dc379d92565af81f30304c2d0c70591b5c7302269f",
+    "fault_injection/b3/service_kv_address.py": "32946cac7abfd07080b788c1378407f6f8ca0e18c8a3200c1e3aa58a2ac8910f",
+    "fault_injection/b3/service_matmul_ops.py": "1a15a0065adeb0907d717b7ee8b6dcf861974dd95e16ea1311365b49f38e281b",
+    "fault_injection/b3/service_nonfinite_ops.py": "335b024527704842eaae88fd8f1fbe48ba1558acaed69a479a806c610ba224b7",
+    "fault_injection/b3/service_persistent_write.py": "4d4e797d8801decd7c00e8f434c1ef3fddf2368c5c7266f314757310458b7b37",
+    "fault_injection/b3/service_position_ops.py": "80546bf065908f5d14f24b666890e74bed682a952ff7a3385706e42b6dc49189",
+    "fault_injection/b3/service_projection.py": "819f4396c9179aad617a8c8ad94f9d1037201a5bccb2ca3abef7603a0a382893",
+    "fault_injection/b3/service_reduction_ops.py": "8de3a302bbc72a8f154d8ae87754ee387a9abb13f8faee7a4fa03ce673105ba8",
+    "fault_injection/b3/service_sampling_ops.py": "fdf10ecfc2e48a0a85116c96137c43847cbfbf1c9f692ebab19fd6c2516bbd25",
+    "fault_injection/b3/service_tail.py": "1041adaceb0d75ec59b822e1cf496e1412383f38437a675d525c3c7f95add51a",
+    "fault_injection/b3/service_tp_operand.py": "938c1837187ca874dce5f26b611662521c4b565694b490e5783e80b729196c66",
+    "fault_injection/b3/service_vocabulary_ops.py": "6775f8c473bc3c68cb459e9b466da4ef5990c68ea59db3fb365a2a60137eb26c",
+    "fault_injection/engines/collective_quant_error.py": "0d37f6122516a94bd8922a2dce4b3be255ab23899f52b30f7ecd7d75203c993b"
+  },
+  "candidate": "6ea97385b97cdb15626552ddc217aa6b712c868e780c2cdbf81ebc416a8ebeb1",
+  "devices_used": false,
+  "field_elf_proven": false,
+  "prior_combinations": 22,
+  "qualification_granted": false,
+  "records": [
+    {
+      "computation": [
+        "fault_injection.b3.service_vocabulary_ops.quantized_rows"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "vocabulary.1",
+          "boots": [
+            "483d91af628ea62f2154574a14abc6a8",
+            "8d274309d3a694f41d776881e5c14598"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "torch.nn.functional.linear",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {
+            "disable": [
+              "dcat",
+              "clean lm_head.vocabulary_collapse"
+            ],
+            "enable": [
+              "dcat",
+              "inject lm_head.vocabulary_collapse"
+            ],
+            "status": [
+              "dcat",
+              "query lm_head.vocabulary_collapse"
+            ]
+          },
+          "prefix": "device/attempt-0/vocabulary_int8-dcat/",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                0,
+                6
+              ]
+            ]
+          ],
+          "restore": "排空并原址恢复所有快照",
+          "site": "language_model.lm_head"
+        },
+        "dcatpfi-registry": {
+          "adapter": "vocabulary.1",
+          "boots": [
+            "483d91af628ea62f2154574a14abc6a8",
+            "8d274309d3a694f41d776881e5c14598"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "torch.nn.functional.linear",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "after": [
+                  220
+                ],
+                "before": [
+                  1946
+                ],
+                "equal": false,
+                "first": 0,
+                "index": 1,
+                "prefix": []
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {
+            "disable": [
+              "dcatpfi-registry",
+              "disable",
+              "lm_head.vocabulary_collapse"
+            ],
+            "enable": [
+              "dcatpfi-registry",
+              "enable",
+              "lm_head.vocabulary_collapse"
+            ],
+            "status": [
+              "dcatpfi-registry",
+              "status",
+              "lm_head.vocabulary_collapse"
+            ]
+          },
+          "prefix": "device/attempt-0/vocabulary_int8-cfe/",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                0,
+                5
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                0,
+                6
+              ]
+            ]
+          ],
+          "restore": "排空并原址恢复所有快照",
+          "site": "language_model.lm_head"
+        }
+      },
+      "filter": {},
+      "primitive": "vocabulary_int8",
+      "public": "lm_head.vocabulary_collapse",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 12,
+      "task": "q4-dp-head",
+      "tp": [
+        [
+          0,
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qh27"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_nonfinite_ops.substitute",
+        "fault_injection.b3.service_nonfinite_ops.confirm"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "projection_output.1",
+          "boots": [
+            "bac2d931483b048f0589cb865b5b2461",
+            "bd63a0292dc4a5921d563c621f80356c"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "logits_processor._gather_logits",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {
+            "disable": [
+              "dcat",
+              "clean projection.nonfinite"
+            ],
+            "enable": [
+              "dcat",
+              "inject projection.nonfinite"
+            ],
+            "status": [
+              "dcat",
+              "query projection.nonfinite"
+            ]
+          },
+          "prefix": "device/attempt-0/output_inf-dcat/",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ],
+          "restore": "等待读者完成，释放私有结果、撤销绑定并隔离受影响的派生缓存",
+          "site": "language_model.lm_head"
+        },
+        "dcatpfi-registry": {
+          "adapter": "projection_output.1",
+          "boots": [
+            "bac2d931483b048f0589cb865b5b2461",
+            "bd63a0292dc4a5921d563c621f80356c"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "logits_processor._gather_logits",
+          "controls": {
+            "base": [
+              {
+                "after": [
+                  1946
+                ],
+                "before": [
+                  220
+                ],
+                "equal": false,
+                "first": 0,
+                "index": 0,
+                "prefix": []
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {
+            "disable": [
+              "dcatpfi-registry",
+              "disable",
+              "projection.nonfinite"
+            ],
+            "enable": [
+              "dcatpfi-registry",
+              "enable",
+              "projection.nonfinite"
+            ],
+            "status": [
+              "dcatpfi-registry",
+              "status",
+              "projection.nonfinite"
+            ]
+          },
+          "prefix": "device/attempt-0/output_inf-cfe/",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ],
+          "restore": "等待读者完成，释放私有结果、撤销绑定并隔离受影响的派生缓存",
+          "site": "language_model.lm_head"
+        }
+      },
+      "filter": {},
+      "primitive": "output_inf",
+      "public": "projection.nonfinite",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 23,
+      "task": "q4-dp-head",
+      "tp": [
+        [
+          0,
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qn29b"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_reduction_ops.orders",
+        "fault_injection.b3.service_reduction_ops.reduce_vocab"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "head_reduction.1",
+          "boots": [
+            "cd1e34c53221f64f13b1b44c25dffdf8",
+            "eededc7ed28f5430493e6b8aafca7a48"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "logits_processor._gather_logits",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {
+            "disable": [
+              "dcat",
+              "clean lm_head.accumulation_precision"
+            ],
+            "enable": [
+              "dcat",
+              "inject lm_head.accumulation_precision"
+            ],
+            "status": [
+              "dcat",
+              "query lm_head.accumulation_precision"
+            ]
+          },
+          "prefix": "device/attempt-0/reverse_bf16-dcat/",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ],
+          "reduction_cumulative": [
+            [
+              {
+                "baseline_deltas": 374704,
+                "order_deltas": 405151,
+                "output_deltas": 380781,
+                "reverse_received_rows": 4,
+                "tree_deltas": 377485
+              },
+              {
+                "baseline_deltas": 383555,
+                "order_deltas": 408724,
+                "output_deltas": 386381,
+                "reverse_received_rows": 4,
+                "tree_deltas": 385117
+              }
+            ],
+            [
+              {
+                "baseline_deltas": 749984,
+                "order_deltas": 811093,
+                "output_deltas": 762670,
+                "reverse_received_rows": 8,
+                "tree_deltas": 755250
+              },
+              {
+                "baseline_deltas": 771397,
+                "order_deltas": 819321,
+                "output_deltas": 774710,
+                "reverse_received_rows": 8,
+                "tree_deltas": 772170
+              }
+            ],
+            [
+              {
+                "baseline_deltas": 1497938,
+                "order_deltas": 1620559,
+                "output_deltas": 1523216,
+                "reverse_received_rows": 16,
+                "tree_deltas": 1508790
+              },
+              {
+                "baseline_deltas": 1530703,
+                "order_deltas": 1632104,
+                "output_deltas": 1538959,
+                "reverse_received_rows": 16,
+                "tree_deltas": 1535845
+              }
+            ],
+            [
+              {
+                "baseline_deltas": 2619816,
+                "order_deltas": 2835152,
+                "output_deltas": 2663094,
+                "reverse_received_rows": 28,
+                "tree_deltas": 2638577
+              },
+              {
+                "baseline_deltas": 2666738,
+                "order_deltas": 2848483,
+                "output_deltas": 2684263,
+                "reverse_received_rows": 28,
+                "tree_deltas": 2677190
+              }
+            ]
+          ],
+          "restore": "释放私有重算结果，撤销包装，排空并隔离本次缓存",
+          "site": "language_model.lm_head"
+        },
+        "dcatpfi-registry": {
+          "adapter": "head_reduction.1",
+          "boots": [
+            "cd1e34c53221f64f13b1b44c25dffdf8",
+            "eededc7ed28f5430493e6b8aafca7a48"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "logits_processor._gather_logits",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "after": [
+                  561
+                ],
+                "before": [
+                  220
+                ],
+                "equal": false,
+                "first": 0,
+                "index": 2,
+                "prefix": []
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {
+            "disable": [
+              "dcatpfi-registry",
+              "disable",
+              "lm_head.accumulation_precision"
+            ],
+            "enable": [
+              "dcatpfi-registry",
+              "enable",
+              "lm_head.accumulation_precision"
+            ],
+            "status": [
+              "dcatpfi-registry",
+              "status",
+              "lm_head.accumulation_precision"
+            ]
+          },
+          "prefix": "device/attempt-0/reverse_bf16-cfe/",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ],
+          "reduction_cumulative": [
+            [
+              {
+                "baseline_deltas": 374489,
+                "order_deltas": 405050,
+                "output_deltas": 381654,
+                "reverse_received_rows": 4,
+                "tree_deltas": 376893
+              },
+              {
+                "baseline_deltas": 385630,
+                "order_deltas": 409493,
+                "output_deltas": 388039,
+                "reverse_received_rows": 4,
+                "tree_deltas": 386353
+              }
+            ],
+            [
+              {
+                "baseline_deltas": 748136,
+                "order_deltas": 809766,
+                "output_deltas": 763389,
+                "reverse_received_rows": 8,
+                "tree_deltas": 753001
+              },
+              {
+                "baseline_deltas": 772531,
+                "order_deltas": 819352,
+                "output_deltas": 776641,
+                "reverse_received_rows": 8,
+                "tree_deltas": 773754
+              }
+            ],
+            [
+              {
+                "baseline_deltas": 1497058,
+                "order_deltas": 1621006,
+                "output_deltas": 1527771,
+                "reverse_received_rows": 16,
+                "tree_deltas": 1507374
+              },
+              {
+                "baseline_deltas": 1541015,
+                "order_deltas": 1636582,
+                "output_deltas": 1548662,
+                "reverse_received_rows": 16,
+                "tree_deltas": 1544183
+              }
+            ],
+            [
+              {
+                "baseline_deltas": 2619592,
+                "order_deltas": 2836084,
+                "output_deltas": 2669774,
+                "reverse_received_rows": 28,
+                "tree_deltas": 2636868
+              },
+              {
+                "baseline_deltas": 2682856,
+                "order_deltas": 2857127,
+                "output_deltas": 2701302,
+                "reverse_received_rows": 28,
+                "tree_deltas": 2689512
+              }
+            ]
+          ],
+          "restore": "释放私有重算结果，撤销包装，排空并隔离本次缓存",
+          "site": "language_model.lm_head"
+        }
+      },
+      "filter": {},
+      "primitive": "reverse_bf16",
+      "public": "lm_head.accumulation_precision",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 19,
+      "task": "q4-dp-head",
+      "tp": [
+        [
+          0,
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qo28"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.primitives.offset_signed_codes",
+        "fault_injection.b3.primitives.weight_requant",
+        "fault_injection.b3.service_persistent_write.Offset.target"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "projection.1",
+          "boots": [
+            "d5a35c6c8d1a3597a7f1f2e1b5afbe3d",
+            "cbdb2220521f93341cde7d5783b07eaa"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_quant_matmul",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-requant_bias-",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                40,
+                40
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                40,
+                40
+              ]
+            ],
+            [
+              [
+                50,
+                50
+              ],
+              [
+                40,
+                40
+              ]
+            ],
+            [
+              [
+                40,
+                40
+              ],
+              [
+                60,
+                60
+              ]
+            ],
+            [
+              [
+                50,
+                50
+              ],
+              [
+                40,
+                40
+              ]
+            ]
+          ],
+          "restore": "排空并原址恢复所有快照",
+          "site": "language_model.model.layers.*.self_attn.*"
+        },
+        "dcatpfi-registry": {
+          "adapter": "projection.1",
+          "boots": [
+            "d5a35c6c8d1a3597a7f1f2e1b5afbe3d",
+            "cbdb2220521f93341cde7d5783b07eaa"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_quant_matmul",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-requant_bias-",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                40,
+                40
+              ]
+            ],
+            [
+              [
+                40,
+                40
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                40,
+                40
+              ],
+              [
+                50,
+                50
+              ]
+            ],
+            [
+              [
+                50,
+                50
+              ],
+              [
+                50,
+                50
+              ]
+            ],
+            [
+              [
+                40,
+                40
+              ],
+              [
+                50,
+                50
+              ]
+            ]
+          ],
+          "restore": "排空并原址恢复所有快照",
+          "site": "language_model.model.layers.*.self_attn.*"
+        }
+      },
+      "filter": {
+        "layers": "3,11,19,27,39",
+        "module_glob": "*.self_attn.*"
+      },
+      "primitive": "signed_code_offset",
+      "public": "weight.requant_bias",
+      "recovery": "BOUNDED_SNAPSHOT",
+      "row": 2,
+      "task": "q4-dp-persistent",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod153"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.primitives.expand_peak",
+        "fault_injection.b3.service_projection.PersistentOperands._scale_target",
+        "fault_injection.b3.service_persistent_write.linear_target"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "projection.1",
+          "boots": [
+            "d5a35c6c8d1a3597a7f1f2e1b5afbe3d",
+            "cbdb2220521f93341cde7d5783b07eaa"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_quant_matmul",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 3,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-scale_corruption-",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                80,
+                80
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                80,
+                80
+              ]
+            ],
+            [
+              [
+                100,
+                100
+              ],
+              [
+                100,
+                100
+              ]
+            ],
+            [
+              [
+                120,
+                120
+              ],
+              [
+                120,
+                120
+              ]
+            ],
+            [
+              [
+                100,
+                100
+              ],
+              [
+                80,
+                80
+              ]
+            ]
+          ],
+          "restore": "排空并原址恢复所有快照",
+          "site": "language_model.model.layers.*.self_attn.*"
+        },
+        "dcatpfi-registry": {
+          "adapter": "projection.1",
+          "boots": [
+            "d5a35c6c8d1a3597a7f1f2e1b5afbe3d",
+            "cbdb2220521f93341cde7d5783b07eaa"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_quant_matmul",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 4,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-scale_corruption-",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                80,
+                80
+              ]
+            ],
+            [
+              [
+                80,
+                80
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                80,
+                80
+              ],
+              [
+                100,
+                100
+              ]
+            ],
+            [
+              [
+                120,
+                120
+              ],
+              [
+                120,
+                120
+              ]
+            ],
+            [
+              [
+                80,
+                80
+              ],
+              [
+                100,
+                100
+              ]
+            ]
+          ],
+          "restore": "排空并原址恢复所有快照",
+          "site": "language_model.model.layers.*.self_attn.*"
+        }
+      },
+      "filter": {
+        "module_glob": "*.self_attn.*"
+      },
+      "primitive": "weight_scale_peak",
+      "public": "weight.scale_corruption",
+      "recovery": "BOUNDED_SNAPSHOT",
+      "row": 21,
+      "task": "q4-dp-persistent",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod153"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.quant_squeeze.shared_codes"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "projection.1",
+          "boots": [
+            "2d2bcd0efee6332374221ab029cd4ab6",
+            "120c45a29c3b13f2117c048450bd4742"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-batch_scale_crowding-",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                159,
+                159
+              ],
+              [
+                159,
+                159
+              ]
+            ],
+            [
+              [
+                200,
+                200
+              ],
+              [
+                200,
+                200
+              ]
+            ],
+            [
+              [
+                118,
+                118
+              ],
+              [
+                120,
+                120
+              ]
+            ]
+          ],
+          "restore": "撤销包装，释放私有操作数",
+          "site": "language_model.model.layers.*.mlp.experts.routed_experts"
+        },
+        "dcatpfi-registry": {
+          "adapter": "projection.1",
+          "boots": [
+            "2d2bcd0efee6332374221ab029cd4ab6",
+            "120c45a29c3b13f2117c048450bd4742"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "grouped_matmul_swiglu_quant_v2,npu_grouped_matmul",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-batch_scale_crowding-",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                120,
+                120
+              ],
+              [
+                120,
+                120
+              ]
+            ],
+            [
+              [
+                200,
+                200
+              ],
+              [
+                200,
+                200
+              ]
+            ],
+            [
+              [
+                118,
+                118
+              ],
+              [
+                120,
+                120
+              ]
+            ]
+          ],
+          "restore": "撤销包装，释放私有操作数",
+          "site": "language_model.model.layers.*.mlp.experts.routed_experts"
+        }
+      },
+      "filter": {
+        "module_glob": "*.mlp.experts.routed_experts"
+      },
+      "primitive": "shared_activation_scale",
+      "public": "quant.batch_scale_crowding",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 10,
+      "task": "q4-ep-stack",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod154"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_dispatch_ops.checked_dispatch",
+        "fault_injection.b3.service_dispatch_ops.overflow_weights"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "expert_capacity.1",
+          "boots": [
+            "ee63e43a882da332d232a823c960d3c1",
+            "a99add5c30aa0826e2e94d42b690af7b"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_moe_token_unpermute",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-expert_overflow-",
+          "primitive_id_in_reply": "expert_overflow",
+          "query_hit_consume_delta": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                3,
+                3
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          ],
+          "restore": "释放临时合并权重，撤销绑定并隔离派生缓存",
+          "site": "language_model.model.layers.*.0.mlp.experts.routed_experts"
+        },
+        "dcatpfi-registry": {
+          "adapter": "expert_capacity.1",
+          "boots": [
+            "ee63e43a882da332d232a823c960d3c1",
+            "a99add5c30aa0826e2e94d42b690af7b"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_moe_token_unpermute",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-expert_overflow-",
+          "primitive_id_in_reply": "expert_overflow",
+          "query_hit_consume_delta": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "restore": "释放临时合并权重，撤销绑定并隔离派生缓存",
+          "site": "language_model.model.layers.*.0.mlp.experts.routed_experts"
+        }
+      },
+      "filter": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "primitive": "expert_overflow",
+      "public": "moe.expert_overflow",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 7,
+      "task": "q4-ep-routes",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "1.0.0",
+      "window": "qprod163"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_dispatch_ops.quantize_scores"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "expert_routing.1",
+          "boots": [
+            "ee63e43a882da332d232a823c960d3c1",
+            "a99add5c30aa0826e2e94d42b690af7b"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_moe_token_unpermute",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 3,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-router_round-",
+          "primitive_id_in_reply": "router_round",
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ],
+          "restore": "排空前向，撤销选择与消费绑定，隔离派生缓存",
+          "site": "language_model.model.layers.*.0.mlp.experts.routed_experts"
+        },
+        "dcatpfi-registry": {
+          "adapter": "expert_routing.1",
+          "boots": [
+            "ee63e43a882da332d232a823c960d3c1",
+            "a99add5c30aa0826e2e94d42b690af7b"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_moe_token_unpermute",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 4,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-router_round-",
+          "primitive_id_in_reply": "router_round",
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ]
+          ],
+          "restore": "排空前向，撤销选择与消费绑定，隔离派生缓存",
+          "site": "language_model.model.layers.*.0.mlp.experts.routed_experts"
+        }
+      },
+      "filter": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "primitive": "router_round",
+      "public": "moe.router_round",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 13,
+      "task": "q4-ep-routes",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "1.0.0",
+      "window": "qprod163"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_dispatch_ops.checked_dispatch",
+        "fault_injection.b3.service_dispatch_ops.overflow_weights"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "expert_capacity.1",
+          "boots": [
+            "c76d43715e05d6dc6758d2b052aac269",
+            "979f1c863239448394fff3d076e07dff"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_moe_token_unpermute",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 4
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 6
+              },
+              {
+                "after": [
+                  11124
+                ],
+                "before": [
+                  3565
+                ],
+                "equal": false,
+                "first": 0,
+                "index": 7,
+                "prefix": []
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-3": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              },
+              {
+                "after": [
+                  11855
+                ],
+                "before": [
+                  6105
+                ],
+                "equal": false,
+                "first": 0,
+                "index": 1,
+                "prefix": []
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-expert_overflow-",
+          "primitive_id_in_reply": "expert_overflow",
+          "query_hit_consume_delta": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                7,
+                7
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "restore": "释放临时合并权重，撤销绑定并隔离派生缓存",
+          "site": "language_model.model.layers.*.0.mlp.experts.routed_experts"
+        },
+        "dcatpfi-registry": {
+          "adapter": "expert_capacity.1",
+          "boots": [
+            "c76d43715e05d6dc6758d2b052aac269",
+            "979f1c863239448394fff3d076e07dff"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_moe_token_unpermute",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 4
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 6
+              },
+              {
+                "after": [
+                  11124
+                ],
+                "before": [
+                  3565
+                ],
+                "equal": false,
+                "first": 0,
+                "index": 7,
+                "prefix": []
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-3": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              },
+              {
+                "after": [
+                  4721
+                ],
+                "before": [
+                  5983
+                ],
+                "equal": false,
+                "first": 2,
+                "index": 1,
+                "prefix": [
+                  6105,
+                  11
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-expert_overflow-",
+          "primitive_id_in_reply": "expert_overflow",
+          "query_hit_consume_delta": [
+            [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                3,
+                3
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "restore": "释放临时合并权重，撤销绑定并隔离派生缓存",
+          "site": "language_model.model.layers.*.0.mlp.experts.routed_experts"
+        }
+      },
+      "filter": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "primitive": "expert_overflow",
+      "public": "moe.expert_overflow",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 7,
+      "task": "q4-ep-routes",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "1.0.0",
+      "window": "qprod170m"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_dispatch_ops.quantize_scores"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "expert_routing.1",
+          "boots": [
+            "c76d43715e05d6dc6758d2b052aac269",
+            "979f1c863239448394fff3d076e07dff"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_moe_token_unpermute",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 4
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 6
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 7
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-3": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 3,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-router_round-",
+          "primitive_id_in_reply": "router_round",
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "排空前向，撤销选择与消费绑定，隔离派生缓存",
+          "site": "language_model.model.layers.*.0.mlp.experts.routed_experts"
+        },
+        "dcatpfi-registry": {
+          "adapter": "expert_routing.1",
+          "boots": [
+            "c76d43715e05d6dc6758d2b052aac269",
+            "979f1c863239448394fff3d076e07dff"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_moe_token_unpermute",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 4
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 6
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 7
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-3": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 4,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-router_round-",
+          "primitive_id_in_reply": "router_round",
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "排空前向，撤销选择与消费绑定，隔离派生缓存",
+          "site": "language_model.model.layers.*.0.mlp.experts.routed_experts"
+        }
+      },
+      "filter": {
+        "module_glob": "*.0.mlp.experts.routed_experts"
+      },
+      "primitive": "router_round",
+      "public": "moe.router_round",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 13,
+      "task": "q4-ep-routes",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "1.0.0",
+      "window": "qprod170m"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.primitives.norm_output",
+        "fault_injection.b3.service_position_ops.normalized_operand"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "norm.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "rotary_emb.forward",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  },
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30"
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 3,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-output_gain-",
+          "primitive_id_in_reply": "norm_output",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销包装并释放临时结果，隔离派生缓存",
+          "site": "language_model.model.layers.3.self_attn.q_norm"
+        },
+        "dcatpfi-registry": {
+          "adapter": "norm.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "rotary_emb.forward",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "after": [
+                  3905
+                ],
+                "before": [
+                  0
+                ],
+                "equal": false,
+                "first": 1,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.9040431976318359,
+                    "token": 25677,
+                    "top_gap": 0.625
+                  },
+                  {
+                    "excluded": "OTHER_PREFIX_OR_POSITION"
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+                "prefix": [
+                  38867
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 4,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-output_gain-",
+          "primitive_id_in_reply": "norm_output",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销包装并释放临时结果，隔离派生缓存",
+          "site": "language_model.model.layers.3.self_attn.q_norm"
+        }
+      },
+      "filter": {},
+      "primitive": "norm_output",
+      "public": "norm.output_gain",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 18,
+      "task": "q4-dp-text",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod172"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_position_ops.normalized_operand"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "norm.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "rotary_emb.forward",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  },
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30"
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 7,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-variance_over-",
+          "primitive_id_in_reply": "variance_over",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销包装并释放临时结果，隔离派生缓存",
+          "site": "language_model.model.layers.3.self_attn.q_norm"
+        },
+        "dcatpfi-registry": {
+          "adapter": "norm.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "rotary_emb.forward",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "after": [
+                  3905
+                ],
+                "before": [
+                  0
+                ],
+                "equal": false,
+                "first": 1,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  },
+                  {
+                    "excluded": "OTHER_PREFIX_OR_POSITION"
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+                "prefix": [
+                  38867
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 8,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-variance_over-",
+          "primitive_id_in_reply": "variance_over",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销包装并释放临时结果，隔离派生缓存",
+          "site": "language_model.model.layers.3.self_attn.q_norm"
+        }
+      },
+      "filter": {},
+      "primitive": "variance_over",
+      "public": "norm.variance_over",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 30,
+      "task": "q4-dp-text",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod172"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_position_ops.normalized_operand"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "norm.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "rotary_emb.forward",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  },
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30"
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 9,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-variance_under-",
+          "primitive_id_in_reply": "variance_under",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销包装并释放临时结果，隔离派生缓存",
+          "site": "language_model.model.layers.3.self_attn.q_norm"
+        },
+        "dcatpfi-registry": {
+          "adapter": "norm.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "rotary_emb.forward",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "after": [
+                  0
+                ],
+                "before": [
+                  3905
+                ],
+                "equal": false,
+                "first": 1,
+                "history_only": [
+                  {
+                    "excluded": "OTHER_PREFIX_OR_POSITION"
+                  },
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.9040431976318359,
+                    "token": 25677,
+                    "top_gap": 0.625
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+                "prefix": [
+                  38867
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 10,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-variance_under-",
+          "primitive_id_in_reply": "variance_under",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销包装并释放临时结果，隔离派生缓存",
+          "site": "language_model.model.layers.3.self_attn.q_norm"
+        }
+      },
+      "filter": {},
+      "primitive": "variance_under",
+      "public": "norm.variance_under",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 30,
+      "task": "q4-dp-text",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod172"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_position_ops.logical_rows"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "rotary.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "_forward_prepared",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 10
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 11
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 12
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-position_clip-",
+          "primitive_id_in_reply": "position_clip",
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                5
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                4,
+                5
+              ],
+              [
+                0,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                5
+              ],
+              [
+                0,
+                4
+              ]
+            ]
+          ],
+          "restore": "归还原表，撤销包装，隔离受影响的缓存",
+          "site": "language_model.model.layers.3.self_attn.rotary_emb"
+        },
+        "dcatpfi-registry": {
+          "adapter": "rotary.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "_forward_prepared",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 10
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 11
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 12
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-position_clip-",
+          "primitive_id_in_reply": "position_clip",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ],
+            [
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          "restore": "归还原表，撤销包装，隔离受影响的缓存",
+          "site": "language_model.model.layers.3.self_attn.rotary_emb"
+        }
+      },
+      "filter": {},
+      "primitive": "position_clip",
+      "public": "rope.position_clip",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 6,
+      "task": "q4-dp-text",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod172"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_position_ops.logical_rows"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "rotary.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "_forward_prepared",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  },
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30"
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 5,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-position_row_swap-",
+          "primitive_id_in_reply": "previous_position",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "归还原表，撤销包装，隔离受影响的缓存",
+          "site": "language_model.model.layers.3.self_attn.rotary_emb"
+        },
+        "dcatpfi-registry": {
+          "adapter": "rotary.1",
+          "boots": [
+            "3aa6fcd0bccbf6da3f79cb6d535acf53",
+            "d8941b41566459216393e2aada8d4392"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "_forward_prepared",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "after": [
+                  3905
+                ],
+                "before": [
+                  0
+                ],
+                "equal": false,
+                "first": 1,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -1.1970233917236328,
+                    "token": 25677,
+                    "top_gap": 0.25
+                  },
+                  {
+                    "excluded": "OTHER_PREFIX_OR_POSITION"
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+                "prefix": [
+                  38867
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 6,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-position_row_swap-",
+          "primitive_id_in_reply": "previous_position",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "归还原表，撤销包装，隔离受影响的缓存",
+          "site": "language_model.model.layers.3.self_attn.rotary_emb"
+        }
+      },
+      "filter": {},
+      "primitive": "previous_position",
+      "public": "rope.position_row_swap",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 22,
+      "task": "q4-dp-text",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod172"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_alias.private_window",
+        "fault_injection.b3.service_gdn.Q4Alias.update",
+        "fault_injection.b3.service_alias.confirm_shift"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "alias.1",
+          "boots": [
+            "498c470426442759b56c5c9ed1553698",
+            "c9392767a22dd825107af6d04241b708"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "causal_conv1d_update",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "after": [
+                  3905
+                ],
+                "before": [
+                  0
+                ],
+                "equal": false,
+                "first": 1,
+                "index": 4,
+                "prefix": [
+                  38867
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 3,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-alias_write_loss-",
+          "primitive_id_in_reply": "alias_lost_update",
+          "query_hit_consume_delta": [
+            [
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                6,
+                7
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            [
+              [
+                6,
+                7
+              ],
+              [
+                6,
+                7
+              ]
+            ]
+          ],
+          "restore": "排空读者，释放副本、撤销绑定并失效受影响缓存",
+          "site": "language_model.model.layers.0.linear_attn"
+        },
+        "dcatpfi-registry": {
+          "adapter": "alias.1",
+          "boots": [
+            "498c470426442759b56c5c9ed1553698",
+            "c9392767a22dd825107af6d04241b708"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "causal_conv1d_update",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 4
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 4,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-alias_write_loss-",
+          "primitive_id_in_reply": "alias_lost_update",
+          "query_hit_consume_delta": [
+            [
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                6,
+                7
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            [
+              [
+                6,
+                7
+              ],
+              [
+                6,
+                7
+              ]
+            ]
+          ],
+          "restore": "排空读者，释放副本、撤销绑定并失效受影响缓存",
+          "site": "language_model.model.layers.0.linear_attn"
+        }
+      },
+      "filter": {},
+      "primitive": "alias_lost_update",
+      "public": "attention.alias_write_loss",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 15,
+      "task": "q4-dp-cache",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod175c"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.primitives.key_quant"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "main_cache.1",
+          "boots": [
+            "498c470426442759b56c5c9ed1553698",
+            "c9392767a22dd825107af6d04241b708"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "generic_block_sparse_attention",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "after": [
+                  220
+                ],
+                "before": [
+                  16867
+                ],
+                "equal": false,
+                "first": 7,
+                "index": 3,
+                "prefix": [
+                  44,
+                  5005,
+                  13,
+                  248046,
+                  198,
+                  248044,
+                  2
+                ]
+              },
+              {
+                "after": [
+                  10838
+                ],
+                "before": [
+                  25677
+                ],
+                "equal": false,
+                "first": 2,
+                "index": 4,
+                "prefix": [
+                  38867,
+                  0
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-token_post-",
+          "primitive_id_in_reply": "key_post_int4",
+          "query_hit_consume_delta": [
+            [
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                6,
+                7
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            [
+              [
+                6,
+                7
+              ],
+              [
+                6,
+                7
+              ]
+            ]
+          ],
+          "restore": "排空所有读者，撤销绑定，失效本服务的在途与前缀缓存",
+          "site": "language_model.model.layers.3.self_attn"
+        },
+        "dcatpfi-registry": {
+          "adapter": "main_cache.1",
+          "boots": [
+            "498c470426442759b56c5c9ed1553698",
+            "c9392767a22dd825107af6d04241b708"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "generic_block_sparse_attention",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 4
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-token_post-",
+          "primitive_id_in_reply": "key_post_int4",
+          "query_hit_consume_delta": [
+            [
+              [
+                6,
+                7
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                6,
+                7
+              ],
+              [
+                6,
+                7
+              ]
+            ],
+            [
+              [
+                6,
+                7
+              ],
+              [
+                6,
+                7
+              ]
+            ]
+          ],
+          "restore": "排空所有读者，撤销绑定，失效本服务的在途与前缀缓存",
+          "site": "language_model.model.layers.3.self_attn"
+        }
+      },
+      "filter": {},
+      "primitive": "key_post_int4",
+      "public": "kv.key_quant.int4.token_post",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 14,
+      "task": "q4-dp-cache",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "2.0.0",
+      "window": "qprod175c"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_kv_address.adjacent_write"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "main_cache.1",
+          "boots": [
+            "498c470426442759b56c5c9ed1553698",
+            "c9392767a22dd825107af6d04241b708"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "generic_block_sparse_attention",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "after": [
+                  16867
+                ],
+                "before": [
+                  220
+                ],
+                "equal": false,
+                "first": 7,
+                "index": 3,
+                "prefix": [
+                  44,
+                  5005,
+                  13,
+                  248046,
+                  198,
+                  248044,
+                  2
+                ]
+              },
+              {
+                "after": [
+                  10838
+                ],
+                "before": [
+                  25677
+                ],
+                "equal": false,
+                "first": 2,
+                "index": 4,
+                "prefix": [
+                  38867,
+                  0
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 5,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-in_block-",
+          "primitive_id_in_reply": "misdirect_kv",
+          "query_hit_consume_delta": [
+            [
+              [
+                2,
+                7
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                2,
+                7
+              ],
+              [
+                2,
+                7
+              ]
+            ],
+            [
+              [
+                2,
+                7
+              ],
+              [
+                2,
+                7
+              ]
+            ]
+          ],
+          "restore": "排空所有读者，撤销绑定，失效本服务的在途与前缀缓存",
+          "site": "language_model.model.layers.3.self_attn"
+        },
+        "dcatpfi-registry": {
+          "adapter": "main_cache.1",
+          "boots": [
+            "498c470426442759b56c5c9ed1553698",
+            "c9392767a22dd825107af6d04241b708"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "generic_block_sparse_attention",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "after": [
+                  3905
+                ],
+                "before": [
+                  0
+                ],
+                "equal": false,
+                "first": 1,
+                "index": 4,
+                "prefix": [
+                  38867
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 6,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-in_block-",
+          "primitive_id_in_reply": "misdirect_kv",
+          "query_hit_consume_delta": [
+            [
+              [
+                2,
+                7
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                2,
+                7
+              ],
+              [
+                2,
+                7
+              ]
+            ],
+            [
+              [
+                2,
+                7
+              ],
+              [
+                2,
+                7
+              ]
+            ]
+          ],
+          "restore": "排空所有读者，撤销绑定，失效本服务的在途与前缀缓存",
+          "site": "language_model.model.layers.3.self_attn"
+        }
+      },
+      "filter": {},
+      "primitive": "misdirect_kv",
+      "public": "kv.misdirect.in_block",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 40,
+      "task": "q4-dp-cache",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qprod175c"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_tail.TailLease.__init__",
+        "fault_injection.b3.service_tail.TailLease.call"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "main_cache.1",
+          "boots": [
+            "498c470426442759b56c5c9ed1553698",
+            "c9392767a22dd825107af6d04241b708"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "generic_block_sparse_attention",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "after": [
+                  16867
+                ],
+                "before": [
+                  220
+                ],
+                "equal": false,
+                "first": 7,
+                "index": 3,
+                "prefix": [
+                  44,
+                  5005,
+                  13,
+                  248046,
+                  198,
+                  248044,
+                  2
+                ]
+              },
+              {
+                "after": [
+                  3905
+                ],
+                "before": [
+                  0
+                ],
+                "equal": false,
+                "first": 1,
+                "index": 4,
+                "prefix": [
+                  38867
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 7,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-tail_corruption-",
+          "primitive_id_in_reply": "tail_column",
+          "query_hit_consume_delta": [
+            [
+              [
+                7,
+                7
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                7,
+                7
+              ],
+              [
+                7,
+                7
+              ]
+            ],
+            [
+              [
+                7,
+                7
+              ],
+              [
+                7,
+                7
+              ]
+            ]
+          ],
+          "restore": "等待读者完成后逐位恢复本次槽值，撤销绑定并失效派生缓存",
+          "site": "language_model.model.layers.3.self_attn"
+        },
+        "dcatpfi-registry": {
+          "adapter": "main_cache.1",
+          "boots": [
+            "498c470426442759b56c5c9ed1553698",
+            "c9392767a22dd825107af6d04241b708"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "generic_block_sparse_attention",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 4
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 8,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-tail_corruption-",
+          "primitive_id_in_reply": "tail_column",
+          "query_hit_consume_delta": [
+            [
+              [
+                7,
+                7
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                7,
+                7
+              ],
+              [
+                7,
+                7
+              ]
+            ],
+            [
+              [
+                7,
+                7
+              ],
+              [
+                7,
+                7
+              ]
+            ]
+          ],
+          "restore": "等待读者完成后逐位恢复本次槽值，撤销绑定并失效派生缓存",
+          "site": "language_model.model.layers.3.self_attn"
+        }
+      },
+      "filter": {},
+      "primitive": "tail_column",
+      "public": "kv.tail_corruption",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 41,
+      "task": "q4-dp-cache",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qprod175c"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_gate_ops.reduce_gate"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "shared_gate.1",
+          "boots": [
+            "937b95c452b2b8a98914593e0b0acf48",
+            "7814313d51e0ec72647cec2877b1a879"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_swiglu",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -1.1970233917236328,
+                    "token": 25677,
+                    "top_gap": 0.25
+                  },
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -1.1970233917236328,
+                    "token": 25677,
+                    "top_gap": 0.25
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30"
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-swiglu_precision-",
+          "primitive_id_in_reply": "gate_precision",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "释放临时操作数、撤销绑定并失效本服务派生缓存",
+          "site": "language_model.model.layers.3.mlp.shared_expert"
+        },
+        "dcatpfi-registry": {
+          "adapter": "shared_gate.1",
+          "boots": [
+            "937b95c452b2b8a98914593e0b0acf48",
+            "7814313d51e0ec72647cec2877b1a879"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "npu_swiglu",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "after": [
+                  3905
+                ],
+                "before": [
+                  0
+                ],
+                "equal": false,
+                "first": 1,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  },
+                  {
+                    "excluded": "OTHER_PREFIX_OR_POSITION"
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+                "prefix": [
+                  38867
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-swiglu_precision-",
+          "primitive_id_in_reply": "gate_precision",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "释放临时操作数、撤销绑定并失效本服务派生缓存",
+          "site": "language_model.model.layers.3.mlp.shared_expert"
+        }
+      },
+      "filter": {},
+      "primitive": "gate_precision",
+      "public": "activation.swiglu_precision",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 3,
+      "task": "q4-dp-roles",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qprod175rb"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_expert_ops.mlp_rows"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "mlp_output.1",
+          "boots": [
+            "937b95c452b2b8a98914593e0b0acf48",
+            "7814313d51e0ec72647cec2877b1a879"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "attn_hyper_connection",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "after": [
+                  25677
+                ],
+                "before": [
+                  10838
+                ],
+                "equal": false,
+                "first": 2,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  },
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -1.1970233917236328,
+                    "token": 25677,
+                    "top_gap": 0.25
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30",
+                "prefix": [
+                  38867,
+                  0
+                ]
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 3,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-contribution_loss-",
+          "primitive_id_in_reply": "mlp_rows",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            [
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销读者绑定，释放私有输出并失效受影响的缓存",
+          "site": "language_model.model.layers.3.mlp"
+        },
+        "dcatpfi-registry": {
+          "adapter": "mlp_output.1",
+          "boots": [
+            "937b95c452b2b8a98914593e0b0acf48",
+            "7814313d51e0ec72647cec2877b1a879"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "attn_hyper_connection",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "history_only": [
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  },
+                  {
+                    "position": 30,
+                    "prefix_sha256": "3ce828f09ae0bfc07525f9a7605fa1193bc45a91522e73cfc742bf6801815a61",
+                    "selected_logprob": -0.46440887451171875,
+                    "token": 10838,
+                    "top_gap": 1.5
+                  }
+                ],
+                "index": 4,
+                "input_sha256": "926ad4c29d1c94bb58d4c6cc2520cfc8773373671d86daa5e047f5cdbf25ad30"
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 4,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-contribution_loss-",
+          "primitive_id_in_reply": "mlp_rows",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            [
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            [
+              [
+                2,
+                4
+              ],
+              [
+                3,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销读者绑定，释放私有输出并失效受影响的缓存",
+          "site": "language_model.model.layers.3.mlp"
+        }
+      },
+      "filter": {},
+      "primitive": "mlp_rows",
+      "public": "mlp.contribution_loss",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 7,
+      "task": "q4-dp-roles",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qprod175rb"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_sampling_ops.repeat_counter"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "sampler.1",
+          "boots": [
+            "937b95c452b2b8a98914593e0b0acf48",
+            "7814313d51e0ec72647cec2877b1a879"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "categorical_sample",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 4
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 5,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-noise_bias-",
+          "primitive_id_in_reply": "repeat_counter",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销采样包装，释放私有操作数，不回卷业务随机数流",
+          "site": "sampler.categorical_sample"
+        },
+        "dcatpfi-registry": {
+          "adapter": "sampler.1",
+          "boots": [
+            "937b95c452b2b8a98914593e0b0acf48",
+            "7814313d51e0ec72647cec2877b1a879"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "categorical_sample",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ],
+            "paired-1": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ],
+            "paired-2": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 3
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 4
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 5
+              }
+            ]
+          },
+          "generation": 6,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-noise_bias-",
+          "primitive_id_in_reply": "repeat_counter",
+          "query_hit_consume_delta": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                0,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ]
+          ],
+          "restore": "撤销采样包装，释放私有操作数，不回卷业务随机数流",
+          "site": "sampler.categorical_sample"
+        }
+      },
+      "filter": {},
+      "primitive": "repeat_counter",
+      "public": "sampling.noise_bias",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 24,
+      "task": "q4-dp-roles",
+      "tp": [
+        [
+          0
+        ],
+        [
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qprod175rb"
+    },
+    {
+      "computation": [
+        "fault_injection.engines.collective_quant_error.quantize_dequantize",
+        "fault_injection.b3.service_tp_operand.prepare"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "tp_local_quant_sum.1",
+          "boots": [
+            "b3a69d9f44e175179976562641e4310c",
+            "4fa1b47d7ba6933f775c79378634673d"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {},
+          "prefix": "device/dcat-entry-",
+          "primitive_id_in_reply": "local_int8_sum",
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ],
+          "restore": "保留原输入，释放私有缓冲并核实读者、绑定和派生缓存",
+          "site": "language_model.model.layers.3.self_attn.o_proj"
+        },
+        "dcatpfi-registry": {
+          "adapter": "tp_local_quant_sum.1",
+          "boots": [
+            "b3a69d9f44e175179976562641e4310c",
+            "4fa1b47d7ba6933f775c79378634673d"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "mlp_hyper_connection.combine_and_mix.prev_block_output",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {},
+          "prefix": "device/cfe-entry-",
+          "primitive_id_in_reply": "local_int8_sum",
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ],
+          "restore": "保留原输入，释放私有缓冲并核实读者、绑定和派生缓存",
+          "site": "language_model.model.layers.3.self_attn.o_proj"
+        }
+      },
+      "filter": {},
+      "primitive": "local_int8_sum",
+      "public": "comm.allreduce_quant.entry",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 38,
+      "task": "q4-dp-sum",
+      "tp": [
+        [
+          0,
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qprod178"
+    },
+    {
+      "computation": [
+        "fault_injection.b3.service_matmul_ops.cancellation",
+        "fault_injection.b3.service_matmul_ops.cancellation_vectors"
+      ],
+      "entries": {
+        "dcat": {
+          "adapter": "matmul_inputs.1",
+          "boots": [
+            "54ce86ab66f174b4fe726a403fe6e99f",
+            "cd8117acd24d09335e1ac0403f9d5aa8"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "logits_processor._gather_logits",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "after": [
+                  561
+                ],
+                "before": [
+                  220
+                ],
+                "equal": false,
+                "first": 0,
+                "index": 1,
+                "prefix": []
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ]
+          },
+          "generation": 1,
+          "historical_argv_difference": {
+            "disable": [
+              "dcat",
+              "clean matmul.accumulation_range"
+            ],
+            "enable": [
+              "dcat",
+              "inject matmul.accumulation_range"
+            ],
+            "status": [
+              "dcat",
+              "query matmul.accumulation_range"
+            ]
+          },
+          "prefix": "device/attempt-0/full_k_cancellation-dcat/",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ],
+          "restore": "排空真实读者，释放私有操作数，撤销绑定并隔离派生缓存",
+          "site": "language_model.lm_head"
+        },
+        "dcatpfi-registry": {
+          "adapter": "matmul_inputs.1",
+          "boots": [
+            "54ce86ab66f174b4fe726a403fe6e99f",
+            "cd8117acd24d09335e1ac0403f9d5aa8"
+          ],
+          "bytes_and_idle_verified": true,
+          "consumer": "logits_processor._gather_logits",
+          "controls": {
+            "base": [
+              {
+                "equal": true,
+                "first": null,
+                "index": 0
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 1
+              },
+              {
+                "equal": true,
+                "first": null,
+                "index": 2
+              }
+            ]
+          },
+          "generation": 2,
+          "historical_argv_difference": {
+            "disable": [
+              "dcatpfi-registry",
+              "disable",
+              "matmul.accumulation_range"
+            ],
+            "enable": [
+              "dcatpfi-registry",
+              "enable",
+              "matmul.accumulation_range"
+            ],
+            "status": [
+              "dcatpfi-registry",
+              "status",
+              "matmul.accumulation_range"
+            ]
+          },
+          "prefix": "device/attempt-0/full_k_cancellation-cfe/",
+          "primitive_id_in_reply": null,
+          "query_hit_consume_delta": [
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                4,
+                4
+              ],
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                5
+              ]
+            ],
+            [
+              [
+                6,
+                6
+              ],
+              [
+                6,
+                6
+              ]
+            ]
+          ],
+          "restore": "排空真实读者，释放私有操作数，撤销绑定并隔离派生缓存",
+          "site": "language_model.lm_head"
+        }
+      },
+      "filter": {},
+      "primitive": "full_k_cancellation",
+      "public": "matmul.accumulation_range",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "row": 39,
+      "task": "q4-dp-head",
+      "tp": [
+        [
+          0,
+          1
+        ]
+      ],
+      "version": "3.0.0",
+      "window": "qx35"
+    }
+  ],
+  "references": {
+    "paired-impact-dev179a": "80897df7f550e90250be408ef4a744726ac790a3bb35f6ba431b990f9fd86bb6",
+    "paired-recipes-dev179": "1b1d539130b8b95d5e9e5f5b370bbfa9b4e40b8f6bb5b6d651185721678603fd",
+    "paired-review-delta-dev179": "2dc0debdb15bc864008d4df414f4e1e49bbfb8577deb1bbb2fbfab6ed38237b6",
+    "paired-text-history-dev179": "0753e13ed1bd8e06a034e62bde1856574024e18e05ceb456cc666ddffc3f4c3a",
+    "qprod170m-contrast": "51795dcc2c58e79db98e0ebbb596bb910d29f9e5f4c7d094bffc86c0dee7f73d",
+    "vocab-history-dev175": "18b7e9249520627d06f1378de30195c11b695af477d7775bd799437f6761141c"
+  },
+  "schema": "blue-paired-reuse.dev179.1",
+  "selector_contrast": {
+    "dcat": {
+      "blocked": null,
+      "decode": [
+        {
+          "gate": "4fd8f707b0b2657b93764a066f35d64e58b9a807474649e31575b057090d9f78",
+          "ids": [
+            [
+              47,
+              209,
+              33,
+              200,
+              3,
+              119,
+              44,
+              106
+            ],
+            [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ],
+          "membership": 1,
+          "operand": "29cbf137ffdcbd6a17baf4a67f252f70cf1304735222067eeb9be330d0908d41",
+          "order_only": 0,
+          "position": 101,
+          "prefix": [
+            11124
+          ],
+          "weights_differ": true
+        },
+        {
+          "gate": "df3bcc3ea1eb433e19ce80838bac29318880bea20a7cd19ae0a1d2f5a6b6c401",
+          "ids": [
+            [
+              218,
+              132,
+              73,
+              214,
+              116,
+              127,
+              111,
+              88
+            ],
+            [
+              73,
+              132,
+              214,
+              218,
+              0,
+              1,
+              3,
+              4
+            ]
+          ],
+          "membership": 1,
+          "operand": "4a716cafef014fff3e70309161c895e376c8ccb676ff272aa767b2311be42a96",
+          "order_only": 0,
+          "position": 102,
+          "prefix": [
+            11124,
+            11
+          ],
+          "weights_differ": true
+        },
+        {
+          "gate": "c111f3e61689d9d3dea98864f5ebb667e08a9fa487429e1a0b0ba0cc822c3af3",
+          "ids": [
+            [
+              209,
+              47,
+              17,
+              243,
+              33,
+              227,
+              44,
+              106
+            ],
+            [
+              47,
+              209,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "membership": 1,
+          "operand": "5e9d7f10d7cc6d842400eb0ba437ebd4c3bd1bd40b919ae41b1ee957d51c5432",
+          "order_only": 0,
+          "position": 103,
+          "prefix": [
+            11124,
+            11,
+            24142
+          ],
+          "weights_differ": true
+        }
+      ],
+      "engine": 1,
+      "off_control": false,
+      "output_attribution": false,
+      "prefill": {
+        "comparable": true,
+        "examples": [
+          {
+            "gained": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              7,
+              9
+            ],
+            "lost": [
+              86,
+              93,
+              100,
+              116,
+              119,
+              128,
+              202
+            ],
+            "position": 0
+          },
+          {
+            "gained": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              7,
+              8
+            ],
+            "lost": [
+              35,
+              38,
+              51,
+              76,
+              116,
+              124,
+              146,
+              151
+            ],
+            "position": 1
+          },
+          {
+            "gained": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              7
+            ],
+            "lost": [
+              42,
+              48,
+              63,
+              98,
+              187,
+              202
+            ],
+            "position": 2
+          }
+        ],
+        "membership": 99,
+        "membership_observed": true,
+        "order_examples": [
+          6,
+          85
+        ],
+        "order_only": 2,
+        "unchanged": 0,
+        "weights_differ": true
+      },
+      "prompt": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005"
+    },
+    "dcatpfi-registry": {
+      "blocked": null,
+      "decode": [
+        {
+          "gate": "4fd8f707b0b2657b93764a066f35d64e58b9a807474649e31575b057090d9f78",
+          "ids": [
+            [
+              47,
+              209,
+              33,
+              200,
+              3,
+              119,
+              44,
+              106
+            ],
+            [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          ],
+          "membership": 1,
+          "operand": "29cbf137ffdcbd6a17baf4a67f252f70cf1304735222067eeb9be330d0908d41",
+          "order_only": 0,
+          "position": 101,
+          "prefix": [
+            11124
+          ],
+          "weights_differ": true
+        },
+        {
+          "gate": "df3bcc3ea1eb433e19ce80838bac29318880bea20a7cd19ae0a1d2f5a6b6c401",
+          "ids": [
+            [
+              218,
+              132,
+              73,
+              214,
+              116,
+              127,
+              111,
+              88
+            ],
+            [
+              73,
+              132,
+              214,
+              218,
+              0,
+              1,
+              3,
+              4
+            ]
+          ],
+          "membership": 1,
+          "operand": "4a716cafef014fff3e70309161c895e376c8ccb676ff272aa767b2311be42a96",
+          "order_only": 0,
+          "position": 102,
+          "prefix": [
+            11124,
+            11
+          ],
+          "weights_differ": true
+        },
+        {
+          "gate": "c111f3e61689d9d3dea98864f5ebb667e08a9fa487429e1a0b0ba0cc822c3af3",
+          "ids": [
+            [
+              209,
+              47,
+              17,
+              243,
+              33,
+              227,
+              44,
+              106
+            ],
+            [
+              47,
+              209,
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "membership": 1,
+          "operand": "5e9d7f10d7cc6d842400eb0ba437ebd4c3bd1bd40b919ae41b1ee957d51c5432",
+          "order_only": 0,
+          "position": 103,
+          "prefix": [
+            11124,
+            11,
+            24142
+          ],
+          "weights_differ": true
+        }
+      ],
+      "engine": 1,
+      "off_control": false,
+      "output_attribution": false,
+      "prefill": {
+        "comparable": true,
+        "examples": [
+          {
+            "gained": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              7,
+              9
+            ],
+            "lost": [
+              86,
+              93,
+              100,
+              116,
+              119,
+              128,
+              202
+            ],
+            "position": 0
+          },
+          {
+            "gained": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              7,
+              8
+            ],
+            "lost": [
+              35,
+              38,
+              51,
+              76,
+              116,
+              124,
+              146,
+              151
+            ],
+            "position": 1
+          },
+          {
+            "gained": [
+              0,
+              1,
+              3,
+              4,
+              5,
+              7
+            ],
+            "lost": [
+              42,
+              48,
+              63,
+              98,
+              187,
+              202
+            ],
+            "position": 2
+          }
+        ],
+        "membership": 99,
+        "membership_observed": true,
+        "order_examples": [
+          6,
+          85
+        ],
+        "order_only": 2,
+        "unchanged": 0,
+        "weights_differ": true
+      },
+      "prompt": "7856c833182cc9a6e942e181c37d718be7bf4c89b7254febf7e3f3bf1893c005"
+    }
+  },
+  "tool": "490d6131761dd2580e6a5df427c63fd2b6539780c3b279a35711dffaede0bd18",
+  "windows": {
+    "qh27": {
+      "archive": "3c62e87b65d66ac77b203b718cf75baa5f5f0890bef80ed928a5dd04598f92ca",
+      "released": true,
+      "review": "qh27-review.json",
+      "review_sha256": "7ee476b6ede443f9255aad64e7057eebb87ae5500b1173a53a2d284235d3ced1",
+      "wheel": "438c22d8700a3410a6b6c22d715424d92b6342b6decf59b20d492cce4f3e70ec",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026121616-py3-none-any.whl"
+    },
+    "qn29b": {
+      "archive": "7fcf5ca93e5f3004462dce22e934d20749f3dedcce1762134e7e6b62903a931b",
+      "released": true,
+      "review": "qn29b-review.json",
+      "review_sha256": "c36963ce04896cae6ea51c34e5648bb488a74b9d056a9cdb47f24af79ee36006",
+      "wheel": "2c45d48c154de7d72932313832025c798f5bb6b6798832f07f0f16161175bb54",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026121618-py3-none-any.whl"
+    },
+    "qo28": {
+      "archive": "a2b0372baa246b159d127fcc2c13e3ade10972a708c3e7690ba6e6cd0b7e97b1",
+      "released": true,
+      "review": "qo28-review.json",
+      "review_sha256": "97510bcb37a59937e2651c41ae8dfa7ea4183e9b37691935e188281e33d995f1",
+      "wheel": "6a9342f2ed55ae1e524290e9f9b350e0c758ca67f8988b46230cf466cc0889b6",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026121617-py3-none-any.whl"
+    },
+    "qprod153": {
+      "archive": "6691ad7064705377c6004bfca0722a77c763d0193410438ec92e3beec757520f",
+      "released": true,
+      "review": "qprod153-review.json",
+      "review_sha256": "024f18e3968497209e9c88bc3dd613753edcd39c600ece7dd8847ef9e916264e",
+      "wheel": "af910a8e56cf46ebdfdcd5dfd12918b5e07d1ef44161ad2643b085db26bbc2fb",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026121953-py3-none-any.whl"
+    },
+    "qprod154": {
+      "archive": "418de482b732ffd597c6d949b4c271eadb1313adc25e45e138a15a58395cf253",
+      "released": true,
+      "review": "qprod154-review.json",
+      "review_sha256": "f5003949e88de529d839eeff414574ab1381ac44bdc5f00fa30fff77d36c7aa6",
+      "wheel": "86116dd74eb85bcd418aa1cc6abbf59649c5072e5eacb828120740804e3458da",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026121954-py3-none-any.whl"
+    },
+    "qprod163": {
+      "archive": "0e7d4f276760ecca7e63f687f8d7350f3bfeee0e02f16bc2724899f8be4d163f",
+      "released": true,
+      "review": "qprod163-review.json",
+      "review_sha256": "47bb96f2c86843e01f45068827799e7cf47cbf894c97f2fa58f43d8eca92923f",
+      "wheel": "bcf936d10184595ca3df19b7b9273a6c9dfc47708f691aa856944052886aff0f",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026121963-py3-none-any.whl"
+    },
+    "qprod170m": {
+      "archive": "3cc3aefd39ba0a7806d28f4ca21ebc78dff22ae55626bf531ddbfeff8a209809",
+      "released": true,
+      "review": "qprod170m-review.json",
+      "review_sha256": "4b9c0a1883c0aa64760d3c34045d4e5e32e6b2cc8d4e5cd80e7a9bf1d9dd1e14",
+      "wheel": "a44d119ab07189dc7e4d037e407759ce56a5ef638de9f16cd0ea925af11860bd",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026121970-py3-none-any.whl"
+    },
+    "qprod172": {
+      "archive": "432f4173851a41a9120b878beffec43586510bfe4a2c20d9e8d8c960ad4d64f9",
+      "released": true,
+      "review": "qprod172-review.json",
+      "review_sha256": "31df18e8f0e66d9e45767aad8c8cf4de8102c5a77ac0c6bc4bf2c20fc7079ccb",
+      "wheel": "cc4842d8f0d9b2b14b0a0b34a9decf3c2069fdc2d5866989a0d1f9e58041e4cc",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026122002-py3-none-any.whl"
+    },
+    "qprod175c": {
+      "archive": "49d389fa74c6401989e74a1bf0105c9bff81cc08e0537344ae2bca4a387aaccd",
+      "released": true,
+      "review": "qprod175c-review.json",
+      "review_sha256": "6da6571b95e63d835d3b6fa71919fbf34a9bb0b024d5c6de9b0b0f5f8141af0e",
+      "wheel": "efb39ba80fe2b3e0c068c55dd14074e27ee1e6d18bd12f6373b7d00b2503d6b7",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026122005-py3-none-any.whl"
+    },
+    "qprod175rb": {
+      "archive": "1cc791c14d0ee1a569129559fb7b2becc1cc2445ea55a89336c36f80912f89fc",
+      "released": true,
+      "review": "qprod175rb-review.json",
+      "review_sha256": "768926083f7bf1cb0eb792265c41b2e7b42f1054bd2d79ee47984d06b79ae81c",
+      "wheel": "efb39ba80fe2b3e0c068c55dd14074e27ee1e6d18bd12f6373b7d00b2503d6b7",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026122005-py3-none-any.whl"
+    },
+    "qprod178": {
+      "archive": "a05c55e3258110c7b999b0097b59000ebabdd54b92adae2c14db42daf235aceb",
+      "released": true,
+      "review": "qprod178-tp-entry.json",
+      "review_sha256": "f290aa74731e8a975f94ecb096455cbf3d1e02816647ea4116f83def90bc098c",
+      "wheel": "667d196ef06327d6d2f90dd446aa33510fd385da92968f7f26436a129efed2ba",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026122008-py3-none-any.whl"
+    },
+    "qx35": {
+      "archive": "eb6a1b89783d79f2c5536a1b44a7ed512aca241d21928b0bed7cca5ec3258c5a",
+      "released": true,
+      "review": "qx35-review.json",
+      "review_sha256": "65b75e8b72cbf25d08c799dbf65166a211e49a3844eb8a9ad55bfeba7280ffcf",
+      "wheel": "4a0b601698da741868ffd21394c56e6843ff3e9482e40c713e7d57aec914620c",
+      "wheel_name": "demoncatpfi-0.5.0.dev2026121706-py3-none-any.whl"
+    }
+  }
+}
