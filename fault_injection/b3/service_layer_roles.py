@@ -34,3 +34,11 @@ def text_axis(runner, model):
     check(type(n) is int and n > 0 and isinstance(kinds, (list, tuple))
           and len(kinds) == len(layers) == n, 'LAYER_COUNT')
     return layers, tuple(kinds)
+
+def display(model, paths):
+    """The compact label cannot stand in for the ordered paths in a grant."""
+    first, *rest = paths
+    if not rest:
+        return first
+    root = rules()[1][model]['root']
+    return root + '.*.' + first[len(root)+1:].split('.', 1)[1]

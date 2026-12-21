@@ -91,7 +91,7 @@ def _text_interface(owner, role, qsa, parent):
     return dict(interface=TEXT_INTERFACE, projection=mode)
 
 
-def dispatch(owner, role):
+def dispatch(owner, role, *, cache_evidence=None):
     registered = sys.modules
     qsa = registered.get(QSA)
     if role in (NORM, ROTARY):
@@ -103,6 +103,15 @@ def dispatch(owner, role):
         for module, expected in deps.items():
             observe_source(registered[module], module, (expected,), evidence)
         fields = dict(upstream=evidence)
+    elif cache_evidence is not None:
+        from .service_catalogue import MAIN_CACHE
+        require(role==MAIN_CACHE and qsa is not None and all(registered.get(k) is not None for k in COMMON),
+                'CACHE_DEPENDENCY_MISSING')
+        if QSA not in cache_evidence.get('measured',{}):
+            observe_source(qsa, QSA, PATHS, cache_evidence)
+            for module, expected in COMMON.items():
+                observe_source(registered[module], module, (expected,), cache_evidence)
+        fields = {}
     else:
         fields = _companion_sources(qsa)
     host = qsa.AscendQwen4ExpQSAAttention

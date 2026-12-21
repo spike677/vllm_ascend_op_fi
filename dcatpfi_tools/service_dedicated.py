@@ -724,7 +724,8 @@ class PairedControl:
                     first=records[self.members[0]]
                     sites[name]=dict(site=first['site'],permit=grants.pop(),
                                      discovery={str(r):v for r,v in records.items()},target=target)
-                    if getattr(self,'local_task',None)=='q4-dp-text':
+                    if (getattr(self,'local_task',None) in ('q4-dp-text','q4-dp-cache')
+                            and 'paths' in first['dispatch']):
                         sites[name]['bound_paths']=first['dispatch']['paths']
                     continue
                 target=visual_target(self.census,ids,records,name,software=self.identity[0]['software']['sha256'])

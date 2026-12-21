@@ -1,8 +1,12 @@
 """Local QSA main pages and GDN recurrent state under one service-wide DP2 grant."""
+from collections import Counter
 import hashlib
+import threading
 import sys
 from pathlib import PurePosixPath
 
+from . import service_layer_roles as roles
+from .service_qsa_pages import distinct_pools
 from . import service_gdn as gdn, service_qsa_cache as kv, service_text as text
 from .environment import fingerprint
 from .service_admission import deployment, identify, location_identity, permit, runner_api
@@ -10,7 +14,7 @@ from .service_catalogue import CONTRACTS, ALIAS, ALIAS_NAME, MAIN_CACHE, ADDRESS
 from .service_profiles import Q4
 from .service_qsa_replicas import local_group, runner_signature
 from .quant_squeeze_join import local_spans
-from .quant_squeeze_v2 import require
+from .quant_squeeze_v2 import require, SqueezeV2
 
 
 NAMES=('b3.row14.key_integer_quant.token_post',ALIAS_NAME,ADDRESS_NAME,'b3.row41.kv_tail_corruption')
@@ -69,7 +73,9 @@ def verify_sites(rows,owners,identities,name):
     role=spec.role
     ref=rows[0]['dispatch']
     alias=role==ALIAS
-    method='ReplicaAlias' if alias else 'ReplicaCache'
+    layered=not alias and 'paths' in ref
+    method='ReplicaAlias' if alias else 'CacheSession' if layered else 'ReplicaCache'
+    site=_site(role)
     require(ref['name']==name and ref['mode']==spec.mode and ref['gain']==spec.gain and
             ref['version']==spec.version and ref['reader']==role.reader('q4'),'CACHE_ROLE')
     if alias:
@@ -78,7 +84,21 @@ def verify_sites(rows,owners,identities,name):
                 PurePosixPath(ref['native']['path']).name=='libfla_npu_stable.so' and
                 ref['core']==dict(layer=gdn.BASE+'.QwenGatedDeltaNetAttention',patch=gdn.PATCH,
                                  core=gdn.GDN+'.AscendGatedDeltaNetAttention._forward_core'),'CACHE_GDN_PROVIDER')
+    elif layered:
+        paths=roles.paths('q4',role,ref['axis'])
+        require(paths and ref['paths']==list(paths) and ref['manifest']==roles.rules()[0]
+                and len(ref['points'])==len(paths),'CACHE_SCOPE')
+        site=roles.display('q4',paths)
+        for path,point in zip(paths,ref['points'],strict=True):
+            require(point['owner']==path and point['interface']==kv.CACHE_INTERFACE and
+                    point['compress_ratio']==4 and point['page_size']==128 and
+                    point['consumer']==role.reader('q4') and
+                    point['writers']==['independent','lightning_v2'] and
+                    all(type(point[k]) is bool for k in ('hot','parent_fused','fuse_indexer')),
+                    'CACHE_QSA_PROVIDER')
     else:
+        # The historical checker can replay old receipts, but the new Worker
+        # issues only a complete, manifest-bound witness for main pages.
         require(ref['qsa'] in text.PATHS and ref['sources']==text.COMMON and
                 ref['cache_sources']==kv.SOURCES and ref['compress_ratio']==4 and
                 ref['page_size']==128 and ref['consumer']==role.reader('q4') and
@@ -88,10 +108,16 @@ def verify_sites(rows,owners,identities,name):
         require(tuple(local_group(x))==owners.world and x['runtime']==identities[0]['runtime']
                 and x['software']['sha256']==identities[0]['software']['sha256']
                 and r['boot']==owners.boots[i] and r['rank']==owners.members[i] and r['dispatch']==ref
-                and r['role']==role.key and r['site']==_site(role) and r['method']==method,'CACHE_REPLICA_SITE')
+                and r['role']==role.key and r['site']==site and r['method']==method,'CACHE_REPLICA_SITE')
         # Different engines can have different local pool sizes. They must own
         # the same partition of heads/columns at the same TP coordinate.
-        partition=(_columns if alias else _heads)(r['replica'],width,i%width,ref)
+        if layered:
+            views=[r['replica']] if len(paths)==1 else r['replica']['by_site']
+            require(len(views)==len(paths),'CACHE_LAYERS')
+            partition=_heads(views[0],width,i%width,ref)
+            require(all(_heads(v,width,i%width,ref)==partition for v in views),'CACHE_HEAD_DRIFT')
+        else:
+            partition=(_columns if alias else _heads)(r['replica'],width,i%width,ref)
         require(r['ownership']==partition and r['witness']==_proof(x,r),'CACHE_REPLICA_SHARD')
     return fingerprint(dict(service=owners.service,groups=owners.tp,boots=owners.boots,
                             name=name,witnesses=[x['witness'] for x in rows]))
@@ -106,7 +132,10 @@ def _members(runner,owner,role):
     return funcs+(owner._run_qsa,owner.impl,owner.impl.do_kv_cache_update,owner.impl.forward,
                   owner.impl._dispatch_qsa,owner.indexer.forward,owner.indexer._select,
                   sys.modules[kv.LI].pack_qsa_group_indices_npu,sys.modules[kv.GBSA].generic_block_sparse_attention,
-                  owner.fuse_indexer_projection,owner.indexer.compress_ratio,owner.indexer.skip_topk)
+                  owner.fuse_indexer_projection,owner.indexer.compress_ratio,owner.indexer.skip_topk,
+                  owner.layer_name,owner.indexer.raw_key_cache.prefix,
+                  sys.modules[kv.STORE].pack_qsa_group_indices_npu,
+                  sys.modules[kv.NATIVE].generic_block_sparse_attention)
 
 
 class Inventory:
@@ -120,6 +149,7 @@ class Inventory:
         self.signature = runner_signature(runner,evidence=self.runner_evidence)
         self.boot=fingerprint(identity)
         self.records={}
+        self.layer_evidence={}
         self.errors={}
         self.pending=None
         for role in (MAIN_CACHE,ALIAS):
@@ -165,37 +195,82 @@ class Inventory:
             facts['dispatch'].update(global_columns=[owner.key_dim,owner.key_dim,owner.value_dim])
             adapter=ReplicaAlias
         else:
-            facts,owner,fn=kv.cache_candidate(r,x,role)
-            require(fn is kv.QsaCache,'CACHE_QSA_BINDING')
-            cfg=r.vllm_config.model_config.hf_text_config
-            facts['dispatch'].update(heads=cfg.num_attention_heads,kv_heads=cfg.num_key_value_heads)
-            adapter=ReplicaCache
+            self._bind_main()
+            return
         refs=tuple(owner.kv_cache[:2])
         self.records[role]=(owner,refs,_pool(refs),_members(r,owner,role),facts,adapter)
 
+    def _bind_main(self):
+        r,x=self.runner,self.identity
+        self.layers,self.kinds=roles.text_axis(r,'q4')
+        paths=roles.paths('q4',MAIN_CACHE,self.kinds)
+        require(paths,'CACHE_NO_LAYERS')
+        self.layer_evidence=dict(measured=dict(self.runner_evidence.get('measured',{})),
+                                 unverified=list(self.runner_evidence.get('unverified',())))
+        points=[]
+        for path in paths:
+            facts,owner,fn=kv.cache_candidate(r,x,MAIN_CACHE,site=path,evidence=self.layer_evidence)
+            require(fn is kv.QsaCache and facts['site']==path,'CACHE_QSA_BINDING')
+            refs=tuple(owner.kv_cache)
+            points.append((owner,refs,_pool(refs),_members(r,owner,MAIN_CACHE),facts))
+        require(len({id(p[0]) for p in points})==len(points),'CACHE_OWNER_ALIAS')
+        distinct_pools(p[1] for p in points)
+        self.main=tuple(points)
+        self.main_paths=paths
+        owners=tuple(p[0] for p in points)
+        self.target_main=owners if len(owners)>1 else owners[0]
+        ownership=points[0][-1]['ownership']
+        require(all(p[-1]['ownership']==ownership for p in points),'CACHE_HEAD_DRIFT')
+        cfg=r.vllm_config.model_config.hf_text_config
+        plan=dict(heads=cfg.num_attention_heads,kv_heads=cfg.num_key_value_heads,
+                  paths=list(paths),axis=list(self.kinds),manifest=roles.rules()[0],
+                  points=[p[-1]['dispatch'] for p in points])
+        self.records[MAIN_CACHE]=dict(dispatch=plan,site=roles.display('q4',paths),
+            ownership=ownership,replica=CacheSession.operands(self.target_main),role=MAIN_CACHE.key)
+
+    def owns(self,target):
+        cfg=self.runner.vllm_config.model_config.hf_text_config
+        model=self.runner.model
+        if (target is not self.target_main or tuple(cfg.layer_types)!=self.kinds or
+                cfg.num_hidden_layers!=len(self.kinds) or
+                model.get_submodule(roles.rules()[1]['q4']['root']) is not self.layers):
+            return False
+        for path,(owner,refs,pool,_,_) in zip(self.main_paths,self.main,strict=True):
+            if not (model.get_submodule(path) is owner and owner.layer_name==path+'.attn' and
+                    len(owner.kv_cache)==2 and all(a is b for a,b in zip(owner.kv_cache,refs,strict=True))
+                    and _pool(refs)==pool):
+                return False
+        return True
+
     def current(self,role):
         require(role in self.records,self.errors.get(role,'CACHE_UNBOUND'))
-        obj,refs,pool,funcs,facts,adapter=self.records[role]
         r,x=self.runner,self.identity
-        require(self.boot==fingerprint(x) and r.batch_sharder is None and deployment(r)==x['runtime']
-                and r.model.get_submodule(_site(role)) is obj and _members(r,obj,role)==funcs
+        require(self.boot==fingerprint(x) and r.batch_sharder is None and deployment(r)==x['runtime'],
+                'CACHE_BINDING_DRIFT')
+        if role==MAIN_CACHE:
+            facts=self.records[role]
+            require(self.owns(self.target_main),'CACHE_BINDING_DRIFT')
+            _,hot=text.capability_state(sys.modules[text.QSA],sys.modules[text.CAPS],sys.modules[text.DEVICE])
+            for obj,_,_,funcs,row in self.main:
+                require(_members(r,obj,role)==funcs and text.q4_heads(r,obj,x)==facts['ownership']
+                        and hot is row['dispatch']['hot'] and obj.use_fused_qk_norm_rope_gate is
+                        row['dispatch']['parent_fused'],'CACHE_QSA_CHANGED')
+            return self.target_main,facts,CacheSession
+        obj,refs,pool,funcs,facts,adapter=self.records[role]
+        require(r.model.get_submodule(_site(role)) is obj and _members(r,obj,role)==funcs
                 and all(a is b for a,b in zip(obj.kv_cache[:2],refs,strict=True)) and _pool(refs)==pool
                 and adapter.operands(obj)==facts['replica'],'CACHE_BINDING_DRIFT')
-        if role==ALIAS:
-            gdn.layout(*refs)
-            require(obj.tp_size==len(x['tp']) and [obj.key_dim,obj.key_dim,obj.value_dim]==
-                    facts['dispatch']['global_columns'],'CACHE_ALIAS_CHANGED')
-        else:
-            _,hot=text.capability_state(sys.modules[text.QSA],sys.modules[text.CAPS],sys.modules[text.DEVICE])
-            require(text.q4_heads(r,obj,x)==facts['ownership'] and hot is facts['dispatch']['hot']
-                    and obj.use_fused_qk_norm_rope_gate is facts['dispatch']['parent_fused'],'CACHE_QSA_CHANGED')
+        gdn.layout(*refs)
+        require(obj.tp_size==len(x['tp']) and [obj.key_dim,obj.key_dim,obj.value_dim]==
+                facts['dispatch']['global_columns'],'CACHE_ALIAS_CHANGED')
         return obj,facts,adapter
 
     def target(self,name):
         require(name in NAMES,'CACHE_SCOPE')
         spec=CONTRACTS[name]
         module,base,adapter=self.current(spec.role)
-        facts=dict(base,upstream=self.runner_evidence,rank=self.identity['rank'],boot=self.identity['boot'],method=adapter.__name__,
+        facts=dict(base,upstream=self.layer_evidence if spec.role==MAIN_CACHE else self.runner_evidence,
+                   rank=self.identity['rank'],boot=self.identity['boot'],method=adapter.__name__,
                    dispatch=dict(base['dispatch'],name=name,mode=spec.mode,
                    version=spec.version,gain=spec.gain,reader=spec.role.reader('q4')))
         facts['witness']=_proof(self.identity,facts)
@@ -261,7 +336,10 @@ class _Frame:
     def __init__(self,runner,module,inventory,spec,*,measure=False):
         require(type(inventory) is Inventory and inventory.runner is runner and not measure
                 and inventory.current(spec.role)[0] is module,'CACHE_TARGET')
-        super().__init__(runner,module,inventory,spec)
+        if spec.role==MAIN_CACHE:
+            self._init_schedule(runner,module,inventory,spec,measure)
+        else:
+            super().__init__(runner,module,inventory,spec)
         self.axis=None
         self.entries=[]
         self.dummy=self.empty=self.omitted=self.samples=0
@@ -322,7 +400,15 @@ def _edge(o,changed,read):
                 position=o.position,changed=changed,read=read)
 
 
-class ReplicaCache(_Frame,kv.QsaCache):
+class ReplicaCache(kv.QsaCache):
+    """One owner's history. The parent session holds the only global hooks."""
+    def bound(self):
+        return (self.runner.model.get_submodule(self.site) is self.module and
+                self.module.layer_name==self.site+'.attn' and self.module.impl is self.impl and
+                len(self.module.kv_cache)==2 and
+                all(a is b for a,b in zip(self.module.kv_cache,self.caches,strict=True))
+                and _pool(self.caches)==self.pool)
+
     def stage(self,caches,key,value,slots,source,writer):
         change=super().stage(caches,key,value,slots,source,writer)
         self.axis['writer']=writer
@@ -337,6 +423,149 @@ class ReplicaCache(_Frame,kv.QsaCache):
             if stored.displaced:
                 entry.update(seed=stored.anchor.row.slot(),destination=stored.displaced.row.slot())
             self.axis['decode'].append(entry)
+
+
+class CacheSession(_Frame,SqueezeV2):
+    """A single scheduler frame, with separate histories and readback per physical owner."""
+    def __init__(self,runner,module,inventory,spec,*,measure=False):
+        super().__init__(runner,module,inventory,spec,measure=measure)
+        self.current_point=None
+        self.fresh=set()
+        self.points=[]
+        for site,(obj,_,pool,_,_) in zip(inventory.main_paths,inventory.main,strict=True):
+            leaf=ReplicaCache(runner,obj,inventory,spec)
+            leaf.site,leaf.pool=site,pool
+            self.points.append(leaf)
+
+    @staticmethod
+    def operands(module):
+        if isinstance(module,tuple):
+            return dict(by_site=[kv.QsaCache.operands(x) for x in module])
+        return kv.QsaCache.operands(module)
+
+    @property
+    def inside(self):
+        return self.current_point is not None
+
+    @property
+    def tail_lease(self):
+        return next((p.tail_lease for p in self.points if p.tail_lease is not None),None)
+
+    def bound(self):
+        return self.ops.owns(self.module) and all(p.bound() for p in self.points)
+
+    def attach(self):
+        require(not self.pins and not self.steps and self.bound(),'QSA_CACHE_ATTACH')
+        try:
+            self._bind(self.runner,'execute_model',self.execute)
+            self._bind(self.runner,'prepare_inputs',self.prepare)
+            installed=set()
+            for i,p in enumerate(self.points):
+                self._bind(p.module,'_run_qsa',self._invoke(i))
+                if id(p.impl) not in installed:
+                    self._bind(p.impl,'do_kv_cache_update',self._route('independent',p.impl))
+                    installed.add(id(p.impl))
+            self._bind(self.points[0].li,'pack_qsa_group_indices_npu',self._route('packed'))
+            self._bind(self.points[0].gbsa,'generic_block_sparse_attention',self._route('read'))
+        except Exception:
+            self.detach()
+            raise
+
+    def _route(self,method,impl=None):
+        def call(base,*args,**kw):
+            p=self.current_point
+            if p is None or not p.owned():
+                return base(*args,**kw)
+            if impl is not None and p.impl is not impl:
+                p.failed(ValueError('QSA_CACHE_OWNER'))
+                return base(*args,**kw)
+            return getattr(p,method)(base,*args,**kw)
+        return call
+
+    def detach(self):
+        require(not self.inside and all(p.active is None and not p.inside and p.thread is None
+                and p.frame is None for p in self.points),'QSA_CACHE_INFLIGHT')
+        require(self.tail_lease is None,'QSA_TAIL_UNRESTORED')
+        super().detach()
+        for p in self.points:
+            p.previous.clear()
+        self.fresh.clear()
+
+    def execute(self,base,scheduler_output,*args,**kw):
+        def run(*args,**kwargs):
+            if self.thread is None:
+                return base(*args,**kwargs)
+            self.seen=False
+            self.next_owner=0
+            self.fresh=set(scheduler_output.finished_req_ids)
+            self.fresh.update(x.req_id for x in scheduler_output.scheduled_new_reqs)
+            try:
+                result=base(*args,**kwargs)
+                self.seen=self.next_owner==len(self.points)
+                if self.seen and self.prefill:
+                    self.frame=None
+                return result
+            finally:
+                self.fresh.clear()
+                if not self.seen or self.first_failure:
+                    for p in self.points:
+                        p.previous.clear()
+        self.prefill=None
+        return super().execute(run,scheduler_output,*args,**kw)
+
+    def _invoke(self,index):
+        def call(base,*args,**kwargs):
+            if self.thread!=threading.get_ident() or self.frame is None or self.first_failure:
+                return base(*args,**kwargs)
+            require(not self.inside,'QSA_NESTED_LAYER')
+            if index!=self.next_owner:
+                self.first_failure='QSA_CACHE_LAYER_ORDER'
+                return base(*args,**kwargs)
+            self.next_owner+=1
+            p=self.points[index]
+            p.axis=self.axis
+            if len(self.points)>1:
+                self.axis.pop('decode',None)
+                p.axis=dict(site=p.site,decode=[])
+                self.axis.setdefault('points',[]).append(p.axis)
+            p.thread,p.frame,p.fresh,p.steps=self.thread,self.frame,self.fresh,self.steps
+            p.seen=False
+            self.current_point=p
+            prior=p.stats.counts.copy()
+            try:
+                result=p.run(base,*args,**kwargs)
+                prefill=p.frame is None
+                if self.prefill is not None and self.prefill!=prefill:
+                    p.failed(ValueError('QSA_LAYER_PREFILL'))
+                self.prefill=prefill
+                return result
+            finally:
+                self.first_failure=self.first_failure or p.first_failure
+                self.stats.counts.update(p.stats.counts-prior)
+                p.thread=p.frame=p.axis=None
+                self.current_point=None
+        return call
+
+    def report(self):
+        result=super().report()
+        details=[]
+        for p in self.points:
+            details.append(dict(site=p.site,main_writes=dict(p.writers),gbsa=dict(p.consumers),
+                cache=dict(p.totals),tracked=len(p.previous),readers=p.completed,
+                attempts=dict(p.stats.counts),membership_sha256=p.trace.hexdigest(),
+                first_failure=p.first_failure))
+        result['skipped']=dict(sum((p.stats.skipped for p in self.points),Counter()))
+        for key in ('main_writes','gbsa','cache','batches'):
+            total=Counter()
+            for p,d in zip(self.points,details,strict=True):
+                total.update(p.batches if key=='batches' else d[key])
+            result[key]=dict(total)
+        if len(details)>1:
+            result['points']=details
+        return dict(result,role=self.spec.role.key,reader=self.spec.role.reader('q4'),
+                    tracked=sum(d['tracked'] for d in details),readers=sum(p.completed for p in self.points),
+                    membership_sha256=(details[0]['membership_sha256'] if len(details)==1 else
+                                       fingerprint([d['membership_sha256'] for d in details])))
 
 
 class _Readback(gdn.Readback):

@@ -111,6 +111,10 @@ class Binding:
         if self.role == SAMPLING:
             return self.runner is runner and getattr(runner, 'sampler', None) is self.target
         if isinstance(self.target, tuple):
+            if self.role == MAIN_CACHE:
+                from .service_cache_replica import CacheSession, Inventory
+                return (self.adapter is CacheSession and type(self.ops) is Inventory and
+                        self.runner is runner is self.ops.runner and self.ops.owns(self.target))
             from .service_text_replica import Inventory, ReplicaText
             if self.adapter is ReplicaText and type(self.ops) is Inventory:
                 return (self.runner is runner is self.ops.runner
