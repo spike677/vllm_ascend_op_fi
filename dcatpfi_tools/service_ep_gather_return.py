@@ -3,26 +3,72 @@
 These are measurements for dedicated instances. They never call a collective,
 read a model parameter, make an authorization decision or drive the scheduler.
 """
+from hashlib import sha256
 import torch
 
 from fault_injection.b3.quant import same
 from fault_injection.b3.service_expert_ownership import natural, require
-from fault_injection.b3.service_tp_trace import sample
 from fault_injection.b3.service_expert_exchange import _digest
+
+
+# The physical row budget and hidden width are checked at the DP call site.
+# This independent bound applies to a single return, not to the sampling
+# envelope of the TP communication probe or to the length of the session.
+RETURN_ELEMENTS = 32 << 20
+BLOCK_BYTES = 16 << 20
+
+
+def _blocks(value):
+    """Read rows in logical order. Never materialize the full expanded view."""
+    src=value.detach()
+    if src.numel()==0:
+        return
+    if src.ndim==0:
+        src=src.reshape(1)
+    row_bytes=(src.numel()//src.shape[0])*src.element_size()
+    require(0<row_bytes<=BLOCK_BYTES,'EP_READ_ROW_BYTES')
+    stride=BLOCK_BYTES//row_bytes
+    for first in range(0,src.shape[0],stride):
+        block=src.narrow(0,first,min(stride,src.shape[0]-first))
+        yield block.contiguous().cpu()
+
+
+def operand_digest(value,*,words=None):
+    """One digest and one set of global coordinates, independent of chunking."""
+    digest=sha256()
+    size=value.numel()
+    count=min(64,size) if words is not None else 0
+    offset=0
+    for block in _blocks(value):
+        digest.update(memoryview(block.view(torch.uint8).numpy()).cast('B'))
+        if count:
+            data=block.view(torch.int16).view(-1)
+            while len(words)<count:
+                index=len(words)*(size-1)//max(count-1,1)-offset
+                if index>=block.numel():
+                    break
+                words.append(int(data[index]))
+            del data
+        offset+=block.numel()
+        del block
+    require(offset==size and (words is None or len(words)==count),'EP_READ_EXTENT')
+    return digest.hexdigest()
 
 
 def capture(value):
     """Called before communication and on completion, including in-place returns."""
     require(value.dtype==torch.bfloat16 and value.ndim==2,'EP_RETURN_TYPE')
-    s=sample(value)
-    return dict(shape=s['shape'],words=s['words'],sha256=s['sha256'])
+    require(0<value.numel()<=RETURN_ELEMENTS,'EP_RETURN_EXTENT')
+    words=[]
+    digest=operand_digest(value,words=words)
+    return dict(shape=list(value.shape),words=words,sha256=digest)
 
 
 def check_sum(a,b,c,source):
     """Check bounded BF16 pairs. No inference about wider reductions or HCCL."""
     rows,width=c['shape']
     require(natural(rows) and natural(width) and rows>0 and width>0 and len(source)<=rows
-            and rows*width<=8*1024*1024,'EP_SUM_EXTENT')
+            and rows*width<=RETURN_ELEMENTS,'EP_SUM_EXTENT')
     n=min(rows*width,64)
     take=[i for i in range(n) if (j:=i*(rows*width-1)//max(n-1,1)//width)<len(source)
           and source[j] is not None]
@@ -51,6 +97,7 @@ class GatherReturn:
         t=self.call
         require(column is self.dp and type(dim) is int and dim==0 and 'send' not in t
                 and 'combined' in t and same(t['combined'],value),'EP_DP_SEND')
+        require(value.shape==(2*self.record['extent'],self.site.hidden),'EP_DP_SEND_LAYOUT')
         self.record['dp_send']=[capture(part) for part in value.chunk(2)]
         t['send']=value
 
