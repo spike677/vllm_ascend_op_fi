@@ -102,7 +102,9 @@ def column_summary(group,placement,applied,ballot,workers,layers,samples,steps):
         rows=[w[j] for w in workers]
         streams=validate_streams(rows,placement,members,k,steps)
         # Axis and member order must match across layers. Selections need not.
-        current=[(s['schedule'],s['tokens'],s['local_tokens'],s['physical_rows']) for s in streams]
+        current=[(s['schedule'],s['tokens'],s['local_tokens'],s['physical_rows'],
+                  s['max_batched_tokens'],s['peak_valid'],s['peak_local_rows'],s['peak_gathered'])
+                 for s in streams]
         require(axis is None or current==axis,'EP_COLUMN_SCHEDULE')
         axis=current
         stamp.append(fingerprint(streams))

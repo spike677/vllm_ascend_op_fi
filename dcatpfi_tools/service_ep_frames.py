@@ -86,18 +86,34 @@ def ordered(runner,batch,schedule,*,capacity,axis=None):
     return result
 
 
-def frame_for(frame,runner,*,capacity,axis=None):
+def frame_for(frame,runner,*,capacity,axis=None,tp_width=None):
     while frame is not None:
         if (frame.f_code.co_name=='execute_model' and frame.f_globals.get('__name__')==RUNNER
                 and frame.f_locals.get('self') is runner):
             local=frame.f_locals
             require(local['is_profile'] is False and type(local['dummy_run']) is bool,'EP_PROFILE')
             schedule=local['scheduler_output']
-            n=int(schedule.total_num_scheduled_tokens)
+            n=schedule.total_num_scheduled_tokens
+            require(natural(n) and n>0,'EP_SCHEDULE')
             dummy=local['dummy_run']
+            batch=local.get('input_batch')
             order=(dict(counts=[n],requests=[hashlib.sha256(b'placeholder').hexdigest()],slots=[])
-                   if dummy else ordered(runner,local['input_batch'],schedule,capacity=capacity,axis=axis))
-            return dict(dummy=dummy,runner=RUNNER,profile=False,total=n,**order)
+                   if dummy else ordered(runner,batch,schedule,capacity=capacity,axis=axis))
+            result=dict(dummy=dummy,runner=RUNNER,profile=False,total=n,**order)
+            physical=getattr(batch,'num_tokens_after_padding',n)
+            require(natural(physical) and physical>=n,'EP_RUNNER_PADDING')
+            if physical>n:
+                from fault_injection.b3.service_q4_row_extent import row_extent
+                config=getattr(getattr(runner,'vllm_config',None),'parallel_config',None)
+                width=getattr(config,'tensor_parallel_size',None)
+                require(natural(width) and width>1 and hasattr(batch,'is_padding') and
+                        (tp_width is None or natural(tp_width) and tp_width==width),'EP_RUNNER_PADDING')
+                # The cached CPU ordering cannot prove the current mask. Check
+                # its source on each padded call, retaining no device tensor.
+                proof=row_extent(batch,n,width)
+                result.update(total=proof['physical'],
+                              runner_extent=dict(proof,tp_width=width,mask='valid_prefix'))
+            return result
         frame=frame.f_back
     raise ValueError('EP_MISSING_BATCH')
 

@@ -23,8 +23,39 @@ from fault_injection.b3.service_projection_grouped import RoutedRows, ScaleRead
 from fault_injection.b3.service_reader_bindings import GMM, GMM_GATE
 from .service_ep_observer import MODULES, GROUP, RUNNER
 
-# Physical rows in a single gather, including padding. Never an uptime budget.
-MAX_ROWS=4096
+# Bound the per-step FP32 score copy and top-k working set, independently
+# of the service lifetime, retained trace and concurrent request count.
+SCORE_WORK_BYTES=64 << 20
+
+
+def local_extent(budget,width,valid,physical):
+    require(all(type(x) is int and x>0 for x in (budget,width,physical)) and
+            type(valid) is int and 0<=valid<=min(budget,physical) and
+            (not valid or physical in (valid,((valid+width-1)//width)*width)) and
+            physical<=((budget+width-1)//width)*width,'EP_ENGINE_BUDGET')
+
+
+def step_layout(identity,site,extent,*,frames=(),gathered=None):
+    """One DP score column. The expert's internal TP may have width one."""
+    from fault_injection.b3.service_expert_join import valid_rows
+    group=identity['replica']
+    dp=group['dp']
+    width=len(group['tp'])
+    limit=identity['runtime'].get('max_batched_tokens')
+    require(len(set(dp))==len(dp)==2 and list(site.module.moe_config.dp_group.ranks)==list(dp)
+            and group['rank'] in dp and (not frames or len(frames)==len(dp)),'EP_BUDGET_MEMBERS')
+    local_extent(limit,width,0,extent)
+    for f in frames:
+        local_extent(limit,width,valid_rows(f),f['total'])
+        require(f['total']<=extent and f.get('runner_extent',{}).get('tp_width',width)==width,
+                'EP_ENGINE_WIDTH')
+    rows=len(dp)*extent
+    require(site.experts>0 and 0<site.k<=site.experts and
+            rows*(4*site.experts+16*site.k)<=SCORE_WORK_BYTES,'EP_SCORE_WORKSPACE')
+    if gathered is not None:
+        require(gathered.shape==(rows,site.experts) and gathered.is_floating_point()
+                and gathered.element_size()<=4,'EP_GATHER_LAYOUT')
+    return limit
 
 
 class GatherReads:
@@ -208,7 +239,10 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         identity=self.inv.identity
         detail=os.getenv('DCAT_EP_DETAIL')=='acceptance'
         generation=getattr(self,'epoch',None) or getattr(self,'decision',None) or self.module.scope.ticket
-        self.streams=[Stream(identity['rank'],self.group['dp'],self.inv.placement,detail,generation=generation)
+        budget=identity['runtime'].get('max_batched_tokens')
+        require(type(budget) is int and budget>0,'EP_ENGINE_BUDGET')
+        self.streams=[Stream(identity['rank'],self.group['dp'],self.inv.placement,detail,
+                             generation=generation,budget=budget)
                       for _ in getattr(self,'sites',(self.site,))]
         # PacketSession already exchanges the two scheduler axes. Persistent
         # readers need them too: an idle rank may own remote business rows.
@@ -285,12 +319,13 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         require('parts' not in t and len(x)>0 and len(out)==len(x)*2 and
                 out.shape[1]==self.site.experts and list(self.dp.ranks)==self.group['dp'],
                 'EP_GATHER')
-        require(0<len(out)<=MAX_ROWS,'EP_RECEIPT_LIMIT')
+        step_layout(self.inv.identity,self.site,len(x),gathered=out)
         self.total+=len(out)
         cpu=out.detach().cpu()
         parts=cpu.chunk(2,0)
         if getattr(self,'account_pages',None) is not None:
             t['frames'],_,_=self.account_pages.consume(self.steps,t['frame'],len(x))
+            step_layout(self.inv.identity,self.site,len(x),frames=t['frames'])
         t.update(scores=out,extent=len(x),part=digest(x),parts=[digest(v) for v in parts],
                  bad_scores=bad_rows(cpu))
 

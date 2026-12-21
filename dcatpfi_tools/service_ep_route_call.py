@@ -14,7 +14,7 @@ from fault_injection.b3.service_catalogue import CONTRACTS, OVERFLOW_NAME, ROUTI
 from fault_injection.b3.service_expert_ownership import require
 from .service_ep_frames import frame_for, RUNNER
 from .service_ep_gather_step import schedule, _hash
-from .service_ep_scale import MAX_ROWS
+from .service_ep_scale import local_extent,step_layout
 from .service_ep_route import GatherRoute
 from .service_ep_temporary import PacketSession
 
@@ -24,7 +24,11 @@ def local_schedule(frame,runner,capacity):
     axis=[]
     facts=frame_for(frame,runner,capacity=capacity,axis=axis)
     n=facts['total']
-    require(0<n<=MAX_ROWS//2,'EP_ROUTE_BUDGET')
+    from fault_injection.b3.service_expert_join import valid_rows
+    cfg=runner.vllm_config
+    valid=valid_rows(facts)
+    local_extent(cfg.scheduler_config.max_num_batched_tokens,cfg.parallel_config.tensor_parallel_size,
+                 valid,n)
     if facts['dummy']:
         return facts,schedule(None,None,{},dummy=True,local=n)
     while frame:
@@ -32,10 +36,11 @@ def local_schedule(frame,runner,capacity):
                 frame.f_locals.get('self') is runner):
             batch=frame.f_locals['input_batch']
             require(batch.positions.ndim==1 and batch.positions.dtype in (torch.int32,torch.int64)
-                    and len(batch.positions)>=n,'EP_ROUTE_POSITION_AXIS')
+                    and len(batch.positions)>=valid,'EP_ROUTE_POSITION_AXIS')
             rows,=axis
             ids={rid:(key,0) for rid,key in zip(rows['request_ids'],facts['requests'],strict=True)}
-            tokens=schedule(rows,batch.positions[:n].detach().cpu().tolist(),ids,dummy=False,local=n)
+            tokens=schedule(rows,batch.positions[:valid].detach().cpu().tolist(),ids,dummy=False,local=valid)
+            tokens.extend([None]*(n-valid))
             return facts,tokens
         frame=frame.f_back
     raise ValueError('EP_ROUTE_RUNNER')
@@ -273,8 +278,8 @@ class RouteSession(GatherEdges,PacketSession):
             return
         dim=args[1] if len(args)>1 else kw.get('dim',0)
         require(dim==0 and 'gathered' not in self.call and 'gate' in self.call
-                and 0<len(out)<=MAX_ROWS and out.shape==(2*len(value),self.site.experts),
-                'EP_ROUTE_GATHER')
+                and len(value)>0,'EP_ROUTE_GATHER')
+        step_layout(self.inv.identity,self.site,len(value),gathered=out)
         self.total+=len(out)
         # Read the published metadata only after the real gather has completed.
         proof=_hash(out)

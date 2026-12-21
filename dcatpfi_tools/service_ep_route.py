@@ -21,7 +21,7 @@ from fault_injection.b3.service_expert_exchange import _digest
 from fault_injection.b3.quant_squeeze import Span
 from .service_ep_frames import available
 from .service_ep_gather_step import _hash, _row_hashes, check_column_steps
-from .service_ep_scale import MAX_ROWS, GatherReads, bits, bad_rows
+from .service_ep_scale import step_layout, GatherReads, bits, bad_rows
 from .service_ep_gather_return import GatherReturn, capture, check_returns
 
 
@@ -75,6 +75,8 @@ class GatherRoute(GatherReturn,GatherReads):
         self.spec=CONTRACTS[name]
         self.phase='prepared'
         self.extent=extent
+        from fault_injection.b3.service_expert_join import valid_rows
+        limit=step_layout(identity,site,extent,frames=frames)
         self.origins,self.spans=available(frames,group['dp'],extent,capacity=identity['capacity'])
         self.local_rows=frames[group['engine']]['total']
         local=frames[group['engine']]
@@ -91,6 +93,7 @@ class GatherRoute(GatherReturn,GatherReads):
                 require(natural(choice) and natural(start) and key==request
                         and all(tokens[at+i]==(key,choice,start+i) for i in range(size)),'EP_ROUTE_POSITIONS')
                 at+=size
+            require(at==valid_rows(local) and all(x is None for x in tokens[at:]),'EP_ROUTE_PADDING')
         seen=set()
         for frame in frames:
             if not frame['dummy']:
@@ -101,12 +104,13 @@ class GatherRoute(GatherReturn,GatherReads):
                                  site.experts,cfg.num_local_experts)
         begin=cfg.ep_rank*cfg.num_local_experts
         require(self.local==tuple(range(begin,begin+cfg.num_local_experts))
-                and cfg.num_local_experts*cfg.ep_size==site.experts and extent*2<=MAX_ROWS,
+                and cfg.num_local_experts*cfg.ep_size==site.experts,
                 'EP_ROUTE_OWNER')
         self.record=dict(name=name,operation=operation,extent=extent,branch="AllGather",sp=False,version=self.spec.version,rank=group['rank'],step=step,
             run=group['run'],boot=identity['boot'],layer=layer,column=list(group['dp']),tp=list(group['tp']),
             ep=list(group['ep']),schedule=fingerprint(frames),valid_rows=len(self.active),
-            active=fingerprint(self.origins),valid_by_engine=[0 if f['dummy'] else f['total'] for f in frames])
+            active=fingerprint(self.origins),valid_by_engine=[valid_rows(f) for f in frames],
+            max_batched_tokens=limit,runner_extent=local.get('runner_extent'))
         self._check('prepared')
 
     def _check(self,phase=None):

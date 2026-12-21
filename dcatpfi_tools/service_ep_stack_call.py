@@ -14,7 +14,7 @@ from .service_ep_gather_return import capture
 from .service_ep_gather_step import _hash
 from .service_ep_route import GatherRoute, verify_selector
 from .service_ep_route_call import GatherEdges, local_schedule
-from .service_ep_scale import MAX_ROWS
+from .service_ep_scale import step_layout
 from .service_ep_temporary import LayerSession
 
 
@@ -64,8 +64,8 @@ class ColumnLayerSession(GatherEdges,LayerSession):
             return
         dim=args[1] if len(args)>1 else kw.get('dim',0)
         t=self.call
-        require(dim==0 and 'gate' in t and 'route' not in t and 0<len(out)<=MAX_ROWS
-                and out.shape==(2*len(value),self.site.experts),'EP_STACK_GATHER')
+        require(dim==0 and 'gate' in t and 'route' not in t and len(value)>0,'EP_STACK_GATHER')
+        step_layout(self.inv.identity,self.site,len(value),gathered=out)
         self.total+=len(out)
         # Synchronize the real gather before consuming both published frames.
         proof=_hash(out)

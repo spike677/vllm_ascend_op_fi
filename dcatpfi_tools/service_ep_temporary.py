@@ -81,6 +81,8 @@ class PacketSession(ExpertScaleSession):
             # therefore followed BOTH workers' publications, even on dummy steps.
             frames,t['origins'],t['spans']=self.pages.consume(self.steps,t['frame'],t['extent'])
             require(t['parts'][self.group['engine']]==t['part'],'EP_SCORE_SOURCE')
+            from .service_ep_scale import step_layout
+            step_layout(self.inv.identity,self.site,t['extent'],frames=frames)
             t['frames']=frames
             t['frame_hash']=fingerprint(frames)
             valid={i for i,o in enumerate(t['origins']) if o is not None}

@@ -189,9 +189,13 @@ def check_shared_gather(by_rank,team):
     parts=[by_rank[r]['shared_dp']['send'] for r in team]
     source=by_rank[team[0]]['source']
     n=len(source)
+    # Split and crop the physical runner tensor. The runner can already have
+    # added a tail before the shared expert applies its own split padding.
+    valid=sum(token is not None for token in source)
+    require(n>0 and all(token is None for token in source[valid:]),'EP_SHARED_DP_PREFIX')
     pad=(-n)%len(team)
     local=(n+pad)//len(team)
-    spans=[Span('valid',0,n)] if source[0] is not None else []
+    spans=[Span('valid',0,valid)] if valid else []
     counts=expected_rows(spans,local,len(team),'SHARED_EXPERT_DATA_PARALLEL_ONLY')
     first=by_rank[team[0]]['shared_dp']
     for rank,part in zip(team,parts,strict=True):

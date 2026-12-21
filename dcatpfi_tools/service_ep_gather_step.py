@@ -16,7 +16,7 @@ from fault_injection.b3.service_expert_exchange import _digest, _source
 from fault_injection.b3.readonly_v2_rows import request_rows
 from fault_injection.b3.service_expert_scale_write import OwnerWrites
 from .service_ep_gather_return import GatherReturn, capture, check_returns
-from .service_ep_scale import GatherReads, MAX_ROWS, bits, bad_rows
+from .service_ep_scale import GatherReads, SCORE_WORK_BYTES, bits, bad_rows, local_extent, step_layout
 
 
 def _hash(x):
@@ -40,7 +40,10 @@ def schedule(rows,positions,requests,*,dummy,local):
     The runner's slot order can differ from scheduler dictionary iteration.
     A real dummy has a local tensor but no legitimate source positions.
     """
-    require(type(dummy) is bool and natural(local) and 0<local<=MAX_ROWS,'EP_SOURCE_LENGTH')
+    # Guard the source list allocation only. The model-facing call verifies
+    # the actual scheduler budget and DP score layout before any copy.
+    require(type(dummy) is bool and natural(local) and 0<local and local*128<=SCORE_WORK_BYTES,
+            'EP_SOURCE_LENGTH')
     if dummy:
         require(not requests and rows is None and positions is None,'EP_DUMMY_REQUEST')
         return [None]*local
@@ -112,7 +115,7 @@ class ColumnReaders:
         self.decision=owner.ballot
         self.readbacks=fingerprint(receipts)
 
-    def begin(self,layer,*,step,dispatch,frame):
+    def begin(self,layer,*,step,dispatch,frame,axis=None):
         owner=self.owner
         require(self.decision is not None and owner.phase=='applied' and owner.ballot==self.decision
                 and self.group==owner.group and natural(layer) and layer in self.sites,
@@ -125,7 +128,7 @@ class ColumnReaders:
                 and owner.boot==owner.identity['boot'] and owner.runner.model is owner.cache.model,
                 'EP_COLUMN_DRIFT')
         pin.check_live(owner.cache.model,owner.cache.prefix)
-        self.active=GatherStep(owner,site,step=step,dispatch=dispatch,frame=frame)
+        self.active=GatherStep(owner,site,step=step,dispatch=dispatch,frame=frame,axis=axis)
         return self.active
 
     def complete(self,observation):
@@ -199,7 +202,7 @@ class GatherStep(GatherReturn,GatherReads):
     Selected W13 uses the fused grouped gate. W2 is ordinary grouped matmul.
     TP partials are traced up to the first reader of the local cropped value.
     """
-    def __init__(self,owner,site,*,step,dispatch,frame):
+    def __init__(self,owner,site,*,step,dispatch,frame,axis=None):
         require(isinstance(owner,OwnerWrites) and owner.phase=='applied' and
                 owner.ballot is not None and natural(step) and step>0 and
                 site.layer in owner.by_layer and site.fused is True and
@@ -234,14 +237,21 @@ class GatherStep(GatherReturn,GatherReads):
         self.context=dispatch
         self.frame=tuple(frame)
         active=[x for x in self.frame if x is not None]
-        require(0<len(self.frame)<=MAX_ROWS and len(active) in (0,len(self.frame))
+        from fault_injection.b3.service_expert_join import valid_rows
+        limit=step_layout(owner.identity,site,len(self.frame))
+        if axis is not None:
+            require(axis['total']==len(self.frame) and valid_rows(axis)==len(active),'EP_GATHER_AXIS')
+        proof=axis.get('runner_extent') if axis is not None else None
+        _physical(self.frame,proof,limit,len(self.tp))
+        require(len(self.frame)>0
                 and all(type(x) is tuple and len(x)==3 and _digest(x[0])
                         and natural(x[1]) and natural(x[2]) for x in active)
                 and len(set(active))==len(active),'EP_GATHER_FRAME')
         self.call={}
         self.record=dict(rank=owner.rank,boot=owner.boot,decision=owner.ballot,group=review.digest,
                          ep=list(ep),column=list(group['dp']),step=step,layer=site.layer,
-                         sp=False,sp_size=1,branch='AllGather',encoding=review.encoding)
+                         sp=False,sp_size=1,branch='AllGather',encoding=review.encoding,
+                         max_batched_tokens=limit,runner_extent=proof)
         self._check()
 
     def _check(self):
@@ -269,7 +279,8 @@ class GatherStep(GatherReturn,GatherReads):
         width=self.site.experts
         total=len(gathered)
         extent=len(padded)
-        require(not self.call and column is self.dp and total==2*extent<=MAX_ROWS
+        limit=step_layout(self.persistent.identity,self.site,extent,gathered=gathered)
+        require(limit==self.record['max_batched_tokens'] and not self.call and column is self.dp
                 and 0<n<=extent and gate.shape==(n,width) and padded.shape==(extent,width)
                 and gathered.shape==(total,width) and same(gathered,selector)
                 and gate.dtype==padded.dtype==gathered.dtype and gate.is_floating_point()
@@ -369,6 +380,21 @@ def _checked_columns(group,records,layer,step):
     return check_column_steps(tp,group.bindings,records,layer,step)
 
 
+def _physical(source,proof,limit,width):
+    valid=sum(x is not None for x in source)
+    n=len(source)
+    local_extent(limit,width,valid,n)
+    require(all((x is not None)==(i<valid) for i,x in enumerate(source)),'EP_GATHER_PREFIX')
+    if proof is None:
+        require(valid in (0,n),'EP_GATHER_PAD_PROOF')
+    else:
+        scheduled=proof.get('valid') if isinstance(proof,dict) else None
+        require(natural(scheduled) and valid in (0,scheduled) and 0<scheduled<n and
+                proof==dict(valid=scheduled,physical=n,padding=n-scheduled,tp_width=width,
+                            mask='valid_prefix'),'EP_GATHER_PAD_PROOF')
+        local_extent(limit,width,scheduled,n)
+
+
 def check_column_steps(tp,bindings,records,layer,step):
     """Cross-check the same DP and TP edges for temporary and persistent readers."""
     require(len(tp)==2 and len(tp[0])==len(tp[1]) in (1,2)
@@ -386,7 +412,16 @@ def check_column_steps(tp,bindings,records,layer,step):
         by_rank[rank]=r
     source=_source(tp,by_rank)
     extent=max(len(r['source']) for r in records)
-    require(0<extent and 2*extent<=MAX_ROWS,'EP_GATHER_EXTENT')
+    # Archived packets without a scheduler identity keep their original
+    # gather ceiling. Current packets must agree on the effective budget.
+    budgeted='max_batched_tokens' in records[0]
+    limit=records[0].get('max_batched_tokens')
+    require(all(('max_batched_tokens' in r)==budgeted and r.get('max_batched_tokens')==limit
+                for r in records),'EP_GATHER_BUDGET_DRIFT')
+    if not budgeted:
+        require(not any(r.get('runner_extent') for r in records),'EP_GATHER_LEGACY')
+        limit=4096//len(tp)
+    local_extent(limit,len(tp[0]),0,extent)
     data=[]
     exclusions=[]
     for row in records:
@@ -395,9 +430,9 @@ def check_column_steps(tp,bindings,records,layer,step):
         observed=row['score_rows']
         expected=[None if s is None else [i,fingerprint(s[:3])]
                   for i,s in enumerate(row['source'])]
+        _physical(row['source'],row.get('runner_extent'),limit,len(tp[0]))
         require(0<len(expected)<=extent and
-                all(v is None for v in expected) == any(v is None for v in expected)
-                and fingerprint(row['returned'])==fingerprint(expected),'EP_GATHER_CROP')
+                fingerprint(row['returned'])==fingerprint(expected),'EP_GATHER_CROP')
         require(natural(row['extent']) and row['extent']==extent and len(observed)==2*extent
                 and all(map(_digest,observed)) and _digest(row['part'])
                 and row['parts']==[by_rank[i]['part'] for i in column],

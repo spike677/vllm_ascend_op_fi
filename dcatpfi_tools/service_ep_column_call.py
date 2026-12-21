@@ -10,7 +10,7 @@ from fault_injection.b3.quant import same
 from fault_injection.b3.service_expert_ownership import require
 from .service_ep_gather_step import ColumnReaders, _hash
 from .service_ep_gather_return import capture
-from .service_ep_scale import PhysicalSession, MAX_ROWS
+from .service_ep_scale import PhysicalSession, step_layout
 from .service_ep_route_call import GatherEdges, local_schedule
 
 
@@ -71,7 +71,7 @@ class ColumnSession(GatherEdges,PhysicalSession):
     def begin(self):
         self.check_pair()
         self.call['route']=self.columns.begin(self.site.layer,step=self.steps,
-            dispatch=self.extra,frame=self.local_tokens)
+            dispatch=self.extra,frame=self.local_tokens,axis=self.call['frame'])
 
     def gather(self,args,kw,out):
         value=args[0] if args else kw['input_']
@@ -79,10 +79,12 @@ class ColumnSession(GatherEdges,PhysicalSession):
             return
         dim=args[1] if len(args)>1 else kw.get('dim',0)
         require(dim==0 and 'gathered' not in self.call and 'gate' in self.call
-                and 0<len(out)<=MAX_ROWS,'EP_COLUMN_GATHER')
+                and len(value)>0,'EP_COLUMN_GATHER')
+        step_layout(self.inv.identity,self.site,len(value),gathered=out)
         self.total+=len(out)
         self.call.update(padded=value,gathered=out,prepared=_hash(out))
         self.call['frames'],_,_=self.account_pages.consume(self.steps,self.call['frame'],len(value))
+        step_layout(self.inv.identity,self.site,len(value),frames=self.call['frames'])
 
     def selector(self,args,kw,out):
         t=self.call

@@ -15,18 +15,43 @@ def read_link(record):
     return fingerprint({k:v for k,v in record.items() if k!='read_link'})
 
 
+def valid_rows(frame):
+    """Return the scheduled business prefix before runner and DP padding."""
+    counts=frame.get('counts')
+    n=frame.get('total')
+    require(type(frame.get('dummy')) is bool and natural(n) and n>0 and
+            isinstance(counts,(list,tuple)) and counts and
+            all(natural(c) and c>0 for c in counts),'EP_SCHEDULE')
+    scheduled=sum(counts)
+    if 'runner_extent' not in frame:
+        # A historical frame cannot supply evidence for additional rows.
+        require(scheduled==n,'EP_SCHEDULE')
+    else:
+        proof=frame['runner_extent']
+        require(type(proof) is dict and frame.get('runner')=='vllm.v1.worker.gpu.model_runner'
+                and frame.get('profile') is False and
+                all(natural(proof.get(k)) for k in ('valid','physical','padding','tp_width')),
+                'EP_RUNNER_PADDING')
+        width=proof['tp_width']
+        require(width>1 and proof.get('mask')=='valid_prefix'
+                and proof['valid']==scheduled<n==proof['physical']
+                and proof['padding']==n-scheduled and n==((scheduled+width-1)//width)*width,
+                'EP_RUNNER_PADDING')
+    return 0 if frame['dummy'] else scheduled
+
+
 def roster(records,group,extent):
+    require(natural(extent) and extent>0 and
+            max((r['frame']['total'] for r in records),default=0)==extent,'EP_SOURCE_WIDTH')
     sources=[]
     spans=[]
     for engine,(rank,r) in enumerate(zip(group,records,strict=True)):
         f=r['frame']
         n=f['total']
+        active=valid_rows(f)
         require(f['runner']=='vllm.v1.worker.gpu.model_runner' and f['profile'] is False
-                and type(f['dummy']) is bool and natural(n) and 0<n<=extent
-                and r['returned']==n==sum(f['counts'])
-                and len(f['requests'])==len(f['counts'])==len(set(f['requests']))
-                and all(natural(c) and c>0 for c in f['counts']),'EP_SCHEDULE')
-        active=0 if f['dummy'] else n
+                and natural(r['returned']) and r['returned']==n<=extent
+                and len(f['requests'])==len(f['counts'])==len(set(f['requests'])),'EP_SCHEDULE')
         if active:
             start=engine*extent
             for request,size in zip(f['requests'],f['counts'],strict=True):
@@ -61,6 +86,7 @@ class GatherColumns:
                 'EP_COLUMN_GROUP')
         self.members=owners.members
         self.ep=owners.ep
+        self.tp_width=len(owners.tp[0])
         self.engine={}
         self.column={}
         self.capacity={}
@@ -92,6 +118,9 @@ class GatherColumns:
             require(rec['column_binding']==self.binding[r]
                     and rec['parts']==[p['part'] for p in peers], 'EP_COLUMN_TRANSFER')
             frame=rec['frame']
+            valid_rows(frame)
+            if 'runner_extent' in frame:
+                require(frame['runner_extent']['tp_width']==self.tp_width,'EP_COLUMN_TP_DRIFT')
             slots=frame['slots']
             keys=frame['requests']
             require(rec['returned']==frame['total'] and len(slots)==len(set(slots))==(0 if frame['dummy'] else len(keys))
@@ -99,7 +128,7 @@ class GatherColumns:
                     and all(isinstance(key,str) and len(key)==64 for key in keys),
                     'EP_COLUMN_SLOT')
             schedule=fingerprint([frame['dummy'],frame['total'],frame['counts'],keys,
-                                  frame['runner'],frame['profile']])
+                                  frame['runner'],frame['profile'],frame.get('runner_extent')])
             if dp in sources:
                 require(schedule==sources[dp][0] and (frame['dummy'] or
                         rec['part']==sources[dp][1]['part']), 'EP_COLUMN_TP_DRIFT')
@@ -166,7 +195,7 @@ def joined_step(records,placement,group,seq,*,k,columns=None):
                            order_sha256=fingerprint([]),placement=placement.identity)
     require(result['total']==len(active)*k,'EP_EFFECTIVE_ROWS')
     return dict(result,step=seq,origins=len(active),ignored=ignored,seen=seen,
-                scheduled=[0 if r['frame']['dummy'] else r['returned'] for r in inputs])
+                scheduled=[valid_rows(r['frame']) for r in inputs])
 
 
 def summarize(reports,placement,group,*,k,columns=None):
@@ -296,7 +325,9 @@ def shared_read(records,*,sources=None):
             f=sources[i]['frame']
             eligible=len(f['requests'])>=2
             val=d['scale_bits']
-            require(d['members']==len(f['requests']) and d['tokens']==f['total'] and
+            # Legacy domain-only summaries have no per-request counts.
+            tokens=valid_rows(f) if 'counts' in f or 'runner_extent' in f else f['total']
+            require(d['members']==len(f['requests']) and d['tokens']==tokens and
                     ((eligible and natural(val) and 0<val<0x7f800000) or
                      (not eligible and val is None and d['changed']==0)),'EP_SHARED_BATCH')
             require(all(natural(d[x]) for x in ('local','codes','scales','changed')) and
@@ -320,7 +351,7 @@ class Stream:
     return and crop. Keep the actual source domain and compact join keys
     even after detailed observations have stopped. Never count dummy rows.
     """
-    def __init__(self, rank, column, placement, detail, *, generation):
+    def __init__(self, rank, column, placement, detail, *, generation, budget=None):
         self.rank, self.column = rank, tuple(column)
         self.engine = self.column.index(rank)
         self.slots = placement.slots[placement.members.index(rank)]
@@ -328,6 +359,7 @@ class Stream:
         require(generation, 'EP_STREAM_GENERATION')
         self.state = dict(rank=rank, generation=generation, column=list(column), placement=placement.identity,
             completed=0, retained=0, physical_rows=0, tokens=0, local_tokens=0,
+            max_batched_tokens=budget,peak_valid=0,peak_local_rows=0,peak_gathered=0,
             dispatch_steps=0, selector_reads=0, active_pairs=0, from_peer=0, remote_to_idle=0,
             excluded=0, hits=0, adjacent=0, last_business=0,
             slots=[0]*len(self.slots), per_engine=[0]*len(column),
@@ -341,7 +373,7 @@ class Stream:
                 natural(extent) and extent>0 and len(frames)==len(self.column)==2 and
                 len(plan.logical)==2*extent and tuple(range(plan.local_start,plan.local_end))==self.slots,
                 'EP_STREAM_STEP')
-        sizes=[0 if f['dummy'] else f['total'] for f in frames]
+        sizes=[valid_rows(f) for f in frames]
         require(all(natural(n) and n<=extent for n in sizes) and
                 max(f['total'] for f in frames)==extent and
                 row['part']==row['parts'][self.engine], 'EP_STREAM_SOURCE')
@@ -349,6 +381,8 @@ class Stream:
         # domain, effective selections and actual gathered parts must agree.
         axis=[(f['dummy'],f['total'],f['counts'],f['requests']) for f in frames]
         require(not all(sizes) or set(axis[0][-1]).isdisjoint(axis[1][-1]),'EP_STREAM_DUPLICATE')
+        if any('runner_extent' in f for f in frames):
+            axis.append([f.get('runner_extent') for f in frames])
         logical=[plan.logical[i*extent:i*extent+n] for i,n in enumerate(sizes)]
         edge=row.get('edges',row)
         frame=frames[self.engine]
@@ -373,6 +407,7 @@ class Stream:
                 require(edge['operation']==s['generation'] and tuple(edge['local'])==self.slots,
                         'EP_STREAM_OPERATION')
             require(edge['rank']==self.rank and edge['column']==list(self.column) and
+                    edge.get('runner_extent')==frame.get('runner_extent') and
                     [v[0] for v in source if v is not None]==keys and
                     len(source)==frame['total'] and
                     all((v is not None)==(i<sizes[self.engine]) for i,v in enumerate(source)) and
@@ -439,7 +474,10 @@ class Stream:
         s['schedule']=fingerprint([s['schedule'],step,axis,extent])
         s['orders_sha256']=fingerprint([s['orders_sha256'],step,plan.local_order])
         s['completed']=step
-        s['physical_rows']+=2*extent
+        s['physical_rows']+=len(self.column)*extent
+        s['peak_gathered']=max(s['peak_gathered'],len(self.column)*extent)
+        s['peak_valid']=max(s['peak_valid'],sizes[self.engine])
+        s['peak_local_rows']=max(s['peak_local_rows'],frames[self.engine]['total'])
         s['tokens']+=sum(sizes)
         s['local_tokens']+=sizes[self.engine]
         if sizes[self.engine]:
@@ -485,7 +523,8 @@ def validate_streams(rows,placement,members,k,steps):
                 and not row.get('recovery_required') for row in rows),'EP_STREAM_INCOMPLETE')
     states=[row['stream'] for row in rows]
     peers=dict(zip(members,states,strict=True))
-    require(len({(s['schedule'],s['selection'],s['retained'],s['tokens'],s['physical_rows'],s['selector_reads'])
+    require(len({(s['schedule'],s['selection'],s['retained'],s['tokens'],s['physical_rows'],s['selector_reads'],
+                  s['peak_gathered'],s['max_batched_tokens'])
                  for s in states})==1,'EP_STREAM_DRIFT')
     for rank,report,s in zip(members,rows,states,strict=True):
         col=s['column']
@@ -497,6 +536,11 @@ def validate_streams(rows,placement,members,k,steps):
                 peers[p]['column']==col and peers[p]['transfer']==s['transfer'] for p in col)
                 and sum(peers[p]['local_tokens'] for p in col)==s['tokens'],'EP_STREAM_COLUMN')
         count=sample_count(report)
+        budget=s['max_batched_tokens']
+        require(all(natural(s[k]) for k in ('peak_valid','peak_local_rows','peak_gathered')) and
+                s['peak_valid']<=s['peak_local_rows']<=s['peak_gathered']//len(col) and
+                s['peak_gathered']<=s['physical_rows'] and
+                (budget is None or natural(budget) and s['peak_valid']<=budget),'EP_STREAM_EXTENTS')
         require(count==s['retained'] and len(s['slots'])==len(slots) and
                 len(s['per_engine'])==len(col) and
                 all(natural(z) for z in [*s['slots'],*s['per_engine'],s['hits'],s['dispatch_steps'],s['selector_reads'],
