@@ -20,10 +20,12 @@ HOST = frozenset("""
 class ProductSources(build_py):
     def run(self):
         super().run()
-        resource = Path('fault_injection/b3/projection_targets.json')
-        staged = Path(self.build_lib) / resource
-        if not self.dry_run and (not staged.is_file() or staged.read_bytes() != resource.read_bytes()):
-            raise RuntimeError('MISSING_OR_MODIFIED_PROJECTION_PLAN')
+        for filename, failure in (('projection_targets.json', 'MISSING_OR_MODIFIED_PROJECTION_PLAN'),
+                                  ('layer_roles.json', 'MISSING_OR_MODIFIED_LAYER_ROLES')):
+            resource = Path('fault_injection/b3') / filename
+            staged = Path(self.build_lib) / resource
+            if not self.dry_run and (not staged.is_file() or staged.read_bytes() != resource.read_bytes()):
+                raise RuntimeError(failure)
         # Both endpoints are required even when no V2 model is loaded during a build.
         for endpoint in ('fault_injection/b3/service_v41_v2_rows.py',
                          'dcatpfi_tools/service_v41_replay.py'):

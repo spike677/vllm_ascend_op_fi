@@ -110,6 +110,11 @@ class Binding:
         # without a fresh discovery, including after a failed attach.
         if self.role == SAMPLING:
             return self.runner is runner and getattr(runner, 'sampler', None) is self.target
+        if isinstance(self.target, tuple):
+            from .service_text_replica import Inventory, ReplicaText
+            if self.adapter is ReplicaText and type(self.ops) is Inventory:
+                return (self.runner is runner is self.ops.runner
+                        and self.ops.records[self.role][0] is self.target and self.ops.owns(self.role))
         return runner.model.get_submodule(self.site) is self.target
 
     def audit(self):
