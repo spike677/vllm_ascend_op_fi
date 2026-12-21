@@ -104,8 +104,9 @@ def dispatch(owner, role, *, cache_evidence=None):
             observe_source(registered[module], module, (expected,), evidence)
         fields = dict(upstream=evidence)
     elif cache_evidence is not None:
-        from .service_catalogue import MAIN_CACHE
-        require(role==MAIN_CACHE and qsa is not None and all(registered.get(k) is not None for k in COMMON),
+        from .service_catalogue import MAIN_CACHE, DESTINATION, KEY_MASS
+        require(role in (MAIN_CACHE, DESTINATION, KEY_MASS) and qsa is not None
+                and all(registered.get(k) is not None for k in COMMON),
                 'CACHE_DEPENDENCY_MISSING')
         if QSA not in cache_evidence.get('measured',{}):
             observe_source(qsa, QSA, PATHS, cache_evidence)

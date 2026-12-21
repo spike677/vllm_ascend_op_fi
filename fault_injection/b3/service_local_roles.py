@@ -160,6 +160,8 @@ def verify_sites(rows,owners,identities,name):
 
 
 class Inventory:
+    layered=(GATE_NAME,MLP_NAME)
+
     def __init__(self,runner,identity):
         local_group(identity)
         require(identify(runner) is Q4 and runner_api(runner)=='v2' and runner.batch_sharder is None
@@ -286,7 +288,7 @@ class Inventory:
         return record,obj,adapter
 
     def _upstream(self,name):
-        return self.provenance[name] if name in NAMES else self.runner_evidence
+        return getattr(self,'provenance',{}).get(name,self.runner_evidence)
 
     def discovery(self,names):
         result={}
@@ -294,14 +296,14 @@ class Inventory:
             try:
                 record,_,_=self.target(name)
                 result[name]=dict(record,upstream=self._upstream(name),candidate_only=True,reason=(
-                    'LAYER_AXIS_UNVERIFIED' if name in (GATE_NAME,MLP_NAME) and self.review['different'] else 'DP2_READ_ONLY'))
+                    'LAYER_AXIS_UNVERIFIED' if name in self.layered and self.review['different'] else 'DP2_READ_ONLY'))
             except (ValueError,RuntimeError,LookupError,TypeError,AttributeError) as exc:
                 result[name]=dict(candidate_only=False,reason=str(exc)[:170])
         return result
 
     def resolve(self,name,boots):
         rec,module,adapter=self.target(name)
-        if name in (GATE_NAME,MLP_NAME):
+        if name in self.layered:
             require(not self.review['different'],'LAYER_AXIS_UNVERIFIED')
         x=self.identity
         token=permit(name,rec['witness'],x['rank'],local_group(x),boots)
@@ -452,8 +454,8 @@ class _DecoderSession(_Scheduled,SqueezeV2):
         self._init_schedule(runner,module,inventory,spec,measure)
         self.current=None
         self._rows=None
-        self.points=[self._point(i,obj) for i,obj in enumerate(module)]
         self.paths=inventory.records[self.name][0]['dispatch']['paths']
+        self.points=[self._point(i,obj) for i,obj in enumerate(module)]
         require(len(self.paths)==len(self.points)>0,'LOCAL_BIND_COUNT')
 
     @classmethod

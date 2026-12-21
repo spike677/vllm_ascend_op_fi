@@ -16,9 +16,9 @@ Q_RESIDUAL={AMD:Q4_SOURCES[AMD],HC:Q4_SOURCES[HC],
             HC_IMPL:'19c96a9a07b86128a19b17b892de7867d2cb09628fbae91d8dee0b3aa263c3f1'}
 
 
-def owners(runner,q4):
+def owners(runner,q4,site=OWNER):
     if q4:
-        path=OWNER.rsplit('.',1)[0]
+        path=site.rsplit('.',1)[0]
         layer=runner.model.get_submodule(path)
         return path,layer,layer.self_attn.impl,layer.mlp_hyper_connection
     path,layer=first_decoder(runner)
@@ -30,12 +30,19 @@ def check_methods(obj,*keys):
         _method(obj,key,getattr(type(obj),key))
 
 
-def sources(table):
+def sources(table,evidence=None):
+    if evidence is not None:
+        from .service_qsa_input import observe_source
+        for name,digest in table.items():
+            require(name in sys.modules,'ATTENTION_MODULE:'+name)
+            if name not in evidence.get('measured',{}):
+                observe_source(sys.modules[name],name,(digest,),evidence)
+        return
     for name,digest in table.items():
         require(_digest(sys.modules.get(name))==digest,'DESTINATION_SOURCE:'+name)
 
 
-def candidate(runner,identity,spec):
+def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
     from vllm.distributed.parallel_state import get_tp_group
     from .service_destination import Q4Destination, V41Destination
     from .service_qsa_cache import GBSA, DISPATCH, SOURCES as CACHE
@@ -48,17 +55,18 @@ def candidate(runner,identity,spec):
     members=list(group.ranks)
     require(members==identity['tp'] and len(members)==group.world_size
             and members[group.rank_in_group]==identity['rank'],'DESTINATION_TP_ORDER')
-    path,layer,impl,reader=owners(runner,q4)
+    path,layer,impl,reader=owners(runner,q4,site)
     site=path+'.self_attn'
     module=layer.self_attn
-    require([p for p,m in runner.model.named_modules(remove_duplicate=False) if m is module]==[site],
+    require((aliases[id(module)] if aliases is not None else
+             [p for p,m in runner.model.named_modules(remove_duplicate=False) if m is module])==[site],
             'DESTINATION_ALIAS')
     cfg=runner.vllm_config.model_config.hf_text_config
     ch=hc_channels(reader,q4,cfg.hidden_size)
     if q4:
-        plan=dispatch(module,spec.role)
+        plan=dispatch(module,spec.role,cache_evidence=evidence)
         table={**Q_RESIDUAL,GBSA:CACHE[GBSA],DISPATCH:CACHE[DISPATCH]}
-        sources(table)
+        sources(table,evidence)
         module_hc=sys.modules[HC]
         qsa=sys.modules[QSA]
         require(type(layer) is sys.modules[AMD].Qwen4ExpDecoderLayer and
@@ -74,7 +82,7 @@ def candidate(runner,identity,spec):
         check_methods(layer.attn_hyper_connection,'combine_and_mix')
         check_methods(reader,'combine_and_mix','combine')
         extent=q4_heads(runner,module,identity)['q']
-        plan['sources']={**plan['sources'],**table}
+        plan['sources']=sorted(evidence['measured']) if evidence is not None else {**plan['sources'],**table}
     else:
         table={name:SOURCES[name] for name in (MODEL,DSA)}
         sources(table)

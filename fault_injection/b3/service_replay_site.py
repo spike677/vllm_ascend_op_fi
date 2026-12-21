@@ -18,7 +18,7 @@ VB={k:VSTACK[k] for k in (DSA,MODEL)}
 VB[DEVICE]='2a2512595a08b1fd58f69772cf3cc830c0b62f702365f80160c7fa6df3981a5d'
 
 
-def candidate(runner,identity,spec):
+def candidate(runner,identity,spec,*,site=OWNER,evidence=None,aliases=None):
     from .service_replay import Q4Replay,V41Replay
     from vllm.distributed.parallel_state import get_tp_group
     group=get_tp_group()
@@ -29,11 +29,10 @@ def candidate(runner,identity,spec):
     cfg=runner.vllm_config.model_config.hf_text_config
     if profile is Q4:
         require(runner_api(runner)=='v2','MASS_QSA_RUNNER')
-        site=OWNER
         module=runner.model.get_submodule(site)
         impl=module.impl
-        route=dispatch(module,spec.role)
-        sources(QB)
+        route=dispatch(module,spec.role,cache_evidence=evidence)
+        sources(QB,evidence)
         qsa,gbsa,native,plan,union=(sys.modules[m] for m in (QSA,GBSA,NATIVE,DISPATCH,UNION))
         layer=runner.model.get_submodule(site.rsplit('.',1)[0])
         require(type(impl) is qsa.AscendQSAImpl and not module.indexer.skip_topk and
@@ -48,7 +47,8 @@ def candidate(runner,identity,spec):
         check_methods(impl,'forward','_dispatch_qsa')
         check_methods(module.o_proj,'forward')
         ownership=q4_heads(runner,module,identity)
-        route.update(sources={**route['sources'],**QB},kv_heads=cfg.num_key_value_heads)
+        route.update(sources=sorted(evidence['measured']) if evidence is not None else
+                     {**route['sources'],**QB},kv_heads=cfg.num_key_value_heads)
         adapter=Q4Replay
     else:
         require(profile is V41 and runner_api(runner)=='v1','MASS_MLA_RUNNER')
@@ -67,7 +67,8 @@ def candidate(runner,identity,spec):
         ownership=decoder_heads(runner,layer,identity)
         route=dict(sources=VB,window=module.window_size)
         adapter=V41Replay
-    require([k for k,x in runner.model.named_modules(remove_duplicate=False) if x is module]==[site],
+    require((aliases[id(module)] if aliases is not None else
+             [k for k,x in runner.model.named_modules(remove_duplicate=False) if x is module])==[site],
             'MASS_ALIAS')
     model=adapter.model
     route.update(model=model,group=members,heads=cfg.num_attention_heads,dim=module.head_dim,

@@ -7,7 +7,7 @@ from .quant import same
 from .quant_squeeze_v1 import SqueezeV1
 from .quant_squeeze_v2 import SqueezeV2, require
 from .service_destination_read import ResidualRead
-from .service_destination_site import owners, COMBINE, HC
+from .service_destination_site import owners, COMBINE, HC, OWNER
 from .service_mlp import hc_channels
 from .service_qsa_pages import integers
 
@@ -22,13 +22,13 @@ def positions(spans, pos, lengths, ids=None):
 
 
 class Destination:
-    def __init__(self,runner,module,ops,spec,*,measure=False):
+    def __init__(self,runner,module,ops,spec,*,measure=False,site=OWNER):
         from vllm.distributed.parallel_state import get_tp_group
         self._init_schedule(runner,module,ops,spec,measure)
         self.tp=get_tp_group()
         self.group=(tuple(self.tp.ranks),self.tp.rank_in_group)
         self.q4=self.model=='q4'
-        self.site,self.layer,self.impl,self.reader=owners(runner,self.q4)
+        self.site,self.layer,self.impl,self.reader=owners(runner,self.q4,site)
         self.width=runner.vllm_config.model_config.hf_text_config.hidden_size
         self.channels=hc_channels(self.reader,self.q4,self.width)
         self.heads=module.num_heads if self.q4 else module.n_local_heads
@@ -47,7 +47,7 @@ class Destination:
 
     def bound(self):
         from vllm.distributed.parallel_state import get_tp_group
-        path,layer,impl,reader=owners(self.runner,self.q4)
+        path,layer,impl,reader=owners(self.runner,self.q4,self.site+'.self_attn')
         return (get_tp_group() is self.tp and self.group==(tuple(self.tp.ranks),self.tp.rank_in_group)
                 and path==self.site and self.layer is layer and layer.self_attn is self.module
                 and self.impl is impl and self.reader is reader and self.before==self.operands(self.module)
