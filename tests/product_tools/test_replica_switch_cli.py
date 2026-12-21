@@ -149,6 +149,45 @@ class CommandGrammar(unittest.TestCase):
             self.assertEqual(reply['exit_code'],5)
             self.assertTrue(reply['status_unknown'])
 
+    def test_both_clients_reject_crossed_persistent_keys_before_clean(self):
+        from fault_injection.b3.service_persistent_spec import PERSISTENT_NAMES, persistent_spec
+        names = {persistent_spec(n).public for n in PERSISTENT_NAMES}
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {
+                'DCAT_CAPABILITY_DEPLOYMENT': '', 'DCAT_B3_OPERATIONS': tmp}):
+            for name in PERSISTENT_NAMES:
+                public = persistent_spec(name).public
+                other, = (n for n in PERSISTENT_NAMES if n != name)
+                for client, verb in ((b3_cli,'clean'), (b3_registry,'disable'),
+                                     (b3_cli,'query'), (b3_registry,'status')):
+                    for change in (lambda s: s['active_key'].update(name=other),
+                                   lambda s: s['active_key']['key'].__setitem__(3,other),
+                                   lambda s: s['active_key']['key'].__setitem__(2,0),
+                                   lambda s: s['ranks'].pop(),
+                                   lambda s: s['ranks'][2]['value'].update(owner='former'),
+                                   lambda s: s['ranks'][3]['value']['recipe'].pop('recovery')):
+                        snapshot = self.snapshot(name)
+                        for member in snapshot['ranks']:
+                            member['value']['recipe']['recovery'] = 'RESTART_REQUIRED'
+                        change(snapshot)
+                        calls = []
+                        def transport(action, payload):
+                            calls.append(action)
+                            self.assertEqual((action,payload), ('status',{}))
+                            return snapshot
+                        with self.subTest(verb=verb, name=name), redirect_stdout(io.StringIO()):
+                            self.assertEqual(client.main([verb,public],names=names,transport=transport),5)
+                            self.assertEqual(calls, ['status'])
+
+    def test_report_counts_only_missing_w2_paths_across_replicas(self):
+        gaps = [dict(role='w2', reason='FUSED_SOURCE_UNEXPOSED', paths=paths)
+                for paths in (['first','second'],['second','third'])]
+        for verb in ('show','inject','query','clean'):
+            result = dict(ledger_view=[], combined_startup=dict(
+                execution_scope='bound_visible_producers', missing=gaps),
+                combined=dict(effective_tokens=1, members=[], missing=gaps))
+            lines = b3_cli.render(SimpleNamespace(verb=verb),result)
+            self.assertIn('3 处 FUSED_SOURCE_UNEXPOSED', ' '.join(lines))
+
     def test_clean_does_not_follow_an_intervening_reopen(self):
         before=self.snapshot()
         after=self.snapshot(generation=8)
