@@ -361,7 +361,7 @@ def verify_snapshots(result,contract,sites,opened,clean,apis,paths,capacity,barr
 
 
 def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity=False,barriers=False,
-          shared_ffn=False,batched=False,replica_owners=None,weight_layers=None,numeric=False,rounding=False,gain_replay=False):
+          shared_ffn=False,batched=False,replica_owners=None,weight_layers=None,numeric=False,rounding=False,gain_replay=False,soak=None):
     from dcatpfi_tools.records import section
     inputs=shared_ffn and contract['unit'] in ('producer','borrowed_input','consumer_scale')
     if inputs:
@@ -385,7 +385,7 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
     require(doc(label+'-open-command')['argv'] == args, 'EXPLICIT_SCOPE')
     replicated = replica_owners is not None
     result = review_cycle(doc,label,apis,permit,name,public,prog,producers=True,boundary=boundary,
-                          replicated=replicated)
+                          replicated=replicated,soak=soak)
     opened, clean = (doc(label+'-'+phase)['evidence'] for phase in ('open','clean'))
     members=replica_owners.members if replicated else (0,1)
     sites = [opened['discovery'][str(r)] for r in members]
@@ -448,6 +448,9 @@ def cycle(doc, apis, permit, contract, cfe, *, boundary=False,v41=False,capacity
     for stage in ('applied','verify'):
         require([r['operands'] for r in clean[stage]]==proofs and
                 [r['scope'] for r in clean[stage]]==[s['ticket'] for s in sites], 'READBACK')
+    if soak:
+        from .saturation_review import consumption
+        return consumption(result,doc,label,contract,dispatch,sites,replica_owners,apis[0]['identity'])
     prior = {}
     bands = []
     requests_seen = 0
@@ -711,7 +714,7 @@ def activation_report(rep,dispatch,stats,prior):
                  omitted=rep['omitted'],altered_codes=sum(codes.values()),altered_scales=sum(scales.values()))
 
 
-def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=None,layered=False,route_plan=None):
+def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=None,layered=False,route_plan=None,soak=None):
     from dcatpfi_tools.records import section
     from fault_injection.b3.service_expert_binding import FILTER,verify_record as verify_group,prepared_shards
     route='route' in contract
@@ -756,7 +759,7 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
         require(w13 and not activating,'EP_READ_SCOPE')
         owners.clean(opened['drained'],clean['applied'])
         check_agreement(opened['operation'],opened['drained'],opened['reserved'],owners.members,placement=layout)
-    result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True,ep_layout=layout,route_plan=route_plan,
+    result=review_cycle(doc,label,apis,permit,name,public,prog,producers=True,ep_layout=layout,route_plan=route_plan,soak=soak,
                         previous=previous_images is not None or layered and contract['mode']=='previous')
     dispatch=sites[0]['dispatch']
     if activating:
@@ -784,6 +787,10 @@ def grouped_cycle(doc,apis,permit,contract,cfe,*,owners=None,previous_images=Non
     for stage in ('applied','verify'):
         require([r['operands']for r in clean[stage]]==proofs and
                 [r['scope']for r in clean[stage]]==[s['ticket']for s in sites],'GROUP_READBACK')
+    if soak:
+        from .saturation_review import consumption
+        require(layered and packets and not route,'SOAK_LAYERS')
+        return consumption(result,doc,label,contract,dispatch,sites,owners,apis[0]['identity'],layout=layout)
     if packets:
         if route:
             from tools.service_validation.ep_route_review import consumption
@@ -1253,6 +1260,11 @@ def review(folder, *, interrupted=False):
                         and pre['argv'].count('--shutdown-timeout')==1
                         and pre['argv'][pre['argv'].index('--shutdown-timeout')+1]=='40',
                         'ROUNDING_SCOPE')
+        soak=None
+        if profile.get('exercise')=='q4-saturation-continuity-v1':
+            from . import saturation_review
+            soak=saturation_review.plan(profile,json.loads(read('in/images.json')),
+                                        json.loads(read('check/saturation-waves.json')))
         if focus:
             from tools.service_validation.v41_batch_review import direct_selection,check_direct
             contracts=direct_selection(profile,contracts)
@@ -1385,19 +1397,19 @@ def review(folder, *, interrupted=False):
                     cycles.append(ep_input_review.cycle(doc,apis,permit,contract,cfe,batched=batched))
                 elif grouped:
                     cycles.append(grouped_cycle(doc,apis,permit,contract,cfe,owners=owners,layered=layered,
-                                          route_plan=route_plan,previous_images=json.loads(read('in/images.json')) if previous_packets else None))
+                                          route_plan=route_plan,soak=soak,previous_images=json.loads(read('in/images.json')) if previous_packets else None))
                 else:
                     cycles.append(cycle(doc,apis,permit,contract,cfe,boundary=boundary,v41=v41,
                                         replica_owners=owners if replicated else None,weight_layers=subset,
                                         shared_ffn=shared_ffn,batched=batched,
                                         capacity='fault_injection/b3/service_snapshot_budget.py' in files,
                                         barriers='fault_injection/b3/service_snapshot_ballot.py' in files,
-                                        numeric=numeric,rounding=rounding,gain_replay=gain_replay))
+                                        numeric=numeric,rounding=rounding,gain_replay=gain_replay,soak=soak))
         if numeric and (layered or routed):
             from . import routed_numeric
             for result, contract in zip(cycles, contracts, strict=True):
                 routed_numeric.attach(doc, result, contract, layered, replay=route_fixed)
-        if combined_packets or previous_packets:
+        if (combined_packets or previous_packets) and not soak:
             require(all(w.get('samples') for c in cycles for w in c['waves']),'EP_MISSING_SAMPLES')
         cycles.sort(key=lambda c:c['generation'])
         release=doc('release')
@@ -1435,6 +1447,8 @@ def review(folder, *, interrupted=False):
                     reviewer={p.name:sha(p.read_bytes()) for p in
                               (Path(__file__),Path(__file__).with_name('dedicated_review.py'),
                                *((Path(__file__).with_name('replica_archive.py'),) if exit_report.get('exit_budget') else ()),
+                               *((Path(saturation_review.__file__),) if soak else ()),
+                               *((Path(__file__).with_name('saturation_expert_review.py'),) if soak and layered else ()),
                                *((Path(projection_numeric.__file__),) if numeric else ()),
                                *((Path(ep_input_review.__file__),) if routed else ()),
                                *((Path(routed_numeric.__file__),) if numeric and (layered or routed) else ()),

@@ -254,14 +254,14 @@ def address_reads(doc, label, samples, q4):
                 kv_bytes_restored=False)
 
 
-def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False, route_plan=None):
+def review_cycle(doc, label, apis, permit, name, public, program, *, producers=False, boundary=False, ep_layout=None, previous=False, replicated=False, route_plan=None, soak=None):
     boots=[x['boot'] for x in apis[0]['identity']]
     run=apis[0]['frontend']['run']
     def command(phase, action):
         record=doc(label+'-'+phase)
         cmd=doc(label+'-'+phase+'-command')
         require(cmd['argv'][:2]==[program,action] and cmd['exit']==record['exit_code']==0,'CLI')
-        if replicated or ep_layout is not None and len(apis[0]['members'])>2:
+        if soak or replicated or ep_layout is not None and len(apis[0]['members'])>2:
             from dcatpfi_tools.records import section
             expected=[program,action,section(public) if cfe else public]
             require((phase=='open' and cmd['argv'][:3]==expected) or cmd['argv']==expected,'DP_CLI_TARGET')
@@ -272,7 +272,10 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         require([x['index'] for x in rows]==indices,'REQUEST_SET')
         for row in rows:
             choice,=row['response']['choices']
-            require(choice['index']==0 and choice['token_ids']==row['tokens'] and len(row['tokens'])==(8 if address else 4),
+            length=66 if soak and row['index']>8 else 8 if address else 4
+            if soak:
+                require(row['input_sha256']==soak['hashes'][row['index']], 'SOAK_BODY')
+            require(choice['index']==0 and choice['token_ids']==row['tokens'] and len(row['tokens'])==length,
                     'RESPONSE')
         return rows
     cfe=program=='dcatpfi-registry'
@@ -327,6 +330,11 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
         require(ep_layout is not None and name in ROUTE_NAMES and not replicated and
                 not previous and not boundary,'ROUTE_VARIANT')
         samples=route_plan['indices']
+    if soak:
+        require(producers and name=='b3.row9.quant_saturation' and not route_plan
+                and not previous and not boundary and (replicated != (ep_layout is not None)),
+                'SOAK_ROLE')
+        samples=soak['registry' if cfe else 'dcat']
     base=response('base',samples[0])
     before=switch(opened,key,apis,'enable',permit)
     hits, readers, consumed = ([0]*len(members) for _ in range(3))
@@ -359,7 +367,11 @@ def review_cycle(doc, label, apis, permit, name, public, program, *, producers=F
     require(sum(end)-sum(before)==sum(map(len,samples)) and all(b>=a for a,b in zip(before,end)),'TRAFFIC_ACCOUNTING')
     previous=[r['value']['report'] for r in reply['ranks']]
     final=[r['final'] for r in clean['evidence']['applied']]
-    if replicated:
+    if soak:
+        from .saturation_review import final_reads
+        extra=final_reads(apis,opened['evidence'],clean['evidence']['prepared_workers'],previous,final,
+                          key,ep_layout)
+    elif replicated:
         from tools.service_validation.replica_projection_review import last_read as replica_tail
         extra=replica_tail(previous,[r['report'] for r in clean['evidence']['prepared_workers']],final,
                            engines=tuple(w['replica']['engine'] for w in apis[0]['identity']))

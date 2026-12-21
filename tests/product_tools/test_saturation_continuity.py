@@ -21,6 +21,41 @@ class Continuous(unittest.TestCase):
         self.assertEqual(sum(item(seq[0])['max_tokens'] for seq in ordered[4:-1]),528)
         self.assertEqual(item(8)['messages'][0]['content'][1]['text'].count(' blue'),4352)
 
+    def test_precheck_and_wire_hash_domains(self):
+        import hashlib
+        import json
+        from tools.service_validation.saturation_review import plan
+        profile=dict(protocol='q4-dp-queries',model='q4',api_count=1,exercise=cases.SATURATION_SOAK)
+        images=[dict(base64=str(i)) for i in range(7)]
+        def digest(o):
+            return hashlib.sha256(json.dumps(o,sort_keys=True).encode()).hexdigest()
+        raw=[cases.saturation_request(images,i) for i in range(17)]
+        record=dict(protocol=cases.SATURATION_SOAK,hashes=[digest(dict(o,tool_choice='none')) for o in raw],
+                    registry=cases.saturation_waves(True),dcat=cases.saturation_waves(False))
+        result=plan(profile,images,record)
+        self.assertEqual(result['hashes'],[digest(o) for o in raw])
+        self.assertEqual(result['parsed_hashes'],record['hashes'])
+        for invalid in (raw[4],dict(raw[4],tool_choice='auto'),dict(raw[4],seed=41,tool_choice='none')):
+            damaged=deepcopy(record)
+            damaged['hashes'][4]=digest(invalid)
+            with self.assertRaisesRegex(ValueError,'CONTINUITY_PLAN'):
+                plan(profile,images,damaged)
+
+    def test_retention_does_not_mask_late_business(self):
+        from tools.service_validation.saturation_review import qsa_tail
+        def report(dummy,empty):
+            return dict(replica_axis=dict(engine=1,dummy=dummy,no_forward=empty,omitted=4),readers=2000)
+        states=[report(7,2),report(9,3),report(10,3)]
+        def check(items):
+            return qsa_tail(*([x] for x in items),[1])
+        self.assertEqual(check(states)[0]['no_forward'],[2,3,3])
+        for path,key,n in [(True,'omitted',5),(True,'no_forward',4),(True,'no_forward',1),
+                           (True,'dummy',0),(False,'readers',2001)]:
+            damaged=deepcopy(states)
+            (damaged[-1]['replica_axis'] if path else damaged[-1])[key]=n
+            with self.assertRaisesRegex(ValueError,'CONTINUITY_TAIL'):
+                check(damaged)
+
     def test_evidence(self):
         reports=[dict(events=dict(steps=274),replica_axis=dict(steps=[dict(counts=[1])]*96,
                       omitted=178),valid_rows=dict(k=2310,q=2310)) for i in range(2)]
