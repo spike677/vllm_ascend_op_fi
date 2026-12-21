@@ -1136,3 +1136,12 @@ qprod179n 守卫于 20:50:22 正常结束，20:50:36 复查双卡正常、无占
 沿用本地分支 codex/blue-v11-contracts-20261207。安装源 73f408005，验收客户端 ebeb2dfca，同题对照与早期汇总 4911ac9b6。当前[七项与阻断](paired-dev179.md)及[11 份输入的交叉核验](paired-evidence-dev179b.json)已更新，后者 SHA256 为 4f95d76de4d378635e6b9e3010eca428b2e2e5fb6bd8b64f409aff1211cc0dc4。按工具 INPUTS 顺序额外给出 --images 和 paired-images-dev179.json 的路径及 SHA，独立输出文件，重放结果逐字一致。[103 项离库回归记录](paired-offline-dev179b.json)为 86c5fb7b4f6bdf2deb075aff5b0f31b76ace4f5e25d4224f008ad7317c3c3cb0。14 个任务、44 个组合，实测范围和原件见 [paired-impact-dev179a.json](paired-impact-dev179a.json)。
 
 最新窗口 qprod179u 已归档释放。无自动续窗或重试。下一个外部输入为 .84 8181 对应专用实例的实际启动与版本、四成员发现和业务中间件、ELF 只读回执，仍需相应授权。先查目标身份与真实分派，再据差异补验。重启型只在另行批准的独立实例做按次停写及新代核查。第 26、28 行若获相容独立测量条件，再按真实调度和掩码补证，不能重复同一无扩展窗口代替。无签核、无现场操作或发布。
+
+## 12 月 21 日　四成员包完成配置复核
+
+当前分支沿用 `codex/blue-v11-contracts-20261207`。历史复核及初版包在 `44d3bf026`，配置修订及回执在 `06a21ac86`。[说明](paired-kit-dev179.md)和[回执](paired-kit-config-dev179.json)对应外层工作树 `outputs/blue-review-20261221/qwen4-dev179-config-review.zip`，SHA256 `00f8b639ceb18ed758a44899ae7749b0445eced55e68e24308c9c3c6ad6163bd`。原 `qwen4-dev179-offline.zip` 保留为字面匹配历史，不再用于配置判断。两版 wheel、客户端和范围均一致。没有切换发布入口。
+
+* 124 已恢复，09:52 复核卡 2、5 均 OK 且无计算进程，/home 剩余 69 GiB。qprod179u 为最后设备窗，已释放，归档 SHA256 `0e9532e4b4ba1311eea2bd38c498a35cc13dcde50810b70d92463299d76d8e82`。本轮只做无设备检查，临时容器已释放。无活动控制器或自动续窗。
+* 原件位于 `/home/dcat-q38-full-20261201/dcat-dev179-review-20261221/config-a5704cb2` 和内层 `.codex-tmp/paired-config21-a5704cb2/`。以回执中的 `raw.mock_local` 指向的首次四成员夹具和实际上传摘要为准。A2 初次验收读取 JSON 失败记录在同级 `config-a5c74a90/q2-roster.log`。已按原样输入复验。Windows 离库通过，88 项回归无跳过。参考栈缺可选 torchcodec，未测视频。
+* 当前优先级覆盖上段旧安排。第 26、28 行历史差异维持未定因，暂停候选 ID、调度追查和补测。常规状态恢复与全员审计不变。融合 W2 补齐后排。[现有覆盖与缺口](paired-dev179.md)未增资格。两项整服换代需另行授权。
+* 现场尚未获批。下一项须先有独立获准的 .84 8181 派生实例的真实镜像、模型、原 argv、业务类、实际 ELF 和同代启动记录。依说明用 compare、config、census 验证，再按真实分派和当前授权评估逐项闭环。不得在现有 8181 或 8182 上操作。不得把两卡或合成四成员数据当作现场实测。
