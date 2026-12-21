@@ -257,6 +257,7 @@ def joined_status(rows, sites, owners, identities, *, key, operation, details=No
                            expert_pairs=routed['active_pairs']))
     return dict(key=list(key),operation=operation,binding=census['binding'],members=totals,
                 effective_tokens=sum(x[0] for x in grouped.values()), missing=census['missing'],
+                **({'planned_roles':list(expected.roles)} if 'qsa' not in expected.roles else {}),
                 qualification_granted=False)
 
 def selection(controller, records, name=None):

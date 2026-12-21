@@ -415,11 +415,15 @@ def expert_inventory(census, identities, rows, *, prior=None):
     require(layers and len(set(layers))==len(layers),'EP_DECLARED_LAYERS')
     ep = census['ep']
     tp = census['tp']
-    members = [rank for team in tp for rank in team]
+    require(isinstance(tp,(list,tuple)) or
+            isinstance(tp,dict) and all(map(natural,tp)) and set(tp)==set(range(len(tp))),
+            'EP_ROSTER')
+    teams=tuple(tp[i] for i in range(len(tp)))
+    members = [rank for team in teams for rank in team]
     require(len(tp)==2 and len(tp[0])==len(tp[1]) and len(set(ep))==len(ep)==len(members)
             and all(map(natural,members)) and all(map(natural,ep))
             and set(ep)==set(members),'EP_ROSTER')
-    engines={rank:engine for engine,team in enumerate(tp) for rank in team}
+    engines={rank:engine for engine,team in enumerate(teams) for rank in team}
     roots = []
     tables = {}
     for rank, identity, row in zip(members,identities,rows,strict=True):
@@ -430,7 +434,7 @@ def expert_inventory(census, identities, rows, *, prior=None):
                 and row['boot']==identity['boot']==census['boots'][rank]
                 and identity['ep']==ep and identity['tp']==tp[engine]
                 and natural(row['engine']) and row['engine']==group['engine']==engine
-                and group['dp']==[team[column] for team in tp]
+                and group['dp']==[team[column] for team in teams]
                 and group['profile']==identity['profile']==profile,'EP_WORKER')
         report = row['projection_inventory']
         proof = inventory_receipt(identity,report)

@@ -22,6 +22,14 @@ def _combined_reports(action, result, summary):
     """Only page the expert frames of one already reconciled activation."""
     from .service_combined import SUPPORTED
     key = summary['key']
+    # Old summaries only supported the full pair. A reduced plan is fixed
+    # by the controller before enable, never inferred from returned frames.
+    roles = summary.get('planned_roles', ['qsa','expert'])
+    reduced = roles == ['expert']
+    _check(roles == ['qsa','expert'] or reduced and any(
+        g.get('role')=='qsa' and g.get('reason')=='FUSED_PAIR_READER_UNBOUND'
+        and g.get('layers') and len(g['layers'])==len(g.get('paths',[]))
+        for g in summary.get('missing',[])))
     # The CLI may be running outside the serving environment. Validate the
     # returned activation rather than reselecting a task in the client.
     _check(type(key) is list and len(key)==4 and key[3] in SUPPORTED
@@ -39,6 +47,7 @@ def _combined_reports(action, result, summary):
         identities=result['evidence']['prepared_workers']
         for old, row in zip(identities, rows, strict=True):
             _check(old['binding']==key and old['report']['operation']==summary['operation']
+                   and set(old['report']['branches'])==set(roles)
                    and old['report']['branches']['expert']['frame_source']=='applied.final.prefix.v1'
                    and row['binding'] is None and row['boot']==old['boot']
                    and [row[k] for k in ('service','owner','generation','name')]==key)
@@ -50,11 +59,12 @@ def _combined_reports(action, result, summary):
         totals=event['expert_totals']
         _check(row['rank']==identity['rank']==event['rank']==item['rank'] and row['ok'] is True
                and event['boot']==identity['boot'] and event['key']==key
-               and event['operation']==summary['operation'] and set(event['branches'])=={'qsa','expert'}
+               and event['operation']==summary['operation'] and set(event['branches'])==set(roles)
                and ep['pending_join'] is True and totals['pending_join'] is False
                and not ep['first_failure'] and not ep['recovery_required']
                and totals['readers']==item['expert_reads']
-               and event['branches']['qsa']['readers']==item['qsa_reads']
+               and (item['qsa_reads']==item['qsa_changed_reads']==0 if reduced else
+                    event['branches']['qsa']['readers']==item['qsa_reads'])
                and len(ep['paths'])==len(ep['frames'])>1
                and (not reports or ep['epoch']==reports[0]['epoch'] and ep['paths']==reports[0]['paths']))
         reports.append(ep)
