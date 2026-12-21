@@ -1220,3 +1220,5 @@ dev188 产品 b7fe58597，验收构建 018a37a5c，额外审查 9b2f9eb75，whee
 2026-12-21 18:23　dev196 产品 b59bb932af4a8d9c0e1bf44ece32ea5cd75e4362，验收 77bc9bfc608df2c50e643df6efd890c42774fbf3。wheel f79156a7847d7cbbde2d0cf446d8fc84a612c7d7dea6e0837a1b38e0b70d2003。原件 .codex-tmp/r1-qsa-20261221-196，双构建、离库安装回退、3/1 导出、55+135+42 项通过。role-links 18 变体、98 函数，reader-abi 为四个参考归档的签名核查。下一项 26/28 有序逐层写域、共享回调和 HC/门控首读，继而 38。没有设备窗，末窗仍 qprod187u。
 
 2026-12-21 18:32　dev197 产品 3ae0d585d7be03c4762824e93484b7a5ac7ba1fd，验收 04c21239cb74565eb5aa2ad6e67b55f7d7c924cf。wheel 971a9fbe16c4a5135eff90c239f6cf42849c7d7699f368bb84eaf0e5694508be。原件 .codex-tmp/r1-qsa-20261221-197，双构建、离库安装回退、3/1 导出、55+137+39 及独立历史 9 项通过。role-links 20 变体、117 函数。末窗 qprod187u，无续窗。正在处理 38 有序 TP 分层、共享监视器和明细耗尽。
+
+2026-12-21 18:42　dev198 产品 b629b6c321f645e3167a5c72485ddb26ec15a37c，验收 dd2d9f3fe8cad3e6cad3d8ffcadbd7350e8a9290，wheel e4a75a1b64bc47d61ca000b87c23fbe4dcfa88ae6c7369faaf17cba4dd4f318f。原件 .codex-tmp/r1-qsa-20261221-198，双构建、离库安装回退、3/1 导出及 55+141+21 项通过，21 变体 140 个函数。末窗 qprod187u，无新窗。下一项按 §4.4 用现有投影 JSON 生成预期角色，核混合与全融合、跨成员一致及 V4.1 五类 CPU 对照。
