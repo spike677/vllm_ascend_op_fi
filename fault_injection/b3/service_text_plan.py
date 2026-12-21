@@ -5,7 +5,8 @@ coordinator still owns all-member checks, draining and cache invalidation.
 """
 from dataclasses import dataclass
 
-from .service_catalogue import ALIAS, MAIN_CACHE, NORM, ROTARY, GATE, MLP, SAMPLING, CONTRACTS, TEXT_CONTRACTS
+from .service_catalogue import (ALIAS, MAIN_CACHE, NORM, ROTARY, GATE, MLP, SAMPLING,
+                                VOCAB, ORDER, NONFINITE, RANGE, VOCAB_NAME, CONTRACTS, TEXT_CONTRACTS)
 from .service_composite import BranchSpec, CompositePlan, CompositeSession
 from .service_projection_events import require
 from .service_text import JOINT
@@ -15,7 +16,9 @@ from .service_worker import Binding
 
 def _selection(name, binding):
     spec = CONTRACTS.get(name)
-    require(spec is not None and not spec.persistent and type(binding) is Binding
+    # Only the bounded vocabulary block has a persistent local contract.
+    # Whole weight and scale sessions use a separate recovery policy.
+    require(spec is not None and (not spec.persistent or name==VOCAB_NAME) and type(binding) is Binding
             and binding.role == spec.role and not binding.measure, 'TEXT_PLAN_SCOPE')
     inv = binding.ops
     if spec.role in (ALIAS, MAIN_CACHE):
@@ -25,8 +28,11 @@ def _selection(name, binding):
         facts, target, adapter = inv.target(name)
         require(binding.adapter is adapter, 'CACHE_PLAN_ADAPTER')
         reader = facts['dispatch']['reader']
-    elif spec.role in (GATE,MLP,SAMPLING):
-        from . import service_local_roles as local
+    elif spec.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE):
+        if spec.role in (VOCAB,ORDER,NONFINITE,RANGE):
+            from . import service_head_replica as local
+        else:
+            from . import service_local_roles as local
         require(type(inv) is local.Inventory and name in local.NAMES,'TEXT_PLAN_SCOPE')
         facts,target,adapter=inv.target(name)
         require(binding.adapter is adapter and adapter.__name__==facts['binding_method']
@@ -50,7 +56,7 @@ class _TextPolicy:
     inventory: object
     witness: str
     key: str
-    method = 'release_private'
+    method: str = 'release_private'
 
     def check_entry(self, session):
         binding = session.branches[self.key]
@@ -78,6 +84,9 @@ class _TextPolicy:
             if active.spec.role!=SAMPLING and (active.current is not None or active._rows is not None
                     or any(p.pending is not None or p.frame is not None or getattr(p,'finalize',None) is not None
                            for p in active.points)):
+                return False
+        elif active.spec.role in (VOCAB,ORDER,NONFINITE,RANGE):
+            if active._facts is not None or active._logits is not None:
                 return False
         elif active.active_index is not None:
             return False
@@ -108,7 +117,7 @@ def text_plan(name, binding):
     if binding.role in (ALIAS, MAIN_CACHE):
         slots.extend(inv.writers(binding.role))
         reader_key = 'reader'
-    elif binding.role in (GATE,MLP,SAMPLING):
+    elif binding.role in (GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE):
         slots=inv.writers[name]
         reader_key='consumer'
     else:
@@ -116,7 +125,9 @@ def text_plan(name, binding):
         reader_key = 'consumer'
     branch = BranchSpec(binding.role.key, binding, tuple(dict.fromkeys(slots)),
                         (facts['dispatch'][reader_key],))
-    return CompositePlan.resolve(name, inv.identity, (branch,), _TextPolicy(inv, facts['witness'], binding.role.key))
+    policy=_TextPolicy(inv, facts['witness'], binding.role.key,
+                       'restore_vocab_block' if name==VOCAB_NAME else 'release_private')
+    return CompositePlan.resolve(name, inv.identity, (branch,), policy)
 
 
 def _text_writers(binding):

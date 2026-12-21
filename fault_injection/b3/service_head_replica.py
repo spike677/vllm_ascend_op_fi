@@ -104,6 +104,7 @@ class Inventory(LocalInventory):
         self.runner,self.identity=runner,identity
         self.boot=fingerprint(identity)
         self.records={}
+        self.writers={}
         self.errors={}
         for name,(adapter,original) in _variants().items():
             try:
@@ -126,7 +127,12 @@ class Inventory(LocalInventory):
                           rank=identity['rank'],boot=identity['boot'],
                           semantic=dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode))
                 info['witness']=_proof(identity,info)
-                self.records[name]=(info,obj,adapter,_pins(runner,obj,identity))
+                pins=_pins(runner,obj,identity)
+                processor=runner.model.get_submodule('language_model.logits_processor')
+                self.writers[name]=((id(runner),'sample'),(id(processor),'_get_logits_normal'),
+                                    (id(obj.quant_method),'apply'),(id(processor),'_gather_logits'),
+                                    (id(runner.sampler),'sample'))
+                self.records[name]=(info,obj,adapter,pins)
             except (ValueError,RuntimeError,LookupError,TypeError,AttributeError,OSError,ImportError) as exc:
                 self.errors[name]=str(exc)[:150] or type(exc).__name__
 
