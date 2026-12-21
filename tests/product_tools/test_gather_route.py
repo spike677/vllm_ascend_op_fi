@@ -162,6 +162,76 @@ def audit(args,name=OVERFLOW_NAME,op=OP):
 
 
 class GatherRouteTest(unittest.TestCase):
+    def test_wide_return_capture_and_in_place_sum(self):
+        """Use the actual hidden width without allocating a full MoE dispatch."""
+        from hashlib import sha256
+        from dcatpfi_tools.service_ep_gather_return import capture,check_sum
+        from fault_injection.b3.service_tp_trace import sample
+        width=2048
+        for rows,strided in ((4096,False),(4098,True),(8192,False)):
+            with self.subTest(rows=rows,strided=strided):
+                # The strided source has a nonzero offset and a guard word
+                # at both ends of each row. Neither belongs in the digest.
+                storage=torch.full((rows,width+2*int(strided)),-99.,dtype=torch.bfloat16)
+                value=storage[:,1:-1] if strided else storage
+                self.assertEqual(value.is_contiguous(),not strided)
+                value.fill_(-0.5)
+                coords=[divmod(i*(value.numel()-1)//63,width) for i in range(64)]
+                for i,(r,c) in enumerate(coords):
+                    value[r,c]=i+1
+                raw=value.view(torch.int16).numpy()
+                expected=sha256()
+                for start in range(0,rows,127):
+                    expected.update(raw[start:start+127].tobytes())
+                before=capture(value)
+                self.assertEqual(before,dict(shape=[rows,width],sha256=expected.hexdigest(),
+                                             words=[int(raw[index]) for index in coords]))
+                if rows==4096:
+                    old=sample(value)
+                    self.assertEqual(before,{k:old[k] for k in before})
+                else:
+                    # Row 38 retains its own independent TP observer limit.
+                    with self.assertRaisesRegex(ValueError,'TP_SIZE'):
+                        sample(value)
+                address=value.data_ptr()
+                value.add_(value)
+                after=capture(value)
+                self.assertEqual(address,value.data_ptr())
+                self.assertNotEqual(before['sha256'],after['sha256'])
+                self.assertEqual(after['words'],[int(raw[index]) for index in coords])
+                source=[True]*rows
+                self.assertEqual(check_sum(before,before,after,source),64)
+                changed=dict(after,words=after['words'][:-1]+[0])
+                with self.assertRaisesRegex(ValueError,'EP_SUM_VALUE'):
+                    check_sum(before,before,changed,source)
+                source[-1]=None
+                self.assertEqual(check_sum(before,before,changed,source),63)
+                if strided:
+                    self.assertTrue((storage[:,[0,-1]]==-99).all())
+                del value,storage,raw
+
+    def test_wide_return_bounds(self):
+        from unittest.mock import patch
+        from dcatpfi_tools.service_ep_gather_return import capture,check_sum
+        width=2048
+        # An expanded CPU view probes the bound without a 64 MiB fixture.
+        zeros=torch.zeros(1,width,dtype=torch.bfloat16)
+        rows=(32<<20)//width
+        native_numpy=torch.Tensor.numpy
+        def bounded_array(tensor,*args,**kwargs):
+            self.assertLessEqual(tensor.numel()*tensor.element_size(),(8<<20)*zeros.element_size())
+            return native_numpy(tensor,*args,**kwargs)
+        with patch.object(torch.Tensor,'numpy',bounded_array):
+            receipt=capture(zeros.expand(rows,-1))
+        self.assertEqual(check_sum(receipt,receipt,receipt,[True]*rows),64)
+        with self.assertRaises(ValueError):
+            capture(zeros.expand(rows+1,-1))
+        wider=dict(receipt,shape=[rows+1,width])
+        with self.assertRaisesRegex(ValueError,'EP_SUM_EXTENT'):
+            check_sum(wider,wider,wider,[True]*(rows+1))
+        tiny=torch.arange(21,dtype=torch.float32).to(torch.bfloat16).reshape(7,3).T
+        self.assertEqual(capture(tiny)['words'],tiny.contiguous().view(torch.int16).flatten().tolist())
+
     def test_dynamic_engine_budget_and_physical_crop(self):
         from dcatpfi_tools.service_ep_scale import step_layout
         owners,_,rows=sources(((1,),()))

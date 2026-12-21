@@ -35,7 +35,7 @@ import test_qsa_replicas as qsa
 
 
 class Pair(TwoEngines):
-    def __init__(self, rig, layers, fault):
+    def __init__(self, rig, layers, fault, *, variable=False):
         MockCore.__init__(self,2)
         self.args.api_server_count=1
         self.groups=rig.owners.tp
@@ -45,11 +45,21 @@ class Pair(TwoEngines):
         self.calls={'prepare':0,'install':0}
         self.delivered=0
         self.workers={}
+        build=rig.rig.build
+
+        def variable_batch(shard):
+            # Set the fixture's batch API before the paired inventory pins it.
+            fixture,local=build(shard)
+            fixture.runner.prepare_inputs=FourWorkers.batch_inputs
+            return fixture,local
+
         for i,rank in enumerate(rig.owners.members):
-            with torch.random.fork_rng(devices=[]):
+            with torch.random.fork_rng(devices=[]), ExitStack() as stack:
+                if variable:
+                    stack.enter_context(patch.object(rig.rig,'build',variable_batch))
                 torch.manual_seed(13)
                 _,inv=rig.make(rank,extension.scope(),weight_layers=layers,capacity=32,
-                               requests=[f'{i//2}-a',f'{i//2}-b'])
+                               requests=None if variable else [f'{i//2}-a',f'{i//2}-b'])
             env=inv.identity
             env.update(prefix=True,async_scheduling=True,capacity=32,eager=True)
             runner=inv.runner
@@ -127,11 +137,7 @@ class FourWorkers(IsolatedAsyncioTestCase):
             DCAT_DEDICATED_TASK='q4-dp-persistent' if weight else 'q4-dp-scales',
             DCAT_DP_WEIGHT_LAYERS='3,19' if weight else '',DCAT_SERVICE_PROFILE='q4',
             DCAT_DISCOVERY_RUN_ID=run,DCAT_SERVICE_TRIAL_FILE=str(grant)))
-        sim=Pair(rig,layers,fault)
-        if commands:
-            for w in sim.workers.values():
-                runner=w.model_runner
-                runner.prepare_inputs=self.batch_inputs
+        sim=Pair(rig,layers,fault,variable=commands)
         stack.enter_context(patch.object(extension,'environment',return_value=root))
         stack.enter_context(patch.object(controller,'lease',in_process))
         stack.enter_context(patch.object(torch,'npu',NS(synchronize=lambda:None),create=True))

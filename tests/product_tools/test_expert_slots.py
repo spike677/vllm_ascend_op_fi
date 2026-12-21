@@ -857,11 +857,16 @@ class ExpertScaleReview(unittest.TestCase):
         identity=reader.inv.identity
         capacity=identity['capacity']
         with patch.dict(sys.modules,modules),patch.object(torch.ops,'_C_ascend',NS(**{api.GMM_GATE:original})), \
-             patch.dict(identity['runtime'],capacity=identity['runtime'].get('capacity',capacity)), \
+             patch.dict(identity['runtime'],capacity=identity['runtime'].get('capacity',capacity),
+                        max_batched_tokens=4096), \
              patch('dcatpfi_tools.service_ep_temporary.StepPages',autospec=True) as pages, \
              patch.object(reader.inv,'check_observer'), \
              patch('fault_injection.b3.service_qsa_input._digest',side_effect=lambda m:m.test_sha):
             reader.attach()
+            for stream in reader.streams:
+                if (stream.rank,stream.column,stream.state['max_batched_tokens'])!=(
+                        identity['rank'],tuple(identity['replica']['dp']),4096):
+                    raise AssertionError('unexpected scheduler budget or DP member')
             pages.assert_called_once_with(Path('/dev/shm'),fingerprint([reader.group['run'],reader.decision,
                                           reader.inv.placement.identity]),reader.group['dp'],
                                           identity['rank'],capacity=capacity)
