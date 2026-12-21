@@ -11,15 +11,15 @@ import re
 from pathlib import Path
 import sys
 
-from dcatpfi_tools import service_dedicated_worker as worker, service_paired_commands as export
 from dcatpfi_tools.b3_public_names import service_public_names
 from dcatpfi_tools.service_install import installed_files
-from . import paired_commands,paired_q4,paired_text_io
 from .dedicated_review import require
 
 
 def selected(directory,implementation,version):
     """Both the selected task and the literal registry expansion must be fixed."""
+    from dcatpfi_tools import service_dedicated_worker as worker, service_paired_commands as export
+    from . import paired_commands
     require(worker.paired_layout()==('q4',2),'COLLECT_PROFILE')
     task=os.environ.get('DCAT_DEDICATED_TASK')
     if worker.ep_resident():
@@ -46,7 +46,8 @@ def selected(directory,implementation,version):
 
 
 def parser():
-    cli=argparse.ArgumentParser(allow_abbrev=False)
+    cli=argparse.ArgumentParser(allow_abbrev=False,
+        epilog='Use check-model --help for separate offline inventory. It cannot select a live service.')
     cli.add_argument('operation',choices=('check','collect','audit','audit-held'))
     cli.add_argument('--export',type=Path,required=True)
     cli.add_argument('--installed',required=True)
@@ -61,6 +62,7 @@ def parser():
 
 
 def launch(args):
+    from . import paired_q4
     from vllm.entrypoints.cli.serve import ServeSubcommand,FlexibleArgumentParser
     from vllm.engine.arg_utils import AsyncEngineArgs
     from dcatpfi_tools.service_dedicated import validate
@@ -80,6 +82,8 @@ def launch(args):
 
 
 def run(ns):
+    from dcatpfi_tools import service_dedicated_worker as worker
+    from . import paired_q4, paired_text_io
     software=installed_files()
     require(software['sha256']==ns.installed,'COLLECT_INSTALL')
     rows,plan=selected(ns.export,ns.installed,software['version'])
@@ -137,6 +141,12 @@ def failure(operation,error):
 
 
 def main():
+    if sys.argv[1:2]==['check-model']:
+        require(sys.flags.isolated and not os.environ.get('PYTHONPATH'),'COLLECT_CLEAN_RUNTIME')
+        # A declaration can describe a binding but is never a grant. Keep it
+        # out of check/collect/audit, including their sealed legacy exports.
+        from .projection_manifest import main as preflight
+        return preflight(sys.argv[1:])
     opts=parser().parse_args()
     require(sys.flags.isolated and not os.environ.get('PYTHONPATH'),'COLLECT_CLEAN_RUNTIME')
     # Reserve the output name before any calls. Keep a first failure marker.

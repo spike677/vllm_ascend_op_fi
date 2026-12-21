@@ -93,6 +93,23 @@ class SingleModel(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     command('check-model','--profile','q4','--input',self.target,'--expected-sha256',digest)
 
+    def test_single_profile_rechecks_geometry_and_readers_from_metadata(self):
+        from fault_injection.b3 import service_model_manifest as model
+        doc=model.builtin('q4')
+        payload=model.encode(doc)
+        self.target.write_bytes(payload)
+        folder=self.target.parent
+        args=['check-model','--profile','q4','--input',self.target,
+              '--expected-sha256',sha256(payload).hexdigest(),'--metadata',folder]
+        spec=doc['projection']
+        with patch.object(cli,'compile_model',return_value=dict(spec)) as build:
+            self.assertEqual(json.loads(command(*args))['metadata'],spec['metadata'])
+            build.assert_called_once_with('q4',folder)
+        changed=dict(spec,geometry=dict(spec['geometry'],num_hidden_layers=1))
+        with patch.object(cli,'compile_model',return_value=changed):
+            with self.assertRaisesRegex(ValueError,'MODEL_METADATA_DRIFT'):
+                command(*args)
+
     def test_wheel_and_selected_model_have_independent_identities(self):
         from zipfile import ZipFile
         from tools.service_validation import paired_scope

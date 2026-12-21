@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from tools.service_validation.paired_binding import operator_path, starts
 from tools.service_validation import paired_impact as impact
+from dcatpfi_tools import service_paired_commands
 from dcatpfi_tools.service_paired_commands import render
 from test_paired_commands import bound, environment
 
@@ -282,10 +283,10 @@ class CombinedImpact(unittest.TestCase):
         self.opts = dict(implementation=self.info['sha256'], version=self.info['version'],
                          manifest=release()[0], selector=None, plan='startup.2')
         self.enterContext(patch.object(service_install, 'installed_files', return_value=self.info))
-        self.enterContext(patch.object(paired_accept.export, 'installed_files', return_value=self.info))
+        self.enterContext(patch.object(service_paired_commands, 'installed_files', return_value=self.info))
         self.enterContext(patch.object(scope, 'installed', side_effect=release))
         self.folder = self.root/'unselected'
-        self.export = paired_accept.export.export
+        self.export = service_paired_commands.export
         self.public = set(paired_accept.service_public_names(model='q4'))
         self.export(self.folder, self.public)
 

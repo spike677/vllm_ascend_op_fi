@@ -149,18 +149,25 @@ def compile_model(model, folder, *, development_dummy=False):
                 other_embedding_sha256=signature(sorted(outside)), floating_weights=len(weights)-len(dynamic))
 
 
-def generate(q4, v41, *, development_dummy=None):
+def reviewed_model(profile, folder):
+    """Compile just one audited metadata set. Never substitute the other profile."""
     from fault_injection.b3.service_projection_plan import reviewed_groups
+    groups=reviewed_groups(profile)
+    spec=compile_model(profile,folder)
+    if profile=='q4':
+        spec['producer_binding']=producer_binding(profile)
+    spec['binding_groups']=groups
+    return spec
+
+
+def generate(q4, v41, *, development_dummy=None):
     names = service_public_names()
     public = {v['internal_name']:k for k,v in names.items()}
     rows = contract_rows()
     check(all(names[public[r['name']]]['source_rows']==[r['row']] for r in rows), 'PUBLIC_MAP')
     result=dict(version=1, purpose='binding_inventory', executable=False,
                 contracts=[dict(r,public=public[r['name']]) for r in rows],
-                models={m:compile_model(m,root) for m,root in (('q4',q4),('v41',v41))})
-    result['models']['q4']['producer_binding']=producer_binding('q4')
-    for model,plan in result['models'].items():
-        plan['binding_groups']=reviewed_groups(model)
+                models={m:reviewed_model(m,root) for m,root in (('q4',q4),('v41',v41))})
     if development_dummy is not None:
         result['development']={'v41_dummy':compile_model('v41',development_dummy,development_dummy=True)}
     return result
@@ -176,15 +183,16 @@ def _write(output, payload):
 
 
 def _model_command(argv):
-    parser = argparse.ArgumentParser(description='Single-model inventory only. No runner or write grant.')
+    parser = argparse.ArgumentParser(description='Single-model inventory only. No runner or write grant.',allow_abbrev=False)
     commands = parser.add_subparsers(dest='command', required=True)
     export = commands.add_parser('export-model', help='Export one profile from the installed product.')
     export.add_argument('--profile', required=True)
     export.add_argument('--output', type=Path, required=True)
-    verify = commands.add_parser('check-model', help='Verify an external profile against an independent review.')
+    verify = commands.add_parser('check-model', allow_abbrev=False, help='Verify an external profile against an independent review.')
     verify.add_argument('--profile', required=True)
     verify.add_argument('--input', type=Path, required=True)
     verify.add_argument('--expected-sha256', required=True, help='SHA-256 from the approved review.')
+    verify.add_argument('--metadata',type=Path,help='Reconcile this reviewed projection map with local metadata only.')
     verify.add_argument('--wheel',type=Path,help='Check a specific installed candidate and both built-in resources.')
     verify.add_argument('--expected-wheel-sha256',help='Independent candidate digest, required with --wheel.')
     args = parser.parse_args(argv)
@@ -198,6 +206,11 @@ def _model_command(argv):
             args.input, expected_sha256=args.expected_sha256, profile=args.profile)
         receipt=dict(profile=selection.profile, sha256=selection.digest, release=selection.reference(),
                      devices_used=False, qualification_granted=False)
+        if args.metadata is not None:
+            actual=reviewed_model(selection.profile,args.metadata)
+            check(service_model_manifest.encode(actual)==service_model_manifest.encode(
+                selection.document['projection']),'MODEL_METADATA_DRIFT')
+            receipt['metadata']=actual['metadata']
         check((args.wheel is None)==(args.expected_wheel_sha256 is None),'WHEEL_OPTIONS')
         if args.wheel is not None:
             from io import BytesIO

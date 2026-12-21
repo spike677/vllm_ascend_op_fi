@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from dcatpfi_tools import service_combined as product, service_control
 from fault_injection.b3.service_snapshot_ownership import Owners
+from dcatpfi_tools import service_paired_commands
 from tools.service_validation import paired_accept, paired_commands, paired_images, paired_routes, paired_text_io
 from tools.service_validation import paired_combined as audit
 import test_combined_control as fixture
@@ -107,13 +108,13 @@ class CombinedAudit(unittest.TestCase):
 
     def test_unset_task_names_literal_actions_and_unambiguous_old_task(self):
         info = dict(sha256='b'*64, version='cpu')
-        with TemporaryDirectory() as temp, patch.object(paired_accept.export, 'installed_files', return_value=info):
+        with TemporaryDirectory() as temp, patch.object(service_paired_commands, 'installed_files', return_value=info):
             for task in (None,'q4-combined'):
                 override = {} if task is None else dict(DCAT_DEDICATED_TASK=task)
                 with patch.dict(os.environ, override):
                     folder = Path(temp)/str(task)
                     planned = cli.bound(task)
-                    paired_accept.export.export(folder, {x['public'] for x in planned})
+                    service_paired_commands.export(folder, {x['public'] for x in planned})
                     records, result = paired_accept.selected(folder, info['sha256'], info['version'])
                     self.assertEqual(records, planned)
                     self.assertEqual(result['task'], 'q4-combined')

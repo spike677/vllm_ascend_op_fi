@@ -8,6 +8,8 @@ from unittest import TestCase
 from unittest.mock import patch
 import zipfile
 
+from dcatpfi_tools import service_dedicated_worker as worker, service_paired_commands as export
+from tools.service_validation import paired_text_io
 from tools.service_release.build_paired_accept import build
 from tools.service_validation import paired_accept as client
 import test_paired_commands as commands
@@ -17,19 +19,19 @@ class Client(TestCase):
     def setUp(self):
         self.base=Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
         self.software=dict(sha256='b'*64,version='unit')
-        for obj in (client,client.export):
+        for obj in (client,export):
             self.enterContext(patch.object(obj,'installed_files',return_value=self.software))
         self.launch=self.enterContext(patch.object(client,'launch',side_effect=AssertionError))
-        self.collect=self.enterContext(patch.object(client.paired_text_io,'run_one',side_effect=AssertionError))
+        self.collect=self.enterContext(patch.object(paired_text_io,'run_one',side_effect=AssertionError))
         self.addCleanup(self.launch.assert_not_called)
         self.addCleanup(self.collect.assert_not_called)
 
     def export(self,task):
         self.enterContext(patch.dict(os.environ,commands.environment(task)))
         dest=self.base/task
-        resident=task if client.worker.ep_resident() else None
+        resident=task if worker.ep_resident() else None
         rows=commands.bound(task)
-        client.export.export(dest,{r['public'] for r in rows},resident_task=resident)
+        export.export(dest,{r['public'] for r in rows},resident_task=resident)
         return dest,rows
 
     def options(self,dest,*opts,action='check'):
@@ -115,6 +117,8 @@ class Client(TestCase):
             build(root,b)
         with zipfile.ZipFile(a) as packed:
             table=json.loads(packed.read('FILES.json'))
+            for prereq in ('projection_manifest','paired_scope','artifact_comparison'):
+                self.assertIn('tools/service_validation/'+prereq+'.py',table)
             self.assertEqual(set(packed.namelist()),set(table)|{'FILES.json'})
             for k,digest in table.items():
                 self.assertEqual(sha256(packed.read(k)).hexdigest(),digest)
