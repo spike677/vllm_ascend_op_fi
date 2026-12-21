@@ -22,11 +22,7 @@ MAX_STEPS=96
 
 
 def display(paths):
-    first,*rest=paths
-    if not rest:
-        return first
-    root=roles.rules()[1]['q4']['root']
-    return root+'.*.'+first[len(root)+1:].split('.',1)[1]
+    return roles.display('q4',paths)
 
 
 def plans(row):

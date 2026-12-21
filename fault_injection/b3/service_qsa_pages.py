@@ -40,6 +40,30 @@ def geometry(caches):
                 dtype=str(key.dtype))
 
 
+def distinct_pools(pools):
+    """Bound actual strided page spans, without reading KV values or walking all pages."""
+    lanes=[]
+    for pair in pools:
+        geometry(pair)
+        for t in pair:
+            unit=t.element_size()
+            start=t.data_ptr()
+            pitch=t.stride(0)*unit
+            size=((PAGE-1)*t.stride(1)+t.shape[2]*t.shape[3])*unit
+            stop=start+(t.shape[0]-1)*pitch+size
+            require(start and stop<=t.untyped_storage().data_ptr()+t.untyped_storage().nbytes(),
+                    'CACHE_OUTSIDE_POOL')
+            for device,left,right,step,length in lanes:
+                require(t.device==device,'CACHE_POOL_DEVICE')
+                if stop<=left or start>=right:
+                    continue
+                # Disjoint lanes in a common packed block are legal. Unproven
+                # intersections of unlike pitches cannot authorize writers.
+                offset=(start-left)%pitch
+                require(step==pitch and length<=offset and offset+size<=pitch,'CACHE_LAYER_OVERLAP')
+            lanes.append((t.device,start,stop,pitch,size))
+
+
 @dataclass(frozen=True)
 class Row:
     query: int

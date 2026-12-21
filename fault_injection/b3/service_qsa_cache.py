@@ -1,12 +1,13 @@
 """Qwen4 eager main cache. Never alter LI compressed indices or replay an operator."""
 from collections import Counter
+import inspect
 import sys
 import threading
 
 from .quant_squeeze_join import local_spans
 from .quant_squeeze_v2 import SqueezeV2, require, _hash
 from .service_admission import location_identity
-from .service_qsa_input import QSA, OWNER, _digest
+from .service_qsa_input import QSA, OWNER, _digest, observe_source
 from .service_qsa_pages import geometry, main_rows, gbsa_read
 from .service_qsa_state import MainWrite
 from .service_text import dispatch, q4_heads, _method
@@ -27,13 +28,40 @@ SOURCES={
 }
 
 
-def cache_candidate(runner,identity,role):
-    owner=runner.model.get_submodule(OWNER)
-    path=dispatch(owner,role)
-    for name,expected in SOURCES.items():
-        require(_digest(sys.modules.get(name))==expected,'QSA_CACHE_SOURCE:'+name)
+CACHE_INTERFACE='qsa.main.pages.2'
+
+
+def _signature(fn, positional, keywords=()):
+    try:
+        args=inspect.signature(fn)
+        params=tuple(args.parameters.values())
+        require(not inspect.iscoroutinefunction(fn) and
+                tuple(p.name for p in params[:len(positional)])==positional and
+                all(p.kind in (p.POSITIONAL_ONLY,p.POSITIONAL_OR_KEYWORD) for p in params[:len(positional)]) and
+                all(k in args.parameters and args.parameters[k].kind in
+                    (inspect.Parameter.POSITIONAL_OR_KEYWORD,inspect.Parameter.KEYWORD_ONLY)
+                    for k in keywords),'CACHE_CALL')
+    except (ValueError,TypeError):
+        raise ValueError('CACHE_CALL') from None
+
+
+def cache_candidate(runner,identity,role,*,site=OWNER,evidence=None):
+    owner=runner.model.get_submodule(site)
+    if evidence is None:
+        require(site==OWNER,'QSA_LEGACY_SITE')
+        path=dispatch(owner,role)
+        for name,expected in SOURCES.items():
+            require(_digest(sys.modules.get(name))==expected,'QSA_CACHE_SOURCE:'+name)
+        path.update(cache_sources=SOURCES)
+    else:
+        path=dispatch(owner,role,cache_evidence=evidence)
+        for name,expected in SOURCES.items():
+            require(sys.modules.get(name) is not None,'CACHE_DEPENDENCY_MISSING:'+name)
+            if name not in evidence.get('measured',{}):
+                observe_source(sys.modules[name],name,(expected,),evidence)
+        path.update(interface=CACHE_INTERFACE,owner=site)
     qsa,gbsa,li,plan=(sys.modules[n] for n in (QSA,GBSA,LI,DISPATCH))
-    require(owner.layer_name==OWNER+'.attn' and type(owner.impl) is qsa.AscendQSAImpl and
+    require(owner.layer_name==site+'.attn' and type(owner.impl) is qsa.AscendQSAImpl and
             type(owner.indexer) is qsa.AscendQSAIndexer and not owner.indexer.skip_topk and
             owner.indexer.compress_ratio==4 and
             qsa.qsa_select_paged_tokens_lightning_v2 is li.qsa_select_paged_tokens_lightning_v2 and
@@ -47,14 +75,20 @@ def cache_candidate(runner,identity,role):
                       (owner.impl,('do_kv_cache_update','forward','_dispatch_qsa'))):
         for name in names:
             _method(obj,name,getattr(type(obj),name))
+    if evidence is not None:
+        _signature(owner.impl.do_kv_cache_update,('layer','key','value','kv_cache','slot_mapping'),('source_row_map',))
+        _signature(li.pack_qsa_group_indices_npu,(),('key','value','key_cache','value_cache','slot_mapping'))
+        _signature(gbsa.generic_block_sparse_attention,
+                   ('q','k','v','sparse_block_idx','sparse_block_count','block_shape'),
+                   ('block_table','cu_seqlens_q','seqused_kv'))
     ownership=q4_heads(runner,owner,identity)
     state=QsaCache.operands(owner)
     require(state['shape'][2:]==[owner.num_kv_heads,owner.head_dim],'QSA_LOCAL_KV')
-    path.update(writers=['independent','lightning_v2'],cache_sources=SOURCES,
+    path.update(writers=['independent','lightning_v2'],
                 fuse_indexer=owner.fuse_indexer_projection,page_size=128,compress_ratio=4)
-    witness=location_identity(identity,OWNER,QsaCache.__name__,ownership,
+    witness=location_identity(identity,site,QsaCache.__name__,ownership,
                               dict(operands=state,role=role.version,dispatch=path))
-    return (dict(site=OWNER,method=QsaCache.__name__,role=role.key,dispatch=path,ownership=ownership,
+    return (dict(site=site,method=QsaCache.__name__,role=role.key,dispatch=path,ownership=ownership,
                  witness=witness,replica=state),owner,QsaCache)
 
 
