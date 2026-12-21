@@ -181,6 +181,26 @@ class ScaleReaders(unittest.TestCase):
                 self.assertFalse(reader.report()['cpu_qmm'])
         self.assertEqual(self.calls, [])
 
+    def test_only_the_bound_cpu_operator_and_generation_may_receive_the_packet(self):
+        reader = self.start()
+        with patch.dict(reader.identity, hardware='unverified'):
+            with self.assertRaisesRegex(ValueError, 'READER_SCOPE'):
+                LinearScaleReader(self.work, **self.case.epoch)
+        with patch.object(self.ops, 'npu_quant_matmul', None):
+            with self.assertRaisesRegex(ValueError, 'QMM_OPERATOR'):
+                reader.begin()
+        with patch.object(self.work.resident, 'phase', 'uncertain'):
+            with self.assertRaisesRegex(ValueError, 'READER_ROUTED'):
+                reader.begin()
+        m, kw = self.packet(reader)
+        with patch.object(self.work, 'operation', 'stale'):
+            with self.assertRaisesRegex(ValueError, 'READER_GENERATION'):
+                reader.consume(m, 7, self.ops.npu_quant_matmul, **kw)
+        with self.assertRaises(ValueError):
+            reader.end()
+        self.assertFalse(reader.report()['cpu_qmm'])
+        self.assertEqual(self.calls, [])
+
     def test_unversioned_pre_call_drift_or_post_call_modification(self):
         for work, field, after in zip(self.case.work,
                 ('weight','weight_scale','weight_scale_fp32','weight_scale'),
