@@ -52,7 +52,8 @@ class Declared(TestCase):
         from tools.service_validation import visual_cases as cases
         self.assertEqual(set(worker.scope()),{*ROUTE_NAMES,*cases.BOUND_NAMES,*cases.QUANT_NAMES,*cases.TEXT_DELTA_NAMES,
             'b3.row18.norm_output','b3.row14.key_integer_quant.token_post','b3.row15.alias_write_loss',
-            'b3.row40.kv_misdirect.in_block','b3.row41.kv_tail_corruption'})
+            'b3.row40.kv_misdirect.in_block','b3.row41.kv_tail_corruption',
+            'b3.row3.activation_precision','b3.row7.mlp_contribution_loss','b3.row24.sampling_noise_bias'})
         self.assertFalse(worker.selected_local('b3.row40.kv_misdirect.previous_seed'))
         self.assertEqual(worker.selected_local('b3.row41.kv_tail_corruption'),'q4-dp-cache')
         self.assertEqual(sum(map(worker.selected_text,worker.scope())),5)
@@ -135,13 +136,15 @@ class Declared(TestCase):
         self.assertEqual([r['task'] for r in rows].count('q4-dp-text'),5)
         self.assertEqual([r['task'] for r in rows].count('q4-dp-cache'),4)
         self.assertEqual([r['task'] for r in rows].count('q4-ep-routes'),2)
-        self.assertEqual(summary['actions'],54)
+        self.assertEqual([r['task'] for r in rows].count('q4-dp-roles'),3)
+        self.assertEqual(summary['actions'],63)
         self.assertEqual({r['public'] for r in rows},
                          {'moe.expert_overflow','moe.router_round','quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
                           'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
                           'quant.scale_transfer_corruption','norm.output_gain','norm.variance_under',
                           'norm.variance_over','rope.position_row_swap','rope.position_clip',
-                          'attention.alias_write_loss','kv.key_quant.int4.token_post','kv.misdirect.in_block','kv.tail_corruption'})
+                          'attention.alias_write_loss','kv.key_quant.int4.token_post','kv.misdirect.in_block','kv.tail_corruption',
+                          'mlp.contribution_loss','activation.swiglu_precision','sampling.repeat_counter'})
         self.assertFalse(summary['qualification_granted'])
         path=folder/'commands.json'
         doc=json.loads(path.read_bytes())
@@ -168,6 +171,9 @@ class Declared(TestCase):
         pool=Replica()
         self.addCleanup(pool.doCleanups)
         pool.setUp()
+        local=Replica()
+        self.addCleanup(local.doCleanups)
+        local.setUp()
         # Install the same reviewed miniature axis on independent mock readers.
         install(self,pool)
         os.environ.pop('DCAT_DEDICATED_TASK')
@@ -208,13 +214,26 @@ class Declared(TestCase):
                 self.assertTrue(site.get('candidate_only'),site)
                 site['witness']=cache._proof(member,site)
             item['sites'].update(cache_sites)
+        from test_local_roles import install as install_local, roles
+        local.review_axis(kinds)
+        for identity in local.ids:
+            identity['model_release']=release
+        install_local(self,local,kinds)
+        os.environ.pop('DCAT_DEDICATED_TASK')
+        for member,inv,item in zip(view['identity'],local.inv,view['sites'],strict=True):
+            with patch.dict(sys.modules,inv.runner.loaded):
+                selected=inv.discovery(roles.NAMES)
+            for site in selected.values():
+                self.assertTrue(site.get('candidate_only'),site)
+                site['witness']=roles._proof(member,site)
+            item['sites'].update(selected)
         from test_paired_route_receipts import attach
         from dcatpfi_tools.service_replicas import merge_views
         with patch('test_paired_route_receipts.MANIFEST',fixture.release()[0]):
             attach(view,merge_views([view]),depth=len(kinds))
         for row in rows:
             name=row['internal']
-            if name in text_sites or name in cache.DECLARED or name in ROUTE_NAMES:
+            if name in text_sites or name in cache.DECLARED or name in roles.NAMES or name in ROUTE_NAMES:
                 continue
             samples=facts(name).case.view['sites']
             for x,item,source in zip(view['identity'],view['sites'],samples,strict=True):
@@ -229,7 +248,11 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),18)
+        self.assertEqual(len(result['entries']),21)
+        for public in ('mlp.contribution_loss','activation.swiglu_precision','sampling.repeat_counter'):
+            proof=result['entries'][public]
+            self.assertEqual(proof['protocol'],'q4-dp-roles')
+            self.assertEqual(len(proof['targets']),1 if public=='sampling.repeat_counter' else len(kinds))
         self.assertEqual(len(result['entries']['moe.expert_overflow']['targets']),len(kinds))
         self.assertEqual(result['entries']['attention.alias_write_loss']['protocol'],'q4-dp-cache')
         from tools.service_validation import paired_routes,paired_q4
@@ -263,6 +286,9 @@ class Declared(TestCase):
         self.assertFalse(result['write_permitted'] or result['consumption_proven'])
         self.assertEqual(result['entries']['norm.output_gain']['protocol'],'q4-dp-text')
         for mutate in (lambda v:v['sites'].pop(),lambda v:v['identity'][1].update(boot='other'),
+                       lambda v:v['sites'][3]['sites'][roles.GATE_NAME]['dispatch']['paths'].pop(),
+                       lambda v:v['sites'][1]['sites'][roles.SAMPLING_NAME]['semantic'].update(mode='exponential_noise'),
+                       lambda v:v['sites'][0]['sites'][roles.MLP_NAME]['dispatch'].update(consumer='bad'),
                        lambda v:v['identity'][2].pop('model_release'),
                        lambda v:v['sites'][1]['sites'].pop(NORMALIZE),
                        lambda v:v['sites'][2]['sites'][cache.ADDRESS_NAME]['dispatch']['paths'].pop(),
@@ -339,7 +365,7 @@ class Declared(TestCase):
         self.assertEqual(state['EXERCISES'],[cases.BOUND_NAMES[0],state['NORM'],*cases.BOUND_NAMES[1:]])
         from fault_injection.b3.service_cache_replica import DECLARED
         self.assertEqual(set(state['EXERCISES']),set(worker.scope())-set(DECLARED)-set(ROUTE_NAMES)-
-                         set(cases.QUANT_NAMES)-set(cases.TEXT_DELTA_NAMES))
+                         set(cases.QUANT_NAMES)-set(cases.TEXT_DELTA_NAMES)-set(cases.ROLES_DELTA_NAMES))
         with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
             extra=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                   protocol='q4-combined',exercise=cases.QUANT_DELTA))
@@ -362,7 +388,7 @@ class Declared(TestCase):
         self.assertTrue(all(worker.selected_local(n)=='q4-dp-cache' for n in DECLARED))
         self.assertFalse(set(DECLARED)&(set(state['EXERCISES'])|set(text['EXERCISES'])|set(extra['EXERCISES'])))
         from tools.service_validation import build_dedicated
-        for flags in (dict(tail_delta=True),dict(text_delta=True),dict(quant_delta=True),dict(bound_cycles=False)):
+        for flags in (dict(roles_delta=True),dict(tail_delta=True),dict(text_delta=True),dict(quant_delta=True),dict(bound_cycles=False)):
             with self.assertRaises(ValueError):
                 opts=dict(model_file='q4.model.json',bound_cycles=True,combined=True,cache_delta=True)
                 build_dedicated.stage(None,None,**dict(opts,**flags))
@@ -372,10 +398,16 @@ class Declared(TestCase):
             with self.assertRaisesRegex(ValueError,'ROUTE_DELTA_WAVES'):
                 read_trial(opts)
             route=read_trial(dict(opts,route_waves=cases.ROUTE_WAVES))
+        with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
+            roles=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
+                                  protocol='q4-combined',exercise=cases.ROLES_DELTA))
+        self.assertEqual(tuple(roles['EXERCISES']),cases.ROLES_DELTA_NAMES)
+        self.assertEqual(roles['TEXT_LENGTH'],4)
+        self.assertEqual(roles['DECLARED_TEXT'][cases.ROLES_DELTA_NAMES[-1]],'sampling.repeat_counter')
         self.assertEqual(tuple(route['EXERCISES']),ROUTE_NAMES)
         self.assertTrue(route['EP_ROUTES'] and route['COMBINED'] and route['ROUTE_WAVES'])
         self.assertEqual(set(state['EXERCISES'])|set(extra['EXERCISES'])|set(ROUTE_NAMES)|
-                         set(text['EXERCISES']),set(worker.scope())-set(DECLARED))
+                         set(text['EXERCISES'])|set(roles['EXERCISES']),set(worker.scope())-set(DECLARED))
         self.assertFalse((set(state['EXERCISES'])|set(extra['EXERCISES']))&set(text['EXERCISES']))
         self.assertFalse(set(state['EXERCISES'])&set(extra['EXERCISES']))
         self.assertNotIn('DCAT_DEDICATED_TASK',os.environ)

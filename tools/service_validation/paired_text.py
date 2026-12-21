@@ -346,6 +346,21 @@ def _layered_cache(name,sites):
                s['dispatch'].get('reader')==spec.role.reader('q4') for s in sites.values())
 
 
+def _scheduled_layers(name,sites):
+    # Only these decoder adapters run _Scheduled.execute. The sampler never
+    # invokes its zero-token and empty-map guards.
+    from fault_injection.b3.service_catalogue import GATE_NAME,MLP_NAME
+    if name not in (GATE_NAME,MLP_NAME) or not sites:
+        return False
+    from fault_injection.b3 import service_local_roles as local
+    spec=local.CONTRACTS[name]
+    adapter=local.ReplicaGate if name==GATE_NAME else local.ReplicaMLP
+    semantic=dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode)
+    return all(s.get('binding_method')==adapter.__name__ and s.get('role')==spec.role.key
+               and s.get('semantic')==semantic and s['dispatch'].get('paths')
+               and s['dispatch'].get('consumer')==spec.role.reader('q4') for s in sites.values())
+
+
 def shutdown_reports(previous,evidence,sites,key,*,traffic=None):
     """After the last query, native DP may keep ticking until both engines pause."""
     # Older text-only wheels predate the head adapter. A traffic proof is
@@ -382,14 +397,14 @@ def shutdown_reports(previous,evidence,sites,key,*,traffic=None):
     require(set(result)==set(map(str,previous)),'TEXT_RESTORE_MEMBERS')
     if traffic is None:
         return result
-    # ReplicaText.execute and cache _Frame.execute check zero tokens and an empty
+    # ReplicaText, cache _Frame and local _Scheduled check zero tokens and an empty
     # scheduling map before counting a non-dummy idle call. switch() checks
     # all API barriers, boots, caches, bytes and hooks. Require the exact
     # request delta, and allow no additional empty call after preparation.
     from fault_injection.b3.service_text_replica import METHOD, NAMES
     text=key[3] in NAMES and all(
             s.get('method')==METHOD and s['dispatch']['name']==key[3] for s in sites.values())
-    require(set(sites)==set(result) and (text or _layered_cache(key[3],sites)),'TEXT_EMPTY_ADAPTER')
+    require(set(sites)==set(result) and (text or _layered_cache(key[3],sites) or _scheduled_layers(key[3],sites)),'TEXT_EMPTY_ADAPTER')
     start,stop,requests=traffic
     require(all(natural(n) for n in traffic) and stop==start+requests and requests>0,'TEXT_EMPTY_INGRESS')
     return result,idle
@@ -503,7 +518,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
     require(closed['active_key'] is None,'TEXT_RESTORE')
     from fault_injection.b3.service_text_replica import NAMES as TEXT_NAMES
     drain_detail={}
-    if name in TEXT_NAMES or _layered_cache(name,sites):
+    if name in TEXT_NAMES or _layered_cache(name,sites) or _scheduled_layers(name,sites):
         shutdown,idle=shutdown_reports(previous,closed['evidence'],sites,key,
                                        traffic=(accepted_before,accepted_after,cumulative))
         if idle:

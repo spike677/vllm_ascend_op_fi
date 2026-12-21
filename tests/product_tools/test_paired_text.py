@@ -183,6 +183,29 @@ class Drain(unittest.TestCase):
         with self.assertRaises(ValueError):
             review.shutdown_reports({**q,10:sample(12)},ev,sites,key)
 
+    def test_local_decoder_empty_steps_are_not_sampler_or_reader_evidence(self):
+        from fault_injection.b3 import service_local_roles as m
+        for name,adapter in [(m.GATE_NAME,m.ReplicaGate),(m.MLP_NAME,m.ReplicaMLP)]:
+            spec=m.CONTRACTS[name]
+            site=dict(replica={'layout':[1]},role=spec.role.key,binding_method=adapter.__name__,
+                      semantic=dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode),
+                      dispatch=dict(paths=['layer'],consumer=spec.role.reader('q4')))
+            key=['run','owner',3,name]
+            def sample(n):
+                return dict(readers=60,changed=60,replica_axis=dict(dummy=0,no_forward=n,steps=[{'id':1}]))
+            ev=dict(prepared_workers=[dict(rank=3,binding=key,report=sample(1))],
+                    applied=[dict(rank=3,final=sample(1),operands=site['replica'])])
+            def check():
+                return review.shutdown_reports({3:sample(0)},ev,{'3':site},key,traffic=(12,18,6))
+            self.assertEqual(check()[1],{'3':[0,1,1]})
+            self.assertFalse(review._scheduled_layers(m.SAMPLING_NAME,{'3':site}))
+            for part,field in [(site,'binding_method'),(site,'role'),(site['dispatch'],'consumer'),
+                               (site['semantic'],'version'),(site['semantic'],'gain')]:
+                with patch.dict(part,{field:'unknown'}),self.assertRaisesRegex(ValueError,'TEXT_EMPTY_ADAPTER'):
+                    check()
+            with patch.dict(ev['applied'][0]['final'],readers=61),self.assertRaisesRegex(ValueError,'TEXT_RESTORE'):
+                check()
+
     def test_layered_cache_zero_work_requires_same_reader_generation_and_traffic(self):
         from fault_injection.b3 import service_cache_replica as cache
         for name in cache.NAMES:

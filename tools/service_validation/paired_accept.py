@@ -125,7 +125,10 @@ def startup(view, rows, plan, **expected):
                     continue
             records=paired_text.discovery([view],owners,name)
             roles=[records[0]['role']]
-            targets=records[0]['dispatch']['paths']
+            from fault_injection.b3.service_catalogue import SAMPLING_NAME
+            # Categorical sampling binds the runner and its verified kernel,
+            # outside the decoder layer axis.
+            targets=([records[0]['site']] if name==SAMPLING_NAME else records[0]['dispatch']['paths'])
             missing=[]
         elif worker.selected_route(name):
             from .paired_routes import routing_paths

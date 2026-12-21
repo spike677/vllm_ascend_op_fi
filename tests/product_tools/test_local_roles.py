@@ -334,6 +334,38 @@ class Roles(TestCase):
                 self.assertRaisesRegex(ValueError,'SAMPLER_CALL'):
             a.inspect_reader(runner,'q4')
 
+    def test_declared_handoff_uses_each_registered_writer(self):
+        from fault_injection.b3.service_worker import Binding
+        from fault_injection.b3.service_text_plan import TextSession
+        c=self.setup_group(kinds=['linear_attention','indexed_attention','linear_attention'])
+        os.environ.pop('DCAT_DEDICATED_TASK')
+        for r,inv in zip(c.runners,c.inv,strict=True):
+            prior=None
+            with patch.dict(sys.modules,r.loaded):
+                for epoch,name in enumerate((roles.MLP_NAME,roles.GATE_NAME,roles.SAMPLING_NAME,roles.MLP_NAME),1):
+                    facts,target,cls=inv.target(name)
+                    b=Binding(r,target,cls,inv,role=roles.CONTRACTS[name].role)
+                    b.site=facts['site']
+                    tx=TextSession.select(name,b)
+                    if prior:
+                        prior.transfer_idle(tx,epoch)
+                    stamp=dict(service=c.owners.service,owner='local',generation=epoch,action='enable')
+                    tx.worker_step('drained',stamp,name,operation='on')
+                    self.assertIsNone(b.live)
+                    tx.worker_step('applied',stamp,name,operation='on')
+                    self.assertEqual(set(inv.writers[name]),{(id(o),k) for o,k,*_ in b.live.pins})
+                    for pos in (1,2):
+                        r.execute_model(text.batch(positions=[pos,pos+1,pos+2]))
+                    status=tx.worker_status()
+                    self.assertIsNone(status['first_failure'])
+                    self.assertGreater(status['readers'],0)
+                    off=dict(stamp,action='disable')
+                    tx.worker_step('drained',off,name,operation='off')
+                    tx.worker_step('applied',off,name,operation='off')
+                    self.assertTrue(tx.audit()['bytes_verified'])
+                    self.assertIsNone(b.live)
+                    prior=tx
+
     def test_scheduler(self):
         self.setup_group()
         r,obj=self.live(roles.GATE_NAME,3)
