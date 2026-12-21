@@ -87,6 +87,15 @@ def site_recipe(controller, name, identity, selected):
                           reader_bindings=readers,physical_binding=METHOD)
         return result
     result=recipe(name,identity,site)
+    joint=getattr(controller,'combined_by_name',{}).get(name,{})
+    if joint.get('execution_scope') in ('joint_scales', 'joint_codes'):
+        check(joint['recovery']=='RESTART_REQUIRED' and not site, 'COMBINED_SCALE_RECIPE')
+        result.update(recovery=joint['recovery'], requires_restart_authorization=True,
+                      execution_scope=joint['execution_scope'], counts_as_online_clean=False,
+                      restore='停写后保持整服隔离。须另获授权重启并核实新实例、原始权重、缓存及正常推理。',
+                      metric=('W8 与 W4 尺度读回、权重码保持' if joint['execution_scope']=='joint_scales'
+                              else 'W8 与 W4 码值读回、尺度保持') + '、实际消费与停写回执', consumer=None)
+        return result
     if not grouped_recipe(controller) or not site:
         return result
     from fault_injection.b3.service_catalogue import CONTRACTS, PROJECTION

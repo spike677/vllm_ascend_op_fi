@@ -9,6 +9,7 @@ import os
 
 from fault_injection.b3.service_catalogue import CONTRACTS
 from fault_injection.b3.service_projection_events import require
+from fault_injection.b3.service_combined_scope import TEMPORARY_MODES, service_plan
 
 
 def _projection(mode):
@@ -18,7 +19,7 @@ def _projection(mode):
 
 # Internal keys come from the product contracts. This is a reviewed set of
 # adapters, not the (potentially wider) set of names present in an inventory.
-SUPPORTED = tuple(map(_projection, ('saturation', 'previous', 'requant')))
+SUPPORTED = tuple(map(_projection, TEMPORARY_MODES))
 
 
 def saturation():
@@ -176,7 +177,7 @@ def _linear_status(report, readers, engine, *, mode=None):
     return valid,steps
 
 
-def joined_status(rows, sites, owners, identities, *, key, operation, details=None):
+def joined_status(rows, sites, owners, identities, *, key, operation, details=None, plan=None):
     """Reconcile both branches under a single binding, without expanding TP copies.
 
     Called after collecting Worker snapshots. A bad report must not prevent
@@ -192,6 +193,9 @@ def joined_status(rows, sites, owners, identities, *, key, operation, details=No
             and len(rows)==len(owners.members), 'COMBINED_STATUS_SCOPE')
     name = key[3]
     mode = CONTRACTS[name].mode
+    expected = service_plan(name, owners, sites)
+    require(plan is None or plan == expected, 'COMBINED_PLAN_DRIFT')
+    (plan or expected).check(rows, 'COMBINED_STATUS_MEMBER')
     census = preflight(sites, owners, identities, name)
     experts = [site['expert'] for site in sites]
     placement = verify_inputs(experts, owners, name, layered=True)
@@ -199,7 +203,7 @@ def joined_status(rows, sites, owners, identities, *, key, operation, details=No
     grouped = {}
     for row, site, identity in zip(rows, sites, identities, strict=True):
         require(row['rank']==site['rank'] and row['boot']==site['boot'] and row['key']==list(key)
-                and row['operation']==operation and set(row['branches'])=={'qsa','expert'},
+                and row['operation']==operation,
                 'COMBINED_STATUS_MEMBER')
         for branch, report in row['branches'].items():
             require(report['ticket']==site[branch]['ticket'] and not report['idle'] and report['pins']>0
@@ -261,7 +265,7 @@ def selection(controller, records, name=None):
                              missing=census['missing']))
 
 
-def verify_prepared(rows, sites, owners, name=None):
+def verify_prepared(rows, sites, owners, name=None, *, plan=None):
     """Check replicated QSA data and rank-local expert shards, never compare one to the other."""
     from fault_injection.b3.service_qsa_replicas import verify_copies
     from fault_injection.b3.service_expert_binding import prepared_shards
@@ -269,10 +273,11 @@ def verify_prepared(rows, sites, owners, name=None):
         return [dict(r['branches'][label], rank=r['rank'], boot=r['boot']) for r in rows]
     name = saturation() if name is None else name
     require(name in SUPPORTED and set(sites) == set(map(str, owners.members))
-            and all(s['name'] == name for s in sites.values())
-            and len(rows) == len(owners.members) and all(
-        set(r['branches']) == {'qsa', 'expert'} and all(v['ready'] is True for v in r['branches'].values())
-        for r in rows), 'COMBINED_DRAIN')
+            and all(s['name'] == name for s in sites.values()), 'COMBINED_DRAIN')
+    expected = service_plan(name, owners, [sites[str(r)] for r in owners.members])
+    require(plan is None or plan == expected, 'COMBINED_PLAN_DRIFT')
+    (plan or expected).check(rows, 'COMBINED_DRAIN')
+    require(all(v['ready'] is True for r in rows for v in r['branches'].values()), 'COMBINED_DRAIN')
     verify_copies(branch('qsa'), owners)
     args = dict(route_owners=owners, column_name=name) if len(owners.tp[0]) > 1 else {}
     require(prepared_shards(branch('expert'), {r: s['expert'] for r, s in sites.items()},
@@ -280,11 +285,13 @@ def verify_prepared(rows, sites, owners, name=None):
 
 
 def reconcile(controller, samples):
+    plan = getattr(controller, '_active_plan', None)
+    require(plan is not None, 'COMBINED_PLAN_MISSING')
     sites = [controller.active_discovery[str(r)] for r in controller.members]
     details = []
     summary = joined_status(samples, sites, controller.owners, controller.identity,
                             key=controller.current['key'], operation=controller.held[0]['operation'],
-                            details=details)
+                            details=details, plan=plan)
     for sample, routed in zip(samples, details, strict=True):
         # Keep raw Worker reports replayable. Only copy aggregate fields, never
         # duplicate the wire payload or count a TP replica as a business request.
@@ -303,9 +310,13 @@ def reconcile(controller, samples):
 def finish(controller, applied):
     """Validate the original two operands on every member after detaching both hooks."""
     from .service_dedicated import require_idle
+    sites = [controller.active_discovery[str(r)] for r in controller.members]
+    expected = service_plan(controller.current['key'][3], controller.owners, sites)
+    plan = getattr(controller, '_active_plan', None)
+    require(plan == expected, 'COMBINED_PLAN_DRIFT')
+    plan.check(controller.held, 'COMBINED_CLEAN_OWNER')
+    plan.check(applied, 'COMBINED_CLEAN_OWNER')
     for row, original in zip(applied, controller.held, strict=True):
-        require(row['rank'] == original['rank'] and row['boot'] == original['boot']
-                and set(row['branches']) == {'qsa','expert'}, 'COMBINED_CLEAN_OWNER')
         for label, proof in row['branches'].items():
             require_idle(proof)
             require(proof['operands'] == original['branches'][label]['unmodified']
@@ -330,3 +341,105 @@ def compact(evidence, members):
                   frame_source=ref['report']['frame_source'])
         out.append(dict(row, report=dict(report, branches=dict(report['branches'], expert=ep))))
     return dict(evidence, prepared_workers=out)
+
+@dataclass(frozen=True)
+class ScalePair:
+    """Keep terminal bindings separate from the switchable, temporary inventory."""
+    linear: object
+    resident: object
+    name: str
+
+    @classmethod
+    def bind(cls, primary, report, *, name=None, linear=None):
+        from fault_injection.b3 import service_qsa_replicas as qsa
+        from fault_injection.b3.service_persistent_spec import SCALE_NAME, persistent_spec
+        from fault_injection.b3.service_combined_scales import declaration, weight_layers
+        from .service_ep_resident import Resident
+        runner, identity, cache, ops = primary.runner, primary.identity, primary.cache, primary.ops
+        spec = persistent_spec(SCALE_NAME if name is None else name)
+        layers = weight_layers(declaration(spec.name)[1]) if spec.mode == 'weight' else None
+        names = qsa.local.PERSISTENT if layers else qsa.SCALES
+        if linear is None:
+            linear = qsa.Inventory(runner, identity, cache, ops, names=names, weight_layers=layers)
+        require(linear.cache is cache and linear.runner is runner and linear.ops is ops
+                and linear.identity == identity and spec.linear_name in linear.targets, 'PERSISTENT_OWNER')
+        return cls(linear, Resident(cache, runner, identity, ops, report,
+                                   names=(spec.routed_name,)), spec.name)
+
+    def receipt(self):
+        from fault_injection.b3.service_combined_scales import capture
+        return capture(self.linear, self.resident, self.name)
+
+    def session(self, receipt, ctx, operation, grant, group, *, policy):
+        from fault_injection.b3.service_composite import CompositeSession
+        from fault_injection.b3.service_scale_plan import RestartScales
+        from fault_injection.b3.service_scale_restart import LinearScaleRestart
+        require(self.receipt() == receipt, 'COMBINED_SCALE_STALE')
+        work = LinearScaleRestart(self.linear, self.resident, receipt, policy=policy)
+        transaction = RestartScales(work, ctx, operation, grant, group)
+        return CompositeSession(transaction.plan(), self.linear.runner)
+
+
+def persistent_startup(worker):
+    """One census and one boot-local target table. No permission or snapshot."""
+    from .service_discovery import projection_sites
+    from fault_injection.b3.service_persistent_spec import PERSISTENT_NAMES
+    primary = worker._dcat_producers
+    errors = (ValueError, RuntimeError, KeyError, TypeError, AttributeError, IndexError, ImportError, OSError)
+    def missing(reason):
+        return dict(rank=primary.identity['rank'], boot=primary.epoch, reason=reason)
+    if not hasattr(worker, '_dcat_persistent'):
+        pairs, detail, linear = {}, {}, None
+        try:
+            projection_sites(worker, (), detail)
+            require('projection_inventory' in detail, 'COMBINED_SCALE_INVENTORY')
+        except errors as exc:
+            return {n: missing(str(exc)[:150]) for n in PERSISTENT_NAMES}
+        for name in PERSISTENT_NAMES:
+            try:
+                pair = ScalePair.bind(primary, detail['projection_inventory'], name=name, linear=linear)
+                report = pair.receipt()
+                linear = pair.linear
+            except errors as exc:
+                pair, report = None, missing(type(exc).__name__ + ' ' + str(exc)[:150])
+            pairs[name] = pair, report
+        worker._dcat_persistent = primary, pairs
+    owner, pairs = worker._dcat_persistent
+    result = {}
+    for name, (pair, report) in pairs.items():
+        if (owner is not primary or report['rank'] != primary.identity['rank']
+                or report['boot'] != primary.epoch or report['boot'] != primary.identity['boot']
+                or (pair is not None and (pair.linear.runner is not primary.runner
+                    or pair.linear.cache is not primary.cache or pair.linear.ops is not primary.ops))):
+            result[name] = missing('COMBINED_SCALE_STALE')
+        else:
+            result[name] = report
+    return result
+
+
+def assess_persistent(rows, owners, identities, census, name):
+    """Describe the restart policy separately from permission and recovery."""
+    from fault_injection.b3.service_combined_scales import preflight
+    from fault_injection.b3.service_persistent_spec import persistent_spec
+    from .service_ep_resident import POLICY
+    variant = persistent_spec(name)
+    execution_scope = {'weight': 'joint_codes', 'weight_scale': 'joint_scales'}[variant.mode]
+    result = dict(name=name, stage='startup', declared='all_applicable_positions',
+                  recovery=POLICY, restart_authorized=False, calls_observed=False,
+                  execution_scope=execution_scope,
+                  counts_as_online_clean=False, variant=variant.describe(),
+                  executable=False, qualification_granted=False)
+    try:
+        require(len(rows) == len(owners.members) and all(type(x) is dict and
+                x['rank'] == rank and x['boot'] == boot for x,rank,boot in
+                zip(rows, owners.members, owners.boots, strict=True)), 'COMBINED_SCALE_MEMBERS')
+        gaps = [dict(rank=row['rank'], reason=row['reason']) for row in rows if row.get('reason')]
+        if gaps:
+            return dict(result, missing=gaps, reason='COMBINED_SCALE_BINDING_INCOMPLETE')
+        evidence = preflight(rows, owners, identities, name, census=census, policy=POLICY)
+        return dict(result, binding=evidence['binding'], manifest=evidence['manifest'],
+                    version=evidence['version'], reason='COMBINED_SCALE_TERMINAL_CONTROL_REQUIRED',
+                    linear_fields=len(evidence['linear_fields']), expert_layers=len(evidence['routed_paths']),
+                    missing=[dict(reason='COMBINED_SCALE_TERMINAL_CONTROL_REQUIRED')])
+    except (ValueError, RuntimeError, KeyError, IndexError, AttributeError, TypeError) as exc:
+        return dict(result, reason='COMBINED_SCALE_BINDING_INCOMPLETE', missing=[dict(reason=str(exc)[:150])])

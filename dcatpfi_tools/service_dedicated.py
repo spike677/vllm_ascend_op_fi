@@ -286,7 +286,9 @@ class PairedControl:
             from .service_reload_control import command as reference
             return await reference(self,action,payload)
         reply=await Controller.command(self,action,payload)
-        if action=='enable' and combined() and type(payload) is dict and payload.get('name') in scope() and getattr(self,'combined_startup',None):
+        if (action=='enable' and combined() and type(payload) is dict
+                and payload.get('name') in getattr(self,'combined_by_name',scope())
+                and getattr(self,'combined_startup',None)):
             summary = getattr(self,'combined_by_name',{}).get(payload['name'], self.combined_startup)
             if summary['name'] == payload['name']:
                 reply['combined_startup'] = summary
@@ -525,6 +527,12 @@ class PairedControl:
                     result.update(execution_scope=('bound_borrowed_inputs' if CONTRACTS[name].mode == 'previous'
                                                    else 'bound_visible_producers'),
                                   reason='COMBINED_REQUIRES_CURRENT_GRANT')
+            if self.combined and getattr(self.d, 'persistent_startup', None) is not None:
+                from .service_combined import assess_persistent
+                from fault_injection.b3.service_persistent_spec import PERSISTENT_NAMES
+                for n in PERSISTENT_NAMES:
+                    rows = [r.get(n) if type(r) is dict else None for r in self.d.persistent_startup]
+                    self.combined_by_name[n] = assess_persistent(rows, self.owners, self.identity, self.census, n)
 
     def join_ep(self,rows,key):
         """Missing read evidence never takes the cleanup path away."""
@@ -616,6 +624,10 @@ class PairedControl:
 
     async def resolve(self,names,*,catalogue=False):
         sites={name:dict(reason='DEDICATED_TASK_ONLY') for name in names}
+        for n, summary in getattr(self, 'combined_by_name', {}).items():
+            if n in sites and summary.get('execution_scope') in ('joint_scales', 'joint_codes'):
+                sites[n] = dict(reason=summary['reason'], recovery=summary['recovery'],
+                                restart_authorized=False, executable=False)
         active=[n for n in names if n in scope()]
         if not active or self.current:
             return sites
@@ -955,6 +967,12 @@ class PairedControl:
         placement=None
         transient=getattr(self,'ep_temporary',False)
         paired_producers=getattr(self,'combined',False)
+        if paired_producers:
+            from fault_injection.b3.service_combined_scope import service_plan
+            discovery = ev['discovery'] if enable else self.active_discovery
+            expected = service_plan(name, self.owners, [discovery[str(r)] for r in self.members])
+            plan = expected if enable else self._active_plan
+            require(plan == expected, 'COMBINED_PLAN_DRIFT')
         if transient and enable:
             from fault_injection.b3.service_expert_replica import verify_inputs
             sites=[ev['discovery'][str(rank)] for rank in self.members]
@@ -1012,7 +1030,7 @@ class PairedControl:
         elif admitted and enable and paired_producers:
             from .service_combined import verify_prepared
             try:
-                verify_prepared(prepared,ev['discovery'],self.owners,name)
+                verify_prepared(prepared,ev['discovery'],self.owners,name,plan=plan)
             except (ValueError,RuntimeError,TypeError,KeyError) as exc:
                 admitted=False
                 ev['first_refusal']=dict(error='COMBINED_PREPARATION '+str(exc)[:120])
@@ -1071,9 +1089,18 @@ class PairedControl:
                 except (ValueError,KeyError,TypeError) as exc:
                     committed=False
                     ev['first_refusal']=dict(error='SNAPSHOT_APPLY '+str(exc)[:120])
+            if committed and enable and paired_producers:
+                try:
+                    plan.check(applied, 'COMBINED_INSTALL_BRANCHES')
+                except ValueError as exc:
+                    committed=False
+                    ev['first_refusal']=dict(error=str(exc))
             if not committed:
                 outcome='rolled_back'
-                for r in await work(outcome):
+                reversed_rows=await work(outcome)
+                if paired_producers:
+                    plan.check(reversed_rows, 'COMBINED_ROLLBACK_BRANCHES')
+                for r in reversed_rows:
                     require_idle(r)
             else:
                 outcome='applied'
@@ -1105,6 +1132,8 @@ class PairedControl:
             require(all(v is None for v in await call('reset_encoder_cache')),'PARTIAL_ENCODER')
         verified=await work('verify',outcome=outcome)
         armed=enable and outcome=='applied'
+        if paired_producers and not armed and outcome!='no_write':
+            plan.check(verified, 'COMBINED_AUDIT_BRANCHES')
         for r in verified:
             require(r['binding']==(key if armed else None) and self.cache_ready(r),
                     'OWNER_OR_READER')
@@ -1140,7 +1169,8 @@ class PairedControl:
             from .service_combined import joined_status
             ev['combined']=joined_status([r['report'] for r in confirmed],
                 [ev['discovery'][str(r)] for r in self.members],self.owners,self.identity,
-                key=key,operation=op)
+                key=key,operation=op,plan=plan)
+        self._active_plan = plan if paired_producers and armed else None
         self.pinned=pinned if armed else None
         # For list/show only. Neither the clean token nor Worker RPC payload
         # may acquire extra fields from the activation's discovery.

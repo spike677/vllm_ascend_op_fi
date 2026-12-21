@@ -20,6 +20,35 @@ class BranchSpec:
 
 
 @dataclass(frozen=True)
+class ServicePlan:
+    """Immutable activation scope, compiled from bindings before any Worker votes."""
+    name: str
+    version: str
+    policy: str
+    service: str
+    members: tuple
+    roles: tuple
+    targets: tuple
+
+    @classmethod
+    def bind(cls, name, version, policy, owners, roles, targets):
+        members = tuple(zip(owners.members, owners.boots, strict=True))
+        roles, targets = tuple(roles), tuple(targets)
+        require(name and version and policy and owners.service and members
+                and all(type(r) is int and r >= 0 and type(b) is str and b for r, b in members)
+                and len({r for r, _ in members}) == len({b for _, b in members}) == len(members)
+                and roles and len(roles) == len(set(roles)) and all(roles)
+                and len(targets) == len(members) and all(type(t) is str and t for t in targets), 'COMPOSITE_SERVICE_PLAN')
+        return cls(name, version, policy, owners.service, members, roles, targets)
+
+    def check(self, rows, reason):
+        require(len(rows) == len(self.members) and all(
+            type(row) is dict and type(row.get('rank')) is int and row['rank'] == rank and row.get('boot') == boot
+            and type(row.get('branches')) is dict and row['branches'].keys() == set(self.roles)
+            for row, (rank, boot) in zip(rows, self.members, strict=True)), reason)
+
+
+@dataclass(frozen=True)
 class CompositePlan:
     name: str
     service: str
@@ -47,6 +76,8 @@ class CompositePlan:
         require(registered and name and identity['boot'] and identity['replica']['run']
                 and type(identity['rank']) is int and identity['rank'] >= 0
                 and policy.method, 'COMPOSITE_UNBOUND')
+        expected = getattr(policy, 'roles', None)
+        require(expected is None or tuple(registered) == expected, 'COMPOSITE_PLAN_ROLES')
         return cls(name, identity['replica']['run'], identity['rank'], identity['boot'],
                    tuple(registered.values()), policy)
 
@@ -62,6 +93,10 @@ class CompositeSession:
         self.key = self.live = self._prepared = self._activation = self._compensated = None
         self.isolated = False
         self.recovery = {}
+
+    def check_branches(self, rows):
+        require(rows.keys() == self.branches.keys(), 'COMPOSITE_PLAN_BRANCHES')
+        return rows
 
     def owns_target(self, runner):
         return runner is self.runner and all(b.owns_target(runner) for b in self.branches.values())
@@ -87,7 +122,7 @@ class CompositeSession:
                     and self.plan.policy.live(self))
 
     def snapshot(self):
-        return {label: b.snapshot() for label, b in self.branches.items()}
+        return self.check_branches({label: b.snapshot() for label, b in self.branches.items()})
 
     def status(self):
         require(self.matches() and self._activation is not None and self.live is self,
@@ -99,7 +134,8 @@ class CompositeSession:
         require(self.key is self.live is None and not self.isolated, 'COMBINED_NOT_IDLE')
         try:
             require(self.owns_target(self.runner), 'COMBINED_TARGET')
-            result = self.plan.policy.audit(self, {k: b.audit() for k, b in self.branches.items()})
+            rows = self.check_branches({k: b.audit() for k, b in self.branches.items()})
+            result = self.plan.policy.audit(self, rows)
         except BaseException:
             self.isolated = True
             raise
@@ -121,7 +157,7 @@ class CompositeSession:
         try:
             if failure is not None:
                 raise failure
-            result = self.plan.policy.finish(self, self.recovery)
+            result = self.plan.policy.finish(self, self.check_branches(self.recovery))
         except BaseException:
             self.isolated = True
             raise
@@ -158,14 +194,14 @@ class CompositeSession:
                 require(self.key == key and self.matches(), 'COMBINED_BINDING')
             rows = {label: b.step(stage, stamp, name) for label, b in self.branches.items()}
             self._prepared = token
-            return dict(ready=True, branches=rows)
+            return dict(ready=True, branches=self.check_branches(rows))
 
         if stage == 'rolled_back':
             require(enable, 'COMBINED_ROLLBACK')
             if self._compensated == token:
                 self.audit()
                 self._compensated = None
-                return self.plan.policy.finish(self, self.recovery)
+                return self.plan.policy.finish(self, self.check_branches(self.recovery))
             require((self._prepared is None and token == self._activation)
                     or (self.key is None and token == self._prepared),
                     'COMBINED_ROLLBACK')
@@ -195,4 +231,4 @@ class CompositeSession:
                 self._compensated = token
             raise
         self.live = self
-        return dict(binding_verified=True, armed=True, branches=rows)
+        return dict(binding_verified=True, armed=True, branches=self.check_branches(rows))
