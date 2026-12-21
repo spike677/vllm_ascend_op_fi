@@ -81,7 +81,8 @@ def _member(report,old,engine,team,index,site,capacity):
         shape=dict(requests=keys,slots=slots,counts=lens,extent=extent)
         require(physical in (valid,((valid+len(team)-1)//len(team))*len(team))
                 and extent==dict(valid=valid,physical=physical,padding=physical-valid)
-                and event['request']==fingerprint(shape) and event['members']==len(keys)
+                and event['request']==fingerprint(dict(shape,site=site['site'])
+                        if d.get('interface')=='tp.sum.1' else shape) and event['members']==len(keys)
                 and step['receipt']==dict(step=j+1,source=event['source'],result=event['received']['sha256']),
                 'SUM_CALL')
         schedule.append(shape)
@@ -102,7 +103,59 @@ def _member(report,old,engine,team,index,site,capacity):
             dummy=axis['dummy'],no_forward=axis['no_forward'])
 
 
+def _split(report,plan):
+    from .paired_roles import _points
+    entries=_points(report,plan,TP_NAME)
+    require(report['monitor_active'] is True and report['native_proven'] is False
+            and report['pins']>0 and report['idle'] is False
+            and all(report[k]==sum(e[k] for e in entries) for k in
+                    ('sums','refusals','changed_elements','unchanged_sources'))
+            and all(e['steps']==report['steps'] and e['mode']==report['mode']
+                    and e['gain']==report['gain'] for e in entries),'SUM_LAYER_COUNTS')
+    for e in entries:
+        for step in e['replica_axis']['steps']:
+            step['receipt']={k:v for k,v in step['receipt'].items() if k not in ('physical','point')}
+    return entries
+
+
 def summarize(owners,ids,name,reports,previous,sites):
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    from fault_injection.b3.service_layer_roles import unpack_points
+    owners.verify_identities(ids)
+    require(name==TP_NAME and set(reports)==set(owners.members)
+            and (previous is None or set(previous)==set(reports))
+            and set(sites)==set(map(str,reports)), 'SUM_ROSTER')
+    paths=sites[str(owners.members[0])]['dispatch'].get('paths',[])
+    require(all(s['dispatch'].get('paths',[])==paths for s in sites.values()),'SUM_LAYER_SCOPE')
+    if len(paths)<2:
+        require(all('points' not in v for v in reports.values()),'SUM_LAYER_SCOPE')
+        return _one(owners,ids,name,reports,previous,sites)
+    bound={}
+    now={}
+    prior={}
+    for rank,x in zip(owners.members,ids,strict=True):
+        site=sites[str(rank)]
+        bound[rank]=[dict(s,rank=rank) for s in unpack_points(
+            site,CONTRACTS[name].role,x['runtime']['text_type'])]
+        now[rank]=_split(reports[rank],site['dispatch'])
+        if previous:
+            prior[rank]=_split(previous[rank],site['dispatch'])
+    results=[_one(owners,ids,name,{r:rows[i] for r,rows in now.items()},
+                  {r:rows[i] for r,rows in prior.items()} if prior else None,
+                  {str(r):row[i] for r,row in bound.items()}) for i in range(len(paths))]
+    groups=[]
+    for layers in zip(*results,strict=True):
+        counts=[list(c) for c in zip(*(g['changed_by_shard'] for g in layers),strict=True)]
+        common={k:v for k,v in layers[0].items() if k not in ('shards','framework_sum')}
+        groups.append(dict(common,sites=paths,reads_by_shard_and_site=counts,
+                           shards_by_site=[g['shards'] for g in layers],
+                           framework_sum_by_site=[g['framework_sum'] for g in layers],
+                           changed_by_shard=list(map(sum,counts)),
+                           changed_and_read=all(g['changed_and_read'] for g in layers)))
+    return groups
+
+
+def _one(owners,ids,name,reports,previous,sites):
     owners.verify_identities(ids)
     require(name==TP_NAME and set(reports)==set(owners.members)
             and (previous is None or set(previous)==set(reports)), 'SUM_ROSTER')

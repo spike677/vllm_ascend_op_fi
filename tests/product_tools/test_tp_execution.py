@@ -1,7 +1,9 @@
 """Two busy/idle DP domains with unequal local peaks. No simulated Native qualification."""
 import copy
 import inspect
+import json
 import os
+import unittest
 import sys
 from types import SimpleNamespace as NS
 from unittest.mock import patch
@@ -47,8 +49,8 @@ class NPUCommunicator:
 
 
 class Team(NS):
-    def all_reduce(self,x):
-        return self.device_communicator.all_reduce(x)
+    def all_reduce(self,input_):
+        return self.device_communicator.all_reduce(input_)
 
 
 class Linear(nn.Module):
@@ -64,7 +66,8 @@ class Linear(nn.Module):
         self.input_size_per_partition=self.input_size//self.tp_size
         self.tp=g
 
-    def forward(self,n):
+    def forward(self,input_):
+        n=input_
         g=self.tp.device_group
         g.n=n
         x=operand(n,self.tp_rank)
@@ -80,8 +83,8 @@ class Projection(nn.Module):
         self.impl=NS()
         self.o_proj=Linear(g)
 
-    def forward(self,n):
-        return self.o_proj(n)
+    def forward(self,positions,hidden_states=None):
+        return self.o_proj(positions)
 
 
 class HC(nn.Module):
@@ -100,7 +103,9 @@ class Runner(axis.Runner):
         if dummy_run:
             return
         self.prepare_inputs(s)
-        return self.layer.mlp_hyper_connection.combine_and_mix(self.layer.self_attn(len(s.positions)))
+        for layer in getattr(self,'calls',[self.layer]):
+            result=layer.mlp_hyper_connection.combine_and_mix(layer.self_attn(len(s.positions)))
+        return result
 
 
 class Scoped(receipt.SumReceipt):
@@ -139,7 +144,7 @@ class Entry(common.Entry):
         self.enterContext(patch.object(product,'decide',votes))
         self.enterContext(patch.object(receipt,'sample',lambda *a:dict(sample(*a),stream=901)))
         self.enterContext(patch.object(dist,'all_reduce',reduction))
-        base=type('Base',(),dict(all_reduce=lambda self,x:x))
+        base=type('Base',(),dict(all_reduce=lambda self,input_:input_))
         hashes=site.expected_sources('q4',list(PATHS)[-1])
         sources={reduction:site.DIST,Team.all_reduce:hashes['group'],Linear.forward:hashes['linear'],
                  Projection.forward:hashes['projection'],base.all_reduce:hashes['base'],
@@ -149,6 +154,9 @@ class Entry(common.Entry):
         self.enterContext(patch.object(dist,'get_process_group_ranks',lambda g:g.members))
         c.runners=[]
         c.inv=[]
+        if getattr(self,'full',False):
+            kinds=(['linear_attention']*3+['indexed_attention'])*10
+            c.review_axis(kinds)
         for x in c.ids:
             g=Team(**vars(axis.group(x['tp'],x['rank'])))
             g.cpu_group=NS(backend='gloo',members=list(x['tp']))
@@ -159,6 +167,23 @@ class Entry(common.Entry):
             g.use_custom_op_call=True
             r=Runner(g,x['replica']['engine'])
             r.loaded['vllm.distributed.device_communicators.base_device_communicator']=NS(DeviceCommunicatorBase=base)
+            if getattr(self,'full',False):
+                cfg=r.vllm_config.model_config.hf_text_config
+                cfg.layer_types,cfg.num_hidden_layers=kinds,len(kinds)
+                r.calls=[]
+                layers=nn.ModuleList()
+                for i,k in enumerate(kinds):
+                    if k=='linear_attention':
+                        layers.append(nn.Module())
+                        continue
+                    layer=axis.Layer(len(x['tp']))
+                    layer.layer_idx=i
+                    layer.self_attn=Projection(g)
+                    layer.mlp_hyper_connection=HC()
+                    layers.append(layer)
+                    r.calls.append(layer)
+                r.model.language_model.model.layers=layers
+                r.layer=r.calls[0]
             x['runtime']=tp.deployment(r)
             c.runners.append(r)
             with patch.dict(sys.modules,r.loaded),patch.object(dist,'get_rank',return_value=x['rank']):
@@ -183,7 +208,7 @@ class Entry(common.Entry):
                         r.execute_model(fixture.batch(key,pos,31))
                 else:
                     r.execute_model(fixture.batch(positions=()),dummy_run=True)
-            self.assertEqual(device.calls-start,5 if busy else 0)
+            self.assertEqual(device.calls-start,5*len(getattr(r,"calls",[r.layer])) if busy else 0)
         return 5
 
     def test_corrupt_query(self):
@@ -226,7 +251,7 @@ class Entry(common.Entry):
         for mutate in (lambda a:a.update(boot='c'*32),
                        lambda a:a['ownership'].update(input_columns=[0,1]),
                        lambda a:a['dispatch'].update(group=c.ids[0]['ep']),
-                       lambda a:a['dispatch']['sources'].update(projection='f'*64)):
+                       lambda a:a['dispatch']['methods'].update(projection='f'*64)):
             wrong=copy.deepcopy(rows)
             mutate(wrong[-1])
             with self.assertRaises(ValueError):
@@ -254,8 +279,16 @@ class Entry(common.Entry):
         for n in (0,True,3):
             with self.assertRaisesRegex(ValueError,'TP_VALID_PREFIX'):
                 prepare(x,2,2048,valid_rows=n)
-        with self.assertRaisesRegex(ValueError,'TP_GROUP_SOURCE'):
-            site.expected_sources('q4','f'*64)
+
+    def test_source_evidence_and_interface(self):
+        r,x=self.case.runners[0],self.case.ids[0]
+        with patch.dict(sys.modules,r.loaded), patch.object(dist,'get_rank',return_value=x['rank']), \
+                patch.object(site,'source',return_value='f'*64):
+            changed=tp.Inventory(r,x)
+            self.assertFalse(changed.errors)
+            self.assertIn('tp.projection',changed.runner_evidence['unverified'])
+            with patch.object(HC,'combine_and_mix',lambda self,wrong:wrong):
+                self.assertIn('TP_READER_INTERFACE',tp.Inventory(r,x).errors[tp.TP_NAME])
 
     def test_mixed_step_real_schedule(self):
         # Feed a mixed prefilling/decoding frame into the actual bound Worker.
@@ -284,3 +317,72 @@ class Entry(common.Entry):
         finally:
             self.command('closed',['dcat','clean',k['public']])
             self.assertEqual(self.files['closed-command']['exit'],0)
+
+class FullScope(unittest.TestCase):
+    def setup_entry(self):
+        entry=Entry('test_entries')
+        entry.full=True
+        self.addCleanup(entry.doCleanups)
+        entry.setUp()
+        return entry
+
+    def test_both_entries_and_receipt_ownership(self):
+        entry=self.setup_entry()
+        kw=entry.variant(tp.TP_NAME)
+        for program in ('dcat','dcatpfi-registry'):
+            result=paired_text.execute_entry(entry,**kw,program=program)
+            self.assertTrue(result['state_restored'] and result['all_sites_read'])
+            self.assertEqual([len(m['reads']) for m in result['layer_coverage']],[10]*4)
+            for r in entry.case.runners:
+                self.assertNotIn('execute_model',vars(r))
+                self.assertNotIn('all_reduce',vars(r.layer.self_attn.o_proj.tp.device_communicator))
+                for layer in r.calls:
+                    self.assertNotIn('forward',vars(layer.self_attn.o_proj))
+                    self.assertNotIn('combine_and_mix',vars(layer.mlp_hyper_connection))
+        tag='dcat-'+kw['public'].split('.')[-1]+'-query-2'
+        reports={w['rank']:w['value']['report'] for w in entry.files[tag]['ranks']}
+        sites={str(w['rank']):w['sites'][tp.TP_NAME] for w in entry.view['sites']}
+        for change in (lambda v:v['points'].pop(),
+                       lambda v:v['points'][0].update(site=v['points'][1]['site']),
+                       lambda v:v['replica_axis']['steps'][0]['receipt'].reverse(),
+                       lambda v:v['points'][0]['receipts'][0].update(request=v['points'][1]['receipts'][0]['request']),
+                       lambda v:v.update(sums=0)):
+            wrong=copy.deepcopy(reports)
+            change(wrong[entry.case.rank[-1]])
+            with self.assertRaises(ValueError):
+                paired_tp.summarize(entry.case.owners,entry.case.ids,tp.TP_NAME,wrong,None,sites)
+
+
+    def test_partial_install_rolls_back(self):
+        entry=self.setup_entry()
+        entry.test_rank_refuses_after_prepare()
+        for r in entry.case.runners:
+            self.assertNotIn('all_reduce',vars(r.layer.self_attn.o_proj.tp.device_communicator))
+            for layer in r.calls:
+                self.assertNotIn('forward',vars(layer.self_attn.o_proj))
+
+    @torch.inference_mode()
+    def test_after_sampling(self):
+        from dcatpfi_tools.service_socket import MAX_RESPONSE
+        entry=self.setup_entry()
+        name=entry.variant(tp.TP_NAME)['public']
+        entry.command('begin',['dcat','inject',name])
+        self.assertEqual(entry.files['begin-command']['exit'],0)
+        for r in entry.case.runners:
+            with patch.dict(sys.modules,r.loaded):
+                r.layer.self_attn.o_proj.tp.device_group.active=True
+                for i in range(34):
+                    r.execute_model(fixture.batch('long',range(i,i+1),31))
+        entry.command('live',['dcat','query',name])
+        self.assertEqual(entry.files['live-command']['exit'],0)
+        for worker in entry.request('status',{})['ranks']:
+            report=worker['value']['report']
+            self.assertIsNone(report['first_failure'])
+            self.assertEqual(report['readers'],340)
+            for layer in report['points']:
+                self.assertEqual((layer['readers'],len(layer['receipts']),layer['detail_omitted']),(34,32,2))
+                self.assertEqual(layer['attempts']['hits'],34)
+        entry.command('end',['dcat','clean',name])
+        self.assertEqual(entry.files['end-command']['exit'],0)
+        for stage in ('live','end'):
+            self.assertLess(len(json.dumps(entry.files[stage],separators=(',',':')))+1,MAX_RESPONSE)

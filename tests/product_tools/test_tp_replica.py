@@ -23,29 +23,29 @@ class Linear:
     quant_method = NS()
     bias = custom_op = None
 
-    def forward(self): raise AssertionError("unexpected forward")
+    def forward(self,input_): raise AssertionError("unexpected forward")
 
 
 class Base:
-    def all_reduce(self): raise AssertionError("unexpected transport")
+    def all_reduce(self,input_): raise AssertionError("unexpected transport")
 
 
 class QComm(Base):
-    def all_reduce(self): raise AssertionError("unexpected Q4 transport")
+    def all_reduce(self,input_): raise AssertionError("unexpected Q4 transport")
 
 
 class Projection:
-    def forward(self): pass
+    def forward(self,positions,hidden_states): pass
     def _forward_o_proj(self): pass
 
 
 class Reader:
-    def combine_and_mix(self): pass
-    def hc_post(self): pass
+    def combine_and_mix(self,prev_block_output): pass
+    def hc_post(self,x): pass
 
 
 class TPGroup:
-    def all_reduce(self): raise AssertionError("unexpected SUM")
+    def all_reduce(self,input_): raise AssertionError("unexpected SUM")
 
 
 def resolve(identity, *, sequence_parallel=False, quantized=False, custom_op=None, changed=False):
@@ -86,6 +86,10 @@ def resolve(identity, *, sequence_parallel=False, quantized=False, custom_op=Non
     runner.model = NS(get_submodule=modules.__getitem__, named_modules=lambda **kw:modules.items())
     runner.vllm_config = NS(model_config=NS(hf_config=NS(model_type=model, architectures=[arch]),
                               hf_text_config=NS(model_type=model+"_text", hidden_size=hidden)))
+    if q4:
+        modules["language_model.model.layers"]=[None]*3+[layer]
+        cfg=runner.vllm_config.model_config.hf_text_config
+        cfg.layer_types,cfg.num_hidden_layers=["linear_attention"]*3+["indexed_attention"],4
     env = {"vllm.distributed.parallel_state":NS(get_tp_group=lambda:group),
            "vllm.distributed.device_communicators.base_device_communicator":
                NS(DeviceCommunicatorBase=Base)}
@@ -118,15 +122,32 @@ class Survey(MockCore):
 
     def worker(self, engine, local, stage, data):
         row = super().worker(engine, local, stage, data)
+        if stage == "identity" and self.width<=2:
+            row["identity"]["runtime"]["text_type"]="qwen4_moe_text"
         if stage == "resolve":
-            identity = super().worker(engine, local, "identity", {})["identity"]
+            identity = self.worker(engine, local, "identity", {})["identity"]
             overrides = self.last_worker if (engine, local) == (1,self.width-1) else {}
             row["sites"] = resolve(identity, **overrides)
         return row
 
 
 class OrderedPair(IsolatedAsyncioTestCase):
+    async def test_unrelated_byte_change(self):
+        for width in (2,8):
+            inv=merge_views([await self.collect(width,changed=True)])["tp_inventory"]
+            self.assertTrue(inv["candidate_only"],inv)
+            self.assertFalse(inv["calls_observed"])
+
     async def collect(self, width, **kw):
+        from fault_injection.b3 import service_layer_roles as roles
+        from pathlib import Path
+        if Path(roles.__file__).resolve()==Path(__file__).resolve().parents[2]/'fault_injection/b3/service_layer_roles.py':
+            doc=json.loads(Path(roles.__file__).with_name('layer_roles.json').read_bytes())
+            self.enterContext(patch.object(roles,'rules',return_value=('b'*64,doc['models'])))
+        expected=dict(num_hidden_layers=4,layer_types=["linear_attention"]*3+["indexed_attention"])
+        self.enterContext(patch("fault_injection.b3.service_layer_roles.reference",return_value=("a"*64,expected)))
+
+
         profile = "v41" if width==8 else "q4"
         engine = Survey(width, **kw)
         with patch.dict(os.environ,DCAT_SERVICE_PROFILE=profile,DCAT_DISCOVERY_RUN_ID="a"*32), \
@@ -155,8 +176,7 @@ class OrderedPair(IsolatedAsyncioTestCase):
             (2, {"sequence_parallel":True}, "TP_SEQUENCE_PARALLEL"),
             (8, {"sequence_parallel":None}, "TP_SEQUENCE_PARALLEL"),
             (2, {"quantized":True}, "TP_QUANTIZED"),
-            (8, {"custom_op":True}, "TP_NOT_ORDINARY"),
-            (8, {"changed":True}, "TP_SOURCE_DRIFT")):
+            (8, {"custom_op":True}, "TP_NOT_ORDINARY")):
             inv = merge_views([await self.collect(width, **options)])["tp_inventory"]
             self.assertFalse(inv["candidate_only"])
             self.assertIn(reason, inv["rejected"][-1]["reason"])

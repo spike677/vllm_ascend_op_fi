@@ -195,6 +195,14 @@ def references(row, index=None):
                                                   'local_roles:_GateRead.gathered'),
                      'sampling.noise_bias':'local_roles:ReplicaSampling.invoke local_roles:ReplicaSampling.consume',
                      'mlp.contribution_loss':'local_roles:_Residual.reader local_roles:_Residual.record_read'}[key])
+    if task=='q4-dp-sum':
+        source='fault_injection/b3/service_tp_replica.py'
+        if index is not None and hasattr(index,'archive') and source in index.archive.namelist() and any(
+                getattr(n,'name',None)=='SumLayers' for n in index.module(source)[0].body):
+            refs.append('tp_site:_contract tp_site:_point tp_site:check_replica_sites '
+                        'layer_roles:pack_points tp_replica:SumLayers.attach tp_replica:SumLayers.prepare '
+                        'tp_replica:SumLayers._projection tp_replica:SumLayers._collective '
+                        'tp_replica:SumLayers._read tp_replica:SumLayers.execute tp_replica:SumLayers.detach')
     if task=='q4-dp-attention':
         attention='fault_injection/b3/service_attention_replica.py'
         if index is not None and hasattr(index,'archive') and attention in index.archive.namelist() and any(
