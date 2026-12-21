@@ -183,6 +183,40 @@ class Drain(unittest.TestCase):
         with self.assertRaises(ValueError):
             review.shutdown_reports({**q,10:sample(12)},ev,sites,key)
 
+    def test_layered_cache_zero_work_requires_same_reader_generation_and_traffic(self):
+        from fault_injection.b3 import service_cache_replica as cache
+        for name in cache.NAMES:
+            spec=cache.CONTRACTS[name]
+            key=['run','owner',3,name]
+            site=dict(replica={'layout':[1]},role=spec.role.key,method=cache.adapter_for(spec.role).__name__,
+                      dispatch=dict(name=name,mode=spec.mode,version=spec.version,reader=spec.role.reader('q4')))
+            def report(n,d):
+                return dict(steps=9,readers=10,changed=2,first_failure=None,restored=2,
+                            replica_axis=dict(dummy=d,no_forward=n,steps=[dict(requests=['r'])]))
+            old={7:report(5,6)}
+            ev=dict(prepared_workers=[dict(rank=7,binding=key,report=report(6,8))],
+                    applied=[dict(rank=7,final=report(6,9),operands=site['replica'])])
+            def check(data=ev,traffic=(12,18,6)):
+                return review.shutdown_reports(old,data,{'7':site},key,traffic=traffic)
+            self.assertEqual(check(),({'7':[6,8,9]},{'7':[5,6,6]}))
+            with self.assertRaisesRegex(ValueError,'TEXT_RESTORE'):
+                check(traffic=None)
+            with self.assertRaisesRegex(ValueError,'TEXT_EMPTY_INGRESS'):
+                check(traffic=(12,19,6))
+            for part,field in [(site,'method'),(site,'role'),(site['dispatch'],'reader'),
+                               (site['dispatch'],'version'),(site['dispatch'],'mode')]:
+                with patch.dict(part,{field:'unknown'}),self.assertRaisesRegex(ValueError,'TEXT_EMPTY_ADAPTER'):
+                    check()
+            for part in ['readers','changed','steps','restored','first_failure']:
+                bad=deepcopy(ev)
+                bad['applied'][0]['final'][part]=42
+                with self.assertRaisesRegex(ValueError,'TEXT_RESTORE'):
+                    check(bad)
+            bad=deepcopy(ev)
+            bad['applied'][0]['final']['replica_axis']['no_forward']+=1
+            with self.assertRaisesRegex(ValueError,'TEXT_EMPTY_COUNTER'):
+                check(bad)
+
     def test_idle_before_pause_requires_audited_text_traffic(self):
         from fault_injection.b3.service_text_replica import METHOD
         name='b3.row18.norm_output'
