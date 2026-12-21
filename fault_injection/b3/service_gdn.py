@@ -12,7 +12,7 @@ from .quant_squeeze_v2 import SqueezeV2, _hash, require
 from .service_admission import location_identity
 from .service_alias import decode_slots, private_window, confirm_shift, equal_bits
 from .service_catalogue import ALIAS
-from .service_qsa_input import _digest
+from .service_qsa_input import _digest, observe_source
 
 SITE = 'language_model.model.layers.0.linear_attn'
 GDN = 'vllm_ascend.attention.gdn'
@@ -83,7 +83,7 @@ def layout(conv, ssm):
                 ssm[0].numel()*ssm.element_size()<=page, 'ALIAS_OVERLAP')
 
 
-def core_identity(runner, layer, gdn, loaded):
+def core_identity(runner, layer, gdn, loaded, *, site=SITE):
     # Qwen4 constructs the upstream Qwen class. The Ascend worker patch
     # installs its own functions on it without changing the Python type.
     upstream = loaded[BASE].QwenGatedDeltaNetAttention
@@ -93,7 +93,7 @@ def core_identity(runner, layer, gdn, loaded):
             patch._GDN_PATCH_TARGET is upstream and
             patch.AscendGatedDeltaNetAttention is ascend and
             type(layer) is upstream, 'ALIAS_GDN_PROVIDER')
-    require(layer.prefix==SITE and runner.compilation_config.static_forward_context.get(SITE) is layer,
+    require(layer.prefix==site and runner.compilation_config.static_forward_context.get(site) is layer,
             'ALIAS_GDN_CONTEXT')
     for name in ('forward', '_forward_core'):
         entry = getattr(layer,name)
@@ -106,15 +106,21 @@ def core_identity(runner, layer, gdn, loaded):
                 core=GDN+'.AscendGatedDeltaNetAttention._forward_core')
 
 
-def select_gdn(runner, identity):
-    layer = runner.model.get_submodule(SITE)
+def select_gdn(runner, identity, *, site=SITE, evidence=None, verified_native=None):
+    layer = runner.model.get_submodule(site)
     loaded = sys.modules
     for key, sha in SOURCES.items():
-        require(_digest(loaded.get(key)) == sha, 'ALIAS_SOURCE:'+key)
+        if evidence is None:
+            require(site==SITE and verified_native is None and _digest(loaded.get(key)) == sha,
+                    'ALIAS_SOURCE:'+key)
+        else:
+            require(loaded.get(key) is not None, 'ALIAS_MISSING:'+key)
+            if key not in evidence.get('measured',{}):
+                observe_source(loaded[key],key,(sha,),evidence)
     gdn, fla, stable = loaded[GDN], loaded[FLA], loaded[STABLE]
-    core = core_identity(runner,layer,gdn,loaded)
+    core = core_identity(runner,layer,gdn,loaded,site=site)
     actual_entry(gdn.causal_conv1d_update, fla, stable, executed=False)
-    native = library(stable)
+    native = library(stable) if verified_native is None else verified_native
     conv,ssm = layer.kv_cache[:2]
     layout(conv,ssm)
     group = identity['tp']
@@ -129,11 +135,15 @@ def select_gdn(runner, identity):
     own = dict(layout='gdn_qkv_columns', columns=[[index*d,(index+1)*d] for d in parts])
     method = Q4Alias.__name__
     facts = Q4Alias.operands(layer)
-    dispatch = dict(reader=ALIAS.reader('q4'), sources=SOURCES, native=native,
+    dispatch = dict(reader=ALIAS.reader('q4'), native=native,
                     kernel_width=layer.conv_kernel_size, local=parts, core=core)
-    proof = location_identity(identity,SITE,method,own,dict(operands=facts,
+    if evidence is None:
+        dispatch.update(sources=SOURCES)
+    else:
+        dispatch.update(owner=site,interface='gdn.causal_update.1')
+    proof = location_identity(identity,site,method,own,dict(operands=facts,
                               role=ALIAS.version,dispatch=dispatch))
-    return (dict(site=SITE,method=method,role=ALIAS.key,dispatch=dispatch,ownership=own,
+    return (dict(site=site,method=method,role=ALIAS.key,dispatch=dispatch,ownership=own,
                  witness=proof,replica=facts),layer,Q4Alias)
 
 class Readback:
@@ -293,6 +303,9 @@ class Q4Alias(SqueezeV2):
             rows,schedule = self.frame
             spans = local_spans(rows,schedule,meta.num_actual_tokens)
             owners = decode_slots(rows,spans,meta,self.positions,state,x,kwargs)
+            if getattr(self,'live_pages',None) is not None:
+                blocks,ratio=self.live_pages
+                require(ratio==1 and all(o.cache_slot in blocks for o in owners),'CACHE_SLAB_GDN_DRIFT')
             old,scratch = private_window(state,owners,budget=64<<20)
             require(self.ops.get_npu_format(scratch)==2,'ALIAS_PRIVATE_FORMAT')
         except Exception as exc:

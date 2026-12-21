@@ -67,10 +67,15 @@ def effective_geometry(model, declared, text_type):
     return declared
 
 
+def geometry_delta(expected,observed):
+    """Compare only fields required for the calling role, preserving order and scalar types."""
+    return [key for key in observed if fingerprint([observed[key]])!=fingerprint([expected[key]])]
+
+
 def verify_geometry(model,declared,text):
     expected=effective_geometry(model,declared,getattr(text,'model_type',None))
     observed=geometry(model,text)
-    different=[key for key in observed if fingerprint([observed[key]])!=fingerprint([expected[key]])]
+    different=geometry_delta(expected,observed)
     check(not different,'CONFIG_MISMATCH '+','.join(different))
     return observed
 
