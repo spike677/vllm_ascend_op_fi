@@ -62,12 +62,14 @@ PRODUCER_ADAPTER = 'linear_producer.1'
 
 
 def producer_binding(model):
+    # Validate the wheel registry before resolving any external references.
+    from .service_reader_bindings import reader_catalogue
     """Release declaration only. It cannot authorize or prove a call."""
     check(model=='q4','PRODUCER_MODEL')
     return dict(adapter=PRODUCER_ADAPTER,role=PROJECTION.key,unit='producer',
                 model=dict(roles=['qkv','qsa_index'],format='W8A8_DYNAMIC',
                            module_glob='*.self_attn.*',closure='complete_pair'),
-                framework=dict(producer='npu_dynamic_quant',consumer=PROJECTION.reader(model),
+                framework=dict(producer='npu_dynamic_quant',consumer=reader_catalogue(model)[PROJECTION.consumer],
                                entries=['prepare_input_for_overlap','apply']),
                 hardware=dict(dtype='int8',capability='QWEN4EXP_QSA_HOTPATH'),
                 topology=dict(qkv='q_gate_k_v',qsa_index='replicated'))
@@ -158,7 +160,7 @@ def checked_resource(filename):
 
 
 @lru_cache(maxsize=1)
-def installed():
+def bundled():
     from dcatpfi_tools.b3_public_names import service_public_names
 
     digest, doc = checked_resource(RESOURCE)
@@ -167,3 +169,14 @@ def installed():
     check(all(names[r['public']]['internal_name']==r['name'] and names[r['public']]['source_rows']==[r['row']]
               for r in doc['contracts']), 'PUBLIC_MAP')
     return digest,doc
+
+
+def installed():
+    """Effective service declaration. Packaging always reads bundled resources."""
+    from .service_model_manifest import service
+    active=service()
+    return (active.release.digest,active.package) if active is not None else bundled()
+
+
+installed.cache_clear=bundled.cache_clear
+installed.cache_info=bundled.cache_info

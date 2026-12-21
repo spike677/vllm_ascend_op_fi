@@ -57,6 +57,13 @@ def reader_catalogue(model):
 
 
 def reader_for(consumer, model, *, selection=None):
+    if selection is None and model is not None:
+        from .service_model_manifest import service
+        active=service()
+        if active is not None and model==active.release.profile:
+            if consumer not in active.readers:
+                raise ValueError('SERVICE_CONSUMER_NOT_BOUND')
+            return active.readers[consumer]
     if selection is not None:
         if selection.profile != model:
             raise ValueError('SERVICE_MODEL_FOR_READER')

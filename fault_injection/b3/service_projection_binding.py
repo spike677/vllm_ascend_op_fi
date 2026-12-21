@@ -226,8 +226,10 @@ def pin(model,prefix,layer,role,*,location=None):
 
 
 def stamp(identity):
-    return fingerprint({k:identity.get(k) for k in ('boot','rank','tp','ep','replica','runtime','profile',
-                                                    'hardware','versions','software')})
+    keys=('boot','rank','tp','ep','replica','runtime','profile','hardware','versions','software')
+    if 'model_release' in identity:
+        keys+=('model_release',)
+    return fingerprint({k:identity.get(k) for k in keys})
 
 
 def _live_geometry(profile, text):
@@ -261,6 +263,7 @@ class BoundInventory:
         self.identity=stamp(identity)
         self.geometry=plan['geometry']
         self._selection=selection
+        self._service_model=None
         locations={}
         self._roots=ROOTS
         if selection is not None:
@@ -316,6 +319,11 @@ class BoundInventory:
         check(not self.revoked,'REVOKED')
         # The execution path calls without a selection and cannot reuse a
         # separately reviewed, read-only inventory (or vice versa).
+        if self._service_model is not None:
+            from .service_model_manifest import service
+            check(selection is None and service() is self._service_model
+                  and identity.get('model_release')==self._service_model.receipt,'SELECTION_DRIFT')
+            selection=self._service_model.release
         check(selection is self._selection,'SELECTION_DRIFT')
         if selection is not None:
             check(selection.profile==self.profile and selection.digest==self.digest and
@@ -415,13 +423,25 @@ def bind_selected(runner,identity,epoch,selection):
         check(set(plan['geometry'])==set(COMMON)
               and not geometry_delta(plan['geometry'],_live_geometry(profile,text)), 'CONFIG_MISMATCH')
     artifacts(config.model,plan['metadata'])
-    return BoundInventory(runner,identity,epoch,selection.digest,plan,selection=selection)
+    local=BoundInventory(runner,identity,epoch,selection.digest,plan,selection=selection)
+    axes=selection.document['layer_roles']
+    if axes:
+        check(local.prefix==axes['root'],'SELECTION_LAYER_ROOT')
+    return local
 
 
 def bind(runner,identity,epoch,*,development_dummy=False,selection=None):
     if selection is not None:
         check(not development_dummy,'DUMMY_EXPLICIT_ONLY')
         return bind_selected(runner,identity,epoch,selection)
+    from .service_model_manifest import service
+    active=service(check_request=True)
+    if active is not None:
+        check(not development_dummy and identity.get('model_release')==active.receipt,
+              'SERVICE_RELEASE')
+        local=bind_selected(runner,identity,epoch,active.release)
+        local._service_model=active
+        return local
     digest, doc = installed()
     role=identify(runner)
     check(role in (Q4,V41),'UNKNOWN_MODEL')

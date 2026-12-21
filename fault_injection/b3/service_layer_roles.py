@@ -6,10 +6,18 @@ from .service_projection_plan import checked_resource, check
 
 
 @lru_cache(maxsize=1)
-def rules():
+def _rules():
     digest, doc = checked_resource('layer_roles.json')
     check(doc.get('schema') == 'semantic-layers.1', 'LAYER_SCHEMA')
     return digest, doc['models']
+
+
+def rules():
+    from .service_model_manifest import service
+    active=service()
+    if active is not None:
+        return active.release.digest,{active.release.profile:active.roles}
+    return _rules()
 
 
 def _module_path(value):
@@ -47,7 +55,6 @@ def paths(model, role, kinds, *, layer_roles=None):
                  if rule['family'] == 'decoder' or families[kind] == rule['family'])
 
 
-@lru_cache(maxsize=4)
 def reference(model, text_type):
     from .service_projection_plan import installed
     from .service_projection_binding import effective_geometry

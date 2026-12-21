@@ -399,18 +399,27 @@ def expert_inventory(census, identities, rows, *, prior=None):
     profile = census['profile']
     plan = doc['models'][profile]
     geometry = plan['geometry']
-    count = geometry['num_experts' if profile=='q4' else 'n_routed_experts']
-    families = [x for x in plan['families'] if x['role']=='experts']
+    counts=[geometry[k] for k in ('num_experts','n_routed_experts') if k in geometry]
+    require(len(counts)==1 and natural(counts[0]) and counts[0]>0,'EP_EXPERT_GEOMETRY')
+    count=counts[0]
+    from fault_injection.b3.service_model_manifest import service
+    selected=service()
+    capabilities=selected.locations['capabilities'] if selected else {}
+    families=[x for x in plan['families']
+              if capabilities.get(x['role'],x['role'])=='experts']
+    layouts={'ep_owner':'W8A8_DYNAMIC','ep_owner_packed_int4':'W4A8_DYNAMIC'}
+    require(families and all(layouts.get(x['partition'])==x['format'] for x in families),
+            'EP_EXPERT_LAYOUT')
     encoding, = {x['format'] for x in families}
     layers = sorted(i for x in families for i in x['layers'])
     require(layers and len(set(layers))==len(layers),'EP_DECLARED_LAYERS')
     ep = census['ep']
     tp = census['tp']
-    members = tp[0]+tp[1]
-    require(len(tp[0])==len(tp[1]) and len(set(ep))==len(ep)==len(members)
+    members = [rank for team in tp for rank in team]
+    require(len(tp)==2 and len(tp[0])==len(tp[1]) and len(set(ep))==len(ep)==len(members)
             and all(map(natural,members)) and all(map(natural,ep))
             and set(ep)==set(members),'EP_ROSTER')
-    engines={rank:engine for engine in (0,1) for rank in tp[engine]}
+    engines={rank:engine for engine,team in enumerate(tp) for rank in team}
     roots = []
     tables = {}
     for rank, identity, row in zip(members,identities,rows,strict=True):
@@ -421,7 +430,7 @@ def expert_inventory(census, identities, rows, *, prior=None):
                 and row['boot']==identity['boot']==census['boots'][rank]
                 and identity['ep']==ep and identity['tp']==tp[engine]
                 and natural(row['engine']) and row['engine']==group['engine']==engine
-                and group['dp']==[tp[k][column] for k in (0,1)]
+                and group['dp']==[team[column] for team in tp]
                 and group['profile']==identity['profile']==profile,'EP_WORKER')
         report = row['projection_inventory']
         proof = inventory_receipt(identity,report)
@@ -433,7 +442,10 @@ def expert_inventory(census, identities, rows, *, prior=None):
                 and data['ep']==ep and all(map(natural,data['ep']))
                 and data['binding']==proof['binding'] and data['encoding']==encoding
                 and data['expert_count']==count, 'EP_PIN_'+str(rank))
-        declared = {r['layer']:r for r in report['records'] if r['role']=='experts'}
+        roles={f['role'] for f in families}
+        rows_for_role=[r for r in report['records'] if r['role'] in roles]
+        declared={r['layer']:r for r in rows_for_role}
+        require(len(declared)==len(rows_for_role),'EP_DUPLICATE_OWNER')
         require(sorted(declared)==[f['layer'] for f in data['layers']]==layers
                 and all(natural(f['layer']) for f in data['layers']), 'EP_LAYER_SET')
         tables[rank] = {f['layer']:(f,declared[f['layer']]) for f in data['layers']}

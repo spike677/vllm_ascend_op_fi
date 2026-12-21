@@ -68,6 +68,11 @@ def observe(worker, stage, data):
             require(stage == 'identity', 'NO_IDENTITY')
             identity = sw.worker_identity(runner, rank, groups['tp'], groups['ep'], False, False)
             identity['replica'] = groups
+            from fault_injection.b3.service_model_manifest import service
+            active=service(check_request=True)
+            if active is not None:
+                active.release.verify(runner)
+                identity['model_release']=dict(active.receipt)
             worker._dcat_service_identity = identity
         identity = worker._dcat_service_identity
         require(identity.get('replica') == groups and identity['runtime'] == sw.deployment(runner),
@@ -148,6 +153,8 @@ def verify_identity(front, by_engine, package):
             ids[rank] = x
     for seq in (first['ep'], first['replica']['world']):
         require(len(seq) == 2*size and set(seq) == set(ids), 'WORLD')
+    from fault_injection.b3.service_model_manifest import check_members
+    check_members(tuple(ids.values()))
     require(len({x['boot'] for x in ids.values()}) == 2*size, 'DUPLICATE_BOOT')
     for pair in zip(groups[0], groups[1]):
         require(all(ids[i]['replica']['dp'] == list(pair) for i in pair), 'DP_COLUMN')

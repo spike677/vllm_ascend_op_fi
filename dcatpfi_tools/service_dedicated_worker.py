@@ -129,6 +129,25 @@ def v41_queries():
         'v41-queries','v41-batched-queries','v41-batched-shared','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed')
 
 
+def selected_text(name):
+    """An installed capability, never a name supplied by the model file."""
+    if name!='b3.row18.norm_output':
+        return False
+    selected=selected_service()
+    if selected is None:
+        return False
+    from fault_injection.b3.service_catalogue import CONTRACTS
+    role=CONTRACTS[name].role
+    rule=selected.roles['roles'].get(role.key)
+    require(rule and rule['reader']==selected.readers[role.consumer],'DECLARED_TEXT_READER')
+    return True
+
+
+def selected_service():
+    from fault_injection.b3.service_model_manifest import service
+    return service()
+
+
 def dp_text():
     return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-text','q4-dp-cache','q4-dp-roles','q4-dp-head','q4-dp-attention','q4-dp-sum')
 
@@ -180,11 +199,17 @@ def producers():
 def scope():
     task = os.environ.get('DCAT_DEDICATED_TASK','visual')
     pair=paired_layout()
+    selected=selected_service()
+    if selected is not None:
+        require(combined() and 'DCAT_DEDICATED_TASK' not in os.environ,'DECLARED_SERVICE_TASK')
     if combined():
         from .service_combined import names as combined_names
         check_paired_mode()
         require(pair==('q4',2) or os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1',
                 'COMBINED_LAYOUT')
+        if selected is not None:
+            from fault_injection.b3.service_text_replica import NAMES
+            return combined_names()+tuple(n for n in NAMES if selected_text(n))
         return combined_names()
     if dp_text():
         check_paired_mode()
@@ -277,6 +302,10 @@ def ready(binding, runner):
     if binding is None:
         return dict(idle=True, pins=0)
     require(binding.owns_target(runner), 'TARGET_REPLACED')
+    if combined() and selected_service() is not None:
+        from fault_injection.b3.service_text_plan import TextSession
+        if isinstance(binding,TextSession):
+            return binding.worker_status()
     if combined():
         from fault_injection.b3.service_combined_session import CombinedSession
         require(type(binding) is CombinedSession, 'COMBINED_BINDING')
@@ -337,7 +366,10 @@ def _combined_step(worker, stage, data, row):
     stamp, name, operation = data['stamp'], data['name'], data['operation']
     enabling = stamp['action']=='enable'
     from .service_combined import site as bound_site, startup_item
-    require(name in scope() and data['site']==bound_site(name) and (obj is None or type(obj) is CombinedSession),
+    from fault_injection.b3.service_text_plan import TextSession
+    handoff=selected_service() is not None and isinstance(obj,TextSession) and enabling and stage=='drained'
+    require(name in scope() and data['site']==bound_site(name)
+            and (obj is None or type(obj) is CombinedSession or handoff),
             'COMBINED_BINDING')
     try:
         if enabling and stage in ('drained','applied'):
@@ -504,6 +536,9 @@ class DedicatedWorker:
                     self._dcat_producers=adapter.Inventory(
                         self.model_runner,row['identity'],cache,torch_npu,
                         names=adapter.EP_ALL if combined() else scope(),**options)
+                if stage=='identity' and selected_service() is not None and not hasattr(self,'_dcat_text'):
+                    from fault_injection.b3.service_text_replica import Inventory as TextInventory
+                    self._dcat_text=TextInventory(self.model_runner,row['identity'])
                 if stage=='identity' and (ep_layers() or (dp_queries() and not snapshot_task())):
                     from .service_combined import startup
                     row['combined_startup']=startup(self)
@@ -514,8 +549,11 @@ class DedicatedWorker:
                     requested = data['names']
                     require(requested and len(set(requested)) == len(requested)
                             and set(requested) <= set(scope()), 'COMBINED_REQUEST')
-                    row['sites'] = {}
+                    text_names=[n for n in requested if selected_text(n)]
+                    row['sites'] = self._dcat_text.discovery(text_names) if text_names else {}
                     for name in requested:
+                        if selected_text(name):
+                            continue
                         try:
                             facts = _combined_site(self, name, data['boots'])
                         except (ValueError, RuntimeError, TypeError, AttributeError, KeyError, IndexError) as exc:
@@ -590,6 +628,10 @@ class DedicatedWorker:
             require(group == x['replica'], 'REPLICA_CHANGED')
         rank, members = group['rank'], group['world']
         stamp, name = data['stamp'], data['name']
+        if stamp['action']=='enable' and stage in ('drained','applied'):
+            from fault_injection.b3.service_model_manifest import service,check_members
+            service(check_request=True)
+            check_members([x])
         key = (stamp['service'], stamp['owner'], stamp['generation'], name)
         hold = read_record(directory/'hold')
         expected=paired_layout()
@@ -606,7 +648,7 @@ class DedicatedWorker:
         if single_engine() or dp_queries() or dp_text() or ep_w13() or ep_packets():
             require(getattr(runner,'execute_model_state',None) is None,'INCOMPLETE_STEP')
         obj = getattr(self,'_dcat_binding',None)
-        text_task = os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-text'
+        text_task = os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-text' or selected_text(name)
         if text_task:
             from fault_injection.b3.service_text_plan import TextSession
         planned = text_task
@@ -628,7 +670,7 @@ class DedicatedWorker:
             journal=enabling and snapshot_task()
             previous=getattr(self,'_dcat_dp_sequence',None)
             self._dcat_dp_sequence=transition(previous,stage,data['operation'],journal)
-            if combined() and stage in ('drained','applied','rolled_back'):
+            if combined() and not text_task and stage in ('drained','applied','rolled_back'):
                 obj = _combined_step(self, stage, data, row)
             elif stage in ('budget','drained','reserved','applied'):
                 bound = obj.binding if text_task and isinstance(obj, TextSession) else obj
@@ -638,7 +680,7 @@ class DedicatedWorker:
                     try:
                         if expected:
                             check_paired_mode()
-                        if producers():
+                        if producers() and not text_task:
                             ProducerBinding=projection_adapter().ProducerBinding
                             if grouped():
                                 ProducerBinding=projection_adapter().GroupedBinding
@@ -646,9 +688,10 @@ class DedicatedWorker:
                             require(facts['site']==data['site'] and facts['permit']==data['permit']
                                     and facts['witness']==data['witnesses'][str(rank)],
                                     'PRODUCER_SELECTION_DRIFT')
-                        elif dp_text():
+                        elif dp_text() or text_task:
+                            from fault_injection.b3 import service_text_replica
                             inv=self._dcat_text
-                            require(type(inv) is local_adapter().Inventory and inv.runner is runner
+                            require(type(inv) is (service_text_replica if text_task else local_adapter()).Inventory and inv.runner is runner
                                     and inv.identity is x,'TEXT_OWNER_DRIFT')
                             facts,module,adapter=inv.resolve(name,data['boots'])
                             require(facts['site']==data['site'] and facts['permit']==data['permit']
@@ -657,25 +700,26 @@ class DedicatedWorker:
                         else:
                             facts,module,adapter = trial(runner,x,name,data,members)
                         if stage == ('budget' if journal else 'drained'):
-                            prior_text = obj if text_task and isinstance(obj, TextSession) else None
+                            prior_text = obj if text_task else None
                             if obj is not None:
                                 obj.audit()
-                            if bound is None or bound.target is not module or bound.adapter is not adapter:
-                                if producers():
+                            if (bound is None or text_task and not isinstance(obj,TextSession)
+                                    or bound.target is not module or bound.adapter is not adapter):
+                                if producers() and not text_task:
                                     obj=ProducerBinding(runner,module,torch_npu)
                                 else:
-                                    obj=sw.Binding(runner,module,adapter,inv if dp_text() else torch_npu,
+                                    obj=sw.Binding(runner,module,adapter,inv if dp_text() or text_task else torch_npu,
                                                    role=CONTRACTS[name].role)
                                     obj.site=facts['site']
                                 bound=obj
                             if text_task:
                                 obj = TextSession.select(name, obj)
-                                if prior_text is not None and obj.binding is not prior_text.binding:
+                                if prior_text is not None and obj.binding is not getattr(prior_text,'binding',None):
                                     prior_text.transfer_idle(obj,stamp['generation'])
                             self._dcat_binding=obj
                         require(bound is not None and bound.target is module and bound.adapter is adapter,
                                 'BINDING_CHANGED')
-                        if dp_text():
+                        if dp_text() or text_task:
                             require(bound.ops is inv and bound.before==facts['replica'],'TEXT_ORIGINAL_DRIFT')
                         row.update(permit=data['permit'], witness=facts['witness'])
                     except Exception as exc:
