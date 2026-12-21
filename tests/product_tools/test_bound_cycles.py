@@ -55,7 +55,12 @@ class BoundCycles(unittest.TestCase):
                 read_trial(dict(BOUND, **updates))
         shell = Path(build_dedicated.__file__).with_name('dedicated_entry.sh').read_bytes()
         self.assertNotIn(b'\r', shell)
-        self.assertIn(cases.BOUND_CYCLES + ') [[ -z "${DCAT_DEDICATED_TASK+x}" ]]', shell.decode())
+        branch=shell.decode().split(cases.BOUND_CYCLES+')',1)[1].split(';;',1)[0].strip()
+        self.assertTrue(branch.startswith('[[ -z "${DCAT_DEDICATED_TASK+x}" ]]'))
+        self.assertNotIn('DCAT_DEDICATED_TASK=',branch)
+        self.assertIn('if [[ -e model.sha256 || -e q4.model.json ]]',branch)
+        self.assertLess(branch.index('read -r DCAT_MODEL_SHA256 < model.sha256'),
+                        branch.index('export DCAT_MODEL_SHA256 DCAT_MODEL_FILE=/trial/q4.model.json'))
         self.assertIn(cases.SATURATION_SOAK + ') export DCAT_DEDICATED_TASK="$protocol"', shell.decode())
 
     def test_real_startup_bindings_still_require_a_grant(self):
@@ -152,6 +157,25 @@ class BoundCycles(unittest.TestCase):
         for wrong in (results[1:], results[::-1], [dict(results[0], audit=False)]):
             with self.assertRaisesRegex(ValueError, 'BOUND_SEQUENCE'):
                 trial.check_order(wrong)
+
+    def test_declared_service_orders_both_text_cycles_between_projection_pairs(self):
+        text='b3.row18.norm_output'
+        names=list(cases.BOUND_NAMES)
+        names.insert(1,text)
+        done=[]
+        for name in names:
+            for entry in ('dcat','dcatpfi-registry'):
+                key=['bound','fixture',len(done)+1,name]
+                done.append(dict(name=name,entry=entry,owner=dict(key=key,owner=key[1],name=name),
+                                 audit=True,continued=True,same_instance_combined=name!=text))
+                trial.check_order(done,text=text)
+        for altered in (done[:2]+done[4:],done[:3]+done[4:],
+                        done[:2]+[dict(done[2],continued=False)],
+                        done[:4]+[dict(done[4],same_instance_combined=False)]):
+            with self.assertRaisesRegex(ValueError,'BOUND_SEQUENCE'):
+                trial.check_order(altered,text=text)
+        with self.assertRaisesRegex(ValueError,'BOUND_COUNT'):
+            trial.check_order(done)
 
     def test_clean_tickets_cannot_cross_branch_or_worker(self):
         from tools.service_validation.combined_review import clean_bindings

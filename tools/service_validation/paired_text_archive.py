@@ -75,6 +75,107 @@ class Window:
                     qualification_granted=False,yellow_elf=False)
 
 
+def declared_scope(read, profile, installation):
+    """Use the independently pinned service release for this archived eight-cycle protocol."""
+    from fault_injection.b3.service_model_manifest import service
+    from dcatpfi_tools import service_dedicated_worker as worker
+    from dcatpfi_tools.b3_public_names import service_public_names
+    from . import combined_trial, combined_review
+    import os
+    selected=service(check_request=True)
+    require(selected is not None and worker.combined()
+            and os.environ.get('DCAT_DEDICATED_DP')=='isolated-q4-2x1'
+            and selected.receipt['source']=='external','DECLARED_REPLAY_REQUIRED')
+    digest=selected.receipt['digest']
+    require(sha256(read('in/q4.model.json')).hexdigest()==digest
+            and read('in/model.sha256').decode().strip()==digest
+            and json.loads(read('check/model-release.json'))==selected.receipt,'DECLARED_REPLAY_RELEASE')
+    pre=json.loads(read('check/precheck.json'))
+    require(pre['software']['sha256']==installation and not pre['devices_used']
+            and not pre['plugin'] and not pre['trial'],'DECLARED_REPLAY_INSTALL')
+    names=cases.BOUND_NAMES
+    all_names=worker.scope()
+    text,=[n for n in all_names if worker.selected_text(n)]
+    aliases={r['internal_name']:k for k,r in service_public_names().items() if r['internal_name'] in all_names}
+    require(set(aliases)==set(all_names)=={*names,text}
+            and pre['variants']=={n:aliases[n] for n in names},'DECLARED_REPLAY_SCOPE')
+    specs=combined_trial.contracts(selected.package['contracts'], names, pre['variants'])
+    manifest=json.loads(read('check/producer-scope.json'))
+    require(manifest==dict(contracts=specs,manifest=digest,filter={},devices_used=False,
+                           qualification_granted=False),'DECLARED_REPLAY_OPERATIONS')
+    plans=combined_review.bound_plans(profile,json.loads(read('in/images.json')),
+                                      json.loads(read('check/bound-waves.json')))
+    return selected.receipt,text,aliases,{x['name']:x for x in specs},plans
+
+
+def review_declared(window):
+    """Replay each protocol independently, then reconcile the single service generation."""
+    from . import combined_trial, combined_review
+    from .paired_scope import wheel_software
+    from .paired_q4 import verify_grant
+    import zipfile
+    from pathlib import Path
+    doc,owners,api=window.doc,window.owners,window.view
+    release,text,aliases,specs,plans=declared_scope(window.raw,window.profile,window.installed)
+    actual=doc('starting')
+    with zipfile.ZipFile(io.BytesIO(window.raw('in/'+window.build['wheel']))) as wheel:
+        files,software=wheel_software(wheel)
+    require(software==window.installed and actual['argv']==window.pre['argv']
+            and actual['run']==owners.service and api['scheduler_sources']==window.pre['sources']
+            and api['dedicated'] and not api['bindings'] and api['model_release']==release
+            and owners.tp==((0,),(1,)) and owners.ep==(0,1) and all(
+                x['runtime']['runner']=='v2' and x['profile']=='q4' and x['capacity']==8
+                and x['prefix'] and x['eager'] and x['async_scheduling']
+                and 'dcatpfi_tools/service_dedicated_worker.py' in x['software']['loaded']
+                and all(files[k]==v for k,v in x['software']['loaded'].items())
+                for x in api['identity']),'DECLARED_REPLAY_IDENTITY')
+    grant=doc('permit-scope')
+    verify_grant(grant,None,'DECLARED_REPLAY_PERMIT')
+    require(set(grant['targets'])==set(aliases) and
+            grant['boots']==dict(zip(map(str,owners.members),owners.boots,strict=True))
+            and doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),'DECLARED_REPLAY_MEMBERS')
+    selected=doc('combined-scope')
+    require(set(selected)==set(specs),'DECLARED_REPLAY_SITES')
+    proofs={}
+    for name in specs:
+        sites=[s['sites'][name] for s in api['sites']]
+        proof=combined_trial.selection(sites,owners,api['identity'],name)
+        require(proof==selected[name] and proof['manifest']==release['digest'] and
+                {str(s['rank']):s['binding'] for s in sites}==grant['targets'][name],
+                'DECLARED_REPLAY_DRIFT')
+        proofs[name]=(sites,proof)
+    done=window.done['results']
+    require(len(done)==2*len(aliases),'DECLARED_REPLAY_TOTAL')
+    combined_trial.check_order(done,text=text)
+    for file in window.read('device/files.json'):
+        if file.endswith('-command.json'):
+            require(doc(file[:-len('-command.json')]).get('model_release')==release,
+                    'DECLARED_REPLAY_COMMAND')
+    cycles=[]
+    for i,entry in enumerate(done,1):
+        name,program=entry['name'],entry['entry']
+        public=aliases[name]
+        registry=program=='dcatpfi-registry'
+        label=('cfe-' if registry else 'dcat-')+public.split('.')[-1]
+        require(doc(label+'-result')==entry and entry['public']==public and
+                entry['owner']==doc(label+'-open')['active_key'],'DECLARED_REPLAY_ORDER')
+        if name==text:
+            row=pt.cycle(doc,window.views,grant,name,public,program,owners)
+            pt.audit(doc(label+'-paired-base-idle'),window.views)
+            row.update(variant=name,program=program,states_restored=row['state_restored'],
+                       restored_equal=[a==b for a,b in zip(entry['baseline'],entry['restored'],strict=True)])
+        else:
+            sites,proof=proofs[name]
+            row=combined_review.cycle(doc,window.views,grant,specs[name],registry,owners,
+                                      sites,proof,plans[name])
+        require(row['generation']==i and row['states_restored'],'DECLARED_REPLAY_RESTORE')
+        cycles.append(row)
+    require(len({op for r in cycles for op in r['operation']})==2*len(cycles),'DECLARED_REPLAY_GENERATION')
+    return dict(window.evidence(),model_release=release,cycles=cycles,
+                protocol='model.1',reviewer={m.__name__:sha256(Path(m.__file__).read_bytes()).hexdigest()
+                                            for m in (pt,combined_trial,combined_review)})
+
+
 def review(window):
     from fault_injection.b3.service_text_replica import NAMES
     permit=window.doc('permit-scope')
