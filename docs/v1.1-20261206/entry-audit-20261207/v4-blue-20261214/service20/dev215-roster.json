@@ -1,0 +1,852 @@
+{
+  "actions": 96,
+  "device_test": false,
+  "entries": {
+    "b3.row10.batch_scale_crowding": {
+      "alias": "pfi_quant_batch_scal_8de01d8b",
+      "operation": {
+        "gain": 1,
+        "mode": "shared_int8",
+        "primitive_id": "shared_activation_scale",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {
+            "module_glob": "*.self_attn.*"
+          },
+          "task": "q4-dp-queries"
+        },
+        {
+          "selection": {
+            "module_glob": "*.mlp.experts.routed_experts"
+          },
+          "task": "q4-ep-stack"
+        }
+      ],
+      "primary": 10,
+      "protocol": "q4-combined",
+      "public": "quant.batch_scale_crowding",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        10
+      ]
+    },
+    "b3.row10.scale_overestimate": {
+      "alias": "pfi_quant_scale_overestimate",
+      "operation": {
+        "gain": 64,
+        "mode": "requant_scale",
+        "primitive_id": "expanded_activation_scale",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {
+            "module_glob": "*.self_attn.*"
+          },
+          "task": "q4-dp-queries"
+        },
+        {
+          "selection": {
+            "module_glob": "*.mlp.experts.routed_experts"
+          },
+          "task": "q4-ep-stack"
+        }
+      ],
+      "primary": 10,
+      "protocol": "q4-combined",
+      "public": "quant.scale_overestimate",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        10
+      ]
+    },
+    "b3.row11.activation_requant": {
+      "alias": "pfi_quant_activation_requant",
+      "operation": {
+        "gain": 256,
+        "mode": "requant",
+        "primitive_id": "amplified_activation_encoding",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {
+            "module_glob": "*.self_attn.*"
+          },
+          "task": "q4-dp-queries"
+        },
+        {
+          "selection": {
+            "module_glob": "*.mlp.experts.routed_experts"
+          },
+          "task": "q4-ep-stack"
+        }
+      ],
+      "primary": 11,
+      "protocol": "q4-combined",
+      "public": "quant.activation_requant",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        11
+      ]
+    },
+    "b3.row12.vocabulary_collapse": {
+      "alias": "pfi_lm_head_vocabula_b585f578",
+      "operation": {
+        "gain": 256,
+        "mode": "vocabulary_int8",
+        "primitive_id": "vocabulary_int8",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-head"
+        }
+      ],
+      "primary": 12,
+      "protocol": "q4-dp-head",
+      "public": "lm_head.vocabulary_collapse",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        12
+      ]
+    },
+    "b3.row13.router_round": {
+      "alias": "pfi_moe_router_round",
+      "operation": {
+        "gain": 3,
+        "mode": "router_round",
+        "primitive_id": "router_round",
+        "semantic_version": "1.0.0"
+      },
+      "origins": [
+        {
+          "selection": {
+            "module_glob": "*.0.mlp.experts.routed_experts"
+          },
+          "task": "q4-ep-routes"
+        }
+      ],
+      "primary": 13,
+      "protocol": "q4-ep-routes",
+      "public": "moe.router_round",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        13
+      ]
+    },
+    "b3.row14.key_integer_quant.token_post": {
+      "alias": "pfi_kv_key_quant_int4_8e7b7d",
+      "operation": {
+        "gain": 16,
+        "mode": "key_post_int4",
+        "primitive_id": "key_post_int4",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-cache"
+        }
+      ],
+      "primary": 14,
+      "protocol": "q4-dp-cache",
+      "public": "kv.key_quant.int4.token_post",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        14
+      ]
+    },
+    "b3.row15.alias_write_loss": {
+      "alias": "pfi_attn_alias_write_loss",
+      "operation": {
+        "gain": 1,
+        "mode": "alias_lost_update",
+        "primitive_id": "alias_lost_update",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-cache"
+        }
+      ],
+      "primary": 15,
+      "protocol": "q4-dp-cache",
+      "public": "attention.alias_write_loss",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        15
+      ]
+    },
+    "b3.row16.visual_compute_precision": {
+      "alias": "pfi_vision_compute_precision",
+      "operation": {
+        "gain": 10,
+        "mode": "patch_truncate_fp16",
+        "primitive_id": "patch_truncate_fp16",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "visual"
+        }
+      ],
+      "primary": 16,
+      "protocol": "visual",
+      "public": "vision.compute_precision",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        16,
+        20,
+        32
+      ]
+    },
+    "b3.row17.spatial_padding": {
+      "alias": "pfi_vision_spatial_padding",
+      "operation": {
+        "gain": 15,
+        "mode": "patch_asymmetric",
+        "primitive_id": "patch_asymmetric",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "visual"
+        }
+      ],
+      "primary": 17,
+      "protocol": "visual",
+      "public": "vision.spatial_padding",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        17
+      ]
+    },
+    "b3.row18.norm_output": {
+      "alias": "pfi_norm_output_gain",
+      "operation": {
+        "gain": 256,
+        "mode": "norm_output",
+        "primitive_id": "norm_output",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-text"
+        }
+      ],
+      "primary": 18,
+      "protocol": "q4-dp-text",
+      "public": "norm.output_gain",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        18
+      ]
+    },
+    "b3.row19.accumulation_precision": {
+      "alias": "pfi_lm_head_accumula_be1655f3",
+      "operation": {
+        "gain": 32,
+        "mode": "reverse_bf16",
+        "primitive_id": "reverse_bf16",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-head"
+        }
+      ],
+      "primary": 19,
+      "protocol": "q4-dp-head",
+      "public": "lm_head.accumulation_precision",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        19
+      ]
+    },
+    "b3.row20.image_previous": {
+      "alias": "pfi_vision_image_previous",
+      "operation": {
+        "gain": 1,
+        "mode": "image_previous",
+        "primitive_id": "image_previous",
+        "semantic_version": "1.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "visual"
+        }
+      ],
+      "primary": 20,
+      "protocol": "visual",
+      "public": "vision.image_previous",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        20
+      ]
+    },
+    "b3.row20.input_buffer_swap": {
+      "alias": "pfi_proj_in_buffer_swap",
+      "operation": {
+        "gain": 1,
+        "mode": "previous",
+        "primitive_id": "adjacent_row_overwrite",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {
+            "module_glob": "*.self_attn.*"
+          },
+          "task": "q4-dp-queries"
+        },
+        {
+          "selection": {
+            "module_glob": "*.mlp.experts.routed_experts"
+          },
+          "task": "q4-ep-stack"
+        }
+      ],
+      "primary": 20,
+      "protocol": "q4-combined",
+      "public": "projection.input_buffer_swap",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        20
+      ]
+    },
+    "b3.row22.position_row_swap": {
+      "alias": "pfi_rope_position_row_swap",
+      "operation": {
+        "gain": 1,
+        "mode": "previous_position",
+        "primitive_id": "previous_position",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-text"
+        }
+      ],
+      "primary": 22,
+      "protocol": "q4-dp-text",
+      "public": "rope.position_row_swap",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        22
+      ]
+    },
+    "b3.row23.nonfinite_projection": {
+      "alias": "pfi_projection_nonfinite",
+      "operation": {
+        "gain": 1,
+        "mode": "output_inf",
+        "primitive_id": "output_inf",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-head"
+        }
+      ],
+      "primary": 23,
+      "protocol": "q4-dp-head",
+      "public": "projection.nonfinite",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        23
+      ]
+    },
+    "b3.row24.sampling_noise_bias": {
+      "alias": "pfi_sampling_repeat_counter",
+      "operation": {
+        "gain": 1,
+        "mode": "repeat_counter",
+        "primitive_id": "repeat_counter",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-roles"
+        }
+      ],
+      "primary": 24,
+      "protocol": "q4-dp-roles",
+      "public": "sampling.repeat_counter",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        24
+      ]
+    },
+    "b3.row26.attention_destination": {
+      "alias": "pfi_attention_destin_fdc252f5",
+      "operation": {
+        "gain": 1,
+        "mode": "attention_residual",
+        "primitive_id": "attention_residual",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-attention"
+        }
+      ],
+      "primary": 26,
+      "protocol": "q4-dp-attention",
+      "public": "attention.destination_misdirect",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        26
+      ]
+    },
+    "b3.row28.attention_denominator_proxy": {
+      "alias": "pfi_attn_denom_proxy",
+      "operation": {
+        "gain": 4,
+        "mode": "first_key_mass",
+        "primitive_id": "first_key_mass",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-attention"
+        }
+      ],
+      "primary": 28,
+      "protocol": "q4-dp-attention",
+      "public": "attention.denominator_proxy",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        28
+      ]
+    },
+    "b3.row3.activation_precision": {
+      "alias": "pfi_activation_swigl_614edeaf",
+      "operation": {
+        "gain": 1,
+        "mode": "gate_precision",
+        "primitive_id": "gate_precision",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-roles"
+        }
+      ],
+      "primary": 3,
+      "protocol": "q4-dp-roles",
+      "public": "activation.swiglu_precision",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        3
+      ]
+    },
+    "b3.row30.norm_variance_over": {
+      "alias": "pfi_norm_variance_over",
+      "operation": {
+        "gain": 64,
+        "mode": "variance_over",
+        "primitive_id": "variance_over",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-text"
+        }
+      ],
+      "primary": 30,
+      "protocol": "q4-dp-text",
+      "public": "norm.variance_over",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        30
+      ]
+    },
+    "b3.row30.norm_variance_under": {
+      "alias": "pfi_norm_variance_under",
+      "operation": {
+        "gain": 0.015625,
+        "mode": "variance_under",
+        "primitive_id": "variance_under",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-text"
+        }
+      ],
+      "primary": 30,
+      "protocol": "q4-dp-text",
+      "public": "norm.variance_under",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        30
+      ]
+    },
+    "b3.row31.scale_transfer_corruption": {
+      "alias": "pfi_quant_scale_tran_3e4f6207",
+      "operation": {
+        "gain": 0.00390625,
+        "mode": "transfer",
+        "primitive_id": "activation_multiplier",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {
+            "module_glob": "*.self_attn.*"
+          },
+          "task": "q4-dp-queries"
+        },
+        {
+          "selection": {
+            "module_glob": "*.mlp.experts.routed_experts"
+          },
+          "task": "q4-ep-stack"
+        }
+      ],
+      "primary": 31,
+      "protocol": "q4-combined",
+      "public": "quant.scale_transfer_corruption",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        31
+      ]
+    },
+    "b3.row32.visual_input_quant": {
+      "alias": "pfi_vision_input_quant",
+      "operation": {
+        "gain": 3,
+        "mode": "patch_input_e4m3fn",
+        "primitive_id": "patch_input_e4m3fn",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "visual"
+        }
+      ],
+      "primary": 32,
+      "protocol": "visual",
+      "public": "vision.input_quant",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        32
+      ]
+    },
+    "b3.row37.rounding_bias": {
+      "alias": "pfi_quant_rounding_bias",
+      "operation": {
+        "gain": 1,
+        "mode": "floor_fixed",
+        "primitive_id": "fixed_scale_floor",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {
+            "module_glob": "*.self_attn.*"
+          },
+          "task": "q4-dp-queries"
+        },
+        {
+          "selection": {
+            "module_glob": "*.mlp.experts.routed_experts"
+          },
+          "task": "q4-ep-stack"
+        }
+      ],
+      "primary": 37,
+      "protocol": "q4-combined",
+      "public": "quant.rounding_bias",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        37
+      ]
+    },
+    "b3.row38.communication_quant.entry": {
+      "alias": "pfi_comm_allreduce_q_fbda6ca2",
+      "operation": {
+        "gain": 8,
+        "mode": "local_int8_sum",
+        "primitive_id": "local_int8_sum",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-sum"
+        }
+      ],
+      "primary": 38,
+      "protocol": "q4-dp-sum",
+      "public": "comm.allreduce_quant.entry",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        38
+      ]
+    },
+    "b3.row39.accumulation_range": {
+      "alias": "pfi_matmul_accumulation_range",
+      "operation": {
+        "gain": 1,
+        "mode": "full_k_cancellation",
+        "primitive_id": "full_k_cancellation",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-head"
+        }
+      ],
+      "primary": 39,
+      "protocol": "q4-dp-head",
+      "public": "matmul.accumulation_range",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        39
+      ]
+    },
+    "b3.row40.kv_misdirect.in_block": {
+      "alias": "pfi_kv_misdirect_in_block",
+      "operation": {
+        "gain": 1,
+        "mode": "misdirect_kv",
+        "primitive_id": "misdirect_kv",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-cache"
+        }
+      ],
+      "primary": 40,
+      "protocol": "q4-dp-cache",
+      "public": "kv.misdirect.in_block",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        40
+      ]
+    },
+    "b3.row41.kv_tail_corruption": {
+      "alias": "pfi_kv_tail_corrupt",
+      "operation": {
+        "gain": 32,
+        "mode": "tail_column",
+        "primitive_id": "tail_column",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-cache"
+        }
+      ],
+      "primary": 41,
+      "protocol": "q4-dp-cache",
+      "public": "kv.tail_corruption",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        41
+      ]
+    },
+    "b3.row6.position_clip": {
+      "alias": "pfi_rope_position_clip",
+      "operation": {
+        "gain": 4096,
+        "mode": "position_clip",
+        "primitive_id": "position_clip",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-text"
+        }
+      ],
+      "primary": 6,
+      "protocol": "q4-dp-text",
+      "public": "rope.position_clip",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        6
+      ]
+    },
+    "b3.row7.expert_overflow": {
+      "alias": "pfi_moe_expert_overflow",
+      "operation": {
+        "gain": 1,
+        "mode": "expert_overflow",
+        "primitive_id": "expert_overflow",
+        "semantic_version": "1.0.0"
+      },
+      "origins": [
+        {
+          "selection": {
+            "module_glob": "*.0.mlp.experts.routed_experts"
+          },
+          "task": "q4-ep-routes"
+        }
+      ],
+      "primary": 7,
+      "protocol": "q4-ep-routes",
+      "public": "moe.expert_overflow",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        7
+      ]
+    },
+    "b3.row7.mlp_contribution_loss": {
+      "alias": "pfi_mlp_contribution_loss",
+      "operation": {
+        "gain": 2,
+        "mode": "mlp_rows",
+        "primitive_id": "mlp_rows",
+        "semantic_version": "3.0.0"
+      },
+      "origins": [
+        {
+          "selection": {},
+          "task": "q4-dp-roles"
+        }
+      ],
+      "primary": 7,
+      "protocol": "q4-dp-roles",
+      "public": "mlp.contribution_loss",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        7
+      ]
+    },
+    "b3.row9.quant_saturation": {
+      "alias": "pfi_quant_saturation",
+      "operation": {
+        "gain": 0.00390625,
+        "mode": "saturation",
+        "primitive_id": "activation_scale_contraction",
+        "semantic_version": "2.0.0"
+      },
+      "origins": [
+        {
+          "selection": {
+            "module_glob": "*.self_attn.*"
+          },
+          "task": "q4-dp-queries"
+        },
+        {
+          "selection": {
+            "module_glob": "*.mlp.experts.routed_experts"
+          },
+          "task": "q4-ep-stack"
+        }
+      ],
+      "primary": 9,
+      "protocol": "q4-combined",
+      "public": "quant.saturation",
+      "recovery": "ONLINE_CHECK_REQUIRED",
+      "sources": [
+        9
+      ]
+    }
+  },
+  "excluded": [
+    {
+      "internal": "b3.row2.weight_requant",
+      "reason": "JOINT_DISCOVERY_ONLY",
+      "task": "q4-dp-persistent"
+    },
+    {
+      "internal": "b3.row21.weight_scale_corruption",
+      "reason": "JOINT_DISCOVERY_ONLY",
+      "task": "q4-dp-persistent"
+    },
+    {
+      "internal": "b3.row21.weight_scale_corruption",
+      "reason": "JOINT_DISCOVERY_ONLY",
+      "task": "q4-dp-scales"
+    },
+    {
+      "internal": "b3.row2.expert_i4_code_offset",
+      "reason": "JOINT_DISCOVERY_ONLY",
+      "task": "q4-ep-resident-codes"
+    },
+    {
+      "internal": "b3.row21.weight_scale_corruption",
+      "reason": "JOINT_DISCOVERY_ONLY",
+      "task": "q4-ep-resident-scales"
+    }
+  ],
+  "names": 32,
+  "permission": false,
+  "previous": 44,
+  "primary_rows": [
+    3,
+    6,
+    7,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    22,
+    23,
+    24,
+    26,
+    28,
+    30,
+    31,
+    32,
+    37,
+    38,
+    39,
+    40,
+    41
+  ],
+  "profiles": 14,
+  "qualification_granted": false,
+  "reference_check": {
+    "cfe_sha256": "7acaf4a3fdab51b728e84e44d012be1d30e5e963f3963e77e7ffaea79370b2c4",
+    "checker_sha256": "18dc24b2f5508890aafa4df654893615537bfccecbdd04c5f1f040370e710592",
+    "client_sha256": "f24cb8ecd3ea2e28d0d0ef696b6bf6f01c82c8fb8921249c799438bd75d20c27",
+    "commands_sha256": "3d00116ac3daf4acdffbf75ef064fbcd9174ee644e575b613e4af93b834d277a",
+    "model_sha256": "d4ae4a8f670ae5057b3ebd4f3084a4a9e2a25799954cf6e4651232e8433b4980",
+    "tests": {
+      "binding-regression.json": "14b2e3544eddcbe4864d8025fab7712f2dedd748de65975f62d772fe8c5e4e5b",
+      "delta-regression.json": "e8235f80f5c9d87f5038571612619f60a8f7d9ba85c1915718dd310424b2f446",
+      "roster-regression.json": "1b17c1414fab3fefd31f8f91b18f6b7a483e35cfeee6ca4e11e4eeb8831c6e90"
+    },
+    "wheel_sha256": "ea70ceba2c99274f4ae774b8a42e621d7d63640c0bbb332c08fb9ca459e46ea7"
+  },
+  "schema": "model.1.review-delta.1",
+  "source_history": {
+    "name": "paired-binding-dev179.json",
+    "sha256": "d741b92af613eaee24410998b75d21a1a415d70444b45fbf9df82b54fce187bf"
+  }
+}
