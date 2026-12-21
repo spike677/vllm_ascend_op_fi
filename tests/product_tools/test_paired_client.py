@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 from unittest import TestCase
 from unittest.mock import patch
 import zipfile
@@ -106,6 +108,25 @@ class Client(TestCase):
         with self.assertRaisesRegex(ValueError,'COLLECT_ARCHIVE'):
             client.run(self.options(dest,'--public',rows[0]['public'],'--run','x','--serve-argv','absent',
                                     action='audit'))
+
+    def test_preflight_does_not_import_inference_or_service_control(self):
+        client_file=self.base/'preflight.pyz'
+        build(Path(__file__).resolve().parents[2]/'tools/service_validation',client_file)
+        # Use only the product from this test's interpreter and the standalone
+        # client. Even a development host with torch installed must pass.
+        script="""import runpy, sys
+root=sys.argv.pop(1)
+sys.path.insert(0, root)
+sys.modules.update(dict.fromkeys(('torch','vllm','dcatpfi_tools.service_dedicated_worker')))
+sys.argv=sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+        env={k:v for k,v in os.environ.items() if not k.upper().startswith(('PYTHON','DCAT','VLLM'))}
+        observed=subprocess.run([sys.executable,'-I','-B','-S','-c',script,
+            str(Path(worker.__file__).resolve().parents[1]),str(client_file),'check-model','--help'],
+            cwd=self.base,env=env,capture_output=True,timeout=45)
+        self.assertEqual(observed.returncode,0,observed.stderr[-600:])
+        self.assertIn(b'--expected-sha256',observed.stdout)
 
     def test_client_splits_wheel_and_validation(self):
         root=Path(__file__).resolve().parents[2]/'tools/service_validation'
