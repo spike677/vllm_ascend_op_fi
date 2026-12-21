@@ -135,9 +135,7 @@ class Inventory(local.Inventory):
         require(names in (TRANSIENT, SCALES, local.PERSISTENT) and names
                 and cache.profile == 'q4' and runner.batch_sharder is None
                 and identity['runtime'] == deployment(runner), 'QSA_REPLICA_SCOPE')
-        self.source_evidence = {} if names==TRANSIENT else None
-        # Reader review is distinct from runner provenance. Do not turn a
-        # scheduler comment into a pending QMM/borrowed-input review.
+        # Provenance belongs to the member's evidence, not the shared route.
         runner_evidence={}
         self.signature = runner_signature(runner,evidence=runner_evidence)
         self.execute,self.prepare = runner.execute_model,runner.prepare_inputs
@@ -160,7 +158,7 @@ class Inventory(local.Inventory):
         require(name in TRANSIENT + local.PERSISTENT and self.runner.execute_model == self.execute and
                 self.runner.prepare_inputs == self.prepare and
                 env['runtime'] == deployment(self.runner), 'QSA_REPLICA_CHANGED')
-        self.check_entry(target.scope)
+        self.check_entry(target.scope,install=True)
         self.current(target.scope)
         facts = dict(target.facts)
         check_local_variant(self.runner, PROFILES['q4'], name, target, env['runtime'], facts)

@@ -2,6 +2,7 @@
 from collections import Counter
 from dataclasses import dataclass
 import hashlib
+import inspect
 from pathlib import Path
 import sys
 import threading
@@ -73,20 +74,28 @@ class Readers:
     reusable: bool
     source: str | None
     binding: tuple = ()
+    upstream: dict | None = None
+    single_site: bool = False
 
     def describe(self):
-        if self.binding:
+        if self.binding and not self.single_site:
             # The paired adapter reports actual production events separately.
             # Neither a source digest nor the hotpath capability is an entry trace.
             return dict(hot=self.hot,shared_eligible=self.reusable,fused=False,
                         entry_observed=False)
-        # Frozen single-site swap reports still use the original source hint.
+        if self.single_site:
+            # This becomes part of the shared dispatch and its authorization
+            # witness. Source measurements belong in the member report only.
+            return dict(adapter='qsa-input.1', entry_observed=False, hot=self.hot,
+                        shared_eligible=self.reusable, fused=False, index=OWNER+'.indexer.index_qk_proj')
+        # Frozen single-site replay records retain their original source hint.
         return dict(adapter='qsa-input.1', qsa=self.source, branch=PATHS[self.source], hot=self.hot,
                     shared_eligible=self.reusable, fused=False, index=OWNER+'.indexer.index_qk_proj')
 
     def current(self):
         if self.binding:
-            require(all(a is b for a,b in zip(_binding(self.owner,self.qsa),self.binding,strict=True)),
+            current=_binding(self.owner,self.qsa,wrapped=self.single_site)
+            require(all(a is b for a,b in zip(current,self.binding,strict=True)),
                     'QSA_ENTRY_CHANGED')
         require(_separate(self.owner, self.main) is self.index and
                 self.qsa.use_qsa_hotpath is self.capability and self.capability() is self.hot
@@ -114,7 +123,7 @@ def review_sources(evidence=None):
         for name, expected in SOURCES.items():
             observe_source(sys.modules[name], name, (expected,), evidence)
         return qsa,source,tuple(sys.modules[k] for k in SOURCES)
-    # Other roles retain their original protocol until separately migrated.
+    # Frozen R0 comparator only. Runtime adapters pass an evidence record.
     source = _digest(qsa)
     require(source in PATHS, 'QSA_SOURCE_UNREVIEWED')
     for name, expected in SOURCES.items():
@@ -125,45 +134,72 @@ def review_sources(evidence=None):
 def inspect_readers(runner, target):
     """Inspect actual loaded owners at resolve and both admission fences. No device writes."""
     # This legacy adapter owns the forward wrapper and verifies its own pins.
-    return readers_at(runner,target,OWNER,review_sources(),pin_forward=False)
+    evidence={}
+    return readers_at(runner,target,OWNER,review_sources(evidence),pin_forward=False,upstream_evidence=evidence)
 
 
-def _binding(owner, qsa):
+def _binding(owner, qsa, *, wrapped=False):
     # The same function rebound to another layer would pass a function-only
     # check, yet run with a different projection pair and reader prefix.
     main = getattr(owner,'forward',None)
+    if wrapped and getattr(main,'_d032_v2',False):
+        # QsaInputSwap additionally checks this wrapper's exact pin per call.
+        main=getattr(main,'__wrapped__',None)
     index = getattr(owner.indexer,'forward',None)
     require(callable(main) and getattr(main,'__self__',None) is owner and
             callable(index) and getattr(index,'__self__',None) is owner.indexer,'QSA_ENTRY_CHANGED')
-    return (main.__func__, owner.indexer, index.__func__, qsa.can_reuse_qsa_dynamic_quant,
-            qsa.prepare_qsa_dynamic_quant, qsa.can_share_qsa_quant_input)
+    helpers=(qsa.can_reuse_qsa_dynamic_quant,qsa.prepare_qsa_dynamic_quant,qsa.can_share_qsa_quant_input)
+    require(all(map(callable,helpers)),'QSA_BINDING')
+    return (main.__func__, owner.indexer, index.__func__, *helpers)
 
 
-def readers_at(runner,target,path,reviewed,*,pin_forward=True):
+def check_call(method,name):
+    layer,x=object(),object()
+    try:
+        bound=inspect.signature(method).bind(layer,x)
+    except (TypeError,ValueError) as exc:
+        raise ValueError('QSA_CALL_'+name) from exc
+    require(not inspect.iscoroutinefunction(method) and bound.arguments.get('layer') is layer
+            and bound.arguments.get('x') is x,'QSA_CALL_'+name)
+
+
+def readers_at(runner,target,path,reviewed,*,pin_forward=True,upstream_evidence=None):
     owner = runner.model.get_submodule(path)
     side = _separate(owner, target)
     qsa,source,dependencies=reviewed
     cap, prep, hw, quant, methods, upstream = dependencies
     require(type(owner) is qsa.AscendQwen4ExpQSAAttention and
             owner.forward.__func__ is qsa.AscendQwen4ExpQSAAttention.forward and
+            owner.forward.__self__ is owner and
             owner.forward.__func__.__globals__ is vars(qsa) and
             type(owner.indexer) is qsa.AscendQSAIndexer and qsa.upstream_qsa is upstream
             and qsa.can_reuse_qsa_dynamic_quant is prep.can_reuse_qsa_dynamic_quant
             and qsa.prepare_qsa_dynamic_quant is prep.prepare_qsa_dynamic_quant
             and qsa.can_share_qsa_quant_input is prep.can_share_qsa_quant_input, 'QSA_BINDING')
+    binding=_binding(owner,qsa)
+    require(binding[2] is qsa.AscendQSAIndexer.forward,'QSA_INDEX_ENTRY')
     for obj in (target, side):
         method = obj.quant_method
         scheme = method.quant_method
         require(type(method) is methods.AscendLinearMethod and
-                method.apply.__func__ is methods.AscendLinearMethod.apply and
+                method.apply.__self__ is method and method.apply.__func__ is methods.AscendLinearMethod.apply and
                 type(scheme) is quant.AscendW8A8DynamicLinearMethod and
+                scheme.apply.__self__ is scheme and
                 scheme.apply.__func__ is quant.AscendW8A8DynamicLinearMethod.apply and
                 scheme.act_quant_type == torch.int8, 'QSA_METHOD')
+        if not pin_forward:
+            check_call(method.apply,'apply')
+        else:
+            check_call(scheme.apply,'apply')
+            check_call(getattr(scheme,'prepare_input_for_overlap',None),'prepare_input_for_overlap')
+    if not pin_forward:
+        require(isinstance(getattr(qsa,'PreparedLinearInput',None),type),'QSA_PACKET_TYPE')
     fn, hot = capability_state(qsa, cap, hw)
     eligible = prep.can_reuse_qsa_dynamic_quant(target, side)
     require(type(eligible) is bool, 'QSA_SHARE_UNKNOWN')
     return Readers(owner=owner, main=target, index=side, qsa=qsa, capability=fn,
-                   hot=hot, reusable=eligible, source=source, binding=_binding(owner, qsa) if pin_forward else ())
+                   hot=hot, reusable=eligible, source=source, binding=binding,
+                   upstream=upstream_evidence, single_site=not pin_forward)
 
 
 def _stream():
@@ -339,5 +375,8 @@ class QsaInputSwap(SqueezeV2):
         super().detach()
 
     def report(self):
-        return dict(super().report(), dispatch=self.plan.describe(), readers_verified=dict(self.events),
+        result=dict(super().report(), dispatch=self.plan.describe(), readers_verified=dict(self.events),
                     recovery_required=self.storage_uncertain)
+        if self.plan.upstream is not None:
+            result['upstream']=self.plan.upstream
+        return result

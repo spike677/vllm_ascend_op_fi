@@ -5,7 +5,6 @@ limited to an explicit complete selection of the two QSA readers per layer.
 Experts and merged QKV are not partial substitutes for those readers.
 """
 from dataclasses import dataclass
-import inspect
 
 import torch
 
@@ -17,7 +16,7 @@ from .service_projection_dispatch import BoundDispatch, adapter, selection
 from .service_projection_events import ProductionStep, require
 from .service_projection_readers import ReaderStep
 from .service_projection_plan import producer_binding
-from .service_qsa_input import readers_at, review_sources
+from .service_qsa_input import check_call, readers_at, review_sources
 from .service_qsa_production import QsaProduction
 from .service_worker import Binding, RECIPES, trial_checks
 from .target_filter import select
@@ -67,7 +66,7 @@ def reviewed_layers(runner,identity,cache,get_format,evidence=None):
 def separate_layers(runner,identity,cache,get_format,evidence=None):
     """Called after the deployment-specific admission check."""
     refs=paths(cache)
-    audited=review_sources(evidence)
+    audited=review_sources({} if evidence is None else evidence)
     cfg=cache.geometry
     hidden=cfg['hidden_size']
     side_width=(cfg['indexer_n_heads']+cfg['indexer_kv_heads'])*cfg['indexer_head_dim']
@@ -116,19 +115,10 @@ def producer_methods(layers,framework):
     return tuple(pinned)
 
 
-def check_call(method,name):
-    layer,x=object(),object()
-    try:
-        bound=inspect.signature(method).bind(layer,x)
-    except (TypeError,ValueError) as exc:
-        raise ValueError('QSA_CALL_'+name) from exc
-    require(bound.arguments.get('layer') is layer and bound.arguments.get('x') is x,'QSA_CALL_'+name)
-
-
 class Inventory:
     """One generation, shared references and one owner ticket per contract."""
     method = METHOD
-    source_evidence = None
+    qsa_entry = False
     bind_layers = staticmethod(reviewed_layers)
 
     snapshot_cohorts = (PERSISTENT,)
@@ -136,17 +126,19 @@ class Inventory:
     def __init__(self,runner,identity,cache,ops,*,names=NAMES,weight_layers=None):
         self.runner,self.identity,self.cache=runner,identity,cache
         self.epoch=identity['boot']
-        evidence=self.source_evidence if self.source_evidence is not None else (
-            {} if any(n in NAMES for n in names) else None)
+        evidence={}
         self.layers=self.bind_layers(runner,identity,cache,ops.get_npu_format,evidence)
-        if evidence is not None:
-            self.entry_methods=producer_methods(self.layers,cache.producer_binding['framework'])
-        self.source_evidence=evidence
-        self.reader_review_pending=bool(evidence and evidence.get('unverified'))
+        resident=names in self.snapshot_cohorts
+        # Restart inventories also support a metadata-only comparison. The
+        # restart writer has a separate device/reader fence. Snapshot sessions
+        # must prove their ordinary QMM hooks before permit and before attach.
+        self.entry_methods=None if resident else producer_methods(self.layers,cache.producer_binding['framework'])
+        self.qsa_entry=True
+        self.reader_review_pending=not self.layers or any(not plan.reusable or plan.main is plan.index
+                                                         for plan,_,_ in self.layers)
         self.targets={}
         self.ops=ops
         self.site=cache.prefix+'.*.self_attn.*'
-        resident=names in self.snapshot_cohorts
         require(resident or names in (NAMES,READERS,NAMES+READERS),'COHORT')
         if weight_layers is not None:
             require(resident and any(CONTRACTS[n].mode=='weight' for n in names)
@@ -190,27 +182,29 @@ class Inventory:
             facts=dict(site=self.site,role='projection',method=self.method,dispatch=dispatch,
                        tp=identity['tp'],rank=identity['rank'],
                        ownership=owners,witness=witness,ticket=scope.ticket)
-            if name in NAMES:
-                facts['upstream']=evidence
+            facts['upstream']=evidence
             self.targets[name]=Target(self,scope,facts)
 
-    def check_entry(self,scope):
+    def check_entry(self,scope,*,install=False):
         # Other adapters supply their own admission and share only resolve().
         # Readiness to install new hooks is not a precondition for rollback.
-        if self.source_evidence is None:
+        if not self.qsa_entry:
             return
-        if scope.name in NAMES:
-            for scheme,key,fn in self.entry_methods:
-                current=getattr(scheme,key,None)
-                require(callable(current) and not hasattr(current,'_d032_v2'),'D032_BUSY')
-                require(current==fn,'QSA_PRODUCER_CHANGED')
-            for entry in ('producer','consumer'):
-                op=self.cache.producer_binding['framework'][entry]
-                require(callable(getattr(self.ops,op,None)),'QSA_OPERATOR_'+op)
-        else:
-            # Borrowed inputs and consumer multipliers in the mixed cohort
-            # still require their independent reader review.
+        if scope.name not in NAMES:
             require(not self.reader_review_pending,'QSA_READER_REVIEW_REQUIRED')
+        framework=self.cache.producer_binding['framework']
+        if self.entry_methods is None:
+            require(scope.name in PERSISTENT,'QSA_READER_REVIEW_REQUIRED')
+            if not install:
+                return
+            self.entry_methods=producer_methods(self.layers,framework)
+        for scheme,key,fn in self.entry_methods:
+            current=getattr(scheme,key,None)
+            require(callable(current) and not hasattr(current,'_d032_v2'),'D032_BUSY')
+            require(current==fn,'QSA_PRODUCER_CHANGED')
+        for entry in ('producer','consumer'):
+            op=framework[entry]
+            require(callable(getattr(self.ops,op,None)),'QSA_OPERATOR_'+op)
 
     def current(self,scope):
         self.cache.check_generation(self.runner,self.identity,self.epoch)
@@ -222,7 +216,7 @@ class Inventory:
 
     def resolve(self,name,boots):
         target=self.targets[name]
-        self.check_entry(target.scope)
+        self.check_entry(target.scope,install=True)
         self.current(target.scope)
         facts=dict(target.facts)
         ident=self.identity
@@ -252,7 +246,7 @@ class Session(QsaProduction):
         require(inv.runner is runner and inv.ops is ops and spec is RECIPES[scope.name],
                 'RUNNER_CHANGED')
         from .service_qsa_production import _stream
-        inv.check_entry(scope)
+        inv.check_entry(scope,install=True)
         dispatch=self.dispatch_type(inv.cache,runner,inv.identity,inv.epoch,scope.name,
                                scope.ticket,measure=measure,target=target,current_stream=_stream)
         super().__init__(dispatch,ops)
