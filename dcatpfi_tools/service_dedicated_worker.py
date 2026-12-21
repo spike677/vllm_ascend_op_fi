@@ -132,17 +132,18 @@ def v41_queries():
 # Local protocols share a single dedicated transaction. A legacy dedicated
 # task stores its sole adapter in _dcat_text. Declared services pin each one.
 _LOCAL_INVENTORIES={'q4-dp-text':'_dcat_text','q4-dp-cache':'_dcat_cache','q4-dp-roles':'_dcat_roles',
-                    'q4-dp-head':'_dcat_head','q4-dp-attention':'_dcat_attention'}
+                    'q4-dp-head':'_dcat_head','q4-dp-attention':'_dcat_attention',
+                    'visual':'_dcat_visual'}
 
 
 def selected_local(name):
     """Return the installed local protocol. Neither a grant nor a task selector."""
     from fault_injection.b3.service_catalogue import (CONTRACTS,NORM,ROTARY,MAIN_CACHE,ALIAS,
                                                      GATE,MLP,SAMPLING,VOCAB,ORDER,NONFINITE,RANGE,VOCAB_NAME,
-                                                     DESTINATION,KEY_MASS)
+                                                     DESTINATION,KEY_MASS,PATCH)
     head_roles=(VOCAB,ORDER,NONFINITE,RANGE)
     contract=CONTRACTS.get(name)
-    if contract is None or contract.role not in (NORM,ROTARY,MAIN_CACHE,ALIAS,GATE,MLP,SAMPLING,DESTINATION,KEY_MASS,*head_roles):
+    if contract is None or contract.role not in (NORM,ROTARY,MAIN_CACHE,ALIAS,GATE,MLP,SAMPLING,DESTINATION,KEY_MASS,PATCH,*head_roles):
         return None
     selected=selected_service()
     if selected is None:
@@ -151,6 +152,9 @@ def selected_local(name):
     if role in (MAIN_CACHE,ALIAS):
         from fault_injection.b3.service_cache_replica import DECLARED as allowed
         protocol='q4-dp-cache'
+    elif role==PATCH:
+        allowed=PATCH_NAMES
+        protocol='visual'
     elif role in (DESTINATION,KEY_MASS):
         from fault_injection.b3.service_attention_replica import NAMES as allowed
         protocol='q4-dp-attention'
@@ -172,10 +176,10 @@ def selected_local(name):
     if role in head_roles:
         require(contract.persistent==(name==VOCAB_NAME) and rule is None
                 and consumer==role.reader(selected.receipt['profile']),'DECLARED_HEAD_READER')
-    elif role==SAMPLING:
-        # Sampler is unique per runner, not one per decoder layer.
+    elif role in (SAMPLING,PATCH):
+        # These roles bind once per runner, outside the decoder axis.
         require(not contract.persistent and rule is None and consumer==role.reader(selected.receipt['profile']),
-                'DECLARED_SAMPLER_READER')
+                'DECLARED_PATCH_READER' if role==PATCH else 'DECLARED_SAMPLER_READER')
     else:
         require(not contract.persistent and rule and rule['reader']==consumer,
                 'DECLARED_TEXT_READER')
@@ -228,7 +232,9 @@ def local_adapter(name=None):
     if not task:
         require(dp_text(),'DEDICATED_LOCAL_TASK')
         task=os.environ.get('DCAT_DEDICATED_TASK')
-    if task=='q4-dp-head':
+    if task=='visual':
+        from fault_injection.b3 import service_visual_site as adapter
+    elif task=='q4-dp-head':
         from fault_injection.b3 import service_head_replica as adapter
     elif task=='q4-dp-sum':
         from fault_injection.b3 import service_tp_replica as adapter
@@ -287,7 +293,7 @@ def scope():
             from fault_injection.b3.service_local_roles import NAMES as LOCAL
             from fault_injection.b3.service_head_replica import NAMES as HEAD
             from fault_injection.b3.service_attention_replica import NAMES as ATTENTION
-            local=tuple(n for n in (*NAMES,*DECLARED,*LOCAL,*HEAD,*ATTENTION) if selected_local(n))
+            local=tuple(n for n in (*NAMES,*DECLARED,*LOCAL,*HEAD,*ATTENTION,*PATCH_NAMES) if selected_local(n))
             return combined_names()+local+tuple(n for n in ROUTE_NAMES if selected_route(n))
         return combined_names()
     if dp_text():
@@ -623,7 +629,8 @@ class DedicatedWorker:
                     from fault_injection.b3.service_local_roles import Inventory as LocalInventory
                     self._dcat_roles=LocalInventory(self.model_runner,row['identity'])
                     from fault_injection.b3.service_attention_replica import Inventory as AttentionInventory
-                    optional={'q4-dp-attention':AttentionInventory}
+                    from fault_injection.b3.service_visual_site import Inventory as ImageInventory
+                    optional={'q4-dp-attention':AttentionInventory,'visual':ImageInventory}
                     if paired_layout()==('q4',2):
                         from fault_injection.b3.service_head_replica import Inventory as HeadInventory
                         optional['q4-dp-head']=HeadInventory
