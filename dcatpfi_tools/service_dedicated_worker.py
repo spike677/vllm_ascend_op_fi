@@ -153,6 +153,34 @@ def selected_local(name):
     return protocol
 
 
+def selected_route(name):
+    """Routing is a grouped reader, not a projection producer or a text task."""
+    from fault_injection.b3.service_catalogue import OVERFLOW_NAME, ROUTING_NAME
+    if name not in (OVERFLOW_NAME,ROUTING_NAME):
+        return None
+    release=selected_service()
+    if release is None:
+        return None
+    role=CONTRACTS[name].role
+    rule=release.roles['roles'].get(role.key)
+    require(rule and rule['family']=='decoder' and rule['reader']==release.readers[role.consumer]
+            and not CONTRACTS[name].persistent,'DECLARED_ROUTE_READER')
+    return 'q4-ep-routes'
+
+
+def route_inventory(worker,identity,cache,ops):
+    from fault_injection.b3 import service_layer_roles as roles
+    from fault_injection.b3 import service_expert_binding as routes
+    from .service_ep_route_call import RouteLayers
+    inv=routes.Inventory(worker.model_runner,identity,cache,ops,names=routes.ROUTE_NAMES,
+                         ep_reader=RouteLayers,ep_layers=True)
+    _,axis=roles.text_axis(worker.model_runner,identity['profile'])
+    require(all(selected_route(name) and
+                roles.paths(identity['profile'],CONTRACTS[name].role,axis)==tuple(s.path for s in inv.layers)
+                for name in routes.ROUTE_NAMES),'DECLARED_ROUTE_AXIS')
+    return inv
+
+
 def selected_text(name):
     return selected_local(name)=='q4-dp-text'
 
@@ -226,7 +254,9 @@ def scope():
         if selected is not None:
             from fault_injection.b3.service_text_replica import NAMES
             from fault_injection.b3.service_cache_replica import DECLARED
-            return combined_names()+tuple(n for n in (*NAMES,*DECLARED) if selected_local(n))
+            from fault_injection.b3.service_expert_binding import ROUTE_NAMES
+            local=tuple(n for n in (*NAMES,*DECLARED) if selected_local(n))
+            return combined_names()+local+tuple(n for n in ROUTE_NAMES if selected_route(n))
         return combined_names()
     if dp_text():
         check_paired_mode()
@@ -558,6 +588,12 @@ class DedicatedWorker:
                     from fault_injection.b3.service_cache_replica import Inventory as CacheInventory
                     self._dcat_text=TextInventory(self.model_runner,row['identity'])
                     self._dcat_cache=CacheInventory(self.model_runner,row['identity'])
+                    try:
+                        inv=self._dcat_producers
+                        self._dcat_routes=route_inventory(self,row['identity'],inv.cache,inv.ops)
+                    except (ValueError, RuntimeError, TypeError, AttributeError, KeyError, IndexError) as exc:
+                        self._dcat_route_error=type(exc).__name__+' '+str(exc)[:124]
+                        self._dcat_routes=None
                 if stage=='identity' and (ep_layers() or (dp_queries() and not snapshot_task())):
                     from .service_combined import startup
                     row['combined_startup']=startup(self)
@@ -573,6 +609,12 @@ class DedicatedWorker:
                         local=[n for n in requested if selected_local(n)==protocol]
                         if local:
                             row['sites'].update(getattr(self,attr).discovery(local))
+                    routed=[n for n in requested if selected_route(n)]
+                    if routed:
+                        if self._dcat_routes is None:
+                            row['sites'].update({n:dict(reason=self._dcat_route_error) for n in routed})
+                        else:
+                            row['sites'].update(self._dcat_routes.discovery(routed,data['boots']))
                     for name in requested:
                         if name in row['sites']:
                             continue
@@ -672,9 +714,10 @@ class DedicatedWorker:
         obj = getattr(self,'_dcat_binding',None)
         local_protocol=selected_local(name)
         text_task = os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-text' or bool(local_protocol)
-        if text_task:
+        route=selected_route(name)
+        planned=bool(text_task or route)
+        if planned:
             from fault_injection.b3.service_text_plan import TextSession
-        planned = text_task
         enabling = stamp['action']=='enable'
         row = dict(**stamp,rank=rank,engine=group['engine'],boot=x['boot'],stage=stage,
                    operation=data['operation'],name=name,site=data['site'],ok=True)
@@ -693,10 +736,10 @@ class DedicatedWorker:
             journal=enabling and snapshot_task()
             previous=getattr(self,'_dcat_dp_sequence',None)
             self._dcat_dp_sequence=transition(previous,stage,data['operation'],journal)
-            if combined() and not text_task and stage in ('drained','applied','rolled_back'):
+            if combined() and not planned and stage in ('drained','applied','rolled_back'):
                 obj = _combined_step(self, stage, data, row)
             elif stage in ('budget','drained','reserved','applied'):
-                bound = obj.binding if text_task and isinstance(obj, TextSession) else obj
+                bound = obj.binding if planned and isinstance(obj, TextSession) else obj
                 if enabling:
                     # A returned admission refusal is definite. Transport errors
                     # and identity loss propagate without a second dispatch.
@@ -707,7 +750,8 @@ class DedicatedWorker:
                             ProducerBinding=projection_adapter().ProducerBinding
                             if grouped():
                                 ProducerBinding=projection_adapter().GroupedBinding
-                            facts,module,adapter=self._dcat_producers.resolve(name,data['boots'])
+                            source=self._dcat_routes if route else self._dcat_producers
+                            facts,module,adapter=source.resolve(name,data['boots'])
                             require(facts['site']==data['site'] and facts['permit']==data['permit']
                                     and facts['witness']==data['witnesses'][str(rank)],
                                     'PRODUCER_SELECTION_DRIFT')
@@ -722,10 +766,10 @@ class DedicatedWorker:
                         else:
                             facts,module,adapter = trial(runner,x,name,data,members)
                         if stage == ('budget' if journal else 'drained'):
-                            prior_text = obj if text_task else None
+                            prior_session = obj if planned else None
                             if obj is not None:
                                 obj.audit()
-                            if (bound is None or text_task and not isinstance(obj,TextSession)
+                            if (bound is None or planned and not isinstance(obj,TextSession)
                                     or bound.target is not module or bound.adapter is not adapter):
                                 if producers() and not text_task:
                                     obj=ProducerBinding(runner,module,torch_npu)
@@ -734,10 +778,10 @@ class DedicatedWorker:
                                                    role=CONTRACTS[name].role)
                                     obj.site=facts['site']
                                 bound=obj
-                            if text_task:
+                            if planned:
                                 obj = TextSession.select(name, obj)
-                                if prior_text is not None and obj.binding is not getattr(prior_text,'binding',None):
-                                    prior_text.transfer_idle(obj,stamp['generation'])
+                                if prior_session is not None and obj.binding is not getattr(prior_session,'binding',None):
+                                    prior_session.transfer_idle(obj,stamp['generation'])
                             self._dcat_binding=obj
                         require(bound is not None and bound.target is module and bound.adapter is adapter,
                                 'BINDING_CHANGED')

@@ -128,8 +128,14 @@ class LocalControl:
                 chunks = [b'{"exit_code":5,"code":"SERVICE_RESPONSE_LIMIT_CHECK_STATUS"}\n']
                 held=(getattr(self.controller,'resident',False) is True
                       and body['action']=='status' and 'resident_reads' in reply)
-                routing=(getattr(self.controller,'ep_routing',False) is True
-                         and getattr(self.controller,'ep_layers',False) is False)
+                # The controller lock has been released. Read the generation
+                # carried by this reply, never a later active mechanism.
+                bound=(reply.get('active_key') or {}) if body['action']=='status' else reply.get('evidence',{})
+                names=getattr(self.controller,'route_names',())
+                routing=((getattr(self.controller,'ep_routing',False) is True
+                          and getattr(self.controller,'ep_layers',False) is False)
+                         or (isinstance(bound,dict) and isinstance(names,(tuple,frozenset))
+                             and bound.get('name') in names))
                 if ((getattr(self.controller,'ep_layers',False) is True or held or routing)
                         and (getattr(self.controller,'pair',None)==('q4',2)
                              or getattr(self.controller,'combined',False) is True)

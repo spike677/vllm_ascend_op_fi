@@ -508,3 +508,70 @@ def prepared_shards(rows,discovery,members,*,route_owners=None,column_name=None)
                 type(proof.get('sha256')) is not str or len(proof['sha256'])!=64):
             return False
     return True
+
+@dataclass(frozen=True)
+class _RoutePolicy:
+    """One selection or return edge across the boot-bound routed modules."""
+    target: object
+    method = 'temporary_route'
+
+    def check_entry(self, session):
+        b = session.binding
+        inv = self.target.inventory
+        require(b.target is self.target and inv.targets[session.name] is self.target
+                and b.runner is inv.runner is session.runner and b.ops is inv.ops
+                and b.adapter is inv.adapter and b.live is b.key is None
+                and inv.identity['boot'] == session.plan.boot and inv.identity['rank'] == session.plan.rank
+                and inv.identity['replica']['run'] == session.service, 'ROUTE_PLAN_DRIFT')
+
+    def installed(self, session, key, operation):
+        b = session.binding
+        inv = self.target.inventory
+        require(b.key == key and b.live.spec is CONTRACTS[session.name]
+                and b.live.epoch == fingerprint([list(key),operation,inv.placement.identity])
+                and b.live.inv is inv and tuple(b.live.sites)==tuple(inv.layers)
+                and len(b.live.targets)==len(inv.layers)
+                and all(m.routed_experts is s.module for m,s in zip(b.live.targets,inv.layers,strict=True)),
+                'ROUTE_PLAN_INSTALL')
+
+    def live(self, session):
+        obj = session.binding.live
+        return (obj.inv is self.target.inventory and obj.thread is obj.frame is obj.pending is None
+                and not obj.recovery_required and not obj.active and obj.call is None)
+
+    def audit(self, session, rows):
+        self.check_entry(session)
+        r = rows[session.binding.role.key]
+        require(r['scope']==self.target.scope.ticket and r['idle_audit'] is r['bytes_verified']
+                is r['restored'] is True and all(r[k]==0 for k in ('owners','leases','bindings','hooks')),
+                'ROUTE_PLAN_AUDIT')
+        return r
+
+    def finish(self, session, rows):
+        r=self.audit(session,rows)
+        require(type(r.get('final')) is dict and type(r['final'].get('pins')) is int,
+                'ROUTE_PLAN_FINAL')
+        return r
+
+
+def route_plan(name, binding):
+    from .service_composite import BranchSpec, CompositePlan
+    require(name in ROUTE_NAMES and type(binding) is GroupedBinding and not binding.measure,
+            'ROUTE_PLAN_SCOPE')
+    target=binding.target
+    inv=target.inventory
+    facts=target.facts
+    spec=CONTRACTS[name]
+    dispatch=facts['dispatch']
+    require(not spec.persistent and binding.role==spec.role and inv.targets[name] is target
+            and target.scope.name==name and target.scope.ticket==facts['ticket']
+            and dispatch['layer_axis']==ROUTE_AXIS and dispatch['mode']==spec.mode
+            and dispatch['recovery']=='temporary_route' and dispatch['routing_reader']==routing_reader(spec)
+            and facts['role']==spec.role.key and facts['method']==ROUTE_METHOD
+            and getattr(inv.adapter,'axis',None)==ROUTE_AXIS and inv.placement is not None,
+            'ROUTE_PLAN_TARGET')
+    sites=tuple((s.path,dispatch['routing_reader']['replacement']) for s in inv.layers)
+    require([p for p,_ in sites]==dispatch['paths'] and tuple(s.layer for s in inv.layers)==tuple(dispatch['layers']),
+            'ROUTE_PLAN_PATHS')
+    edge=BranchSpec(spec.role.key,binding,sites,(dispatch['routing_reader']['consumer'],))
+    return CompositePlan.resolve(name,inv.identity,(edge,),_RoutePolicy(target))
