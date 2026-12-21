@@ -246,16 +246,93 @@ def operator_path(index, manifest, row):
     return link(calc,context)
 
 
-# The declaration and mode order are independent of product.names().  Do not
-# slot either selector into _REFS: both export the same effective task label.
-_COMBINED_V1 = ((9, 'saturation', 'producer', 'release_private'),
-                (20, 'previous', 'borrowed_input', 'restore_borrowed_codes'),
-                (11, 'requant', 'producer', 'release_private'))
+# Approval concerns a deployment, its raw selector and a state. Both selectors
+# emit the same effective label. Neither release identifiers nor report content
+# select a review. The old 14-task table is deliberately independent.
+COMBINED_REVIEWS = {
+    'contract.1': {
+        ('isolated-q4-2x2', None): {'commands': (9, 20, 11), 'contract_only': (21,)},
+        ('isolated-q4-2x2', 'q4-combined'): {'commands': (9,)},
+    },
+    'startup.2': {
+        ('isolated-q4-2x2', None): {'commands': (9, 20, 11), 'startup_read_only': (2, 21)},
+        ('isolated-q4-2x2', 'q4-combined'): {'commands': (9,)},
+    },
+}
+_OPERATIONS = {
+    9: ('saturation', 'producer', 'release_private'),
+    20: ('previous', 'borrowed_input', 'restore_borrowed_codes'),
+    11: ('requant', 'producer', 'release_private'),
+    2: ('weight', 'persistent_weight', 'RESTART_REQUIRED'),
+    21: ('weight_scale', 'persistent_scale', 'RESTART_REQUIRED'),
+}
+_TARGETS = {
+    'qkv': ('qsa', 'W8A8_DYNAMIC', 'q_gate_k_v', ['q_norm', 'k_norm', 'value', 'qsa']),
+    'qsa_index': ('qsa', 'W8A8_DYNAMIC', 'index_or_fourth_slice', ['token_key', 'block_selection']),
+    'experts': ('expert', 'W4A8_DYNAMIC', 'ep_owner_packed_int4', ['gate_up', 'activation', 'down', 'combine']),
+}
 
 
-def combined_export(directory, *, implementation, version, manifest, selector):
+def _reviewed_scope(doc, plan, profile, selector):
+    from dcatpfi_tools import service_combined as product
+    states = COMBINED_REVIEWS.get(plan, {}).get((profile, selector))
+    require(states is not None, 'COMBINED_REVIEW')
+    hooks = [callable(getattr(product, k, None)) for k in ('persistent_startup', 'assess_persistent')]
+    require(all(ready == (plan == 'startup.2') for ready in hooks), 'COMBINED_REVIEW_API')
+    selected = {}
+    for state, numbers in states.items():
+        for number in numbers:
+            mode, unit, recovery = _OPERATIONS[number]
+            matches = [c for c in doc['contracts'] if c['row'] == number and c['mode'] == mode]
+            require(len(matches) == 1 and matches[0]['unit'] == unit
+                    and matches[0]['name'] not in selected, 'COMBINED_CONTRACT')
+            selected[matches[0]['name']] = (state, matches[0], recovery)
+    return selected
+
+
+def _read_only(selected):
+    """Check W8/W4 descriptions independently of the CLI roster. No live binding is implied."""
+    from fault_injection.b3 import service_combined_scales as scales
+    from fault_injection.b3.service_quant_roles import W4_CODE, semantics
+    from dcatpfi_tools.service_ep_resident import POLICY
+    from .implementation_map import descriptor_digest
+
+    startup = {n for n, (state, _, _) in selected.items() if state == 'startup_read_only'}
+    if startup:
+        from fault_injection.b3.service_persistent_spec import persistent_spec, PERSISTENT_NAMES
+        require(len(startup) == len(PERSISTENT_NAMES) and startup == set(PERSISTENT_NAMES),
+                'COMBINED_DISCOVERY_ROSTER')
+    result = []
+    for name, (state, contract, recovery) in selected.items():
+        if state == 'commands':
+            continue
+        codes = contract['mode'] == 'weight'
+        def branch(key, encoding, bits):
+            op = semantics(key)
+            require(op['unit'] == contract['unit'] and op['encoding_bits'] == bits
+                    and type(op['parameter']['value']) is int, 'COMBINED_ENCODING')
+            return dict(name=key, encoding=encoding, bits=bits, gain=op['parameter']['value'], version=op['version'])
+        linear = branch(name, 'W8A8_DYNAMIC', 8 if codes else None)
+        routed = branch(W4_CODE if codes else name, 'W4A8_DYNAMIC', 4 if codes else None)
+        require(recovery == POLICY and contract['recovery'] == 'snapshot_with_readback'
+                and linear['version'] == contract['version'] and linear['gain'] == contract['gain']
+                and type(contract['gain']) is int, 'COMBINED_RECOVERY')
+        expected = dict(name=name, row=contract['row'], public=contract['public'], mode=contract['mode'],
+                        primitive=semantics(name)['primitive'], unit=contract['unit'], linear=linear, routed=routed,
+                        recovery=recovery, counts_as_online_clean=False, restart_authorized=False,
+                        qualification_granted=False)
+        if state == 'startup_read_only':
+            require(descriptor_digest(persistent_spec(name).describe()) == descriptor_digest(expected),
+                    'COMBINED_DISCOVERY_CONTRACT')
+        else:
+            require(name == scales.SCALE_NAME and callable(scales.preflight) and callable(scales.capture),
+                    'COMBINED_SCALE_CONTRACT')
+        result.append(dict(expected, state=state, executable=False, binding=None, calls_observed=False))
+    return result
+
+
+def combined_export(directory, *, implementation, version, manifest, selector, plan='contract.1'):
     """Review an installed export. None means an absent task variable, never an inferred task."""
-    from dataclasses import fields
     import os
     from dcatpfi_tools import service_combined, service_dedicated_worker as worker
     from dcatpfi_tools.service_install import installed_files
@@ -263,17 +340,17 @@ def combined_export(directory, *, implementation, version, manifest, selector):
     from fault_injection.b3.service_catalogue import variant
     from . import paired_accept, paired_images
     from .implementation_map import descriptor_digest
-    from .paired_scope import BINDING_DIGEST
 
-    require(selector in (None, 'q4-combined') and os.environ.get('DCAT_DEDICATED_TASK') == selector
-            and os.environ.get('DCAT_DEDICATED_DP') == 'isolated-q4-2x2'
-            and os.environ.get('DCAT_SERVICE_PROFILE') == 'q4' and worker.combined(),
-            'COMBINED_SELECTOR')
+    profile = os.environ.get('DCAT_DEDICATED_DP')
+    require(os.environ.get('DCAT_DEDICATED_TASK') == selector and worker.combined()
+            and os.environ.get('DCAT_SERVICE_PROFILE') == 'q4', 'COMBINED_SELECTOR')
     software = installed_files()
     require(implementation == software['sha256'] and version == software['version'], 'COMBINED_INSTALL')
     digest, doc = scope.installed()
-    require(digest == manifest == BINDING_DIGEST, 'COMBINED_MANIFEST')
-    expected = _COMBINED_V1 if selector is None else _COMBINED_V1[:1]
+    require(digest == manifest, 'COMBINED_MANIFEST')
+    selected = _reviewed_scope(doc, plan, profile, selector)
+    expected = [n for n, (state, _, _) in selected.items() if state == 'commands']
+    read_only = _read_only(selected)
     rows, export = paired_accept.selected(directory, implementation, version)
     wire = (Path(directory) / 'commands.json').read_bytes()
     artifact = json.loads(wire)
@@ -283,30 +360,36 @@ def combined_export(directory, *, implementation, version, manifest, selector):
             and descriptor_digest(artifact['commands']) == descriptor_digest(rows),
             'COMBINED_COMMAND_DRIFT')
     by_name = {r['internal']: r for r in rows}
-    require(len(rows) == len(by_name) == len(expected) and set(by_name) == set(worker.scope())
+    require(len(rows) == len(by_name) and set(by_name) == set(expected) == set(worker.scope())
             and export['task'] == 'q4-combined' and export['entry'] == 'DEDICATED', 'COMBINED_ROSTER')
     entries = []
-    for number, mode, unit, recovery in expected:
-        contracts = [c for c in doc['contracts'] if c['row'] == number and c['mode'] == mode]
-        require(len(contracts) == 1 and contracts[0]['name'] in by_name, 'COMBINED_CONTRACT')
-        contract, = contracts
-        name = contract['name']
+    for name in expected:
+        _, contract, recovery = selected[name]
         row = by_name[name]
         site = service_combined.site(name)
         require(contract == dict(scope.temporary_contract(name), public=row['public'])
-                and contract['unit'] == unit and contract['recovery'] == recovery
-                and site == f'q4.{mode}.combined.1' and row['rows'] == [number]
-                and row['task'] == export['task'] and paired_images.selection(row) is None
+                and contract['recovery'] == recovery and site == f"q4.{contract['mode']}.combined.1"
+                and row['rows'] == [contract['row']] and row['task'] == export['task']
+                and paired_images.selection(row) is None
                 and row['operation'] == dict(variant(name, 'q4'), gain=contract['gain'])
                 and type(row['operation']['gain']) is type(contract['gain']), 'COMBINED_OPERATION')
-        entries.append(dict(command=row, site=site, unit=unit, recovery=recovery))
+        entries.append(dict(command=row, site=site, unit=contract['unit'], recovery=recovery))
     model = doc['models']['q4']
-    branches = [f.name for f in fields(service_combined.Pair)]
-    require(branches == ['linear', 'expert'] and model['model'] == 'q4'
-            and {f['role'] for f in model['families']} == {'qkv', 'qsa_index', 'experts'},
-            'COMBINED_BRANCHES')
-    return dict(schema='paired-combined-export.1', selector=selector, profile='isolated-q4-2x2',
-                manifest=digest, export=export, entries=entries, branches=dict(qsa='linear', expert='expert'),
+    targets = {item['role']: item for item in model['families']}
+    kinds = model['geometry']['layer_types']
+    require(model['model'] == 'q4' and len(model['families']) == len(targets) and targets.keys() == _TARGETS.keys()
+            and len(kinds) == model['geometry']['num_hidden_layers']
+            and set(kinds) <= {'full_attention', 'linear_attention'}, 'COMBINED_BRANCHES')
+    layers = dict(qsa=[i for i, kind in enumerate(kinds) if kind == 'full_attention'], expert=list(range(len(kinds))))
+    branches = defaultdict(list)
+    for role, (branch, encoding, partition, readers) in _TARGETS.items():
+        target = targets[role]
+        require(target['format'] == encoding and target['partition'] == partition and target['readers'] == readers
+                and layers[branch] and target['layers'] == layers[branch], 'COMBINED_TARGET')
+        branches[branch].append(role)
+    return dict(schema='paired-combined-export.1', plan=plan, selector=selector, profile=profile,
+                manifest=digest, export=export, entries=entries, read_only=read_only,
+                branches=dict(branches),
                 targets=model['families'], producer=model['producer_binding'], qualification_granted=False)
 
 

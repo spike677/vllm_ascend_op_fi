@@ -412,12 +412,12 @@ def report(root,artifacts,trace_file,binding_file,original_file,*,wheel_roots,ex
         common=common,candidate_functions=definitions,artifacts=details,commands=commands,
         devices_used=False,actual_84=False,field_elf_proven=False,qualification_granted=False)
 
-def combined_review(directory, *, implementation, version, manifest, selector,
+def combined_review(directory, *, implementation, version, manifest, selector, plan='contract.1',
                     startup=None, serve_argv=None, run=None):
     """Check one installed export and, optionally, its unarmed start-0 record."""
     from .paired_binding import combined_export
     checked = combined_export(directory, implementation=implementation, version=version,
-                              manifest=manifest, selector=selector)
+                              manifest=manifest, selector=selector, plan=plan)
     result = dict(schema='paired-combined-impact.1', declaration=checked, startup=None,
                   calls_observed=False, control_enabled=False, devices_used=False,
                   recovery_proven=False, field_elf_proven=False, qualification_granted=False)
@@ -462,7 +462,10 @@ def combined_review(directory, *, implementation, version, manifest, selector,
 
 def _combined_cli(argv):
     import argparse
+    from .paired_binding import COMBINED_REVIEWS
     cli = argparse.ArgumentParser(description=combined_review.__doc__, allow_abbrev=False)
+    cli.add_argument('--plan', choices=tuple(COMBINED_REVIEWS), default='contract.1',
+                     help='Reviewed deployment policy. contract.1 is the historical preflight-only interface.')
     cli.add_argument('--selector', required=True, choices=('unset', 'q4-combined'))
     cli.add_argument('--export', type=Path, required=True)
     cli.add_argument('--installed', required=True)
@@ -473,7 +476,7 @@ def _combined_cli(argv):
     cli.add_argument('--run')
     cli.add_argument('--output', type=Path, required=True)
     args = cli.parse_args(argv)
-    data = combined_review(args.export, implementation=args.installed, version=args.version,
+    data = combined_review(args.export, implementation=args.installed, version=args.version, plan=args.plan,
                            manifest=args.manifest, selector=None if args.selector == 'unset' else args.selector,
                            startup=args.startup, serve_argv=args.serve_argv, run=args.run)
     _write_review(args.output, data)

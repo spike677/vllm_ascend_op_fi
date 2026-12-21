@@ -268,7 +268,7 @@ class CombinedImpact(unittest.TestCase):
         self.root = Path(self.enterContext(TemporaryDirectory()))
         self.info = dict(sha256='b'*64, version='cpu')
         self.opts = dict(implementation=self.info['sha256'], version=self.info['version'],
-                         manifest=release()[0], selector=None)
+                         manifest=release()[0], selector=None, plan='startup.2')
         self.enterContext(patch.object(service_install, 'installed_files', return_value=self.info))
         self.enterContext(patch.object(paired_accept.export, 'installed_files', return_value=self.info))
         self.enterContext(patch.object(scope, 'installed', side_effect=release))
@@ -284,11 +284,24 @@ class CombinedImpact(unittest.TestCase):
         with redirect_stdout(StringIO()):
             impact.main(['combined-v1', '--export', str(self.folder), '--output', str(out),
                          '--installed', self.info['sha256'], '--version', self.info['version'],
-                         '--manifest', self.opts['manifest'], '--selector', 'unset'])
+                         '--manifest', self.opts['manifest'], '--selector', 'unset', '--plan', 'startup.2'])
         report = json.loads(out.read_bytes())
         self.assertIsNone(report['startup'])
         self.assertFalse(report['qualification_granted'] or report['calls_observed'] or report['recovery_proven'])
         full = report['declaration']
+        self.assertEqual(full['branches'], {'qsa': ['qkv', 'qsa_index'], 'expert': ['experts']})
+        codes, scales = full['read_only']
+        self.assertEqual([codes['row'], scales['row']], [2, 21])
+        self.assertEqual((codes['linear']['bits'], codes['routed']['bits']), (8, 4))
+        self.assertEqual((codes['linear']['gain'], codes['routed']['gain']), (96, 6))
+        self.assertEqual(scales['linear']['name'], scales['routed']['name'])
+        self.assertFalse(set(full['export']['public']) & {codes['public'], scales['public']})
+        for entry in full['read_only']:
+            self.assertEqual(entry['state'], 'startup_read_only')
+            self.assertEqual(entry['recovery'], 'RESTART_REQUIRED')
+            self.assertIsNone(entry['binding'])
+            for flag in ('executable', 'restart_authorized', 'calls_observed', 'counts_as_online_clean'):
+                self.assertIs(entry[flag], False)
         self.assertEqual([r['command']['rows'] for r in full['entries']], [[9], [20], [11]])
         self.assertEqual([r['recovery'] for r in full['entries']],
                          ['release_private', 'restore_borrowed_codes', 'release_private'])
@@ -298,13 +311,30 @@ class CombinedImpact(unittest.TestCase):
             self.export(single, self.public)
             old = impact.combined_review(single, **explicit)['declaration']
             self.assertEqual(full['export']['task'], old['export']['task'])
-            self.assertEqual(old['entries'], full['entries'][:1])
+            self.assertEqual([entry['command']['rows'] for entry in old['entries']], [[9]])
+            self.assertEqual(old['read_only'], [])
             with self.assertRaisesRegex(ValueError, 'COMBINED_SELECTOR'):
                 impact.combined_review(self.folder, **self.opts)
             with self.assertRaisesRegex(ValueError, 'FIELD_CFE_IDENTITY'):
                 impact.combined_review(self.folder, **explicit)
         with self.assertRaisesRegex(ValueError, 'FIELD_CFE_IDENTITY'):
             impact.combined_review(single, **self.opts)
+
+    def test_historical_preflight_never_becomes_live_discovery(self):
+        from dcatpfi_tools import service_combined
+        legacy = dict(self.opts)
+        del legacy['plan']
+        with self.assertRaisesRegex(ValueError, 'COMBINED_REVIEW_API'):
+            impact.combined_review(self.folder, **legacy)
+        with patch.object(service_combined, 'persistent_startup', None):
+            with self.assertRaisesRegex(ValueError, 'COMBINED_REVIEW_API'):
+                impact.combined_review(self.folder, **self.opts)
+            with patch.object(service_combined, 'assess_persistent', None):
+                report = impact.combined_review(self.folder, **legacy)
+                old, = report['declaration']['read_only']
+                self.assertEqual((old['row'], old['state']), (21, 'contract_only'))
+                self.assertIsNone(old['binding'])
+                self.assertFalse(old['executable'])
 
     def test_review_requires_independent_pins_and_exact_encoding(self):
         for bad in (dict(manifest='a'*64), dict(version='old'), dict(implementation='a'*64),
@@ -323,6 +353,29 @@ class CombinedImpact(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 impact.combined_review(self.folder, **self.opts)
             path.write_bytes(original)
+
+    def test_unreviewed_target_or_merging_read_only_branches_fails(self):
+        from fault_injection.b3 import service_combined_scope as scope, service_persistent_spec as spec
+        from test_projection_manifest import release
+        for field, value in (('format', 'W8A8_DYNAMIC'), ('layers', [0]), ('readers', ['qsa'])):
+            digest, data = release()
+            expert, = [item for item in data['models']['q4']['families'] if item['role'] == 'experts']
+            expert[field] = value
+            with self.subTest(field=field), patch.object(scope, 'installed', return_value=(digest, data)), \
+                    self.assertRaisesRegex(ValueError, 'COMBINED_TARGET'):
+                impact.combined_review(self.folder, **self.opts)
+        with patch.object(spec, 'PERSISTENT_NAMES', (spec.SCALE_NAME,)), \
+                self.assertRaisesRegex(ValueError, 'COMBINED_DISCOVERY_ROSTER'):
+            impact.combined_review(self.folder, **self.opts)
+        original = spec.PersistentSpec.describe
+        for patch_key in ('linear', 'routed', 'recovery', 'restart_authorized'):
+            def altered(item):
+                claim = original(item)
+                claim[patch_key] = True
+                return claim
+            with self.subTest(field=patch_key), patch.object(spec.PersistentSpec, 'describe', altered), \
+                    self.assertRaisesRegex(ValueError, 'COMBINED_DISCOVERY_CONTRACT'):
+                impact.combined_review(self.folder, **self.opts)
 
     def test_ordered_startup_refuses_mixed_generation_or_branch(self):
         from types import SimpleNamespace as NS
