@@ -110,7 +110,7 @@ def records(names,*,resident_task=None):
             and all(k in names for k,v in selected),'FIELD_SCOPE')
     # Retain the collection protocol label per route. It is never a
     # substitute for the declaration and must not be set on the server.
-    rows=[_record('q4-dp-text' if worker.selected_text(v['internal_name']) else task,k,v)
+    rows=[_record(worker.selected_local(v['internal_name']) or task,k,v)
           for k,v in sorted(selected)]
     require(len({r['alias'].lower() for r in rows})==len(rows),'FIELD_ALIAS_COLLISION')
     return rows

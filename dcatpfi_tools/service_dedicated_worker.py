@@ -129,20 +129,32 @@ def v41_queries():
         'v41-queries','v41-batched-queries','v41-batched-shared','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed')
 
 
-def selected_text(name):
-    """An installed capability, never a name supplied by the model file."""
-    from fault_injection.b3.service_catalogue import TEXT_CONTRACTS, NORM, ROTARY
-    contract=TEXT_CONTRACTS.get(name)
-    if contract is None:
-        return False
+def selected_local(name):
+    """Return the installed local protocol. Neither a grant nor a task selector."""
+    from fault_injection.b3.service_catalogue import CONTRACTS, NORM, ROTARY, MAIN_CACHE, ALIAS
+    contract=CONTRACTS.get(name)
+    if contract is None or contract.role not in (NORM,ROTARY,MAIN_CACHE,ALIAS):
+        return None
     selected=selected_service()
     if selected is None:
-        return False
+        return None
     role=contract.role
-    require(role in (NORM,ROTARY) and not contract.persistent,'DECLARED_TEXT_ROLE')
+    if role in (MAIN_CACHE,ALIAS):
+        from fault_injection.b3.service_cache_replica import DECLARED as allowed
+        protocol='q4-dp-cache'
+    else:
+        from fault_injection.b3.service_text_replica import NAMES as allowed
+        protocol='q4-dp-text'
+    if name not in allowed:
+        return None
     rule=selected.roles['roles'].get(role.key)
-    require(rule and rule['reader']==selected.readers[role.consumer],'DECLARED_TEXT_READER')
-    return True
+    require(not contract.persistent and rule and rule['reader']==selected.readers[role.consumer],
+            'DECLARED_TEXT_READER')
+    return protocol
+
+
+def selected_text(name):
+    return selected_local(name)=='q4-dp-text'
 
 
 def selected_service():
@@ -154,9 +166,11 @@ def dp_text():
     return os.environ.get('DCAT_DEDICATED_TASK') in ('q4-dp-text','q4-dp-cache','q4-dp-roles','q4-dp-head','q4-dp-attention','q4-dp-sum')
 
 
-def local_adapter():
-    task=os.environ.get('DCAT_DEDICATED_TASK')
-    require(dp_text(),'DEDICATED_LOCAL_TASK')
+def local_adapter(name=None):
+    task=selected_local(name)
+    if not task:
+        require(dp_text(),'DEDICATED_LOCAL_TASK')
+        task=os.environ.get('DCAT_DEDICATED_TASK')
     if task=='q4-dp-head':
         from fault_injection.b3 import service_head_replica as adapter
     elif task=='q4-dp-sum':
@@ -211,7 +225,8 @@ def scope():
                 'COMBINED_LAYOUT')
         if selected is not None:
             from fault_injection.b3.service_text_replica import NAMES
-            return combined_names()+tuple(n for n in NAMES if selected_text(n))
+            from fault_injection.b3.service_cache_replica import DECLARED
+            return combined_names()+tuple(n for n in (*NAMES,*DECLARED) if selected_local(n))
         return combined_names()
     if dp_text():
         check_paired_mode()
@@ -540,7 +555,9 @@ class DedicatedWorker:
                         names=adapter.EP_ALL if combined() else scope(),**options)
                 if stage=='identity' and selected_service() is not None and not hasattr(self,'_dcat_text'):
                     from fault_injection.b3.service_text_replica import Inventory as TextInventory
+                    from fault_injection.b3.service_cache_replica import Inventory as CacheInventory
                     self._dcat_text=TextInventory(self.model_runner,row['identity'])
+                    self._dcat_cache=CacheInventory(self.model_runner,row['identity'])
                 if stage=='identity' and (ep_layers() or (dp_queries() and not snapshot_task())):
                     from .service_combined import startup
                     row['combined_startup']=startup(self)
@@ -551,10 +568,13 @@ class DedicatedWorker:
                     requested = data['names']
                     require(requested and len(set(requested)) == len(requested)
                             and set(requested) <= set(scope()), 'COMBINED_REQUEST')
-                    text_names=[n for n in requested if selected_text(n)]
-                    row['sites'] = self._dcat_text.discovery(text_names) if text_names else {}
+                    row['sites']={}
+                    for attr,protocol in (('_dcat_text','q4-dp-text'),('_dcat_cache','q4-dp-cache')):
+                        local=[n for n in requested if selected_local(n)==protocol]
+                        if local:
+                            row['sites'].update(getattr(self,attr).discovery(local))
                     for name in requested:
-                        if selected_text(name):
+                        if name in row['sites']:
                             continue
                         try:
                             facts = _combined_site(self, name, data['boots'])
@@ -650,7 +670,8 @@ class DedicatedWorker:
         if single_engine() or dp_queries() or dp_text() or ep_w13() or ep_packets():
             require(getattr(runner,'execute_model_state',None) is None,'INCOMPLETE_STEP')
         obj = getattr(self,'_dcat_binding',None)
-        text_task = os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-text' or selected_text(name)
+        local_protocol=selected_local(name)
+        text_task = os.environ.get('DCAT_DEDICATED_TASK') == 'q4-dp-text' or bool(local_protocol)
         if text_task:
             from fault_injection.b3.service_text_plan import TextSession
         planned = text_task
@@ -691,9 +712,8 @@ class DedicatedWorker:
                                     and facts['witness']==data['witnesses'][str(rank)],
                                     'PRODUCER_SELECTION_DRIFT')
                         elif dp_text() or text_task:
-                            from fault_injection.b3 import service_text_replica
-                            inv=self._dcat_text
-                            require(type(inv) is (service_text_replica if text_task else local_adapter()).Inventory and inv.runner is runner
+                            inv=self._dcat_cache if local_protocol=='q4-dp-cache' else self._dcat_text
+                            require(type(inv) is local_adapter(name).Inventory and inv.runner is runner
                                     and inv.identity is x,'TEXT_OWNER_DRIFT')
                             facts,module,adapter=inv.resolve(name,data['boots'])
                             require(facts['site']==data['site'] and facts['permit']==data['permit']

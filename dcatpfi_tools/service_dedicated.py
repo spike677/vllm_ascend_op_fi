@@ -18,7 +18,7 @@ from .service_dedicated_worker import (
     check_paired_mode, checked_replica, paired_layout, v41, environment, single_engine, combined,
     scope, rehearsal, producers, grouped, projection_adapter, v41_queries, snapshot_task,
     w13_trial, ep_w13, ep_inputs, ep_packets, ep_routes, dp_queries, ep_layers, dp_scales, dp_layers,
-    dp_persistent, ep_resident, dp_text, local_adapter, selected_text, selected_service,
+    dp_persistent, ep_resident, dp_text, local_adapter, selected_local, selected_service,
 )
 from . import service_dedicated_single as single
 from .service_replicas import ReplicaDiscovery, merge_views, ordered_workers, require, frontend
@@ -290,7 +290,7 @@ class PairedControl:
         if action=='enable':
             from fault_injection.b3.service_model_manifest import service
             service(check_request=True)
-        text_active=selected_text((getattr(self,'current',None) or {}).get('name'))
+        text_active=selected_local((getattr(self,'current',None) or {}).get('name'))
         reply=await Controller.command(self,action,payload)
         if getattr(self,'model_release',None):
             reply['model_release']=self.model_release
@@ -316,7 +316,7 @@ class PairedControl:
             if summary and (action=='list' or action=='inspect' and payload.get('name')==summary['name']):
                 reply['combined_startup']=summary
             return reply
-        samples=(getattr(self,'ep_temporary',False) or getattr(self,'ep_snapshots',False)) and not selected_text(self.current.get('name'))
+        samples=(getattr(self,'ep_temporary',False) or getattr(self,'ep_snapshots',False)) and not selected_local(self.current.get('name'))
         if samples:
             self._ep_samples=[]
         if getattr(self,'resident',False):
@@ -327,7 +327,7 @@ class PairedControl:
                 reply.update(self._resident_query)
             if samples:
                 reply['ep_status_samples']=self._ep_samples
-            if getattr(self,'combined',False) and not selected_text(self.current.get('name')):
+            if getattr(self,'combined',False) and not selected_local(self.current.get('name')):
                 reply['combined']=self._combined_summary
             # Count completed HTTP responses since this activation, not TP
             # copies, submitted requests, tokens or scheduler iterations.
@@ -618,7 +618,7 @@ class PairedControl:
                         raise
                     tap['resident_reads_unavailable']=str(error)
         if (stage=='status' and (getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False)) and self.current
-                and not selected_text(self.current.get('name')) and all(r['binding']==self.current['key'] for r in rows)):
+                and not selected_local(self.current.get('name')) and all(r['binding']==self.current['key'] for r in rows)):
             if getattr(self,'_ep_samples',None) is not None:
                 rows=await self._sample_ep(rows)
             if getattr(self,'combined',False):
@@ -682,20 +682,21 @@ class PairedControl:
                     item.get('reason')=='EXPLICIT_RESTART_SCOPE_REQUIRED' for item in entries.values())
                 # A replicated reader advertises a candidate, never a grant.
                 # Only a unanimous marker can reach binding and permit checks.
-                candidate=(getattr(self,'replicated_text',False) or selected_text(name)) and all(
+                candidate=(getattr(self,'replicated_text',False) or selected_local(name)) and all(
                     item.get('candidate_only') is True and item.get('reason')=='DP2_READ_ONLY'
                     for item in entries.values())
                 if not (restart_scope or candidate) and any(item.get('reason') for item in entries.values()):
                     sites[name]=self._catalogue_refusal(entries,'SERVICE_SITE_UNPROVEN')
                     continue
             records={r['rank']:r['sites'][name] for r in rows}
-            if getattr(self,'local_task',None)=='q4-dp-cache' and not Path(os.environ['DCAT_SERVICE_TRIAL_FILE']).exists():
+            if ((selected_local(name) or getattr(self,'local_task',None))=='q4-dp-cache' and
+                    not Path(os.environ['DCAT_SERVICE_TRIAL_FILE']).exists()):
                 # A normal decode can materialize the native GDN launcher.
                 # Report the read-only evidence without issuing a usable site.
                 sites[name]=dict(reason='DP2_READ_ONLY',candidates={str(r):v for r,v in records.items()})
                 continue
             try:
-                if getattr(self,'combined',False) and not selected_text(name):
+                if getattr(self,'combined',False) and not selected_local(name):
                     from .service_combined import selection
                     sites[name]=selection(self,records,name)
                     continue
@@ -722,7 +723,7 @@ class PairedControl:
                     if subset:
                         sites[name]['bound_paths']=adapter.weight_paths(ordered[0]['dispatch'],subset)
                     continue
-                if (getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False)) and not selected_text(name):
+                if (getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False)) and not selected_local(name):
                     from fault_injection.b3.service_expert_replica import verify, verify_inputs
                     ordered=[records[r] for r in self.members]
                     layout=verify_inputs(ordered,self.owners,name,layered=ep_layers() or ep_routes()) if ep_packets() else verify(ordered,self.owners)
@@ -733,16 +734,15 @@ class PairedControl:
                                      target=layout.identity,readers=ordered[0]['dispatch']['readers'])
                     continue
                 require(all(x.get('candidate_only') is True for x in records.values()),'NO_CANDIDATE')
-                if getattr(self,'replicated_text',False) or selected_text(name):
-                    from fault_injection.b3 import service_text_replica
-                    verify_sites=(service_text_replica if selected_text(name) else local_adapter()).verify_sites
+                if getattr(self,'replicated_text',False) or selected_local(name):
+                    verify_sites=local_adapter(name).verify_sites
                     target=verify_sites([records[r] for r in self.members],self.owners,self.identity,name)
                     grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
                     require(len(grants)==1,'TEXT_TRIAL_DRIFT')
                     first=records[self.members[0]]
                     sites[name]=dict(site=first['site'],permit=grants.pop(),
                                      discovery={str(r):v for r,v in records.items()},target=target)
-                    if ((selected_text(name) or getattr(self,'local_task',None) in ('q4-dp-text','q4-dp-cache'))
+                    if ((selected_local(name) or getattr(self,'local_task',None) in ('q4-dp-text','q4-dp-cache'))
                             and 'paths' in first['dispatch']):
                         sites[name]['bound_paths']=first['dispatch']['paths']
                     continue
@@ -872,9 +872,9 @@ class PairedControl:
             pinned=dict(site=site,witnesses=witnesses,permit=ev['permit'])
             if getattr(self,'resident',False):
                 pinned['physical_readers']=ev['discovery'][str(self.members[0])]['dispatch']['readers']
-            if getattr(self,'combined',False) and not selected_text(name):
+            if getattr(self,'combined',False) and not selected_local(name):
                 pinned['readers']=ev['readers']
-            elif self.grouped and not selected_text(name):
+            elif self.grouped and not selected_local(name):
                 pinned['readers']=ev['discovery'][str(self.members[0])]['dispatch']['readers']
         else:
             require(self.current['key']==key and self.pinned['site']==site,'STALE_CLEAN')
@@ -1006,8 +1006,8 @@ class PairedControl:
                 and getattr(self,'weight_layers',None)==dp_layers(),'DP_SNAPSHOT_CONTROL')
         ep=getattr(self,'ep_snapshots',False)
         placement=None
-        transient=getattr(self,'ep_temporary',False) and not selected_text(name)
-        paired_producers=getattr(self,'combined',False) and not selected_text(name)
+        transient=getattr(self,'ep_temporary',False) and not selected_local(name)
+        paired_producers=getattr(self,'combined',False) and not selected_local(name)
         if paired_producers:
             from fault_injection.b3.service_combined_scope import service_plan
             discovery = ev['discovery'] if enable else self.active_discovery
@@ -1077,7 +1077,7 @@ class PairedControl:
             except (ValueError,RuntimeError,TypeError,KeyError) as exc:
                 admitted=False
                 ev['first_refusal']=dict(error='COMBINED_PREPARATION '+str(exc)[:120])
-        elif admitted and enable and getattr(self,'grouped',False) and not selected_text(name):
+        elif admitted and enable and getattr(self,'grouped',False) and not selected_local(name):
             from fault_injection.b3.service_expert_binding import prepared_shards
             opts={'route_owners':self.owners} if getattr(self,'ep_routing',False) else {}
             if getattr(self,'ep_layers',False) and self.pair:
@@ -1085,7 +1085,7 @@ class PairedControl:
             if not prepared_shards(prepared,ev['discovery'],self.members,**opts):
                 admitted=False
                 ev['first_refusal']=dict(error='EXPERT_SHARD_DRIFT')
-        elif admitted and enable and getattr(self,'producers',False) and not selected_text(name):
+        elif admitted and enable and getattr(self,'producers',False) and not selected_local(name):
             replica=projection_adapter().ProducerBinding.replica_field
             index=[r['unmodified'][replica] for r in prepared]
             if not index[0] or len(set(index))!=1:

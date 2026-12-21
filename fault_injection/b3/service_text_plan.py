@@ -1,11 +1,11 @@
-"""Worker-local plan for temporary prepared-text operations.
+"""Worker-local plan for a text operation or a cache publication and its readers.
 
 No discovery, permission or controller registration here. The dedicated
 coordinator still owns all-member checks, draining and cache invalidation.
 """
 from dataclasses import dataclass
 
-from .service_catalogue import NORM, ROTARY, TEXT_CONTRACTS
+from .service_catalogue import ALIAS, MAIN_CACHE, NORM, ROTARY, CONTRACTS, TEXT_CONTRACTS
 from .service_composite import BranchSpec, CompositePlan, CompositeSession
 from .service_projection_events import require
 from .service_text import JOINT
@@ -14,23 +14,32 @@ from .service_worker import Binding
 
 
 def _selection(name, binding):
-    spec = TEXT_CONTRACTS.get(name)
-    require(spec is not None and spec.role in (NORM, ROTARY)
-            and not spec.persistent and type(binding) is Binding and binding.role == spec.role
-            and type(binding.ops) is Inventory and binding.adapter is ReplicaText and not binding.measure,
-            'TEXT_PLAN_SCOPE')
+    spec = CONTRACTS.get(name)
+    require(spec is not None and not spec.persistent and type(binding) is Binding
+            and binding.role == spec.role and not binding.measure, 'TEXT_PLAN_SCOPE')
     inv = binding.ops
-    facts, target = inv.target(name)
+    if spec.role in (ALIAS, MAIN_CACHE):
+        from . import service_cache_replica as cache
+        require(name in cache.DECLARED and type(inv) is cache.Inventory
+                and binding.adapter is cache.adapter_for(spec.role), 'TEXT_PLAN_SCOPE')
+        facts, target, adapter = inv.target(name)
+        require(binding.adapter is adapter, 'CACHE_PLAN_ADAPTER')
+        reader = facts['dispatch']['reader']
+    else:
+        require(name in TEXT_CONTRACTS and spec.role in (NORM, ROTARY)
+                and type(inv) is Inventory and binding.adapter is ReplicaText, 'TEXT_PLAN_SCOPE')
+        facts, target = inv.target(name)
+        reader = facts['dispatch']['consumer']
     require(binding.runner is inv.runner and binding.target is target and binding.site == facts['site']
             and binding.key is binding.live is None and binding.before == facts['replica']
-            and facts['dispatch']['consumer'] == spec.role.reader(inv.identity['profile']),
+            and reader == spec.role.reader(inv.identity['profile']),
             'TEXT_PLAN_TARGET')
     return facts
 
 
 @dataclass(frozen=True)
 class _TextPolicy:
-    inventory: Inventory
+    inventory: object
     witness: str
     key: str
     method = 'release_private'
@@ -43,17 +52,24 @@ class _TextPolicy:
 
     def installed(self, session, key, operation):
         binding = session.branches[self.key]
-        require(binding.key == key and binding.live.spec is TEXT_CONTRACTS[session.name]
+        require(binding.key == key and binding.live.spec is CONTRACTS[session.name]
                 and {(id(obj), name) for obj, name, *_ in binding.live.pins}
                 == set(session.plan.branches[0].writers), 'TEXT_PLAN_HOOKS')
 
     def live(self, session):
         active = session.branches[self.key].live
         identity = self.inventory.identity
+        if active.spec.role in (ALIAS, MAIN_CACHE):
+            if (active.fresh or active.tail_lease is not None or active.positions is not None
+                    or any(getattr(point, 'active', None) is not None or point.inside
+                           for point in active.points)):
+                return False
+        elif active.active_index is not None:
+            return False
         return (active.ops is self.inventory and identity['boot'] == session.plan.boot
                 and identity['rank'] == session.plan.rank and identity['replica']['run'] == session.service
                 and active.thread is active.frame is active.pending is active.axis is None
-                and active.active_index is None and not active.inside)
+                and not active.inside)
 
     def audit(self, session, rows):
         # Binding.audit already verifies original bytes. Also require all
@@ -74,7 +90,20 @@ def text_plan(name, binding):
     facts = _selection(name, binding)
     inv = binding.ops
     slots = [(id(inv.runner), 'execute_model'), (id(inv.runner), 'prepare_inputs')]
-    for owner, module, reader, *_ in inv.points[binding.role]:
+    if binding.role in (ALIAS, MAIN_CACHE):
+        slots.extend(inv.writers(binding.role))
+        reader_key = 'reader'
+    else:
+        slots.extend(_text_writers(binding))
+        reader_key = 'consumer'
+    branch = BranchSpec(binding.role.key, binding, tuple(dict.fromkeys(slots)),
+                        (facts['dispatch'][reader_key],))
+    return CompositePlan.resolve(name, inv.identity, (branch,), _TextPolicy(inv, facts['witness'], binding.role.key))
+
+
+def _text_writers(binding):
+    slots = []
+    for owner, module, reader, *_ in binding.ops.points[binding.role]:
         slots.extend(((id(owner), '_main_fused_norm_rope_eligible'), (id(owner), '_project_qkv_gate')))
         if binding.role == NORM:
             slots.extend(((id(module), 'forward'), (id(reader), 'forward')))
@@ -82,9 +111,7 @@ def text_plan(name, binding):
             slots.append((id(reader), '_forward_prepared'))
         if callable(getattr(owner, JOINT, None)):
             slots.append((id(owner), JOINT))
-    hooks = tuple(dict.fromkeys(slots))
-    branch = BranchSpec(binding.role.key, binding, hooks, (facts['dispatch']['consumer'],))
-    return CompositePlan.resolve(name, inv.identity, (branch,), _TextPolicy(inv, facts['witness'], binding.role.key))
+    return slots
 
 
 class TextSession(CompositeSession):
@@ -92,7 +119,7 @@ class TextSession(CompositeSession):
 
     @property
     def binding(self):
-        return self.branches[TEXT_CONTRACTS[self.name].role.key]
+        return self.branches[CONTRACTS[self.name].role.key]
 
     @classmethod
     def select(cls, name, binding):
