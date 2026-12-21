@@ -349,18 +349,35 @@ class ScalePair:
     resident: object
     name: str
 
+    @staticmethod
+    def selection(names):
+        """Compute the W8 closure from all requested contracts before checking any EP owner."""
+        from fault_injection.b3 import service_qsa_replicas as qsa
+        from fault_injection.b3.service_persistent_spec import persistent_spec
+        from fault_injection.b3.service_combined_scales import declaration, weight_layers
+        specs = tuple(persistent_spec(name) for name in names)
+        require(specs and all(s.linear_name in qsa.local.PERSISTENT for s in specs), 'PERSISTENT_OWNER')
+        layers = {i for s in specs if s.mode == 'weight' for i in weight_layers(declaration(s.name)[1])}
+        if layers:
+            return qsa.local.PERSISTENT, tuple(sorted(layers))
+        require(all(s.mode == 'weight_scale' for s in specs), 'PERSISTENT_WEIGHT_LAYERS')
+        return qsa.SCALES, None
+
+    @staticmethod
+    def inventory(primary, selection):
+        from fault_injection.b3 import service_qsa_replicas as qsa
+        cohort, layers = selection
+        return qsa.Inventory(primary.runner, primary.identity, primary.cache, primary.ops,
+                             names=cohort, weight_layers=layers)
+
     @classmethod
     def bind(cls, primary, report, *, name=None, linear=None):
-        from fault_injection.b3 import service_qsa_replicas as qsa
         from fault_injection.b3.service_persistent_spec import SCALE_NAME, persistent_spec
-        from fault_injection.b3.service_combined_scales import declaration, weight_layers
         from .service_ep_resident import Resident
         runner, identity, cache, ops = primary.runner, primary.identity, primary.cache, primary.ops
         spec = persistent_spec(SCALE_NAME if name is None else name)
-        layers = weight_layers(declaration(spec.name)[1]) if spec.mode == 'weight' else None
-        names = qsa.local.PERSISTENT if layers else qsa.SCALES
         if linear is None:
-            linear = qsa.Inventory(runner, identity, cache, ops, names=names, weight_layers=layers)
+            linear = cls.inventory(primary, cls.selection((spec.name,)))
         require(linear.cache is cache and linear.runner is runner and linear.ops is ops
                 and linear.identity == identity and spec.linear_name in linear.targets, 'PERSISTENT_OWNER')
         return cls(linear, Resident(cache, runner, identity, ops, report,
@@ -383,38 +400,69 @@ class ScalePair:
 def persistent_startup(worker):
     """One census and one boot-local target table. No permission or snapshot."""
     from .service_discovery import projection_sites
-    from fault_injection.b3.service_persistent_spec import PERSISTENT_NAMES
+    from fault_injection.b3.service_persistent_spec import PERSISTENT_NAMES, persistent_spec
     primary = worker._dcat_producers
     errors = (ValueError, RuntimeError, KeyError, TypeError, AttributeError, IndexError, ImportError, OSError)
     def missing(reason):
         return dict(rank=primary.identity['rank'], boot=primary.epoch, reason=reason)
-    if not hasattr(worker, '_dcat_persistent'):
-        pairs, detail, linear = {}, {}, None
+
+    selection, code_error = None, None
+    try:
+        selection = ScalePair.selection(PERSISTENT_NAMES)
+    except errors as exc:
+        code_error = missing(type(exc).__name__ + ' ' + str(exc)[:150])
+    request = frozenset(PERSISTENT_NAMES), selection
+    previous = getattr(worker, '_dcat_persistent', None)
+    if previous is not None:
+        owner, cached, previous_request = previous
+        same = request == previous_request
+        stale = (owner is not primary or primary.cache.revoked or primary.epoch != primary.identity['boot']
+                 or any(row['boot'] != primary.epoch or row['rank'] != primary.identity['rank']
+                        or (pair is not None and (pair.linear.runner is not primary.runner
+                            or pair.linear.cache is not primary.cache or pair.linear.ops is not primary.ops))
+                        for pair, row in cached.values()))
+        # Never replace a table while a previous binding may be in use.
+        if stale or (not same and (getattr(worker, '_dcat_binding', None) is not None
+                or any(pair and (pair.resident.phase != 'idle' or pair.resident.binding is not None)
+                       for pair, _ in cached.values()))):
+            return {n: missing('COMBINED_SCALE_STALE') for n in PERSISTENT_NAMES}
+        if same:
+            return {n: cached[n][1] for n in PERSISTENT_NAMES}
+
+    pairs, detail = {}, {}
+    try:
+        projection_sites(worker, (), detail)
+        require('projection_inventory' in detail, 'COMBINED_SCALE_INVENTORY')
+    except errors as exc:
+        return {n: missing(str(exc)[:150]) for n in PERSISTENT_NAMES}
+    # A failed code selection can still allow the independent scale-only
+    # cohort. Never retry the weight operation on a narrower selection.
+    if selection is not None:
         try:
-            projection_sites(worker, (), detail)
-            require('projection_inventory' in detail, 'COMBINED_SCALE_INVENTORY')
+            linear = ScalePair.inventory(primary, selection)
         except errors as exc:
-            return {n: missing(str(exc)[:150]) for n in PERSISTENT_NAMES}
-        for name in PERSISTENT_NAMES:
+            if selection[1] is None:
+                return {n: missing(str(exc)[:150]) for n in PERSISTENT_NAMES}
+            code_error = missing(type(exc).__name__ + ' ' + str(exc)[:150])
+    if code_error is not None:
+        scales = tuple(n for n in PERSISTENT_NAMES if persistent_spec(n).mode == 'weight_scale')
+        if scales:
             try:
-                pair = ScalePair.bind(primary, detail['projection_inventory'], name=name, linear=linear)
-                report = pair.receipt()
-                linear = pair.linear
+                linear = ScalePair.inventory(primary, ScalePair.selection(scales))
             except errors as exc:
-                pair, report = None, missing(type(exc).__name__ + ' ' + str(exc)[:150])
-            pairs[name] = pair, report
-        worker._dcat_persistent = primary, pairs
-    owner, pairs = worker._dcat_persistent
-    result = {}
-    for name, (pair, report) in pairs.items():
-        if (owner is not primary or report['rank'] != primary.identity['rank']
-                or report['boot'] != primary.epoch or report['boot'] != primary.identity['boot']
-                or (pair is not None and (pair.linear.runner is not primary.runner
-                    or pair.linear.cache is not primary.cache or pair.linear.ops is not primary.ops))):
-            result[name] = missing('COMBINED_SCALE_STALE')
-        else:
-            result[name] = report
-    return result
+                return {n: missing(str(exc)[:150]) if n in scales else code_error for n in PERSISTENT_NAMES}
+    for name in PERSISTENT_NAMES:
+        if code_error is not None and persistent_spec(name).mode == 'weight':
+            pairs[name] = None, code_error
+            continue
+        try:
+            pair = ScalePair.bind(primary, detail['projection_inventory'], name=name, linear=linear)
+            report = pair.receipt()
+        except errors as exc:
+            pair, report = None, missing(type(exc).__name__ + ' ' + str(exc)[:150])
+        pairs[name] = pair, report
+    worker._dcat_persistent = primary, pairs, request
+    return {n: pairs[n][1] for n in PERSISTENT_NAMES}
 
 
 def assess_persistent(rows, owners, identities, census, name):
