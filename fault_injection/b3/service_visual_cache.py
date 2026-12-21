@@ -1,4 +1,9 @@
 """Read-only proofs for local vision embeddings, separate from KV and processor caches."""
+from collections import deque
+
+
+_PENDING = '_pending_encoder_cache_copies'
+_V1 = ('encoder_cache', 'tmp_encoder_cache', 'cpu_encoder_cache', 'cached', _PENDING)
 
 
 def _check(test, code):
@@ -7,7 +12,13 @@ def _check(test, code):
 
 
 def _counts(obj, keys):
-    return {key: len(getattr(obj,key)) for key in keys}
+    result = {}
+    for key in keys:
+        value = getattr(obj, key, None)
+        kind = (list, deque) if key in ('freed', _PENDING) else dict
+        _check(isinstance(value, kind), 'MISSING_' + key.upper())
+        result[key] = len(value)
+    return result
 
 
 def local_only(config):
@@ -22,10 +33,18 @@ def scheduled(core):
     """Must be called under the controller's own drained pause."""
     from vllm.v1.core.encoder_cache_manager import EncoderCacheManager
     scheduler = core.scheduler
-    pending = tuple(scheduler.get_request_counts())
-    _check(len(pending) == 2 and all(type(n) is int and n == 0 for n in pending)
-           and core.is_scheduler_paused() and not core.has_work() and not core.batch_queue
-           and not scheduler.requests and not scheduler.has_unfinished_requests(),
+    pending = scheduler.get_request_counts()
+    queue = getattr(core, 'batch_queue', False)
+    # EngineCore uses None for a disabled queue only. Missing telemetry
+    # cannot certify that asynchronous model results have all returned.
+    width = getattr(core, 'batch_queue_size', None)
+    idle = ((queue is None and type(width) is int and width == 1)
+            or (isinstance(queue, (list, deque)) and not queue))
+    _check(isinstance(pending, (tuple, list)) and len(pending) == 2
+           and all(type(n) is int and n == 0 for n in pending)
+           and core.is_scheduler_paused() is True and core.has_work() is False and idle
+           and isinstance(getattr(scheduler,'requests',None), dict)
+           and not scheduler.requests and scheduler.has_unfinished_requests() is False,
            'IN_FLIGHT')
     _check(getattr(scheduler,'ec_connector',False) is None, 'CONNECTOR')
     manager = scheduler.encoder_cache_manager
@@ -43,26 +62,56 @@ def scheduled(core):
 
 
 def worker(runner, model):
+    from .service_admission import runner_api
+    _check(model in ('q4', 'v41'), 'RUNNER')
     _check(callable(getattr(runner,'reset_encoder_cache',None)), 'NO_RUNNER_RESET')
-    if model == 'q4':
+    cache = getattr(runner, 'encoder_cache', None)
+    api = runner_api(runner)
+    if api == 'v2' or (api == 'unknown' and model == 'q4'):
+        _check(not any(hasattr(runner, k) for k in _V1[1:]), 'MIXED_LAYOUT')
+        if model == 'v41':
+            # This V2 path requires a real local, first-stage encoder. A
+            # successful reset on a rank with encoder_cache=None is a no-op.
+            _check(getattr(runner, 'supports_mm_inputs', None) is True, 'MM_INPUTS')
+            _check(getattr(runner, 'is_first_pp_rank', None) is True, 'ENCODER_OWNER')
+            _check(callable(getattr(cache, 'reset_encoder_cache', None)), 'NO_ENCODER_RESET')
         # mm_features holds unencoded request inputs. Keep it separate from
         # cached encoder outputs. Only the framework releases request records.
-        state = _counts(runner.encoder_cache,('encoder_outputs','mm_features'))
+        state = _counts(cache,('encoder_outputs','mm_features'))
         return dict(caches={'encoder_outputs':state['encoder_outputs']},
                     request_inputs=state['mm_features'])
-    _check(model == 'v41', 'RUNNER')
-    return dict(caches=_counts(runner,('encoder_cache','tmp_encoder_cache','cpu_encoder_cache',
-                                       'cached','_pending_encoder_cache_copies')))
+    _check(model == 'v41' and isinstance(cache, dict), 'RUNNER')
+    return dict(caches=_counts(runner, _V1))
 
 
-def _verify(state, records, members, model, *, empty):
+def verify_worker(encoder, runner, *, empty):
+    """Check against the admitted runner, never select an ABI from the receipt."""
+    _check(runner in ('v1', 'v2'), 'RUNNER')
+    required = {'encoder_outputs'} if runner == 'v2' else set(_V1)
+    caches = encoder.get('caches') if isinstance(encoder,dict) else None
+    _check(isinstance(caches,dict) and caches.keys() == required
+           and all(type(n) is int and n >= 0 for n in caches.values())
+           and (not empty or not any(caches.values())), 'WORKER_STALE')
+    if runner == 'v2':
+        inputs = encoder.get('request_inputs')
+        _check(type(inputs) is int and inputs == 0, 'REQUEST_INPUTS')
+    else:
+        _check('request_inputs' not in encoder and caches[_PENDING] == 0, 'WORKER_STALE')
+
+
+def _verify(state, records, members, model, *, empty, runner):
     """Separate live request references from reusable, idle cache entries."""
+    # The historical admission paths pin Q4/V2 and V4.1/V1. V4.1/V2
+    # requires an independent, explicit deployment identity.
+    if runner is None:
+        runner = 'v2' if model == 'q4' else 'v1'
+    _check(runner == 'v2' or (model == 'v41' and runner == 'v1'), 'RUNNER')
     keys = {'cached','num_embeds_by_hash','request_cached_ids','freeable','freed','reader_links'}
     readers = {'request_cached_ids','reader_links'}
-    if model == 'q4':
+    counts = state.get('counts') if isinstance(state, dict) else None
+    if runner == 'v2' or (isinstance(counts, dict) and 'request_hash_refs' in counts):
         keys.add('request_hash_refs')
         readers.add('request_hash_refs')
-    counts = state.get('counts') if isinstance(state, dict) else None
     _check(model in ('q4','v41') and isinstance(counts, dict) and keys <= counts.keys()
            and all(type(n) is int and n >= 0 for n in counts.values())
            and all(type(state.get(k)) is int for k in ('capacity','free','freeable'))
@@ -75,27 +124,16 @@ def _verify(state, records, members, model, *, empty):
            and all(type(rank) is int and rank >= 0 for rank in members)
            and all(isinstance(r,dict) and type(r.get('rank')) is int for r in records)
            and [r['rank'] for r in records]==list(members), 'RANKS')
-    required = ({'encoder_outputs'} if model=='q4' else
-                {'encoder_cache','tmp_encoder_cache','cpu_encoder_cache','cached',
-                 '_pending_encoder_cache_copies'})
     for r in records:
-        encoder = r.get('encoder')
-        caches = encoder.get('caches') if isinstance(encoder,dict) else None
-        _check(r.get('ok') is True and isinstance(caches,dict) and caches.keys()==required
-               and all(type(n) is int and n >= 0 for n in caches.values())
-               and (not empty or not any(caches.values())), 'WORKER_STALE')
-        if model == 'q4':
-            # Native reset clears encoder_outputs but leaves mm_features alone.
-            # Only the runner may finish or discard the owning request.
-            inputs = encoder.get('request_inputs')
-            _check(type(inputs) is int and inputs == 0, 'REQUEST_INPUTS')
+        _check(r.get('ok') is True, 'WORKER_STALE')
+        verify_worker(r.get('encoder'), runner, empty=empty)
 
 
-def verify_drained(state, records, members, model):
+def verify_drained(state, records, members, model, *, runner=None):
     """Require no request readers before switching or resetting a visual site."""
-    _verify(state, records, members, model, empty=False)
+    _verify(state, records, members, model, empty=False, runner=runner)
 
 
-def verify_empty(state, records, members, model):
+def verify_empty(state, records, members, model, *, runner=None):
     """After native reset, require both the reader and cache proofs."""
-    _verify(state, records, members, model, empty=True)
+    _verify(state, records, members, model, empty=True, runner=runner)

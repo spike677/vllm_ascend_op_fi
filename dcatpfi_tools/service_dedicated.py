@@ -761,16 +761,20 @@ class PairedControl:
         return dict(reason=reason,candidates=candidates)
 
     def cache_ready(self,row,*,empty=False):
-        encoder=row['encoder']
-        if self.v41:
-            names={'encoder_cache','tmp_encoder_cache','cpu_encoder_cache',
-                   'cached','_pending_encoder_cache_copies'}
-            caches=encoder['caches']
-            return (set(caches)==names and all(type(n) is int and n>=0 for n in caches.values())
-                    and caches['_pending_encoder_cache_copies']==0 and
-                    (not empty or not any(caches.values())))
-        return (type(encoder['request_inputs']) is int and encoder['request_inputs']==0 and
-                (not empty or encoder['caches']==dict(encoder_outputs=0)))
+        from fault_injection.b3.service_visual_cache import verify_worker
+        # Admission already pins each boot and engine. Use the entire startup
+        # roster for the ABI, not the model name or fields offered by one rank.
+        roster=getattr(self,'identity',None)
+        try:
+            if not roster or tuple(w['rank'] for w in roster)!=tuple(self.members):
+                return False
+            runner=roster[0]['runtime']['runner']
+            if any(w['runtime']['runner']!=runner for w in roster) or (runner=='v1' and not self.v41):
+                return False
+            verify_worker(row['encoder'],runner,empty=empty)
+        except (KeyError, TypeError, ValueError):
+            return False
+        return True
 
     def terminal_columns(self, ctx, name, operation, rows, evidence):
         """Check a pinned stop under the existing hold. This method never returns a release."""
@@ -1183,7 +1187,8 @@ class PairedControl:
         confirmed=await self.rpc('status')
         check_recovery_group(confirmed,self.groups,self.boots,'after_resume',ev)
         for r in confirmed:
-            require(r['binding']==(key if armed else None) and r['synchronized'] is True,'POST_STATUS')
+            require(r['binding']==(key if armed else None) and r['synchronized'] is True
+                    and self.cache_ready(r,empty=outcome!='no_write'),'POST_STATUS')
         if scaled:
             self.held=prepared if armed else None
         if ep or transient:
