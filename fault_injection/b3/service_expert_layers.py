@@ -14,9 +14,9 @@ from .service_expert_join import SAMPLE_STEPS as STEP_LIMIT, sample_count
 from .service_expert_pages import PAGE_BYTES, partition
 
 
-# Old two-worker replies have one page per rank. A verified clean prefix
-# may refer to the same rank's final stream. The four-worker adapter can
-# page the signed layers, preserving raw limits and one transaction.
+# A single page remains the default. Column dispatch and named route
+# receipts can carry an ordered page index. Raw limits still apply per
+# layer and per worker. Never split a layer or read from another query.
 WIRE_PER_WORKER = PAGE_BYTES
 RAW_PER_LAYER = 2 * 1024 * 1024
 RAW_PER_WORKER = 48 * 1024 * 1024
@@ -59,7 +59,16 @@ def encode_frame(raw):
     return dict(size=len(raw), sha256=hashlib.sha256(raw).hexdigest(), data=packed)
 
 
-def encode_layers(epoch, rank, paths, layers, *, columns=False):
+def _route_visits(epoch, rank, path, visits):
+    from .service_catalogue import OVERFLOW_NAME, ROUTING_NAME
+    require(visits and all(row.get('name') in (OVERFLOW_NAME, ROUTING_NAME)
+            and row['name']==visits[0]['name'] and row.get('rank')==rank
+            and row.get('operation')==epoch and row.get('path')==path
+            and 'schedule' in row and 'frame' not in row and 'edges' not in row
+            for row in visits), 'EP_ROUTE_PAGE_SCOPE')
+
+
+def encode_layers(epoch, rank, paths, layers, *, columns=False, routes=False):
     """Use one compression stream per module. A late dummy only extends step hashes."""
     require(0 < len(paths) == len(layers) and len(layers[0]) <= STEP_LIMIT, 'EP_LAYER_COUNT')
     # A retained window has its own origin. Never reset the scheduler sequence.
@@ -71,7 +80,12 @@ def encode_layers(epoch, rank, paths, layers, *, columns=False):
         raw = _payload(epoch, rank, path, visits)
         frames.append(encode_frame(raw))
     extra = {}
-    if columns and sum(len(r['data']) for r in frames) > WIRE_PER_WORKER:
+    require(not (columns and routes), 'EP_PAGE_SCOPE')
+    if routes and sum(len(r['data']) for r in frames) > WIRE_PER_WORKER:
+        for path, visits in zip(paths,layers,strict=True):
+            _route_visits(epoch,rank,path,visits)
+        extra['route_pages'] = partition(frames)
+    elif columns and sum(len(r['data']) for r in frames) > WIRE_PER_WORKER:
         require(all(visits and all('edges' in visit for visit in visits) for visits in layers),
                 'EP_PAGE_SCOPE')
         extra['column_pages'] = partition(frames)
@@ -81,16 +95,18 @@ def encode_layers(epoch, rank, paths, layers, *, columns=False):
     return dict(records=records, frames=frames, **extra)
 
 
-def bounds(frames, *, column_pages=None):
+def bounds(frames, *, column_pages=None, route_pages=None):
     require(all(type(r['data']) is str and _natural(r['size']) and
             0 < r['size'] <= RAW_PER_LAYER for r in frames)
             and sum(r['size'] for r in frames) <= RAW_PER_WORKER, 'EP_LAYER_BUDGET')
-    if column_pages is None:
+    require(column_pages is None or route_pages is None, 'EP_PAGE_SCOPE')
+    pages=column_pages if route_pages is None else route_pages
+    if pages is None:
         require(sum(len(r['data']) for r in frames) <= WIRE_PER_WORKER, 'EP_LAYER_BUDGET')
     else:
-        require(type(column_pages) is list and len(column_pages)>1
-                and all(type(i) is int for i in column_pages)
-                and column_pages == partition(frames), 'EP_PAGE_ORDER')
+        require(type(pages) is list and len(pages)>1
+                and all(type(i) is int for i in pages)
+                and pages == partition(frames), 'EP_PAGE_ORDER')
 
 
 def decode_frame(receipt):
@@ -111,7 +127,10 @@ def decode_frame(receipt):
 
 def decode_layers(report, rank, paths):
     frames = report['frames']
-    bounds(frames, column_pages=report.get('column_pages'))
+    require(not ('route_pages' in report and 'column_pages' in report)
+            and all(type(report[k]) is list for k in ('route_pages','column_pages') if k in report),
+            'EP_PAGE_SCOPE')
+    bounds(frames, column_pages=report.get('column_pages'), route_pages=report.get('route_pages'))
     start = report.get('first_step', 1)
     # A suffix can be decoded for diagnostics but never joined as a full run.
     count = sample_count(report) if start == 1 else len(report['records'])
@@ -127,6 +146,9 @@ def decode_layers(report, rank, paths):
                 len(visits) == count, 'EP_LAYER_BINDING')
         if 'column_pages' in report:
             require(visits and all('edges' in visit for visit in visits), 'EP_PAGE_SCOPE')
+        if 'route_pages' in report:
+            _route_visits(epoch,rank,path,visits)
+            require(not out or out[0][0]['name']==visits[0]['name'],'EP_ROUTE_PAGE_SCOPE')
         out.append(visits)
     for i, rows in enumerate(zip(*out, strict=True), 1):
         require(step_digest(report['epoch'], rank, paths, rows, start+i-1) == report['records'][i-1],
@@ -148,7 +170,8 @@ def bounded_layers(session, report):
     """On payload exhaustion, keep the last published prefix for this generation."""
     def encode():
         return encode_layers(session.epoch,session.inv.identity['rank'],session.paths,
-                             session.tracks,columns=getattr(session,'column_packets',False))
+                             session.tracks,columns=getattr(session,'column_packets',False),
+                             routes=getattr(session,'route_receipts',False))
     try:
         encoded=encode()
     except ValueError as exc:
@@ -171,7 +194,7 @@ def bounded_layers(session, report):
         report['detail_limit']=session.sample_limit
 
 
-def layer_prefix(reports,group,epoch,paths,*,width,paged):
+def layer_prefix(reports,group,epoch,paths,*,width,paged,routes=False):
     """Decode the common verified prefix without replacing full stream counters."""
     require(len(reports) == len(group) == width
             and len(paths) == len(set(paths)) > 1,
@@ -180,7 +203,9 @@ def layer_prefix(reports,group,epoch,paths,*,width,paged):
                 and not r['open_step'] and not r['recovery_required'] and r['paths'] == list(paths)
                 and r['steps'] == reports[0]['steps'] for r in reports), 'EP_STACK_SEQUENCE')
     if any('column_pages' in r for r in reports):
-        require(len(group)==4 and paged, 'EP_PAGE_SCOPE')
+        require(len(group)==4 and paged and not routes, 'EP_PAGE_SCOPE')
+    if any('route_pages' in r for r in reports):
+        require(routes and not paged, 'EP_ROUTE_PAGE_SCOPE')
     decoded = [decode_layers(r, rank, paths) for r, rank in zip(reports, group, strict=True)]
     for report in reports:
         require(report.get('first_step',1)==1,'EP_STACK_PREFIX')
