@@ -29,7 +29,8 @@ def activate_fixture():
     tools=ModuleType('tools')
     tools.__path__=[str(tests.parents[1]/'tools')]
     sys.modules['tools']=tools
-    sys.path[:0]=[str(installed),*sys.argv[2:3],str(tests)]
+    sys.path[:0]=[str(installed),*sys.argv[2:3],str(tests),
+                  str(tests.parents[1]/'tools/service_validation'),str(tests.parent/'worker_extension')]
     return os.add_dll_directory(str(Path(sys.argv[3]).resolve(strict=True))) if len(sys.argv)==4 else None
 
 
