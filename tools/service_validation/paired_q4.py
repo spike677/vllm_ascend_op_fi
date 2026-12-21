@@ -204,7 +204,7 @@ def cycle(doc,apis,permit,*,variant,public,program,owners,weight_layers=None):
     from .qsa_producer_review import cycle as projection_cycle,grouped_cycle
     from fault_injection.b3.service_expert_binding import ROUTE_NAMES
     require(program in ('dcat','dcatpfi-registry') and
-            service_public_names()[public]['internal_name']==variant,'PAIRED_PUBLIC')
+            service_public_names(model='q4',history=True)[public]['internal_name']==variant,'PAIRED_PUBLIC')
     from fault_injection.b3.service_text_replica import NAMES as TEXT
     from fault_injection.b3.service_cache_replica import NAMES as CACHE
     from fault_injection.b3.service_local_roles import NAMES as LOCAL

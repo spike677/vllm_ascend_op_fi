@@ -35,7 +35,7 @@ def environment(task):
 def bound(task):
     if task in (names.RESIDENT_CODES,names.RESIDENT_SCALES):
         return commands.records({names.resident_entry(task)[0]},resident_task=task)
-    return commands.records(set(names.service_public_names()))
+    return commands.records(set(names.service_public_names(model='q4')))
 
 
 def invoke(argv):
@@ -100,7 +100,8 @@ class Commands(unittest.TestCase):
                         if op=='status':
                             return dict(exit_code=0,active_key=active,identity=ctl.identity,
                                 ranks=[dict(rank=i,value=dict(owner='probe',recipe=dict(
-                                    name=item['internal'],recovery=item['recovery']))) for i in ctl.members])
+                                    name=item['internal'],recovery=item['recovery'],**item['operation'])))
+                                       for i in ctl.members])
                         # No fictional successful injection. Stop after scope validation.
                         return dict(exit_code=4,code='STOP_BEFORE_ADMISSION',state_unchanged=True)
 

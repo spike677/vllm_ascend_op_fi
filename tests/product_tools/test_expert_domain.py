@@ -65,6 +65,59 @@ class ResidentDomains(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'EP_WORD_LAYOUT'):
             domains[1].scale_targets(dict(fields,w2_weight_scale=fields['w2_weight_scale'][:,0]),gain=GAIN)
 
+    def test_independent_storage_headers_must_not_overlap(self):
+        obj=fixture('stack')
+        wide=owner_domains('stacked',2,8,3,describe(pin(obj))),dict(tensors(obj,True))
+        for domains,fields in (self.packed(),wide):
+            for first,second in (('w13_weight','w2_weight'),('w13_weight_scale','w2_weight_scale'),
+                                 ('w13_weight','w2_weight_offset')):
+                a,b=fields[first],fields[second]
+                size=a.numel()*a.element_size()
+                data=bytearray(size+b.numel()*b.element_size())
+                def at(t,offset):
+                    return torch.frombuffer(data,dtype=t.dtype,count=t.numel(),offset=offset).view_as(t)
+                views=dict(fields)
+                views[first]=at(a,0)
+                views[second]=at(b,size)
+                self.assertEqual(storage_proof(domains,views),storage_proof(domains,fields))
+                views[second]=at(b,8)
+                self.assertEqual(views[second].data_ptr()-views[first].data_ptr(),8)
+                self.assertEqual(views[second].storage_offset(),0)
+                with self.subTest(first=first,second=second,dtype=a.dtype), \
+                     self.assertRaisesRegex(ValueError,'PERSISTENT_RANGE_ALIAS'):
+                    storage_proof(domains,views)
+
+    def test_full_and_local_owner_must_check_unselected_backings(self):
+        import sys
+        from types import SimpleNamespace as NS
+        from unittest.mock import patch
+        from test_expert_slots import owner_fixture
+        from fault_injection.b3.service_expert_domain import W4_CODE,inspect_owner
+        def fmt(t):
+            return 29 if t.dtype==torch.int32 and t.ndim==3 else 2
+        def overlap(_,modules):
+            for field in ('w13_weight','w13_weight_scale'):
+                old=getattr(modules[0],field)
+                data=bytearray((old.numel()+1)*old.element_size())
+                for j in (0,1):
+                    value=torch.frombuffer(data,dtype=old.dtype,count=old.numel(),
+                                           offset=j*old.element_size()).view_as(old)
+                    setattr(modules[j],field,value.copy_(old))
+        with patch.dict(sys.modules,torch_npu=NS(get_npu_format=fmt)):
+            for width,code in ((2,W4_CODE),(8,'b3.row2.weight_requant')):
+                args,facts,_=owner_fixture(width,initialize=overlap)
+                for name in (code,'b3.row21.weight_scale_corruption'):
+                    def inspect(layers):
+                        return inspect_owner(*args,expected=facts,name=name,operation='scope',
+                                             payload_limit=65536,layers=layers)
+                    for selection in (None,[0],[1]):
+                        with self.subTest(width=width,name=name,selection=selection), \
+                             self.assertRaisesRegex(ValueError,'PERSISTENT_RANGE_ALIAS'):
+                            inspect(selection)
+                    result=inspect([2])
+                    self.assertEqual([r['layer'] for r in result['records']],[2])
+                    self.assertFalse(result['all_expert_layers'] or result['write_authorized'])
+
     def test_w8_independent_stores_and_mega_views(self):
         for style,form in (('list','listed'),('stack','stacked'),('mega','mega_views')):
             obj=fixture(style)

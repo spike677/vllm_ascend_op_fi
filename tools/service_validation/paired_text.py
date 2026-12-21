@@ -301,7 +301,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
     from dcatpfi_tools.records import section
     from .ep_wave_control import aggregate
     require(program in ('dcat','dcatpfi-registry') and
-            service_public_names()[public]['internal_name']==name,'TEXT_PUBLIC')
+            service_public_names(model='q4',history=True)[public]['internal_name']==name,'TEXT_PUBLIC')
     cfe=program=='dcatpfi-registry'
     label=('cfe-' if cfe else 'dcat-')+public.split('.')[-1]
     view,=apis=field_views(doc,apis,name)
@@ -394,7 +394,7 @@ def _entry(io,*,run,installed,expected,variant,public,program):
     permit=io.doc('permit-scope')
     view,=apis=field_views(io.doc,apis,variant)
     sites=bindings(apis,owners,variant,permit,wire=grant_bytes(io.doc))
-    require(permit['expires']>time.time() and service_public_names()[public]['internal_name']==variant,
+    require(permit['expires']>time.time() and service_public_names(model='q4')[public]['internal_name']==variant,
             'TEXT_FIELD_SCOPE')
     label=route_label(public,program)
     require(not io.started(label) and io.doc('catalogue-command')==dict(argv=['dcat','list'],exit=0),

@@ -107,6 +107,20 @@ def probe_expert_config(tp):
                 layouts=records)
 
 
+def check_cfe(c,recipes,public):
+    from dcatpfi_tools.b3_public_names import service_export_names,service_commands
+    from dcatpfi_tools.records import section
+    names=service_export_names()
+    catalogue=service_commands()
+    require(len(public)==len(recipes) and {catalogue[n]['internal_name'] for n in public}==set(recipes)
+            and set(c.sections())=={section(name) for name in names},'COUNT')
+    for name in names:
+        s=c[section(name)]
+        require(s['mechanism']==name and all(s[op].split()==['dcatpfi-registry',verb,'#mechanism#']
+                for op,verb in (('+','enable'),('?','status'),('-','disable'))),'CFE')
+    return {name:catalogue[name]['internal_name'] for name in names}
+
+
 def main():
     # The sealed image probe provides this adjacent helper. Offline argument
     # and receipt review must work from the repository without its tool path.
@@ -123,7 +137,6 @@ def main():
     from vllm.entrypoints.cli.serve import ServeSubcommand, FlexibleArgumentParser
     from fault_injection.b3 import service_worker as worker, service_visual_site, service_admission
     from dcatpfi_tools import service_encoder
-    from dcatpfi_tools.records import section
     import torch
     import torch_npu
     verify_idle()
@@ -197,11 +210,7 @@ def main():
         subprocess.run(['dcatpfi-registry','export-cfe','--output',str(path)],check=True)
         c = configparser.ConfigParser(interpolation=None, strict=True)
         c.read(path)
-        require(len(c.sections())==len(roles['public'])==len(worker.RECIPES),'COUNT')
-        for name in roles['public']:
-            s=c[section(name)]
-            require(s['mechanism']==name and all(s[op].split()==['dcatpfi-registry',verb,'#mechanism#']
-                    for op,verb in (('+','enable'),('?','status'),('-','disable'))),'CFE')
+        extra['cfe_public']=check_cfe(c,worker.RECIPES,roles['public'])
     operators = {k:str(getattr(torch.ops.npu,k).default._schema)
                  for k in ('npu_dynamic_quant','npu_quant_matmul')}
     require(all(hasattr(torch_npu,k) for k in operators) and

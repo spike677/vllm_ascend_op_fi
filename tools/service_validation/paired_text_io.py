@@ -14,7 +14,7 @@ import subprocess
 import sysconfig
 
 from dcatpfi_tools import service_dedicated_worker as worker, service_socket
-from dcatpfi_tools.b3_public_names import service_public_names
+from dcatpfi_tools.b3_public_names import service_public_names as _public_names
 from dcatpfi_tools.records import section
 from dcatpfi_tools.service_dedicated_gate import check_registrations, read_record
 from dcatpfi_tools.service_install import check_owners, installed_files
@@ -24,6 +24,10 @@ from . import paired_cache, paired_commands, paired_images, paired_q4, paired_ro
 from .dedicated_review import require
 from .paired_cold_io import _request
 from .paired_routes import route_label
+
+
+def service_public_names():
+    return _public_names(model='q4')
 
 
 def _expert(task):

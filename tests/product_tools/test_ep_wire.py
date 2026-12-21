@@ -149,3 +149,188 @@ class Transfer(unittest.TestCase):
             self.assertEqual(json.loads(refusal)['code'],'SERVICE_RESPONSE_LIMIT_CHECK_STATUS')
             normal,=asyncio.run(dispatch(action,item,True,len(full)))
             self.assertEqual(normal,full)
+
+
+def route_receipts(name,steps):
+    """Real selector, dispatch, return and cross-column join on CPU. No device claim."""
+    import threading
+    from types import SimpleNamespace as NS
+    import torch
+    from fault_injection.b3.environment import fingerprint
+    from test_ep_route_session import Session,Replay,OP,sources,Placement,local,route_packets,CONTRACTS
+
+    class SharedReplay(Replay):
+        """TP split/gather of shared operands and early SUM of routed outputs."""
+        def __init__(self,*a,**kw):
+            super().__init__(*a,**kw)
+            self.s.team.world_size=len(self.tp)
+            self.s.moe=NS(_shared_gate_add_enabled=False,_plain_tail_add=True,
+                _should_reduce_routed_before_combine=lambda:True,
+                ascend_shared_experts=NS(moe_config=NS(tp_group=self.s.team),
+                    parallel_mode=lambda:NS(name='SHARED_EXPERT_DATA_PARALLEL_ONLY'),weights_replicated=True),
+                routed_experts=self.site.module,_fused_output_is_reduced=False,
+                _megamoe_shared_expert_fused=False,routed_output_transform=None,routed_scaling_factor=1)
+
+        def projection_output(self,fused,kw,out):
+            if not fused:
+                out[0].neg_()
+            super().projection_output(fused,kw,out)
+
+        def reduce(self,received):
+            s=self.s
+            def crop(**kwargs):
+                result=self.call_op(s.scatter,lambda x,dim:received,kwargs['hidden_states'],0)
+                return result[:self.local_rows]
+            self.partial=self.call_op(s.finalize,crop,hidden_states=self.value,reduce_results=True)
+            def gather(local,meta):
+                result=self.call_op(s.shared_collect,lambda x,dim:torch.cat([x,x]),local,0)
+                return result[:meta[0]]
+            rows=self.local_rows
+            shard=-torch.ones_like(self.partial[:(rows+1)//2])
+            self.shared=self.call_op(s.shared_finalize,gather,shard,(rows,rows%2))
+
+        def finish(self,total):
+            s=self.s
+            result=self.call_op(s.reduce_tp,lambda x:total,self.partial)
+            joined=self.call_op(s.join,torch.add,self.shared,result)
+            out=self.call_op(s.tail,lambda x:x,joined)
+            s.finish(out)
+            s._finish_stream()
+            s.call=s.thread=None
+            return s.report()
+
+    owners,_,rows=sources(((22,),(22,)))
+    placement=Placement.contiguous(epoch=OP,members=owners.ep,experts=256)
+    owner='dcat-'+'b'*32
+    key=[owners.service,owner,7,name]
+    epoch=fingerprint([key,OP,placement.identity])
+    workers=[SharedReplay(local(owners,i,rows,name),placement,epoch=epoch,bind_selector=True)
+             for i in range(len(owners.members))]
+    def join():
+        return route_packets([w.s.report() for w in workers],placement,owners.members,k=8,
+                             epoch=epoch,mode=CONTRACTS[name].mode,owners=owners,name=name)
+    try:
+        session=Session()
+        for step in range(1,steps+1):
+            for w in workers:
+                w.calls=[]
+                w.s.steps=step
+                w.s.thread=threading.get_ident()
+                w.s.local_tokens=w.frame
+                w.s.call=dict(frame=w.frames[w.group['engine']])
+            session.forward(owners,workers)
+        prepared=join()
+    finally:
+        for w in workers:
+            w.s.detach()
+    final=join()
+    identities=[dict(rank=r,boot=b) for r,b in zip(owners.members,owners.boots,strict=True)]
+    status=dict(exit_code=0,service=owners.service,identity=identities,
+                active_key=dict(name=name,owner=owner,key=key),
+                ranks=[dict(rank=x['rank'],ok=True,value=dict(owner=owner,recipe=dict(name=name),report=r))
+                       for x,r in zip(identities,prepared,strict=True)])
+    stamp=dict(service=owners.service,owner=owner,generation=key[2],action='disable')
+    op='a'*32
+    before=[dict(x,ok=True,binding=key,report=r) for x,r in zip(identities,prepared,strict=True)]
+    end=[dict(x,**stamp,operation=op,name=name,ok=True) for x in identities]
+    applied=[dict(x,stage='applied',final=r) for x,r in zip(end,final,strict=True)]
+    clean=dict(exit_code=0,outcome='applied',active_key=None,recovery_proven=True,
+               ranks=[dict(x,stage='verify') for x in end],
+               evidence=dict(stamp=stamp,operation=op,profile='exclusive-q4',name=name,
+                             prepared_workers=before,applied=applied))
+    return status,clean
+
+
+class RouteTransfer(unittest.TestCase):
+    def send(self,action,value,limit,**flags):
+        async def once():
+            attrs=dict(pair=('q4',2),ep_layers=False,ep_routing=True,resident=False)
+            attrs.update(flags)
+            ctl=Mock(command=AsyncMock(return_value=value),**attrs)
+            inp=asyncio.StreamReader()
+            inp.feed_data(wire._json(dict(action=action,payload={})))
+            inp.feed_eof()
+            out=Mock(drain=AsyncMock())
+            with patch.object(server,'MAX_RESPONSE',limit):
+                await server.LocalControl(ctl).handle(inp,out)
+            ctl.command.assert_awaited_once_with(action,{})
+            return [c.args[0] for c in out.write.call_args_list]
+        return asyncio.run(once())
+
+    def receive(self,action,msgs,limit):
+        sock=Mock()
+        sock.makefile.return_value=io.BytesIO(b''.join(msgs))
+        ctx=Mock(__enter__=Mock(return_value=sock),__exit__=Mock(return_value=False))
+        path=Mock()
+        path.lstat.return_value=Mock(st_uid=42,st_mode=0o140600)
+        with patch.object(server.socket,'AF_UNIX',1,create=True), \
+                patch.object(server.socket,'socket',return_value=ctx),patch.object(server,'address',return_value=path), \
+                patch.object(server.os,'geteuid',return_value=42,create=True),patch.object(server,'MAX_RESPONSE',limit):
+            reply=server.call(action,{})
+        sock.sendall.assert_called_once()
+        return reply
+
+    def test_route_clean_over_real_limit_and_status_round_trip(self):
+        from fault_injection.b3.service_catalogue import OVERFLOW_NAME,ROUTING_NAME
+        for name in (ROUTING_NAME,OVERFLOW_NAME):
+            with self.subTest(name=name):
+                # 93 * 2 * 22 = 4092 physical rows, just below the sample cap.
+                status,clean=route_receipts(name,93)
+                limit=server.MAX_RESPONSE
+                for action,value in [('clean',clean),('status',status)]:
+                    self.assertGreater(len(wire._json(value)),limit)
+                    msgs=self.send(action,value,limit)
+                    self.assertEqual(len(msgs),9 if action=='clean' else 5)
+                    self.assertEqual(json.loads(msgs[0])['code'],wire.ROUTE_CODE)
+                    self.assertTrue(all(0<len(page)<=wire.PAGE_BYTES for page in msgs[1:]))
+                    self.assertEqual(wire._json(self.receive(action,msgs,limit)),wire._json(value))
+
+    def test_route_evidence_integrity_and_scope(self):
+        from fault_injection.b3.service_catalogue import ROUTING_NAME
+        status,clean=route_receipts(ROUTING_NAME,2)
+        for action,value in [('status',status),('clean',clean)]:
+            self.assertEqual(self.send(action,value,server.MAX_RESPONSE),[wire._json(value)])
+            head,*parts=wire.segments(action,wire._json(value),server.MAX_RESPONSE,routing=True)
+            limit=max(map(len,[head,*parts]))
+            data=b''.join(parts)
+            for other in (data[:-1],data[:-1]+b' ',b''.join(reversed(parts)),parts[0]+data,
+                          data.replace(b'AllGather',b'OtherStep',1)):
+                with self.assertRaisesRegex(ValueError,'INCOMPLETE_REPLY'):
+                    wire.read_pages(io.BytesIO(other),action,json.loads(head),limit)
+            for change in ('action','oversize','missing','hash'):
+                header=json.loads(head)
+                if change=='action':
+                    header['action']='enable'
+                elif change=='oversize':
+                    header['lengths'][0]=wire.PAGE_BYTES+1
+                elif change=='missing':
+                    header['lengths'].pop()
+                else:
+                    header['sha256']='f'*64
+                with self.assertRaisesRegex(ValueError,'INCOMPLETE_REPLY'):
+                    wire.read_pages(io.BytesIO(data),action,header,limit)
+            for flags in (dict(pair=('q4',1)),dict(ep_routing=False),dict(ep_layers=True)):
+                refusal,=self.send(action,value,limit,**flags)
+                self.assertEqual(json.loads(refusal)['code'],'SERVICE_RESPONSE_LIMIT_CHECK_STATUS')
+        for change in ('scope','rank','ticket','bound','late','unproven','join','record'):
+            result=deepcopy(clean)
+            ev=result['evidence']
+            after=ev['applied'][1]
+            if change=='scope':
+                ev['profile']='exclusive-v41'
+            elif change=='rank':
+                after['rank']=ev['applied'][0]['rank']
+            elif change=='ticket':
+                after['final']['ticket']='other'
+            elif change=='bound':
+                ev['prepared_workers'][2]['binding'][2]+=1
+            elif change=='late':
+                after['operation']='previous'
+            elif change=='unproven':
+                result['recovery_proven']=False
+            elif change=='join':
+                after['final']['pending_join']=True
+            else:
+                after['final']['records'][0]['operation']='other'
+            with self.subTest(case=change),self.assertRaisesRegex(ValueError,'INCOMPLETE_REPLY'):
+                wire.segments('clean',wire._json(result),server.MAX_RESPONSE,routing=True)

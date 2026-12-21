@@ -99,9 +99,22 @@ for _task in ('q4-ep-resident-codes','q4-ep-resident-scales'):
     _REFS[_task]=_RESIDENT
 
 
+def _index_key(row):
+    """Old evidence is keyed by site. Only a proven Q4 counter can join it."""
+    from dcatpfi_tools.b3_public_names import sampling_public,SAMPLING_COMPAT
+    from fault_injection.b3.service_catalogue import SAMPLING_NAME,variant,SAMPLING_COUNTER
+    if row['public']==sampling_public('q4'):
+        op=row['operation']
+        require(row['task']=='q4-dp-roles' and row['internal']==SAMPLING_NAME
+                and all(op[k]==v for k,v in variant(SAMPLING_NAME,'q4').items())
+                and type(op['gain']) is int and op['gain']==SAMPLING_COUNTER.gain,'PAIRED_SAMPLER')
+        return SAMPLING_COMPAT
+    return row['public']
+
+
 def references(row):
     task=row['task']
-    key=row['public']
+    key=_index_key(row)
     refs=[_REFS[task]]
     if task in ('q4-dp-scales','q4-dp-persistent'):
         refs.append('qsa_replicas:verify_copies qsa_replicas:ProducerBinding._weights '
@@ -215,7 +228,7 @@ def operator_path(index, manifest, row):
                     kind='expert_packet' if expert else 'projection_snapshot' if journal else 'projection_input')
 
     variant,=[v for r in manifest['models']['q4'] for v in r['variants'] if v['name']==row['internal']]
-    require(variant['mode']==mode and variant['public']==row['public'] and
+    require(variant['mode']==mode and variant['public']==_index_key(row) and
             all(variant[k]==op[k] for k in ('primitive_id','semantic_version')),'PAIRED_IDENTITY')
     calc=variant['calculation']
     context=variant['shared_adapter']+variant['model_adapter']
@@ -375,7 +388,7 @@ def report(root,artifacts,receipts,exports,build,installed,*,images):
                 op=row['operation']
                 if key in shared:
                     original,v=shared[key]
-                    require(original['row'] in row['rows'] and v['public']==row['public']
+                    require(original['row'] in row['rows'] and v['public']==_index_key(row)
                             and all(v[k]==op[k] for k in ('primitive_id','mode','semantic_version')),
                             'OPERATION_DRIFT')
                     row['contract']=dict(descriptor=v['descriptor'],reader_role=v['consumer_role'],
@@ -390,8 +403,11 @@ def report(root,artifacts,receipts,exports,build,installed,*,images):
                 row['contract']['calculation']=path['calculation']
                 row['contract']['path_kind']=path['kind']
                 row['reviewed_methods']=path['context']
-                history=refs.pop((doc['task'],row['public']),[])
+                evidence_key=_index_key(row)
+                history=refs.pop((doc['task'],evidence_key),[])
                 for rec in history:
+                    if evidence_key!=row['public']:
+                        rec.update(historical_public=evidence_key,entry_renamed=True)
                     require(rec.get('internal',key)==key,'PRIOR_NAME')
                     rec['matching_version']=(rec['semantic_version']==op['semantic_version']
                                              if rec['semantic_version'] else None)

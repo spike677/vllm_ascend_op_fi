@@ -145,6 +145,23 @@ def check_expert_config(record, tp, wheel_files, expected_config):
     return len(expected)
 
 
+def verify_static_names(proof,recipes):
+    """A historical site map is not a new command template."""
+    require(proof['roles']['public']==recipes and type(proof['cfe']) is int,'ROLE_MAP')
+    if 'cfe_public' not in proof:
+        require(proof['cfe']==len(recipes),'ROLE_MAP')
+        return
+    from dcatpfi_tools.b3_public_names import SAMPLING_COMPAT,sampling_public
+    from fault_injection.b3.service_catalogue import SAMPLING_NAME,SAMPLING_BINDINGS
+    names=dict(recipes)
+    require(names.pop(SAMPLING_COMPAT,None)==SAMPLING_NAME,'SAMPLER_MAP')
+    for model in SAMPLING_BINDINGS:
+        public=sampling_public(model)
+        require(public not in names,'SAMPLER_MAP')
+        names[public]=SAMPLING_NAME
+    require(proof['cfe_public']==names and len(names)==proof['cfe'],'CFE_MAP')
+
+
 def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_sources=None, development=False,
                    expert_config_sha256=None):
     require(type(development) is bool and (not development or (not v41 and dp2_sources is not None)),
@@ -155,7 +172,7 @@ def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_source
     require('dcatpfi_service' not in proof['framework_plugins'], 'PLUGIN')
     roles = proof['roles']
     negative(roles, 'bound')
-    require(roles['public'] == recipes and len(recipes) == proof['cfe'], 'ROLE_MAP')
+    verify_static_names(proof,recipes)
     require(roles['files'] and all(i['matched'] is True for i in roles['files'].values()), 'SOURCE')
     required_files = {'dcatpfi_tools.service_discovery', 'dcatpfi_tools.service_encoder',
                       'fault_injection.b3.service_visual_site', 'fault_injection.b3.service_worker'}
@@ -204,7 +221,7 @@ def inspect_static(proof, image, wheel, recipes, wheel_files, v41, *, dp2_source
         extra['synthetic_layouts'] = check_expert_config(
             proof.get('expert_config'), tp, wheel_files, expert_config_sha256)
     return dict(scope=proof['scope'], image=image, config=cfg['source'], files=len(roles['files']),
-                cfe_sections=len(recipes), loaded=False, runtime_dispatch=False, **extra)
+                cfe_sections=proof['cfe'], loaded=False, runtime_dispatch=False, **extra)
 
 
 def confirm_workers(startup, final, mapped, install, wheel_files):

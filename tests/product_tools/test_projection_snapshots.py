@@ -166,6 +166,35 @@ class SnapshotTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'STORAGE_CHANGED'):
                 SnapshotSet(target,RECIPES[name],'qsa_index')
 
+    def test_shifted_backings_rejected_before_snapshot_even_for_local_layer(self):
+        for name in q.PERSISTENT:
+            rig,inv=self.build(0,q.PERSISTENT)
+            field=RECIPES[name].mode
+            src=getattr(rig.layers[0][0],field)
+            data=bytearray((src.numel()+1)*src.element_size())
+            for i in (0,1):
+                view=torch.frombuffer(data,offset=i*src.element_size(),count=src.numel(),
+                                      dtype=src.dtype).view_as(src)
+                setattr(rig.layers[i][0],field,view.fill_(1))
+            digest,doc=qfixture.release()
+            spec=doc['models']['q4']
+            text=rig.runner.vllm_config.model_config.hf_text_config
+            spec['geometry']={k:getattr(text,k) for k in spec['geometry']}
+            cache=qfixture.BoundInventory(rig.runner,inv.identity,inv.epoch,digest,spec)
+            layers={pin.methods[0]:layer for (role,layer),pin in cache.pins.items() if role=='qkv'}
+            def journal(selected=None):
+                bindings=q.Inventory(rig.runner,inv.identity,cache,rig.ops,
+                                     names=q.PERSISTENT,weight_layers=selected)
+                return SnapshotSet(bindings.targets[name],RECIPES[name],'qsa_index')
+            with self.assertRaisesRegex(ValueError,'PERSISTENT_RANGE_ALIAS'):
+                journal()
+            if field=='weight':
+                with self.assertRaisesRegex(ValueError,'PERSISTENT_RANGE_ALIAS'):
+                    journal((layers[rig.layers[0][0]],))
+                safe=journal((layers[rig.layers[2][0]],))
+                self.assertEqual(len(safe.entries),2)
+                self.assertFalse(safe.saved or safe.attempted)
+
     def test_restore_failure_does_not_release_owner(self):
         rig,inv=self.build(1,q.PERSISTENT)
         name=q.PERSISTENT[0]

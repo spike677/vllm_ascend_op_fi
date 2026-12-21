@@ -147,7 +147,7 @@ class Entry(unittest.TestCase):
         output=io.StringIO()
         cli=b3_cli if argv[0]=='dcat' else b3_registry
         with redirect_stdout(output):
-            code=cli.main(argv[1:],names=set(service_public_names()),transport=self.request)
+            code=cli.main(argv[1:],names=set(service_public_names(model='q4')),transport=self.request)
         self.files[tag+'-command']=dict(argv=argv,exit=code)
         target=Path(output.getvalue().split('JSON_FILE=')[-1].strip())
         self.assertEqual(target.parent,self.root/'ops',output.getvalue()[-260:])
@@ -197,7 +197,7 @@ class Entry(unittest.TestCase):
             self.gate.completed+=1
 
     def variant(self,name):
-        public,=[p for p,t in service_public_names().items() if t['internal_name']==name]
+        public,=[p for p,t in service_public_names(model='q4').items() if t['internal_name']==name]
         return dict(self.settings,variant=name,public=public)
 
     def test_entries(self):

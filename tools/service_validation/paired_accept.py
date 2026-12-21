@@ -26,7 +26,7 @@ def selected(directory,implementation,version):
         names={export.resident_entry(task)[0]}
         rows=export.records(names,resident_task=task)
     else:
-        rows=export.records(set(service_public_names()))
+        rows=export.records(set(service_public_names(model='q4')))
     parsed=paired_commands.read(Path(directory),installed=implementation,records=rows)
     raw=(Path(directory)/'paired.cfe').read_bytes()
     record=(Path(directory)/'commands.json').read_bytes()

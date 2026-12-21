@@ -120,7 +120,8 @@ class Prebound(unittest.TestCase):
         owner=Layer()
         owner.qkv_proj=main
         owner.fuse_indexer_projection=False
-        owner.indexer=NS(index_qk_proj=side)
+        owner.indexer=Layer()
+        owner.indexer.index_qk_proj=side
         hot=lambda:False
         qsa=NS(use_qsa_hotpath=hot,can_reuse_qsa_dynamic_quant=lambda *_:True,
                prepare_qsa_dynamic_quant=lambda:None,can_share_qsa_quant_input=lambda:True)
@@ -131,8 +132,36 @@ class Prebound(unittest.TestCase):
             self.assertNotIn('branch',plan.describe())
             with patch.object(owner,'forward',lambda:None),self.assertRaisesRegex(ValueError,'QSA_ENTRY_CHANGED'):
                 plan.current()
+            # Same function, wrong receiver. No source or tensor changed.
+            for obj in (owner,owner.indexer):
+                with patch.object(obj,'forward',Layer().forward),self.assertRaisesRegex(ValueError,'QSA_ENTRY_CHANGED'):
+                    plan.current()
             with patch.object(owner,'fuse_indexer_projection',True),self.assertRaisesRegex(ValueError,'FUSED_INDEX'):
                 plan.current()
+
+    def test_pinned_qsa_keeps_real_parents_for_both_dynamic_routes(self):
+        rig,inv=self.build(0)
+        name=next(k for k in q.NAMES if q.CONTRACTS[k].mode=='saturation')
+        target=inv.targets[name]
+        live=q.Session(rig.runner,target,rig.ops,q.RECIPES[name],measure=False)
+        original=rig.runner.model.language_model.model.layers[3]
+        owner=original.self_attn
+        changed=torch.nn.Module()
+        changed.indexer=owner.indexer
+        changed.qkv_proj=owner.qkv_proj
+        changed.fuse_indexer_projection=False
+        side=torch.nn.Module()
+        side.index_qk_proj=owner.indexer.index_qk_proj
+        # Both leaf objects, layouts and methods remain identical. Startup
+        # resolution and the active pre-forward check must reject a stale parent.
+        for module,key,replacement in ((original,'self_attn',changed),(owner,'indexer',side)):
+            with self.subTest(key=key),patch.object(module,key,replacement):
+                with self.assertRaisesRegex(ValueError,'QSA_OWNER_CHANGED'):
+                    inv.current(target.scope)
+                with self.assertRaisesRegex(ValueError,'QSA_OWNER_CHANGED'):
+                    live.dispatch.check_targets()
+            inv.current(target.scope)
+            live.dispatch.check_targets()
 
     def test_producer_methods_and_operators(self):
         rig,inv=self.build(0)

@@ -69,12 +69,21 @@ class EntryReviewTests(unittest.TestCase):
                     (40,'kv.misdirect.in_block'),(41,'kv.tail_corruption')]:
                 self.assertEqual(view[str(row)]['candidate_default'],public)
             self.assertTrue(view['33']['reason'])
-            self.assertIsNone(view['24']['candidate_default'])
             self.assertFalse(view['24']['automatic_substitution'])
             self.assertEqual(view['24']['preferred_mode'],'exponential_noise')
             variants=view['10']['commands'].values()
             self.assertEqual(len({d['primitive_id'] for d in variants}),2)
             self.assertEqual({d['gain'] for d in view['30']['commands'].values()},{64,1/64})
+        self.assertIsNone(q['24']['candidate_default'])
+        self.assertEqual(v['24']['candidate_default'],'sampling.exponential_noise')
+        for view,cmd,version,default in ((q,'sampling.repeat_counter','3.0.0',False),
+                                         (v,'sampling.exponential_noise','3.1.0',True)):
+            item=view['24']
+            self.assertEqual(set(item['commands']),{cmd})
+            self.assertEqual(item['commands'][cmd]['semantic_version'],version)
+            self.assertEqual(item['compatibility_name'],'sampling.noise_bias')
+            self.assertEqual(item['alias_enable'],'sampling.exponential_noise')
+            self.assertIs(item['alias_can_enable'],default)
         self.assertEqual({q['24']['current_primitive'],v['24']['current_primitive']},
                          {'repeat_counter','exponential_noise'})
         self.assertEqual(q['40']['commands']['kv.misdirect.previous_seed']['primitive_id'],

@@ -480,10 +480,15 @@ def _entry(model,desc):
         edge=semantics(desc['name'])
         info.update(encoding_bits=edge['encoding_bits'],trigger=edge['trigger'],limit=edge['limit'])
     if mode in ('repeat_counter','exponential_noise'):
-        # The original requirement is exponential noise. Neither a public
-        # name nor an old B.2 label establishes that the sampler used it.
-        info.update(selection='compatibility_only',preferred_mode='exponential_noise',
-                    change_required='split_public_name',automatic_substitution=False)
+        from dcatpfi_tools.b3_public_names import service_commands,sampling_public
+        commands=service_commands()
+        command=sampling_public(model)
+        _check(commands[command]['internal_name']==desc['name'] and
+               all(desc[k]==v for k,v in commands[command]['sampling'].items()),'ENTRY_SAMPLER')
+        info.update(selection='default_candidate' if commands[command]['default'] else 'different_cause',
+                    preferred_mode='exponential_noise',explicit_command=command,
+                    compatibility_name=public,alias_enable=commands[public]['alias_of'],
+                    automatic_substitution=False)
     if mode in ('variance_over','variance_under'):
         info.update(parameter_axis='second_moment_multiplier',change_required='merge_direction_options')
     return info
@@ -522,12 +527,17 @@ def entry_index(model,records,rows):
         if mode=='exponential_noise':
             _check(len(options)==1 and len(defaults)==int(model=='v41'),'ENTRY_SAMPLER')
             ref=options[0]
-            item=dict(candidate_default=None,preferred_mode=mode,commands=current,
+            entry=ref['entry']
+            command=entry['explicit_command']
+            register(command)
+            item=dict(candidate_default=command if defaults else None,preferred_mode=mode,
+                      commands={command:current[ref['public']]},compatibility_name=entry['compatibility_name'],
+                      alias_enable=entry['alias_enable'],alias_can_enable=command==entry['alias_enable'],
                       current_primitive=ref['primitive_id'],current_version=ref['semantic_version'],
-                      current_parameter=ref['entry']['parameter'],
-                      reason=('分类采样缺少指数除数。当前兼容名解析为重复计数，需拆出显式入口。' if not defaults else
-                              '当前兼容名解析为指数噪声，跨模型同名入口仍待拆分。'),
-                      change_required='split_public_name',automatic_substitution=False)
+                      current_parameter=entry['parameter'],
+                      reason=('分类采样缺少指数除数。要复用计数器请显式选择 '+command if not defaults else
+                              '指数噪声须有实际随机采样除法及最终选择。'),
+                      automatic_substitution=False)
         else:
             _check(len(defaults)==1,'ENTRY_DEFAULT_MISSING')
             ref=defaults[0]

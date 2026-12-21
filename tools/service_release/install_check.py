@@ -66,10 +66,16 @@ def probe():
         if 'console_scripts/dcat' in result['entries'] and 'console_scripts/dcatpfi-service' not in result['entries']:
             from dcatpfi_tools import position_diagnostics, position_view
             from fault_injection.b3.service_catalogue import CONTRACTS
-            from dcatpfi_tools.b3_public_names import service_public_names
-            result['names'] = sorted(name for name, definition in service_public_names().items()
-                                     if definition['internal_name'] in CONTRACTS)
-            need(len(result['names']) == len(CONTRACTS), 'NAME_DRIFT')
+            from dcatpfi_tools import b3_public_names as names
+            if hasattr(names, 'service_export_names'):
+                # New wheels check variant cardinality per contract before export.
+                result['names'] = sorted(names.service_export_names())
+            else:
+                # Prior/rollback wheels expose one name per contract.
+                need(not hasattr(names, 'service_commands'), 'EXPORT_MAPPING_MISSING')
+                result['names'] = sorted(name for name, definition in names.service_public_names().items()
+                                         if definition['internal_name'] in CONTRACTS)
+                need(len(result['names']) == len(CONTRACTS), 'NAME_DRIFT')
     need('dcatpfi_tools.service_native' not in sys.modules, 'PLUGIN_LOADED')
     print(json.dumps(result, sort_keys=True))
 
