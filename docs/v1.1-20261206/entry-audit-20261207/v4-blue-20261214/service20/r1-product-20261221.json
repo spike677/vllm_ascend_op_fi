@@ -1,0 +1,2338 @@
+{
+  "acceptance_branch": "codex/blue-v11-contracts-20261207",
+  "acceptance_commit": "7cace6530e2ccdd393137a59ab66d9b9e50a4175",
+  "before": [
+    {
+      "commit": "ade727d21f2fd5286a47c281aba999cc51069c11",
+      "sha256": "ab39060e95880a23219d6b05ef83a9c1100e1cee29d67e9f331545076c6957dc",
+      "wheel": "demoncatpfi-0.5.0.dev2026122101-py3-none-any.whl"
+    },
+    {
+      "commit": "d1c3e16cbd630cbf8aa227b767a38fd23f9494a6",
+      "sha256": "8643efe6f9c8c556037b09ffe26b33ebefe4111836679b7e442388c04c33f8eb",
+      "wheel": "demoncatpfi-0.5.0.dev2026122102-py3-none-any.whl"
+    }
+  ],
+  "build": {
+    "archive": "067d3c7cc54d2cbe85393ca614802088a5aa22592ebf902436404cc580b8ca59",
+    "build_environment": {
+      "pip": "26.2.2",
+      "python": "3.12.14",
+      "setuptools": "84.2.1",
+      "wheel": "0.48.0"
+    },
+    "clean_builds": 2,
+    "commit": "2503fcc39a2bb079c3b7b9ce2c8fd41467efeac5",
+    "sha256": "fee2508e8a3130a4fdac06f9a1d34c7082fd68002e1415725a54285acf1a2151",
+    "tools_commit": "6cd9cbd5c3b73828a6c56b13e5e411c2226d8853",
+    "verified_sources": 542,
+    "wheel": "demoncatpfi-0.5.0.dev2026122103-py3-none-any.whl"
+  },
+  "detail_envelope": {
+    "columns": [
+      "name",
+      "requests",
+      "single_step_sum_of_record_lists_bytes",
+      "linear_96_step_estimate",
+      "reply_limit_bytes"
+    ],
+    "data": [
+      [
+        "b3.row13.router_round",
+        1,
+        20538,
+        1971648,
+        8388608
+      ],
+      [
+        "b3.row13.router_round",
+        2,
+        22768,
+        2185728,
+        8388608
+      ],
+      [
+        "b3.row13.router_round",
+        8,
+        37324,
+        3583104,
+        8388608
+      ],
+      [
+        "b3.row13.router_round",
+        16,
+        47894,
+        4597824,
+        8388608
+      ],
+      [
+        "b3.row13.router_round",
+        21,
+        54494,
+        5231424,
+        8388608
+      ],
+      [
+        "b3.row7.expert_overflow",
+        1,
+        21032,
+        2019072,
+        8388608
+      ],
+      [
+        "b3.row7.expert_overflow",
+        2,
+        23280,
+        2234880,
+        8388608
+      ],
+      [
+        "b3.row7.expert_overflow",
+        8,
+        37872,
+        3635712,
+        8388608
+      ],
+      [
+        "b3.row7.expert_overflow",
+        16,
+        48499,
+        4655904,
+        8388608
+      ],
+      [
+        "b3.row7.expert_overflow",
+        21,
+        55134,
+        5292864,
+        8388608
+      ]
+    ],
+    "fixture": "test_ep_route_session.Session.forward, 4 CPU ranks, one idle engine, count=1 per request",
+    "scope": "Only record arrays. The multiplication is a size estimate, not a measured failure, a full response or a capacity guarantee. No detail is requested by default."
+  },
+  "ep": {
+    "installed": "45b8c306f73d3703e933f90cd7a95ebc7efc4e41c3e73e23d0a2f018a02947df",
+    "installed_modules": 94,
+    "isolated": true,
+    "long_prefill": [
+      {
+        "changed": 4096,
+        "pairs": 32768,
+        "physical": 8192,
+        "receipt_sha256": "c449fb44dce44a9c85300136eb65bc2126bdb0fe090220eac9e44e7e34118723",
+        "remote": 16384,
+        "scheduled": 4096,
+        "tp_observed": true
+      },
+      {
+        "changed": 8192,
+        "pairs": 65536,
+        "physical": 16384,
+        "receipt_sha256": "10b577c997e818c47f4044210362230905fbe9dee8224ffc0b8b22bc0622b8d0",
+        "remote": 32768,
+        "scheduled": 8192,
+        "tp_observed": true
+      }
+    ],
+    "qualification_granted": false,
+    "reader_variant": "b3.row2.expert_i4_code_offset",
+    "release_allowed": false,
+    "service": {
+      "final_contribution_proven": false,
+      "layer_pairs": 32808,
+      "operand_pairs": {
+        "w13": {
+          "changed": 32808,
+          "unchanged": 0,
+          "unresolved": 0
+        },
+        "w2": {
+          "changed": 32808,
+          "unchanged": 0,
+          "unresolved": 0
+        }
+      },
+      "remote_pairs": 16404,
+      "remote_to_idle": 16404,
+      "retained_steps": 96,
+      "sample_complete": false,
+      "sampled_tokens": 288,
+      "steps": 1367,
+      "tokens": 4101
+    },
+    "shutdown": "RESTART_REQUIRED",
+    "simulated": true,
+    "version": "0.5.0.dev2026122103"
+  },
+  "first_failures": [
+    "dev181 4098×2048 BF16 exposed TP_SIZE in the EP return call. Normal smaller fixtures did not exercise this width. Replaced only the EP reader and digest. Row 38 retains its own guard.",
+    "dev181 installed-suite had 5 failed tests (6 subtest reports). CPU setup had replaced prepare_inputs after binding, or omitted the engine budget. Setup corrected before binding. No product guard removed.",
+    "The isolated lifecycle script initially lacked the external test helper replica_cycle. Final harness commit changes only the test paths. The installed product remains unchanged."
+  ],
+  "input_boundaries": {
+    "contracts": "variant-decisions.json + causal-inputs.json + installed descriptors",
+    "notes": "Proposed default selection only. Existing command behavior retained. Row 24 and differing historical row 40 names require explicit review. No product authority inferred.",
+    "pairs": 44,
+    "public_names": 35,
+    "rows": 30,
+    "tasks": 14,
+    "views": {
+      "q4": {
+        "priority_review": {
+          "10": {
+            "candidate_default": "quant.batch_scale_crowding",
+            "commands": {
+              "quant.batch_scale_crowding": {
+                "gain": 1,
+                "internal": "b3.row10.batch_scale_crowding",
+                "mode": "shared_int8",
+                "primitive_id": "shared_activation_scale",
+                "semantic_version": "2.0.0"
+              },
+              "quant.scale_overestimate": {
+                "gain": 64,
+                "internal": "b3.row10.scale_overestimate",
+                "mode": "requant_scale",
+                "primitive_id": "expanded_activation_scale",
+                "semantic_version": "2.0.0"
+              }
+            }
+          },
+          "2": {
+            "candidate_default": "weight.requant_bias",
+            "commands": {
+              "weight.requant_bias": {
+                "gain": 96,
+                "internal": "b3.row2.weight_requant",
+                "mode": "weight",
+                "primitive_id": "signed_code_offset",
+                "semantic_version": "2.0.0"
+              }
+            },
+            "dedicated_binding": {
+              "inherits_default_authority": false,
+              "operation": {
+                "computation": "有符号 INT4 各码独立加 6，饱和到 [−8,7]",
+                "encoding_bits": 4,
+                "first_error": "持久有符号码饱和偏移",
+                "invariant": "保持权重尺度、偏置、映射、打包顺序和非目标分片",
+                "limit": "保留原尺度。不能证明错误参数重量化，原码已饱和时可能没有变化",
+                "metric": "实际半字节总数、拟改变码数及前后字节摘要",
+                "parameter": {
+                  "type": "int",
+                  "value": 6
+                },
+                "primitive": "signed_code_offset",
+                "producer": "量化权重装载与打包",
+                "reader": "读取该码的投影",
+                "trigger": "已有可验证的有符号码域、打包顺序与物理写者",
+                "unit": "persistent_weight",
+                "version": "1.0.0"
+              },
+              "public": "weight.expert_i4_code_offset",
+              "readers_per_layer": {
+                "w13": [
+                  "grouped_matmul_swiglu_quant_v2"
+                ],
+                "w2": "npu_grouped_matmul"
+              },
+              "recovery": "RESTART_REQUIRED",
+              "scope": "all_routed_w4_only",
+              "task": "q4-ep-resident-codes"
+            }
+          },
+          "24": {
+            "candidate_default": null,
+            "change_required": "split_public_name",
+            "commands": {
+              "sampling.noise_bias": {
+                "gain": 1,
+                "internal": "b3.row24.sampling_noise_bias",
+                "mode": "repeat_counter",
+                "primitive_id": "repeat_counter",
+                "semantic_version": "3.0.0"
+              }
+            },
+            "reason": "分类采样缺少指数除数。当前兼容名解析为重复计数，需拆出显式入口。"
+          },
+          "30": {
+            "candidate_default": "norm.variance_over",
+            "commands": {
+              "norm.variance_over": {
+                "gain": 64,
+                "internal": "b3.row30.norm_variance_over",
+                "mode": "variance_over",
+                "primitive_id": "variance_over",
+                "semantic_version": "2.0.0"
+              },
+              "norm.variance_under": {
+                "gain": 0.015625,
+                "internal": "b3.row30.norm_variance_under",
+                "mode": "variance_under",
+                "primitive_id": "variance_under",
+                "semantic_version": "2.0.0"
+              }
+            }
+          },
+          "40": {
+            "candidate_default": "kv.misdirect.in_block",
+            "commands": {
+              "kv.misdirect.in_block": {
+                "gain": 1,
+                "internal": "b3.row40.kv_misdirect.in_block",
+                "mode": "misdirect_kv",
+                "primitive_id": "misdirect_kv",
+                "semantic_version": "3.0.0"
+              },
+              "kv.misdirect.previous_seed": {
+                "gain": 1,
+                "internal": "b3.row40.kv_misdirect.previous_seed",
+                "mode": "misdirect_k",
+                "primitive_id": "misdirect_k_preserve_v",
+                "semantic_version": "2.0.0"
+              }
+            }
+          },
+          "9": {
+            "candidate_default": "quant.saturation",
+            "commands": {
+              "quant.saturation": {
+                "gain": 0.00390625,
+                "internal": "b3.row9.quant_saturation",
+                "mode": "saturation",
+                "primitive_id": "activation_scale_contraction",
+                "semantic_version": "2.0.0"
+              }
+            }
+          }
+        },
+        "proposed_defaults": 29,
+        "rows": 41,
+        "without_command": [
+          1,
+          4,
+          5,
+          8,
+          25,
+          27,
+          29,
+          33,
+          34,
+          35,
+          36
+        ]
+      },
+      "v41": {
+        "priority_review": {
+          "10": {
+            "candidate_default": "quant.batch_scale_crowding",
+            "commands": {
+              "quant.batch_scale_crowding": {
+                "gain": 1,
+                "internal": "b3.row10.batch_scale_crowding",
+                "mode": "shared_int8",
+                "primitive_id": "shared_activation_scale",
+                "semantic_version": "2.0.0"
+              },
+              "quant.scale_overestimate": {
+                "gain": 64,
+                "internal": "b3.row10.scale_overestimate",
+                "mode": "requant_scale",
+                "primitive_id": "expanded_activation_scale",
+                "semantic_version": "2.0.0"
+              }
+            }
+          },
+          "2": {
+            "candidate_default": "weight.requant_bias",
+            "commands": {
+              "weight.requant_bias": {
+                "gain": 96,
+                "internal": "b3.row2.weight_requant",
+                "mode": "weight",
+                "primitive_id": "signed_code_offset",
+                "semantic_version": "2.0.0"
+              }
+            }
+          },
+          "24": {
+            "candidate_default": null,
+            "change_required": "split_public_name",
+            "commands": {
+              "sampling.noise_bias": {
+                "gain": 65536,
+                "internal": "b3.row24.sampling_noise_bias",
+                "mode": "exponential_noise",
+                "primitive_id": "exponential_noise",
+                "semantic_version": "3.1.0"
+              }
+            },
+            "reason": "当前兼容名解析为指数噪声，跨模型同名入口仍待拆分。"
+          },
+          "30": {
+            "candidate_default": "norm.variance_over",
+            "commands": {
+              "norm.variance_over": {
+                "gain": 64,
+                "internal": "b3.row30.norm_variance_over",
+                "mode": "variance_over",
+                "primitive_id": "variance_over",
+                "semantic_version": "2.0.0"
+              },
+              "norm.variance_under": {
+                "gain": 0.015625,
+                "internal": "b3.row30.norm_variance_under",
+                "mode": "variance_under",
+                "primitive_id": "variance_under",
+                "semantic_version": "2.0.0"
+              }
+            }
+          },
+          "40": {
+            "candidate_default": "kv.misdirect.in_block",
+            "commands": {
+              "kv.misdirect.in_block": {
+                "gain": 1,
+                "internal": "b3.row40.kv_misdirect.in_block",
+                "mode": "misdirect_kv",
+                "primitive_id": "misdirect_kv",
+                "semantic_version": "3.1.0"
+              },
+              "kv.misdirect.previous_seed": {
+                "gain": 1,
+                "internal": "b3.row40.kv_misdirect.previous_seed",
+                "mode": "misdirect_k",
+                "primitive_id": "swap_joint_kv",
+                "semantic_version": "2.1.0"
+              }
+            }
+          },
+          "9": {
+            "candidate_default": "quant.saturation",
+            "commands": {
+              "quant.saturation": {
+                "gain": 0.00390625,
+                "internal": "b3.row9.quant_saturation",
+                "mode": "saturation",
+                "primitive_id": "activation_scale_contraction",
+                "semantic_version": "2.0.0"
+              }
+            }
+          }
+        },
+        "proposed_defaults": 29,
+        "rows": 41,
+        "without_command": [
+          1,
+          4,
+          5,
+          8,
+          25,
+          27,
+          29,
+          33,
+          34,
+          35,
+          36
+        ]
+      }
+    }
+  },
+  "install": {
+    "added": [],
+    "changed": [
+      "dcatpfi_tools/service_ep_gather_return.py",
+      "dcatpfi_tools/service_ep_gather_step.py"
+    ],
+    "checks": [
+      {
+        "entries": {},
+        "files": 0,
+        "stage": "empty",
+        "version": null
+      },
+      {
+        "cfe": "dcdc820599c90b01f2e3b2b8c2cf8e4d2c9e7cebbdeb418692424d126bc9f53f",
+        "cli_help": true,
+        "entries": {
+          "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+          "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+        },
+        "files": 561,
+        "implementation": "45b8c306f73d3703e933f90cd7a95ebc7efc4e41c3e73e23d0a2f018a02947df",
+        "legacy_denied_by_both": true,
+        "recipes": 35,
+        "stage": "clean",
+        "version": "0.5.0.dev2026122103"
+      },
+      {
+        "entries": {},
+        "files": 0,
+        "stage": "uninstalled",
+        "version": null
+      },
+      {
+        "entries": {
+          "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+          "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+        },
+        "files": 561,
+        "implementation": "d196c40899f4b78bd092675c68f74887ec3d33cc5f971642971f7421b23e3138",
+        "names": [
+          "activation.swiglu_precision",
+          "attention.alias_write_loss",
+          "attention.denominator_proxy",
+          "attention.destination_misdirect",
+          "comm.allreduce_quant.entry",
+          "kv.key_quant.int4.token_post",
+          "kv.misdirect.in_block",
+          "kv.misdirect.previous_seed",
+          "kv.tail_corruption",
+          "lm_head.accumulation_precision",
+          "lm_head.vocabulary_collapse",
+          "matmul.accumulation_range",
+          "mlp.contribution_loss",
+          "moe.expert_overflow",
+          "moe.router_round",
+          "norm.output_gain",
+          "norm.variance_over",
+          "norm.variance_under",
+          "projection.input_buffer_swap",
+          "projection.nonfinite",
+          "quant.activation_requant",
+          "quant.batch_scale_crowding",
+          "quant.rounding_bias",
+          "quant.saturation",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "rope.position_clip",
+          "rope.position_row_swap",
+          "sampling.noise_bias",
+          "vision.compute_precision",
+          "vision.image_previous",
+          "vision.input_quant",
+          "vision.spatial_padding",
+          "weight.requant_bias",
+          "weight.scale_corruption"
+        ],
+        "stage": "prior",
+        "version": "0.5.0.dev2026122102"
+      },
+      {
+        "cfe": "dcdc820599c90b01f2e3b2b8c2cf8e4d2c9e7cebbdeb418692424d126bc9f53f",
+        "cli_help": true,
+        "entries": {
+          "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+          "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+        },
+        "files": 561,
+        "implementation": "45b8c306f73d3703e933f90cd7a95ebc7efc4e41c3e73e23d0a2f018a02947df",
+        "legacy_denied_by_both": true,
+        "recipes": 35,
+        "stage": "upgrade",
+        "version": "0.5.0.dev2026122103"
+      },
+      {
+        "entries": {
+          "console_scripts/dcat": "dcatpfi_tools.service_entry:dcat",
+          "console_scripts/dcatpfi-registry": "dcatpfi_tools.service_entry:registry"
+        },
+        "files": 561,
+        "implementation": "d196c40899f4b78bd092675c68f74887ec3d33cc5f971642971f7421b23e3138",
+        "names": [
+          "activation.swiglu_precision",
+          "attention.alias_write_loss",
+          "attention.denominator_proxy",
+          "attention.destination_misdirect",
+          "comm.allreduce_quant.entry",
+          "kv.key_quant.int4.token_post",
+          "kv.misdirect.in_block",
+          "kv.misdirect.previous_seed",
+          "kv.tail_corruption",
+          "lm_head.accumulation_precision",
+          "lm_head.vocabulary_collapse",
+          "matmul.accumulation_range",
+          "mlp.contribution_loss",
+          "moe.expert_overflow",
+          "moe.router_round",
+          "norm.output_gain",
+          "norm.variance_over",
+          "norm.variance_under",
+          "projection.input_buffer_swap",
+          "projection.nonfinite",
+          "quant.activation_requant",
+          "quant.batch_scale_crowding",
+          "quant.rounding_bias",
+          "quant.saturation",
+          "quant.scale_overestimate",
+          "quant.scale_transfer_corruption",
+          "rope.position_clip",
+          "rope.position_row_swap",
+          "sampling.noise_bias",
+          "vision.compute_precision",
+          "vision.image_previous",
+          "vision.input_quant",
+          "vision.spatial_padding",
+          "weight.requant_bias",
+          "weight.scale_corruption"
+        ],
+        "stage": "rollback",
+        "version": "0.5.0.dev2026122102"
+      },
+      {
+        "entries": {},
+        "files": 0,
+        "stage": "removed",
+        "version": null
+      }
+    ],
+    "current": "fee2508e8a3130a4fdac06f9a1d34c7082fd68002e1415725a54285acf1a2151",
+    "devices_used": false,
+    "historical_launcher_invoked": false,
+    "previous": "8643efe6f9c8c556037b09ffe26b33ebefe4111836679b7e442388c04c33f8eb",
+    "qualification_granted": false,
+    "removed": [],
+    "verifier": "657841c86d015e164f15beb137162a676f72f4638f117e4c5b4c312d956c003d"
+  },
+  "limits": [
+    "AllGather fixtures only. No device scheduling, hardware speedup or backend qualification.",
+    "Wide BF16 capture and real-width boundary tested independently from narrow routing simulations. The full model with 8192 valid positions was not run.",
+    "EP samples stop at the bounded prefix. Counters cover continued reads, not proof of final model contribution. No recovery by restart was executed.",
+    "The 8 MiB local response limit remains. Very large optional route detail needs an explicit transport check on the target workload.",
+    "Bindings outside the six shared Runner callers keep their own capability/identity checks. No change to upstream branch qualification beyond this scope."
+  ],
+  "local_dir": ".codex-tmp/r1-qsa-20261221-182",
+  "named_cli": {
+    "cases": [
+      {
+        "active_key_cleared": true,
+        "bytes_verified": true,
+        "cache_resets": 2,
+        "commands": [
+          "enable",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "clean"
+        ],
+        "cpu_fixture": true,
+        "detail": false,
+        "family": "dcat",
+        "installed": "45b8c306f73d3703e933f90cd7a95ebc7efc4e41c3e73e23d0a2f018a02947df",
+        "points": [
+          {
+            "forwards": [
+              1,
+              0
+            ],
+            "positions": [
+              3,
+              0
+            ],
+            "readers": [
+              [
+                10,
+                20,
+                0
+              ],
+              [
+                5,
+                20,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 1
+          },
+          {
+            "forwards": [
+              1,
+              1
+            ],
+            "positions": [
+              3,
+              5
+            ],
+            "readers": [
+              [
+                10,
+                20,
+                0
+              ],
+              [
+                5,
+                20,
+                0
+              ],
+              [
+                1,
+                20,
+                0
+              ],
+              [
+                6,
+                20,
+                0
+              ]
+            ],
+            "scheduled": [
+              0,
+              2
+            ],
+            "step": 2
+          },
+          {
+            "forwards": [
+              2,
+              2
+            ],
+            "positions": [
+              7,
+              13
+            ],
+            "readers": [
+              [
+                10,
+                40,
+                0
+              ],
+              [
+                5,
+                40,
+                0
+              ],
+              [
+                1,
+                40,
+                0
+              ],
+              [
+                6,
+                40,
+                0
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 3
+          },
+          {
+            "forwards": [
+              3,
+              2
+            ],
+            "positions": [
+              2056,
+              13
+            ],
+            "readers": [
+              [
+                10,
+                60,
+                1
+              ],
+              [
+                5,
+                60,
+                1
+              ],
+              [
+                1,
+                40,
+                0
+              ],
+              [
+                6,
+                40,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 4
+          },
+          {
+            "forwards": [
+              3,
+              3
+            ],
+            "positions": [
+              2056,
+              4109
+            ],
+            "readers": [
+              [
+                10,
+                60,
+                1
+              ],
+              [
+                5,
+                60,
+                1
+              ],
+              [
+                1,
+                60,
+                1
+              ],
+              [
+                6,
+                60,
+                1
+              ]
+            ],
+            "scheduled": [
+              0,
+              1
+            ],
+            "step": 5
+          },
+          {
+            "forwards": [
+              4,
+              3
+            ],
+            "positions": [
+              10248,
+              4109
+            ],
+            "readers": [
+              [
+                10,
+                80,
+                2
+              ],
+              [
+                5,
+                80,
+                2
+              ],
+              [
+                1,
+                60,
+                1
+              ],
+              [
+                6,
+                60,
+                1
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 6
+          },
+          {
+            "forwards": [
+              86,
+              85
+            ],
+            "positions": [
+              10535,
+              4642
+            ],
+            "readers": [
+              [
+                10,
+                1720,
+                84
+              ],
+              [
+                5,
+                1720,
+                84
+              ],
+              [
+                1,
+                1700,
+                83
+              ],
+              [
+                6,
+                1700,
+                83
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 129
+          },
+          {
+            "forwards": [
+              171,
+              170
+            ],
+            "positions": [
+              10832,
+              5193
+            ],
+            "readers": [
+              [
+                10,
+                3420,
+                169
+              ],
+              [
+                5,
+                3420,
+                169
+              ],
+              [
+                1,
+                3400,
+                168
+              ],
+              [
+                6,
+                3400,
+                168
+              ]
+            ],
+            "scheduled": [
+              0,
+              2
+            ],
+            "step": 257
+          },
+          {
+            "forwards": [
+              266,
+              265
+            ],
+            "positions": [
+              11165,
+              5812
+            ],
+            "readers": [
+              [
+                10,
+                5320,
+                264
+              ],
+              [
+                5,
+                5320,
+                264
+              ],
+              [
+                1,
+                5300,
+                263
+              ],
+              [
+                6,
+                5300,
+                263
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 399
+          }
+        ],
+        "qualified": false
+      },
+      {
+        "active_key_cleared": true,
+        "bytes_verified": true,
+        "cache_resets": 2,
+        "commands": [
+          "enable",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "clean"
+        ],
+        "cpu_fixture": true,
+        "detail": true,
+        "family": "dcat",
+        "installed": "45b8c306f73d3703e933f90cd7a95ebc7efc4e41c3e73e23d0a2f018a02947df",
+        "points": [
+          {
+            "forwards": [
+              1,
+              0
+            ],
+            "positions": [
+              3,
+              0
+            ],
+            "readers": [
+              [
+                10,
+                20,
+                0
+              ],
+              [
+                5,
+                20,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 1
+          },
+          {
+            "forwards": [
+              1,
+              1
+            ],
+            "positions": [
+              3,
+              5
+            ],
+            "readers": [
+              [
+                10,
+                20,
+                0
+              ],
+              [
+                5,
+                20,
+                0
+              ],
+              [
+                1,
+                20,
+                0
+              ],
+              [
+                6,
+                20,
+                0
+              ]
+            ],
+            "scheduled": [
+              0,
+              2
+            ],
+            "step": 2
+          },
+          {
+            "forwards": [
+              2,
+              2
+            ],
+            "positions": [
+              7,
+              13
+            ],
+            "readers": [
+              [
+                10,
+                40,
+                0
+              ],
+              [
+                5,
+                40,
+                0
+              ],
+              [
+                1,
+                40,
+                0
+              ],
+              [
+                6,
+                40,
+                0
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 3
+          },
+          {
+            "forwards": [
+              3,
+              2
+            ],
+            "positions": [
+              2056,
+              13
+            ],
+            "readers": [
+              [
+                10,
+                60,
+                0
+              ],
+              [
+                5,
+                60,
+                0
+              ],
+              [
+                1,
+                40,
+                0
+              ],
+              [
+                6,
+                40,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 4
+          },
+          {
+            "forwards": [
+              3,
+              3
+            ],
+            "positions": [
+              2056,
+              4109
+            ],
+            "readers": [
+              [
+                10,
+                60,
+                0
+              ],
+              [
+                5,
+                60,
+                0
+              ],
+              [
+                1,
+                60,
+                0
+              ],
+              [
+                6,
+                60,
+                0
+              ]
+            ],
+            "scheduled": [
+              0,
+              1
+            ],
+            "step": 5
+          },
+          {
+            "forwards": [
+              4,
+              3
+            ],
+            "positions": [
+              10248,
+              4109
+            ],
+            "readers": [
+              [
+                10,
+                80,
+                0
+              ],
+              [
+                5,
+                80,
+                0
+              ],
+              [
+                1,
+                60,
+                0
+              ],
+              [
+                6,
+                60,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 6
+          },
+          {
+            "forwards": [
+              86,
+              85
+            ],
+            "positions": [
+              10535,
+              4642
+            ],
+            "readers": [
+              [
+                10,
+                1720,
+                0
+              ],
+              [
+                5,
+                1720,
+                0
+              ],
+              [
+                1,
+                1700,
+                0
+              ],
+              [
+                6,
+                1700,
+                0
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 129
+          },
+          {
+            "forwards": [
+              171,
+              170
+            ],
+            "positions": [
+              10832,
+              5193
+            ],
+            "readers": [
+              [
+                10,
+                3420,
+                75
+              ],
+              [
+                5,
+                3420,
+                75
+              ],
+              [
+                1,
+                3400,
+                74
+              ],
+              [
+                6,
+                3400,
+                74
+              ]
+            ],
+            "scheduled": [
+              0,
+              2
+            ],
+            "step": 257
+          },
+          {
+            "forwards": [
+              266,
+              265
+            ],
+            "positions": [
+              11165,
+              5812
+            ],
+            "readers": [
+              [
+                10,
+                5320,
+                170
+              ],
+              [
+                5,
+                5320,
+                170
+              ],
+              [
+                1,
+                5300,
+                169
+              ],
+              [
+                6,
+                5300,
+                169
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 399
+          }
+        ],
+        "qualified": false
+      },
+      {
+        "active_key_cleared": true,
+        "bytes_verified": true,
+        "cache_resets": 2,
+        "commands": [
+          "enable",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "clean"
+        ],
+        "cpu_fixture": true,
+        "detail": false,
+        "family": "registry",
+        "installed": "45b8c306f73d3703e933f90cd7a95ebc7efc4e41c3e73e23d0a2f018a02947df",
+        "points": [
+          {
+            "forwards": [
+              1,
+              0
+            ],
+            "positions": [
+              3,
+              0
+            ],
+            "readers": [
+              [
+                10,
+                20,
+                0
+              ],
+              [
+                5,
+                20,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 1
+          },
+          {
+            "forwards": [
+              1,
+              1
+            ],
+            "positions": [
+              3,
+              5
+            ],
+            "readers": [
+              [
+                10,
+                20,
+                0
+              ],
+              [
+                5,
+                20,
+                0
+              ],
+              [
+                1,
+                20,
+                0
+              ],
+              [
+                6,
+                20,
+                0
+              ]
+            ],
+            "scheduled": [
+              0,
+              2
+            ],
+            "step": 2
+          },
+          {
+            "forwards": [
+              2,
+              2
+            ],
+            "positions": [
+              7,
+              13
+            ],
+            "readers": [
+              [
+                10,
+                40,
+                0
+              ],
+              [
+                5,
+                40,
+                0
+              ],
+              [
+                1,
+                40,
+                0
+              ],
+              [
+                6,
+                40,
+                0
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 3
+          },
+          {
+            "forwards": [
+              3,
+              2
+            ],
+            "positions": [
+              2056,
+              13
+            ],
+            "readers": [
+              [
+                10,
+                60,
+                1
+              ],
+              [
+                5,
+                60,
+                1
+              ],
+              [
+                1,
+                40,
+                0
+              ],
+              [
+                6,
+                40,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 4
+          },
+          {
+            "forwards": [
+              3,
+              3
+            ],
+            "positions": [
+              2056,
+              4109
+            ],
+            "readers": [
+              [
+                10,
+                60,
+                1
+              ],
+              [
+                5,
+                60,
+                1
+              ],
+              [
+                1,
+                60,
+                1
+              ],
+              [
+                6,
+                60,
+                1
+              ]
+            ],
+            "scheduled": [
+              0,
+              1
+            ],
+            "step": 5
+          },
+          {
+            "forwards": [
+              4,
+              3
+            ],
+            "positions": [
+              10248,
+              4109
+            ],
+            "readers": [
+              [
+                10,
+                80,
+                2
+              ],
+              [
+                5,
+                80,
+                2
+              ],
+              [
+                1,
+                60,
+                1
+              ],
+              [
+                6,
+                60,
+                1
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 6
+          },
+          {
+            "forwards": [
+              86,
+              85
+            ],
+            "positions": [
+              10535,
+              4642
+            ],
+            "readers": [
+              [
+                10,
+                1720,
+                84
+              ],
+              [
+                5,
+                1720,
+                84
+              ],
+              [
+                1,
+                1700,
+                83
+              ],
+              [
+                6,
+                1700,
+                83
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 129
+          },
+          {
+            "forwards": [
+              171,
+              170
+            ],
+            "positions": [
+              10832,
+              5193
+            ],
+            "readers": [
+              [
+                10,
+                3420,
+                169
+              ],
+              [
+                5,
+                3420,
+                169
+              ],
+              [
+                1,
+                3400,
+                168
+              ],
+              [
+                6,
+                3400,
+                168
+              ]
+            ],
+            "scheduled": [
+              0,
+              2
+            ],
+            "step": 257
+          },
+          {
+            "forwards": [
+              266,
+              265
+            ],
+            "positions": [
+              11165,
+              5812
+            ],
+            "readers": [
+              [
+                10,
+                5320,
+                264
+              ],
+              [
+                5,
+                5320,
+                264
+              ],
+              [
+                1,
+                5300,
+                263
+              ],
+              [
+                6,
+                5300,
+                263
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 399
+          }
+        ],
+        "qualified": false
+      },
+      {
+        "active_key_cleared": true,
+        "bytes_verified": true,
+        "cache_resets": 2,
+        "commands": [
+          "enable",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "status",
+          "clean"
+        ],
+        "cpu_fixture": true,
+        "detail": true,
+        "family": "registry",
+        "installed": "45b8c306f73d3703e933f90cd7a95ebc7efc4e41c3e73e23d0a2f018a02947df",
+        "points": [
+          {
+            "forwards": [
+              1,
+              0
+            ],
+            "positions": [
+              3,
+              0
+            ],
+            "readers": [
+              [
+                10,
+                20,
+                0
+              ],
+              [
+                5,
+                20,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                6,
+                0,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 1
+          },
+          {
+            "forwards": [
+              1,
+              1
+            ],
+            "positions": [
+              3,
+              5
+            ],
+            "readers": [
+              [
+                10,
+                20,
+                0
+              ],
+              [
+                5,
+                20,
+                0
+              ],
+              [
+                1,
+                20,
+                0
+              ],
+              [
+                6,
+                20,
+                0
+              ]
+            ],
+            "scheduled": [
+              0,
+              2
+            ],
+            "step": 2
+          },
+          {
+            "forwards": [
+              2,
+              2
+            ],
+            "positions": [
+              7,
+              13
+            ],
+            "readers": [
+              [
+                10,
+                40,
+                0
+              ],
+              [
+                5,
+                40,
+                0
+              ],
+              [
+                1,
+                40,
+                0
+              ],
+              [
+                6,
+                40,
+                0
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 3
+          },
+          {
+            "forwards": [
+              3,
+              2
+            ],
+            "positions": [
+              2056,
+              13
+            ],
+            "readers": [
+              [
+                10,
+                60,
+                0
+              ],
+              [
+                5,
+                60,
+                0
+              ],
+              [
+                1,
+                40,
+                0
+              ],
+              [
+                6,
+                40,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 4
+          },
+          {
+            "forwards": [
+              3,
+              3
+            ],
+            "positions": [
+              2056,
+              4109
+            ],
+            "readers": [
+              [
+                10,
+                60,
+                0
+              ],
+              [
+                5,
+                60,
+                0
+              ],
+              [
+                1,
+                60,
+                0
+              ],
+              [
+                6,
+                60,
+                0
+              ]
+            ],
+            "scheduled": [
+              0,
+              1
+            ],
+            "step": 5
+          },
+          {
+            "forwards": [
+              4,
+              3
+            ],
+            "positions": [
+              10248,
+              4109
+            ],
+            "readers": [
+              [
+                10,
+                80,
+                0
+              ],
+              [
+                5,
+                80,
+                0
+              ],
+              [
+                1,
+                60,
+                0
+              ],
+              [
+                6,
+                60,
+                0
+              ]
+            ],
+            "scheduled": [
+              1,
+              0
+            ],
+            "step": 6
+          },
+          {
+            "forwards": [
+              86,
+              85
+            ],
+            "positions": [
+              10535,
+              4642
+            ],
+            "readers": [
+              [
+                10,
+                1720,
+                0
+              ],
+              [
+                5,
+                1720,
+                0
+              ],
+              [
+                1,
+                1700,
+                0
+              ],
+              [
+                6,
+                1700,
+                0
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 129
+          },
+          {
+            "forwards": [
+              171,
+              170
+            ],
+            "positions": [
+              10832,
+              5193
+            ],
+            "readers": [
+              [
+                10,
+                3420,
+                75
+              ],
+              [
+                5,
+                3420,
+                75
+              ],
+              [
+                1,
+                3400,
+                74
+              ],
+              [
+                6,
+                3400,
+                74
+              ]
+            ],
+            "scheduled": [
+              0,
+              2
+            ],
+            "step": 257
+          },
+          {
+            "forwards": [
+              266,
+              265
+            ],
+            "positions": [
+              11165,
+              5812
+            ],
+            "readers": [
+              [
+                10,
+                5320,
+                170
+              ],
+              [
+                5,
+                5320,
+                170
+              ],
+              [
+                1,
+                5300,
+                169
+              ],
+              [
+                6,
+                5300,
+                169
+              ]
+            ],
+            "scheduled": [
+              4,
+              4
+            ],
+            "step": 399
+          }
+        ],
+        "qualified": false
+      }
+    ],
+    "coverage": "CPU transport, model, scheduler, cache and permission fixtures. Installed entrypoints and paired control. Same four Worker ranks, different per-engine scheduling. No real ELF."
+  },
+  "product_branch": "codex/blue-v11-product-20261221",
+  "qualification_granted": false,
+  "raw_sha256": {
+    ".codex-tmp/cost-dev180.json": "9386e9732ccfd39c5590b25309a70eb55759010a51fb197b46569752374c03d3",
+    ".codex-tmp/cost-dev181.json": "e863a0fbdabc19d7d420f9cc1dc9172a4d9e1387f612d628995ff98c74611171",
+    ".codex-tmp/cost-dev182.json": "a0c0a0c61c70531e1e376648ee9d71353e89f957f5bd555c6844f4d7f20f2259",
+    ".codex-tmp/ep182-width.json": "4c10acba105d6fab9882b10a6998934aef3bf5ce454e3c3a16b47339d4ef38e7",
+    ".codex-tmp/paired-lifecycle-dev182.json": "b64d50056b179be35758c83fd8311957ea49bcc6df4bc36fd4e5c21cbb93158e",
+    ".codex-tmp/r1-qsa-20261221-181/build.json": "f0ac2173fb15d1c918e9c23c37cbcface75e550e0087fe18f83bafd9b7d78143",
+    ".codex-tmp/r1-qsa-20261221-181/install.json": "11cacd2bfdca4c20d70aa3d39b37c6cc9db018c520a7fea984ff1961537b77fd",
+    ".codex-tmp/r1-qsa-20261221-181/installed-long.json": "4e6621bf5bc4ab648e9a606cc5ca68b837e2b438ba15502d9a4bc8e84715f5d8",
+    ".codex-tmp/r1-qsa-20261221-181/installed-suite.json": "ccb99f1f955d590c4ddaa2f408eda0b72c3a516ed51dc03379eb7d06144ef8e3",
+    ".codex-tmp/r1-qsa-20261221-182/build.json": "b3098d5bbcdc614a5e0b99ee74bd69dece8ada7e2945c863c1748f57f879d445",
+    ".codex-tmp/r1-qsa-20261221-182/demoncatpfi-0.5.0.dev2026122103-py3-none-any.whl": "fee2508e8a3130a4fdac06f9a1d34c7082fd68002e1415725a54285acf1a2151",
+    ".codex-tmp/r1-qsa-20261221-182/entries.json": "71420bec3ba24f70c107a3c5a274bfad5ed19d8ecf05351d639632cb44dc1d7c",
+    ".codex-tmp/r1-qsa-20261221-182/entry-review.json": "0dba2b91da078b9266f424f8461696df82ecae14d1446b0d05c4b7ab55c49559",
+    ".codex-tmp/r1-qsa-20261221-182/install.json": "7cbfbbafa1ed91aeed3d8f882cabf590edb140b6a5b42d0cd852a1dcdf90a243",
+    ".codex-tmp/r1-qsa-20261221-182/installed-bindings.json": "3dd24333450bbf6af09e5220d4b37bb47acafd3f0aa5673fa629946160cbebca",
+    ".codex-tmp/r1-qsa-20261221-182/installed-expert.json": "a0bd2bfb2e6a8799b84509b7bd818ef597e9d16e56f09074b98b2cd4a0e8cde8",
+    ".codex-tmp/r1-qsa-20261221-182/installed-long.json": "6d8da9bded1c5210fb138482b9920485fdb6099bf872f88c507b5d8b5954342d",
+    ".codex-tmp/r1-qsa-20261221-182/installed-resident.json": "862fba62f2db200d9fc97ba9f0170c87e4cc251e2735909e94f38d56acd70d69",
+    ".codex-tmp/r1-qsa-20261221-182/mechanisms.json": "6348ff2e5ae1573d470ebede4454560efb58cf51bbeb1ee7c20696290066e473",
+    ".codex-tmp/r1-qsa-20261221-182/modules.tsv": "e22deb2cbcd10cac79a55f2ffd5d070a5155d50b5e3b781a8f7f03239db2d3fc",
+    ".codex-tmp/r1-qsa-20261221-182/payload-estimate.json": "c47b23f11b35b2e06ae2bba0fa5d31b4862a9cec4719843f59e500cdb847603e",
+    ".codex-tmp/r1-qsa-20261221-182/working-copy.json": "88d7a187792eef73fcb58956b1e9625078c2d3d4e1fe9cd2e99eddaa57498711",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/causal-inputs.json": "8fdd538133a4e3e3fb534e0ea21885b349ee73864ab5709aa3ea4751a96f5e50",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/r0-baseline-dev179.json": "ef00f3d493f0a3b70daa366b473d72040a5dc1dab403bf1559f2ecee462eed16",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/r1-install-20261221.json": "63a6bdd663b39e1af536b5a4ee65486e420872770aa75b4ca987a737fc89c544",
+    "docs/v1.1-20261206/entry-audit-20261207/v4-blue-20261214/service20/variant-decisions.json": "52d67c2ac34d7a66b23458fd3b624972edeb441fd17f369f9a3c3b7ccb7530b7",
+    "tests/product_tools/paired_qsa_cycle.py": "f9116e90a09d39dbb4d0e65d40f6c36a7c8c6fc3d6cf2cab27c6bbdf84d1525b",
+    "tests/product_tools/projection_costs.py": "c7ea70a942c4613c1dad54fdfe8011fd9ec1692838eff5520834d0ae2e91c2fa"
+  },
+  "replay": {
+    "comparison": "python -B -I tests/product_tools/projection_costs.py <pip-target> <torch-deps> <Windows-dll-dir>",
+    "entries": "implementation_map.entry_index per model from installed contract_trace.product, use variant-decisions.json scope notes. test_paired_commands TASKS environment and bound, service_paired_commands.render and check_paired_entries, no service.",
+    "lifecycle": "python -B -I tests/product_tools/paired_qsa_cycle.py <pip-target> <torch-deps> <Windows-dll-dir>",
+    "long_prefill": "test_gather_route.cycle(((n,),()), ROUTING_NAME, limit=n, pad=True) then audit(args, ROUTING_NAME) for n=4096,8192",
+    "steps": "ReaderWindow.exercise(1367, 96, ep.W4_CODE) then doCleanups() from test_ep_resident",
+    "width": "test_gather_route.cases test_wide_return_capture_and_in_place_sum, test_wide_return_bounds"
+  },
+  "scope": "PLAN v1.8 §4.4 • R1 • Windows / CPU • private acceptance, no NPU or live service",
+  "sealed_179": {
+    "archive": "00f8b639ceb18ed758a44899ae7749b0445eced55e68e24308c9c3c6ad6163bd",
+    "client": "1c32cb98225d5a667c303b0bf88eb2a4f62637b5a3a5ce95cdf347049b5d9a92",
+    "reference_commit": "3c43f01829a932e87d2955ca3554b0bfdae73807",
+    "wheel": "6ea97385b97cdb15626552ddc217aa6b712c868e780c2cdbf81ebc416a8ebeb1"
+  },
+  "single_worker_costs": {
+    "180": {
+      "device": false,
+      "implementation": "ff01f92fbb0c0d223880d9b4fe5e39e6184f1f205a99ea8405326cd655f55b11",
+      "qualification_granted": false,
+      "results": {
+        "acceptance": {
+          "activation_result": "03b10e96bd6bedfd30b29379ea0ce8ebea2e63a95ca4be20d8406f358378e51c",
+          "axes": 96,
+          "calls": {
+            "axis_calls": 4107,
+            "clone": 7700,
+            "cpu": 0,
+            "item": 16690,
+            "request_sha": 192
+          },
+          "clean": true,
+          "elapsed_s": 2.3154,
+          "omitted": 161,
+          "reader_routes": "825827648681b33f89d36b9ba7fec96a4d778583540cde8b9046b2ac020991c2",
+          "reads": 5140,
+          "steps": 257,
+          "valid": 4880
+        },
+        "default": {
+          "activation_result": "03b10e96bd6bedfd30b29379ea0ce8ebea2e63a95ca4be20d8406f358378e51c",
+          "axes": 96,
+          "calls": {
+            "axis_calls": 4107,
+            "clone": 7700,
+            "cpu": 0,
+            "item": 16690,
+            "request_sha": 192
+          },
+          "clean": true,
+          "elapsed_s": 2.3531,
+          "omitted": 161,
+          "reader_routes": "825827648681b33f89d36b9ba7fec96a4d778583540cde8b9046b2ac020991c2",
+          "reads": 5140,
+          "steps": 257,
+          "valid": 4880
+        }
+      },
+      "torch": "2.10.0+cpu",
+      "version": "0.5.0.dev2026122101",
+      "worker_count": 1
+    },
+    "181": {
+      "device": false,
+      "implementation": "d196c40899f4b78bd092675c68f74887ec3d33cc5f971642971f7421b23e3138",
+      "qualification_granted": false,
+      "results": {
+        "acceptance": {
+          "activation_result": "03b10e96bd6bedfd30b29379ea0ce8ebea2e63a95ca4be20d8406f358378e51c",
+          "axes": 96,
+          "calls": {
+            "axis_calls": 514,
+            "clone": 0,
+            "cpu": 0,
+            "item": 7700,
+            "request_sha": 192
+          },
+          "clean": true,
+          "elapsed_s": 1.5964,
+          "omitted": 161,
+          "reader_routes": "825827648681b33f89d36b9ba7fec96a4d778583540cde8b9046b2ac020991c2",
+          "reads": 5140,
+          "steps": 257,
+          "valid": 4880
+        },
+        "default": {
+          "activation_result": "03b10e96bd6bedfd30b29379ea0ce8ebea2e63a95ca4be20d8406f358378e51c",
+          "axes": 2,
+          "calls": {
+            "axis_calls": 514,
+            "clone": 0,
+            "cpu": 0,
+            "item": 7700,
+            "request_sha": 0
+          },
+          "clean": true,
+          "elapsed_s": 1.6635,
+          "omitted": 255,
+          "reader_routes": "825827648681b33f89d36b9ba7fec96a4d778583540cde8b9046b2ac020991c2",
+          "reads": 5140,
+          "steps": 257,
+          "valid": 4880
+        }
+      },
+      "torch": "2.10.0+cpu",
+      "version": "0.5.0.dev2026122102",
+      "worker_count": 1
+    },
+    "182": {
+      "device": false,
+      "implementation": "45b8c306f73d3703e933f90cd7a95ebc7efc4e41c3e73e23d0a2f018a02947df",
+      "qualification_granted": false,
+      "results": {
+        "acceptance": {
+          "activation_result": "03b10e96bd6bedfd30b29379ea0ce8ebea2e63a95ca4be20d8406f358378e51c",
+          "axes": 96,
+          "calls": {
+            "axis_calls": 514,
+            "clone": 0,
+            "cpu": 0,
+            "item": 7700,
+            "request_sha": 192
+          },
+          "clean": true,
+          "elapsed_s": 1.8803,
+          "omitted": 161,
+          "reader_routes": "825827648681b33f89d36b9ba7fec96a4d778583540cde8b9046b2ac020991c2",
+          "reads": 5140,
+          "steps": 257,
+          "valid": 4880
+        },
+        "default": {
+          "activation_result": "03b10e96bd6bedfd30b29379ea0ce8ebea2e63a95ca4be20d8406f358378e51c",
+          "axes": 2,
+          "calls": {
+            "axis_calls": 514,
+            "clone": 0,
+            "cpu": 0,
+            "item": 7700,
+            "request_sha": 0
+          },
+          "clean": true,
+          "elapsed_s": 1.8821,
+          "omitted": 255,
+          "reader_routes": "825827648681b33f89d36b9ba7fec96a4d778583540cde8b9046b2ac020991c2",
+          "reads": 5140,
+          "steps": 257,
+          "valid": 4880
+        }
+      },
+      "torch": "2.10.0+cpu",
+      "version": "0.5.0.dev2026122103",
+      "worker_count": 1
+    }
+  },
+  "switched": false,
+  "tests": {
+    "groups": {
+      "bindings": {
+        "contracts": 9,
+        "module_count": 198,
+        "modules": 45,
+        "passed": 370,
+        "projection_sha256": "e1337848022bafc453f67b3ae8e669e8549265f90fc07d37682a6d20ada40a98",
+        "tests_run": 370
+      },
+      "expert": {
+        "contracts": 9,
+        "module_count": 121,
+        "modules": 21,
+        "passed": 141,
+        "projection_sha256": "e1337848022bafc453f67b3ae8e669e8549265f90fc07d37682a6d20ada40a98",
+        "tests_run": 141
+      },
+      "resident": {
+        "contracts": 9,
+        "module_count": 103,
+        "modules": 2,
+        "passed": 13,
+        "projection_sha256": "e1337848022bafc453f67b3ae8e669e8549265f90fc07d37682a6d20ada40a98",
+        "tests_run": 13
+      }
+    },
+    "isolated": true,
+    "modules": 68,
+    "passed": 524,
+    "passed_by_module": {
+      "test_attention_execution": 9,
+      "test_cache_replica": 5,
+      "test_contract_trace": 29,
+      "test_dedicated_dp": 12,
+      "test_dedicated_ingress": 10,
+      "test_dedicated_profile": 3,
+      "test_dedicated_qsa_tp": 5,
+      "test_dedicated_review": 8,
+      "test_dedicated_single": 1,
+      "test_dedicated_wide": 3,
+      "test_dp_projection_review": 3,
+      "test_ep_column_call": 6,
+      "test_ep_commit": 5,
+      "test_ep_frames": 15,
+      "test_ep_installed": 6,
+      "test_ep_layer_review": 2,
+      "test_ep_layers": 14,
+      "test_ep_order": 6,
+      "test_ep_packet_review": 3,
+      "test_ep_receipt_links": 4,
+      "test_ep_resident": 11,
+      "test_ep_return": 6,
+      "test_ep_route_review": 6,
+      "test_ep_route_session": 6,
+      "test_ep_schedule": 7,
+      "test_ep_scope": 5,
+      "test_ep_shared": 8,
+      "test_ep_stack_call": 8,
+      "test_ep_status": 9,
+      "test_ep_temporary": 12,
+      "test_ep_terminal_review": 4,
+      "test_ep_wave_control": 5,
+      "test_ep_wire": 4,
+      "test_expert_slots": 36,
+      "test_gather_route": 10,
+      "test_head_execution": 5,
+      "test_head_replica": 9,
+      "test_implementation_map": 13,
+      "test_local_roles": 10,
+      "test_mechanism_check": 4,
+      "test_paired_binding": 3,
+      "test_paired_commands": 7,
+      "test_paired_kit": 22,
+      "test_paired_operand_parity": 3,
+      "test_paired_q4": 5,
+      "test_paired_recovery": 5,
+      "test_paired_resident": 2,
+      "test_paired_scope": 6,
+      "test_projection_events": 13,
+      "test_projection_manifest": 12,
+      "test_projection_producer_session": 4,
+      "test_projection_readers": 8,
+      "test_projection_snapshots": 11,
+      "test_qsa_prebound": 11,
+      "test_qsa_producer_review": 10,
+      "test_qsa_replicas": 13,
+      "test_r0_qsa": 8,
+      "test_receipt_impact": 6,
+      "test_recovery_domains": 4,
+      "test_replica_permit": 4,
+      "test_replica_prepare": 6,
+      "test_replica_switch_cli": 5,
+      "test_service_replicas": 7,
+      "test_shared_prebound": 2,
+      "test_text_execution": 3,
+      "test_text_replica": 8,
+      "test_tp_execution": 7,
+      "test_v41_prebound": 2
+    },
+    "skipped": 0,
+    "weekend_imports": []
+  }
+}
