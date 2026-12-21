@@ -20,7 +20,7 @@ class WorkerRPC(unittest.TestCase):
     def setUpClass(cls):
         cls.reference = cs.four_worker_cycle()
 
-    def prepare(self, engine=0, local=0):
+    def prepare(self, engine=0, local=0, *, default=False):
         self.rig = rig = cs.Combined()
         self.addCleanup(rig.doCleanups)
         rig.build(engine,local,declared=True)
@@ -38,18 +38,25 @@ class WorkerRPC(unittest.TestCase):
         self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-combined',
             DCAT_DISCOVERY_RUN_ID=groups['run'], DCAT_SERVICE_PROFILE='q4',
             DCAT_DEDICATED_DP='isolated-q4-2x2', DCAT_SERVICE_TRIAL_FILE=str(self.path)))
+        if default:
+            os.environ.pop('DCAT_DEDICATED_TASK', None)
         state = sys.modules['vllm.distributed.parallel_state']
-        vars(rig.fixture.dp).update(vars(group(groups['dp'],self.rank)))
-        for label in ('world','tp','ep'):
-            self.enterContext(patch.object(state,'get_'+label+'_group',
-                              return_value=group(groups[label],self.rank),create=True))
+        for label in ('world','tp','dp','ep'):
+            seen=getattr(state,'get_'+label+'_group')()
+            expected=group(groups[label],self.rank)
+            self.assertEqual(seen.ranks,expected.ranks)
+            self.assertEqual(seen.rank_in_group,expected.rank_in_group)
         rpc._dcat_projection_cache=(inv.cache,None)
         self.enterContext(patch.object(cs.scope,'installed',side_effect=cs.release))
-        with patch('dcatpfi_tools.service_discovery.projection_start'), patch.object(
-                cs.qsa,'runner_signature',return_value=inspect.signature(runner.execute_model)):
+        with patch('dcatpfi_tools.service_discovery.projection_start'):
             identity=rpc.dcat_service('identity',{})
         self.startup=identity['combined_startup']
+        if default:
+            self.startup_by_name = self.startup
+            self.assertEqual(set(self.startup), set(worker.scope()))
+            self.startup = self.startup[cs.NAME]
         self.assertNotIn('reason',self.startup)
+        self.assertEqual(rpc._dcat_combined[0].linear.signature,inspect.signature(runner.execute_model))
         self.assertEqual(self.startup, rpc._dcat_combined[0].receipt())
         self.boots={str(x['rank']):x['boot'] for x in self.reference.identities}
         self.witnesses={str(s['rank']):s['binding'] for s in self.reference.sites}
@@ -221,9 +228,11 @@ class WorkerRPC(unittest.TestCase):
                 self.resolve()
 
     def test_default_requires_declared_deployment_and_union_permission(self):
-        self.prepare()
-        os.environ.pop('DCAT_DEDICATED_TASK')
-        self.assertEqual(worker.scope(),(cs.NAME,))
+        self.prepare(default=True)
+        self.assertIn(cs.NAME, worker.scope())
+        with patch.dict(os.environ, DCAT_DEDICATED_TASK='q4-combined'):
+            with self.assertRaisesRegex(ValueError, 'COMBINED_MODE_DRIFT'):
+                self.resolve()
         visual=worker.PATCH_NAMES[0]
         denied=self.grant(targets={visual:self.witnesses})
         self.assertIn('SERVICE_TRIAL_TARGET',denied['reason'])
@@ -238,15 +247,58 @@ class WorkerRPC(unittest.TestCase):
         self.assertTrue(self.step('applied',disable=True)['idle_audit'])
         self.assertTrue(self.step('verify',disable=True)['report']['idle'])
 
+    def test_one_boot_switches_approved_bindings_without_a_task(self):
+        from dcatpfi_tools.service_combined import site
+        self.prepare(default=True)
+        pair = self.member._dcat_combined[0]
+        choices = worker.scope()
+        first = self.member.dcat_service('resolve', dict(names=list(choices),boots=self.boots))
+        self.assertEqual(set(first['sites']),set(choices))
+        self.assertTrue(all('permit' not in rec for rec in first['sites'].values()))
+        for generation,name in enumerate((*choices,cs.NAME), 1):
+            receipt = self.startup_by_name[name]
+            self.assertEqual(receipt, pair.receipt(name))
+            self.witnesses[str(self.rank)] = receipt['binding']
+            self.grant(targets={name:self.witnesses})
+            sites = self.member.dcat_service('resolve',dict(names=list(choices),boots=self.boots))['sites']
+            self.assertEqual([k for k,v in sites.items() if v.get('permit')],[name])
+            self.site = sites[name]
+            self.rig.stamp['generation']=self.rig.off['generation']=generation
+            self.rig.hold['key'][2:] = [generation,name]
+            for disable in (False,True):
+                for stage in ('drained','applied','verify'):
+                    args = dict(name=name,site=site(name),
+                                operation=('off' if disable else 'on')+str(generation))
+                    result = self.step(stage,disable=disable,**args)
+                    self.assertTrue(result['ok'],result.get('error'))
+                session = self.member._dcat_binding
+                self.assertEqual(session.generation,generation)
+                if not disable:
+                    self.assertIsNotNone(session.key)
+                    self.assertEqual(session.key[-1],name)
+                    self.rig.runner.execute_model(self.rig.schedule)
+                    packet = self.member.dcat_service('status',dict(boots=self.boots))['report']
+                    self.assertEqual(packet['key'],self.rig.hold['key'])
+                    self.assertEqual(packet['branches']['qsa']['readers'],20)
+                    self.assertEqual(packet['branches']['expert']['completed_steps'],1)
+                    self.path.unlink()
+                else:
+                    self.assertTrue(result['idle_audit'])
+                    self.assertIsNone(session.key)
+                    self.assertIs(self.rig.runner.execute_model,self.rig.base)
+        with self.assertRaisesRegex(ValueError,'COMPOSITE_HANDOFF'):
+            session.transfer_idle(pair.session(self.startup_by_name[choices[1]]),generation)
+
     def test_default_and_explicit_tasks(self):
         with patch.dict(os.environ,DCAT_DEDICATED_DP='isolated-q4-2x2'):
             os.environ.pop('DCAT_DEDICATED_TASK',None)
             os.environ.pop('DCAT_SERVICE_PROFILE',None)
             self.assertEqual(worker.scope(),worker.PATCH_NAMES)
             os.environ['DCAT_SERVICE_PROFILE']='q4'
-            self.assertEqual(worker.scope(),(cs.NAME,))
+            expected = (cs.NAME, 'b3.row20.input_buffer_swap', 'b3.row11.activation_requant')
+            self.assertEqual(worker.scope(), expected)
             with patch.dict(os.environ,DCAT_DEDICATED_DP='isolated-q4-2x1'):
-                self.assertEqual(worker.scope(),(cs.NAME,))
+                self.assertEqual(worker.scope(), expected)
             with patch.dict(os.environ,DCAT_DEDICATED_DP='isolated-v41-2x8',DCAT_SERVICE_PROFILE='v41'):
                 self.assertEqual(worker.scope(),worker.PATCH_NAMES)
             with patch.dict(os.environ,DCAT_DEDICATED_TASK='visual'):

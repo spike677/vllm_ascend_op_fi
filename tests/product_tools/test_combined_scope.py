@@ -155,7 +155,7 @@ class Combined(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'COMBINED_INSTANCE'):
             combined.capture(a, self.pairs[1][1], self.name)
         with self.assertRaisesRegex(ValueError, 'COMBINED_PRIMITIVE'):
-            combined.capture(a, b, ep.EP_PREVIOUS[0])
+            combined.capture(a, b, ep.EP_SHARED[0])
         key = next(iter(a.cache.aliases))
         a.cache.aliases[key].add(('foreign', 0))
         with self.assertRaisesRegex(ValueError, 'COMBINED_SHARED'):

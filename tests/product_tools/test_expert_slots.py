@@ -3,7 +3,7 @@ import asyncio
 from copy import deepcopy
 import json
 import sys
-from types import SimpleNamespace as NS
+from types import SimpleNamespace as NS, FunctionType, ModuleType
 import unittest
 from unittest.mock import patch
 
@@ -268,15 +268,74 @@ class ExpertSlots(unittest.TestCase):
         result=merge_views([after],startup=[before])['expert_inventory']
         self.assertIn('PLACEMENT_DRIFT',result['reason'])
 
+_BASE='vllm.v1.worker.gpu.model_runner'
+_ASCEND='vllm_ascend.worker.v2.model_runner'
+_PARALLEL='vllm.distributed.parallel_state'
+
+
+class GPUModelRunner(NS):
+    __module__=_BASE
+
+    def execute_model(self,scheduler_output,intermediate_tensors=None,
+                      dummy_run=False,is_profile=False):
+        input_batch=self.prepare_inputs(scheduler_output,None,None,0)
+        return self.execute_cpu(scheduler_output,dummy_run,is_profile)
+
+    # frame_for reads the actual function's module globals and local input_batch.
+    execute_model=FunctionType(execute_model.__code__,{'__name__':_BASE},
+                               argdefs=execute_model.__defaults__)
+
+
+class NPUModelRunner(GPUModelRunner):
+    __module__=_ASCEND
+
+    def execute_model(self,scheduler_output,intermediate_tensors=None,
+                      dummy_run=False,is_profile=False):
+        return super().execute_model(scheduler_output,intermediate_tensors,dummy_run,is_profile)
+    execute_model.__module__=_ASCEND
+
+    def prepare_inputs(self,scheduler_output,batch_req_state,batch_desc,num_active_loras):
+        if not hasattr(self,'prepare_cpu'):
+            raise AssertionError('selection request')
+        return self.prepare_cpu(scheduler_output)
+    prepare_inputs.__module__=_ASCEND
+
+
+class GroupCoordinator(NS):
+    __module__=_PARALLEL
+
+    def __init__(self,identity,axis):
+        members=list(identity['replica'][axis])
+        rank=identity['rank']
+        super().__init__(rank=rank,ranks=members,world_size=len(members),
+                         rank_in_group=members.index(rank))
+
+    def all_gather(self,input_,dim=-1):
+        return self.gather(input_,dim)
+
+    def reduce_scatter(self,input_,dim=-1):
+        return self.scatter(input_,dim)
+
+
+def reader_modules(identity,dp,tp=None):
+    modules={k:ModuleType(k) for k in (_PARALLEL,_ASCEND,_BASE)}
+    modules[_ASCEND].NPUModelRunner=NPUModelRunner
+    modules[_BASE].GPUModelRunner=GPUModelRunner
+    for key in (_ASCEND,_BASE):
+        parent=key.rsplit('.',1)[0]
+        modules[parent]=ModuleType(parent)
+        modules[parent].model_runner=modules[key]
+    parallel=modules[_PARALLEL]
+    parallel.GroupCoordinator=GroupCoordinator
+    for axis,actual in (('world',None),('dp',dp),('ep',None),('tp',tp)):
+        obj=actual if actual is not None else GroupCoordinator(identity,axis)
+        setattr(parallel,'get_'+axis+'_group',lambda obj=obj:obj)
+    return modules
+
+
 def column_fixture(runner,identity,experts):
     """A non-SP V2 runner with the service TP separate from the routed experts."""
     from fault_injection.b3.service_admission import deployment
-    class Runner:
-        __module__='vllm_ascend.worker.v2.model_runner'
-        def prepare_inputs(self):
-            raise AssertionError('selection request')
-        def execute_model(self):
-            raise AssertionError('selection request')
     class AscendW4A8DynamicFusedMoEMethod:
         use_expert_weight_list=False
         is_per_channel_weight=True
@@ -286,7 +345,7 @@ def column_fixture(runner,identity,experts):
             raise AssertionError('selection request')
         def apply_gmm2(self):
             raise AssertionError('selection request')
-    r=Runner()
+    r=NPUModelRunner(req_states=NS(req_id_to_index={}))
     r.model=runner.model
     r.batch_sharder=None
     c=r.vllm_config=runner.vllm_config
@@ -301,7 +360,7 @@ def column_fixture(runner,identity,experts):
     c.cache_config=NS(enable_prefix_caching=True)
     c.scheduler_config=NS(async_scheduling=True,max_num_seqs=32,max_num_batched_tokens=4096)
     identity['runtime']=deployment(r)
-    column=NS(ranks=list(identity['replica']['dp']))
+    column=GroupCoordinator(identity,'dp')
     comm=NS(token_dispatcher=NS(top_k=8,num_experts_local=64))
     for i,(decoder,m) in enumerate(zip(r.model.language_model.model.layers,experts,strict=True)):
         decoder.layer_idx=i
@@ -348,6 +407,9 @@ def owner_fixture(width,ordinal=0,*,view=None,sp=True,initialize=None,columns=Fa
         initialize(ordinal,experts)
     if columns:
         runner=column_fixture(runner,identity,experts)
+    elif width==1 and profile=='q4':
+        runner=NPUModelRunner(**vars(runner))
+        runner.req_states=NS(req_id_to_index={})
     boot=identity['boot']
     cache=BoundInventory(runner,identity,boot,digest,spec)
     item=next(r for r in view['sites'] if r['rank']==identity['rank'])
@@ -819,13 +881,14 @@ class ExpertScaleReview(unittest.TestCase):
         inv=object.__new__(Inventory)
         inv.cache=owner.cache
         inv.identity=owner.identity
+        inv.epoch=owner.identity['boot']
         inv.runner=owner.runner
         inv.ops=object()
         inv.adapter=PhysicalSession
         inv.targets={}
         inv.placement=group.gather_placement()
         comm=NS()
-        dp=NS(ranks=owner.identity['replica']['dp'])
+        dp=GroupCoordinator(owner.identity,'dp')
         inv.layers=[]
         for layer in owner.by_layer:
             mod=modules[layer]
@@ -836,9 +899,11 @@ class ExpertScaleReview(unittest.TestCase):
     @staticmethod
     def hook_reader(reader):
         """Use the product attachment loop over CPU-only framework objects."""
+        from contextlib import nullcontext
         from dcatpfi_tools import service_ep_scale as api
         def original(*args,**kw):return None
-        reader.dp.all_gather=reader.dp.reduce_scatter=original
+        reader.dp.gather=reader.dp.scatter=original
+        reader.dp.all_gather=saved=reader.dp.all_gather
         hooks={api.GMM:original,'npu_moe_token_unpermute':original}
         reader.ops=reader.inv.ops=NS(**hooks)
         for site in reader.sites:
@@ -847,9 +912,13 @@ class ExpertScaleReview(unittest.TestCase):
         comm=reader.site.comm
         comm.token_dispatcher=NS(token_dispatch=original,token_combine=original)
         comm.finalize=original
-        modules={k:NS(test_sha=api.MODULES[k]) for k in
-                 (api.GROUP,api.RUNNER,'vllm.v1.worker.gpu.model_runner')}
-        modules[api.GROUP].get_dp_group=lambda:reader.dp
+        modules=reader_modules(reader.inv.identity,reader.dp)
+        source=nullcontext()
+        if not hasattr(api,'ep_reader_stack'):
+            # Preserve the existing source fixture only for frozen wheels.
+            for k in (_PARALLEL,_ASCEND,_BASE):
+                modules[k].test_sha=api.MODULES[k]
+            source=patch('fault_injection.b3.service_qsa_input._digest',side_effect=lambda m:m.test_sha)
         modules[api.PREFIX+'moe_comm_method']=NS(_EXTRA_CTX=NS(moe_comm_method=comm))
         # These CPU hooks only attach and retire. Keep the discovery mock's
         # actual capacity and never create Worker pages in the host /dev/shm.
@@ -860,8 +929,7 @@ class ExpertScaleReview(unittest.TestCase):
              patch.dict(identity['runtime'],capacity=identity['runtime'].get('capacity',capacity),
                         max_batched_tokens=4096), \
              patch('dcatpfi_tools.service_ep_temporary.StepPages',autospec=True) as pages, \
-             patch.object(reader.inv,'check_observer'), \
-             patch('fault_injection.b3.service_qsa_input._digest',side_effect=lambda m:m.test_sha):
+             patch.object(reader.inv,'check_observer'), source:
             reader.attach()
             for stream in reader.streams:
                 if (stream.rank,stream.column,stream.state['max_batched_tokens'])!=(
@@ -870,7 +938,7 @@ class ExpertScaleReview(unittest.TestCase):
             pages.assert_called_once_with(Path('/dev/shm'),fingerprint([reader.group['run'],reader.decision,
                                           reader.inv.placement.identity]),reader.group['dp'],
                                           identity['rank'],capacity=capacity)
-        return original
+        return saved
 
     def test_stopped_is_not_cleaned(self):
         from dataclasses import replace

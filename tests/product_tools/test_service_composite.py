@@ -96,10 +96,14 @@ class Plans(TestCase):
         with patch.dict(os.environ,dict(DCAT_SERVICE_PROFILE='q4', DCAT_DEDICATED_DP='isolated-q4-2x2'),clear=True):
             rows=service_paired_commands.records(service_export_names())
             os.environ['DCAT_DEDICATED_TASK']='q4-combined'
-            self.assertEqual(rows,service_paired_commands.records(service_export_names()))
-            row,=rows
-            self.assertEqual(row['public'],'quant.saturation')
-            self.assertEqual(row['target_filter'],{})
-            for channel in ('dcat','registry'):
-                self.assertFalse(any(arg.startswith(('--layers','--module-glob'))
-                            for argv in row[channel].values() for arg in argv))
+            fixture, = service_paired_commands.records(service_export_names())
+            self.assertEqual(fixture['public'],'quant.saturation')
+            self.assertEqual([row for row in rows if row['public']==fixture['public']], [fixture])
+            self.assertEqual({r['public'] for r in rows},
+                {'quant.saturation', 'quant.activation_requant', 'projection.input_buffer_swap'})
+            for row in rows:
+                self.assertEqual(row['target_filter'],{})
+                self.assertEqual(row['recovery'],'ONLINE_CHECK_REQUIRED')
+                for channel in ('dcat','registry'):
+                    self.assertFalse(any(arg.startswith(('--layers','--module-glob'))
+                                for argv in row[channel].values() for arg in argv))

@@ -288,15 +288,10 @@ class ResidentCases(unittest.TestCase):
         def rpc(w,method,stage,data):
             cache,runner,x,_=w.args
             replica=x['replica']
-            def group(axis):
-                ids=replica[axis]
-                if axis=='dp':
-                    actual=w.inventory.layers[0].module.moe_config.dp_group
-                    self.assertEqual(actual.ranks,ids)
-                    actual.rank,actual.world_size,actual.rank_in_group=w.rank,len(ids),ids.index(w.rank)
-                    return actual
-                return NS(rank=w.rank,ranks=ids,world_size=len(ids),rank_in_group=ids.index(w.rank))
-            world=NS(**{'get_'+k+'_group':(lambda axis=k:group(axis)) for k in ('world','tp','dp','ep')})
+            actual=w.inventory.layers[0].module.moe_config.dp_group
+            self.assertEqual(actual.ranks,replica['dp'])
+            self.assertEqual(actual.rank,w.rank)
+            world=slots.reader_modules(x,actual)['vllm.distributed.parallel_state']
             config=runner.vllm_config.parallel_config
             config.data_parallel_rank=replica['engine']
             config.enable_elastic_ep=config.enable_dbo=False

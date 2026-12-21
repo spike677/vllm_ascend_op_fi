@@ -36,12 +36,12 @@ class Replay:
         self.ops=reader.inventory.ops
         self.calls=[]
         self.column=reader.column
-        self.tp=NS(ranks=g['tp'],rank_in_group=g['tp'].index(owner.rank),world_size=2)
+        self.tp=slots.GroupCoordinator(owner.identity,'tp')
         if early:
             self.tp.all_gather=lambda x,dim=0:torch.cat((x,x),dim=dim)
         self.dp=self.column
-        self.dp.all_gather=lambda x,dim=0:self.gathered
-        self.dp.reduce_scatter=lambda x,dim=0:x[:3]*2
+        self.dp.gather=lambda x,dim=0:self.gathered
+        self.dp.scatter=lambda x,dim=0:x[:3]*2
         self.tp.all_reduce=lambda x:x*2
         self.ctx.moe_comm_method=comm=reader.sites[0].comm
         self.dispatcher=d=comm.token_dispatcher
@@ -79,9 +79,9 @@ class Replay:
             moe._combine_shared_and_routed_output=lambda x,y:x+y
             moe._maybe_reduce_final_output=lambda x:x if early else self.tp.all_reduce(x)
             mlp.forward=partial(self.forward,moe)
-        stack.enter_context(patch.dict(sys.modules,{
-            'vllm.distributed.parallel_state':NS(get_dp_group=lambda:self.dp),
-            scale.PREFIX+'moe_comm_method':NS(_EXTRA_CTX=self.ctx)}))
+        modules=slots.reader_modules(owner.identity,self.dp,self.tp)
+        modules[scale.PREFIX+'moe_comm_method']=NS(_EXTRA_CTX=self.ctx)
+        stack.enter_context(patch.dict(sys.modules,modules))
         stack.enter_context(patch.object(torch.ops,'_C_ascend',NS(**{scale.GMM_GATE:self.first})))
         setattr(self.ops,scale.GMM,self.second)
         self.ops.npu_moe_token_unpermute=self.merge
@@ -116,8 +116,10 @@ class Replay:
             return frames[self.engine],(
                 [None] if self.engine else [(fingerprint('request'),0,17+i) for i in range(n)])
         stack.enter_context(patch('dcatpfi_tools.service_ep_column_call.local_schedule',schedule))
-        stack.enter_context(patch('fault_injection.b3.service_qsa_input._digest',return_value='fixture'))
-        stack.enter_context(patch.dict(scale.MODULES,dict.fromkeys(scale.MODULES,'fixture')))
+        if not hasattr(scale,'ep_reader_stack'):
+            # Frozen pre-capability wheels expected fixture source hashes.
+            stack.enter_context(patch('fault_injection.b3.service_qsa_input._digest',return_value='fixture'))
+            stack.enter_context(patch.dict(scale.MODULES,dict.fromkeys(scale.MODULES,'fixture')))
         stack.enter_context(patch.object(torch,'npu',NS(synchronize=lambda:None),create=True))
 
     def _apply_router_linear(self):

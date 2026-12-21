@@ -45,7 +45,9 @@ class Combined(unittest.TestCase):
         self.addCleanup(plain.doCleanups)
         plain.setUp()
         rig, _ = plain.build(local)
-        self.runner = runner = rig.runner
+        self.runner = runner = slots.NPUModelRunner(**vars(rig.runner))
+        vars(runner).pop('execute_model',None)
+        runner.prepare_cpu=vars(runner).pop('prepare_inputs')
         ops = rig.ops
         cfg = runner.vllm_config
         cfg.parallel_config = base.vllm_config.parallel_config
@@ -67,7 +69,7 @@ class Combined(unittest.TestCase):
                 result.req_ids = requests
                 result.idx_mapping_np[:] = slots_used
                 return result
-            runner.prepare_inputs = prepare
+            runner.prepare_cpu = prepare
             for main, side in rig.layers:
                 main.total_num_heads = 2 * text.num_attention_heads
                 main.total_num_kv_heads = text.num_key_value_heads
@@ -95,7 +97,6 @@ class Combined(unittest.TestCase):
                                            1 + local if module is main else 1, dtype=torch.int8)
 
         def execute(scheduler_output, dummy_run=False, is_profile=False):
-            runner.prepare_inputs(scheduler_output)
             for main, side in rig.layers:
                 x = torch.ones(4, 2048, dtype=torch.bfloat16)
                 x[:3, 0] = 32
@@ -106,11 +107,14 @@ class Combined(unittest.TestCase):
             for layer in self.fixture.layers:
                 layer.forward()
 
-        runner.execute_model = self.base = execute
+        runner.execute_cpu = execute
+        runner.execute_model = self.base = runner.execute_model
         x['runtime'] = qsa.deployment(runner)
         cache = BoundInventory(runner, x, x['boot'], digest, spec)
-        with patch.object(qsa, 'runner_signature', return_value=inspect.signature(execute)):
+        native=slots.reader_modules(x,base.model.language_model.model.layers[0].mlp.experts.routed_experts.moe_config.dp_group)
+        with patch.dict(sys.modules,native):
             q = qsa.Inventory(runner, x, cache, ops, names=qsa.TRANSIENT)
+        self.assertEqual(q.signature,inspect.signature(runner.execute_model))
         e = ep.Inventory(runner, x, cache, ops, names=ep.EP_ALL,
                          ep_reader=stack.stack_call.ColumnLayerSession, ep_layers=True)
         self.q = qsa.ProducerBinding(runner, q.targets[NAME], ops)
