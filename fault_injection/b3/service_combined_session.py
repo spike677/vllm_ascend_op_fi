@@ -25,11 +25,18 @@ class TemporaryProjection:
         self.method = temporary_contract(names.pop())['recovery']
         self._bound = tuple((b.target, b.adapter) for b in branches.values())
 
-    def check_exclusions(self):
+    def check_exclusions(self, live=None):
         inv=self.inventory
         if inv.exclusions:
             from .service_qsa_prebound import fused_exclusions
-            require(fused_exclusions(inv.cache)==inv.exclusions,'COMBINED_EXCLUSION_DRIFT')
+            active=()
+            if live is not None and inv.visible_pairs(live.name):
+                reader=live.branches['qsa'].live
+                require(reader is not None,'COMBINED_FUSED_DRIFT')
+                reader.check_joint()
+                reader.dispatch.check_targets(reader.pins)
+                active=tuple(x['layer'] for x in inv.fusions)
+            require(fused_exclusions(inv.cache,live=active)==inv.exclusions,'COMBINED_EXCLUSION_DRIFT')
 
     def check_entry(self, session):
         self.check_exclusions()
@@ -102,11 +109,11 @@ class CombinedSession(CompositeSession):
         require(type(q) is Inventory,'COMBINED_LINEAR_INVENTORY')
         e=expert.target.inventory
         runner=expert.runner
-        roles=tuple(projected_axes(q.cache.declaration,q.cache.prefix,q.exclusions))
+        name=expert.target.scope.name
+        roles=tuple(projected_axes(q.cache.declaration,q.cache.prefix,q.omitted_pairs(name),q.visible_pairs(name)))
         require(('qsa' in roles)==(qsa is not None),'COMBINED_PLAN_ROLES')
         sources=dict(qsa=qsa,expert=expert)
         branches={k:sources[k] for k in roles}
-        name=expert.target.scope.name
         spec=CONTRACTS[name]
         dispatch=expert.target.facts['dispatch']
         operation=temporary_contract(name)
@@ -123,8 +130,8 @@ class CombinedSession(CompositeSession):
                 'COMBINED_IDENTITY')
         paths={'expert':tuple(dispatch['paths'])}
         if qsa is not None:
-            paths['qsa']=tuple(path for entry in qsa.target.facts['dispatch']['readers']
-                               for path in (entry['qkv'],entry['index']))
+            paths['qsa']=tuple(dict.fromkeys(path for entry in qsa.target.facts['dispatch']['readers']
+                                             for path in (entry['qkv'],entry['index'])))
         candidates=(BranchSpec(k,b,tuple(('dispatch',p) for p in paths[k]),paths[k])
                     for k,b in branches.items())
         policy=TemporaryProjection(branches,roles,q)
@@ -137,7 +144,7 @@ class CombinedSession(CompositeSession):
                     pins=sum(r['pins'] for r in reports))
 
     def status(self):
-        self.plan.policy.check_exclusions()
+        self.plan.policy.check_exclusions(self)
         return super().status()
 
     def worker_status(self):

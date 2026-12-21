@@ -6,6 +6,14 @@ No expert communication or TP broadcast is added to the forward path.
 import hashlib
 import inspect
 import os
+import threading
+from functools import partial
+
+import torch
+
+from . import service_qsa_production as production
+from .quant import same
+from .service_qsa_input import _JOINT_OP
 
 from . import service_qsa_prebound as local
 from .environment import fingerprint
@@ -303,10 +311,99 @@ class Session(local.Session):
         super().__init__(*args, **kwargs)
         self.dummy = self.empty = self.omitted = 0
         self.sources = []
+        bound = self.module.inventory.joint if self.module.facts['dispatch'].get('fused_pairs') else ()
+        self.joints = {id(plan.main): (plan, route['qkv']) for plan, _, route in bound}
+        self.joint_reads = {path: 0 for _, path in self.joints.values()}
+        require(len(bound) == len(self.joints) == len(self.joint_reads), 'QSA_JOINT_ALIAS')
+        self._pending_joint = self._split = None
         # This flag only enables bounded request attribution in acceptance
         # runs. It cannot change the selected rows, producer or permissions.
         self.request_detail = (self.spec.mode != 'saturation'
                                or os.environ.get('DCAT_QSA_AXIS') == 'acceptance')
+
+    def attach(self):
+        super().attach()
+        try:
+            operators = {}
+            for plan, path in self.joints.values():
+                plan.current()
+                self._bind(plan.owner, '_project_qkv_indexer_gate', partial(self._joint, plan, path))
+                operators[id(plan.ops)] = plan.ops
+            for ops in operators.values():
+                self._bind(ops, _JOINT_OP, self._operator)
+            self.check_joint()
+        except Exception:
+            self.detach()
+            raise
+
+    def check_joint(self):
+        require(self._pending_joint is self._split is None and
+                all(getattr(o, key) is hook for o, key, hook, _, _ in self.pins), 'QSA_JOINT_PENDING')
+        for plan, _ in self.joints.values():
+            plan.current()
+
+    def qmm(self, base, *args, **kwargs):
+        result = super().qmm(base, *args, **kwargs)
+        if self.thread == threading.get_ident() and self.scope and id(self.scope[0]) in self.joints:
+            plan, path = self.joints[id(self.scope[0])]
+            width = plan.owner.main_qkv_size + plan.owner.index_qk_size
+            require(self._pending_joint is self._split is None and result.dtype == torch.bfloat16
+                    and result.shape == (len(args[0] if args else kwargs['x1']), width)
+                    and result.is_contiguous(), 'QSA_JOINT_QMM')
+            version = None if torch.is_inference(result) else result._version
+            self._pending_joint = (path, result, production._stream(), version)
+        return result
+
+    def _joint(self, plan, path, base, projection, positions, gate_out, index_projection=None):
+        if self.thread != threading.get_ident():
+            return base(projection, positions, gate_out, index_projection)
+        require(self._pending_joint is not None and self._split is None, 'QSA_JOINT_ORDER')
+        expected, raw, stream, _ = self._pending_joint
+        require(path == expected and same(raw, projection) and production._stream() == stream
+                and index_projection is None, 'QSA_JOINT_PROJECTION')
+        self._split = [plan, positions, gate_out, None]
+        try:
+            result = base(projection, positions, gate_out, index_projection)
+            require(self._split[3] is not None and production._stream() == stream and
+                    all(same(a, b) for a, b in zip(result, self._split[3], strict=True)),
+                    'QSA_JOINT_RESULT')
+            self.joint_reads[path] += 1
+            self._pending_joint = None
+            return result
+        finally:
+            self._split = None
+
+    def _operator(self, base, *args, **kwargs):
+        # The same operator also prepares *separate* projections elsewhere.
+        if self.thread != threading.get_ident() or self._split is None:
+            return base(*args, **kwargs)
+        plan, positions, gate, prior = self._split
+        _, raw, stream, version = self._pending_joint
+        require(version is None or raw._version == version, 'QSA_JOINT_MODIFIED')
+        owner = plan.owner
+        idx = owner.indexer
+        n, d = len(raw), idx.index_head_dim
+        q, kv = owner.num_heads * owner.head_dim, owner.num_kv_heads * owner.head_dim
+        dimensions = dict(num_q_heads=owner.num_heads, num_kv_heads=owner.num_kv_heads,
+                          head_size=owner.head_dim, index_num_q_heads=idx.index_n_heads, index_head_size=d)
+        inputs = dict(projection=raw, positions=positions, gate_output=gate.view(n, q),
+                      q_weight=owner.q_norm.weight, k_weight=owner.k_norm.weight,
+                      index_q_weight=idx.q_layernorm.weight)
+        require(not args and prior is None and base is plan.operator and production._stream() == stream
+                and kwargs.get('index_projection') is None
+                and all(kwargs.get(k) == v for k, v in dimensions.items())
+                and all(same(kwargs.get(k), v) for k, v in inputs.items())
+                and gate.device == raw.device and gate.dtype == raw.dtype
+                and gate.untyped_storage().data_ptr() != raw.untyped_storage().data_ptr(),
+                'QSA_JOINT_INPUTS')
+        result = base(**kwargs)
+        shapes = [(n, q), (n, 2, kv), (n, idx.index_n_heads, d), (n, 1, d), (n, d//2 + 3)]
+        require(isinstance(result, tuple) and len(result) == len(shapes) and
+                all(t.shape == shape and t.device == raw.device and
+                    t.dtype == (torch.int32 if i == 4 else raw.dtype)
+                    for i, (t, shape) in enumerate(zip(result, shapes))), 'QSA_JOINT_LAYOUT')
+        self._split[3] = result
+        return result
 
     def execute(self, base, scheduler_output, *args, **kwargs):
         inv = self.module.inventory
@@ -325,7 +422,17 @@ class Session(local.Session):
             # Keep all native operations, including DP exchanges, on the original path.
             return base(scheduler_output, *args, **kwargs)
         before = len(self.sources) + self.omitted
-        result = super().execute(base, scheduler_output, *args, **kwargs)
+        try:
+            if self.joints:
+                self.check_joint()
+            result = super().execute(base, scheduler_output, *args, **kwargs)
+            require(self._pending_joint is self._split is None and
+                    all(count == before + 1 for count in self.joint_reads.values()), 'QSA_JOINT_MISSING')
+        except Exception as error:
+            self.dispatch.abort(error)
+            raise
+        finally:
+            self._pending_joint = self._split = None
         require(len(self.sources) + self.omitted == before + 1, 'QSA_MISSING_SOURCE')
         if not self.omitted and self.dispatch.shared_fields:
             self.sources[-1]['shared_fields'] = self.dispatch.shared_fields
@@ -353,6 +460,8 @@ class Session(local.Session):
 
     def report(self):
         rep = super().report()
+        if self.joints:
+            rep['joint_reads'] = dict(self.joint_reads)
         return dict(rep, replica_axis=dict(engine=self.module.inventory.identity['replica']['engine'],
                     dummy=self.dummy, no_forward=self.empty, omitted=self.omitted, steps=list(self.sources)))
 
