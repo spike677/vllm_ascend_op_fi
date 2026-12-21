@@ -24,6 +24,8 @@ from dcatpfi_tools.service_transition_evidence import Transition
 from fault_injection.b3 import service_combined_scales as scales, service_qsa_replicas as qsa
 from fault_injection.b3.environment import fingerprint
 from fault_injection.b3.service_expert_domain import inspect_owner
+from fault_injection.b3.service_persistent_spec import WEIGHT_NAME, persistent_spec
+from fault_injection.b3.service_quant_roles import W4_CODE
 from fault_injection.b3.service_snapshot_ownership import Owners
 
 
@@ -153,9 +155,11 @@ class ScaleScope(unittest.TestCase):
 
     def controller(self):
         operation = 'cpu-proposal'
-        proposals = [inspect_owner(*b.args, expected=b.expected, name=NAME, operation=operation,
+        name = self.rows[0]['name']
+        routed = persistent_spec(name).routed_name
+        proposals = [inspect_owner(*b.args, expected=b.expected, name=routed, operation=operation,
                                    payload_limit=65536) for _, b in self.pairs]
-        group = ExpertWriteGroup.review(self.census, self.ids, self.rows, proposals, operation=operation, name=NAME)
+        group = ExpertWriteGroup.review(self.census, self.ids, self.rows, proposals, operation=operation, name=routed)
         ctx = Transition(self.owners.service, 5, 'tester', self.owners.members, True, True, False, 'enable')
         boots = {str(i['rank']): i['boot'] for i in self.ids}
         tx = ColumnCommit(group, ctx, groups=self.owners.tp, boots=boots)
@@ -167,10 +171,10 @@ class ScaleScope(unittest.TestCase):
             gate = PairGate(folder, local)
         self.census.update(development_only=False, api_roster={0: dict(boot='front', pid=10)})
         save(folder/'hold', dict(service=ctx.service, action=ctx.action,
-                                 operation=operation, stage='drained', key=list(tx.group.restart_key[:4])))
+                                 operation=operation, stage='drained', key=[ctx.service, ctx.owner, ctx.generation, name]))
         c = PairedControl.__new__(PairedControl)
         vars(c).update(d=local, gate=gate, service=ctx.service, prefix=True, resident=True, single=False,
-                       v41=False, resident_names=(NAME,), owners=self.owners, members=self.owners.members,
+                       v41=False, resident_names=(routed,), owners=self.owners, members=self.owners.members,
                        column_commit=tx, current=None, failure=None, identity=self.ids, census=self.census,
                        groups=self.owners.tp, pair=('q4', self.census['width']), boots=boots)
         return c, ctx
@@ -225,6 +229,7 @@ class ScaleScope(unittest.TestCase):
         from fault_injection.b3.service_scale_plan import RestartScales
         from fault_injection.b3.service_scale_restart import LinearScaleRestart
 
+        name = self.rows[0]['name']
         c, on = self.controller()
         tx = c.column_commit
         plan = scales.declare_restart(c, self.rows, on, policy=POLICY)
@@ -246,7 +251,7 @@ class ScaleScope(unittest.TestCase):
             policies.append(policy)
             sessions.append(CompositeSession(policy.plan(), q.runner))
 
-        prepared = wire([s.step('drained', on.stamp(), NAME, operation=enable)['branches']['linear']
+        prepared = wire([s.step('drained', on.stamp(), name, operation=enable)['branches']['linear']
                          for s in sessions])
         votes = wire([p.vote(prepared, as_group(tx.group)) for p in policies])
         tx.prepare(votes)
@@ -262,19 +267,19 @@ class ScaleScope(unittest.TestCase):
             for attr in (ep.GMM, 'npu_moe_token_unpermute'):
                 stack.enter_context(patch.object(ops, attr, getattr(ops, attr, None), create=True))
             Replay(p.resident.reader, stack)
-            active.append(s.step('applied', on.stamp(), NAME, operation=enable)['branches'])
+            active.append(s.step('applied', on.stamp(), name, operation=enable)['branches'])
         tx.attached(wire([r['expert'] for r in active]))
         off, op = replace(on, action='disable'), 'joint-close'
-        c.current = dict(key=list(tx.group.restart_key[:4]))
+        c.current = dict(key=[on.service, on.owner, on.generation, name])
         c.pinned = dict(site=grant['site'], witnesses=grant['witnesses'], column_decision=tx.attachments)
         save(c.gate.root/'hold', dict(service=off.service, operation=op, key=c.current['key'],
                                      action=off.action, stage='applied'))
         stopped = []
         for p, s, ident, stack in reversed(list(zip(policies, sessions, self.ids, stacks, strict=True))):
             p.stopping(off, op)
-            s.step('drained', off.stamp(), NAME, operation=op)
-            result = s.step('applied', off.stamp(), NAME, operation=op)
-            stopped.insert(0, dict(**off.stamp(), operation=op, stage='applied', name=NAME,
+            s.step('drained', off.stamp(), name, operation=op)
+            result = s.step('applied', off.stamp(), name, operation=op)
+            stopped.insert(0, dict(**off.stamp(), operation=op, stage='applied', name=name,
                                   site=grant['site'], rank=ident['rank'], boot=ident['boot'],
                                   engine=ident['replica']['engine'], ok=True, synchronized=True,
                                   binding=None, recovery_required=True,
@@ -341,6 +346,52 @@ class ScaleScope(unittest.TestCase):
         self.assertIsNone(c.failure)
         self.assertEqual(hold, (c.gate.root/'hold').read_bytes())
         self.assertTrue((c.gate.root/'open').exists())
+
+    def test_joint_code_terminal_separates_service_and_routed_keys(self):
+        from dcatpfi_tools.service_combined import ScalePair
+        bindings = [ScalePair.bind(q, w.report, name=WEIGHT_NAME) for q, w in self.pairs]
+        self.pairs = [(p.linear, p.resident) for p in bindings]
+        self.rows = [p.receipt() for p in bindings]
+        args = self.joint_fixture()
+        c, tx = args['plan'].controller, args['plan'].transaction
+        hold = (c.gate.root/'hold').read_bytes()
+        receipts = args['receipts']
+        stop = scales.verify_joint_stop(**args)
+        self.assertEqual(c.current['key'][-1], WEIGHT_NAME)
+        self.assertEqual(tx.group.name, W4_CODE)
+        self.assertEqual(stop['members'], list(tx.members))
+        self.assertEqual(stop['ballot'], tx.ready)
+        self.assertEqual(stop['attachments'], tx.attachments)
+        self.assertEqual(stop['joint_receipts'], fingerprint(receipts))
+        self.assertEqual(stop['code'], 'RESTART_REQUIRED')
+        for flag in ('stop_proven', 'linear_stop_proven', 'routed_stop_proven', 'scales_unchanged_verified',
+                     'restart_required', 'isolation_required', 'recovery_required'):
+            self.assertIs(stop[flag], True, flag)
+        for flag in ('codes_unchanged_verified', 'recovery_proven', 'cache_recovery_proven',
+                     'counts_as_online_clean', 'traffic_released', 'release_allowed', 'restart_authorized'):
+            self.assertIs(stop[flag], False, flag)
+        self.assertIsNone(stop['actual_consumption'])
+        for engine in self.census['tp']:
+            partial = [r for r in receipts if r['engine'] != engine]
+            with self.subTest(missing_engine=engine), self.assertRaisesRegex(ValueError, 'SNAPSHOT_TRANSACTION'):
+                scales.verify_joint_stop(**dict(args, receipts=partial))
+        last = receipts[-1]
+        for branch in last['branches']:
+            with self.subTest(only=branch), patch.dict(last, branches={branch: last['branches'][branch]}):
+                with self.assertRaisesRegex(ValueError, 'JOINT_STOP'):
+                    scales.verify_joint_stop(**args)
+        with self.assertRaisesRegex(ValueError, 'JOINT_STOP'):
+            scales.verify_joint_stop(**dict(args, receipts=[dict(r, name=NAME) for r in receipts]))
+        routed_key = list(tx.group.restart_key[:4])
+        with patch.dict(c.current, key=routed_key), self.assertRaisesRegex(ValueError, 'PERSISTENT_SPEC_KEY'):
+            scales.verify_joint_stop(**args)
+        with patch.dict(last['branches']['linear'], key=routed_key), self.assertRaisesRegex(ValueError, 'IDENTITY'):
+            scales.verify_joint_stop(**args)
+        with patch.dict(last, restored=True), self.assertRaisesRegex(ValueError, 'JOINT_STOP'):
+            scales.verify_joint_stop(**args)
+        self.assertEqual(hold, (c.gate.root/'hold').read_bytes())
+        self.assertFalse((c.gate.root/'open').exists())
+        self.assertEqual(tx.phase, 'attached')
 
     def test_predeclared_terminal_hold_never_grants_a_restart_or_recovery(self):
         c, on = self.controller()
