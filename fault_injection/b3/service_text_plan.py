@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from .service_catalogue import NORM, TEXT_CONTRACTS
 from .service_composite import BranchSpec, CompositePlan, CompositeSession
 from .service_projection_events import require
+from .service_text import JOINT
 from .service_text_replica import Inventory, ReplicaText
 from .service_worker import Binding
 
@@ -74,6 +75,8 @@ def text_plan(name, binding):
     hooks = ((id(inv.runner), 'execute_model'), (id(inv.runner), 'prepare_inputs'),
              (id(inv.owner), '_main_fused_norm_rope_eligible'), (id(inv.owner), '_project_qkv_gate'),
              (id(binding.target), 'forward'), (id(inv.owner.rotary_emb), 'forward'))
+    if facts['dispatch']['projection']['joint']:
+        hooks += ((id(inv.owner), JOINT),)
     branch = BranchSpec(binding.role.key, binding, hooks, (facts['dispatch']['consumer'],))
     return CompositePlan.resolve(name, inv.identity, (branch,), _TextPolicy(inv, facts['witness']))
 
