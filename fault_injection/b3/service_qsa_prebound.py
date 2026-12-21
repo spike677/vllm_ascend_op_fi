@@ -15,12 +15,13 @@ from .service_profiles import PROFILES, Q4
 from .service_projection_dispatch import BoundDispatch, adapter, selection
 from .service_projection_events import ProductionStep, require
 from .service_projection_readers import ReaderStep
+from .service_projection_plan import producer_binding
 from .service_qsa_input import PATHS, readers_at, review_sources
 from .service_qsa_production import QsaProduction
 from .service_worker import Binding, RECIPES, trial_checks
 from .target_filter import select
 
-FILTER = {'module_glob':'*.self_attn.*'}
+FILTER = {'module_glob':producer_binding('q4')['model']['module_glob']}
 NAMES = tuple(k for k,spec in CONTRACTS.items()
               if spec.role==PROJECTION and adapter(spec)[0] is ProductionStep)
 READERS = tuple(k for k,spec in CONTRACTS.items()
@@ -30,9 +31,11 @@ METHOD = 'QsaProduction'
 
 
 def paths(cache):
+    binding=cache.producer_binding
+    require(binding==producer_binding(cache.profile),'QSA_ROLE_BINDING')
     names=select([(path,key) for key,path in cache.logical.items()],FILTER)
     expected={(role,i) for i,label in enumerate(cache.geometry['layer_types'])
-              if label in ('full_attention','indexed_attention') for role in ('qkv','qsa_index')}
+              if label in ('full_attention','indexed_attention') for role in binding['model']['roles']}
     require(expected and {key for _,key in names}==expected and
             all(key in cache.pins and cache.pins[key].split is None for _,key in names),
             'QSA_SEPARATE_SCOPE')
@@ -82,7 +85,9 @@ def separate_layers(runner,identity,cache,get_format):
                 and side.output_size==side_width, 'PARTITION')
         verify_layout(main,(hidden,sum(cols)),get_format)
         verify_layout(side,(hidden,side_width),get_format)
-        owners=dict(layer=layer,main=owner,index=dict(layout='replicated',columns=side_width))
+        topology=cache.producer_binding['topology']
+        require(owner['layout']==topology['qkv'],'QSA_SHARD')
+        owners=dict(layer=layer,main=owner,index=dict(layout=topology['qsa_index'],columns=side_width))
         route=dict(layer=layer,source=plan.source,hot=plan.hot,
                    branch=PATHS[plan.source],share_eligible=plan.reusable,
                    qkv=path,index=cache.pins['qsa_index',layer].path)

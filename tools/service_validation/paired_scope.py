@@ -9,12 +9,15 @@ import json
 from .contract_trace import need, unique
 
 TARGET_PATH='fault_injection/b3/projection_targets.json'
+# Reviewed product resources, independent of upstream source fingerprints.
 TARGET_DIGEST='c5b1470f5decb08b07afbb836d3ce9e778f4abbd72b4f9a372945f5418a616e5'
+BINDING_DIGEST='e1337848022bafc453f67b3ae8e669e8549265f90fc07d37682a6d20ada40a98'
 
 
 def model_map(wheel):
     raw=wheel.read(TARGET_PATH)
-    need(sha256(raw).hexdigest()==TARGET_DIGEST,'REVIEW_PREBOUND_MAP')
+    measured=sha256(raw).hexdigest()
+    need(measured in (TARGET_DIGEST,BINDING_DIGEST),'REVIEW_PREBOUND_MAP')
     families=json.loads(raw)['models']['q4']['families']
     by_role=unique(families,lambda item:item['role'],'DUPLICATE_FAMILY')
     need(set(by_role)=={'qkv','qsa_index','experts'} and
@@ -24,7 +27,7 @@ def model_map(wheel):
         need(layers==sorted(set(layers)) and all(type(x) is int and x>=0 for x in layers)
              and len(layers)*len(item['components'])*item['experts']==item['weights']
              and item['readers'],'REVIEW_KEY_COUNT')
-    return dict(path=TARGET_PATH,sha256=TARGET_DIGEST,roles=by_role,
+    return dict(path=TARGET_PATH,sha256=measured,roles=by_role,
                 unit='checkpoint_weight_key',physical_writers=None,
                 keys=sum(f['weights'] for f in families))
 

@@ -107,6 +107,17 @@ class ManifestContract(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"CONTRACT"):
                 plan.validate(corrupt)
 
+    def test_qsa_binding_cannot_change_physical_role_reader_or_topology(self):
+        _,doc=release()
+        for domain,key,value in (('model','roles',['experts']),('model','closure','single'),
+                                 ('framework','consumer','npu_grouped_matmul'),
+                                 ('topology','qsa_index','sharded'),('hardware','dtype','int4')):
+            with self.subTest(domain=domain,key=key):
+                changed=deepcopy(doc)
+                changed['models']['q4']['producer_binding'][domain][key]=value
+                with self.assertRaisesRegex(ValueError,'PRODUCER_BINDING'):
+                    plan.validate(changed)
+
     def test_sharing_from_source_ids(self):
         cfg=dict(num_hidden_layers=9,kv_source_layer_ids=[1,3],index_source_layer_ids=[1,3,5,8],
                  candidate_source_layer_id=3,compress_ratios=[0,2,2,1,1,1,1,1,1,0,0],

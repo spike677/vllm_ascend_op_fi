@@ -542,6 +542,36 @@
       "mtp_deferred": 0,
       "other_embedding_entries": 256,
       "other_embedding_sha256": "35794204ab7c32b572feedefdc6394f956e6d73d5a4d0d3044527644f36d722b",
+      "producer_binding": {
+        "adapter": "linear_producer.1",
+        "framework": {
+          "consumer": "npu_quant_matmul",
+          "entries": [
+            "prepare_input_for_overlap",
+            "apply"
+          ],
+          "producer": "npu_dynamic_quant"
+        },
+        "hardware": {
+          "capability": "QWEN4EXP_QSA_HOTPATH",
+          "dtype": "int8"
+        },
+        "model": {
+          "closure": "separate_pair",
+          "format": "W8A8_DYNAMIC",
+          "module_glob": "*.self_attn.*",
+          "roles": [
+            "qkv",
+            "qsa_index"
+          ]
+        },
+        "role": "projection",
+        "topology": {
+          "qkv": "q_gate_k_v",
+          "qsa_index": "replicated"
+        },
+        "unit": "producer"
+      },
       "scope": "blue_reference",
       "sharing": null,
       "weight_map": "934afe88be55cede8abea6dbad25a2761b8e5d3f1a45636763a58f975c216691"

@@ -58,9 +58,25 @@ def contract_rows():
     return result
 
 
+PRODUCER_ADAPTER = 'linear_producer.1'
+
+
+def producer_binding(model):
+    """Release declaration only. It cannot authorize or prove a call."""
+    check(model=='q4','PRODUCER_MODEL')
+    return dict(adapter=PRODUCER_ADAPTER,role=PROJECTION.key,unit='producer',
+                model=dict(roles=['qkv','qsa_index'],format='W8A8_DYNAMIC',
+                           module_glob='*.self_attn.*',closure='separate_pair'),
+                framework=dict(producer='npu_dynamic_quant',consumer=PROJECTION.reader(model),
+                               entries=['prepare_input_for_overlap','apply']),
+                hardware=dict(dtype='int8',capability='QWEN4EXP_QSA_HOTPATH'),
+                topology=dict(qkv='q_gate_k_v',qsa_index='replicated'))
+
+
 def validate(doc):
     check(type(doc['version']) is int and doc['version']==1 and doc['purpose']=='binding_inventory'
           and doc['executable'] is False and set(doc['models'])=={'q4','v41'}, 'SCHEMA')
+    check(doc['models']['q4'].get('producer_binding')==producer_binding('q4'),'PRODUCER_BINDING')
     if 'development' in doc:
         check(set(doc['development'])=={'v41_dummy'},'DEVELOPMENT')
         dev=doc['development']['v41_dummy']

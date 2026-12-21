@@ -188,7 +188,10 @@ def selection_sources(model, protocol, mode):
     if protocol in queries[model]:
         adapter.append(QUERY_READERS[model])
         if protocol.startswith('q4-dp-'):
-            adapter += ['qsa_replicas:Dispatch.produce','qsa_replicas:Session.prepare']
+            adapter += ['qsa_replicas:Dispatch.produce','qsa_replicas:Session.prepare',
+                        'qsa_prebound:separate_layers','qsa_replicas:verify_sites',
+                        'projection_binding:BoundInventory.view','projection_binding:Pinned.check_live',
+                        'projection_dispatch:selection','qsa_production:QsaProduction.project']
         common += ['projection_dispatch:BoundDispatch.'+k for k in ('begin','produce','consume')]
         common += ['projection_events:ProductionStep.produce','projection_events:ProductionStep.consume']
         if snapshots:

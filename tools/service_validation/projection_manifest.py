@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from dcatpfi_tools.b3_public_names import service_public_names
-from fault_injection.b3.service_projection_plan import contract_rows, geometry, check
+from fault_injection.b3.service_projection_plan import contract_rows, geometry, check, producer_binding
 from .artifact_comparison import inventory, signature
 
 
@@ -156,6 +156,7 @@ def generate(q4, v41, *, development_dummy=None):
     result=dict(version=1, purpose='binding_inventory', executable=False,
                 contracts=[dict(r,public=public[r['name']]) for r in rows],
                 models={m:compile_model(m,root) for m,root in (('q4',q4),('v41',v41))})
+    result['models']['q4']['producer_binding']=producer_binding('q4')
     if development_dummy is not None:
         result['development']={'v41_dummy':compile_model('v41',development_dummy,development_dummy=True)}
     return result

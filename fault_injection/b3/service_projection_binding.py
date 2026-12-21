@@ -204,6 +204,7 @@ class BoundInventory:
         self.digest=manifest
         self.profile=plan['model']
         self.scope=plan['scope']
+        self.producer_binding=plan.get('producer_binding')
         self.epoch=epoch
         self.identity=stamp(identity)
         self.geometry=plan['geometry']

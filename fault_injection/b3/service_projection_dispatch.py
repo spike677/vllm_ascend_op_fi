@@ -8,7 +8,7 @@ from collections import Counter
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 from .service_projection_events import Edge, ProductionStep, require
-from .service_projection_plan import UNITS
+from .service_projection_plan import UNITS, PRODUCER_ADAPTER
 from .service_projection_readers import ReaderStep
 from .service_projection_snapshots import PersistentStep
 from .service_catalogue import CONTRACTS, PROJECTION
@@ -19,7 +19,7 @@ from .environment import fingerprint
 # Grouped experts have a separate physical adapter, even for the same name.
 _ADAPTERS = MappingProxyType({
     unit:(step,version)
-    for step,version in ((ProductionStep,'linear_producer.1'),
+    for step,version in ((ProductionStep,PRODUCER_ADAPTER),
                          (ReaderStep,'linear_reader.1'),
                          (PersistentStep,'linear_snapshot.1'))
     for unit in step.units
