@@ -40,7 +40,7 @@ def call(action, payload):
             result = json.loads(raw)
             if not isinstance(result, dict) or type(result.get('exit_code')) is not int:
                 raise ValueError('SERVICE_UNKNOWN_REPLY_CHECK_STATUS')
-            if result.get('code')=='SERVICE_EP_PAGES_V1':
+            if result.get('code') in ('SERVICE_EP_PAGES_V1','SERVICE_EP_ROUTE_PAGES_V1'):
                 from .service_ep_wire import read_pages
                 return read_pages(reply,action,result,MAX_RESPONSE)
             return result
@@ -116,12 +116,14 @@ class LocalControl:
                 chunks = [b'{"exit_code":5,"code":"SERVICE_RESPONSE_LIMIT_CHECK_STATUS"}\n']
                 held=(getattr(self.controller,'resident',False) is True
                       and body['action']=='status' and 'resident_reads' in reply)
-                if ((getattr(self.controller,'ep_layers',False) is True or held)
+                routing=(getattr(self.controller,'ep_routing',False) is True
+                         and getattr(self.controller,'ep_layers',False) is False)
+                if ((getattr(self.controller,'ep_layers',False) is True or held or routing)
                         and getattr(self.controller,'pair',None)==('q4',2)
                         and body['action'] in ('status','clean') and reply.get('exit_code')==0):
                     from .service_ep_wire import segments
                     try:
-                        chunks = segments(body['action'],wire,MAX_RESPONSE)
+                        chunks = segments(body['action'],wire,MAX_RESPONSE,routing=routing)
                     except (ValueError,KeyError,TypeError,IndexError,OverflowError):
                         pass  # preserve the existing limit response on incomplete evidence
             async def send():
