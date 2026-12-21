@@ -17,8 +17,9 @@ from .quant_squeeze_join import local_spans
 from .quant_squeeze_v2 import require, SqueezeV2
 
 
-DECLARED=('b3.row14.key_integer_quant.token_post',ALIAS_NAME,ADDRESS_NAME)
-NAMES=(*DECLARED,'b3.row41.kv_tail_corruption')
+CACHE_STATE=('b3.row14.key_integer_quant.token_post',ALIAS_NAME,ADDRESS_NAME)
+NAMES=(*CACHE_STATE,'b3.row41.kv_tail_corruption')
+DECLARED=NAMES
 MAX_STEPS=96
 MAX_EDGES=512
 
@@ -414,7 +415,7 @@ class Inventory:
 
 def after_decode(view,listing,*,names=NAMES):
     """Join an unarmed catalogue to its immutable startup view, per worker."""
-    require(names in (NAMES,DECLARED),'CACHE_REFRESH_NAMES')
+    require(names in (NAMES,CACHE_STATE),'CACHE_REFRESH_NAMES')
     ids=view['identity']
     ranks=view['members']
     require(listing['exit_code']==0 and listing['service']==view['frontend']['run'] and
@@ -443,7 +444,7 @@ def after_decode(view,listing,*,names=NAMES):
 
 
 def unavailable(view,*,names=NAMES):
-    require(names in (NAMES,DECLARED),'CACHE_REFRESH_NAMES')
+    require(names in (NAMES,CACHE_STATE),'CACHE_REFRESH_NAMES')
     return {n:[s['sites'][n]['reason'] for s in view['sites']] for n in names
             if any(s['sites'][n].get('candidate_only') is not True for s in view['sites'])}
 
