@@ -116,6 +116,8 @@ def location_identity(identity, site, method, owner, operands):
     # Boot changes on restart. Never transfer an approval to a replacement group.
     common = {k:identity[k] for k in ('boot','rank','hardware','tp','ep','profile',
                                       'runtime','versions','measure','plugin')}
+    if 'model_release' in identity:
+        common['model_release']=identity['model_release']
     return fingerprint(dict(**common, implementation=identity['software']['sha256'],
                             site=site, adapter=method, ownership=owner, operands=operands))
 

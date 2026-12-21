@@ -56,6 +56,8 @@ class Owners:
         return owners
 
     def verify_identities(self,identities):
+        from .service_model_manifest import check_members
+        check_members(identities)
         width=len(self.tp[0])
         require(len(identities)==len(self.members)==len(self.boots)==len(self.workers)==len(self.world),
                 'SNAPSHOT_IDENTITY_COUNT')

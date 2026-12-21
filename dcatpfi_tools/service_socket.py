@@ -26,7 +26,12 @@ def call(action, payload):
     node = path.lstat()
     if not stat.S_ISSOCK(node.st_mode) or node.st_uid != os.geteuid() or node.st_mode & 0o077:
         raise ValueError('SERVICE_SOCKET_OWNER')
-    wire = json.dumps(dict(action=action, payload=payload), allow_nan=False).encode()+b'\n'
+    from fault_injection.b3.service_model_manifest import service
+    selected=service(check_request=True)
+    body=dict(action=action,payload=payload)
+    if selected is not None:
+        body['model_release']=selected.receipt
+    wire = json.dumps(body, allow_nan=False).encode()+b'\n'
     if len(wire) > MAX_REQUEST:
         raise ValueError('SERVICE_CONTROL_REQUEST_SIZE')
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
@@ -99,13 +104,20 @@ class LocalControl:
                 data = await asyncio.wait_for(reader.readline(), 8)
                 body = json.loads(data)
                 if (not data.endswith(b'\n') or len(data) > MAX_REQUEST or not isinstance(body, dict)
-                        or set(body) != {'action','payload'} or not isinstance(body['action'],str)
+                        or set(body) not in ({'action','payload'},{'action','payload','model_release'})
+                        or not isinstance(body['action'],str)
                         or not isinstance(body['payload'],dict)):
                     raise ValueError('SERVICE_BAD_COMMAND')
             except (ValueError, asyncio.TimeoutError, RecursionError):
                 reply = dict(exit_code=4, code='SERVICE_BAD_COMMAND', state_unchanged=True)
             else:
-                if self.closing:
+                from fault_injection.b3.service_model_manifest import encode
+                release=getattr(self.controller,'model_release',None)
+                if (('model_release' in body)!=(release is not None)
+                        or (release is not None and (not isinstance(body['model_release'],dict)
+                            or body['model_release']!=release or encode(body['model_release'])!=encode(release)))):
+                    reply=dict(exit_code=4,code='SERVICE_MODEL_RELEASE',state_unchanged=True)
+                elif self.closing:
                     reply = dict(exit_code=4, code='SERVICE_STOPPING', state_unchanged=True)
                 else:
                     # A client disconnect must not cancel a switch mid-transaction.

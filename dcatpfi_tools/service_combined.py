@@ -59,15 +59,15 @@ class Pair:
 
     def session(self, receipt):
         """Construct unarmed local adapters. No step or grant is issued here."""
-        from fault_injection.b3.service_combined_session import CombinedSession
+        from fault_injection.b3.service_combined_session import CombinedSession, temporary_plan
         from fault_injection.b3.service_qsa_replicas import ProducerBinding
         from fault_injection.b3.service_expert_binding import GroupedBinding
         name = receipt.get('name')
         require(name in names() and receipt == self.receipt(name), 'COMBINED_STALE')
-        qsa=(ProducerBinding(self.linear.runner,self.linear.targets[name],self.linear.ops)
-             if 'qsa' in self.inventories(name) else None)
-        return CombinedSession(qsa,GroupedBinding(self.expert.runner,self.expert.targets[name],self.expert.ops),
-                               inventory=self.linear)
+        factories={'qsa':ProducerBinding,'expert':GroupedBinding}
+        bindings={k:factories[k](inv.runner,inv.targets[name],inv.ops)
+                  for k,inv in self.inventories(name).items()}
+        return CombinedSession(*temporary_plan(bindings,self.linear))
 
 
 def bind(primary):

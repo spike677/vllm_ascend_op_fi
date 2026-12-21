@@ -1,7 +1,9 @@
 """Single-model read-only binding declarations. No callbacks, grants or hot swaps."""
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import lru_cache
 from hashlib import sha256
+import os
 import json
 from pathlib import Path
 import re
@@ -52,9 +54,14 @@ def _contracts(package):
             for r in package['contracts']]
 
 
+def _baseline():
+    # Avoid recursion into the process selection when checking its references.
+    return plans.bundled() if requested() else plans.installed()
+
+
 def builtin(profile):
     from .service_projection_binding import ROOTS, SUFFIX
-    _,package=plans.installed()
+    _,package=_baseline()
     _check(profile in package['models'] and profile in IDENTITIES,'PROFILE')
     _,axes=plans.checked_resource('layer_roles.json')
     _check(axes['schema']=='semantic-layers.1','LAYERS')
@@ -133,7 +140,7 @@ def _validate(doc,profile):
            and 0<limits['min_api']<=API<=limits['max_api'],'API')
     plan=doc['projection']
     _check(_name(profile) and profile==doc['profile']==plan['model'],'PROFILE')
-    _,package=plans.installed()
+    _,package=_baseline()
     _check(encode(doc['contracts'])==encode(_contracts(package)),'CONTRACTS')
     paths=doc['paths']
     _check(set(paths)=={'roots','suffixes','capabilities'} and type(paths['roots']) is list
@@ -144,9 +151,13 @@ def _validate(doc,profile):
     _check(roles==paths['suffixes'].keys()==paths['capabilities'].keys()
            and all(map(_name,roles)) and all(map(_module,paths['suffixes'].values())),'PATHS')
     if profile in IDENTITIES:
-        # The first two deployed profiles have fixed reviewed model/reader
-        # semantics. Formatting and a new release revision do not change them.
         reference=builtin(profile)
+        # A reviewed repackaging may move the whole decoder container. Keep
+        # all candidate roots so an ambiguous live container still fails.
+        if profile=='q4' and doc['revision']>=2:
+            root=doc['layer_roles']['root']
+            _check(root in reference['paths']['roots'],'ROOT')
+            reference['layer_roles']['root']=root
         for key in ('identity','paths','readers','layer_roles','projection'):
             _check(encode(doc[key])==encode(reference[key]),key.upper())
     else:
@@ -280,3 +291,66 @@ def review(selection,owners,records,*,identities):
                                         selection=expected_selection,records=inv['records'])),'BINDING')
         targets.append(fingerprint([manifest,rank,boot,inv['selection'],inv['binding']]))
     return ServicePlan.bind('inventory',SCHEMA,'read_only',owners,tuple(axes),targets)
+
+
+FILE='DCAT_MODEL_FILE'
+DIGEST='DCAT_MODEL_SHA256'
+
+
+def requested():
+    return FILE in os.environ or DIGEST in os.environ
+
+
+@dataclass(frozen=True,slots=True)
+class ServiceModel:
+    """An immutable choice for one service process. No activation authority."""
+    request: tuple
+    release: Selection
+    package: dict
+    roles: dict
+    readers: dict
+    locations: dict
+    receipt: dict
+
+
+def _request():
+    return tuple(os.environ.get(k) for k in (FILE,DIGEST,'DCAT_SERVICE_PROFILE',
+                                             'DCAT_DEDICATED_DP','DCAT_DEDICATED_TASK'))
+
+
+@lru_cache(maxsize=1)
+def _pin():
+    args=_request()
+    filename,digest,profile,topology,task=args
+    _check(profile=='q4' and topology in ('isolated-q4-2x1','isolated-q4-2x2') and task is None,
+           'DEPLOYMENT')
+    _check(filename and Path(filename).is_absolute(),'FILE')
+    release=load_external(filename,expected_sha256=digest,profile=profile)
+    doc=release.document
+    _,base=plans.bundled()
+    # Numerical definitions and grants never come from the selected file.
+    ref=doc['projection']
+    _check(doc['layer_roles'] and ref['scope']=='blue_reference','BINDING_UNREGISTERED')
+    package=dict(version=base['version'],purpose=base['purpose'],executable=False,
+                 contracts=base['contracts'],models={profile:ref})
+    return ServiceModel(args,release,package,doc['layer_roles'],doc['readers'],
+                        doc['paths'],release.reference())
+
+
+def service(*,check_request=False):
+    # Pin on the first explicit service selection. A changed request may not
+    # replace live bindings. Cleanup must still use the original declaration.
+    if not requested() and not _pin.cache_info().currsize:
+        return None
+    active=_pin()
+    if check_request:
+        _check(active.request==_request(),'REBIND_REQUIRED')
+    return active
+
+
+def check_members(identities):
+    selected=service()
+    expected=selected.receipt if selected else None
+    _check(identities and all(encode(x.get('model_release'))==encode(expected)
+                            for x in identities),'WORKER_RELEASE')
+    return expected

@@ -134,8 +134,11 @@ def _declaration(name,profile=None):
 
 def _sites(plan, prefix, excluded=()):
     """Expand the installed logical set independently of a Worker's reports."""
-    require(prefix in ROOTS, 'COMBINED_ROOT')
-    return {key:f'{prefix}.{key[1]}.'+SUFFIX[key[0]]
+    from .service_model_manifest import service
+    active=service()
+    roots,suffix=(active.locations['roots'],active.locations['suffixes']) if active else (ROOTS,SUFFIX)
+    require(prefix in roots and (not active or prefix==active.roles['root']), 'COMBINED_ROOT')
+    return {key:f'{prefix}.{key[1]}.'+suffix[key[0]]
             for points in projected_axes(plan,prefix,excluded).values() for key in points}
 
 

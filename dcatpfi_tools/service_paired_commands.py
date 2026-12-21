@@ -108,7 +108,10 @@ def records(names,*,resident_task=None):
     require(len(scope)>0 and len(scope)==len(set(scope))==len(selected)
             and {v['internal_name'] for k,v in selected}==set(scope)
             and all(k in names for k,v in selected),'FIELD_SCOPE')
-    rows=[_record(task,k,v) for k,v in sorted(selected)]
+    # Retain the collection protocol label per route. It is never a
+    # substitute for the declaration and must not be set on the server.
+    rows=[_record('q4-dp-text' if worker.selected_text(v['internal_name']) else task,k,v)
+          for k,v in sorted(selected)]
     require(len({r['alias'].lower() for r in rows})==len(rows),'FIELD_ALIAS_COLLISION')
     return rows
 
@@ -136,6 +139,9 @@ def export(directory,names,*,resident_task=None):
              version=installed['version'],implementation=installed['sha256'],
              cfe_sha256=hashlib.sha256(data).hexdigest(),commands=records_for_task,
              qualification_granted=False,field_elf_proven=False,control_enabled=False)
+    release=worker.selected_service()
+    if release:
+        doc.update(task='model.1',model_release=release.receipt)
     destination=Path(directory)
     destination.mkdir(mode=0o700,parents=True,exist_ok=False)
     with (destination/'commands.json').open('xb') as f:

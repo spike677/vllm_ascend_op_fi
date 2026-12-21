@@ -23,7 +23,10 @@ def recipe(name, identity=None, site=None):
     return describe(name, model, site)
 
 
-def grouped_recipe(controller):
+def grouped_recipe(controller,name):
+    projection_names=getattr(controller,'projection_names',None)
+    if projection_names is not None and name not in projection_names:
+        return False
     # This only controls the reader descriptor. It must not select the Q4
     # binding implementation or alter a worker's trial authorization.
     return getattr(controller,'grouped',False) or getattr(controller,'routed_inputs',False)
@@ -134,7 +137,7 @@ def site_recipe(controller, name, identity, selected):
         from fault_injection.b3.service_persistent_spec import command_recovery
         result.update(recovery=command_recovery(name,resident=False,snapshot=True),
                       restore='排空后按已绑定的局部范围原址恢复快照，核对派生对象、读回及缓存。')
-    if not grouped_recipe(controller) or not site:
+    if not grouped_recipe(controller,name) or not site:
         return result
     from fault_injection.b3.service_catalogue import CONTRACTS, PROJECTION
     readers=selected.get('readers')
@@ -433,7 +436,7 @@ class Controller:
             if enable:
                 evidence['permit'] = selected['permit']
                 evidence['discovery'] = selected['discovery']
-            if grouped_recipe(self):
+            if grouped_recipe(self,name):
                 evidence['readers']=(selected if enable else self.pinned)['readers']
             # Disable has no new discovery. Its only authoritative recipe
             # belongs to the live owner, which switch releases on success.
