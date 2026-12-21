@@ -17,7 +17,8 @@ from .quant_squeeze_join import local_spans
 from .quant_squeeze_v2 import require, SqueezeV2
 
 
-NAMES=('b3.row14.key_integer_quant.token_post',ALIAS_NAME,ADDRESS_NAME,'b3.row41.kv_tail_corruption')
+DECLARED=('b3.row14.key_integer_quant.token_post',ALIAS_NAME,ADDRESS_NAME)
+NAMES=(*DECLARED,'b3.row41.kv_tail_corruption')
 MAX_STEPS=96
 MAX_EDGES=512
 
@@ -368,6 +369,18 @@ class Inventory:
                         row['dispatch']['parent_fused'],'CACHE_QSA_CHANGED')
         return target,facts,adapter_for(role)
 
+    def writers(self,role):
+        """The physical hooks selected by CacheSession.attach, including shared call sites."""
+        for module,*_ in self.points[role]:
+            yield id(module),adapter_for(role).kernel
+            if role==MAIN_CACHE:
+                yield id(module.impl),'do_kv_cache_update'
+        if role==MAIN_CACHE:
+            yield id(sys.modules[kv.LI]),'pack_qsa_group_indices_npu'
+            yield id(sys.modules[kv.GBSA]),'generic_block_sparse_attention'
+        else:
+            yield id(sys.modules[gdn.GDN]),'causal_conv1d_update'
+
     def target(self,name):
         require(name in NAMES,'CACHE_SCOPE')
         spec=CONTRACTS[name]
@@ -399,8 +412,9 @@ class Inventory:
         return dict(facts,permit=permit(name,facts['witness'],x['rank'],local_group(x),boots)),module,adapter
 
 
-def after_decode(view,listing):
+def after_decode(view,listing,*,names=NAMES):
     """Join an unarmed catalogue to its immutable startup view, per worker."""
+    require(names in (NAMES,DECLARED),'CACHE_REFRESH_NAMES')
     ids=view['identity']
     ranks=view['members']
     require(listing['exit_code']==0 and listing['service']==view['frontend']['run'] and
@@ -413,8 +427,8 @@ def after_decode(view,listing):
     for cold,identity in zip(view['sites'],ids,strict=True):
         require(cold['ok'] is True and cold['rank']==identity['rank'] and cold['boot']==identity['boot']
                 and cold['run']==listing['service'],'CACHE_REFRESH_BOOT')
-        sites={}
-        for name in NAMES:
+        sites=dict(cold['sites'])
+        for name in names:
             seen=listing['sites'][name]
             require(set(seen)=={'candidates','reason'} and seen['reason']=='DP2_READ_ONLY'
                     and set(seen['candidates'])==set(map(str,ranks)),'CACHE_REFRESH_SCOPE')
@@ -428,8 +442,9 @@ def after_decode(view,listing):
     return dict(view,sites=updated)
 
 
-def unavailable(view):
-    return {n:[s['sites'][n]['reason'] for s in view['sites']] for n in NAMES
+def unavailable(view,*,names=NAMES):
+    require(names in (NAMES,DECLARED),'CACHE_REFRESH_NAMES')
+    return {n:[s['sites'][n]['reason'] for s in view['sites']] for n in names
             if any(s['sites'][n].get('candidate_only') is not True for s in view['sites'])}
 
 
