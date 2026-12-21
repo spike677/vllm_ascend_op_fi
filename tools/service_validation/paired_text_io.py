@@ -129,7 +129,13 @@ class _Local:
         plans=paired_commands.commands.records(set(service_public_names()))
         parsed=paired_commands.read(directory,installed=self.installed,records=plans)
         row,=[r for r in plans if r['public']==self.public]
-        if self.imaged:
+        if self.expert:
+            # A historical single-layer witness cannot authorize today's
+            # multi-layer command, even when both use the same public name.
+            _,expected=paired_routes.commands(self.variant,self.public,self.program,api=self.view)
+            actual=parsed[self.public] if self.program=='dcatpfi-registry' else row['dcat']
+            require(actual['enable']==expected['open'],'PAIRED_EXPERT_EXPORT_SCOPE')
+        elif self.imaged:
             require(row==self.image_binding.row,'PAIRED_IMAGE_EXPORT')
         return parsed[self.public] if self.program=='dcatpfi-registry' else row['dcat']
 

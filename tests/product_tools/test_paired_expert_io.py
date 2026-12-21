@@ -27,7 +27,7 @@ class Capture(unittest.TestCase):
         self.addCleanup(deployment.doCleanups)
         self.view=deployment.apis[0]
         self.census=deployment.check([self.view])
-        receipts.attach(self.view,self.census)
+        receipts.attach(self.view,self.census,depth=40)
         self.root=Path(self.enterContext(TemporaryDirectory())).resolve()
         self.out=self.root/'text-checks'
         self.socket=self.root/'control'
@@ -81,7 +81,7 @@ class Capture(unittest.TestCase):
         self.stage()
         for n,name in enumerate(ROUTE_NAMES):
             for program in ('dcat','dcatpfi-registry'):
-                label,argv=paired_routes.commands(name,self.public[name],program)
+                label,argv=paired_routes.commands(name,self.public[name],program,api=self.view)
                 with self.local(n,program).collect() as tr:
                     self.assertEqual(tr.frames,dict(enumerate(paired_routes.request_bytes(
                         self.images,name=name))))
@@ -98,6 +98,14 @@ class Capture(unittest.TestCase):
         self.assertEqual(self.commands.count('export-cfe'),1)
         self.assertEqual(self.commands.count('inject'),2)
         self.assertEqual(self.commands.count('enable'),2)
+
+    def test_old_local_witness_cannot_cover_full_layer_command(self):
+        receipts.attach(self.view,self.census)
+        self.scope=paired_q4.route_scope([self.view],self.census,ROUTE_NAMES)
+        self.stage()
+        with self.assertRaisesRegex(ValueError,'PAIRED_EXPERT_EXPORT_SCOPE'),self.local().collect():
+            self.fail()
+        self.assertFalse(self.calls)
 
     def test_missing_second_engine(self):
         self.scope['targets'][ROUTE_NAMES[0]].pop(str(self.view['members'][-1]))
