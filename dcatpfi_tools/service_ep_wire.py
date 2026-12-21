@@ -90,6 +90,12 @@ def _validate_layers(action,result):
                        and row['boot']==identity['boot'] for row in visits))
 
 
+def _page_ends(report,route):
+    field='route_pages' if route else 'column_pages'
+    _check(('column_pages' if route else 'route_pages') not in report)
+    return report.get(field,[len(report['frames'])])
+
+
 def _reports(action, result):
     _check(result['exit_code']==0 and not result.get('status_unknown') and
            not result.get('recovery_required'))
@@ -245,7 +251,7 @@ def segments(action, wire, limit, *, routing=False):
     for rep in reports:
         frames=rep['frames']
         ends=partition(frames)
-        _check(rep.get('column_pages',[len(frames)])==ends)
+        _check(_page_ends(rep,_layered_route(action,result))==ends)
         begin=0
         for end in ends:
             lengths=[]
@@ -292,7 +298,7 @@ def read_pages(stream, action, header, limit):
         page=0
         for report in reports:
             frames=report['frames']
-            ends=report.get('column_pages',[len(frames)])
+            ends=_page_ends(report,_layered_route(action,result))
             _check(type(ends) is list and 0<len(ends)<=MAX_PAGES and ends[-1]==len(frames))
             begin=total=0
             for end in ends:

@@ -359,6 +359,7 @@ class RouteSession(GatherEdges,PacketSession):
 class RouteLayers(LayerSession,RouteSession):
     """Reuse the step, reader and cleanup machinery with independent route decisions."""
     axis=ROUTE_AXIS
+    route_receipts=True
 
     def bind_layers(self):
         self.team=None

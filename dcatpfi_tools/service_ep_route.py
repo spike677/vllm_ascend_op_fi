@@ -466,7 +466,7 @@ def route_layers(reports,placement,group,*,k,epoch,mode,owners,name,paths):
     suffix=FILTER['module_glob']
     require(all(p.endswith('.'+suffix.replace('*.',str(i)+'.')) for i,p in enumerate(paths)),
             'EP_ROUTE_PATHS')
-    decoded,common=layer_prefix(reports,group,epoch,paths,width=len(owners.members),paged=False)
+    decoded,common=layer_prefix(reports,group,epoch,paths,width=len(owners.members),paged=False,routes=True)
     summaries=[{} for _ in group]
     changes=[0]*common
     valid=[row['valid_rows'] for row in decoded[0][0][:common]]
