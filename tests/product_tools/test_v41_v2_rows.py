@@ -249,3 +249,103 @@ class ReplayV2(unittest.TestCase):
         read = self.bind()
         self.batch.is_padding[3] = self.s.padding[1] = True
         emit(read())
+
+
+
+class CacheBoundary(unittest.TestCase):
+    def test_cut_and_followers_keep_distinct_sources_and_local_axes(self):
+        from dcatpfi_tools.service_v41_replay import QueryReplayReview
+        from test_v41_replica_inventory import prepare, observe_step, SHA
+        from fault_injection.b3 import service_projection_plan as plan
+        from pathlib import Path
+        # A source-only fixture has no distribution RECORD. The out-of-tree
+        # suite uses the installed package's real declaration and RECORD.
+        if Path(plan.__file__).resolve().parents[2]==Path(__file__).resolve().parents[2]:
+            from test_projection_manifest import release
+            self.enterContext(patch.object(plan,'installed',return_value=release()))
+        for split in (False,True):
+            records=[]
+            def witness(worker):
+                row,_=observe_step(worker,trim_cut=split)
+                records.append(row)
+            startup,(_,manifest)=prepare(observe=witness)
+            bound=QueryReplayReview(startup,SHA)
+            group=bound.step(records[::-1],generation=3,ordinal=12)
+            model=manifest['models']['v41']
+            sharing=model['sharing']
+            pivot=sharing['candidates']['source']
+            self.assertEqual(pivot,bound.cut)
+            self.assertFalse(group['activation_granted'] or group['operator_consumption_proven'])
+            for member in startup['sites']:
+                attention=member['projection_inventory']['attention']
+                rows=attention['layers']
+                self.assertEqual([item['layer_idx'] for item in rows],list(range(bound.end)))
+                engine=next(e for e,members in group['groups'].items() if member['rank'] in members)
+                data=group['engines'][engine]
+                axes={i:s['axis'] for s in data['query_axes'] for i in range(s['begin'],s['stop'])}
+                self.assertEqual(len(axes),bound.end)
+                self.assertEqual(data['separate_full_kv_write_expected'],split and engine==0)
+                self.assertEqual(data['cut_kv_axis'],'original' if not engine else
+                                 ('replay' if split else 'original'))
+                for entry in sharing['indices']:
+                    producer=entry['source']
+                    self.assertEqual(data['index_axes'][str(producer)],axes[producer])
+                    self.assertEqual(rows[producer]['candidate_producer'],entry['candidate_source'])
+                    for layer in entry['topk_readers']:
+                        self.assertEqual(rows[layer]['index_source_layer'],producer)
+                        self.assertEqual(rows[layer]['kv_source_layer'],entry['kv_source'])
+                        self.assertEqual(rows[layer]['is_index_source'],layer==producer)
+                        self.assertEqual(rows[layer]['is_kv_source'],layer==entry['kv_source'])
+                        self.assertEqual(data[axes[layer]]['valid'],0 if engine else
+                                         (134 if layer>=pivot+int(not split) else 137))
+
+    def test_tail_lease_restores_publication_and_rejects_replay_coordinates(self):
+        # This is the uncompressed reader. A remapped replay must never
+        # fall through to its ordinary table, even if the row counts match.
+        from fault_injection.b3.quant_squeeze import Span
+        from fault_injection.b3.service_catalogue import CONTRACTS,model_contract
+        from fault_injection.b3.service_swa_map import locations,check_reader
+        from fault_injection.b3.service_swa_write import JointWrite
+        from fault_injection.b3.service_v41_cache import JointReader
+        spec=model_contract(CONTRACTS['b3.row41.kv_tail_corruption'],'v41')
+        cache=torch.full((4,128,1,512),-1,dtype=torch.bfloat16)
+        spans=[Span('decode',0,1),Span('prefill',1,3)]
+        slots=torch.tensor([[3,0],[2,0],[2,1]])
+        table=torch.tensor([[1,3],[2,0]])
+        swa=NS(num_actual_tokens=3,num_reqs=2,storage_block_size=128,slot_mapping=slots,
+               ori_mask_mode=4,ori_win_left=127,ori_win_right=0,ori_sparse_indices=None,
+               ori_topk_length=None,replay_block_table=None,replay_seq_lens=None,block_table=table,
+               query_start_loc=torch.tensor([0,1,3]),positions=torch.tensor([128,0,1]),
+               seq_lens=torch.tensor([129,2]))
+        proof={}
+        coords=locations(swa,spans,cache,window=128,proof=proof)
+        with patch.object(swa,'replay_block_table',table):
+            with self.assertRaisesRegex(ValueError,'LAYOUT_OR_REPLAY'):
+                locations(swa,spans,cache,window=128,proof={})
+        call=dict(ori_mask_mode=4,ori_win_left=127,ori_win_right=0,ori_sparse_indices=None,
+                  ori_topk_length=None,seqused_ori_kv=swa.seq_lens,cu_seqlens_q=swa.query_start_loc,
+                  ori_block_table=table)
+        check_reader(swa,128,proof,call)
+        with self.assertRaisesRegex(ValueError,'TABLE_DRIFT'):
+            check_reader(swa,128,proof,dict(call,ori_block_table=table.flip(0)))
+        original=torch.arange(1,4,dtype=torch.bfloat16)[:,None].expand(3,512).contiguous()
+        state=dict(shape=3,info=(spans,3,None,True),coords=coords,proof=proof,metrics={})
+        state['write']=JointWrite(spec,cache,slots,original,state,[128,2],{},set(),measure=True)
+        live=NS(spec=spec,cache=cache,tail_lease=None,first_failure=None,pending=state)
+        reader=JointReader(live)
+        for k,(page,offset) in enumerate(coords):
+            cache[page,offset,0].copy_(original[k])
+        published=cache.clone()
+        def read(x):
+            self.assertTrue(live.tail_lease.outstanding)
+            expected=published.clone()
+            expected[3,0,0,-spec.gain:]=0
+            self.assertTrue(torch.equal(cache,expected))
+            return x
+        self.assertIs(reader.checked_read(read,state,original),original)
+        self.assertIsNone(live.tail_lease)
+        self.assertTrue(torch.equal(cache.view(torch.int16),published.view(torch.int16)))
+        sample,=state['metrics']['reads']
+        self.assertEqual(sample['restored'],sample['published'])
+        self.assertNotEqual(sample['restored'],sample['during'])
+        self.assertEqual((sample['query'],sample['page'],sample['offset']),(0,3,0))

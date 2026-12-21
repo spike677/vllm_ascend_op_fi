@@ -66,6 +66,14 @@ class Extensibility(unittest.TestCase):
             worker.hold['key'][-1] = REENCODE
             obj = _projection_session(worker)
             q, e = obj.branches.values()
+            # The split fixture has two QMM operands per layer. Four main and
+            # two index dependency edges describe later users, not extra QMMs.
+            roles = {'qkv': ('q_norm','k_norm','value','qsa'),
+                     'qsa_index': ('token_key','block_selection')}
+            expected = {(role,i) for role,i in worker.linear.cache.logical if role in roles}
+            branch, = (s for s in obj.plan.branches if s.label=='qsa')
+            self.assertEqual(set(branch.readers), {(role,i,user) for role,i in expected for user in roles[role]})
+            self.assertEqual(len(branch.writers),len(expected))
             self.assertNotEqual(q.target.scope.ticket, worker.q.target.scope.ticket)
             self.assertNotEqual(e.target.scope.ticket, worker.e.target.scope.ticket)
             before = obj.step('drained', worker.stamp, REENCODE, operation='op')['branches']
@@ -78,7 +86,7 @@ class Extensibility(unittest.TestCase):
                     idle = NS(length=1, total_num_scheduled_tokens=1, num_scheduled_tokens={'idle': 1})
                     worker.runner.execute_model(idle, dummy_run=True)
                 else:
-                    self._check_qmm(worker, len(obj.plan.branches[0].readers))
+                    self._check_qmm(worker, len(expected))
                 status = obj.status()
                 self.assertEqual(status['key'], worker.hold['key'])
                 reports = status['branches']
@@ -89,7 +97,8 @@ class Extensibility(unittest.TestCase):
                     self.assertEqual(linear['readers'], 0)
                     self.assertTrue(all(r['remote_to_idle'] > 0 for r in expert['stream']))
                 else:
-                    self.assertEqual(linear['attempts']['hits'], len(obj.plan.branches[0].readers))
+                    self.assertEqual(linear['attempts']['hits'], len(expected))
+                    self.assertEqual(linear['readers'], len(expected))
                     self.assertEqual(linear['events']['closed_producers'] * 2, linear['readers'])
                     self.assertTrue(all(n == worker.schedule.length for n in linear['changed_rows'].values()))
                 self.assertEqual(worker.fixture.calls, ['W13', 'W2', 'merge'] * len(worker.fixture.layers))

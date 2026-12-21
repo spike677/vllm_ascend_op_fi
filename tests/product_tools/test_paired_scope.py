@@ -31,6 +31,19 @@ class StaticScope(unittest.TestCase):
     def scope(self,row):
         return audit.projection(roles.semantics(row['internal']),row,self.mapping)
 
+    def test_joint_contract_keeps_both_logical_roles_and_the_reader(self):
+        import json
+        raw=Installed().read(audit.TARGET_PATH)
+        group,=[g for g in json.loads(raw)['models']['q4']['binding_groups'] if 'joint' in g]
+        self.assertEqual(group['roles'],['qkv','qsa_index'])
+        self.assertEqual(group['joint'],dict(modes=['saturation','requant'],
+                         operator='triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out',
+                         reader='joint_qkv_indexer.1'))
+        self.assertEqual(self.mapping['sha256'],audit.JOINT_DIGEST)
+        with patch.object(Installed,'read',return_value=raw.replace(b'joint_qkv_indexer.1',b'other')):
+            with self.assertRaisesRegex(ValueError,'REVIEW_PREBOUND_MAP'):
+                audit.model_map(Installed())
+
     def test_weight_and_scale_ranges(self):
         self.assertEqual(self.mapping['keys'],30760)
         weight=record('q4-dp-persistent','weight')
