@@ -165,8 +165,11 @@ if DP_TEXT:
     else:
         from fault_injection.b3 import service_text_replica as local_text
     TEXT_NAMES=local_text.NAMES
-    require(not V41 and PROFILE==dict(model='q4',operation='dedicated-visual',
-            protocol=PROFILE['protocol'],api_count=1,**({'text_control':'no-grant.1'} if TEXT_CONTROL else {})),'TEXT_PROFILE')
+    expected_text=dict(model='q4',operation='dedicated-visual',protocol=PROFILE['protocol'],api_count=1)
+    if TEXT_CONTROL:
+        expected_text['text_control']='no-grant.1'
+    require(not V41 and (PROFILE==expected_text or not TEXT_CONTROL and 'exercise' in PROFILE
+            and cases.norm_only_profile(PROFILE)),'TEXT_PROFILE')
     PRODUCTION_NAMES=tuple(sorted(TEXT_NAMES,key=lambda n:int(n.split('.')[1][3:])))
 API_COUNT=PROFILE.get('api_count')
 require(API_COUNT is None or (not V41 and type(API_COUNT) is int and API_COUNT in (1,2)),

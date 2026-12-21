@@ -105,7 +105,11 @@ def review(window):
         require(selection['blocked']==blocked and selection['available']==[n for n in NAMES if n not in blocked],
                 'CACHE_DECODE_SCOPE')
         window.views=[fresh]
-    require(set(names)==set(NAMES) and set(permit['targets'])==set(NAMES)-set(blocked) and permit['targets'] and 'text_control' not in window.profile
+    selected=set(NAMES)-set(blocked)
+    if 'exercise' in window.profile:
+        require(cases.norm_only_profile(window.profile),'TEXT_EXERCISE')
+        selected=set(cases.direct_targets(window.profile['protocol'],NAMES,window.profile['exercise']))
+    require(set(names)==set(NAMES) and set(permit['targets'])==selected and permit['targets'] and 'text_control' not in window.profile
             and window.profile['protocol'] in ('q4-dp-text','q4-dp-cache','q4-dp-roles','q4-dp-attention'),'TEXT_NAMES')
     rows=[]
     all_ids=set()

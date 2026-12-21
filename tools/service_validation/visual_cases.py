@@ -169,7 +169,13 @@ DIRECT_NAMES = ('b3.row20.input_buffer_swap', 'b3.row31.scale_transfer_corruptio
 
 SATURATION_SOAK = 'q4-saturation-continuity-v1'
 BOUND_CYCLES = 'q4-bound-cycles-v1'
+NORM_ONLY = 'q4-norm-output-v1'
 BOUND_NAMES = ('b3.row9.quant_saturation', 'b3.row20.input_buffer_swap', 'b3.row11.activation_requant')
+
+
+def norm_only_profile(profile):
+    return type(profile.get('api_count')) is int and profile == dict(
+        model='q4', operation='dedicated-visual', protocol='q4-dp-text', api_count=1, exercise=NORM_ONLY)
 
 
 def saturation_waves(registry):
@@ -196,6 +202,13 @@ def saturation_request(doc, index):
 
 
 def direct_targets(task, names, exercise):
+    if exercise == NORM_ONLY:
+        # Discovery still describes every text variant. Limit only this trial's grant.
+        from fault_injection.b3.service_catalogue import TEXT_CONTRACTS
+        target = 'b3.row18.norm_output'
+        require(task == 'q4-dp-text' and len(names) == len(set(names))
+                and set(names) == set(TEXT_CONTRACTS) and target in names, 'NORM_ONLY_TARGET')
+        return [target]
     if exercise == BOUND_CYCLES:
         require(task == 'q4-combined' and tuple(names) == BOUND_NAMES, 'BOUND_TARGETS')
         return list(names)
