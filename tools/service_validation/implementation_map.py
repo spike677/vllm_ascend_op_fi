@@ -26,6 +26,7 @@ QUERY_READERS = {
            'projection_binding:BoundInventory.view projection_binding:Pinned.check_live '
            'qsa_input:readers_at qsa_prebound:separate_layers projection_dispatch:selection '
            'qsa_production:QsaProduction.project qsa_production:QsaProduction.dq '
+           'qsa_production:QsaProduction._spans '
            'qsa_production:QsaProduction.qmm'),
     'v41': 'v41_production:V41Production.dq v41_production:V41Production.qmm',
 }
@@ -73,7 +74,10 @@ def locations():
                                'projection:PersistentOperands.install '+persistent,
                                q+' expert_w13:PairScale._scale_target',
                                v+' expert_w8:targets','same_computation_distinct_operands'),
-        'saturation':activation, 'requant':activation,
+        'saturation':Sources('!primitives:activation_quant',
+                             linear+' '+grouped+' projection:transform_projection projection_events:_pair_layout',
+                             packets+' projection_events:ProductionStep._saturate_prefix',v),
+        'requant':activation,
         'shared_int8':Sources('!quant_squeeze:shared_codes !quant_squeeze:transform',
                               linear+' '+grouped+' expert_shared:shared_packet',packets,v),
         'requant_scale':Sources('!quant_squeeze:_encode !quant_squeeze:transform',linear+' '+grouped,packets,v),
@@ -183,8 +187,14 @@ def selection_sources(model, protocol, mode):
         if mode == 'shared_int8' and routed:
             calc = '!quant_squeeze:shared_codes'
             common += ['expert_shared:domains','expert_shared:shared_packet']
+        elif mode=='saturation' and model=='q4' and protocol in queries[model]:
+            # Reviewed separate main/index path. It calls activation_quant
+            # directly and does not replay the expert's per-span transform.
+            common += ['projection_events:_pair_layout','projection_events:ProductionStep._saturate_prefix']
         else:
             common.append('projection_events:encode')
+            if mode=='saturation':
+                common += ['projection_events:_pair_layout','projection:transform_projection']
         if route_reader:
             common += ['expert_packets:Emission.__init__','expert_packets:Emission.accept']
             if not (mode == 'shared_int8' and routed):
@@ -309,6 +319,263 @@ REVIEW = {
 }
 
 
+# Inputs to the semantic operation and to the selected execution site. This
+# review is descriptive only. No runtime eligibility is inferred from imports,
+# telemetry, the number of captured requests or a prior successful binding.
+_VALID = 'valid_length'
+_BOUND = 'request_boundaries'
+_ID = 'request_identity'
+_POS = 'position'
+_MAP = 'physical_mapping'
+_OWN = 'state_ownership'
+INPUT_AXES = {
+    _VALID:'有效长度或掩码，不保证物理连续',
+    _BOUND:'本步请求区间或同一图像边界',
+    _ID:'区分或跨步追踪请求归属，无需完整请求摘要',
+    _POS:'逻辑位置，独立于存储偏移',
+    _MAP:'实际分片、路由、页槽、别名或读者参数的映射',
+    _OWN:'持久区、缓存或原址借用的所有权和代际',
+}
+
+
+def _needs(reason,*axes,status='reviewed'):
+    return dict(required=list(axes) if axes or status!='unknown' else None,
+                reason=reason,status=status)
+
+
+def requirement_inputs():
+    """Minimum known inputs at the original producer/consumer edge.
+
+    Partial entries identify confirmed dependencies only. Unknown is distinct
+    from a configuration review needing no per-request information.
+    """
+    v,b,i,p,m,s=_VALID,_BOUND,_ID,_POS,_MAP,_OWN
+    return {
+        1:_needs('构表时的旋转配置和缩放规则',status='configuration'),
+        2:_needs('持久码、重量化参数、原分片和发布区',m,s),
+        3:_needs('有效门控操作数与对应的乘法分量',v),
+        4:_needs('离线校准样本分布与参数估计过程',status='configuration'),
+        5:_needs('旋转维配对和实现能力',status='configuration'),
+        6:_needs('有效逻辑位置及截断边界和相位表',v,p),
+        7:_needs('同一派发域去重的有效路由、容量、目的顺序与合并权重',v,m),
+        8:_needs('恢复索引、有效来源与本次已初始化的填充槽',v,m,s),
+        9:_needs('每行有效值、码域与自身尺度，饱和不依赖跨请求分组',v),
+        10:_needs('同一编码域内影响公共步长的有效值',v,m),
+        11:_needs('实际重编码前的有效值、因子及量化规则',v),
+        12:_needs('已知词表行及其原始可分性，历史身份不完整',m,status='partial'),
+        13:_needs('参与选择的有效得分及其逻辑专家映射',v,m),
+        14:_needs('旋转后的有效键、发布范围及共享读者',v,m),
+        15:_needs('同代写者和读者应共享的存储区间',m,s),
+        16:_needs('真实卷积的有效图块、运算精度及操作数',v,m),
+        17:_needs('转置卷积的空间布局与高度补边',m),
+        18:_needs('首读前被缩放的有效结果与指定分量',v),
+        19:_needs('同一有效行的同精度部分积和合并顺序',v),
+        20:_needs('目标操作数、允许替代的来源及读者使用区间',m),
+        21:_needs('持久尺度、派生副本及每个读者的实际尺度域',m,s),
+        22:_needs('有效逻辑位置与实际相位查表行',v,p),
+        23:_needs('缩放与加法前的有效乘积及中间表示',v),
+        24:_needs('随机选择的有效行及实际噪声',v),
+        25:_needs('通信对象、方向和故障变换未确定',status='unknown'),
+        26:_needs('注意力与残差的有效行、原目的及错误写区',v,m,s),
+        27:_needs('仅在同代别名关系一致时复用第 15 行',m,s,status='reuse'),
+        28:_needs('有效可见键分组、统一指数标尺、分子与 sink 质量',v,m),
+        29:_needs('仅有芯片条件，缺少可验证的错误关系',status='unknown'),
+        30:_needs('同一有效归一化域的二阶矩及原稳定项',v),
+        31:_needs('目标乘法实收的有效尺度及对应码',v,m),
+        32:_needs('进入首个图块投影的有效操作数',v),
+        33:_needs('分页、有效分区与实际累计路径已知是必要项，错误规则待定',v,m,status='partial'),
+        34:_needs('有效乘积、真实加数及融合转换边界',v,m),
+        35:_needs('同数学输入、有效掩码、位置和实际归约分区',v,p,m),
+        36:_needs('缺少固件字段与触发条件',status='unknown'),
+        37:_needs('可复算原舍入的有效值和不变尺度',v),
+        38:_needs('各成员完整物理发送区和实际求和组，按本秩全缓冲定标',m),
+        39:_needs('完整 K 的有限部分积、累加格式及抵消顺序',v),
+        40:_needs('本次有效载荷、指定源槽与错误目的槽、已知旧值和写权',v,m,s),
+        41:_needs('有效尾列、发布和首读时序，原 K/V 描述有冲突',v,m,s,status='partial'),
+    }
+
+
+def _binding_inputs(model,mode):
+    """Reviewed needs of the installed variant, independent of historical labels.
+
+    Includes proof of consumption. A valid-row count used only for attribution
+    must not truncate a physical operand. Scope specifics stay in selection_context.
+    """
+    v,b,i,p,m,s=_VALID,_BOUND,_ID,_POS,_MAP,_OWN
+    q=model=='q4'
+    cache=(v,b,i,p,m,s)
+    return {
+        'weight':_needs('有符号码偏移与错误重量化分列，按真实码域和写区核实有效读取，W4 打包码另核',v,m,s),
+        'weight_scale':_needs('实际分片与派生尺度逐区恢复，核实有效读取和权重码不变',v,m,s),
+        'gate_precision':_needs('有效门控切片、补齐和裁剪，对齐未改的 Up 及乘法读者',v,m),
+        'position_clip':_needs('有效原位置与截断后的旋转读行',v,p,m),
+        'mlp_rows':_needs('依逻辑位置选择合并后的有效 MLP 行，与容量无关',v,p,m),
+        'expert_overflow':_needs('真实派发域内按目的顺序仅去掉超额贡献，排除填充、共享及重复副本，计入空载侧远端工作',v,m),
+        'saturation':_needs('对齐浮点源、码和尺度，核实各读者有效前缀或真实专家槽。当前 QSA 从区间取得有效前缀，算术无需请求身份',v,m),
+        'shared_int8':_needs('同一步同一生产域至少两个不同有效请求，排除跨域拼接和同请求副本',v,b,i,m),
+        'requant_scale':_needs('逐行放大尺度重编码，单个有效请求即可',v,m),
+        'requant':_needs('按行放大浮点源，读者实收新码和原尺度',v,m),
+        'vocabulary_int8':_needs('词表行所属分片写入并恢复，非属主零写，核有效投影和汇聚',v,m,s),
+        'router_round':_needs('非哈希有效得分对齐选择、逻辑专家和物理回传，换序与换员分列',v,m),
+        'key_post_int4':_needs('按请求和位置追踪独立 K 与未改的 V' if q else '追踪联合 KV 旋转后缀和共同读者',*cache),
+        'alias_lost_update':_needs('GDN 同代解码状态槽的相邻写和读回' if q else '旋转原视图与副本、真实 scatter 和 MLA',*cache),
+        'patch_truncate_fp16':_needs('卷积操作数和有效图块，线性塔不能代证',v,m),
+        'patch_asymmetric':_needs('图块卷积非对称补边代理，不能代证转置卷积',v,m),
+        'norm_output':_needs('归一化输出与对应投影的有效行',v,m),
+        'reverse_bf16':_needs('同一行同一组 BF16 部分积正逆序与分片汇聚，分段偏差另计',v,m),
+        'previous':_needs('同一步同序列相邻有效前驱和末行，路由后须同逻辑专家，核原址、旁读及归还',v,b,m,s),
+        'image_previous':_needs('同一图像域内的有效图块前驱',v,b,m),
+        'previous_position':_needs('按逻辑位置改读相位，不要求本步有前一行',v,p,m),
+        'output_inf':(_needs('有效词表投影本地首列及汇聚后的全局列',v,m) if q else
+                      _needs('有效序列尾行的共享专家归约结果及加法读者',v,b,m)),
+        'repeat_counter':_needs('同一请求代际和种子、两个不同有效原位置及实际采样状态槽',v,i,p,m,s),
+        'exponential_noise':_needs('实际随机行的指数除数和最终选择，排除丢弃和贪心行',v,m),
+        'attention_residual':_needs('同 token 私有残差实参、未写区和 HC 首读，不能代证内核写错址',v,m),
+        'first_key_mass':_needs('按请求核可见键顺序、页槽与首个可重放行，只重复键质量，sink 计一次',*cache),
+        'variance_over':_needs('有效归一化行的二阶矩上调和实际读者，保留原稳定项',v,m),
+        'variance_under':_needs('有效归一化行的二阶矩下调和实际读者，保留原稳定项',v,m),
+        'transfer':_needs('只改目标读者乘数，码、生产尺度及其它读者保持',v,m),
+        'patch_input_e4m3fn':_needs('图块有效输入与实际投影边界',v,m),
+        'floor_fixed':_needs('固定尺度和有效输入，核原编码与向下取整后的实际读取',v,m),
+        'local_int8_sum':_needs('按 TP 数据 SUM 物理发送区定标，排除控制 MAX 和 RS。副本路径含补位，旧单组路径拒绝补位，均以有效行核业务首读',v,m),
+        'full_k_cancellation':_needs('完整 K 和有效行、分片容量及'+('词表汇聚' if q else '投影归约与 HC 首读'),v,m),
+        'misdirect_kv':_needs('同一请求与页内槽归属，保留受控旧值并追踪后续真实消费',*cache),
+        'misdirect_k':_needs('补偿 V 后独立 K 错写' if q else '联合 KV 双槽交换',*cache),
+        'tail_column':_needs('发布后与首读前核尾列物理写区和正确写入值，读后恢复',*cache),
+    }[mode]
+
+
+# Only the choices needing a distinction are reviewed here. The actual gains,
+# versions and selectors always come from the installed contracts.
+_ALTERNATIVES = {
+    'expert_overflow': ('mlp_rows','different_cause'),
+    'requant_scale': ('shared_int8','different_cause'),
+    'image_previous': ('previous','different_operand'),
+    'variance_under': ('variance_over','parameter_direction'),
+    'misdirect_k': ('misdirect_kv','compatibility_variant'),
+}
+
+
+def _entry(model,desc):
+    from dcatpfi_tools.b3_public_names import service_public_names
+    from fault_injection.b3.service_catalogue import CONTRACTS,model_contract,describe
+    public=desc['public']
+    registered=service_public_names()[public]
+    _check(registered['internal_name']==desc['name'] and desc['row'] in registered['source_rows'],
+           'ENTRY_BINDING')
+    spec=model_contract(CONTRACTS[desc['name']],model)
+    _check(type(spec.gain) is type(desc['gain']) and spec.gain==desc['gain'],'ENTRY_QUANT_RELATION')
+    _check(desc['consumer']==spec.role.reader(model),'ENTRY_READER')
+    _check(desc['restore']==describe(desc['name'],model)['restore'],'ENTRY_RECOVERY')
+    mode=desc['mode']
+    preferred,kind=_ALTERNATIVES.get(mode,(mode,'default_candidate'))
+    info=dict(selection=kind,preferred_mode=preferred,
+              parameter=dict(type=type(spec.gain).__name__,value=spec.gain,
+                             exposed_values=[spec.gain],user_override=False),
+              historical_names=list(registered['b2_old_names']),historical_names_scope='provenance_only',
+              timing=desc['timing'],restore=desc['restore'],reader=desc['consumer'],
+              observed_reader=None,default_scope='all_applicable_positions',authorized_scope=None)
+    if spec.role.key=='projection':
+        from fault_injection.b3.service_quant_roles import semantics
+        edge=semantics(desc['name'])
+        info.update(encoding_bits=edge['encoding_bits'],trigger=edge['trigger'],limit=edge['limit'])
+    if mode in ('repeat_counter','exponential_noise'):
+        # The original requirement is exponential noise. Neither a public
+        # name nor an old B.2 label establishes that the sampler used it.
+        info.update(selection='compatibility_only',preferred_mode='exponential_noise',
+                    change_required='split_public_name',automatic_substitution=False)
+    if mode in ('variance_over','variance_under'):
+        info.update(parameter_axis='second_moment_multiplier',change_required='merge_direction_options')
+    return info
+
+
+def entry_index(model,records,rows):
+    """Review defaults without dispatching one, or interpreting old names as CLI aliases."""
+    from dcatpfi_tools.b3_public_names import RESIDENT_CODES,resident_entry
+    from fault_injection.b3.service_quant_roles import semantics
+    from fault_injection.b3.service_reader_bindings import grouped_readers
+    by_row={r['row']:[] for r in rows}
+    names=set()
+    def register(name):
+        _check(type(name) is str and name and name.casefold() not in names,'ENTRY_ALIAS_CONFLICT')
+        names.add(name.casefold())
+    for rec in records:
+        register(rec['public'])
+        for alias in rec['entry']['historical_names']:
+            register(alias)
+        by_row[rec['row']].append(rec)
+    result={}
+    for row in rows:
+        n=row['row']
+        options=by_row[n]
+        if not options:
+            _check(row.get('scope_note'),'ENTRY_MISSING_REASON')
+            result[str(n)]=dict(candidate_default=None,commands={},reason=row['scope_note'])
+            continue
+        preferred={v['entry']['preferred_mode'] for v in options}
+        _check(len(preferred)==1,'ENTRY_DEFAULT_CONFLICT')
+        mode=preferred.pop()
+        defaults=[v for v in options if v['primitive']==mode]
+        current={v['public']:dict(internal=v['internal'],primitive_id=v['primitive_id'],
+                    mode=v['primitive'],semantic_version=v['semantic_version'],
+                    gain=v['entry']['parameter']['value']) for v in options}
+        if mode=='exponential_noise':
+            _check(len(options)==1 and len(defaults)==int(model=='v41'),'ENTRY_SAMPLER')
+            ref=options[0]
+            item=dict(candidate_default=None,preferred_mode=mode,commands=current,
+                      current_primitive=ref['primitive_id'],current_version=ref['semantic_version'],
+                      current_parameter=ref['entry']['parameter'],
+                      reason=('分类采样缺少指数除数。当前兼容名解析为重复计数，需拆出显式入口。' if not defaults else
+                              '当前兼容名解析为指数噪声，跨模型同名入口仍待拆分。'),
+                      change_required='split_public_name',automatic_substitution=False)
+        else:
+            _check(len(defaults)==1,'ENTRY_DEFAULT_MISSING')
+            ref=defaults[0]
+            item=dict(candidate_default=ref['public'],preferred_mode=mode,commands=current,
+                      primitive_id=ref['primitive_id'],semantic_version=ref['semantic_version'],
+                      parameter=ref['entry']['parameter'])
+        if mode=='weight' and model=='q4':
+            public,binding=resident_entry(RESIDENT_CODES)
+            register(public)
+            packed=semantics(binding['internal_name'])
+            _check(binding['source_rows']==[n] and packed['primitive']==item['primitive_id'],
+                   'ENTRY_PACKED_SCOPE')
+            item['dedicated_binding']=dict(public=public,task=RESIDENT_CODES,operation=packed,
+                readers_per_layer=grouped_readers([True]),scope='all_routed_w4_only',recovery='RESTART_REQUIRED',
+                inherits_default_authority=False)
+        item['scope_note']=row.get('scope_note')
+        result[str(n)]=item
+    return result
+
+
+def check_paired_entries(data,commands,entries):
+    """Compare a literal export to the active task in the same installed environment."""
+    from dcatpfi_tools import service_paired_commands as paired
+    from dcatpfi_tools.b3_public_names import RESIDENT_CODES,RESIDENT_SCALES
+    from .paired_commands import actions
+    actions(data,commands)
+    task=commands[0]['task']
+    resident=task if task in (RESIDENT_CODES,RESIDENT_SCALES) else None
+    expected=paired.records({c['public'] for c in commands},resident_task=resident)
+    _check(descriptor_digest(commands)==descriptor_digest(expected),'ENTRY_EXPORTED_TASK_DRIFT')
+    for command in commands:
+        op=command['operation']
+        views=[entries[str(n)] for n in command['rows']]
+        if task==RESIDENT_CODES:
+            view,=views
+            packed=view['dedicated_binding']
+            _check(command['public']==packed['public'] and command['recovery']==packed['recovery']
+                   and descriptor_digest(op['calculation'])==descriptor_digest(packed['operation']),
+                   'ENTRY_PACKED_DRIFT')
+        else:
+            matches=[v['commands'][command['public']] for v in views if command['public'] in v['commands']]
+            resolved=dict(internal=command['internal'],**{k:op[k] for k in
+                          ('primitive_id','semantic_version','mode','gain')})
+            _check(len(matches)==1 and descriptor_digest(matches[0])==descriptor_digest(resolved),
+                   'ENTRY_EXPORT_IDENTITY')
+    return len(commands)
+
+
 def analysis(model,desc):
     from fault_injection.b3.service_catalogue import variant
     identity=variant(desc['name'],model)
@@ -317,7 +584,8 @@ def analysis(model,desc):
     categories=[labels[desc['row']],*SECONDARY.get(desc['mode'],())]
     _check(len(set(categories))==len(categories) and set(categories)<=set(labels.values()),
            'ATTRIBUTE_DRIFT')
-    info=dict(attributes=categories,primitive_id=identity['primitive_id'])
+    info=dict(attributes=categories,primitive_id=identity['primitive_id'],entry=_entry(model,desc),
+              binding_inputs=_binding_inputs(model,desc['mode']))
     if desc['public'] in REVIEW:
         primitive,version,scope,reason=REVIEW[desc['public']][model]
         _check((primitive,version)==(identity['primitive_id'],identity['semantic_version']),
@@ -391,6 +659,7 @@ def source_map(root,wheel,build,installed,bundle):
     plans=locations()
     used=set()
     by_model={}
+    entries={}
     with ZipFile(wheel) as release:
         trace=Index(root,release)
         for path in ('fault_injection/b3/service_catalogue.py','fault_injection/b3/service_reader_bindings.py',
@@ -440,12 +709,18 @@ def source_map(root,wheel,build,installed,bundle):
                         qualification_granted=False))
             _check(len(records)==len({r['internal'] for r in records}), 'DUPLICATE_VARIANT')
             _check({r['internal'] for r in records}==current[model].keys(),'MISSING_VARIANT')
+            entries[model]=entry_index(model,records,group['rows'])
             by_model[model]=records
         _check(used==plans.keys(), 'STALE_LOCATIONS')
+    inputs=requirement_inputs()
+    _check(set(inputs)==set(reviewed_attributes()),'INPUT_COVERAGE')
     return dict(scope='static_review_of_packaged_sources',commit=build['commit'],
+                input_axes=dict(INPUT_AXES),
+                requirement_inputs={str(k):v for k,v in inputs.items()},
                 requirement_attributes={str(k):v for k,v in reviewed_attributes().items()},
                 wheel=build['sha256'],installed_code=installed['implementation'],modules=trace.files,
-                functions=trace.functions,by_model=by_model,qualification_granted=False)
+                functions=trace.functions,by_model=by_model,entry_review=entries,
+                qualification_granted=False)
 
 
 def descriptor_digest(descriptor):
