@@ -46,8 +46,8 @@ class GateCall(TextOperand):
                     'GATE_SUBMISSION')
             full, local, start, size = dispatch_rows(
                 live.frame, rows=len(t), mode=live.layout, metadata=submitted_gate_up.local_dp_metadata,
-                tp=live.tp, member=live.member)
-            info = self.frame(size)
+                tp=live.tp, member=live.member,prepared=getattr(live,'prepared_rows',None))
+            info = self.frame_info(full)
             require(info[0] == full, 'GATE_GLOBAL_FRAME')
             # A single decode can leave an entire member with only padding.
             # A later call in the same bucket may have real rows on this member.

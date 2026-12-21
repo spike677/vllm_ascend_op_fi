@@ -4,6 +4,9 @@ Bind once per Worker boot. Only admission uses the world group. Each reader
 has its own group and the extent of a shared expert is its physical TP group.
 """
 from hashlib import sha256
+from collections import Counter
+import threading
+from . import service_layer_roles as roles
 import sys
 
 import torch
@@ -12,7 +15,7 @@ from . import service_gate as gate, service_mlp as mlp, service_sampling_site as
 from .environment import fingerprint
 from .quant import same
 from .quant_squeeze_join import local_spans
-from .quant_squeeze_v2 import require
+from .quant_squeeze_v2 import require, SqueezeV2
 from .service_admission import deployment, identify, location_identity, permit, runner_api
 from .service_catalogue import CONTRACTS, GATE_NAME, MLP_NAME, SAMPLING_NAME
 from .service_profiles import Q4
@@ -34,22 +37,35 @@ def _layout(t):
     return (id(t),t.data_ptr(),t.dtype,t.device,tuple(t.shape),t.stride())
 
 
-def _pins(r,name,obj):
+def _shared_owner(run,shared):
+    # vLLM registers the same shared MLP under MoERunner.SharedExperts as well.
+    holder=getattr(run,'_shared_experts',None)
+    if holder is None:
+        return None
+    require(holder._layer is shared and run.get_submodule('_shared_experts._layer') is shared,
+            'LOCAL_SHARED_OWNER')
+    return holder
+
+
+def _pins(r,name,obj,index=None):
+    if isinstance(obj,tuple):
+        return tuple(_pins(r,name,m,i) for i,m in enumerate(obj))
     main=(r.execute_model,r.prepare_inputs)
     if name==GATE_NAME:
-        site,_,shared,c,experts,_=gate.select_gate(r,True)
+        site,_,shared,c,experts,_=gate.select_gate(r,True,index=index)
         group=c.moe_config.tp_group
         require(shared is obj and not c.moe_config.is_sequence_parallel and
                 c._select_mlp_path().name==gate.LINEAR and c.parallel_mode().name in gate.LAYOUTS and
                 all(p.weight.dtype==torch.bfloat16 for p in (shared.gate_up_proj,shared.down_proj)),
                 'LOCAL_GATE_PATH')
-        return main+(site,c,experts,id(group),tuple(group.ranks),group.rank_in_group,
+        return main+(site,c,experts,_shared_owner(experts,shared),id(group),tuple(group.ranks),group.rank_in_group,
+                group.all_gather if c.parallel_mode().name==gate.LAYOUTS[1] else None,
                 c.parallel_mode().name,c._finish_shared_mlp,c._finish_linear_wrapped_mlp,c.part2,
                 c._prepare_linear_input_for_overlap,c._finalize_local_dp_output,
                 shared.act_fn.forward_oot,shared.down_proj.forward,sys.modules['torch_npu'].npu_swiglu,
                 tuple((k,_layout(t)) for k,t in gate.witnesses(shared).items()))
     if name==MLP_NAME:
-        site,block,reader=mlp.owners(r,'q4')
+        site,block,reader=mlp.owners(r,'q4',index=index)
         require(block.mlp is obj and mlp.unsharded(block,True),'LOCAL_MLP_PATH')
         return main+(site,block.forward,obj.forward,reader.combine,reader.combine_and_mix,
                      _layout(obj.gate.weight))
@@ -57,6 +73,31 @@ def _pins(r,name,obj):
             and not obj.use_flashinfer and not obj.use_xpu_sampler,'LOCAL_SAMPLING_PATH')
     api=sys.modules['vllm.v1.worker.gpu.sample.sampler']
     return main+(r.sample,obj.sample,obj._sample_random,api.gumbel_sample,api.gumbel_sample._impl)
+
+
+def reader_path(index,count):
+    cfg=roles.rules()[1]['q4']
+    rule=cfg['roles'][mlp.MLP.key]
+    if index+1==count:
+        return cfg['root'].rsplit('.',1)[0]+'.'+rule['terminal']
+    return f"{cfg['root']}.{index+1}.{rule['reader']}"
+
+
+def _site_rows(row,paths,name):
+    d=row['dispatch']
+    owners=row['ownership']
+    copies=row['replica']
+    if name==GATE_NAME:
+        require(copies==row['operands'],'LOCAL_GATE_MEMBER')
+    per_site=len(paths)>1
+    records=[]
+    for i,(path,point,owner,copy) in enumerate(zip(paths,(d,*d['additional']),
+            owners['by_site'] if per_site else [owners],copies['by_site'] if per_site else [copies],strict=True)):
+        require(point['layer']==i and point['consumer']==CONTRACTS[name].role.reader('q4'),'LOCAL_POINT')
+        if name==MLP_NAME:
+            require(point['reader_path']==reader_path(i,len(paths)),'LOCAL_READER_PATH')
+        records.append(dict(site=path,dispatch=point,ownership=owner,replica=copy,operands=copy))
+    return records
 
 
 def _verify_tp(rows,team,name):
@@ -98,8 +139,19 @@ def verify_sites(rows,owners,identities,name):
                 and row['semantic']==dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode)
                 and row['witness']==_proof(x,row),'LOCAL_MEMBER')
     by_rank={row['rank']:row for row in rows}
-    for team in owners.tp:
-        _verify_tp([by_rank[rank] for rank in team],team,name)
+    if name!=SAMPLING_NAME and 'paths' in first['dispatch']:
+        plan=first['dispatch']
+        roles.reviewed(plan,'q4',identities[0]['runtime']['text_type'])
+        paths=roles.paths('q4',spec.role,plan['axis'])
+        require(paths and list(paths)==plan['paths'] and first['site']==roles.display('q4',paths)
+                and plan['manifest']==roles.rules()[0],'LOCAL_SCOPE')
+        per_rank={r:_site_rows(row,paths,name) for r,row in by_rank.items()}
+        for team in owners.tp:
+            for layer in zip(*(per_rank[r] for r in team),strict=True):
+                _verify_tp(layer,team,name)
+    else:
+        for team in owners.tp:
+            _verify_tp([by_rank[rank] for rank in team],team,name)
     # A TP column is replicated across DP. Different TP columns need not be equal.
     for left,right in zip(*owners.tp,strict=True):
         require(by_rank[left]['replica']==by_rank[right]['replica'],'LOCAL_DP_COPY')
@@ -118,21 +170,108 @@ class Inventory:
         self.boot=fingerprint(identity)
         self.records={}
         self.errors={}
+        self.provenance={}
+        try:
+            self.layers,self.kinds=roles.text_axis(runner,'q4')
+            self.review=roles.axis_review('q4',identity['runtime']['text_type'],self.kinds)
+        except (ValueError,RuntimeError,LookupError,TypeError,AttributeError) as exc:
+            self.errors.update({k:str(exc)[:150] for k in (GATE_NAME,MLP_NAME)})
+        # Only check alias multiplicity at binding time. Selection uses the installed paths.
+        uses={}
+        if not self.errors:
+            for path,module in runner.model.named_modules(remove_duplicate=False):
+                uses.setdefault(id(module),[]).append(path)
         for name,(select,adapter,original) in _variants().items():
+            if name in self.errors:
+                continue
             try:
-                facts,target,cls=select(runner,identity)
-                require(cls is original,'LOCAL_BINDING')
-                spec=CONTRACTS[name]
+                evidence=dict(measured=dict(self.runner_evidence.get('measured',{})),
+                              unverified=list(self.runner_evidence.get('unverified',())))
+                self.provenance[name]=evidence
                 if name==SAMPLING_NAME:
+                    facts,target,cls=select(runner,identity)
+                    require(cls is original,'LOCAL_BINDING')
                     self.categorical=sampler.inspect_reader(runner,'q4')
+                else:
+                    facts,target=self._bind_layers(name,select,original,evidence,uses)
+                spec=CONTRACTS[name]
                 info=dict(facts,binding_method=adapter.__name__,rank=identity['rank'],boot=identity['boot'],
                           semantic=dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode))
-                if name==GATE_NAME:
-                    info['replica']=info['operands']
                 info['witness']=_proof(identity,info)
                 self.records[name]=(info,target,adapter,_pins(runner,name,target))
             except (ValueError,RuntimeError,LookupError,TypeError,AttributeError,OSError,ImportError) as exc:
                 self.errors[name]=str(exc)[:150] or type(exc).__name__
+
+    def _bind_layers(self,name,select,original,evidence,uses):
+        from .service_text import _call
+        role=CONTRACTS[name].role
+        paths=roles.paths('q4',role,self.kinds)
+        require(paths and len(paths)==len(self.layers),'LOCAL_NO_LAYERS')
+        module=self.runner.model
+        facts=[]
+        targets=[]
+        named={}
+        # Targets and direct readers come from the installed paths only.
+        # Collect aliases once before authorizing any member of the inventory.
+        for i,path in enumerate(paths):
+            obj=module.get_submodule(path)
+            named.setdefault(id(obj),[]).append(path)
+            if name==MLP_NAME:
+                read=reader_path(i,len(paths))
+                named.setdefault(id(module.get_submodule(read)),[]).append(read)
+        require(all(len(names)==1 for names in named.values()),'LOCAL_ALIAS')
+        if name==MLP_NAME:
+            require(all(uses.get(key)==names for key,names in named.items()),'LOCAL_ALIAS')
+        consumers=set()
+        for i,path in enumerate(paths):
+            kw=dict(index=i,evidence=evidence)
+            if name==MLP_NAME:
+                kw['named']=named
+            one,obj,cls=select(self.runner,self.identity,**kw)
+            require(cls is original and one['site']==path and one['dispatch']['layer']==i,'LOCAL_LAYER')
+            if name==GATE_NAME:
+                run=self.layers[i].mlp.experts
+                aliases=[path]
+                if _shared_owner(run,obj) is not None:
+                    aliases.append(path.rsplit('.',1)[0]+'.experts._shared_experts._layer')
+                require(sorted(uses[id(obj)])==sorted(aliases),'LOCAL_ALIAS')
+                require(sorted(uses[id(obj.down_proj)])==sorted(p+'.down_proj' for p in aliases),
+                        'LOCAL_READER_ALIAS')
+                ctl=run.ascend_shared_experts
+                _call(ctl._finish_shared_mlp,'submitted_gate_up','milestones')
+                if one['dispatch']['layout']==gate.LAYOUTS[1]:
+                    _call(ctl._finalize_local_dp_output,'shared_out','metadata')
+                one['dispatch']['aliases']=aliases
+                for reader in (run.ascend_shared_experts,obj.down_proj):
+                    require(id(reader) not in consumers,'LOCAL_READER_ALIAS')
+                    consumers.add(id(reader))
+                one['replica']=one['operands']
+            else:
+                reader=module.get_submodule(one['dispatch']['reader_path'])
+                _call(reader.combine,'hidden_states','block_output','injection')
+                _call(reader.combine_and_mix,'hidden_states','prev_block_output','prev_injection')
+            facts.append(one)
+            targets.append(obj)
+        first=facts[0]
+        record={k:v for k,v in first.items() if k!='witness'}
+        record.update(site=roles.display('q4',paths),
+                      dispatch=dict(first['dispatch'],axis=list(self.kinds),paths=list(paths),
+                          geometry=self.review,manifest=roles.rules()[0],
+                          additional=[p['dispatch'] for p in facts[1:]]))
+        if len(paths)>1:
+            for field in ('ownership','replica'):
+                record[field]=dict(by_site=[p[field] for p in facts])
+            if name==GATE_NAME:
+                record['operands']=record['replica']
+        return record,tuple(targets)
+
+    def owns(self,name,target):
+        row,obj,*_=self.records[name]
+        cfg=self.runner.vllm_config.model_config.hf_text_config
+        return (target is obj and tuple(cfg.layer_types)==self.kinds and cfg.num_hidden_layers==len(self.kinds)
+                and self.runner.model.get_submodule(roles.rules()[1]['q4']['root']) is self.layers
+                and all(self.runner.model.get_submodule(p) is item for p,item in
+                        zip(row['dispatch']['paths'],obj,strict=True)))
 
     def target(self,name):
         require(name in self.records,self.errors.get(name,'LOCAL_SITE'))
@@ -140,24 +279,30 @@ class Inventory:
         r=self.runner
         require(self.boot==fingerprint(self.identity) and r.batch_sharder is None and
                 deployment(r)==self.identity['runtime'] and pins==_pins(r,name,obj)
-                and (name==SAMPLING_NAME or r.model.get_submodule(record['site']) is obj),'LOCAL_CHANGED')
+                and (name==SAMPLING_NAME or self.owns(name,obj)),'LOCAL_CHANGED')
         return record,obj,adapter
+
+    def _upstream(self,name):
+        return self.provenance[name] if name in NAMES else self.runner_evidence
 
     def discovery(self,names):
         result={}
         for name in names:
             try:
                 record,_,_=self.target(name)
-                result[name]=dict(record,upstream=self.runner_evidence,candidate_only=True,reason='DP2_READ_ONLY')
+                result[name]=dict(record,upstream=self._upstream(name),candidate_only=True,reason=(
+                    'LAYER_AXIS_UNVERIFIED' if name in (GATE_NAME,MLP_NAME) and self.review['different'] else 'DP2_READ_ONLY'))
             except (ValueError,RuntimeError,LookupError,TypeError,AttributeError) as exc:
                 result[name]=dict(candidate_only=False,reason=str(exc)[:170])
         return result
 
     def resolve(self,name,boots):
         rec,module,adapter=self.target(name)
+        if name in (GATE_NAME,MLP_NAME):
+            require(not self.review['different'],'LAYER_AXIS_UNVERIFIED')
         x=self.identity
         token=permit(name,rec['witness'],x['rank'],local_group(x),boots)
-        return dict(rec,upstream=self.runner_evidence,permit=token),module,adapter
+        return dict(rec,upstream=self._upstream(name),permit=token),module,adapter
 
 
 def _variants():
@@ -220,7 +365,7 @@ class _Scheduled(_Trace):
                 self._save(self.axis)
             return out
         finally:
-            self.axis=None
+            self.axis=self._spans=None
             self.finalize=None
 
     def prepare(self,base,scheduler_output,*args,**kwargs):
@@ -232,6 +377,7 @@ class _Scheduled(_Trace):
             require(sum(s.stop-s.start for s in spans)==n and len(set(slots))==len(spans)
                     and all(type(i) is int and 0<=i<self.inventory.identity['runtime']['capacity'] for i in slots),
                     'LOCAL_SCHEDULE')
+            self._spans=spans
             self.axis=dict(requests=[_key(s.sequence) for s in spans],slots=slots,
                            counts=[s.stop-s.start for s in spans])
         return batch
@@ -286,34 +432,197 @@ class _GateRead(gate.GateCall):
             original,expected,record=pending
             live.finalize=None
             start,n=record['offset'],record['valid']
-            if (same(original,shared_out) and metadata==expected and
+            if (live.gather_result is not None and same(out,live.gather_result[:record['total']])
+                    and same(original,shared_out) and metadata==expected and
                     out.shape==(record['total'],live.hidden) and out.dtype==shared_out.dtype
                     and torch.equal(out[start:start+n],shared_out[:n])):
-                live.axis['receipt']=dict(record,returned=True)
+                live.axis['receipt']=dict(record,returned=True,gathered=len(live.gather_result))
             else:
                 live.first_failure=live.first_failure or 'GATE_RETURN_SLICE'
         return out
 
 
-class ReplicaGate(_Scheduled,gate.Q4Gate):
+class _DecoderSession(_Scheduled,SqueezeV2):
+    """One prepared axis and one set of physical callbacks for the declared decoder targets."""
     def __init__(self,runner,module,inventory,spec,*,measure=False):
-        self._start(runner,module,inventory,GATE_NAME,measure)
-        super().__init__(runner,module,sys.modules['torch_npu'],spec)
-        self.finalize=None
-        self.path=_GateRead(self)
+        self._start(runner,module,inventory,self.name,measure)
+        self._init_schedule(runner,module,inventory,spec,measure)
+        self.current=None
+        self._rows=None
+        self.points=[self._point(i,obj) for i,obj in enumerate(module)]
+        self.paths=inventory.records[self.name][0]['dispatch']['paths']
+        require(len(self.paths)==len(self.points)>0,'LOCAL_BIND_COUNT')
+
+    @classmethod
+    def operands(cls,targets):
+        values=[cls.factory.operands(m) for m in targets]
+        return values[0] if len(values)==1 else dict(by_site=values)
+
+    def bound(self):
+        return self.inventory.owns(self.name,self.module) and all(point.bound() for point in self.points)
+
+    def prepare(self,base,scheduler_output,*args,**kw):
+        batch=super().prepare(base,scheduler_output,*args,**kw)
+        if self.frame is not None:
+            from .service_q4_row_extent import row_extent
+            extent=row_extent(batch,scheduler_output.total_num_scheduled_tokens,len(self.inventory.identity['tp']))
+            self.axis['physical']=extent['physical']
+            self._rows=(self._spans,extent['physical'])
+            self.cursor=0
+            self._starts=None
+            for point in self.points:
+                point.axis={}
+                point.path.refused=False
+                point.thread,point.frame,point.prepared_rows=self.thread,self.frame,self._rows
+                point.steps=self.steps
+                point.finalize=None
+        return batch
 
     def attach(self):
-        super().attach()
+        require(not self.pins and not self.steps and self.bound(),'LOCAL_ATTACH')
         try:
-            self._bind(self.module.down_proj,'forward',self.path.down)
-            if self.layout=='SHARED_EXPERT_DATA_PARALLEL_ONLY':
-                self._bind(self.controller,'_finalize_local_dp_output',self.path.gathered)
+            self._bind(self.runner,'execute_model',self.execute)
+            self._bind(self.runner,'prepare_inputs',self.prepare)
+            self._readers()
         except Exception:
             self.detach()
             raise
 
+    def _begin(self,i):
+        if self.thread!=threading.get_ident() or self.frame is None or self.first_failure:
+            return False
+        if self.cursor!=i or self.current is not None:
+            self.first_failure='LOCAL_LAYER_ORDER'
+            return False
+        self.current=self.points[i]
+        return True
+
+    def _finish(self,point):
+        self.current=None
+        self.first_failure=self.first_failure or point.first_failure
+        if 'receipt' in point.axis:
+            if self.name==MLP_NAME:
+                first=point.axis['receipt']['first']
+                if self._starts is not None and self._starts!=first:
+                    self.first_failure=self.first_failure or 'LOCAL_MLP_AXIS'
+                self._starts=first
+            self.cursor+=1
+
+    def execute(self,base,scheduler_output,*args,**kw):
+        def forward(*a,**k):
+            try:
+                out=base(*a,**k)
+                if self.frame is None:
+                    return out
+                receipts=[]
+                self.stats.counts.clear()
+                for point in self.points:
+                    self.stats.counts.update(point.stats.counts)
+                    self.first_failure=self.first_failure or point.first_failure
+                    if 'receipt' in point.axis and point.pending is point.finalize is None:
+                        receipts.append(point.axis['receipt'])
+                if self.cursor==len(self.points)==len(receipts):
+                    self.axis['receipt']=([dict(v,point=i) for i,v in enumerate(receipts)]
+                                          if len(receipts)>1 else receipts[0])
+                return out
+            finally:
+                self.current=self._rows=None
+                for point in self.points:
+                    point.thread=point.pending=point.frame=point.axis=point.finalize=point.prepared_rows=None
+        return super().execute(forward,scheduler_output,*args,**kw)
+
+    def report(self):
+        out=super().report()
+        points=[]
+        for path,p in zip(self.paths,self.points,strict=True):
+            item=p.report()
+            keys=['attempts','readers','padding','membership_sha256','first_failure']
+            if self.name==GATE_NAME:
+                keys+=['gate','layout','path','tp','member']
+            points.append(dict(site=path,**{k:item[k] for k in keys}))
+        if len(points)>1:
+            out['points']=points
+        elif self.name==GATE_NAME:
+            out.update({k:points[0][k] for k in ('gate','layout','path','tp','member')})
+        return dict(out,role=self.spec.role.key,reader=self.spec.role.reader('q4'),
+                    readers=sum(p.completed for p in self.points),padding=sum(p.padding for p in self.points),
+                    batches=dict(sum((p.batches for p in self.points),Counter())),
+                    skipped=dict(sum((p.stats.skipped for p in self.points),Counter())),
+                    membership_sha256=fingerprint([p['membership_sha256'] for p in points]))
+
+
+class ReplicaGate(_DecoderSession):
+    factory=gate.Q4Gate
+    name=GATE_NAME
+
+    def _point(self,i,obj):
+        p=self.factory(self.runner,obj,sys.modules['torch_npu'],self.spec,index=i)
+        p.path=_GateRead(p)
+        return p
+
+    def _readers(self):
+        groups={id(p.group):p.group for p in self.points if p.layout==gate.LAYOUTS[1]}
+        for group in groups.values():
+            self._bind(group,'all_gather',self._group_read(group))
+        self._bind(self.points[0].ops,'npu_swiglu',self._activation)
+        for i,p in enumerate(self.points):
+            self._bind(p.controller,'_finish_shared_mlp',self._finish_shared(i))
+            self._bind(p.module.down_proj,'forward',p.path.down)
+            if p.layout=='SHARED_EXPERT_DATA_PARALLEL_ONLY':
+                self._bind(p.controller,'_finalize_local_dp_output',self._gather(i))
+
+    def _group_read(self,group):
+        def read(base,*args,**kw):
+            p=self.current
+            if p is None or self.thread!=threading.get_ident() or p.finalize is None:
+                return base(*args,**kw)
+            output=base(*args,**kw)
+            original=p.finalize[0]
+            if (p.group is group and p.gather_result is None and len(args)==1 and kw=={'dim':0}
+                    and same(args[0],original) and isinstance(output,torch.Tensor)
+                    and output.shape==(len(original)*p.tp,p.hidden) and output.dtype==original.dtype):
+                p.gather_result=output
+            else:
+                p.first_failure=p.first_failure or 'GATE_TP_GATHER'
+            return output
+        return read
+
+    def _activation(self,base,*args,**kw):
+        if self.current is None or self.thread!=threading.get_ident():
+            return base(*args,**kw)
+        return self.current.path.activation(base,*args,**kw)
+
+    def _finish_shared(self,i):
+        def call(base,*args,**kw):
+            if not self._begin(i):
+                return base(*args,**kw)
+            p=self.points[i]
+            try:
+                return p.path.finish_shared(base,*args,**kw)
+            finally:
+                self._finish(p)
+        return call
+
+    def _gather(self,i):
+        def call(base,*args,**kw):
+            p=self.points[i]
+            if p.finalize is None or not self._begin(i):
+                return base(*args,**kw)
+            p.gather_result=None
+            try:
+                return p.path.gathered(base,*args,**kw)
+            finally:
+                p.gather_result=None
+                self._finish(p)
+        return call
+
 
 class _Residual(mlp.MLPOperand):
+    def frame(self,n):
+        spans,physical=self.live.prepared_rows
+        require(n==physical,'MLP_RUNNER_EXTENT')
+        return self.frame_info(spans)
+
     def record_read(self,info,n,out,metrics,source):
         require(self.live.axis is not None and 'receipt' not in self.live.axis,'MLP_DUPLICATE')
         positions=self.read_positions.reshape(-1,n)[0]
@@ -333,11 +642,46 @@ class _Residual(mlp.MLPOperand):
             self.read_positions=None
 
 
-class ReplicaMLP(_Scheduled,mlp.Q4MLP):
-    def __init__(self,runner,module,inventory,spec,*,measure=False):
-        self._start(runner,module,inventory,MLP_NAME,measure)
-        super().__init__(runner,module,inventory,spec)
-        self.path=_Residual(self)
+class ReplicaMLP(_DecoderSession):
+    factory=mlp.Q4MLP
+    name=MLP_NAME
+
+    def _point(self,i,obj):
+        p=self.factory(self.runner,obj,self.inventory,self.spec,index=i)
+        p.path=_Residual(p)
+        return p
+
+    def _readers(self):
+        for i,p in enumerate(self.points):
+            self._bind(p.layer,'forward',p.path.decoder)
+            self._bind(p.module,'forward',self._produce(i))
+            for method in ('combine','combine_and_mix'):
+                self._bind(p.reader,method,self._read(i))
+
+    def _produce(self,i):
+        def call(base,*args,**kw):
+            if not self._begin(i):
+                return base(*args,**kw)
+            try:
+                return self.points[i].path.producer(base,*args,**kw)
+            finally:
+                self.current=None
+        return call
+
+    def _read(self,i):
+        def call(base,*args,**kw):
+            p=self.points[i]
+            if p.pending is None or not self._begin(i):
+                return base(*args,**kw)
+            try:
+                if i==len(self.points)-1 and base.__name__!='combine_and_mix':
+                    self.first_failure='MLP_TERMINAL_READER'
+                    return base(*args,**kw)
+                return p.path.reader(base,*args,**kw)
+            finally:
+                self._finish(p)
+        return call
+
 
 class ReplicaSampling(_Trace,Q4Sampling):
     """Observe the very operand passed into the registered categorical reader."""

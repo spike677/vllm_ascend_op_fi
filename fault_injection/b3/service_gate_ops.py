@@ -60,7 +60,7 @@ def reduce_gate(x, spans, contract, *, sample=False):
         metrics.update(segments=segments)
     return (work if changed else x), metrics
 
-def dispatch_rows(frame, *, rows, mode, metadata, tp, member):
+def dispatch_rows(frame, *, rows, mode, metadata, tp, member, prepared=None):
     """Map validated scheduler rows to the actual shared expert input.
 
     Both reviewed shared expert implementations pad at the end then split in
@@ -82,7 +82,11 @@ def dispatch_rows(frame, *, rows, mode, metadata, tp, member):
         start=member*rows
     else:
         raise ValueError('GATE_UNKNOWN_PARALLEL_MODE')
-    spans=local_spans(*frame,total)
+    if prepared is None:
+        spans=local_spans(*frame,total)
+    else:
+        spans,physical=prepared
+        require(physical==total,'GATE_RUNNER_EXTENT')
     end=min(start+rows,total)
     local=tuple(Span(s.sequence,max(start,s.start)-start,min(end,s.stop)-start)
                 for s in spans if max(start,s.start)<min(end,s.stop))

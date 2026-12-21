@@ -111,6 +111,11 @@ class Binding:
         if self.role == SAMPLING:
             return self.runner is runner and getattr(runner, 'sampler', None) is self.target
         if isinstance(self.target, tuple):
+            if self.role in (GATE, MLP):
+                from .service_local_roles import Inventory, ReplicaGate, ReplicaMLP, GATE_NAME, MLP_NAME
+                adapter,name=(ReplicaGate,GATE_NAME) if self.role==GATE else (ReplicaMLP,MLP_NAME)
+                return (self.adapter is adapter and type(self.ops) is Inventory and
+                        self.runner is runner is self.ops.runner and self.ops.owns(name,self.target))
             if self.role in (MAIN_CACHE, ALIAS):
                 from .service_cache_replica import Inventory, adapter_for
                 return (self.adapter is adapter_for(self.role) and type(self.ops) is Inventory and
