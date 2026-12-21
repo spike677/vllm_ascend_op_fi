@@ -204,11 +204,13 @@ class JoinedCounts(unittest.TestCase):
         self.assertFalse(set(paths['blue_tp1']) & set(paths['field_tp_columns_wire']))
 
 
-def startup_view():
+def startup_view(*, persistent=False):
     """Capture real local inventories without requesting a grant or a forward pass."""
     import test_combined_session as local
     from test_paired_q4 import Service
     from dcatpfi_tools import service_combined as product
+    from dcatpfi_tools.service_dedicated import record_persistent_startup
+    from types import SimpleNamespace as NS
     from dcatpfi_tools.service_replicas import capture_id
     from dcatpfi_tools.service_dedicated_gate import ANOMALY, ENTRY
 
@@ -222,6 +224,7 @@ def startup_view():
                 dedicated_ingress=dict(ingress, runtime_checked=True), tp_groups={}, members=[],
                 identity=[], sites=[], status=[])
     build = local.linear.Prebound.build
+    reports = []
 
     def configured(*args):
         rig, site = build(*args)
@@ -236,6 +239,10 @@ def startup_view():
                     worker.build(engine, shard, declared=True)
                 pair = product.Pair(worker.q.target.inventory, worker.e.target.inventory)
                 identity = pair.linear.identity
+                if persistent:
+                    w = NS(_dcat_producers=worker.e.target.inventory, model_runner=pair.linear.runner,
+                           _dcat_service_identity=identity, _dcat_projection_cache=(pair.linear.cache, None))
+                    reports.append(product.persistent_startup(w))
                 view['identity'].append(identity)
                 view['members'].append(identity['rank'])
                 view['tp_groups'][engine] = identity['tp']
@@ -250,6 +257,10 @@ def startup_view():
                                            report=dict(idle=True, pins=0)))
             finally:
                 worker.doCleanups()
+    discovery = NS(front=front, api_boot=view['api_boot'], identity=view['identity'])
+    if persistent:
+        discovery.persistent_startup = tuple(reports)
+    record_persistent_startup(view, discovery)
     return view
 
 
@@ -377,10 +388,9 @@ class CombinedImpact(unittest.TestCase):
                     self.assertRaisesRegex(ValueError, 'COMBINED_DISCOVERY_CONTRACT'):
                 impact.combined_review(self.folder, **self.opts)
 
-    def test_ordered_startup_refuses_mixed_generation_or_branch(self):
+    def reviewer(self, view):
         from types import SimpleNamespace as NS
         from tools.service_validation import paired_q4, paired_accept
-        view = startup_view()
         options = NS(served_model_name=paired_q4.SERVED, host='127.0.0.1', port=19181,
                      api_server_count=1, middleware=view['dedicated_ingress']['cli'])
         cfg = NS(enforce_eager=True, enable_prefix_caching=True, enable_expert_parallel=True,
@@ -399,9 +409,82 @@ class CombinedImpact(unittest.TestCase):
             path.write_text(json.dumps(snapshot))
             return impact.combined_review(self.folder, **self.opts, run=view['frontend']['run'],
                                           startup=path, serve_argv=argv)
+        return review
 
+    def test_persistent_identity_is_not_an_executable_site(self):
+        from fault_injection.b3.service_persistent_spec import SCALE_NAME, WEIGHT_NAME
+        from test_projection_manifest import release
+        for path in ('fault_injection.b3.service_projection_plan.installed',
+                     'fault_injection.b3.service_combined_scales.installed'):
+            self.enterContext(patch(path, side_effect=release))
+        for path in ('dcatpfi_tools.service_dedicated.permit', 'dcatpfi_tools.service_combined.ScalePair.session',
+                     'fault_injection.b3.service_projection_snapshots.SnapshotSet.__init__'):
+            self.enterContext(patch(path, side_effect=AssertionError(path)))
+        view = startup_view(persistent=True)
+        review = self.reviewer(view)
+        checked = review(view)
+        observed = checked['startup']
+        section = observed['persistent_startup']
+        self.assertTrue(section['recorded'])
+        self.assertEqual(section['by_name'].keys(), {SCALE_NAME, WEIGHT_NAME})
+        self.assertFalse(section['by_name'].keys() & observed['bindings'].keys())
+        for row in checked['declaration']['read_only']:
+            self.assertIsNone(row['binding'])
+            result = section['by_name'][row['name']]
+            self.assertEqual(result['manifest'], self.opts['manifest'])
+            self.assertTrue(result['binding'])
+            self.assertFalse(result['executable'] or result['restart_authorized'] or result['calls_observed'])
+            self.assertEqual(result['recovery'], 'RESTART_REQUIRED')
+        workers = view['persistent_startup']['workers']
+        for problem in ('api_boot', 'run', 'implementation', 'manifest', 'lost', 'reordered', 'duplicate',
+                        'name', 'stale', 'service', 'swapped', 'proof', 'permit', 'authority'):
+            broken = deepcopy(view)
+            record = broken['persistent_startup']
+            bundles = list(record['workers'])
+            record['workers'] = bundles
+            last = bundles[-1][WEIGHT_NAME]
+            if problem in ('api_boot', 'run', 'implementation', 'manifest'):
+                record[problem] = 'replacement'
+            elif problem == 'lost':
+                bundles.pop()
+            elif problem == 'reordered':
+                bundles.reverse()
+            elif problem == 'duplicate':
+                bundles[-1] = bundles[0]
+            elif problem == 'name':
+                del bundles[-1][WEIGHT_NAME]
+            elif problem == 'stale':
+                last['boot'] = workers[0][WEIGHT_NAME]['boot']
+            elif problem == 'service':
+                last['run'] = 'e'*32
+            elif problem == 'swapped':
+                bundles[-1][WEIGHT_NAME] = bundles[-1][SCALE_NAME]
+            elif problem == 'proof':
+                last['binding'] = '0'*64
+            elif problem == 'permit':
+                last['qsa']['permit'] = 'unexpected'
+            else:
+                record['restart_authorized'] = True
+            with self.subTest(problem=problem), self.assertRaisesRegex(ValueError, 'PERSISTENT_STARTUP'):
+                review(broken)
+        # A Worker can explicitly decline one target while the other remains observable.
+        missing = workers[-1][WEIGHT_NAME]
+        workers[-1][WEIGHT_NAME] = dict(rank=missing['rank'], boot=missing['boot'], reason='W8_CODE_ABSENT')
+        partial = review(view)['startup']['persistent_startup']['by_name']
+        self.assertFalse(partial[WEIGHT_NAME].get('binding'))
+        self.assertEqual(partial[WEIGHT_NAME]['missing'], [dict(rank=missing['rank'], reason='W8_CODE_ABSENT')])
+        self.assertEqual(partial[SCALE_NAME], section['by_name'][SCALE_NAME])
+
+    def test_ordered_startup_refuses_mixed_generation_or_branch(self):
+        view = startup_view()
+        review = self.reviewer(view)
         result = review(view)
         self.assertEqual(len(result['startup']['bindings']), 3)
+        section = result['startup']['persistent_startup']
+        self.assertFalse(section['recorded'])
+        self.assertEqual(len(section['by_name']), 2)
+        self.assertTrue(all(r['binding'] is None and not r['executable'] and r['reason'] == 'STARTUP_NOT_RECORDED'
+                            for r in section['by_name'].values()))
         self.assertNotEqual(result['startup']['ep'], tuple(view['members']))
         self.assertFalse(result['calls_observed'] or result['control_enabled'])
         for problem in ('member', 'call', 'other_mode', 'stale', 'run', 'permit', 'boot', 'manifest'):

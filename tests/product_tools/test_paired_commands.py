@@ -206,6 +206,53 @@ class Commands(unittest.TestCase):
             self.assertTrue(stale['status_unknown'])
             self.assertIn('SERVICE_CATALOGUE_STALE',stale['code'])
 
+    def test_source_notices_follow_roles_and_survive_refusal_and_query(self):
+        from dcatpfi_tools import b3_cli
+        from dcatpfi_tools.service_control import catalogue_environment
+        with patch.dict(os.environ,environment('q4-dp-queries')):
+            ctl=point(self.view)
+            ctl.gate.quarantined=False
+            ctl.gate.inflight=0
+            n=bound('q4-dp-queries')[0]['internal']
+            p='model.layers.*.self_attn.*'
+            records={r:dict(rank=r,site=p,witness=str(r),reason='SERVICE_READ_ONLY',
+                qsa=dict(ticket='private',upstream=dict(unverified=['q.py','q.py'])),
+                expert=dict(permit='hidden',upstream=dict(unverified=['ep.py','q.py'] if i else [])),
+                other=dict(upstream=dict(unverified=['unrelated.py']))) for i,r in enumerate(ctl.members)}
+            original=deepcopy(records)
+            compact=ctl._catalogue_refusal(records,'SERVICE_SITE_UNPROVEN')
+            self.assertNotIn('private',str(compact))
+            self.assertNotIn('hidden',str(compact))
+            self.assertNotIn('site',compact)
+            env=catalogue_environment(ctl,n,compact)
+            self.assertEqual((env['capability'],env['authorization']),('candidate','missing'))
+            expected=env['warnings']
+            self.assertEqual([x['key'] for x in expected],['ep.py','q.py'])
+            self.assertEqual(expected[0]['locations'],[dict(rank=r,branch='expert') for r in ctl.members[1:]])
+            self.assertEqual(len(expected[1]['locations']),2*len(ctl.members)-1)
+            ctl.generation=3
+            ctl.current=dict(owner='probe',key=[ctl.service,'probe',3,n],name=n,site=p)
+            ctl.pinned=dict(site=p)
+            ctl._active_plan=NS(roles=('qsa','expert'))
+            ctl.active_discovery={str(r):v for r,v in records.items()}
+            rows=[dict(rank=r,ok=True,binding=ctl.current['key'],report={},trace=[]) for r in ctl.members]
+            with patch.object(ctl,'rpc',return_value=rows) as status,patch.object(dedicated,'permit',side_effect=AssertionError):
+                for action in ('inspect','list','status'):
+                    reply=asyncio.run(ctl.command(action,dict(name=n)))
+                    self.assertEqual(reply['exit_code'],0)
+                    self.assertEqual(reply['environment']['warnings'],expected)
+                    self.assertEqual(reply['environment']['authorization'],'checked_at_enable')
+                status.assert_awaited_once_with('status')
+            with patch.object(b3_cli,'_render',return_value=[]):
+                text=' '.join(b3_cli.render(b3_cli.parse(['query']),reply))
+            self.assertIn('/qsa',text)
+            self.assertIn('/expert',text)
+            self.assertEqual(text.count('ep.py'),1)
+            ctl._active_plan=NS(roles=('expert',))
+            scoped=catalogue_environment(ctl,n,ctl.current)
+            self.assertTrue(all(x['branch']=='expert' for w in scoped['warnings'] for x in w['locations']))
+            self.assertEqual(original,records)
+
     def test_read_only_reasons(self):
         from dcatpfi_tools import b3_cli
         with patch.dict(os.environ,environment('q4-dp-queries')):

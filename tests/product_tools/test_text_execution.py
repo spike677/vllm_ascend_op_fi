@@ -1,6 +1,6 @@
 """CPU loop from the CLI through the actual paired controller, Worker and readback."""
 import asyncio
-from contextlib import redirect_stdout
+from contextlib import nullcontext, redirect_stdout
 from hashlib import sha256
 import io
 import json
@@ -56,7 +56,7 @@ class Entry(unittest.TestCase):
             h._dcat_text=inv
             self.hosts[x['rank']]=h
         self.paused=False
-        self.fail=None
+        self.fail_stage=None
         self.calls=[]
         self.blocked=False
         self.nonce=0
@@ -122,11 +122,13 @@ class Entry(unittest.TestCase):
             self.assertTrue(self.paused and not (self.root/'open').exists())
             stage,data=args[2]
             self.calls.append(stage)
-            if self.fail==stage:
-                self.fail=None
-                self.replace_target()
-            return [[self.local(r,'dcat_visual_step',stage,data) for r in reversed(self.groups[e])]
-                    for e in self.view['frontend']['engines']]
+            replacement=None
+            if self.fail_stage==stage:
+                self.fail_stage=None
+                replacement=self.replace_target()
+            with replacement or nullcontext():
+                return [[self.local(r,'dcat_visual_step',stage,data) for r in reversed(self.groups[e])]
+                        for e in self.view['frontend']['engines']]
         else:
             self.assertEqual(method,'reset_encoder_cache')
         return [None,None]
@@ -163,7 +165,9 @@ class Entry(unittest.TestCase):
 
     def replace_target(self):
         owner=self.case.runners[-1].owner
-        owner._project_qkv_gate=lambda x,p:None
+        # Refuse just this install. Restoring the original method before
+        # rollback is necessary for the pinned binding to pass its audit.
+        return patch.object(owner,'_project_qkv_gate',lambda x,p:None)
 
     def drive(self,i,key,data):
         self.assertEqual(data['max_tokens'],4)
@@ -227,7 +231,7 @@ class Entry(unittest.TestCase):
                 verify(records,group,bad,name)
 
     def test_rank_refuses_after_prepare(self):
-        self.fail='applied'
+        self.fail_stage='applied'
         name=self.names[0]
         label='dcat-'+self.variant(name)['public'].split('.')[-1]
         with self.assertRaisesRegex(ValueError,'TEXT_COMMAND'):
@@ -236,3 +240,23 @@ class Entry(unittest.TestCase):
         self.assertEqual(self.calls,['drained','applied','rolled_back','verify'])
         self.assertTrue(all(w._dcat_binding.audit()['idle_audit'] for w in self.hosts.values()))
         self.assertEqual(self.files[label+'-open']['outcome'],'rolled_back')
+
+
+class StaleTextEntry(unittest.TestCase):
+    def test_unrecovered_method_keeps_service_isolated(self):
+        c=Entry()
+        self.addCleanup(c.doCleanups)
+        c.setUp()
+        def permanent():
+            c.case.runners[-1].owner._project_qkv_gate=lambda x,p:None
+        c.replace_target=permanent
+        c.fail_stage='applied'
+        with self.assertRaisesRegex(ValueError,'TEXT_COMMAND'):
+            paired_text.execute_entry(c,**c.variant('b3.row18.norm_output'),program='dcat')
+        self.assertEqual(c.calls,['drained','applied','rolled_back'])
+        self.assertTrue(c.gate.quarantined and c.blocked and c.paused)
+        self.assertFalse((c.root/'open').exists())
+        result=c.files['dcat-output_gain-open']
+        self.assertIn('TEXT_BINDING_DRIFT',result['code'])
+        self.assertTrue(result['recovery_required'])
+        self.assertFalse(result['traffic_released'])

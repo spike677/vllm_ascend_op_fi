@@ -38,6 +38,8 @@ class AscendGemmaRMSNorm(nn.Module):
         return (y*torch.rsqrt(y.square().mean(-1,keepdim=True)+self.variance_epsilon)
                 *(1+self.weight.float())).to(x.dtype)
 
+    forward_oot=_forward_method
+
     def forward(self,x):
         return self._forward_method(x)
 
@@ -48,34 +50,44 @@ class _Qwen4ExpPreparedRotaryEmbedding(nn.Module):
         self.register_buffer('cos_sin_cache',torch.arange(4100).remainder(17).view(-1,1)
                              .repeat(1,64).to(torch.bfloat16))
 
-    def forward(self,p,q,k):
-        return self._forward_prepared(p,q,k)
+    def forward(self,positions,query,key):
+        return self._forward_prepared(positions,query,key)
 
-    def _forward_prepared(self,p,q,k):
+    def _forward_prepared(self,positions,query,key):
         self.actual=self._prepared_cos_sin
-        self.received=q.clone()
+        self.received=query.clone()
         if self.fail:
             raise RuntimeError('ROTARY_BACKEND')
-        return q+self.actual[:,0:1],k
+        return query+self.actual[:,0:1],key
 
 
-class Owner(nn.Module):
+class NextAttention(nn.Module):
+    def _project_qkv_gate(self,qkv,positions):
+        q=self.q_norm(qkv)
+        return self.rotary_emb(positions,q.flatten(1),qkv[:,0])
+
+
+class Owner(NextAttention):
     def __init__(self,width):
         super().__init__()
         self.rotary_emb=_Qwen4ExpPreparedRotaryEmbedding()
         self.q_norm=AscendGemmaRMSNorm()
+        self.k_norm=nn.Identity()
         self.num_heads,self.num_kv_heads,self.head_dim=16//width,2//width,256
         self.use_fused_qk_norm_rope_gate=False
+        self.fuse_indexer_projection=self.use_fused_qsa_prepare=False
         self.fused=self.rotary_emb.fail=False
 
-    def _main_fused_norm_rope_eligible(self,x,p):
+    def forward(self,positions,hidden_states):
+        return self._project_qkv_gate(hidden_states,positions)
+
+    def _main_fused_norm_rope_eligible(self,qkv,positions):
         return self.fused
 
-    def _project_qkv_gate(self,x,p):
-        if self._main_fused_norm_rope_eligible(x,p):
-            return x,None
-        q=self.q_norm(x)
-        return self.rotary_emb(p,q.flatten(1),x[:,0])
+    def _project_qkv_gate(self,qkv,positions,gate_out=None):
+        if self._main_fused_norm_rope_eligible(qkv,positions):
+            return qkv,None
+        return super()._project_qkv_gate(qkv,positions)
 
 
 class Runner:
@@ -117,6 +129,10 @@ class Runner:
         x=torch.ones(len(p),self.owner.num_heads,256,dtype=torch.bfloat16)
         # A shared module outside the selected projection must remain untouched.
         self.unrelated=self.owner.q_norm(x)
+        if getattr(self,'joint',False):
+            if self.joint=='probe':
+                self.owner._main_fused_norm_rope_eligible(x,p)
+            return self.owner._project_qkv_indexer_gate(x,p,None)
         return self.owner._project_qkv_gate(x,p)
 
 
@@ -127,8 +143,19 @@ def batch(key='seq',positions=(4095,4096,4097),slot=31):
 
 
 def reviewed(owner,role):
+    """Preserve the independent cache and attention fixtures' original wire format."""
     return dict(qsa=next(iter(text.PATHS)),hot=False,parent_fused=False,
         sources={**text.COMMON,**(text.NORM_DEPS if role==adapter.NORM else {})},consumer=role.reader('q4'))
+
+
+def framework():
+    base=NS(Qwen4ExpQSAAttention=NextAttention)
+    op=NS(npu_gemma_rms_norm=lambda x,weight,variance_epsilon:x)
+    return {text.QSA:NS(AscendQwen4ExpQSAAttention=Owner,upstream_qsa=base),text.QSA_BASE:base,
+            text.UPSTREAM:NS(Qwen3NextAttention=NextAttention),text.CAPS:NS(),text.DEVICE:NS(),
+            text.PREPARED:NS(_Qwen4ExpPreparedRotaryEmbedding=_Qwen4ExpPreparedRotaryEmbedding),
+            text.DEVICE_OP:NS(DeviceOperator=op),text.CUSTOM:NS(CustomOp=AscendGemmaRMSNorm),
+            text.LAYER:NS(DeviceOperator=op,AscendGemmaRMSNorm=AscendGemmaRMSNorm)}
 
 
 @contextmanager
@@ -174,10 +201,10 @@ class Replica(unittest.TestCase):
         self.enterContext(patch.dict(os.environ,DCAT_SERVICE_PROFILE='q4',DCAT_DISCOVERY_RUN_ID='c'*32,
             DCAT_DEDICATED_DP='isolated-q4-2x2',DCAT_DEDICATED_TASK='q4-dp-text',
             DCAT_SERVICE_TRIAL_FILE=str(self.temp)))
-        self.enterContext(framework_modules({name:NS() for name in (text.QSA,text.CAPS,text.DEVICE)}))
+        self.enterContext(framework_modules(framework()))
         self.enterContext(patch.object(adapter,'runner_signature',lambda runner,**kw:inspect.signature(runner.execute_model)))
         self.enterContext(patch.object(text,'capability_state',return_value=(None,False)))
-        self.dispatch=self.enterContext(patch.object(text,'dispatch',side_effect=reviewed))
+        self.dispatch=self.enterContext(patch.object(text,'dispatch',wraps=text.dispatch))
         self.group(2)
 
     def group(self,width):
@@ -254,6 +281,87 @@ class Replica(unittest.TestCase):
                 self.assertTrue(b.step('applied',stop,name)['bytes_verified'])
                 self.assertTrue(b.audit()['idle_audit'])
         self.assertEqual(self.dispatch.call_count,8)
+
+    def test_version_evidence_is_local_to_the_member_and_outside_the_permit(self):
+        for name in ('b3.row18.norm_output','b3.row22.position_row_swap'):
+            before=self.grant(name)
+            deps={text.QSA,*text.COMMON}
+            if adapter.TEXT_CONTRACTS[name].role==adapter.NORM:
+                deps.update(text.NORM_DEPS)
+            with patch('fault_injection.b3.service_qsa_input._digest',return_value='a'*64):
+                other=adapter.Inventory(self.runners[2],self.ids[2])
+            with patch('fault_injection.b3.service_qsa_input._digest',side_effect=AssertionError('rediscovery')):
+                changed=other.resolve(name,self.boots)[0]
+            self.assertEqual(set(changed['upstream']['unverified']),deps)
+            self.assertEqual(changed['upstream']['measured'],dict.fromkeys(deps,'a'*64))
+            self.assertIsNone(before[2]['upstream']['measured'][text.QSA])
+            for key in ('dispatch','witness'):
+                self.assertEqual(changed[key],before[2][key])
+            after=list(before)
+            after[2]=changed
+            self.assertEqual(adapter.verify_sites(before,self.owners,self.ids,name),
+                             adapter.verify_sites(after,self.owners,self.ids,name))
+            for key,value in [('consumer','other'),('projection',{}),('interface','other')]:
+                bad=deepcopy(after)
+                bad[2]['dispatch'][key]=value
+                bad[2]['witness']=adapter._witness(self.ids[2],bad[2])
+                with self.assertRaises(ValueError):
+                    adapter.verify_sites(bad,self.owners,self.ids,name)
+
+    def test_changed_signature_missing_operator_alias_and_rebinding(self):
+        r,x=self.runners[0],self.ids[0]
+        normal='b3.row18.norm_output'
+        row='b3.row22.position_row_swap'
+        with patch.object(type(r.owner.rotary_emb),'forward',lambda self,positions,key,query:None):
+            probe=adapter.Inventory(r,x).discovery([normal,row])
+            self.assertTrue(all(v['reason'].startswith('TEXT_CALL:') for v in probe.values()))
+        op=sys.modules[text.DEVICE_OP].DeviceOperator
+        with patch.object(op,'npu_gemma_rms_norm',None):
+            probe=adapter.Inventory(r,x).discovery([normal,row])
+            self.assertFalse(probe[normal]['candidate_only'])
+            self.assertTrue(probe[row]['candidate_only'])
+            with self.assertRaisesRegex(ValueError,'TEXT_BINDING_DRIFT'):
+                self.inv[0].target(normal)
+        with patch.object(r.owner,'k_norm',r.owner.q_norm):
+            self.assertEqual(adapter.Inventory(r,x).discovery([normal])[normal]['reason'],'TEXT_NORM_ALIAS')
+        with patch.object(r.owner,'use_fused_qsa_prepare',True):
+            with self.assertRaisesRegex(ValueError,'TEXT_BINDING_DRIFT'):
+                self.inv[0].target(normal)
+
+    def test_joint_preparation_bypasses_main_projection_without_counting_a_read(self):
+        from fault_injection.b3.service_text_plan import TextSession
+        calls=[]
+        def joint(owner,projection,positions,gate_out,index_projection=None):
+            calls.append(owner)
+            return projection,None
+        self.enterContext(patch.object(Owner,text.JOINT,joint,create=True))
+        self.group(2)
+        name='b3.row18.norm_output'
+        self.grant(name)
+        for i,joint_mode in enumerate(('fused_weight','probe')):
+            runner,inv=self.runners[i],self.inv[i]
+            facts,module,cls=inv.resolve(name,self.boots)
+            binding=Binding(runner,module,cls,inv,role=adapter.NORM)
+            binding.site=facts['site']
+            session=TextSession.select(name,binding)
+            stamp=dict(service=self.owners.service,owner='dcat-'+'a'*32,generation=1,action='enable')
+            session.step('drained',stamp,name,operation='enable')
+            session.step('applied',stamp,name,operation='enable')
+            try:
+                runner.execute_model(batch())
+                runner.owner.fused=True
+                runner.joint=joint_mode
+                runner.execute_model(batch())
+                current=session.worker_status()
+                self.assertEqual(current['first_failure'],'TEXT_JOINT_REQUIRES_SEPARATE_CONSUMER')
+                self.assertEqual((current['joint_steps'],current['fused_steps'],current['readers']),(1,1,1))
+                self.assertEqual(current['attempts']['failed'],1)
+                self.assertEqual(current['attempts']['hits'],1)
+                self.assertEqual(current['missing'],0)
+            finally:
+                self.assertTrue(session.step('rolled_back',stamp,name,operation='enable')['idle_audit'])
+            self.assertNotIn(text.JOINT,vars(runner.owner))
+        self.assertEqual(calls,[r.owner for r in self.runners[:2]])
 
     def test_members_permit_replay_and_controller(self):
         self.assertEqual(tuple(dw.scope()),adapter.NAMES)

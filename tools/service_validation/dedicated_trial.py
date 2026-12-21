@@ -301,9 +301,12 @@ def check():
                 dp.snapshot_task()==(DP_SCALES or DP_PERSISTENT),'DP_SNAPSHOT_MODE')
         require(cfg.data_parallel_size==cfg.data_parallel_size_local==2 and API_COUNT==1
                 and callable(verify_sites),'DP_QUERY_PREFLIGHT')
-        if DP_TEXT or DP_SCALES or DP_PERSISTENT:
+        # Preserve historical checks for adapters that still require them.
+        # New QSA and text adapters check the actual Runner at binding.
+        text_contract = (DP_TEXT and PROFILE['protocol']=='q4-dp-text'
+                         and hasattr(local_text.text,'TEXT_INTERFACE'))
+        if DP_TEXT and not text_contract or DP_SCALES or DP_PERSISTENT:
             require(all(source_sha(m)==s for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
-        # Transient QSA binds the loaded Runner and records fingerprints at startup.
     if DP_TEXT:
         from fault_injection.b3 import service_text as text
         if DP_ROLES:
@@ -318,9 +321,19 @@ def check():
                   else {**text.COMMON,**text.NORM_DEPS})
         require(dp.dp_text() and dp.local_adapter() is local_text and set(dp.scope())==set(ORDER)==set(PUBLIC)
                 and callable(local_text.verify_sites) and (DP_CACHE or DP_ROLES or DP_ATTENTION or cfg.max_model_len>=4200)
-                and (DP_ROLES or source_sha(text.QSA) in text.PATHS),'TEXT_SOURCES')
-        for k,v in deps.items():
-            require(source_sha(k)==v,'TEXT_SOURCE_DRIFT:'+k)
+                and (DP_ROLES or text_contract or source_sha(text.QSA) in text.PATHS),'TEXT_SOURCES')
+        if text_contract:
+            # No permission from local files. Both engines must later supply
+            # the full interface, head partitions and live consumer bindings.
+            require(callable(text.dispatch) and callable(local_text.Inventory.current),'TEXT_INTERFACE')
+            try:
+                qsa_sha=source_sha(text.QSA)
+            except (OSError,ValueError,AttributeError,ImportError,RuntimeError,TypeError):
+                qsa_sha=None
+        else:
+            qsa_sha=source_sha(text.QSA)
+            for k,v in deps.items():
+                require(source_sha(k)==v,'TEXT_SOURCE_DRIFT:'+k)
         for index in range(7):
             request=ChatCompletionRequest.model_validate(cases.text_request(index,length=TEXT_LENGTH))
             require(request.return_token_ids and request.max_tokens==TEXT_LENGTH and request.temperature==0,'TEXT_SHORT')
@@ -331,7 +344,7 @@ def check():
         for index in (() if DP_CACHE or DP_ROLES or DP_ATTENTION else (10,11,12)):
             request=ChatCompletionRequest.model_validate(cases.text_request(index))
             require(request.messages[0]['content'].count(' blue')==4098 and request.return_token_ids,'TEXT_LONG')
-        save('text-waves',dict(qsa=source_sha(text.QSA),inputs={n:cases.text_hashes(n,length=TEXT_LENGTH) for n in ORDER}))
+        save('text-waves',dict(qsa=qsa_sha,inputs={n:cases.text_hashes(n,length=TEXT_LENGTH) for n in ORDER}))
     if DP_EXPERT:
         from dcatpfi_tools.service_ep_scale import ExpertScaleSession
         from fault_injection.b3.service_expert_join import summarize
