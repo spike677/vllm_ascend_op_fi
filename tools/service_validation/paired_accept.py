@@ -108,7 +108,20 @@ def startup(view, rows, plan, **expected):
         require(row['recovery']=='ONLINE_CHECK_REQUIRED' and not row['target_filter'],
                 'STARTUP_STRATEGY')
         local=worker.selected_local(name)
-        if local:
+        if local=='visual':
+            from dcatpfi_tools.service_replica_target import visual_target
+            require(row['task']==local,'STARTUP_ROLE')
+            records=[r['sites'][name] for r in view['sites']]
+            require(all(r.get('candidate_only') is True and r['reason']=='DP2_READ_ONLY'
+                        and 'permit' not in r for r in records),'STARTUP_PATCH')
+            ids={x['rank']:x for x in view['identity']}
+            site=visual_target(census,ids,dict(zip(owners.members,records,strict=True)),name,
+                               software=view['identity'][0]['software']['sha256'])
+            site.validate(census)
+            roles=[records[0]['role']]
+            targets=[site.site]
+            missing=[]
+        elif local:
             require(row['task']==local,'STARTUP_ROLE')
             from fault_injection.b3.service_cache_replica import ALIAS_NAME
             if name==ALIAS_NAME:

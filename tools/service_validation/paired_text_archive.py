@@ -108,6 +108,8 @@ def declared_scope(read, profile, installation):
     require({n for n in all_names if worker.selected_text(n)}==authorized_text,
             'DECLARED_REPLAY_TEXT_INVENTORY')
     aliases={r['internal_name']:k for k,r in service_public_names(model='q4').items() if r['internal_name'] in all_names}
+    from fault_injection.b3.service_catalogue import PATCH_NAMES
+    require(all(worker.selected_local(n)=='visual' for n in PATCH_NAMES),'DECLARED_REPLAY_PATCH_INVENTORY')
     attention_names=set(cases.ATTENTION_DELTA_NAMES)
     require(all(worker.selected_local(n)=='q4-dp-attention' for n in attention_names),
             'DECLARED_REPLAY_ATTENTION_INVENTORY')
@@ -119,7 +121,7 @@ def declared_scope(read, profile, installation):
             'DECLARED_REPLAY_CACHE_INVENTORY')
     require(all(worker.selected_route(n)=='q4-ep-routes' for n in route_names),
             'DECLARED_REPLAY_ROUTE_INVENTORY')
-    require(set(aliases)==set(all_names)=={*names,*authorized_text,*cache_names,*route_names,*local_names,*attention_names}
+    require(set(aliases)==set(all_names)=={*names,*authorized_text,*cache_names,*route_names,*local_names,*attention_names,*PATCH_NAMES}
             and pre['variants']=={n:aliases[n] for n in names},'DECLARED_REPLAY_SCOPE')
     specs=combined_trial.contracts(selected.package['contracts'], names, pre['variants'])
     manifest=json.loads(read('check/producer-scope.json'))

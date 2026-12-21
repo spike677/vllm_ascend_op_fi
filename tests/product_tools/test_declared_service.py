@@ -55,7 +55,7 @@ class Declared(TestCase):
             'b3.row40.kv_misdirect.in_block','b3.row41.kv_tail_corruption',
             'b3.row3.activation_precision','b3.row7.mlp_contribution_loss','b3.row24.sampling_noise_bias',
             'b3.row12.vocabulary_collapse','b3.row19.accumulation_precision',
-            'b3.row23.nonfinite_projection','b3.row39.accumulation_range',*cases.ATTENTION_DELTA_NAMES})
+            'b3.row23.nonfinite_projection','b3.row39.accumulation_range',*cases.ATTENTION_DELTA_NAMES,*worker.PATCH_NAMES})
         self.assertFalse(worker.selected_local('b3.row40.kv_misdirect.previous_seed'))
         self.assertEqual(worker.selected_local('b3.row41.kv_tail_corruption'),'q4-dp-cache')
         self.assertEqual(sum(map(worker.selected_text,worker.scope())),5)
@@ -141,7 +141,8 @@ class Declared(TestCase):
         self.assertEqual([r['task'] for r in rows].count('q4-dp-roles'),3)
         self.assertEqual([r['task'] for r in rows].count('q4-dp-head'),4)
         self.assertEqual([r['task'] for r in rows].count('q4-dp-attention'),2)
-        self.assertEqual(summary['actions'],81)
+        self.assertEqual([r['task'] for r in rows].count('visual'),4)
+        self.assertEqual(summary['actions'],93)
         self.assertEqual({r['public'] for r in rows},
                          {'moe.expert_overflow','moe.router_round','quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
                           'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
@@ -151,7 +152,8 @@ class Declared(TestCase):
                           'mlp.contribution_loss','activation.swiglu_precision','sampling.repeat_counter',
                           'lm_head.vocabulary_collapse','lm_head.accumulation_precision',
                           'projection.nonfinite','matmul.accumulation_range',
-                          'attention.destination_misdirect','attention.denominator_proxy'})
+                          'attention.destination_misdirect','attention.denominator_proxy',
+                          'vision.compute_precision','vision.spatial_padding','vision.image_previous','vision.input_quant'})
         self.assertFalse(summary['qualification_granted'])
         path=folder/'commands.json'
         doc=json.loads(path.read_bytes())
@@ -187,6 +189,9 @@ class Declared(TestCase):
         from test_head_replica import Heads,h as head
         head_test=Heads()
         self.addCleanup(head_test.doCleanups)
+        from test_replica_switch import Pair,Q,targets
+        pair=Pair(Q)
+        _,patch_sites=targets(pair.census,pair.modules)
         head_group=head_test.setup_group()
         os.environ.pop('DCAT_DEDICATED_TASK')
         # Install the same reviewed miniature axis on independent mock readers.
@@ -264,13 +269,25 @@ class Declared(TestCase):
                 self.assertTrue(site.get('candidate_only'),site)
                 site['witness']=attn._proof(member,site)
             item['sites'].update(found)
+        from fault_injection.b3.service_visual_site import INTERFACE
+        from fault_injection.b3.service_catalogue import PATCH
+        for x,item in zip(view['identity'],view['sites'],strict=True):
+            ordinal=x['tp'].index(x['rank'])
+            rec=deepcopy(next(iter(patch_sites.values())))
+            rec['dispatch'].pop('sources')
+            rec['dispatch'].update(group=x['tp'],interface=INTERFACE['q4'])
+            rec['ownership'].update(rank=x['rank'],ordinal=ordinal)
+            rec['witness']=location_identity(x,rec['site'],rec['method'],rec['ownership'],
+                              dict(operands=rec['operands'],role=PATCH.version,dispatch=rec['dispatch']))
+            for n in worker.PATCH_NAMES:
+                item['sites'][n]=deepcopy(dict(rec,candidate_only=True,reason='DP2_READ_ONLY'))
         from test_paired_route_receipts import attach
         from dcatpfi_tools.service_replicas import merge_views
         with patch('test_paired_route_receipts.MANIFEST',fixture.release()[0]):
             attach(view,merge_views([view]),depth=len(kinds))
         for row in rows:
             name=row['internal']
-            if name in text_sites or name in cache.DECLARED or name in roles.NAMES or name in head.NAMES or name in attn.NAMES or name in ROUTE_NAMES:
+            if name in text_sites or name in cache.DECLARED or name in roles.NAMES or name in head.NAMES or name in attn.NAMES or name in worker.PATCH_NAMES or name in ROUTE_NAMES:
                 continue
             samples=facts(name).case.view['sites']
             for x,item,source in zip(view['identity'],view['sites'],samples,strict=True):
@@ -285,7 +302,12 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),27)
+        self.assertEqual(len(result['entries']),31)
+        for row in rows:
+            if row['task']=='visual':
+                proof=result['entries'][row['public']]
+                self.assertEqual(proof['protocol'],'visual')
+                self.assertEqual(proof['targets'],['visual.patch_embed.proj'])
         for public in ('attention.destination_misdirect','attention.denominator_proxy'):
             proof=result['entries'][public]
             self.assertEqual(proof['protocol'],'q4-dp-attention')
@@ -308,6 +330,15 @@ class Declared(TestCase):
         grant['sha256']=sha256(json.dumps(grant,sort_keys=True).encode()).hexdigest()
         for row in rows:
             n=row['internal']
+            if n in worker.PATCH_NAMES:
+                from tools.service_validation import paired_images
+                from fault_injection.b3.service_snapshot_ownership import Owners
+                owners=Owners.bind(census,view['identity'])
+                receipt=paired_images.bind(view,census,owners,row,grant)
+                self.assertTrue(receipt.visual)
+                for program,family in (('dcat','dcat'),('dcatpfi-registry','registry')):
+                    self.assertEqual(receipt.commands(program)[1]['open'],row[family]['enable'])
+                continue
             if n not in ROUTE_NAMES:
                 continue
             paired_q4.check_route_permit([view],census,n,grant)
@@ -332,6 +363,9 @@ class Declared(TestCase):
         self.assertEqual(result['entries']['norm.output_gain']['protocol'],'q4-dp-text')
         for mutate in (lambda v:v['sites'].pop(),lambda v:v['identity'][1].update(boot='other'),
                        lambda v:v['sites'][3]['sites'][roles.GATE_NAME]['dispatch']['paths'].pop(),
+                       lambda v:v['sites'][3]['sites'][worker.PATCH_NAMES[0]]['dispatch'].update(operation='linear'),
+                       lambda v:v['sites'][1]['sites'][worker.PATCH_NAMES[1]].update(permit='unexpected'),
+                       lambda v:v['sites'][2]['sites'][worker.PATCH_NAMES[-1]].update(witness='0'*64),
                        lambda v:v['sites'][3]['sites'][attn.MASS_NAME]['dispatch'].update(group=[0,1]),
                        lambda v:v['sites'][1]['sites'][attn.DESTINATION_NAME].update(boot='wrong'),
                        lambda v:v['sites'][0]['sites'][head.VOCAB_NAME]['dispatch'].update(group=[1,3]),
@@ -418,7 +452,7 @@ class Declared(TestCase):
         self.assertEqual(state['EXERCISES'],[cases.BOUND_NAMES[0],state['NORM'],*cases.BOUND_NAMES[1:]])
         from fault_injection.b3.service_cache_replica import DECLARED
         self.assertEqual(set(state['EXERCISES']),set(worker.scope())-set(DECLARED)-set(ROUTE_NAMES)-
-                         set(cases.QUANT_NAMES)-set(cases.TEXT_DELTA_NAMES)-set(cases.ROLES_DELTA_NAMES)-set(cases.ATTENTION_DELTA_NAMES))
+                         set(cases.QUANT_NAMES)-set(cases.TEXT_DELTA_NAMES)-set(cases.ROLES_DELTA_NAMES)-set(cases.ATTENTION_DELTA_NAMES)-set(worker.PATCH_NAMES))
         with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
             extra=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,
                                   protocol='q4-combined',exercise=cases.QUANT_DELTA))
@@ -465,7 +499,7 @@ class Declared(TestCase):
         self.assertEqual(tuple(route['EXERCISES']),ROUTE_NAMES)
         self.assertTrue(route['EP_ROUTES'] and route['COMBINED'] and route['ROUTE_WAVES'])
         self.assertEqual(set(state['EXERCISES'])|set(extra['EXERCISES'])|set(ROUTE_NAMES)|
-                         set(text['EXERCISES'])|set(roles['EXERCISES'])|set(attn['EXERCISES']),set(worker.scope())-set(DECLARED))
+                         set(text['EXERCISES'])|set(roles['EXERCISES'])|set(attn['EXERCISES']),set(worker.scope())-set(DECLARED)-set(worker.PATCH_NAMES))
         self.assertFalse((set(state['EXERCISES'])|set(extra['EXERCISES']))&set(text['EXERCISES']))
         self.assertFalse(set(state['EXERCISES'])&set(extra['EXERCISES']))
         self.assertNotIn('DCAT_DEDICATED_TASK',os.environ)

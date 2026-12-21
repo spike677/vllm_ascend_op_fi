@@ -118,6 +118,54 @@ class VisualInterface(unittest.TestCase):
                         plugin=False, runtime={}, versions={}, measure=False, software=dict(sha256='b'*64))
         return runner, identity, tower, path
 
+    @torch.inference_mode()
+    def test_declared_image_inventory_and_single_session(self):
+        from fault_injection.b3.service_catalogue import PATCH_NAMES
+        from fault_injection.b3.service_worker import Binding
+        from fault_injection.b3.service_text_plan import TextSession
+        from test_replica_switch import Pair,Q,targets
+        pair=Pair(Q)
+        ids,_=targets(pair.census,pair.modules)
+        runner,_,tower,path=self.rig('q4')
+        path.write_text('# no source whitelist',encoding='utf8')
+        x=torch.arange(4*3*2*16*16).reshape(4,3,2,16,16).float()/127
+        base=runner.model._process_image_input(x)
+        for identity in ids.values():
+            ranks=identity['tp']
+            tp=NS(ranks=ranks,rank_in_group=ranks.index(identity['rank']),world_size=len(ranks))
+            sys.modules['vllm.distributed.parallel_state'].get_tp_group=lambda:tp
+            inv=visual.Inventory(runner,identity)
+            with patch.object(visual,'inspect_tower',side_effect=AssertionError('rediscovery')):
+                prior=None
+                for generation,name in enumerate(PATCH_NAMES,1):
+                    self.assertNotIn('permit',inv.discovery([name])[name])
+                    rec,target,adapter=inv.target(name)
+                    b=Binding(runner,target,adapter,inv,role=CONTRACTS[name].role)
+                    b.site=rec['site']
+                    tx=TextSession.select(name,b)
+                    if prior:
+                        prior.transfer_idle(tx,generation)
+                    stamp=dict(service=identity['replica']['run'],owner='dcat-'+'b'*32,
+                               generation=generation,action='enable')
+                    for phase in ('drained','applied'):
+                        tx.worker_step(phase,stamp,name,operation='on')
+                    tower(x,grid_thw=[[1,1,len(x)]])
+                    self.assertEqual(tx.worker_status()['readers'],0)
+                    runner.model._process_image_input(x)
+                    status=tx.worker_status()
+                    self.assertIsNone(status['first_failure'])
+                    self.assertEqual(status['readers'],1)
+                    self.assertEqual(status['visual']['patches'],len(x))
+                    for phase in ('drained','applied'):
+                        tx.worker_step(phase,dict(stamp,action='disable'),name,operation='off')
+                    self.assertTrue(tx.audit()['bytes_verified'])
+                    self.assertTrue(torch.equal(base,runner.model._process_image_input(x)))
+                    prior=tx
+            with patch.object(tower,'prepare_encoder_metadata',lambda grid:None):
+                self.assertFalse(inv.discovery([PATCH_CAST])[PATCH_CAST]['candidate_only'])
+                with self.assertRaisesRegex(ValueError,'PATCH_BINDING_DRIFT'):
+                    inv.target(PATCH_CAST)
+
     def test_source_is_diagnostic_but_actual_calls_are_still_required(self):
         for model in ('q4', 'v41'):
             runner, identity, _, path = self.rig(model)

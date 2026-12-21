@@ -216,11 +216,13 @@ if NUMERIC:
     EXERCISES=select(PROFILE,os.environ['DCAT_DEDICATED_TASK'],CONTRACTS)
     require(set(EXERCISES)<=set(ORDER),'MEASURE_SCOPE')
 DECLARED_TEXT=({n:k for k,v in service_public_names(model='q4').items()
-                if selected_local(n:=v['internal_name'])}
+                if selected_local(n:=v['internal_name']) not in (None,'visual')}
                if RELEASE else {})
 DECLARED_ROUTES=({n:k for k,v in service_public_names().items() if selected_route(n:=v['internal_name'])}
                  if RELEASE else {})
+DECLARED_VISUAL={n for n in PATCH_NAMES if RELEASE and selected_local(n)=='visual'}
 if RELEASE:
+    require(DECLARED_VISUAL==set(PATCH_NAMES),'PATCH_RELEASE_ORDER')
     require(set(DECLARED_ROUTES)==set(cases.ROUTE_DELTA_NAMES),'ROUTE_RELEASE_ORDER')
     require(set(DECLARED_TEXT)=={NORM,*cases.TEXT_DELTA_NAMES,*cases.CACHE_DELTA_NAMES,*cases.TAIL_DELTA_NAMES,*cases.ROLES_DELTA_NAMES,*cases.ATTENTION_DELTA_NAMES}
             and tuple(local_attention.NAMES)==cases.ATTENTION_DELTA_NAMES
@@ -446,7 +448,7 @@ def check():
                                     plan_scope=plan['development']['v41_dummy']['scope'],
                                     devices_used=False,qualification_granted=False))
         if RELEASE:
-            require(set(dp.scope())=={*ORDER,*DECLARED_TEXT,*DECLARED_ROUTES} and digest==RELEASE.receipt['digest']
+            require(set(dp.scope())=={*ORDER,*DECLARED_TEXT,*DECLARED_ROUTES,*DECLARED_VISUAL} and digest==RELEASE.receipt['digest']
                     and (tuple(EXERCISES)==cases.ROUTE_DELTA_NAMES if ROUTE_DELTA else
                          tuple(EXERCISES)==LOCAL_DELTA if LOCAL_DELTA else
                          tuple(EXERCISES)==cases.QUANT_NAMES if DELTA else set(EXERCISES)<={*ORDER,NORM})
@@ -461,7 +463,7 @@ def check():
                 save('route-scope',[dict(describe(n,'q4'),name=n,route=routing_reader(CONTRACTS[n]))
                                     for n in EXERCISES])
             save('model-release',RELEASE.receipt)
-        require(set(dp.scope())-set(DECLARED_TEXT)-set(DECLARED_ROUTES)==set(ORDER)=={x['name'] for x in reviewed}
+        require(set(dp.scope())-set(DECLARED_TEXT)-set(DECLARED_ROUTES)-DECLARED_VISUAL==set(ORDER)=={x['name'] for x in reviewed}
                 and FILTER==({} if COMBINED else dict(module_glob='*.0.mlp.experts.routed_experts.w13_weight_scale' if W13 else
                                            '*.0.mlp.experts.routed_experts' if EP_PACKETS and not (EP_STACK or EP_ROUTES) else
                                            '*.mlp.experts.routed_experts' if GROUPED or EP_INPUTS else
