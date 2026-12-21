@@ -269,12 +269,16 @@ def _answers(doc,label,name,index,field):
     return pairs,ids,sorted(lengths)
 
 
-def shutdown_reports(previous,evidence,sites,key):
+def shutdown_reports(previous,evidence,sites,key,*,traffic=None):
     """After the last query, native DP may keep ticking until both engines pause."""
-    from fault_injection.b3.service_head_replica import NAMES as HEAD
-    if key[3] in HEAD:
-        from .paired_head import check_recovery
-        return check_recovery(previous,evidence,sites,key)
+    # Older text-only wheels predate the head adapter. A traffic proof is
+    # accepted only for the text contract checked below.
+    if traffic is None:
+        from fault_injection.b3.service_head_replica import NAMES as HEAD
+        if key[3] in HEAD:
+            from .paired_head import check_recovery
+            return check_recovery(previous,evidence,sites,key)
+    idle={}
     result={}
     for prepared,applied in zip(evidence['prepared_workers'],evidence['applied'],strict=True):
         rank=applied['rank']
@@ -283,18 +287,35 @@ def shutdown_reports(previous,evidence,sites,key):
                 'TEXT_RESTORE_OWNER')
         counters=[]
         expected=previous[rank]
-        for report in (expected,prepared['report'],applied['final']):
+        reports=(expected,prepared['report'],applied['final'])
+        if traffic is not None:
+            empty=[r['replica_axis']['no_forward'] for r in reports]
+            require(all(natural(n) for n in empty) and empty[0]<=empty[1]==empty[2],'TEXT_EMPTY_COUNTER')
+            idle[str(rank)]=empty
+        for report in reports:
             dummy=report['replica_axis']['dummy']
             require(natural(dummy) and (not counters or dummy>=counters[-1]),'TEXT_DUMMY_COUNTER')
             counters.append(dummy)
-            # Only a call with dummy_run=True bypasses all scheduler and operand
-            # hooks and increments this counter. Preserve every other field,
-            # including no_forward, pins, step coordinates and skipped calls.
-            require(report==dict(expected,replica_axis=dict(expected['replica_axis'],dummy=dummy)),
+            axis=dict(expected['replica_axis'],dummy=dummy)
+            if traffic is not None:
+                axis['no_forward']=idle[str(rank)][len(counters)-1]
+            require(report==dict(expected,replica_axis=axis),
                     'TEXT_RESTORE')
         result[str(rank)]=counters
     require(set(result)==set(map(str,previous)),'TEXT_RESTORE_MEMBERS')
-    return result
+    if traffic is None:
+        return result
+    # ReplicaText.execute checks both zero scheduled tokens and an empty
+    # scheduling map before counting a non-dummy idle call. switch() checks
+    # all API barriers, boots, caches, bytes and hooks. Require the exact
+    # request delta, and allow no additional empty call after preparation.
+    from fault_injection.b3.service_text_replica import METHOD, NAMES
+    require(key[3] in NAMES and set(sites)==set(result) and all(
+            s.get('method')==METHOD and s['dispatch']['name']==key[3] for s in sites.values()),
+            'TEXT_EMPTY_ADAPTER')
+    start,stop,requests=traffic
+    require(all(natural(n) for n in traffic) and stop==start+requests and requests>0,'TEXT_EMPTY_INGRESS')
+    return result,idle
 
 
 def field_views(doc,apis,name):
@@ -337,7 +358,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
     require(key[0]==owners.service and active['owner']==key[1] and key[3]==active['name']==name
             and opened['evidence']['discovery']==sites and all(
             s['site']==active['site'] for s in sites.values()),'TEXT_KEY')
-    switch(opened,key,apis,'enable',permit)
+    accepted_before,=switch(opened,key,apis,'enable',permit)
     waves=[]
     answers=[]
     ids=[]
@@ -366,9 +387,17 @@ def cycle(doc,apis,permit,name,public,program,owners):
         waves.append(dict(index=i,concurrency=len(sample),groups=groups,answers=matched,
                         hit=any(g['changed_and_read'] for g in groups)))
     closed=command('clean','disable' if cfe else 'clean')
-    switch(closed,key,apis,'disable',permit)
+    accepted_after,=switch(closed,key,apis,'disable',permit)
     require(closed['active_key'] is None,'TEXT_RESTORE')
-    shutdown=shutdown_reports(previous,closed['evidence'],sites,key)
+    from fault_injection.b3.service_text_replica import NAMES as TEXT_NAMES
+    drain_detail={}
+    if name in TEXT_NAMES:
+        shutdown,idle=shutdown_reports(previous,closed['evidence'],sites,key,
+                                       traffic=(accepted_before,accepted_after,cumulative))
+        if idle:
+            drain_detail['drain_no_forward']=idle
+    else:
+        shutdown=shutdown_reports(previous,closed['evidence'],sites,key)
     for stage in ('idle','final'):
         audit(doc(label+'-'+stage),apis)
     require(all(ids) and len(set(ids))==len(ids),'TEXT_REPEATED_RESPONSE')
@@ -388,7 +417,7 @@ def cycle(doc,apis,permit,name,public,program,owners):
                 drain_dummy=shutdown,boundary_reads=boundary,site=active['site'],continued=continued,state_restored=True,
                 changed_all_workers=all(any(g['changed_by_shard'][i] for w in waves for g in w['groups']
                     if g['engine']==e) for e,t in enumerate(owners.tp) for i in range(len(t))),
-                individual_effect_attribution=False,qualification_granted=False,**details)
+                individual_effect_attribution=False,qualification_granted=False,**drain_detail,**details)
 
 def _entry(io,*,run,installed,expected,variant,public,program):
     """One existing private instance and grant. No port, launcher or retry here."""

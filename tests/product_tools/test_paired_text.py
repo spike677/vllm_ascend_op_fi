@@ -138,3 +138,37 @@ class Drain(unittest.TestCase):
                 review.shutdown_reports(q,broken,sites,key)
         with self.assertRaises(ValueError):
             review.shutdown_reports({**q,10:sample(12)},ev,sites,key)
+
+    def test_idle_before_pause_requires_audited_text_traffic(self):
+        from fault_injection.b3.service_text_replica import METHOD
+        name='b3.row18.norm_output'
+        key=['service','owner',3,name]
+        def report(empty,dummy):
+            return dict(steps=1,readers=2,pins=6,persistent_writes=0,first_failure=None,
+                        replica_axis=dict(steps=[{'changed_rows':2}],no_forward=empty,dummy=dummy))
+        q={7:report(3,9)}
+        sites={'7':dict(replica={'shape':[9]},method=METHOD,dispatch=dict(name=name))}
+        ev=dict(prepared_workers=[dict(rank=7,binding=key,report=report(4,24))],
+                applied=[dict(rank=7,final=report(4,25),operands={'shape':[9]})])
+        def audit(data=ev,traffic=(7,13,6)):
+            return review.shutdown_reports(q,data,sites,key,traffic=traffic)
+        self.assertEqual(audit(),({'7':[9,24,25]},{'7':[3,4,4]}))
+        with self.assertRaisesRegex(ValueError,'TEXT_RESTORE'):
+            review.shutdown_reports(q,ev,sites,key)
+        for traffic in ((7,14,6),(7,13,5),(False,6,6),(7,7,0)):
+            with self.assertRaisesRegex(ValueError,'TEXT_EMPTY_INGRESS'):
+                audit(traffic=traffic)
+        with patch.dict(sites['7'],method='other'), self.assertRaisesRegex(ValueError,'TEXT_EMPTY_ADAPTER'):
+            audit()
+        for n in (True,-1,2,5):
+            broken=deepcopy(ev)
+            broken['applied'][0]['final']['replica_axis']['no_forward']=n
+            with self.assertRaisesRegex(ValueError,'TEXT_EMPTY_COUNTER'):
+                audit(broken)
+        for field,val in [('readers',3),('pins',5),('steps',2),('first_failure','STALE'),('persistent_writes',1)]:
+            for stage,slot in (('prepared_workers','report'),('applied','final')):
+                broken=deepcopy(ev)
+                broken[stage][0][slot][field]=val
+                with self.assertRaisesRegex(ValueError,'TEXT_RESTORE'):
+                    audit(broken)
+        self.assertEqual(q[7],report(3,9))
