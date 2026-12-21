@@ -153,6 +153,53 @@ class BoundCycles(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'BOUND_SEQUENCE'):
                 trial.check_order(wrong)
 
+    def test_clean_tickets_cannot_cross_branch_or_worker(self):
+        from tools.service_validation.combined_review import clean_bindings
+        f = fixture.Combined()
+        self.addCleanup(f.doCleanups)
+        f.build(column=False)
+        members = f.owners.members
+        sites = {str(r['rank']): r for r in f.rows}
+        # Same independent applied.scope and final.ticket fields as the two
+        # qprod184c CLI and registry receipts. Values come from the CPU binding.
+        applied = [dict(rank=s['rank'], boot=s['boot'],
+                        branches={k: dict(scope=s[k]['ticket']) for k in trial.BRANCHES},
+                        final=dict(rank=s['rank'], boot=s['boot'],
+                                   branches={k: dict(ticket=s[k]['ticket']) for k in trial.BRANCHES}))
+                   for s in f.rows]
+        clean_bindings(sites, applied, members)
+        for i in range(len(members)):
+            for role in trial.BRANCHES:
+                cross = deepcopy(applied)
+                cross[i]['branches'][role]['scope'] = applied[1-i]['branches'][role]['scope']
+                with self.assertRaisesRegex(ValueError, 'COMBINED_CLEAN_TICKET'):
+                    clean_bindings(sites, cross, members)
+                stale = deepcopy(applied)
+                stale[i]['final']['branches'][role]['ticket'] = 'stale'
+                with self.assertRaisesRegex(ValueError, 'COMBINED_CLEAN_TICKET'):
+                    clean_bindings(sites, stale, members)
+        applied[0]['branches']['qsa']['scope'] = applied[0]['branches']['expert']['scope']
+        with self.assertRaisesRegex(ValueError, 'COMBINED_CLEAN_TICKET'):
+            clean_bindings(sites, applied, members)
+
+    def test_previous_prompt_and_cache_may_not_cancel_each_other(self):
+        from tools.service_validation.combined_review import previous_usage, linear
+        def response(index, prompt, cached):
+            usage = dict(prompt_tokens=prompt, completion_tokens=4,
+                         prompt_tokens_details=dict(cached_tokens=cached))
+            return dict(index=index, tokens=[1, 2, 3, 4], response=dict(usage=usage))
+        cold = [response(0, 101, 0), response(1, 93, 0)]
+        hot = [response(0, 101, 16), response(1, 93, 32)]
+        self.assertEqual([r['cached_tokens'] for r in previous_usage(cold)], [0, 0])
+        self.assertEqual([r['cached_tokens'] for r in previous_usage(hot)], [16, 32])
+        self.assertEqual(previous_usage([response(5, 93, 16)])[0]['prompt_tokens'], 93)
+        drift = [cold[0], response(1, 94, 1)]
+        self.assertEqual(linear.work(cold), linear.work(drift))
+        for invalid in (drift, [response(4, 93, 0)], [response(1, 93, 93)],
+                        [response(1, 93, None)], [response(1, 93, -1)]):
+            with self.assertRaisesRegex(ValueError, 'BOUND_PREVIOUS_USAGE'):
+                previous_usage(invalid)
+
     def test_short_probes_require_actual_progress_and_keep_w2_gap(self):
         observations = []
         for n in (1, 2, 3):

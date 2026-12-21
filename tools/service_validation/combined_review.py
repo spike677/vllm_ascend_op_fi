@@ -89,12 +89,50 @@ def restore_prefix(prepared, final):
     return restored
 
 
+def clean_bindings(discovery, applied, members):
+    """Tie each detached branch to its own startup ticket and last live report."""
+    require([r['rank'] for r in applied] == list(members) and
+            set(discovery) == set(map(str, members)), 'COMBINED_CLEAN_MEMBERS')
+    for row in applied:
+        site, final = discovery[str(row['rank'])], row['final']
+        require(row['rank'] == site['rank'] == final['rank']
+                and row['boot'] == site['boot'] == final['boot']
+                and set(row['branches']) == set(final['branches']) == set(trial.BRANCHES),
+                'COMBINED_CLEAN_MEMBER')
+        for label in trial.BRANCHES:
+            ticket = site[label]['ticket']
+            require(ticket and row['branches'][label].get('scope') == ticket ==
+                    final['branches'][label].get('ticket'), 'COMBINED_CLEAN_TICKET')
+
+
+def previous_usage(rows):
+    """The short blue fixture's full/truncated lengths are checked against
+    previous-render.json by qsa_producer_review. Cache hits are per response.
+    """
+    lengths = (101, 93, 101, 93, 101, 93, 101)
+    observed = []
+    for row in rows:
+        index = row['index']
+        usage = row['response'].get('usage') or {}
+        prompt = usage.get('prompt_tokens')
+        decoded = usage.get('completion_tokens')
+        cached = (usage.get('prompt_tokens_details') or {}).get('cached_tokens')
+        require(type(index) is int and 0 <= index < len(lengths)
+                and type(prompt) is int and prompt == lengths[index]
+                and type(decoded) is int and decoded == len(row['tokens']) == 4
+                and type(cached) is int and 0 <= cached < prompt, 'BOUND_PREVIOUS_USAGE')
+        observed.append(dict(index=index, prompt_tokens=prompt, completion_tokens=decoded,
+                             cached_tokens=cached))
+    return observed
+
+
 def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
     name, public = contract['name'], contract['public']
     program = 'dcatpfi-registry' if cfe else 'dcat'
     label = ('cfe-' if cfe else 'dcat-') + public.split('.')[-1]
     ids = apis[0]['identity']
     members, boots = owners.members, owners.boots
+    usage_by_phase = {}
 
     def action(phase, verb):
         argv = [program, verb, section(public) if cfe else public]
@@ -112,6 +150,8 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
             require(row['input_sha256'] == plan['hashes'][i] and choice['index'] == 0
                     and choice['token_ids'] == row['tokens'] and len(row['tokens']) == (66 if i > 8 else 4),
                     'COMBINED_RESPONSE')
+        if bound and contract['mode'] == 'previous':
+            usage_by_phase[phase] = previous_usage(rows)
         return rows
 
     shown = action('show', 'show')
@@ -193,6 +233,7 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
     require(sum(after)-sum(before) == requests and all(b >= a for a, b in zip(before, after, strict=True)),
             'COMBINED_TRAFFIC_TOTAL')
     stop = clean['evidence']
+    clean_bindings(ev['discovery'], stop['applied'], members)
     final = [r['final'] for r in stop['applied']]
     middle = restore_prefix([r['report'] for r in stop['prepared_workers']], final)
     ready_qsa, ready_ep = replay(middle, stop['combined'])
@@ -216,5 +257,6 @@ def cycle(doc, apis, permit, contract, cfe, owners, sites, proof, plan):
                 changed=[a['tokens'] != b['tokens'] for a, b in zip(base, injected, strict=True)],
                 restored_equal=[a['tokens'] == b['tokens'] for a, b in zip(base, recovered, strict=True)],
                 effective_rows=effective, requested=requests, continuity=proofs, observed=observed,
+                **({'usage_by_phase': usage_by_phase} if usage_by_phase else {}),
                 tail_dummy_steps=tail, visible_paths_changed=covered,
                 change_on_all_paths=covered and not proof['missing'])
