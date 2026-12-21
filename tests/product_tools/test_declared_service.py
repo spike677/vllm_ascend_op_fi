@@ -55,7 +55,7 @@ class Declared(TestCase):
             'b3.row40.kv_misdirect.in_block','b3.row41.kv_tail_corruption',
             'b3.row3.activation_precision','b3.row7.mlp_contribution_loss','b3.row24.sampling_noise_bias',
             'b3.row12.vocabulary_collapse','b3.row19.accumulation_precision',
-            'b3.row23.nonfinite_projection','b3.row39.accumulation_range',*cases.ATTENTION_DELTA_NAMES,*worker.PATCH_NAMES})
+            'b3.row23.nonfinite_projection','b3.row39.accumulation_range',*cases.ATTENTION_DELTA_NAMES,*worker.PATCH_NAMES,worker.TP_NAME})
         self.assertFalse(worker.selected_local('b3.row40.kv_misdirect.previous_seed'))
         self.assertEqual(worker.selected_local('b3.row41.kv_tail_corruption'),'q4-dp-cache')
         self.assertEqual(sum(map(worker.selected_text,worker.scope())),5)
@@ -142,7 +142,8 @@ class Declared(TestCase):
         self.assertEqual([r['task'] for r in rows].count('q4-dp-head'),4)
         self.assertEqual([r['task'] for r in rows].count('q4-dp-attention'),2)
         self.assertEqual([r['task'] for r in rows].count('visual'),4)
-        self.assertEqual(summary['actions'],93)
+        self.assertEqual([r['task'] for r in rows].count('q4-dp-sum'),1)
+        self.assertEqual(summary['actions'],96)
         self.assertEqual({r['public'] for r in rows},
                          {'moe.expert_overflow','moe.router_round','quant.saturation','quant.activation_requant','quant.batch_scale_crowding',
                           'quant.scale_overestimate','projection.input_buffer_swap','quant.rounding_bias',
@@ -153,7 +154,7 @@ class Declared(TestCase):
                           'lm_head.vocabulary_collapse','lm_head.accumulation_precision',
                           'projection.nonfinite','matmul.accumulation_range',
                           'attention.destination_misdirect','attention.denominator_proxy',
-                          'vision.compute_precision','vision.spatial_padding','vision.image_previous','vision.input_quant'})
+                          'vision.compute_precision','vision.spatial_padding','vision.image_previous','vision.input_quant','comm.allreduce_quant.entry'})
         self.assertFalse(summary['qualification_granted'])
         path=folder/'commands.json'
         doc=json.loads(path.read_bytes())
@@ -183,6 +184,9 @@ class Declared(TestCase):
         local=Replica()
         self.addCleanup(local.doCleanups)
         local.setUp()
+        teams=Replica()
+        self.addCleanup(teams.doCleanups)
+        teams.setUp()
         attention=Replica()
         self.addCleanup(attention.doCleanups)
         attention.setUp()
@@ -269,6 +273,22 @@ class Declared(TestCase):
                 self.assertTrue(site.get('candidate_only'),site)
                 site['witness']=attn._proof(member,site)
             item['sites'].update(found)
+        from test_tp_execution import Entry as TpEntry,tp
+        teams.review_axis(kinds)
+        for identity in teams.ids:
+            identity['model_release']=release
+        tp_case=TpEntry('test_entries')
+        self.addCleanup(tp_case.doCleanups)
+        tp_case.configure(teams)
+        os.environ.pop('DCAT_DEDICATED_TASK')
+        for x,inv,item in zip(view['identity'],teams.inv,view['sites'],strict=True):
+            with patch.dict(sys.modules,inv.runner.loaded):
+                rec=inv.discovery(tp.NAMES)[tp.TP_NAME]
+            self.assertTrue(rec.get('candidate_only'),rec)
+            rec['witness']=location_identity(x,rec['site'],rec['method'],rec['ownership'],
+                            dict(operands=rec['operands'],role=tp.CONTRACTS[tp.TP_NAME].role.version,
+                                 dispatch=rec['dispatch']))
+            item['sites'][tp.TP_NAME]=rec
         from fault_injection.b3.service_visual_site import INTERFACE
         from fault_injection.b3.service_catalogue import PATCH
         for x,item in zip(view['identity'],view['sites'],strict=True):
@@ -287,7 +307,8 @@ class Declared(TestCase):
             attach(view,merge_views([view]),depth=len(kinds))
         for row in rows:
             name=row['internal']
-            if name in text_sites or name in cache.DECLARED or name in roles.NAMES or name in head.NAMES or name in attn.NAMES or name in worker.PATCH_NAMES or name in ROUTE_NAMES:
+            if name in (*text_sites,*cache.DECLARED,*roles.NAMES,*head.NAMES,*attn.NAMES,
+                        *worker.PATCH_NAMES,*tp.NAMES,*ROUTE_NAMES):
                 continue
             samples=facts(name).case.view['sites']
             for x,item,source in zip(view['identity'],view['sites'],samples,strict=True):
@@ -302,7 +323,9 @@ class Declared(TestCase):
             return entry.startup(snapshot,rows,plan,run=field.run_id,installed='b'*64,
                                  expected=field.expected)
         result=review(view)
-        self.assertEqual(len(result['entries']),31)
+        self.assertEqual(len(result['entries']),32)
+        self.assertEqual(result['entries']['comm.allreduce_quant.entry']['protocol'],'q4-dp-sum')
+        self.assertNotIn('comm.allreduce_quant.native',result['entries'])
         for row in rows:
             if row['task']=='visual':
                 proof=result['entries'][row['public']]
@@ -362,6 +385,9 @@ class Declared(TestCase):
         self.assertFalse(result['write_permitted'] or result['consumption_proven'])
         self.assertEqual(result['entries']['norm.output_gain']['protocol'],'q4-dp-text')
         for mutate in (lambda v:v['sites'].pop(),lambda v:v['identity'][1].update(boot='other'),
+                       lambda v:v['sites'][1]['sites'][tp.TP_NAME]['dispatch'].update(op='MAX'),
+                       lambda v:v['sites'][2]['sites'][tp.TP_NAME]['dispatch'].update(group=v['identity'][2]['ep']),
+                       lambda v:v['sites'][3]['sites'][tp.TP_NAME]['dispatch'].update(op='REDUCE_SCATTER'),
                        lambda v:v['sites'][3]['sites'][roles.GATE_NAME]['dispatch']['paths'].pop(),
                        lambda v:v['sites'][3]['sites'][worker.PATCH_NAMES[0]]['dispatch'].update(operation='linear'),
                        lambda v:v['sites'][1]['sites'][worker.PATCH_NAMES[1]].update(permit='unexpected'),
@@ -445,6 +471,8 @@ class Declared(TestCase):
         from fault_injection.b3.service_head_replica import NAMES
         self.assertFalse(set(worker.scope())&set(NAMES))
         self.assertFalse(any(map(worker.selected_local,NAMES)))
+        self.assertIsNone(worker.selected_local(worker.TP_NAME))
+        self.assertNotIn(worker.TP_NAME,worker.scope())
         exists=Path.exists
         with patch.object(Path,'exists',lambda p:p==Path('/trial/q4.model.json') or exists(p)):
             state=read_trial(dict(model='q4',operation='dedicated-visual',api_count=1,

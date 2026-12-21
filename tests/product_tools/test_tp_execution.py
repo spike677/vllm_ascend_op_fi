@@ -353,6 +353,46 @@ class FullScope(unittest.TestCase):
                 paired_tp.summarize(entry.case.owners,entry.case.ids,tp.TP_NAME,wrong,None,sites)
 
 
+    @torch.inference_mode()
+    def test_declared_session_includes_actual_tp_communicator_only(self):
+        from fault_injection.b3.service_worker import Binding
+        from fault_injection.b3.service_text_plan import TextSession
+        c=self.setup_entry().case
+        os.environ.pop('DCAT_DEDICATED_TASK')
+        for r,inv in zip(c.runners,c.inv,strict=True):
+            with patch.dict(sys.modules,r.loaded):
+                name=tp.TP_NAME
+                rec,items,cls=inv.target(name)
+                b=Binding(r,items,cls,inv,role=tp.CONTRACTS[name].role)
+                b.site=rec['site']
+                tx=TextSession.select(name,b)
+                stamp=dict(service=c.owners.service,owner='dcat-'+'c'*32,
+                           generation=1,action='enable')
+                g=r.layer.self_attn.o_proj.tp
+                self.assertEqual(tuple(g.ranks),c.owners.tp[inv.identity['replica']['engine']])
+                self.assertEqual([(obj,key) for obj,key in inv.writers[name] if key=='all_reduce'],
+                                 [(id(g.device_communicator),'all_reduce')])
+                tx.worker_step('drained',stamp,name,operation='start')
+                tx.worker_step('applied',stamp,name,operation='start')
+                g.device_group.active=True
+                r.execute_model(fixture.batch(positions=()),dummy_run=True)
+                self.assertEqual(g.device_group.calls,0)
+                r.execute_model(fixture.batch('prefill',[0,1,2],31))
+                status=tx.worker_status()
+                self.assertIsNone(status['first_failure'])
+                self.assertEqual(status['sums'],len(r.calls))
+                self.assertEqual(len(r.calls),g.device_group.calls)
+                self.assertEqual(status['readers'],status['sums'])
+                self.assertFalse(status['native_proven'])
+                self.assertEqual(status['replica_axis']['steps'][0]['extent'],
+                                 dict(valid=3,physical=4,padding=1))
+                for phase in ('drained','applied'):
+                    tx.worker_step(phase,dict(stamp,action='disable'),name,operation='stop')
+                g.device_group.active=False
+                self.assertTrue(tx.audit()['idle_audit'])
+                self.assertNotIn('all_reduce',vars(g.device_communicator))
+                self.assertNotIn('execute_model',vars(r))
+
     def test_partial_install_rolls_back(self):
         entry=self.setup_entry()
         entry.test_rank_refuses_after_prepare()
