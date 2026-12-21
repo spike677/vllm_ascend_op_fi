@@ -196,6 +196,15 @@ def references(row, index=None):
                      'sampling.noise_bias':'local_roles:ReplicaSampling.invoke local_roles:ReplicaSampling.consume',
                      'mlp.contribution_loss':'local_roles:_Residual.reader local_roles:_Residual.record_read'}[key])
     if task=='q4-dp-attention':
+        attention='fault_injection/b3/service_attention_replica.py'
+        if index is not None and hasattr(index,'archive') and attention in index.archive.namelist() and any(
+                getattr(n,'name',None)=='_AttentionLayers' for n in index.module(attention)[0].body):
+            refs.append('layer_roles:paths layer_roles:pack_points layer_roles:unpack_points '
+                        'local_roles:_DecoderSession.execute attention_replica:_AttentionLayers.prepare '
+                        'attention_replica:_AttentionLayers._dispatch attention_replica:_AttentionLayers._complete')
+            refs.append('attention_replica:DestinationLayers._readers attention_replica:DestinationLayers._combine'
+                        if key=='attention.destination_misdirect' else
+                        'attention_replica:ReplayLayers._readers attention_replica:ReplayLayers._gbsa')
         refs.append({'attention.destination_misdirect':('attention_replica:ReplicaDestination.attention '
                      'attention_replica:_DestinationRead.combine attention_replica:_DestinationRead.record_read'),
                      'attention.denominator_proxy':('attention_replica:ReplicaReplay.attention '

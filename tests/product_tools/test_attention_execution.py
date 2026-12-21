@@ -1,6 +1,7 @@
 """Run both installed entry paths through real Q4 attachment and reader hooks on CPU."""
 import copy
 import inspect
+import unittest
 import os
 import sys
 from types import SimpleNamespace as NS
@@ -43,7 +44,8 @@ class Backend:
     def forward(self):
         pass
 
-    def _dispatch_qsa(self,layer,q,caches,meta,output,ids,pos,lengths):
+    def _dispatch_qsa(self,layer,query,kv_cache,attn_metadata,output,token_to_req,logical_positions,seq_lens):
+        q,caches,meta,pos,lengths=query,kv_cache,attn_metadata,logical_positions,seq_lens
         size=meta.num_actual_tokens
         output[size:].zero_()
         q,output=q[:size],output[:size]
@@ -148,20 +150,46 @@ class Runner(fixture.Runner):
             return None
         self.prepare_inputs(s)
         if s.total_num_scheduled_tokens:
-            return self.layer(torch.tensor(s.positions))
+            for layer in getattr(self,'calls',[self.layer]):
+                result=layer(torch.tensor(s.positions))
+            return result
 
 
 class Entry(common.Entry):
     def configure(self,c):
         self.enterContext(patch.dict(os.environ,DCAT_DEDICATED_TASK='q4-dp-attention'))
         self.enterContext(patch.object(a,'runner_signature',lambda r,**kw:inspect.signature(r.execute_model)))
-        self.enterContext(patch.object(a.destination,'_digest',lambda m:m.sha))
+        self.enterContext(patch('fault_injection.b3.service_qsa_input._digest',lambda m:m.sha))
+        def checked(owner,role,*,cache_evidence):
+            cache_evidence['measured']={k:v for k,v in a.COMMON.items()}
+            cache_evidence['measured'][QSA]='a'*64
+            fields=fixture.reviewed(owner,role)
+            return {k:v for k,v in fields.items() if k not in ('sources','qsa')}
         for handler in (a.replay,a.destination):
-            self.enterContext(patch.object(handler,'dispatch',fixture.reviewed))
+            self.enterContext(patch.object(handler,'dispatch',checked))
+        if getattr(self,'full',False):
+            kinds=(['linear_attention']*3+['indexed_attention'])*10
+            c.review_axis(kinds)
         c.runners=[]
         c.inv=[]
         for x in c.ids:
             r=Runner(group(x['tp'],x['rank']),x['replica']['engine'])
+            if getattr(self,'full',False):
+                cfg=r.vllm_config.model_config.hf_text_config
+                cfg.layer_types,cfg.num_hidden_layers=kinds,len(kinds)
+                r.calls=[]
+                layers=nn.ModuleList()
+                for i,k in enumerate(kinds):
+                    if k=='linear_attention':
+                        layers.append(nn.Module())
+                        continue
+                    layer=Layer(len(x['tp']))
+                    layer.self_attn.layer_name=f'runner.layer.{i}.self_attn'
+                    layers.append(layer)
+                    r.calls.append(layer)
+                r.model.language_model.model.layers=layers
+                r.layer=r.calls[0]
+                r.owner=r.layer.self_attn
             x['runtime']=a.deployment(r)
             c.runners.append(r)
             with patch.dict(sys.modules,r.loaded):
@@ -320,3 +348,62 @@ class Entry(common.Entry):
                 s['requests']=[src if k==key else k for k in s['requests']]
         with self.assertRaisesRegex(ValueError,'PAIRED_ATTENTION_DP'):
             paired_text._wave(self.case.owners,self.case.ids,name,values,None,records)
+
+class AllLayers(unittest.TestCase):
+    def setup_entry(self):
+        entry=Entry('test_entries')
+        entry.full=True
+        self.addCleanup(entry.doCleanups)
+        entry.setUp()
+        return entry
+
+    def test_all_points_both_entries_and_undo(self):
+        entry=self.setup_entry()
+        for name in entry.names:
+            kwargs=entry.variant(name)
+            for program in ('dcat','dcatpfi-registry'):
+                result=paired_text.execute_entry(entry,**kwargs,program=program)
+                self.assertTrue(result['state_restored'] and result['all_sites_read'])
+                self.assertEqual([len(m['reads']) for m in result['layer_coverage']],[10]*4)
+                for r in entry.case.runners:
+                    self.assertNotIn('execute_model',vars(r))
+                    for l in r.calls:
+                        self.assertNotIn('_dispatch_qsa',vars(l.self_attn.impl))
+                        self.assertNotIn('forward',vars(l.self_attn.o_proj))
+                    self.assertIs(r.loaded[a.replay.GBSA].generic_block_sparse_attention,generic)
+                    self.assertIs(r.loaded[a.destination.HC].combine_final,combine_final)
+            tag='dcat-'+kwargs['public'].split('.')[-1]+'-query-2'
+            for mode in ('order','skip','site','reader'):
+                def tamper(file):
+                    data=copy.deepcopy(entry.doc(file))
+                    if file==tag:
+                        report=data['ranks'][-1]['value']['report']
+                        values=report['replica_axis']['steps'][-1]['receipt']
+                        if mode=='order':
+                            values.reverse()
+                        elif mode=='skip':
+                            values.pop()
+                        elif mode=='site':
+                            report['points'][-1]['site']=report['points'][0]['site']
+                        else:
+                            values[-1]['reader']='unreviewed'
+                    return data
+                with self.assertRaises(ValueError):
+                    paired_text.cycle(tamper,[entry.view],entry.files['permit-scope'],name,
+                                      kwargs['public'],'dcat',entry.case.owners)
+
+    def test_axis_and_alias_boundaries(self):
+        entry=self.setup_entry()
+        c=entry.case
+        r=c.runners[0]
+        with patch.dict(sys.modules,r.loaded):
+            cfg=r.vllm_config.model_config.hf_text_config
+            cfg.layer_types[0],cfg.layer_types[3]=cfg.layer_types[3],cfg.layer_types[0]
+            for name in entry.names:
+                with self.assertRaises(ValueError):
+                    c.inv[0].target(name)
+            cfg.layer_types[0],cfg.layer_types[3]=cfg.layer_types[3],cfg.layer_types[0]
+            r.calls[-1].self_attn.o_proj=r.calls[0].self_attn.o_proj
+            replacement=a.Inventory(r,c.ids[0])
+            self.assertIn(a.MASS_NAME,replacement.errors)
+            self.assertIn(a.DESTINATION_NAME,replacement.records)

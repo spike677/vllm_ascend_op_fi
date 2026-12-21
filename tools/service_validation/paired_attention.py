@@ -143,7 +143,60 @@ def _member(name,rank,engine,capacity,report,prior,site):
                 valid_rows=sum(totals.values()),dummy=axis['dummy'],no_forward=axis['no_forward'])
 
 
+def _layers(report,site,name):
+    from .paired_roles import _points
+    plan=site['dispatch']
+    if len(plan.get('paths',()))<2:
+        require('points' not in report,'PAIRED_ATTENTION_UNEXPECTED_LAYERS')
+        return [report]
+    entries=_points(report,plan,name)
+    for key in (('deliveries','skipped','producers') if name==MASS_NAME else ('deliveries','skipped')):
+        require(report[key]==dict(sum((Counter(e[key]) for e in entries),Counter())),
+                'PAIRED_ATTENTION_LAYER_COUNTERS')
+    field='parts' if name==MASS_NAME else 'producer'
+    for entry in entries:
+        for step in entry['replica_axis']['steps']:
+            step[field]=step['receipt'][field]
+    return entries
+
+
 def summarize(owners,ids,name,reports,previous,sites):
+    owners.verify_identities(ids)
+    require(set(reports)==set(owners.members) and (previous is None or set(previous)==set(reports)),
+            'PAIRED_ATTENTION_REPORTS')
+    from fault_injection.b3.service_layer_roles import unpack_points
+    bound={}
+    current={}
+    old={}
+    for rank,identity in zip(owners.members,ids,strict=True):
+        s=sites[str(rank)]
+        if len(s['dispatch'].get('paths',()))<2:
+            bound[rank]=[s]
+        else:
+            bound[rank]=[dict(point,rank=rank) for point in
+                         unpack_points(s,CONTRACTS[name].role,identity['runtime']['text_type'])]
+        current[rank]=_layers(reports[rank],s,name)
+        if previous:
+            old[rank]=_layers(previous[rank],s,name)
+    paths=[p['site'] for p in bound[owners.members[0]]]
+    require(all([p['site'] for p in points]==paths for points in bound.values()),'PAIRED_ATTENTION_SITES')
+    by_site=[_one(owners,ids,name,{r:v[i] for r,v in current.items()},
+                  {r:v[i] for r,v in old.items()} if old else None,
+                  {str(r):v[i] for r,v in bound.items()}) for i in range(len(paths))]
+    if len(paths)==1:
+        return by_site[0]
+    result=[]
+    for group in zip(*by_site,strict=True):
+        counts=[list(col) for col in zip(*(g['changed_by_shard'] for g in group),strict=True)]
+        result.append(dict(group[0],sites=paths,reads_by_shard_and_site=counts,
+                           shards_by_site=[g['shards'] for g in group],
+                           changed_by_shard=list(map(sum,counts)),
+                           changed_and_read=all(g['changed_and_read'] for g in group)))
+        result[-1].pop('shards')
+    return result
+
+
+def _one(owners,ids,name,reports,previous,sites):
     owners.verify_identities(ids)
     require(name in (DESTINATION_NAME,MASS_NAME) and set(reports)==set(owners.members)
             and (previous is None or set(previous)==set(reports)),'PAIRED_ATTENTION_REPORTS')

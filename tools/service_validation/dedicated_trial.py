@@ -303,8 +303,10 @@ def check():
                 and callable(verify_sites),'DP_QUERY_PREFLIGHT')
         # Preserve historical checks for adapters that still require them.
         # New QSA and text adapters check the actual Runner at binding.
-        text_contract = (DP_TEXT and PROFILE['protocol']=='q4-dp-text'
-                         and hasattr(local_text.text,'TEXT_INTERFACE'))
+        text_contract = (DP_TEXT and (
+            (PROFILE['protocol']=='q4-dp-text' and hasattr(local_text.text,'TEXT_INTERFACE'))
+            or ((DP_ATTENTION or DP_ROLES or DP_CACHE)
+                and hasattr(getattr(local_text,'roles',None),'axis_review'))))
         if DP_TEXT and not text_contract or DP_SCALES or DP_PERSISTENT:
             require(all(source_sha(m)==s for m,_,s in RUNNERS),'DP_QUERY_PREFLIGHT')
     if DP_TEXT:
@@ -325,7 +327,8 @@ def check():
         if text_contract:
             # No permission from local files. Both engines must later supply
             # the full interface, head partitions and live consumer bindings.
-            require(callable(text.dispatch) and callable(local_text.Inventory.current),'TEXT_INTERFACE')
+            lookup=local_text.Inventory.target if DP_ATTENTION or DP_ROLES else local_text.Inventory.current
+            require(callable(text.dispatch) and callable(lookup),'TEXT_INTERFACE')
             try:
                 qsa_sha=source_sha(text.QSA)
             except (OSError,ValueError,AttributeError,ImportError,RuntimeError,TypeError):

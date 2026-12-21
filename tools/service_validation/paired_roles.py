@@ -97,9 +97,10 @@ def _points(report,plan,name):
     axis=report['replica_axis']
     columns=[[] for _ in paths]
     for step in axis['steps']:
-        require(len(step['receipt'])==len(paths) and natural(step['physical']),'LOCAL_LAYER_AXES')
+        physical=step['extent']['physical'] if 'extent' in step else step['physical']
+        require(len(step['receipt'])==len(paths) and natural(physical),'LOCAL_LAYER_AXES')
         for i,(col,proof) in enumerate(zip(columns,step['receipt'],strict=True)):
-            require(proof['point']==i and step['physical']==proof['total' if name==GATE_NAME else 'physical'],
+            require(proof['point']==i and physical==proof['total' if name==GATE_NAME else 'physical'],
                     'LOCAL_LAYER_ORDER')
             if name==MLP_NAME:
                 require(proof['first']==step['receipt'][0]['first'],'LOCAL_MLP_AXIS')
