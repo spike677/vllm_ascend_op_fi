@@ -162,8 +162,12 @@ def review_declared(window):
         if name==text:
             row=pt.cycle(doc,window.views,grant,name,public,program,owners)
             pt.audit(doc(label+'-paired-base-idle'),window.views)
+            answers=[a for wave in row['waves'] for a in wave['answers']]
+            require(len(answers)==sum(map(len,cases.text_waves(name))) and row['triggered']
+                    and row['continued'] and row['changed_all_workers'],'DECLARED_TEXT_DELIVERY')
             row.update(variant=name,program=program,states_restored=row['state_restored'],
-                       restored_equal=[a==b for a,b in zip(entry['baseline'],entry['restored'],strict=True)])
+                       changed=[a['on_first'] is not None for a in answers],
+                       restored_equal=[a['off_first'] is None for a in answers])
         else:
             sites,proof=proofs[name]
             row=combined_review.cycle(doc,window.views,grant,specs[name],registry,owners,
