@@ -1,4 +1,4 @@
-"""Worker-local lifecycle for the two temporary row-9 bindings.
+"""Worker-local lifecycle for jointly bound temporary projections.
 
 The dedicated controller must hold admission closed and verify both scopes,
 the operation, all Workers, cache treatment and the global barrier. This
@@ -16,9 +16,11 @@ from .service_composite import BranchSpec, CompositePlan, CompositeSession
 
 
 class TemporaryProjection:
-    method = 'release_private'
-
     def __init__(self, branches):
+        from .service_combined_scope import temporary_contract
+        names = {b.target.scope.name for b in branches.values()}
+        require(len(names) == 1, 'COMBINED_SCOPE')
+        self.method = temporary_contract(names.pop())['recovery']
         self._bound = tuple((b.target, b.adapter) for b in branches.values())
 
     def check_entry(self, session):
@@ -28,6 +30,13 @@ class TemporaryProjection:
                         and b.target.inventory.cache is inv.cache and b.key is b.live is None
                         for b, (target, adapter) in zip(session.branches.values(), self._bound, strict=True)),
                 'COMBINED_ENTRY_DRIFT')
+
+    def install_context(self, session, label, key):
+        from contextlib import nullcontext
+        from .service_ep_capability import paired_activation
+        if label == 'expert':
+            return paired_activation(session.branches['qsa'], session.branches['expert'], key)
+        return nullcontext()
 
     def installed(self, session, key, operation):
         expert = session.branches['expert']
@@ -81,7 +90,10 @@ class CombinedSession(CompositeSession):
         spec = CONTRACTS[name]
         q, e = (b.target.inventory for b in branches.values())
         dispatch = expert.target.facts['dispatch']
-        require(name == expert.target.scope.name and not spec.persistent and spec.mode == 'saturation'
+        from .service_combined_scope import temporary_contract
+        operation = temporary_contract(name)
+        require(name == expert.target.scope.name and not spec.persistent
+                and dispatch['unit'] == operation['unit'] and dispatch['variant'] == spec.version
                 and dispatch['mode'] == spec.mode and dispatch['layer_axis'] == 'ep_stack.1'
                 and dispatch['recovery'] == 'temporary_packet' and e.placement is not None
                 and qsa.target.scope.ticket != expert.target.scope.ticket, 'COMBINED_SCOPE')

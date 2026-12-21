@@ -16,12 +16,12 @@ from fault_injection.b3.quant import same
 from fault_injection.b3.quant_squeeze import Span
 from fault_injection.b3.quant_squeeze_v2 import SqueezeV2
 from fault_injection.b3.service_dispatch_ops import checked_dispatch
+from fault_injection.b3.service_ep_capability import ep_reader_stack
 from fault_injection.b3.service_expert_w13 import digest
 from fault_injection.b3.service_moe import PREFIX
 from fault_injection.b3.service_projection import require
 from fault_injection.b3.service_projection_grouped import RoutedRows, ScaleRead
 from fault_injection.b3.service_reader_bindings import GMM, GMM_GATE
-from .service_ep_observer import MODULES, GROUP, RUNNER
 
 # Bound the per-step FP32 score copy and top-k working set, independently
 # of the service lifetime, retained trace and concurrent request count.
@@ -175,14 +175,14 @@ class ExpertScaleSession(GatherReads,SqueezeV2):
         self.inv.current(self.module.scope)
 
     def attach(self):
-        from fault_injection.b3.service_qsa_input import _digest
-        from vllm.distributed.parallel_state import get_dp_group
-        require(not self.pins and self.site.fused and self.dp is get_dp_group()
-                and list(self.dp.ranks)==self.group['dp'] and
-                all(_digest(sys.modules.get(k))==MODULES[k] for k in (GROUP,RUNNER,'vllm.v1.worker.gpu.model_runner')),
-                'EP_READER_STACK')
+        # Capability and live DP ownership are rechecked on every activation.
+        # Source bytes are provenance for this inventory, never a permit.
+        evidence = {} if not hasattr(self.inv, 'ep_sources') else None
+        ep_reader_stack(self, evidence=evidence)
         self.check_scope()
         self.check_pair()
+        if evidence is not None:
+            self.inv.ep_sources = evidence
         d=self.site.comm.token_dispatcher
         self.extra=sys.modules[PREFIX+'moe_comm_method']._EXTRA_CTX
         self._start_streams()
