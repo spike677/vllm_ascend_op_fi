@@ -50,6 +50,7 @@ def verify_sites(rows,owners,identities,name):
     role=spec.role
     first=rows[0]
     plan=first['dispatch']
+    roles.reviewed(plan,'q4',identities[0]['runtime']['text_type'])
     paths=roles.paths('q4',role,plan['axis'])
     require(paths and plan['paths']==list(paths) and plan['manifest']==roles.rules()[0]
             and len(plans(first))==len(operands(first))==len(paths)
@@ -119,6 +120,7 @@ class Inventory:
         self.points={}
         try:
             self.layers,self.kinds=roles.text_axis(runner,'q4')
+            self.review=roles.axis_review('q4',identity['runtime']['text_type'],self.kinds)
         except (AttributeError,KeyError,ValueError,RuntimeError,TypeError) as exc:
             self.errors={role:'TEXT_AXIS_UNVERIFIED '+str(exc)[:120] for role in (NORM,ROTARY)}
             return
@@ -163,6 +165,7 @@ class Inventory:
         modules=tuple(p[1] for p in points)
         target=modules[0] if len(modules)==1 else modules
         plan=dict(dispatch[0],paths=list(paths),axis=list(self.kinds),manifest=roles.rules()[0],
+                  geometry=self.review,
                   additional=dispatch[1:])
         facts=dict(rank=x['rank'],boot=x['boot'],site=display(paths),method=METHOD,role=role.key,
                    replica=ReplicaText.operands(target),dispatch=plan,ownership=geometry,upstream=diagnostics)
@@ -216,7 +219,8 @@ class Inventory:
         for name in names:
             try:
                 facts,_=self.target(name)
-                items[name]=dict(facts,candidate_only=True,reason='DP2_READ_ONLY')
+                items[name]=dict(facts,candidate_only=True,reason=(
+                    'LAYER_AXIS_UNVERIFIED' if self.review['different'] else 'DP2_READ_ONLY'))
             except (KeyError,ValueError,AttributeError,RuntimeError,TypeError) as exc:
                 items[name]=dict(candidate_only=False,reason=str(exc)[:180])
         return items
@@ -224,6 +228,7 @@ class Inventory:
     def resolve(self,name,boots):
         x=self.identity
         facts,module=self.target(name)
+        require(not self.review['different'],'LAYER_AXIS_UNVERIFIED')
         token=permit(name,facts['witness'],x['rank'],local_group(x),boots)
         return dict(facts,permit=token),module,ReplicaText
 

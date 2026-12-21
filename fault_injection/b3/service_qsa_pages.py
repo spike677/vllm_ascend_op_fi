@@ -40,28 +40,139 @@ def geometry(caches):
                 dtype=str(key.dtype))
 
 
-def distinct_pools(pools):
-    """Bound actual strided page spans, without reading KV values or walking all pages."""
+def _lanes(pair,recurrent):
+    for t in pair:
+        unit=t.element_size()
+        start=t.data_ptr()
+        pitch=t.stride(0)*unit
+        size=(t[0].numel() if recurrent else (PAGE-1)*t.stride(1)+t.shape[2]*t.shape[3])*unit
+        stop=start+(t.shape[0]-1)*pitch+size
+        require(start and pitch>0 and stop<=t.untyped_storage().data_ptr()+t.untyped_storage().nbytes(),
+                'CACHE_OUTSIDE_POOL')
+        yield t.device,start,stop,pitch,size
+
+
+def _intersects(a,b):
+    device,start,stop,pitch,size=a
+    other,left,right,step,length=b
+    if device!=other or stop<=left or start>=right:
+        return False
+    offset=(start-left)%pitch
+    return step!=pitch or not (length<=offset and offset+size<=pitch)
+
+
+def distinct_pools(pools, *, recurrent=False):
+    """Within one allocation group no two owners may share page lanes."""
     lanes=[]
     for pair in pools:
-        geometry(pair)
-        for t in pair:
-            unit=t.element_size()
-            start=t.data_ptr()
-            pitch=t.stride(0)*unit
-            size=((PAGE-1)*t.stride(1)+t.shape[2]*t.shape[3])*unit
-            stop=start+(t.shape[0]-1)*pitch+size
-            require(start and stop<=t.untyped_storage().data_ptr()+t.untyped_storage().nbytes(),
-                    'CACHE_OUTSIDE_POOL')
-            for device,left,right,step,length in lanes:
-                require(t.device==device,'CACHE_POOL_DEVICE')
-                if stop<=left or start>=right:
-                    continue
-                # Disjoint lanes in a common packed block are legal. Unproven
-                # intersections of unlike pitches cannot authorize writers.
-                offset=(start-left)%pitch
-                require(step==pitch and length<=offset and offset+size<=pitch,'CACHE_LAYER_OVERLAP')
-            lanes.append((t.device,start,stop,pitch,size))
+        if recurrent:
+            from .service_gdn import layout
+            layout(*pair)
+        else:
+            geometry(pair)
+        for lane in _lanes(pair,recurrent):
+            require(all(item[0]==lane[0] for item in lanes),'CACHE_POOL_DEVICE')
+            require(not any(_intersects(lane,item) for item in lanes),'CACHE_LAYER_OVERLAP')
+            lanes.append(lane)
+
+
+def shared_names(pools):
+    """Return just the owners needing a scheduler-group proof."""
+    by_name={name:tuple(_lanes(pair,recurrent)) for name,(pair,recurrent) in pools.items()}
+    shared=set()
+    earlier={}
+    for name,lanes in by_name.items():
+        for key,prior in earlier.items():
+            if any(_intersects(a,b) for a in lanes for b in prior):
+                shared.update((key,name))
+        earlier[name]=lanes
+    return shared
+
+
+def slab_partition(layout,groups,blocks,pools):
+    """Validate actual slot-relative offsets, including already sliced allocations."""
+    require(layout is not None and layout.num_blocks==blocks>1,'CACHE_SLAB_BLOCKS')
+    whole,conv,ssm=(layout.region(n) for n in ('r0','r1','r2'))
+    stride=whole.block_stride
+    require(stride==conv.block_stride==ssm.block_stride and whole.offset==conv.offset==0 and
+            0<conv.page_size_bytes<=ssm.offset and ssm.offset+ssm.page_size_bytes<=stride,'CACHE_SLAB_STRIDE')
+    slots={}
+    occupied=set()
+    plan={}
+    for name,(pair,recurrent) in pools.items():
+        owner=layout.owner(name)
+        group,slot=owner.group_id,owner.slot
+        require(owner.layer_name==name and type(group) is int and 0<=group<len(groups)
+                and type(slot) is int and 0<=slot<layout.slot_count
+                and [i for i,g in enumerate(groups) if name in g.layer_names]==[group]
+                and (group,slot) not in occupied,'CACHE_SLAB_OWNER')
+        occupied.add((group,slot))
+        first,second=pair
+        a,b=_lanes(pair,recurrent)
+        start=first.data_ptr()
+        require(first.device==second.device and len(first)==len(second) and len(first)%blocks==0,
+                'CACHE_SLAB_VIEW')
+        ratio=len(first)//blocks
+        if recurrent:
+            from .service_gdn import layout as state_layout
+            state_layout(*pair)
+            require(owner.role=='gdn' and ratio==1 and a[3]==b[3]==stride and
+                    a[4]<=conv.page_size_bytes and b[4]<=ssm.page_size_bytes and
+                    second.data_ptr()-start==ssm.offset,'CACHE_SLAB_STATE')
+        else:
+            geometry(pair)
+            require(owner.role=='qsa_main' and owner.spec.block_size==PAGE*ratio and
+                    a[3]==b[3]==a[4]+b[4] and ratio*a[3]==stride and
+                    second.data_ptr()-start==a[4],'CACHE_SLAB_MAIN')
+        base=(first.device,start)
+        require(slots.setdefault(slot,base)==base,'CACHE_SLAB_BASE')
+        plan[name]=[group,slot,ratio]
+    ordered=sorted(start for _,start in slots.values())
+    require(len({device for device,_ in slots.values()})==1 and
+            all(a+stride*blocks<=b for a,b in zip(ordered,ordered[1:])),'CACHE_SLAB_SLOT')
+    return plan
+
+
+def live_blocks(meta,bindings,blocks,counts):
+    """One read per distinct metadata object. Compare manager IDs, never kernel IDs."""
+    seen={}
+    groups={}
+    total=sum(counts)
+    for name,(group,ratio,side) in bindings.items():
+        main=meta[name]
+        aux=meta[side] if side else None
+        key=(id(main),id(aux),ratio)
+        if key not in seen:
+            require(main.num_actual_tokens==total,'CACHE_SLAB_ROWS')
+            if side:
+                require(aux.num_actual_tokens==total,'CACHE_SLAB_ROWS')
+                lengths=integers(aux.seq_lens[:len(counts)])
+                table=integers(main.block_table[:len(counts)])
+                pages=[]
+                for row,length,n in zip(table,lengths,counts,strict=True):
+                    end=(length+PAGE-1)//PAGE
+                    require(length>=n and len(row)>=end and all(0<p<blocks*ratio for p in row[:end]),
+                            'CACHE_SLAB_TABLE')
+                    pages.extend(p//ratio for p in row[:end])
+                require(len(lengths)==len(counts),'CACHE_SLAB_TABLE')
+            else:
+                require(main.num_spec_decodes==0 and main.num_decodes+main.num_prefills==len(counts),
+                        'CACHE_SLAB_DECODE')
+                # The optional checkpoint exporter writes additional state pages.
+                # The ordinary state vector cannot prove their ownership.
+                require(getattr(main,'checkpoint',None) is None,'CACHE_SLAB_CHECKPOINT_UNVERIFIED')
+                pages=integers(main.non_spec_state_indices_tensor)
+                require(len(pages)==len(counts) and len(set(pages))==len(pages),'CACHE_SLAB_STATES')
+            require(pages and all(type(p) is int and 0<p<blocks for p in pages),'CACHE_SLAB_PAGE')
+            seen[key]=tuple(pages)
+        require(groups.setdefault(group,seen[key])==seen[key],'CACHE_SLAB_GROUP')
+    used=set()
+    result={}
+    for group,pages in groups.items():
+        require(used.isdisjoint(pages),'CACHE_SLAB_COLLISION')
+        used.update(pages)
+        result[str(group)]=sorted(set(pages))
+    return result
 
 
 @dataclass(frozen=True)
