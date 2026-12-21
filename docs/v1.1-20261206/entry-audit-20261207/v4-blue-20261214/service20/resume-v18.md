@@ -1,5 +1,11 @@
 # 跨会话接续
 
+## 2026-12-21 22:41 · qprod206x 正常退窗并核清边界
+
+[增量索引](qprod206x-index.json) · [原件复核](qprod206x-review.json) · [41 行记录](declared-blue-41.csv)。dev206 产品 ed8c04d9d，0.5.0.dev2026122127，wheel 2477adb4ca32a86cc05c57e83262f4c1f743f4f92c53de4ceea96e9922294f16，客户端 f6c6f7b8，外置清单 d4ae4a8f，同代双引擎 Q4 DP2×TP1/EP2。124 卡 2/5 守卫 22:24:34 至 22:38:34，停止其他任务 0。22:38:46 卡均 OK，无计算、句柄、端口及测试容器残留。原件 `.codex-tmp/dcat-blue-1215-service-qprod206x/evidence.tar.gz` SHA256 827a88bbeb44cd425656d6c02bdb689414a99f6a17e8ab959fffacb1d9dc9b35。
+
+三行四变体 8/8 双入口按实际适用范围持续消费、全员恢复及审计。首次离线 DECLARED_TEXT_DELIVERY 保留。第 6 行 dcat 的长题只调度至引擎 0，注册表只在 1。三波每波各 40 个跨界位置，十层各 40 次，另一组短题与空步无误写。两入口分别 `changed_all_workers=false`，不能声称每入口双侧均有越界。清理后同输出 5/5、5/5。第 22 行 5/6、6/6。第 30 行偏高 6/6、5/6，偏低 6/6、6/6。输出差异不归因。下一步 dev207 仅第 14、15、40 行单独预检与许可，四卡及真实 ELF 待验，2/21 联合只读。
+
 ## 2026-12-21 22:22 · qprod205x 退窗及共享尺度复核
 
 [增量索引](qprod205x-index.json) · [八轮回放](qprod205x-review.json) · [41 行当前范围](declared-blue-41.csv)。dev204 冻结包与回执未变。dev205 为独立增量，产品 081a185cd、版本 0.5.0.dev2026122126、wheel 0cd77dc4adc13b0bd7ab2201009d32f1fc566e602f84acbc75a62add5baee945。客户端 f6c6f7b8、同一外置清单 d4ae4a8f，完整摘要和安装身份见索引。真实 Q4 单 API、DP2×TP1/EP2、无历史任务名。第 10 行批共享与单行放大分别验，第 31、37 行各一项。dcat 和蓝区注册表共 8/8 轮持续实收、清理与全组审计通过。21:46:32 至 22:11:43 守卫自动退窗，未停止其他容器。22:11:54 卡 2/5 健康空闲、无句柄和端口残留。原件 .codex-tmp/dcat-blue-1215-service-qprod205x/evidence.tar.gz，SHA256 14267de1fb4021b6ef2ee387edc3ac45d3b98548ec0e48acbbd6343be016cabe。
