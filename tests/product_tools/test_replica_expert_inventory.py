@@ -123,7 +123,10 @@ class Diagnostics(unittest.TestCase):
             self.assertEqual(info['registry']['registered']['ALLGATHER']['method'],'SimpleNamespace')
             self.assertIsNone(info['actual_dispatch'])
         with patch.dict(sys.modules,{key:obj}), patch.object(moe, '_digest',return_value='changed'):
-            self.assertIsNone(observe(run,identity)['registry']['registered'])
+            info = observe(run,identity)
+            self.assertFalse(info['registry']['source_matches_registration'])
+            self.assertEqual(set(info['registry']['registered']),{v.name for v in types})
+            self.assertIsNone(info['actual_dispatch'])
 
     def test_prepare_config_and_expert_config_can_disagree(self):
         for model,width in [('q4',1),('q4',2),('v41',8)]:
@@ -181,6 +184,18 @@ class Diagnostics(unittest.TestCase):
             def align():
                 return allgather_layout(ident,observe(run,ident))
             self.assertFalse(align()['same_config'])
+            self.assertEqual(align()['upstream_unverified'], [])
+            with patch.object(moe, '_digest', return_value='9'*64):
+                info=observe(run,ident)
+                result=allgather_layout(ident,info)
+                self.assertEqual(result['upstream_unverified'],[key,stage])
+                self.assertFalse(result['dispatch_proven'] or result['consumption_proven'])
+                info['registry']['registered']['ALLGATHER']['prepare']['name']='Other'
+                with self.assertRaisesRegex(ValueError,'UNPROVEN_PREPARE'):
+                    allgather_layout(ident,info)
+                info['registry']['registered']=None
+                with self.assertRaisesRegex(ValueError,'UNPROVEN_REGISTRY'):
+                    allgather_layout(ident,info)
             for name,value,why in [('ep_rank',0,'EXPERT_OWNER_LAYOUT'), ('dp_rank',1,'EXPERT_OWNER_LAYOUT'),
                                    ('sp_size',2,'UNPROVEN_SP'), ('is_sequence_parallel',None,'UNPROVEN_SP')]:
                 with patch.object(prepare.moe_config,name,value),self.assertRaisesRegex(ValueError,why):

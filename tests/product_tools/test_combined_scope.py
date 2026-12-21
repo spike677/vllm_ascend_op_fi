@@ -58,7 +58,7 @@ def pair(rig, rank, digest, plan, comm):
     with patch.object(qsa, 'runner_signature', return_value=seed.signature):
         a = qsa.Inventory(runner, identity, cache, seed.ops, names=qsa.TRANSIENT)
     with patch.multiple(ep, unsharded=lambda *a: True, shape=lambda m: (cfg.num_experts, 0, cfg.hidden_size),
-                        sources=lambda *a: {}, SOURCES={}, dimensions=lambda *a, **k: None,
+                        dimensions=lambda *a, **k: None,
                         inspect_path=lambda *a: comm):
         b = ep.Inventory(runner, identity, cache, seed.ops, names=ep.EP_ALL,
                          ep_reader=NS(layer_scope=True, column_packets=columns), ep_layers=True)

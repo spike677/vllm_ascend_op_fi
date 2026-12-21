@@ -36,13 +36,21 @@ class ServiceScope(IsolatedAsyncioTestCase):
         self.assertEqual(bound_locations({},3),[])
         self.assertEqual(bound_locations(dict(site='lm_head'),3),[dict(name='lm_head')])
 
+    def test_tp_local_sum_is_not_a_projection_or_int8_transport(self):
+        from fault_injection.b3.service_catalogue import TP_NAME
+        desc = describe(TP_NAME,'q4')
+        view = location(desc,[dict(targets=[dict(name='model.layers.3.self_attn.o_proj')])])
+        self.assertIn('TP 数据求和前的本秩量化',view)
+        self.assertIn('1 层',view)
+        self.assertNotIn('INT8 传输',view)
+
     def test_qsa_partial(self):
         picked = [reader(layer) for layer in (3,11,19,27,39)]
         selected = selection(picked)
         paths = [p[k] for p in picked for k in ('qkv','index')]
         selected['bound_paths'] = tuple(paths)
         identity = dict(rank=3,runtime=dict(model_role='qkv'))
-        service = NS(environment=lambda *args:dict(state='available_unvalidated',environment_sha256='d'*64))
+        service = NS(current=None,members=(3,),environment=lambda *args:dict(state='available_unvalidated',environment_sha256='d'*64))
         before = deepcopy(selected)
         value = Controller.metadata(service,identity,WEIGHT,selected)
         self.assertEqual(selected,before)

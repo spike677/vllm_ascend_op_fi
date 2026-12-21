@@ -164,10 +164,14 @@ class CommandGrammar(unittest.TestCase):
                                    lambda s: s['active_key']['key'].__setitem__(2,0),
                                    lambda s: s['ranks'].pop(),
                                    lambda s: s['ranks'][2]['value'].update(owner='former'),
+                                   lambda s: s['ranks'][0]['value']['recipe'].update(execution_scope='joint_scales'),
+                                   lambda s: s['ranks'][1]['value']['recipe'].update(counts_as_online_clean=True),
                                    lambda s: s['ranks'][3]['value']['recipe'].pop('recovery')):
                         snapshot = self.snapshot(name)
                         for member in snapshot['ranks']:
-                            member['value']['recipe']['recovery'] = 'RESTART_REQUIRED'
+                            member['value']['recipe'].update(recovery='RESTART_REQUIRED',
+                                                          counts_as_online_clean=False,
+                                                          execution_scope='all_routed_w4_only')
                         change(snapshot)
                         calls = []
                         def transport(action, payload):

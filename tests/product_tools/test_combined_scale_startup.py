@@ -134,6 +134,13 @@ class ScaleStartup(unittest.TestCase):
             self.assertEqual(summary['execution_scope'], 'joint_codes')
             self.assertEqual(summary['linear_fields'], 20)
             self.assertEqual(summary['expert_layers'], 40)
+            if verb == 'show':
+                for item in result['ranks']:
+                    recipe = item['value']['recipe']
+                    self.assertEqual(recipe['execution_scope'], summary['execution_scope'])
+                    self.assertEqual(recipe['recovery'], summary['recovery'])
+                    for role in ('linear', 'routed'):
+                        self.assertEqual(recipe['physical_operands'][role], summary['variant'][role])
             self.assertEqual(summary['variant']['routed']['gain'], 6)
             self.assertEqual(summary['variant']['linear']['gain'], 96)
             self.assertFalse(summary['executable'] or summary['restart_authorized'])

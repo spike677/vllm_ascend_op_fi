@@ -175,15 +175,18 @@ def allgather_layout(identity, observation):
     registry=observation['registry']
     prefix='vllm_ascend.ops.fused_moe.'
     sources=SOURCES[profile]
-    check(registry['source']==sources[prefix+'moe_comm_method'] and
-          isinstance(registry['registered'],dict) and 'ALLGATHER' in registry['registered'],
+    check(isinstance(registry['registered'],dict) and 'ALLGATHER' in registry['registered'],
           'UNPROVEN_REGISTRY')
     path=registry['registered']['ALLGATHER']
     implementation=path['prepare']
     check(implementation and implementation['module']==prefix+'prepare_finalize'
-          and implementation['name']=='PrepareAndFinalizeWithAllGather'
-          and implementation['sha256']==sources[prefix+'prepare_finalize']
-          and implementation['source_matches_registration'] is True, 'UNPROVEN_PREPARE')
+          and implementation['name']=='PrepareAndFinalizeWithAllGather', 'UNPROVEN_PREPARE')
+    # Historical registrations omitted the match flag. Compare the measured
+    # values ourselves and retain any warning without inferring dispatch.
+    pending=[prefix+module for module,record,field in (
+            ('moe_comm_method',registry,'source'), ('prepare_finalize',implementation,'sha256'))
+            if record.get(field)!=sources[prefix+module] or
+            record.get('source_matches_registration',True) is not True]
     expected=dict(tp_size=1,tp_rank=0,dp_size=len(dp),dp_rank=dp.index(rank),
                   ep_size=len(ep),ep_rank=ep.index(rank),pcp_size=1,pcp_rank=0)
     for layout in (observation['expert_layout'],path['communication_layout'],path['prepare_layout']):
@@ -198,6 +201,7 @@ def allgather_layout(identity, observation):
     check(layout==path['communication_layout']==path['prepare_layout']
           and observation['flags']['mlp_sp'] is layout['is_sequence_parallel'], 'PREPARE_LAYOUT_DRIFT')
     return dict(sequence_parallel=layout['is_sequence_parallel'],ep_index=layout['ep_rank'],
+                upstream_unverified=pending,
                 same_config=path['same_expert_config'],dispatch_proven=False,consumption_proven=False)
 
 

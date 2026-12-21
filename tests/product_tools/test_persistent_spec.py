@@ -12,6 +12,41 @@ from fault_injection.b3.service_persistent_spec import (
 
 
 class PersistentSpecifications(unittest.TestCase):
+    def test_recovery_is_specific_to_the_bound_scope(self):
+        from types import SimpleNamespace as NS
+        from dcatpfi_tools.service_control import site_recipe
+        from fault_injection.b3.service_persistent_spec import command_recovery
+        from fault_injection.b3.service_catalogue import describe, VOCAB_NAME, VOCAB
+        self.assertEqual(describe(VOCAB_NAME, 'q4')['restore'], VOCAB.restore)
+        for name in (WEIGHT_NAME, SCALE_NAME):
+            spec = persistent_spec(name)
+            unbound = site_recipe(NS(), name, {}, {})
+            self.assertNotIn('快照', unbound['restore'] + unbound['metric'])
+            self.assertNotIn('recovery', unbound)
+            local = site_recipe(NS(snapshot_names=(name,)), name, {}, dict(site='bounded'))
+            self.assertEqual(local['recovery'], 'BOUNDED_SNAPSHOT')
+            self.assertIn('快照', local['restore'])
+            summary = dict(name=name, execution_scope=spec.execution_scope, variant=spec.describe(),
+                           recovery='RESTART_REQUIRED', executable=False, restart_authorized=False)
+            bound = NS(combined_by_name={name:summary})
+            recipe = site_recipe(bound, name, {}, {})
+            self.assertEqual(recipe['recovery'], spec.describe()['recovery'])
+            self.assertFalse(recipe['counts_as_online_clean'])
+            self.assertEqual(recipe['physical_operands']['linear']['gain'], spec.linear.gain)
+            self.assertEqual(recipe['physical_operands']['routed']['gain'], spec.routed.gain)
+            if name == WEIGHT_NAME:
+                self.assertIn('INT4', recipe['relation'])
+                self.assertIn('INT8', recipe['relation'])
+            for field, value in (('execution_scope','all_routed_w4_only'),('executable',True),
+                                 ('recovery','BOUNDED_SNAPSHOT'),('variant',{})):
+                with patch.dict(summary, {field:value}), self.assertRaisesRegex(RuntimeError,'COMBINED_SCALE_RECIPE'):
+                    site_recipe(bound, name, {}, {})
+            for resident,snapshot in ((False,False),(True,True)):
+                with self.assertRaisesRegex(ValueError,'PERSISTENT_RECOVERY'):
+                    command_recovery(name,resident=resident,snapshot=snapshot)
+            self.assertEqual(command_recovery(spec.routed.name,resident=True,snapshot=False),
+                             recipe['recovery'])
+
     def test_reviewed_names_and_encoding_specific_code_parameters(self):
         spec = persistent_spec(WEIGHT_NAME)
         self.assertEqual((spec.row, spec.public, spec.mode, spec.unit),
