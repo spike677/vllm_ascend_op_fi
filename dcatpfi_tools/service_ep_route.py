@@ -410,7 +410,7 @@ def review_routes(owners,placement,records,*,operation,layer,step,name,k):
     return dict(details,**join)
 
 
-def route_packets(reports,placement,group,*,k,epoch,mode,owners,name):
+def route_packets(reports,placement,group,*,k,epoch,mode,owners,name,layer=0,path=None):
     """Attribute changes after complete cross-engine evidence, never by rank totals."""
     require(tuple(group)==owners.members and tuple(owners.ep)==placement.members
             and len(group)==len(reports) and mode==CONTRACTS[name].mode and
@@ -418,7 +418,7 @@ def route_packets(reports,placement,group,*,k,epoch,mode,owners,name):
     if any('stream' in r for r in reports):
         from fault_injection.b3.service_expert_join import stream_join
         return stream_join(reports,placement,group,k,lambda selected:route_packets(
-                selected,placement,group,k=k,epoch=epoch,mode=mode,owners=owners,name=name),
+                selected,placement,group,k=k,epoch=epoch,mode=mode,owners=owners,name=name,layer=layer,path=path),
                 mode=mode,owners=owners)
     n=reports[0]['steps']
     require(natural(n) and all(r['pending_join'] is True and r['epoch']==epoch and
@@ -427,11 +427,12 @@ def route_packets(reports,placement,group,*,k,epoch,mode,owners,name):
             for r in reports),'EP_ROUTE_PENDING')
     joins=[]
     for step,records in enumerate(zip(*(r['records'] for r in reports),strict=True),1):
-        require(all(r['path']==records[0]['path'] and r['path'].endswith('.0.mlp.experts.routed_experts')
+        require(all(r['path']==records[0]['path'] and (
+                    r['path']==path if path is not None else layer==0 and r['path'].endswith('.0.mlp.experts.routed_experts'))
                     and r['producer'] in ('_apply_router_linear','_compute_router_logits')
                     and r['local_join'] in ('shared_output_gate','add','foreach') and
                     _digest(r['mlp']) for r in records),'EP_ROUTE_READER')
-        joins.append(review_routes(owners,placement,records,operation=epoch,layer=0,step=step,name=name,k=k))
+        joins.append(review_routes(owners,placement,records,operation=epoch,layer=layer,step=step,name=name,k=k))
     results=[]
     for index,(rank,report) in enumerate(zip(group,reports,strict=True)):
         engine=index//len(owners.tp[0])
@@ -455,3 +456,45 @@ def route_packets(reports,placement,group,*,k,epoch,mode,owners,name):
             domain_sha256=fingerprint(joins),change_unit='probability' if name==OVERFLOW_NAME else 'score_row',
             selection_change_proven=False,final_effect_proven=False))
     return results
+
+def route_layers(reports,placement,group,*,k,epoch,mode,owners,name,paths):
+    """Join each actual layer, retaining a single scheduler axis for all selection domains."""
+    from collections import Counter
+    from fault_injection.b3.service_expert_layers import layer_prefix,layer_reports
+    from fault_injection.b3.service_expert_binding import FILTER
+    require(tuple(group)==owners.members and len(group) in (2,4),'EP_ROUTE_GROUP')
+    suffix=FILTER['module_glob']
+    require(all(p.endswith('.'+suffix.replace('*.',str(i)+'.')) for i,p in enumerate(paths)),
+            'EP_ROUTE_PATHS')
+    decoded,common=layer_prefix(reports,group,epoch,paths,width=len(owners.members),paged=False)
+    summaries=[{} for _ in group]
+    changes=[0]*common
+    valid=[row['valid_rows'] for row in decoded[0][0][:common]]
+    for layer,path in enumerate(paths):
+        columns=[entries[layer][:common] for entries in decoded]
+        selected=layer_reports(reports,layer,columns,common)
+        joined=route_packets(selected,placement,group,k=k,epoch=epoch,mode=mode,
+                             owners=owners,name=name,layer=layer,path=path)
+        # The selector is replicated. Its per-domain changes are already
+        # deduplicated by review_routes; never multiply by EP or TP width.
+        for i,n in enumerate(joined[0]['domain_changes']):
+            changes[i]+=n
+        for dst,p in zip(summaries,joined,strict=True):
+            dst[path]={key:p[key] for key in ('attempts','readers','active_pairs','from_peer',
+                         'remote_to_idle','active_steps','changed_steps','domain_changes','domain_sha256',
+                         'change_unit','selector_reads','dispatch_steps','orders_sha256') if key in p}
+    result=[]
+    for report,ledger in zip(reports,summaries,strict=True):
+        counts=Counter()
+        for item in ledger.values():
+            counts.update(item['attempts'])
+        totals={k:sum(item.get(k,0) for item in ledger.values()) for k in (
+            'readers','active_pairs','from_peer','remote_to_idle','selector_reads','dispatch_steps')}
+        steps={k:sorted({s for item in ledger.values() for s in item[k]})
+               for k in ('active_steps','changed_steps')}
+        result.append(dict(report,pending_join=False,by_path=ledger,attempts=dict(counts),
+            retained_steps=len(report['records']),replayed_steps=common,sample_complete=common==report['steps'],
+            valid_tokens=valid,domain_changes=changes,change_unit=ledger[paths[0]]['change_unit'],
+            domain_sha256=fingerprint([(path,ledger[path]['domain_sha256']) for path in paths]),
+            selection_change_proven=False,final_effect_proven=False,**steps,**totals))
+    return result

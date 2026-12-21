@@ -268,7 +268,7 @@ class PairedControl:
                 return reject('COMBINED_PARTIAL_SELECTION')
         elif producers() and action=='enable':
             impl=projection_adapter()
-            FILTER=impl.W13_FILTER if w13_trial() else impl.EP_FILTER if ep_packets() and not ep_layers() else impl.FILTER
+            FILTER=impl.W13_FILTER if w13_trial() else impl.EP_FILTER if ep_packets() and not (ep_layers() or ep_routes()) else impl.FILTER
             if dp_persistent() and type(payload) is dict and payload.get('name') in impl.WEIGHTS:
                 FILTER=impl.weight_filter(self.weight_layers)
             if type(payload) is not dict or payload.get('target_filter')!=FILTER:
@@ -439,6 +439,7 @@ class PairedControl:
         self.ep_snapshots=ep_w13()
         self.ep_temporary=ep_packets()
         self.ep_routing=ep_routes()
+        self.route_axis=projection_adapter().ROUTE_AXIS if self.ep_routing else None
         self.ep_layers=ep_layers()
         self.combined=combined()
         self._combined_scope=scope() if self.combined else ()
@@ -554,7 +555,12 @@ class PairedControl:
                 epoch=fingerprint([self.current['key'],self.held[0]['operation'],self.layout.identity])
                 opts = {}
                 if getattr(self,'ep_routing',False):
-                    from .service_ep_route import route_packets as packets
+                    require(not getattr(self,'ep_layers',False),'EP_ROUTE_CONFLICT')
+                    if getattr(self,'route_axis',None):
+                        from .service_ep_route import route_layers as packets
+                        opts.update(paths=self.layer_paths)
+                    else:
+                        from .service_ep_route import route_packets as packets
                     opts.update(owners=self.owners,name=self.current['name'])
                 elif len(self.members) != 2:
                     from fault_injection.b3.service_expert_join import GatherColumns
@@ -708,7 +714,7 @@ class PairedControl:
                 if getattr(self,'ep_snapshots',False) or getattr(self,'ep_temporary',False):
                     from fault_injection.b3.service_expert_replica import verify, verify_inputs
                     ordered=[records[r] for r in self.members]
-                    layout=verify_inputs(ordered,self.owners,name,layered=ep_layers()) if ep_packets() else verify(ordered,self.owners)
+                    layout=verify_inputs(ordered,self.owners,name,layered=ep_layers() or ep_routes()) if ep_packets() else verify(ordered,self.owners)
                     grants={permit(name,x['witness'],r,self.members,self.boots) for r,x in records.items()}
                     require(len(grants)==1 and all(x['permit'] in grants for x in ordered),'EP_TRIAL_DRIFT')
                     sites[name]=dict(site=ordered[0]['site'],permit=grants.pop(),
@@ -997,7 +1003,7 @@ class PairedControl:
             sites=[ev['discovery'][str(rank)] for rank in self.members]
             if paired_producers:
                 sites=[s['expert'] for s in sites]
-            placement=verify_inputs(sites,self.owners,name,layered=ep_layers())
+            placement=verify_inputs(sites,self.owners,name,layered=ep_layers() or ep_routes())
             ev['placement']=placement.identity
         async def barrier(phase,label,*,prepared=None):
             start=time.monotonic_ns()
@@ -1182,7 +1188,7 @@ class PairedControl:
             self.held=prepared if armed else None
             self.layout=placement if armed else None
             self.topk=sites[0]['dispatch']['k'] if armed else None
-            if getattr(self,'ep_layers',False):
+            if getattr(self,'ep_layers',False) or getattr(self,'route_axis',None):
                 self.layer_paths=tuple(sites[0]['dispatch']['paths']) if armed else None
         if paired_producers and armed:
             from .service_combined import joined_status

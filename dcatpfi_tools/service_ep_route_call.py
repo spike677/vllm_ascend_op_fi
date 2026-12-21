@@ -16,7 +16,8 @@ from .service_ep_frames import frame_for, RUNNER
 from .service_ep_gather_step import schedule, _hash
 from .service_ep_scale import local_extent,step_layout
 from .service_ep_route import GatherRoute
-from .service_ep_temporary import PacketSession
+from .service_ep_temporary import PacketSession, LayerSession
+from fault_injection.b3.service_expert_binding import ROUTE_AXIS
 
 
 def local_schedule(frame,runner,capacity):
@@ -53,6 +54,12 @@ class GatherEdges:
     is wrapped once, no matter how many declared layers use the process group.
     Only a concrete adapter can choose an operand before the original call.
     """
+    def _at_site(self,site,fn,base,*args,**kwargs):
+        if self.thread==threading.get_ident() and self.site is not site:
+            self.fail(ValueError('EP_ROUTE_FOREIGN_LAYER'))
+            return base(*args,**kwargs)
+        return self.observe(fn,base,*args,**kwargs)
+
     def bind_mlp(self,site,enter):
         mlp=self.inv.cache.model.get_submodule(self.inv.cache.prefix+'.'+str(site.layer)).mlp
         run=mlp.experts
@@ -62,13 +69,13 @@ class GatherEdges:
                 and run.routed_scaling_factor==1,'EP_ROUTE_TARGET')
         self._bind(mlp,'forward',enter)
         for name in ('_apply_router_linear','_compute_router_logits'):
-            self._bind(run,name,partial(self.observe,self.gate))
-        self._bind(expert.router,'_compute_routing',partial(self.observe,self.selector))
-        self._bind(run,'_combine_shared_and_routed_output',partial(self.observe,self.join))
-        self._bind(run,'_maybe_reduce_final_output',partial(self.observe,self.tail))
+            self._bind(run,name,partial(self._at_site,site,self.gate))
+        self._bind(expert.router,'_compute_routing',partial(self._at_site,site,self.selector))
+        self._bind(run,'_combine_shared_and_routed_output',partial(self._at_site,site,self.join))
+        self._bind(run,'_maybe_reduce_final_output',partial(self._at_site,site,self.tail))
         if run._shared_gate_add_enabled:
             require(len(self.group['tp'])==1,'EP_ROUTE_GATE_BRANCH')
-            self._bind(run.ascend_shared_experts,'_apply_output_gate',partial(self.observe,self.gate_add))
+            self._bind(run.ascend_shared_experts,'_apply_output_gate',partial(self._at_site,site,self.gate_add))
         if len(self.group['tp'])==2:
             group=run.moe_config.tp_group
             require(tuple(group.ranks)==tuple(self.group['tp']) and group is not self.dp,'EP_ROUTE_TP_GROUP')
@@ -78,7 +85,7 @@ class GatherEdges:
             require(self.team is group,'EP_ROUTE_TP_REBOUND')
             if run._should_reduce_routed_before_combine():
                 shared=run.ascend_shared_experts
-                self._bind(shared,'_finalize_local_dp_output',partial(self.observe,self.shared_finalize))
+                self._bind(shared,'_finalize_local_dp_output',partial(self._at_site,site,self.shared_finalize))
                 if not self.shared_registered:
                     self._bind(group,'all_gather',partial(self.observe,self.shared_collect))
                     self.shared_registered=True
@@ -348,3 +355,22 @@ class RouteSession(GatherEdges,PacketSession):
         self.records.append(receipt)
         self.completed+=1
         self.local_tokens=None
+
+class RouteLayers(LayerSession,RouteSession):
+    """Reuse the step, reader and cleanup machinery with independent route decisions."""
+    axis=ROUTE_AXIS
+
+    def bind_layers(self):
+        self.team=None
+        self.shared_registered=False
+        self.targets=tuple(self.bind_mlp(site,partial(self.visit,i))
+                           for i,site in enumerate(self.sites))
+
+    def source(self,frame):
+        self.moe=self.targets[self.cursor]
+        require(self.moe.routed_experts is self.site.module and
+                (self.team is None or (self.moe.moe_config.tp_group is self.team and
+                 tuple(self.team.ranks)==tuple(self.group['tp']))) and
+                self.pages is not None and self.pages.capacity==self.inv.identity['capacity'],
+                'EP_ROUTE_LAYER_TARGET')
+        return super().source(frame)

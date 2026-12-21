@@ -39,6 +39,7 @@ EP_ALL=EP_INPUTS+EP_SHARED
 EP_PREVIOUS=tuple(n for n in EP_INPUTS if CONTRACTS[n].mode=='previous')
 ROUTE_NAMES=(OVERFLOW_NAME,ROUTING_NAME)
 ROUTE_METHOD='W4AllGatherRouting'
+ROUTE_AXIS='ep_routes.1'
 EP_TRIAL_SCOPES=(EP_INPUTS,EP_SHARED,EP_ALL,EP_PREVIOUS,ROUTE_NAMES)
 
 
@@ -181,7 +182,8 @@ class Inventory(LinearInventory):
                 'GROUP_PROFILE')
         ep_input=ep_reader is not None and not persistent
         require(type(ep_layers) is bool and ep_layers is bool(getattr(ep_reader,'layer_scope',False))
-                and (not ep_layers or observer or ep_input and names==EP_ALL),'GROUP_LAYER_SCOPE')
+                and (not ep_layers or observer or ep_input and names==EP_ALL or routing and
+                     getattr(ep_reader,'axis',None)==ROUTE_AXIS),'GROUP_LAYER_SCOPE')
         local=persistent or (ep_input and not ep_layers)
         selected=W13_FILTER if persistent else EP_FILTER if local else FILTER
         self.site=cache.prefix+'.'+selected['module_glob']
@@ -274,7 +276,7 @@ class Inventory(LinearInventory):
                 if ep_layers:
                     require(n>1 and all(x.comm is layers[0].comm for x in layers),
                             'GROUP_EP_LAYER_TRANSPORT')
-                    common.update(layer_axis='ep_stack.1',layers=list(ids))
+                    common.update(layer_axis=ROUTE_AXIS if routing else 'ep_stack.1',layers=list(ids))
                     if packets:
                         common.update(column_return='dp_tp.1')
                 common.update(domain='allgather_source_to_local_slot.1',recovery='temporary_packet')

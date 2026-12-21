@@ -135,9 +135,9 @@ def verify_inputs(records,owners,name,*,layered=False):
     from .service_projection_plan import UNITS
     from .service_reader_bindings import grouped_readers
     table=owners.expert_placement(records)
-    from .service_expert_binding import ROUTE_NAMES, ROUTE_METHOD, routing_reader
+    from .service_expert_binding import ROUTE_NAMES, ROUTE_METHOD, ROUTE_AXIS, routing_reader
     routing=name in ROUTE_NAMES
-    require(name in EP_INPUTS+EP_SHARED or routing and not layered,'EP_INPUT_NAME')
+    require(name in EP_INPUTS+EP_SHARED or routing,'EP_INPUT_NAME')
     spec=CONTRACTS[name]
     info=records[0]['dispatch']
     if routing:
@@ -155,7 +155,8 @@ def verify_inputs(records,owners,name,*,layered=False):
         layers=info['layers']
         require(len(layers)>1 and layers==list(range(len(layers)))
                 and all(type(i) is int for i in layers)
-                and info.get('layer_axis')=='ep_stack.1' and site.endswith('.'+FILTER['module_glob'])
+                and info.get('layer_axis')==(ROUTE_AXIS if routing else 'ep_stack.1')
+                and site.endswith('.'+FILTER['module_glob'])
                 and info['paths']==[site.replace('*.',str(i)+'.') for i in layers],
                 'EP_STACK_TARGETS')
     else:

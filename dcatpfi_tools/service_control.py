@@ -158,7 +158,18 @@ def site_recipe(controller, name, identity, selected):
         check(name in ROUTE_NAMES and result.get('role')==spec.role.key
               and identity['runtime'].get('model_role')=='qkv','SERVICE_READER_ROLE')
         route=routing_reader(spec)
-        check(result['consumer']==route['consumer'] and readers==grouped_readers([True]),
+        count=1
+        if getattr(controller,'route_axis',None):
+            if selected is controller.current:
+                count=len(controller.layer_paths)
+            else:
+                group=selected.get('discovery',{})
+                paths=group[str(controller.members[0])]['dispatch']['paths']
+                check(all(row['dispatch'].get('layer_axis')==controller.route_axis and
+                          row['dispatch']['paths']==paths for row in group.values()),'SERVICE_ROUTE_AXIS')
+                count=len(paths)
+            check(count>1,'SERVICE_ROUTE_AXIS')
+        check(result['consumer']==route['consumer'] and readers==grouped_readers([True]*count),
               'SERVICE_ROUTE_READERS')
         if selected is controller.current:
             check(selected['name']==name and controller.pinned['site']==site

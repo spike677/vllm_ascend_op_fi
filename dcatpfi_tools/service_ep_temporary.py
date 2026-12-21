@@ -195,6 +195,7 @@ class LayerSession(LayerHooks,PacketSession):
     """A single dispatcher hook for all declared sites sharing that object."""
     page_class = StepPages
     layer_scope = True
+    axis = 'ep_stack.1'
 
     def __init__(self, runner, target, ops, spec, *, measure):
         super().__init__(runner, target, ops, spec, measure=measure)
@@ -202,7 +203,7 @@ class LayerSession(LayerHooks,PacketSession):
         self.paths = [s.path for s in self.sites]
         dispatch = target.facts['dispatch']
         require(len(self.sites) > 1 and self.paths == dispatch['paths']
-                and dispatch['layer_axis'] == 'ep_stack.1'
+                and dispatch['layer_axis'] == self.axis
                 and all(s.fused and s.comm is self.site.comm
                         and s.module.moe_config.dp_group is self.dp for s in self.sites),
                 'EP_LAYER_DISPATCH')
