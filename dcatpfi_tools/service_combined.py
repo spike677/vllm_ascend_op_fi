@@ -284,9 +284,25 @@ def selection(controller, records, name=None):
                              missing=census['missing']))
 
 
+def _verify_readbacks(rows, sites, owners):
+    from fault_injection.b3.service_qsa_replicas import verify_copies
+    snapshots = []
+    for row in rows:
+        rank = row['rank']
+        target = sites[str(rank)]['qsa']
+        branch = row['branches']['qsa']
+        raw = branch['unmodified']
+        layout = target['dispatch']['operand_layout']
+        require(branch.get('scope') == target['ticket']
+                and all(type(raw.get(k)) is int and raw[k] > 0 for k in ('count', 'bytes'))
+                and {k: raw.get(k) for k in ('count', 'bytes', 'layout')} == layout,
+                'COMBINED_READBACK_LAYOUT')
+        snapshots.append(dict(branch, rank=rank, boot=row['boot']))
+    verify_copies(snapshots, owners)
+
+
 def verify_prepared(rows, sites, owners, name=None, *, plan=None, profile=None):
     """Check replicated QSA data and rank-local expert shards, never compare one to the other."""
-    from fault_injection.b3.service_qsa_replicas import verify_copies
     from fault_injection.b3.service_expert_binding import prepared_shards
     def branch(label):
         return [dict(r['branches'][label], rank=r['rank'], boot=r['boot']) for r in rows]
@@ -298,7 +314,7 @@ def verify_prepared(rows, sites, owners, name=None, *, plan=None, profile=None):
     (plan or expected).check(rows, 'COMBINED_DRAIN')
     require(all(v['ready'] is True for r in rows for v in r['branches'].values()), 'COMBINED_DRAIN')
     if 'qsa' in expected.roles:
-        verify_copies(branch('qsa'), owners)
+        _verify_readbacks(rows, sites, owners)
     args = dict(route_owners=owners, column_name=name) if len(owners.tp[0]) > 1 else {}
     require(prepared_shards(branch('expert'), {r: s['expert'] for r, s in sites.items()},
                             owners.members, **args), 'COMBINED_EXPERT_SHARDS')
@@ -337,6 +353,8 @@ def finish(controller, applied):
     require(plan == expected, 'COMBINED_PLAN_DRIFT')
     plan.check(controller.held, 'COMBINED_CLEAN_OWNER')
     plan.check(applied, 'COMBINED_CLEAN_OWNER')
+    if 'qsa' in expected.roles:
+        _verify_readbacks(controller.held, controller.active_discovery, controller.owners)
     for row, original in zip(applied, controller.held, strict=True):
         for label, proof in row['branches'].items():
             require_idle(proof)

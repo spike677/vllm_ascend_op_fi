@@ -60,7 +60,10 @@ def joint_layers(runner,identity,cache,ops,evidence,pairs):
     """Bind a merged producer only with the original downstream joint preparation."""
     if not pairs:
         return ()
-    from .service_qsa_input import fused_at
+    from .service_qsa_input import _JOINT_OP, fused_at
+    declaration, = (group['joint'] for group in cache.binding_groups if 'joint' in group)
+    require(declaration['operator'] == _JOINT_OP and declaration['reader'] == 'joint_qkv_indexer.1',
+            'QSA_JOINT_DECLARATION')
     reviewed=review_sources(evidence)
     if not reviewed:
         return ()
@@ -197,6 +200,7 @@ class Inventory:
     bind_layers = staticmethod(reviewed_layers)
 
     snapshot_cohorts = (PERSISTENT,)
+    receipt_layout = None
 
     def __init__(self,runner,identity,cache,ops,*,names=NAMES,weight_layers=None,combined=False):
         self.runner,self.identity,self.cache=runner,identity,cache
@@ -230,6 +234,7 @@ class Inventory:
                     and all(type(i) is int and i>=0 for i in weight_layers)
                     and weight_layers==tuple(sorted(set(weight_layers))), 'QSA_WEIGHT_SELECTION')
         producer={}
+        layouts={}
         for name in names:
             # Select complete physical pairs only. Resolve the full geometry once
             # so that omitted or aliased logical layers fail before admission.
@@ -271,6 +276,10 @@ class Inventory:
             if resident:
                 from .service_projection_snapshots import STRATEGY
                 dispatch['recovery']=STRATEGY
+            elif self.receipt_layout is not None:
+                if scope.physical not in layouts:
+                    layouts[scope.physical] = self.receipt_layout(cache, scope)
+                dispatch['operand_layout'] = layouts[scope.physical]
             owners=[x[1] for x in layers]
             args=dict(ticket=scope.ticket,dispatch=dispatch)
             witness=location_identity(identity,self.site,self.method,owners,args)
@@ -281,7 +290,10 @@ class Inventory:
             self.targets[name]=Target(self,scope,facts)
 
     def visible_pairs(self,name):
-        return self.fusions if name in NAMES and CONTRACTS[name].mode in ('saturation','requant') else []
+        if not self.fusions or name not in NAMES:
+            return []
+        from .service_combined_scope import joint_mode
+        return self.fusions if joint_mode(self.cache.declaration, CONTRACTS[name].mode) else []
 
     def omitted_pairs(self,name):
         visible=self.visible_pairs(name)
@@ -499,8 +511,13 @@ class ProducerBinding(Binding):
                     replicas[path+'.'+label]=proof
         require(fields,'NO_OPERANDS')
         require(replicas,'INDEX_REPLICA_MISSING')
-        return dict(sha256=fingerprint(fields),count=len(fields),**{self.replica_field:fingerprint(replicas)},
-                    bytes=sum(x['nbytes'] for x in fields.values()))
+        result = dict(sha256=fingerprint(fields),count=len(fields),**{self.replica_field:fingerprint(replicas)},
+                      bytes=sum(x['nbytes'] for x in fields.values()))
+        expected = self.target.facts.get('dispatch', {}).get('operand_layout')
+        if expected is not None:
+            result['layout'] = fingerprint({k: v['nbytes'] for k, v in fields.items()})
+            require({k: result[k] for k in ('count', 'bytes', 'layout')} == expected, 'QSA_READBACK_LAYOUT')
+        return result
 
     def _persistent_lease(self):
         journal=self._journal

@@ -66,7 +66,7 @@ def producer_binding(model):
     check(model=='q4','PRODUCER_MODEL')
     return dict(adapter=PRODUCER_ADAPTER,role=PROJECTION.key,unit='producer',
                 model=dict(roles=['qkv','qsa_index'],format='W8A8_DYNAMIC',
-                           module_glob='*.self_attn.*',closure='separate_pair'),
+                           module_glob='*.self_attn.*',closure='complete_pair'),
                 framework=dict(producer='npu_dynamic_quant',consumer=PROJECTION.reader(model),
                                entries=['prepare_input_for_overlap','apply']),
                 hardware=dict(dtype='int8',capability='QWEN4EXP_QSA_HOTPATH'),
@@ -77,7 +77,9 @@ def reviewed_groups(model):
     """Reviewed adapter order and semantic closures. The manifest grants no runtime access."""
     if model == 'q4':
         return [dict(adapter='qsa',roles=['qkv','qsa_index'],formats=['W8A8_DYNAMIC'],
-                     exclude='FUSED_PAIR_READER_UNBOUND'),
+                     exclude='FUSED_PAIR_READER_UNBOUND',
+                     joint=dict(modes=['saturation','requant'], reader='joint_qkv_indexer.1',
+                                operator='triton_split_qkv_indexer_qk_rmsnorm_mrope_with_gate_out')),
                 dict(adapter='expert',roles=['experts'],formats=['W4A8_DYNAMIC'])]
     check(model=='v41','GROUP_MODEL')
     return [dict(adapter=role,roles=[role],formats=['W8A8_DYNAMIC'])

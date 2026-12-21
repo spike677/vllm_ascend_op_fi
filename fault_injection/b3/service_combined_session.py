@@ -12,7 +12,7 @@ from .service_projection_events import require
 from .service_qsa_replicas import ProducerBinding, Session
 
 
-from .service_composite import BranchSpec, CompositePlan, CompositeSession
+from .service_composite import CompositePlan, CompositeSession
 
 
 class TemporaryProjection:
@@ -100,7 +100,7 @@ class CombinedSession(CompositeSession):
         from dcatpfi_tools.service_ep_stack_call import ColumnLayerSession
         from dcatpfi_tools.service_ep_temporary import LayerSession
 
-        from .service_combined_scope import projected_axes, temporary_contract
+        from .service_combined_scope import physical_branches, temporary_contract
         from .service_qsa_replicas import Inventory
         require(type(expert) is GroupedBinding and expert.adapter in (LayerSession,ColumnLayerSession)
                 and (qsa is None or type(qsa) is ProducerBinding and qsa.adapter is Session),
@@ -110,10 +110,13 @@ class CombinedSession(CompositeSession):
         e=expert.target.inventory
         runner=expert.runner
         name=expert.target.scope.name
-        roles=tuple(projected_axes(q.cache.declaration,q.cache.prefix,q.omitted_pairs(name),q.visible_pairs(name)))
-        require(('qsa' in roles)==(qsa is not None),'COMBINED_PLAN_ROLES')
-        sources=dict(qsa=qsa,expert=expert)
-        branches={k:sources[k] for k in roles}
+        sources = dict(expert=expert)
+        if qsa is not None:
+            sources['qsa'] = qsa
+        candidates = physical_branches(q.cache, sources, excluded=q.omitted_pairs(name),
+                                       fused=q.visible_pairs(name))
+        roles = tuple(item.label for item in candidates)
+        branches = {item.label: item.binding for item in candidates}
         spec=CONTRACTS[name]
         dispatch=expert.target.facts['dispatch']
         operation=temporary_contract(name)
@@ -132,8 +135,9 @@ class CombinedSession(CompositeSession):
         if qsa is not None:
             paths['qsa']=tuple(dict.fromkeys(path for entry in qsa.target.facts['dispatch']['readers']
                                              for path in (entry['qkv'],entry['index'])))
-        candidates=(BranchSpec(k,b,tuple(('dispatch',p) for p in paths[k]),paths[k])
-                    for k,b in branches.items())
+        require(all({('dispatch', p) for p in paths[item.label]} == set(item.writers)
+                    and len(paths[item.label]) == len(item.writers) for item in candidates),
+                'COMBINED_WRITER_DRIFT')
         policy=TemporaryProjection(branches,roles,q)
         super().__init__(CompositePlan.resolve(name,q.identity,candidates,policy),runner)
 
