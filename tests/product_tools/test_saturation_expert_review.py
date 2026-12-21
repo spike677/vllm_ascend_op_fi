@@ -140,3 +140,14 @@ class SaturationReview(unittest.TestCase):
             late, _ = reports(4, detail=detail)
             with self.assertRaises(ValueError):
                 last_read(previous, previous, late, **args)
+
+class SourceAxis(unittest.TestCase):
+    def test_count_per_engine_and_delivery_total(self):
+        from tools.service_validation.saturation_review import check_expert_delta
+        axis = [dict(local_valid=i) for i in (0, 4100)]
+        proof = dict(source_tokens=[0,4100], delta=[dict(readers=2,hits=1),dict(readers=4,hits=2)])
+        wave = dict(hits=[1,2],images=[2,4])
+        check_expert_delta(proof,axis,4100,wave)
+        for counts, total in (([4100,0],4100),([0,4100],4099),([False,4100],4100)):
+            with self.assertRaisesRegex(ValueError,'CONTINUITY_EXPERT_DELTA'):
+                check_expert_delta(dict(proof,source_tokens=counts),axis,total,wave)

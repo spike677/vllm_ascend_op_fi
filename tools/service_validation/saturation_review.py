@@ -123,6 +123,16 @@ def work(rows):
     return total
 
 
+def check_expert_delta(proof, axis, expected, wave):
+    # Source counts belong to the engines, not the expert destinations.
+    # Preserve engine order before comparing with the whole HTTP wave.
+    rows = proof['source_tokens']
+    require(rows == [item['local_valid'] for item in axis] and
+            all(type(n) is int and n >= 0 for n in rows) and sum(rows) == expected and
+            [d['hits'] for d in proof['delta']] == wave['hits'] and
+            [d['readers'] for d in proof['delta']] == wave['images'], 'CONTINUITY_EXPERT_DELTA')
+
+
 def consumption(result,doc,label,contract,dispatch,sites,owners,identities,*,layout=None):
     from fault_injection.b3.environment import fingerprint
     from .replica_projection_review import engine_rows,check_routing
@@ -155,9 +165,7 @@ def consumption(result,doc,label,contract,dispatch,sites,owners,identities,*,lay
         if expert:
             proof=analyze(reports,owners=owners,layout=layout,epoch=epoch,paths=dispatch['paths'],
                           previous=prior,k=dispatch['k'])
-            require(proof['source_tokens']==expected and
-                    [d['hits'] for d in proof['delta']]==wave['hits'] and
-                    [d['readers'] for d in proof['delta']]==wave['images'],'CONTINUITY_EXPERT_DELTA')
+            check_expert_delta(proof,axis,expected,wave)
             wave['observed']=proof
             covered=proof['change_on_all_paths']
         else:
