@@ -392,6 +392,50 @@ class AllLayers(unittest.TestCase):
                     paired_text.cycle(tamper,[entry.view],entry.files['permit-scope'],name,
                                       kwargs['public'],'dcat',entry.case.owners)
 
+    @torch.inference_mode()
+    def test_declared_handoff_odd_padding_and_release(self):
+        from fault_injection.b3.service_text_plan import TextSession
+        from fault_injection.b3.service_worker import Binding
+        case=self.setup_entry().case
+        os.environ.pop('DCAT_DEDICATED_TASK')
+        for r,inv in zip(case.runners,case.inv,strict=True):
+            with patch.dict(sys.modules,r.loaded):
+                prior=None
+                for generation,name in enumerate((*a.NAMES,a.DESTINATION_NAME),1):
+                    rec,target,adapter=inv.target(name)
+                    binding=Binding(r,target,adapter,inv,role=a.CONTRACTS[name].role)
+                    binding.site=rec['site']
+                    tx=TextSession.select(name,binding)
+                    if prior:
+                        prior.transfer_idle(tx,generation)
+                    stamp=dict(service=case.owners.service,owner='dcat-'+'b'*32,
+                               generation=generation,action='enable')
+                    tx.worker_step('drained',stamp,name,operation='on')
+                    self.assertIsNone(binding.live)
+                    tx.worker_step('applied',stamp,name,operation='on')
+                    self.assertEqual(set(inv.writers[name]),{(id(obj),k) for obj,k,*_ in binding.live.pins})
+                    r.execute_model(fixture.batch(positions=()),dummy_run=True)
+                    r.execute_model(fixture.batch('real',[0,1,2],31))
+                    first=tx.worker_status()
+                    self.assertIsNone(first['first_failure'])
+                    if name==a.MASS_NAME:
+                        # Three valid keys and one padding row cannot form a
+                        # complete four-key group. Exercise a real next group.
+                        self.assertEqual(first['readers'],0)
+                        r.execute_model(fixture.batch('real',[3,4,5],31))
+                    status=tx.worker_status()
+                    self.assertIsNone(status['first_failure'])
+                    self.assertEqual(len(status['points']),10)
+                    self.assertTrue(all(p['readers'] for p in status['points']))
+                    self.assertEqual(status['replica_axis']['steps'][-1]['extent'],
+                                     dict(physical=4,valid=3,padding=1))
+                    off=dict(stamp,action='disable')
+                    tx.worker_step('drained',off,name,operation='off')
+                    tx.worker_step('applied',off,name,operation='off')
+                    self.assertTrue(tx.audit()['bytes_verified'])
+                    self.assertNotIn('execute_model',vars(r))
+                    prior=tx
+
     def test_axis_and_alias_boundaries(self):
         entry=self.setup_entry()
         c=entry.case

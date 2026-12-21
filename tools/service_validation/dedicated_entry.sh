@@ -48,7 +48,7 @@ if [[ "$protocol" == q4-ep-w13-snapshots || "$protocol" == q4-ep-inputs || "$pro
     exercise="$(python -I -c "import json;print(json.load(open('/trial/profile.json'))['exercise'])")"
     case "$exercise" in
       q4-saturation-continuity-v1) export DCAT_DEDICATED_TASK="$protocol" ;;
-      q4-bound-roles-v1|q4-bound-tail-v1|q4-bound-routes-v1|q4-bound-cache-v1|q4-bound-text-v1|q4-bound-quant-v2|q4-bound-cycles-v1)
+      q4-bound-attention-v1|q4-bound-roles-v1|q4-bound-tail-v1|q4-bound-routes-v1|q4-bound-cache-v1|q4-bound-text-v1|q4-bound-quant-v2|q4-bound-cycles-v1)
         [[ -z "${DCAT_DEDICATED_TASK+x}" ]]
         if [[ -e model.sha256 || -e q4.model.json ]]; then
           read -r DCAT_MODEL_SHA256 < model.sha256

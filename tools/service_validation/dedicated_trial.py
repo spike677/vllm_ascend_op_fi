@@ -44,7 +44,8 @@ CACHE_DELTA=PROFILE.get('exercise')==cases.CACHE_DELTA
 ROUTE_DELTA=PROFILE.get('exercise')==cases.ROUTE_DELTA
 TAIL_DELTA=PROFILE.get('exercise')==cases.TAIL_DELTA
 ROLES_DELTA=PROFILE.get('exercise')==cases.ROLES_DELTA
-LOCAL_DELTA=cases.ROLES_DELTA_NAMES if ROLES_DELTA else cases.TAIL_DELTA_NAMES if TAIL_DELTA else cases.CACHE_DELTA_NAMES if CACHE_DELTA else cases.TEXT_DELTA_NAMES if TEXT_DELTA else ()
+ATTENTION_DELTA=PROFILE.get('exercise')==cases.ATTENTION_DELTA
+LOCAL_DELTA=cases.ATTENTION_DELTA_NAMES if ATTENTION_DELTA else cases.ROLES_DELTA_NAMES if ROLES_DELTA else cases.TAIL_DELTA_NAMES if TAIL_DELTA else cases.CACHE_DELTA_NAMES if CACHE_DELTA else cases.TEXT_DELTA_NAMES if TEXT_DELTA else ()
 BOUND=bool(LOCAL_DELTA) or ROUTE_DELTA or DELTA or PROFILE.get('exercise')==cases.BOUND_CYCLES
 require(not BOUND or COMBINED and 'DCAT_DEDICATED_TASK' not in os.environ,'BOUND_TASK')
 from fault_injection.b3.service_model_manifest import service as model_service, check_members
@@ -57,6 +58,7 @@ if RELEASE:
     from fault_injection.b3 import service_text_replica as local_text
     from fault_injection.b3 import service_cache_replica as local_cache
     from fault_injection.b3 import service_local_roles as local_roles
+    from fault_injection.b3 import service_attention_replica as local_attention
     from dcatpfi_tools.service_dedicated_worker import selected_local,selected_route
 SOAK=PROFILE.get('exercise')==cases.SATURATION_SOAK
 EP_ALL=EP_STACK or PROFILE.get('protocol')=='q4-ep-all'
@@ -220,7 +222,8 @@ DECLARED_ROUTES=({n:k for k,v in service_public_names().items() if selected_rout
                  if RELEASE else {})
 if RELEASE:
     require(set(DECLARED_ROUTES)==set(cases.ROUTE_DELTA_NAMES),'ROUTE_RELEASE_ORDER')
-    require(set(DECLARED_TEXT)=={NORM,*cases.TEXT_DELTA_NAMES,*cases.CACHE_DELTA_NAMES,*cases.TAIL_DELTA_NAMES,*cases.ROLES_DELTA_NAMES}
+    require(set(DECLARED_TEXT)=={NORM,*cases.TEXT_DELTA_NAMES,*cases.CACHE_DELTA_NAMES,*cases.TAIL_DELTA_NAMES,*cases.ROLES_DELTA_NAMES,*cases.ATTENTION_DELTA_NAMES}
+            and tuple(local_attention.NAMES)==cases.ATTENTION_DELTA_NAMES
             and set(local_roles.NAMES)==set(cases.ROLES_DELTA_NAMES)
             and tuple(local_cache.DECLARED)==cases.CACHE_DELTA_NAMES+cases.TAIL_DELTA_NAMES,'TEXT_RELEASE_ORDER')
 if RELEASE and not (ROUTE_DELTA or DELTA or LOCAL_DELTA):
@@ -735,7 +738,8 @@ def authorize():
         records={str(x['rank']):x['sites'][n] for x in snapshots[0]['sites']}
         require(set(records)=={'0','1'},'TARGET_MEMBERS')
         if DP_TEXT or n in DECLARED_TEXT:
-            verify_sites=(local_roles if ROLES_DELTA else local_cache if CACHE_DELTA or TAIL_DELTA else local_text).verify_sites
+            verify_sites=(local_attention if ATTENTION_DELTA else local_roles if ROLES_DELTA else
+                          local_cache if CACHE_DELTA or TAIL_DELTA else local_text).verify_sites
             from fault_injection.b3.service_snapshot_ownership import Owners
             require(all(x.get('candidate_only') is True and x.get('reason')=='DP2_READ_ONLY'
                         and 'permit' not in x for x in records.values()),
@@ -942,7 +946,7 @@ def exercise(n,registry):
             result['shared_reference_waves']=references
     save(label+'-result',result)
     if text_case:
-        keys=('first_failure','missing','rejected') if DP_CACHE or CACHE_DELTA or TAIL_DELTA or ROLES_DELTA or DP_ROLES or DP_ATTENTION else ('first_failure','missing','rejected','fused_steps')
+        keys=('first_failure','missing','rejected') if DP_CACHE or CACHE_DELTA or TAIL_DELTA or ROLES_DELTA or ATTENTION_DELTA or DP_ROLES or DP_ATTENTION else ('first_failure','missing','rejected','fused_steps')
         require(all(not any(r[k] for k in keys)
                     and not r['attempts']['failed'] and not r['replica_axis']['omitted']
                     for r in reports),'TEXT_READER')

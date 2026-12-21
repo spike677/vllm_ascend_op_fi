@@ -94,11 +94,12 @@ def declared_scope(read, profile, installation):
     require(pre['software']['sha256']==installation and not pre['devices_used']
             and not pre['plugin'] and not pre['trial'],'DECLARED_REPLAY_INSTALL')
     delta=profile['exercise']==cases.QUANT_DELTA
+    attention=profile['exercise']==cases.ATTENTION_DELTA
     roles=profile['exercise']==cases.ROLES_DELTA
     tail=profile['exercise']==cases.TAIL_DELTA
     cache_delta=tail or profile['exercise']==cases.CACHE_DELTA
     routes=profile['exercise']==cases.ROUTE_DELTA
-    text_delta=cache_delta or routes or roles or profile['exercise']==cases.TEXT_DELTA
+    text_delta=attention or cache_delta or routes or roles or profile['exercise']==cases.TEXT_DELTA
     # The installed candidate roster is independent of this window's narrower grant.
     names=cases.BOUND_NAMES+cases.QUANT_NAMES
     all_names=worker.scope()
@@ -107,6 +108,9 @@ def declared_scope(read, profile, installation):
     require({n for n in all_names if worker.selected_text(n)}==authorized_text,
             'DECLARED_REPLAY_TEXT_INVENTORY')
     aliases={r['internal_name']:k for k,r in service_public_names(model='q4').items() if r['internal_name'] in all_names}
+    attention_names=set(cases.ATTENTION_DELTA_NAMES)
+    require(all(worker.selected_local(n)=='q4-dp-attention' for n in attention_names),
+            'DECLARED_REPLAY_ATTENTION_INVENTORY')
     local_names=set(cases.ROLES_DELTA_NAMES)
     require(all(worker.selected_local(n)=='q4-dp-roles' for n in local_names),'DECLARED_REPLAY_LOCAL_INVENTORY')
     cache_names=set(cases.CACHE_DELTA_NAMES+cases.TAIL_DELTA_NAMES)
@@ -115,7 +119,7 @@ def declared_scope(read, profile, installation):
             'DECLARED_REPLAY_CACHE_INVENTORY')
     require(all(worker.selected_route(n)=='q4-ep-routes' for n in route_names),
             'DECLARED_REPLAY_ROUTE_INVENTORY')
-    require(set(aliases)==set(all_names)=={*names,*authorized_text,*cache_names,*route_names,*local_names}
+    require(set(aliases)==set(all_names)=={*names,*authorized_text,*cache_names,*route_names,*local_names,*attention_names}
             and pre['variants']=={n:aliases[n] for n in names},'DECLARED_REPLAY_SCOPE')
     specs=combined_trial.contracts(selected.package['contracts'], names, pre['variants'])
     manifest=json.loads(read('check/producer-scope.json'))
@@ -134,7 +138,7 @@ def declared_scope(read, profile, installation):
         waves=ep_wave_review.plan(profile,json.loads(read('in/images.json')),json.loads(read('check/route-waves.json')))
         return selected.receipt,text,{n:aliases[n] for n in text},{r['name']:r for r in contracts},{n:waves for n in text}
     if text_delta:
-        text=cases.ROLES_DELTA_NAMES if roles else cases.TAIL_DELTA_NAMES if tail else cases.CACHE_DELTA_NAMES if cache_delta else cases.TEXT_DELTA_NAMES
+        text=cases.ATTENTION_DELTA_NAMES if attention else cases.ROLES_DELTA_NAMES if roles else cases.TAIL_DELTA_NAMES if tail else cases.CACHE_DELTA_NAMES if cache_delta else cases.TEXT_DELTA_NAMES
         require(profile['protocol']=='q4-combined' and profile['api_count']==1
                 and profile['model']=='q4' and record=={}
                 and json.loads(read('check/bound-text.json'))=={

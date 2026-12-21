@@ -173,6 +173,8 @@ QUANT_DELTA = 'q4-bound-quant-v2'
 TEXT_DELTA = 'q4-bound-text-v1'
 ROUTE_DELTA = 'q4-bound-routes-v1'
 ROUTE_DELTA_NAMES = ('b3.row7.expert_overflow','b3.row13.router_round')
+ATTENTION_DELTA = 'q4-bound-attention-v1'
+ATTENTION_DELTA_NAMES = ('b3.row26.attention_destination','b3.row28.attention_denominator_proxy')
 ROLES_DELTA = 'q4-bound-roles-v1'
 ROLES_DELTA_NAMES = ('b3.row7.mlp_contribution_loss','b3.row3.activation_precision','b3.row24.sampling_noise_bias')
 TAIL_DELTA = 'q4-bound-tail-v1'
@@ -225,9 +227,9 @@ def direct_targets(task, names, exercise):
         require(task == 'q4-dp-text' and len(names) == len(set(names))
                 and set(names) == set(TEXT_CONTRACTS) and target in names, 'NORM_ONLY_TARGET')
         return [target]
-    if exercise in (TEXT_DELTA,CACHE_DELTA,ROUTE_DELTA,TAIL_DELTA,ROLES_DELTA):
+    if exercise in (TEXT_DELTA,CACHE_DELTA,ROUTE_DELTA,TAIL_DELTA,ROLES_DELTA,ATTENTION_DELTA):
         require(task=='q4-combined' and tuple(names)==BOUND_NAMES+QUANT_NAMES,'TEXT_DELTA_TARGETS')
-        return list(ROLES_DELTA_NAMES if exercise==ROLES_DELTA else TAIL_DELTA_NAMES if exercise==TAIL_DELTA else ROUTE_DELTA_NAMES if exercise==ROUTE_DELTA else
+        return list(ATTENTION_DELTA_NAMES if exercise==ATTENTION_DELTA else ROLES_DELTA_NAMES if exercise==ROLES_DELTA else TAIL_DELTA_NAMES if exercise==TAIL_DELTA else ROUTE_DELTA_NAMES if exercise==ROUTE_DELTA else
                     CACHE_DELTA_NAMES if exercise==CACHE_DELTA else TEXT_DELTA_NAMES)
     if exercise in (BOUND_CYCLES,QUANT_DELTA):
         names=tuple(names)

@@ -29,7 +29,7 @@ def check_order(results, *, text=None, delta=False):
     """Validate each completed prefix before advancing to another activation."""
     require(type(delta) is bool and not (delta and text),'BOUND_DELTA_GRANT')
     planned=list(cases.QUANT_NAMES if delta else cases.BOUND_NAMES)
-    local_delta=text in (cases.TEXT_DELTA_NAMES,cases.CACHE_DELTA_NAMES,cases.ROUTE_DELTA_NAMES,cases.TAIL_DELTA_NAMES,cases.ROLES_DELTA_NAMES)
+    local_delta=text in (cases.TEXT_DELTA_NAMES,cases.CACHE_DELTA_NAMES,cases.ROUTE_DELTA_NAMES,cases.TAIL_DELTA_NAMES,cases.ROLES_DELTA_NAMES,cases.ATTENTION_DELTA_NAMES)
     if local_delta:
         planned=list(text)
     elif text:
