@@ -5,7 +5,7 @@ coordinator still owns all-member checks, draining and cache invalidation.
 """
 from dataclasses import dataclass
 
-from .service_catalogue import ALIAS, MAIN_CACHE, NORM, ROTARY, CONTRACTS, TEXT_CONTRACTS
+from .service_catalogue import ALIAS, MAIN_CACHE, NORM, ROTARY, GATE, MLP, SAMPLING, CONTRACTS, TEXT_CONTRACTS
 from .service_composite import BranchSpec, CompositePlan, CompositeSession
 from .service_projection_events import require
 from .service_text import JOINT
@@ -25,6 +25,14 @@ def _selection(name, binding):
         facts, target, adapter = inv.target(name)
         require(binding.adapter is adapter, 'CACHE_PLAN_ADAPTER')
         reader = facts['dispatch']['reader']
+    elif spec.role in (GATE,MLP,SAMPLING):
+        from . import service_local_roles as local
+        require(type(inv) is local.Inventory and name in local.NAMES,'TEXT_PLAN_SCOPE')
+        facts,target,adapter=inv.target(name)
+        require(binding.adapter is adapter and adapter.__name__==facts['binding_method']
+                and facts['semantic']==dict(name=name,version=spec.version,gain=spec.gain,mode=spec.mode),
+                'LOCAL_PLAN_ADAPTER')
+        reader=facts['dispatch']['consumer']
     else:
         require(name in TEXT_CONTRACTS and spec.role in (NORM, ROTARY)
                 and type(inv) is Inventory and binding.adapter is ReplicaText, 'TEXT_PLAN_SCOPE')
@@ -64,6 +72,13 @@ class _TextPolicy:
                     or any(getattr(point, 'active', None) is not None or point.inside
                            for point in active.points)):
                 return False
+        elif active.spec.role in (GATE,MLP,SAMPLING):
+            if active.inventory is not self.inventory:
+                return False
+            if active.spec.role!=SAMPLING and (active.current is not None or active._rows is not None
+                    or any(p.pending is not None or p.frame is not None or getattr(p,'finalize',None) is not None
+                           for p in active.points)):
+                return False
         elif active.active_index is not None:
             return False
         return (active.ops is self.inventory and identity['boot'] == session.plan.boot
@@ -93,6 +108,9 @@ def text_plan(name, binding):
     if binding.role in (ALIAS, MAIN_CACHE):
         slots.extend(inv.writers(binding.role))
         reader_key = 'reader'
+    elif binding.role in (GATE,MLP,SAMPLING):
+        slots=inv.writers[name]
+        reader_key='consumer'
     else:
         slots.extend(_text_writers(binding))
         reader_key = 'consumer'

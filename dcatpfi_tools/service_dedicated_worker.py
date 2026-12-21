@@ -129,11 +129,16 @@ def v41_queries():
         'v41-queries','v41-batched-queries','v41-batched-shared','v41-snapshots','v41-shared-reference','v41-shared-snapshots','v41-shared-inputs','v41-ep-inputs','v41-batched-routed')
 
 
+# Local protocols share a single dedicated transaction. A legacy dedicated
+# task stores its sole adapter in _dcat_text. Declared services pin each one.
+_LOCAL_INVENTORIES={'q4-dp-text':'_dcat_text','q4-dp-cache':'_dcat_cache','q4-dp-roles':'_dcat_roles'}
+
+
 def selected_local(name):
     """Return the installed local protocol. Neither a grant nor a task selector."""
-    from fault_injection.b3.service_catalogue import CONTRACTS, NORM, ROTARY, MAIN_CACHE, ALIAS
+    from fault_injection.b3.service_catalogue import CONTRACTS, NORM, ROTARY, MAIN_CACHE, ALIAS, GATE, MLP, SAMPLING
     contract=CONTRACTS.get(name)
-    if contract is None or contract.role not in (NORM,ROTARY,MAIN_CACHE,ALIAS):
+    if contract is None or contract.role not in (NORM,ROTARY,MAIN_CACHE,ALIAS,GATE,MLP,SAMPLING):
         return None
     selected=selected_service()
     if selected is None:
@@ -142,14 +147,23 @@ def selected_local(name):
     if role in (MAIN_CACHE,ALIAS):
         from fault_injection.b3.service_cache_replica import DECLARED as allowed
         protocol='q4-dp-cache'
+    elif role in (GATE,MLP,SAMPLING):
+        from fault_injection.b3.service_local_roles import NAMES as allowed
+        protocol='q4-dp-roles'
     else:
         from fault_injection.b3.service_text_replica import NAMES as allowed
         protocol='q4-dp-text'
     if name not in allowed:
         return None
     rule=selected.roles['roles'].get(role.key)
-    require(not contract.persistent and rule and rule['reader']==selected.readers[role.consumer],
-            'DECLARED_TEXT_READER')
+    consumer=selected.readers[role.consumer]
+    if role==SAMPLING:
+        # Sampler is unique per runner, not one per decoder layer.
+        require(not contract.persistent and rule is None and consumer==role.reader(selected.receipt['profile']),
+                'DECLARED_SAMPLER_READER')
+    else:
+        require(not contract.persistent and rule and rule['reader']==consumer,
+                'DECLARED_TEXT_READER')
     return protocol
 
 
@@ -255,7 +269,8 @@ def scope():
             from fault_injection.b3.service_text_replica import NAMES
             from fault_injection.b3.service_cache_replica import DECLARED
             from fault_injection.b3.service_expert_binding import ROUTE_NAMES
-            local=tuple(n for n in (*NAMES,*DECLARED) if selected_local(n))
+            from fault_injection.b3.service_local_roles import NAMES as LOCAL
+            local=tuple(n for n in (*NAMES,*DECLARED,*LOCAL) if selected_local(n))
             return combined_names()+local+tuple(n for n in ROUTE_NAMES if selected_route(n))
         return combined_names()
     if dp_text():
@@ -588,6 +603,8 @@ class DedicatedWorker:
                     from fault_injection.b3.service_cache_replica import Inventory as CacheInventory
                     self._dcat_text=TextInventory(self.model_runner,row['identity'])
                     self._dcat_cache=CacheInventory(self.model_runner,row['identity'])
+                    from fault_injection.b3.service_local_roles import Inventory as LocalInventory
+                    self._dcat_roles=LocalInventory(self.model_runner,row['identity'])
                     try:
                         inv=self._dcat_producers
                         self._dcat_routes=route_inventory(self,row['identity'],inv.cache,inv.ops)
@@ -605,7 +622,7 @@ class DedicatedWorker:
                     require(requested and len(set(requested)) == len(requested)
                             and set(requested) <= set(scope()), 'COMBINED_REQUEST')
                     row['sites']={}
-                    for attr,protocol in (('_dcat_text','q4-dp-text'),('_dcat_cache','q4-dp-cache')):
+                    for protocol,attr in _LOCAL_INVENTORIES.items():
                         local=[n for n in requested if selected_local(n)==protocol]
                         if local:
                             row['sites'].update(getattr(self,attr).discovery(local))
@@ -756,7 +773,7 @@ class DedicatedWorker:
                                     and facts['witness']==data['witnesses'][str(rank)],
                                     'PRODUCER_SELECTION_DRIFT')
                         elif dp_text() or text_task:
-                            inv=self._dcat_cache if local_protocol=='q4-dp-cache' else self._dcat_text
+                            inv=getattr(self,_LOCAL_INVENTORIES[local_protocol]) if local_protocol else self._dcat_text
                             require(type(inv) is local_adapter(name).Inventory and inv.runner is runner
                                     and inv.identity is x,'TEXT_OWNER_DRIFT')
                             facts,module,adapter=inv.resolve(name,data['boots'])
