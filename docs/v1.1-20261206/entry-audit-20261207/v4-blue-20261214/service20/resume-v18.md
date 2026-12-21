@@ -1185,3 +1185,9 @@ qprod182q 已审计释放，归档 SHA 9b5c777b240b3b6bcdd2295ede95ed3902e31521a
 124 的 2/5 均 OK，14:50:03 守卫退出，回执 completed=2、removed=true、无停机动作、无监听、无卡进程。launch.log 另两条消失容器 ID 不是本窗容器，未据此推定其归属。原件 .codex-tmp/dcat-blue-1215-service-qprod182e/evidence.tar.gz，SHA 2c6469c928ad6df81d565ab229ccc31ca29819645da02584b27d98fb758937d0。dcat 695 步、7802 有效，CFE 55 步、6427 有效。32 步明细上限后最后一波每秩新增 480 次读取。双入口均已核部署、启用、实调、清理、恢复和首波回答，无整组合或黄区资格。所有层有变更证据，未覆盖全部专家，融合 W2 浮点源不可见。审查器首错 CONTINUITY_EXPERT_DELTA 是把来源向量与整服整数直接比较；按两引擎有序向量、整服总量、每秩增量三项复核，原件未改。报告 SHA 913d90f94d32fc80929e08d2b447961df0785eeebfab1f73e0f93f9f6597407b。
 
 产品分支 codex/blue-v11-product-20261221 04b0e27e8，验收分支 codex/blue-v11-contracts-20261207 a0a48d837。首次构建因未将 service_combined 列入安装范围失败，已在 setup.py 补归属并双构建。dev184 wheel SHA 221b00787be2f964562a61cc80f57c7175ed99cd22c99493d2b39742e8e04f53，.codex-tmp/r1-qsa-20261221-184 有离库升级、回退、163 项本机测试。单命令组合窗 qprod184c 的活动以 queue-state.json 和守卫为准。保留 21 统一重启策略，不授权重启。11、18 随 9、21、20 做同协调器扩展检查。
+
+### 12 月 21 日 15:29 · 组合验证
+
+qprod184c 已在 15:19:10 收窗，卡 2、5 健康，无进程，端口和测试容器释放，未停 ATK。原件 .codex-tmp/dcat-blue-1215-service-qprod184c/evidence.tar.gz，SHA256 90ff513632889ccddf7f190875ece1c5f85ae8eb90bfd71784755046e2de7028。主审查 qprod184c-frozen-review.json SHA256 3964777688f9e67a8aa688169ed512f89e07e91873e98df705fbdc8030f71550。验收工具用 59f77e18e 隔离重放，校准现场 combined_trial、visual_cases 两文件。首次复核与其仅有 visual_cases 审查器指纹差异，保留原报告。dcat 7802、蓝区 registry 6427 有效行，同代两路各秩均持续消费，细节保留达上限仍有增量，两个首波对照输出相符，清理审计通过。40 层融合 W2 仍缺浮点源观察，未记全覆盖，未签四卡或现场 ELF。
+
+dev185 产品 53095754a，验收 59f77e18e，wheel deab381c4e119eb0ad74f2d6af7092366f74859f013cffacc4bfe67b81ccdb0a，离库回归 222 项通过。dev186 产品 93b014e66，离库 wheel 2626748332b83ad7c85652a9b84ef1e17b92cee6a3dc5f1616fceceba78bc672。先核无任务名启动后临时路径单实例切换，未开下一窗。21 全量统一 RESTART_REQUIRED，仅在绑定、许可、读回、双侧停写和重启授权齐备时推进设备验证。18 同协调器 CPU 复用。
